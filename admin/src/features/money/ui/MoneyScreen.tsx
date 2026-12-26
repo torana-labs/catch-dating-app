@@ -39,7 +39,7 @@ import {
   waitingFor,
   waitingTone,
   type MoneyLabel,
-} from "../controllers/moneyLabels";
+} from "../model/moneyLabels";
 
 /** Money's three views: issues waiting on someone, issues closed, and the month's bills to organizers. */
 export type MoneyView = "issues" | "resolved" | "bills";

@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import type {SalesHeldLead} from "../api/salesTypes";
+import type {SalesHeldLead} from "../model/salesTypes";
 import {heldLeadDetails, heldLeadTitle} from "./useSalesHeldLeadsController";
 
 const lead = (over: Partial<SalesHeldLead>): SalesHeldLead => ({importId: "import-1", rowId: "012", sourceId: "october-list",

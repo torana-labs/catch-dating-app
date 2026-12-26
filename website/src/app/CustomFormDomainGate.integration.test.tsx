@@ -5,12 +5,12 @@ import {act, cleanup, fireEvent, render, screen, waitFor} from "@testing-library
 import {BrowserRouter, Route, Routes} from "react-router";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import type {PublicOrganizerForm, PublicOrganizerFormDraft,
-  PublicOrganizerFormReceipt} from "../firebase";
+  PublicOrganizerFormReceipt} from "../shared/firebase/firebase";
 import {publicFormsCopy} from "../content/forms";
 import {CustomFormDomainGate} from "./CustomFormDomainGate";
-import {PublicFormPage} from "../features/forms/PublicFormPage";
+import {PublicFormPage} from "../features/forms/ui/PublicFormPage";
 
-type FirebaseApi = typeof import("../firebase");
+type FirebaseApi = typeof import("../shared/firebase/firebase");
 const api = vi.hoisted(() => ({
   getPublicOrganizerForm: vi.fn<FirebaseApi["getPublicOrganizerForm"]>(),
   beginOrganizerFormResponse: vi.fn<FirebaseApi["beginOrganizerFormResponse"]>(),
@@ -26,7 +26,7 @@ const api = vi.hoisted(() => ({
   promoteFormCommunicationIntent: vi.fn(), sendPublicFormEmailSignInLink: vi.fn(),
   uploadOrganizerFormAsset: vi.fn(), withdrawOrganizerFormResponse: vi.fn(),
 }));
-vi.mock("../firebase", () => api);
+vi.mock("../shared/firebase/firebase", () => api);
 
 const hostname = "forms.client.example";
 const form: PublicOrganizerForm = {

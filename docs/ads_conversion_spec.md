@@ -6,12 +6,12 @@ status: active
 
 # Ads Conversion Spec
 
-Catch acquisition in the browser runs through `website/src/analytics.ts`, the
-consent and lifecycle owner, and `website/src/analytics/adTags.ts`, the only
+Catch acquisition in the browser runs through `website/src/shared/analytics/analytics.ts`, the
+consent and lifecycle owner, and `website/src/shared/analytics/adTags.ts`, the only
 code that loads or calls the first-party Google tag and Meta Pixel (see
 [First-party browser transport](#first-party-browser-transport)). Public page
 classes, consent versions and click-identifier capture live in
-`website/src/analytics/catchMeasurement.ts`. The older host-only contract in the
+`website/src/shared/analytics/catchMeasurement.ts`. The older host-only contract in the
 same file (`createCatchMeasurementController`, tested with synthetic adapters
 in `website/src/shared/analytics/catchMeasurement.test.ts`) still has no
 transport and sends nothing. Server delivery, customer lists, spend and policy changes are
@@ -109,7 +109,7 @@ and form events would bypass the transport's page rules.
 
 ### First-party browser transport
 
-Built on 18 November 2026 in `website/src/analytics/adTags.ts`, which holds the
+Built on 18 November 2026 in `website/src/shared/analytics/adTags.ts`, which holds the
 four destination IDs above. `analytics.ts` calls it on every page lifecycle
 update and consent change; it is not injected into the host-only controller.
 

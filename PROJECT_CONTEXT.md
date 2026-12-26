@@ -74,7 +74,7 @@ Firebase aliases are `dev` and `prod`; the local default is `dev` as a guardrail
 
 Public web surfaces deploy independently:
 
-- `catchdates.com` from `website/dist` (`marketing` target)
+- `catchdates.com` from the Next app in `website/` (`marketing` target)
 - `app.catchdates.com` from `apps/consumer/build/web` (`app` target)
 - `admin.catchdates.com` from `admin/dist` (`admin` target)
 

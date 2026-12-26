@@ -38,7 +38,7 @@ import {
   share,
   signupSourceLabels,
   trendLabel,
-} from "../controllers/growthLabels";
+} from "../model/growthLabels";
 
 type Tone = "secondary" | "success" | "warning" | "danger";
 

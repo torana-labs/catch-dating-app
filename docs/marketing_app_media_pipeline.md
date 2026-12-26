@@ -205,8 +205,7 @@ queue, app render inputs (the app components' Dart sources, tests, assets,
 tokens, generated l10n and Flutter contracts, and package manifests) select
 the producer (owner decision, 12 Nov 2026), so main finds the queue's
 same-commit capture binding and renders nothing. Without a queue run for a
-commit, the `captures` job in `marketing-website.yml` produces them for that
-commit before anything is published, as before. Website, capture-tool and
+commit, the website release's own CI run of main produces them. Website, capture-tool and
 capture-image changes, and full runs such as nightly, still select the
 producer in CI, because the website build imports its images and the preview
 release reads that binding.
@@ -338,22 +337,12 @@ release before it starts; old tracked images cannot substitute for a missing art
 The importer checks the artifact ID, digest, repository, canonical workflow,
 source/controller commits, run and current attempt, then the bounded ZIP,
 authored manifest, receipt and every image/input/copy hash before replacing any
-output. It retains the verified ZIP in ignored build output. Postbuild checks
-compare every website PNG and their manifest with the exact imported bytes.
-The two independently generated organizer-listing projections are allowed only
-at this postbuild stage; authored changes still fail. Routine source changes
+output. It retains the verified ZIP in ignored build output. Routine source changes
 need no generated screenshot commit. Automatic export does not update or accept
 regression goldens, approve visual changes, or establish live feature availability.
 
-Marketing Website triggers include app/test/local-package source and font assets,
-dependency manifests and capture helpers. On main it reuses the same-source CI
-producer, including native-only changes whose React lane was skipped, then runs
-any missing React validation. Production packaging retains its separate
-read-only listing snapshot, environment checks and promotion authority. Recovery
-uses the already-built package and never rerenders. Manual Marketing Website validation also runs the existing Hosting packager on
-its actual built site and retains a separately named validation artifact with
-all capture/manifest byte comparisons. It uses real run identity but has no
-production promotion authority and makes no live-listing calls. Manual
+The website release reads these captures from CI's run of the commit it
+releases. The Marketing Website workflow renders its own when someone runs it. Manual
 review/export remains available below. Never manually stamp old PNGs.
 
 ### Weekly drift check

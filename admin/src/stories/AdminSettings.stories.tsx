@@ -3,7 +3,7 @@ import type {ReactNode} from "react";
 import {
   draftFromTerms,
   platformTermsDiff,
-} from "../features/settings/controllers/commercialTermsForm";
+} from "../features/settings/model/commercialTermsForm";
 import type {
   CommercialTermsController,
 } from "../features/settings/controllers/useCommercialTermsController";
@@ -12,7 +12,7 @@ import {
   requiredConfirmations,
   routingDiff,
   type RoutingPolicy,
-} from "../features/settings/controllers/paymentRoutingForm";
+} from "../features/settings/model/paymentRoutingForm";
 import type {
   PaymentRoutingController,
 } from "../features/settings/controllers/usePaymentRoutingController";

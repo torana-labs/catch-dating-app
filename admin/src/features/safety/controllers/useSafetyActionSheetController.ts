@@ -10,7 +10,7 @@ import {
   type ActionDuration,
   type SafetyJob,
   type SafetyReason,
-} from "./safetyActionSheet";
+} from "../model/safetyActionSheet";
 
 export interface SafetyActionTarget {
   uid: string;

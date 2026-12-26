@@ -2,7 +2,7 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {getTakedownRequest, sampleTakedownDetail, type TakedownDetail, type TakedownStep} from "../api/takedownRepository";
-import {activeDeadline, deadlineLabel, takedownInfoTemplates} from "../controllers/takedownLabels";
+import {activeDeadline, deadlineLabel, takedownInfoTemplates} from "../model/takedownLabels";
 import {TakedownRequestWorkspace} from "./TakedownRequestWorkspace";
 
 const repository = vi.hoisted(() => ({

@@ -1,6 +1,6 @@
 import {sampleHostAnalytics} from "../shared/api/sampleData";
 import {sampleEventIntakeBridge, sampleMarketingOpsBridge} from "../shared/api/sampleOperationalData";
-import {healthSource, systemSignals, type SystemSignal} from "../features/system/controllers/systemHealth";
+import {healthSource, systemSignals, type SystemSignal} from "../features/system/model/systemHealth";
 import {activityRow, type SystemActivityRow} from "../features/system/controllers/useSystemController";
 import {FeatureStatesScreen} from "../features/system/ui/FeatureStatesScreen";
 import {SystemScreen} from "../features/system/ui/SystemScreen";

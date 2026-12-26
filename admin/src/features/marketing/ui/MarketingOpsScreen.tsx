@@ -12,7 +12,7 @@ import {
 import {useEffect} from "react";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
-import {draftTitle, draftTypeForDraft} from "../controllers/marketingDraftHelpers";
+import {draftTitle, draftTypeForDraft} from "../model/marketingDraftHelpers";
 import {
   marketingEditSizeLimit,
   type MarketingComposerStep,

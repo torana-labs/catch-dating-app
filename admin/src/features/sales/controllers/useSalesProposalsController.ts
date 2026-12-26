@@ -2,7 +2,7 @@ import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useRef} from "react";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {listSalesProposals, reviewSalesProposal, type SalesProposal, type SalesProposalDecision} from "../api/salesProposalsRepository";
-import {salesErrorMessage} from "./salesLabels";
+import {salesErrorMessage} from "../model/salesLabels";
 
 const proposalsKey = ["sales", "proposals"] as const;
 

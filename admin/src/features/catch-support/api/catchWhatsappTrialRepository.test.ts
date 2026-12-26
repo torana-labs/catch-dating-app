@@ -11,7 +11,7 @@ vi.mock("../../../shared/api/firebaseCore", () =>
   ({firebaseApp: f.app, adminAppCheck: {}}));
 vi.mock("../../../shared/api/dataMode", () => ({dataMode: () => "live"}));
 vi.mock("firebase/app-check", () => ({getToken: f.token}));
-vi.mock("./catchWhatsappAvailability", () => ({
+vi.mock("../model/catchWhatsappAvailability", () => ({
   catchWhatsappSupportAvailable: () => f.available,
   refreshCatchWhatsappAvailability: f.refresh,
 }));

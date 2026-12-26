@@ -8,8 +8,8 @@ import siteIcons from "../../src/generated/siteIcons.json" with {type: "json"};
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const out = path.join(root, ".next-legacy");
 await build({root, configFile: false, plugins: [react(), {name: "request-time-organizers", enforce: "pre", resolveId(source, importer) {
-    if (importer && path.resolve(path.dirname(importer), source).replace(/\.ts$/, "") === path.join(root, "src/features/organizers/data")) {
-      return path.join(root, "src/features/organizers/emptyData.ts");
+    if (importer && path.resolve(path.dirname(importer), source).replace(/\.ts$/, "") === path.join(root, "src/features/organizers/model/data")) {
+      return path.join(root, "src/features/organizers/model/emptyData.ts");
     }
   }}], publicDir: false,
   base: "/_legacy/", resolve: {alias: [

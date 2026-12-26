@@ -1,7 +1,7 @@
 import {useState} from "react";
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {EventOfferView} from "../features/eventOffers/EventOfferPage";
-import type {useOfferCheckoutController} from "../features/eventOffers/useOfferCheckoutController";
+import {EventOfferView} from "../features/eventOffers/ui/EventOfferPage";
+import type {useOfferCheckoutController} from "../features/eventOffers/controllers/useOfferCheckoutController";
 import {demoEventId, demoEventName, eventTimesMillis, viewerGuest} from "./fixtures/demoWorld";
 const meta = {title: "Marketing Website/Event invitation"} satisfies Meta;
 export default meta;

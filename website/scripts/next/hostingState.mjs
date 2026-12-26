@@ -32,11 +32,7 @@ export async function readLiveHosting({runCommand = spawnSync, fetchImpl = fetch
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const mode = process.argv[2], current = await readLiveHosting();
-  if (mode === "legacy-guard") {
-    const retired = usesNextRuntime(current.version);
-    fs.appendFileSync(process.env.GITHUB_OUTPUT, `retired=${retired}\n`);
-    console.log(retired ? "Next.js owns live Hosting; static marketing promotion is retired." : "Static marketing Hosting remains the serving runtime.");
-  } else if (mode === "snapshot") {
+  if (mode === "snapshot") {
     fs.writeFileSync("build/next-promote/rollback.json", JSON.stringify(current), {flag: "wx"});
     console.log(`Preserved rollback version ${current.version.name}`);
   } else if (mode === "assert-current") {
@@ -47,5 +43,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     assert.match(process.env.EXPECTED_HOSTING_VERSION ?? "", /^[a-z0-9]+$/u);
     assert.equal(current.version.name, `${site}/versions/${process.env.EXPECTED_HOSTING_VERSION}`);
     fs.writeFileSync("build/next-promote/production-hosting.json", JSON.stringify(current));
-  } else throw new Error("Expected legacy-guard, snapshot, assert-current or verify-next");
+  } else throw new Error("Expected snapshot, assert-current or verify-next");
 }

@@ -1,6 +1,6 @@
 import {CatchButton, CatchEmptyState, CatchField, CatchIndexRow, CatchSection, CatchSheet, CatchStack, CatchText} from "@catch/web-ui";
 import {useState} from "react";
-import type {SalesAccountDetail, SalesDuplicateDecision} from "../api/salesTypes";
+import type {SalesAccountDetail, SalesDuplicateDecision} from "../model/salesTypes";
 import {useSalesHostSearch} from "../controllers/useSalesHostSearch";
 
 export interface SalesHostDuplicateModel {

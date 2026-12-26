@@ -2,12 +2,12 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {CatchPageBody, CatchRoot, CatchStack} from "@catch/web-ui";
 import {expect, userEvent, waitFor, within} from "storybook/test";
 import {publicCheckoutCopy} from "../content/events";
-import {EventBooking} from "../features/events/EventBooking";
-import {EventPageFrame} from "../features/events/EventDetailPage";
-import {buildEventPageView, type EventPageData} from "../features/events/eventPageModel";
-import {GuestEventEntryView} from "../features/events/GuestEventEntry";
+import {EventBooking} from "../features/events/ui/EventBooking";
+import {EventPageFrame} from "../features/events/ui/EventDetailPage";
+import {buildEventPageView, type EventPageData} from "../features/events/model/eventPageModel";
+import {GuestEventEntryView} from "../features/events/ui/GuestEventEntry";
 import {EventBookingFrame} from "../shared/site/EventBookingFrame";
-import {EventBookingCard} from "../features/events/sections/EventPageSections";
+import {EventBookingCard} from "../features/events/ui/sections/EventPageSections";
 import {
   bareEventPage,
   cancelledEventPage,

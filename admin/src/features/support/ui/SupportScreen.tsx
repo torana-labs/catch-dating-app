@@ -24,7 +24,7 @@ import {
   supportReplyHelp,
   supportWaitingLabel,
   supportWaitingTone,
-} from "../controllers/supportLabels";
+} from "../model/supportLabels";
 import type {SupportInboxController} from
   "../controllers/useSupportInboxController";
 import {

@@ -1,4 +1,4 @@
-import type {PublicOrganizerFormPayment} from "../../firebase";
+import type {PublicOrganizerFormPayment} from "../firebase/firebase";
 import {openRazorpayCheckout, type Checkout, type CheckoutCallback} from "./razorpayCheckout";
 
 /** What the guest's browser does next to pay, whatever the provider: the wire shape. */

@@ -15,7 +15,7 @@ import type {SalesDemoPartnerReviewApi} from "../api/salesDemoPartnerReview";
 import type {DemoReviewWording} from "../../../shared/domain/salesDemoReview";
 import {useCallback, useEffect, useState} from "react";
 import {dataMode} from "../../../shared/api/dataMode";
-import {selectChoices} from "../controllers/salesLabels";
+import {selectChoices} from "../model/salesLabels";
 import type {DemoBlueprint, DemoCapabilityReview, DemoDisposition,
   DemoFieldMapping, DemoManagementApi, DemoPreviewCopy} from
   "../api/salesDemoManagement";

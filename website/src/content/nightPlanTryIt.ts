@@ -1,6 +1,6 @@
 import {brand} from "./brand.ts";
 
-// The Room page's plan-a-night tool (features/tryIt/NightPlanTryIt.tsx): its fields,
+// The Room page's plan-a-night tool (features/tryIt/ui/NightPlanTryIt.tsx): its fields,
 // the plan night.plan answers, the practice session createEventRehearsal
 // starts, and saving the plan to the visitor's draft event. The phone step
 // and the shared failures stay in content/tryIt.ts; the band, its form label

@@ -78,7 +78,7 @@ test("feature APIs reject fixtures, snapshots, arbitrary JSON, and other schema 
 test("only the named module may read a list kept once in the repository", (t) => {
   const files = fixture(t);
   const list = files.write("tool/firebase/feature_states.json", "{}\n");
-  const reader = files.write("admin/src/features/system/api/featureStates.ts");
+  const reader = files.write("admin/src/features/system/model/featureStates.ts");
   fs.writeFileSync(reader, importing(importPath(reader, list)));
   assert.deepEqual(scanAdminImportBoundaries(files.root), []);
 

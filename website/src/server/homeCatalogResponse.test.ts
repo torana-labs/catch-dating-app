@@ -2,8 +2,8 @@ import {describe, expect, it, vi} from "vitest";
 // The default reader is server-only; every test passes its own.
 vi.mock("./homeCatalog", () => ({readHomeCatalog: vi.fn()}));
 import {websiteCities} from "../content/markets";
-import {cityPlansFromListings} from "../features/home/cityPlansFromListings";
-import {homeCatalogFromPlans} from "../features/home/homeCatalog";
+import {cityPlansFromListings} from "../features/home/model/cityPlansFromListings";
+import {homeCatalogFromPlans} from "../features/home/model/homeCatalog";
 import {homeCatalogResponse} from "./homeCatalogResponse";
 
 // A catalog with no plans in any city, opened on the given city.

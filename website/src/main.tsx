@@ -3,7 +3,7 @@ import {createRoot} from "react-dom/client";
 import App from "./App";
 import {WebsiteQueryProvider} from "./shared/query/queryClient";
 import "@catch/web-config/styles/catch-web.css";
-import {captureOfferCredential} from "./features/eventOffers/offerCredential";
+import {captureOfferCredential} from "./features/eventOffers/model/offerCredential";
 
 captureOfferCredential(window.location, (path) =>
   window.history.replaceState({...window.history.state, catchOfferPaymentId: null, catchOfferGrantId: null}, "", path),

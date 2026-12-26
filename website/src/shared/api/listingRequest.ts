@@ -50,7 +50,7 @@ export function listingRequestId(random: () => string = () => globalThis.crypto.
 }
 
 async function siteAppCheckToken(): Promise<string | null> {
-  return (await import("../../firebase")).getWebsiteAppCheckToken();
+  return (await import("../firebase/firebase")).getWebsiteAppCheckToken();
 }
 
 export interface ListingRequestSubmissionOptions {

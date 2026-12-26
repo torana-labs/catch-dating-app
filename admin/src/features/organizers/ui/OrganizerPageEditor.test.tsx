@@ -6,7 +6,7 @@ import {
   emptyPublishChecklist,
   formFromOrganizerProfile,
   validateOrganizerPublishingForm,
-} from "../controllers/organizerPublishingHelpers";
+} from "../model/organizerPublishingHelpers";
 import type {OrganizerPageEditorController} from "../controllers/useOrganizerPageEditorController";
 import {organizerPageEditorPanels} from "./OrganizerPageEditor";
 

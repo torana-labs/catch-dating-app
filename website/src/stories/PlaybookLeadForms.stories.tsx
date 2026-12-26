@@ -10,12 +10,12 @@ import {validatedPlaybookPage} from "@content/playbook/playbookContract";
 import {referralSignInCopy} from "@content/referral";
 import {signInCopy} from "@content/account";
 import {marketingCaptures} from "../app/marketingCaptures";
-import {PlaybookPage} from "../features/playbook/PlaybookPage";
-import type {ReferralAccountUser, ReferralOwnedOrganizer} from "../features/referral/referralAccountModel";
-import {provideReferralAccountDeps, type ReferralAccountDeps} from "../features/referral/useReferralAccountController";
+import {PlaybookPage} from "../features/playbook/ui/PlaybookPage";
+import type {ReferralAccountUser, ReferralOwnedOrganizer} from "../features/referral/model/referralAccountModel";
+import {provideReferralAccountDeps, type ReferralAccountDeps} from "../features/referral/controllers/useReferralAccountController";
 import {PageShell} from "../shared/site";
 import {walkthroughBookingCopy} from "@content/walkthroughBooking";
-import {provideWalkthroughDeps, type WalkthroughDeps} from "../features/walkthroughs/walkthroughClientContext";
+import {provideWalkthroughDeps, type WalkthroughDeps} from "../features/walkthroughs/model/walkthroughClientContext";
 import {scriptedWalkthroughClient, walkthroughNoSlots} from "./fixtures/walkthroughBooking";
 
 const meta = {

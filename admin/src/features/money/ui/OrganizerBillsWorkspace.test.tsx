@@ -1,7 +1,7 @@
 import {brand} from "@catch/brand";
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {sampleManageOrganizerBills} from "../api/moneySamples";
+import {sampleManageOrganizerBills} from "../model/moneySamples";
 import {
   organizerMonthBreakdown,
   organizerMoneySummary,

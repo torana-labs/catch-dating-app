@@ -32,7 +32,7 @@ import type {
   SalesPolicySignal,
   SalesResearchStatus,
   SalesTaskKind,
-} from "../api/salesTypes";
+} from "../model/salesTypes";
 import {
   contactReviewLabels,
   decisionInfluences,
@@ -55,7 +55,7 @@ import {
   selectChoices,
   taskKindLabels,
   lifecycleLabels,
-} from "../controllers/salesLabels";
+} from "../model/salesLabels";
 import type {HostTab, SalesHostsController} from "../controllers/useSalesHostsController";
 import {SalesHostCommercialWorkspace, type SalesHostCommercialModel} from "./SalesHostCommercialWorkspace";
 import {SalesHostDetailsWorkspace} from "./SalesHostDetailsWorkspace";

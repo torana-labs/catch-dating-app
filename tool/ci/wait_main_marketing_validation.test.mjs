@@ -94,7 +94,7 @@ test("a run whose jobs a newer merge cancelled is read once the run itself compl
   const result = await waitMainMarketingValidation({...fixture({results, listings: [[run], [cancelledRun]]}),
     maxWaitMs: 50, onWait: message => waits.push(message)});
   assert.equal(waits.length, 1, "it waited for the cancellation instead of failing");
-  // Marketing never ran to completion, so Marketing Website validates this source itself.
+  // Marketing never ran to completion, so this source has no evidence to release on.
   assert.deepEqual([result.validated, result.reason], [false, "source-ci-cancelled-before-evidence"]);
 });
 

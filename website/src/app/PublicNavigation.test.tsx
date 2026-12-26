@@ -2,18 +2,18 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {marketingCaptures} from "./marketingCaptures";
 import {cleanup, render, screen, within} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {HomePage} from "../features/home/HomePage";
-import {ExplorePage} from "../features/home/ExplorePage";
+import {HomePage} from "../features/home/ui/HomePage";
+import {ExplorePage} from "../features/home/ui/ExplorePage";
 import {MemoryRouter} from "react-router";
-import {ClaimPage} from "../features/claims/ClaimPage";
+import {ClaimPage} from "../features/claims/ui/ClaimPage";
 import {mumbaiLiveCatalog} from "../stories/fixtures/homeCatalogs";
-import {emptyClaimRouteState} from "../features/claims/claimRouting";
+import {emptyClaimRouteState} from "../features/claims/model/claimRouting";
 import {guestAppActionLabel} from "../content/site";
 
-vi.mock("../analytics", () => ({trackMarketingEvent: vi.fn(), trackWebsiteLeadFormEvent: vi.fn(), openMarketingConsentPreferences: vi.fn()}));
-vi.mock("../firebaseConfig", () => ({claimFirebaseConfigured: false,
+vi.mock("../shared/analytics/analytics", () => ({trackMarketingEvent: vi.fn(), trackWebsiteLeadFormEvent: vi.fn(), openMarketingConsentPreferences: vi.fn()}));
+vi.mock("../shared/firebase/firebaseConfig", () => ({claimFirebaseConfigured: false,
   publicReviewsFirebaseConfigured: false}));
-vi.mock("../firebase", () => ({watchClaimAuthState: (callback: (user: null) => void) => {
+vi.mock("../shared/firebase/firebase", () => ({watchClaimAuthState: (callback: (user: null) => void) => {
   callback(null); return () => undefined;
 }, requestOrganizerClaim: vi.fn(), signInForClaim: vi.fn(), signOutClaimUser: vi.fn()}));
 afterEach(cleanup);

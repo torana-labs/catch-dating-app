@@ -202,7 +202,7 @@ export async function waitMainMarketingValidation({repository, sourceSha, reques
       assert.ok(cancelled || !terminalFailures.has(run.conclusion), `Canonical same-source CI ended ${run.conclusion}; no validation reuse.`);
       const {allJobs, decision} = await inspect(run, cancelled);
       if (cancelled && !decision) {
-        // Marketing Website then captures and validates this exact source itself.
+        // This source has no evidence of its own, so it is not released.
         return {validated: false, captureProduced: false, jobIds: [], sourceSha, sourceCiWorkflowId: canonical.id,
           sourceCiRunId: run.id, sourceCiRunAttempt: run.run_attempt, sourceCiEvent: run.event,
           authority: "standalone-validation-required", reason: "source-ci-cancelled-before-evidence", node: process.version};

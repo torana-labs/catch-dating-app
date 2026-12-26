@@ -1,5 +1,5 @@
 import {homeStoryReadAt, mumbaiLiveCatalog, puneLaunchingSoonCatalog} from "./homeCatalogs";
-import type {HomeCatalog} from "../../features/home/homeTypes";
+import type {HomeCatalog} from "../../features/home/model/homeTypes";
 import {
   discoveryFormatKeys,
   discoveryFormatSlugs,
@@ -8,7 +8,7 @@ import {
   type DiscoveryFormatPage,
   type DiscoveryOrganizer,
   type DiscoveryPlan,
-} from "../../features/discovery/discoveryTypes";
+} from "../../features/discovery/model/discoveryTypes";
 
 /**
  * Story and test catalogs with the cityPlans document's 30-day and

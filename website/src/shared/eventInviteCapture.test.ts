@@ -88,7 +88,7 @@ describe("ad tags and invitations", () => {
     document.querySelectorAll("script").forEach((script) => script.remove());
     open(address);
     vi.resetModules();
-    const analytics = await import("../analytics");
+    const analytics = await import("./analytics/analytics");
     analytics.setMarketingConsent("accepted");
     analytics.trackPageView("event_detail");
     return {

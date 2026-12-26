@@ -14,7 +14,7 @@ import {
   type CatchTopBarAction,
 } from "@catch/web-ui";
 import {createContext, useContext, useSyncExternalStore, type ReactNode} from "react";
-import {openMarketingConsentPreferences} from "../../analytics";
+import {openMarketingConsentPreferences} from "../analytics/analytics";
 import {
   publicSiteCopy,
   siteFooterCopy,

@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {programmeFixtures} from "./fixtures/programmes";
-import type {ProgramHouseholdRsvpViewCallableResponse as View} from "../firebase";
-import {ProgrammeItineraryView} from "../features/programmes/ProgrammeItineraryPage";
+import type {ProgramHouseholdRsvpViewCallableResponse as View} from "../shared/firebase/firebase";
+import {ProgrammeItineraryView} from "../features/programmes/ui/ProgrammeItineraryPage";
 
 // A non-wedding programme's itinerary link as /host/programmes/ shows it, in
 // iPhone Safari (tool/marketing/capture_manifest.json, programme-itinerary).

@@ -2,8 +2,8 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, within} from "storybook/test";
 import {householdRsvpCopy} from "../content/householdRsvp";
 import {householdRsvpViewFixture} from "./fixtures/householdRsvp";
-import {HouseholdRsvpView} from "../features/householdRsvp/HouseholdRsvpPage";
-import {draftsFromView, travelDraftsFromView, type HouseholdRsvpScreen} from "../features/householdRsvp/householdRsvpModel";
+import {HouseholdRsvpView} from "../features/householdRsvp/ui/HouseholdRsvpPage";
+import {draftsFromView, travelDraftsFromView, type HouseholdRsvpScreen} from "../features/householdRsvp/model/householdRsvpModel";
 
 // The household reply page, each state of the RbProgRsvp board on the white
 // ground at the board's phone width. The fixture is synthetic.

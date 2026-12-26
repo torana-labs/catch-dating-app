@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {EventRuntimeView} from "../features/eventRuntime/EventRuntimePage";
+import {EventRuntimeView} from "../features/eventRuntime/ui/EventRuntimePage";
 import {PageShell} from "../shared/site/PageShell";
 import {eventRuntimePhoneEntry} from "./fixtures/eventRuntimePhoneEntry";
 

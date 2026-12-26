@@ -1,5 +1,5 @@
 import {websiteCities} from "../content/markets";
-import type {HomeCatalog, HomeCatalogReply} from "../features/home/homeTypes";
+import type {HomeCatalog, HomeCatalogReply} from "../features/home/model/homeTypes";
 import {guessCity, reportCityGuessHeaders, type CityGuess} from "./cityGuess";
 import {readHomeCatalog} from "./homeCatalog";
 

@@ -2,7 +2,7 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, render, screen, within} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import type {SalesFunnelReport, SalesOutreachReport} from "../api/salesFunnelRepository";
-import {replyRate} from "../controllers/salesReplyRates";
+import {replyRate} from "../model/salesReplyRates";
 
 const report = vi.hoisted(() => ({current: null as unknown}));
 vi.mock("../api/salesFunnelRepository", () => ({getSalesFunnelReport: async () => report.current}));

@@ -1,9 +1,9 @@
 import {brand} from "@content/brand";
 import {useState} from "react";
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {EventRcsPreferencesCard} from "../features/eventMessaging/EventRcsPreferencesPanel";
+import {EventRcsPreferencesCard} from "../features/eventMessaging/ui/EventRcsPreferencesPanel";
 import {rcsPreferenceFixture, rcsEnabledFixture} from "./fixtures/rcsPreferences";
-import type {RcsPreferenceState} from "../features/eventMessaging/rcsPreferenceModel";
+import type {RcsPreferenceState} from "../features/eventMessaging/model/rcsPreferenceModel";
 import {eventRcsMessagingCopy as copy} from "../content/eventMessaging";
 import {EventBookingFrame} from "../shared/site/EventBookingFrame";
 import {demoEventName} from "./fixtures/demoWorld";

@@ -12,7 +12,6 @@
     ]
   },
   "impactPaths": [
-    ".github/workflows/marketing-website.yml",
     ".github/workflows/admin-website.yml",
     ".github/workflows/host-website.yml",
     "tool/ci/superseded_push_run.mjs",
@@ -24,5 +23,5 @@
     "node --test tool/ci/superseded_push_run.test.mjs"
   ],
   "role": "gate",
-  "runbook": ".github/workflows/marketing-website.yml"
+  "runbook": ".github/workflows/admin-website.yml"
 }

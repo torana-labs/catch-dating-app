@@ -35,7 +35,7 @@ import {dataMode} from "../../../shared/api/dataMode";
 import {functions} from "../../../shared/api/firebaseFunctions";
 import type {AdminOrganizerClaimRequestDetails} from "../../../shared/types/adminTypes";
 import type {CatchReplyCommand, CatchReplyResult} from "../../../shared/contracts/catchWhatsappReplyContracts";
-import {sampleClaimEvidence, sampleEventReviews, sampleInboxItems as sampleItems, sampleInboxJourneys as sampleJourneys, sampleNow} from "./inboxSampleData";
+import {sampleClaimEvidence, sampleEventReviews, sampleInboxItems as sampleItems, sampleInboxJourneys as sampleJourneys, sampleNow} from "../model/inboxSampleData";
 
 export type InboxPage = AdminListInboxItemsCallableResponse;
 export type InboxQuery = AdminListInboxItemsCallablePayload;

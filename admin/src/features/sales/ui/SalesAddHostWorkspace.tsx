@@ -2,7 +2,7 @@ import {brand} from "@catch/brand";
 import {CatchButton, CatchCheckboxInput, CatchField, CatchStack, CatchSheet, CatchText} from "@catch/web-ui";
 import {useState} from "react";
 import {listingFormatLabel, listingFormats, maxListingFormats, type ListingFormat} from "../../../shared/config/listingFormats";
-import {selectChoices} from "../controllers/salesLabels";
+import {selectChoices} from "../model/salesLabels";
 import {useSalesAddHostController} from "../controllers/useSalesAddHostController";
 
 const maxLinks = 10;

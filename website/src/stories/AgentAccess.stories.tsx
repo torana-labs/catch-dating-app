@@ -2,15 +2,15 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, within} from "storybook/test";
 import catalog from "../../../contracts/commands/catalog.json";
 import {agentConnectCopy, connectedAgentsCopy} from "../content/agents";
-import {AgentConnectView} from "../features/agents/AgentConnectPage";
-import type {AgentApproval, AgentConnection, AgentScope, ConnectedOrganizer} from "../features/agents/agentsModel";
-import {ConnectedAgentsView} from "../features/agents/ConnectedAgentsPage";
-import type {AgentAccessController} from "../features/agents/useAgentAccessController";
-import type {AgentActivityController} from "../features/agents/useAgentActivityController";
-import type {AgentApprovalsController} from "../features/agents/useAgentApprovalsController";
-import type {AgentConnectController} from "../features/agents/useAgentConnectController";
-import type {NewOrganizerController} from "../features/agents/useNewOrganizerController";
-import type {ConnectedAgentsController} from "../features/agents/useConnectedAgentsController";
+import {AgentConnectView} from "../features/agents/ui/AgentConnectPage";
+import type {AgentApproval, AgentConnection, AgentScope, ConnectedOrganizer} from "../features/agents/model/agentsModel";
+import {ConnectedAgentsView} from "../features/agents/ui/ConnectedAgentsPage";
+import type {AgentAccessController} from "../features/agents/controllers/useAgentAccessController";
+import type {AgentActivityController} from "../features/agents/controllers/useAgentActivityController";
+import type {AgentApprovalsController} from "../features/agents/controllers/useAgentApprovalsController";
+import type {AgentConnectController} from "../features/agents/controllers/useAgentConnectController";
+import type {NewOrganizerController} from "../features/agents/controllers/useNewOrganizerController";
+import type {ConnectedAgentsController} from "../features/agents/controllers/useConnectedAgentsController";
 
 // The agent consent page (/agents/connect/) and the connected agents
 // (/host/agents/): drawn from the system (no board) and reviewed at the

@@ -17,7 +17,7 @@ import {
   monthLabel,
   billAmount,
   trialLabel,
-} from "../controllers/moneyLabels";
+} from "../model/moneyLabels";
 import {
   organizerSalesMinor,
   useOrganizerBillsController,

@@ -411,7 +411,7 @@
       "waitingOn": "owner",
       "review": "2027-01-15",
       "gates": [],
-      "code": "website/src/features/tryIt/tryItModel.ts"
+      "code": "website/src/features/tryIt/model/tryItModel.ts"
     },
     {
       "id": "try-it-band",
@@ -878,7 +878,7 @@
       "waitingOn": "owner",
       "review": "2027-01-31",
       "gates": [],
-      "code": "website/src/features/eventRuntime/eventRuntimeMotion.ts"
+      "code": "website/src/features/eventRuntime/model/eventRuntimeMotion.ts"
     },
     {
       "id": "organizer-search-appearances",
@@ -890,7 +890,7 @@
       "waitingOn": "engineering",
       "review": "2027-02-28",
       "gates": [],
-      "code": "website/src/features/organizers/analytics.ts"
+      "code": "website/src/features/organizers/model/analytics.ts"
     },
     {
       "id": "guest-import-conflicts",

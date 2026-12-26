@@ -1,13 +1,13 @@
 import {CatchIndexRow, CatchMetaRow, CatchPaneLayout, CatchSection, CatchStack, CatchText, CatchWorkspaceHeader} from "@catch/web-ui";
 import {useState} from "react";
-import {featureStates, type FeatureStateEntry} from "../api/featureStates";
+import {featureStates, type FeatureStateEntry} from "../model/featureStates";
 import {
   featureStateFacts,
   featureStateGroups,
   featureStateSubtitle,
   isReviewDue,
   searchFeatureStates,
-} from "../controllers/featureStateRows";
+} from "../model/featureStateRows";
 
 /** What is on: every feature with a switch or a missing last step, and what each one waits for. */
 export function FeatureStatesScreen({entries = featureStates, onBack, today = new Date().toISOString().slice(0, 10)}: {

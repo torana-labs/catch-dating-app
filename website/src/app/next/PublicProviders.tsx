@@ -3,9 +3,9 @@ import {useEffect, useMemo, useState, type ReactNode} from "react";
 import {Router, createPath, type To} from "react-router";
 import {WebsiteQueryProvider} from "../../shared/query/queryClient";
 import {PendingRequestProvider} from "../../shared/pendingRequest";
-import {publicEventListingsContext} from "../../features/organizers/usePublicEventListingsController";
-import {eventPageContext} from "../../features/events/eventPageContext";
-import {SiteAccountProvider} from "../../features/account/SignInSheet";
+import {publicEventListingsContext} from "../../features/organizers/controllers/usePublicEventListingsController";
+import {eventPageContext} from "../../features/events/model/eventPageContext";
+import {SiteAccountProvider} from "../../features/account/ui/SignInSheet";
 import type {PublicCatalog} from "./publicCatalogTypes";
 import {PUBLIC_PAGE_CACHE_SECONDS} from "./publicPageCache";
 

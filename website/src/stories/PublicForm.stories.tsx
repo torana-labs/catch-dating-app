@@ -2,7 +2,7 @@ import {brand} from "@content/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, within} from "storybook/test";
 import {publicFormsCopy} from "../content/forms";
-import {PublicFormView} from "../features/forms/PublicFormPage";
+import {PublicFormView} from "../features/forms/ui/PublicFormPage";
 import {demoOrganizerName} from "./fixtures/demoWorld";
 
 // The public form, each stage of the RbWebForm board on the white ground at

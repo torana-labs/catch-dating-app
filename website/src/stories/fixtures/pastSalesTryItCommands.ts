@@ -1,4 +1,4 @@
-import type {TryItCaller} from "../../firebase";
+import type {TryItCaller} from "../../shared/firebase/firebase";
 import type {TryItCall, TryItCommandClient, TryItCommandId, TryItMode, TryItProblem, TryItResponse} from "../../shared/api/tryItCommands";
 import {fixtureCaller, fixtureOrganizerId} from "./tryItCommands";
 

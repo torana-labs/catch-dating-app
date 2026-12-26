@@ -21,7 +21,7 @@ export default mergeConfig(
             // live only in the production database. Unit tests read the
             // fictional listing from the story fixtures instead.
             alias: [{
-              find: /^\.\.\/\.\.\/generated\/hostListings\.json$/u,
+              find: /^(?:\.\.\/)+generated\/hostListings\.json$/u,
               replacement: path.join(dirname, "src/stories/fixtures/syntheticHostListings.json"),
             }],
             include: ["src/**/*.test.{ts,tsx}"],

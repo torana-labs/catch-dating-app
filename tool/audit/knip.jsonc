@@ -41,14 +41,12 @@
         "measurement-runtime/catch-acquisition-runtime.js!",
         "public/form-embed-resize.js!",
         "public/organizer-tracking-runtime.js!",
-        // Invoked by the Hosting workflow and registered tooling command.
-        "scripts/verifyHosting404.mjs",
         // Run by the preview workflow from the release source's own checkout.
         "scripts/next/containerSmoke.mjs",
         // Webpack/Vite replacement modules in next.config.mjs/buildPrivateShell.mjs.
         "scripts/next/publicValidators.mjs!",
         "scripts/next/buildPrivateShell.mjs!",
-        "src/features/organizers/emptyData.ts!",
+        "src/features/organizers/model/emptyData.ts!",
         // Included by tsconfig.json to exercise negative compile-time contracts.
         "src/content/interpolate.typecheck.ts"
       ],

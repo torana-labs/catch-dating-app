@@ -2,8 +2,8 @@ import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useMemo, useState} from "react";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {getSalesAccount, listSalesTasks, recordSalesActivity, upsertSalesTask} from "../api/salesRepository";
-import type {SalesTask} from "../api/salesTypes";
-import {nextMonday, taskScope, todayKinds, type TodayKind, type TodayScope} from "./salesLabels";
+import type {SalesTask} from "../model/salesTypes";
+import {nextMonday, taskScope, todayKinds, type TodayKind, type TodayScope} from "../model/salesLabels";
 
 const todayKey = ["sales", "today"] as const;
 

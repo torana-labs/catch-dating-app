@@ -1,4 +1,4 @@
-// Relative with an extension: the postbuild test loads this module in Node.
+// Relative with an extension: Node checks load this module.
 import {inMarket} from "../content/markets/in.ts";
 
 // Compatibility only: retired URLs have no route components or static pages.

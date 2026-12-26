@@ -1,7 +1,7 @@
 import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchStack, CatchIndexRow, CatchSection, CatchText, CatchFilePickerButton} from "@catch/web-ui";
 import {useEffect, useRef, useState} from "react";
 import {dataMode} from "../../../shared/api/dataMode";
-import type {PrivacyApi, PrivacyBlocker} from "../api/salesPrivacyTypes";
+import type {PrivacyApi, PrivacyBlocker} from "../model/salesPrivacyTypes";
 import {useSalesPrivacyController} from
   "../controllers/useSalesPrivacyController";
 

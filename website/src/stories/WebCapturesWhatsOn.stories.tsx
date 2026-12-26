@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useEffect, type ReactNode} from "react";
 import {MemoryRouter} from "react-router";
-import {ExplorePage} from "../features/home/ExplorePage";
+import {ExplorePage} from "../features/home/ui/ExplorePage";
 import {mumbaiLiveCatalog} from "./fixtures/homeCatalogs";
 
 // The city's What's on page as the marketing site's WhatsApp bands show it,

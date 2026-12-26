@@ -4,7 +4,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import "./marketing_capture_package.test.mjs";
 import {fileURLToPath} from "node:url";
 import {matchesGlobPath as matchesGlob} from "../lib/path_glob.mjs";
 import {authorizePromotion, evaluatePromotionAuthorization, evaluatePromotionFreshness} from "./web_hosting_freshness.mjs";
@@ -146,8 +145,8 @@ function recoveryAttemptIsCurrent(candidateAttempt, currentRun, retainedArtifact
   return hasExactArtifact && currentRun.runAttempt === candidateAttempt;
 }
 
-test("admin and marketing callers share one exact build and promotion path", () => {
-  for (const surface of ["admin", "marketing"]) {
+test("the Admin caller uses the one exact build and promotion path", () => {
+  for (const surface of ["admin"]) {
     const source = caller(surface);
     assert.match(source, /uses: \.\/\.github\/workflows\/_web-hosting-build\.yml/u);
     assert.match(source, /uses: \.\/\.github\/workflows\/_web-hosting-promote\.yml/u);
@@ -158,7 +157,7 @@ test("admin and marketing callers share one exact build and promotion path", () 
     assert.match(source, /source_ci_run_id: \$\{\{ needs\.package\.outputs\.source_ci_run_id \}\}/u);
     assert.match(source, /source_sha: \$\{\{ needs\.package\.outputs\.source_sha \}\}/u);
     assert.doesNotMatch(source.slice(source.indexOf("jobs:")),
-      /firebase_with_env\.sh|vite build|web:(?:admin|marketing):build/u);
+      /firebase_with_env\.sh|vite build|web:admin:build/u);
     for (const input of [
       "recovery_artifact_digest",
       "recovery_artifact_id",
@@ -233,20 +232,6 @@ test("caller triggers cover the exact build dependency closure", () => {
   const admin = caller("admin");
   if (pushTrigger("admin") !== null) assert.ok(admin.includes('- "packages/web-config/**"'));
 
-  const marketing = caller("marketing");
-  if (pushTrigger("marketing") !== null) for (const dependency of [
-    "functions/package.json",
-    "functions/package-lock.json",
-    "contracts/**/*.json",
-    "tool/contracts/generate_schema_contracts.mjs",
-    "tool/demo/demo_seed/scenarios/**",
-    "packages/web-config/**",
-    "website/**",
-  ]) {
-    assert.ok(marketing.includes(`- "${dependency}"`),
-      `marketing is missing materialization dependency ${dependency}`);
-  }
-
   const host = caller("host");
   if (pushTrigger("host") !== null) for (const dependency of [
     "firebase/prod/host/**",
@@ -263,7 +248,7 @@ test("caller triggers cover the exact build dependency closure", () => {
 });
 
 test("production Hosting push filters never grant test files deploy authority", () => {
-  for (const surface of ["admin", "host", "marketing"]) {
+  for (const surface of ["admin", "host"]) {
     const source = caller(surface);
     const pushFilter = source.slice(0, source.indexOf("  workflow_dispatch:"));
     assert.doesNotMatch(pushFilter, /^\s+- ".*\.test\.mjs"$/mu,
@@ -272,7 +257,7 @@ test("production Hosting push filters never grant test files deploy authority", 
 });
 
 test("three pushes and manual interference cannot replace a pending promotion", () => {
-  for (const surface of ["admin", "marketing"]) {
+  for (const surface of ["admin"]) {
     const source = caller(surface);
     const header = source.slice(0, source.indexOf("permissions:"));
     assert.doesNotMatch(header, /^concurrency:/mu,
@@ -308,21 +293,19 @@ test("three pushes and manual interference cannot replace a pending promotion", 
     "validation-only dispatch does not enter the promotion queue");
 });
 
-test("main builds the deployable Vite output once while validation-only dispatch remains a no-op", () => {
+test("main builds the deployable Admin output once while validation-only dispatch remains a no-op", () => {
   const validation = workflow("react-surface-validation.yml");
   assert.match(validation, /npx playwright install chromium/u);
   assert.doesNotMatch(validation, /playwright install --with-deps/u);
   assert.match(validation, /skip_deployable_build:[\s\S]*type: boolean[\s\S]*default: false/u);
   assert.match(validation,
-    /inputs\.surface == 'marketing' && !inputs\.skip_deployable_build/u);
+    /if: \$\{\{ inputs\.surface == 'marketing' \}\}\n\s+run: npm run web:marketing:build/u);
   assert.match(validation,
     /inputs\.surface == 'admin' && !inputs\.skip_deployable_build/u);
   assert.match(validation,
-    /inputs\.surface == 'marketing' && inputs\.skip_deployable_build[\s\S]*npm run web:marketing:typecheck/u);
-  assert.match(validation,
     /inputs\.surface == 'admin' && inputs\.skip_deployable_build[\s\S]*npm run web:admin:typecheck/u);
 
-  for (const surface of ["admin", "marketing"]) {
+  for (const surface of ["admin"]) {
     const source = caller(surface);
     assert.match(source,
       /skip_deployable_build: \$\{\{ github\.event_name == 'push' && github\.ref == 'refs\/heads\/main' \}\}/u);
@@ -352,21 +335,12 @@ test("the producing job binds workflow generation, builds production bytes, and 
     /web-hosting-v1-\$\{SURFACE\}-\$\{workflow_id\}-\$\{GITHUB_RUN_NUMBER\}-\$\{GITHUB_RUN_ID\}-\$\{GITHUB_SHA\}-\$\{GITHUB_RUN_ATTEMPT\}/u);
   assert.match(build, /environment: prod-hosting/u);
 
-  const materialize = build.indexOf("Materialize the production organizer projection");
-  const buildJob = build.indexOf("  build:");
-  const marketingEnv = build.indexOf("Validate production marketing environment before build");
-  const listingDownload = build.indexOf("Download and verify only the exact marketing listing inputs");
-  const marketingBuild = build.indexOf("Build the exact production marketing bytes once");
-  assert.ok(materialize >= 0 && materialize < buildJob && buildJob < marketingEnv &&
-    marketingEnv < listingDownload && listingDownload < marketingBuild);
-  assert.match(build,
-    /build:\n\s+name:[\s\S]*needs: marketing_snapshot[\s\S]*!cancelled\(\)[\s\S]*needs\.marketing_snapshot\.result == 'success'/u);
   const adminEnv = build.indexOf("Validate production admin environment before build");
   const adminLive = build.indexOf("Verify production Admin callable dependencies before build");
   const adminBuild = build.indexOf("Build the exact production admin bytes once");
   assert.ok(adminEnv >= 0 && adminEnv < adminLive && adminLive < adminBuild);
-  assert.equal((build.match(/vite build/gu) ?? []).length, 2);
-  assert.doesNotMatch(build, /web:(?:admin|marketing):build|firebase_with_env\.sh|firebase deploy/u);
+  assert.equal((build.match(/vite build/gu) ?? []).length, 1);
+  assert.doesNotMatch(build, /web:admin:build|firebase_with_env\.sh|firebase deploy/u);
 
   const prepare = build.indexOf("package_web_hosting.mjs prepare");
   const manifest = build.indexOf("delivery_core.mjs manifest");
@@ -389,46 +363,10 @@ test("the producing job binds workflow generation, builds production bytes, and 
   assert.match(build, /retention-days: 90/u);
 });
 
-test("build credentials are isolated to a read-only marketing snapshot job", () => {
+test("the build holds no credentials", () => {
   const build = workflow("_web-hosting-build.yml");
-  const snapshot = build.slice(build.indexOf("  marketing_snapshot:"), build.indexOf("  build:"));
-  const packageBuild = build.slice(build.indexOf("  build:"));
-
-  assert.match(snapshot, /if: \$\{\{ inputs\.surface == 'marketing' \}\}/u);
-  assert.match(snapshot, /actions: read[\s\S]*id-token: write/u);
-  assert.match(snapshot, /id-token: write/u);
-  assert.match(snapshot, /Bind the snapshot to the canonical marketing main push/u);
-  assert.match(snapshot, /\.github\/workflows\/marketing-website\.yml/u);
-  assert.match(snapshot, /test "\$GITHUB_EVENT_NAME" = "push"/u);
-  assert.match(snapshot, /test "\$GITHUB_REF" = "refs\/heads\/main"/u);
-  assert.match(snapshot, /GCP_WEB_HOSTING_READONLY_WORKLOAD_IDENTITY_PROVIDER/u);
-  assert.match(snapshot, /GCP_WEB_HOSTING_READONLY_SERVICE_ACCOUNT_EMAIL/u);
-  assert.match(snapshot, /npm --prefix functions ci --omit=dev --ignore-scripts/u);
-  assert.match(snapshot, /materialize:organizer-listings:deploy/u);
-  const materialize = snapshot.indexOf("Materialize the production organizer projection");
-  const removeCredentials = snapshot.indexOf(
-    "Remove read-only credentials before artifact handling",
-  );
-  const upload = snapshot.indexOf("Upload only the exact marketing listing inputs");
-  assert.ok(materialize >= 0 && materialize < removeCredentials &&
-    removeCredentials < upload);
-  assert.match(snapshot, /rm -f -- "\$credential_file"[\s\S]*test ! -e "\$credential_file"/u);
-  assert.match(snapshot,
-    /Upload only the exact marketing listing inputs[\s\S]*ACTIONS_ID_TOKEN_REQUEST_TOKEN: ""[\s\S]*GOOGLE_GHA_CREDS_PATH: ""/u);
-  assert.match(snapshot,
-    /find build\/marketing-listing-inputs -type f[\s\S]*= "2"/u);
-
-  assert.match(packageBuild, /permissions:\n\s+actions: read\n\s+contents: read/u);
-  assert.doesNotMatch(packageBuild,
-    /id-token: write|google-github-actions\/auth|materialize:organizer-listings:deploy|npm --prefix functions ci/u);
-  assert.match(packageBuild, /actions\/artifacts\/\$SNAPSHOT_ARTIFACT_ID\/zip/u);
-  assert.match(packageBuild,
-    /expected_name="marketing-listing-inputs-\$\{GITHUB_RUN_ID\}-\$\{GITHUB_RUN_ATTEMPT\}"/u);
-  assert.match(packageBuild,
-    /\.name == \$name[\s\S]*\.digest == \$digest[\s\S]*\.workflow_run\.head_sha == \$source_sha/u);
-  assert.match(packageBuild,
-    /sha256:\$\(sha256sum build\/marketing-listing-inputs\.zip/u);
-  assert.match(packageBuild, /npm --workspace catch-marketing run check:organizer-listings/u);
+  assert.match(build, /permissions:\n\s+actions: read\n\s+contents: read/u);
+  assert.doesNotMatch(build, /id-token: write|google-github-actions\/auth/u);
 });
 
 test("promotion downloads only the immutable artifact id and verifies bytes before credentials", () => {
@@ -464,7 +402,7 @@ test("promotion downloads only the immutable artifact id and verifies bytes befo
     /working-directory: build\/web-delivery\/package[\s\S]*"\$GITHUB_WORKSPACE\/tool\/firebase_with_env\.sh" prod deploy[\s\S]*--config firebase\.json/u);
   assert.match(promote, /--only "hosting:\$\{SURFACE\}"/u);
   assert.doesNotMatch(promote,
-    /npm ci|npm --prefix functions ci|vite build|web:(?:admin|marketing):build|materialize:organizer/u);
+    /npm ci|npm --prefix functions ci|vite build|web:admin:build|materialize:organizer/u);
 });
 
 test("recovery is exact, reasoned, terminal-only, and separate from validation dispatch", () => {
@@ -481,7 +419,7 @@ test("recovery is exact, reasoned, terminal-only, and separate from validation d
   }
   assert.doesNotMatch(helper, /terminal = .*"(?:success|neutral|skipped)"/u);
 
-  for (const surface of ["admin", "marketing"]) {
+  for (const surface of ["admin"]) {
     const source = caller(surface);
     const recovery = source.slice(source.indexOf("  recover:"));
     assert.match(recovery, /recovery: true/u);
@@ -713,7 +651,7 @@ test("only a newer push of the same surface supersedes a promotion, and recovery
   const {expected, snapshot} = initialNewer(initialEvidence());
   const api = (endpoint) => structuredClone(endpoint.includes("/attempts/") ? snapshot.attempt :
     endpoint.endsWith("/runs/101") ? snapshot.current :
-    endpoint.includes("marketing-website.yml") ? snapshot.canonical :
+    endpoint.includes("admin-website.yml") ? snapshot.canonical :
     endpoint.includes("/workflows/55/runs?") ? snapshot.latest :
     endpoint.includes("/artifacts/901") ? snapshot.artifact :
     endpoint.includes("/runs/101/artifacts?") ? snapshot.pages : snapshot.repository);
@@ -767,22 +705,6 @@ test("the packaged Firebase target cannot run lifecycle hooks with deploy creden
   assert.ok(finalVerify >= 0 && finalVerify < auth && auth < deploy);
 });
 
-test("marketing production postconditions run only after exact promotion", () => {
-  const promote = workflow("_web-hosting-promote.yml");
-  const deploy = promote.indexOf("Deploy only the verified production Hosting target without rebuilding");
-  const removeCredentials = promote.indexOf("Remove deploy credentials before postconditions");
-  const unknown404 = promote.indexOf("Verify marketing production unknown paths return HTTP 404");
-  const routeProbe = promote.indexOf("Verify launch-critical marketing production routes");
-  assert.ok(deploy >= 0 && deploy < removeCredentials &&
-    removeCredentials < unknown404 && unknown404 < routeProbe);
-  assert.match(promote,
-    /verifyHosting404\.mjs "\$\(node -p 'require\("\.\/packages\/brand\/brand\.json"\)\.web\.origin'\)"/u);
-  assert.match(promote,
-    /probeProduction\.mjs --base-url "\$\(node -p 'require\("\.\/packages\/brand\/brand\.json"\)\.web\.origin'\)" --json/u);
-  assert.match(promote,
-    /if: \$\{\{ inputs\.surface == 'marketing' && steps\.legacy-runtime\.outputs\.retired != 'true' && /u);
-});
-
 test("admin production postcondition runs only after exact promotion", () => {
   const promote = workflow("_web-hosting-promote.yml");
   const removeCredentials = promote.indexOf("Remove deploy credentials before postconditions");
@@ -793,15 +715,15 @@ test("admin production postcondition runs only after exact promotion", () => {
 
 function initialEvidence() {
   const sha = "a".repeat(40);
-  const expected = {surface: "marketing", repository: "owner/repo", runId: "101",
+  const expected = {surface: "admin", repository: "owner/repo", runId: "101",
     runAttempt: 2, sourceSha: sha, recovery: false, artifactId: 901,
     artifactDigest: `sha256:${"b".repeat(64)}`};
-  const run = {id: 101, run_attempt: 2, head_sha: sha, name: "Marketing Website",
-    path: ".github/workflows/marketing-website.yml@main", event: "push", head_branch: "main",
+  const run = {id: 101, run_attempt: 2, head_sha: sha, name: "Admin Website",
+    path: ".github/workflows/admin-website.yml@main", event: "push", head_branch: "main",
     head_repository: {full_name: "owner/repo"}, workflow_id: 55, run_number: 73,
     status: "completed", conclusion: "failure"};
   const artifact = {id: 901, expired: false,
-    name: `web-hosting-v1-marketing-55-73-101-${sha}-2`, digest: expected.artifactDigest,
+    name: `web-hosting-v1-admin-55-73-101-${sha}-2`, digest: expected.artifactDigest,
     workflow_run: {id: 101, repository_id: 12, head_repository_id: 12,
       head_branch: "main", head_sha: sha}};
   return {expected, snapshot: {attempt: {...run}, current: {...run},
@@ -855,7 +777,7 @@ test("initial authorization rereads the entire snapshot exactly once without mix
       if (mode === "unavailable") throw Error("TOKEN SECRET response body");
       let value = endpoint.includes("/attempts/") ? snapshot.attempt :
         endpoint.endsWith("/runs/101") ? snapshot.current :
-        endpoint.includes("marketing-website.yml") ? snapshot.canonical :
+        endpoint.includes("admin-website.yml") ? snapshot.canonical :
         endpoint.includes("/workflows/55/runs?") ? snapshot.latest :
         endpoint.includes("/artifacts/901") ? snapshot.artifact :
         endpoint.includes("/runs/101/artifacts?") ? snapshot.pages : snapshot.repository;
@@ -914,7 +836,7 @@ const s = JSON.parse(fs.readFileSync(process.env.GATE_FIXTURE, "utf8"));
 const endpoint = args.at(-1);
 let value = endpoint.includes("/attempts/") ? s.attempt :
   endpoint.endsWith("/runs/101") ? s.current :
-  endpoint.includes("marketing-website.yml") ? s.canonical :
+  endpoint.includes("admin-website.yml") ? s.canonical :
   endpoint.includes("/workflows/55/runs?") ? s.latest :
   endpoint.includes("/artifacts/901") ? s.artifact :
   endpoint.includes("/runs/101/artifacts?") ? s.pages : s.repository;
@@ -980,49 +902,7 @@ test("automatic promotion labels recovery-only diagnostics not applicable while 
   assert.deepEqual(recovery.observations.recoveryTerminalStatus, {expected: "completed", observed: "in_progress"});
 });
 
-function marketingJobCondition(name, {event = "push", cancelled = false,
-  lookup = "success", validated = "true", validation = "skipped", recovery = "",
-  captureBinding = "", captures = "success", packaged = "success", ref = "refs/heads/main", ancestorsSucceeded = true,
-  source = caller("marketing")} = {}) {
-  const job = source.split(`\n  ${name}:\n`)[1]?.split(/\n  [a-z-]+:\n/u)[0];
-  assert.ok(job, `Missing ${name} job`);
-  const expression = job.match(/\n    if: (?:>-\n)?([\s\S]*?)\n    uses:/u)?.[1].trim();
-  assert.ok(expression?.startsWith("${{"), "Expected explicit cancellation-aware condition");
-  const body = expression.slice(3, -2).replaceAll("needs.ci-validation", 'needs["ci-validation"]');
-  // Actions injects success() unless an explicit status function is present.
-  // A deliberately skipped validation ancestor makes that default false even
-  // when the immediate packaging dependency succeeded.
-  if (!/\b(?:always|cancelled|failure|success)\s*\(/u.test(body) && !ancestorsSucceeded) return false;
-  return Function("github", "needs", "inputs", "cancelled", `return (${body});`)(
-    {event_name: event, ref},
-    {"ci-validation": {result: lookup, outputs: {validated, capture_binding: captureBinding}}, validate: {result: validation},
-      captures: {result: captures}, package: {result: packaged}},
-    {recovery_artifact_id: recovery}, () => cancelled);
-}
-
-test("Marketing packaging requires exact-source validation reuse or a successful standalone fallback", () => {
-  assert.equal(marketingJobCondition("package"), true);
-  assert.equal(marketingJobCondition("package", {validated: "false", validation: "success"}), true);
-  for (const lookup of ["failure", "cancelled", "skipped", ""]) {
-    assert.equal(marketingJobCondition("package", {lookup}), false);
-    assert.equal(marketingJobCondition("validate", {lookup, validated: "false"}), false);
-  }
-  for (const validated of ["", "false", "malformed"]) {
-    assert.equal(marketingJobCondition("package", {validated}), false);
-  }
-  for (const validation of ["failure", "cancelled", "skipped", ""]) {
-    assert.equal(marketingJobCondition("package", {validated: "false", validation}), false);
-  }
-  assert.equal(marketingJobCondition("package", {cancelled: true}), false);
-  assert.equal(marketingJobCondition("validate", {validated: "false", cancelled: true}), false);
-  assert.equal(marketingJobCondition("validate"), false, "successful CI must omit duplicate validation");
-  assert.equal(marketingJobCondition("validate", {validated: "false"}), true);
-  assert.equal(marketingJobCondition("validate", {event: "workflow_dispatch", lookup: "skipped"}), true);
-  assert.equal(marketingJobCondition("validate", {event: "workflow_dispatch", lookup: "skipped", recovery: "123"}), false);
-  assert.equal(marketingJobCondition("package", {event: "workflow_dispatch"}), false);
-});
-
-test("Marketing reuse callers retain equivalent source, toolchain, baseline and capture obligations", () => {
+test("CI's website lane keeps equivalent source, toolchain, baseline and capture obligations", () => {
   const ci = workflow("ci.yml");
   const job = ci.split("\n  marketing:\n")[1].split("\n  capture-freshness:")[0];
   assert.match(job, /uses: \.\/\.github\/workflows\/react-surface-validation\.yml/u);
@@ -1034,48 +914,15 @@ test("Marketing reuse callers retain equivalent source, toolchain, baseline and 
     const contract = reusable.split(`      ${input}:\n`)[1].split(/\n      [a-z_]+:/u)[0];
     assert.match(contract, /default: false/u);
   }
-  const lookup = caller("marketing").split("\n  ci-validation:\n")[1].split("\n  validate:")[0];
-  assert.match(lookup, /actions: read/u);
-  assert.doesNotMatch(lookup, /id-token:|secrets: inherit|ref:|environment:/u);
-  assert.match(lookup, /node tool\/ci\/wait_main_marketing_validation\.mjs > marketing-validation\.json/u);
-  assert.match(lookup, /retention-days: 7/u);
-  assert.match(caller("marketing"), /needs: \[ci-validation, captures, validate\]/u);
 });
 
-test("Marketing promotion survives intentionally skipped duplicate validation and fails closed on unsuccessful packaging", () => {
-  const reused = {ancestorsSucceeded: false, validation: "skipped"};
-  assert.equal(marketingJobCondition("promote", reused), true,
-    "successful exact-source packaging must reach promotion after validation reuse");
-  assert.equal(marketingJobCondition("promote", {validation: "success"}), true);
-  for (const packaged of ["failure", "cancelled", "skipped", "", null]) {
-    assert.equal(marketingJobCondition("promote", {...reused, packaged}), false);
-  }
-  assert.equal(marketingJobCondition("promote", {...reused, cancelled: true}), false);
-  assert.equal(marketingJobCondition("promote", {...reused, event: "workflow_dispatch"}), false);
-  assert.equal(marketingJobCondition("promote", {...reused, ref: "refs/heads/feature"}), false);
-  const old = caller("marketing").replace(
-    /(!cancelled\(\) && )(github.event_name == 'push' && github.ref == 'refs\/heads\/main' && needs.package.result == 'success')/u,
-    "$2");
-  assert.notEqual(old, caller("marketing"), "known-bad control must remove the explicit status guard");
-  assert.equal(marketingJobCondition("promote", {...reused, source: old}), false,
-    "the old implicit success guard is a known-bad skipped-ancestor control");
-});
-
-test("standalone Marketing requires captures and recovery never renders", () => {
-  for (const captures of ["failure", "cancelled", "skipped", ""]) {
-    assert.equal(marketingJobCondition("validate", {validated: "false", captures}), false);
-  }
-  assert.equal(marketingJobCondition("captures", {validated: "true"}), false);
-  assert.equal(marketingJobCondition("captures", {validated: "false"}), true);
-  assert.equal(marketingJobCondition("captures", {event: "workflow_dispatch", lookup: "skipped"}), true);
-  assert.equal(marketingJobCondition("captures", {event: "workflow_dispatch", lookup: "skipped", recovery: "123"}), false);
-});
-
-test("standalone React reuses an existing native-only CI bundle without another producer", () => {
-  const reuse = {validated: "false", captures: "skipped", captureBinding: "immutable bundle"};
-  assert.equal(marketingJobCondition("captures", reuse), false);
-  assert.equal(marketingJobCondition("validate", reuse), true);
-  assert.equal(marketingJobCondition("validate", {...reuse, captures: "failure"}), false);
+test("the Marketing Website workflow validates on request and can't release", () => {
+  const source = caller("marketing");
+  assert.match(source, /^on:\n  workflow_dispatch:\n/mu);
+  assert.doesNotMatch(source, /^  (?:push|schedule|pull_request|workflow_call):/mu);
+  assert.doesNotMatch(source, /id-token|environment:|_web-hosting-|secrets/u);
+  assert.match(source, /needs: captures\n\s+uses: \.\/\.github\/workflows\/react-surface-validation\.yml/u);
+  assert.match(source, /update_visual_baselines: \$\{\{ inputs\.update_visual_baselines \}\}/u);
 });
 
 // The packages a package's build reads: its own path dependencies, not its dev ones.
@@ -1121,18 +968,6 @@ test("the Host trigger follows every package its build depends on", () => {
     "packages/catch_ui_lints/lib/plugin.dart", "packages/brand/brand.json", "admin/src/main.tsx", "website/src/page.tsx"]) {
     assert.ok(!triggers(file), `${file} must not release the Host website`);
   }
-});
-
-test("native capture inputs retain the Marketing main publication trigger", () => {
-  const trigger = pushTrigger("marketing");
-  const patterns = [...(trigger ?? "").matchAll(/^      - "([^"\n]+)"$/gmu)].map(match => match[1]);
-  if (trigger !== null) for (const file of ["lib/hosts/programs/screen.dart", "apps/host/lib/main.dart", "test/ui_captures/fixture.dart",
-    "packages/catch_ui/lib/button.dart", "packages/catch_ui/assets/fonts/Archivo-Regular.ttf",
-    "pubspec.lock", "packages/catch_ui/pubspec.yaml", "tool/lib/repo_paths.mjs", "tool/ui_capture/run_captures.mjs"]) {
-    assert.ok(patterns.some(pattern => matchesGlob(file, pattern)), `${file} must publish refreshed website media`);
-  }
-  const recovery = caller("marketing").split("  recover:\n")[1];
-  assert.doesNotMatch(recovery, /capture_binding|marketing-captures|react-surface-validation/u);
 });
 
 function runQueueLookup({runs, jobs, required = "admin / Validate admin website", runsFail = false}) {

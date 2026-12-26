@@ -1,7 +1,7 @@
 import {keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useState} from "react";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
-import {activityLoggedNotice} from "./salesLabels";
+import {activityLoggedNotice} from "../model/salesLabels";
 import {
   addSalesEvidence,
   getSalesAccount,
@@ -32,7 +32,7 @@ import type {
   SalesRecordActivityInput,
   SalesResearchStatus,
   SalesTask,
-} from "../api/salesTypes";
+} from "../model/salesTypes";
 
 export type HostTab = "overview" | "conversations" | "deals" | "notes" | "history";
 

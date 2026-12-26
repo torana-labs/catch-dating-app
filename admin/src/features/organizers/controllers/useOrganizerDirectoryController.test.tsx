@@ -22,7 +22,7 @@ import {
   salesOwnerShortName,
   termsLabel,
   upcomingLabel,
-} from "./organizerRecordLabels";
+} from "../model/organizerRecordLabels";
 
 describe("useOrganizerDirectoryController", () => {
   it("shows real totals and narrows by chips", async () => {

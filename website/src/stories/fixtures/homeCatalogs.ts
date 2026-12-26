@@ -1,7 +1,7 @@
 import {activeMarket} from "@content/markets";
 import type {MarketCity} from "@content/markets/types";
-import {homeCatalogFromPlans} from "../../features/home/homeCatalog";
-import type {HomeCatalog, HomeCityPlans, HomeFormat, HomeOrganizer, HomePlan} from "../../features/home/homeTypes";
+import {homeCatalogFromPlans} from "../../features/home/model/homeCatalog";
+import type {HomeCatalog, HomeCityPlans, HomeFormat, HomeOrganizer, HomePlan} from "../../features/home/model/homeTypes";
 
 /**
  * The WebHomeV2 board's cities as cityPlans read models: Mumbai live with its

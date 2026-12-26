@@ -1,7 +1,7 @@
 import {act, cleanup, renderHook, waitFor} from "@testing-library/react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {createQueryHarness} from "../../../shared/test/queryHarness";
-import type {RoutingPolicy} from "./paymentRoutingForm";
+import type {RoutingPolicy} from "../model/paymentRoutingForm";
 import {usePaymentRoutingController} from "./usePaymentRoutingController";
 
 const repository = vi.hoisted(() => ({

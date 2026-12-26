@@ -4,10 +4,10 @@ import type {ReactNode} from "react";
 import {expect, within} from "storybook/test";
 import {publicCheckoutCopy} from "@content/events";
 import {formatMinorAmount} from "@content/markets/money";
-import {buildEventPageView} from "../features/events/eventPageModel";
-import {GuestEventEntryView} from "../features/events/GuestEventEntry";
-import {PublicPaidRegistrationView} from "../features/events/PublicPaidEventRegistration";
-import {EventBookingCard} from "../features/events/sections/EventPageSections";
+import {buildEventPageView} from "../features/events/model/eventPageModel";
+import {GuestEventEntryView} from "../features/events/ui/GuestEventEntry";
+import {PublicPaidRegistrationView} from "../features/events/ui/PublicPaidEventRegistration";
+import {EventBookingCard} from "../features/events/ui/sections/EventPageSections";
 import {demoEventId} from "./fixtures/demoWorld";
 import {eventPageFixtureNow, fullEventPage} from "./fixtures/eventPages";
 

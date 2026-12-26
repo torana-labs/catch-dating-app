@@ -5,7 +5,7 @@
  * Empty on purpose. A story is published only with the organiser's written
  * consent, real figures with a source and photos the site has the rights to
  * (./README.md). A cards band with the stories source does not render while
- * this list is empty (features/playbook/playbookBindings.ts), and /stories/
+ * this list is empty (features/playbook/model/playbookBindings.ts), and /stories/
  * stays shelved until there are real stories to show
  * (content/playbook/pages/resources/index.ts). Fictional stories for
  * Storybook and tests live in website/src/stories/fixtures/hostStories.ts,

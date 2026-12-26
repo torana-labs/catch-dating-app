@@ -76,7 +76,6 @@
     {"path": "website/node_modules", "scope": "node", "reason": "Marketing npm dependencies"},
     {"path": "functions/node_modules", "scope": "node", "reason": "Functions npm dependencies"},
     {"path": "admin/dist", "scope": "node", "reason": "Admin build output"},
-    {"path": "website/dist", "scope": "node", "reason": "Marketing build output"},
     {"path": "functions/lib", "scope": "node", "reason": "Compiled Functions output"},
     {"path": "widgetbook/.dart_tool", "scope": "flutter", "reason": "Widgetbook Dart package and build cache"},
     {"path": "widgetbook/build", "scope": "flutter", "reason": "Widgetbook build output"},

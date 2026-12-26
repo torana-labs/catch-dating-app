@@ -1,9 +1,9 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, within} from "storybook/test";
 import {eventRuntimeCopy} from "../content/eventRuntime";
-import {EventRehearsalPreview} from "../features/eventRehearsal/EventRehearsalPage";
-import {EventRuntimeView, type EventRuntimeController} from "../features/eventRuntime/EventRuntimePage";
-import type {EventRehearsalGuestBootstrap} from "../firebase";
+import {EventRehearsalPreview} from "../features/eventRehearsal/ui/EventRehearsalPage";
+import {EventRuntimeView, type EventRuntimeController} from "../features/eventRuntime/ui/EventRuntimePage";
+import type {EventRehearsalGuestBootstrap} from "../shared/firebase/firebase";
 import {demoEventId, demoEventName, eventTimesMillis, viewerGuest, world} from "./fixtures/demoWorld";
 
 // The guest's night in the browser (P4.6) at the boards' phone width: the

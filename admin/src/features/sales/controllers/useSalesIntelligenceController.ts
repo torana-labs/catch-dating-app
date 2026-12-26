@@ -4,7 +4,7 @@ import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {salesIntelligenceApi} from "../api/salesIntelligenceRepository";
 import type {ApprovedClause, DraftSourceRequest, FactorAssessment,
   IntelligencePolicy,
-  IntelligenceApi} from "../api/salesIntelligenceTypes";
+  IntelligenceApi} from "../model/salesIntelligenceTypes";
 
 type Pending = {label: string; kind: "generate" | "mutation";
   requestId: string; run: () => Promise<unknown>;

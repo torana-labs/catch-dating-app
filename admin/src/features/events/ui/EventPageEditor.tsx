@@ -20,12 +20,12 @@ import type {
   AdminEventPace,
 } from "../../../shared/types/adminTypes";
 import {selectOptions} from "../../../shared/ui/selectOptions";
-import {eventPriceLabel} from "../controllers/eventRecordLabels";
+import {eventPriceLabel} from "../model/eventRecordLabels";
 import {
   eventActivityKindOptions,
   eventInteractionModelOptions,
   eventPaceOptions,
-} from "../controllers/eventPublishingHelpers";
+} from "../model/eventPublishingHelpers";
 import type {EventPageEditorController} from "../controllers/useEventPageEditorController";
 
 const activityLabels: Record<AdminEventActivityKind, string> = {

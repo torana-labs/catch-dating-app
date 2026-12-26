@@ -17,9 +17,9 @@ import type {
   CommercialPilotInput,
   CommercialQuoteInput,
   CommercialSettlementInput,
-} from "../api/salesCommercialTypes";
-import type {SalesOpportunity} from "../api/salesTypes";
-import {salesErrorMessage} from "./salesLabels";
+} from "../model/salesCommercialTypes";
+import type {SalesOpportunity} from "../model/salesTypes";
+import {salesErrorMessage} from "../model/salesLabels";
 
 type Without<T> = Omit<T, "requestId" | "organizerId" | "opportunityId">;
 export type PilotInput = Without<CommercialPilotInput>;

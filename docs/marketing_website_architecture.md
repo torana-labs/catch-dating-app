@@ -21,9 +21,9 @@ existing content, primitives and layouts; do not introduce a second design
 system. Authored Host/legal pages render without catalog access. Discovery,
 organizer, claim and event pages receive current server-authorized DTOs.
 Production has served this Next render on Cloud Run since 20 October 2026,
-released through the `Website Release` train. The Vite `dist` build is still
-produced and is the rollback target
-([release operations](release_operations.md#website-rollback-to-the-static-vite-build)).
+released through the `Website Release` train. A bad release goes back to the
+previous one
+([release operations](release_operations.md#website-rollback-to-the-previous-release)).
 
 `src/server/publicCatalog.ts` reads only the public page read models
 (`organizerPublicPage`, `eventPublicPage`, `cityPlans`, `organizerDirectory`)
@@ -111,7 +111,7 @@ and integration coverage remain in place.
 layers, parses imports and re-exports with the TypeScript AST, denies browser
 imports of server modules/privileged packages (including `use client` entries), and keeps
 the public projector's external imports explicitly bounded. Run the normal
-marketing build for both the existing Vite artifact and the Next candidate;
+marketing build;
 `test:next-policy` is part of pretypecheck. `test:next-runtime` requires the
 isolated local emulator and packaged server described in `website/README.md`.
 
@@ -158,7 +158,7 @@ links, with a divider before each column. What's on is conditional on
 hides it. A city's pages point it at their own Explore with
 `whatsOnHref`, and pass their new-to-the-city page as `newToCity` (the
 canvas guest bar's "New to Mumbai") when it renders (`cityDiscoveryLinks`
-in `features/discovery/discoveryModel.ts`). For hosts on guest pages stays a
+in `features/discovery/model/discoveryModel.ts`). For hosts on guest pages stays a
 plain link to `/host/`, the canvas's quiet link. Links name only routes in
 `design/website/routes.json`. `/playbooks/` and
 `/tools/no-show-calculator/` and `/tools/event-page-from-link/` are in the
@@ -228,13 +228,13 @@ shells keep their existing composition and authority.
 The redesign's pages (`design/source_packs/website-playbook`) are content,
 not code. Every path from the sitemap board is registered now as a
 `contentFamily` route in `design/website/routes.json`, matching
-`website/src/features/playbook/playbookRoutes.ts`: 40 single pages and 5
+`website/src/features/playbook/model/playbookRoutes.ts`: 40 single pages and 5
 families (`/host/first-event/:plan/`, `/stories/:slug/`, `/compare/:slug/`,
 `/playbooks/:slug/` and `/lp/:campaign/`). The sitemap board's two city
 families are discovery pages instead (below). A route renders only once its
 page is in its section's index; until then it is a clean 404, as is a page
 that uses a section or option no kit component draws yet
-(`features/playbook/playbookBindings.ts`).
+(`features/playbook/model/playbookBindings.ts`).
 
 - **Contract.** `content/playbook/playbookContract.ts` is the one spec for the
   page types, the browser-safe validator and `playbookPage.schema.json`
@@ -280,21 +280,20 @@ that uses a section or option no kit component draws yet
   colour (coral, indigo, yellow, magenta, mint, pink, sky); sky and the soft
   tile tints (`coralSoft` … `skySoft`, tiles only) are canvas-owned tokens
   imported by `tool/design/playbook/import_kit_tokens.mjs`.
-- **Rendering.** `features/playbook/PlaybookPage.tsx` draws the site header in
+- **Rendering.** `features/playbook/ui/PlaybookPage.tsx` draws the site header in
   the page's variant (with its breadcrumbs, its own action and the
   founding-host offer strip while that market's public counter is open), each
   section through its `@catch/web-ui` component (`PlaybookSections.tsx`), and
   the site footer with the page's footnotes. Next renders the copy on the
   server with the page's metadata and FAQPage and BreadcrumbList JSON-LD
-  (`app/next/PlaybookPublicPage.tsx`); the Vite shell resolves the same pages
-  before its router; postbuild writes their static heads.
+  (`app/next/PlaybookPublicPage.tsx`).
 - **Tools, guides and the guest app page.** `/tools/no-show-calculator/` is
-  the `noShowCalculator` custom section (`features/marketing/NoShowCalculator.tsx`):
+  the `noShowCalculator` custom section (`features/marketing/ui/NoShowCalculator.tsx`):
   the host's own places, events a month, ticket price (or a free event's
   cost per head) and no-show rate, with a what-if rate they slide. It states
   no rate, benchmark or result of its own; its fee line is
   `content/pricing.ts`'s. Reports and payouts' numbers band is the
-  `lastEventReport` custom section (`features/marketing/LastEventReport.tsx`),
+  `lastEventReport` custom section (`features/marketing/ui/LastEventReport.tsx`),
   the numbers-only path of its try-it tool (owner, #2062 C7 option c): the
   host's tickets sold, ticket price and how many came, and the fee they say
   their current tool charges (a percentage and/or an amount per ticket),
@@ -310,7 +309,7 @@ that uses a section or option no kit component draws yet
   (`run-club`, `supper-club`, `quiz-night`, `racket-sports`) are `article`
   pages with one pricing line linking `/pricing/` and no typed fee figures.
   `/app/` is the `appLaunchNotice` custom section: the homepage's launch
-  notice (`features/marketing/useAppNoticeController.ts`, joinWaitlist with
+  notice (`features/marketing/controllers/useAppNoticeController.ts`, joinWaitlist with
   `notice: appLaunch`, consent `app-launch-whatsapp-v1`) with a city picker.
   All are indexed (owner, 19 Nov 2026). A page may be on a family route
   (`familyRouteIds` in the validation context); actions still name a family
@@ -391,7 +390,7 @@ App Check token the lead intake requires.
 
 ### How to add a playbook page
 
-1. Find the page's route in `features/playbook/playbookRoutes.ts` and its
+1. Find the page's route in `features/playbook/model/playbookRoutes.ts` and its
    section (`host`, `product`, `resources` or `discovery`). Routes are
    registered already; do not edit routes.json, meta.json, the route checker
    or the shell.
@@ -484,21 +483,12 @@ The website is already split out of the old monolithic shell:
   metadata and the static labels used for generated organizer and event HTML.
   `website/src/app/pageMeta.ts` runtime-validates on client module load;
   `tool/marketing/website_meta_contract.mjs` adds filesystem reading for Node
-  postbuild. Ajv parity tests run valid and invalid fixtures through both the
+  tools. Ajv parity tests run valid and invalid fixtures through both the
   JSON Schema and browser validator. Neither consumer owns a duplicate validator
   or copy of the strings.
-- `website/scripts/postbuild.mjs` emits route-specific static HTML after Vite.
-  Generated organizer routes include semantic profile content, Organization and
-  breadcrumb JSON-LD. Generated event routes include read-only event details,
-  source-aware registration handoff, event-scoped reviews, Event and breadcrumb
-  JSON-LD, canonical/robots metadata, and organizer-derived freshness before
-  React executes. `checkOrganizerBuildOutputs.mjs` fails builds that regress
-  those crawlable outputs.
-- Postbuild emits root `404.html`; the marketing Hosting target intentionally
-  has no catch-all SPA rewrite, so unknown direct URLs reach Firebase's custom
-  404 response with status 404. The route contract declares that status, the
-  route checker compares it with `firebase.json`, and deployment performs a
-  unique-path HTTP probe.
+- An address no page owns answers HTTP 404 from the site itself
+  (`website/proxy.ts`), and every release is probed for one before it goes live
+  (`website/scripts/next/deployedSmoke.mjs`).
 - `design/website/routes.json` records the public route contract, review
   states, and Storybook/manual state coverage.
 - `design/website/components.json` records route and section ownership, CSS
@@ -594,7 +584,7 @@ The website is already split out of the old monolithic shell:
   action from provenance or sign-in state. Published-but-suppressed records and
   review capabilities without a verified canonical target fail closed. The
   strict checker plus
-  `website/src/features/organizers/publicSurfaceBehavior.test.ts` prove every
+  `website/src/features/organizers/ui/publicSurfaceBehavior.test.ts` prove every
   registered website row against production policy and presentation adapters.
 - Home event discovery applies the pure `homeEventEligibility.ts` selector:
   only future Catch events in market-pack live cities are eligible. External
@@ -625,7 +615,7 @@ The website is already split out of the old monolithic shell:
   using shared route-specific mains such as `ClaimFlowMain`. Raw `page-shell`
   wrappers and raw `<main>` tags are
   blocked by `web:react-component-governance`.
-- `website/src/features/host/HostPage.tsx` is the single canonical host route.
+- `website/src/features/host/ui/HostPage.tsx` is the single canonical host route.
   `/host/preview{,/**}` is retired at Firebase Hosting with a permanent redirect
   to `/host/`. `HostPage.tsx` composes the board's bands itself. `/host/apply/` retired
   (12 Nov 2026) with a permanent redirect to `/host/#start`: Catch Host is a
@@ -637,12 +627,12 @@ The website is already split out of the old monolithic shell:
 - The listing-strength heuristic remains available only for internal
   ordering; public organizer cards, directory results, and listing diagnostics
   must not render it as a percentage or quality score.
-- `website/src/features/home/HomePage.tsx` is now a thin home route shell.
+- `website/src/features/home/ui/HomePage.tsx` is now a thin home route shell.
   Visible Home route sections live in
   `website/src/features/home/sections/consumerHomeSections.tsx`, with route and
   section Storybook coverage registered in `design/website/components.json`.
 - The analytics consent banner is `CatchConsentBanner` from `@catch/web-ui`.
-  `website/src/features/marketing/MarketingConsentBanner.tsx` owns consent
+  `website/src/features/marketing/ui/MarketingConsentBanner.tsx` owns consent
   state, copy and analytics choices and passes them to the banner.
 - App-download CTAs and store buttons were retired in CAT-218 (Linear
   CAT-224). `web:react-component-governance` still blocks raw
@@ -663,7 +653,7 @@ The website is already split out of the old monolithic shell:
   rename a section, edit the catalog; both pages map every section to a node,
   so a missing one fails to compile. Each fact has one place on a page, and
   the tests of both surfaces fail when one shows twice.
-- `website/src/features/organizers/HostListingPage.tsx` renders the organizer
+- `website/src/features/organizers/ui/HostListingPage.tsx` renders the organizer
   page, a link-in-bio page rebuilt in CAT-251 from the `organizerPublicPage`
   read model. `organizerPage.ts` turns the read model (or, without one, the
   listing) into an `OrganizerPageRecord`, and `organizerPageView.ts` derives
@@ -687,7 +677,7 @@ The website is already split out of the old monolithic shell:
   `website/src/content/organizerPage.ts`, the one place counsel edits it.
   Claimed and verified organisers show none of it.
 - Organizer and event pages render reviews with one row,
-  `website/src/features/reviews/PublicPageReviewRow.tsx`, including the
+  `website/src/features/reviews/ui/PublicPageReviewRow.tsx`, including the
   organizer's reply. `CatchReviewItem` is the home page's quote card. The old listing review
   shells (`ReviewSignalLane`, `ReviewSignalCard` and the `ListingReview*`
   wrappers) were retired with those pages (CAT-251, CAT-252).
@@ -696,13 +686,13 @@ The website is already split out of the old monolithic shell:
   claim parts in `ClaimParts.tsx` (`ClaimHead`, `ClaimPageCard`, `ClaimSteps`,
   `ClaimGuidance`, `SplitOnly`/`UnsplitOnly`). The demo continuation
   (`?continuation=`) is drawn the same way in `DemoContinuationWorkspace.tsx`.
-- `website/src/features/claims/ClaimPage.tsx` now keeps route shell and
+- `website/src/features/claims/ui/ClaimPage.tsx` now keeps route shell and
   controller selection only. Claim URL parsing lives in
-  `website/src/features/claims/claimRouting.ts` and is injected from the React
+  `website/src/features/claims/model/claimRouting.ts` and is injected from the React
   Router shell in `website/src/app/App.tsx`; the claim controller must not read
   `window.location` or import organizer routing helpers. Claim hero,
   URL-state panels, and form workspace rendering live in
-  `website/src/features/claims/sections/ClaimPageSections.tsx`, with route and
+  `website/src/features/claims/ui/sections/ClaimPageSections.tsx`, with route and
   section Storybook coverage registered in `design/website/components.json`.
 - `website/src/shared/site/**` owns neutral site shell/display primitives:
   the public chrome in `PublicSiteChrome.tsx` and `SectionHeader`.
@@ -801,10 +791,10 @@ framework rewrite. The largest current files are page assembly points:
 
 | File | Current role | Refactor pressure |
 |---|---|---|
-| `website/src/features/home/HomePage.tsx` | Thin home route shell that wires site chrome to `consumerHomeSections` | Keep route assembly here; move future Home section edits into `features/home/sections/` and promote repeated visual parts to `@catch/web-ui`. |
-| `website/src/features/organizers/HostListingPage.tsx` | Thin organiser page shell that wires `useOrganizerPageController` to `HostListingSections`, between the site header and footer (`PublicSiteHeader`, `PublicSiteFooter`) on every organiser page | Keep page sections under `features/organizers/sections/organizerPage/`; new visual parts go into `@catch/web-ui`, not feature code. |
-| `website/src/features/host/HostPage.tsx` | Canonical host assembly with core, supporting, and Playbook section imports | Keep the route file as a table of contents; section bodies stay under `features/host/sections/`. |
-| `website/src/features/claims/ClaimPage.tsx` | Thin claim route shell using injected `ClaimRouteState`, `useClaimFlowController`, and `ClaimPageSections` | Keep route URL parsing in `features/claims/claimRouting.ts` and the React Router shell; keep auth/submission behavior in the controller; keep visible route sections in `features/claims/sections/`. |
+| `website/src/features/home/ui/HomePage.tsx` | Thin home route shell that wires site chrome to `consumerHomeSections` | Keep route assembly here; move future Home section edits into `features/home/sections/` and promote repeated visual parts to `@catch/web-ui`. |
+| `website/src/features/organizers/ui/HostListingPage.tsx` | Thin organiser page shell that wires `useOrganizerPageController` to `HostListingSections`, between the site header and footer (`PublicSiteHeader`, `PublicSiteFooter`) on every organiser page | Keep page sections under `features/organizers/sections/organizerPage/`; new visual parts go into `@catch/web-ui`, not feature code. |
+| `website/src/features/host/ui/HostPage.tsx` | Canonical host assembly with core, supporting, and Playbook section imports | Keep the route file as a table of contents; section bodies stay under `features/host/sections/`. |
+| `website/src/features/claims/ui/ClaimPage.tsx` | Thin claim route shell using injected `ClaimRouteState`, `useClaimFlowController`, and `ClaimPageSections` | Keep route URL parsing in `features/claims/model/claimRouting.ts` and the React Router shell; keep auth/submission behavior in the controller; keep visible route sections in `features/claims/sections/`. |
 
 ## Architecture Rules
 
@@ -823,8 +813,9 @@ framework rewrite. The largest current files are page assembly points:
    Manual-only route states stay in `stateCoverage.manual`; do not mark a route
    `ready` unless it has at least one Storybook-backed state.
 
-   Static metadata is read from `website/src/content/meta.json`; both the
-   client and postbuild readers must pass the same validated contract.
+   Static metadata is read from `website/src/content/meta.json` through its
+   validated contract. `website/src/server/routeContract.test.ts` asks the live
+   site's own code about every page in the register, and about the sitemap.
 
 2. Marketing-authored copy belongs to the content layer.
 
@@ -842,8 +833,8 @@ framework rewrite. The largest current files are page assembly points:
    ```
 
    Templates use `content/interpolate.ts`. Its runtime contract rejects
-   missing, extra, and misspelled tokens and is shared by client metadata and
-   Node postbuild validation. Literal templates infer exact token keys at
+   missing, extra, and misspelled tokens and is shared by the site and
+   the Node checks. Literal templates infer exact token keys at
    compile time; `interpolate.typecheck.ts` proves missing and extra keys fail.
    Copy-bearing template expressions are included in the ownership ratchet.
 
@@ -936,17 +927,14 @@ framework rewrite. The largest current files are page assembly points:
 9. Generated data remains explicit.
 
    `website/src/generated/hostListings.json` is a generated projection. Feature
-   code should read it through `features/organizers/data.ts` and typed selectors,
+   code should read it through `features/organizers/model/data.ts` and typed selectors,
    not directly from pages outside the organizer feature.
 
-10. Metadata and static output stay coupled.
+10. Metadata and the route contract stay coupled.
 
-   Client metadata in `pageMeta.ts`, route resolution in `App`, and postbuild
-   output in `website/scripts/postbuild.mjs` must stay covered by the route
-   contract. Legacy organizer routes must preserve canonical/noindex behavior
-   before and after hydration. Firebase Hosting must route `/claim/**` to the
-   generated `/claim/index.html` shell so direct claim lookup links do not fall
-    through to root metadata.
+   Metadata in `pageMeta.ts` and route resolution in `server/publicRoute.ts` must
+   stay covered by the route contract. Legacy organizer routes must preserve
+   canonical/noindex behavior before and after hydration.
 
     Website analytics payloads are also version-coupled to the copy migration:
     `trackMarketingEvent` appends the immutable `website_copy_v2` content
@@ -988,11 +976,10 @@ Use React Router as the default router for both React apps.
 
 - In `website/`, React Router owns the route shell in `website/src/app/App.tsx`
   and route patterns in `website/src/app/routeRegistry.ts`. It must not replace
-  `design/website/routes.json`, route-contract checks, or postbuild static HTML
-  output; those remain the SEO/deploy source of truth. Organizer-directory
+  `design/website/routes.json`, or the route-contract checks; those remain the SEO/deploy source of truth. Organizer-directory
   search/filter URL state is router-owned through `useSearchParams`, not manual
   `window.history` or `popstate` listeners. Claim lookup URL state is parsed by
-  `features/claims/claimRouting.ts` from React Router location/params and passed
+  `features/claims/model/claimRouting.ts` from React Router location/params and passed
   into `ClaimPage`/`useClaimFlowController` as `ClaimRouteState`; claim
   controllers must not default to global browser location.
 - In `admin/`, React Router should replace `activeNav` as the primary section
@@ -1040,79 +1027,18 @@ the host application, claim proof, and admin intake forms, but the current
 brittleness is routing and async server state. Pick a form library only during a
 specific form refactor, with validation tied back to existing data contracts.
 
-## Target Feature Structure
+## Feature Structure
 
-This is the target shape for new work and the migration map for existing files.
-Do not move everything mechanically in one pass; move sections when the owning
-page is being refactored and can be verified.
+The website and Admin share one layout, and `node tool/run.mjs check
+web:feature-layout` keeps it: a feature's files sit in folders that say what
+they do, and nothing else sits in the feature's own folder.
 
 ```text
-website/src/
-  app/
-    App.tsx
-    routeRegistry.ts
-    pageMeta.ts
-    usePageLifecycle.ts
-  content/
-    README.md
-    legal.ts
-    meta.json
-    meta.schema.json
-    site.ts
-    types.ts
-    markets/
-      types.ts
-      in.ts
-      index.ts
-  features/
-    home/
-      HomePage.tsx
-      homeContent.ts
-      sections/
-    host/
-      HostPage.tsx
-      sections/
-        HostPageSections.tsx
-    organizers/
-      OrganizerSearchPage.tsx
-      HostListingPage.tsx
-      organizerPage.ts
-      organizerPageView.ts
-      useOrganizerDirectoryController.ts
-      useOrganizerPageController.ts
-      sections/
-        OrganizerSearchSections.tsx
-        HostListingSections.tsx
-        organizerPage/
-      routing.ts
-      selectors.ts
-      types.ts
-    claims/
-      ClaimPage.tsx
-      claimModel.ts
-      useClaimFlowController.ts
-      useInstantClaimController.ts
-      sections/
-        ClaimPageSections.tsx
-        InstantClaimSection.tsx
-    reviews/
-      reviewModel.ts
-      useListingReviewsController.ts
-      components/
-    marketing/
-      MarketingConsentBanner.tsx
-      content.ts
-      tracking.ts
-  shared/
-    analytics/
-    firebase/
-    forms/
-    lib/
-    site/
-      PageShell.tsx
-      PublicSiteChrome.tsx
-  generated/
-    hostListings.json
+src/features/<area>/
+  api/          calls to the server
+  controllers/  hooks that hold a flow's state
+  model/        plain data, rules and selectors
+  ui/           pages and components
 ```
 
 ### Import Boundaries
@@ -1173,7 +1099,7 @@ website/src/
    React Router now lives in `website/src/app/App.tsx`, route patterns live in
    `website/src/app/routeRegistry.ts`, and `website/src/App.tsx` is only a
    compatibility re-export. Preserve public output, canonical/noindex behavior,
-   metadata, lazy route chunks, and postbuild HTML before moving deeper URL state
+   metadata, and lazy route chunks before moving deeper URL state
    or adding component-first review.
 
 2. Keep the organiser page a table of contents.
@@ -1364,7 +1290,6 @@ Run:
    npm --workspace catch-marketing run typecheck
    npm --workspace catch-marketing run build:storybook
    npm --workspace catch-marketing run build
-   node website/scripts/checkOrganizerBuildOutputs.mjs
    ```
 
 The next useful proof is applying the same convention to one additional admin
@@ -1384,7 +1309,7 @@ A launched city is open however few plans it has: it shows its honest count
 ("2 plans this week", or "New" before its first plan). A city that has not
 launched shows the launching-soon state.
 
-The header's `CityPicker` (`features/home/sections/CityPicker.tsx`) serves the
+The header's `CityPicker` (`features/home/ui/sections/CityPicker.tsx`) serves the
 homepage, Explore, the city pages and `/cities/`. One country with up to eight
 cities opens a menu under the trigger; more countries open a sheet grouped by
 country, which searches once there are more than eight cities. A country with
@@ -1426,7 +1351,7 @@ distinct set, which location header names arrived and what the guess rested on
 for the Fastly hop.
 
 "Use my location" in the picker calls the browser's Geolocation API only when
-tapped, never on load. `features/home/locateCity.ts` snaps the position to the
+tapped, never on load. `features/home/model/locateCity.ts` snaps the position to the
 nearest listed city in the browser and drops it; coordinates are never stored,
 logged or sent. A city picked or found this way is remembered in
 `localStorage` (`catch_city_choice_v1`, the slug and how it was reached:
@@ -1539,7 +1464,7 @@ timeline with the phone following), the iPad, the applicant board (replayable),
 guests, growth links, layers (a segmented control over what Catch runs), pricing
 (a slider over the 5% fee capped at ₹10,000), the FAQ and the free-trial start
 band, then the short footer. `src/content/hostLanding.ts` owns the
-board's copy; `features/host/HostPage.tsx` composes the bands and
+board's copy; `features/host/ui/HostPage.tsx` composes the bands and
 `useHostLandingController.ts` owns their state. The page has no stylesheet of its
 own. Examples are illustrative and execute no booking, messaging, grouping or
 payment. The start band's store badges begin the free trial in the app.

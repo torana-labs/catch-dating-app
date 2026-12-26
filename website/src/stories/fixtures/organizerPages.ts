@@ -1,5 +1,5 @@
-import type {OrganizerPageEvent, OrganizerPageRecord, OrganizerPageReview} from "../../features/organizers/organizerPage";
-import type {HostListing} from "../../features/organizers/types";
+import type {OrganizerPageEvent, OrganizerPageRecord, OrganizerPageReview} from "../../features/organizers/model/organizerPage";
+import type {HostListing} from "../../features/organizers/model/types";
 import {hostListings} from "./hostListings";
 
 /**

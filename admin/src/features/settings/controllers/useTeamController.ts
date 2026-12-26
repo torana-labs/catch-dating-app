@@ -12,7 +12,7 @@ import {
   loadAdminUserRoles,
   saveAdminUserRoles,
 } from "../api/teamRepository";
-import {jobOf, rolesForJob, type TeamJob} from "./teamJobs";
+import {jobOf, rolesForJob, type TeamJob} from "../model/teamJobs";
 
 export interface TeamController {
   members: AdminRoleAssignmentRow[];

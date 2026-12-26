@@ -51,7 +51,6 @@ function jobBlock(source, job) {
 
 test("each website caller runs the check first and gates its push work on it", () => {
   const callers = {
-    "marketing-website": {first: "ci-validation", gated: ["captures", "validate", "package"]},
     "admin-website": {first: "queue-validation", gated: ["validate", "package"]},
     "host-website": {first: "queue-validation", gated: ["validate", "test"]},
   };

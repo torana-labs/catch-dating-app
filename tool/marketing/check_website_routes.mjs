@@ -15,7 +15,7 @@ import {
   playbookFixedRoutes,
   playbookTopSegment,
   siteRouteHrefs,
-} from "../../website/src/features/playbook/playbookRoutes.ts";
+} from "../../website/src/features/playbook/model/playbookRoutes.ts";
 
 const args = parseArgs(process.argv.slice(2));
 const liveMarketKeys = new Set(
@@ -38,13 +38,10 @@ if (args.selfTest) {
 const routesPath = fromRepo(args.routes ?? "design/website/routes.json");
 const schemaPath = fromRepo("design/website/website.routes.schema.json");
 const pageMetaPath = fromRepo("website/src/app/pageMeta.ts");
-const postbuildPath = fromRepo("website/scripts/postbuild.mjs");
-const routingPath = fromRepo("website/src/features/organizers/routing.ts");
+const routingPath = fromRepo("website/src/features/organizers/model/routing.ts");
 const appPath = fromRepo("website/src/app/App.tsx");
 const routeRegistryPath = fromRepo("website/src/app/routeRegistry.ts");
-const publicRoutePath = fromRepo("website/src/server/publicRoute.ts");
-const discoveryRoutePath = fromRepo("website/src/features/discovery/discoveryRoute.ts");
-const sitemapRoutePath = fromRepo("website/app/sitemap.xml/route.ts");
+const discoveryRoutePath = fromRepo("website/src/features/discovery/model/discoveryRoute.ts");
 const hostListingsPath = fromRepo("website/src/generated/hostListings.json");
 const storiesRoot = fromRepo("website/src/stories");
 
@@ -74,21 +71,17 @@ if (metaContentPath) {
 }
 const hostListings = readJson(hostListingsPath, "generated host listings");
 const pageMetaSource = readText(pageMetaPath);
-const postbuildSource = readText(postbuildPath);
 const routingSource = readText(routingPath);
 const appSource = readText(appPath);
 const routeRegistrySource = readText(routeRegistryPath);
 const appRoutingSource = `${appSource}\n${routeRegistrySource}`;
-const publicRouteSource = readText(publicRoutePath);
 const discoveryRouteSource = readText(discoveryRoutePath);
-const sitemapRouteSource = readText(sitemapRoutePath);
 const routeStoryDeclarations = collectStoryRouteDeclarations(storiesRoot);
 
 validateContractShape(contract);
 validateRedirects(contract.redirects ?? [], hostingConfig);
 validateRoutes(contract.routes ?? [], routeStoryDeclarations);
 validateGeneratedListingFamilies(contract.routes ?? [], hostListings);
-validateMarketingNotFoundHosting(contract.routes ?? [], hostingConfig);
 errors.push(...contentFamilyRouteErrors({
   routes: contract.routes ?? [],
   fixed: playbookFixedRoutes,
@@ -155,9 +148,6 @@ function validateContractShape(value) {
   if (!pageMetaSource.includes("validatedWebsiteMeta(metaContent)")) {
     errors.push("pageMeta.ts must runtime-validate the shared metadata content.");
   }
-  if (!postbuildSource.includes("readWebsiteMeta")) {
-    errors.push("postbuild.mjs must read the validated website metadata content source.");
-  }
 }
 
 function validateRoutes(routes, storyDeclarations) {
@@ -222,7 +212,6 @@ function validateRoute(route, storyDeclarations) {
   }
   const label = route.id ?? "<missing-id>";
   const allowedKinds = new Set(["static", "clientDynamic", "generatedFamily", "contentFamily", "dataFamily"]);
-  const allowedOutputs = new Set(["postbuild", "generated-postbuild", "spa-rewrite", "content-postbuild", "server-render"]);
   const allowedIndexing = new Set([
     "index",
     "noindex-follow",
@@ -242,8 +231,9 @@ function validateRoute(route, storyDeclarations) {
 
   if (!route.id) errors.push("route missing id.");
   if (!allowedKinds.has(route.kind)) errors.push(`${label}: invalid kind ${route.kind}.`);
-  if (!allowedOutputs.has(route.staticOutput)) {
-    errors.push(`${label}: invalid staticOutput ${route.staticOutput}.`);
+  // website/src/server/routeContract.test.ts asks the site's own code whether it is.
+  if (!["public-page", "private-shell"].includes(route.renderedBy)) {
+    errors.push(`${label}: renderedBy must be public-page or private-shell.`);
   }
   if (!allowedIndexing.has(route.indexing)) {
     errors.push(`${label}: invalid indexing ${route.indexing}.`);
@@ -280,38 +270,7 @@ function validateRoute(route, storyDeclarations) {
   }
   validatePageKey(route);
   validateMeta(route);
-  validateStaticOutput(route);
   validateReview(route, storyDeclarations);
-}
-
-function validateMarketingNotFoundHosting(routes, config) {
-  const notFoundRoute = routes.find((route) => route.id === "not_found");
-  if (!notFoundRoute || notFoundRoute.httpStatus !== 404) {
-    errors.push("not_found: route contract must declare httpStatus 404.");
-  }
-  for (const error of marketingNotFoundHostingErrors(config)) {
-    errors.push(`not_found: ${error}`);
-  }
-}
-
-function marketingNotFoundHostingErrors(config) {
-  const findings = [];
-  const targets = Array.isArray(config?.hosting) ? config.hosting : [];
-  const marketing = targets.find((target) => target?.target === "marketing");
-  if (!marketing) {
-    return ["firebase.json must declare the marketing Hosting target."];
-  }
-  if (marketing.public !== "website/dist") {
-    findings.push("marketing Hosting public directory must be website/dist.");
-  }
-  const rewrites = Array.isArray(marketing.rewrites) ? marketing.rewrites : [];
-  const catchAll = rewrites.find((rewrite) => rewrite?.source === "**");
-  if (catchAll) {
-    findings.push(
-      "marketing Hosting must not use a ** rewrite; it bypasses the generated custom 404.html response."
-    );
-  }
-  return findings;
 }
 
 function validatePageKey(route) {
@@ -437,9 +396,7 @@ function validateRedirects(redirects, config) {
 function redirectValidationErrors(redirects, config) {
   const errors = [];
   if (!Array.isArray(redirects)) return errors;
-  const targets = Array.isArray(config?.hosting) ? config.hosting : [];
-  const marketing = targets.find((target) => target?.target === "marketing");
-  const hostingRedirects = Array.isArray(marketing?.redirects) ? marketing.redirects : [];
+  const hostingRedirects = Array.isArray(config?.hosting?.redirects) ? config.hosting.redirects : [];
   const contractBySource = new Map();
 
   for (const redirect of redirects) {
@@ -465,11 +422,6 @@ function redirectValidationErrors(redirects, config) {
     if (redirect.preserveQuery !== true) {
       errors.push(`${label}: redirect must explicitly preserve query parameters.`);
     }
-  }
-
-  if (!marketing) {
-    errors.push("redirects: firebase.json must declare the marketing Hosting target.");
-    return errors;
   }
 
   const hostingBySource = new Map(hostingRedirects.map((redirect) => [redirect.source, redirect]));
@@ -501,7 +453,7 @@ function validateMeta(route) {
       errors.push(`${route.id}: metadata content missing key ${route.metaKey}.`);
       return;
     }
-    if (route.path && route.staticOutput === "postbuild") {
+    if (route.path) {
       if (meta.canonicalPath !== route.path) {
         errors.push(
           `${route.id}: metadata ${route.metaKey} canonicalPath must be ${route.path}.`
@@ -523,106 +475,6 @@ function validateMeta(route) {
   if (route.id === "organizer_listing_legacy" && !pageMetaSource.includes("noindexOverride")) {
     errors.push("organizer_listing_legacy: pageMetaForListing must accept noindexOverride.");
   }
-}
-
-function validateStaticOutput(route) {
-  if (route.staticOutput === "postbuild") {
-    const needle = `writeRoute("${route.path}"`;
-    if (!postbuildSource.includes(needle)) {
-      errors.push(`${route.id}: postbuild.mjs does not emit ${route.path}.`);
-    }
-    if (route.id === "not_found" && !postbuildSource.includes('writeStaticHtml("404.html"')) {
-      errors.push("not_found: postbuild.mjs must emit root 404.html.");
-    }
-  }
-  if (route.staticOutput === "generated-postbuild") {
-    if (route.id === "organizer_listing_canonical" &&
-        !postbuildSource.includes("writeRoute(listing.path")) {
-      errors.push("organizer_listing_canonical: postbuild must emit listing.path.");
-    }
-    if (route.id === "organizer_listing_legacy") {
-      if (!postbuildSource.includes("for (const legacyPath of listing.legacyPaths")) {
-        errors.push("organizer_listing_legacy: postbuild must iterate listing.legacyPaths.");
-      }
-      if (!postbuildSource.includes('robots: "noindex, follow"')) {
-        errors.push("organizer_listing_legacy: postbuild must force noindex, follow.");
-      }
-    }
-    if (route.id === "event_detail_canonical") {
-      if (!postbuildSource.includes("for (const event of publicEvents)")) {
-        errors.push("event_detail_canonical: postbuild must iterate publicEvents.");
-      }
-      if (!postbuildSource.includes("writeRoute(event.path")) {
-        errors.push("event_detail_canonical: postbuild must emit event.path.");
-      }
-      if (!postbuildSource.includes("buildEventStructuredData")) {
-        errors.push("event_detail_canonical: postbuild must emit Event structured data.");
-      }
-    }
-  }
-  if (route.staticOutput === "content-postbuild") {
-    if (!postbuildSource.includes("for (const ref of registeredPlaybookPages())")) {
-      errors.push(`${route.id}: postbuild.mjs must emit every registered playbook page.`);
-    }
-    if (!appRoutingSource.includes("resolvePlaybookPage(location.pathname)")) {
-      errors.push(`${route.id}: App.tsx must resolve playbook pages before its router.`);
-    }
-    if (!pageMetaSource.includes("if (resolvePlaybookPage(pathname)) return \"playbook\";")) {
-      errors.push(`${route.id}: getPageKey must return playbook for a registered playbook page.`);
-    }
-  }
-  if (route.staticOutput === "server-render") {
-    if (route.kind !== "dataFamily") {
-      errors.push(`${route.id}: only dataFamily routes are server-rendered without static output.`);
-    }
-    if (!publicRouteSource.includes("matchDiscoveryRoute(pathname)")) {
-      errors.push(`${route.id}: publicRoute.ts must match discovery pages before the playbook pages.`);
-    }
-    if (route.sitemap === "read-model-controlled" && !sitemapRouteSource.includes("readIndexedDiscoveryPaths")) {
-      errors.push(`${route.id}: sitemap.xml must list the format pages the read model indexes.`);
-    }
-  }
-  if (route.staticOutput === "spa-rewrite") {
-    if (route.sitemap !== "excluded") {
-      errors.push(`${route.id}: SPA rewrite routes must be excluded from sitemap until static output exists.`);
-    }
-    for (const finding of spaRewriteHostingErrors(route, hostingConfig, postbuildSource)) {
-      errors.push(`${route.id}: ${finding}`);
-    }
-  }
-}
-
-function spaRewriteHostingErrors(route, config, generatedRouteSource) {
-  const findings = [];
-  const pathPattern = String(route?.pathPattern ?? "");
-  const routeRoot = pathPattern.replace(/:[^/]+\/$/u, "");
-  if (!routeRoot || routeRoot === pathPattern || !routeRoot.endsWith("/")) {
-    return ["SPA rewrite pathPattern must end with one dynamic segment and a trailing slash."];
-  }
-
-  if (!generatedRouteSource.includes(`writeRoute("${routeRoot}"`)) {
-    findings.push(`postbuild.mjs must emit the ${routeRoot} entrypoint.`);
-  }
-
-  const targets = Array.isArray(config?.hosting) ? config.hosting : [];
-  const marketing = targets.find((target) => target?.target === "marketing");
-  if (!marketing) {
-    findings.push("firebase.json must declare the marketing Hosting target.");
-    return findings;
-  }
-
-  const expectedSource = `${routeRoot}**`;
-  const expectedDestination = `${routeRoot}index.html`;
-  const rewrites = Array.isArray(marketing.rewrites) ? marketing.rewrites : [];
-  const matchingRewrite = rewrites.find((rewrite) => rewrite?.source === expectedSource);
-  if (!matchingRewrite) {
-    findings.push(`firebase.json must rewrite ${expectedSource} to ${expectedDestination}.`);
-  } else if (matchingRewrite.destination !== expectedDestination) {
-    findings.push(
-      `firebase.json rewrite ${expectedSource} must target ${expectedDestination}.`
-    );
-  }
-  return findings;
 }
 
 function validateReview(route, storyDeclarations) {
@@ -771,7 +623,6 @@ function dataFamilyRouteErrors(route) {
   const findings = [];
   if (!route.pathPattern || route.path || route.pathPatterns) findings.push("data route needs exactly one pathPattern.");
   if (!route.metaFactory) findings.push("data route needs a metaFactory.");
-  if (route.staticOutput !== "server-render") findings.push("data routes use staticOutput server-render.");
   if (!["read-model-controlled", "owner-approval"].includes(route.indexing)) {
     findings.push("data routes are indexed as their read model decides (read-model-controlled) or on the owner's approval (owner-approval).");
   }
@@ -781,7 +632,7 @@ function dataFamilyRouteErrors(route) {
 
 /**
  * The redesign's content routes: routes.json and
- * website/src/features/playbook/playbookRoutes.ts list the same routes, each
+ * website/src/features/playbook/model/playbookRoutes.ts list the same routes, each
  * waits for the owner's approval before it is indexed (ad landing pages
  * never are), no path collides with another route, a Hosting redirect or
  * rewrite, and no top-level segment of any route is a market city slug
@@ -815,9 +666,6 @@ function contentFamilyRouteErrors({routes, fixed, families, siteHrefs, citySlugs
     if (route.content?.group !== expected.group) {
       findings.push(`${route.id}: content.group must be ${expected.group}, as playbookRoutes.ts registers it.`);
     }
-    if (route.staticOutput !== "content-postbuild") {
-      findings.push(`${route.id}: contentFamily routes use staticOutput content-postbuild.`);
-    }
     const alwaysNoindex = route.indexing === "noindex-follow";
     if (!["owner-approval", "noindex-follow"].includes(route.indexing)) {
       findings.push(`${route.id}: contentFamily routes are indexed only on the owner's approval (owner-approval) or never (noindex-follow).`);
@@ -835,9 +683,9 @@ function contentFamilyRouteErrors({routes, fixed, families, siteHrefs, citySlugs
           findings.push(`${route.id}: ${routePath} collides with route ${other.id}.`);
         }
       }
-      const marketing = (hosting?.hosting ?? []).find((target) => target?.target === "marketing");
-      for (const entry of [...(marketing?.redirects ?? []), ...(marketing?.rewrites ?? [])]) {
-        if (entry?.source && hostingSourceCovers(entry.source, routePath)) {
+      for (const entry of [...(hosting?.hosting?.redirects ?? []), ...(hosting?.hosting?.rewrites ?? [])]) {
+        // The last rule sends every other path to the site itself.
+        if (entry?.source && entry.source !== "**" && hostingSourceCovers(entry.source, routePath)) {
           findings.push(`${route.id}: ${routePath} is caught by the Hosting ${entry.destination ? "rule" : "function"} for ${entry.source}.`);
         }
       }
@@ -1097,7 +945,7 @@ function printHelp() {
   console.log(`Usage: node tool/marketing/check_website_routes.mjs [--check] [--summary] [--self-test]
 
 Validates design/website/routes.json against the marketing website route,
-metadata, postbuild, generated organizer-listing sources, and route Storybook
+metadata, generated organizer-listing sources, and route Storybook
 coverage declarations.
 `);
 }
@@ -1251,75 +1099,18 @@ export const OrganizerSearch = {
     () => formatContentTemplate("{name} in {market}", {name: "Catch"}),
     /Invalid content template values \(missing: market\)/u
   );
-  assert.deepEqual(
-    marketingNotFoundHostingErrors({
-      hosting: [{target: "marketing", public: "website/dist", rewrites: []}],
-    }),
-    []
-  );
-  assert.match(
-    marketingNotFoundHostingErrors({
-      hosting: [{
-        target: "marketing",
-        public: "website/dist",
-        rewrites: [{source: "**", destination: "/index.html"}],
-      }],
-    }).join("\n"),
-    /must not use a \*\* rewrite/u
-  );
-  const publicFormRoute = {
-    id: "public_form",
-    pathPattern: "/f/:publicFormId/",
-    staticOutput: "spa-rewrite",
-    sitemap: "excluded",
-  };
-  assert.deepEqual(
-    spaRewriteHostingErrors(
-      publicFormRoute,
-      {
-        hosting: [{
-          target: "marketing",
-          rewrites: [{source: "/f/**", destination: "/f/index.html"}],
-        }],
-      },
-      'writeRoute("/f/", metadata);'
-    ),
-    []
-  );
-  assert.match(
-    spaRewriteHostingErrors(
-      publicFormRoute,
-      {hosting: [{target: "marketing", rewrites: []}]},
-      'writeRoute("/f/", metadata);'
-    ).join("\n"),
-    /must rewrite \/f\/\*\* to \/f\/index\.html/u
-  );
-  assert.match(
-    spaRewriteHostingErrors(
-      publicFormRoute,
-      {
-        hosting: [{
-          target: "marketing",
-          rewrites: [{source: "/f/**", destination: "/f/index.html"}],
-        }],
-      },
-      ""
-    ).join("\n"),
-    /must emit the \/f\/ entrypoint/u
-  );
   const redirects = [
     {source: "/host/preview", destination: "/host/", status: 301, preserveQuery: true},
     {source: "/host/preview/**", destination: "/host/", status: 301, preserveQuery: true},
   ];
   const redirectHosting = {
-    hosting: [{
-      target: "marketing",
+    hosting: {
       redirects: redirects.map(({source, destination, status}) => ({
         source,
         destination,
         type: status,
       })),
-    }],
+    },
   };
   assert.deepEqual(redirectValidationErrors(redirects, redirectHosting), []);
   assert.match(
@@ -1331,7 +1122,7 @@ export const OrganizerSearch = {
   );
   assert.match(
     redirectValidationErrors(redirects, {
-      hosting: [{target: "marketing", redirects: redirectHosting.hosting[0].redirects.slice(0, 1)}],
+      hosting: {redirects: redirectHosting.hosting.redirects.slice(0, 1)},
     }).join("\n"),
     /\/host\/preview\/\*\*: missing matching Firebase Hosting redirect/u
   );
@@ -1340,7 +1131,6 @@ export const OrganizerSearch = {
     kind: "contentFamily",
     path: "/host/run-clubs/",
     content: {group: "host", board: "PlaybookRunClubs"},
-    staticOutput: "content-postbuild",
     indexing: "owner-approval",
     sitemap: "owner-approval",
   };
@@ -1350,7 +1140,7 @@ export const OrganizerSearch = {
     families: [],
     siteHrefs: {host: "/host/"},
     citySlugs: ["metro-one", "metro-two"],
-    hosting: {hosting: [{target: "marketing", redirects: [], rewrites: []}]},
+    hosting: {hosting: {redirects: [], rewrites: [{source: "**", run: {serviceId: "site"}}]}},
   };
   assert.deepEqual(contentFamilyRouteErrors(contentInputs), []);
   assert.match(contentFamilyRouteErrors({...contentInputs, fixed: []}).join("\n"), /not registered in playbookRoutes/u);
@@ -1381,7 +1171,7 @@ export const OrganizerSearch = {
   assert.match(
     contentFamilyRouteErrors({
       ...contentInputs,
-      hosting: {hosting: [{target: "marketing", redirects: [{source: "/host/run-clubs/**", destination: "/host/"}]}]},
+      hosting: {hosting: {redirects: [{source: "/host/run-clubs/**", destination: "/host/"}]}},
     }).join("\n"),
     /caught by the Hosting rule/u
   );
@@ -1399,13 +1189,12 @@ export const OrganizerSearch = {
   }), []);
   const dataRoute = {
     id: "city_format", kind: "dataFamily", pathPattern: "/:city/:format/", metaFactory: "cityFormatPageMeta",
-    staticOutput: "server-render", indexing: "read-model-controlled", sitemap: "read-model-controlled",
+    indexing: "read-model-controlled", sitemap: "read-model-controlled",
   };
   assert.deepEqual(dataFamilyRouteErrors(dataRoute), []);
   assert.deepEqual(dataFamilyRouteErrors({...dataRoute, indexing: "owner-approval", sitemap: "owner-approval"}), []);
   assert.match(dataFamilyRouteErrors({...dataRoute, indexing: "index", sitemap: "included"}).join("\n"), /read model decides/u);
   assert.match(dataFamilyRouteErrors({...dataRoute, sitemap: "excluded"}).join("\n"), /follow its indexing/u);
-  assert.match(dataFamilyRouteErrors({...dataRoute, staticOutput: "content-postbuild"}).join("\n"), /server-render/u);
   assert.equal(matchPlaybookRoute("/host/run-clubs")?.contentKey, "host_run_clubs");
   // A catalog city, read from the market pack rather than named here.
   const catalogSlug = inMarket.cities[0].slug;
