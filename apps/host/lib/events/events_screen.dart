@@ -7,6 +7,7 @@ import 'package:catch_host_app/events/events_body.dart';
 import 'package:catch_host_app/events/events_controller.dart';
 import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
+import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -162,7 +163,7 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
                 HostEventsView.drafts => l10n.hostEventsTabDrafts,
                 HostEventsView.past => l10n.hostEventsTabPast,
               },
-              count: ready ? state.countFor(view) : null,
+              count: ready ? state.countFor(view, now) : null,
               body:
                   pending ??
                   HostEventsBody(
@@ -184,6 +185,12 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
                     onOpenProgram: (program) => context.pushNamed(
                       Routes.hostProgramWorkspaceScreen.name,
                       pathParameters: {'programId': program.programId},
+                    ),
+                    onOpenFunction: (entry) => openHostProgramPage(
+                      context,
+                      entry.program.programId,
+                      HostProgramPage.function,
+                      id: entry.function.functionId,
                     ),
                     onNewProgram: () {
                       if (organizer == null) return;

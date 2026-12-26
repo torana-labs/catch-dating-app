@@ -294,23 +294,22 @@ class HostFormatsCourtsBody extends StatelessWidget {
               CatchStack(
                 direction: CatchStackDirection.row,
                 equal: true,
+                // The longest label takes four lines in a narrower tile.
+                minShare: 104,
                 children: [
                   CatchMetricTile.stat(
                     label: l10n.hostFormatsStatNewPartners,
                     value: '${state.newPartners}',
-                    mode: CatchMetricTileMode.plain,
                   ),
                   CatchMetricTile.stat(
                     label: l10n.hostFormatsStatRepeats,
                     value: '${state.repeatPartners}',
-                    mode: CatchMetricTileMode.plain,
                   ),
                   CatchMetricTile.stat(
                     label: l10n.hostFormatsStatCourtTimeApart,
                     value: l10n.hostFormatsMinutesShort(
                       minutes: state.courtTimeApartMinutes,
                     ),
-                    mode: CatchMetricTileMode.plain,
                   ),
                 ],
               ),

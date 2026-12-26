@@ -90,21 +90,19 @@ class HostProgramRoomsBody extends StatelessWidget {
               CatchStack(
                 direction: CatchStackDirection.row,
                 equal: true,
+                minShare: 96,
                 children: [
                   CatchMetricTile.stat(
                     label: l10n.hostProgramRoomsHeld,
                     value: '${state.held}',
-                    mode: CatchMetricTileMode.plain,
                   ),
                   CatchMetricTile.stat(
                     label: l10n.hostProgramRoomsPlacedStat,
                     value: '${state.placed}',
-                    mode: CatchMetricTileMode.plain,
                   ),
                   CatchMetricTile.stat(
                     label: l10n.hostProgramRoomsWaiting,
                     value: '${state.waiting.length}',
-                    mode: CatchMetricTileMode.plain,
                   ),
                 ],
               ),

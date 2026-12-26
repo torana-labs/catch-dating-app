@@ -90,6 +90,11 @@ EventParticipation _asked(String uid) => EventParticipation(
 ProviderContainer _container(List<Override> overrides) =>
     ProviderContainer.test(overrides: overrides);
 
+String _id(HostEventsEntry entry) => switch (entry) {
+  HostEventsEventEntry(:final event) => event.id,
+  HostEventsFunctionEntry(:final function) => function.functionId,
+};
+
 void main() {
   group('hostEventsController', () {
     List<Override> base(
@@ -139,10 +144,10 @@ void main() {
       );
       expect(state.status, HostEventsStatus.ready);
       expect(state.upcoming, comingEvents);
-      expect(state.tonight(eventsNow), tonightEvent);
-      expect(state.programs.single.title, 'Wedding');
+      expect(state.tonight(eventsNow).map(_id), [tonightEvent.id]);
+      expect(state.programs!.single.title, 'Wedding');
       expect(state.historyLoading, isTrue);
-      expect(state.later(eventsNow).single.events.map((e) => e.id), [
+      expect(state.later(eventsNow).single.entries.map(_id), [
         'supper',
         'clay',
       ]);
@@ -250,9 +255,9 @@ void main() {
         ]);
         final provider = hostEventsProgramsProvider(eventsOrganizerId);
         container.listen(provider, (_, _) {});
-        expect(container.read(provider), isEmpty);
+        expect(container.read(provider), isNull, reason: 'not read yet');
         await flushTestEventQueue();
-        final rows = container.read(provider);
+        final rows = container.read(provider)!;
         expect(rows.map((row) => row.programId), ['wedding', 'new']);
         expect(rows.first.functionCount, 4);
         expect(rows.first.guestCount, 120);
@@ -262,7 +267,7 @@ void main() {
       },
     );
 
-    test('a failed read leaves the section out', () async {
+    test('a failed read is not the same as no programs', () async {
       final container = _container([
         organizerProgramRowsStreamProvider(
           eventsOrganizerId,
@@ -271,7 +276,7 @@ void main() {
       final provider = hostEventsProgramsProvider(eventsOrganizerId);
       container.listen(provider, (_, _) {});
       await flushTestEventQueue();
-      expect(container.read(provider), isEmpty);
+      expect(container.read(provider), isNull);
     });
   });
 

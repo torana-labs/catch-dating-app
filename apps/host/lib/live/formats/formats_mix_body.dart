@@ -92,23 +92,21 @@ class HostFormatsMixBody extends StatelessWidget {
         CatchStack(
           direction: CatchStackDirection.row,
           equal: true,
+          minShare: 96,
           children: [
             CatchMetricTile.stat(
               label: l10n.hostFormatsStatSeated,
               value: '${state.seated}',
-              mode: CatchMetricTileMode.plain,
             ),
             CatchMetricTile.stat(
               label: l10n.hostFormatsStatTables,
               value: '$tables',
-              mode: CatchMetricTileMode.plain,
             ),
             CatchMetricTile.stat(
               label: l10n.hostFormatsStatPerTable,
               value: tables == 0
                   ? '0'
                   : (state.seated / tables).toStringAsFixed(1),
-              mode: CatchMetricTileMode.plain,
             ),
           ],
         ),

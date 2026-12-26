@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/programs/planner/program_id_tracker_body.dart';
 import 'package:catch_host_app/programs/planner/program_planner_commands_controller.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
@@ -14,7 +15,6 @@ import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_id_models.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -134,7 +134,7 @@ class _HostProgramIdTrackerScreenState
         ? hotels.single
         : hotels.where((hotel) => hotel.hotelId == _hotelId).firstOrNull;
     return CatchRoot(
-      format: CatchFormat.nightsOut,
+      format: ref.watch(hostProgramFormatProvider(widget.programId)),
       child: CatchScreen.fixed(
         key: const ValueKey<String>('host-programme-id-tracker-screen'),
         body: HostProgramIdTrackerBody(

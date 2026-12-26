@@ -32,8 +32,15 @@ void _registerInputSelectionTests() {
     final valueRect = tester.getRect(find.text('Select city'));
     final chevronRect = tester.getRect(find.byIcon(CatchIcons.expand));
 
-    expect(iconRect.right, lessThan(titleRect.left));
-    expect((titleRect.left - valueRect.left).abs(), lessThanOrEqualTo(1));
+    // The label stands over the box; the icon and the value sit in it.
+    final boxRect = tester.getRect(
+      find.byKey(const ValueKey('catch-field-input-box')),
+    );
+    expect(titleRect.left, boxRect.left);
+    expect(titleRect.bottom, lessThan(boxRect.top));
+    expect(iconRect.left, greaterThan(boxRect.left));
+    expect(iconRect.right, lessThan(valueRect.left));
+    expect(chevronRect.right, lessThan(boxRect.right));
     expect(chevronRect.center.dy, closeTo(valueRect.center.dy, 0.1));
 
     expect(formKey.currentState!.validate(), isFalse);
@@ -48,7 +55,7 @@ void _registerInputSelectionTests() {
     );
 
     expect(label.style?.color, CatchTokens.editorialLight.danger);
-    expect(value.style?.color, CatchTokens.editorialLight.ink3);
+    expect(value.style?.color, CatchTokens.editorialLight.ink2);
     expect(chevron.color, CatchTokens.editorialLight.ink3);
     expect(chevron.size, CatchFieldTokens.disclosureGlyphExtent);
     final rotation = tester.widget<AnimatedRotation>(
@@ -58,7 +65,7 @@ void _registerInputSelectionTests() {
       ),
     );
     expect(rotation.duration, CatchMotion.base);
-    expect(iconTheme.color, CatchTokens.editorialLight.ink2);
+    expect(iconTheme.color, CatchTokens.editorialLight.danger);
 
     await tester.tap(find.byIcon(CatchIcons.expand));
     await pumpFeatureUi(tester);

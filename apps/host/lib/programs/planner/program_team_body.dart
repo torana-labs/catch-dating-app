@@ -82,21 +82,19 @@ class HostProgramTeamBody extends StatelessWidget {
         CatchStack(
           direction: CatchStackDirection.row,
           equal: true,
+          minShare: 96,
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramTeamPeople,
               value: '${members.length}',
-              mode: CatchMetricTileMode.plain,
             ),
             CatchMetricTile.stat(
               label: l10n.hostProgramTeamJoined,
               value: '$active',
-              mode: CatchMetricTileMode.plain,
             ),
             CatchMetricTile.stat(
               label: l10n.hostProgramTeamWaiting,
               value: '$waiting',
-              mode: CatchMetricTileMode.plain,
             ),
           ],
         ),

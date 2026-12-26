@@ -53,21 +53,19 @@ class HostProgramAttendanceBody extends StatelessWidget {
         CatchStack(
           direction: CatchStackDirection.row,
           equal: true,
+          minShare: 96,
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramAttendanceCheckIns,
               value: '$checkIns',
-              mode: CatchMetricTileMode.plain,
             ),
             CatchMetricTile.stat(
               label: l10n.hostProgramAttendanceCame,
               value: l10n.hostProgramPercent(value: cameShare),
-              mode: CatchMetricTileMode.plain,
             ),
             CatchMetricTile.stat(
               label: l10n.hostProgramAttendanceWalkIns,
               value: '$walkIns',
-              mode: CatchMetricTileMode.plain,
             ),
           ],
         ),

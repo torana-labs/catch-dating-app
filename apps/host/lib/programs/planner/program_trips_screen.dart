@@ -13,7 +13,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,7 +56,7 @@ class _HostProgramTripsScreenState
               .nonNulls
               .firstOrNull;
     return CatchRoot(
-      format: CatchFormat.nightsOut,
+      format: programFormat(program),
       child: CatchScreen(
         key: const ValueKey<String>('host-programme-trips-screen'),
         topBar: CatchTopBar(

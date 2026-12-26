@@ -10,7 +10,7 @@ import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart'
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,7 +104,7 @@ class _HostProgramSetupScreenState
       HostProgramSetupKind.vendor => l10n.hostProgramSetupVendorTitle,
     };
     return CatchRoot(
-      format: CatchFormat.nightsOut,
+      format: programFormat(program),
       child: CatchScreen(
         key: ValueKey<String>('host-programme-setup-${widget.kind.name}'),
         topBar: CatchTopBar(

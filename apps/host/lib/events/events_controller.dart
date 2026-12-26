@@ -35,18 +35,17 @@ class HostEventsRequest {
 
 /// The organizer's programs for the Events tab, live from
 /// `organizerProgramViews` with their counts (#2306), archived ones left
-/// out. A failed read leaves the Programs section out rather than failing
-/// Events.
+/// out; null until they are read, so a failed read never says there are none
+/// and never fails Events.
 @riverpod
-List<OrganizerProgramListRow> hostEventsPrograms(Ref ref, String organizerId) {
+List<OrganizerProgramListRow>? hostEventsPrograms(Ref ref, String organizerId) {
   final rows = catchAsyncStateFromAsyncValue(
     ref.watch(organizerProgramRowsStreamProvider(organizerId)),
   ).value;
+  if (rows == null) return null;
   return List<OrganizerProgramListRow>.unmodifiable([
     // The tab lists one page of programs.
-    for (final row in (rows ?? const <OrganizerProgramListRow>[]).take(
-      OrganizerProgramViewsRepository.pageSize,
-    ))
+    for (final row in rows.take(OrganizerProgramViewsRepository.pageSize))
       if (!row.isArchived) row,
   ]);
 }

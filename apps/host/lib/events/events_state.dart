@@ -18,14 +18,52 @@ HostEventsView hostEventsViewFromName(String? name) =>
       orElse: () => HostEventsView.upcoming,
     );
 
-/// The coming events in one month after this week, for a "Later in" group.
+/// One line of the coming list: an event of its own, or a program's function
+/// on its own date.
+@immutable
+sealed class HostEventsEntry {
+  const HostEventsEntry();
+
+  DateTime get startsAt;
+  DateTime get endsAt;
+}
+
+class HostEventsEventEntry extends HostEventsEntry {
+  const HostEventsEventEntry(this.event);
+
+  final Event event;
+
+  @override
+  DateTime get startsAt => event.startTime;
+
+  @override
+  DateTime get endsAt => event.endTime;
+}
+
+class HostEventsFunctionEntry extends HostEventsEntry {
+  const HostEventsFunctionEntry({
+    required this.program,
+    required this.function,
+  });
+
+  final OrganizerProgramListRow program;
+  final OrganizerFunctionDetail function;
+
+  @override
+  DateTime get startsAt => function.startsAt;
+
+  @override
+  DateTime get endsAt => function.endsAt;
+}
+
+/// What is coming in one month after this week, for a "Later in" group.
 @immutable
 class HostEventsMonth {
-  const HostEventsMonth({required this.month, required this.events});
+  const HostEventsMonth({required this.month, required this.entries});
 
   /// The first day of the month.
   final DateTime month;
-  final List<Event> events;
+  final List<HostEventsEntry> entries;
 }
 
 /// Everything the Events tab shows, as plain values.
@@ -36,7 +74,7 @@ class HostEventsState {
     this.upcoming = const <Event>[],
     this.drafts = const <PrivateEventSetupInventoryItem>[],
     this.past = const <Event>[],
-    this.programs = const <OrganizerProgramListRow>[],
+    this.programs,
     this.historyLoading = false,
     this.historyFailed = false,
     this.pastHasMore = false,
@@ -58,9 +96,9 @@ class HostEventsState {
   /// Events that have ended or were cancelled, the latest first.
   final List<Event> past;
 
-  /// The organizer's programs; empty when it has none, and then the tab
-  /// shows no Programs section.
-  final List<OrganizerProgramListRow> programs;
+  /// The organizer's programs, archived ones left out; null until they are
+  /// read, which is not the same as having none.
+  final List<OrganizerProgramListRow>? programs;
 
   /// Drafts and past events are still being read.
   final bool historyLoading;
@@ -78,60 +116,76 @@ class HostEventsState {
   final bool pastLoadMoreFailed;
   final Object? error;
 
-  int countFor(HostEventsView tab) => switch (tab) {
-    HostEventsView.upcoming => upcoming.length,
+  /// How many lines a view lists. A program is not one itself: on Upcoming
+  /// its functions are.
+  int countFor(HostEventsView tab, DateTime now) => switch (tab) {
+    HostEventsView.upcoming => coming(now).length,
     HostEventsView.drafts => drafts.length,
-    HostEventsView.past => past.length,
+    HostEventsView.past => past.length + pastPrograms(now).length,
   };
 
-  /// The event running now or starting later today, if any.
-  Event? tonight(DateTime now) => upcoming
-      .where(
-        (event) =>
-            _sameDay(event.startTime, now) ||
-            (!event.startTime.isAfter(now) && event.endTime.isAfter(now)),
-      )
-      .firstOrNull;
+  /// The programs still to finish, the soonest first.
+  List<OrganizerProgramListRow> currentPrograms(DateTime now) => [
+    for (final program in programs ?? const <OrganizerProgramListRow>[])
+      if (!program.isOver(now)) program,
+  ]..sort((a, b) => _startOf(a).compareTo(_startOf(b)));
 
-  /// Coming events in the seven days after today, tonight left out.
-  List<Event> thisWeek(DateTime now) {
-    final today = _dateOnly(now);
-    final weekEnd = today.add(const Duration(days: 8));
-    final tonightEvent = tonight(now);
-    return List<Event>.unmodifiable(
-      _byStart(upcoming).where(
-        (event) =>
-            event != tonightEvent &&
-            event.startTime.isBefore(weekEnd) &&
-            !_sameDay(event.startTime, now),
-      ),
-    );
+  /// The programs whose last day has passed, the latest first.
+  List<OrganizerProgramListRow> pastPrograms(DateTime now) => [
+    for (final program in programs ?? const <OrganizerProgramListRow>[])
+      if (program.isOver(now)) program,
+  ]..sort((a, b) => _startOf(b).compareTo(_startOf(a)));
+
+  /// Every coming event and every function still to end, the soonest first.
+  List<HostEventsEntry> coming(DateTime now) => [
+    for (final event in upcoming) HostEventsEventEntry(event),
+    for (final program in currentPrograms(now))
+      for (final function in program.functions)
+        if (function.status != ProgramFunctionStatus.cancelled &&
+            function.endsAt.isAfter(now))
+          HostEventsFunctionEntry(program: program, function: function),
+  ]..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+
+  /// Everything running now or starting today.
+  List<HostEventsEntry> tonight(DateTime now) => [
+    for (final entry in coming(now))
+      if (_isTonight(entry, now)) entry,
+  ];
+
+  /// What starts in the seven days after today.
+  List<HostEventsEntry> thisWeek(DateTime now) {
+    final weekEnd = _weekEnd(now);
+    return [
+      for (final entry in coming(now))
+        if (!_isTonight(entry, now) && entry.startsAt.isBefore(weekEnd)) entry,
+    ];
   }
 
-  /// Coming events after this week, grouped by month.
+  /// What starts after this week, grouped by month.
   List<HostEventsMonth> later(DateTime now) {
-    final weekEnd = _dateOnly(now).add(const Duration(days: 8));
-    final groups = <DateTime, List<Event>>{};
-    for (final event in _byStart(upcoming)) {
-      if (event.startTime.isBefore(weekEnd)) continue;
-      final month = DateTime(event.startTime.year, event.startTime.month);
-      (groups[month] ??= <Event>[]).add(event);
+    final weekEnd = _weekEnd(now);
+    final groups = <DateTime, List<HostEventsEntry>>{};
+    for (final entry in coming(now)) {
+      final start = entry.startsAt;
+      if (start.isBefore(weekEnd)) continue;
+      (groups[DateTime(start.year, start.month)] ??= []).add(entry);
     }
-    return List<HostEventsMonth>.unmodifiable([
-      for (final entry in groups.entries)
-        HostEventsMonth(
-          month: entry.key,
-          events: List<Event>.unmodifiable(entry.value),
-        ),
-    ]);
+    return [
+      for (final group in groups.entries)
+        HostEventsMonth(month: group.key, entries: group.value),
+    ];
   }
 
-  static List<Event> _byStart(List<Event> events) =>
-      [...events]..sort((a, b) => a.startTime.compareTo(b.startTime));
-}
+  static bool _isTonight(HostEventsEntry entry, DateTime now) =>
+      _sameDay(entry.startsAt, now) ||
+      (!entry.startsAt.isAfter(now) && entry.endsAt.isAfter(now));
 
-DateTime _dateOnly(DateTime value) =>
-    DateTime(value.year, value.month, value.day);
+  static DateTime _weekEnd(DateTime now) =>
+      DateTime(now.year, now.month, now.day + 8);
+
+  static DateTime _startOf(OrganizerProgramListRow program) =>
+      program.startsAt ?? DateTime(0);
+}
 
 bool _sameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;

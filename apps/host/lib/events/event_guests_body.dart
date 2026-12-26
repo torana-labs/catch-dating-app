@@ -100,28 +100,25 @@ class HostEventGuestsBody extends StatelessWidget {
           CatchStack(
             direction: CatchStackDirection.row,
             equal: true,
+            minShare: 96,
             children: [
               CatchMetricTile.stat(
                 label: l10n.hostEventsGuestsStatBooked,
                 value: '${state.booked}',
-                mode: CatchMetricTileMode.plain,
               ),
               if (placesLeft != null)
                 CatchMetricTile.stat(
                   label: l10n.hostEventsGuestsStatLeft,
                   value: '$placesLeft',
-                  mode: CatchMetricTileMode.plain,
                 ),
               CatchMetricTile.stat(
                 label: l10n.hostEventsGuestsStatWaitlist,
                 value: '${state.listOf(HostEventGuestList.waitlist).length}',
-                mode: CatchMetricTileMode.plain,
               ),
               if (firstTime != null)
                 CatchMetricTile.stat(
                   label: l10n.hostEventsGuestsStatFirstTime,
                   value: '$firstTime',
-                  mode: CatchMetricTileMode.plain,
                 ),
             ],
           ),

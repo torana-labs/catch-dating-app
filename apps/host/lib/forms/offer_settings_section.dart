@@ -39,7 +39,7 @@ class HostOfferSettingsModeSection extends StatelessWidget {
     final choosing = chosen == null || expanded;
     return CatchSection(
       title: l10n.hostOfferPaymentModeHeading,
-      dividers: CatchSectionPlacement.none,
+      dividers: CatchSectionPlacement.spaced,
       action: choosing || !editable
           ? null
           : CatchSectionAction(
