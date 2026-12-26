@@ -12,18 +12,12 @@ const businessRules = JSON.parse(
 
 const MINUTE_MS = 60 * 1000;
 const USER_SCHEDULE_STATUSES = new Set(["signedUp", "waitlisted", "attended"]);
-const LOCK_COLLECTION = "scheduleLocks";
 
 export const EVENT_MAX_DURATION_MINUTES =
   businessRules.eventScheduling.maxDurationMinutes;
-export const EVENT_SCHEDULE_LOCK_SLOT_MINUTES =
-  businessRules.eventScheduling.scheduleLockSlotMinutes;
-
 export function scheduleComplianceIssues({
   events,
   participations = [],
-  scheduleLocks = [],
-  checkLocks = false,
 }) {
   const issues = [];
   const eventWindows = new Map();
@@ -101,14 +95,6 @@ export function scheduleComplianceIssues({
     });
   }
 
-  if (checkLocks) {
-    issues.push(...scheduleLockIssues({
-      eventWindows,
-      scheduledParticipations,
-      scheduleLocks,
-    }));
-  }
-
   return issues;
 }
 
@@ -120,61 +106,6 @@ export function assertScheduleCompliance(params) {
       issues.map((issue) => `- ${issue.code}: ${issue.message}`).join("\n")
     );
   }
-}
-
-export function buildOrganizerScheduleLockDocs({event}) {
-  const window = eventWindow(event);
-  if (window.status === "cancelled") return [];
-  validateEventWindow(window);
-  return scheduleSlots(window).map((slot) => ({
-    path: `${LOCK_COLLECTION}/organizer_${window.organizerId}_${slot}`,
-    data: {
-      ...demoMarkerFor(window.data),
-      ownerType: "organizer",
-      ownerId: window.organizerId,
-      slot,
-      eventId: window.eventId,
-      organizerId: window.organizerId,
-      startTimeMillis: window.startTimeMillis,
-      endTimeMillis: window.endTimeMillis,
-    },
-  }));
-}
-
-export function buildUserEventScheduleLockDocs({event, participation}) {
-  const data = participation.data ?? participation.doc ?? participation;
-  if (!USER_SCHEDULE_STATUSES.has(data.status)) return [];
-  const window = eventWindow(event);
-  if (window.status === "cancelled") return [];
-  validateEventWindow(window);
-  return scheduleSlots(window).map((slot) => ({
-    path: `${LOCK_COLLECTION}/user_${data.uid}_${slot}`,
-    data: {
-      ...demoMarkerFor(data),
-      ownerType: "user",
-      ownerId: data.uid,
-      slot,
-      eventId: window.eventId,
-      organizerId: data.organizerId ?? window.organizerId,
-      uid: data.uid,
-      startTimeMillis: window.startTimeMillis,
-      endTimeMillis: window.endTimeMillis,
-    },
-  }));
-}
-
-export function buildScheduleLockDocs({events, participations}) {
-  const eventById = new Map(events.map((event) => [event.id, event]));
-  const docs = [];
-  for (const event of events) {
-    docs.push(...buildOrganizerScheduleLockDocs({event}));
-  }
-  for (const participation of participations) {
-    const data = participation.data ?? participation.doc ?? participation;
-    const event = eventById.get(data.eventId);
-    if (event) docs.push(...buildUserEventScheduleLockDocs({event, participation}));
-  }
-  return assertUniqueScheduleLockDocs(docs);
 }
 
 export async function assertNoUserEventScheduleConflictInFirestore({
@@ -210,70 +141,6 @@ export async function assertNoUserEventScheduleConflictInFirestore({
       );
     }
   }
-}
-
-function scheduleLockIssues({
-  eventWindows,
-  scheduledParticipations,
-  scheduleLocks,
-}) {
-  const issues = [];
-  const expected = new Map();
-  for (const event of eventWindows.values()) {
-    if (event.status === "cancelled") continue;
-    for (const slot of scheduleSlots(event)) {
-      expected.set(`${LOCK_COLLECTION}/organizer_${event.organizerId}_${slot}`, {
-        ownerType: "organizer",
-        ownerId: event.organizerId,
-        slot,
-        eventId: event.eventId,
-      });
-    }
-  }
-  for (const participation of scheduledParticipations) {
-    for (const slot of scheduleSlots(participation)) {
-      expected.set(`${LOCK_COLLECTION}/user_${participation.uid}_${slot}`, {
-        ownerType: "user",
-        ownerId: participation.uid,
-        slot,
-        eventId: participation.eventId,
-      });
-    }
-  }
-
-  const actual = new Map([
-    ...scheduleLocks.map((doc) => [doc.path, doc]),
-  ]);
-  for (const [pathValue, expectedData] of expected.entries()) {
-    const doc = actual.get(pathValue);
-    if (!doc) {
-      issues.push({
-        code: "missing-schedule-lock",
-        path: pathValue,
-        message: `${pathValue} is missing for events/${expectedData.eventId}.`,
-      });
-      continue;
-    }
-    for (const field of ["ownerType", "ownerId", "slot", "eventId"]) {
-      if (doc.data?.[field] !== expectedData[field]) {
-        issues.push({
-          code: "schedule-lock-field-mismatch",
-          path: pathValue,
-          message: `${field} does not match the expected schedule lock value.`,
-        });
-      }
-    }
-  }
-  for (const pathValue of actual.keys()) {
-    if (!expected.has(pathValue)) {
-      issues.push({
-        code: "stale-schedule-lock",
-        path: pathValue,
-        message: `${pathValue} does not correspond to an active event schedule.`,
-      });
-    }
-  }
-  return issues;
 }
 
 function eventWindow(event) {
@@ -314,15 +181,6 @@ function validateEventWindow(window, issues = null) {
   }
 }
 
-function scheduleSlots({startTimeMillis, endTimeMillis}) {
-  const slotMs = EVENT_SCHEDULE_LOCK_SLOT_MINUTES * MINUTE_MS;
-  const firstSlot = Math.floor(startTimeMillis / slotMs);
-  const lastSlot = Math.floor((endTimeMillis - 1) / slotMs);
-  const slots = [];
-  for (let slot = firstSlot; slot <= lastSlot; slot += 1) slots.push(slot);
-  return slots;
-}
-
 function timestampMillis(value) {
   if (value instanceof Date) return value.getTime();
   if (typeof value === "number") return value;
@@ -361,34 +219,4 @@ function groupBy(values, keyFn) {
     result.get(key).push(value);
   }
   return result;
-}
-
-function demoMarkerFor(data) {
-  const marker = {};
-  for (const key of [
-    "synthetic",
-    "seedPrefix",
-    "scenario",
-    "demoOps",
-    "demoOpsCommand",
-    "demoOpsId",
-  ]) {
-    if (data?.[key] !== undefined) marker[key] = data[key];
-  }
-  return marker;
-}
-
-function assertUniqueScheduleLockDocs(docs) {
-  const byPath = new Map();
-  for (const doc of docs) {
-    const existing = byPath.get(doc.path);
-    if (existing && existing.data.eventId !== doc.data.eventId) {
-      throw new Error(
-        `Schedule lock collision at ${doc.path}: ` +
-        `${existing.data.eventId} conflicts with ${doc.data.eventId}.`
-      );
-    }
-    byPath.set(doc.path, doc);
-  }
-  return [...byPath.values()];
 }

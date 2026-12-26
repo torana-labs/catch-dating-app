@@ -2447,11 +2447,6 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Organizer and guest schedule locks; ownerType names the owner.
-    match /scheduleLocks/{lockId} {
-      allow read, write: if false;
-    }
-
     // ── Swipes helper ─────────────────────────────────────────────────────────
     function optionalSwipeText(data, field, maxSize) {
       return !hasField(data, field)

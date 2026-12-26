@@ -5,6 +5,7 @@ import 'package:catch_events/data/private_event_setup_repository.dart';
 import 'package:catch_events/data/read_models/host_event_setup_default_view_reads.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/create/create_controller.dart';
+import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_draft_controller.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_plan_body.dart';
@@ -100,6 +101,23 @@ void main() {
       ..setStart(22, 0)
       ..setEnd(1, 30);
     expect(state().draft.durationMinutes, 210);
+  });
+
+  test('a longer event keeps its days when its end time changes', () {
+    controller().setStart(10, 0);
+    int? to(int endHour, int current) => createDurationTo(
+      state().draft.copyWith(durationMinutes: current),
+      endHour,
+      0,
+    );
+    const day = Duration.minutesPerDay;
+    expect(to(20, 120), 10 * 60);
+    expect(to(10, 120), day);
+    // Saturday 10 AM to Sunday 5 PM, moved to 7 PM, then to 9 AM.
+    expect(to(19, day + 7 * 60), day + 9 * 60);
+    expect(to(9, day), day - 60);
+    // Never past three days.
+    expect(to(12, 3 * day), 2 * day + 2 * 60);
   });
 
   test('plan steps start where the one before ends', () {

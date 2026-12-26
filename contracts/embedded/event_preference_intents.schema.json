@@ -33,7 +33,7 @@
             "value": {
               "type": "integer",
               "minimum": 15,
-              "maximum": 240
+              "maximum": 4320
             }
           }
         },

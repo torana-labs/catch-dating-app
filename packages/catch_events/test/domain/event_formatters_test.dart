@@ -26,6 +26,18 @@ void main() {
         EventFormatters.timeRange(dateTime, endTime, separator: ' to '),
         '6:30 AM to 7:45 AM',
       );
+      // Past midnight is still the same night; a later day is named.
+      expect(
+        EventFormatters.timeRange(
+          DateTime(2025, 4, 23, 21),
+          DateTime(2025, 4, 24, 1),
+        ),
+        '9:00 PM – 1:00 AM',
+      );
+      expect(
+        EventFormatters.timeRange(dateTime, DateTime(2025, 4, 25, 17)),
+        '6:30 AM – Fri, 25 Apr, 5:00 PM',
+      );
     });
 
     test('formats distances, prices, and durations', () {

@@ -330,7 +330,7 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
         "durationMinutes": {
           "type": "integer",
           "minimum": 15,
-          "maximum": 240
+          "maximum": 4320
         },
         "activity": {
           "type": "string",

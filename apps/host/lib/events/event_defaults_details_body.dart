@@ -1,6 +1,8 @@
 import 'package:catch_events/domain/collection_methods.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
+import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -43,7 +45,22 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
   /// the currency field suggests it until the defaults name their own.
   final String marketCurrency;
 
-  static const durationChoices = <int>[15, 30, 45, 60, 90, 120, 180, 240];
+  static const durationChoices = <int>[
+    15,
+    30,
+    45,
+    60,
+    90,
+    120,
+    180,
+    240,
+    360,
+    480,
+    720,
+    1440,
+    2880,
+    BusinessRules.eventMaxDurationMinutes,
+  ];
   static const validityChoices = <int>[5, 15, 30, 60, 120, 1440, 2880, 10080];
 
   @override
@@ -102,11 +119,11 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
                     'Organizer event default saved by its command.',
                 body: duration == null
                     ? l10n.hostsEventDefaultsChooseEachEvent
-                    : _minutes(l10n, duration),
+                    : EventFormatters.durationMinutes(duration),
                 icon: CatchIcons.time,
                 child: CatchChoiceInput<int>(
                   values: durationChoices,
-                  itemLabelBuilder: (value) => _minutes(l10n, value),
+                  itemLabelBuilder: EventFormatters.durationMinutes,
                   selected: duration == null ? const <int>{} : {duration},
                   mode: CatchChipMode.single,
                   autoClose: true,

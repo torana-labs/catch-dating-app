@@ -1238,7 +1238,7 @@ test("createEventHandler rejects events over the shared max duration", async (
   await assert.rejects(
     () => createEventHandler(request("host-1", payload({
       startTimeMillis: Date.parse("2026-05-02T01:30:00.000Z"),
-      endTimeMillis: Date.parse("2026-05-02T05:31:00.000Z"),
+      endTimeMillis: Date.parse("2026-05-05T01:31:00.000Z"),
     })), h.deps),
     (error) => assertHttpsCode(error, "invalid-argument")
   );

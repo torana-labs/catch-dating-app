@@ -98,8 +98,6 @@ test("publish preserves guests, claims schedule and keeps registration closed",
     assert.equal(event.publicRegistrationRevision, 1);
     assert.ok(event.firstPublishedAt);
     assert.equal(h.store.get("eventAttendees/guest1")!.status, "confirmed");
-    assert.ok(h.store.writes.some((p) =>
-      p.startsWith("scheduleLocks/organizer_")));
     const receipts = [...h.store.rows].filter(([p]) =>
       p.startsWith("eventSetupReceipts/"));
     assert.equal(receipts.length, 1);
@@ -171,14 +169,11 @@ test("republish keeps registration closed and retains payment history",
     const stamp = h.store.get("events/event1")!.firstPublishedAt;
     h.store.put("guestPayments/payment1", {eventId: "event1",
       status: "admitted"});
-    const locks = h.store.writes.filter((p) =>
-      p.startsWith("scheduleLocks/organizer_"));
     await h.run({...h.command, requestId: "unpublish-one",
       expectedSetupRevision: 2, publicationState: "private"});
     assert.equal(h.store.get("events/event1")!.publicRegistrationRevision, 3);
     assert.equal(h.store.get("events/event1")!.publicRegistrationEnabled,
       false);
-    assert.ok(locks.every((path) => h.store.get(path)));
     await h.run({...h.command, requestId: "publish-two",
       expectedSetupRevision: 3});
     assert.equal(h.store.get("events/event1")!.publicRegistrationMode,

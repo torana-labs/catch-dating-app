@@ -2,56 +2,27 @@ import {HttpsError} from "firebase-functions/v2/https";
 import type {
   EventDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import {
-  EVENT_MAX_DURATION_MINUTES,
-  EVENT_SCHEDULE_LOCK_SLOT_MINUTES,
-} from "../shared/businessRules";
+import {EVENT_MAX_DURATION_MINUTES} from "../shared/businessRules";
 
 const MINUTE_MS = 60 * 1000;
-/**
- * One collection holds every schedule slot lock. Ids are prefixed with the
- * owner type (`organizer_{organizerId}_{slot}`, `user_{uid}_{slot}`) so an
- * organizer id and a uid can never claim the same document.
- */
-const LOCK_COLLECTION = "scheduleLocks";
 const USER_SCHEDULE_STATUSES = ["signedUp", "waitlisted", "attended"];
 
-type LockOwner = "organizer" | "user";
-
-interface ScheduleWindow {
+interface EventWindow {
+  eventId: string;
   startTimeMillis: number;
   endTimeMillis: number;
 }
 
-interface ClaimOrganizerScheduleParams extends ScheduleWindow {
+interface OrganizerScheduleParams extends EventWindow {
   organizerId: string;
-  eventId: string;
 }
 
-interface ReplaceOrganizerScheduleParams extends ClaimOrganizerScheduleParams {
-  previousStartTimeMillis: number;
-  previousEndTimeMillis: number;
-}
-
-interface ClaimUserScheduleParams extends ClaimOrganizerScheduleParams {
+interface UserScheduleParams extends EventWindow {
   uid: string;
 }
 
-interface ReleaseUserScheduleParams extends ScheduleWindow {
-  uid: string;
-  eventId: string;
-}
-
-interface ScheduleLockDocument {
-  ownerType: LockOwner;
-  ownerId: string;
-  slot: number;
-  eventId: string;
-  organizerId?: string;
-  uid?: string;
-  startTimeMillis: number;
-  endTimeMillis: number;
-}
+/** Reads through a transaction, or straight from the database. */
+type ScheduleReader = Pick<FirebaseFirestore.Transaction, "get">;
 
 /**
  * Validates the server-owned event duration invariant.
@@ -73,342 +44,95 @@ export function assertValidEventTimeRange(
   if (durationMinutes > EVENT_MAX_DURATION_MINUTES) {
     throw new HttpsError(
       "invalid-argument",
-      `Events cannot be longer than ${EVENT_MAX_DURATION_MINUTES} minutes.`
+      `Events cannot be longer than ${EVENT_MAX_DURATION_MINUTES / 1440} days.`
     );
   }
 }
 
 /**
- * Claims server-owned club schedule locks for a new active event.
+ * Refuses an event that overlaps another active event of the organizer.
+ *
+ * Nothing is reserved: the query runs in the transaction that saves the
+ * event, so if two overlapping events are saved at once Firestore retries
+ * one, and it then sees the other.
  * @param {FirebaseFirestore.Transaction} tx Firestore transaction.
  * @param {FirebaseFirestore.Firestore} db Firestore instance.
- * @param {ClaimOrganizerScheduleParams} params Event schedule params.
+ * @param {OrganizerScheduleParams} params Event schedule params.
  */
-export async function claimOrganizerScheduleInTransaction(
+export async function assertOrganizerScheduleFreeInTransaction(
   tx: FirebaseFirestore.Transaction,
   db: FirebaseFirestore.Firestore,
-  params: ClaimOrganizerScheduleParams
+  params: OrganizerScheduleParams
 ) {
   assertValidEventTimeRange(params.startTimeMillis, params.endTimeMillis);
-  await assertNoOrganizerConflictByEventsQuery(tx, db, params);
-  await claimLocksInTransaction(
-    tx,
-    db,
-    organizerLockRefs(db, params.organizerId, params),
-    params.eventId,
-    "This club already has an event during that time.",
-    (slot) => ({
-      ownerType: "organizer",
-      ownerId: params.organizerId,
-      slot,
-      eventId: params.eventId,
-      organizerId: params.organizerId,
-      startTimeMillis: params.startTimeMillis,
-      endTimeMillis: params.endTimeMillis,
-    })
-  );
-}
-
-/**
- * Replaces club schedule locks after a host schedule edit.
- * @param {FirebaseFirestore.Transaction} tx Firestore transaction.
- * @param {FirebaseFirestore.Firestore} db Firestore instance.
- * @param {ReplaceOrganizerScheduleParams} params Event schedule params.
- */
-export async function replaceOrganizerScheduleInTransaction(
-  tx: FirebaseFirestore.Transaction,
-  db: FirebaseFirestore.Firestore,
-  params: ReplaceOrganizerScheduleParams
-) {
-  assertValidEventTimeRange(params.startTimeMillis, params.endTimeMillis);
-  await assertNoOrganizerConflictByEventsQuery(tx, db, params);
-
-  const nextRefs = organizerLockRefs(
-    db,
-    params.organizerId,
-    params
-  );
-  await claimLocksInTransaction(
-    tx,
-    db,
-    nextRefs,
-    params.eventId,
-    "This club already has an event during that time.",
-    (slot) => ({
-      ownerType: "organizer",
-      ownerId: params.organizerId,
-      slot,
-      eventId: params.eventId,
-      organizerId: params.organizerId,
-      startTimeMillis: params.startTimeMillis,
-      endTimeMillis: params.endTimeMillis,
-    })
-  );
-
-  const nextSlots = new Set(nextRefs.map(({slot}) => slot));
-  for (const {ref, slot} of organizerLockRefs(db, params.organizerId, {
-    startTimeMillis: params.previousStartTimeMillis,
-    endTimeMillis: params.previousEndTimeMillis,
-  })) {
-    if (!nextSlots.has(slot)) {
-      tx.delete(ref);
-    }
+  const snap = await tx.get(db
+    .collection("events")
+    .where("organizerId", "==", params.organizerId)
+    .where("status", "==", "active"));
+  if (snap.docs.some((doc) => doc.id !== params.eventId &&
+      eventDocOverlaps(doc.data() as EventDocument, params.startTimeMillis,
+        params.endTimeMillis))) {
+    throw new HttpsError(
+      "failed-precondition",
+      "This organizer already has an event during that time.",
+      {reason: "organizer_schedule_conflict"}
+    );
   }
 }
 
 /**
- * Releases club locks when an event is cancelled or hard-deleted.
+ * Refuses a booking or waitlist place that overlaps another of the guest's.
+ * Must run in the transaction that saves the booking, for the same reason as
+ * the organizer check.
  * @param {FirebaseFirestore.Transaction} tx Firestore transaction.
  * @param {FirebaseFirestore.Firestore} db Firestore instance.
- * @param {ClaimOrganizerScheduleParams} params Event schedule params.
+ * @param {UserScheduleParams} params User schedule params.
  */
-export function releaseOrganizerScheduleInTransaction(
+export async function assertUserScheduleFreeInTransaction(
   tx: FirebaseFirestore.Transaction,
   db: FirebaseFirestore.Firestore,
-  params: ClaimOrganizerScheduleParams
+  params: UserScheduleParams
 ) {
-  for (const {ref} of organizerLockRefs(
-    db,
-    params.organizerId,
-    params
-  )) {
-    tx.delete(ref);
-  }
+  if (await readUserScheduleConflict(tx, db, params)) throw userConflict();
 }
 
 /**
- * Claims a user's schedule for a signed-up or waitlisted event.
- * @param {FirebaseFirestore.Transaction} tx Firestore transaction.
+ * Checks before a payment order is created, outside any transaction. The
+ * booking itself checks again as it is saved.
  * @param {FirebaseFirestore.Firestore} db Firestore instance.
- * @param {ClaimUserScheduleParams} params User schedule params.
- */
-export async function claimUserEventScheduleInTransaction(
-  tx: FirebaseFirestore.Transaction,
-  db: FirebaseFirestore.Firestore,
-  params: ClaimUserScheduleParams
-) {
-  const prepared = await prepareUserEventScheduleClaimInTransaction(
-    tx, db, params);
-  prepared.apply();
-}
-
-/**
- * Separates schedule reads from writes so a booking can finish its other
- * transaction authority reads before staging the schedule lock.
- */
-export async function prepareUserEventScheduleClaimInTransaction(
-  tx: FirebaseFirestore.Transaction,
-  db: FirebaseFirestore.Firestore,
-  params: ClaimUserScheduleParams
-): Promise<{apply: () => void}> {
-  const conflict = await readUserEventScheduleConflictInTransaction(tx, db,
-    params);
-  if (conflict !== false) {
-    throw new HttpsError("failed-precondition",
-      "You are already booked or waitlisted for another event at that time.");
-  }
-  const refs = userLockRefs(db, params.uid, params);
-  let applied = false;
-  return {apply: () => {
-    if (applied) throw new Error("Schedule claim already applied.");
-    applied = true;
-    for (const {slot, ref} of refs) {
-      tx.set(ref, {
-        ownerType: "user",
-        ownerId: params.uid,
-        slot,
-        eventId: params.eventId,
-        organizerId: params.organizerId,
-        uid: params.uid,
-        startTimeMillis: params.startTimeMillis,
-        endTimeMillis: params.endTimeMillis,
-      });
-    }
-  }};
-}
-
-/**
- * Releases user locks when a signup or waitlist edge is cancelled.
- * @param {FirebaseFirestore.Transaction} tx Firestore transaction.
- * @param {FirebaseFirestore.Firestore} db Firestore instance.
- * @param {ReleaseUserScheduleParams} params User schedule params.
- */
-export function releaseUserEventScheduleInTransaction(
-  tx: FirebaseFirestore.Transaction,
-  db: FirebaseFirestore.Firestore,
-  params: ReleaseUserScheduleParams
-) {
-  for (const {ref} of userLockRefs(db, params.uid, params)) {
-    tx.delete(ref);
-  }
-}
-
-/**
- * Checks paid-order preflight before creating a Razorpay order. The atomic
- * guard still lives in signUpUserForEvent.
- * @param {FirebaseFirestore.Firestore} db Firestore instance.
- * @param {ClaimUserScheduleParams} params User schedule params.
+ * @param {UserScheduleParams} params User schedule params.
  */
 export async function assertNoUserEventScheduleConflict(
   db: FirebaseFirestore.Firestore,
-  params: ClaimUserScheduleParams
+  params: UserScheduleParams
 ) {
-  assertValidEventTimeRange(params.startTimeMillis, params.endTimeMillis);
-  const refs = userLockRefs(db, params.uid, params);
-  const lockSnaps = await Promise.all(refs.map(({ref}) => ref.get()));
-  if (lockSnaps.some((snap) =>
-    snap.exists &&
-      (snap.data() as ScheduleLockDocument | undefined)?.eventId !==
-        params.eventId
-  )) {
-    throw new HttpsError(
-      "failed-precondition",
-      "You are already booked or waitlisted for another event at that time."
-    );
-  }
+  const direct = {get: (source: {get(): Promise<unknown>}) => source.get()} as
+    unknown as ScheduleReader;
+  if (await readUserScheduleConflict(direct, db, params)) throw userConflict();
+}
 
-  const participationSnap = await db
-    .collection("eventBookings")
+function userConflict(): HttpsError {
+  return new HttpsError("failed-precondition",
+    "You are already booked or waitlisted for another event at that time.");
+}
+
+async function readUserScheduleConflict(
+  reader: ScheduleReader,
+  db: FirebaseFirestore.Firestore,
+  params: UserScheduleParams
+): Promise<boolean> {
+  assertValidEventTimeRange(params.startTimeMillis, params.endTimeMillis);
+  const bookings = await reader.get(db.collection("eventBookings")
     .where("uid", "==", params.uid)
-    .where("status", "in", USER_SCHEDULE_STATUSES)
-    .get();
-  const eventSnaps = await Promise.all(
-    participationSnap.docs
-      .map((doc) => doc.data().eventId)
-      .filter((eventId): eventId is string =>
-        typeof eventId === "string" && eventId !== params.eventId
-      )
-      .map((eventId) => db.collection("events").doc(eventId).get())
-  );
-  if (eventSnaps.some((snap) =>
-    snap.exists &&
+    .where("status", "in", USER_SCHEDULE_STATUSES));
+  const events = await Promise.all(bookings.docs
+    .map((doc) => doc.data().eventId)
+    .filter((eventId): eventId is string =>
+      typeof eventId === "string" && eventId !== params.eventId)
+    .map((eventId) => reader.get(db.collection("events").doc(eventId))));
+  return events.some((snap) => snap.exists &&
     eventDocOverlaps(snap.data() as EventDocument, params.startTimeMillis,
-      params.endTimeMillis)
-  )) {
-    throw new HttpsError(
-      "failed-precondition",
-      "You are already booked or waitlisted for another event at that time."
-    );
-  }
-}
-
-function scheduleSlots(params: ScheduleWindow): number[] {
-  assertValidEventTimeRange(params.startTimeMillis, params.endTimeMillis);
-  const slotMs = EVENT_SCHEDULE_LOCK_SLOT_MINUTES * MINUTE_MS;
-  const firstSlot = Math.floor(params.startTimeMillis / slotMs);
-  const lastSlot = Math.floor((params.endTimeMillis - 1) / slotMs);
-  const slots: number[] = [];
-  for (let slot = firstSlot; slot <= lastSlot; slot += 1) {
-    slots.push(slot);
-  }
-  return slots;
-}
-
-function organizerLockRefs(
-  db: FirebaseFirestore.Firestore,
-  organizerId: string,
-  params: ScheduleWindow
-) {
-  return scheduleSlots(params).map((slot) => ({
-    slot,
-    ref: db.collection(LOCK_COLLECTION).doc(`organizer_${organizerId}_${slot}`),
-  }));
-}
-
-function userLockRefs(
-  db: FirebaseFirestore.Firestore,
-  uid: string,
-  params: ScheduleWindow
-) {
-  return scheduleSlots(params).map((slot) => ({
-    slot,
-    ref: db.collection(LOCK_COLLECTION).doc(`user_${uid}_${slot}`),
-  }));
-}
-
-async function claimLocksInTransaction(
-  tx: FirebaseFirestore.Transaction,
-  db: FirebaseFirestore.Firestore,
-  refs: Array<{slot: number; ref: FirebaseFirestore.DocumentReference}>,
-  eventId: string,
-  conflictMessage: string,
-  buildDoc: (slot: number) => ScheduleLockDocument
-) {
-  void db;
-  const snaps = await Promise.all(refs.map(({ref}) => tx.get(ref)));
-  for (const snap of snaps) {
-    const existing = snap.exists ?
-      snap.data() as ScheduleLockDocument :
-      null;
-    if (existing && existing.eventId !== eventId) {
-      throw new HttpsError("failed-precondition", conflictMessage);
-    }
-  }
-  for (const {slot, ref} of refs) {
-    tx.set(ref, buildDoc(slot));
-  }
-}
-
-async function assertNoOrganizerConflictByEventsQuery(
-  tx: FirebaseFirestore.Transaction,
-  db: FirebaseFirestore.Firestore,
-  params: ClaimOrganizerScheduleParams
-) {
-  const snap = await tx.get(db
-    .collection("events")
-    .where(
-      params.organizerId ? "organizerId" : "organizerId",
-      "==",
-      params.organizerId
-    )
-    .where("status", "==", "active"));
-
-  for (const doc of snap.docs) {
-    if (doc.id === params.eventId) continue;
-    const event = doc.data() as EventDocument;
-    if (eventDocOverlaps(event, params.startTimeMillis, params.endTimeMillis)) {
-      throw new HttpsError(
-        "failed-precondition",
-        "This organizer already has an event during that time.",
-        {reason: "organizer_schedule_conflict"}
-      );
-    }
-  }
-}
-
-/** Read-only counterpart of the schedule claim. Null means the bounded source
- * is incomplete, never an assertion that a slot is free.
- */
-export async function readUserEventScheduleConflictInTransaction(
-  tx: FirebaseFirestore.Transaction,
-  db: FirebaseFirestore.Firestore,
-  params: ClaimUserScheduleParams,
-  options: {readLimit?: number} = {}
-): Promise<boolean | null> {
-  assertValidEventTimeRange(params.startTimeMillis, params.endTimeMillis);
-  let query = db.collection("eventBookings")
-    .where("uid", "==", params.uid)
-    .where("status", "in", USER_SCHEDULE_STATUSES);
-  if (options.readLimit !== undefined) {
-    query = query.limit(options.readLimit + 1);
-  }
-  const participationSnap = await tx.get(query);
-  if (options.readLimit !== undefined &&
-      participationSnap.docs.length > options.readLimit) return null;
-  for (const participation of participationSnap.docs) {
-    const eventId = participation.data().eventId;
-    if (typeof eventId !== "string" || eventId === params.eventId) continue;
-    const eventSnap = await tx.get(db.collection("events").doc(eventId));
-    if (!eventSnap.exists) continue;
-    const event = eventSnap.data() as EventDocument;
-    if (eventDocOverlaps(event, params.startTimeMillis, params.endTimeMillis)) {
-      return true;
-    }
-  }
-  const refs = userLockRefs(db, params.uid, params);
-  const snaps = await Promise.all(refs.map(({ref}) => tx.get(ref)));
-  return snaps.some((snap) => snap.exists &&
-    (snap.data() as ScheduleLockDocument).eventId !== params.eventId);
+      params.endTimeMillis));
 }
 
 function eventDocOverlaps(
@@ -421,8 +145,8 @@ function eventDocOverlaps(
     publicationState?: unknown;
     setupRevision?: unknown;
   };
-  // First-page private events have a start but no committed end or schedule
-  // lock. They cannot reserve an interval until details are configured.
+  // First-page private events have a start but no committed end, so they
+  // take up no time until their details are configured.
   if (event.endTime == null && progressive.publicationState === "private" &&
       Number.isSafeInteger(progressive.setupRevision) &&
       (progressive.setupRevision as number) >= 1) return false;
