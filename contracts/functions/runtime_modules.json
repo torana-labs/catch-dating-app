@@ -533,6 +533,7 @@
     "PlacesAutocompleteCallablePayload",
     "PlatformCostDocument",
     "PrepareEventOfferHandoffCallablePayload",
+    "PrepareEventSuccessGroupsCallablePayload",
     "PrepareEventSuccessRotationDraftCallablePayload",
     "PrepareOrganizerFormPaymentCallablePayload",
     "PrepareOrganizerManualSendTaskCallablePayload",
