@@ -468,13 +468,9 @@
       "id": "event-chat-alerts",
       "title": "Alerts for new event chat messages",
       "for": "guests",
-      "state": "unfinished",
-      "why": "The alert is written but not connected to phone notifications.",
-      "next": "Connect phone notifications, with limits for large chats.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
-      "code": "functions/src/chats/eventChatNotificationPolicy.ts"
+      "code": "functions/src/chats/eventChatAlerts.ts"
     },
     {
       "id": "organizer-web-address",
@@ -530,13 +526,9 @@
       "id": "profile-tips",
       "title": "Tips for improving a profile",
       "for": "guests",
-      "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Show them on the You screen.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
-      "code": "apps/consumer/lib/profile/profile_quality_copy.dart"
+      "code": "apps/consumer/lib/profile/you_body.dart"
     },
     {
       "id": "statement-memberships",
@@ -559,8 +551,8 @@
       "title": "Grey shapes while a website or Admin page loads",
       "for": "everyone",
       "state": "unfinished",
-      "why": "The apps show them. The web part is built, but both sites still show a spinner.",
-      "next": "Use the shapes on the pages that wait longest, then the rest.",
+      "why": "The apps and Admin show them. The website still shows a spinner.",
+      "next": "Use the shapes on the website's own loading pages.",
       "waitingOn": "engineering",
       "review": "2027-02-28",
       "gates": [],
@@ -568,15 +560,15 @@
     },
     {
       "id": "public-page-video-notes",
-      "title": "Video and organizer notes on public pages",
+      "title": "Organizer notes on public pages",
       "for": "hosts",
       "state": "unfinished",
-      "why": "The website parts exist, but hosts have nowhere to add them.",
-      "next": "Add a YouTube or Vimeo link to the organizer page first; decide how notes are checked.",
-      "waitingOn": "engineering",
+      "why": "A YouTube or Vimeo link already plays on the organizer page. Notes are built, but hosts have nowhere to write them.",
+      "next": "Decide how notes are checked before they show.",
+      "waitingOn": "owner",
       "review": "2027-02-28",
       "gates": [],
-      "code": "packages/web-ui/src/components/CatchVideoEmbed.tsx"
+      "code": "packages/web-ui/src/components/CatchNoteCard.tsx"
     },
     {
       "id": "admin-walkthroughs",
@@ -837,11 +829,7 @@
       "id": "app-funnel",
       "title": "The guest app measures the steps to a booking",
       "for": "staff",
-      "state": "unfinished",
-      "why": "The names exist, but the app never records them.",
-      "next": "Record them before the app is advertised.",
-      "waitingOn": "engineering",
-      "review": "2027-01-31",
+      "state": "on",
       "gates": [],
       "code": "packages/platform/lib/analytics/app_analytics.dart"
     },

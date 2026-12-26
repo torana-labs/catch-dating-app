@@ -401,6 +401,10 @@
     {
       "entry": "website:shared_tab_section",
       "reason": "A website switcher band (the kit's switcher): a catch.tab_rail or numbered steps choosing one panel of time, title, body, timed moments, tips and media. It composes catch.tab_rail, catch.index_row, catch.journey_steps, catch.marker and catch.text on catch.stack in a catch.surface band; it is a band that switches panels, not a tab rail."
+    },
+    {
+      "entry": "website:shared_video_embed",
+      "reason": "One video as a still that becomes a player in place: a frame, a play button, the source and running time, and the title under it. It sets the title and caption with catch.text; it is a media player, not a text style."
     }
   ],
   "system": {
