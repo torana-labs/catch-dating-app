@@ -1,3 +1,4 @@
+import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
@@ -5,6 +6,7 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_programmes/data/program_guest_directory_repository.dart';
 import 'package:catch_programmes/domain/organizer_program_views.dart';
+import 'package:catch_programmes/domain/program_guest_difference.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -421,6 +423,38 @@ class ProgramSetupRepository {
     parse: ProgramMutationResult.fromCallableData,
   );
 
+  /// Guests a later guest list described differently.
+  Future<ProgramGuestDifferences> listGuestDifferences(String programId) =>
+      _call(
+        name: 'listProgramGuestDifferences',
+        payload: {'programId': programId},
+        action: 'list guests with different details',
+        parse: ProgramGuestDifferences.fromCallableData,
+      );
+
+  /// Saves which value is right for every detail of [guest] that differs.
+  /// They go together: saving a name alone would settle it without asking.
+  Future<ProgramMutationResult> settleGuestDifference({
+    required String programId,
+    required ProgramGuestDifference guest,
+    required Map<ProgramGuestField, ProgramGuestFieldOption> choices,
+  }) => _call(
+    name: 'upsertProgramGuest',
+    payload: UpsertProgramGuestCallableRequest(
+      programId: programId,
+      guestId: guest.guestId,
+      expectedRevision: guest.revision,
+      displayName:
+          choices[ProgramGuestField.displayName]?.value ?? guest.displayName,
+      fieldChoices: {
+        for (final field in guest.fields.keys)
+          field.name: choices[field]!.assertionId,
+      },
+    ).toJson(),
+    action: 'settle the guest details',
+    parse: ProgramMutationResult.fromCallableData,
+  );
+
   Future<ProgramMutationResult> upsertPickupPoint({
     required String programId,
     required String kind,
@@ -626,3 +660,16 @@ Future<List<ProgramHouseholdRow>> programHouseholdList(
   Ref ref,
   String programId,
 ) => ref.watch(programSetupRepositoryProvider).listHouseholds(programId);
+
+/// The guests a later guest list described differently, read when the
+/// import page opens and again after a list is added or one is settled.
+@riverpod
+Future<ProgramGuestDifferences> programGuestDifferences(
+  Ref ref,
+  String programId,
+) {
+  ref.providesTags({ProgramGuestDifferencesTag(programId)});
+  return ref
+      .watch(programSetupRepositoryProvider)
+      .listGuestDifferences(programId);
+}

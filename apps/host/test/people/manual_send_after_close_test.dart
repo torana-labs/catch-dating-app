@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
-import 'package:catch_host_app/people/sends/sends_screen.dart';
+import 'package:catch_host_app/people/sends/manual_send_handoff.dart';
 import 'package:catch_host_app/people/sends/sends_sheets_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_links.dart';

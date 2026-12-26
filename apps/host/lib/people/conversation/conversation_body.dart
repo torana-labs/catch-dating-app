@@ -1,3 +1,4 @@
+import 'package:catch_audience/domain/crm/host_contact_message.dart';
 import 'package:catch_host_app/people/conversation/conversation_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -249,16 +250,22 @@ class HostConversationThreadSection extends StatelessWidget {
             messages: messages,
             header: notes,
             itemBuilder: (context, message, older, newer) =>
-                HostConversationMessageBubble(
-                  key: ValueKey<String>(message.id),
-                  message: message,
-                  name: state.person?.displayName ?? '',
-                  photoUrl: state.person?.photoUrl,
-                  continued:
-                      older != null &&
-                      older.mine == message.mine &&
-                      older.channel == message.channel,
-                ),
+                message.received != null
+                ? HostReceivedMessageBubble(
+                    key: ValueKey<String>(message.id),
+                    message: message.received!,
+                  )
+                : HostConversationMessageBubble(
+                    key: ValueKey<String>(message.id),
+                    message: message,
+                    name: state.person?.displayName ?? '',
+                    photoUrl: state.person?.photoUrl,
+                    continued:
+                        older != null &&
+                        older.received == null &&
+                        older.mine == message.mine &&
+                        older.channel == message.channel,
+                  ),
           ),
         ),
         CatchPageBody(
@@ -370,4 +377,80 @@ class HostConversationMessageBubble extends StatelessWidget {
       footer: imageUrl == null ? null : CatchNetworkImage(imageUrl, aspect: 1),
     );
   }
+}
+
+/// A message this guest was sent that nobody typed into their conversation:
+/// one sent to a group, or one a rule sent. An outline with a line above
+/// saying which, or a plain line when its words were not kept.
+class HostReceivedMessageBubble extends StatelessWidget {
+  const HostReceivedMessageBubble({super.key, required this.message});
+
+  final HostContactMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final sentAs = hostReceivedMessageLabel(l10n, message);
+    final time = [
+      hostConversationChannelLabel(l10n, switch (message.channel) {
+        HostContactMessageChannel.app => HostConversationChannel.catchApp,
+        HostContactMessageChannel.whatsapp => HostConversationChannel.whatsapp,
+      }),
+      AppTimeFormatters.time(message.sentAt),
+    ].join(' · ');
+    final problem = switch (message.delivery) {
+      HostContactMessageDelivery.sent => null,
+      HostContactMessageDelivery.failed => l10n.hostMessagesNotDelivered,
+      HostContactMessageDelivery.unconfirmed =>
+        l10n.hostMessagesDeliveryUnconfirmed,
+    };
+    final text = message.text;
+    if (text == null) {
+      return CatchChatBubble(
+        text: '$sentAs\n${[time, ?problem].join(' · ')}',
+        variant: CatchChatBubbleVariant.system,
+      );
+    }
+    return CatchChatBubble(
+      text: text,
+      variant: CatchChatBubbleVariant.mine,
+      outlined: true,
+      label: sentAs,
+      time: time,
+      footer: problem == null
+          ? null
+          : CatchText(
+              problem,
+              variant: CatchTextVariant.bodyMeta,
+              tone: message.delivery == HostContactMessageDelivery.failed
+                  ? CatchTextTone.danger
+                  : CatchTextTone.secondary,
+              align: TextAlign.end,
+            ),
+    );
+  }
+}
+
+/// Who a received message went to, or the rule that sent it: "Supper · Sent
+/// to all 28 guests", "January list · Sent to 40 people", "Automatic · Day
+/// before".
+String hostReceivedMessageLabel(
+  AppLocalizations l10n,
+  HostContactMessage message,
+) {
+  final count = message.recipientCount;
+  final sentTo = switch (message.kind) {
+    HostContactMessageKind.automatic => l10n.hostMessagesAutomatic(
+      rule: message.name ?? '',
+    ),
+    HostContactMessageKind.followerUpdate => l10n.hostMessagesSentToFollowers,
+    HostContactMessageKind.eventUpdate =>
+      count == null ? null : l10n.hostMessagesSentToAll(count: count),
+    HostContactMessageKind.campaign =>
+      count == null ? null : l10n.hostMessagesGroupSentTo(count: count),
+  };
+  return [
+    if (message.kind != HostContactMessageKind.automatic) ?message.name,
+    ?sentTo,
+  ].join(' · ');
 }

@@ -1,6 +1,12 @@
+import 'package:catch_audience/domain/crm/host_customer_memory.dart';
+import 'package:catch_audience/domain/crm/host_removed_person.dart';
+import 'package:catch_events/domain/event_update_review.dart';
+import 'package:catch_host_app/people/parts/people_call_row.dart';
 import 'package:catch_host_app/people/people_body.dart';
 import 'package:catch_host_app/people/people_filter_sheet.dart';
 import 'package:catch_host_app/people/people_state.dart';
+import 'package:catch_host_app/people/widgets/compose_review_sheet.dart';
+import 'package:catch_host_app/people/widgets/removed_people_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -64,7 +70,76 @@ Widget hostPeopleFilterSheet(BuildContext context) => _phone(
       groups: _groups,
     ),
     onFilter: (_) {},
+    onOpenRemoved: () {},
     onOpenGroup: (_) {},
     onDone: () {},
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Two people to restore',
+  type: HostRemovedPeopleSheet,
+  path: _path,
+)
+Widget hostRemovedPeopleSheet(BuildContext context) => _phone(
+  HostRemovedPeopleSheet(
+    removed: HostRemovedPeople(
+      truncated: false,
+      people: [
+        HostRemovedPerson(
+          contactId: 'ishaan',
+          displayName: 'Ishaan Bose',
+          removedAt: DateTime(2026, 10, 21),
+          revision: 3,
+        ),
+        HostRemovedPerson(
+          contactId: 'nameless',
+          displayName: null,
+          removedAt: DateTime(2026, 10, 18),
+          revision: 1,
+        ),
+      ],
+    ),
+    failed: false,
+    restoring: false,
+    onRestore: (_) {},
+    onRetry: () {},
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Reached, with a note',
+  type: PeopleCallRow,
+  path: _path,
+)
+Widget peopleCallRow(BuildContext context) => PeopleCallRow(
+  call: HostCustomerOutreach(
+    outreachId: 'call-1',
+    channel: HostCustomerOutreachChannel.phoneCall,
+    outcome: HostCustomerOutreachOutcome.reached,
+    note: 'Will bring two friends in November.',
+    authorUid: 'manager-1',
+    occurredAt: DateTime(2026, 10, 21),
+    createdAt: DateTime(2026, 10, 21),
+    updatedAt: DateTime(2026, 10, 21),
+    revision: 1,
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Ready to send',
+  type: HostComposeReviewSheet,
+  path: _path,
+)
+Widget hostComposeReviewSheet(BuildContext context) => _phone(
+  const HostComposeReviewSheet(
+    review: EventUpdateReview(
+      status: EventUpdateStatus.ready,
+      previewHash: 'hash',
+      headline: 'Send an update to 74 guests of Tuesday Trivia Night.',
+      lines: ['Text: Doors open at 7:45, fifteen minutes later than planned.'],
+      recipientCount: 74,
+      partial: false,
+    ),
   ),
 );

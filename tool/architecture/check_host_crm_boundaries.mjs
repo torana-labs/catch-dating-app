@@ -18,6 +18,8 @@ const savedAudienceMutationOwners = new Set([
   "apps/host/lib/people/saved_group_controller.dart",
 ]);
 const manualQueueOwners = new Set([
+  // Opens the sheet for one prepared task; a person's page calls it.
+  "apps/host/lib/people/sends/manual_send_handoff.dart",
   "apps/host/lib/people/sends/sends_screen.dart",
   "apps/host/lib/people/sends/sends_sheets_body.dart",
 ]);
@@ -144,7 +146,7 @@ export function scanPresentationFile({relativePath, source}) {
     ));
   }
 
-  const queueIndex = source.indexOf("HostManualSendSheet");
+  const queueIndex = source.search(/\bHostManualSendSheet\b/u);
   if (queueIndex >= 0 && !manualQueueOwners.has(relativePath)) {
     findings.push(finding(
       relativePath,

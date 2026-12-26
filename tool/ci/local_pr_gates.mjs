@@ -9,8 +9,8 @@
 // origin/main, and the plan fails if the workflow stops calling
 // `affected-tools --check`. That job plans from commits: commit first.
 //
-//   node tool/ci/local_pr_gates.mjs              # all seven jobs
-//   node tool/ci/local_pr_gates.mjs --only semantic|generated|affected|dart|kit|web|pictures
+//   node tool/ci/local_pr_gates.mjs              # all eight jobs
+//   node tool/ci/local_pr_gates.mjs --only semantic|generated|affected|operations|dart|kit|web|pictures
 //   node tool/ci/local_pr_gates.mjs --list       # print the plan, run nothing
 //
 // Each job runs its `run` steps in order with bash -eo pipefail from the repo
@@ -23,7 +23,9 @@
 // cleanly and still not compile. "kit" runs the three checks that compare a
 // component's record with its Dart code, gallery page and web story, when one
 // of those changed: a change that sends "affected" to the full matrix would
-// leave them to CI. "web" runs the unit tests and types of each web surface
+// leave them to CI. "operations" runs that platform's own checks when it, a
+// contract or a list generated from one changed: the affected plan leaves them
+// to its CI job. "web" runs the unit tests and types of each web surface
 // whose code changed. The last job, "pictures", compares the kit's, the design
 // sheet's, the apps' and the gallery's pictures with the committed ones, and
 // opens every gallery preview, when what they draw changed: CI compares
@@ -46,6 +48,7 @@ export const JOBS = {
     name: "Committed Flutter generated outputs are current",
   },
   affected: {workflow: ".github/workflows/tools-ci.yml", name: "Tool checks (affected)", local: affectedPlan},
+  operations: {workflow: ".github/workflows/operations-ci.yml", name: "Operations platform", local: operationsPlan},
   dart: {
     workflow: ".github/workflows/flutter-ci.yml",
     name: "Flutter analysis and gates",
@@ -147,6 +150,24 @@ export function kitPlan(workflowText) {
       "  echo 'No component changed.'",
       "else",
       `  node tool/run.mjs check ${KIT_CHECKS.join(" ")}`,
+      "fi",
+    ].join("\n"),
+  }];
+}
+
+const OPERATIONS_PATHS = ["operations", "contracts", "packages/command-client", "functions/src/shared/generated"];
+const OPERATIONS_CHECK = "npm --prefix operations run check";
+
+/** The operations platform's checks, when it or a contract its tool lists come from changed. */
+export function operationsPlan(workflowText, jobName = JOBS.operations.name) {
+  requireRuns(workflowText, jobName, [OPERATIONS_CHECK]);
+  return [{
+    label: "The operations platform and the assistant tool lists match the contracts",
+    command: [
+      `if git diff --quiet origin/main -- ${OPERATIONS_PATHS.join(" ")}; then`,
+      "  echo 'No operations code or contract changed.'",
+      "else",
+      `  ${OPERATIONS_CHECK}`,
       "fi",
     ].join("\n"),
   }];

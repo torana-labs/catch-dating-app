@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
-import {JOBS, affectedPlan, dartPlan, jobPlan, kitPlan, parseArgs, PICTURE_SUITES, picturesPlan, runPlan, webPlan} from "./local_pr_gates.mjs";
+import {JOBS, affectedPlan, dartPlan, jobPlan, kitPlan, operationsPlan, parseArgs, PICTURE_SUITES, picturesPlan, runPlan, webPlan} from "./local_pr_gates.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const realPlan = (id) => jobPlan(fs.readFileSync(path.join(repoRoot, JOBS[id].workflow), "utf8"), JOBS[id].name);
@@ -79,6 +79,15 @@ test("an independent step's failure does not hide the next one", () => {
   assert.deepEqual(outcome, {ok: false, failed: "a, c", status: 2});
 });
 
+test("a changed contract runs the operations job, whose tool lists come from it", () => {
+  const workflow = fs.readFileSync(path.join(repoRoot, JOBS.operations.workflow), "utf8");
+  const [step, ...rest] = operationsPlan(workflow);
+  assert.deepEqual(rest, []);
+  assert.match(step.command, /git diff --quiet origin\/main -- .*\bcontracts\b/u);
+  assert.match(step.command, /npm --prefix operations run check/u);
+  assert.throws(() => operationsPlan("jobs: {operations: {name: Operations platform, steps: []}}\n"));
+});
+
 test("the web job runs each surface's CI tests when its code changed", () => {
   const plan = webPlan(fs.readFileSync(path.join(repoRoot, JOBS.web.workflow), "utf8"));
   assert.deepEqual(plan.map(({label}) => label), ["Shared web tests and types", "Admin tests and types", "Website tests and types"]);
@@ -116,7 +125,7 @@ test("the affected plan fails when the workflow stops running affected-tools --c
 
 test("--only takes the affected job", () => {
   assert.equal(parseArgs(["--only", "affected"]).only, "affected");
-  assert.throws(() => parseArgs(["--only", "nope"]), /semantic, generated, affected, dart, kit, web, pictures/u);
+  assert.throws(() => parseArgs(["--only", "nope"]), /semantic, generated, affected, operations, dart, kit, web, pictures/u);
 });
 
 test("the dart job analyzes every package the way CI does, when Dart changed", () => {

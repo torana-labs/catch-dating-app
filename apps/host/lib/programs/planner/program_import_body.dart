@@ -1,6 +1,8 @@
 import 'package:catch_audience/domain/host_roster_import.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_guest_difference_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_programmes/domain/program_guest_difference.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -53,6 +55,8 @@ class HostProgramImportBody extends StatelessWidget {
     this.committed,
     this.error,
     this.detach,
+    this.differences,
+    this.onSettle,
   });
 
   /// Null until a file is picked.
@@ -74,6 +78,11 @@ class HostProgramImportBody extends StatelessWidget {
   /// Null when the viewer lacks the coordinator duty.
   final HostProgramImportDetach? detach;
 
+  /// Guests an earlier list described differently; null while they load or
+  /// when the viewer cannot settle them.
+  final ProgramGuestDifferences? differences;
+  final ValueChanged<ProgramGuestDifference>? onSettle;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -83,6 +92,8 @@ class HostProgramImportBody extends StatelessWidget {
     final committed = this.committed;
     final detach = this.detach;
     final serverIssues = preview?.rowErrors ?? const [];
+    final differences = this.differences;
+    final settle = onSettle;
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
@@ -121,6 +132,36 @@ class HostProgramImportBody extends StatelessWidget {
             ),
           ],
         ),
+        // Before a file is picked and once it is added: while columns are
+        // being matched, the rows of this file come first.
+        if (differences != null &&
+            settle != null &&
+            differences.guests.isNotEmpty &&
+            (table == null || committed != null))
+          CatchSection(
+            title: l10n.hostProgramImportDifferences(
+              count: differences.guests.length,
+            ),
+            note: differences.truncated
+                ? l10n.hostProgramImportDifferencesMore
+                : l10n.hostProgramImportDifferencesNote,
+            children: [
+              for (final guest in differences.guests)
+                CatchIndexRow(
+                  key: ValueKey<String>(
+                    'host-programme-import-difference-${guest.guestId}',
+                  ),
+                  marker: CatchIndexRowTone.warning,
+                  title: guest.displayName,
+                  subtitle: [
+                    for (final field in guest.fields.keys)
+                      programGuestFieldLabel(l10n, field),
+                  ].join(' · '),
+                  onTap: () => settle(guest),
+                  end: const CatchRowEnd.opens(),
+                ),
+            ],
+          ),
         if (preview != null)
           CatchText(
             l10n.hostProgramImportFound(

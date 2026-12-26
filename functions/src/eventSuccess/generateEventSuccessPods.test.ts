@@ -281,6 +281,23 @@ test("generates micro-pod assignments for active participants", async () => {
   );
 });
 
+test("keeps a guest whose phone went quiet in their group", async () => {
+  const booking = (uid: string) => ({
+    [`eventBookings/event-1_${uid}`]:
+      {eventId: "event-1", uid, status: "attended"},
+  });
+  const {deps, firestore} = harness({
+    ...booking("quiet"), ...booking("runner-1"), ...booking("runner-2"),
+    "eventSuccessPresence/event-1_quiet": {
+      eventId: "event-1", uid: "quiet", heartbeatAt: {toMillis: () => 0},
+    },
+  });
+
+  await generateEventSuccessPodsHandler(callableRequest("host-1"), deps);
+
+  assert.ok(firestore.get("eventSuccessAssignments/event-1_micro_pods_quiet"));
+});
+
 test("keeps blocked participant pairs out of the same pod", async () => {
   const {firestore, deps} = harness({
     "eventBookings/event-1_runner-1": {

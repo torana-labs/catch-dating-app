@@ -67,6 +67,7 @@ export {
   upsertProgramHousehold,
   listProgramHouseholds,
 } from "./programGuests";
+export {listProgramGuestDifferences} from "./programGuestDifferences";
 export {
   upsertProgramGuestGroup,
   listProgramGuestGroups,

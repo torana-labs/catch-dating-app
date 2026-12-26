@@ -1,5 +1,7 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
+import 'package:catch_audience/domain/crm/host_contact_message.dart';
 import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
@@ -65,7 +67,9 @@ Stream<HostWhatsappThreadDetail?> hostPersonWhatsappDetail(
 /// account, the organizer's events, the Catch conversations listener and
 /// its older pages, the WhatsApp threads listener and, per source, the
 /// conversation document, its messages and older history, or the live
-/// WhatsApp thread. A program scope reads only that program's verified
+/// WhatsApp thread. What they were sent with others or automatically joins
+/// it once read, and its failure only marks the transcript as partial. A
+/// program scope reads only that program's verified
 /// identity: no source carries per-message program provenance, so no
 /// person is resolved there.
 @riverpod
@@ -441,6 +445,23 @@ HostConversationState _composeConversation(
       );
     }
   }
+  final received = catchAsyncStateFromAsyncValue(
+    ref.watch(_receivedMessagesOf(person)),
+  );
+  if (received.hasError || (received.value?.partial ?? false)) partial = true;
+  // While older messages wait to be loaded, what was sent before the oldest
+  // shown waits with them, so nothing is missing between two bubbles.
+  DateTime? shownFrom;
+  for (final source in older) {
+    final first = catchMessages[source.conversationId]?.firstOrNull?.sentAt;
+    if (first == null) continue;
+    if (shownFrom == null || first.isAfter(shownFrom)) shownFrom = first;
+  }
+  for (final message
+      in received.value?.messages ?? const <HostContactMessage>[]) {
+    if (shownFrom != null && message.sentAt.isBefore(shownFrom)) continue;
+    messages.add(HostConversationMessage.received(message));
+  }
   messages.sort((a, b) {
     final byTime = (a.sentAt ?? _unsent).compareTo(b.sentAt ?? _unsent);
     return byTime == 0 ? a.id.compareTo(b.id) : byTime;
@@ -468,6 +489,17 @@ HostConversationState _composeConversation(
     latestByConversation: Map.unmodifiable(latest),
     whatsappThreads: Map.unmodifiable(whatsappDetails),
     nextWindowClose: nextWindowClose,
+  );
+}
+
+/// What [person] was sent with others or automatically. Their WhatsApp
+/// contact answers for their app account too, so one id is enough.
+HostContactMessagesProvider _receivedMessagesOf(HostInboxPerson person) {
+  final contactId = person.whatsappThreads.firstOrNull?.contactId;
+  return hostContactMessagesProvider(
+    person.organizerId,
+    contactId: contactId,
+    linkedUid: contactId == null ? person.linkedUid : null,
   );
 }
 
@@ -518,8 +550,8 @@ class HostConversationReadActions {
   final Ref _ref;
 
   /// Reads a conversation again after a failure: the program, or the
-  /// conversation lists, or each source document, its messages and each
-  /// WhatsApp thread.
+  /// conversation lists, or each source document, its messages, each
+  /// WhatsApp thread and what they were sent with others.
   void retryHostConversationReads(
     HostConversationRequest request,
     HostConversationState state,
@@ -547,6 +579,7 @@ class HostConversationReadActions {
       }
       return;
     }
+    _ref.invalidate(_receivedMessagesOf(person));
     for (final source in person.catchThreads) {
       _ref
         ..invalidate(matchStreamProvider(source.matchId))

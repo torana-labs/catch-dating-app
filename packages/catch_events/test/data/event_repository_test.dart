@@ -4,6 +4,7 @@ import 'package:catch_events/data/event_callable_responses.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_constraints.dart';
+import 'package:catch_events/domain/event_update_review.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
@@ -372,6 +373,75 @@ void main() {
         expect(pastSecond.hasMore, isFalse);
       },
     );
+
+    test('an update is previewed, then sent as it was read', () async {
+      final callable =
+          functions.httpsCallable('prepareEventUpdate') as TestHttpsCallable;
+      Map<String, Object?> response(String status, {Object? delivery}) => {
+        'commandId': 'message.event-update',
+        'status': status,
+        'previewHash': 'a' * 64,
+        'summary': {
+          'headline': 'Update to 3 guests at Supper',
+          'lines': ['Title: Supper', 'Text: Doors open at 7:45.'],
+        },
+        'effects': <Object?>[],
+        'next': <Object?>[],
+        'receiptId': null,
+        'result': {
+          'eventId': 'event-1',
+          'recipientCount': 3,
+          'delivery': delivery,
+        },
+      };
+      callable.resultData = response('previewed');
+      final review = await repository.previewEventUpdate(
+        requestId: 'request-1',
+        eventId: 'event-1',
+        audience: EventBroadcastAudience.booked,
+        body: 'Doors open at 7:45.',
+      );
+      expect(review.status, EventUpdateStatus.ready);
+      expect(review.recipientCount, 3);
+      expect(review.lines.last, 'Text: Doors open at 7:45.');
+
+      callable.resultData = response(
+        'applied',
+        delivery: {'status': 'partial'},
+      );
+      final sent = await repository.sendReviewedEventUpdate(
+        requestId: 'request-1',
+        eventId: 'event-1',
+        audience: EventBroadcastAudience.booked,
+        body: 'Doors open at 7:45.',
+        previewHash: review.previewHash,
+      );
+      expect(sent.status, EventUpdateStatus.sent);
+      expect(sent.partial, isTrue);
+      const input = {
+        'eventId': 'event-1',
+        'audience': 'booked',
+        'body': 'Doors open at 7:45.',
+      };
+      expect(callable.calls, [
+        {
+          'mode': 'preview',
+          'idempotencyKey': 'request-1',
+          'surface': 'catch_host',
+          'input': input,
+        },
+        {
+          'mode': 'apply',
+          'idempotencyKey': 'request-1',
+          'surface': 'catch_host',
+          'confirm': {
+            'commandId': 'message.event-update',
+            'previewHash': 'a' * 64,
+          },
+          'input': input,
+        },
+      ]);
+    });
 
     test('sendEventBroadcast uses typed payload and response', () async {
       final callable =

@@ -1,4 +1,5 @@
 import 'package:catch_audience/domain/crm/host_campaign.dart';
+import 'package:catch_audience/domain/crm/host_contact_message.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_host_app/people/conversation/conversation_body.dart';
@@ -259,31 +260,69 @@ void main() {
 
   testWidgets('a message a guest received from a rule or a group is outlined '
       'with its label', (tester) async {
-    final at = DateTime(2026, 10, 27, 18);
+    HostContactMessage received(
+      HostContactMessageKind kind, {
+      String? text,
+      String? name,
+      int? recipientCount,
+      HostContactMessageDelivery delivery = HostContactMessageDelivery.sent,
+    }) => HostContactMessage(
+      messageId: kind.name,
+      kind: kind,
+      channel: HostContactMessageChannel.whatsapp,
+      name: name,
+      text: text,
+      recipientCount: recipientCount,
+      delivery: delivery,
+      sentAt: DateTime(2026, 10, 27, 18),
+    );
     await pumpPeopleBody(
       tester,
       Column(
         children: [
-          HostReceivedMessageBubble.automatic(
-            text: 'See you tomorrow.',
-            at: at,
-            rule: 'Day-before reminder',
-          ),
-          HostReceivedMessageBubble.toGroup(
-            text: 'Doors open at 7:30.',
-            at: at,
-            guests: 28,
-          ),
+          for (final message in [
+            received(
+              HostContactMessageKind.automatic,
+              text: 'See you tomorrow.',
+              name: 'Day-before reminder',
+            ),
+            received(
+              HostContactMessageKind.eventUpdate,
+              text: 'Doors open at 7:30.',
+              name: 'Supper',
+              recipientCount: 28,
+              delivery: HostContactMessageDelivery.failed,
+            ),
+            received(
+              HostContactMessageKind.campaign,
+              name: 'January list',
+              recipientCount: 40,
+              delivery: HostContactMessageDelivery.unconfirmed,
+            ),
+          ])
+            HostReceivedMessageBubble(message: message),
         ],
       ),
     );
     expect(find.text('Automatic · Day-before reminder'), findsOneWidget);
-    expect(find.text('Sent to all 28 guests'), findsOneWidget);
+    expect(find.text('Supper · Sent to all 28 guests'), findsOneWidget);
+    expect(find.text('Not delivered'), findsOneWidget);
+    // Its words were not kept, so it is a plain line saying what went out.
     expect(
-      tester
-          .widgetList<CatchChatBubble>(find.byType(CatchChatBubble))
-          .every((bubble) => bubble.outlined),
-      isTrue,
+      find.text(
+        'January list · Sent to 40 people\n'
+        'WhatsApp · 6:00 PM · Delivery not confirmed',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      [
+        for (final bubble in tester.widgetList<CatchChatBubble>(
+          find.byType(CatchChatBubble),
+        ))
+          bubble.outlined,
+      ],
+      [true, true, false],
     );
   });
 

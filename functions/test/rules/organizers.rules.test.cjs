@@ -322,7 +322,7 @@ describe("firestore.rules", () => {
       ), organizerEventVenue({venueId: "venue-2"})));
     });
 
-    it("lets managers read their contact notes and keeps outreach and manual-tag vocabularies callable-only", async () => {
+    it("lets managers read their contact notes and logged calls and keeps manual-tag vocabularies callable-only", async () => {
       const createdAt = Timestamp.fromDate(
         new Date("2026-08-16T10:00:00.000Z"),
       );
@@ -376,6 +376,19 @@ describe("firestore.rules", () => {
         limit(1),
       )));
       assert.deepEqual(notes.docs.map((note) => note.id), ["note-2"]);
+      await assertSucceeds(getDoc(doc(ownerDb, "organizerContactOutreach",
+        "outreach-2")));
+      const calls = await assertSucceeds(getDocs(query(
+        collection(ownerDb, "organizerContactOutreach"),
+        where("organizerId", "==", "organizer-2"),
+        where("contactId", "==", "contact-2"),
+        orderBy("occurredAt", "desc"),
+        orderBy(documentId(), "desc"),
+        limit(11),
+      )));
+      assert.deepEqual(calls.docs.map((call) => call.id), ["outreach-2"]);
+      await assertFails(getDocs(collection(ownerDb,
+        "organizerContactOutreach")));
       const foreignDb = authedDb("owner-1");
       await assertFails(getDoc(doc(foreignDb, "organizerContactNotes",
         "note-2")));
@@ -384,17 +397,14 @@ describe("firestore.rules", () => {
         where("organizerId", "==", "organizer-2"),
       )));
       await assertFails(getDocs(collection(ownerDb, "organizerContactNotes")));
+      await assertFails(getDoc(doc(foreignDb, "organizerContactOutreach",
+        "outreach-2")));
+      await assertFails(getDocs(query(
+        collection(foreignDb, "organizerContactOutreach"),
+        where("organizerId", "==", "organizer-2"),
+      )));
       for (const uid of ["owner-2", "owner-1"]) {
         const db = authedDb(uid);
-        await assertFails(getDoc(doc(
-          db,
-          "organizerContactOutreach",
-          "outreach-2",
-        )));
-        await assertFails(getDocs(query(
-          collection(db, "organizerContactOutreach"),
-          where("organizerId", "==", "organizer-2"),
-        )));
         await assertFails(getDoc(doc(
           db,
           "organizerContactTagVocabularies",

@@ -4,6 +4,8 @@
   "priority": "P1",
   "captureIds": [
     "host_program_import",
+    "host_program_import_difference_sheet",
+    "host_program_import_differences",
     "host_program_import_empty",
     "host_program_import_error"
   ],

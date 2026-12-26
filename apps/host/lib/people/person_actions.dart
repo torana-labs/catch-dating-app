@@ -1,12 +1,19 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
+import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
 import 'package:catch_host_app/people/person_controller.dart';
+import 'package:catch_host_app/people/sends/manual_send_handoff.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_call_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_details_sheet.dart';
+import 'package:catch_host_app/people/widgets/removed_people_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -115,6 +122,64 @@ Future<void> logHostPersonCall(
   );
 }
 
+/// Asks for a message, prepares it, then opens the sheet that sends it from
+/// the host's own WhatsApp. The text sheet stays open until the message is
+/// prepared; what is not sent waits in Sends.
+Future<void> whatsappHostPersonByHand(
+  BuildContext context,
+  HostAudienceContactDetail detail,
+) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final commands = container.read(hostAudienceControllerProvider);
+  final links = container.read(externalLinkControllerProvider);
+  final newRequestId = container.read(eventRepositoryProvider).generateId;
+  // One id per wording, so a retry prepares the same message once.
+  String? preparedText;
+  String? requestId;
+  HostManualSendTask? task;
+  await showCatchBottomSheet<String>(
+    context: context,
+    builder: (_) => HostPeopleTextSheet(
+      title: context.l10n.hostPeopleWhatsappByHand,
+      fieldTitle: context.l10n.hostPeopleWhatsappByHandField,
+      saveLabel: context.l10n.hostPeopleWhatsappByHandNext,
+      maxLength: 1000,
+      lines: 4,
+      onSave: (text) async {
+        if (text != preparedText) {
+          preparedText = text;
+          requestId = newRequestId();
+        }
+        try {
+          task = await HostAudienceController.prepareManualSendMutation.run(
+            container,
+            (tx) => tx
+                .get(hostAudienceControllerProvider)
+                .prepareManualSendTask(
+                  organizerId: detail.organizerId,
+                  contactId: detail.contactId,
+                  requestId: requestId!,
+                  prefillText: text,
+                ),
+          );
+          return true;
+        } on Object {
+          // The mutation is watched for errors, which the screen shows.
+          return false;
+        }
+      },
+    ),
+  );
+  final prepared = task;
+  if (prepared == null || !context.mounted) return;
+  await showHostManualSendSheet(
+    context,
+    commands: commands,
+    links: links,
+    task: prepared,
+  );
+}
+
 /// Changes the name the team sees and, for a person with no account, their
 /// number and email. Only what changed is sent.
 Future<void> changeHostPersonDetails(
@@ -188,6 +253,49 @@ Future<void> removeHostPerson(
     );
   }
   onRemoved();
+}
+
+/// Lists the people removed from People and restores the ones picked. The
+/// sheet stays open, so a slip can be undone and more than one restored.
+Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  return showCatchBottomSheet<void>(
+    context: context,
+    builder: (_) => Consumer(
+      builder: (sheetContext, ref, _) {
+        final removed = catchAsyncStateFromAsyncValue(
+          ref.watch(hostRemovedPeopleProvider(organizerId)),
+        );
+        return HostRemovedPeopleSheet(
+          removed: removed.value,
+          failed: removed.hasError,
+          restoring:
+              removed.isLoading ||
+              ref.watch(HostCustomersController.restoreMutation).isPending,
+          onRetry: () => ref.invalidate(hostRemovedPeopleProvider(organizerId)),
+          onRestore: (person) async {
+            final restored = await _ran(
+              container,
+              HostCustomersController.restoreMutation,
+              (customers) => customers.restoreCustomer(
+                organizerId: organizerId,
+                person: person,
+              ),
+            );
+            if (!restored || !context.mounted) return;
+            showCatchNotice(
+              context,
+              context.l10n.hostPeopleRestored(
+                name:
+                    person.displayName ?? context.l10n.hostPeopleRemovedNoName,
+              ),
+              tone: CatchNoticeTone.success,
+            );
+          },
+        );
+      },
+    ),
+  );
 }
 
 /// Runs [command] as [mutation] and says whether it worked. The page listens

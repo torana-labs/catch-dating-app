@@ -157,27 +157,9 @@
     },
     {
       "path": "functions/src/eventSuccess/generateEventSuccessPods.ts",
-      "function": "fetchBlockedPairs",
-      "collection": "blocks",
-      "reason": "A block list must be complete, or a blocked pair could meet; reads the blocks of the users involved."
-    },
-    {
-      "path": "functions/src/eventSuccess/generateEventSuccessPods.ts",
-      "function": "fetchMicroPodsOptOutUids",
-      "collection": "eventSuccessPreferences",
-      "reason": "Event Success reads every eventSuccessPreferences row of one event (or module), bounded by its capacity; the computation needs the whole set."
-    },
-    {
-      "path": "functions/src/eventSuccess/generateEventSuccessPods.ts",
       "function": "writeAssignments",
       "collection": "eventSuccessAssignments",
       "reason": "Event Success reads every eventSuccessAssignments row of one event (or module), bounded by its capacity; the computation needs the whole set."
-    },
-    {
-      "path": "functions/src/eventSuccess/generateEventSuccessRotations.ts",
-      "function": "fetchBlockedPairs",
-      "collection": "blocks",
-      "reason": "A block list must be complete, or a blocked pair could meet; reads the blocks of the users involved."
     },
     {
       "path": "functions/src/eventSuccess/generateEventSuccessRotations.ts",
@@ -186,8 +168,14 @@
       "reason": "Event Success reads every eventSuccessCompatibilityResponses row of one event (or module), bounded by its capacity; the computation needs the whole set."
     },
     {
-      "path": "functions/src/eventSuccess/generateEventSuccessRotations.ts",
-      "function": "fetchGuidedRotationOptOutUids",
+      "path": "functions/src/eventSuccess/groupingInputs.ts",
+      "function": "loadBlockedPairs",
+      "collection": "blocks",
+      "reason": "A block list must be complete, or a blocked pair could meet; reads the blocks of the users involved."
+    },
+    {
+      "path": "functions/src/eventSuccess/groupingInputs.ts",
+      "function": "loadOptedOutUids",
       "collection": "eventSuccessPreferences",
       "reason": "Event Success reads every eventSuccessPreferences row of one event (or module), bounded by its capacity; the computation needs the whole set."
     },
