@@ -1,6 +1,6 @@
 import {explorePageCopy as copy} from "@content/explorePage";
 import {interpolateContent as fill} from "@content/interpolate";
-import {useMemo} from "react";
+import {useEffect, useMemo} from "react";
 import {trackMarketingEvent} from "../../../shared/analytics/analytics";
 import {cityAlertsCopy} from "@content/discovery/cityAlerts";
 import {exploreAlertInterests} from "../../discovery/model/cityAlertsModel";
@@ -9,6 +9,7 @@ import {cityDiscoveryLinks, showWhatsOnFor} from "../../discovery/model/discover
 import {cityOrganizers} from "../model/homeDiscovery";
 import {weekPlans} from "../model/homeModel";
 import type {HomeCatalog} from "../model/homeTypes";
+import {trackOrganizerSearchAppearances} from "../../organizers/model/analytics";
 import {cityPagePath} from "../ui/sections/cityChrome";
 import {
   exploreFiltersFromSearch,
@@ -35,6 +36,9 @@ const count = (n: number, one: string, many: string) => n === 1 ? one : fill(man
  */
 export const exploreStates = ["full", "quiet", "empty", "soon", "filtered", "unavailable"] as const;
 export type ExploreState = (typeof exploreStates)[number];
+
+/** A search counts who its first results showed; each one is a request to the server. */
+const countedSearchResults = 20;
 
 /** How many organisers the hosts band under the plans shows before "See all organisers". */
 const hostsBandSize = 4;
@@ -64,6 +68,15 @@ export function useExplorePageController(catalog: HomeCatalog, location: {pathna
         filterPlans(plans.plans, next, readAt, city.timezone)).length > 0});
   };
   const filtered = filters.query !== "" || filters.format !== "all" || filters.when !== "any";
+  // What the visitor's own search showed: the organizers listed, or the ones behind the plans listed.
+  const search = exploreSearchFor(filters);
+  useEffect(() => {
+    if (!filtered) return;
+    const shown = filters.view === "organisers" ?
+      matchedOrganizers.filter((organizer) => organizer.path).map((organizer) => organizer.organizerId) :
+      matchedPlans.map((plan) => plan.organizer.organizerId);
+    trackOrganizerSearchAppearances([...new Set(shown)].slice(0, countedSearchResults), `${city.slug}${search}`);
+  }, [filtered, filters.view, matchedOrganizers, matchedPlans, city.slug, search]);
   const live = plans.status === "live";
   const unavailable = catalog.phase === "unavailable";
   const state: ExploreState = unavailable ? "unavailable" : !live ? "soon" : filtered ? "filtered" :

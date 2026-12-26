@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {contractFile} from "../shared/contractFixtures";
 import {collectionMethodsForCountry, formatSupport, isTransferPayee,
   providersForCountry, recommendProviders, referenceLooksRight,
-  transferQrPayload, transferRailsForCountry} from
+  type TransferRail, transferQrPayload, transferRailsForCountry} from
   "./paymentsCatalog";
 
 test("a country's providers come from the providers' own countries", () => {
@@ -47,16 +48,15 @@ test("a country's collection methods come from its providers and rails",
   });
 
 test("a UPI QR is built from the organizer's UPI ID, never by hand", () => {
-  assert.equal(transferQrPayload("upi", {payee: "riverside@okbank",
-    payeeName: "Riverside Run Club", amountMinor: 49900, currency: "INR",
-    note: "Sunday 10K"}),
-  "upi://pay?pa=riverside%40okbank&pn=Riverside%20Run%20Club&am=499.00" +
-    "&cu=INR&tn=Sunday%2010K");
-  assert.equal(transferQrPayload("upi", {payee: "not a upi id",
-    payeeName: "x", amountMinor: 100, currency: "INR", note: ""}), null);
-  // Nepal organizers upload their own QR; Catch builds none.
-  assert.equal(transferQrPayload("nepalQr", {payee: "x", payeeName: "x",
-    amountMinor: 100, currency: "NPR", note: ""}), null);
+  // The Host app builds the same text and is tested against the same cases.
+  const {cases} = contractFile<{cases: Array<{rail: TransferRail;
+    payee: string; payeeName: string; amountMinor: number; currency: string;
+    note: string; payload: string | null}>}>(
+      "parity/transfer_qr_vectors.json");
+  assert.ok(cases.length > 0);
+  for (const {rail, payload, ...input} of cases) {
+    assert.equal(transferQrPayload(rail, input), payload);
+  }
 });
 
 test("references get a soft check where the rail has a pattern", () => {

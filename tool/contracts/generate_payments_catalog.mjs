@@ -150,6 +150,15 @@ export function renderDartModule(catalog) {
     dartList("countries", rail.countries, "    "),
     dartStringField("referenceLabel", rail.reference.label, "    "),
     dartStringField("referenceHint", rail.reference.hint, "    "),
+    // A rail without a payee or a QR of ours leaves these out: null is the
+    // constructor's own default.
+    ...(rail.payee ? [
+      dartStringField("payeeLabel", rail.payee.label, "    "),
+      dartStringField("payeePattern", rail.payee.pattern, "    "),
+      dartStringField("payeeExample", rail.payee.example, "    "),
+    ] : []),
+    ...(rail.qr.kind === "generated" ?
+      [dartStringField("qrUriTemplate", rail.qr.uriTemplate, "    ")] : []),
     "  )",
   ].join("\n"));
   return `// copy:allow-file(Generated payment provider brand names)
@@ -196,6 +205,10 @@ ${rails.join(",\n")};
     required this.countries,
     required this.referenceLabel,
     required this.referenceHint,
+    this.payeeLabel,
+    this.payeePattern,
+    this.payeeExample,
+    this.qrUriTemplate,
   });
 
   /// The method's name, as guests know it.
@@ -209,6 +222,16 @@ ${rails.join(",\n")};
 
   /// Where the guest finds that reference.
   final String referenceHint;
+
+  /// What the organizer's own address on this method is called, the rule it
+  /// passes and an example; null for a method that has none.
+  final String? payeeLabel;
+  final String? payeePattern;
+  final String? payeeExample;
+
+  /// The text of a payment QR built for this method; null when its QR is the
+  /// organizer's own picture, or it has none.
+  final String? qrUriTemplate;
 }
 `;
 }

@@ -205,11 +205,7 @@
       "id": "offer-sign-in-shown",
       "title": "A host sees when a guest signed in to their offer",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "The sign-in is recorded, but no Host screen shows it.",
-      "next": "Show it on the offer, or decide hosts don't need it.",
-      "waitingOn": "engineering",
-      "review": "2027-01-31",
+      "state": "on",
       "gates": [],
       "code": "functions/src/organizerEventOfferRecipients/recipientGrant.ts"
     },
@@ -257,16 +253,24 @@
       "id": "payment-requests",
       "title": "A host asks a guest to pay for an offer",
       "for": "hosts",
+      "state": "on",
+      "issue": 2986,
+      "gates": [
+        "param:PAYMENT_REQUEST_EMAIL_ENABLED"
+      ]
+    },
+    {
+      "id": "payment-requests-whatsapp",
+      "title": "A request to pay for an offer goes out on WhatsApp too",
+      "for": "hosts",
       "state": "unfinished",
-      "why": "No Host screen, and the wording needs approval.",
-      "next": "Build the screen, approve the wording, then switch on.",
-      "waitingOn": "engineering",
+      "why": "The wording is approved and email is on. WhatsApp needs Meta to approve the message template.",
+      "next": "Submit the template to Meta, then switch on WhatsApp.",
+      "waitingOn": "owner",
       "review": "2027-01-31",
       "issue": 2986,
       "gates": [
-        "param:PAYMENT_REQUEST_EMAIL_ENABLED",
-        "param:PAYMENT_REQUEST_WHATSAPP_ENABLED",
-        "callable:sendEventOfferPaymentRequest"
+        "param:PAYMENT_REQUEST_WHATSAPP_ENABLED"
       ]
     },
     {
@@ -479,29 +483,35 @@
     },
     {
       "id": "event-day-status",
-      "title": "Mark a guest on a break or gone, and give staff duties by group",
+      "title": "Mark a guest on a break or gone",
+      "for": "hosts",
+      "state": "on",
+      "issue": 2243,
+      "gates": [],
+      "code": "apps/host/lib/live/assistance/event_assistance_participation_controller.dart"
+    },
+    {
+      "id": "event-day-staff-duties",
+      "title": "Give event staff duties by group",
       "for": "hosts",
       "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Add the Host screens.",
-      "waitingOn": "engineering",
+      "why": "The server side exists, but the staff given a duty have no live screen of their own.",
+      "next": "Decide whether event staff get a live screen, then add both.",
+      "waitingOn": "owner",
       "review": "2027-02-28",
       "issue": 2243,
       "gates": [
-        "callable:getEventAssistanceHostGuests",
-        "callable:getEventAssistanceParticipation",
-        "callable:setEventAssistanceParticipation",
         "callable:getEventAssistanceGroupStaff",
         "callable:setEventAssistanceGroupStaff"
       ]
     },
     {
       "id": "payment-method-suggestions",
-      "title": "Payment methods suggested by country, with a transfer QR code",
+      "title": "Payment methods suggested by country, with a transfer QR code at checkout",
       "for": "hosts",
       "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Add them to payment setup and checkout.",
+      "why": "Hosts can save a UPI ID and show its QR code at the door. Payment setup and guest checkout don't use it yet.",
+      "next": "Add it to payment setup and checkout, and let hosts upload a Nepal QR code.",
       "waitingOn": "engineering",
       "review": "2027-02-28",
       "issue": 2986,
@@ -524,11 +534,7 @@
       "id": "statement-memberships",
       "title": "Memberships on host statements",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Add the line to the statement.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
       "code": "functions/src/hostMemberships/charges.ts"
     },
@@ -558,7 +564,7 @@
       "for": "hosts",
       "state": "unfinished",
       "why": "The website parts exist, but hosts have nowhere to add them.",
-      "next": "Decide on video hosting, then add a place to enter them.",
+      "next": "Add a YouTube or Vimeo link to the organizer page first; decide how notes are checked.",
       "waitingOn": "engineering",
       "review": "2027-02-28",
       "gates": [],
@@ -624,11 +630,11 @@
     },
     {
       "id": "practice-controls",
-      "title": "Move seats and practise guest list changes in practice mode",
+      "title": "Practice group changes, missing guest details and message delivery",
       "for": "hosts",
       "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Add the controls.",
+      "why": "Moving seats in practice works. The other practice steps have a server side but no screen.",
+      "next": "Add the ones hosts ask for.",
       "waitingOn": "engineering",
       "review": "2027-02-28",
       "gates": [],
@@ -847,13 +853,9 @@
       "id": "organizer-search-appearances",
       "title": "Organizers see how often search showed them",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "The website can count it, but Explore never does.",
-      "next": "Change Explore and the server rule together.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
-      "code": "website/src/features/organizers/model/analytics.ts"
+      "code": "website/src/features/home/controllers/useExplorePageController.ts"
     },
     {
       "id": "guest-import-conflicts",

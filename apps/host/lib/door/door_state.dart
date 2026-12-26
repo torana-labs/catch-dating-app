@@ -1,5 +1,6 @@
 import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:flutter/foundation.dart';
 
@@ -52,6 +53,27 @@ class DoorAccess {
 
   /// When an event staff grant ends; null for a manager.
   final DateTime? until;
+}
+
+/// Where a guest at the door sends a transfer: the organizer's own address
+/// on one method, as saved in Event defaults.
+@immutable
+class DoorPayee {
+  const DoorPayee({
+    required this.rail,
+    required this.payee,
+    required this.payeeName,
+    required this.note,
+  });
+
+  final CatalogTransferRail rail;
+  final String payee;
+
+  /// The organizer's name, which the guest's app shows beside [payee].
+  final String payeeName;
+
+  /// What the payment is for, such as the event's name.
+  final String note;
 }
 
 /// Everything the door body shows, as plain values.

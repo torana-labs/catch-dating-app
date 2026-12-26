@@ -8,6 +8,7 @@ import type {AgentReadContext, Data} from "./readKit";
 import {getMoneySummary} from "./readMoney";
 import {personIds} from "./personIds";
 import {AgentDoorRefusal} from "./refusal";
+import {membershipCharge} from "../../money/membershipSalesFixture";
 
 // What a connected agent learns about an organizer's sales.
 
@@ -22,6 +23,7 @@ interface Answer {
   event: Data | null;
   totals: Total[];
   inAppBookings: Data | null;
+  memberships: Data[] | null;
   byEvent: Array<{eventId: string | null; name: string | null;
     totals: Total[]}> | null;
   note: string;
@@ -84,6 +86,19 @@ test("this month's sales by default, by currency and by event", async () => {
   assert.deepEqual(newYear.period,
     {fromMonth: "2027-01", toMonth: "2027-01"});
   assert.deepEqual(newYear.totals, []);
+});
+
+test("memberships are a line of their own, never in the totals", async () => {
+  const {db, read} = agent([sale()]);
+  db.put("hostMembershipCharges/pay_Member1", membershipCharge());
+  const answer = await read();
+  assert.equal(answer.totals[0].salesCount, 1);
+  assert.deepEqual(answer.memberships, [{currency: "INR", paymentsCount: 1,
+    paid: {amountMinor: 49_900, currency: "INR"},
+    received: {amountMinor: 49_900, currency: "INR"}}]);
+  assert.match(answer.note, /Memberships are apart/u);
+  assert.doesNotMatch(JSON.stringify(answer), /member-uid|pay_Member1/u);
+  assert.equal((await read({eventId: "event-one"})).memberships, null);
 });
 
 test("one event's sales, with in-app bookings on their own line", async () => {

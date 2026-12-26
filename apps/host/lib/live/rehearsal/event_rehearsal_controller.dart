@@ -16,9 +16,6 @@ class EventRehearsalController extends _$EventRehearsalController {
   static final controlMutation = Mutation<void>();
   static final behaviorMutation = Mutation<void>();
 
-  /// Runs [controlSpatial].
-  ///
-  /// @feature practice-controls
   static final spatialMutation = Mutation<void>();
   static final resetMutation = Mutation<void>();
   static final forkMutation = Mutation<EventRehearsalCreated>();
@@ -103,8 +100,6 @@ class EventRehearsalController extends _$EventRehearsalController {
 
   /// Moves one practice guest, confirms where they are or releases a pinned
   /// place.
-  ///
-  /// @feature practice-controls
   Future<void> controlSpatial({
     required EventRehearsalSession session,
     required String actorId,

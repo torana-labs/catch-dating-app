@@ -87,7 +87,7 @@ HostAnalyticsReport _report({
     reviewSummary: source.reviewSummary,
     discoverySummary: const HostAnalyticsDiscoverySummary(
       listingViews: 3412,
-      searchAppearances: 0,
+      searchAppearances: 318,
       eventViews: 0,
       organizerSaves: 0,
       eventSaves: 0,
@@ -238,6 +238,7 @@ void main() {
       ]);
       expect(state.visits, 3412);
       expect(state.linkClicks, 1086);
+      expect(state.searchAppearances, 318);
       expect(state.nights.map((night) => night.eventId), [
         'full',
         'most',

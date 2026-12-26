@@ -10,6 +10,7 @@
     "event",
     "totals",
     "inAppBookings",
+    "memberships",
     "byEvent",
     "note"
   ],
@@ -223,6 +224,50 @@
         }
       },
       "description": "Bookings paid in the app, not part of totals. Null for a range of months."
+    },
+    "memberships": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "maxItems": 10,
+      "description": "What members paid, one row per currency, not part of totals. Null for one event.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "currency",
+          "paymentsCount",
+          "paid",
+          "received"
+        ],
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "paymentsCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "paid": {
+            "allOf": [
+              {
+                "$ref": "#/definitions/money"
+              }
+            ],
+            "description": "What members paid."
+          },
+          "received": {
+            "allOf": [
+              {
+                "$ref": "#/definitions/money"
+              }
+            ],
+            "description": "What of it went to the organizer's account, before the payment provider's fees."
+          }
+        }
+      }
     },
     "byEvent": {
       "type": [

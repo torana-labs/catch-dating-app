@@ -800,7 +800,8 @@
     "AdminListAgentFeatureRequestsCallablePayload",
     "AdminListAssistantRequestsCallablePayload",
     "AdminListAssistantActivityCallablePayload",
-    "AdminDecideAssistantRequestCallablePayload"
+    "AdminDecideAssistantRequestCallablePayload",
+    "GetHostMembershipSalesCallablePayload"
   ],
   "types": [
     "ActOnEventChatMessageCallableResponse",
@@ -893,6 +894,7 @@
     "GetEventRuntimeBootstrapCallableResponse",
     "GetEventSuccessConversationGraphCallableResponse",
     "GetEventSuccessSpatialLayoutCallableResponse",
+    "GetHostMembershipSalesCallableResponse",
     "GetOrganizerApplicationDetailCallableResponse",
     "GetOrganizerContactDetailCallableResponse",
     "GetOrganizerFormAnalyticsCallableResponse",

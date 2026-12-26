@@ -216,6 +216,30 @@ test("recordOrganizerAnalyticsEvent rejects noncanonical paths", async () => {
   );
 });
 
+test("only a search may name Explore instead of the page", async () => {
+  await assert.rejects(
+    () => recordOrganizerAnalyticsEventHandler(
+      callableRequest({
+        organizerId: "club-1",
+        eventName: "listingView",
+        pagePath: "/explore/",
+      }),
+      deps(new FakeFirestore(baseDocs()), new FakeBigQuery())
+    ),
+    {code: "invalid-argument"}
+  );
+  const bigQuery = new FakeBigQuery();
+  await recordOrganizerAnalyticsEventHandler(
+    callableRequest({
+      organizerId: "club-1",
+      eventName: "searchAppearance",
+      pagePath: "/explore/",
+    }),
+    deps(new FakeFirestore(baseDocs()), bigQuery)
+  );
+  assert.equal(bigQuery.inserted[0].rows[0].json.page_path, "/explore/");
+});
+
 test("recordOrganizerAnalyticsEvent accepts search appearances", async () => {
   const bigQuery = new FakeBigQuery();
 

@@ -31,6 +31,10 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 9007199254740991
+    },
+    "previewOnly": {
+      "description": "Answer with the message and what would happen in each lane, and send nothing.",
+      "type": "boolean"
     }
   }
 }

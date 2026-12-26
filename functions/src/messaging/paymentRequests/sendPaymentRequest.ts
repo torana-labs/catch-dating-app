@@ -2,6 +2,7 @@ import * as admin from "firebase-admin";
 import type {Firestore} from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import {HttpsError} from "firebase-functions/v2/https";
+import {CATCH_TEMPLATES} from "../../catchMessaging/catchTemplates";
 import type {HandoffBlocker} from "../../organizerEventOfferHandoff/message";
 import {eventOfferId, OfferDomainError} from
   "../../organizerEventOffers/eventOfferDomain";
@@ -26,7 +27,8 @@ import {prepareTransactionalMessages, transactionalMessageIds} from
   "../transactional/enqueue";
 import {loadAccountContact} from "../transactional/channels";
 import {type Context, type Lane, messages} from "../transactional/model";
-import type {LoadAccountContact} from "../transactional/registry";
+import type {LoadAccountContact, RenderedMessage} from
+  "../transactional/registry";
 import {TransactionalMessageWorker} from "../transactional/worker";
 import {paymentRequestMessage, paymentRequestSubject} from
   "./paymentRequestMessage";
@@ -98,10 +100,25 @@ async function requireShareableOffer(db: Firestore, uid: string,
 }
 
 /**
+ * The words the guest would get: the email's when that lane is on, since it
+ * is the fuller of the two, else the WhatsApp message's.
+ * @param {RenderedMessage} content What each lane would send.
+ * @param {Lane[]} enabled The lanes switched on.
+ * @return {string|null} The words, or null when no such lane carries them.
+ */
+function previewText(content: RenderedMessage, enabled: Lane[]):
+  string | null {
+  if (content.email && enabled.includes("email")) return content.email.text;
+  const {whatsapp} = content;
+  return whatsapp && enabled.includes("whatsapp") ?
+    CATCH_TEMPLATES[whatsapp.template].text(whatsapp.variables) : null;
+}
+
+/**
  * Queues an offer's payment request once per lane, then sends it. Asking
  * again for the same offer sends nothing more; a reissued offer is a new
  * request. Each lane says what happened, so the host knows whether to share
- * it themselves.
+ * it themselves. A preview answers the same and queues nothing.
  */
 export const sendEventOfferPaymentRequestSpec = (
   deps: PaymentRequestDeps = defaultDeps,
@@ -111,13 +128,16 @@ export const sendEventOfferPaymentRequestSpec = (
   input: validateSendEventOfferPaymentRequestCallablePayload,
   handle: async ({data, actor}) => {
     const db = deps.firestore();
-    await deps.checkRateLimit(db, actor.uid, "sendEventOfferPaymentRequest",
-      {maxRequests: 30, windowMs: 60 * 1000});
+    // Opening an offer previews it, so previews never use up the sends.
+    const previewOnly = data.previewOnly === true;
+    await deps.checkRateLimit(db, actor.uid, previewOnly ?
+      "previewEventOfferPaymentRequest" : "sendEventOfferPaymentRequest",
+    {maxRequests: previewOnly ? 60 : 30, windowMs: 60 * 1000});
     const now = deps.now();
     await requireShareableOffer(db, actor.uid, data, now);
     const enabled = lanesFor(deps.config(), "paymentRequest");
-    const {offerId, lanes, queued} = await db.runTransaction(async (tx) => {
-      const offerId = eventOfferId(data);
+    const offerId = eventOfferId(data);
+    const {lanes, queued, message} = await db.runTransaction(async (tx) => {
       const contact = (await tx.get(db.collection("organizerContacts")
         .doc(data.contactId))).data();
       const context: Context = {mode: "live", messageType: "paymentRequest",
@@ -141,16 +161,23 @@ export const sendEventOfferPaymentRequestSpec = (
             .exists ? "alreadyRequested" :
             !content[lane] ? "notSupported" :
               !enabled.includes(lane) ? "off" :
-                !address ? "unreachable" : "queued";
+                !address ? "unreachable" :
+                  previewOnly ? "ready" : "queued";
           return {lane, status};
         }));
+      if (previewOnly) {
+        return {lanes: known, queued: [],
+          message: previewText(content, enabled)};
+      }
       const fresh = known.filter(({status}) => status === "queued")
         .map(({lane}) => lane);
       const prepared = await prepareTransactionalMessages(db, tx,
         {context, lanes: fresh, createdAt: now, now});
       prepared.commit();
-      return {offerId, lanes: known, queued: prepared.messageIds};
+      return {lanes: known, queued: prepared.messageIds,
+        message: undefined};
     });
+    if (message !== undefined) return {offerId, lanes, message};
     try {
       await deps.deliver(db, queued);
     } catch {
