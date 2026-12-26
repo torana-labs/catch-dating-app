@@ -32,10 +32,12 @@ import type {AdminApproveOrganizerListingCallableResponse} from
 import type {AdminGetOrganizerListingReviewCallableResponse} from
   "../../../generated/contracts/adminGetOrganizerListingReviewCallableResponse";
 import {dataMode} from "../../../shared/api/dataMode";
+import {updateWalkthrough, type WalkthroughUpdate} from "../../../shared/api/walkthroughsApi";
 import {functions} from "../../../shared/api/firebaseFunctions";
 import type {AdminOrganizerClaimRequestDetails} from "../../../shared/types/adminTypes";
 import type {CatchReplyCommand, CatchReplyResult} from "../../../shared/contracts/catchWhatsappReplyContracts";
-import {sampleClaimEvidence, sampleEventReviews, sampleInboxItems as sampleItems, sampleInboxJourneys as sampleJourneys, sampleNow} from "../model/inboxSampleData";
+import {sampleClaimEvidence, sampleEventReviews, sampleInboxItems, sampleInboxJourneys as sampleJourneys, sampleNow, sampleWalkthroughItem} from
+  "../model/inboxSampleData";
 
 export type InboxPage = AdminListInboxItemsCallableResponse;
 export type InboxQuery = AdminListInboxItemsCallablePayload;
@@ -67,7 +69,7 @@ async function call<Request extends object, Response>(name: string, payload: Req
   return result.data;
 }
 
-const sampleState = new Map(sampleItems.map((item) => [item.itemId, item]));
+const sampleState = new Map([...sampleInboxItems, sampleWalkthroughItem].map((item) => [item.itemId, item]));
 const sampleUpdates = new Map<string, JourneyStep[]>();
 const sampleDismissedStates = new Map<string, InboxItem["state"]>();
 
@@ -176,6 +178,13 @@ function closeSampleItem(kind: InboxItem["sourceKind"], sourceId: string, label:
   const item = [...sampleState.values()].find((entry) => entry.sourceKind === kind && entry.sourceId === sourceId);
   if (item) sampleState.set(item.itemId, {...item, status: "done", doneAt: new Date().toISOString(),
     state: {code: "decided", label, tone: "success"}});
+}
+
+/** Confirms or cancels the walkthrough an item is about. The item closes when the booking changes. */
+export async function settleWalkthrough(input: WalkthroughUpdate): Promise<void> {
+  await updateWalkthrough(input);
+  if (dataMode() === "sample") closeSampleItem("walkthroughBooking", input.bookingId,
+    input.action === "confirm" ? "Confirmed on WhatsApp" : "Cancelled");
 }
 
 /** Asks Intake to build a new listing from what a person typed. A retry with the same request id changes nothing. */

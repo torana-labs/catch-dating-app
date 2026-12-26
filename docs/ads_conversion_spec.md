@@ -548,10 +548,11 @@ excluding Sundays only. One business day means nine working hours from the
 accepted application receipt; outside-hours time is paused. For example, a
 Saturday 17:00 application is due Monday 17:00, and a Sunday application is due
 Monday 18:00. Public holidays are not silently excluded. The deterministic
-`hostResponseDueAt` helper calculates this deadline without using the server's
+`replyDeadline` rule calculates it for Admin's Inbox, which shows each waiting
+host lead's deadline and counts the overdue ones, without using the viewer's
 local timezone. An automatic operator email, delivery receipt or stage change
 does not establish a human response. Authoritative response capture and report
-integration remain pending; this helper alone enables no SLA reporting or sends.
+integration remain pending; the Inbox deadline starts no SLA reporting or sends.
 
 ## Outcome deduplication
 

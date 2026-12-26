@@ -10,6 +10,10 @@
 .wrap { min-width: 0; overflow-x: auto; }
 .wrap:focus-visible { outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-ink); outline-offset: 2px; }
 
+/* On a phone the first column stays while the others scroll past it. */
+.wrap[data-scrolls] { isolation: isolate; }
+.wrap[data-scrolls] .table :is(th, td):first-child { position: sticky; left: 0; z-index: 2; background: var(--catch-theme-surface); }
+
 .table {
   width: 100%;
   border-collapse: collapse;

@@ -11,6 +11,7 @@ const repository = vi.hoisted(() => ({
   decideClaim: vi.fn(),
   decideAccess: vi.fn(),
   linkEnquiry: vi.fn(),
+  settleWalkthrough: vi.fn(),
   getListingReview: vi.fn(),
   approveListing: vi.fn(),
   searchOrganizers: vi.fn(),
@@ -107,6 +108,25 @@ describe("useInboxController", () => {
     });
     expect(repository.linkEnquiry.mock.calls[0]![0]).toEqual({intentId: "intent-1", organizerId: "quayside-supper"});
     expect(onNotice).toHaveBeenCalledWith("Linked to Quayside Supper Club. Their Sales work is open.");
+  });
+
+  it("settles a booked walkthrough, and says the host isn't told when it is cancelled", async () => {
+    repository.settleWalkthrough.mockResolvedValueOnce(undefined).mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("This booking was cancelled."));
+    const {wrapper} = createQueryHarness();
+    const onNotice = vi.fn();
+    const onError = vi.fn();
+    const {result} = renderHook(() => useInboxController({onError, onNotice,
+      selectedItemId: "moonmoth", onSelect: vi.fn()}), {wrapper});
+    await act(async () => {
+      expect(await result.current.settleWalkthrough({bookingId: "wt-1", action: "confirm"}, "Kavya Rao")).toBe(true);
+      expect(await result.current.settleWalkthrough({bookingId: "wt-1", action: "cancel", note: "They asked us to"}, "Kavya Rao")).toBe(true);
+      expect(await result.current.settleWalkthrough({bookingId: "wt-1", action: "confirm"}, "Kavya Rao")).toBe(false);
+    });
+    expect(repository.settleWalkthrough.mock.calls[1]![0]).toEqual({bookingId: "wt-1", action: "cancel", note: "They asked us to"});
+    expect(onNotice).toHaveBeenNthCalledWith(1, "Kavya Rao's walkthrough is confirmed.");
+    expect(onNotice).toHaveBeenNthCalledWith(2, "Cancelled. Kavya Rao isn't told, so message them on WhatsApp.");
+    expect(onError).toHaveBeenLastCalledWith("This booking was cancelled.");
   });
 
   it("sends a lead's follow-up once, reusing its request id only after a lost answer", async () => {

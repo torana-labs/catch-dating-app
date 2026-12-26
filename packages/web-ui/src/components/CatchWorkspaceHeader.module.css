@@ -73,8 +73,9 @@
 
 .count { color: var(--catch-theme-ink2); font-weight: 500; }
 
+/* Starts at nothing and takes what is left, so a note never costs the title a letter. */
 .note {
-  flex: 0 100 auto;
+  flex: 1 1 0;
   min-width: 0;
   margin-left: var(--catch-space-s1);
   overflow: hidden;
