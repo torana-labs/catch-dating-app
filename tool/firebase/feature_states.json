@@ -253,14 +253,23 @@
       "id": "payment-requests",
       "title": "A host asks a guest to pay for an offer",
       "for": "hosts",
+      "state": "on",
+      "issue": 2986,
+      "gates": [
+        "param:PAYMENT_REQUEST_EMAIL_ENABLED"
+      ]
+    },
+    {
+      "id": "payment-requests-whatsapp",
+      "title": "A request to pay for an offer goes out on WhatsApp too",
+      "for": "hosts",
       "state": "unfinished",
-      "why": "The Host screen is built and the wording is approved. Both switches are off.",
-      "next": "Switch on email, get Meta's approval of the WhatsApp template, then switch on WhatsApp.",
+      "why": "The wording is approved and email is on. WhatsApp needs Meta to approve the message template.",
+      "next": "Submit the template to Meta, then switch on WhatsApp.",
       "waitingOn": "owner",
       "review": "2027-01-31",
       "issue": 2986,
       "gates": [
-        "param:PAYMENT_REQUEST_EMAIL_ENABLED",
         "param:PAYMENT_REQUEST_WHATSAPP_ENABLED"
       ]
     },

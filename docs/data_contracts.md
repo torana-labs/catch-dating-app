@@ -7104,9 +7104,9 @@ asked again for that offer generation. The message is rendered from the offer
 when it is sent, so a withdrawn, expired, reissued or paid offer sends nothing.
 WhatsApp honors the guest's `whatsapp:eventOperations` choice for that
 organizer, the contact's own opt-out and suppression, and the organizer's STOP
-list. Both lanes are off until `PAYMENT_REQUEST_EMAIL_ENABLED` or
-`PAYMENT_REQUEST_WHATSAPP_ENABLED` is on; WhatsApp also needs Meta's approval
-of the `event_payment_request` template.
+list. Each lane has its own switch: `PAYMENT_REQUEST_EMAIL_ENABLED`, and
+`PAYMENT_REQUEST_WHATSAPP_ENABLED`, which stays off until Meta approves the
+`event_payment_request` template.
 
 With `previewOnly`, it sends nothing and returns the message as the guest would
 read it and what each lane can do now, so the Host app shows both before asking.
