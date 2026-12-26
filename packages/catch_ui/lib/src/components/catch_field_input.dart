@@ -383,109 +383,35 @@ class CatchFieldInput extends StatelessWidget {
             : null;
 
         if (_outlined) {
-          final label = configuration.labelMode.showsLabel
-              ? _title?.trim()
-              : null;
-          final labelStyle = CatchTextStyles.supporting(
-            context,
-            color: hasError ? t.danger : t.ink,
-          ).copyWith(fontWeight: FontWeight.w600);
-          final labelText = label == null || label.isEmpty
-              ? null
-              : CatchFieldLabelText.inline(
-                  copy: configuration.copy.label,
-                  label: label,
-                  style: labelStyle,
-                  maxLines: configuration.titleMaxLines,
-                  mode: configuration.labelMode.isOptional
-                      ? CatchFieldLabelTextMode.optional
-                      : CatchFieldLabelTextMode.visible,
-                );
-          final badgeLabel = configuration.badgeLabel?.trim();
-          final ground = CatchRootScope.groundOf(context);
-          // The box takes the nested fill inside a tile and otherwise the
-          // ground it sits on: white by day, ink at night.
-          final boxFill = switch (ground) {
-            CatchGround.tile ||
-            CatchGround.nested ||
-            CatchGround.nightTile => t.nested,
-            _ => t.ground,
-          };
-          final boxBorderColor = hasError
-              ? t.danger
-              : !_enabled
-              ? t.line
-              : effectiveFocused
-              ? t.ink
-              : t.fieldLine;
-          final support = supportText?.trim();
-          final hasSupport =
-              (support != null && support.isNotEmpty) || counterText != null;
-          final body = Column(
-            key: const ValueKey<String>('catch-field-outlined-entry'),
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (labelText != null) ...[
-                Padding(
-                  key: const ValueKey<String>('catch-field-label-content'),
-                  padding: const EdgeInsets.only(
-                    bottom: CatchFieldTokens.boxLabelGap,
-                  ),
-                  child: ExcludeSemantics(
-                    child: badgeLabel == null || badgeLabel.isEmpty
-                        ? labelText
-                        : Row(
-                            children: [
-                              Flexible(child: labelText),
-                              const SizedBox(width: CatchSpacing.s2),
-                              CatchBadge(
-                                label: badgeLabel,
-                                tone:
-                                    configuration.badgeTone ??
-                                    CatchBadgeTone.neutral,
-                              ),
-                            ],
-                          ),
-                  ),
-                ),
-              ],
-              AnimatedContainer(
-                key: const ValueKey<String>('catch-field-input-box'),
-                duration: catchFieldMotionDuration(
-                  context,
-                  CatchFieldTokens.fast,
-                ),
-                curve: CatchFieldTokens.curve,
-                constraints: const BoxConstraints(
-                  minHeight: CatchFieldTokens.boxMinHeight,
-                ),
-                padding: EdgeInsets.symmetric(
-                  horizontal: CatchFieldTokens.boxHorizontalPadding,
-                  vertical: multiline
-                      ? CatchFieldTokens.boxMultilineVerticalPadding
-                      : 0,
-                ),
-                decoration: BoxDecoration(
-                  color: boxFill,
-                  borderRadius: BorderRadius.circular(
-                    CatchFieldTokens.boxRadius,
-                  ),
-                  border: Border.all(
-                    color: boxBorderColor,
-                    width: CatchFieldTokens.boxBorderWidth,
-                  ),
-                ),
-                child: Row(
-                  crossAxisAlignment: multiline
-                      ? CrossAxisAlignment.start
-                      : CrossAxisAlignment.center,
-                  children: [
-                    if (leading case final slot?) ...[
-                      slot,
-                      const SizedBox(width: CatchFieldTokens.boxSlotGap),
-                    ],
-                    if (configuration.leadingUnit case final unit?) ...[
+          final unit = configuration.leadingUnit;
+          return CatchFieldBoxLayout(
+            copy: configuration.copy.label,
+            label: configuration.labelMode.showsLabel ? _title : null,
+            labelMode: configuration.labelMode,
+            labelMaxLines: configuration.titleMaxLines,
+            leading: leading,
+            trailing: trailing,
+            supportText: supportText,
+            counterText: counterText,
+            helperTone: configuration.helperTone,
+            states: {
+              if (hasError) WidgetState.error,
+              if (!_enabled) WidgetState.disabled,
+              if (effectiveFocused) WidgetState.focused,
+            },
+            contentPadding: multiline
+                ? CatchFieldTokens.boxMultilineVerticalPadding
+                : 0,
+            crossAxisAlignment: multiline
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.center,
+            child: unit == null
+                ? input
+                : Row(
+                    crossAxisAlignment: multiline
+                        ? CrossAxisAlignment.start
+                        : CrossAxisAlignment.center,
+                    children: [
                       Text(
                         unit,
                         style: CatchTextStyles.fieldRowValue(
@@ -494,42 +420,9 @@ class CatchFieldInput extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: CatchSpacing.s1),
+                      Expanded(child: input),
                     ],
-                    Expanded(
-                      key: const ValueKey<String>('catch-field-text-input'),
-                      child: input,
-                    ),
-                    if (trailing case final slot?) ...[
-                      const SizedBox(width: CatchFieldTokens.boxSlotGap),
-                      slot,
-                    ],
-                  ],
-                ),
-              ),
-              if (hasSupport) ...[
-                const SizedBox(height: CatchFieldTokens.supportingTopGap),
-                CatchFieldSupportRow(
-                  text: support,
-                  counter: counterText,
-                  color: hasError
-                      ? t.danger
-                      : CatchFieldSupportRow.resolveColor(
-                          context,
-                          configuration.helperTone,
-                        ),
-                  showErrorIcon: hasError,
-                ),
-              ],
-            ],
-          );
-          if (MediaQuery.maybeOf(context)?.disableAnimations == true) {
-            return body;
-          }
-          return AnimatedSize(
-            duration: catchFieldMotionDuration(context, CatchMotion.base),
-            curve: CatchMotion.standardCurve,
-            alignment: Alignment.topCenter,
-            child: body,
+                  ),
           );
         }
 

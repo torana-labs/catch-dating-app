@@ -1,0 +1,34 @@
+{
+  "id": "catch.field.box_layout",
+  "symbol": "CatchFieldBoxLayout",
+  "file": "packages/catch_ui/lib/src/components/catch_field_box_layout.dart",
+  "summary": "Label above a bordered box, with slots inside it and helper, error or counter text under it; text inputs and selects both draw through it, so they always match.",
+  "states": [
+    "idle",
+    "focused",
+    "error",
+    "disabled",
+    "slots",
+    "unlabelled"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L3",
+  "roleNoun": "Layout",
+  "naming": {
+    "useCase": "FieldBox",
+    "comparedWith": [
+      "catch.field",
+      "catch.field.surface",
+      "catch.field.support_row",
+      "catch.field.select_control",
+      "catch.field.text_entry"
+    ],
+    "reason": "Arranges the visible form box and resolves its border and fill from the state its owner passes. The text entry and the select own the editor, menu, focus, validation and semantics and supply only what goes inside. Field Surface paints row backgrounds and focus rings, not a box; the support row is the one line this layout places under the box."
+  }
+}

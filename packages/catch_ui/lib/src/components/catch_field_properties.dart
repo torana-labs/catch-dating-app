@@ -28,7 +28,12 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
           : 0);
 
   @override
-  bool get suppressesFieldDividers => _outlinedTextEntry;
+  bool get suppressesFieldDividers => _outlinedTextEntry || _outlinedSelect;
+
+  /// A select drawn as the same box as text entry. The unlabelled floating
+  /// one keeps its own chrome, as the unlabelled floating input does.
+  bool get _outlinedSelect =>
+      _selectConfig != null && !(size == CatchFieldSize.floating && !showLabel);
 
   /// Always-editable text entry drawn as the canvas form box: a label above a
   /// bordered box. Explicit-save rows, bare and underline inputs, and the

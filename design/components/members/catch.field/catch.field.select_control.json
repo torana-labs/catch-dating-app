@@ -2,7 +2,7 @@
   "id": "catch.field.select_control",
   "symbol": "CatchSelectionField",
   "file": "packages/catch_ui/lib/src/components/catch_selection_field.dart",
-  "summary": "Field-owned selection menu, form-value synchronization, and validation row; the enclosing field supplies copy and retains focus and dismissal controllers.",
+  "summary": "Field-owned selection menu, form-value synchronization, and validation, drawn as the same label and box as a text input; the enclosing field supplies copy and retains focus and dismissal controllers.",
   "states": [
     "select",
     "select-disabled",

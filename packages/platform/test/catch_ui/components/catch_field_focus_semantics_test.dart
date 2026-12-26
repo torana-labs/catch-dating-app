@@ -760,7 +760,7 @@ void main() {
     },
   );
 
-  testWidgets('select label inherits the root focus color resolver', (
+  testWidgets('select label keeps its ink at rest and while open', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -780,7 +780,7 @@ void main() {
     );
 
     Text label() => tester.widget<Text>(find.text('City'));
-    expect(label().style?.color, CatchTokens.editorialLight.ink2);
+    expect(label().style?.color, CatchTokens.editorialLight.ink);
 
     await tester.tap(find.text('City'));
     await tester.pump();
