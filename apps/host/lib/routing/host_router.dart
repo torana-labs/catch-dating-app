@@ -363,7 +363,6 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     path: Routes.hostEventRosterScreen.path,
     name: Routes.hostEventRosterScreen.name,
     builder: (context, state) => DoorScreen(
-      organizerId: state.pathParameters['organizerId']!,
       eventId: state.pathParameters['eventId']!,
       initialEvent: routeEventExtra(state),
     ),
@@ -1469,7 +1468,6 @@ EventDetailScreen _eventDetailScreen(GoRouterState state) {
         state.uri.queryParameters['il'] ??
         state.uri.queryParameters['inviteLinkId'],
     initialEvent: extra.initialEvent,
-    presentationMode: extra.presentationMode,
     heroTag: extra.heroTag,
     attribution: extra.attribution,
   );

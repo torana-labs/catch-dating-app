@@ -6,7 +6,6 @@ typedef _RowConfig = ({
   int titleMaxLines,
   int bodyMaxLines,
   bool contentRow,
-  String? inlineMetadata,
   String? valueText,
   int valueMaxLines,
   bool? showChevron,

@@ -13,14 +13,13 @@
     "FadeInView",
     "RevealTransition"
   ],
-  "summary": "Owns the derived animation lifetime and reveal effects for route content, stationary native media and shared-element flight content.",
+  "summary": "Owns the derived animation lifetime and reveal effects for route content and stationary native media.",
   "dart": {
     "symbol": "CatchRevealViewport",
     "file": "packages/catch_ui/lib/src/primitives/catch_reveal_viewport.dart",
     "constructors": [
       "CatchRevealViewport",
-      "CatchRevealViewport.stationary",
-      "CatchRevealViewport.flight"
+      "CatchRevealViewport.stationary"
     ]
   },
   "design": {
@@ -61,8 +60,7 @@
         "default": "content",
         "values": [
           "content",
-          "stationaryMedia",
-          "flight"
+          "stationaryMedia"
         ]
       }
     ],
@@ -71,8 +69,7 @@
       "mid-transition",
       "settled",
       "mid-reveal",
-      "reduced-motion",
-      "flight"
+      "reduced-motion"
     ],
     "slots": [
       "child"

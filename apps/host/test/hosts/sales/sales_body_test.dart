@@ -3,6 +3,7 @@ import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_payments/domain/host_sales.dart';
+import 'package:catch_test_support/empty_host_sales.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -57,7 +58,7 @@ HostSalesState _state({
   summary: summary,
   history: [
     for (final item in month.trailing(6))
-      item == month ? summary : HostSalesSummary.empty(item),
+      item == month ? summary : emptyHostSales(item),
   ],
   page: page,
 );
@@ -141,7 +142,7 @@ void main() {
       tester,
       _state(
         month: _december.previous,
-        summary: const HostSalesSummary.empty(HostSalesMonth(2026, 11)),
+        summary: emptyHostSales(const HostSalesMonth(2026, 11)),
         page: const HostSalesPage(sales: [], hasMore: false),
       ),
     );

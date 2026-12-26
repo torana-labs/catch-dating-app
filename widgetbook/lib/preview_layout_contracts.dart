@@ -15,7 +15,6 @@ abstract final class WidgetbookPreviewLayout {
   static const double scaledStatusWidth = 220;
   static const double fullWidthButtonWidth = 220;
   static const double passiveChipTruncationWidth = 150;
-  static const double activityChipTruncationWidth = 160;
   static const double standardContractWidth = 360;
   static const double wideContractWidth = 420;
   static const double mediumComponentWidth = 280;
@@ -23,7 +22,6 @@ abstract final class WidgetbookPreviewLayout {
   static const double narrowComponentWidth = 180;
   static const double compactControlWidth = 160;
   static const double compactItemWidth = 96;
-  static const double smallPreviewExtent = 96;
   static const double compactPreviewExtent = 260;
   static const double phoneChromeWidth = 390;
   static const double tabletChromeWidth = 834;
@@ -45,7 +43,6 @@ abstract final class WidgetbookPreviewLayout {
   static const double surfaceCardWidth = 220;
   static const double metricStripLongCopyWidth = 260;
   static const double metricStripCellWidth = 112;
-  static const double catalogCardWidth = 136;
   static const double catalogRailWidth = 320;
   static const double eventDetailPreviewWidth = 320;
   static const double catalogExpandedRailWidth = 340;
@@ -61,7 +58,6 @@ abstract final class WidgetbookPreviewLayout {
   static const double compactPanelHeight = 140;
   static const double mediaPanelHeight = 180;
   static const double tallNarrowPanelHeight = 240;
-  static const double thumbnailWidth = 148;
   static const double thumbnailHeight = 104;
   static const double mediaPanelWidth = 340;
   static const double avatarPreviewExtent = 56;
@@ -73,7 +69,6 @@ abstract final class WidgetbookPreviewLayout {
   static const double catalogFeaturePanelHeight = 172;
   static const double tallRouteViewportHeight = 460;
   static const double feedbackViewportHeight = 420;
-  static const double catalogRailHeight = 128;
   static const double catalogSliverSpacerHeight = 120;
   static const double celebrationViewportHeight = 640;
   static const double tabletChromeHeight = 720;
@@ -151,8 +146,6 @@ abstract final class WidgetbookPreviewLayout {
   static const double skeletonCardHeight = 84;
   static const double skeletonBoxWidth = 96;
   static const double skeletonTextWidth = 180;
-  static const double skeletonCircleExtent = CatchSpacing.s12;
-  static const double skeletonCustomHeight = CatchSpacing.s10;
   static const double skeletonListItemHeight = 72;
 
   static const double loadingIndicatorExtent = CatchSpacing.s12;
@@ -184,15 +177,12 @@ abstract final class WidgetbookPreviewLayout {
   // simulates, and blocks that stand in for content or a floating bar, so a
   // layout's behavior shows at a known size.
   static const double previewWindowHeight = 800;
-  static const double previewTopSafeAreaInset = 24;
-  static const double previewBottomSafeAreaInset = 16;
   static const double layoutStageHeight = 180;
   static const double layoutStageTallHeight = 240;
   static const double sectionListStageHeight = 320;
   static const double dockStageHeight = 360;
   static const double floatingDockStageHeight = 380;
   static const double tabViewportStageHeight = 160;
-  static const double sliverSweepHeight = 100;
   static const double floatingBarStandInHeight = 88;
   static const double contentStandInHeight = 96;
   static const double heroBandStandInHeight = 192;
@@ -205,14 +195,10 @@ abstract final class WidgetbookPreviewLayout {
   static const double menuStageBottomInset = 140;
   static const double menuAnchorWidth = 320;
   static const double noticeStageHeight = 280;
-  static const double preferredSizeStageHeight = 300;
   static const double errorScaffoldStageHeight = 480;
   static const double revealStageHeight = 128;
   static const double qrCameraPreviewExtent = 192;
 
-  static const double barMeterWidth = 40;
-  static const double barMeterHeight = 100;
-  static const double selectionLabelTruncationWidth = 132;
   static const double ticketPreviewWidth = 340;
   static const double ticketDividerPreviewHeight = 32;
   static const double perforationSampleWidth = 320;

@@ -80,13 +80,6 @@ class EventHostPhotoAlbum {
     required this.urlsExpireAt,
   });
 
-  const EventHostPhotoAlbum.empty(this.eventId)
-    : organizerName = null,
-      access = EventHostPhotoAccess.none,
-      maxPhotos = 0,
-      photos = const [],
-      urlsExpireAt = null;
-
   factory EventHostPhotoAlbum.fromMap(Map<Object?, Object?> map) {
     final rawPhotos = map['photos'];
     if (rawPhotos is! List<Object?>) {

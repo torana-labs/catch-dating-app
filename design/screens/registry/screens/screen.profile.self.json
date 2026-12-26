@@ -341,11 +341,11 @@
       "id": "inline_choice_edit",
       "kind": "mutation",
       "status": "tested",
-      "source": "ProfileInlineSingleChoiceEntryEditor, ProfileInlineMultiChoiceEntryEditor, height stepper, and pace range editor provide row-owned field editing.",
+      "source": "ProfileInlineSingleChoiceEntryEditor and the height stepper provide row-owned field editing.",
       "tests": [
         "apps/consumer/test/profile/profile_widgets_test.dart"
       ],
-      "nextAction": "Add Widgetbook states for single-choice, multi-choice, nullable, required, range, and height editors.",
+      "nextAction": "Add Widgetbook states for single-choice, nullable, required, and height editors.",
       "previewIds": [
         "ProfileScreen/Self section states"
       ]

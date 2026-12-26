@@ -74,10 +74,3 @@ class WidgetbookCatalogPhoneFrame extends StatelessWidget {
 
 Widget widgetbookCatalogTextData(String value) =>
     WidgetbookFrame(child: Text(value));
-
-Widget widgetbookCatalogSliverTextData(String value) => SliverToBoxAdapter(
-  child: Padding(
-    padding: const EdgeInsets.all(CatchSpacing.s4),
-    child: WidgetbookFrame(child: Text(value)),
-  ),
-);

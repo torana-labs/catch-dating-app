@@ -570,7 +570,6 @@ void _registerEventSuccessCompanionFlowTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: EventSuccessCompanionRouteScreen(
-            organizerId: event.organizerId,
             eventId: event.id,
             initialEvent: event,
           ),
@@ -651,7 +650,6 @@ void _registerEventSuccessCompanionFlowTests() {
           child: MaterialApp(
             theme: AppTheme.light,
             home: EventSuccessCompanionRouteScreen(
-              organizerId: event.organizerId,
               eventId: event.id,
               initialEvent: event,
             ),
@@ -723,7 +721,6 @@ void _registerEventSuccessCompanionFlowTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: EventSuccessCompanionRouteScreen(
-            organizerId: event.organizerId,
             eventId: event.id,
             initialEvent: event,
           ),
@@ -776,10 +773,7 @@ void _registerEventSuccessCompanionFlowTests() {
           ],
           child: MaterialApp(
             theme: AppTheme.light,
-            home: EventSuccessCompanionRouteScreen(
-              organizerId: event.organizerId,
-              eventId: event.id,
-            ),
+            home: EventSuccessCompanionRouteScreen(eventId: event.id),
           ),
         ),
       );
@@ -814,10 +808,7 @@ void _registerEventSuccessCompanionFlowTests() {
         ],
         child: MaterialApp(
           theme: AppTheme.light,
-          home: EventSuccessCompanionRouteScreen(
-            organizerId: event.organizerId,
-            eventId: event.id,
-          ),
+          home: EventSuccessCompanionRouteScreen(eventId: event.id),
         ),
       ),
     );
@@ -851,10 +842,7 @@ void _registerEventSuccessCompanionFlowTests() {
         ],
         child: MaterialApp(
           theme: AppTheme.light,
-          home: EventSuccessCompanionRouteScreen(
-            organizerId: event.organizerId,
-            eventId: event.id,
-          ),
+          home: EventSuccessCompanionRouteScreen(eventId: event.id),
         ),
       ),
     );

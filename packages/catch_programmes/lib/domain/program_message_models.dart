@@ -70,23 +70,6 @@ class ProgramPlannedMessage {
 class ProgramPlannedMessages {
   const ProgramPlannedMessages({required this.messages});
 
-  /// Parses a `listOrganizerMoments` response for a program scope. An
-  /// older server without `plans` reads every moment as planned.
-  factory ProgramPlannedMessages.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'planned messages');
-    final plans = <String, Map<Object?, Object?>>{
-      for (final plan
-          in map['plans'] == null
-              ? const <Map<Object?, Object?>>[]
-              : mapList(map['plans'], 'plans'))
-        requiredString(plan, 'momentId'): plan,
-    };
-    return ProgramPlannedMessages._sorted([
-      for (final moment in mapList(map['moments'], 'moments'))
-        _message(moment, plans[requiredString(moment, 'momentId')]),
-    ]);
-  }
-
   /// The program's `organizerMomentViews` rows: each moment and its plan
   /// summary. The board state that compares moments is worked out here: the
   /// armed moment with the soonest planned run is next (ties by id), an armed
@@ -124,7 +107,7 @@ class ProgramPlannedMessages {
             _ when due == null && sent > 0 => ProgramMessageState.sent,
             _ => ProgramMessageState.planned,
           };
-          return _message(moment, {...plan, 'state': state.name});
+          return _message(moment, plan, state);
         }(),
     ]);
   }
@@ -159,40 +142,24 @@ class ProgramPlannedMessages {
 
 ProgramPlannedMessage _message(
   Map<Object?, Object?> moment,
-  Map<Object?, Object?>? plan,
+  Map<Object?, Object?> plan,
+  ProgramMessageState state,
 ) {
   final initiation = requiredMap(moment['initiation'], 'initiation');
   final audience = requiredMap(moment['audience'], 'audience');
   final action = requiredMap(moment['action'], 'action');
-  final anchor = plan == null
-      ? (moment['anchor'] == null
-            ? null
-            : requiredMap(moment['anchor'], 'anchor'))
-      : requiredMap(plan['anchor'], 'anchor');
-  final status = requiredString(moment, 'status');
+  final anchor = requiredMap(plan['anchor'], 'anchor');
   final at = initiation['atMillis'];
   final offset = initiation['offsetMinutes'];
-  final nextRun = plan?['nextRunAtMillis'];
   return ProgramPlannedMessage(
     momentId: requiredString(moment, 'momentId'),
     name: requiredString(moment, 'name'),
     revision: requiredInt(moment, 'revision'),
-    anchorKind: anchor == null
-        ? _derivedAnchor(initiation)
-        : nullableEnum(anchor['kind'], ProgramMessageAnchorKind.values)!,
-    anchorId: anchor == null
-        ? initiation['anchorId'] as String?
-        : anchor['id'] as String?,
-    state: plan == null
-        ? switch (status) {
-            'draft' => ProgramMessageState.draft,
-            'paused' => ProgramMessageState.paused,
-            'done' => ProgramMessageState.done,
-            _ => ProgramMessageState.planned,
-          }
-        : nullableEnum(plan['state'], ProgramMessageState.values)!,
-    sentCount: plan == null ? 0 : requiredInt(plan, 'sentCount'),
-    nextRunAt: nullableDateTime(nextRun),
+    anchorKind: nullableEnum(anchor['kind'], ProgramMessageAnchorKind.values)!,
+    anchorId: anchor['id'] as String?,
+    state: state,
+    sentCount: requiredInt(plan, 'sentCount'),
+    nextRunAt: nullableDateTime(plan['nextRunAtMillis']),
     scheduledAt: initiation['kind'] == 'scheduled'
         ? nullableDateTime(at)
         : null,
@@ -213,13 +180,6 @@ ProgramPlannedMessage _message(
     template: ProgramMessageTemplate.fromKey(action['templateId'] as String?),
   );
 }
-
-ProgramMessageAnchorKind _derivedAnchor(Map<Object?, Object?> initiation) =>
-    switch (initiation['anchorKind']) {
-      'functionStart' || 'functionEnd' => ProgramMessageAnchorKind.function,
-      'travelLegTime' => ProgramMessageAnchorKind.flight,
-      _ => ProgramMessageAnchorKind.date,
-    };
 
 /// A planned message the planner is writing, before it is saved.
 class ProgramMessageDraft {

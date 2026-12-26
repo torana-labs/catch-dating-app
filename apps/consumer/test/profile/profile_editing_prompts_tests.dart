@@ -369,17 +369,16 @@ void _registerProfileEditingPromptsTests() {
     await tester.pumpWidget(
       _profileWidgetHarness(
         StatefulBuilder(
-          builder: (context, setState) => ProfileMultiEnumRow<Language>(
+          builder: (context, setState) => ProfileSingleEnumRow<EducationLevel>(
             saver: _unusedProfileSaver,
-            icon: CatchIcons.web,
-            label: 'Languages',
-            contract: CatchContractConstraints.updateUserProfilePatchLanguages,
+            icon: CatchIcons.education,
+            label: 'Education',
+            contract: CatchContractConstraints.updateUserProfilePatchEducation,
             contractValue: (value) => value.name,
-            values: Language.values,
-            selected: const [Language.english, Language.hindi],
-            fieldName: 'languages',
-            patchForValues: (values) =>
-                UpdateUserProfilePatch(languages: values),
+            values: EducationLevel.values,
+            value: EducationLevel.masters,
+            fieldName: 'education',
+            patchForValue: (value) => UpdateUserProfilePatch(education: value),
             isExpanded: open,
             onTap: () => setState(() => open = !open),
             onSaved: () => setState(() => open = false),
@@ -389,54 +388,34 @@ void _registerProfileEditingPromptsTests() {
       ),
     );
 
-    expect(_catchChip(Language.english.label), findsOneWidget);
+    expect(_catchChip(EducationLevel.masters.label), findsOneWidget);
     await _tapInlineCancel(tester);
     await pumpFeatureUiFor(
       tester,
       Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
     );
 
-    expect(_catchChip(Language.english.label), findsOneWidget);
+    expect(_catchChip(EducationLevel.masters.label), findsOneWidget);
 
     await pumpFeatureUiFor(
       tester,
       Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
     );
-    expect(_catchChip(Language.english.label), findsNothing);
+    expect(_catchChip(EducationLevel.masters.label), findsNothing);
   });
 
   testWidgets('equal profile refresh preserves a multi-choice draft', (
     tester,
   ) async {
-    late StateSetter rebuild;
-    var selected = <Language>[Language.english];
-
-    await tester.pumpWidget(
-      _profileWidgetHarness(
-        StatefulBuilder(
-          builder: (context, setState) {
-            rebuild = setState;
-            return ProfileMultiEnumRow<Language>(
-              saver: _unusedProfileSaver,
-              icon: CatchIcons.web,
-              label: 'Languages',
-              contract:
-                  CatchContractConstraints.updateUserProfilePatchLanguages,
-              contractValue: (value) => value.name,
-              values: Language.values,
-              selected: List<Language>.of(selected),
-              fieldName: 'languages',
-              patchForValues: (values) =>
-                  UpdateUserProfilePatch(languages: values),
-              isExpanded: true,
-              onTap: () {},
-              onSaved: () {},
-              onCancel: () {},
-            );
-          },
-        ),
-      ),
-    );
+    final repository = FakeProfileEditUserProfileRepository();
+    final user = buildUser(
+      name: 'Suvrat Garg',
+    ).copyWith(languages: [Language.english]);
+    await _pumpEditableProfileTab(tester, user, repository);
+    final languagesTile = _profileInfoTile('Languages');
+    await _dragProfileTabUntilVisible(tester, languagesTile);
+    await tester.tap(languagesTile);
+    await _pumpProfileSheet(tester);
 
     await tester.tap(_catchChip(Language.hindi.label));
     await _pumpProfileSheet(tester);
@@ -445,7 +424,8 @@ void _registerProfileEditingPromptsTests() {
       isTrue,
     );
 
-    rebuild(() => selected = <Language>[Language.english]);
+    final refreshed = user.copyWith(languages: [Language.english]);
+    await tester.pumpWidget(_editableProfileTab(refreshed, repository));
     await _pumpProfileSheet(tester);
 
     expect(

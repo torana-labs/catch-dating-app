@@ -7,8 +7,6 @@ enum EventDetailRouteTransition {
   spotlightCard,
 }
 
-enum EventDetailPresentationMode { standard, ticket, spotlightDark }
-
 enum EventDetailAttributionSource { crossPaths }
 
 class EventDetailAttribution {
@@ -32,14 +30,12 @@ class EventDetailRouteExtra {
   const EventDetailRouteExtra({
     this.initialEvent,
     this.transition = EventDetailRouteTransition.platform,
-    this.presentationMode = EventDetailPresentationMode.standard,
     this.heroTag,
     this.attribution,
   });
 
   final Event? initialEvent;
   final EventDetailRouteTransition transition;
-  final EventDetailPresentationMode presentationMode;
   final Object? heroTag;
   final EventDetailAttribution? attribution;
 }

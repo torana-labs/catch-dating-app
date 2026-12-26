@@ -5,7 +5,6 @@ import 'package:catch_consumer_app/profile/widgets/inline_editor_save.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_answer_visibility_section.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_choice_editor.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_prompt_entry_editor.dart';
-import 'package:catch_consumer_app/profile/widgets/profile_inline_range_editor.dart';
 import 'package:catch_kernel/labelled.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -105,7 +104,6 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
     final prompts = [
       for (final slot in visiblePromptSlots)
         ProfilePromptRow(
-          user: user,
           slot: slot,
           isExpanded: _fieldAccordion.isExpanded(slot.fieldName),
           onTap: () => _fieldAccordion.toggle(slot.fieldName),
@@ -226,7 +224,7 @@ class ProfileFieldRow extends StatelessWidget {
     required this.saver,
   });
 
-  final SelfProfileFieldRowDescriptor descriptor;
+  final SelfProfileSingleChoiceFieldRowDescriptor descriptor;
   final bool Function(String fieldId) isExpanded;
   final ValueChanged<String> onToggle;
   final VoidCallback onSaved;
@@ -236,7 +234,7 @@ class ProfileFieldRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return descriptor.map(
-      singleChoice: <T extends Labelled>(descriptor) => ProfileSingleEnumRow<T>(
+      <T extends Labelled>(descriptor) => ProfileSingleEnumRow<T>(
         icon: descriptor.icon,
         label: descriptor.label,
         values: descriptor.values,
@@ -250,49 +248,6 @@ class ProfileFieldRow extends StatelessWidget {
         showOptionalLabel: descriptor.showOptionalLabel,
         isExpanded: isExpanded(descriptor.fieldName),
         onTap: () => onToggle(descriptor.fieldName),
-        onSaved: onSaved,
-        onCancel: onCancel,
-        saver: saver,
-      ),
-      multiChoice: <T extends Labelled>(descriptor) => ProfileMultiEnumRow<T>(
-        icon: descriptor.icon,
-        label: descriptor.label,
-        values: descriptor.values,
-        selected: descriptor.selected,
-        fieldName: descriptor.fieldName,
-        contract: descriptor.contract,
-        contractValue: descriptor.contractValue,
-        emptyValueText: descriptor.emptyValueText,
-        patchForValues: descriptor.patchForValues,
-        patchForLatestProfile: descriptor.patchForLatestProfile,
-        allowEmptySelection: descriptor.allowEmptySelection,
-        showOptionalLabel: descriptor.showOptionalLabel,
-        isExpanded: isExpanded(descriptor.fieldName),
-        onTap: () => onToggle(descriptor.fieldName),
-        onSaved: onSaved,
-        onCancel: onCancel,
-        isAddAffordanceWhenEmpty: descriptor.isAddAffordanceWhenEmpty,
-        saver: saver,
-      ),
-      range: (descriptor) => ProfileInlineRangeEditor(
-        key: ValueKey('inline-${descriptor.id}-editor'),
-        icon: descriptor.icon,
-        title: descriptor.label,
-        value: descriptor.value,
-        currentMin: descriptor.currentMin,
-        currentMax: descriptor.currentMax,
-        isExpanded: isExpanded(descriptor.id),
-        onTap: () => onToggle(descriptor.id),
-        sliderMin: descriptor.sliderMin,
-        sliderMax: descriptor.sliderMax,
-        divisions: descriptor.divisions,
-        labelText: descriptor.labelText,
-        patchForRange: descriptor.patchForRange,
-        patchForLatestProfile: descriptor.patchForLatestProfile,
-        saveEndValue: descriptor.saveEndValue,
-        savedCurrentMax: descriptor.savedCurrentMax,
-        minimumContract: descriptor.contract,
-        maximumContract: descriptor.maximumContract,
         onSaved: onSaved,
         onCancel: onCancel,
         saver: saver,
@@ -364,80 +319,9 @@ class ProfileSingleEnumRow<T extends Labelled> extends StatelessWidget {
   }
 }
 
-class ProfileMultiEnumRow<T extends Labelled> extends StatelessWidget {
-  const ProfileMultiEnumRow({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.values,
-    required this.selected,
-    required this.fieldName,
-    required this.patchForValues,
-    required this.contract,
-    required this.contractValue,
-    required this.isExpanded,
-    required this.onTap,
-    required this.onSaved,
-    required this.onCancel,
-    required this.saver,
-    this.patchForLatestProfile,
-    this.emptyValueText,
-    this.isAddAffordanceWhenEmpty = true,
-    this.allowEmptySelection = true,
-    this.showOptionalLabel = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final List<T> values;
-  final List<T> selected;
-  final String fieldName;
-  final String? emptyValueText;
-  final UpdateUserProfilePatch Function(List<T> values) patchForValues;
-  final CatchContractFieldConstraints contract;
-  final String Function(T value) contractValue;
-  final UpdateUserProfilePatch Function(UserProfile user, List<T> values)?
-  patchForLatestProfile;
-  final bool isExpanded;
-  final VoidCallback onTap;
-  final VoidCallback onSaved;
-  final VoidCallback onCancel;
-  final bool isAddAffordanceWhenEmpty;
-  final bool allowEmptySelection;
-  final bool showOptionalLabel;
-  final ProfileFieldSaver saver;
-
-  @override
-  Widget build(BuildContext context) {
-    final isEmpty = selected.isEmpty;
-    return ProfileInlineMultiChoiceEntryEditor<T>(
-      key: ValueKey('inline-$fieldName-entry-editor'),
-      icon: icon,
-      label: label,
-      values: values,
-      currentValues: selected,
-      emptyValueText: emptyValueText,
-      fieldName: fieldName,
-      contract: contract,
-      contractValue: contractValue,
-      patchForValues: patchForValues,
-      patchForLatestProfile: patchForLatestProfile,
-      saver: saver,
-      isExpanded: isExpanded,
-      isAddAffordance: isEmpty && isAddAffordanceWhenEmpty,
-      allowEmptySelection: allowEmptySelection,
-      showOptionalLabel: showOptionalLabel,
-      onTap: onTap,
-      onSaved: onSaved,
-      onCancel: onCancel,
-    );
-  }
-}
-
 class ProfilePromptRow extends StatelessWidget {
   const ProfilePromptRow({
     super.key,
-    required this.user,
     required this.slot,
     required this.isExpanded,
     required this.onTap,
@@ -446,7 +330,6 @@ class ProfilePromptRow extends StatelessWidget {
     required this.saver,
   });
 
-  final UserProfile user;
   final SelfProfilePromptSlotState slot;
   final bool isExpanded;
   final VoidCallback onTap;
@@ -460,10 +343,8 @@ class ProfilePromptRow extends StatelessWidget {
     return ProfileInlinePromptEntryEditor(
       key: ValueKey('inline-${slot.fieldName}-entry-editor'),
       icon: CatchIcons.quote,
-      label: slot.definition.title,
       currentAnswer: text,
       currentPromptId: slot.currentPromptId,
-      currentPrompts: user.profilePrompts,
       promptIndex: slot.index,
       availablePromptIds: slot.availablePromptIds,
       fieldName: slot.fieldName,

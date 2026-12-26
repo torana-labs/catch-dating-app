@@ -18,35 +18,23 @@ void _ignoreGender(Gender _) {}
 class FiltersBody extends StatelessWidget {
   const FiltersBody({
     super.key,
-    required this.ageRange,
-    required this.interestedIn,
-    required this.saving,
+    required this.state,
     required this.onAgeRangeChanged,
     required this.onGenderToggled,
   }) : _loading = false;
 
   /// The real controls, as the loading shape.
   const FiltersBody.loading({super.key})
-    : ageRange = const RangeValues(18, 40),
-      interestedIn = const {},
-      saving = true,
+    : state = const FiltersBodyState(
+        ageRange: RangeValues(18, 40),
+        interestedIn: {},
+        saving: true,
+      ),
       onAgeRangeChanged = _ignoreAgeRange,
       onGenderToggled = _ignoreGender,
       _loading = true;
 
-  FiltersBody.fromState({
-    super.key,
-    required FiltersBodyState state,
-    required this.onAgeRangeChanged,
-    required this.onGenderToggled,
-  }) : ageRange = state.ageRange,
-       interestedIn = state.interestedIn,
-       saving = state.saving,
-       _loading = false;
-
-  final RangeValues ageRange;
-  final Set<Gender> interestedIn;
-  final bool saving;
+  final FiltersBodyState state;
   final ValueChanged<RangeValues> onAgeRangeChanged;
   final ValueChanged<Gender> onGenderToggled;
   final bool _loading;
@@ -54,6 +42,7 @@ class FiltersBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final FiltersBodyState(:ageRange, :interestedIn, :saving) = state;
     final body = CatchPageBody.screen(
       lane: CatchPageBodySize.reading,
       children: [

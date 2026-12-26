@@ -8,20 +8,18 @@ import 'support/pump_helpers.dart';
 import 'support/tooltip_finder.dart';
 import 'support/workspace_pane.dart';
 
-List<CatchTabBarItem<String>> _items({bool pinned = false}) => [
+List<CatchTabBarItem<String>> _items() => [
   CatchTabBarItem<String>(
     id: 'today',
     icon: CatchIcons.home,
     label: 'Today',
     section: 'Work',
-    pinned: pinned,
   ),
   CatchTabBarItem<String>(
     id: 'events',
     icon: CatchIcons.event,
     label: 'Events',
     section: 'Work',
-    pinned: pinned,
   ),
   CatchTabBarItem<String>(
     id: 'people',
@@ -151,56 +149,6 @@ void main() {
       isSemantics(isButton: true, isSelected: true),
     );
     semantics.dispose();
-  });
-
-  testWidgets('a pinned bottom bar shows the pinned items, then More', (
-    tester,
-  ) async {
-    var moreOpened = 0;
-    final selected = <String>[];
-    CatchTabBar<String> bar(String active) => CatchTabBar<String>(
-      items: _items(pinned: true),
-      active: active,
-      onChanged: selected.add,
-      more: CatchTabBarMore(
-        label: 'More',
-        badge: 3,
-        onPressed: () => moreOpened++,
-      ),
-    );
-    await _pump(tester, bar('today'));
-    expect(find.text('People'), findsNothing);
-    expect(
-      find.byKey(const ValueKey<Object>('catch_tab_bar.more')),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(const ValueKey<Object>('catch_tab_bar.more')));
-    await pumpUiFor(tester, const Duration(seconds: 1));
-    expect(moreOpened, 1);
-    expect(selected, isEmpty);
-    await _pump(tester, bar('people'));
-    await pumpUiFor(tester, const Duration(seconds: 1));
-    final more = tester.widget<CatchNavigationButton<String>>(
-      find.byKey(const ValueKey<Object>('catch_tab_bar.more')),
-    );
-    expect(more.status, CatchNavigationButtonStatus.selected);
-  });
-
-  testWidgets('without More every item stays on the bottom bar', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      CatchTabBar<String>(items: _items(pinned: true), active: 'today'),
-    );
-    expect(
-      find.byKey(const ValueKey<Object>('catch_tab_bar.more')),
-      findsNothing,
-    );
-    expect(
-      find.byKey(const ValueKey<Object>('catch_tab_bar.destination.people')),
-      findsOneWidget,
-    );
   });
 
   testWidgets('an avatar item draws the organizer, ringed while current', (

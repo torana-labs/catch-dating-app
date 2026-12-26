@@ -380,8 +380,8 @@ void main() {
           containsAll(draft.playbook.nonConfigurableModuleIds),
         );
 
-        final recommended = EventSuccessDefaults.recommendedForActivity(
-          ActivityKind.socialRun,
+        final recommended = EventSuccessDefaults.recommendedForFormat(
+          EventFormatSnapshot.fromActivityKind(ActivityKind.socialRun),
           enabled: true,
         );
         expect(
@@ -461,7 +461,9 @@ void main() {
 
     test('guided rotations normalize to the supported pair topology', () {
       final draft =
-          EventSuccessHostDraft.fromActivity(ActivityKind.singlesMixer)
+          EventSuccessHostDraft.fromFormat(
+                EventFormatSnapshot.fromActivityKind(ActivityKind.singlesMixer),
+              )
               .copyWith(
                 structureConfig: const EventSuccessStructureConfig(
                   unitKind: EventSuccessUnitKind.teams,
@@ -479,8 +481,8 @@ void main() {
     });
 
     test('people-mix projection derives grouping modules from structure', () {
-      final base = EventSuccessHostDraft.fromActivity(
-        ActivityKind.openActivity,
+      final base = EventSuccessHostDraft.fromFormat(
+        EventFormatSnapshot.fromActivityKind(ActivityKind.openActivity),
         targetAttendeeCount: 30,
       );
 
@@ -518,8 +520,8 @@ void main() {
     });
 
     test('removing rotation cadence removes the legacy rotation module', () {
-      final rotating = EventSuccessHostDraft.fromActivity(
-        ActivityKind.openActivity,
+      final rotating = EventSuccessHostDraft.fromFormat(
+        EventFormatSnapshot.fromActivityKind(ActivityKind.openActivity),
         targetAttendeeCount: 30,
       ).withPeopleMixUnitKind(EventSuccessUnitKind.teams);
 
@@ -853,7 +855,7 @@ void main() {
       expect(mixerDefaults.compatibilityAffectsRanking, isTrue);
     });
 
-    test('event plan factories use saved format interaction model', () {
+    test('a default event plan uses the saved format interaction model', () {
       const format = EventFormatSnapshot(
         activityKind: ActivityKind.openActivity,
         interactionModel: EventInteractionModel.teamRotations,
@@ -865,29 +867,24 @@ void main() {
         bookedCount: 30,
       );
 
-      final defaultsPlan = EventSuccessPlan.fromDefaults(
-        const EventSuccessDefaults(enabled: true),
-        event,
-        now: DateTime(2026, 5, 23, 12),
-      );
-      final directPlan = EventSuccessPlan.defaultForEvent(
+      final plan = EventSuccessPlan.defaultForEvent(
         event,
         now: DateTime(2026, 5, 23, 12),
       );
 
-      for (final plan in [defaultsPlan, directPlan]) {
-        expect(plan.playbookId, EventSuccessPlaybookLibrary.pubQuiz.id);
-        expect(plan.structureConfig.unitKind, EventSuccessUnitKind.teams);
-        expect(plan.structureConfig.estimatedUnitCount(42), 9);
-        expect(
-          plan.selectedModuleIds,
-          contains(EventSuccessModuleCatalog.microPods.id),
-        );
-      }
+      expect(plan.playbookId, EventSuccessPlaybookLibrary.pubQuiz.id);
+      expect(plan.structureConfig.unitKind, EventSuccessUnitKind.teams);
+      expect(plan.structureConfig.estimatedUnitCount(42), 9);
+      expect(
+        plan.selectedModuleIds,
+        contains(EventSuccessModuleCatalog.microPods.id),
+      );
     });
 
     test('a score reveal is ready without a pod or rotation tool', () {
-      final quiz = EventSuccessHostDraft.fromActivity(ActivityKind.pubQuiz);
+      final quiz = EventSuccessHostDraft.fromFormat(
+        EventFormatSnapshot.fromActivityKind(ActivityKind.pubQuiz),
+      );
       const issue = 'Live reveal needs a pod or rotation tool selected.';
 
       expect(quiz.revealShowsStandings, isTrue);
@@ -902,8 +899,8 @@ void main() {
       );
       expect(standingsOnly.readinessIssues, isNot(contains(issue)));
 
-      final mixer = EventSuccessHostDraft.fromActivity(
-        ActivityKind.singlesMixer,
+      final mixer = EventSuccessHostDraft.fromFormat(
+        EventFormatSnapshot.fromActivityKind(ActivityKind.singlesMixer),
       );
       expect(mixer.revealShowsStandings, isFalse);
       final revealOnly = mixer.withModuleSelection(

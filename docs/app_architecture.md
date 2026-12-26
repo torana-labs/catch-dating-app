@@ -247,8 +247,8 @@ in `tool/lib/organizer_name_findings.mjs`.
    Do not rename `data` to `repositories`.
 
 2. A data-using screen does not have to use `CatchAsyncBoundary` directly.
-   It does have to use a named async state boundary: `CatchAsyncBoundary`,
-   `CatchAsyncBoundary.sliver`, or a feature-owned typed UI-state adapter.
+   It does have to use a named async state boundary: `CatchAsyncBoundary`
+   or a feature-owned typed UI-state adapter.
 
 3. Widgets should not read repository providers directly. Plugin, platform, and
    local side effects must go through a provider, controller, repository, or
@@ -1093,13 +1093,13 @@ Screen composition should be predictable:
   -> mutation listener(s), if actions can fail transiently
   -> one approved screen-family owner
   -> one scroll owner or one body shell
-  -> CatchAsyncBoundary / CatchAsyncBoundary.sliver / typed UI-state adapter
+  -> CatchAsyncBoundary / typed UI-state adapter
   -> <Feature>Body / sliver body / state-specific widgets
   -> feature widgets and core primitives
 ```
 
 Row pages use a full-width body.
-`CatchSection.rows` / `.sliverRows` own the content gutter and the complete
+`CatchSection.rows` owns the content gutter and the complete
 page or pane interaction plane; `.containedRows` explicitly owns an inset
 rounded group. Section alone owns headers and between-row rules. `CatchField`
 owns interaction and takes sealed `CatchRecordLayout` or
@@ -1108,21 +1108,19 @@ cannot accept callbacks. Secondary targets belong to `CatchFieldSecondaryAction`
 
 `CatchPageBody` remains the semantic inset owner for non-row content and legacy
 form flows. Never wrap full-width row sections with an additional horizontal
-page inset. `CatchScreen`, `CatchNavigationViewport` and
-`CatchSectionList.panes` publish local viewport bounds for geometry assertions.
+page inset. `CatchScreen` and `CatchNavigationViewport` publish local viewport
+bounds for geometry assertions.
 Square full-width feedback requires a matching published paint extent. Missing
 geometry context uses rounded containment; a known mismatch asserts in debug
 and remains rounded in release. The Field paint owner checks legacy geometry
 declarations too, so omitting Section cannot authorize an inset square highlight.
-`CatchScrollTerminalGap` owns terminal clearance, with `.sliver` for a sliver
-scroll owner. `CatchStateViewport` owns the visible area for empty/error
-placement, also with `.sliver`; both protocols share one obstruction policy.
+`CatchScrollTerminalGap` owns terminal clearance. `CatchStateViewport` owns the
+visible area for empty/error placement; both share one obstruction policy.
 The state viewport does not select responsive layouts or own state content.
 
 Screen-level padding belongs at the screen/body boundary, not scattered across
 unrelated child widgets. Use `CatchInsets`, `CatchGaps`, `CatchPageBody`,
-`CatchPageBody.sliver`, `CatchSectionList`, `CatchSectionList.sliver`, and
-other semantic layout primitives described below.
+`CatchSectionList`, and other semantic layout primitives described below.
 
 If a parent owns a `CustomScrollView`, async loading/error/empty/data branches
 should usually be sliver-native. Box widgets can still be used at composition
@@ -1344,18 +1342,17 @@ Root-screen overlays that still coexist with the floating tab bar should use
 `CatchTabViewportScope.bottomOverlayClearanceOf(context, minimum: ...)`; feature
 code should not recompute the tab-bar height, safe-area subtraction, or platform
 floating inset. Root scroll views without tab chrome should end with a semantic
-terminal sliver such as `CatchScrollTerminalGap.sliver` instead of hard-coded
-bottom spacers. When a route uses this terminal sliver inside a `SafeArea`, the
+terminal gap, `CatchScrollTerminalGap`, instead of hard-coded
+bottom spacers. When a route uses this gap inside a `SafeArea`, the
 screen-level `SafeArea` must leave `bottom: false` so the device bottom inset
-remains visible to the sliver and becomes scrollable clearance.
+remains visible to the gap and becomes scrollable clearance.
 
 `CatchTabViewportScopePlacement` is the shell-to-scroll-owner contract:
 `floating` publishes the complete physical obstruction and terminal padding
 consumes it; `anchored` means the scaffold already reduced the body viewport,
 so only the requested breathing room is added; `none` (and routes outside a
 shell) falls back to the larger of the device padding and view padding. Product
-screens consume that contract through `CatchScrollTerminalGap` or
-`CatchScrollTerminalGap.sliver`; they never read safe-area bottom values directly.
+screens consume that contract through `CatchScrollTerminalGap`; they never read safe-area bottom values directly.
 
 Software-keyboard visibility is defined by `MediaQuery.viewInsets.bottom > 0`,
 not by focus. While that inset is nonzero, bottom navigation is omitted, the
@@ -1391,8 +1388,7 @@ AdaptiveTabScaffold(
 
 Side navigation consumes horizontal layout space and therefore publishes
 `CatchTabViewportScopePlacement.none` with zero bottom obstruction. Root scroll
-owners continue to use `CatchScrollTerminalGap` or
-`CatchScrollTerminalGap.sliver`; they never special-case tablet or desktop
+owners continue to use `CatchScrollTerminalGap`; they never special-case tablet or desktop
 navigation. Each shell builds one `CatchTabBar` and lets it place itself, so
 labels, selected icons, unread badges, semantics, haptics, and `goBranch`
 behavior cannot drift among bottom, rail, and sidebar chrome.
@@ -1817,11 +1813,9 @@ Sliver rules:
 - Use `SliverList.builder`, `SliverList.separated`, or `SliverGrid` for
   repeated content that can grow.
 - Avoid a vertical `ListView` or large `Column` inside `SliverToBoxAdapter`.
-- Use `CatchStateViewport.sliver` or `CatchSliverErrorState` for centered
-  sliver empty/error states. They preserve
-  responsive overflow and subtract the floating shell's published bottom
-  obstruction from the optical center through the same `CatchStateViewport`
-  geometry as box screens. Do not compose a feature-local
+- An empty or error state that fills the screen replaces the scroll view with a
+  `CatchStateViewport`, which subtracts the floating shell's published bottom
+  obstruction from the optical center. Do not compose a feature-local
   `SliverFillRemaining` around `CatchEmptyState` or `CatchErrorState`.
 - If a parent owns a sliver scroll view, async loading/error/empty/data state
   widgets should usually return slivers too.
@@ -2023,7 +2017,6 @@ empty, retry, stale data, and mutation failure are handled.
 | State category | Owner | UI primitive or pattern |
 |---|---|---|
 | Full-screen initial load | Screen | `CatchAsyncBoundary`, `CatchErrorScaffold`, or typed screen-state adapter |
-| Sliver initial load | Screen/sliver body | `CatchAsyncBoundary.sliver`, `CatchSliverErrorState`, or typed sliver adapter |
 | Section-level load | Section widget or view model | `CatchErrorState` in inline/compact mode, section skeleton, section retry |
 | Empty success | Screen/body/section | `CatchEmptyState` or a domain-specific empty widget, never an error primitive |
 | Mutation/action pending | Controller mutation + UI affordance | disabled control, spinner, optimistic state when intentional |
@@ -2040,29 +2033,24 @@ surface its error.
 
 Use `CatchAsyncBoundary` for simple body screens with one async value.
 
-Use `CatchAsyncBoundary.sliver` for simple sliver surfaces.
-
 When the loaded detail, form, card, or collection composition is known, render
 that same composition with representative branch data inside
 `CatchSkeleton.content`. `CatchSkeleton.content` suppresses pointer input and
 placeholder semantics while the real layout supplies shape and reflow.
-Ordinary row collections use `CatchSection.loadingRows`,
-`CatchSection.sliverLoadingRows`, or `CatchSection.containedLoadingRows` to
+Contained row collections use `CatchSection.containedLoadingRows` to
 match the loaded Section perimeter with the eventual `CatchFieldLayout` anatomy;
 the Section and Field still own gutters, dividers, interaction shape, and
 disclosure slots. A loading branch may estimate count, but it must not invent a
-second row tree or enclosing card. Leaf `CatchSkeleton.box/text/circle` shapes
+second row tree or enclosing card. Leaf `CatchSkeleton.box/text` shapes
 remain appropriate only where no actual child layout exists yet, such as an
 unknown remote image or chart.
 
 When the fetched data determines whether the screen has a conversation, form,
 roster, card, or empty state, there is no honest layout to skeletonize yet.
 Keep the known header and controls mounted and use
-`CatchStateViewport.sliverLoading` below them, or
-`CatchStateViewport.loading` in a bounded, non-scrolling route body. These
-variants center progress in the remaining visible area and account for a
-floating bottom navigation bar. `CatchAsyncBoundary.sliver` uses the sliver
-variant by default when `fillRemaining` is true. Do not fabricate a likely
+`CatchStateViewport.loading` in the bounded body below them. It centers
+progress in the remaining visible area and accounts for a floating bottom
+navigation bar. Do not fabricate a likely
 card or row collection while the route structure is unresolved.
 
 The screen and its body geometry belong outside async state switches.
@@ -2185,12 +2173,11 @@ delivery channels:
   Both use `CatchErrorStateMode` for placement within their owning content.
   Full-screen, inline, and compact modes never invent a new fill or outline; they inherit containment
   from the route or section that owns the failed content.
-- `CatchErrorScaffold` and `CatchSliverErrorState` adapt the root-page and
-  sliver protocols. Section errors use the inline/compact modes of
+- `CatchErrorScaffold` adapts the root page. Section errors use the inline/compact modes of
   `CatchErrorState`; app-error adapters use the corresponding localized APIs.
   Every form supports primary retry and an `actions` list for additional recovery.
 - `CatchEmptyState` renders successful empty results. `CatchEmptyStateVariant`
-  selects stacked or inline content; `CatchStateViewport.sliver` owns sliver placement.
+  selects stacked or inline content; `CatchStateViewport` owns full-screen placement.
   Their `actions` list shares the same slot spelling while empty results retain
   their distinct meaning and layout.
 - `CatchErrorBackButton` is the canonical route-exit action when retry would
@@ -2323,7 +2310,6 @@ Surface rules:
 | Surface | Use when | Required behavior |
 |---|---|---|
 | `CatchErrorScaffold` | Root screen/tab cannot load | Title/message/retry from descriptor; never raw exception text. |
-| `CatchSliverErrorState` | Sliver-native load failure | Same descriptor, sliver-compatible layout. |
 | `CatchErrorState` in inline/compact mode | Section/card-level failure | Compact descriptor copy and retry when retryable. |
 | `CatchLocalizedErrorBanner` / `.mutation` | Persistent form/mutation failure | Preserve explicit recovery; no retry unless action exists; avoid duplicating field validation. |
 | `showCatchNoticeError` | Transient action failure | Descriptor message and retry action if the failed action can safely rerun. |
@@ -2344,7 +2330,6 @@ Rules:
 - UI never shows raw `error.toString()`, raw Firebase messages, stack traces,
   or vendor/plugin objects.
 - Full-screen data errors use `CatchErrorScaffold` or `CatchErrorState`.
-- Sliver data errors use `CatchSliverErrorState`.
 - Section errors use `CatchErrorState` with an inline or compact mode. Use
   `CatchLocalizedErrorState` when the input is an app error object.
 - Persistent mutation/form failures use `CatchLocalizedErrorBanner` or
@@ -5127,12 +5112,7 @@ Widget build(BuildContext context) {
       isHost: viewerIsHost,
       now: now,
     );
-    final isSpotlightDark =
-        widget.presentationMode == EventDetailPresentationMode.spotlightDark;
-    final style = _eventDetailSurfaceStyle(
-      context,
-      presentationMode: widget.presentationMode,
-    );
+    final style = _eventDetailSurfaceStyle(context);
     final saveMutation = ref.watch(
       EventDetailController.toggleSavedEventMutation,
     );
@@ -5254,7 +5234,6 @@ Widget build(BuildContext context) {
         inviteCode: widget.inviteCode,
         inviteLinkId: widget.inviteLinkId,
         now: now,
-        presentationMode: widget.presentationMode,
         heroTag: widget.heroTag,
       ),
       bottomNavigationBar: _eventDetailBottomNavigationBar(
@@ -5266,7 +5245,6 @@ Widget build(BuildContext context) {
         inviteCode: widget.inviteCode,
         inviteLinkId: widget.inviteLinkId,
         now: now,
-        darkSurface: isSpotlightDark,
         sectionVisibility: sectionVisibility,
         onGuestBook: () => _openEventSignIn(
           context,
@@ -5283,7 +5261,6 @@ Widget build(BuildContext context) {
     return EventDetailOptimisticBody(
       event: widget.initialEvent!,
       organizerId: widget.organizerId,
-      presentationMode: widget.presentationMode,
       heroTag: widget.heroTag,
       inviteCode: widget.inviteCode,
       inviteLinkId: widget.inviteLinkId,
@@ -5291,9 +5268,7 @@ Widget build(BuildContext context) {
   }
 
   if (vmAsync.isLoading) {
-    return EventDetailLoadingScreen(
-      presentationMode: widget.presentationMode,
-    );
+    return const EventDetailLoadingScreen();
   }
 
   if (vmAsync.hasError) {
@@ -5533,7 +5508,7 @@ class CalendarEventSummary {
 Reference files:
 
 - `packages/catch_ui/lib/src/patterns/catch_form_row_descriptor.dart`
-- `packages/catch_ui/lib/src/patterns/catch_form_list.dart` and the `CatchFormTextField`, `CatchFormChoiceField` and `CatchFormRangeField` members
+- `packages/catch_ui/lib/src/patterns/catch_form_list.dart` and the `CatchFormTextField` and `CatchFormChoiceField` members
 - `apps/consumer/lib/profile/self_profile_edit_tab_state.dart`
 - `apps/consumer/lib/profile/widgets/profile_tab_body.dart`
 - `apps/host/lib/organizer/page_edit_body.dart`
@@ -5556,9 +5531,7 @@ each choice row's item type; the form list owns all row construction, schema
 assertions and editor keys inside `build`. Descriptors have no rendering methods.
 
 `CatchFormChoiceField.single` and `.multiple` share selection draft, save and
-error handling. `CatchFormTextField` retains text normalization and validation;
-`CatchFormRangeField` retains atomic range editing and follows changed
-caller values. These are public members of the field concept, constructed by
+error handling. `CatchFormTextField` retains text normalization and validation. These are public members of the field concept, constructed by
 the form list. The list accepts `onSave` and `errorTextBuilder`; persistence
 and localized error interpretation remain caller-owned.
 
@@ -5681,7 +5654,7 @@ architecture cleanup within a feature or context:
    - Move body sections into feature widgets.
 
 5. Establish the state boundary.
-   - Simple async screen: `CatchAsyncBoundary` or `CatchAsyncBoundary.sliver`.
+   - Simple async screen: `CatchAsyncBoundary`.
    - Complex async screen: typed `UiState` and adapter.
    - Preserve section/partial/stale/mutation states explicitly.
 

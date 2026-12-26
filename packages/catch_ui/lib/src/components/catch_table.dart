@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_step_rows_layout.dart';
 import 'package:catch_ui/src/components/catch_table_cell.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
@@ -63,8 +64,7 @@ class CatchTableColumn {
 /// table for screen readers.
 ///
 /// The system Table passes data: columns with a [CatchTableColumnVariant]
-/// and rows built with [CatchTableRow.cells]. Widget rows in [children]
-/// still work for older callers.
+/// and rows built with [CatchTableRow.cells].
 class CatchTable extends StatelessWidget {
   const CatchTable({
     super.key,
@@ -145,7 +145,7 @@ class CatchTable extends StatelessWidget {
               ),
             )
           else
-            ...children,
+            CatchStepRowsLayout(children: children),
         ],
       ),
     );
@@ -158,75 +158,61 @@ class CatchTable extends StatelessWidget {
 /// One divided row of a [CatchTable]; each cell takes its column's width and
 /// placement.
 class CatchTableRow extends StatelessWidget {
-  const CatchTableRow({super.key, required this.children})
-    : cells = null,
-      onTap = null;
-
   /// The system Table row as data: one [CatchTableCell] per column. An
   /// [onTap] makes the whole row pressable (open it in the inspector).
-  const CatchTableRow.cells({
-    super.key,
-    required List<CatchTableCell> this.cells,
-    this.onTap,
-  }) : children = const [];
-
-  final List<Widget> children;
+  const CatchTableRow.cells({super.key, required this.cells, this.onTap});
 
   /// The data cells, in column order.
-  final List<CatchTableCell>? cells;
+  final List<CatchTableCell> cells;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
     final columns = CatchTableScope.columnsOf(context);
-    final cells = this.cells;
-    final children = cells == null
-        ? this.children
-        : [
-            for (final (index, cell) in cells.indexed)
-              if (cell.badge case final badge?)
-                badge
-              else if (cell.variant == CatchTableCellVariant.title)
-                Column(
-                  crossAxisAlignment:
-                      index < columns.length &&
-                          columns[index].resolvedPlacement ==
-                              CatchTablePlacement.end
-                      ? CrossAxisAlignment.end
-                      : CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CatchText(
-                      cell.text,
-                      variant: CatchTextVariant.titleRow,
-                      maxLines: 1,
-                    ),
-                    if (cell.subtitle case final subtitle?)
-                      CatchText(
-                        subtitle,
-                        variant: CatchTextVariant.bodyMeta,
-                        tone: CatchTextTone.secondary,
-                        maxLines: 1,
-                      ),
-                  ],
-                )
-              else
+    final children = [
+      for (final (index, cell) in cells.indexed)
+        if (cell.badge case final badge?)
+          badge
+        else if (cell.variant == CatchTableCellVariant.title)
+          Column(
+            crossAxisAlignment:
+                index < columns.length &&
+                    columns[index].resolvedPlacement == CatchTablePlacement.end
+                ? CrossAxisAlignment.end
+                : CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CatchText(
+                cell.text,
+                variant: CatchTextVariant.titleRow,
+                maxLines: 1,
+              ),
+              if (cell.subtitle case final subtitle?)
                 CatchText(
-                  cell.text,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: switch (cell.tone) {
-                    null => CatchTextTone.primary,
-                    CatchTableCellTone.secondary => CatchTextTone.secondary,
-                    CatchTableCellTone.success => CatchTextTone.success,
-                    CatchTableCellTone.warning => CatchTextTone.warning,
-                    CatchTableCellTone.danger => CatchTextTone.danger,
-                  },
-                  numeric: cell.variant == CatchTableCellVariant.number,
-                  maxLines: 2,
-                  fitWords: true,
+                  subtitle,
+                  variant: CatchTextVariant.bodyMeta,
+                  tone: CatchTextTone.secondary,
+                  maxLines: 1,
                 ),
-          ];
+            ],
+          )
+        else
+          CatchText(
+            cell.text,
+            variant: CatchTextVariant.bodySmall,
+            tone: switch (cell.tone) {
+              null => CatchTextTone.primary,
+              CatchTableCellTone.secondary => CatchTextTone.secondary,
+              CatchTableCellTone.success => CatchTextTone.success,
+              CatchTableCellTone.warning => CatchTextTone.warning,
+              CatchTableCellTone.danger => CatchTextTone.danger,
+            },
+            numeric: cell.variant == CatchTableCellVariant.number,
+            maxLines: 2,
+            fitWords: true,
+          ),
+    ];
     final row = DecoratedBox(
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: t.line)),

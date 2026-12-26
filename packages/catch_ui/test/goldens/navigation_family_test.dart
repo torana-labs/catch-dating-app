@@ -13,20 +13,18 @@ CatchThemeMode _themeOf(BuildContext context) =>
     ? CatchThemeMode.night
     : CatchThemeMode.day;
 
-List<CatchTabBarItem<String>> _items({bool pinned = false}) => [
+List<CatchTabBarItem<String>> _items() => [
   CatchTabBarItem<String>(
     id: 'today',
     icon: CatchIcons.home,
     label: 'Today',
     section: 'Work',
-    pinned: pinned,
   ),
   CatchTabBarItem<String>(
     id: 'events',
     icon: CatchIcons.event,
     label: 'Events',
     section: 'Work',
-    pinned: pinned,
   ),
   CatchTabBarItem<String>(
     id: 'people',
@@ -58,7 +56,9 @@ CatchTabBar<String> _side(CatchTabBarPlacement layout) => CatchTabBar<String>(
 );
 
 void main() {
-  testWidgets('the bottom bar, and pinned items with More', (tester) async {
+  testWidgets('the bottom bar on a first and a last destination', (
+    tester,
+  ) async {
     await matchCatchGolden(
       tester,
       'navigation_family_bottom',
@@ -77,10 +77,9 @@ void main() {
               onChanged: (_) {},
             ),
             CatchTabBar<String>(
-              items: _items(pinned: true),
+              items: _items(),
               active: 'organizer',
               onChanged: (_) {},
-              more: const CatchTabBarMore(label: 'More', badge: 4),
             ),
           ],
         ),

@@ -1,8 +1,3 @@
-import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_platform/theme/activity_palette.dart';
-import 'package:catch_platform/theme/app_theme.dart';
-import 'package:catch_test_support/activity_style_samples.dart';
-import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,89 +64,25 @@ void main() {
     }
   });
 
-  testWidgets(
-    'shared avatar stack uses caller colors and translated overflow',
-    (tester) async {
-      const colors = CatchAvatarColors(
-        accent: Colors.purple,
-        deep: Colors.deepPurple,
-        soft: Colors.purpleAccent,
-      );
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: CatchTheme.light,
-          home: Scaffold(
-            body: CatchAvatarRow(
-              items: const [CatchPersonAvatarItem(name: 'Asha Shah')],
-              totalCount: 5,
-              size: 96,
-              limit: 2,
-              veiledCount: 1,
-              veiledColors: colors,
-              countLabelBuilder: (count) => '$count invités',
-            ),
+  testWidgets('shared avatar stack uses translated overflow', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: CatchTheme.light,
+        home: Scaffold(
+          body: CatchAvatarRow(
+            items: const [CatchPersonAvatarItem(name: 'Asha Shah')],
+            totalCount: 5,
+            size: 96,
+            limit: 2,
+            countLabelBuilder: (count) => '$count invités',
           ),
         ),
-      );
-      expect(find.text('AS'), findsOneWidget);
-      expect(find.text('3 invités'), findsOneWidget);
-      expect(find.text('+3'), findsNothing);
-      final veil = tester
-          .widgetList<CatchAvatar>(find.byType(CatchAvatar))
-          .singleWhere((avatar) => identical(avatar.colors, colors));
-      expect(veil.colors, same(colors));
-      expect(find.byType(CatchAvatar), findsNWidgets(3));
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets(
-    'app activity colors follow theme changes through image fallback',
-    (tester) async {
-      final content = Builder(
-        builder: (context) => CatchAvatar(
-          size: 64,
-          name: 'Social run',
-          imageUrl: 'assets/fixtures/does-not-exist.png',
-          colors: ActivityPalette.resolve(
-            context,
-            ActivityKind.socialRun,
-          ).avatarColors,
-        ),
-      );
-      for (final dark in [false, true]) {
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: dark ? AppTheme.dark : AppTheme.light,
-            themeAnimationDuration: Duration.zero,
-            home: Scaffold(body: content),
-          ),
-        );
-        await pumpUntilFound(tester, find.byType(CatchAvatarInitialsSurface));
-        final palette = (dark ? ActivityPalette.dark : ActivityPalette.light)
-            .getActivity(ActivityKind.socialRun);
-        final placeholder = tester.widget<CatchAvatarInitialsSurface>(
-          find.byType(CatchAvatarInitialsSurface),
-        );
-        expect(placeholder.colors!.accent, palette.accent);
-        expect(placeholder.colors!.deep, palette.deep);
-        final gradient = tester
-            .widgetList<DecoratedBox>(
-              find.descendant(
-                of: find.byType(CatchAvatarInitialsSurface),
-                matching: find.byType(DecoratedBox),
-              ),
-            )
-            .map((box) => box.decoration)
-            .whereType<BoxDecoration>()
-            .map((box) => box.gradient)
-            .whereType<LinearGradient>()
-            .single;
-        expect(gradient.colors, [palette.accent, palette.deep]);
-        expect(find.text('SR'), findsOneWidget);
-        expect(placeholder.variant, CatchAvatarInitialsSurfaceVariant.activity);
-        expect(tester.takeException(), isNull);
-      }
-    },
-  );
+      ),
+    );
+    expect(find.text('AS'), findsOneWidget);
+    expect(find.text('4 invités'), findsOneWidget);
+    expect(find.text('+4'), findsNothing);
+    expect(find.byType(CatchAvatar), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
 }

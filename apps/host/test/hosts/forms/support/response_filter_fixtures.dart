@@ -22,7 +22,11 @@ final responseFilterForms = [
       draftRevision: 1,
       publishedVersion: 1,
       submittedResponseCount: 12,
-      consequences: const HostFormConsequences.unavailable(),
+      consequences: const HostFormConsequences(
+        coverage: HostFormConsequenceCoverage.unavailable,
+        identityPolicy: null,
+        enabledAutomationActionKinds: {},
+      ),
       updatedAt: DateTime(2026, 9, 23),
       publishedAt: DateTime(2026, 9, 20),
       lastResponseAt: null,

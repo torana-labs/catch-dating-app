@@ -1,0 +1,26 @@
+{
+  "id": "catch.text.fit",
+  "symbol": "CatchTextFitLayout",
+  "file": "packages/catch_ui/lib/src/primitives/catch_text_fit_layout.dart",
+  "summary": "Shrinks enlarged text until its longest word fits the width it is given, so no word is cut in two, and never below its usual size. It still answers a parent that asks for its natural size.",
+  "states": [
+    "fits",
+    "cut-without-it"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.text",
+    "parentConceptId": "catch.text",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.text"
+  },
+  "level": "L2",
+  "roleNoun": "Layout",
+  "naming": {
+    "useCase": "TextFit",
+    "comparedWith": [
+      "catch.text"
+    ],
+    "reason": "Sizes enlarged text for CatchText; product code calls CatchText, whose display roles always use it and whose other roles ask with fitWords."
+  }
+}

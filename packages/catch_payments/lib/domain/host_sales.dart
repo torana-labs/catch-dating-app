@@ -226,13 +226,6 @@ class HostSalesSummary {
     required this.providerFeeMinor,
   });
 
-  const HostSalesSummary.empty(this.month)
-    : paymentCount = 0,
-      placeCount = 0,
-      amountMinor = 0,
-      refundedMinor = 0,
-      providerFeeMinor = 0;
-
   final HostSalesMonth month;
   final int paymentCount;
   final int placeCount;

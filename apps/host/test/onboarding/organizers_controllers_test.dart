@@ -623,7 +623,7 @@ void main() {
       },
     );
 
-    test('creates the club before uploading new club media', () async {
+    test('creates the organizer before uploading its logo', () async {
       final fakeRepository = FakeOrganizersRepository()
         ..generatedId = 'club-42';
       final fakeImageUploadRepository = FakeImageUploadRepository(
@@ -664,9 +664,7 @@ void main() {
             location: buildOrganizer().location,
             area: 'Bandra',
             description: 'Easy social club',
-            organizerPhotoInputs: [
-              NewOrganizerPhotoInput(fakeImageUploadRepository.pickedImage!),
-            ],
+            profileImage: fakeImageUploadRepository.pickedImage,
           );
 
       expect(fakeImageUploadRepository.lastUploadOrganizerId, 'club-42');
@@ -677,57 +675,7 @@ void main() {
       expect(fakeRepository.lastUpdatedOrganizerId, 'club-42');
       expect(
         fakeRepository.lastUpdatedFields,
-        containsPair('imageUrl', fakeImageUploadRepository.uploadResult),
-      );
-    });
-
-    test('creates a club with multiple ordered club photos', () async {
-      final fakeRepository = FakeOrganizersRepository()
-        ..generatedId = 'club-42';
-      final photos = [XFile('/tmp/club-a.jpg'), XFile('/tmp/club-b.jpg')];
-      final fakeImageUploadRepository = FakeImageUploadRepository();
-      final container = ProviderContainer(
-        overrides: [
-          organizersRepositoryProvider.overrideWith((ref) => fakeRepository),
-          imageUploadRepositoryProvider.overrideWith(
-            (ref) => fakeImageUploadRepository,
-          ),
-          uidProvider.overrideWith((ref) => Stream.value('host-1')),
-        ],
-      );
-      addTearDown(container.dispose);
-      final uidSubscription = container.listen(
-        uidProvider,
-        (_, _) {},
-        fireImmediately: true,
-      );
-      addTearDown(uidSubscription.close);
-      await container.pump();
-
-      await container
-          .read(createOrganizerControllerProvider.notifier)
-          .submit(
-            name: 'Sunset Striders',
-            location: buildOrganizer().location,
-            area: 'Bandra',
-            description: 'Easy social club',
-            organizerPhotoInputs: [
-              for (final photo in photos) NewOrganizerPhotoInput(photo),
-            ],
-          );
-
-      expect(fakeImageUploadRepository.lastUploadOrganizerId, 'club-42');
-      expect(fakeImageUploadRepository.uploadedOrganizerPhotoPositions, [0, 1]);
-      expect(fakeImageUploadRepository.uploadedOrganizerPhotoImages, photos);
-      final fields = fakeRepository.lastUpdatedFields!;
-      expect(fields['imageUrl'], fakeImageUploadRepository.uploadResult);
-      final organizerPhotos = fields['organizerPhotos'] as List<Object?>;
-      expect(organizerPhotos, hasLength(2));
-      expect(
-        organizerPhotos.cast<Map<String, Object?>>().map(
-          (photo) => photo['position'],
-        ),
-        [0, 1],
+        containsPair('profileImageUrl', fakeImageUploadRepository.uploadResult),
       );
     });
 
@@ -763,7 +711,7 @@ void main() {
                 location: buildOrganizer().location,
                 area: 'Bandra',
                 description: 'Easy social club',
-                organizerPhotoInputs: [NewOrganizerPhotoInput(image)],
+                profileImage: image,
               ),
           throwsStateError,
         );
@@ -771,7 +719,7 @@ void main() {
         expect(uploads.deletedStoragePaths, hasLength(1));
         expect(
           uploads.deletedStoragePaths.single,
-          startsWith('organizers/club-42/media/'),
+          startsWith('organizers/club-42/logo/'),
         );
       },
     );

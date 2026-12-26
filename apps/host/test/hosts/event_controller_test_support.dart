@@ -14,6 +14,7 @@ import 'package:catch_host_app/create/event_publication_controller.dart';
 import 'package:catch_host_app/create/private_event_preferences_controller.dart';
 import 'package:catch_host_app/forms/event_offer_preferences_controller.dart';
 import 'package:catch_host_app/forms/offer_settings_editor.dart';
+import 'package:catch_test_support/event_setup_views.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -56,7 +57,7 @@ class SetupViewFeed extends ReadModelFeed<PrivateEventSetupView> {
     this._floor,
   ) : super(() async {
         final summary = await read(organizerId: organizerId, eventId: eventId);
-        return PrivateEventSetupView.complete(
+        return eventSetupViewOf(
           summary.setupRevision >= _floor.value
               ? summary
               : _withRevision(summary, _floor.value),
@@ -108,9 +109,7 @@ PrivateEventBasicSummary _withRevision(
 ReadModelFeed<ManagerEventSetupDefaultsView> defaultsViewFeed(
   ReadManagerEventSetupDefaults read,
   String organizerId,
-) => ReadModelFeed(
-  () async => ManagerEventSetupDefaultsView.complete(await read(organizerId)),
-);
+) => ReadModelFeed(() async => managerDefaultsViewOf(await read(organizerId)));
 
 /// Runs [write], then lets the feeds deliver what the server would rewrite.
 Future<R> Function(Q) refreshingAfter<Q, R>(

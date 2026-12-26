@@ -101,7 +101,6 @@ import 'package:catch_pages/celebration/celebration_effects_controller.dart';
 import 'package:catch_pages/chat/chat_screen.dart';
 import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_pages/chat/widgets/chat_share_card.dart';
-import 'package:catch_pages/event/event_detail_route_transition.dart';
 import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_pages/event_map/event_location_map_screen.dart';
@@ -165,6 +164,7 @@ import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
+import 'package:catch_test_support/photo_uploads.dart';
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
@@ -1105,9 +1105,11 @@ class _FiltersBodyCapture extends StatelessWidget {
           ),
         ),
         body: FiltersBody(
-          ageRange: ageRange,
-          interestedIn: interestedIn,
-          saving: saving,
+          state: FiltersBodyState(
+            ageRange: ageRange,
+            interestedIn: interestedIn,
+            saving: saving,
+          ),
           onAgeRangeChanged: _ignoreFiltersRange,
           onGenderToggled: _ignoreFiltersGender,
         ),
@@ -1356,7 +1358,7 @@ List<Object> _selfProfileProviderOverrides({
     ),
     if (!useRealPhotoUploadController)
       photoUploadControllerProvider.overrideWithValue(
-        PhotoUploadState.fromLegacy(loadingIndices: uploadLoadingIndices),
+        photosUploadingAt(uploadLoadingIndices),
       ),
     userAnalyticsRepositoryProvider.overrideWithValue(
       ProfileFixtureUserAnalyticsRepository(
@@ -3059,7 +3061,6 @@ class _MatchCelebrationCapture extends StatelessWidget {
   Widget build(BuildContext context) {
     final match = MatchesChatSurfaceFixtures.activeConversationMatch();
     return MatchCelebrationDialog(
-      match: match,
       otherUid: match.otherId(MatchesChatSurfaceFixtures.viewerUid),
       onSendMessage: () {},
       onKeepSwiping: () {},
@@ -4556,7 +4557,7 @@ List<Object> _onboardingProviderOverrides({
     cityListProvider.overrideWith((ref) async => launchedDefaultCityData),
     if (!useRealPhotoUploadController)
       photoUploadControllerProvider.overrideWithValue(
-        PhotoUploadState.fromLegacy(loadingIndices: uploadLoadingIndices),
+        photosUploadingAt(uploadLoadingIndices),
       ),
   ];
 }
@@ -5744,30 +5745,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       enableMapNetworkTiles: false,
       organizerId: _eventDetailEvent.organizerId,
       eventId: _eventDetailEvent.id,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'event_detail_member_ticket',
-    routeIds: const <String>['eventDetailScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _eventDetailCaptureProviderOverrides(),
-    builder: (context) => EventDetailScreen(
-      enableMapNetworkTiles: false,
-      organizerId: _eventDetailEvent.organizerId,
-      eventId: _eventDetailEvent.id,
-      presentationMode: EventDetailPresentationMode.ticket,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'event_detail_member_spotlight',
-    routeIds: const <String>['eventDetailScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _eventDetailCaptureProviderOverrides(),
-    builder: (context) => EventDetailScreen(
-      enableMapNetworkTiles: false,
-      organizerId: _eventDetailEvent.organizerId,
-      eventId: _eventDetailEvent.id,
-      presentationMode: EventDetailPresentationMode.spotlightDark,
     ),
   ),
   ScreenCaptureEntry(
@@ -7739,7 +7716,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       eventValue: const AsyncLoading<Event?>(),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
     ),
   ),
@@ -7754,7 +7730,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
     ),
   ),
@@ -7766,7 +7741,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       eventValue: const AsyncData<Event?>(null),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
     ),
   ),
@@ -7778,7 +7752,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       uidValue: const AsyncData<String?>(null),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7791,7 +7764,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       participationValue: const AsyncData<EventParticipation?>(null),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7804,7 +7776,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       profileValue: const AsyncLoading<UserProfile?>(),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7820,7 +7791,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7833,7 +7803,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       planValue: const AsyncLoading<EventSuccessPlan?>(),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7849,7 +7818,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7862,7 +7830,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       planValue: const AsyncData<EventSuccessPlan?>(null),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7878,7 +7845,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7894,7 +7860,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -9842,7 +9807,7 @@ AsyncValue<Map<String, GuestEventCard>> _captureCardsById(
   AsyncValue<List<Event>> events,
 ) => switch (events) {
   AsyncData(:final value) => AsyncData({
-    for (final event in value) event.id: GuestEventCard.fromEvent(event),
+    for (final event in value) event.id: guestEventCardOf(event),
   }),
   AsyncError(:final error, :final stackTrace) => AsyncError(error, stackTrace),
   _ => const AsyncLoading(),

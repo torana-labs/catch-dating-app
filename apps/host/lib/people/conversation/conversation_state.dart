@@ -100,9 +100,6 @@ class HostConversationState {
     this.error,
   });
 
-  const HostConversationState.loading()
-    : this(status: HostConversationStatus.loading);
-
   final HostConversationStatus status;
 
   /// The person, once resolved; their sources stay separate.

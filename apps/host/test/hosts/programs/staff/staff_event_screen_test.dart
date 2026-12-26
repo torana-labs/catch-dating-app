@@ -104,7 +104,6 @@ void main() {
     );
 
     final door = tester.widget<DoorScreen>(find.byType(DoorScreen));
-    expect(door.organizerId, 'org-1');
     expect(door.access.checkIn, isTrue);
     expect(door.access.reviewClaims, isFalse);
     expect(door.access.manage, isFalse);

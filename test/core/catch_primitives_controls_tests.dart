@@ -1,59 +1,6 @@
 part of 'catch_primitives_test.dart';
 
 void _registerCatchPrimitivesControlsTests() {
-  testWidgets('CatchField sortable owns inline hierarchy and handle lane', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        SizedBox(
-          width: 360,
-          child: CatchFieldLanes.single(
-            child: CatchField.sortable(
-              copy: catchFieldCopy(AppLocalizationsEn()),
-              title: 'Full name',
-              metadata: 'Short text · Required',
-              leading: SizedBox(
-                key: const ValueKey('sortable-handle'),
-                child: Icon(CatchIcons.dragHandle),
-              ),
-              onTap: () {},
-            ),
-          ),
-        ),
-      ),
-    );
-
-    final field = find.byType(CatchField);
-    final title = find.text('Full name');
-    final metadata = find.text('Short text · Required');
-    expect(field, findsOneWidget);
-    expect(title, findsOneWidget);
-    expect(metadata, findsOneWidget);
-    expect(
-      tester.getCenter(find.byKey(const ValueKey('sortable-handle'))).dx,
-      lessThan(tester.getTopLeft(title).dx),
-    );
-    expect(
-      tester.getTopLeft(metadata).dx,
-      closeTo(tester.getTopLeft(title).dx, 0.5),
-    );
-    expect(
-      tester.getTopLeft(metadata).dy,
-      greaterThan(tester.getBottomLeft(title).dy),
-    );
-    final chevron = find.byIcon(CatchIcons.disclosure);
-    expect(chevron, findsOneWidget);
-    expect(
-      tester.getCenter(find.byKey(const ValueKey('sortable-handle'))).dy,
-      closeTo(tester.getCenter(field).dy, 0.5),
-    );
-    expect(
-      tester.getCenter(chevron).dy,
-      closeTo(tester.getCenter(field).dy, 0.5),
-    );
-  });
-
   testWidgets('Catch map reveal opens a veil and respects reduced motion', (
     tester,
   ) async {

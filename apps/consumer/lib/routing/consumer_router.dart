@@ -294,8 +294,6 @@ GoRouter consumerGoRouter(Ref ref) {
                             parentNavigatorKey: keys.root,
                             builder: (context, state) =>
                                 EventSuccessCompanionRouteScreen(
-                                  organizerId:
-                                      state.pathParameters['organizerId']!,
                                   eventId: state.pathParameters['eventId']!,
                                   initialEvent: routeEventExtra(state),
                                 ),

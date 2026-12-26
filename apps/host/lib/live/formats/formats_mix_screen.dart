@@ -163,7 +163,6 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
     await showCatchBottomSheet<void>(
       context: context,
       builder: (_) => EventSuccessGroupOverrideSheet(
-        event: event,
         assignments: state.editable,
         participantProfiles: profiles,
         onOverride: (rounds) =>

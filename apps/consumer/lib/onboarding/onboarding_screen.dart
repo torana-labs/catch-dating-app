@@ -158,10 +158,7 @@ class OnboardingStepBody extends StatelessWidget {
         frame: frame,
         profileCompletionOnly: profileCompletionOnly,
       ),
-      OnboardingStep.prompts => OnboardingProfilePromptsBody(
-        frame: frame,
-        profileCompletionOnly: profileCompletionOnly,
-      ),
+      OnboardingStep.prompts => OnboardingProfilePromptsBody(frame: frame),
     };
   }
 }

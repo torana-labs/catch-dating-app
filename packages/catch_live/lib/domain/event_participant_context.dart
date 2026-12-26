@@ -14,12 +14,8 @@ final class EventParticipantAmbiguous extends EventParticipantIdentity {
 }
 
 final class EventParticipantLinked extends EventParticipantIdentity {
-  const EventParticipantLinked._(this.scope, this.sourceHash);
+  const EventParticipantLinked._(this.scope);
   final EventAssistanceGuestScope scope;
-
-  /// The callable's source hash; null when read from the guest's own
-  /// `guestEventStatuses` row, which carries no hash. Nothing fences on it.
-  final String? sourceHash;
 }
 
 /// A self-only identity projection, not consent, attendance or write authority.
@@ -33,63 +29,10 @@ final class EventParticipantContext {
   final String eventId, subjectUid;
   final int serverTime;
   final EventParticipantIdentity identity;
-  factory EventParticipantContext.fromCallableData(
-    Object? value, {
-    required String eventId,
-    required String subjectUid,
-  }) {
-    final map = assistanceObject(value, {
-      'eventId',
-      'subjectUid',
-      'serverTime',
-      'resolution',
-    });
-    assistanceId(eventId);
-    assistanceText(subjectUid, 128);
-    if (map['eventId'] != eventId || map['subjectUid'] != subjectUid) {
-      throw const FormatException(
-        'Event identity belongs to another participant.',
-      );
-    }
-    final raw = assistanceObject(map['resolution']);
-    final EventParticipantIdentity identity;
-    switch (raw['kind']) {
-      case 'linked':
-        assistanceObject(raw, {
-          'kind',
-          'organizerId',
-          'attendeeId',
-          'sourceHash',
-        });
-        identity = EventParticipantLinked._(
-          EventAssistanceGuestScope(
-            organizerId: assistanceId(raw['organizerId']),
-            eventId: eventId,
-            attendeeId: assistanceId(raw['attendeeId']),
-          ),
-          assistanceHash(raw['sourceHash']),
-        );
-      case 'unlinked':
-        assistanceObject(raw, {'kind'});
-        identity = const EventParticipantUnlinked();
-      case 'ambiguous':
-        assistanceObject(raw, {'kind'});
-        identity = const EventParticipantAmbiguous();
-      default:
-        throw const FormatException('Unknown event participant identity.');
-    }
-    return EventParticipantContext._(
-      eventId: eventId,
-      subjectUid: subjectUid,
-      serverTime: assistanceInteger(map['serverTime']),
-      identity: identity,
-    );
-  }
 
   /// The identity from the guest's own `guestEventStatuses` row
-  /// (`rosterLink`, #2306), resolved exactly as
-  /// `getEventAssistanceParticipantContext` resolves it: the one roster row
-  /// whose linked uid is the guest, more than one (ambiguous), or none. A
+  /// (`rosterLink`, #2306): the one roster row whose linked uid is the guest,
+  /// more than one (ambiguous), or none. A
   /// guest with no row, or a row without a link, is unlinked. [serverTime]
   /// is the app clock when the row was read.
   factory EventParticipantContext.fromStatusRow(
@@ -121,7 +64,6 @@ final class EventParticipantContext {
               eventId: eventId,
               attendeeId: assistanceId(raw['attendeeId']),
             ),
-            null,
           );
         case 'ambiguous':
           assistanceObject(raw, {'kind'});

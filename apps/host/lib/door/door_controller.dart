@@ -472,11 +472,7 @@ List<HostDoorGuest> doorGuests({
 }) {
   final byUid = {for (final p in participations) p.uid: p};
   final labels =
-      insights == null ||
-          insights.sourceCoverage == HostRosterInsightCoverage.missing ||
-          insights.sourceCoverage == HostRosterInsightCoverage.invalidSource
-      ? const <String, HostEventRosterInsight>{}
-      : insights.byAttendeeId;
+      insights?.byAttendeeId ?? const <String, HostEventRosterInsight>{};
   final waitlisted =
       participations
           .where(

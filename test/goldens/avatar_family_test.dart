@@ -5,12 +5,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _colors = CatchAvatarColors(
-  accent: Color(0xffba4630),
-  deep: Color(0xff692344),
-  soft: Color(0xffddbbbb),
-);
-
 void main() {
   for (final scale in [1.0, 2.0]) {
     testWidgets('avatar family at text scale $scale', (tester) async {
@@ -26,7 +20,7 @@ void main() {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Initials, activity, counts and veils'),
+                const Text('Initials and counts'),
                 const SizedBox(height: 24),
                 Wrap(
                   spacing: 24,
@@ -54,7 +48,7 @@ void main() {
     for (final dark in [false, true]) {
       for (final scale in [1.0, 2.0]) {
         for (final (index, avatar) in [
-          ..._avatars().take(8),
+          ..._avatars(),
           const CatchAvatar(size: 56, name: 'W', initials: 'W'),
           const CatchAvatar(size: 56, name: 'Accented', initials: 'ÅÉ'),
           const CatchAvatar(size: 56, name: 'Long', initials: 'CATCH'),
@@ -127,8 +121,6 @@ List<Widget> _avatars() => [
     borderWidth: 2,
     borderColor: Colors.black,
   ),
-  const CatchAvatar(size: 56, name: 'Social run', colors: _colors),
-  const CatchAvatar(size: 56, name: 'Dinner', colors: _colors, dim: true),
   const CatchAvatar(
     size: 56,
     name: 'Host team',
@@ -143,11 +135,5 @@ List<Widget> _avatars() => [
     size: 56,
     count: 3,
     countLabelBuilder: (count) => '$count invités',
-  ),
-  const CatchAvatar.veiled(
-    size: 56,
-    colors: _colors,
-    borderWidth: 2,
-    borderColor: Colors.white,
   ),
 ];

@@ -175,7 +175,7 @@ class ProgramWhatsappSender {
   bool get connected => status == 'active';
 }
 
-/// `listProgramWhatsappThreads`: one page and the segment counts.
+/// The threads of one inbox segment, and every segment's count.
 class ProgramWhatsappInbox {
   const ProgramWhatsappInbox({
     required this.programId,
@@ -184,30 +184,8 @@ class ProgramWhatsappInbox {
     required this.handled,
     required this.all,
     required this.threads,
-    required this.nextCursor,
     required this.sender,
   });
-
-  factory ProgramWhatsappInbox.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'guest messages');
-    final counts = requiredMap(map['counts'], 'counts');
-    final sender = map['sender'];
-    return ProgramWhatsappInbox(
-      programId: requiredString(map, 'programId'),
-      filter: nullableEnum(map['filter'], ProgramWhatsappFilter.values)!,
-      needsYou: requiredInt(counts, 'needsYou'),
-      handled: requiredInt(counts, 'handled'),
-      all: requiredInt(counts, 'all'),
-      threads: mapList(
-        map['threads'],
-        'threads',
-      ).map(ProgramWhatsappThreadSummary.fromMap).toList(growable: false),
-      nextCursor: map['nextCursor'] as String?,
-      sender: sender == null
-          ? null
-          : ProgramWhatsappSender.fromMap(requiredMap(sender, 'sender')),
-    );
-  }
 
   final String programId;
   final ProgramWhatsappFilter filter;
@@ -215,7 +193,6 @@ class ProgramWhatsappInbox {
   final int handled;
   final int all;
   final List<ProgramWhatsappThreadSummary> threads;
-  final String? nextCursor;
   final ProgramWhatsappSender? sender;
 }
 
@@ -266,21 +243,13 @@ class ProgramWhatsappHousehold {
     required this.guestCount,
   });
 
-  factory ProgramWhatsappHousehold.fromMap(Map<Object?, Object?> map) =>
-      ProgramWhatsappHousehold(
-        householdId: requiredString(map, 'householdId'),
-        label: requiredString(map, 'label'),
-        primaryContactName: map['primaryContactName'] as String?,
-        guestCount: requiredInt(map, 'guestCount'),
-      );
-
   final String householdId;
   final String label;
   final String? primaryContactName;
   final int guestCount;
 }
 
-/// `getProgramWhatsappThread`: the summary, household and messages.
+/// One conversation: the summary, household and messages.
 class ProgramWhatsappThread {
   const ProgramWhatsappThread({
     required this.programId,
@@ -289,27 +258,6 @@ class ProgramWhatsappThread {
     required this.messages,
     required this.truncated,
   });
-
-  factory ProgramWhatsappThread.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'guest thread');
-    final household = map['household'];
-    return ProgramWhatsappThread(
-      programId: requiredString(map, 'programId'),
-      summary: ProgramWhatsappThreadSummary.fromMap(
-        requiredMap(map['thread'], 'thread'),
-      ),
-      household: household == null
-          ? null
-          : ProgramWhatsappHousehold.fromMap(
-              requiredMap(household, 'household'),
-            ),
-      messages: mapList(
-        map['messages'],
-        'messages',
-      ).map(ProgramWhatsappMessage.fromMap).toList(growable: false),
-      truncated: map['messagesTruncated'] == true,
-    );
-  }
 
   final String programId;
   final ProgramWhatsappThreadSummary summary;

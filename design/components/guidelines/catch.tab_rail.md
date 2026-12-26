@@ -18,8 +18,6 @@ The pill slides over 240 ms.
 ## Flutter
 
 `catch.tab_rail`:
-- `CatchPageTabBar`
-- `CatchPageTabBar.controlled`
 - `CatchPageTabBar.segmented`
 <!-- generated:flutter:end -->
 

@@ -403,7 +403,9 @@ void main() {
         profile.isSelectable(EventSuccessModuleCatalog.guidedRotations.id),
         isFalse,
       );
-      final draft = EventSuccessHostDraft.fromActivity(ActivityKind.barCrawl);
+      final draft = EventSuccessHostDraft.fromFormat(
+        EventFormatSnapshot.fromActivityKind(ActivityKind.barCrawl),
+      );
       expect(draft.readinessIssues, isEmpty);
     });
 
@@ -442,8 +444,8 @@ void main() {
       () {
         // Quiz keeps the group tool by default (team balancing ships), so turn
         // it off to pin the standings rule on its own.
-        final draft = EventSuccessHostDraft.fromActivity(
-          ActivityKind.pubQuiz,
+        final draft = EventSuccessHostDraft.fromFormat(
+          EventFormatSnapshot.fromActivityKind(ActivityKind.pubQuiz),
         ).withModuleSelection(EventSuccessModuleCatalog.microPods.id, false);
 
         expect(
@@ -459,8 +461,8 @@ void main() {
     );
 
     test('a reveal without standings still needs pods or rotations', () {
-      final draft = EventSuccessHostDraft.fromActivity(
-        ActivityKind.openActivity,
+      final draft = EventSuccessHostDraft.fromFormat(
+        EventFormatSnapshot.fromActivityKind(ActivityKind.openActivity),
       ).withModuleSelection(EventSuccessModuleCatalog.liveReveal.id, true);
 
       expect(

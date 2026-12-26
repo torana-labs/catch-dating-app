@@ -9,6 +9,7 @@ import 'package:catch_forms/data/event_offer_preferences_repository.dart';
 import 'package:catch_host_app/create/event_publication_controller.dart';
 import 'package:catch_host_app/create/private_event_preferences_controller.dart';
 import 'package:catch_host_app/forms/event_offer_preferences_controller.dart';
+import 'package:catch_test_support/event_setup_views.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -135,7 +136,7 @@ _Probe _probe(_Kind kind, {Stream<String?>? accounts}) {
       ).overrideWith(
         (ref) => gated(
           kind == _Kind.privatePreferences || kind == _Kind.publication,
-          PrivateEventSetupView.complete(publicationEvent()),
+          eventSetupViewOf(publicationEvent()),
         ),
       ),
       eventOfferConfigurationProvider(
@@ -156,9 +157,9 @@ _Probe _probe(_Kind kind, {Stream<String?>? accounts}) {
           ),
         ),
       ),
-      managerEventSetupDefaultsViewProvider('org1').overrideWith(
-        (ref) => gated(false, ManagerEventSetupDefaultsView.complete(defaults)),
-      ),
+      managerEventSetupDefaultsViewProvider(
+        'org1',
+      ).overrideWith((ref) => gated(false, managerDefaultsViewOf(defaults))),
       privateEventPreferencesDependenciesProvider.overrideWithValue(
         PrivateEventPreferencesDependencies(
           write: (_) async => throw StateError('Unexpected write'),

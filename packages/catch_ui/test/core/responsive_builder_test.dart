@@ -1,3 +1,4 @@
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,30 +30,28 @@ void main() {
     expect(find.text('compact'), findsNothing);
   });
 
-  testWidgets('responsive sliver builder reports local cross-axis width', (
+  testWidgets('the box builder reports its local width and size class', (
     tester,
   ) async {
+    late CatchWindowSize sizeClass;
     await tester.pumpWidget(
       MaterialApp(
         home: Align(
           alignment: Alignment.topLeft,
           child: SizedBox(
             width: 420,
-            height: 300,
-            child: CustomScrollView(
-              slivers: [
-                CatchViewport.sliver(
-                  sliverBuilder: (context, viewport) => SliverToBoxAdapter(
-                    child: Text('${viewport.width.toInt()}'),
-                  ),
-                ),
-              ],
+            child: CatchViewport.box(
+              builder: (context, viewport) {
+                sizeClass = viewport.sizeClass;
+                return Text('${viewport.width.toInt()}');
+              },
             ),
           ),
         ),
       ),
     );
 
+    expect(sizeClass, CatchWindowSize.compact);
     expect(find.text('420'), findsOneWidget);
   });
 }

@@ -68,30 +68,27 @@ void main() {
             ).copyWith(textScaler: const TextScaler.linear(2)),
             child: child!,
           ),
-          home: const CatchRoot(
+          home: CatchRoot(
             child: CatchScreen.fixed(
               topBar: CatchTopBar(
                 variant: CatchTopBarVariant.tool,
                 title: 'Customers',
-                navigation: CatchPageTabBar<int>(
+                navigation: CatchPageTabBar<int>.segmented(
                   selected: 0,
-                  options: [
+                  options: const [
                     CatchOption(value: 0, label: 'Overview'),
                     CatchOption(value: 1, label: 'History'),
                   ],
                 ),
               ),
-              body: SizedBox.expand(key: ValueKey('scaled-header-body')),
+              body: const SizedBox.expand(key: ValueKey('scaled-header-body')),
             ),
           ),
         ),
       );
       expect(tester.takeException(), isNull);
       final rail = find.byType(CatchPageTabBar<int>);
-      expect(
-        tester.getSize(rail).height,
-        CatchPageTabBar.heightFor(tester.element(rail)),
-      );
+      expect(tester.getSize(rail).height, CatchPageTabBarSize.md.extent);
       expect(
         tester.getRect(rail).bottom,
         lessThanOrEqualTo(

@@ -60,10 +60,10 @@ Map<String, Object?> _duty(String duty) => {
   'expiresAtMillis': _later.millisecondsSinceEpoch,
 };
 
-final _guestPage = ProgramGuestListPage.fromCallableData({
-  'programId': 'p-1',
-  'guests': [
-    {
+final _guestPage = ProgramGuestListPage(
+  programId: 'p-1',
+  guests: [
+    ProgramGuestRow.fromMap({
       'guestId': 'g-1',
       'displayName': 'Rohan Sharma',
       'householdId': null,
@@ -71,13 +71,12 @@ final _guestPage = ProgramGuestListPage.fromCallableData({
       'invitationStatus': 'invited',
       'rsvpStatus': 'pending',
       'revision': 1,
-    },
+    }),
   ],
-  'households': <Map<String, Object?>>[],
-  'functionGuests': <Map<String, Object?>>[],
-  'groups': <Map<String, Object?>>[],
-  'nextCursor': null,
-});
+  households: const [],
+  functionGuests: const [],
+  groups: const [],
+);
 
 List<Override> _deskOverrides(Map<String, Object?> access) => [
   programWorkEntryProvider('p-1', null).overrideWith(

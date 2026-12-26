@@ -1,8 +1,5 @@
-import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/theme/activity_palette.dart';
-import 'package:catch_test_support/activity_style_samples.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,7 +15,6 @@ import '../../preview_layout_contracts.dart';
 )
 Widget catchChipContractStates(BuildContext context) {
   final t = CatchTokens.of(context);
-  final socialRun = ActivityPalette.resolve(context, ActivityKind.socialRun);
 
   return WidgetbookContractFrame(
     title: 'CatchChip',
@@ -32,9 +28,6 @@ Widget catchChipContractStates(BuildContext context) {
       'selectable-accented',
       'selectable-with-leading',
       'removable',
-      'activity-soft',
-      'activity-solid',
-      'activity-tappable',
       'truncated',
       'choice-single',
       'choice-multiple',
@@ -154,37 +147,6 @@ Widget catchChipContractStates(BuildContext context) {
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'activity emphasis',
-        description: 'Soft, solid, and tappable activity identity.',
-        child: WidgetbookContractWrap(
-          children: [
-            CatchChip.activity(
-              data: CatchChipData(
-                label: socialRun.label,
-                icon: socialRun.glyph,
-                accent: socialRun.accent,
-                deep: socialRun.deep,
-                soft: socialRun.soft,
-              ),
-            ),
-            CatchChip.activity(
-              data: ActivityPalette.resolve(
-                context,
-                ActivityKind.pickleball,
-              ).chipData,
-              emphasis: CatchChipEmphasis.solid,
-            ),
-            CatchChip.activity(
-              data: ActivityPalette.resolve(
-                context,
-                ActivityKind.dinner,
-              ).chipData,
-              onTap: widgetbookNoop,
-            ),
-          ],
-        ),
-      ),
-      WidgetbookContractStateCard(
         label: 'truncated',
         description: 'Long labels ellipsize inside constrained hosts.',
         child: WidgetbookContractWrap(
@@ -192,16 +154,6 @@ Widget catchChipContractStates(BuildContext context) {
             const SizedBox(
               width: WidgetbookPreviewLayout.passiveChipTruncationWidth,
               child: CatchChip.tag(label: 'A very long passive metadata label'),
-            ),
-            SizedBox(
-              width: WidgetbookPreviewLayout.activityChipTruncationWidth,
-              child: CatchChip.activity(
-                data: ActivityPalette.resolve(
-                  context,
-                  ActivityKind.strengthTraining,
-                ).chipData,
-                label: 'Strength training after work',
-              ),
             ),
           ],
         ),

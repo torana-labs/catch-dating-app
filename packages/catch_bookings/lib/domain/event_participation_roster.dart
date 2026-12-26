@@ -53,12 +53,6 @@ class EventParticipationRoster {
     );
   }
 
-  factory EventParticipationRoster.empty() => const EventParticipationRoster(
-    bookedIds: [],
-    checkedInIds: [],
-    waitlistedIds: [],
-  );
-
   final List<String> bookedIds;
   final List<String> checkedInIds;
   final List<String> waitlistedIds;

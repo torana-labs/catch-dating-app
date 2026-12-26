@@ -110,23 +110,8 @@ void main() {
       patchForValues: (values) =>
           _Patch(values.map((item) => item.label).join()),
     );
-    final range = CatchFormRangeRow<_Patch>(
-      id: 'range',
-      icon: CatchIcons.filters,
-      label: 'Range',
-      value: '1 - 2',
-      currentMin: 1,
-      currentMax: 2,
-      sliderMin: 0,
-      sliderMax: 10,
-      divisions: 10,
-      labelText: (value) => value.round().toString(),
-      patchForRange: (min, max) => _Patch('$min-$max'),
-    );
-
     expect(text.patchForValue('After').value, 'After');
     expect(multi.patchForValues(_Option.values).value, 'MumbaiDelhi');
-    expect(range.patchForRange(3, 7).value, '3-7');
   });
 
   testWidgets('text rows default to explicit confirmation', (tester) async {

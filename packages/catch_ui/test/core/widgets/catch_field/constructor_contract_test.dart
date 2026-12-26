@@ -96,22 +96,4 @@ void main() {
       expect(field.inputFormatters!.single, same(formatter));
     },
   );
-
-  test(
-    'const sortable configuration retains its leading lane and callback',
-    () {
-      const field = CatchField.sortable(
-        copy: copy,
-        title: 'Sortable',
-        metadata: 'Metadata',
-        leading: slot,
-        onTap: tap,
-      );
-      expect(field.leading, same(slot));
-      expect(field.onTap, same(tap));
-      expect(field.inlineMetadata, 'Metadata');
-      expect(field.fieldDividerLeadingInset, greaterThan(0));
-      expect(field.showChevron, isTrue);
-    },
-  );
 }

@@ -1,8 +1,7 @@
 part of 'catch_tab_bar.dart';
 
 /// The bottom bar's slots and its press, hover, focus and drag-to-select
-/// state: which slot is active, previewed or touched, and what a commit
-/// selects (a destination, or More while pinning).
+/// state: which slot is previewed or touched, and what a commit selects.
 mixin _CatchTabBarSelection<T> on State<CatchTabBar<T>> {
   int? _pressedIndex;
   int? _dragIndex;
@@ -10,25 +9,6 @@ mixin _CatchTabBarSelection<T> on State<CatchTabBar<T>> {
   int? _focusedIndex;
   bool _dragging = false;
   bool _dragProducedHaptic = false;
-
-  /// More takes effect on the bottom bar when an item is pinned.
-  bool get _pinning =>
-      widget.more != null && widget.items.any((item) => item.pinned);
-
-  /// The bottom bar's items: the pinned ones while pinning, else all.
-  List<CatchTabBarItem<T>> get _visible => _pinning
-      ? [
-          for (final item in widget.items)
-            if (item.pinned) item,
-        ]
-      : widget.items;
-
-  int get _activeIndex {
-    final visible = _visible;
-    final index = visible.indexWhere((item) => item.id == widget.active);
-    if (index >= 0) return index;
-    return _pinning ? visible.length : 0;
-  }
 
   bool get _enabled => widget.onChanged != null && widget.items.isNotEmpty;
 
@@ -51,8 +31,7 @@ mixin _CatchTabBarSelection<T> on State<CatchTabBar<T>> {
 
   void _handleLongPress(int index) {
     _clearTransientState(notify: true);
-    final visible = _visible;
-    if (index < visible.length) visible[index].onLongPress?.call();
+    widget.items[index].onLongPress?.call();
   }
 
   void _handleHover(int index, bool hovered) {
@@ -119,15 +98,7 @@ mixin _CatchTabBarSelection<T> on State<CatchTabBar<T>> {
     _select(index);
   }
 
-  /// Commits a bottom-bar slot: a destination, or More while pinning.
-  void _select(int index) {
-    final visible = _visible;
-    if (index < visible.length) {
-      widget.onChanged!(visible[index].id);
-    } else {
-      widget.more?.onPressed?.call();
-    }
-  }
+  void _select(int index) => widget.onChanged!(widget.items[index].id);
 
   void _handleDragCancel() => _clearTransientState(notify: true);
 

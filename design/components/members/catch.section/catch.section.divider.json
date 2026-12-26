@@ -2,14 +2,10 @@
   "id": "catch.section.divider",
   "symbol": "CatchDivider",
   "file": "packages/catch_ui/lib/src/primitives/catch_divider.dart",
-  "summary": "Canonical continuous hairline for section and field-row boundaries, plus bounded vertical separators between metric columns.",
+  "summary": "Canonical continuous hairline for section and field-row boundaries.",
   "states": [
     "section",
-    "field-section",
-    "field-row",
-    "vertical",
-    "default",
-    "color-override"
+    "field-row"
   ],
   "governance": {
     "conceptRole": "member",

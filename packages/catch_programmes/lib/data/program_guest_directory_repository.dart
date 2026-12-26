@@ -4,6 +4,7 @@ import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/live_paged_query.dart';
 import 'package:catch_platform/streams/combine_latest.dart';
 import 'package:catch_programmes/data/program_access_repository.dart';
+import 'package:catch_programmes/data/program_list_limits.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -34,10 +35,6 @@ class ProgramGuestDirectoryRepository {
 
   /// Households and groups are read this many at a time.
   static const joinPageSize = 500;
-
-  /// The most guests, or households, one program lists. Counts and reply
-  /// totals come from these rows, so the list is read whole.
-  static const maxRows = 5000;
 
   final FirebaseFirestore _firestore;
   final ProgramAccessRepository _access;
@@ -101,7 +98,7 @@ class ProgramGuestDirectoryRepository {
     LivePagedQuery(
       query: query,
       pageSize: pageSize,
-      maxRows: maxRows,
+      maxRows: programGuestRowLimit,
       convert: (doc) => doc.data(),
       errorContext: _context,
     ),

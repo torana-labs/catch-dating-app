@@ -8,7 +8,6 @@ enum CatchSectionEmphasis { primary, secondary, destructive }
 /// The renderer's reading of whichever private record a constructor filled.
 extension _CatchSectionResolution on CatchSection {
   _SectionCommonConfig get _common =>
-      _horizontalConfig?.common ??
       _dividedConfig?.common ??
       _fieldRowsConfig?.common ??
       _containedFieldRowsConfig?.common ??
@@ -73,16 +72,4 @@ typedef _PlainSectionConfig = ({
   _SectionCommonConfig common,
   EdgeInsetsGeometry? padding,
   bool showInternalDividers,
-});
-
-typedef _HorizontalSectionConfig = ({
-  _SectionCommonConfig common,
-  int itemCount,
-  IndexedWidgetBuilder itemBuilder,
-  double? height,
-  double spacing,
-  CatchRailItemWidth? itemWidth,
-  bool showDivider,
-  EdgeInsets headerPadding,
-  EdgeInsetsGeometry listPadding,
 });

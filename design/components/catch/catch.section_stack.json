@@ -19,16 +19,14 @@
     "SectionedList",
     "SettingsList"
   ],
-  "summary": "Ordered complete sections with plain, inset, sliver, responsive and pane recipes.",
+  "summary": "Ordered complete sections with plain, inset and responsive recipes.",
   "dart": {
     "symbol": "CatchSectionList",
     "file": "packages/catch_ui/lib/src/patterns/catch_section_list.dart",
     "constructors": [
       "CatchSectionList",
       "CatchSectionList.inset",
-      "CatchSectionList.sliver",
-      "CatchSectionList.responsive",
-      "CatchSectionList.panes"
+      "CatchSectionList.responsive"
     ]
   },
   "design": {
@@ -55,7 +53,7 @@
         "required": true,
         "dartType": "List<Widget>",
         "tsType": "ReactNode",
-        "notes": "Required by plain, inset and sliver constructors; ordered complete sections."
+        "notes": "Required by the plain and inset constructors; ordered complete sections."
       },
       {
         "name": "items",
@@ -88,7 +86,7 @@
         "dartType": "double",
         "tsType": "CatchGapSize",
         "token": "gap",
-        "notes": "Plain defaults to CatchGaps.section; inset and sliver default to zero so sections own their delimiters."
+        "notes": "Plain defaults to CatchGaps.section; inset defaults to zero so sections own their delimiters."
       },
       {
         "name": "padding",
@@ -139,30 +137,6 @@
         "token": "gap",
         "default": "CatchGaps.section",
         "notes": "Responsive split-lane rhythm."
-      },
-      {
-        "name": "body",
-        "type": "widget",
-        "required": false,
-        "dartType": "Widget",
-        "tsType": "ReactNode",
-        "notes": "Primary co-scrolling pane for panes."
-      },
-      {
-        "name": "trailing",
-        "type": "widget",
-        "required": false,
-        "dartType": "Widget?",
-        "tsType": "ReactNode",
-        "notes": "Optional companion pane for panes."
-      },
-      {
-        "name": "trailingWidth",
-        "type": "number",
-        "required": false,
-        "dartType": "double",
-        "tsType": "number",
-        "notes": "Local secondary pane extent; only the pane owner publishes row geometry."
       }
     ],
     "states": [
@@ -175,7 +149,6 @@
       "handoff-sections",
       "plain-sections",
       "zero-padding",
-      "detail-gutter",
       "section-owned-rhythm",
       "centered",
       "compact-fallback",
@@ -240,8 +213,8 @@
       "catch.surface"
     ],
     "notes": [
-      "Use the default recipe when a parent owns gutters; inset owns page padding, sliver owns detail insets, and responsive owns complete lanes. None scrolls: the screen frame scrolls a page of sections and ends it clear of the shell.",
-      "Let CatchSection own section dividers; inset and sliver preserve zero inserted rhythm by default.",
+      "Use the default recipe when a parent owns gutters; inset owns page padding, and responsive owns complete lanes. None scrolls: the screen frame scrolls a page of sections and ends it clear of the shell.",
+      "Let CatchSection own section dividers; inset preserves zero inserted rhythm by default.",
       "Every constructor requires an explicit empty-content policy.",
       "Responsive moves complete section blocks between lanes from local width; they never split a CatchSection or add responsive behavior to CatchField."
     ]

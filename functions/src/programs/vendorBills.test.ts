@@ -104,6 +104,18 @@ test("a bill is checked line by line against recorded trips", async () => {
   "manager-1"), billDeps), code("failed-precondition"));
 });
 
+test("a bill counts every trip and refuses more than it can read",
+  async () => {
+    const review = (trips: number) => reconcileProgramVendorBillHandler(
+      request({programId: "program-1", vendorId: "vendor-1",
+        action: "review"}, "manager-1"),
+      deps(new FakeFirestore(Object.assign({...baseSeed()},
+        ...Array.from({length: trips}, (_, index) =>
+          trip(`trip-${index}`, 100))))));
+    assert.equal((await review(620)).recordedTrips, 620);
+    await assert.rejects(review(5001), code("resource-exhausted"));
+  });
+
 test("only managers change a bill; other vendors are not found",
   async () => {
     const {billDeps} = setup();

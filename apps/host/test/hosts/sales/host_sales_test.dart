@@ -1,6 +1,7 @@
 import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_payments/domain/host_sales.dart';
+import 'package:catch_test_support/empty_host_sales.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -119,7 +120,7 @@ void main() {
             summary: summary,
             history: [
               for (final item in month.trailing(6))
-                item == month ? summary : HostSalesSummary.empty(item),
+                item == month ? summary : emptyHostSales(item),
             ],
           ),
           onAction: (_) {},
@@ -129,7 +130,7 @@ void main() {
       final chart = tester.widget<CatchBarIndicator>(
         find.byKey(const ValueKey<String>('host-sales-chart')),
       );
-      return chart.bars!.last.value;
+      return chart.bars.last.value;
     }
 
     testWidgets('rupees and Nepali rupees are hundredths', (tester) async {

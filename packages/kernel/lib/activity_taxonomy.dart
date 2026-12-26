@@ -202,6 +202,8 @@ class EventFormatSnapshot {
     );
   }
 
+  /// A kind of event the host names, with how it runs.
+  /// @feature custom-event-kind
   factory EventFormatSnapshot.custom({
     required String label,
     required EventInteractionModel interactionModel,

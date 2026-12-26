@@ -1,4 +1,3 @@
-import 'package:catch_connections/domain/match.dart';
 import 'package:catch_pages/celebration/celebration_effects_controller.dart';
 import 'package:catch_pages/inbox/match_celebration_dialog.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -26,13 +25,6 @@ void main() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: MatchCelebrationDialog(
-            match: Match(
-              id: 'match-1',
-              user1Id: 'runner-1',
-              user2Id: 'runner-2',
-              eventIds: const ['event-1'],
-              createdAt: DateTime(2026, 5, 6),
-            ),
             otherUid: 'runner-2',
             onSendMessage: () => sendPressed++,
             onKeepSwiping: () => keepSwipingPressed++,

@@ -3,7 +3,6 @@ import 'package:catch_host_app/live/assistance/host_setup/event_success_target_a
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_workspace/event_success/host_workspace_components_use_cases.dart';
@@ -17,7 +16,6 @@ void main() {
         1,
       ),
       (eventSuccessStrictReadinessIssues, EventSuccessReadinessField, 1),
-      (previewEventSuccessReportStatus, CatchSection, 1),
     ]) {
       testWidgets('$type mounts at text scale $scale', (tester) async {
         tester.view.devicePixelRatio = 1;

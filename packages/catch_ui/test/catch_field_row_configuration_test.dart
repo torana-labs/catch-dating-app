@@ -33,13 +33,6 @@ void main() {
           content: CatchRecordLayout(title: 'Record', icon: CatchIcons.event),
         ),
         CatchField.nav(copy: _copy, title: 'Title'),
-        CatchField.sortable(
-          copy: _copy,
-          title: 'Title',
-          metadata: 'Metadata',
-          leading: Icon(CatchIcons.dragHandle),
-          onTap: _activate,
-        ),
         CatchField.action(copy: _copy, title: 'Title', onTap: _activate),
         CatchField.add(copy: _copy, title: 'Title', onTap: _activate),
       ];
@@ -57,12 +50,9 @@ void main() {
       expect(fields[3].showChevron, isTrue);
       expect(fields[3].onTap, isNull);
       expect(fields[4].showChevron, isNull);
-      expect(fields[5].inlineMetadata, 'Metadata');
-      expect(fields[5].bodyMaxLines, 1);
-      expect(fields[5].emphasis, CatchFieldEmphasis.title);
-      expect(fields[6].showChevron, isNull);
-      expect(fields[7].add, isTrue);
-      expect(fields[7].tone, CatchFieldTone.primary);
+      expect(fields[5].showChevron, isNull);
+      expect(fields[6].add, isTrue);
+      expect(fields[6].tone, CatchFieldTone.primary);
     },
   );
 

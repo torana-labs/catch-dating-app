@@ -28,13 +28,12 @@
     "LoadingErrorBuilder",
     "AsyncStateView"
   ],
-  "summary": "Exhaustive async-state boundary with typed data retention and one timeout/recovery lifecycle for box and sliver output.",
+  "summary": "Exhaustive async-state boundary with typed data retention and one timeout/recovery lifecycle.",
   "dart": {
     "symbol": "CatchAsyncBoundary",
     "file": "packages/platform/lib/riverpod_ui/catch_async_boundary.dart",
     "constructors": [
-      "CatchAsyncBoundary",
-      "CatchAsyncBoundary.sliver"
+      "CatchAsyncBoundary"
     ]
   },
   "design": {
@@ -135,8 +134,7 @@
       "CatchAsyncBoundaryMode",
       "CatchAsyncBoundaryStatus",
       "CatchLoadingIndicator",
-      "CatchLocalizedErrorState",
-      "CatchLocalizedSliverErrorState"
+      "CatchLocalizedErrorState"
     ],
     "goldens": [],
     "members": [],
@@ -162,7 +160,6 @@
     "notes": [
       "This concept owns async data-state switching, not a loading visual system.",
       "A retry without credible data renders loading and never replays its previous error.",
-      "Use the sliver member only inside sliver-native scroll layouts.",
       "The default retains credible data during refresh; retainDataOn explicitly selects refresh, reload and/or terminal error. No mode invents data when none exists.",
       "Error builders receive onRetry from the boundary so custom recovery resets the deadline and invokes the declared action once.",
       "AsyncBoundary names state selection; adding a framework qualifier or registry ID must not create a second implementation of that responsibility."

@@ -31,15 +31,14 @@
     "PagePadding",
     "ScreenContent"
   ],
-  "summary": "Semantic page insets and field paint ownership across inset, form, screen and sliver recipes; the family retains its explicit root, route and scroll owners.",
+  "summary": "Semantic page insets and field paint ownership across inset, form and screen recipes; the family retains its explicit root, route and scroll owners.",
   "dart": {
     "symbol": "CatchPageBody",
     "file": "packages/catch_ui/lib/src/patterns/catch_page_body.dart",
     "constructors": [
       "CatchPageBody",
       "CatchPageBody.formStep",
-      "CatchPageBody.screen",
-      "CatchPageBody.sliver"
+      "CatchPageBody.screen"
     ]
   },
   "react": {
@@ -91,7 +90,6 @@
         {
           "states": [
             "non-scroll",
-            "sliver-insets",
             "form-step-insets"
           ],
           "reason": "The browser scrolls the page, so the web has no scroll view, sliver or fixed form step for a body to fill."
@@ -209,7 +207,6 @@
       "custom-padding",
       "page-insets",
       "form-step-insets",
-      "sliver-insets",
       "screen-lane",
       "screen-gutters",
       "screen-gap-section",
@@ -236,7 +233,6 @@
       "CatchSpacing.screenPt",
       "CatchSpacing.screenPb",
       "CatchPageBody",
-      "CatchPageBody.sliver",
       "CatchPageBody.formStep"
     ],
     "goldens": [
@@ -269,8 +265,8 @@
       "Every full-screen composition is one CatchScreen (CatchViewScreen when it switches views), which hosts the one Material Scaffold: keyboard resize, safe areas, the primary scroll controller and snackbars hang off it. CatchPageBody owns the body's gutters and rhythm inside that frame.",
       "Regular root bodies may not override the 16-point standard start; specialized full-bleed or intrinsic families and named semantic primitives own any alternate rhythm.",
       "A route composed from complete sections puts CatchSectionList.responsive in CatchPageBody.screen: the screen frame scrolls the page, ends it clear of the shell and tells opening fields what covers the bottom.",
-      "Screen-body governance covers non-sliver and sliver placement members; screens should not hand-roll page gutters or form-step padding.",
-      "CatchPageBody default, formStep, screen and sliver are one body contract. None of them scrolls: the screen frame scrolls a page, and CatchPane a pane on a fixed screen.",
+      "Screen-body governance covers every placement member; screens should not hand-roll page gutters or form-step padding.",
+      "CatchPageBody default, formStep and screen are one body contract. None of them scrolls: the screen frame scrolls a page, and CatchPane a pane on a fixed screen.",
       "CatchPageBody.screen is the system ScreenBody: put the sections straight in children and pick the rhythm with gap (section, tight, none); a single child keeps its own spacing."
     ]
   },

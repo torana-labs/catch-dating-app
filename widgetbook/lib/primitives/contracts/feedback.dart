@@ -26,7 +26,6 @@ Widget catchErrorStateContractStates(BuildContext context) {
       'with-retry',
       'secondary-action',
       'scaffold',
-      'sliver',
       'icon',
     ],
     children: [
@@ -104,23 +103,6 @@ Widget catchErrorStateContractStates(BuildContext context) {
             title: 'Profile unavailable',
             message: 'We could not load this profile right now.',
             onRetry: widgetbookNoop,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'sliver',
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.routeViewportHeight,
-          child: CustomScrollView(
-            slivers: [
-              CatchSliverErrorState(
-                retryLabel: context.l10n.sharedActionTryAgain,
-                title: 'Feed unavailable',
-                message: 'Try refreshing the feed.',
-                onRetry: widgetbookNoop,
-                fillRemaining: false,
-              ),
-            ],
           ),
         ),
       ),

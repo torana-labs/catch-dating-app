@@ -1,7 +1,6 @@
 @Tags(['golden'])
 library;
 
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,13 +38,8 @@ void main() {
                   ),
                 ('functional', const CatchBadge.functional(label: 'Confirmed')),
                 ('solid', const CatchBadge.solid(label: 'Members')),
-                (
-                  'solid status',
-                  const CatchBadge.solidStatus(label: 'Sold out'),
-                ),
                 ('live', const CatchBadge.live(label: 'Live')),
                 ('on dark', const CatchBadge.onDark(label: 'Tonight')),
-                ('dark status', const CatchBadge.onDarkStatus(label: 'Booked')),
                 (
                   'privacy',
                   CatchBadge.privacy(label: 'Private', icon: CatchIcons.locked),
@@ -55,28 +49,6 @@ void main() {
                   const CatchBadge.status(
                     label: 'Needs attention',
                     tone: CatchBadgeTone.warning,
-                  ),
-                ),
-                (
-                  'ticket soft',
-                  CatchBadge.ticketStatus(
-                    label: 'Booked',
-                    color: CatchTokens.of(context).primary,
-                  ),
-                ),
-                (
-                  'ticket dark',
-                  CatchBadge.ticketStatus(
-                    label: 'Booked',
-                    color: CatchTokens.of(context).primary,
-                    emphasis: CatchBadgeEmphasis.strong,
-                  ),
-                ),
-                (
-                  'ticket long',
-                  CatchBadge.ticketStatus(
-                    label: 'A long ticket status for narrow spaces',
-                    color: CatchTokens.of(context).danger,
                   ),
                 ),
                 ('optional', const CatchBadge.optional(label: 'Optional')),

@@ -34,11 +34,6 @@ void main() {
                 mode: CatchButtonMode.rounded,
                 fullWidth: true,
               ),
-              CatchButton.selection(
-                label: 'A long current selection',
-                onPressed: _noop,
-                leading: Icon(CatchIcons.location),
-              ),
               CatchButton.command(
                 label: 'Sort',
                 onPressed: _noop,

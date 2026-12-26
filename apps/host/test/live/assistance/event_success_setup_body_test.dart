@@ -20,8 +20,8 @@ void main() {
     var attendeePrompt = '';
     var draftChanges = 0;
     var draft =
-        EventSuccessHostDraft.fromActivity(
-              ActivityKind.pickleball,
+        EventSuccessHostDraft.fromFormat(
+              EventFormatSnapshot.fromActivityKind(ActivityKind.pickleball),
               targetAttendeeCount: 16,
             )
             .withModuleSelection(
@@ -246,8 +246,8 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
 
-      var draft = EventSuccessHostDraft.fromActivity(
-        ActivityKind.socialRun,
+      var draft = EventSuccessHostDraft.fromFormat(
+        EventFormatSnapshot.fromActivityKind(ActivityKind.socialRun),
         targetAttendeeCount: 20,
       );
       for (final module in [

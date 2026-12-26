@@ -15,7 +15,7 @@
     "NavBar",
     "BottomTabBar"
   ],
-  "summary": "The app's destinations from one list of items: a bottom bar under 600px (one shared selection and contact indicator, press-and-slide selection, badges and platform-adaptive chrome, pinned items with More), a 96px rail from 600 and a 240px sidebar from 840, with a header identity, a primary action, section headings and a footer.",
+  "summary": "The app's destinations from one list of items: a bottom bar under 600px (one shared selection and contact indicator, press-and-slide selection, badges and platform-adaptive chrome), a 96px rail from 600 and a 240px sidebar from 840, with a header identity, a primary action, section headings and a footer.",
   "dart": {
     "symbol": "CatchTabBar",
     "file": "packages/catch_ui/lib/src/components/catch_tab_bar.dart",
@@ -47,7 +47,7 @@
         "required": true,
         "dartType": "List<CatchTabBarItem<T>>",
         "tsType": "readonly CatchTabBarItem[]",
-        "notes": "Each item carries id, icon, label and badgeCount; section draws a sidebar heading (a rule in the rail) and pinned keeps it on the phone bar. React adds href."
+        "notes": "Each item carries id, icon, label and badgeCount; section draws a sidebar heading (a rule in the rail). React adds href and pinned, which keeps an item on the phone bar."
       },
       {
         "name": "active",
@@ -114,9 +114,8 @@
         "name": "more",
         "type": "object",
         "required": false,
-        "dartType": "CatchTabBarMore?",
         "tsType": "CatchTabBarMore",
-        "notes": "Phone bar with pinned items: More, the last destination. Flutter shows only pinned items while more is set."
+        "notes": "Web only: the phone bar's More, last after the pinned items."
       }
     ],
     "states": [
@@ -137,8 +136,7 @@
       "pointer-focus",
       "long-press-secondary-action",
       "rail",
-      "sidebar",
-      "pinned-more"
+      "sidebar"
     ],
     "slots": [],
     "tokens": [
@@ -163,7 +161,6 @@
       "CatchLayout.tabBarDragCancelSlop",
       "CatchTabBarPlacement",
       "CatchTabBarAction",
-      "CatchTabBarMore",
       "CatchTabBarIdentity",
       "CatchCountBadge.navigationIcon"
     ],

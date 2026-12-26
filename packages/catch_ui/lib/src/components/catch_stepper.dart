@@ -6,8 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Bounded numeric adjustment with accelerated hold-to-repeat controls.
 ///
-/// [CatchStepper.actions] uses caller-owned stepping through the same
-/// renderer; the default recipe clamps numeric changes to the supplied limits.
+/// Numeric changes are clamped to the supplied limits.
 class CatchStepper extends StatelessWidget {
   const CatchStepper({
     super.key,
@@ -22,24 +21,7 @@ class CatchStepper extends StatelessWidget {
     this.valueLabelBuilder,
     this.enabled = true,
   }) : assert(step > 0, 'CatchStepper requires a positive step.'),
-       assert(min == null || max == null || min <= max),
-       _actions = null;
-
-  const CatchStepper.actions({
-    super.key,
-    required this.value,
-    required VoidCallback? onDecrease,
-    required VoidCallback? onIncrease,
-    required this.decreaseSemanticLabel,
-    required this.increaseSemanticLabel,
-    this.unit,
-    this.valueLabelBuilder,
-    this.enabled = true,
-  }) : onChanged = null,
-       min = null,
-       max = null,
-       step = 1,
-       _actions = (decrease: onDecrease, increase: onIncrease);
+       assert(min == null || max == null || min <= max);
 
   final num value;
   final ValueChanged<num>? onChanged;
@@ -51,18 +33,15 @@ class CatchStepper extends StatelessWidget {
   final String decreaseSemanticLabel;
   final String increaseSemanticLabel;
   final bool enabled;
-  final ({VoidCallback? decrease, VoidCallback? increase})? _actions;
 
   VoidCallback? get _decrease {
     if (!enabled) return null;
-    if (_actions case final actions?) return actions.decrease;
     if (onChanged == null || (min != null && value <= min!)) return null;
     return () => onChanged!(_nextValue(-step));
   }
 
   VoidCallback? get _increase {
     if (!enabled) return null;
-    if (_actions case final actions?) return actions.increase;
     if (onChanged == null || (max != null && value >= max!)) return null;
     return () => onChanged!(_nextValue(step));
   }

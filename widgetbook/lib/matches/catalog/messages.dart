@@ -113,7 +113,6 @@ Widget messageBubblePrimitiveStates(BuildContext context) {
                 isMe: false,
                 sentAt: now.subtract(const Duration(minutes: 12)),
                 isFirstInGroup: true,
-                isLastInGroup: false,
               ),
               MessageBubble(
                 text: 'I can do Thursday.',

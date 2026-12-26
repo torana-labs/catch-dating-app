@@ -225,14 +225,13 @@ class _Fixture {
         }),
       ),
       programGuestListProvider(_programId).overrideWith(
-        (ref) async => ProgramGuestListPage.fromCallableData({
-          'programId': _programId,
-          'guests': <Object?>[],
-          'households': <Object?>[],
-          'functionGuests': <Object?>[],
-          'groups': <Object?>[],
-          'nextCursor': null,
-        }),
+        (ref) async => const ProgramGuestListPage(
+          programId: _programId,
+          guests: [],
+          households: [],
+          functionGuests: [],
+          groups: [],
+        ),
       ),
       programGuestGroupListProvider(
         _programId,

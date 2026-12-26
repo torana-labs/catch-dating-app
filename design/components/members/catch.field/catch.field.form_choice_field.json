@@ -22,9 +22,8 @@
     "useCase": "FormChoice",
     "comparedWith": [
       "catch.field",
-      "catch.field.form_text_field",
-      "catch.field.form_range_field"
+      "catch.field.form_text_field"
     ],
-    "reason": "Coordinates typed selection drafts, cancellation and patch saves for the parent field concept. Single and multiple cardinality share one lifecycle through named constructors. Unlike FormTextField it has no text controller or parsing; unlike FormRangeField it edits discrete choices rather than two numeric bounds."
+    "reason": "Coordinates typed selection drafts, cancellation and patch saves for the parent field concept. Single and multiple cardinality share one lifecycle through named constructors. Unlike FormTextField it has no text controller or parsing."
   }
 }

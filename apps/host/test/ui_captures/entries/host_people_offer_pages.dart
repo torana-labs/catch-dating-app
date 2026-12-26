@@ -34,6 +34,7 @@ import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/event_setup_views.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
@@ -319,9 +320,9 @@ List<Object> _offerSettings({
         ? Stream.error(error)
         : Completer<EventOfferConfiguration>().future.asStream(),
   ),
-  managerEventSetupDefaultsViewProvider(_organizerId).overrideWithValue(
-    AsyncData(ManagerEventSetupDefaultsView.complete(_offerDefaults)),
-  ),
+  managerEventSetupDefaultsViewProvider(
+    _organizerId,
+  ).overrideWithValue(AsyncData(managerDefaultsViewOf(_offerDefaults))),
 ];
 
 HostOfferSettingsScreen _offerSettingsScreen() => HostOfferSettingsScreen(

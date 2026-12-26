@@ -47,10 +47,10 @@ void main() {
                 placeholder: 'Unused',
                 onTap: () {},
               ),
-              CatchStepper.actions(
+              CatchStepper(
                 value: 75,
-                onDecrease: () => decreased = true,
-                onIncrease: () => increased = true,
+                onChanged: (minutes) =>
+                    minutes < 75 ? decreased = true : increased = true,
                 decreaseSemanticLabel: 'Decrease duration',
                 increaseSemanticLabel: 'Increase duration',
                 valueLabelBuilder: (minutes) => '${minutes.round()} min',

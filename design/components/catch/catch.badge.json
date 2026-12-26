@@ -33,13 +33,10 @@
       "CatchBadge",
       "CatchBadge.functional",
       "CatchBadge.solid",
-      "CatchBadge.solidStatus",
       "CatchBadge.live",
       "CatchBadge.onDark",
-      "CatchBadge.onDarkStatus",
       "CatchBadge.privacy",
       "CatchBadge.status",
-      "CatchBadge.ticketStatus",
       "CatchBadge.optional"
     ]
   },
@@ -85,7 +82,7 @@
         }
       ]
     },
-    "notes": "React implements every CatchBadge named constructor as recipe (standard is the default constructor). Flutter's colour overrides (accentColor, backgroundColor, foregroundColor, borderColor) have no React prop: the library takes no styling escape hatches. Functional recipes uppercase the copy with CSS, so the DOM keeps the authored text."
+    "notes": "React implements every CatchBadge named constructor as recipe (standard is the default constructor), and keeps solidStatus, onDarkStatus and ticketStatus, which the apps no longer have. Flutter's colour overrides (accentColor, backgroundColor, foregroundColor, borderColor) have no React prop: the library takes no styling escape hatches. Functional recipes uppercase the copy with CSS, so the DOM keeps the authored text."
   },
   "design": {
     "figma": {
@@ -222,19 +219,17 @@
         "tsType": "CatchBadgeEmphasis",
         "values": [
           "soft",
-          "strong",
           "solid",
           "outline"
         ],
-        "notes": "The default constructor: soft is the pale tint, solid (or strong) the tone at full strength, ink for neutral, outline no fill under a dashed ink3 edge (no reply yet). CatchBadge.ticketStatus keeps its soft pigment and strong dark recipes."
+        "notes": "The default constructor: soft is the pale tint, solid the tone at full strength, ink for neutral, outline no fill under a dashed ink3 edge (no reply yet). The web's ticketStatus recipe keeps its own soft and strong."
       },
       {
         "name": "color",
         "type": "color",
         "required": false,
-        "dartType": "Color",
         "tsType": "string",
-        "notes": "Ticket-status recipe only: the caller's pigment, a CSS colour on the web."
+        "notes": "Web only: the ticketStatus recipe's pigment, a CSS color."
       },
       {
         "name": "hasError",
@@ -288,7 +283,6 @@
       "privacy",
       "truncated",
       "readable-status",
-      "ticket-status",
       "optional-field",
       "system-tones",
       "system-solid",

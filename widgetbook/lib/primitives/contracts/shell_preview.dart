@@ -87,20 +87,18 @@ class WidgetbookShellWindow extends StatelessWidget {
 }
 
 /// The four host destinations the shell previews draw.
-List<CatchTabBarItem<String>> widgetbookShellItems({bool pinned = false}) => [
+List<CatchTabBarItem<String>> widgetbookShellItems() => [
   CatchTabBarItem<String>(
     id: 'today',
     icon: CatchIcons.home,
     label: 'Today',
     section: 'Work',
-    pinned: pinned,
   ),
   CatchTabBarItem<String>(
     id: 'events',
     icon: CatchIcons.event,
     label: 'Events',
     section: 'Work',
-    pinned: pinned,
   ),
   CatchTabBarItem<String>(
     id: 'people',

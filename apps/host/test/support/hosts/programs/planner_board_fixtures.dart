@@ -40,8 +40,7 @@ Map<String, Object?> _moment(
 Map<String, Object?> _plan(
   String id,
   String kind,
-  String? anchorId,
-  String state, {
+  String? anchorId, {
   int sent = 0,
   DateTime? next,
 }) => {
@@ -49,22 +48,27 @@ Map<String, Object?> _plan(
   'anchor': {'kind': kind, 'id': anchorId},
   'sentCount': sent,
   'nextRunAtMillis': next?.millisecondsSinceEpoch,
-  'state': state,
 };
 
 /// The boards' planned messages: one sent, the itinerary next, a Sangeet
 /// reminder planned and a reply chase still a draft.
-final plannerMessages = ProgramPlannedMessages.fromCallableData({
-  'moments': [
-    _moment('save-date', 'Save the date', {
+final plannerMessages = ProgramPlannedMessages.fromViews([
+  {
+    'moment': _moment('save-date', 'Save the date', {
       'kind': 'scheduled',
       'atMillis': DateTime(2026, 9, 1, 10).millisecondsSinceEpoch,
     }, status: 'done'),
-    _moment('itinerary', 'The itinerary', {
+    'plan': _plan('save-date', 'date', null, sent: 118),
+  },
+  {
+    'moment': _moment('itinerary', 'The itinerary', {
       'kind': 'scheduled',
       'atMillis': DateTime(2026, 12, 5, 10).millisecondsSinceEpoch,
     }),
-    _moment(
+    'plan': _plan('itinerary', 'date', null, next: DateTime(2026, 12, 5, 10)),
+  },
+  {
+    'moment': _moment(
       'sangeet-reminder',
       'Sangeet tonight',
       {
@@ -81,7 +85,15 @@ final plannerMessages = ProgramPlannedMessages.fromCallableData({
         'travelTimeLead': false,
       },
     ),
-    _moment(
+    'plan': _plan(
+      'sangeet-reminder',
+      'function',
+      'sangeet',
+      next: DateTime(2026, 12, 12, 18),
+    ),
+  },
+  {
+    'moment': _moment(
       'reply-chase',
       'Please reply',
       {
@@ -92,20 +104,9 @@ final plannerMessages = ProgramPlannedMessages.fromCallableData({
       audience: const {'kind': 'households', 'rsvpPendingOnly': true},
       templateId: 'program_rsvp_deadline_reminder',
     ),
-  ],
-  'plans': [
-    _plan('save-date', 'date', null, 'sent', sent: 118),
-    _plan('itinerary', 'date', null, 'next', next: DateTime(2026, 12, 5, 10)),
-    _plan(
-      'sangeet-reminder',
-      'function',
-      'sangeet',
-      'planned',
-      next: DateTime(2026, 12, 12, 18),
-    ),
-    _plan('reply-chase', 'date', null, 'draft'),
-  ],
-});
+    'plan': _plan('reply-chase', 'date', null),
+  },
+]);
 
 /// The boards' wedding with marigold branding and Meher's credit.
 final plannerBrandedProgram = OrganizerProgramDetail.fromCallableData({

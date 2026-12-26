@@ -10,8 +10,8 @@ void _registerSectionInteractionTests() {
           home: Scaffold(
             body: SizedBox(
               width: 390,
-              child: CatchSectionList.panes(
-                body: CatchPageBody.screen(
+              child: CatchRowViewport(
+                child: CatchPageBody.screen(
                   pt: 0,
                   pb: 0,
                   child: CatchSection.fieldRows(

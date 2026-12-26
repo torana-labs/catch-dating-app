@@ -168,6 +168,21 @@ void main() {
       }
     });
 
+    test('a large wedding lists every journey, and only once whole', () async {
+      final firestore = await withAccess(access(role: 'manager'));
+      for (var index = 0; index < 620; index++) {
+        final legId = 'l${'$index'.padLeft(3, '0')}';
+        await firestore
+            .collection('programArrivalViews')
+            .doc(legId)
+            .set(arrival(legId));
+      }
+      final roster = await repository(
+        firestore,
+      ).watchArrivals('p1', 'u1').first;
+      expect(roster.rows, hasLength(620));
+    });
+
     test('overlapping routes list a journey once', () async {
       final firestore = await withAccess(
         access(arrivalRoutes: {'pp1|*': hour, '*|h1': hour}),
@@ -381,7 +396,6 @@ void main() {
       }
       final list = await repository(firestore).watchTrips('p1', 'u1').first;
       expect(list.trips.map((trip) => trip.tripId), ['t2', 't3', 't1']);
-      expect(list.nextCursor, isNull);
     });
 
     test(

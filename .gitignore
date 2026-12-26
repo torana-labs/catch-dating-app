@@ -97,6 +97,7 @@ artifacts/widget_dedupe
 artifacts/visual-actuals
 artifacts/visual-diffs
 artifacts/marketing/app-screenshots/raw
+artifacts/response-detail-review
 test/goldens/failures
 packages/catch_ui/test/goldens/failures
 apps/*/test/goldens/failures

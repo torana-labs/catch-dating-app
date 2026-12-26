@@ -287,16 +287,6 @@ class EventAdmissionPolicy {
          waitlistPolicy: waitlistPolicy,
        );
 
-  const EventAdmissionPolicy.membersOnly({
-    required int capacityLimit,
-    EventWaitlistPolicy waitlistPolicy = const EventWaitlistPolicy.disabled(),
-  }) : this(
-         format: EventAdmissionFormat.membersOnly,
-         capacityLimit: capacityLimit,
-         membershipRequired: true,
-         waitlistPolicy: waitlistPolicy,
-       );
-
   const EventAdmissionPolicy.fixedCohortCaps({
     required int capacityLimit,
     required Map<String, int> cohortCapacityLimits,

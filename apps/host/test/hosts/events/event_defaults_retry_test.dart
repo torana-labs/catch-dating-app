@@ -12,6 +12,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
+import 'package:catch_test_support/event_setup_views.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -59,9 +60,7 @@ void main() {
         overrides: [
           uidProvider.overrideWith((ref) => Stream.value('host-1')),
           managerEventSetupDefaultsViewProvider('club-1').overrideWith(
-            (ref) => Stream.value(
-              ManagerEventSetupDefaultsView.complete(snapshot(0)),
-            ),
+            (ref) => Stream.value(managerDefaultsViewOf(snapshot(0))),
           ),
           managerEventSetupDefaultsRepositoryProvider.overrideWithValue(
             repository,
@@ -132,9 +131,7 @@ void main() {
           overrides: [
             uidProvider.overrideWith((ref) => Stream.value('host-1')),
             managerEventSetupDefaultsViewProvider('club-1').overrideWith(
-              (ref) => Stream.value(
-                ManagerEventSetupDefaultsView.complete(snapshot(0)),
-              ),
+              (ref) => Stream.value(managerDefaultsViewOf(snapshot(0))),
             ),
             watchOrganizerProvider('club-1').overrideWith(
               (ref) => Stream.value(
@@ -170,8 +167,7 @@ void main() {
       overrides: [
         uidProvider.overrideWith((ref) => Stream.value('host-1')),
         managerEventSetupDefaultsViewProvider('club-1').overrideWith(
-          (ref) =>
-              Stream.value(ManagerEventSetupDefaultsView.complete(snapshot(0))),
+          (ref) => Stream.value(managerDefaultsViewOf(snapshot(0))),
         ),
         watchOrganizerProvider('club-1').overrideWith((ref) => organizer),
       ],

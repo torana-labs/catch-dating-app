@@ -46,13 +46,11 @@ class EventDetailDock extends ConsumerStatefulWidget {
     super.key,
     required this.event,
     required this.userProfile,
-    required this.organizerId,
     required this.participation,
     this.organizerCapabilities =
         const OrganizerSupplyCapabilities.claimedManaged(),
     this.isSaved = false,
     this.isHosted = false,
-    this.isOrganizerMember = false,
     this.inviteCode,
     this.inviteLinkId,
     this.now,
@@ -61,12 +59,10 @@ class EventDetailDock extends ConsumerStatefulWidget {
 
   final Event event;
   final UserProfile userProfile;
-  final String organizerId;
   final EventParticipation? participation;
   final OrganizerSupplyCapabilities organizerCapabilities;
   final bool isSaved;
   final bool isHosted;
-  final bool isOrganizerMember;
   final String? inviteCode;
   final String? inviteLinkId;
   final DateTime? now;

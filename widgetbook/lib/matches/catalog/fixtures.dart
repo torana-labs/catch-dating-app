@@ -32,7 +32,6 @@ class WidgetbookMatchesCelebrationPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MatchCelebrationDialog(
-      match: match,
       otherUid: match.otherId(MatchesChatSurfaceFixtures.viewerUid),
       onSendMessage: () {},
       onKeepSwiping: () {},

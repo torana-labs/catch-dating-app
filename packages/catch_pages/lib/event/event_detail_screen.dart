@@ -74,7 +74,6 @@ class EventDetailScreen extends ConsumerStatefulWidget {
     this.initialEvent,
     this.inviteCode,
     this.inviteLinkId,
-    this.presentationMode = EventDetailPresentationMode.standard,
     this.heroTag,
     this.attribution,
     this.enableMapNetworkTiles = true,
@@ -85,7 +84,6 @@ class EventDetailScreen extends ConsumerStatefulWidget {
   final Event? initialEvent;
   final String? inviteCode;
   final String? inviteLinkId;
-  final EventDetailPresentationMode presentationMode;
   final Object? heroTag;
   final EventDetailAttribution? attribution;
   final bool enableMapNetworkTiles;
@@ -264,12 +262,10 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           : EventDetailDock(
               event: event,
               userProfile: guest,
-              organizerId: widget.organizerId,
               participation: participation,
               organizerCapabilities: capabilities,
               isSaved: vm.isSaved,
               isHosted: vm.isHost,
-              isOrganizerMember: vm.isOrganizerMember,
               inviteCode: widget.inviteCode,
               inviteLinkId: widget.inviteLinkId,
               now: now,

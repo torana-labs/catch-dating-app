@@ -28,7 +28,7 @@ void main() {
           hostAllSavedAudienceSummariesProvider(organizerId).overrideWithValue(
             AsyncData(
               HostSavedAudienceSummaryPage(
-                audiences: [HostSavedAudienceSummary.fromAudience(audience)],
+                audiences: [_summaryOf(audience)],
                 nextCursor: null,
               ),
             ),
@@ -95,6 +95,19 @@ void main() {
     expect(find.text('Lapsed customers · 12 people at last preview'), findsOne);
   });
 }
+
+HostSavedAudienceSummary _summaryOf(HostSavedAudience audience) =>
+    HostSavedAudienceSummary(
+      organizerId: audience.organizerId,
+      audienceId: audience.audienceId,
+      name: audience.name,
+      status: audience.status,
+      isStatic: audience.definition.isStatic,
+      revision: audience.revision,
+      lastPreviewMatchCount: audience.lastPreviewMatchCount,
+      lastPreviewAt: audience.lastPreviewAt,
+      updatedAt: audience.updatedAt,
+    );
 
 HostSavedAudience _audience(String organizerId) => HostSavedAudience(
   organizerId: organizerId,

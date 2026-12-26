@@ -16,72 +16,49 @@ double _contrast(Color foreground, Color background) {
 
 void main() {
   for (final dark in [false, true]) {
-    testWidgets('activity chip text contrast clears 4.5:1, dark=$dark', (
-      tester,
-    ) async {
-      final palette = dark ? ActivityPalette.dark : ActivityPalette.light;
-      final cases = [
-        for (final kind in ActivityPalette.activityOrder)
-          for (final recipe in ['soft', 'solid', 'selected'])
-            (kind: kind, recipe: recipe),
-      ];
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: dark ? AppTheme.dark : AppTheme.light,
-          home: Scaffold(
-            body: Wrap(
-              children: [
-                for (final entry in cases)
-                  if (entry.recipe == 'selected')
+    testWidgets(
+      'activity-colored chip text contrast clears 4.5:1, dark=$dark',
+      (tester) async {
+        final palette = dark ? ActivityPalette.dark : ActivityPalette.light;
+        final cases = [for (final kind in ActivityPalette.activityOrder) kind];
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: dark ? AppTheme.dark : AppTheme.light,
+            home: Scaffold(
+              body: Wrap(
+                children: [
+                  for (final kind in cases)
                     CatchChip.selectable(
-                      key: ValueKey('${entry.kind.name}/${entry.recipe}'),
-                      label: palette.getActivity(entry.kind).label,
+                      key: ValueKey(kind),
+                      label: palette.getActivity(kind).label,
                       selected: true,
-                      accent: palette.getActivity(entry.kind).deep,
+                      accent: palette.getActivity(kind).deep,
                       onChanged: (_) {},
-                    )
-                  else
-                    CatchChip.activity(
-                      key: ValueKey('${entry.kind.name}/${entry.recipe}'),
-                      data: palette.getActivity(entry.kind).chipData,
-                      emphasis: entry.recipe == 'soft'
-                          ? CatchChipEmphasis.soft
-                          : CatchChipEmphasis.solid,
                     ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-      );
-      for (final entry in cases) {
-        final chip = find.byKey(ValueKey('${entry.kind.name}/${entry.recipe}'));
-        final label = tester.widget<Text>(
-          find.descendant(of: chip, matching: find.byType(Text)),
         );
-        final surface = tester.widget<AnimatedContainer>(
-          find.descendant(of: chip, matching: find.byType(AnimatedContainer)),
-        );
-        final fill = (surface.decoration! as BoxDecoration).color!;
-        final foreground = label.style!.color!;
-        final data = palette.getActivity(entry.kind).chipData;
-        expect(
-          _contrast(foreground, fill),
-          greaterThanOrEqualTo(4.5),
-          reason: '${entry.kind.name}/${entry.recipe}/dark=$dark',
-        );
-        expect(fill, entry.recipe == 'soft' ? data.soft : data.deep);
-        if (entry.recipe != 'soft') {
+        for (final kind in cases) {
+          final chip = find.byKey(ValueKey(kind));
+          final label = tester.widget<Text>(
+            find.descendant(of: chip, matching: find.byType(Text)),
+          );
+          final surface = tester.widget<AnimatedContainer>(
+            find.descendant(of: chip, matching: find.byType(AnimatedContainer)),
+          );
+          final fill = (surface.decoration! as BoxDecoration).color!;
+          final foreground = label.style!.color!;
+          expect(
+            _contrast(foreground, fill),
+            greaterThanOrEqualTo(4.5),
+            reason: '${kind.name}/dark=$dark',
+          );
+          expect(fill, palette.getActivity(kind).deep);
           expect(foreground, CatchTokens.editorialWhite);
         }
-        if (entry.recipe == 'soft' && dark) {
-          final context = tester.element(chip);
-          expect(foreground, CatchTokens.of(context).ink);
-          final icon = tester.widget<Icon>(
-            find.descendant(of: chip, matching: find.byType(Icon)),
-          );
-          expect(icon.color, data.accent);
-        }
-      }
-    });
+      },
+    );
   }
 }

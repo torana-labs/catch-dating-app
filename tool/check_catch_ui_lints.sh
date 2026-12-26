@@ -98,7 +98,6 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_sliver_error_state.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -297,7 +296,6 @@ class _ProviderProbe extends ConsumerWidget {
         const CatchErrorState(title: 'Unavailable', message: 'Try elsewhere.'),
         CatchLocalizedErrorState(StateError('Unavailable')),
         CatchLocalizedErrorScaffold(StateError('Unavailable')),
-        CatchLocalizedSliverErrorState(StateError('Unavailable')),
       ],
     );
   }
@@ -411,7 +409,7 @@ expect_code_count \
 expect_code_count \
   "seeded violation corpus" \
   "catch_error_state_requires_action" \
-  4
+  3
 expect_code_count "seeded violation corpus" "catch_no_raw_error_surface" 1
 expect_code_count \
   "seeded violation corpus" \
@@ -492,7 +490,6 @@ import 'package:material_ui/material_ui.dart';
 final missingRecovery = CatchErrorState(title: 'Error', message: 'Try again');
 final emptyRecovery = CatchErrorState(title: 'Error', message: 'Try again', actions: const []);
 final nullRecovery = CatchErrorState(title: 'Error', message: 'Try again', onRetry: null);
-final emptySliverRecovery = CatchSliverErrorState(title: 'Error', message: 'Try again', actions: const []);
 final explicitFullScreen = CatchErrorState(title: 'Error', message: 'Try again', mode: CatchErrorStateMode.fullScreen);
 final inline = CatchErrorState(title: 'Error', message: 'Try again', mode: CatchErrorStateMode.inline);
 final compact = CatchErrorState(title: 'Error', message: 'Try again', mode: ui.CatchErrorStateMode.compact);
@@ -501,9 +498,8 @@ final localizedCompact = CatchLocalizedErrorState(Exception('Error'), mode: ui.C
 void recover() {}
 final retry = CatchErrorState(title: 'Error', message: 'Try again', onRetry: recover, retryLabel: 'Retry');
 final exit = CatchErrorState(title: 'Error', message: 'Try again', actions: [CatchButton.text(label: 'Back', onPressed: recover)]);
-final sliverExit = CatchSliverErrorState(title: 'Error', message: 'Try again', actions: [CatchButton.text(label: 'Back', onPressed: recover)]);
 DART
-expect_probe exact catch_error_state_requires_action 5
+expect_probe exact catch_error_state_requires_action 4
 
 probe_path="$probe_root/packages/catch_pages/lib/event/widgets/bottom_bar_lint_probe.dart"
 stage_probe "a bottom bar that paints itself is not a dock" <<'DART'
@@ -1149,7 +1145,7 @@ Widget segmentedView() => CatchPageTabBar<ProbeView>.segmented(
   ],
 );
 
-Widget underlinedTab() => CatchPageTabBar<ProbeTab>(
+Widget segmentedTab() => CatchPageTabBar<ProbeTab>.segmented(
   selected: ProbeTab.first,
   onChanged: (_) {},
   options: const [
@@ -1398,13 +1394,11 @@ probe_path="$probe_root/lib/events/presentation/widgets/row_boundary_probe.dart"
 stage_probe "resolved row geometry boundaries" <<'DART'
 import 'package:catch_ui/catch_ui.dart' as ui;
 import 'package:catch_ui/src/components/catch_row_section.dart' as internal;
-import 'package:catch_ui/src/components/catch_dependent_row_section.dart' as dependent;
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart' as viewport;
 import 'package:flutter/widgets.dart';
 
 typedef SectionAlias = ui.CatchSection;
 final forbiddenFactory = SectionAlias.formRows;
-final forbiddenDependentFactory = dependent.CatchDependentRowSection.new;
 Widget bypass() => internal.CatchRowSection(children: const []);
 Widget fabricatedWidth() => viewport.CatchRowViewportScope(width: 20, child: const SizedBox());
 Widget unscopedFactory() => ui.CatchField.navigate(
@@ -1420,7 +1414,7 @@ Widget recognizer() => GestureDetector(onTap: () {}, child: const ui.CatchField.
 Widget paint() => ColoredBox(color: const Color(0xff222222), child: const ui.CatchField.read(
   content: ui.CatchPersonLayout(name:'Someone')));
 DART
-expect_code_count "resolved row geometry boundaries" "catch_row_geometry_is_internal" 4
+expect_code_count "resolved row geometry boundaries" "catch_row_geometry_is_internal" 3
 expect_code_count "resolved row geometry boundaries" "catch_row_section_fills_viewport" 1
 expect_code_count "resolved row geometry boundaries" "catch_section_content_is_passive" 5
 expect_code_count "resolved row geometry boundaries" "catch_field_owns_row_interaction" 2
@@ -1431,9 +1425,6 @@ import 'package:catch_ui/catch_ui.dart' as ui;
 import 'package:flutter/widgets.dart';
 Widget rows() => ui.CatchSection.rows(children: const [ui.CatchField.read(
   content: ui.CatchPersonLayout(name:'Someone'))]);
-Widget dependent() => ui.CatchSection.dependentFieldRows(
-  leading: const ui.CatchField.read(content: ui.CatchPersonLayout(name:'Owner')),
-  children: const [ui.CatchField.read(content: ui.CatchPersonLayout(name:'Child'))]);
 Widget contained() => Padding(padding: const EdgeInsets.symmetric(horizontal:20),
   child:ui.CatchSection.containedRows(children:const []));
 Widget vertical() => Padding(padding: const EdgeInsets.only(top:20),

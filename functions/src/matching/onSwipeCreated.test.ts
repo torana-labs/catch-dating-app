@@ -208,6 +208,9 @@ test("onSwipeCreatedHandler appends event ids to an existing match", async (
     conversationType: "match",
     organizerId: matchPatch.organizerId,
   });
+  // A match has no organizer, so one left by an old inquiry is cleared.
+  assert.ok(admin.firestore.FieldValue.delete().isEqual(
+    matchPatch.organizerId as admin.firestore.FieldValue));
   assert.deepEqual(refreshed, ["event-3", "event-2"]);
 });
 

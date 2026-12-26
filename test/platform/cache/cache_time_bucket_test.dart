@@ -14,7 +14,6 @@ void main() {
     );
     expect(CacheTimeBucket.minute(now).start, DateTime(2026, 11, 3, 21, 47));
     expect(CacheTimeBucket.hour(now).start, DateTime(2026, 11, 3, 21));
-    expect(CacheTimeBucket.day(now).start, DateTime(2026, 11, 3));
   });
 
   test('a bucket keeps its time zone and its unit', () {
@@ -22,7 +21,7 @@ void main() {
     expect(CacheTimeBucket.hour(utc).start, DateTime.utc(2026, 11, 3, 21));
     expect(CacheTimeBucket.hour(utc).start.isUtc, isTrue);
     expect(
-      CacheTimeBucket.day(DateTime(2026, 11, 3)),
+      CacheTimeBucket.minute(DateTime(2026, 11, 3)),
       isNot(CacheTimeBucket.hour(DateTime(2026, 11, 3))),
     );
   });

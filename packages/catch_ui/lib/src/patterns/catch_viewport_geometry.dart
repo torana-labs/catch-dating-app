@@ -1,7 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/widgets.dart';
 
-/// Immutable shell geometry supplied to sliver features.
+/// The measured width and size class of a [CatchViewport.box].
 class CatchViewportGeometry {
   const CatchViewportGeometry({required this.width, required this.sizeClass});
 
@@ -9,5 +9,5 @@ class CatchViewportGeometry {
   final CatchWindowSize sizeClass;
 }
 
-typedef CatchViewportSliverBuilder =
+typedef CatchViewportBoxBuilder =
     Widget Function(BuildContext context, CatchViewportGeometry viewport);

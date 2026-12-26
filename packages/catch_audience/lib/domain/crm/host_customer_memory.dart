@@ -208,6 +208,7 @@ class HostCustomerWhatsappPermission {
     this.purposes = const {},
   });
 
+  /// @feature person-history
   factory HostCustomerWhatsappPermission.fromMap(Map<Object?, Object?> map) =>
       HostCustomerWhatsappPermission(
         status: crmEnumByName(
@@ -267,6 +268,7 @@ Map<String, HostCustomerWhatsappPurposePermission> _parseWhatsappPurposes(
   };
 }
 
+/// @feature person-history
 class HostCustomerWhatsappPurposePermission {
   const HostCustomerWhatsappPurposePermission({
     required this.status,
@@ -310,6 +312,8 @@ enum HostCustomerOriginSourceKind {
   hostForm,
 }
 
+/// Where a person came from: a form, an event or an import.
+/// @feature person-history
 class HostCustomerOrigin {
   const HostCustomerOrigin({
     required this.originId,

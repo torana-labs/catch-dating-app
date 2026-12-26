@@ -1,6 +1,3 @@
-import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_platform/theme/activity_palette.dart';
-import 'package:catch_test_support/activity_style_samples.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -21,7 +18,7 @@ Widget eventDetailHostCardCatalogStates(BuildContext context) {
     catalogId: 'catch.person_row',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'actions / identity / color overrides',
+        label: 'actions / identity / on a color',
         child: WidgetbookContractWrap(
           crossAxisAlignment: WrapCrossAlignment.start,
           children: [
@@ -37,10 +34,6 @@ Widget eventDetailHostCardCatalogStates(BuildContext context) {
                       onActivate: widgetbookNoop,
                     ),
                     content: CatchPersonLayout(
-                      avatarColors: ActivityPalette.resolve(
-                        context,
-                        ActivityKind.socialRun,
-                      ).avatarColors,
                       name: 'Sunday sea-face crew',
                       supportingText: 'HOSTING SINCE FEB 2026 - BANDRA',
                     ),
@@ -54,10 +47,6 @@ Widget eventDetailHostCardCatalogStates(BuildContext context) {
                 children: [
                   CatchField.read(
                     content: CatchPersonLayout(
-                      avatarColors: ActivityPalette.resolve(
-                        context,
-                        ActivityKind.dinner,
-                      ).avatarColors,
                       name: 'Catch supper club',
                       supportingText: 'HOSTING SINCE MAR 2026',
                     ),
@@ -76,10 +65,6 @@ Widget eventDetailHostCardCatalogStates(BuildContext context) {
                     CatchField.navigate(
                       onActivate: widgetbookNoop,
                       content: CatchPersonLayout(
-                        avatarColors: ActivityPalette.resolve(
-                          context,
-                          ActivityKind.pickleball,
-                        ).avatarColors,
                         name: 'Courtside social',
                         supportingText: 'HOSTING SINCE JAN 2026 - REPLIES FAST',
                       ),

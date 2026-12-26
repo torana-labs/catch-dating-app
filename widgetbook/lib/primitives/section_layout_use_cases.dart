@@ -278,9 +278,11 @@ Widget sliverTerminalPaddingStates(BuildContext context) =>
                       ),
                     ),
                   ),
-                  CatchScrollTerminalGap.sliver(
-                    extra: 32,
-                    includeSafeArea: includeShell,
+                  SliverToBoxAdapter(
+                    child: CatchScrollTerminalGap(
+                      extra: 32,
+                      includeSafeArea: includeShell,
+                    ),
                   ),
                   SliverToBoxAdapter(
                     child: CatchText(

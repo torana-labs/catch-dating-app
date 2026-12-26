@@ -160,7 +160,6 @@ class _HostFormatsCourtsScreenState
     await showCatchBottomSheet<void>(
       context: context,
       builder: (_) => EventSuccessRotationOverrideSheet(
-        event: event,
         assignments: assignments,
         participantProfiles: profiles,
         onOverride: (rounds) =>

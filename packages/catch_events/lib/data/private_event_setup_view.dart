@@ -85,16 +85,6 @@ class PrivateEventSetupView {
        incompleteSource = null,
        facts = null;
 
-  /// A view with [summary] as its complete projection.
-  PrivateEventSetupView.complete(PrivateEventBasicSummary this.summary)
-    : organizerId = summary.organizerId,
-      eventId = summary.eventId,
-      sourceCoverage = PrivateEventSetupCoverage.complete,
-      setupRevision = summary.setupRevision,
-      evaluatedAt = null,
-      incompleteSource = null,
-      facts = null;
-
   /// Parses the document; [data] is null when it does not exist yet. A
   /// document for another event or organizer is a [FormatException].
   factory PrivateEventSetupView.fromFirestore({

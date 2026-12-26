@@ -6,6 +6,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -640,8 +641,8 @@ void main() {
         home: Scaffold(
           body: SizedBox(
             width: 390,
-            child: CatchSectionList.panes(
-              body: CatchPageBody.screen(
+            child: CatchRowViewport(
+              child: CatchPageBody.screen(
                 pt: 0,
                 pb: 0,
                 child: CatchSection.fieldRows(

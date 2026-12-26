@@ -1,63 +1,11 @@
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/catalog_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
-import '../../preview_layout_contracts.dart';
-import '../../support/widgetbook_frame.dart';
 import '../../support/widgetbook_harness.dart';
-
-@widgetbook.UseCase(
-  name: 'Horizontal collection',
-  type: CatchSection,
-  path: '[Core catalog]/Sections',
-)
-Widget catchSectionHorizontalCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchSection.horizontal',
-    catalogId: 'catch.section',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'embedded rail',
-        child: CatchSection.horizontal(
-          title: 'Recommended',
-          itemCount: 4,
-          height: WidgetbookPreviewLayout.catalogRailHeight,
-          itemBuilder: (context, index) => SizedBox(
-            width: WidgetbookPreviewLayout.catalogCardWidth,
-            child: WidgetbookFrame(
-              child: Text(
-                'Card ${index + 1}',
-                style: CatchTextStyles.statusLabel(context),
-              ),
-            ),
-          ),
-          footer: CatchButton(label: 'More', onPressed: widgetbookNoop),
-        ),
-      ),
-      WidgetbookCatalogStateCard(
-        label: 'full-bleed rail',
-        child: CatchSection.horizontal(
-          title: 'Recommended',
-          itemCount: 4,
-          fullBleed: true,
-          height: WidgetbookPreviewLayout.catalogRailHeight,
-          itemBuilder: (context, index) => SizedBox(
-            width: WidgetbookPreviewLayout.catalogCardWidth,
-            child: WidgetbookFrame(
-              child: Text(
-                'Card ${index + 1}',
-                style: CatchTextStyles.statusLabel(context),
-              ),
-            ),
-          ),
-          footer: CatchButton(label: 'More', onPressed: widgetbookNoop),
-        ),
-      ),
-    ],
-  );
-}
 
 @widgetbook.UseCase(
   name: 'Catalog states',
@@ -70,27 +18,30 @@ Widget catchSectionHeaderCatalogStates(BuildContext context) {
     catalogId: 'core.widgets.catch_section_header',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'plain / uppercase / trailing',
-        child: Column(
-          children: [
-            CatchSectionHeader(
-              title: 'Upcoming events',
-              trailing: CatchButton.text(
-                label: 'See all',
-                onPressed: widgetbookNoop,
-              ),
-            ),
-            const CatchSectionHeader(
-              title: 'Host checklist',
-              subtitle:
-                  'Keep setup copy visible without creating a local header.',
-            ),
-            const CatchSectionHeader(
-              title: 'metadata group',
-              uppercase: true,
-              heavy: true,
-            ),
-          ],
+        label: 'plain / count / trailing',
+        child: Builder(
+          builder: (context) {
+            final ink = CatchTokens.of(context).ink;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CatchSectionHeader.kicker(title: 'Host checklist', color: ink),
+                CatchSectionHeader.kicker(
+                  title: 'Guests',
+                  count: 24,
+                  color: ink,
+                ),
+                CatchSectionHeader.kicker(
+                  title: 'Upcoming events',
+                  color: ink,
+                  trailing: CatchButton.text(
+                    label: 'See all',
+                    onPressed: widgetbookNoop,
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     ],

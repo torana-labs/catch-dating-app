@@ -81,8 +81,8 @@ void main() {
           currency: 'INR',
           constraints: constraints,
           eventFormat: eventFormat,
-          eventSuccessDefaults: EventSuccessDefaults.recommendedForActivity(
-            ActivityKind.socialRun,
+          eventSuccessDefaults: EventSuccessDefaults.recommendedForFormat(
+            EventFormatSnapshot.fromActivityKind(ActivityKind.socialRun),
             enabled: true,
             targetAttendeeCount: 24,
           ),

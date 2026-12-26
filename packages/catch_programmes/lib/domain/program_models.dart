@@ -148,24 +148,6 @@ class ProgramArrivalsRoster {
     required this.vehicleClasses,
   });
 
-  factory ProgramArrivalsRoster.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'arrivals roster');
-    return ProgramArrivalsRoster(
-      programId: requiredString(map, 'programId'),
-      accessExpiresAt: requiredNullableDateTime(map, 'accessExpiresAtMillis'),
-      pickupPointId: map['pickupPointId'] as String?,
-      generatedAt: requiredDateTime(map, 'generatedAtMillis'),
-      rows: mapList(
-        map['rows'],
-        'rows',
-      ).map(ArrivalsRosterRow.fromMap).toList(growable: false),
-      vehicleClasses: mapList(
-        map['vehicleClasses'],
-        'vehicleClasses',
-      ).map(ProgramVehicleClass.fromMap).toList(growable: false),
-    );
-  }
-
   final DateTime? accessExpiresAt;
   final String programId;
   final String? pickupPointId;
@@ -323,33 +305,6 @@ class ProgramTripSummary {
         revision: requiredInt(map, 'revision'),
       );
 
-  /// Hotel-inbound rows carry a slightly different shape (no vendorId/kind).
-  factory ProgramTripSummary.fromInboundMap(Map<Object?, Object?> map) =>
-      ProgramTripSummary(
-        tripId: requiredString(map, 'tripId'),
-        pickupPointId: '',
-        destinationHotelId: null,
-        destinationLabel: '',
-        vehicleClassId: requiredString(map, 'vehicleClassId'),
-        vehicleClassLabel: requiredNullableString(map, 'vehicleClassLabel'),
-        manifestSource: TransportManifestSource.values.byName(
-          requiredString(map, 'manifestSource'),
-        ),
-        plateDisplay: requiredString(map, 'plateDisplay'),
-        vendorId: null,
-        vendorName: map['vendorName'] as String?,
-        status: TransportTripStatus.values.byName(
-          requiredString(map, 'status'),
-        ),
-        passengerCount: requiredInt(map, 'passengerCount'),
-        departedAt: requiredDateTime(map, 'departedAtMillis'),
-        arrivedAt: null,
-        estimatedArriveAt: nullableDateTime(map['estimatedArriveAtMillis']),
-        voidReason: null,
-        guestNames: stringList(map['guestNames']),
-        revision: requiredInt(map, 'revision'),
-      );
-
   final String tripId;
   final String pickupPointId;
   final String? destinationHotelId;
@@ -375,31 +330,11 @@ class ProgramTripList {
     required this.programId,
     required this.accessExpiresAt,
     required this.trips,
-    required this.nextCursor,
   });
-
-  factory ProgramTripList.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'program trips');
-    if (!map.containsKey('nextCursor')) {
-      throw const FormatException('Missing trip pagination cursor');
-    }
-    return ProgramTripList(
-      programId: requiredString(map, 'programId'),
-      nextCursor: map['nextCursor'] == null
-          ? null
-          : requiredString(map, 'nextCursor'),
-      accessExpiresAt: requiredNullableDateTime(map, 'accessExpiresAtMillis'),
-      trips: mapList(
-        map['trips'],
-        'trips',
-      ).map(ProgramTripSummary.fromTripMap).toList(growable: false),
-    );
-  }
 
   final DateTime? accessExpiresAt;
   final String programId;
   final List<ProgramTripSummary> trips;
-  final String? nextCursor;
 }
 
 class HotelExpectedLeg {
@@ -441,30 +376,7 @@ class ProgramHotelInbound {
     required this.generatedAt,
     required this.trips,
     required this.expectedLegs,
-    required this.nextTripCursor,
-    required this.nextExpectedCursor,
   });
-
-  factory ProgramHotelInbound.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'hotel inbound');
-    return ProgramHotelInbound(
-      nextTripCursor: requiredNullableString(map, 'nextTripCursor'),
-      nextExpectedCursor: requiredNullableString(map, 'nextExpectedCursor'),
-      programId: requiredString(map, 'programId'),
-      accessExpiresAt: requiredNullableDateTime(map, 'accessExpiresAtMillis'),
-      hotelId: requiredString(map, 'hotelId'),
-      hotelName: requiredString(map, 'hotelName'),
-      generatedAt: requiredDateTime(map, 'generatedAtMillis'),
-      trips: mapList(
-        map['trips'],
-        'trips',
-      ).map(ProgramTripSummary.fromInboundMap).toList(growable: false),
-      expectedLegs: mapList(
-        map['expectedLegs'],
-        'expectedLegs',
-      ).map(HotelExpectedLeg.fromMap).toList(growable: false),
-    );
-  }
 
   final DateTime? accessExpiresAt;
   final String programId;
@@ -473,8 +385,6 @@ class ProgramHotelInbound {
   final DateTime generatedAt;
   final List<ProgramTripSummary> trips;
   final List<HotelExpectedLeg> expectedLegs;
-  final String? nextTripCursor;
-  final String? nextExpectedCursor;
 }
 
 /// Guest-id exception sets for one function — the lists a

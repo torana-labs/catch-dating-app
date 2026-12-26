@@ -1125,9 +1125,9 @@
         },
         {
           "symbol": "CatchSliverErrorState",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Sliver protocol retains fillRemaining viewport ownership."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "No screen used it; a full-screen error is a CatchErrorState in a CatchStateViewport."
         },
         {
           "symbol": "CatchErrorScaffold",
@@ -1139,7 +1139,7 @@
           "symbol": "CatchSliverEmptyState",
           "disposition": "discard",
           "preview": "not-applicable",
-          "rationale": "Retired 2026-12-25: no screen used it; CatchStateViewport.sliver places CatchEmptyState."
+          "rationale": "Retired 2026-12-25: no screen used it; CatchStateViewport places CatchEmptyState."
         },
         {
           "symbol": "CatchLocalizedErrorState",
@@ -2479,13 +2479,13 @@
           "symbol": "CatchSection",
           "disposition": "canonical",
           "preview": "required",
-          "rationale": "A titled horizontal collection is a named section recipe, not another grouping concept."
+          "rationale": "A titled horizontal collection was a named section recipe until no app used it; a CatchRail inside a section draws one now."
         },
         {
           "symbol": "CatchHorizontalScrollView",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Retain public section viewport anatomy with one width policy and footer slot; header and chrome stay parent-owned."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "No app consumer after the horizontal section recipe went; CatchRail owns horizontal scrolling."
         },
         {
           "symbol": "CatchHorizontalRail",
@@ -2496,10 +2496,9 @@
         },
         {
           "symbol": "CatchHorizontalRailBody",
-          "disposition": "unify",
-          "target": "CatchHorizontalScrollView",
+          "disposition": "discard",
           "preview": "not-applicable",
-          "rationale": "Name the actual horizontal scrolling responsibility with the closed ScrollView role."
+          "rationale": "Went with CatchHorizontalScrollView, the scroll view it became."
         },
         {
           "symbol": "CatchHorizontalRailItem",
@@ -3106,9 +3105,9 @@
         },
         {
           "symbol": "CatchFormRangeField",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Bounded two-handle draft commits an atomic range and follows changed authoritative values."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "No app form edits a range through the form list; CatchRangeInput stays the two-handle control."
         },
         {
           "symbol": "CatchFormSingleChoiceRowEditor",
@@ -3133,10 +3132,9 @@
         },
         {
           "symbol": "CatchFormRangeRowEditor",
-          "disposition": "unify",
-          "target": "CatchFormRangeField",
+          "disposition": "discard",
           "preview": "not-applicable",
-          "rationale": "Migrate the list-owned renderer and catalog to the canonical field member; remove the old class and path."
+          "rationale": "Went with CatchFormRangeField, the field it became."
         }
       ]
     },
@@ -3454,13 +3452,13 @@
           "symbol": "CatchScrollTerminalGap",
           "disposition": "canonical",
           "preview": "required",
-          "rationale": "Terminal blank space is a Gap; one calculation serves box and sliver scroll owners."
+          "rationale": "Terminal blank space is a Gap with one clearance calculation."
         },
         {
           "symbol": "CatchStateViewport",
           "disposition": "canonical",
           "preview": "required",
-          "rationale": "Terminal state placement owns shell obstruction independently from responsive viewport selection; named sliver construction shares the box geometry."
+          "rationale": "Terminal state placement owns shell obstruction independently from responsive viewport selection."
         },
         {
           "symbol": "CatchScrollTerminalPadding",
@@ -3472,16 +3470,16 @@
         {
           "symbol": "CatchSliverTerminalPadding",
           "disposition": "unify",
-          "target": "CatchScrollTerminalGap.sliver",
+          "target": "CatchScrollTerminalGap",
           "preview": "not-applicable",
-          "rationale": "Sliver output is a constructor of the same clearance owner."
+          "rationale": "The sliver form went when no screen used it; one box gap stays."
         },
         {
           "symbol": "CatchSliverStateViewport",
           "disposition": "unify",
-          "target": "CatchStateViewport.sliver",
+          "target": "CatchStateViewport",
           "preview": "not-applicable",
-          "rationale": "Sliver output is a constructor of the same visible-state viewport."
+          "rationale": "The sliver form went when no screen used it; one box viewport stays."
         }
       ]
     },

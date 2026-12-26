@@ -31,7 +31,6 @@ Widget catchButtonContractStates(BuildContext context) {
       'large-text',
       'reduced-motion',
       'command',
-      'selection',
       'floating-label',
       'floating-label-with-icon',
       'floating-label-with-value',
@@ -68,17 +67,6 @@ Widget catchButtonContractStates(BuildContext context) {
           onPressed: widgetbookNoop,
           foregroundColor: t.primary,
           padding: const EdgeInsets.all(CatchSpacing.s3),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'selection',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.selectionLabelTruncationWidth,
-          child: CatchButton.selection(
-            label: 'Thiruvananthapuram',
-            leading: Icon(CatchIcons.location),
-            onPressed: widgetbookNoop,
-          ),
         ),
       ),
       WidgetbookContractStateCard(
@@ -557,8 +545,6 @@ Widget catchNavigationButtonContractStates(BuildContext context) {
       'focused',
       'preview',
       'retained-selection',
-      'rail-compact',
-      'rail-expanded',
     ],
     children: [
       for (final status in [
@@ -578,21 +564,6 @@ Widget catchNavigationButtonContractStates(BuildContext context) {
             ),
           ),
         ),
-      for (final expanded in [false, true])
-        WidgetbookContractStateCard(
-          label: expanded ? 'rail-expanded' : 'rail-compact',
-          child: SizedBox(
-            width: expanded
-                ? WidgetbookPreviewLayout.fullWidthButtonWidth
-                : WidgetbookPreviewLayout.compactItemWidth,
-            child: CatchNavigationButton<String>.rail(
-              item: widgetbookContractTabItems[2],
-              selected: true,
-              expanded: expanded,
-              onTap: widgetbookNoop,
-            ),
-          ),
-        ),
       WidgetbookContractStateCard(
         label: 'button states',
         child: Row(
@@ -600,27 +571,33 @@ Widget catchNavigationButtonContractStates(BuildContext context) {
           children: [
             SizedBox(
               width: WidgetbookPreviewLayout.compactItemWidth,
-              child: CatchNavigationButton<String>(
+              height: CatchLayout.tabBarExtent,
+              child: CatchNavigationButton<String>.sharedIndicator(
                 item: widgetbookContractTabItems[0],
-                selected: true,
+                status: CatchNavigationButtonStatus.selected,
+                showSelectedLabel: true,
                 onTap: widgetbookNoop,
               ),
             ),
             const SizedBox(width: CatchSpacing.s4),
             SizedBox(
               width: WidgetbookPreviewLayout.compactItemWidth,
-              child: CatchNavigationButton<String>(
+              height: CatchLayout.tabBarExtent,
+              child: CatchNavigationButton<String>.sharedIndicator(
                 item: widgetbookContractTabItems[1],
-                selected: false,
+                status: CatchNavigationButtonStatus.unselected,
+                showSelectedLabel: true,
                 onTap: widgetbookNoop,
               ),
             ),
             const SizedBox(width: CatchSpacing.s4),
             SizedBox(
               width: WidgetbookPreviewLayout.compactItemWidth,
-              child: CatchNavigationButton<String>(
+              height: CatchLayout.tabBarExtent,
+              child: CatchNavigationButton<String>.sharedIndicator(
                 item: widgetbookContractTabItems[2],
-                selected: true,
+                status: CatchNavigationButtonStatus.selected,
+                showSelectedLabel: true,
                 onTap: widgetbookNoop,
               ),
             ),

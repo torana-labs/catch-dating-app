@@ -38,6 +38,29 @@ void main() {
     },
   );
 
+  test('first-time guests are counted only when the insights can be read', () {
+    HostEventRosterInsights roster(HostRosterInsightCoverage coverage) =>
+        HostEventRosterInsights(
+          eventId: 'event-1',
+          organizerId: 'organizer-1',
+          cutoffAt: DateTime(2026, 9),
+          sourceCoverage: coverage,
+          spendCoverage: HostRosterSpendCoverage.catchPaymentsOnly,
+          rows: [
+            insight(signals: {HostRosterInsightSignal.firstTime}),
+          ],
+          computedAt: DateTime(2026, 9),
+        );
+    for (final coverage in HostRosterInsightCoverage.values) {
+      final readable =
+          coverage == HostRosterInsightCoverage.exact ||
+          coverage == HostRosterInsightCoverage.partial;
+      final value = roster(coverage);
+      expect(value.firstTimeCount, readable ? 1 : null, reason: coverage.name);
+      expect(value.byAttendeeId, hasLength(readable ? 1 : 0));
+    }
+  });
+
   test('advocate filter includes ordinary and high-impact advocates', () {
     expect(
       hostRosterInsightMatches(

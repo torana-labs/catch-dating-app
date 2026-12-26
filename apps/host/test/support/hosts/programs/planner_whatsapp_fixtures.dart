@@ -3,12 +3,12 @@ import 'package:catch_programmes/domain/program_whatsapp_models.dart';
 import 'planner_fixtures.dart';
 
 // The boards' guest inbox and assistant (RbProgInbox, RbProgAssistant),
-// parsed from callable-shaped maps so the fixtures exercise the parsers.
+// their rows parsed from maps so the fixtures exercise the row parsers.
 
 int _at(int hour, int minute) =>
     DateTime(2026, 10, 28, hour, minute).millisecondsSinceEpoch;
 
-Map<String, Object?> _row(
+ProgramWhatsappThreadSummary _row(
   String id,
   String name,
   String preview,
@@ -18,7 +18,7 @@ Map<String, Object?> _row(
   String handledBy = 'assistant',
   String? side,
   bool unknown = false,
-}) => {
+}) => ProgramWhatsappThreadSummary.fromMap({
   'threadId': '${plannerProgramId}_$id',
   'householdId': unknown ? null : id,
   'guestId': null,
@@ -38,13 +38,15 @@ Map<String, Object?> _row(
   'serviceWindowOpen': true,
   'unreadCount': state == 'handled' ? 0 : 1,
   'revision': 3,
-};
+});
 
-final plannerWhatsappInboxData = <String, Object?>{
-  'programId': plannerProgramId,
-  'filter': 'needsYou',
-  'counts': {'needsYou': 4, 'handled': 31, 'all': 35},
-  'threads': [
+final plannerWhatsappInbox = ProgramWhatsappInbox(
+  programId: plannerProgramId,
+  filter: ProgramWhatsappFilter.needsYou,
+  needsYou: 4,
+  handled: 31,
+  all: 35,
+  threads: [
     _row(
       'mehra',
       'The Mehra family',
@@ -80,26 +82,21 @@ final plannerWhatsappInboxData = <String, Object?>{
       unknown: true,
     ),
   ],
-  'nextCursor': null,
-  'sender': {
-    'connectionId': 'conn-wedding',
-    'displayPhoneNumber': '+91 98765 01234',
-    'status': 'active',
-  },
-};
-
-final plannerWhatsappInbox = ProgramWhatsappInbox.fromCallableData(
-  plannerWhatsappInboxData,
+  sender: const ProgramWhatsappSender(
+    connectionId: 'conn-wedding',
+    displayPhoneNumber: '+91 98765 01234',
+    status: 'active',
+  ),
 );
 
-Map<String, Object?> _message(
+ProgramWhatsappMessage _message(
   String id,
   String direction,
   String author,
   String text,
   int at, {
   String? authorName,
-}) => {
+}) => ProgramWhatsappMessage.fromMap({
   'messageId': id,
   'direction': direction,
   'kind': 'text',
@@ -108,19 +105,18 @@ Map<String, Object?> _message(
   'authorName': authorName,
   'status': direction == 'inbound' ? 'received' : 'read',
   'createdAtMillis': at,
-};
+});
 
-final plannerWhatsappThread = ProgramWhatsappThread.fromCallableData({
-  'programId': plannerProgramId,
-  'thread': (plannerWhatsappInboxData['threads']! as List).first,
-  'household': {
-    'householdId': 'mehra',
-    'label': 'The Mehra family',
-    'primaryContactName': 'Neha Mehra',
-    'guestCount': 4,
-    'rsvpStatus': null,
-  },
-  'messages': [
+final plannerWhatsappThread = ProgramWhatsappThread(
+  programId: plannerProgramId,
+  summary: plannerWhatsappInbox.threads.first,
+  household: const ProgramWhatsappHousehold(
+    householdId: 'mehra',
+    label: 'The Mehra family',
+    primaryContactName: 'Neha Mehra',
+    guestCount: 4,
+  ),
+  messages: [
     _message('m1', 'inbound', 'guest', 'हल्दी कितने बजे है?', _at(9, 40)),
     _message(
       'm2',
@@ -137,8 +133,8 @@ final plannerWhatsappThread = ProgramWhatsappThread.fromCallableData({
       _at(9, 58),
     ),
   ],
-  'messagesTruncated': false,
-});
+  truncated: false,
+);
 
 final plannerCannedReplies = [
   for (final (index, (id, label)) in [

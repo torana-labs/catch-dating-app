@@ -52,6 +52,8 @@ class CatchChoiceTile extends StatefulWidget {
   final String title;
   final CatchContractFieldConstraints? contract;
   final String? contractValue;
+
+  /// @public the field-contract lint reads it where the field is built.
   final String? contractExemption;
   final String? subtitle;
   final bool selected;

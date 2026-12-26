@@ -17,7 +17,6 @@
         "content",
         "navigate",
         "nav",
-        "sortable",
         "action",
         "toggle",
         "input",
@@ -25,7 +24,6 @@
         "choices",
         "optionCards",
         "stepper",
-        "slider",
         "inputActions",
         "add",
         "select"
@@ -72,19 +70,11 @@
         "containedFieldGroups",
         "contained",
         "plain",
-        "horizontal",
         "rows",
-        "loadingRows",
-        "controls",
         "containedRows",
         "containedLoadingRows",
-        "dependentFieldRows",
         "action",
-        "collection",
-        "status",
-        "content",
-        "sliverRows",
-        "sliverLoadingRows"
+        "content"
       ],
       "slots": [
         "title",
@@ -95,7 +85,6 @@
         "groups",
         "children",
         "child",
-        "leading",
         "message",
         "details",
         "action-label",
@@ -110,8 +99,7 @@
         "The section owns grouping, dividers, contained chrome, header composition, and field-row focus or error treatment.",
         "Contained field-row titles, counts, and trailing actions sit outside the row-group outline; generic contained content-card titles remain inside their surface.",
         "Product surfaces keep route layout and domain state outside the section contract.",
-        "Use field sections for data entry and management surfaces, never as a generic storytelling container.",
-        "Dependent fields attach to their controlling field through a tint inside one rounded perimeter. Applicability is feature-owned; no nested outlines, automatic modal depth, or dividers that imply peers."
+        "Use field sections for data entry and management surfaces, never as a generic storytelling container."
       ]
     }
   },

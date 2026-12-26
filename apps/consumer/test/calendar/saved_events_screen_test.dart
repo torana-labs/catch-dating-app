@@ -4,7 +4,6 @@ import 'package:catch_consumer_app/calendar/saved_events_screen.dart';
 import 'package:catch_consumer_app/calendar/saved_events_state.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_policy.dart';
-import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/routing/route_contract.dart' as app_router;
@@ -23,25 +22,25 @@ void main() {
   group('SavedEventsListState', () {
     test('orders upcoming saved events before past saved events', () {
       final now = DateTime(2026, 7, 1, 12);
-      final laterUpcoming = GuestEventCard.fromEvent(
+      final laterUpcoming = guestEventCardOf(
         buildEvent(
           id: 'later-upcoming',
           startTime: now.add(const Duration(days: 3)),
         ),
       );
-      final nextUpcoming = GuestEventCard.fromEvent(
+      final nextUpcoming = guestEventCardOf(
         buildEvent(
           id: 'next-upcoming',
           startTime: now.add(const Duration(hours: 6)),
         ),
       );
-      final recentPast = GuestEventCard.fromEvent(
+      final recentPast = guestEventCardOf(
         buildEvent(
           id: 'recent-past',
           startTime: now.subtract(const Duration(hours: 4)),
         ),
       );
-      final olderPast = GuestEventCard.fromEvent(
+      final olderPast = guestEventCardOf(
         buildEvent(
           id: 'older-past',
           startTime: now.subtract(const Duration(days: 4)),

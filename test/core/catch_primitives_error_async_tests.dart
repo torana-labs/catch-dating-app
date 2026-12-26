@@ -110,46 +110,6 @@ void _registerCatchPrimitivesErrorAsyncTests() {
     );
     await tester.tap(find.text('Go back'));
     expect(alternateCount, 2);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(
-          body: CustomScrollView(
-            slivers: [
-              CatchLocalizedSliverErrorState(
-                const PermissionException('Unavailable.'),
-                actions: [alternateAction()],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('Go back'));
-    expect(alternateCount, 3);
-  });
-
-  testWidgets('CatchSliverErrorState fills a sliver viewport', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: const Scaffold(
-          body: CustomScrollView(
-            slivers: [
-              CatchSliverErrorState(
-                title: 'Messages unavailable',
-                message: 'Unable to load messages.',
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text('Messages unavailable'), findsOneWidget);
-    expect(find.text('Unable to load messages.'), findsOneWidget);
-    expect(find.byType(CatchErrorState), findsOneWidget);
   });
 
   testWidgets(
@@ -182,47 +142,6 @@ void _registerCatchPrimitivesErrorAsyncTests() {
           tester.getCenter(find.byType(CatchEmptyState)).dy -
           tester.getCenter(scaffold).dy;
       expect(offset, closeTo(-50, 1));
-    },
-  );
-
-  testWidgets(
-    'sliver empty and error states center in the visible floating-shell region',
-    (tester) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(400, 800);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
-
-      Future<double> pumpState(Widget sliver, Finder content) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.light,
-            home: CatchTabViewportScope(
-              index: 1,
-              bottomBarPlacement: CatchTabViewportScopePlacement.floating,
-              bottomOverlayInset: 100,
-              child: Scaffold(
-                key: const ValueKey('state-scaffold'),
-                body: CustomScrollView(slivers: [sliver]),
-              ),
-            ),
-          ),
-        );
-        final viewport = find.descendant(
-          of: find.byKey(const ValueKey('state-scaffold')),
-          matching: find.byType(CustomScrollView),
-        );
-        return tester.getCenter(content).dy - tester.getCenter(viewport).dy;
-      }
-
-      final errorOffset = await pumpState(
-        const CatchSliverErrorState(
-          title: 'Unavailable',
-          message: 'Try again later.',
-        ),
-        find.byType(CatchErrorState),
-      );
-      expect(errorOffset, closeTo(-50, 1));
     },
   );
 
@@ -392,57 +311,6 @@ void _registerCatchPrimitivesErrorAsyncTests() {
     expect(retryCount, 1);
     expect(find.text('Loading route state'), findsOneWidget);
   });
-
-  testWidgets(
-    'CatchAsyncBoundary keeps custom error ownership on timeout retry',
-    (tester) async {
-      const initialLoadTimeout = Duration(milliseconds: 10);
-      var retryCount = 0;
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: Scaffold(
-            body: CustomScrollView(
-              slivers: [
-                CatchAsyncBoundary<int>.sliver(
-                  value: const AsyncLoading<int>(),
-                  initialLoadTimeout: initialLoadTimeout,
-                  onRetry: () => retryCount += 1,
-                  builder: (context, value) =>
-                      SliverToBoxAdapter(child: Text('$value')),
-                  loadingBuilder: (_) => const SliverToBoxAdapter(
-                    child: Text('Loading sliver state'),
-                  ),
-                  errorBuilder: (context, error, stackTrace, onRetry) =>
-                      SliverToBoxAdapter(
-                        child: TextButton(
-                          onPressed: onRetry,
-                          child: const Text('Retry sliver timeout'),
-                        ),
-                      ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('Loading sliver state'), findsOneWidget);
-      await pumpFeatureUiFor(
-        tester,
-        initialLoadTimeout + const Duration(milliseconds: 1),
-      );
-
-      expect(find.text('Retry sliver timeout'), findsOneWidget);
-      expect(find.byType(CatchSliverErrorState), findsNothing);
-
-      await tester.tap(find.text('Retry sliver timeout'));
-      await tester.pump();
-
-      expect(retryCount, 1);
-      expect(find.text('Loading sliver state'), findsOneWidget);
-    },
-  );
 
   testWidgets('CatchSkeleton.box renders a fixed-size skeleton piece', (
     tester,

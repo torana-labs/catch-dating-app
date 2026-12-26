@@ -10,6 +10,7 @@ import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
+import 'package:catch_test_support/empty_host_sales.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -611,7 +612,7 @@ void main() {
             setup: razorpaySetup(),
             bills: const [],
             // Read sales keep the skeleton still, so dialogs settle.
-            sales: HostSalesSummary.empty(HostSalesMonth.of(organizerNow)),
+            sales: emptyHostSales(HostSalesMonth.of(organizerNow)),
             refunds: refunds,
             refundsError: error,
             confirmingRefundId: confirming,

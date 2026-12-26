@@ -317,7 +317,6 @@ void main() {
       Scaffold(
         bottomNavigationBar: EventDetailDock(
           event: event,
-          organizerId: event.organizerId,
           userProfile: buildUser(),
           participation: participation,
           now: _now,

@@ -3,21 +3,6 @@ import 'package:catch_profiles/domain/image_upload_job.dart';
 class PhotoUploadState {
   const PhotoUploadState({this.jobs = const {}, this.uploadError});
 
-  factory PhotoUploadState.fromLegacy({
-    Set<int> loadingIndices = const {},
-    Object? uploadError,
-  }) {
-    return PhotoUploadState(
-      jobs: {
-        for (final index in loadingIndices)
-          index: const ImageUploadJobState(
-            stage: ImageUploadJobStage.uploading,
-          ),
-      },
-      uploadError: uploadError,
-    );
-  }
-
   final Map<int, ImageUploadJobState> jobs;
   final Object? uploadError;
 

@@ -182,7 +182,8 @@ export async function setEventPublication(params: {
       if (!deps.prepareNewPlan) {
         throw new HttpsError("internal", "Publishing needs the live plan.");
       }
-      plan = await deps.prepareNewPlan({db, tx, defaults: {enabled: true},
+      plan = await deps.prepareNewPlan({db, tx,
+        savedGuide: {hostDefaults: organizer.hostDefaults},
         eventId: command.eventId, event: target as unknown as EventDocument,
         organizerId: command.organizerId,
         serverTimestamp: deps.serverTimestamp});

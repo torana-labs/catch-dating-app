@@ -67,8 +67,7 @@ annotation coverage is not sufficient on its own: a stale callback, constructor,
 or generated route must fail compilation before merge.
 
 The feedback/error section intentionally groups placement adapters together:
-`CatchErrorState`, `CatchErrorScaffold`, `CatchSliverErrorState`, and
-`CatchInlineErrorState` appear under one Error surfaces use case rather than as
+`CatchErrorState` in each mode and `CatchErrorScaffold` appear under one Error surfaces use case rather than as
 separate primitive review pages.
 
 Controller/helper-only catalog rows are represented through their visible

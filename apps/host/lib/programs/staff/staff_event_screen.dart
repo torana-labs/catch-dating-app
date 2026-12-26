@@ -33,11 +33,7 @@ class StaffEventScreen extends ConsumerWidget {
       ref.watch(hostEventOperatorAccessProvider(eventId)),
     );
     if (access.value case final value? when value.eventStatus != 'cancelled') {
-      return DoorScreen(
-        organizerId: value.organizerId,
-        eventId: eventId,
-        access: doorAccessFor(value),
-      );
+      return DoorScreen(eventId: eventId, access: doorAccessFor(value));
     }
     final l10n = context.l10n;
     final Widget body = switch (access) {

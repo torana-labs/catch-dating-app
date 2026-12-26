@@ -1,0 +1,96 @@
+import 'package:catch_ui/src/components/catch_list_section.dart';
+import 'package:catch_ui/src/primitives/catch_divider.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The rows and the lines between them, built a step at a time inside a
+/// scrolling page. Outside one there is no scroll to wait for, so every row
+/// is built.
+///
+/// `CatchSection` and `CatchTable` place it; product code calls those.
+class CatchStepRowsLayout extends StatefulWidget {
+  const CatchStepRowsLayout({
+    super.key,
+    required this.children,
+    this.dividers = CatchSectionPlacement.none,
+  });
+
+  /// Several phone screens of rows, so most lists are built whole.
+  static const step = 100;
+
+  final List<Widget> children;
+
+  /// Where the lines go: between the rows, also under the last, or nowhere.
+  final CatchSectionPlacement dividers;
+
+  @override
+  State<CatchStepRowsLayout> createState() => _CatchStepRowsLayoutState();
+}
+
+class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
+  ScrollPosition? _scroll;
+  int _built = CatchStepRowsLayout.step;
+  bool _checking = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scroll = Scrollable.maybeOf(context, axis: Axis.vertical)?.position;
+    if (scroll == _scroll) return;
+    _scroll?.removeListener(_checkSoon);
+    _scroll = scroll?..addListener(_checkSoon);
+  }
+
+  @override
+  void dispose() {
+    _scroll?.removeListener(_checkSoon);
+    super.dispose();
+  }
+
+  bool get _hasMore => _scroll != null && _built < widget.children.length;
+
+  /// After the frame, because the page can move while it is being laid out.
+  void _checkSoon() {
+    if (!_hasMore || _checking) return;
+    _checking = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checking = false;
+      if (mounted) _buildAhead();
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  /// Adds a step while the last built row is within two screens of view.
+  void _buildAhead() {
+    final box = context.findRenderObject();
+    final page = _scroll?.context.storageContext.findRenderObject();
+    if (!_hasMore || box is! RenderBox || page is! RenderBox) return;
+    if (!box.hasSize || !page.hasSize) return;
+    final end = box.localToGlobal(Offset(0, box.size.height), ancestor: page);
+    if (end.dy > page.size.height * 3) return;
+    setState(() => _built += CatchStepRowsLayout.step);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = widget.children;
+    final line = widget.dividers == CatchSectionPlacement.none
+        ? null
+        : const CatchDivider.section();
+    final count = _hasMore ? _built : rows.length;
+    // A step can still end in view: a short row, a tall window.
+    _checkSoon();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var index = 0; index < count; index++) ...[
+          if (index > 0) ?line,
+          rows[index],
+        ],
+        if (widget.dividers == CatchSectionPlacement.all &&
+            count == rows.length)
+          ?line,
+      ],
+    );
+  }
+}

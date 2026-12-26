@@ -32,6 +32,8 @@ class CatchRangeInput extends StatelessWidget {
   final ValueChanged<RangeValues>? onChangeEnd;
   final CatchContractFieldConstraints? minimumContract;
   final CatchContractFieldConstraints? maximumContract;
+
+  /// @public the field-contract lint reads it where the field is built.
   final String? contractExemption;
   final double? min;
   final double? max;

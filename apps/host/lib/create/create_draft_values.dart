@@ -4,6 +4,7 @@ import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_meeting_location.dart';
 import 'package:catch_events/domain/event_public_details.dart';
+import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
@@ -21,6 +22,7 @@ EventDraft createDraftFromSaved(
   PrivateEventBasicSummary event,
 ) {
   final details = event.eventDetails;
+  final format = details.eventFormat;
   final terms = details.admissionTerms;
   final place = details.meetingLocation;
   final start = createMinutesOf(event.localStartTime);
@@ -30,9 +32,12 @@ EventDraft createDraftFromSaved(
     eventLocalDate: event.localDate,
     eventLocalStartTime: event.localStartTime,
     description: details.description ?? draft.description,
-    activityKind: details.eventFormat?.activityKind.name ?? draft.activityKind,
-    interactionModel:
-        details.eventFormat?.interactionModel.name ?? draft.interactionModel,
+    activityKind: format?.activityKind.name ?? draft.activityKind,
+    interactionModel: format?.interactionModel.name ?? draft.interactionModel,
+    customActivityLabel: format == null
+        ? draft.customActivityLabel
+        : format.customActivityLabel,
+    routePlan: format == null ? draft.routePlan : format.routePlan?.toJson(),
     itinerary: details.itinerary.isEmpty ? draft.itinerary : details.itinerary,
     capacity: terms?.capacityLimit.toString() ?? draft.capacity,
     price: terms == null
@@ -44,9 +49,8 @@ EventDraft createDraftFromSaved(
         terms == null || terms.cancellationPolicyId == 'notApplicable'
         ? draft.cancellationPolicy
         : terms.cancellationPolicyId,
-    accessibility:
-        details.eventFormat?.accessibilityNotes ?? draft.accessibility,
-    included: details.eventFormat?.includedNotes ?? draft.included,
+    accessibility: format?.accessibilityNotes ?? draft.accessibility,
+    included: format?.includedNotes ?? draft.included,
     meetingPoint: place?.name ?? draft.meetingPoint,
     meetingLocationAddress: place?.address ?? draft.meetingLocationAddress,
     meetingLocationPlaceId: place?.placeId ?? draft.meetingLocationPlaceId,
@@ -61,32 +65,68 @@ EventDraft createDraftFromSaved(
   );
 }
 
+/// What the draft's event is saved as; null until a format is chosen. The
+/// six formats are a shorter choice than the activities an event can have,
+/// so a tennis or custom event keeps its own. [saved] is the event's format
+/// on the server: while the activity is the same it is the base, so its live
+/// format and settings this flow doesn't show stay.
+EventFormatSnapshot? createFormatOf(
+  EventDraft draft, {
+  EventFormatSnapshot? saved,
+}) {
+  final activity = ActivityKind.values
+      .where((kind) => kind.name == draft.activityKind)
+      .firstOrNull;
+  if (activity == null) return null;
+  final base = saved != null && saved.activityKind == activity
+      ? saved
+      : _formatFromDraft(draft, activity);
+  // What is included and how accessible it is ride on the format.
+  return base.withPublicDetails(
+    accessibility: draft.accessibility,
+    included: draft.included,
+  );
+}
+
+EventFormatSnapshot _formatFromDraft(EventDraft draft, ActivityKind activity) {
+  final interaction =
+      EventInteractionModel.values
+          .where((model) => model.name == draft.interactionModel)
+          .firstOrNull ??
+      activity.defaultInteractionModel;
+  final label = (draft.customActivityLabel ?? '').trim();
+  return EventFormatSnapshot(
+    activityKind: activity,
+    interactionModel: interaction,
+    customActivityLabel: label.isEmpty ? null : label,
+    // Another way of running it picks its own playbook.
+    defaultPlaybookId: interaction == activity.defaultInteractionModel
+        ? activity.defaultPlaybookId
+        : null,
+    activityDetails: {'routePlan': ?draft.routePlan},
+  );
+}
+
 /// The details patch the draft's basics become, the guest details in the
-/// format; [includeWhere] adds the duration and meeting place.
+/// format; [includeWhere] adds the duration and meeting place. [saved] is
+/// the event's format on the server.
 PrivateEventDetailsPatch createBasicsPatch(
-  EventDraft draft,
-  CreateFormat? format, {
+  EventDraft draft, {
+  EventFormatSnapshot? saved,
   bool includeWhere = false,
 }) {
+  final format = createFormatOf(draft, saved: saved);
   final description = (draft.description ?? '').trim();
   final distance = double.tryParse(draft.distance ?? '');
+  final moves =
+      CreateFormat.fromActivityKind(draft.activityKind) == CreateFormat.run;
   final lat = draft.startingPointLat;
   final lng = draft.startingPointLng;
   return PrivateEventDetailsPatch(
-    // What is included and how accessible it is ride on the format.
-    eventFormat: format == null
-        ? null
-        : EventSetupValue.set(
-            EventFormatSnapshot.fromActivityKind(
-              format.activityKind,
-            ).withPublicDetails(
-              accessibility: draft.accessibility,
-              included: draft.included,
-            ),
-          ),
+    eventFormat: format == null ? null : EventSetupValue.set(format),
     description: description.isEmpty ? null : description,
-    distanceKm: format == CreateFormat.run ? distance : null,
-    pace: format == CreateFormat.run ? draft.paceName : null,
+    distanceKm: moves ? distance : null,
+    pace: moves ? draft.paceName : null,
     durationMinutes: includeWhere
         ? EventSetupValue.set(draft.durationMinutes)
         : null,

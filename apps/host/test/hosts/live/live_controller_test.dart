@@ -80,9 +80,15 @@ ProviderContainer _container({
       watchEventSuccessPlanProvider(liveEvent.id).overrideWith(
         (ref) => planRead ? Stream.value(plan) : const Stream.empty(),
       ),
-      watchEventParticipationRosterProvider(
-        liveEvent.id,
-      ).overrideWith((ref) => Stream.value(EventParticipationRoster.empty())),
+      watchEventParticipationRosterProvider(liveEvent.id).overrideWith(
+        (ref) => Stream.value(
+          const EventParticipationRoster(
+            bookedIds: [],
+            checkedInIds: [],
+            waitlistedIds: [],
+          ),
+        ),
+      ),
       watchEventSuccessStandingsProvider(
         liveEvent.id,
       ).overrideWith((ref) => Stream.value(_standings)),

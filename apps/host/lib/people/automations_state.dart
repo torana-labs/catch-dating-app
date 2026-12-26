@@ -19,9 +19,6 @@ class HostAutomationsState {
     this.error,
   });
 
-  const HostAutomationsState.loading()
-    : this(status: HostAutomationsStatus.loading);
-
   final HostAutomationsStatus status;
 
   /// A WhatsApp sender is connected and active; null while reading.

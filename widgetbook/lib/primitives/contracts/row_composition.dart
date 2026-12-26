@@ -74,7 +74,9 @@ Widget catchInternalRowPressContract(BuildContext context) =>
   path: '[Core primitives]/Layout',
 )
 Widget catchRowViewportContract(BuildContext context) =>
-    CatchSectionList.panes(body: _fieldGroup(context));
+    CatchNavigationViewport(
+      panes: [CatchWorkspacePane(id: 'people', child: _fieldGroup(context))],
+    );
 
 @widgetbook.UseCase(
   name: 'Published pane width',
@@ -82,7 +84,9 @@ Widget catchRowViewportContract(BuildContext context) =>
   path: '[Core primitives]/Layout',
 )
 Widget catchRowViewportScopeContract(BuildContext context) =>
-    CatchSectionList.panes(body: _fieldGroup(context));
+    CatchNavigationViewport(
+      panes: [CatchWorkspacePane(id: 'people', child: _fieldGroup(context))],
+    );
 
 @widgetbook.UseCase(
   name: 'Content-width rule',

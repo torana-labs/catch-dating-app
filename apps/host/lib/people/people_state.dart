@@ -84,10 +84,6 @@ class HostPeopleState {
     this.error,
   });
 
-  const HostPeopleState.loading({
-    HostPeopleFilter filter = HostPeopleFilter.everyone,
-  }) : this(status: HostPeopleStatus.loading, filter: filter);
-
   final HostPeopleStatus status;
   final HostPeopleFilter filter;
   final List<HostPeopleFilterCount> filters;

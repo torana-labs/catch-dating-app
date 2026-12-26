@@ -84,7 +84,6 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
     _ => 2,
   };
   bool get _contentRow => _rowConfig?.contentRow ?? false;
-  String? get inlineMetadata => _rowConfig?.inlineMetadata;
   String? get leadingUnit => _editConfig?.leadingUnit;
   bool? get showChevron => _rowConfig?.showChevron;
 

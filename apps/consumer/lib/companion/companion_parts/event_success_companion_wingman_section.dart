@@ -10,7 +10,6 @@ class WingmanRequestActionState {
 class WingmanRequestSection extends StatefulWidget {
   const WingmanRequestSection({
     super.key,
-    required this.event,
     required this.candidates,
     required this.actionState,
     required this.onSaveRequest,
@@ -18,7 +17,6 @@ class WingmanRequestSection extends StatefulWidget {
     this.existingRequest,
   });
 
-  final Event event;
   final List<PublicProfile> candidates;
   final WingmanRequestActionState actionState;
   final Future<void> Function(PublicProfile target, String note) onSaveRequest;

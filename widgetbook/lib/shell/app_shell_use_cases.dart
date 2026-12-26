@@ -110,11 +110,15 @@ Widget appShellNavigationRailButtonState(BuildContext context) {
   return _ShellCatalog(
     title: 'CatchNavigationButton',
     contractId: 'catch.tab_bar.button',
-    child: CatchNavigationButton<int>.rail(
-      item: _hostNavigationPreviewItems.first,
-      selected: true,
-      expanded: true,
-      onTap: () {},
+    child: SizedBox(
+      width: WidgetbookPreviewLayout.compactItemWidth,
+      height: CatchLayout.tabBarExtent,
+      child: CatchNavigationButton<int>.sharedIndicator(
+        item: _hostNavigationPreviewItems.first,
+        status: CatchNavigationButtonStatus.selected,
+        showSelectedLabel: true,
+        onTap: () {},
+      ),
     ),
   );
 }

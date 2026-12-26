@@ -38,17 +38,6 @@ class EventSignupRoster {
     );
   }
 
-  factory EventSignupRoster.fromJson(Map<String, Object?> json) =>
-      EventSignupRoster(
-        bookedCountsByCohort: _counts(json['bookedCountsByCohort']),
-        waitlistedCountsByCohort: _counts(json['waitlistedCountsByCohort']),
-        totalBooked: (json['totalBooked'] as num?)?.toInt() ?? 0,
-        crossPathsPairHeldCount:
-            (json['crossPathsPairHeldCount'] as num?)?.toInt() ?? 0,
-        crossPathsPairConfirmedCount:
-            (json['crossPathsPairConfirmedCount'] as num?)?.toInt() ?? 0,
-      );
-
   final Map<String, int> bookedCountsByCohort;
   final Map<String, int> waitlistedCountsByCohort;
   final int totalBooked;

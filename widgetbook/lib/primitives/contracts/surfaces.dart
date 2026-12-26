@@ -116,84 +116,12 @@ Widget catchViewportContractStates(
   title: 'Viewport layouts',
   contractId: 'catch.viewport',
   states: const [
-    'compact',
-    'medium',
-    'expanded',
-    'expanded-falls-back-to-medium',
-    'missing-overrides-use-compact',
-    'large-text',
     'below-breakpoint',
     'at-breakpoint',
     'above-breakpoint',
     'local-cross-axis-width',
-    'width-capped',
-    'local-height',
-    'safe-area-metrics',
   ],
   children: [
-    for (final width in [599.0, 600.0, 839.0, 840.0])
-      WidgetbookContractStateCard(
-        label: '${width.toInt()} px available width',
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SizedBox(
-            width: width,
-            child: CatchViewport(
-              compactBuilder: (_) => CatchSurface(
-                child: CatchText(
-                  'Compact layout',
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.primary,
-                ),
-              ),
-              mediumBuilder: (_) => CatchSurface(
-                child: CatchText(
-                  'Medium layout',
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.primary,
-                ),
-              ),
-              expandedBuilder: (_) => CatchSurface(
-                child: CatchText(
-                  'Expanded layout',
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.primary,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    for (final provideMedium in [true, false])
-      WidgetbookContractStateCard(
-        label: provideMedium
-            ? 'Expanded falls back to medium'
-            : 'All widths fall back to compact',
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SizedBox(
-            width: GeneratedCatchWindowSizeTokens.expandedMinWidth,
-            child: CatchViewport(
-              compactBuilder: (_) => CatchSurface(
-                child: CatchText(
-                  'Compact fallback',
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.primary,
-                ),
-              ),
-              mediumBuilder: provideMedium
-                  ? (_) => CatchSurface(
-                      child: CatchText(
-                        'Medium fallback',
-                        variant: CatchTextVariant.bodySmall,
-                        tone: CatchTextTone.primary,
-                      ),
-                    )
-                  : null,
-            ),
-          ),
-        ),
-      ),
     for (final width in [319.0, 320.0, 321.0])
       WidgetbookContractStateCard(
         label: '${width.toInt()} px at a 320 px local breakpoint',
@@ -223,57 +151,19 @@ Widget catchViewportContractStates(
       ),
     for (final width in [320.0, 600.0, 840.0])
       WidgetbookContractStateCard(
-        label: '${width.toInt()} px local sliver width',
+        label: '${width.toInt()} px local width',
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: SizedBox(
             width: width,
-            height: WidgetbookPreviewLayout.sliverSweepHeight,
-            child: CustomScrollView(
-              slivers: [
-                CatchViewport.sliver(
-                  sliverBuilder: (context, viewport) => SliverToBoxAdapter(
-                    child: CatchSurface(
-                      child: CatchText(
-                        '${viewport.width.toInt()} px · ${viewport.sizeClass.name}',
-                        variant: CatchTextVariant.bodySmall,
-                        tone: CatchTextTone.primary,
-                      ),
-                    ),
-                  ),
+            child: CatchViewport.box(
+              builder: (context, viewport) => CatchSurface(
+                child: CatchText(
+                  '${viewport.width.toInt()} px · ${viewport.sizeClass.name}',
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.primary,
                 ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    for (final maximum in [240.0, 520.0])
-      WidgetbookContractStateCard(
-        label: '${maximum.toInt()} px scene cap with safe-area metrics',
-        child: MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            padding: const EdgeInsets.only(
-              top: WidgetbookPreviewLayout.previewTopSafeAreaInset,
-              bottom: WidgetbookPreviewLayout.previewBottomSafeAreaInset,
-            ),
-          ),
-          child: SizedBox(
-            height: WidgetbookPreviewLayout.layoutStageHeight,
-            child: CatchViewport.scene(
-              maxWidth: maximum,
-              builder:
-                  (
-                    BuildContext context,
-                    CatchViewportSceneData viewport,
-                  ) => CatchSurface(
-                    child: CatchText(
-                      '${viewport.width.toInt()} × ${viewport.height.toInt()}\n'
-                      'Insets ${viewport.mediaPadding.top.toInt()} / '
-                      '${viewport.mediaPadding.bottom.toInt()}',
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.primary,
-                    ),
-                  ),
+              ),
             ),
           ),
         ),
@@ -287,40 +177,16 @@ Widget catchViewportContractStates(
   path: '[Core primitives]/Data display',
 )
 Widget catchDividerContractStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-
   return WidgetbookContractFrame(
     title: 'CatchDivider',
     contractId: 'catch.section.divider',
-    states: const [
-      'section',
-      'field-section',
-      'field-row',
-      'vertical',
-      'default',
-      'color-override',
-    ],
+    states: const ['section', 'field-row'],
     children: [
       const WidgetbookContractStateCard(
         label: 'horizontal rules',
         child: Column(
           spacing: CatchSpacing.s4,
-          children: [
-            CatchDivider.section(),
-            CatchDivider.fieldSection(),
-            CatchDivider.fieldRow(),
-          ],
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'divider colors',
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CatchDivider.vertical(),
-            const SizedBox(width: CatchSpacing.s2),
-            CatchDivider.vertical(color: t.primary),
-          ],
+          children: [CatchDivider.section(), CatchDivider.fieldRow()],
         ),
       ),
     ],
@@ -342,7 +208,6 @@ Widget catchMotionViewportContractStates(BuildContext context) {
       'settled',
       'mid-reveal',
       'reduced-motion',
-      'flight',
     ],
     children: [
       for (final pose in const [
@@ -351,7 +216,6 @@ Widget catchMotionViewportContractStates(BuildContext context) {
         ('settled', CatchRevealViewportVariant.content, 1.0, false),
         ('mid-reveal', CatchRevealViewportVariant.stationaryMedia, 0.5, false),
         ('reduced-motion', CatchRevealViewportVariant.content, 0.0, true),
-        ('flight', CatchRevealViewportVariant.flight, 0.5, false),
       ])
         WidgetbookContractStateCard(
           label: pose.$1,

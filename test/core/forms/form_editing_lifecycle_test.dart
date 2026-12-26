@@ -19,60 +19,6 @@ Future<void> _motion(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('range draft follows a changed authoritative value', (
-    tester,
-  ) async {
-    var minimum = 2;
-    var maximum = 4;
-    late StateSetter rebuild;
-    final accordion = CatchAccordionController(initialExpanded: 'range');
-    addTearDown(accordion.dispose);
-    await tester.pumpWidget(
-      _app(
-        StatefulBuilder(
-          builder: (context, setState) {
-            rebuild = setState;
-            return CatchFormList<(int, int)>(
-              fieldCopy: catchFieldCopy(AppLocalizationsEn()),
-              accordion: accordion,
-              rows: [
-                CatchFormRangeRow<(int, int)>(
-                  id: 'range',
-                  icon: CatchIcons.filters,
-                  label: 'Range',
-                  value: '$minimum - $maximum',
-                  currentMin: minimum,
-                  currentMax: maximum,
-                  sliderMin: 0,
-                  sliderMax: 10,
-                  divisions: 10,
-                  labelText: (value) => value.round().toString(),
-                  patchForRange: (min, max) => (min, max),
-                ),
-              ],
-              onSave: (_) async => true,
-              errorTextBuilder: (_, error) => error.toString(),
-            );
-          },
-        ),
-      ),
-    );
-    await _motion(tester);
-    expect(
-      tester.widget<RangeSlider>(find.byType(RangeSlider)).values,
-      const RangeValues(2, 4),
-    );
-    rebuild(() {
-      minimum = 5;
-      maximum = 8;
-    });
-    await tester.pump();
-    expect(
-      tester.widget<RangeSlider>(find.byType(RangeSlider)).values,
-      const RangeValues(5, 8),
-    );
-  });
-
   for (final multiple in [false, true]) {
     testWidgets(
       '${multiple ? "multiple" : "single"} choice keeps drafts, cancels, and retries a failed save',

@@ -40,7 +40,7 @@ import {callableWithLimits} from "../platform/callables/callable";
 // per programme.
 
 export const PROGRAM_VENDOR_BILLS_COLLECTION = "programVendorBills";
-const TRIP_LIMIT = 500;
+const TRIP_LIMIT = 5000;
 const UNBILLED_SHOWN = 100;
 
 type Line = ProgramVendorBillDocument["lines"][number];
@@ -140,7 +140,12 @@ async function loadTrips(db: FirebaseFirestore.Firestore, programId: string,
   vendorId: string, organizerId: string): Promise<Map<string, RecordedTrip>> {
   const snap = await db.collection("transportTrips")
     .where("programId", "==", programId)
-    .where("vendorId", "==", vendorId).limit(TRIP_LIMIT).get();
+    .where("vendorId", "==", vendorId).limit(TRIP_LIMIT + 1).get();
+  // A trip left out would read as one the vendor billed but never drove.
+  if (snap.size > TRIP_LIMIT) {
+    throw new HttpsError("resource-exhausted",
+      "This vendor has more trips than one bill check can read.");
+  }
   const trips = new Map<string, RecordedTrip>();
   for (const doc of snap.docs) {
     const trip = doc.data() as TransportTripDocument;

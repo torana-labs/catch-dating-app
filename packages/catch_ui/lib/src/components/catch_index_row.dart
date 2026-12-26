@@ -632,12 +632,17 @@ class CatchIndexRow extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: CatchSpacing.micro2,
               children: [
-                CatchText(date.day, variant: CatchTextVariant.labelBadge),
-                CatchText(
-                  date.date,
-                  variant: CatchTextVariant.displaySm,
-                  numeric: true,
-                ),
+                // One word each: at large text they shrink to the tile
+                // instead of breaking ("Se / p").
+                for (final part in [
+                  CatchText(date.day, variant: CatchTextVariant.labelBadge),
+                  CatchText(
+                    date.date,
+                    variant: CatchTextVariant.displaySm,
+                    numeric: true,
+                  ),
+                ])
+                  FittedBox(fit: BoxFit.scaleDown, child: part),
               ],
             ),
           ),

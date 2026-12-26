@@ -240,22 +240,6 @@ class EventSuccessStructureConfig {
         clusterActivityAttributes: const [],
       );
 
-  factory EventSuccessStructureConfig.defaultForActivity(
-    ActivityKind activityKind, {
-    int targetAttendeeCount = 20,
-  }) => EventSuccessStructureConfig.defaultForInteractionModel(
-    activityKind.defaultInteractionModel,
-    targetAttendeeCount: targetAttendeeCount,
-  );
-
-  factory EventSuccessStructureConfig.defaultForFormat(
-    EventFormatSnapshot format, {
-    int targetAttendeeCount = 20,
-  }) => EventSuccessStructureConfig.defaultForInteractionModel(
-    format.interactionModel,
-    targetAttendeeCount: targetAttendeeCount,
-  );
-
   /// The interaction model's default structure, from the shared playbook
   /// shapes catalog (contracts/catalogs/event_success_playbook_shapes.json).
   factory EventSuccessStructureConfig.defaultForInteractionModel(

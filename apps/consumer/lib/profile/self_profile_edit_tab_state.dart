@@ -96,7 +96,7 @@ class SelfProfileEditTabState {
   final List<SelfProfilePromptSlotState> promptSlots;
   final List<CatchFormRowDescriptor<UpdateUserProfilePatch>> basicRows;
   final List<CatchFormRowDescriptor<UpdateUserProfilePatch>> aboutRows;
-  final List<SelfProfileFieldRowDescriptor> lifestyleRows;
+  final List<SelfProfileSingleChoiceFieldRowDescriptor> lifestyleRows;
 
   List<CatchFormRowDescriptor<UpdateUserProfilePatch>> get aboutSectionRows => [
     ...basicRows,
@@ -104,155 +104,43 @@ class SelfProfileEditTabState {
   ];
 }
 
-typedef SelfProfileSingleChoiceFieldRowMapper<R> =
+typedef SelfProfileFieldRowMapper<R> =
     R Function<T extends Labelled>(
       SelfProfileSingleChoiceFieldRowDescriptor<T> descriptor,
     );
 
-typedef SelfProfileMultiChoiceFieldRowMapper<R> =
-    R Function<T extends Labelled>(
-      SelfProfileMultiChoiceFieldRowDescriptor<T> descriptor,
-    );
-
-sealed class SelfProfileFieldRowDescriptor {
-  const SelfProfileFieldRowDescriptor({
+/// One lifestyle row: pick a single value of [T], or clear it.
+class SelfProfileSingleChoiceFieldRowDescriptor<T extends Labelled> {
+  const SelfProfileSingleChoiceFieldRowDescriptor({
     required this.id,
     required this.icon,
     required this.label,
-    required this.contract,
-  });
-
-  final String id;
-  final IconData icon;
-  final String label;
-  final CatchContractFieldConstraints contract;
-
-  R map<R>({
-    required SelfProfileSingleChoiceFieldRowMapper<R> singleChoice,
-    required SelfProfileMultiChoiceFieldRowMapper<R> multiChoice,
-    required R Function(SelfProfileRangeFieldRowDescriptor descriptor) range,
-  });
-}
-
-class SelfProfileSingleChoiceFieldRowDescriptor<T extends Labelled>
-    extends SelfProfileFieldRowDescriptor {
-  const SelfProfileSingleChoiceFieldRowDescriptor({
-    required super.id,
-    required super.icon,
-    required super.label,
     required this.values,
     required this.value,
     required this.fieldName,
     required this.contractValue,
     required this.patchForValue,
-    required super.contract,
+    required this.contract,
     this.emptyValueText,
     this.allowEmptySelection = true,
     this.showOptionalLabel = false,
   });
 
+  final String id;
+  final IconData icon;
+  final String label;
   final List<T> values;
   final T? value;
   final String fieldName;
   final String Function(T value) contractValue;
   final UpdateUserProfilePatch Function(T? value) patchForValue;
+  final CatchContractFieldConstraints contract;
   final String? emptyValueText;
   final bool allowEmptySelection;
   final bool showOptionalLabel;
 
-  @override
-  R map<R>({
-    required SelfProfileSingleChoiceFieldRowMapper<R> singleChoice,
-    required SelfProfileMultiChoiceFieldRowMapper<R> multiChoice,
-    required R Function(SelfProfileRangeFieldRowDescriptor descriptor) range,
-  }) {
-    return singleChoice<T>(this);
-  }
-}
-
-class SelfProfileMultiChoiceFieldRowDescriptor<T extends Labelled>
-    extends SelfProfileFieldRowDescriptor {
-  const SelfProfileMultiChoiceFieldRowDescriptor({
-    required super.id,
-    required super.icon,
-    required super.label,
-    required this.values,
-    required this.selected,
-    required this.fieldName,
-    required this.contractValue,
-    required this.patchForValues,
-    required super.contract,
-    this.emptyValueText,
-    this.patchForLatestProfile,
-    this.isAddAffordanceWhenEmpty = true,
-    this.allowEmptySelection = true,
-    this.showOptionalLabel = false,
-  });
-
-  final List<T> values;
-  final List<T> selected;
-  final String fieldName;
-  final String Function(T value) contractValue;
-  final String? emptyValueText;
-  final UpdateUserProfilePatch Function(List<T> values) patchForValues;
-  final UpdateUserProfilePatch Function(UserProfile user, List<T> values)?
-  patchForLatestProfile;
-  final bool isAddAffordanceWhenEmpty;
-  final bool allowEmptySelection;
-  final bool showOptionalLabel;
-
-  @override
-  R map<R>({
-    required SelfProfileSingleChoiceFieldRowMapper<R> singleChoice,
-    required SelfProfileMultiChoiceFieldRowMapper<R> multiChoice,
-    required R Function(SelfProfileRangeFieldRowDescriptor descriptor) range,
-  }) {
-    return multiChoice<T>(this);
-  }
-}
-
-class SelfProfileRangeFieldRowDescriptor extends SelfProfileFieldRowDescriptor {
-  const SelfProfileRangeFieldRowDescriptor({
-    required super.id,
-    required super.icon,
-    required super.label,
-    required this.value,
-    required this.currentMin,
-    required this.currentMax,
-    required this.sliderMin,
-    required this.sliderMax,
-    required this.divisions,
-    required this.labelText,
-    required this.patchForRange,
-    required super.contract,
-    required this.maximumContract,
-    this.patchForLatestProfile,
-    this.saveEndValue,
-    this.savedCurrentMax,
-  });
-
-  final String value;
-  final int currentMin;
-  final int currentMax;
-  final double sliderMin;
-  final double sliderMax;
-  final int divisions;
-  final String Function(double) labelText;
-  final int Function(int)? saveEndValue;
-  final int? savedCurrentMax;
-  final UpdateUserProfilePatch Function(int min, int max) patchForRange;
-  final CatchContractFieldConstraints maximumContract;
-  final UpdateUserProfilePatch Function(UserProfile user, int min, int max)?
-  patchForLatestProfile;
-
-  @override
-  R map<R>({
-    required SelfProfileSingleChoiceFieldRowMapper<R> singleChoice,
-    required SelfProfileMultiChoiceFieldRowMapper<R> multiChoice,
-    required R Function(SelfProfileRangeFieldRowDescriptor descriptor) range,
-  }) {
-    return range(this);
-  }
+  /// Hands [mapper] this row with its own value type.
+  R map<R>(SelfProfileFieldRowMapper<R> mapper) => mapper<T>(this);
 }
 
 List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
@@ -343,19 +231,12 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
       label: l10n.userProfileSelfProfileEditTabStateLabelHeight,
       contract: CatchContractConstraints.updateUserProfilePatchHeight,
       build: (context, scope) {
-        final value = user.height != null
-            ? l10n.userProfileSelfProfileEditTabStateVisiblecopyHeightCm(
-                height: user.height!,
-              )
-            : l10n.userProfileSelfProfileEditTabStateVisiblecopyHeight;
         return ProfileInlineHeightEditor(
           key: const ValueKey('inline-height-editor'),
           icon: CatchIcons.height,
           label: l10n.userProfileSelfProfileEditTabStateLabelHeight,
-          value: value,
           currentValue: user.height,
           isExpanded: scope.isExpanded,
-          isAddAffordance: user.height == null,
           patchForValue: patchFactory.height,
           savePatch: scope.save,
           onTap: scope.toggle,
@@ -473,7 +354,7 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _aboutRows({
   ];
 }
 
-List<SelfProfileFieldRowDescriptor> _lifestyleRows({
+List<SelfProfileSingleChoiceFieldRowDescriptor> _lifestyleRows({
   required AppLocalizations l10n,
   required UserProfile user,
   required SelfProfileInlineEditPatchFactory patchFactory,

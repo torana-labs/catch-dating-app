@@ -4,6 +4,7 @@ import {publishedEventSetup} from
   "../domain/events/testing/eventSetupFixture";
 import {type Row, Store, ts} from "./seatAuthority/seatTestFixture";
 import {prepareNewEventSuccessPlan} from "../domain/live/eventSuccessPlan";
+import {prepareNewOrRepairedPlan} from "../domain/live/blankPlanRepair";
 import {backfillPublishedEventPlans} from "./publishedEventPlans";
 
 const NOW = 1_000_000;
@@ -82,4 +83,45 @@ test("the backfill adds only what is missing, and only once", async () => {
 
   assert.deepEqual(await run(true), []);
   assert.equal(store.writes.length, 3);
+});
+
+test("a repair replaces only faulty plans nobody has touched", async () => {
+  const {store, put} = setup();
+  const backfill = async (
+    prepareNewPlan: Parameters<
+      typeof backfillPublishedEventPlans>[0]["prepareNewPlan"],
+    at = NOW
+  ) => backfillPublishedEventPlans({db: listing(store), prepareNewPlan,
+    serverTimestamp: () => ts(at) as unknown as
+      FirebaseFirestore.FieldValue, nowMillis: NOW, apply: true});
+  const plan = (id: string) => store.get(`eventSuccessPlans/${id}`)!;
+  const ids = ["faulty", "old", "edited", "chosenGoal", "courts"];
+  for (const id of ids) put(id);
+  await backfill(prepareNewEventSuccessPlan);
+  // What publishing made before it read the saved guide.
+  const spoil = (id: string, change: Row = {}) => {
+    const structureConfig = {...plan(id).structureConfig as Row};
+    delete structureConfig.topology;
+    delete structureConfig.resourceCapacity;
+    store.put(`eventSuccessPlans/${id}`,
+      {...plan(id), structureConfig, ...change});
+  };
+  spoil("faulty");
+  spoil("old", {createdAt: ts(NOW - 1), updatedAt: ts(NOW - 1)});
+  spoil("edited", {updatedAt: ts(NOW + 1)});
+  spoil("chosenGoal", {hostGoal: "Everyone plays twice."});
+  const before = Object.fromEntries(ids.map((id) => [id, plan(id)]));
+
+  const repaired: string[] = [];
+  const repair = prepareNewOrRepairedPlan(NOW, (id) => repaired.push(id));
+  await backfill(repair, NOW + 5);
+  assert.deepEqual(repaired, ["faulty"]);
+  for (const id of ids.slice(1)) assert.deepEqual(plan(id), before[id]);
+  const structure = plan("faulty").structureConfig as Row;
+  assert.equal(structure.topology, "sequence");
+  assert.equal((structure.resourceCapacity as Row).resourceLabelId, "court");
+  assert.deepEqual(plan("faulty").createdAt, ts(NOW));
+
+  await backfill(repair, NOW + 6);
+  assert.deepEqual(repaired, ["faulty"]);
 });

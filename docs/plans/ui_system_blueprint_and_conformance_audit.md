@@ -390,7 +390,7 @@ packages/catch_ui/lib/
 
 Riverpod-consuming adapters stay in the app package under
 `lib/platform/riverpod_ui/` (moved from `core/widgets`): `CatchAsyncBoundary`,
-`CatchAsyncBoundary.sliver`, `CatchLocalizedErrorBanner.mutation`,
+`CatchLocalizedErrorBanner.mutation`,
 `listenToCatchMutationErrors`, `mutation_error_util`, `CatchNotice`'s
 provider factory. They are thin translations onto `catch_ui` surfaces
 (`CatchAsyncState`, `CatchErrorState`), which is what they already are.

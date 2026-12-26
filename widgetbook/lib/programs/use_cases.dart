@@ -223,8 +223,6 @@ final _trip = ProgramTripSummary(
 );
 
 final _inbound = ProgramHotelInbound(
-  nextTripCursor: null,
-  nextExpectedCursor: null,
   accessExpiresAt: _now.add(const Duration(hours: 8)),
   programId: _programId,
   hotelId: _hotelId,
@@ -244,7 +242,6 @@ final _inbound = ProgramHotelInbound(
 );
 
 final _trips = ProgramTripList(
-  nextCursor: null,
   accessExpiresAt: _now.add(const Duration(hours: 8)),
   programId: _programId,
   trips: [_trip],

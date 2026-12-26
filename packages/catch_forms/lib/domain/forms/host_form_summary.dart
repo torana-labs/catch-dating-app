@@ -151,11 +151,6 @@ class HostFormConsequences {
     required this.enabledAutomationActionKinds,
   });
 
-  const HostFormConsequences.unavailable()
-    : coverage = HostFormConsequenceCoverage.unavailable,
-      identityPolicy = null,
-      enabledAutomationActionKinds = const {};
-
   factory HostFormConsequences.fromMap(Map<Object?, Object?> map) {
     final rawKinds = map['enabledAutomationActionKinds'];
     if (rawKinds is! List<Object?>) {

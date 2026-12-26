@@ -218,31 +218,20 @@ void main() {
         throwsFormatException,
       );
     });
+  });
 
-    test('event membership facts require the exact key set', () {
-      final facts = EventHostMembershipFacts.fromMap({
-        'member': null,
-        'listPriceInPaise': 50000,
-        'memberPriceApplied': false,
-        'memberPriceBlockedReason': null,
-        'savingsInPaise': 0,
-        'membersOnly': false,
-        'generalSaleOpensAtMillis': null,
-        'offer': {
-          'planId': testPlanId,
-          'planName': 'Sunday Runners',
-          'interval': 'monthly',
-          'planPriceInPaise': 49900,
-          'memberPriceInPaise': 0,
-          'savingsInPaise': 50000,
-          'unlocksAccess': false,
-        },
-      });
-      expect(facts.offer?.makesEventFree, isTrue);
-      expect(
-        () => EventHostMembershipFacts.fromMap({'member': null}),
-        throwsFormatException,
-      );
-    });
+  test('an offer makes the event free only when booking is already open', () {
+    HostMembershipEventOffer offer({required bool unlocksAccess}) =>
+        HostMembershipEventOffer(
+          planId: testPlanId,
+          planName: 'Sunday Runners',
+          interval: HostMembershipInterval.monthly,
+          planPriceInPaise: 49900,
+          memberPriceInPaise: 0,
+          savingsInPaise: 50000,
+          unlocksAccess: unlocksAccess,
+        );
+    expect(offer(unlocksAccess: false).makesEventFree, isTrue);
+    expect(offer(unlocksAccess: true).makesEventFree, isFalse);
   });
 }

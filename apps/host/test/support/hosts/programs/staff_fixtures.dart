@@ -379,8 +379,6 @@ ProgramHotelInbound staffInbound() => ProgramHotelInbound(
       readiness: TravelLegReadiness.disrupted,
     ),
   ],
-  nextTripCursor: null,
-  nextExpectedCursor: null,
 );
 
 ProgramStay _stay(

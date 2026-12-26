@@ -3,13 +3,12 @@ import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_sliver_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _placements = ['state', 'scaffold', 'sliver', 'inline'];
+const _placements = ['state', 'scaffold', 'inline'];
 
 void main() {
   for (final placement in [..._placements, 'body']) {
@@ -115,13 +114,7 @@ Widget _frame(String placement, Widget child, {Locale? locale}) => MaterialApp(
           _ErrorCopyDelegate(),
           ...AppLocalizations.localizationsDelegates,
         ],
-  home: placement == 'scaffold'
-      ? child
-      : Scaffold(
-          body: placement == 'sliver'
-              ? CustomScrollView(slivers: [child])
-              : child,
-        ),
+  home: placement == 'scaffold' ? child : Scaffold(body: child),
 );
 
 Widget _sharedError(
@@ -130,12 +123,6 @@ Widget _sharedError(
   VoidCallback? onRetry,
 }) => switch (placement) {
   'scaffold' => CatchErrorScaffold(
-    title: 'Indisponible',
-    message: 'Veuillez réessayer.',
-    retryLabel: retryLabel,
-    onRetry: onRetry,
-  ),
-  'sliver' => CatchSliverErrorState(
     title: 'Indisponible',
     message: 'Veuillez réessayer.',
     retryLabel: retryLabel,
@@ -171,13 +158,6 @@ Widget _localizedError(
   Widget? secondaryAction,
 }) => switch (placement) {
   'scaffold' => CatchLocalizedErrorScaffold(
-    error,
-    onRetry: onRetry,
-    retryLabel: retryLabel,
-    icon: icon,
-    actions: [?secondaryAction],
-  ),
-  'sliver' => CatchLocalizedSliverErrorState(
     error,
     onRetry: onRetry,
     retryLabel: retryLabel,

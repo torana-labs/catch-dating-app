@@ -26,10 +26,6 @@ Widget catchMetaRowContractStates(BuildContext context) {
       'semantic-icon',
       'semantic-label',
       'truncated',
-      'entry',
-      'flow',
-      'group',
-      'strong',
       'rtl',
       'large-text',
     ],
@@ -63,36 +59,13 @@ Widget catchMetaRowContractStates(BuildContext context) {
               'A deliberately long venue description that demonstrates the single-line truncation contract in the review surface',
         ),
       ),
-      const WidgetbookContractStateCard(
-        label: 'entry / strong',
-        child: CatchMetaRow.entry(
-          entry: CatchMetaEntry(label: '2.4 km'),
-          isStrong: true,
+      WidgetbookContractStateCard(
+        label: 'rtl',
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: CatchMetaRow(icon: CatchIcons.location, label: '2.4 km away'),
         ),
       ),
-      const WidgetbookContractStateCard(
-        label: 'flow',
-        child: CatchMetaRow.flow(
-          entries: [
-            CatchMetaEntry(label: 'Tonight'),
-            CatchMetaEntry(label: 'Easy pace'),
-          ],
-        ),
-      ),
-      for (final direction in TextDirection.values)
-        WidgetbookContractStateCard(
-          label: 'group / ${direction.name}',
-          child: Directionality(
-            textDirection: direction,
-            child: const CatchMetaRow.group(
-              entries: [
-                CatchMetaEntry(label: 'Tonight'),
-                CatchMetaEntry(label: 'Easy pace'),
-              ],
-              trailing: CatchMetaEntry(label: '2.4 km'),
-            ),
-          ),
-        ),
     ],
   );
 }
@@ -118,30 +91,9 @@ Widget catchBadgeContractStates(BuildContext context) {
       'privacy',
       'truncated',
       'readable-status',
-      'ticket-status',
       'optional-field',
     ],
     children: [
-      WidgetbookContractStateCard(
-        label: 'ticket-status / soft and strong',
-        child: WidgetbookContractWrap(
-          children: [
-            CatchBadge.ticketStatus(label: 'Going', color: t.primary),
-            CatchBadge.ticketStatus(
-              label: 'Full',
-              color: t.primary,
-              emphasis: CatchBadgeEmphasis.strong,
-            ),
-            SizedBox(
-              width: WidgetbookPreviewLayout.compactBadgeWidth,
-              child: CatchBadge.ticketStatus(
-                label: 'A long ticket status for narrow spaces',
-                color: t.primary,
-              ),
-            ),
-          ],
-        ),
-      ),
       WidgetbookContractStateCard(
         label: 'optional-field / default and error',
         child: WidgetbookContractWrap(
@@ -180,7 +132,6 @@ Widget catchBadgeContractStates(BuildContext context) {
         child: const WidgetbookContractWrap(
           children: [
             CatchBadge.functional(label: 'Ready', tone: CatchBadgeTone.success),
-            CatchBadge.solidStatus(label: 'Owner'),
           ],
         ),
       ),
@@ -205,7 +156,7 @@ Widget catchBadgeContractStates(BuildContext context) {
         child: CatchBadge.live(label: 'Live now'),
       ),
       WidgetbookContractStateCard(
-        label: 'on-dark metadata / status',
+        label: 'on-dark metadata',
         child: CatchSurface(
           block: CatchSurfaceBlock.spotlight,
           color: CatchSurfaceColor.ink,
@@ -213,10 +164,7 @@ Widget catchBadgeContractStates(BuildContext context) {
           child: WidgetbookContractWrap(
             children: [
               CatchBadge.onDark(label: 'Starts in 2 hours'),
-              CatchBadge.onDarkStatus(
-                label: 'Preview only',
-                icon: CatchIcons.show,
-              ),
+              CatchBadge.onDark(label: 'Preview only', icon: CatchIcons.show),
             ],
           ),
         ),

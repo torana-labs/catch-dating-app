@@ -95,8 +95,10 @@ void main() {
   test('members-only source is not exposed as repeatable', () {
     final event = buildEvent(
       eventPolicy: EventPolicyBundle(
-        admissionPolicy: const EventAdmissionPolicy.membersOnly(
+        admissionPolicy: const EventAdmissionPolicy(
+          format: EventAdmissionFormat.membersOnly,
           capacityLimit: 20,
+          membershipRequired: true,
         ),
         pricingPolicy: const EventPricingPolicy.fixed(MoneyAmount.inPaise(0)),
       ),

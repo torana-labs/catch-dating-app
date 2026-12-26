@@ -897,6 +897,7 @@ test("createEventHandler defaults pub quiz teams from capacity", async () => {
     unitSize: 5,
     unitCount: null,
     rotationIntervalMinutes: null,
+    topology: "set",
     revealCountdownSeconds: 10,
   });
 });
@@ -967,6 +968,7 @@ test("createEventHandler uses event-success primitives for custom formats",
       unitSize: 5,
       unitCount: null,
       rotationIntervalMinutes: null,
+      topology: "set",
       revealCountdownSeconds: 10,
     });
     assert.equal(plan?.compatibilityAffectsRanking, false);

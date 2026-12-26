@@ -39,7 +39,7 @@ export function checkTerminalPadding({root = repoRoot} = {}) {
           path: relative(root, absolutePath),
           line: lineNumberAt(source, match.index),
           message:
-            "Use CatchScrollTerminalGap or CatchScrollTerminalGap.sliver " +
+            "Use CatchScrollTerminalGap " +
             "instead of hand-rolled device-bottom clearance.",
         });
       }

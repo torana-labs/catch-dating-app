@@ -5,41 +5,6 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/primitives/contracts/shell_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
-/// A pane dock owns a note controller for as long as the preview shows.
-class _PaneDock extends StatefulWidget {
-  const _PaneDock();
-
-  @override
-  State<_PaneDock> createState() => _PaneDockState();
-}
-
-class _PaneDockState extends State<_PaneDock> {
-  final _note = TextEditingController();
-
-  @override
-  void dispose() {
-    _note.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => CatchDock(
-    placement: CatchDockPlacement.pane,
-    primary: CatchDockAction(label: 'Approve', onPressed: () {}),
-    secondary: CatchDockAction(label: 'Ask', onPressed: () {}),
-    danger: CatchDockAction(label: 'Reject', onPressed: () {}),
-    note: CatchDockNote(
-      label: 'Why? Only your team sees this',
-      controller: _note,
-    ),
-    next: const CatchText(
-      'Then: Harbor Social · 3 left',
-      variant: CatchTextVariant.bodyMeta,
-      tone: CatchTextTone.secondary,
-    ),
-  );
-}
-
 /// The dock at the foot of a window of [width].
 class _DockWindow extends StatelessWidget {
   const _DockWindow({
@@ -157,13 +122,23 @@ Widget catchSystemDockContractStates(BuildContext context) {
           ),
         ),
       ),
-      const WidgetbookContractStateCard(
+      WidgetbookContractStateCard(
         label: 'pane',
         description: 'The decision bar at the foot of a detail pane.',
         child: _DockWindow(
           width: WidgetbookShellLayout.pane,
           sizeClass: CatchWindowSize.medium,
-          dock: _PaneDock(),
+          dock: CatchDock(
+            placement: CatchDockPlacement.pane,
+            primary: CatchDockAction(label: 'Approve', onPressed: () {}),
+            secondary: CatchDockAction(label: 'Ask', onPressed: () {}),
+            danger: CatchDockAction(label: 'Reject', onPressed: () {}),
+            next: const CatchText(
+              'Then: Harbor Social · 3 left',
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.secondary,
+            ),
+          ),
         ),
       ),
       WidgetbookContractStateCard(

@@ -22,7 +22,7 @@ final class _CatchSectionRowKey extends ValueKey<Object> {
 /// Internal renderer for the typed Field collection recipes on CatchSection.
 ///
 /// The box occupies the interaction plane. Gutters constrain its content, never
-/// its hit target. Lazy mode preserves the same geometry without eager widgets.
+/// its hit target.
 class CatchRowSection extends StatefulWidget {
   const CatchRowSection({
     super.key,
@@ -32,48 +32,25 @@ class CatchRowSection extends StatefulWidget {
     this.trailing,
     this.contained = false,
     this.loading = false,
-  }) : _itemCount = null,
-       formLeadingInset = null,
-       itemBuilder = null,
-       indexForKeyBuilder = null;
-
-  const CatchRowSection.sliver({
-    super.key,
-    required int this._itemCount,
-    required this.itemBuilder,
-    this.indexForKeyBuilder,
-    this.title,
-    this.count,
-    this.trailing,
-    this.loading = false,
-  }) : children = null,
-       formLeadingInset = null,
-       contained = false;
+  }) : formLeadingInset = null;
 
   /// Package-owned form coordinators retain draft/save state around a Field.
   /// Every descriptor carries the canonical icon lane; product code cannot
   /// supply a widget builder to the public row-section recipes.
   const CatchRowSection.form({
     super.key,
-    required List<Widget> this.children,
+    required this.children,
     required double leadingInset,
     this.title,
     this.count,
     this.trailing,
   }) : formLeadingInset = leadingInset,
        loading = false,
-       _itemCount = null,
-       itemBuilder = null,
-       indexForKeyBuilder = null,
        contained = false;
 
-  final List<Widget>? children;
+  final List<Widget> children;
   final double? formLeadingInset;
 
-  final int? _itemCount;
-  int get itemCount => children?.length ?? _itemCount!;
-  final CatchField Function(BuildContext, int)? itemBuilder;
-  final int? Function(Key)? indexForKeyBuilder;
   final String? title;
   final Object? count;
   final Widget? trailing;
@@ -86,18 +63,14 @@ class CatchRowSection extends StatefulWidget {
 
 class _CatchRowSectionState extends State<CatchRowSection> {
   final Set<Object> _active = {};
-  final Map<int, Object> _identities = {};
 
   @override
   void didUpdateWidget(CatchRowSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.children case final children?) {
-      final identities = {
-        for (var i = 0; i < children.length; i++) children[i].key ?? i,
-      };
-      _active.retainAll(identities);
-    }
-    _identities.clear();
+    final children = widget.children;
+    _active.retainAll({
+      for (var i = 0; i < children.length; i++) children[i].key ?? i,
+    });
   }
 
   Widget? _header(double gutter) {
@@ -117,36 +90,27 @@ class _CatchRowSectionState extends State<CatchRowSection> {
   }
 
   // A row that draws its own boundary needs no separator on either side.
-  static bool _suppressesDividers(Widget? entry) => switch (entry) {
+  static bool _suppressesDividers(Widget entry) => switch (entry) {
     CatchFieldDividerGeometry(:final suppressesFieldDividers) =>
       suppressesFieldDividers,
     _ => false,
   };
 
   bool _isActive(int index) {
-    if (index >= widget.itemCount) return false;
-    final children = widget.children;
-    if (children != null &&
-        children[index] is CatchField &&
-        (children[index] as CatchField).states.contains(WidgetState.selected)) {
-      return true;
-    }
-    final identity = children != null
-        ? children[index].key ?? index
-        : _identities[index];
-    return identity != null && _active.contains(identity);
+    if (index >= widget.children.length) return false;
+    final child = widget.children[index];
+    return child is CatchField && child.states.contains(WidgetState.selected) ||
+        _active.contains(child.key ?? index);
   }
 
   Widget _row(
     BuildContext context,
     int index,
     double gutter, {
-    bool fullPlane = true,
+    required bool fullPlane,
   }) {
-    final entry =
-        widget.children?[index] ?? widget.itemBuilder!(context, index);
+    final entry = widget.children[index];
     final identity = entry.key ?? index;
-    _identities[index] = identity;
     return KeyedSubtree(
       key: _CatchSectionRowKey(identity),
       child: NotificationListener<CatchFieldActivityNotification>(
@@ -177,9 +141,9 @@ class _CatchRowSectionState extends State<CatchRowSection> {
                   ? CatchSkeleton.content(child: entry)
                   : entry,
             ),
-            if (index < widget.itemCount - 1 &&
+            if (index < widget.children.length - 1 &&
                 !_suppressesDividers(entry) &&
-                !_suppressesDividers(widget.children?[index + 1]))
+                !_suppressesDividers(widget.children[index + 1]))
               PositionedDirectional(
                 start:
                     gutter +
@@ -207,43 +171,6 @@ class _CatchRowSectionState extends State<CatchRowSection> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.children == null) {
-      return SliverLayoutBuilder(
-        builder: (context, constraints) {
-          assert(
-            CatchRowViewport.matches(context, constraints.crossAxisExtent) !=
-                false,
-            'A row section must fill its page or pane. Remove outer padding; use containedRows for an inset surface.',
-          );
-          final gutter = catchSectionContentGutter(constraints.crossAxisExtent);
-          final header = _header(gutter);
-          return SliverMainAxisGroup(
-            slivers: [
-              if (header != null) SliverToBoxAdapter(child: header),
-              SliverList.builder(
-                itemCount: widget.itemCount,
-                findChildIndexCallback: widget.indexForKeyBuilder == null
-                    ? null
-                    : (key) => key is _CatchSectionRowKey && key.value is Key
-                          ? widget.indexForKeyBuilder!(key.value as Key)
-                          : null,
-                itemBuilder: (context, index) => _row(
-                  context,
-                  index,
-                  gutter,
-                  fullPlane:
-                      CatchRowViewport.matches(
-                        context,
-                        constraints.crossAxisExtent,
-                      ) ==
-                      true,
-                ),
-              ),
-            ],
-          );
-        },
-      );
-    }
     return LayoutBuilder(
       builder: (context, constraints) {
         assert(
@@ -261,7 +188,7 @@ class _CatchRowSectionState extends State<CatchRowSection> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (var i = 0; i < widget.itemCount; i++)
+            for (var i = 0; i < widget.children.length; i++)
               _row(
                 context,
                 i,

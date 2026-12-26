@@ -9,6 +9,7 @@ import 'package:catch_platform/firebase/live_paged_query.dart';
 import 'package:catch_platform/streams/clocked_listener.dart';
 import 'package:catch_platform/streams/combine_latest.dart';
 import 'package:catch_programmes/data/program_access_repository.dart';
+import 'package:catch_programmes/data/program_list_limits.dart';
 import 'package:catch_programmes/data/program_work_shell_repository.dart';
 import 'package:catch_programmes/domain/program_access_view.dart';
 import 'package:catch_programmes/domain/program_door_live_views.dart';
@@ -35,9 +36,9 @@ class ProgramDoorLiveRepository {
     this._clock,
   );
 
-  /// The door roster is read in pages of this many rows, up to [doorMaxRows].
-  static const doorPageSize = 100;
-  static const doorMaxRows = 500;
+  /// The door roster is read in pages of this many rows, whole: the header
+  /// counts and the search need every guest.
+  static const doorPageSize = 200;
 
   /// The door shows this many of the newest journal entries.
   static const journalTail = 60;
@@ -131,21 +132,11 @@ class ProgramDoorLiveRepository {
           .orderBy('displayName')
           .orderBy(FieldPath.documentId),
       pageSize: doorPageSize,
-      maxRows: doorMaxRows,
+      maxRows: programGuestRowLimit,
       convert: (doc) => doc.data(),
       errorContext: _doorContext,
     );
-    // The header counts need every row, so each next page opens as soon as
-    // the one before it has arrived.
-    return pager.pages.map((pages) {
-      if (pages.hasMore &&
-          !pages.loadingMore &&
-          pages.nextPageError == null &&
-          pages.items.length < doorMaxRows) {
-        pager.loadMore();
-      }
-      return pages.items;
-    });
+    return watchWholeList(pager);
   }
 
   // firestore-index: programDoorJournalViews(programId:ASCENDING, functionId:ASCENDING, occurredAtMillis:DESCENDING, __name__:DESCENDING)

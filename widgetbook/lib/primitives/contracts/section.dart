@@ -5,10 +5,10 @@ import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/primitives/contracts/shell_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
-import '../../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(
   name: 'Contract states',
@@ -28,12 +28,6 @@ Widget catchSectionContractStates(BuildContext context) {
       'action-loading',
       'action-disabled',
       'action-details',
-      'collection-empty',
-      'collection-populated',
-      'collection-controls',
-      'collection-loading-action',
-      'collection-disabled-action',
-      'status-module',
       'plain-section',
       'divided-field-rows',
       'divided-field-rows-full-bleed',
@@ -51,59 +45,8 @@ Widget catchSectionContractStates(BuildContext context) {
       'lead-accent',
       'contained-focused',
       'contained-error',
-      'horizontal-embedded',
-      'horizontal-full-bleed',
-      'horizontal-intrinsic',
-      'horizontal-fractional',
-      'horizontal-footer',
     ],
     children: [
-      for (final state in [
-        'collection-empty',
-        'collection-populated',
-        'collection-controls',
-        'collection-loading-action',
-        'collection-disabled-action',
-      ])
-        WidgetbookContractStateCard(
-          label: state,
-          child: CatchSection.collection(
-            title: 'Pickup points',
-            emptyMessage:
-                'Add airports, railway stations or other meeting points.',
-            actionLabel: 'Add pickup point',
-            onAction: state == 'collection-disabled-action'
-                ? null
-                : widgetbookNoop,
-            actionStatus: state == 'collection-loading-action'
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            leading: state == 'collection-controls'
-                ? CatchChoiceInput<int>.segmented(
-                    options: const [
-                      CatchOption(value: 0, label: 'Day 1'),
-                      CatchOption(value: 1, label: 'Day 2'),
-                    ],
-                    selected: 0,
-                    onChanged: (_) {},
-                    contractExemption:
-                        'Local collection filter; no payload field.',
-                  )
-                : null,
-            children: [
-              if (state == 'collection-populated')
-                const Text('Indore airport · Arrivals'),
-            ],
-          ),
-        ),
-      WidgetbookContractStateCard(
-        label: 'status-module',
-        child: CatchSection.status(
-          title: 'Waiting for attendee feedback',
-          message: 'The report appears once attendees share feedback.',
-          icon: CatchIcons.magic,
-        ),
-      ),
       for (final emphasis in CatchSectionEmphasis.values)
         WidgetbookContractStateCard(
           label: 'action-${emphasis.name}',
@@ -606,47 +549,6 @@ Widget catchSectionContractStates(BuildContext context) {
           child: Text('Plain sections keep title rhythm without a container.'),
         ),
       ),
-
-      for (final fullBleed in [false, true])
-        WidgetbookContractStateCard(
-          label: fullBleed ? 'horizontal-full-bleed' : 'horizontal-embedded',
-          child: CatchSection.horizontal(
-            title: 'Recommended',
-            fullBleed: fullBleed,
-            itemCount: 3,
-            height: WidgetbookPreviewLayout.catalogRailHeight,
-            itemBuilder: (context, index) => SizedBox(
-              width: WidgetbookPreviewLayout.catalogCardWidth,
-              child: WidgetbookFrame(
-                child: Text(
-                  'Card ${index + 1}',
-                  style: CatchTextStyles.statusLabel(context),
-                ),
-              ),
-            ),
-          ),
-        ),
-      WidgetbookContractStateCard(
-        label:
-            'horizontal-intrinsic / horizontal-fractional / horizontal-footer',
-        child: CatchSection.horizontal(
-          title: 'Your clubs',
-          height: null,
-          itemCount: 2,
-          itemWidth: const CatchRailItemWidth.fractional(
-            fraction: 0.75,
-            min: 160,
-            max: 260,
-          ),
-          itemBuilder: (context, index) => WidgetbookFrame(
-            child: Text(
-              'Club ${index + 1}',
-              style: CatchTextStyles.statusLabel(context),
-            ),
-          ),
-          footer: CatchButton(label: 'More', onPressed: widgetbookNoop),
-        ),
-      ),
     ],
   );
 }
@@ -735,6 +637,50 @@ Widget catchSectionSurfaceContractStates(BuildContext context) {
               body: 'Explicit focus belongs to the outer perimeter.',
             ),
           ),
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchStepRowsLayout,
+  path: '[Core primitives]/Sections',
+)
+Widget catchStepRowsLayoutContractStates(BuildContext context) {
+  Widget rows(int count) => CatchRoot(
+    theme: widgetbookThemeOf(context),
+    child: CatchStepRowsLayout(
+      dividers: CatchSectionPlacement.between,
+      children: [
+        for (var guest = 1; guest <= count; guest++)
+          CatchIndexRow(
+            title: 'Guest $guest',
+            density: CatchIndexRowSize.regular,
+            onTap: null,
+            end: const CatchRowEnd.none(),
+          ),
+      ],
+    ),
+  );
+
+  return WidgetbookContractFrame(
+    title: 'CatchStepRowsLayout',
+    contractId: 'catch.section.step_rows',
+    states: const ['whole', 'stepped'],
+    children: [
+      WidgetbookContractStateCard(
+        label: 'whole',
+        description: 'A short list is built at once.',
+        child: rows(3),
+      ),
+      WidgetbookContractStateCard(
+        label: 'stepped',
+        description: 'A list of 700 builds 100 rows at a time as it scrolls.',
+        child: SizedBox(
+          height: WidgetbookPreviewLayout.compactPreviewExtent,
+          child: SingleChildScrollView(child: rows(700)),
         ),
       ),
     ],

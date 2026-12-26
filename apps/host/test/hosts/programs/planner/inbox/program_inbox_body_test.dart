@@ -25,10 +25,6 @@ void main() {
       plannerCannedReplies.first.textFor(ProgramAssistantLanguage.hi),
       'Yes, at the staff rate.',
     );
-    expect(
-      () => ProgramWhatsappInbox.fromCallableData({'programId': 'p'}),
-      throwsFormatException,
-    );
   });
 
   testWidgets('the inbox lists, opens a thread, takes over and sends', (

@@ -324,7 +324,6 @@ class _EventSuccessCompanionScreenState
       final assignment = widget.microPodsOptedOut ? null : widget.assignment;
       addMomentContent(
         MicroPodCard(
-          event: event,
           assignment: assignment,
           peerProfiles: widget.assignmentPeerProfiles,
           peersLoading: widget.assignmentPeersLoading,
@@ -357,7 +356,6 @@ class _EventSuccessCompanionScreenState
           : widget.rotationAssignment;
       addMomentContent(
         RotationScheduleCard(
-          event: event,
           assignment: assignment,
           peerProfiles: widget.rotationPeerProfiles,
           peersLoading: widget.rotationPeersLoading,
@@ -391,7 +389,6 @@ class _EventSuccessCompanionScreenState
           screenState.revealKind == EventSuccessRevealAssignmentKind.rotations;
       addMomentContent(
         EventSuccessAttendeeRevealSurface(
-          event: event,
           plan: plan,
           kind: screenState.revealKind!,
           assignment: isStandings
@@ -451,7 +448,6 @@ class _EventSuccessCompanionScreenState
     if (attendeeMoment.showWingmanRequest) {
       addMomentContent(
         WingmanRequestSection(
-          event: event,
           candidates: screenState.wingmanCandidates,
           existingRequest: widget.wingmanRequest,
           actionState: wingmanActionState,

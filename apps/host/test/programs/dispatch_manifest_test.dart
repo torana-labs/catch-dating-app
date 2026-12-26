@@ -3,29 +3,28 @@ import 'package:catch_programmes/domain/dispatch_manifest.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-ProgramArrivalsRoster roster(String readiness) =>
-    ProgramArrivalsRoster.fromCallableData({
-      'programId': 'program',
-      'accessExpiresAtMillis': null,
-      'pickupPointId': 'pickup',
-      'generatedAtMillis': 1800000000000,
-      'vehicleClasses': <Object?>[],
-      'rows': [
-        {
-          'legId': 'leg',
-          'guestId': 'guest',
-          'guestDisplayName': 'Guest',
-          'partyGuestIds': ['guest'],
-          'passengers': 1,
-          'luggageUnits': 1,
-          'flightStatus': 'landed',
-          'readiness': readiness,
-          'destinationLabel': 'Hotel',
-          'requiredCapabilities': <Object?>[],
-          'revision': 42,
-        },
-      ],
-    });
+ProgramArrivalsRoster roster(String readiness) => ProgramArrivalsRoster(
+  programId: 'program',
+  accessExpiresAt: null,
+  pickupPointId: 'pickup',
+  generatedAt: DateTime.fromMillisecondsSinceEpoch(1800000000000),
+  vehicleClasses: const [],
+  rows: [
+    ArrivalsRosterRow.fromMap({
+      'legId': 'leg',
+      'guestId': 'guest',
+      'guestDisplayName': 'Guest',
+      'partyGuestIds': ['guest'],
+      'passengers': 1,
+      'luggageUnits': 1,
+      'flightStatus': 'landed',
+      'readiness': readiness,
+      'destinationLabel': 'Hotel',
+      'requiredCapabilities': <Object?>[],
+      'revision': 42,
+    }),
+  ],
+);
 
 void main() {
   test('dispatch captures revisions from a ready saved roster', () {

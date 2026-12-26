@@ -20,8 +20,8 @@ interface CatchStepperBase {
 
 /**
  * Flutter's `CatchStepper` clamps each step to `min` and `max`;
- * `CatchStepper.actions` (`recipe: "actions"`) hands each direction to the
- * caller, and a missing callback disables that direction.
+ * web only, `recipe: "actions"` hands each direction to the caller, and a
+ * missing callback disables that direction.
  */
 export type CatchStepperProps = CatchStepperBase & (
   | {

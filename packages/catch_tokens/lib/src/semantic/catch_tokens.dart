@@ -248,14 +248,6 @@ class CatchTokens extends ThemeExtension<CatchTokens> {
   static CatchTokens of(BuildContext context) =>
       Theme.of(context).extension<CatchTokens>()!;
 
-  /// Fixed editorial dark fill for badges/pills that intentionally remain dark
-  /// regardless of app theme.
-  Color get darkPillFill =>
-      editorialBlack.withValues(alpha: CatchOpacity.darkPillFill);
-
-  /// Foreground for fixed editorial dark pills.
-  Color get darkPillInk => editorialWhite;
-
   /// Opaque-looking surface treatment for labelled controls that float above
   /// scrollable content while still allowing a hint of the backdrop through.
   Color get floatingPillFill =>

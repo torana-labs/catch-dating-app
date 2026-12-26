@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
+import 'package:flutter/rendering.dart' show RenderAspectRatio;
 import 'package:material_ui/material_ui.dart';
 
 /// plain: no box. tile: the grey block. spotlight: one per screen, in an event
@@ -165,7 +168,7 @@ class CatchSurface extends StatelessWidget {
 
     final ratio = aspect;
     if (ratio != null) {
-      content = AspectRatio(aspectRatio: ratio, child: content);
+      content = _AspectAtLeast(aspectRatio: ratio, child: content);
     }
     if (look.fill == null) return content;
     return DecoratedBox(
@@ -312,4 +315,59 @@ class _SurfaceLook {
   final CatchFormat? childFormat;
   final CatchThemeMode? childTheme;
   final CatchSurfacePadding padding;
+}
+
+/// Holds [aspectRatio] while its content fits, and grows taller than it when
+/// large text needs the room.
+class _AspectAtLeast extends AspectRatio {
+  const _AspectAtLeast({required super.aspectRatio, super.child});
+
+  @override
+  RenderAspectRatio createRenderObject(BuildContext context) =>
+      _RenderAspectAtLeast(aspectRatio: aspectRatio);
+}
+
+class _RenderAspectAtLeast extends RenderAspectRatio {
+  _RenderAspectAtLeast({required super.aspectRatio});
+
+  Size _grown(Size shape, double contentHeight) =>
+      Size(shape.width, math.max(shape.height, contentHeight));
+
+  @override
+  double computeMinIntrinsicHeight(double width) => math.max(
+    super.computeMinIntrinsicHeight(width),
+    child?.getMinIntrinsicHeight(width) ?? 0,
+  );
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => math.max(
+    super.computeMaxIntrinsicHeight(width),
+    child?.getMaxIntrinsicHeight(width) ?? 0,
+  );
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final shape = super.computeDryLayout(constraints);
+    final child = this.child;
+    if (constraints.hasBoundedHeight || child == null) return shape;
+    return _grown(shape, child.getMinIntrinsicHeight(shape.width));
+  }
+
+  @override
+  void performLayout() {
+    final shape = super.computeDryLayout(constraints);
+    final child = this.child;
+    if (constraints.hasBoundedHeight || child == null) {
+      size = shape;
+      child?.layout(BoxConstraints.tight(size));
+      return;
+    }
+    child.layout(
+      BoxConstraints.tightFor(
+        width: shape.width,
+      ).copyWith(minHeight: shape.height),
+      parentUsesSize: true,
+    );
+    size = child.size;
+  }
 }

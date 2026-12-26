@@ -32,27 +32,6 @@ Widget profileInlineSingleChoiceEntryEditorStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Inline multi choice editor states',
-  type: ProfileInlineMultiChoiceEntryEditor,
-  path: '[P1 product surfaces]/Profiles/Inline Editors',
-)
-Widget profileInlineMultiChoiceEntryEditorStates(BuildContext context) {
-  return WidgetbookProfileProfileCatalog(
-    title: 'ProfileInlineMultiChoiceEntryEditor',
-    contractId: 'screen.profile.inline.multi_choice',
-    children: [
-      WidgetbookProfileStateCard(
-        label: 'expanded choice set',
-        child: WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.profileStandardPreviewHeight,
-          child: const ProfileInlineLanguageMultiChoiceEntryEditor(),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Canonical single-choice chip states',
   type: CatchChip,
   path: '[P1 product surfaces]/Profiles/Inline Editors',

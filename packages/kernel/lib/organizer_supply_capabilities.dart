@@ -3,16 +3,6 @@ enum OrganizerSupplyCapabilityMode { denied, unclaimedReadOnly, claimedManaged }
 enum OrganizerReviewPolicy { unavailable, afterEventEnd, attendedEventOnly }
 
 class OrganizerSupplyCapabilities {
-  const OrganizerSupplyCapabilities({
-    required this.mode,
-    required this.bookable,
-    required this.paymentsEnabled,
-    required this.waitlistEnabled,
-    required this.hostContactEnabled,
-    required this.claimable,
-    required this.reviewPolicy,
-  });
-
   const OrganizerSupplyCapabilities.denied()
     : mode = OrganizerSupplyCapabilityMode.denied,
       bookable = false,

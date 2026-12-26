@@ -21,7 +21,6 @@ Widget eventSuccessStrictGroupOverrideSheet(BuildContext context) =>
       catalogId: 'Event Success assignments',
       children: [
         EventSuccessGroupOverrideSheet(
-          event: EventSuccessCompanionFixtures.socialEvent,
           assignments: [EventSuccessCompanionFixtures.microPodAssignment],
           participantProfiles: EventSuccessCompanionFixtures.peers,
           onOverride: (_) async {},
@@ -40,7 +39,6 @@ Widget eventSuccessStrictRotationOverrideSheet(BuildContext context) =>
       catalogId: 'Event Success assignments',
       children: [
         EventSuccessRotationOverrideSheet(
-          event: EventSuccessCompanionFixtures.racketEvent,
           assignments: [EventSuccessCompanionFixtures.rotationAssignment],
           participantProfiles: EventSuccessCompanionFixtures.peers,
           onOverride: (_) async {},

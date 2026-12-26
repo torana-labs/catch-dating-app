@@ -93,6 +93,8 @@ class CatchSearchField extends StatefulWidget {
   final CatchSearchFieldCopy copy;
   final String value;
   final CatchContractFieldConstraints? contract;
+
+  /// @public the field-contract lint reads it where the field is built.
   final String? contractExemption;
   final String? placeholder;
   final ValueChanged<String>? onChanged;

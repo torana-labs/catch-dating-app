@@ -120,15 +120,7 @@ class OrganizerProgramViewsRepository {
       convert: (doc) => doc.data(),
       errorContext: _context,
     );
-    return pager.pages.map((pages) {
-      if (pages.hasMore &&
-          !pages.loadingMore &&
-          pages.nextPageError == null &&
-          pages.items.length < maxRows) {
-        pager.loadMore();
-      }
-      return pages.items;
-    });
+    return watchWholeList(pager);
   }
 
   // firestore-index: organizerProgramViews(organizerId:ASCENDING, startsAtMillis:DESCENDING, __name__:DESCENDING)

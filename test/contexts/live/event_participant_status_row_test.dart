@@ -43,7 +43,6 @@ void main() {
       final linked = (await read()).identity as EventParticipantLinked;
       expect(linked.scope.attendeeId, 'own-row');
       expect(linked.scope.organizerId, 'org');
-      expect(linked.sourceHash, isNull);
       await ref.set({
         'eventId': _eventId,
         'uid': _uid,

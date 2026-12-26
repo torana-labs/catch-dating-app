@@ -48,14 +48,6 @@ class EventSuccessHostDraft {
     );
   }
 
-  factory EventSuccessHostDraft.fromActivity(
-    ActivityKind activityKind, {
-    int? targetAttendeeCount,
-  }) => EventSuccessHostDraft.fromFormat(
-    EventFormatSnapshot.fromActivityKind(activityKind),
-    targetAttendeeCount: targetAttendeeCount,
-  );
-
   factory EventSuccessHostDraft.fromFormat(
     EventFormatSnapshot format, {
     int? targetAttendeeCount,

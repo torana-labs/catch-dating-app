@@ -7,8 +7,7 @@ import 'package:catch_ui/src/patterns/catch_pane_layout.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:flutter/widgets.dart';
 
-/// Page insets and field paint geometry, with inset, form, sliver and screen
-/// recipes.
+/// Page insets and field paint geometry, with inset, form and screen recipes.
 ///
 /// Use one semantic body owner at each page boundary. Nested component content
 /// keeps its own geometry. A page body never scrolls: its screen frame
@@ -19,21 +18,14 @@ class CatchPageBody extends StatelessWidget {
     super.key,
     required Widget child,
     EdgeInsetsGeometry padding = CatchInsets.pageBody,
-  }) : _inset = (child: child, padding: padding, sliver: false),
+  }) : _inset = (child: child, padding: padding),
        _screen = null;
 
   const CatchPageBody.formStep({
     super.key,
     required Widget child,
     EdgeInsetsGeometry padding = CatchInsets.formStepBody,
-  }) : _inset = (child: child, padding: padding, sliver: false),
-       _screen = null;
-
-  const CatchPageBody.sliver({
-    super.key,
-    required Widget child,
-    EdgeInsetsGeometry padding = CatchInsets.pageBody,
-  }) : _inset = (child: child, padding: padding, sliver: true),
+  }) : _inset = (child: child, padding: padding),
        _screen = null;
 
   /// The system ScreenBody. Pass one [child], or put the sections straight in
@@ -71,7 +63,7 @@ class CatchPageBody extends StatelessWidget {
          padding: padding,
        );
 
-  final ({Widget child, EdgeInsetsGeometry padding, bool sliver})? _inset;
+  final ({Widget child, EdgeInsetsGeometry padding})? _inset;
   final ({
     Widget? child,
     List<Widget>? children,
@@ -134,14 +126,14 @@ class CatchPageBody extends StatelessWidget {
       );
     }
     final inset = _inset!;
-    final body = CatchFieldInteractionPlaneScope.fromPadding(
-      context: context,
+    return Padding(
       padding: inset.padding,
-      child: inset.child,
+      child: CatchFieldInteractionPlaneScope.fromPadding(
+        context: context,
+        padding: inset.padding,
+        child: inset.child,
+      ),
     );
-    return inset.sliver
-        ? SliverPadding(padding: inset.padding, sliver: body)
-        : Padding(padding: inset.padding, child: body);
   }
 
   /// The system gutter for a size class, as the top bar and dock use it.

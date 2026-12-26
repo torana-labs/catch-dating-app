@@ -26,7 +26,7 @@ class CatchRowOwnershipRules extends MultiAnalysisRule {
   );
   static const sectionContent = LintCode(
     'catch_section_content_is_passive',
-    'Structured Fields require rows, containedRows or sliverRows. Non-row content cannot contain ordinary Fields.',
+    'Structured Fields require rows or containedRows. Non-row content cannot contain ordinary Fields.',
     severity: DiagnosticSeverity.WARNING,
   );
   static const outerInset = LintCode(
@@ -96,11 +96,8 @@ class _RowVisitor extends SimpleAstVisitor<void> {
       'CatchRowViewport' => const {
         '/lib/src/patterns/catch_navigation_viewport.dart',
         '/lib/src/patterns/catch_screen.dart',
-        '/lib/src/patterns/catch_section_list.dart',
       },
-      'CatchRowSection' || 'CatchDependentRowSection' => const {
-        '/lib/src/components/catch_section.dart',
-      },
+      'CatchRowSection' => const {'/lib/src/components/catch_section.dart'},
       'CatchRowViewportScope' => const {
         '/lib/src/patterns/catch_row_viewport.dart',
       },
@@ -148,12 +145,7 @@ class _RowVisitor extends SimpleAstVisitor<void> {
           if (!sectionOwnsRows && section == 'content' ||
               !sectionOwnsRows &&
                   structured &&
-                  !const {
-                    'rows',
-                    'containedRows',
-                    'dependentFieldRows',
-                    'sliverRows',
-                  }.contains(section)) {
+                  !const {'rows', 'containedRows'}.contains(section)) {
             rule.reportAtNode(
               node,
               diagnosticCode: CatchRowOwnershipRules.sectionContent,
@@ -221,8 +213,7 @@ class _RowVisitor extends SimpleAstVisitor<void> {
         );
       }
     }
-    if (isUi(element, 'CatchSection') &&
-        const {'rows', 'sliverRows'}.contains(element?.name)) {
+    if (isUi(element, 'CatchSection') && element?.name == 'rows') {
       for (
         var ancestor = node.parent;
         ancestor != null;

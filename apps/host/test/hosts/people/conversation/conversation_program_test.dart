@@ -69,7 +69,7 @@ void main() {
             selection: 'uid:guest',
             scope: HostInboxScope.program('older-program'),
           ),
-          const HostConversationState.loading(),
+          const HostConversationState(status: HostConversationStatus.loading),
         );
     await pumpEventQueue();
     expect((await container.read(provider.future)).title, 'Older program');

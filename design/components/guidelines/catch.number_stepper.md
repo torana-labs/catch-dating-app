@@ -19,7 +19,6 @@ Buttons dim at the limits; pressed scale 0.92.
 
 `catch.number_stepper`:
 - `CatchStepper`
-- `CatchStepper.actions`
 <!-- generated:flutter:end -->
 
 ## Replaces

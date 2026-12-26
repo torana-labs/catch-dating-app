@@ -191,7 +191,8 @@ class CatchTopBar extends StatelessWidget {
   final CatchTopBarButton? button;
 
   /// Toolbar glyphs and menus, before the text actions. A labelled action goes
-  /// in [button] or [action].
+  /// in [button] or [action], and a fact about the screen in [status]: the
+  /// bar counts each of these as one glyph when it makes room for the title.
   final List<Widget> actions;
 
   /// `step` only: the position, the meter and the breadcrumb.
@@ -210,6 +211,10 @@ class CatchTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    assert(
+      !actions.any((action) => action is CatchBadge),
+      'A badge in a top bar takes the room its title needs: use `status`.',
+    );
     final tokens = CatchTokens.of(context);
     final sizeClass = CatchRootScope.sizeClassOf(context);
     final scrolled = CatchScreenScope.scrolledOf(context);

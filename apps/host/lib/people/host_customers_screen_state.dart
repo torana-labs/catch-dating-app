@@ -20,6 +20,7 @@ enum HostCustomerFilter {
   frequentNonMember,
 }
 
+/// @feature people-tags-and-segments
 @immutable
 class HostCustomerManualTag {
   const HostCustomerManualTag({required this.tagId, required this.label});

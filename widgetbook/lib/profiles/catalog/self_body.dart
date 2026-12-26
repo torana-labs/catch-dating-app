@@ -3,14 +3,10 @@ import 'package:catch_consumer_app/profile/profile_editor.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
-import 'package:catch_consumer_app/profile/widgets/profile_inline_editors.dart';
 import 'package:catch_consumer_app/profile/you_body.dart';
 import 'package:catch_consumer_app/profile/you_state.dart';
 import 'package:catch_platform/catch_async_state.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/profile_insights.dart';
-import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -224,7 +220,7 @@ Widget youBodyStates(BuildContext context) {
     contractId: 'screen.profile.self.you_body',
     children: [
       for (final (label, state) in [
-        ('loading', const YouState.loading()),
+        ('loading', const YouState(status: YouStatus.loading)),
         ('content', _youContent),
         (
           'nothing booked, saved or paid',
@@ -420,41 +416,7 @@ class _InlineEditorVariantsState extends State<_InlineEditorVariants> {
   Widget build(BuildContext context) {
     return ListView(
       padding: CatchInsets.content,
-      children: [
-        const ProfileInlineRelationshipGoalChoiceEntryEditor(),
-        gapH12,
-        const ProfileInlineLanguageMultiChoiceEntryEditor(),
-        gapH12,
-        ProfileInlineRangeEditor(
-          saver: widgetbookProfileFieldSaver,
-          icon: CatchIcons.activity,
-          title: 'Pace',
-          minimumContract: CatchContractConstraints
-              .updateUserProfilePatchActivityPreferencesRunningPaceMinSecsPerKm,
-          maximumContract: CatchContractConstraints
-              .updateUserProfilePatchActivityPreferencesRunningPaceMaxSecsPerKm,
-          value: '5:15-6:30 min/km',
-          currentMin: 315,
-          currentMax: 390,
-          sliderMin: 240,
-          sliderMax: 540,
-          divisions: 20,
-          labelText: widgetbookProfilePaceLabel,
-          isExpanded: true,
-          onTap: () {},
-          onSaved: () {},
-          onCancel: () {},
-          patchForRange: (min, max) => UpdateUserProfilePatch(
-            activityPreferences: ActivityPreferences(
-              running: RunningPreferences(
-                paceMinSecsPerKm: min,
-                paceMaxSecsPerKm: max,
-                version: currentRunPreferencesVersion,
-              ),
-            ),
-          ),
-        ),
-      ],
+      children: [const ProfileInlineRelationshipGoalChoiceEntryEditor()],
     );
   }
 }

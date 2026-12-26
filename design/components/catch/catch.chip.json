@@ -27,7 +27,7 @@
     "ToggleChip",
     "SelectableChip"
   ],
-  "summary": "Canonical compact-label primitive for passive tags, parent-owned choices, registry-backed activities, and removable values behind explicit named constructors.",
+  "summary": "Canonical compact-label primitive for passive tags, parent-owned choices, links, filters and removable values behind explicit named constructors.",
   "dart": {
     "symbol": "CatchChip",
     "file": "packages/catch_ui/lib/src/components/catch_chip.dart",
@@ -35,7 +35,6 @@
       "CatchChip.tag",
       "CatchChip.selectable",
       "CatchChip.choice",
-      "CatchChip.activity",
       "CatchChip.removable",
       "CatchChip.link",
       "CatchChip.filter"
@@ -72,9 +71,6 @@
             "selectable-accented",
             "selectable-with-leading",
             "removable",
-            "activity-soft",
-            "activity-solid",
-            "activity-tappable",
             "truncated",
             "choice-single",
             "choice-multiple",
@@ -114,7 +110,7 @@
         }
       ]
     },
-    "notes": "Without a recipe the system Chip (kind filter, choice, input, link or tag; dot, colourWhenSelected, count, leadingIcon), ground-aware like the system's. The recipe prop keeps Flutter's five constructors for the callers that use them."
+    "notes": "Without a recipe the system Chip (kind filter, choice, input, link or tag; dot, colourWhenSelected, count, leadingIcon), ground-aware like the system's. The recipe prop keeps Flutter's tag, selectable, choice and removable constructors for the callers that use them, and an activity recipe the apps no longer have."
   },
   "design": {
     "figma": {
@@ -140,15 +136,14 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string",
-        "notes": "Required by tag, selectable, choice, and removable; optional override for activity."
+        "notes": "Required by every constructor; on the web an optional override for the activity recipe."
       },
       {
         "name": "data",
         "type": "object",
         "required": false,
-        "dartType": "CatchChipData?",
         "tsType": "CatchChipData",
-        "notes": "Required only by CatchChip.activity. Callers resolve the label, icon, and theme-aware accent/deep/soft pigments; the renderer has no feature-type dependency."
+        "notes": "Web only: the activity recipe's label, icon and accent, deep and soft colors."
       },
       {
         "name": "selected",
@@ -178,9 +173,8 @@
         "name": "onTap",
         "type": "callback",
         "required": false,
-        "dartType": "VoidCallback?",
         "tsType": "() => void",
-        "notes": "Optional interaction only for CatchChip.activity."
+        "notes": "Web only: the activity recipe's optional press."
       },
       {
         "name": "onRemove",
@@ -224,12 +218,12 @@
         "type": "enum",
         "required": false,
         "default": "soft",
-        "dartType": "CatchChipEmphasis",
-        "tsType": "CatchChipEmphasis",
+        "tsType": "\"soft\" | \"solid\"",
         "values": [
           "soft",
           "solid"
-        ]
+        ],
+        "notes": "Web only: the activity recipe's soft or solid fill."
       },
       {
         "name": "semanticsLabel",
@@ -313,9 +307,6 @@
       "selectable-accented",
       "selectable-with-leading",
       "removable",
-      "activity-soft",
-      "activity-solid",
-      "activity-tappable",
       "truncated",
       "choice-single",
       "choice-multiple",
@@ -354,8 +345,6 @@
       "CatchTextStyles.titleS",
       "CatchTextStyles.bodyInput",
       "CatchIconSize.sm",
-      "CatchLayout.activityChipIconSize",
-      "ActivityPalette.resolve",
       "CatchOpacity.disabledControl",
       "CatchOpacity.controlOverlayPressed",
       "CatchOpacity.controlOverlayHover"
@@ -383,7 +372,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Choose tag, selectable, choice, activity, or removable by semantic intent; choices share one renderer and retain checked versus independent selected semantics.",
+      "Choose tag, selectable, choice, or removable by semantic intent; choices share one renderer and retain checked versus independent selected semantics.",
       "Selected choices use a solid fill, inverse ink, subtle selected shadow, and press-only scale. Selection state is always parent-owned.",
       "Use badges for compact status metadata, compact controls for floating actions, identity switchers for current-context menus, and progress cues for sequence state.",
       "Use OptionCard when each choice needs explanatory copy.",

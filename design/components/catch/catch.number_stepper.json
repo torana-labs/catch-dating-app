@@ -14,13 +14,12 @@
     "CounterControl",
     "QuantityPicker"
   ],
-  "summary": "Canonical numeric adjustment using one compact, accelerated repeat-control renderer for bounded values and explicit caller-owned stepping.",
+  "summary": "Canonical numeric adjustment using one compact, accelerated repeat-control renderer for bounded values.",
   "dart": {
     "symbol": "CatchStepper",
     "file": "packages/catch_ui/lib/src/components/catch_stepper.dart",
     "constructors": [
-      "CatchStepper",
-      "CatchStepper.actions"
+      "CatchStepper"
     ]
   },
   "react": {
@@ -43,7 +42,7 @@
         "dark"
       ]
     },
-    "notes": "CatchStepper.actions is recipe=\"actions\" on the one component. A pointer press steps and then repeats on Flutter's cadence (400ms, 110ms, then 55ms after ten repeats) while held; a keyboard click steps once. labelledBy is web-only: it names the stepper as a group from visible text such as the board's \"Places\"."
+    "notes": "recipe=\"actions\" hands each direction to the caller; the apps no longer have it. A pointer press steps and then repeats on Flutter's cadence (400ms, 110ms, then 55ms after ten repeats) while held; a keyboard click steps once. labelledBy is web-only: it names the stepper as a group from visible text such as the board's \"Places\"."
   },
   "design": {
     "figma": {
@@ -139,15 +138,15 @@
         "name": "onDecrease",
         "type": "callback",
         "required": false,
-        "dartType": "VoidCallback?",
-        "tsType": "() => void"
+        "tsType": "() => void",
+        "notes": "Web only: the actions recipe's own decrement."
       },
       {
         "name": "onIncrease",
         "type": "callback",
         "required": false,
-        "dartType": "VoidCallback?",
-        "tsType": "() => void"
+        "tsType": "() => void",
+        "notes": "Web only: the actions recipe's own increment."
       }
     ],
     "states": [
@@ -158,8 +157,7 @@
       "custom-step",
       "custom-format",
       "repeating",
-      "keyboard-focused",
-      "explicit-actions"
+      "keyboard-focused"
     ],
     "slots": [],
     "tokens": [
@@ -195,8 +193,7 @@
     "notes": [
       "Use for numeric choices where plus/minus adjustment is faster than text entry.",
       "The default recipe clamps the final partial step to min/max and retains the decimal precision supplied by value and step, instead of rounding every change to two places. Callers own domain limits and save orchestration.",
-      "The actions recipe accepts explicit nullable decrement/increment callbacks; null disables that direction. It excludes numeric bounds and onChanged so callback ownership cannot silently override them.",
-      "Both recipes use the same platform-sized repeat targets, keyboard focus, touch exit cancellation and accelerated cadence."
+      "Both directions use the same platform-sized repeat targets, keyboard focus, touch exit cancellation and accelerated cadence."
     ]
   },
   "governance": {

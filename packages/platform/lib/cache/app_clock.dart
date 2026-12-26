@@ -17,6 +17,7 @@ class AppClock {
 
   /// A clock whose time comes from [now]. Its timers still use the current
   /// zone, so a fake zone drives both.
+  /// @internal The clock tests set.
   const AppClock.custom(DateTime Function() now) : _now = now;
 
   final DateTime Function()? _now;

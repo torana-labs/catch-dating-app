@@ -148,16 +148,6 @@
       "notes": "A booked guest once check-in is open."
     },
     {
-      "id": "event_detail_member_ticket",
-      "status": "captured",
-      "notes": "Ticket presentation mode capture."
-    },
-    {
-      "id": "event_detail_member_spotlight",
-      "status": "captured",
-      "notes": "Dark spotlight presentation mode capture."
-    },
-    {
       "id": "event_detail_loading",
       "status": "captured",
       "notes": "Async loading route capture."
@@ -328,40 +318,6 @@
         "test/events/event_detail_widgets_test.dart"
       ],
       "nextAction": "Move EventDetailBody visibility decisions into section view-state adapters before visual parity edits."
-    },
-    {
-      "id": "member_ticket",
-      "kind": "theme",
-      "status": "captured",
-      "source": "EventDetailPresentationMode.ticket.",
-      "captureIds": [
-        "event_detail_member_ticket"
-      ],
-      "previewIds": [
-        "EventDetailBody/Full page",
-        "EventDetailScreen/Screen states"
-      ],
-      "tests": [
-        "test/events/event_detail_widgets_test.dart"
-      ],
-      "nextAction": "Compare ticket mode hero and ticket stub against the Claude TicketStub contract."
-    },
-    {
-      "id": "member_spotlight_dark",
-      "kind": "theme",
-      "status": "captured",
-      "source": "EventDetailPresentationMode.spotlightDark.",
-      "captureIds": [
-        "event_detail_member_spotlight"
-      ],
-      "previewIds": [
-        "EventDetailBody/Full page",
-        "EventDetailScreen/Screen states"
-      ],
-      "tests": [
-        "test/events/event_detail_widgets_test.dart"
-      ],
-      "nextAction": "Compare the dark surface style against the Claude pigment hero and ticket body contract."
     },
     {
       "id": "guest",

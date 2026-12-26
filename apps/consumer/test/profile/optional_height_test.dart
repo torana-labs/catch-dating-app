@@ -40,7 +40,6 @@ void main() {
                     child: ProfileInlineHeightEditor(
                       icon: CatchIcons.height,
                       label: 'Height',
-                      value: '172 cm',
                       currentValue: 172,
                       isExpanded: true,
                       onTap: () {},
@@ -87,7 +86,6 @@ void main() {
                   child: ProfileInlineHeightEditor(
                     icon: CatchIcons.height,
                     label: 'Height',
-                    value: '172 cm',
                     currentValue: 172,
                     isExpanded: expanded,
                     onTap: () => setState(() => expanded = !expanded),

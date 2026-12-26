@@ -1,6 +1,5 @@
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
-import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 import 'package:catch_bookings/data/host_attendance_outbox.dart';
 import 'package:catch_bookings/data/host_requests_repository.dart';
 import 'package:catch_bookings/domain/host_request.dart';
@@ -187,16 +186,7 @@ HostTodayTonight _tonight(Ref ref, Event event, DateTime now) {
   return HostTodayTonight(
     event: event,
     isLive: _isLive(event, now),
-    newFaces:
-        roster == null ||
-            roster.sourceCoverage == HostRosterInsightCoverage.missing
-        ? null
-        : roster.rows
-              .where(
-                (row) =>
-                    row.signals.contains(HostRosterInsightSignal.firstTime),
-              )
-              .length,
+    newFaces: roster?.firstTimeCount,
   );
 }
 

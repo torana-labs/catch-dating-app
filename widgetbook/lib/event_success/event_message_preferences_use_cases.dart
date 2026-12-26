@@ -137,20 +137,16 @@ class _ParticipantRepository implements EventParticipantContextRepository {
   Future<EventParticipantContext> fetch({
     required String eventId,
     required String subjectUid,
-  }) async => EventParticipantContext.fromCallableData(
+  }) async => EventParticipantContext.fromStatusRow(
     {
       'eventId': eventId,
-      'subjectUid': subjectUid,
-      'serverTime': 1000,
-      'resolution': {
-        'kind': 'linked',
-        'organizerId': 'organizer-1',
-        'attendeeId': _attendeeId,
-        'sourceHash': _hash,
-      },
+      'uid': subjectUid,
+      'organizerId': 'organizer-1',
+      'rosterLink': {'kind': 'linked', 'attendeeId': _attendeeId},
     },
     eventId: eventId,
     subjectUid: subjectUid,
+    serverTime: 1000,
   );
 }
 

@@ -55,47 +55,6 @@ Widget paneStates(BuildContext context) => WidgetbookCatalogFrame(
 );
 
 @widgetbook.UseCase(
-  name: 'Bounded scene geometry',
-  type: CatchViewport,
-  path: '[Core patterns]/Viewport',
-)
-Widget sceneViewportStates(BuildContext context) => WidgetbookCatalogFrame(
-  title: 'Scene viewport',
-  catalogId: 'catch.viewport',
-  children: [
-    for (final maximum in [240.0, 520.0]) ...[
-      CatchText(
-        'Maximum width ${maximum.toInt()}',
-        variant: CatchTextVariant.labelKicker,
-        tone: CatchTextTone.secondary,
-        maxLines: 1,
-      ),
-      MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          padding: const EdgeInsets.only(
-            top: WidgetbookPreviewLayout.previewTopSafeAreaInset,
-            bottom: WidgetbookPreviewLayout.previewBottomSafeAreaInset,
-          ),
-        ),
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.layoutStageHeight,
-          child: CatchViewport.scene(
-            maxWidth: maximum,
-            builder: (BuildContext context, CatchViewportSceneData viewport) =>
-                WidgetbookLayoutPane(
-                  label:
-                      '${viewport.width.toInt()} × ${viewport.height.toInt()}\n'
-                      'Insets ${viewport.mediaPadding.top.toInt()} / '
-                      '${viewport.mediaPadding.bottom.toInt()}',
-                ),
-          ),
-        ),
-      ),
-    ],
-  ],
-);
-
-@widgetbook.UseCase(
   name: 'Compact and split panes',
   type: CatchNavigationViewport,
   path: '[Core patterns]/Viewport',

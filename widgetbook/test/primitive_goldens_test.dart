@@ -34,7 +34,6 @@ const _referenceCases = <String, String>{
   'Core catalog/Menus/CatchMenuRow/Catalog states': 'menu_row',
   'Core catalog/Inputs/CatchControlSurface/Catalog states': 'control_shell',
   'Core catalog/Data display/CatchMetricTile/Catalog states': 'stat_column',
-  'Core catalog/Data display/CatchMetaRow/Group states': 'meta_dot_row',
   'Core catalog/Sheets and footers/CatchSheetDragIndicator/Catalog states':
       'bottom_sheet_grabber',
   'Core catalog/Icon atoms/CatchIconTile/Catalog states': 'icon_tile',

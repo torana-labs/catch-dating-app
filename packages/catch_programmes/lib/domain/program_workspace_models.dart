@@ -413,10 +413,9 @@ class ProgramGuestGroupRow {
   final int revision;
 }
 
-/// One page of program guests plus the household/function/group joins
-/// needed to render the household×function RSVP grid, as the
-/// `listProgramGuests` callable returned it and the guest directory read
-/// model now does.
+/// A program's guests plus the household/function/group joins needed to
+/// render the household×function RSVP grid, from the guest directory read
+/// model.
 class ProgramGuestListPage {
   const ProgramGuestListPage({
     required this.programId,
@@ -424,38 +423,7 @@ class ProgramGuestListPage {
     required this.households,
     required this.functionGuests,
     required this.groups,
-    this.nextCursor,
   });
-
-  factory ProgramGuestListPage.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'program guest list');
-    return ProgramGuestListPage(
-      programId: requiredString(map, 'programId'),
-      guests: mapList(
-        map['guests'],
-        'guests',
-      ).map(ProgramGuestRow.fromMap).toList(growable: false),
-      households: map['households'] == null
-          ? const []
-          : mapList(
-              map['households'],
-              'households',
-            ).map(ProgramHouseholdRow.fromMap).toList(growable: false),
-      functionGuests: map['functionGuests'] == null
-          ? const []
-          : mapList(
-              map['functionGuests'],
-              'functionGuests',
-            ).map(ProgramFunctionGuestRow.fromMap).toList(growable: false),
-      groups: map['groups'] == null
-          ? const []
-          : mapList(
-              map['groups'],
-              'groups',
-            ).map(ProgramGuestGroupRow.fromMap).toList(growable: false),
-      nextCursor: map['nextCursor'] as String?,
-    );
-  }
 
   /// The page from `programGuestDirectoryViews` rows (#2306): [guests] in
   /// the directory's name order, and the [households] and [groups] those
@@ -516,7 +484,6 @@ class ProgramGuestListPage {
   final List<ProgramHouseholdRow> households;
   final List<ProgramFunctionGuestRow> functionGuests;
   final List<ProgramGuestGroupRow> groups;
-  final String? nextCursor;
 }
 
 /// The [kind] object of one `programGuestDirectoryViews` row of [programId],

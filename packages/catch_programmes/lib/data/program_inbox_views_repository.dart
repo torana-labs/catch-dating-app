@@ -9,6 +9,7 @@ import 'package:catch_platform/firebase/live_paged_query.dart';
 import 'package:catch_platform/streams/clocked_listener.dart';
 import 'package:catch_platform/streams/combine_latest.dart';
 import 'package:catch_programmes/data/program_access_repository.dart';
+import 'package:catch_programmes/data/program_list_limits.dart';
 import 'package:catch_programmes/domain/program_inbox_views.dart';
 import 'package:catch_programmes/domain/program_whatsapp_models.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -30,8 +31,7 @@ typedef _Rows = List<Map<Object?, Object?>>;
 class ProgramInboxViewsRepository {
   const ProgramInboxViewsRepository(this._firestore, this._access, this._clock);
 
-  static const threadPageSize = 50;
-  static const maxThreads = 500;
+  static const threadPageSize = 200;
   static const messagePageSize = 50;
   static const cannedPageSize = 50;
   static const maxCannedReplies = 100;
@@ -84,7 +84,7 @@ class ProgramInboxViewsRepository {
     return _allPages(
       _newestThreads(rows),
       pageSize: threadPageSize,
-      maxRows: maxThreads,
+      maxRows: programGuestRowLimit,
       context: _threadsContext,
     );
   }
@@ -199,15 +199,7 @@ class ProgramInboxViewsRepository {
       convert: (doc) => doc.data(),
       errorContext: context,
     );
-    return pager.pages.map((pages) {
-      if (pages.hasMore &&
-          !pages.loadingMore &&
-          pages.nextPageError == null &&
-          pages.items.length < maxRows) {
-        pager.loadMore();
-      }
-      return pages.items;
-    });
+    return watchWholeList(pager);
   }
 }
 

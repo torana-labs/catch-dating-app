@@ -5,6 +5,7 @@ import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
 
 enum HostCustomerTimelineCoverageValue { exact, partial, unavailable }
 
+/// @feature person-history
 class HostCustomerTimelineCoverage {
   const HostCustomerTimelineCoverage({
     required this.forms,
@@ -46,6 +47,8 @@ HostCustomerTimelineCoverageValue _timelineCoverageValue(
   '$key timeline coverage',
 );
 
+/// One thing that happened between a person and the organizer.
+/// @feature person-history
 sealed class HostCustomerTimelineEntry {
   const HostCustomerTimelineEntry({
     required this.timelineId,

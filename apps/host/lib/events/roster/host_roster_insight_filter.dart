@@ -1,5 +1,6 @@
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 
+/// @feature guest-list-labels
 enum HostRosterInsightFilter {
   all,
   firstTime,
@@ -13,6 +14,7 @@ enum HostRosterInsightFilter {
   member,
 }
 
+/// @feature guest-list-labels
 bool hostRosterInsightMatches(
   HostRosterInsightFilter filter,
   HostEventRosterInsight? insight,
@@ -58,6 +60,7 @@ bool hostRosterInsightMatches(
   };
 }
 
+/// @feature guest-list-labels
 int hostRosterInsightFilterCount(
   HostRosterInsightFilter filter,
   Iterable<HostEventRosterInsight> insights,

@@ -20,9 +20,7 @@ class ProfileInlinePromptEntryEditor extends StatefulWidget {
   const ProfileInlinePromptEntryEditor({
     super.key,
     required this.icon,
-    required this.label,
     required this.currentAnswer,
-    required this.currentPrompts,
     required this.promptIndex,
     required this.availablePromptIds,
     required this.fieldName,
@@ -36,10 +34,8 @@ class ProfileInlinePromptEntryEditor extends StatefulWidget {
   });
 
   final IconData icon;
-  final String label;
   final String currentAnswer;
   final String? currentPromptId;
-  final List<ProfilePromptAnswer> currentPrompts;
   final int promptIndex;
   final List<String> availablePromptIds;
   final String fieldName;

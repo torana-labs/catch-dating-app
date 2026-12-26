@@ -52,147 +52,104 @@ void main() {
     },
   );
 
-  for (final expanded in [false, true]) {
-    testWidgets(
-      'rail expanded=$expanded exposes one actionable selected destination',
-      (tester) async {
-        var taps = 0;
-        var longPresses = 0;
-        final semantics = tester.ensureSemantics();
-        try {
-          await tester.pumpWidget(
-            _wrap(
-              CatchNavigationButton<String>.rail(
-                item: CatchTabBarItem(
-                  id: 'inbox',
-                  icon: CatchIcons.chat,
-                  activeIcon: CatchIcons.conversations,
-                  label: 'Inbox',
-                  badgeCount: 104,
-                  semanticValue: '104 unread messages',
-                  semanticHint: 'Hold for options',
-                  onLongPress: () => longPresses++,
-                ),
-                selected: true,
-                expanded: expanded,
-                onTap: () => taps++,
-              ),
+  testWidgets('a destination exposes its value, hint, tap and long press', (
+    tester,
+  ) async {
+    var taps = 0;
+    var longPresses = 0;
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        _wrap(
+          CatchNavigationButton<String>.sharedIndicator(
+            item: CatchTabBarItem(
+              id: 'inbox',
+              icon: CatchIcons.chat,
+              activeIcon: CatchIcons.conversations,
+              label: 'Inbox',
+              badgeCount: 104,
+              semanticValue: '104 unread messages',
+              semanticHint: 'Hold for options',
+              onLongPress: () => longPresses++,
             ),
-          );
-          final button = find.byType(CatchNavigationButton<String>);
-          final node = find.semantics.byLabel('Inbox').evaluate().single;
-          expect(node.label, 'Inbox');
-          expect(node.value, '104 unread messages');
-          expect(node.hint, 'Hold for options');
-          expect(node.flagsCollection.isSelected == Tristate.isTrue, isTrue);
-          expect(
-            node.getSemanticsData().hasAction(SemanticsAction.tap),
-            isTrue,
-          );
-          expect(
-            node.getSemanticsData().hasAction(SemanticsAction.longPress),
-            isTrue,
-          );
-          final owner = node.owner!;
-          owner.performAction(node.id, SemanticsAction.tap);
-          expect(taps, 1);
-          owner.performAction(node.id, SemanticsAction.longPress);
-          expect(longPresses, 1);
-          await tester.tap(button);
-          expect(taps, 2);
-          await tester.longPress(button);
-          expect(longPresses, 2);
-          expect(taps, 2);
-          expect(find.text('99+'), findsOneWidget);
-          expect(
-            find.byType(Tooltip),
-            expanded ? findsNothing : findsOneWidget,
-          );
-          expect(
-            tester.getSize(button).height,
-            greaterThanOrEqualTo(
-              expanded
-                  ? CatchLayout.appShellSidebarItemMinHeight
-                  : CatchLayout.appShellRailItemMinHeight,
-            ),
-          );
-          expect(tester.takeException(), isNull);
-        } finally {
-          semantics.dispose();
-        }
+            status: CatchNavigationButtonStatus.selected,
+            showSelectedLabel: true,
+            onTap: () => taps++,
+          ),
+        ),
+      );
+      final button = find.byType(CatchNavigationButton<String>);
+      final node = find.semantics.byLabel('Inbox').evaluate().single;
+      expect(node.value, '104 unread messages');
+      expect(node.hint, 'Hold for options');
+      expect(node.flagsCollection.isSelected == Tristate.isTrue, isTrue);
+      node.owner!.performAction(node.id, SemanticsAction.tap);
+      expect(taps, 1);
+      node.owner!.performAction(node.id, SemanticsAction.longPress);
+      expect(longPresses, 1);
+      await tester.tap(button);
+      expect(taps, 2);
+      await tester.longPress(button);
+      expect(longPresses, 2);
+      expect(taps, 2);
+      expect(find.text('99+'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    } finally {
+      semantics.dispose();
+    }
+  });
+
+  testWidgets('the bar that owns the indicator also owns the haptic', (
+    tester,
+  ) async {
+    final calls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        calls.add(call);
+        return null;
       },
     );
-  }
-
-  testWidgets(
-    'standalone and rail own one haptic; shared indicator delegates it',
-    (tester) async {
-      final calls = <MethodCall>[];
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
-        (call) async {
-          calls.add(call);
-          return null;
-        },
-      );
-      addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.platform,
-          null,
-        ),
-      );
-      var taps = 0;
-      final recipes = <Widget>[
-        CatchNavigationButton(
-          item: _item,
-          selected: false,
-          onTap: () => taps++,
-        ),
-        CatchNavigationButton.rail(
-          item: _item,
-          selected: false,
-          expanded: true,
-          onTap: () => taps++,
-        ),
+        null,
+      ),
+    );
+    var taps = 0;
+    await tester.pumpWidget(
+      _wrap(
         CatchNavigationButton.sharedIndicator(
           item: _item,
           status: CatchNavigationButtonStatus.unselected,
           showSelectedLabel: false,
           onTap: () => taps++,
         ),
-      ];
-      for (final (index, button) in recipes.indexed) {
-        await tester.pumpWidget(_wrap(button));
-        await tester.pump(CatchMotion.standard);
-        calls.clear();
-        await tester.tap(find.byType(CatchNavigationButton<String>));
-        expect(taps, index + 1);
-        expect(
-          calls.where((c) => c.method == 'HapticFeedback.vibrate'),
-          hasLength(index == 2 ? 0 : 1),
-        );
-      }
-    },
-  );
+      ),
+    );
+    calls.clear();
+    await tester.tap(find.byType(CatchNavigationButton<String>));
+    expect(taps, 1);
+    expect(calls.where((c) => c.method == 'HapticFeedback.vibrate'), isEmpty);
+  });
 
   testWidgets(
-    'disabled rail omits activation and keeps its custom selected glyph',
+    'a disabled destination omits activation and keeps its selected glyph',
     (tester) async {
       final semantics = tester.ensureSemantics();
       try {
         await tester.pumpWidget(
           _wrap(
-            CatchNavigationButton<String>.rail(
+            CatchNavigationButton<String>.sharedIndicator(
               item: CatchTabBarItem(
                 id: 'account',
                 icon: CatchIcons.person,
                 label: 'Account',
-                iconWidget: const Text('inactive glyph'),
-                activeIconWidget: const Text('active glyph'),
+                iconWidget: const SizedBox(key: ValueKey('inactive glyph')),
+                activeIconWidget: const SizedBox(key: ValueKey('active glyph')),
               ),
-              selected: true,
-              expanded: true,
-              onTap: null,
+              status: CatchNavigationButtonStatus.selected,
+              showSelectedLabel: true,
             ),
           ),
         );
@@ -201,8 +158,8 @@ void main() {
         );
         expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
         expect(node.label, 'Account');
-        expect(find.text('active glyph'), findsOneWidget);
-        expect(find.text('inactive glyph'), findsNothing);
+        expect(find.byKey(const ValueKey('active glyph')), findsOneWidget);
+        expect(find.byKey(const ValueKey('inactive glyph')), findsNothing);
       } finally {
         semantics.dispose();
       }

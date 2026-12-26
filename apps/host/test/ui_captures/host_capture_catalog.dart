@@ -4465,7 +4465,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostInboxScreen'],
     device: CaptureDevice.iphone17Pro,
     providerOverrides: hostPeopleCaptureOverrides(
-      messages: const HostMessagesState.loading(),
+      messages: const HostMessagesState(status: HostMessagesStatus.loading),
     ),
     builder: (context) => hostMessagesCapture(),
   ),

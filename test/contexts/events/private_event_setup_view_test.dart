@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_events/data/private_event_setup_repository.dart';
 import 'package:catch_events/data/read_models/host_event_setup_view_reads.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_test_support/event_setup_views.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -187,7 +188,7 @@ void main() {
       addTearDown(views.close);
       final first = firstCompleteSetupView(views.stream, atLeastRevision: 3);
       views.add(_parse(null));
-      views.add(PrivateEventSetupView.complete(_withRevision(2)));
+      views.add(eventSetupViewOf(_withRevision(2)));
       views.add(_parse(_view(summary: _summary())));
       expect((await first).setupRevision, 3);
     },

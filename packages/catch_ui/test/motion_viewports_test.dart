@@ -28,22 +28,17 @@ void main() {
     );
   }
 
-  testWidgets('ticket viewport preserves the shared flight tag and material', (
+  testWidgets('hero viewport keeps the shared tag and transparent material', (
     tester,
   ) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: CatchHeroViewport.ticket(
-          prefix: 'event',
-          id: 'one',
-          child: Text('Ticket'),
-        ),
+        home: CatchHeroViewport(tag: 'event-one', child: Text('Ticket')),
       ),
     );
     final hero = tester.widget<Hero>(find.byType(Hero));
-    expect(hero.tag, 'event-ticket-hero-one');
+    expect(hero.tag, 'event-one');
     expect(hero.transitionOnUserGestures, isTrue);
-    expect(hero.flightShuttleBuilder, isNotNull);
     expect((hero.child as Material).type, MaterialType.transparency);
   });
 
