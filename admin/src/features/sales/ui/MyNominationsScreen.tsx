@@ -6,6 +6,7 @@ import {
   CatchMetaRow,
   CatchPaneLayout,
   CatchSection,
+  CatchSkeleton,
   CatchTable,
   CatchWorkspaceHeader,
   type CatchSectionStep,
@@ -14,7 +15,6 @@ import {
 import type {MyNominationsFilter} from "../api/myNominationsRepository";
 import {cityLabel} from "../model/salesLabels";
 import type {MyNominationsController} from "../controllers/useMyNominationsController";
-import {AdminLoadingRows} from "../../../shared/ui/AdminLoadingRows";
 
 export type MyNominationsModel = Pick<MyNominationsController,
   "filter" | "setFilter" | "rows" | "totals" | "hasNextPage" | "hasPreviousPage" | "nextPage" | "previousPage" |
@@ -75,7 +75,7 @@ export function MyNominationsScreen({model, selectedItemId, onSelect, onNominate
           </>} />
         {rows.length ? <CatchTable columns={columns} rows={rows} label="My nominations" rowKey="key" selectedKey={selectedItemId}
           onRowPressed={(row) => onSelect(row.key)} density="compact" /> :
-          model.isLoading ? <AdminLoadingRows label="Loading your nominations" /> :
+          model.isLoading ? <CatchSkeleton label="Loading your nominations" shape="rows" /> :
           model.error ? <CatchEmptyState title="Your nominations could not be loaded"
             actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retry} />} /> :
           <CatchEmptyState title="No nominations here" message={`Send a link to ${brand.name} on WhatsApp to nominate an organizer.`} />}
@@ -93,7 +93,7 @@ export function MyNominationsScreen({model, selectedItemId, onSelect, onNominate
           next="You can't approve listings; ops and the owner do" /> : null}
       </> : model.detailError ? <CatchEmptyState title="This nomination could not be opened"
         actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryDetail} />} /> :
-        <AdminLoadingRows label="Loading this nomination" rows={2} />}
+        <CatchSkeleton count={2} label="Loading this nomination" shape="rows" />}
     />
   );
 }

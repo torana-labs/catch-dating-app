@@ -1,5 +1,4 @@
 import {CatchAdminEntryLayout, CatchLoadingIndicator, CatchPaneLayout, CatchSkeleton, CatchStack} from "@catch/web-ui";
-import {AdminLoadingRows} from "../shared/ui/AdminLoadingRows";
 
 /**
  * The whole page while there is no shell to show yet: restoring the session,
@@ -20,7 +19,7 @@ export function AdminFeatureLoadingState({label}: {label: string}) {
     <CatchPaneLayout pattern="reading" main={(
       <CatchStack gap={32}>
         <CatchSkeleton height={28} shape="box" width={180} />
-        <AdminLoadingRows label={label} />
+        <CatchSkeleton label={label} shape="rows" />
       </CatchStack>
     )} />
   );

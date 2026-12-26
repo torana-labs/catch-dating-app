@@ -5,6 +5,7 @@ import {
   CatchCheckboxInput,
   CatchEmptyState,
   CatchField,
+  CatchSkeleton,
   CatchStack,
   CatchIndexRow,
   CatchMetaRow,
@@ -61,7 +62,6 @@ import {SalesHostCommercialWorkspace, type SalesHostCommercialModel} from "./Sal
 import {SalesHostDetailsWorkspace} from "./SalesHostDetailsWorkspace";
 import {SalesHostDuplicateWorkspace} from "./SalesHostDuplicateWorkspace";
 import {SalesHostHistoryWorkspace} from "./SalesHostHistoryWorkspace";
-import {AdminLoadingRows} from "../../../shared/ui/AdminLoadingRows";
 
 export type SalesHostsModel = Pick<SalesHostsController,
   "query" | "setQuery" | "rows" | "hasNextPage" | "hasPreviousPage" | "nextPage" | "previousPage" | "tab" | "setTab" |
@@ -494,7 +494,7 @@ function HostResearch({model}: {model: SalesHostsModel}) {
       <CatchSection title="Evidence" count={model.evidence.length} dividers="none" action={{label: "Add", onPressed: () => setAdding(true)}}
         empty={model.evidenceFailed ?
           <CatchEmptyState title="Evidence could not be loaded" actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryEvidence} />} /> :
-          model.evidenceLoading ? <AdminLoadingRows label="Loading evidence" rows={2} /> : <CatchEmptyState title="No evidence yet" />}>
+          model.evidenceLoading ? <CatchSkeleton count={2} label="Loading evidence" shape="rows" /> : <CatchEmptyState title="No evidence yet" />}>
         {model.evidence.map((item) => <CatchIndexRow key={item.evidenceId} title={item.normalizedValue ?? item.excerpt ?? item.sourceRef} titleVariant="bodyM"
           subtitle={[evidenceClaimLabels[item.claimKey], contactName(item.contactId), item.sourceRef, date(item.observedAt),
             `${evidenceConfidenceLabels[item.confidence]} confidence`].filter(Boolean).join(" · ")} />)}
@@ -718,7 +718,7 @@ export function SalesHostsScreen({model, selectedOrganizerId, onSelect, onOpenOr
       <CatchWorkspaceHeader title="Host" kicker="Sales · Hosts" back={{label: "Back to hosts", onPressed: () => onSelect(null)}} />
       {model.hostFailed ? <CatchEmptyState title="This host could not be loaded" message="It may not be in Sales, or the connection failed."
         actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryHost} />} /> :
-        <AdminLoadingRows label="Loading this host" />}
+        <CatchSkeleton label="Loading this host" shape="rows" />}
     </>} />;
   }
   const filtered = Boolean(model.query.trim() || model.researchStatus || model.mineOnly);
@@ -755,7 +755,7 @@ export function SalesHostsScreen({model, selectedOrganizerId, onSelect, onOpenOr
       {rows.length ? <CatchTable columns={columns} rows={rows} label="Hosts" rowKey="key" onRowPressed={(row) => onSelect(row.key)} density="compact" /> :
         model.isFailed ? <CatchEmptyState title="Hosts could not be loaded"
           actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retry} />} /> :
-          model.isLoading ? <AdminLoadingRows label="Loading hosts" /> :
+          model.isLoading ? <CatchSkeleton label="Loading hosts" shape="rows" /> :
             <CatchEmptyState title={filtered ? "No hosts match" : "No hosts yet"} announce="polite"
               message={filtered ? "Try another name, or clear the filters." : "Add one, or import a list."} />}
     </>} />

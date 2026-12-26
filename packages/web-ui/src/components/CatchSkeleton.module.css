@@ -41,6 +41,14 @@
 
 .block > :last-child { width: 60%; }
 
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--catch-space-s5);
+}
+
+.rows .block > :last-child { width: 24%; }
+
 .custom { display: contents; }
 
 .custom > *,

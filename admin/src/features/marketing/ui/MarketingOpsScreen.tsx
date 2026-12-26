@@ -5,6 +5,7 @@ import {
   CatchPageTabBar,
   CatchPaneLayout,
   CatchSection,
+  CatchSkeleton,
   CatchStack,
   CatchWorkspaceHeader,
 } from "@catch/web-ui";
@@ -23,7 +24,6 @@ import {
 import {marketingComposerPanels} from "./marketingComposerPanels";
 import {marketingLibraryPanels} from "./marketingLibraryPanels";
 import {marketingWorkflowPanels} from "./marketingWorkflowPanels";
-import {AdminLoadingRows} from "../../../shared/ui/AdminLoadingRows";
 
 type StudioTab = Exclude<MarketingStudioTab, "draft" | "new">;
 
@@ -90,7 +90,7 @@ export function MarketingOpsWorkspace({controller}: {controller: MarketingOpsCon
         main={(
           <>
             <CatchWorkspaceHeader title="Marketing" />
-            {isLoading ? <AdminLoadingRows label="Loading marketing dashboard" /> : (
+            {isLoading ? <CatchSkeleton label="Loading marketing dashboard" shape="rows" /> : (
               <CatchNotice
                 action={{label: "Retry dashboard read", onPressed: () => void loadBridge()}}
                 body="Try reading it again."
@@ -213,7 +213,7 @@ function MarketingView({bridge, controller}: {
           title="This draft is no longer here"
           tone="warning"
         />
-      ) : <AdminLoadingRows label="Loading draft" />;
+      ) : <CatchSkeleton label="Loading draft" shape="rows" />;
     case "events":
       return (
         <marketingLibraryPanels.MarketingEventLibrary
