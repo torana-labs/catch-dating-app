@@ -1,7 +1,7 @@
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import schema from "../../../../../contracts/callable_responses/get_sales_partner_workspace_response.schema.json";
-import type {PartnerWorkspace} from "../api/partnerRepository";
+import type {PartnerWorkspace} from "./partnerRepository";
 
 const ajv = new Ajv({allErrors: false, strict: false});
 addFormats(ajv);

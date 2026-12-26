@@ -19,6 +19,8 @@ const testFile = /\.(?:test|stories)\.tsx?$/u;
 // Folders that only say what the four layers already say.
 const dropped = new Set(["organizer", "owner", "leads", "custom", "assets", "renderers"]);
 const reachesNetwork = /(?<![\w.])fetch\(|typeof fetch\b|\bhttpsCallable\b|from "firebase\/|\bgetDocs?\(|\bonSnapshot\(/u;
+// Admin's own rule (tool/admin/check_import_boundaries.mjs): only api reads a contract's schema.
+const readsContract = /from "(?:\.\.\/)+contracts\/[^"]+\.schema\.json"/u;
 const apiName = /(?:Repository|Storage|Submit|Api|Client|Transport)\.ts$/u;
 
 /** The folder a source file belongs in, or null for data and styles, which follow their neighbors. */
@@ -27,7 +29,7 @@ export function layerOf(file, text) {
   if (name.endsWith(".tsx")) return "ui";
   if (!name.endsWith(".ts")) return null;
   if (/^use[A-Z]/u.test(name)) return "controllers";
-  return apiName.test(name) || reachesNetwork.test(text) ? "api" : "model";
+  return apiName.test(name) || reachesNetwork.test(text) || readsContract.test(text) ? "api" : "model";
 }
 
 function placeIn(root, rest, layer) {

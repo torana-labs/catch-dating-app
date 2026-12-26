@@ -1,6 +1,6 @@
 import {httpsCallable} from "../../../shared/api/httpsCallable";
 import {functions} from "../../../shared/api/firebaseFunctions";
-import {parsePartnerOutreachResponse} from "../model/partnerOutreachResponse";
+import {parsePartnerOutreachResponse} from "./partnerOutreachResponse";
 import type {PartnerOutreachApi, PartnerPreparation, PartnerDraft, PartnerReview,
   PartnerCopy, PartnerManualSend} from "../model/partnerOutreachTypes";
 import type {DraftJob} from "../../../shared/domain/salesOutreach";

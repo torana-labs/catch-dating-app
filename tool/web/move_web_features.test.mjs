@@ -9,6 +9,7 @@ test("a file's layer follows what it is", () => {
   assert.equal(layerOf("a/useEventPage.ts", ""), "controllers");
   assert.equal(layerOf("a/eventRepository.ts", ""), "api");
   assert.equal(layerOf("a/eventLeads.ts", `const response = await fetch("/api/leads");`), "api");
+  assert.equal(layerOf("a/eventResponse.ts", `import schema from "../../../contracts/callable_responses/x_response.schema.json" with {type: "json"};`), "api");
   assert.equal(layerOf("a/eventModel.ts", "export const prefetch = (x) => x.fetch(1);"), "model");
   assert.equal(layerOf("a/event.module.css", ""), null);
 });
