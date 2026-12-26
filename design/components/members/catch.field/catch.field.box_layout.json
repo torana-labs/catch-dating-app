@@ -24,11 +24,10 @@
     "useCase": "FieldBox",
     "comparedWith": [
       "catch.field",
-      "catch.field.surface",
-      "catch.field.support_row",
-      "catch.field.select_control",
-      "catch.field.text_entry"
+      "catch.field.layout",
+      "catch.field.person_layout",
+      "catch.field.record_layout"
     ],
-    "reason": "Arranges the visible form box and resolves its border and fill from the state its owner passes. The text entry and the select own the editor, menu, focus, validation and semantics and supply only what goes inside. Field Surface paints row backgrounds and focus rings, not a box; the support row is the one line this layout places under the box."
+    "reason": "Arranges the visible form box and resolves its border and fill from the state its owner passes. The text entry and the select own the editor, menu, focus, validation and semantics and supply only what goes inside. Field Surface paints row backgrounds and focus rings, not a box; the support row is the one line this layout places under the box. The other Field layouts arrange passive row content and draw no box."
   }
 }

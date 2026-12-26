@@ -842,7 +842,7 @@
       },
       {
         "name": "dividers",
-        "tsType": "\"between\" | \"all\" | \"none\" | \"spaced\"",
+        "tsType": "\"between\" | \"all\" | \"none\"",
         "required": false
       },
       {

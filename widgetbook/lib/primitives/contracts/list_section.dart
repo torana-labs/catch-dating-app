@@ -18,6 +18,7 @@ Widget catchListSectionContractStates(BuildContext context) {
       'system-note',
       'system-action',
       'system-empty',
+      'system-spaced',
       'system-no-dividers',
     ],
     children: [
