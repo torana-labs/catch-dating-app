@@ -28,6 +28,12 @@ if [[ "$functions_node_version" != "$NODE_VERSION" ]]; then
   exit 1
 fi
 
+pubspec_flutter="$(awk '$1 == "flutter:" && $2 ~ /^">=/ { gsub(/[">=]/, "", $2); print $2; exit }' "$repo_root/pubspec.yaml")"
+if [[ "$pubspec_flutter" != "$FLUTTER_VERSION" ]]; then
+  echo "pubspec.yaml's environment accepts Flutter ${pubspec_flutter:-of any version}, but tool/ci/toolchain.env FLUTTER_VERSION is $FLUTTER_VERSION. Set flutter: \">=$FLUTTER_VERSION\"."
+  exit 1
+fi
+
 version_at_least() {
   local current_version="$1"
   local required_version="$2"

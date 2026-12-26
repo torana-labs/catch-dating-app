@@ -15,11 +15,13 @@
     ".github/workflows/pr-text-guard.yml",
     "tool/ci/pr_text_guard.test.mjs",
     "tool/check_third_party_names.mjs",
-    "tool/third_party_names_allowlist.json"
+    "tool/third_party_names_allowlist.json",
+    "tool/git/hooks/commit-msg"
   ],
   "description": "Keeps the PR text guard keyless and read-only on pull_request, running the base commit's guard without the pull request's code, and failing when a title, body or commit message @-mentions a non-collaborator or names a social account outside the fictional allowlist without repeating the matched text.",
   "checks": [
     "node --check tool/ci/pr_text_guard.mjs",
+    "bash -n tool/git/hooks/commit-msg",
     "node --test tool/ci/pr_text_guard.test.mjs"
   ],
   "role": "gate",

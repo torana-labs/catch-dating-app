@@ -9,8 +9,8 @@
 // origin/main, and the plan fails if the workflow stops calling
 // `affected-tools --check`. That job plans from commits: commit first.
 //
-//   node tool/ci/local_pr_gates.mjs              # all six jobs
-//   node tool/ci/local_pr_gates.mjs --only semantic|generated|affected|dart|kit|pictures
+//   node tool/ci/local_pr_gates.mjs              # all seven jobs
+//   node tool/ci/local_pr_gates.mjs --only semantic|generated|affected|dart|kit|web|pictures
 //   node tool/ci/local_pr_gates.mjs --list       # print the plan, run nothing
 //
 // Each job runs its `run` steps in order with bash -eo pipefail from the repo
@@ -23,9 +23,11 @@
 // cleanly and still not compile. "kit" runs the three checks that compare a
 // component's record with its Dart code, gallery page and web story, when one
 // of those changed: a change that sends "affected" to the full matrix would
-// leave them to CI. The last job, "pictures", compares the kit's, the design
-// sheet's, the apps' and the gallery's pictures with the committed ones when
-// what they draw changed: CI does that only after the merge. Lock files the pub
+// leave them to CI. "web" runs the unit tests and types of each web surface
+// whose code changed. The last job, "pictures", compares the kit's, the design
+// sheet's, the apps' and the gallery's pictures with the committed ones, and
+// opens every gallery preview, when what they draw changed: CI compares
+// pictures only after the merge. Lock files the pub
 // gets rewrite are put back afterwards: CI runs those steps too but never
 // checks them.
 import {spawnSync} from "node:child_process";
@@ -33,6 +35,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import YAML from "yaml";
+import {usePinnedToolchain} from "../env/pinned_toolchain.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -53,6 +56,11 @@ export const JOBS = {
     name: "Component records match the kit, the gallery and the web",
     local: kitPlan,
   },
+  web: {
+    workflow: ".github/workflows/react-surface-validation.yml",
+    name: "Website, Admin and shared web tests",
+    local: webPlan,
+  },
   pictures: {
     workflow: ".github/workflows/visual-integration-ci.yml",
     name: "macOS goldens & Widgetbook determinism",
@@ -70,12 +78,13 @@ const AFFECTED_PLAN = [
   {label: "Import owners", command: `mkdir -p build/ci && node tool/impact/import_owners.mjs > ${AFFECTED_OWNERS}`},
   {
     // A change the planner sends to the full matrix (a tool or harness edit)
-    // runs CI's six bucket jobs instead of this one: too long to run here.
+    // runs CI's six bucket jobs instead of this one, and all of it here.
     label: "Affected tool checks",
     command: [
       `${AFFECTED_FLAGS} --json > ${AFFECTED_PLAN_FILE}`,
       `if node -e 'process.exit(require("./${AFFECTED_PLAN_FILE}").mode === "full" ? 0 : 1)'; then`,
-      "  echo 'Full mode: CI runs the full tool matrix (Tool checks (bucket-N)) for this change, not run here.'",
+      "  echo 'GitHub runs every tool check for this change, so all of them run here: about 20 minutes.'",
+      "  node tool/ci/local_tool_matrix.mjs",
       "else",
       `  ${AFFECTED_FLAGS} --check`,
       "fi",
@@ -143,6 +152,28 @@ export function kitPlan(workflowText) {
   }];
 }
 
+const WEB_SUITES = [
+  {name: "Shared web", paths: ["packages/web-ui", "packages/brand"], ci: "npm run web:ui:test && npm run web:ui:typecheck"},
+  {name: "Admin", paths: ["admin", "packages/web-ui", "packages/brand", "contracts"],
+    ci: "npm --workspace catch-admin run test:coverage", then: "npm run web:admin:typecheck"},
+  {name: "Website", paths: ["website", "packages/web-ui", "packages/brand", "contracts"],
+    ci: "npm --workspace catch-marketing run test:unit:coverage", then: "npm run web:marketing:typecheck"},
+];
+
+/** Each web surface's tests and types when its code changed. One failing does not hide the next. */
+export function webPlan(workflowText) {
+  return WEB_SUITES.map(({name, paths, ci, then}) => {
+    if (!workflowText.includes(ci)) throw new Error(`React surface validation no longer runs ${ci}. Update tool/ci/local_pr_gates.mjs.`);
+    return {label: `${name} tests and types`, independent: true, command: [
+      `if git diff --quiet origin/main -- ${paths.join(" ")}; then`,
+      `  echo '${name}: nothing changed.'`,
+      "else",
+      `  ${then ? `${ci} && ${then}` : ci}`,
+      "fi",
+    ].join("\n")};
+  });
+}
+
 // Every picture suite of the macOS goldens job, with what its pictures draw.
 // The merge queue does not run that job, so a change it would catch otherwise
 // turns main red after the merge.
@@ -153,8 +184,9 @@ export const PICTURE_SUITES = [
     test: "flutter test --concurrency=1 --tags=golden"},
   {name: "design sheet", paths: [...APP_LIB, "test/goldens"], folder: ".", test: "flutter test --concurrency=1 test/goldens"},
   {name: "app", paths: [...APP_LIB, "apps/*/test/goldens"], folder: "apps/*/", test: "flutter test --concurrency=1 test/goldens"},
-  {name: "gallery", paths: [...KIT_LIB, "widgetbook/lib", "widgetbook/test"], folder: "widgetbook",
-    before: "dart run build_runner build", test: "flutter test --concurrency=1 test/primitive_goldens_test.dart"},
+  // Its other tests open the apps' previews, whose data are files, not Dart.
+  {name: "gallery", paths: ["packages/*/lib/*", "apps/*/lib/*", "widgetbook/*"], folder: "widgetbook",
+    before: "dart run build_runner build", test: "flutter test --concurrency=1 test"},
 ];
 
 /** Each picture comparison, as the macOS goldens job runs it, once that job still does. */
@@ -171,7 +203,7 @@ export function picturesPlan(workflowText, jobName = JOBS.pictures.name) {
       "  status=0",
       `  for folder in ${folder}; do`,
       `    [ -d "$folder/${test.endsWith("test/goldens") ? "test/goldens" : "test"}" ] || continue`,
-      `    (cd "$folder" && ${before ? `${before} && ` : ""}${test}) || status=$?`,
+      `    (cd "$folder" && ${before ? `${before} && ` : ""}${test.replace("--concurrency=1", "--concurrency=4")}) || status=$?`,
       "  done",
       "  exit $status",
       "fi",
@@ -242,14 +274,18 @@ export function parseArgs(argv) {
   return args;
 }
 
-/** Runs one job's plan; stops at the first failing step. */
+/** Runs one job's plan; stops at the first failing step, unless that step is independent of the next. */
 export function runPlan(plan, {exec, exists}) {
+  const failed = [];
   for (const step of plan) {
     if (step.needs && exists(step.needs)) continue;
     const status = exec(step.command);
-    if (status !== 0) return {ok: false, failed: step.label, status};
+    if (status === 0) continue;
+    failed.push({label: step.label, status});
+    if (!step.independent) break;
   }
-  return {ok: true};
+  return failed.length === 0 ? {ok: true} :
+    {ok: false, failed: failed.map(({label}) => label).join(", "), status: failed[0].status};
 }
 
 function main() {
@@ -266,6 +302,11 @@ function main() {
     }
     return 0;
   }
+  const problem = usePinnedToolchain();
+  if (problem) {
+    console.error(problem);
+    return 1;
+  }
   if (ids.includes("affected")) {
     const dirty = spawnSync("git", ["status", "--porcelain", "--untracked-files=no"], {cwd: repoRoot, encoding: "utf8"});
     if (dirty.stdout?.trim()) {
@@ -274,7 +315,7 @@ function main() {
   }
   const cleanLocks = RESTORED_LOCKS.filter((lock) =>
     spawnSync("git", ["diff", "--quiet", "--", lock], {cwd: repoRoot}).status === 0);
-  let failed = 0;
+  const failed = [];
   for (const [id, plan] of plans) {
     console.log(`==> ${JOBS[id].name}`);
     const outcome = runPlan(plan, {
@@ -286,8 +327,8 @@ function main() {
     });
     if (outcome.ok) console.log(`${JOBS[id].name}: passed`);
     else {
-      failed += 1;
-      console.log(`${JOBS[id].name}: FAILED at "${outcome.failed}" (exit ${outcome.status})`);
+      failed.push(`${JOBS[id].name}: FAILED at "${outcome.failed}" (exit ${outcome.status}); rerun with --only ${id}`);
+      console.log(failed.at(-1));
     }
   }
   for (const lock of cleanLocks) {
@@ -296,8 +337,9 @@ function main() {
       console.log(`Put back ${lock}, which a pub get rewrote.`);
     }
   }
-  console.log(failed === 0 ? "Local PR gates passed." : `${failed} local PR gate job(s) failed.`);
-  return failed === 0 ? 0 : 1;
+  // Last, so that a reader who sees only the end still learns which failed.
+  console.log(failed.length === 0 ? "Local PR gates passed." : `${failed.length} local PR gate job(s) failed:\n${failed.join("\n")}`);
+  return failed.length === 0 ? 0 : 1;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

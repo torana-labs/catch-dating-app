@@ -1,0 +1,27 @@
+{
+  "id": "ci:local-tool-matrix",
+  "category": "ci",
+  "path": "tool/ci/local_tool_matrix.mjs",
+  "command": "node tool/ci/local_tool_matrix.mjs",
+  "surface": "local-writes-scratch",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node",
+      "root-npm"
+    ]
+  },
+  "impactPaths": [
+    "tool/ci/local_tool_matrix.test.mjs",
+    "tool/ci/tool_buckets.mjs",
+    "tool/env/pinned_toolchain.mjs"
+  ],
+  "description": "Runs every tool check of GitHub's full matrix on this machine, three groups at once and the Flutter ones alone, and names each failure at the end.",
+  "checks": [
+    "node --check tool/ci/local_tool_matrix.mjs",
+    "node --test tool/ci/local_tool_matrix.test.mjs"
+  ],
+  "role": "operator",
+  "runbook": "tool/README.md"
+}

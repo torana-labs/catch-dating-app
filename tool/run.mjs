@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {spawnSync} from "node:child_process";
+import {pathToFileURL} from "node:url";
 import {repoRoot} from "./lib/repo_paths.mjs";
 import {createRepositorySnapshot} from "./lib/repository_snapshot.mjs";
 import {loadToolsManifestFromSnapshot, toolsManifestAt} from "./lib/tools_manifest.mjs";
@@ -36,6 +37,14 @@ import {
 const componentGraphPath = "tool/harness/component_graph.json";
 const remoteOpsManifestPath = "tool/remote_ops_manifest.json";
 let capturedRepositorySnapshot = null;
+
+// Finds the pinned tools on a machine that has others. Loaded only where it is:
+// this runner also serves checkouts of a few files, which run no Flutter.
+// Checks that need Flutter say so themselves when it isn't there.
+const pinnedToolchain = path.join(repoRoot, "tool/env/pinned_toolchain.mjs");
+if (fs.existsSync(pinnedToolchain)) {
+  (await import(pathToFileURL(pinnedToolchain).href)).usePinnedToolchain({replaceOnly: true});
+}
 
 const command = process.argv[2] ?? "help";
 const argv = process.argv.slice(3);
