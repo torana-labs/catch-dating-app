@@ -1,6 +1,7 @@
 import {CatchButton, CatchCheckboxInput, CatchField, CatchIconAction, CatchSection, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
 import {ownerViewCopy} from "../../../../content/ownerView";
 import {ownerDayLabel, renderOwnerNotice} from "./OwnerInsightsPanel";
+import {linkedVideoOf} from "../../model/linkedVideo";
 import type {OwnerViewController} from "../../controllers/useOwnerViewController";
 
 const copy = ownerViewCopy.links;
@@ -27,6 +28,10 @@ function isoFromLocal(value: string): string | null {
  */
 export function OwnerLinksPanel({controller, readAt}: {controller: OwnerViewController; readAt: number}) {
   const {links} = controller;
+  // The page plays one video, the first it lists: pinned links lead there.
+  const showing = links.items.filter(({link}) => link.showUntil === null || new Date(link.showUntil).getTime() > readAt);
+  const playing = [...showing].sort((a, b) => Number(b.link.pinned) - Number(a.link.pinned))
+    .find(({link}) => linkedVideoOf(link.url))?.link.id;
   return (
     <CatchStack gap={16}>
       <CatchSection action={{label: copy.add, onPressed: links.add}} dividers="none" note={copy.note} title={copy.title}>
@@ -34,8 +39,9 @@ export function OwnerLinksPanel({controller, readAt}: {controller: OwnerViewCont
           {links.items.length ? links.items.map(({link, index, clicks}) => {
             const name = link.label.trim() || copy.untitled;
             const ended = link.showUntil !== null && new Date(link.showUntil).getTime() <= readAt;
-            const status = ended ? copy.endedStatus : link.pinned ? copy.pinnedStatus :
+            const place = ended ? copy.endedStatus : link.pinned ? copy.pinnedStatus :
               link.showUntil ? copy.endsStatus(ownerDayLabel(link.showUntil.slice(0, 10))) : null;
+            const status = [place, link.id === playing ? copy.playsStatus : null].filter(Boolean).join(" · ");
             return (
               <CatchSurface key={link.id}>
                 <CatchStack align="center" direction="row" gap={8} justify="between">

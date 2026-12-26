@@ -162,6 +162,18 @@ describe("organizerPageView", () => {
     expect(upcoming.map((row) => row.format)).toEqual(["run", "run", "run", "run", "run"]);
   });
 
+  it("plays the first of their links that is one video, and lists the rest", () => {
+    const video = (id: string, url: string) => ({id, label: `Film ${id}`, subtitle: null, url, icon: null, pinned: false, showUntil: null});
+    const links = [...claimedOrganizerPage.links, video("one", "https://youtu.be/abcdefghi_1"), video("two", "https://vimeo.com/123456789")];
+    const page = view({...claimedOrganizerPage, links});
+    expect(page.video).toMatchObject({host: "YouTube", link: {title: "Film one", analytics: {linkId: "one"}}, stillUrl: page.header.coverUrl});
+    expect(page.links.map((link) => link.title)).not.toContain("Film one");
+    expect(page.links.map((link) => link.title)).toContain("Film two");
+    // A channel stays a link, and a page nobody has claimed only links out.
+    expect(view(claimedOrganizerPage).video).toBeNull();
+    expect(view({...generatedOrganizerPage, links}).video).toBeNull();
+  });
+
   it("shows owner links pinned first and drops one past its date", () => {
     const links = view(claimedOrganizerPage).links;
     expect(links.map((link) => [link.title, link.icon, link.subtitle])).toEqual([
