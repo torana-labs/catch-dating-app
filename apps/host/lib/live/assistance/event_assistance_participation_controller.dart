@@ -69,7 +69,6 @@ final class EventParticipationForm extends EventParticipationEditorState {
       phase == EventParticipationEditorPhase.choosing &&
       review.isCurrent &&
       review.view.canChange;
-  bool get canEdit => canSelect;
   EventParticipationChoice? get choice =>
       eventParticipationChoiceOf(change?.participation);
   String? get returnPointId => switch (change?.participation) {

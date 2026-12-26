@@ -1,4 +1,4 @@
-import 'package:catch_host_app/door/door_payment_qr.dart';
+import 'package:catch_host_app/door/door_payment_payee_section.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -239,7 +239,7 @@ class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
           if (widget.payee case final payee?
               when _method == DoorPaymentMethod.localTransfer &&
                   payee.rail == rail)
-            DoorPaymentQr(
+            DoorPaymentPayeeSection(
               payee: payee,
               currency: widget.currency,
               amountMinor: _amountMinor,

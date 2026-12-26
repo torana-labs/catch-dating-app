@@ -119,7 +119,7 @@ void main() {
     final actions = editor(container.read(query).requireValue);
     actions.select(EventParticipationChoice.active);
     expect(form().change, isNull);
-    expect(form().canEdit, isFalse);
+    expect(form().canSelect, isFalse);
     await expectLater(actions.submit(), throwsA(isA<ValidationException>()));
     expect(repository.writes, isEmpty);
   });

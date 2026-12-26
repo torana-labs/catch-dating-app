@@ -6,6 +6,7 @@ import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
 import 'package:catch_host_app/events/rehearsal_practice_scores_screen.dart';
 import 'package:catch_host_app/events/rehearsal_practice_screen.dart';
 import 'package:catch_host_app/events/rehearsal_practice_tools_screen.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_room_section.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_assistance_late_join_destination.dart';
 import 'package:catch_live/domain/event_assistance_late_join_rules.dart';
@@ -13,6 +14,7 @@ import 'package:catch_live/domain/event_assistance_observation.dart';
 import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_delivery_outcome.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_assistance_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -177,7 +179,7 @@ Widget hostRehearsalLateJoinSheetUseCase(BuildContext context) =>
           overrides: [
             uidProvider.overrideWith((ref) => Stream.value('host-1')),
             eventRehearsalRepositoryProvider.overrideWith(
-              (ref) => _LateJoinRepository(rehearsal),
+              (ref) => _PreviewRepository(rehearsal),
             ),
           ],
           child: Align(
@@ -191,9 +193,48 @@ Widget hostRehearsalLateJoinSheetUseCase(BuildContext context) =>
       },
     );
 
-/// Answers the late joiner sheet's rehearsal read from the fixture.
-class _LateJoinRepository implements EventRehearsalRepository {
-  _LateJoinRepository(this.snapshot);
+@widgetbook.UseCase(
+  name: 'Practice moving someone to another table',
+  type: EventRehearsalRoomSection,
+  path: _path,
+)
+Widget eventRehearsalRoomSectionUseCase(BuildContext context) {
+  final rehearsal = _practiceRoom();
+  return ProviderScope(
+    overrides: [
+      uidProvider.overrideWith((ref) => Stream.value('host-1')),
+      eventRehearsalRepositoryProvider.overrideWith(
+        (ref) => _PreviewRepository(rehearsal),
+      ),
+    ],
+    child: CatchPageBody.screen(
+      child: EventRehearsalRoomSection(rehearsal: rehearsal),
+    ),
+  );
+}
+
+/// Six made-up guests, four at the first table and two at the second.
+EventRehearsalBootstrap _practiceRoom() {
+  const names = ['Maya', 'Dev', 'Rhea', 'Tara', 'Kabir', 'Meher'];
+  final wire = practiceBootstrap(
+    actors: [
+      for (final (index, name) in names.indexed)
+        {
+          ...practiceActor(),
+          'actorId': 'actor-0${index + 1}',
+          'displayName': name,
+          'status': 'present',
+          'layoutUnitId': index < 4 ? 'table-1' : 'table-2',
+        },
+    ],
+  );
+  (wire['session']! as Map)['actorCount'] = names.length;
+  return EventRehearsalBootstrap.fromCallableData(wire);
+}
+
+/// Answers a section's rehearsal read from the fixture.
+class _PreviewRepository implements EventRehearsalRepository {
+  _PreviewRepository(this.snapshot);
   final EventRehearsalBootstrap snapshot;
   @override
   Future<EventRehearsalBootstrap> fetch(String sessionId) async => snapshot;

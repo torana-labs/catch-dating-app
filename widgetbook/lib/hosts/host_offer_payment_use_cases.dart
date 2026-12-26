@@ -2,10 +2,13 @@ import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/data/private_event_preferences_repository.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_forms/data/event_offer_preferences_repository.dart';
+import 'package:catch_forms/domain/forms/host_offer_payment_request.dart';
 import 'package:catch_host_app/forms/event_offer_preferences_controller.dart';
+import 'package:catch_host_app/forms/offer_request_section.dart';
 import 'package:catch_host_app/forms/offer_settings_editor.dart';
 import 'package:catch_host_app/forms/offer_settings_section.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
+import 'package:catch_host_app/forms/offer_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -278,6 +281,50 @@ Widget hostOfferPaymentSetupPageBodyPreview(BuildContext context) {
           ),
         ),
       ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Asking a guest to pay',
+  type: HostOfferRequestSection,
+  path: '[P1 product surfaces]/Host operations',
+)
+Widget hostOfferRequestSectionPreview(BuildContext context) {
+  Widget card(String label, HostPaymentRequestStatus status) =>
+      WidgetbookPageStateCard(
+        label: label,
+        child: WidgetbookHostDeviceFrame(
+          child: Scaffold(
+            body: SingleChildScrollView(
+              child: HostOfferRequestSection(
+                name: 'Tara',
+                view: HostOfferRequestView(
+                  request: HostOfferPaymentRequest(
+                    lanes: {
+                      HostPaymentRequestLane.email: status,
+                      HostPaymentRequestLane.whatsapp:
+                          HostPaymentRequestStatus.off,
+                    },
+                    message:
+                        'Hi Tara,\n\nLantern Lane is offering you a spot at '
+                        'Sunday run.\n\nAmount: ₹499',
+                  ),
+                ),
+                busy: false,
+                onSend: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+  return WidgetbookPageCatalogFrame(
+    title: 'HostOfferRequestSection',
+    contractId: 'section.host.offer.request',
+    children: [
+      card('ready to send', HostPaymentRequestStatus.ready),
+      card('sent', HostPaymentRequestStatus.queued),
+      card('no way to reach them', HostPaymentRequestStatus.unreachable),
     ],
   );
 }

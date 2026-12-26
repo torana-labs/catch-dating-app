@@ -1,4 +1,4 @@
-import 'package:catch_host_app/door/door_payment_qr.dart';
+import 'package:catch_host_app/door/door_payment_payee_section.dart';
 import 'package:catch_host_app/door/door_payment_sheet.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -87,8 +87,8 @@ String? _qr(WidgetTester tester) {
   final qr = find.byKey(const ValueKey<String>('door-payment-qr'));
   if (qr.evaluate().isEmpty) return null;
   return tester
-      .widget<DoorPaymentQr>(
-        find.ancestor(of: qr, matching: find.byType(DoorPaymentQr)),
+      .widget<DoorPaymentPayeeSection>(
+        find.ancestor(of: qr, matching: find.byType(DoorPaymentPayeeSection)),
       )
       .amountMinor
       .toString();

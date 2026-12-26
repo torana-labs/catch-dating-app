@@ -1,5 +1,5 @@
 import 'package:catch_forms/domain/forms/host_event_offer.dart';
-import 'package:catch_host_app/forms/offer_payment_request.dart';
+import 'package:catch_host_app/forms/offer_request_section.dart';
 import 'package:catch_host_app/forms/offer_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -502,7 +502,7 @@ class _HostOfferSelected extends StatelessWidget {
             ],
           ),
         if (selected.paymentRequest case final request?)
-          HostOfferRequest(
+          HostOfferRequestSection(
             name: name,
             view: request,
             busy: busy,

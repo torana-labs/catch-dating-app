@@ -9,8 +9,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 /// What a guest scans or types to pay [payee]: a QR for the amount where the
 /// method has one, and the address itself. It shows how to pay and never
 /// that anyone paid, so staff still check the guest's app.
-class DoorPaymentQr extends StatelessWidget {
-  const DoorPaymentQr({
+class DoorPaymentPayeeSection extends StatelessWidget {
+  const DoorPaymentPayeeSection({
     super.key,
     required this.payee,
     required this.currency,

@@ -7,8 +7,8 @@ import 'package:flutter/widgets.dart';
 /// Asking a guest to pay for their offer, sent by the platform: the exact
 /// words first, then the button, then where it went. An offer is asked for
 /// once in each place, so the button goes once it is sent.
-class HostOfferRequest extends StatelessWidget {
-  const HostOfferRequest({
+class HostOfferRequestSection extends StatelessWidget {
+  const HostOfferRequestSection({
     super.key,
     required this.name,
     required this.view,

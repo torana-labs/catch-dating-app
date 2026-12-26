@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:meta/meta.dart';
 
 /// One reviewed offer, by its ids and the version the host saw.
 typedef HostOfferVersion = ({
