@@ -94,8 +94,8 @@ export async function upsertProgramFunctionHandler(
       if (data.functionId && !doc) {
         throw new HttpsError("not-found", "Function not found.");
       }
-      // Keep what this form doesn't edit: dress code, instructions, door
-      // settings, counts and the mapped place.
+      // Keep what the form doesn't send, and what it never edits: the
+      // invitation mode and the counts.
       const document: ProgramFunctionDocument = {
         ...doc,
         programId: data.programId,
@@ -107,6 +107,13 @@ export async function upsertProgramFunctionHandler(
         venueName: data.venueName,
         venueNotes: data.venueNotes === undefined ?
           doc?.venueNotes ?? null : data.venueNotes,
+        venueLocation: data.venueLocation === undefined ?
+          doc?.venueLocation ?? null : data.venueLocation,
+        dressCode: data.dressCode === undefined ?
+          doc?.dressCode ?? null : data.dressCode,
+        instructions: data.instructions === undefined ?
+          doc?.instructions ?? null : data.instructions,
+        checkInEnabled: data.checkInEnabled ?? doc?.checkInEnabled ?? true,
         status: data.status ?? doc?.status ?? "scheduled",
         createdAt: doc?.createdAt ?? now,
         updatedAt: now,

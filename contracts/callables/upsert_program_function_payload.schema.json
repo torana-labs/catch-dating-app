@@ -55,6 +55,37 @@
       ],
       "maxLength": 500
     },
+    "venueLocation": {
+      "anyOf": [
+        {
+          "$ref": "../shared/event_common.schema.json#/definitions/eventMeetingLocation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The venue's map pin. Absent keeps the stored pin; null removes it."
+    },
+    "dressCode": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 140,
+      "description": "Shown to guests. Absent keeps the stored text; null clears it."
+    },
+    "instructions": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000,
+      "description": "Shown to guests. Absent keeps the stored text; null clears it."
+    },
+    "checkInEnabled": {
+      "type": "boolean",
+      "description": "Whether staff check guests in at the door. Absent keeps the stored choice, which is on for a new function."
+    },
     "status": {
       "type": "string",
       "enum": [

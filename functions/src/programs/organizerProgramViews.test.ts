@@ -13,6 +13,7 @@ const fn = (overrides: Record<string, unknown> = {}) => ({
   programId: "program-1", organizerId: "org-1", name: "Sangeet",
   startsAt: at(1_800_100_000_000), endsAt: at(1_800_110_000_000),
   venueName: "The Lawns", status: "scheduled", checkInEnabled: true,
+  venueLocation: {name: "The Lawns", latitude: 24.5, longitude: 73.7},
   venueNotes: "gate code 4411", dressCode: "Pastels", instructions: null,
   expectedCount: 120, checkedInCount: 3, revision: 4, ...overrides});
 
@@ -41,6 +42,10 @@ test("the setup view is the callable's programme with no secrets", async () => {
   assert.equal((view.hotels as unknown[]).length >= 1, true);
   assert.deepEqual(view.branding, {color: "rani", coverImagePath: null,
     creditLine: "Planned by A"});
+  assert.deepEqual(functions[0].venueLocation,
+    {name: "The Lawns", latitude: 24.5, longitude: 73.7});
+  // Only a function's own venue pin carries a place on the map.
+  delete functions[0].venueLocation;
   const text = JSON.stringify(view);
   for (const secret of ["conn-secret", "gate code 4411", "Not ours",
     "latitude"]) {

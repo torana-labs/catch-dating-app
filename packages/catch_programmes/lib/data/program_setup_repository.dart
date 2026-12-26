@@ -196,6 +196,7 @@ class ProgramSetupRepository {
     },
   );
 
+  /// Without [details] the stored ones stay as they are.
   Future<ProgramMutationResult> upsertFunction({
     required String programId,
     required String name,
@@ -206,19 +207,24 @@ class ProgramSetupRepository {
     int? expectedRevision,
     String? venueNotes,
     String? status,
+    ProgramFunctionDetails? details,
   }) => _call(
     name: 'upsertProgramFunction',
-    payload: UpsertProgramFunctionCallableRequest(
-      programId: programId,
-      functionId: functionId,
-      expectedRevision: expectedRevision,
-      name: name,
-      startsAtMillis: startsAt.millisecondsSinceEpoch,
-      endsAtMillis: endsAt.millisecondsSinceEpoch,
-      venueName: venueName,
-      venueNotes: venueNotes,
-      status: status,
-    ).toJson(),
+    payload: {
+      ...UpsertProgramFunctionCallableRequest(
+        programId: programId,
+        functionId: functionId,
+        expectedRevision: expectedRevision,
+        name: name,
+        startsAtMillis: startsAt.millisecondsSinceEpoch,
+        endsAtMillis: endsAt.millisecondsSinceEpoch,
+        venueName: venueName,
+        venueNotes: venueNotes,
+        status: status,
+      ).toJson(),
+      // Kept as nulls, which clear what was stored.
+      ...?details?.toMap(),
+    },
     action: 'save the function',
     parse: ProgramMutationResult.fromCallableData,
   );

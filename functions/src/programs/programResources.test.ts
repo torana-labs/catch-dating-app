@@ -175,6 +175,41 @@ test("saving a function keeps the details its form doesn't edit", async () => {
   }
 });
 
+test("a function's form saves its details, and nulls clear them", async () => {
+  const db = new FakeFirestore(resourceSeed());
+  const pin = {name: "Lakeside Lawn", address: "12 Lake Road",
+    latitude: 24.5, longitude: 73.7};
+  const save = (details: Record<string, unknown>, expectedRevision: unknown) =>
+    upsertProgramFunctionHandler(request({programId: "program-1",
+      ...scopes[2].input, ...details, expectedRevision}, "manager-1"),
+    deps(db));
+  const first = await save({venueLocation: pin, dressCode: "Festive",
+    instructions: "Use gate 2.", checkInEnabled: false},
+  1);
+  const saved = db.getDoc("programFunctions/function-1")!;
+  assert.deepEqual(saved.venueLocation, pin);
+  assert.equal(saved.dressCode, "Festive");
+  assert.equal(saved.instructions, "Use gate 2.");
+  assert.equal(saved.checkInEnabled, false);
+  await save({venueLocation: null, dressCode: null, instructions: null,
+    checkInEnabled: true}, first.revision);
+  const cleared = db.getDoc("programFunctions/function-1")!;
+  assert.equal(cleared.venueLocation, null);
+  assert.equal(cleared.dressCode, null);
+  assert.equal(cleared.instructions, null);
+  assert.equal(cleared.checkInEnabled, true);
+});
+
+test("a new function checks guests in at the door", async () => {
+  const db = new FakeFirestore(resourceSeed());
+  const input: Record<string, unknown> = {...scopes[2].input};
+  delete input.functionId;
+  const {entityId} = await upsertProgramFunctionHandler(request(
+    {programId: "program-1", ...input}, "manager-1"), deps(db));
+  assert.equal(
+    db.getDoc(`programFunctions/${entityId}`)!.checkInEnabled, true);
+});
+
 test("a function id the server didn't make is refused", async () => {
   const db = new FakeFirestore(resourceSeed());
   await assert.rejects(upsertProgramFunctionHandler(request({

@@ -189,6 +189,17 @@
       "minLength": 1,
       "maxLength": 180
      },
+     "venueLocation": {
+      "anyOf": [
+       {
+        "$ref": "../shared/event_common.schema.json#/definitions/eventMeetingLocation"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The venue's map pin, when the planner set one."
+     },
      "status": {
       "type": "string",
       "enum": [

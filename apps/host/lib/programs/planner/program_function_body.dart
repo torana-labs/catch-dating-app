@@ -56,7 +56,10 @@ class HostProgramFunctionBody extends StatelessWidget {
         ? HostProgramInvitation.handPicked
         : HostProgramInvitation.everyone;
     final dressCode = function.dressCode;
-    final instructions = function.instructions;
+    final where = [
+      ?function.venuePin?.address,
+      if (function.instructions case final note? when note.isNotEmpty) note,
+    ].join('\n');
     return CatchPageBody.screen(
       children: [
         _HostProgramFunctionSpotlight(
@@ -171,9 +174,7 @@ class HostProgramFunctionBody extends StatelessWidget {
           children: [
             CatchIndexRow(
               title: function.venueName,
-              subtitle: instructions == null || instructions.isEmpty
-                  ? null
-                  : instructions,
+              subtitle: where.isEmpty ? null : where,
               icon: CatchIcons.location,
               onTap: null,
               end: const CatchRowEnd.none(),

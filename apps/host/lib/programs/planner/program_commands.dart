@@ -1,8 +1,12 @@
 import 'dart:async';
 
+import 'package:catch_host_app/events/location_picker_screen.dart'
+    show LocationPickerResult, LocationPickerScreen;
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_function_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_starter_schedule_sheet.dart';
 import 'package:catch_host_app/programs/program_workspace_controller.dart';
+import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
@@ -10,8 +14,8 @@ import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Runs one planner command, refreshes the program on success and shows
 /// the error as a notice on failure. Returns whether it succeeded.
@@ -109,8 +113,12 @@ Future<void> editHostProgramFunction(
 }) async {
   final draft = await showCatchBottomSheet<HostProgramFunctionDraft>(
     context: context,
-    builder: (_) =>
-        HostProgramFunctionSheet(program: program, function: function),
+    builder: (sheetContext) => HostProgramFunctionSheet(
+      program: program,
+      function: function,
+      onPickVenue: ({current, label}) =>
+          _pickVenue(sheetContext, current: current, label: label),
+    ),
   );
   if (draft == null || !context.mounted) return;
   unawaited(
@@ -127,7 +135,85 @@ Future<void> editHostProgramFunction(
         venueName: draft.venue,
         startsAt: draft.startsAt,
         endsAt: draft.endsAt,
+        details: draft.details,
       ),
     ),
   );
+}
+
+/// The map picker over the function sheet, as a venue pin.
+Future<ProgramVenuePin?> _pickVenue(
+  BuildContext context, {
+  ProgramVenuePin? current,
+  String? label,
+}) async {
+  final result = await Navigator.of(context).push<LocationPickerResult>(
+    MaterialPageRoute(
+      builder: (_) => LocationPickerScreen(
+        initialLocation: current == null
+            ? null
+            : LocationCoordinate(current.latitude, current.longitude),
+        initialLabel: label,
+      ),
+      fullscreenDialog: true,
+    ),
+  );
+  final name = (result?.displayName ?? label ?? '').trim();
+  if (result == null || name.isEmpty) return null;
+  return ProgramVenuePin(
+    name: name,
+    address: result.address,
+    placeId: result.placeId,
+    latitude: result.coordinate.latitude,
+    longitude: result.coordinate.longitude,
+  );
+}
+
+/// Opens the starter schedule and adds the functions it returns, one at a
+/// time. Returns whether any were added. When some could not be saved, the
+/// saved ones stay and the notice says how many.
+Future<bool> addHostProgramStarterSchedule(
+  BuildContext context, {
+  required OrganizerProgramSettings program,
+}) async {
+  final drafts = await showCatchBottomSheet<List<HostProgramFunctionDraft>>(
+    context: context,
+    builder: (_) => HostProgramStarterScheduleSheet(program: program),
+  );
+  if (drafts == null || drafts.isEmpty || !context.mounted) return false;
+  final container = ProviderScope.containerOf(context, listen: false);
+  var added = 0;
+  final ok = await runHostProgramCommand(
+    context,
+    programId: program.programId,
+    reason: 'add a programme starter schedule',
+    done: context.l10n.hostProgramStarterAdded(count: drafts.length),
+    run: (controller) async {
+      for (final draft in drafts) {
+        await controller.upsertFunction(
+          programId: program.programId,
+          name: draft.name,
+          venueName: draft.venue,
+          startsAt: draft.startsAt,
+          endsAt: draft.endsAt,
+          details: draft.details,
+        );
+        added++;
+      }
+      return null;
+    },
+  );
+  if (!ok && added > 0) {
+    refreshHostProgramIn(container, program.programId);
+    if (context.mounted) {
+      showCatchNotice(
+        context,
+        context.l10n.hostProgramStarterPartial(
+          count: added,
+          total: drafts.length,
+        ),
+      );
+    }
+  }
+  return added > 0;
 }

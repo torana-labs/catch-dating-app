@@ -24,6 +24,7 @@ class ProgramWorkspaceController extends _$ProgramWorkspaceController {
     int? expectedRevision,
     String? venueNotes,
     String? status,
+    ProgramFunctionDetails? details,
   }) => _repository.upsertFunction(
     programId: programId,
     name: name,
@@ -34,6 +35,7 @@ class ProgramWorkspaceController extends _$ProgramWorkspaceController {
     expectedRevision: expectedRevision,
     venueNotes: venueNotes,
     status: status,
+    details: details,
   );
 
   Future<ProgramMutationResult> upsertPickupPoint({
