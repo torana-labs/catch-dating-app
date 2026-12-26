@@ -230,11 +230,15 @@ const affectedIndexCheckoutClosure = [
 const fastGateCheckoutClosure = [
   "/.github/actions/load-toolchain/action.yml",
   "/tool/ci/toolchain.env",
-  "/tool/lib/repo_paths.mjs",
+  "/tool/architecture/context_map.json",
+  "/tool/lib/",
   "/tool/test/check_flutter_test_size.mjs",
   "/tool/test/flutter_test_size_baseline.json",
   "/test/",
   "/integration_test/",
+  "/apps/*/test/",
+  "/apps/*/integration_test/",
+  "/packages/*/test/",
 ];
 
 /** One top-level job of a workflow, up to the next job. */
@@ -546,8 +550,8 @@ test("pull requests run the app-shell journeys the queue-only visual lane also r
 test("Catch UI package source and test changes select the owning Flutter lane", () => {
   for (const changedPath of [
     "packages/catch_ui/lib/src/foundations/catch_theme.dart",
-    "packages/catch_ui/test/foundations_test.dart",
-    "packages/catch_ui/test/field_section_contract_test.dart",
+    "packages/catch_ui/test/foundations/foundations_test.dart",
+    "packages/catch_ui/test/primitives/field_section_contract_test.dart",
     "packages/catch_ui/test/forms/new_contract_test.dart",
   ]) {
     for (const mode of ["pr", "merge_group", "nightly"]) {

@@ -228,7 +228,7 @@ Every migrated read owner passes the six tests in
 outliving `retain`; a new session never observing the previous session's
 value; a write tag refetching only the matching keys. Apply it with a
 `CacheHarnessSubject` that routes the read owner's backend to the harness's
-counting fake, as `test/platform/cache/cache_lifetime_test.dart` does.
+counting fake, as `packages/catch_account/test/data/cache_lifetime_test.dart` does.
 
 ## Enforcement
 
@@ -306,4 +306,4 @@ with no list.
 | Still working, unknown write outcome | `packages/platform/lib/riverpod_ui/pending_write_observer.dart`, `packages/platform/lib/errors/write_outcome.dart` |
 | Listener first-value deadline | `packages/platform/lib/firebase/listener_first_value.dart` |
 | Time to content | `packages/platform/lib/cache/screen_time_to_content.dart` |
-| Tests and harness | `test/platform/cache/` |
+| Tests and harness | `packages/platform/test/cache/` |

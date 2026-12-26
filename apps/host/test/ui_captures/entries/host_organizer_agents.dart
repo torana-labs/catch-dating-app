@@ -13,7 +13,7 @@ import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrid
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../hosts/organizer/organizer_captures.dart';
+import '../../support/organizer/organizer_captures.dart';
 import '../shared/host_routed_shell_capture.dart';
 
 final _now = DateTime(2026, 12, 22, 16);

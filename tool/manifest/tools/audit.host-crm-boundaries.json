@@ -14,8 +14,7 @@
   "impactPaths": [
     "tool/architecture/check_host_crm_boundaries.test.mjs",
     "functions/src/**",
-    "apps/host/lib/presentation/**",
-    "apps/host/lib/routing/host_router.dart",
+    "apps/host/lib/**",
     "packages/l10n/lib/app_en.arb",
     "packages/platform/lib/routing/route_contract.dart",
     "contracts/firestore/organizer_manual_send_tasks.schema.json"

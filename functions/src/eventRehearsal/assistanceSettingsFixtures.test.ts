@@ -66,7 +66,8 @@ test("native settings fixtures bind scope, inheritance and receipts", () => {
   sample("operator", role(h));
   h.session.status = "complete";
   sample("complete");
-  const path = "../test/event_rehearsal/fixtures/settings_reviews.json";
+  // eslint-disable-next-line max-len
+  const path = "../packages/catch_test_support/lib/event_rehearsal/fixtures/settings_reviews.json";
   if (process.env.UPDATE_REHEARSAL_SETTINGS_FIXTURE === "1") {
     writeFileSync(path, JSON.stringify(samples, null, 2) + "\n");
   }

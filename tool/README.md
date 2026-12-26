@@ -330,9 +330,8 @@ aggregate percentage threshold and calls out that uninstrumented files do not
 appear in LCOV.
 
 `tool/test/check_flutter_test_size.mjs` keeps new and split Flutter test specs
-at or below 1,200 lines. The exact reviewed legacy debt lives in
-`tool/test/flutter_test_size_baseline.json`; growth and stale reductions both
-fail so every improvement is ratcheted. Git owns the current test filenames;
+at or below 1,200 lines. A longer one says why in a `// size-exemption:`
+comment near its top, and none may pass 2,500. Git owns the current test filenames;
 focused test runners and coverage output derive their input from source when
 needed instead of maintaining a tracked cross-surface inventory.
 The CI shard and coverage selectors fail when they resolve zero test files;
@@ -985,7 +984,7 @@ text-fit check cover the whole page; the report marks where the first screen
 ends. The Node side scores each measurement against
 `tool/ui_capture/audit/audit_rules.json`, which the design rulebook owns and
 `audit_rules.schema.json` validates: no threshold lives in code. The `repeat`
-check (`lib/repeat.mjs`) reports a name, date or place shown more than once on
+check (`tool/ui_capture/audit/lib/repeat.mjs`) reports a name, date or place shown more than once on
 a guest app screen; it leaves out the app's own wording by reading `app_en.arb`. Output
 goes to the ignored `build/ui_audit/<app>/<run-id>/`: per screen and width the
 measurement JSON, the fit findings and a PNG, plus `report.json` and an

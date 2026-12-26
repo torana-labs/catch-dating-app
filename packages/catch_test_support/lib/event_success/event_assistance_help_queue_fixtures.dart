@@ -9,7 +9,7 @@ import 'package:catch_test_support/repo_file.dart';
 Map<String, Object?> helpQueueFixture(String key) => Map<String, Object?>.from(
   (jsonDecode(
             repoFile(
-              'test/event_success/fixtures/help_queue.json',
+              'packages/catch_test_support/lib/event_success/fixtures/help_queue.json',
             ).readAsStringSync(),
           )
           as Map)[key]

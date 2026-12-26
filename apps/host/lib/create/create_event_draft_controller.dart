@@ -2,7 +2,7 @@ import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_events/data/event_draft_repository.dart';
 import 'package:catch_events/data/private_event_setup_repository.dart';
 import 'package:catch_events/domain/event_draft.dart';
-import 'package:catch_host_app/events/presentation/host_events_timeline_controller.dart';
+import 'package:catch_host_app/events/host_events_timeline_controller.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'create_event_draft_controller.g.dart';

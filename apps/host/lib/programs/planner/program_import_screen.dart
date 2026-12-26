@@ -6,7 +6,7 @@ import 'package:catch_audience/domain/host_roster_import.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_import_body.dart';
 import 'package:catch_host_app/programs/planner/program_import_detach_controller.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_workspace_controller.dart';
+import 'package:catch_host_app/programs/program_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';

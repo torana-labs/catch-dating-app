@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_operations_controller.dart';
+import 'package:catch_host_app/programs/program_operations_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_dispatch_body.dart';
 import 'package:catch_host_app/programs/staff/staff_dispatch_state.dart';
 import 'package:catch_host_app/programs/staff/staff_operations.dart';

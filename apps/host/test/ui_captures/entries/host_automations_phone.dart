@@ -4,7 +4,7 @@
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 
-import '../../support/hosts/people/people_captures.dart';
+import '../../support/people/people_captures.dart';
 
 final hostAutomationsPhoneCapture = ScreenCaptureEntry(
   id: 'host_automations_phone',

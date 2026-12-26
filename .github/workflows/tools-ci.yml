@@ -285,11 +285,15 @@ jobs:
           sparse-checkout: |
             /.github/actions/load-toolchain/action.yml
             /tool/ci/toolchain.env
-            /tool/lib/repo_paths.mjs
+            /tool/architecture/context_map.json
+            /tool/lib/
             /tool/test/check_flutter_test_size.mjs
             /tool/test/flutter_test_size_baseline.json
             /test/
             /integration_test/
+            /apps/*/test/
+            /apps/*/integration_test/
+            /packages/*/test/
           persist-credentials: false
 
       - id: toolchain

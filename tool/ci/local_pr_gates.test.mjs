@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
-import {JOBS, affectedPlan, dartPlan, jobPlan, kitPlan, parseArgs, picturesPlan, runPlan} from "./local_pr_gates.mjs";
+import {JOBS, affectedPlan, dartPlan, jobPlan, kitPlan, parseArgs, PICTURE_SUITES, picturesPlan, runPlan} from "./local_pr_gates.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const realPlan = (id) => jobPlan(fs.readFileSync(path.join(repoRoot, JOBS[id].workflow), "utf8"), JOBS[id].name);
@@ -106,14 +106,23 @@ test("the dart job analyzes every package the way CI does, when Dart changed", (
   assert.throws(() => dartPlan(text), /no longer runs/u);
 });
 
-test("the pictures job compares the gallery the way the macOS goldens job does", () => {
-  const [step, ...rest] = picturesPlan(fs.readFileSync(path.join(repoRoot, JOBS.pictures.workflow), "utf8"));
-  assert.deepEqual(rest, []);
-  assert.match(step.command, /git diff --quiet origin\/main -- .*packages\/catch_ui\/lib/u, "runs only for a kit or gallery change");
-  assert.match(step.command, /build_runner build && flutter test --concurrency=1 test\/primitive_goldens_test\.dart/u);
-  assert.doesNotMatch(step.command, /update-goldens/u, "never refreshes a picture by itself");
-  const text = "jobs:\n  one:\n    name: macOS goldens & Widgetbook determinism\n    steps:\n      - run: echo nothing\n";
-  assert.throws(() => picturesPlan(text), /no longer runs/u);
+test("the pictures job compares every picture suite the macOS goldens job runs", () => {
+  const text = fs.readFileSync(path.join(repoRoot, JOBS.pictures.workflow), "utf8");
+  const steps = picturesPlan(text);
+  for (const step of steps) {
+    assert.match(step.command, /git diff --quiet origin\/main -- '/u, "runs only when what it draws changed");
+    assert.doesNotMatch(step.command, /update-goldens/u, "never refreshes a picture by itself");
+  }
+  assert.match(steps.at(-1).command, /build_runner build && flutter test --concurrency=1 test\/primitive_goldens_test\.dart/u);
+  // A golden suite added to CI has to be added here too, or main finds it first.
+  const inCi = [...text.matchAll(/flutter test --concurrency=1 [^\s)]+/gu)].map(([command]) => command)
+    .filter((command) => !/ test$/u.test(command));
+  assert.deepEqual([...new Set(inCi)].sort(), [...new Set(PICTURE_SUITES.map(({test}) => test))].sort());
+  // Every folder that keeps pictures belongs to one of them.
+  const kept = fs.globSync(["test/goldens", "{apps,packages}/*/test/goldens"], {cwd: repoRoot}).sort();
+  assert.deepEqual(kept, ["apps/consumer/test/goldens", "packages/catch_ui/test/goldens", "test/goldens"]);
+  const gone = "jobs:\n  one:\n    name: macOS goldens & Widgetbook determinism\n    steps:\n      - run: echo nothing\n";
+  assert.throws(() => picturesPlan(gone), /no longer runs/u);
 });
 
 test("a changed component runs every check of its record, while CI still runs the web one", () => {

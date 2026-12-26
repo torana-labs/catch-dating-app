@@ -9,7 +9,7 @@ import 'package:catch_bookings/data/host_requests_repository.dart';
 import 'package:catch_bookings/domain/host_request.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_host_app/events/presentation/host_events_timeline_controller.dart';
+import 'package:catch_host_app/events/host_events_timeline_controller.dart';
 import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';

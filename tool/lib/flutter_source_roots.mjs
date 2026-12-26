@@ -22,13 +22,12 @@ export function appPackageSourceRoots(root) {
     .sort();
 }
 
-/** Each app package's test folders (test/, integration_test/) that exist on disk. */
-export function appPackageTestRoots(root) {
-  const apps = path.join(root, "apps");
-  if (!fs.existsSync(apps)) return [];
-  return fs.readdirSync(apps, {withFileTypes: true})
-    .filter((entry) => entry.isDirectory())
-    .flatMap((entry) => ["test", "integration_test"].map((folder) => `apps/${entry.name}/${folder}`))
+/** The test folders (test/, integration_test/) of every app and package that exist on disk. */
+export function nestedTestRoots(root) {
+  return ["apps", "packages"].filter((group) => fs.existsSync(path.join(root, group)))
+    .flatMap((group) => fs.readdirSync(path.join(root, group), {withFileTypes: true})
+      .filter((entry) => entry.isDirectory())
+      .flatMap((entry) => ["test", "integration_test"].map((folder) => `${group}/${entry.name}/${folder}`)))
     .filter((folder) => fs.existsSync(path.join(root, folder)))
     .sort();
 }

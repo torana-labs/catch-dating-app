@@ -49,7 +49,7 @@ export function isAppSharedWidgetSource(file) {
 }
 
 const newRootCompositionFile =
-  /^(?:apps\/[^/]+\/lib|lib\/pages|packages\/catch_pages\/lib)\/(?:.+\/widgets\/.+|(?:.+\/)?[^/]+_(?:screen|body|state))\.dart$/u;
+  /^(?:apps\/[^/]+\/lib|packages\/catch_pages\/lib)\/(?:.+\/widgets\/.+|(?:.+\/)?[^/]+_(?:screen|body|state))\.dart$/u;
 
 /**
  * Screens, bodies, states and screen-local `widgets/` under the D24 roots. They

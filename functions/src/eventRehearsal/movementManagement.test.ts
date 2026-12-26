@@ -220,7 +220,8 @@ test("native checkpoint management fixtures use actual execution evidence",
     await h.execute(report(await h.current(), h.actors.map((a) => a.actorId)),
       "report_0002");
     await sample("complete");
-    const path = "../test/event_rehearsal/fixtures/checkpoint_management.json";
+    // eslint-disable-next-line max-len
+    const path = "../packages/catch_test_support/lib/event_rehearsal/fixtures/checkpoint_management.json";
     if (process.env.UPDATE_REHEARSAL_MOVEMENT_FIXTURE === "1") {
       writeFileSync(path, JSON.stringify(samples, null, 2) + "\n");
     }

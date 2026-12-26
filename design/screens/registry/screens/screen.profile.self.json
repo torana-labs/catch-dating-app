@@ -446,7 +446,7 @@
       "source": "Profile view goldens cover light and dark profile surface variants; profile_self_light_dark records the full route paired light/dark baseline.",
       "tests": [
         "apps/consumer/test/goldens/profile_view_test.dart",
-        "apps/consumer/test/catches/profile_card_widget_test.dart"
+        "packages/catch_pages/test/profile/profile_surface/profile_card_widget_test.dart"
       ],
       "previewIds": [
         "ProfileScreen/Self route states"

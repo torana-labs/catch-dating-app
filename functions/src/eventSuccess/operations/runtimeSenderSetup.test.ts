@@ -173,7 +173,8 @@ test("native sender fixture comes from actual server calls", async () => {
   const applied = await store.set("host-1", input);
   const configured = await store.get("host-1", {context: h.context});
   const result = {initial, input, applied, configured};
-  const file = "../test/event_success/fixtures/runtime_senders.json";
+  // eslint-disable-next-line max-len
+  const file = "../packages/catch_test_support/lib/event_success/fixtures/runtime_senders.json";
   if (process.env.UPDATE_ASSISTANCE_FIXTURES === "1") {
     writeFileSync(file, JSON.stringify(result, null, 2) + "\n");
   }

@@ -319,7 +319,8 @@ test("native late joining setup fixture is an actual settings projection",
     const replayed = await h.store.set(manager, customInput);
     const samples = {initial, customInput, custom, disabled, replayed};
     const file = path.resolve(__dirname,
-      "../../../../test/event_success/fixtures/late_join_settings.json");
+      // eslint-disable-next-line max-len
+      "../../../../packages/catch_test_support/lib/event_success/fixtures/late_join_settings.json");
     if (process.env.UPDATE_LATE_JOIN_SETTINGS_FIXTURE === "1") {
       writeFileSync(file, JSON.stringify(samples, null, 2) + "\n");
     }

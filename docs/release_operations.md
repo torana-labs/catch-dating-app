@@ -588,7 +588,7 @@ Root and app-package Flutter unit/widget tests are selected by
 objects. Dart's parser follows imports, exports, conditional imports and parts
 in both snapshots, so deleted or moved dependencies remain covered. Every
 ancestor `flutter_test_config.dart` counts as an import of the tests beneath it.
-A test that reaches a file-reading file under `test/`, `tool/`, an app
+A test that reaches a file-reading file under `test/`, `tool/`, an app's or
 package's `test/` or `packages/catch_test_support/lib/` runs only when a
 changed path is one that file can read, if those reads are bounded
 (`tool/harness/lib/flutter_test_reads.dart`). A file reads files when it
@@ -648,21 +648,22 @@ binding any lane inputs or artifacts. Nightly and explicit full runs
 also execute every test. Native, package, golden, integration, analyzer and
 contract checks retain their separate owners.
 
-The selected tests include the app packages' own: every
-`apps/<app>/test/**_test.dart` outside `apps/<app>/test/goldens/`. An app's
-`lib/` and `test/` need import proof like the root package's, while its native
-folders, `integration_test/` and goldens stay probe-only. The plan records the
-package directory of each file. Each shard lists its files in groups, one per
-package, and runs each group's `flutter test` from that directory. Each group
-is its own run and pays a cold compile, so app-package tests fill the shards in
-order and root tests spread over the room left. A dart:io test file in an app
-package bounds its relative reads against that package's directory, and a test
+The selected tests include every app's and package's own
+(`apps/<app>/test`, `packages/<package>/test`) but the two suites the
+package-tests job runs, and never a `goldens/` or `integration/` folder. Their
+`lib/` and `test/` need import proof like the root package's, while an app's
+native folders, `integration_test/` and goldens stay probe-only. The plan
+records the package directory of each file. Each shard lists its files in
+groups, one per package, and runs each group's `flutter test` from that
+directory. Each group is its own run and pays a cold compile, counted as 15
+test files, so the planner places whole packages, largest first, and splits
+only one too large for a shard. A dart:io test file in an app or package
+bounds its relative reads against that package's directory, and a test
 that reaches a reader bounded for another package always runs. A test config
 counts only up to the test's package directory. Coverage includes
 `catch_host_app` and `catch_consumer_app`.
 `tool/test/flutter_coverage_report.mjs --package-lcov <directory>` rebases each
-group's LCOV to repository paths, so an app's `lib/` stays apart from the
-root's.
+group's LCOV to repository paths, so each package's `lib/` stays apart.
 
 One job, "Kernel, Catch UI & Widgetbook package tests", runs the Kernel and
 Catch UI package suites and then the Widgetbook dependency resolution, golden
@@ -848,10 +849,11 @@ runs only outside pull requests and queue groups (nightly and unverified main
 runs); a pull request does not wait a runner turn for it. Compare nightly
 reports for full-suite trends. A shard
 containing only repository probes can legitimately observe no product lines.
-The planner sizes the matrix to the selection: one shard per 110 selected
-files, rounded up, between one and four (`shardCount` in
-`tool/harness/lib/flutter_test_selection.dart`), so a small selection doesn't
-pay the setup and runner wait of four shards. The matrix contains at most four nonempty shards and the required aggregate
+The planner sizes the matrix to the selection: one shard per 125 files of
+work, where each package adds 15 for its compile, between one and five
+(`shardCount` in `tool/harness/lib/flutter_test_shards.dart`), so a small
+selection doesn't pay the setup and runner wait of five shards. The matrix
+contains at most five nonempty shards and the required aggregate
 rejects missing planner or test results, and a missing coverage result outside
 pull requests and queue groups.
 
@@ -1193,7 +1195,7 @@ to `Generated.xcconfig`, so a flavored `flutter run`, `build` or `test` with
 another target used to build and run the normal app without a word: the App
 Check probe first, and the Consumer's native-prod payment acceptance run
 (`-t integration_test/cat151_razorpay_acceptance_harness.dart`, whose
-`Profile-prod` build resolved `FLUTTER_TARGET` to `lib/main_prod.dart`).
+`Profile-prod` build resolved `FLUTTER_TARGET` to the app's `main_prod.dart`).
 `tool/flutter_with_env.sh` now writes the command's own target (the `-t` it
 passes, or a single device integration-test file) to
 `<app>/build/flutter_target_override.xcconfig` and exports it as

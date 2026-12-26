@@ -220,8 +220,8 @@ generator cannot emit patch helpers for arrays of embedded objects. Their
 `toJson()` output is validated against
 `contracts/patches/update_user_profile.schema.json` and
 `contracts/callables/update_organizer_payload.schema.json` by
-`test/core/update_user_profile_patch_test.dart` and
-`test/core/update_organizer_patch_test.dart`.
+`packages/catch_profiles/test/domain/update_user_profile_patch_test.dart` and
+`packages/catch_organizers/test/domain/update_organizer_patch_test.dart`.
 
 Use the typed constructors for known fields. The `raw(...)` constructors remain
 as temporary escape hatches for tests and genuinely dynamic migration/tooling

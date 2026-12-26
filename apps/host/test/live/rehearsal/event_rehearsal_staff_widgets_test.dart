@@ -152,7 +152,7 @@ class _Repository extends Fake implements EventRehearsalRepository {
     final data =
         jsonDecode(
               repoFile(
-                'test/event_rehearsal/fixtures/staff_reviews.json',
+                'packages/catch_test_support/lib/event_rehearsal/fixtures/staff_reviews.json',
               ).readAsStringSync(),
             )
             as Map;

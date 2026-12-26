@@ -19,7 +19,7 @@ Future<Map<String, Object?>> loadCheckpointPreviewFixtures() =>
 Future<Map<String, Object?>> _load() async =>
     (jsonDecode(
               await rootBundle.loadString(
-                '../test/event_success/fixtures/checkpoint_reviews.json',
+                '../packages/catch_test_support/lib/event_success/fixtures/checkpoint_reviews.json',
               ),
             )
             as Map)
@@ -121,7 +121,7 @@ Future<Map<String, Object?>> loadCheckpointRequestPreviewFixtures() =>
 Future<Map<String, Object?>> _loadRequests() async =>
     (jsonDecode(
               await rootBundle.loadString(
-                '../test/event_rehearsal/fixtures/checkpoint_management.json',
+                '../packages/catch_test_support/lib/event_rehearsal/fixtures/checkpoint_management.json',
               ),
             )
             as Map)

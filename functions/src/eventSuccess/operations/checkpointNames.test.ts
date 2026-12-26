@@ -99,7 +99,8 @@ test("native checkpoint fixture carries server-verified display names",
     const historyCorrected = await history();
     const samples = {initial, partial, corrected,
       historyInitial, historyPartial, historyCorrected};
-    const path = "../test/event_success/fixtures/checkpoint_reviews.json";
+    // eslint-disable-next-line max-len
+    const path = "../packages/catch_test_support/lib/event_success/fixtures/checkpoint_reviews.json";
     if (process.env.UPDATE_CHECKPOINT_UI_FIXTURE === "1") {
       writeFileSync(path, JSON.stringify(samples, null, 2) + "\n");
     }

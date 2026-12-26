@@ -107,7 +107,8 @@ test("native staff fixtures bind real Host, practice role, and group actions",
       {code: "resource-exhausted"});
     h.session.virtualNow = Timestamp.fromMillis(3601000);
     await sample("expired", role(h, sweep));
-    const path = "../test/event_rehearsal/fixtures/staff_reviews.json";
+    // eslint-disable-next-line max-len
+    const path = "../packages/catch_test_support/lib/event_rehearsal/fixtures/staff_reviews.json";
     if (process.env.UPDATE_REHEARSAL_STAFF_FIXTURE === "1") {
       writeFileSync(path, JSON.stringify(samples, null, 2) + "\n");
     }

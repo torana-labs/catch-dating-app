@@ -2,7 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {fromRepo} from "../lib/repo_paths.mjs";
+import {nestedTestRoots} from "../lib/flutter_source_roots.mjs";
+import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
 
 // A file over its limit must say why in a `// size-exemption: <reason>`
 // comment within its first lines, and no file may pass the hard ceiling.
@@ -80,7 +81,7 @@ function runCli(argv) {
 }
 
 function discoverFlutterTestSpecs() {
-  return ["test", "integration_test"]
+  return ["test", "integration_test", ...nestedTestRoots(repoRoot)]
     .flatMap((root) => walk(fromRepo(root)))
     .filter(
       (filePath) =>

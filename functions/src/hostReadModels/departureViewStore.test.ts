@@ -59,10 +59,12 @@ test("each roster's view is its history row; the Dart fixture is built " +
     assert.equal(doc.organizerId, h.scope.context.organizerId);
     assert.equal(doc.sourceCoverage, "complete");
   }
-  // test/event_success/fixtures/departure_history.json is the page the
+  // eslint-disable-next-line max-len
+  // packages/catch_test_support/lib/event_success/fixtures/departure_history.json is the page the
   // phone assembles from these rows (newest first) and the group's view.
   const fixture = JSON.parse(readFileSync(
-    "../test/event_success/fixtures/departure_history.json", "utf8"));
+    // eslint-disable-next-line max-len
+    "../packages/catch_test_support/lib/event_success/fixtures/departure_history.json", "utf8"));
   assert.deepEqual(views.map((doc) => doc.view), fixture.rosters);
   assert.equal(views[0].progressRevision, fixture.progressRevision);
   assert.deepEqual((h.views().get(first)!.view as {checkpoint: unknown})

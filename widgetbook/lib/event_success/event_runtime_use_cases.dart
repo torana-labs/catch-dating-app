@@ -49,14 +49,16 @@ Widget assistanceRuntimeLimits(BuildContext context) =>
     const _Preview(surface: _Surface.limits);
 
 Future<RuntimePreviewRepository>? _fixture;
-Future<RuntimePreviewRepository> loadRuntimePreviewFixture() =>
-    _fixture ??= rootBundle
-        .loadString('../test/event_success/fixtures/runtime_senders.json')
-        .then(
-          (raw) => RuntimePreviewRepository(
-            (jsonDecode(raw) as Map).cast<String, Object?>(),
-          ),
-        );
+Future<RuntimePreviewRepository>
+loadRuntimePreviewFixture() => _fixture ??= rootBundle
+    .loadString(
+      '../packages/catch_test_support/lib/event_success/fixtures/runtime_senders.json',
+    )
+    .then(
+      (raw) => RuntimePreviewRepository(
+        (jsonDecode(raw) as Map).cast<String, Object?>(),
+      ),
+    );
 
 enum _Surface { sheet, channels, limits }
 

@@ -6,7 +6,7 @@
   "surface": "local-writes-repo",
   "status": "active",
   "role": "generator",
-  "description": "Creates the files a new context package, screen, catch_ui component or web-ui component starts from, in the shape docs/app_architecture.md (App Roots) fixes. Prints what it cannot edit: workspace and dependency lines, the route and capture ids, the registry record and the web barrel lines. Refuses to overwrite.",
+  "description": "Creates the files a new screen, catch_ui component or web-ui component starts from, in the shape docs/app_architecture.md (App Roots) fixes. Prints what it cannot edit: dependency lines, the route and capture ids, the registry record and the web barrel lines. Refuses to overwrite.",
   "checks": [
     "node --check tool/scaffold.mjs",
     "node --test tool/scaffold.test.mjs"

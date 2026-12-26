@@ -50,14 +50,16 @@ Widget rehearsalRuntimeFields(BuildContext context) =>
 enum _Surface { entry, sheet, form, outcomes }
 
 Future<EventRehearsalBootstrap>? _loaded;
-Future<EventRehearsalBootstrap> loadRehearsalSettingsPreviewFixture() =>
-    _loaded ??= rootBundle
-        .loadString('../test/event_rehearsal/fixtures/settings_reviews.json')
-        .then(
-          (raw) => EventRehearsalBootstrap.fromCallableData(
-            (jsonDecode(raw) as Map)['configured'],
-          ),
-        );
+Future<EventRehearsalBootstrap>
+loadRehearsalSettingsPreviewFixture() => _loaded ??= rootBundle
+    .loadString(
+      '../packages/catch_test_support/lib/event_rehearsal/fixtures/settings_reviews.json',
+    )
+    .then(
+      (raw) => EventRehearsalBootstrap.fromCallableData(
+        (jsonDecode(raw) as Map)['configured'],
+      ),
+    );
 
 class _Preview extends StatefulWidget {
   const _Preview({required this.surface});

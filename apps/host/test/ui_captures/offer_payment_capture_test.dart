@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../hosts/event_controller_test_support.dart';
+import '../support/event_controller_test_support.dart';
 
 // Temporary visual-capture harness for the offer payment setup step.
 // Runs the real screen inside the capture pump and writes PNGs to

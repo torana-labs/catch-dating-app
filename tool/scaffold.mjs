@@ -13,14 +13,14 @@ import {exportsPath, runBarrel} from "./design/generate_catch_ui_barrel.mjs";
 import {componentFile as registryRecordFile, componentsDir, loadComponentRecords, loadComponentRegistry} from "./design/lib/component_registry.mjs";
 
 const usage = `Usage:
-  node tool/scaffold.mjs context --name <ctx> [--dry-run]
   node tool/scaffold.mjs screen --app <host|consumer> --name <name> [--destination <folder>[/<folder>...]] [--dry-run]
   node tool/scaffold.mjs screen --page <name> [--dry-run]
   node tool/scaffold.mjs component --name <Name> --tier <T1|T2|T3|T4> [--dry-run]
   node tool/scaffold.mjs web-component --name <Name> [--dry-run]
 
-Creates the files a new context package, screen, catch_ui component or web-ui
-component starts from, in the shape docs/app_architecture.md (App Roots) fixes.
+Creates the files a new screen, catch_ui component or web-ui component starts
+from, in the shape docs/app_architecture.md (App Roots) fixes. A new context
+package comes from tool/architecture/promote_context_package.mjs.
 A screen goes in apps/<app>/lib/<destination>/, where a destination may nest
 (people/audience), or in packages/catch_pages/lib/<page>/.
 --dry-run prints the files and their contents and writes nothing. Every command
@@ -74,47 +74,6 @@ function rootConstraint(source, key) {
   return match[1].trim();
 }
 
-function contextPlan(options) {
-  const name = requireSnake(requireOption(options, "name"), "name");
-  const lockfile = fs.readFileSync(fromRepo("pubspec.lock"), "utf8");
-  if (new RegExp(`^  ${name}:$`, "mu").test(lockfile)) {
-    throw new RefusalError(`pub name '${name}' is already taken: pubspec.lock holds a package of that name (blueprint D25).`);
-  }
-  const rootPubspec = fs.readFileSync(fromRepo("pubspec.yaml"), "utf8");
-  const values = {
-    name,
-    Name: pascal(name),
-    sdk: rootConstraint(rootPubspec, "sdk"),
-    flutterLints: rootConstraint(rootPubspec, "flutter_lints"),
-    imports: dartImports(["package:flutter_test/flutter_test.dart", `package:${name}/${name}.dart`]),
-  };
-  const root = `packages/contexts/${name}`;
-  const map = JSON.parse(fs.readFileSync(fromRepo("tool/architecture/context_map.json"), "utf8"));
-  const listed = map.contexts.some((context) => context.id === name);
-  return {
-    summary: `context package ${name}`,
-    files: [
-      [`${root}/pubspec.yaml`, template("context/pubspec.yaml", values)],
-      [`${root}/analysis_options.yaml`, template("context/analysis_options.yaml", values)],
-      [`${root}/lib/${name}.dart`, template("context/barrel.dart", values)],
-      [`${root}/lib/src/domain/README.md`, template("context/domain_README.md", values)],
-      [`${root}/lib/src/data/${name}_repository.dart`, template("context/repository.dart", values)],
-      [`${root}/lib/src/actions/README.md`, template("context/actions_README.md", values)],
-      [`${root}/lib/src/parts/README.md`, template("context/parts_README.md", values)],
-      [`${root}/test/fakes/fake_${name}_repository.dart`, template("context/fake_repository.dart", values)],
-      [`${root}/test/${name}_test.dart`, template("context/context_test.dart", values)],
-    ],
-    next: [
-      `pubspec.yaml, under workspace:\n  - ${root}`,
-      `pubspec.yaml, under dependencies, so legacy code keeps compiling:\n  ${name}:\n    path: ${root}`,
-      listed
-        ? `tool/architecture/context_map.json lists ${name}; keep the package's dependencies in that order.`
-        : `tool/architecture/context_map.json must list ${name}: {"id": "${name}", "owns": "..."}, and the table in docs/app_architecture.md (Bounded Context Contract) with it.`,
-      "flutter pub get",
-    ],
-  };
-}
-
 /** The dependency lines an app package still needs for the imports its screens make. */
 function missingAppDependencies(app) {
   const pubspec = fs.readFileSync(fromRepo(`apps/${app}/pubspec.yaml`), "utf8");
@@ -145,12 +104,11 @@ function screenPlan(options) {
     : name;
 
   // A page is source in the shared pages package (the context map's
-  // roots.pages), and its test stays in the root test/pages/ beside the
-  // others (#3094).
+  // roots.pages), with its test in the same folder of that package's test/.
   const packageDir = app === null ? pagesRoot(repoRoot).replace(/\/lib$/u, "") : `apps/${app}`;
   const packageName = /^name:\s*(\S+)/mu.exec(fs.readFileSync(fromRepo(`${packageDir}/pubspec.yaml`), "utf8"))[1];
   const folder = `${packageDir}/lib/${destination}`;
-  const testFolder = app === null ? `test/pages/${destination}` : `${packageDir}/test/${destination}`;
+  const testFolder = `${packageDir}/test/${destination}`;
   const libUri = (file) => `package:${packageName}/${destination}/${file}`;
 
   const Name = pascal(name);
@@ -325,7 +283,7 @@ function componentPlan(options) {
     files: [
       [componentFile, template("component/component.dart", values)],
       [useCaseFile, template("component/use_case.dart", values)],
-      [`test/core/${fileStem}_test.dart`, template("component/component_test.dart", values)],
+      [`packages/catch_ui/test/components/${fileStem}_test.dart`, template("component/component_test.dart", values)],
       // The registry is one file per record, so the new component is a new file.
       [registryRecordFile(id), `${JSON.stringify(record, null, 2)}\n`],
     ],
@@ -369,7 +327,6 @@ function webComponentPlan(options) {
 }
 
 const planners = {
-  context: contextPlan,
   screen: screenPlan,
   component: componentPlan,
   "web-component": webComponentPlan,

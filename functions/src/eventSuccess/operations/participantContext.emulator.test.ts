@@ -114,7 +114,8 @@ test("native identity fixtures use the actual bounded projection", async () => {
   const linked = await read();
   store.write("eventAttendees/second", attendee);
   const ambiguous = await read();
-  const path = "../test/event_success/fixtures/participant_context.json";
+  // eslint-disable-next-line max-len
+  const path = "../packages/catch_test_support/lib/event_success/fixtures/participant_context.json";
   const fixtures = {unlinked, linked, ambiguous};
   if (process.env.UPDATE_PARTICIPANT_CONTEXT_FIXTURES === "1") {
     writeFileSync(path, JSON.stringify(fixtures, null, 2) + "\n");

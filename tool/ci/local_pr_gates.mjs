@@ -23,11 +23,11 @@
 // cleanly and still not compile. "kit" runs the three checks that compare a
 // component's record with its Dart code, gallery page and web story, when one
 // of those changed: a change that sends "affected" to the full matrix would
-// leave them to CI. The last job, "pictures", compares
-// the Widgetbook gallery with its committed pictures when the kit or the
-// gallery changed: CI does that only after the merge, where it reports a change
-// nobody intended instead of stopping it. Lock files the pub gets rewrite
-// are put back afterwards: CI runs those steps too but never checks them.
+// leave them to CI. The last job, "pictures", compares the kit's, the design
+// sheet's, the apps' and the gallery's pictures with the committed ones when
+// what they draw changed: CI does that only after the merge. Lock files the pub
+// gets rewrite are put back afterwards: CI runs those steps too but never
+// checks them.
 import {spawnSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -143,26 +143,40 @@ export function kitPlan(workflowText) {
   }];
 }
 
-// What the gallery draws with. A change anywhere else reaches it only through
-// these, or shows in the apps' own goldens.
-const PICTURE_PATHS = ["packages/catch_tokens/lib", "packages/catch_ui/lib", "widgetbook/lib", "widgetbook/test"];
-const PICTURE_TEST = "flutter test --concurrency=1 test/primitive_goldens_test.dart";
+// Every picture suite of the macOS goldens job, with what its pictures draw.
+// The merge queue does not run that job, so a change it would catch otherwise
+// turns main red after the merge.
+const KIT_LIB = ["packages/catch_tokens/lib", "packages/catch_ui/lib"];
+const APP_LIB = ["packages/*/lib/*.dart", "apps/*/lib/*.dart"];
+export const PICTURE_SUITES = [
+  {name: "kit", paths: [...KIT_LIB, "packages/catch_ui/test"], folder: "packages/catch_ui",
+    test: "flutter test --concurrency=1 --tags=golden"},
+  {name: "design sheet", paths: [...APP_LIB, "test/goldens"], folder: ".", test: "flutter test --concurrency=1 test/goldens"},
+  {name: "app", paths: [...APP_LIB, "apps/*/test/goldens"], folder: "apps/*/", test: "flutter test --concurrency=1 test/goldens"},
+  {name: "gallery", paths: [...KIT_LIB, "widgetbook/lib", "widgetbook/test"], folder: "widgetbook",
+    before: "dart run build_runner build", test: "flutter test --concurrency=1 test/primitive_goldens_test.dart"},
+];
 
-/** The gallery comparison, as the macOS goldens job runs it, once that job still does. */
+/** Each picture comparison, as the macOS goldens job runs it, once that job still does. */
 export function picturesPlan(workflowText, jobName = JOBS.pictures.name) {
-  requireRuns(workflowText, jobName, ["dart run build_runner build", PICTURE_TEST]);
-  return [{
-    label: "Gallery pictures match (look at each change, then refresh with --update-goldens)",
+  requireRuns(workflowText, jobName, PICTURE_SUITES.flatMap(({before, test}) => [before, test].filter(Boolean)));
+  return PICTURE_SUITES.map(({name, paths, folder, before, test}) => ({
+    label: `The ${name} pictures match (look at each change, then refresh with --update-goldens)`,
     command: [
-      `if git diff --quiet origin/main -- ${PICTURE_PATHS.join(" ")}; then`,
-      "  echo 'The kit and the gallery did not change.'",
+      `if git diff --quiet origin/main -- ${paths.map((entry) => `'${entry}'`).join(" ")}; then`,
+      `  echo 'Nothing the ${name} pictures draw changed.'`,
       "elif [ \"$(uname)\" != Darwin ]; then",
       "  echo 'The pictures are drawn on macOS, so they cannot be compared here.'",
       "else",
-      `  (cd widgetbook && dart run build_runner build && ${PICTURE_TEST})`,
+      "  status=0",
+      `  for folder in ${folder}; do`,
+      `    [ -d "$folder/${test.endsWith("test/goldens") ? "test/goldens" : "test"}" ] || continue`,
+      `    (cd "$folder" && ${before ? `${before} && ` : ""}${test}) || status=$?`,
+      "  done",
+      "  exit $status",
       "fi",
     ].join("\n"),
-  }];
+  }));
 }
 
 // Actions the local checkout already covers, or that only report in CI.

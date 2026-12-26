@@ -7,6 +7,7 @@ current list; this document owns only the durable commands and testing policy.
 
 ```sh
 flutter test
+node tool/test/run_flutter_tests.mjs packages/platform/test packages/catch_events/test
 (cd apps/consumer && flutter test --concurrency=1)
 (cd apps/host && flutter test --concurrency=1)
 bash tool/test_app_shell_integration.sh
@@ -20,9 +21,11 @@ npm run web:typecheck
 node tool/run.mjs check --category meta
 ```
 
+A Dart test sits beside the code it tests: `apps/<app>/test/` and `packages/<package>/test/` mirror that package's `lib/` (without `src/`), so the test of `packages/catch_events/lib/data/event_repository.dart` is `packages/catch_events/test/data/event_repository_test.dart`. A test that uses several packages sits with the one that depends on the others. A test of a `catch_ui` component that needs Catch's theme, copy or the shared test helpers sits in `packages/platform/test/catch_ui/`. The root `test/` holds only checks of the whole repository, goldens and journeys. `node tool/architecture/move_tests.mjs --list` says where a test belongs. `tool/test/run_flutter_tests.mjs` runs repository paths, files or folders, each from its own package.
+
 For Admin work, run `npm run check:admin` before pushing. It runs CI's Admin lane locally, reading the steps from `.github/workflows/react-surface-validation.yml`, plus the Admin checks in the contracts and operations lanes: the build with its import boundaries and bundle budget, unused code, Storybook accessibility and the visual report, the callable validators and the action catalog. It takes about 8 minutes; `-- --pr` skips the Storybook build and visual report, and `-- --only <text>` runs one step.
 
-Before opening any PR, commit, then run `node tool/ci/local_pr_gates.mjs`. It runs three CI jobs that `verify_local.mjs --preflight` does not cover: "Semantic checks" and "Committed Flutter generated outputs are current", whose steps it reads from `.github/workflows/ci.yml` and `flutter-ci.yml`, and "Tool checks (affected)" from `tools-ci.yml`, run against `origin/main`. When Dart changed it also analyzes every Dart package, as "Flutter analysis and gates" does, because main can merge cleanly and still not compile. When a component changed it checks its record against the Dart code, the gallery page and the web story. When the kit or the gallery changed it compares every Widgetbook picture with its committed one (about two minutes, macOS only), because CI does that only after the merge. The affected checks plan from commits, so uncommitted work is not in them; when the planner picks full mode (a tool or harness change), CI runs the bucketed tool matrix instead and the command says so rather than running it. It takes several minutes; `--only semantic`, `--only generated`, `--only affected`, `--only dart`, `--only kit` or `--only pictures` runs one job, and `--list` prints the plan.
+Before opening any PR, commit, then run `node tool/ci/local_pr_gates.mjs`. It runs three CI jobs that `verify_local.mjs --preflight` does not cover: "Semantic checks" and "Committed Flutter generated outputs are current", whose steps it reads from `.github/workflows/ci.yml` and `flutter-ci.yml`, and "Tool checks (affected)" from `tools-ci.yml`, run against `origin/main`. When Dart changed it also analyzes every Dart package, as "Flutter analysis and gates" does, because main can merge cleanly and still not compile. When a component changed it checks its record against the Dart code, the gallery page and the web story. When what they draw changed it compares the kit's, the design sheet's, the apps' and the Widgetbook gallery's pictures with the committed ones (macOS only), because CI does that only after the merge. The affected checks plan from commits, so uncommitted work is not in them; when the planner picks full mode (a tool or harness change), CI runs the bucketed tool matrix instead and the command says so rather than running it. It takes several minutes; `--only semantic`, `--only generated`, `--only affected`, `--only dart`, `--only kit` or `--only pictures` runs one job, and `--list` prints the plan.
 
 Use focused tests while iterating, then run the owning surface's full gate before handoff. Never run multiple Flutter analyzer/test processes concurrently. Add regression coverage beside the owned surface and make recurring architectural rules enforceable through the tool manifest.
 
@@ -37,7 +40,7 @@ guide that owns its area, not to this file.
 | The sweep that calls every callable Function as every kind of person | [docs/testing/function_sweep.md](docs/testing/function_sweep.md) |
 | The sweep that opens every Admin page, presses everything and fails every load | [docs/testing/screen_sweep.md](docs/testing/screen_sweep.md) |
 | The weekly run that plants small mistakes to find code no test really checks | [docs/testing/planted_faults.md](docs/testing/planted_faults.md) |
-| Flutter root test selection, including "Filesystem reads" and `// test-selection-reads:` | [docs/testing/flutter_selection.md](docs/testing/flutter_selection.md) |
+| Flutter test selection, including "Filesystem reads" and `// test-selection-reads:` | [docs/testing/flutter_selection.md](docs/testing/flutter_selection.md) |
 | Flutter package suites, iOS builds, goldens, native app-shell suites and Host journeys | [docs/testing/flutter_suites.md](docs/testing/flutter_suites.md) |
 | Coverage reports and the Flutter test-size ceiling | [docs/testing/coverage.md](docs/testing/coverage.md) |
 | Catch UI analyzer enforcement and the local CI gate list | [docs/testing/catch_ui.md](docs/testing/catch_ui.md) |

@@ -11,7 +11,7 @@ import 'package:catch_events/data/event_draft_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
-import 'package:catch_host_app/events/presentation/host_events_timeline_controller.dart';
+import 'package:catch_host_app/events/host_events_timeline_controller.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dart';
 import 'package:catch_host_app/routing/shell/host_shell_screen.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';

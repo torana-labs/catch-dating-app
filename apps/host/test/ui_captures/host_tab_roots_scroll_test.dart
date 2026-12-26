@@ -8,7 +8,7 @@ import 'package:catch_test_support/ui_captures/support/page_scroll_probe.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/hosts/people/people_captures.dart';
+import '../support/people/people_captures.dart';
 import 'host_capture_catalog.dart';
 import 'shared/host_routed_shell_capture.dart';
 

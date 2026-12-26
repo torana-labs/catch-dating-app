@@ -60,7 +60,7 @@ import 'package:catch_host_app/events/events_screen.dart'
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_host_app/events/location_picker_screen.dart';
-import 'package:catch_host_app/events/presentation/moments/organizer_moments_screen.dart';
+import 'package:catch_host_app/events/moments/organizer_moments_screen.dart';
 import 'package:catch_host_app/events/rehearsal_practice_screen.dart';
 import 'package:catch_host_app/events/rehearsal_practice_tools_screen.dart';
 import 'package:catch_host_app/forms/form_automations_screen.dart';
@@ -154,17 +154,17 @@ import 'package:flutter_test/flutter_test.dart'
     show Fake, WidgetTester, expect, find, findsOneWidget;
 import 'package:material_ui/material_ui.dart';
 
-import '../hosts/live/live_captures.dart';
-import '../hosts/onboarding/onboarding_captures.dart';
-import '../hosts/organizer/organizer_captures.dart';
-import '../support/hosts/events/events_fixtures.dart' as events_fixtures;
-import '../support/hosts/forms/forms_captures.dart';
-import '../support/hosts/live/formats_captures.dart';
-import '../support/hosts/organizer/organizer_fixtures.dart';
-import '../support/hosts/people/people_captures.dart';
-import '../support/hosts/people/people_fixtures.dart';
-import '../support/hosts/programs/planner_captures.dart';
-import '../support/hosts/programs/staff_captures.dart';
+import '../support/events/events_fixtures.dart' as events_fixtures;
+import '../support/forms/forms_captures.dart';
+import '../support/live/formats_captures.dart';
+import '../support/live/live_captures.dart';
+import '../support/onboarding/onboarding_captures.dart';
+import '../support/organizer/organizer_captures.dart';
+import '../support/organizer/organizer_fixtures.dart';
+import '../support/people/people_captures.dart';
+import '../support/people/people_fixtures.dart';
+import '../support/programs/planner_captures.dart';
+import '../support/programs/staff_captures.dart';
 import 'entries/host_application_detail.dart';
 import 'entries/host_automations_phone.dart';
 import 'entries/host_chat_pages.dart';

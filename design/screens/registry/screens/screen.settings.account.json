@@ -351,7 +351,7 @@
       ],
       "tests": [
         "apps/consumer/test/settings/settings_screen_test.dart",
-        "test/pages/account/settings_controller_test.dart",
+        "packages/catch_pages/test/account/settings_controller_test.dart",
         "apps/consumer/test/settings/settings_account_state_test.dart"
       ],
       "nextAction": "Keep whole-surface exclusivity intact while comparing the disabled-toggle pending affordance during visual polish.",
@@ -450,7 +450,7 @@
       ],
       "tests": [
         "apps/consumer/test/settings/settings_screen_test.dart",
-        "test/pages/account/settings_controller_test.dart"
+        "packages/catch_pages/test/account/settings_controller_test.dart"
       ],
       "nextAction": "Compare unblock pending/error affordances during visual polish without weakening whole-surface exclusivity.",
       "previewIds": [
@@ -468,7 +468,7 @@
       ],
       "tests": [
         "apps/consumer/test/settings/settings_screen_test.dart",
-        "test/pages/account/settings_controller_test.dart"
+        "packages/catch_pages/test/account/settings_controller_test.dart"
       ],
       "nextAction": "Add a dedicated confirm-dialog capture if destructive-dialog pixel parity becomes blocking.",
       "previewIds": [
@@ -487,7 +487,7 @@
       ],
       "tests": [
         "apps/consumer/test/settings/settings_screen_test.dart",
-        "test/pages/sign_in/auth_controller_test.dart"
+        "packages/catch_pages/test/sign_in/auth_controller_test.dart"
       ],
       "nextAction": "Compare sign-out pending/error affordances during visual polish without weakening whole-surface exclusivity.",
       "previewIds": [

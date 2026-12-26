@@ -29,7 +29,7 @@ jobs:
   checklist:
     name: Release checklist
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
 
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -100,6 +100,19 @@ jobs:
 
           for role in $roles; do
             (cd "apps/$role" && flutter test --concurrency=1 --exclude-tags=golden)
+          done
+
+      # Every Flutter package's own suite; the root run above reaches none of
+      # them. The lint plugin's rules run in their own check.
+      - name: Package tests
+        run: |
+          for tests in packages/*/test; do
+            package="${tests%/test}"
+            if [[ "$package" == packages/catch_ui_lints || ! -f "$package/pubspec.yaml" ]]; then
+              continue
+            fi
+            echo "==> $package"
+            (cd "$package" && flutter test --concurrency=1 --exclude-tags=golden)
           done
 
       - name: Firestore contract check

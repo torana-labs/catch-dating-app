@@ -131,7 +131,8 @@ test("native checkpoint visit fixtures retain original scoped outcomes",
     await sample("unresolved");
     h.leave(1); h.arrive(1); h.session.runtimeRevision++;
     await sample("newVisit");
-    const path = "../test/event_rehearsal/fixtures/checkpoint_visits.json";
+    // eslint-disable-next-line max-len
+    const path = "../packages/catch_test_support/lib/event_rehearsal/fixtures/checkpoint_visits.json";
     if (process.env.UPDATE_REHEARSAL_CHECKPOINT_VISIT_FIXTURE === "1") {
       writeFileSync(path, JSON.stringify(samples, null, 2) + "\n");
     }

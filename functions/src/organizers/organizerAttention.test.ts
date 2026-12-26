@@ -513,7 +513,8 @@ test("accepts only canonical Operations delivery review projections", () => {
 });
 
 // Coverage per kind is now computed by the client from the generated Dart
-// catalog (test/contexts/insights/host_attention_projection_test.dart).
+// catalog
+// (packages/catch_insights/test/domain/host_attention_projection_test.dart).
 test("applies the seven-day horizon and wakes when the event enters it",
   () => {
     const sources = emptySources();

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {isAppSharedWidgetSource} from "../design/lib/component_naming.mjs";
-import {appPackageTestRoots, screenSourceRoots} from "../lib/flutter_source_roots.mjs";
+import {nestedTestRoots, screenSourceRoots} from "../lib/flutter_source_roots.mjs";
 
 const TOOL_FILE = fileURLToPath(import.meta.url);
 const DEFAULT_ROOT = path.resolve(path.dirname(TOOL_FILE), "../..");
@@ -428,7 +428,7 @@ export function unreferencedFieldBindings({repoRoot = DEFAULT_ROOT} = {}) {
   const referenced = new Set();
   // Tests count as references too, wherever their package is.
   for (const directory of [...screenSourceRoots(repoRoot), "test", "integration_test",
-    ...appPackageTestRoots(repoRoot), "widgetbook"]) {
+    ...nestedTestRoots(repoRoot), "widgetbook"]) {
     for (const file of listDartFiles(path.join(repoRoot, directory))) {
       if (normalizePath(path.relative(repoRoot, file)) ===
         FIELD_CONSTRAINTS_OUTPUT) continue;

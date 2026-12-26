@@ -76,10 +76,10 @@ Typed handoffs:
 
 ## Focused tests
 
-- `apps/host/test/hosts/today/host_attention_item_test.dart`
-- `apps/host/test/hosts/today/host_today_controller_test.dart`
-- `apps/host/test/hosts/today/host_today_body_test.dart`
-- `apps/host/test/hosts/today/host_today_parts_test.dart`
+- `packages/catch_insights/test/domain/host_attention_item_test.dart`
+- `apps/host/test/today/host_today_controller_test.dart`
+- `apps/host/test/today/host_today_body_test.dart`
+- `packages/catch_insights/test/parts/host_today_parts_test.dart`
 
 ## Maintenance
 

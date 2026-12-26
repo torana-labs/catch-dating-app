@@ -463,7 +463,8 @@ test("native practice delivery fixture comes from message evidence",
       attemptId: h.message().record.attempts[0].attemptId,
       outcome: {kind: "delivered"}});
     sample("delivered");
-    const path = "../test/event_rehearsal/fixtures/delivery_queue.json";
+    // eslint-disable-next-line max-len
+    const path = "../packages/catch_test_support/lib/event_rehearsal/fixtures/delivery_queue.json";
     if (process.env.UPDATE_DELIVERY_QUEUE_FIXTURE === "1") {
       writeFileSync(path, JSON.stringify(samples, null, 2) + "\n");
     }

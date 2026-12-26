@@ -175,7 +175,7 @@ Static marketing-authored content lives under `src/content/`. The copy scanner
 has an empty migration baseline and blocks new authored strings outside this
 directory. `src/content/generated.ts` is the mechanically centralized legacy
 projection from the completed migration; new edits belong in page-owned files
-such as `host.ts`, `site.ts`, and `marketing.ts`, not new generated keys.
+such as `hostLanding.ts`, `site.ts`, and `marketing.ts`, not new generated keys.
 `src/content/meta.json` is validated against
 `src/content/meta.schema.json` through the shared browser-safe
 `src/content/metaContract.ts`; both the client metadata adapter and static
@@ -255,8 +255,7 @@ npm run test:storybook:a11y
 The checked-in starter stories live in `src/stories/MarketingRoutes.stories.tsx`
 and cover `/`, `/host/`, `/host/preview/`, and `/organizers/` with mocked
 app-capture assets where relevant. Host route section stories live in
-`src/stories/HostSections.stories.tsx`; organizer search section stories live in
-`src/stories/OrganizerSearchSections.stories.tsx`.
+`src/stories/HostSections.stories.tsx`.
 Storybook writes its static build to `storybook-static/`, which is ignored.
 
 ## Analytics Setup

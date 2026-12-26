@@ -37,13 +37,13 @@ test("owned renderers require exact source, library, owner, method and return ty
   }
   assert.equal(isOwnedCompositionRenderer({...entry, name: "status"}), false);
   for (const [file, name] of [
-    ["apps/host/lib/programs/programs/presentation/program_events_row.dart", "programEventsField"],
+    ["apps/host/lib/routing/host_router.dart", "hostFormScreenForUri"],
   ]) {
     const factory = {
-      file, library: file, owner: null, name, returnType: "CatchField",
+      file, library: file, owner: null, name, returnType: "Widget",
     };
     assert.equal(isOwnedCompositionRenderer(factory), true);
-    assert.equal(isOwnedCompositionRenderer({...factory, returnType: "Widget"}), false);
+    assert.equal(isOwnedCompositionRenderer({...factory, returnType: "CatchField"}), false);
   }
 });
 

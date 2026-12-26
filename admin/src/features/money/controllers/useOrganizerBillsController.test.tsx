@@ -19,7 +19,7 @@ const bills = sampleManageOrganizerBills({action: "list", month: "2026-10", orga
 function sharedMonths() {
   const here = path.dirname(fileURLToPath(import.meta.url));
   return JSON.parse(readFileSync(path.join(
-    here, "../../../../../test/contexts/payments/fixtures/organizer_kept_months.json",
+    here, "../../../../../packages/catch_payments/test/domain/fixtures/organizer_kept_months.json",
   ), "utf8")) as {months: {
     name: string;
     bill: Bill;

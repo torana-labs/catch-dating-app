@@ -191,7 +191,7 @@
       ],
       "tests": [
         "apps/consumer/test/chats/chat_inbox_screen_test.dart",
-        "test/core/catch_person_row_test.dart"
+        "packages/platform/test/catch_ui/components/catch_person_row_test.dart"
       ],
       "nextAction": "Compare row hierarchy and timestamp/unread treatment against exported design references.",
       "previewIds": [
@@ -204,7 +204,7 @@
       "status": "captured",
       "source": "ChatsListViewModel separates newMatches, while current ChatsListBody merges new and active rows into one list with row-level new treatment.",
       "tests": [
-        "test/core/catch_person_row_test.dart"
+        "packages/platform/test/catch_ui/components/catch_person_row_test.dart"
       ],
       "nextAction": "Closed. No ChatNewMatchesRail symbol exists in the codebase; new matches intentionally render inside the shared ChatConversationsList with CatchPersonRow fresh treatment until product designs a separate rail.",
       "previewIds": [
@@ -269,7 +269,7 @@
       "source": "collapseMatchesByOtherUser keeps one latest row per person and merges unread/event context.",
       "tests": [
         "apps/consumer/test/chats/chat_inbox_screen_test.dart",
-        "test/chats/match_repository_test.dart"
+        "packages/catch_connections/test/data/match_repository_test.dart"
       ],
       "nextAction": "Keep aggregation in the view model and add fixture coverage for duplicate matches if row grouping changes.",
       "previewIds": [
@@ -286,7 +286,7 @@
       "source": "CatchPersonRow shows row-level unread treatment and hides unread count for own latest message.",
       "tests": [
         "apps/consumer/test/chats/chat_inbox_screen_test.dart",
-        "test/core/catch_person_row_test.dart"
+        "packages/platform/test/catch_ui/components/catch_person_row_test.dart"
       ],
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [

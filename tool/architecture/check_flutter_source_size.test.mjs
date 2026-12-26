@@ -22,6 +22,13 @@ test("a new source at 801 lines fails in every owned source root unless it state
   }
 });
 
+test("tests answer to their own limit, tool/test/check_flutter_test_size.mjs, in every package", () => {
+  for (const file of ["packages/example/test/data/new_test.dart", "apps/host/test/today/today_test.dart", "test/architecture/new_test.dart"]) {
+    assert.equal(isHandwrittenSource(file), false, file);
+  }
+  assert.equal(isHandwrittenSource("packages/catch_test_support/lib/pump.dart"), true);
+});
+
 test("no source passes the ceiling, exemption or not", () => {
   assert.match(checkFlutterSourceSizes([row("lib/huge.dart", 2501, "reason")]).join("\n"),
     /2501 lines exceeds the 2500-line ceiling/u);

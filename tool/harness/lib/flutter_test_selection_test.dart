@@ -31,18 +31,28 @@ Map<String, Object> plan(
 );
 
 void main() {
-  test('shards follow the selection size, between one and four', () {
-    expect(shardCount(0), 0);
-    expect(shardCount(1), 1);
-    expect(shardCount(filesPerShard), 1);
-    expect(shardCount(filesPerShard + 1), 2);
-    expect(shardCount(3 * filesPerShard), 3);
-    expect(shardCount(3 * filesPerShard + 1), 4);
-    expect(shardCount(810), 4);
+  test('shards follow the work, between one and the most allowed', () {
+    List<String> tests(int count, [String package = '']) => [
+      for (var i = 0; i < count; i++) '${package}test/t${i}_test.dart',
+    ];
+    expect(shardCount([]), 0);
+    expect(shardCount(tests(1)), 1);
+    expect(shardCount(tests(110)), 1);
+    expect(shardCount(tests(111)), 2);
+    // Every package group adds a compile, so few files can need two shards.
+    expect(
+      shardCount([for (var i = 0; i < 9; i++) ...tests(1, 'packages/p$i/')]),
+      2,
+    );
+    expect(shardCount(tests(900)), maxShards);
   });
-  test('shard tests are the root and app-package unit and widget tests', () {
+  test('shard tests are the unit and widget tests of every package', () {
     expect(testPackage('test/a_test.dart'), '.');
     expect(testPackage('apps/host/test/today/today_test.dart'), 'apps/host');
+    expect(
+      testPackage('packages/platform/test/cache/a_test.dart'),
+      'packages/platform',
+    );
     expect(packageRelative('apps/host/test/a_test.dart'), 'test/a_test.dart');
     expect(packageRelative('test/a_test.dart'), 'test/a_test.dart');
     for (final other in [
@@ -53,49 +63,51 @@ void main() {
       'apps/host/integration_test/journey_test.dart',
       'apps/host/test/support/pump.dart',
       'packages/catch_ui/test/button_test.dart',
+      'packages/kernel/test/labelled_test.dart',
+      'packages/platform/test/goldens/home_test.dart',
       'widgetbook/test/inventory_test.dart',
     ]) {
       expect(testPackage(other), isNull, reason: other);
     }
   });
-  test('app tests fill shards in order and root tests take the room', () {
+  test('shards balance files and compiles, and run every file once', () {
     final files = [
-      for (var i = 0; i < 300; i++) 'test/t${'$i'.padLeft(3, '0')}_test.dart',
-      for (var i = 0; i < 30; i++)
-        'apps/host/test/h${'$i'.padLeft(2, '0')}_test.dart',
-      'apps/consumer/test/c_test.dart',
+      for (var i = 0; i < 300; i++)
+        'apps/host/test/h${'$i'.padLeft(3, '0')}_test.dart',
+      for (var i = 0; i < 100; i++) 'packages/pages/test/p${i}_test.dart',
+      for (var i = 0; i < 40; i++) 'test/tool/t${i}_test.dart',
+      for (var package = 0; package < 12; package++)
+        for (var i = 0; i < 5; i++) 'packages/p$package/test/t${i}_test.dart',
     ]..shuffle();
     final shards = planShards(files);
-    expect([for (final shard in shards) shard['shard_label']], [1, 2, 3, 4]);
-    expect(
-      [for (final shard in shards) (shard['files']! as List).length],
-      [83, 83, 83, 82],
-    );
-    expect({
-      for (final shard in shards) ...shard['files']! as List<String>,
-    }, files.toSet());
-    final groups = [
+    expect([for (final shard in shards) shard['shard_label']], [1, 2, 3, 4, 5]);
+    final run = [
       for (final shard in shards)
-        [
+        for (final group in shard['groups']! as List<Map<String, Object>>)
+          for (final file in group['files']! as List<String>)
+            group['package'] == '.' ? file : '${group['package']}/$file',
+    ];
+    expect(run.toSet(), files.toSet());
+    expect(run, hasLength(files.length));
+    final work = [
+      for (final shard in shards)
+        (shard['files']! as List).length +
+            filesPerGroup * (shard['groups']! as List).length,
+    ]..sort();
+    expect(work.last - work.first, lessThanOrEqualTo(2 * filesPerGroup));
+    // A small package is one flutter test run, never two.
+    expect(
+      [
+        for (final shard in shards)
           for (final group in shard['groups']! as List<Map<String, Object>>)
             group['package'],
-        ],
-    ];
-    // Each package group is its own flutter test run and cold compile.
-    expect(groups, [
-      ['apps/consumer', 'apps/host', '.'],
-      ['.'],
-      ['.'],
-      ['.'],
-    ]);
-    final first = shards.first['groups']! as List<Map<String, Object>>;
-    expect(first[0]['files'], ['test/c_test.dart']);
-    expect((first[1]['files']! as List).first, 'test/h00_test.dart');
-    expect((first[2]['files']! as List).length, 52);
-    expect(packageCounts(files), {
-      'apps/consumer': 1,
-      'apps/host': 30,
-      '.': 300,
+      ].where((package) => package == 'packages/p0'),
+      hasLength(1),
+    );
+    expect(planShards(files..shuffle()), shards);
+    expect(packageCounts(['test/a_test.dart', 'apps/host/test/b_test.dart']), {
+      '.': 1,
+      'apps/host': 1,
     });
     expect(planShards([]), isEmpty);
   });
@@ -330,6 +342,8 @@ void main() {
     );
 
     expect(needs({'test/c_test.dart'}), false);
+    expect(needs({'packages/platform/test/c_test.dart'}), false);
+    expect(needs({'packages/catch_ui/test/c_test.dart'}), true);
     expect(needs({'lib/a.dart'}), true);
     expect(needs({'pubspec.lock'}), true);
     expect(needs({'packages/catch_ui_lints/lib/plugin.dart'}), true);

@@ -67,6 +67,7 @@ const approvedAlways = [
   "design:widget-pattern-families",
   "design:widgetbook-coverage",
   "docs:function-catalog",
+  "docs:paths",
   "firebase:functions-source-closure",
   "firebase:params-coverage",
   "marketing:website-a11y-debt",

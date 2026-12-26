@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:catch_host_app/programs/planner/program_guest_commands.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_answers_sheet.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_workspace_controller.dart';
+import 'package:catch_host_app/programs/program_workspace_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_body.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_state.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';

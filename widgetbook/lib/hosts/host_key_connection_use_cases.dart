@@ -1,5 +1,5 @@
-import 'package:catch_host_app/presentation/payments/host_key_connection_controller.dart';
-import 'package:catch_host_app/presentation/payments/host_key_connection_section.dart';
+import 'package:catch_host_app/organizer/payments/host_key_connection_controller.dart';
+import 'package:catch_host_app/organizer/payments/host_key_connection_section.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;

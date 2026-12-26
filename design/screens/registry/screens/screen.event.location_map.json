@@ -73,7 +73,7 @@
       "id": "repo.event-location-map-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/events/events_widgets_test.dart",
+      "path": "packages/catch_pages/test/event/events_widgets_test.dart",
       "notes": "Event widget tests cover the pinned map body, exact-location label, floating back control, route-owned unavailable-coordinate branch, provider-free state adapter, and directions launch action."
     },
     {
@@ -137,7 +137,7 @@
       "status": "captured",
       "source": "eventDetailViewModelProvider loading renders EventLocationMapLoadingBody inside _ChromelessMapScaffold with floating map controls, a map-shaped skeleton, and a directions-card placeholder.",
       "tests": [
-        "test/events/events_widgets_test.dart"
+        "packages/catch_pages/test/event/events_widgets_test.dart"
       ],
       "nextAction": "Keep the route loading capture current while later map-reference masks are added.",
       "previewIds": [
@@ -186,7 +186,7 @@
         "event_location_map_no_coordinate"
       ],
       "tests": [
-        "test/events/events_widgets_test.dart"
+        "packages/catch_pages/test/event/events_widgets_test.dart"
       ]
     },
     {
@@ -198,7 +198,7 @@
         "event_location_map"
       ],
       "tests": [
-        "test/events/events_widgets_test.dart"
+        "packages/catch_pages/test/event/events_widgets_test.dart"
       ],
       "nextAction": "Compare pinned map layout and summary card against exported references.",
       "previewIds": [
@@ -216,7 +216,7 @@
         "event_location_map_directions_failure"
       ],
       "tests": [
-        "test/events/events_widgets_test.dart"
+        "packages/catch_pages/test/event/events_widgets_test.dart"
       ],
       "nextAction": "Keep success, false, thrown-error, pending, and duplicate-tap tests current with the deterministic pending/failure captures.",
       "previewIds": [

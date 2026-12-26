@@ -60,7 +60,8 @@ test("every path dependency in the repository is in some job's closure", () => {
   }
   for (const job of JOBS) assert.ok(packageClosure(job, readRepo), job);
   // Widgetbook bundles test fixtures from outside its directory.
-  assert.ok(packageClosure("widgetbook", readRepo).owned.some((entry) => entry.startsWith("test/")));
+  assert.ok(packageClosure("widgetbook", readRepo).owned.some((entry) =>
+    entry.startsWith("packages/catch_test_support/") && entry.endsWith(".json")));
 });
 
 test("a change selects the jobs whose closure reaches it", () => {
@@ -186,10 +187,10 @@ test("Widgetbook and Consumer reach the shared test support their tests import",
   const files = execFileSync("git", ["ls-files"], {cwd: repoRoot, encoding: "utf8", maxBuffer: 64 * 1024 * 1024}).split("\n").filter(Boolean);
   const listFiles = (entry) => files.filter((name) => name.startsWith(entry));
   const widgetbook = packageClosure("widgetbook", readRepo, listFiles);
-  // The pump, golden and font helpers live in packages/catch_test_support, a
-  // path dependency; the fixtures Widgetbook bundles stay under test/.
+  // The pump, golden and font helpers, and the fixtures Widgetbook bundles,
+  // live in packages/catch_test_support, a path dependency.
   assert.ok(widgetbook.owned.includes("packages/catch_test_support/"));
-  assert.ok(widgetbook.owned.some((entry) => entry.startsWith("test/") && entry.endsWith(".json")));
+  assert.ok(widgetbook.owned.some((entry) => entry.startsWith("packages/catch_test_support/") && entry.endsWith(".json")));
   // Every shared test helper moved into catch_test_support (#2537), so the
   // Consumer's tests reach it rather than root test/ helpers.
   assert.ok(packageClosure("apps/consumer", readRepo, listFiles).owned.includes("packages/catch_test_support/"));

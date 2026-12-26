@@ -3213,7 +3213,7 @@ venue inputs produce clear commands rather than invalid set values.
 every callable payload schema (and the `update_user_profile` patch) into
 `packages/platform/lib/schema_contracts/generated/callable_request_dtos.g.dart`. Each class
 has a named-parameter constructor, typed fields, and a `toJson()` that the
-existing `test/core/callable_dto_contracts_test.dart` validates against the
+existing `test/architecture/callable_dto_contracts_test.dart` validates against the
 source schema. Generated patch helpers expose `toFieldsJson()` for repository
 tests and `toCallableJson()` for the actual callable payload wrapper. A DTO that
 carries a context's domain types (`CreateEventCallableRequest`,
@@ -6722,7 +6722,7 @@ message nomination, or discovery) and staff approve through
 own submission is not programmatic; none of the rules below apply to it.
 
 - **Formats.** `contracts/shared/listing_program_common.schema.json#/definitions/format`
-  is every city-by-format page format (`functions/src/cityPlans/discoveryFormats.ts`)
+  is every city-by-format page format (`functions/src/domain/discovery/discoveryFormats.ts`)
   except `nightlife`; singles has no format of its own (owner decision 10).
   `adminNominateOrganizer` requires at least one (`formats`, at most four) and
   carries them to the listing as Supply Intake categories (`run_clubs`,
@@ -7391,7 +7391,7 @@ organisers in the city and whether the city is `live` or `launchingSoon`
   read as on, so a malformed switch fails closed. Clients cannot read it
   (`match /config/{docId}`); `functions/src/cityPlans/indexingOverride.ts`
   owns the shape. The 13 formats and their explicit activity-kind and
-  keyword tables are in `functions/src/cityPlans/discoveryFormats.ts`. Plans
+  keyword tables are in `functions/src/domain/discovery/discoveryFormats.ts`. Plans
   and organisers carry the `discoveryFormats` they count toward and their
   resolved `womenLed` label, and `womenLedPlanCount` counts the women-led plans
   in the 14-day window.
@@ -8058,7 +8058,7 @@ index must be deployed with this callable. Native strict readers and an explicit
 account-bound refresh owner reject foreign identities and stale responses,
 including sign-out followed by re-entry with the same UID.
 
-Native `EventSmsPreferenceView` and `EventSmsPreferenceChange` model the closed
+Native `EventSmsSenderPreferenceView` and its change request model the closed
 review and explicit grant/revoke payloads without Firebase types. The read uses
 the generated callable DTO; the nested write decision is an immutable authored
 adapter whose output is checked against the canonical generated schema. Native

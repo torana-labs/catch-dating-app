@@ -66,9 +66,9 @@ if (isCli) runCli();
 
 export function scanHostCrmBoundaries({root = fromRepo()} = {}) {
   const findings = [];
-  // The redesigned People, Messages and Sends screens live in apps/host/lib/people.
-  const presentationFiles = ["apps/host/lib/presentation", "apps/host/lib/people"]
-    .flatMap((dir) => collectFiles(path.join(root, dir), ".dart"));
+  // Any Host screen could reach for a saved group, a route or manual work, so all are read.
+  const presentationFiles = collectFiles(path.join(root, "apps/host/lib"), ".dart")
+    .filter((file) => !/\.(?:g|freezed)\.dart$/u.test(file));
   const backendFiles = collectFiles(
     path.join(root, "functions/src"),
     ".ts"
@@ -106,14 +106,8 @@ export function scanHostCrmBoundaries({root = fromRepo()} = {}) {
 
 export function scanPresentationFile({relativePath, source}) {
   const findings = [];
-  const inCustomers = relativePath.startsWith(
-    "apps/host/lib/presentation/customers/"
-  );
-  const audienceOwner = inCustomers ||
-    savedAudienceMutationOwners.has(relativePath);
+  const audienceOwner = savedAudienceMutationOwners.has(relativePath);
   for (const pattern of [
-    /\bsaveAudience\s*\(/gu,
-    /\barchiveAudience\s*\(/gu,
     /\bupsertSavedAudience\s*\(/gu,
     /\barchiveSavedAudience\s*\(/gu,
   ]) {
@@ -150,18 +144,6 @@ export function scanPresentationFile({relativePath, source}) {
     ));
   }
 
-  if (relativePath.endsWith("/hosts/people/messages_screen.dart") ||
-      relativePath.endsWith("/hosts/people/messages_body.dart")) {
-    for (const widget of ["HostInboxBroadcastCard", "ChatBlastComposerSheet"] ) {
-      const index = source.indexOf(widget);
-      if (index >= 0) findings.push(finding(
-        relativePath,
-        source,
-        index,
-        `${widget} does not belong in the inbound Inbox workspace.`
-      ));
-    }
-  }
   const queueIndex = source.indexOf("HostManualSendSheet");
   if (queueIndex >= 0 && !manualQueueOwners.has(relativePath)) {
     findings.push(finding(
