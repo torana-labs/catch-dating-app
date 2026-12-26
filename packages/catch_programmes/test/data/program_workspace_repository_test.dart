@@ -138,6 +138,40 @@ void main() {
       expect(receipt.revision, 6);
     });
 
+    test('upsertFunction sends every detail, so an empty one clears', () async {
+      final functions = _Functions()
+        ..response = {
+          'entityId': 'fn-9',
+          'revision': 7,
+          'alreadyApplied': false,
+        };
+      await ProgramSetupRepository(functions).upsertFunction(
+        programId: 'program',
+        name: 'Reception',
+        startsAt: DateTime.fromMillisecondsSinceEpoch(1735750800000),
+        endsAt: DateTime.fromMillisecondsSinceEpoch(1735761600000),
+        venueName: 'City Palace',
+        details: const ProgramFunctionDetails(
+          venuePin: ProgramVenuePin(
+            name: 'City Palace',
+            latitude: 24.5,
+            longitude: 73.7,
+          ),
+          checkInEnabled: false,
+        ),
+      );
+      final payload = functions.payload! as Map<Object?, Object?>;
+      expect(payload['venueLocation'], {
+        'name': 'City Palace',
+        'latitude': 24.5,
+        'longitude': 73.7,
+      });
+      expect(payload.containsKey('dressCode'), isTrue);
+      expect(payload['dressCode'], isNull);
+      expect(payload.containsKey('instructions'), isTrue);
+      expect(payload['checkInEnabled'], isFalse);
+    });
+
     test('applyFunctionInvitations sends mode plus selection', () async {
       final functions = _Functions()
         ..response = {

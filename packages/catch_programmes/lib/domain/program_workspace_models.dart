@@ -180,6 +180,71 @@ class OrganizerProgramSettings {
   final ProgramBranding branding;
 }
 
+/// Where a function's venue is on the map.
+class ProgramVenuePin {
+  const ProgramVenuePin({
+    required this.name,
+    required this.latitude,
+    required this.longitude,
+    this.address,
+    this.placeId,
+  });
+
+  /// Null when [value] is missing or isn't a pin.
+  static ProgramVenuePin? tryParse(Object? value) => switch (value) {
+    {
+      'name': final String name,
+      'latitude': final num latitude,
+      'longitude': final num longitude,
+    } =>
+      ProgramVenuePin(
+        name: name,
+        latitude: latitude.toDouble(),
+        longitude: longitude.toDouble(),
+        address: value['address'] as String?,
+        placeId: value['placeId'] as String?,
+      ),
+    _ => null,
+  };
+
+  final String name;
+  final double latitude;
+  final double longitude;
+  final String? address;
+  final String? placeId;
+
+  Map<String, Object?> toMap() => {
+    'name': name,
+    'latitude': latitude,
+    'longitude': longitude,
+    'address': ?address,
+    'placeId': ?placeId,
+  };
+}
+
+/// What a function's form edits besides its name, venue and times. Saving
+/// these replaces them all, so an empty one clears what was stored.
+class ProgramFunctionDetails {
+  const ProgramFunctionDetails({
+    this.venuePin,
+    this.dressCode,
+    this.instructions,
+    this.checkInEnabled = true,
+  });
+
+  final ProgramVenuePin? venuePin;
+  final String? dressCode;
+  final String? instructions;
+  final bool checkInEnabled;
+
+  Map<String, Object?> toMap() => {
+    'venueLocation': venuePin?.toMap(),
+    'dressCode': dressCode,
+    'instructions': instructions,
+    'checkInEnabled': checkInEnabled,
+  };
+}
+
 class OrganizerFunctionDetail {
   const OrganizerFunctionDetail({
     required this.functionId,
@@ -191,6 +256,7 @@ class OrganizerFunctionDetail {
     required this.invitationMode,
     required this.checkInEnabled,
     required this.revision,
+    this.venuePin,
     this.dressCode,
     this.instructions,
     this.expectedCount,
@@ -209,6 +275,7 @@ class OrganizerFunctionDetail {
         ),
         invitationMode: requiredString(map, 'invitationMode'),
         checkInEnabled: map['checkInEnabled'] == true,
+        venuePin: ProgramVenuePin.tryParse(map['venueLocation']),
         dressCode: map['dressCode'] as String?,
         instructions: map['instructions'] as String?,
         expectedCount: map['expectedCount'] is num
@@ -228,6 +295,7 @@ class OrganizerFunctionDetail {
   final ProgramFunctionStatus status;
   final String invitationMode;
   final bool checkInEnabled;
+  final ProgramVenuePin? venuePin;
   final String? dressCode;
   final String? instructions;
   final int? expectedCount;

@@ -7,6 +7,7 @@ import 'package:catch_host_app/programs/planner/program_rooms_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_travel_body.dart';
 import 'package:catch_host_app/programs/planner/program_trips_body.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -40,6 +41,41 @@ void main() {
     expect(opened, 'sangeet');
     await tester.tap(find.text('3 households haven’t replied'));
     expect(waiting, 1);
+  });
+
+  testWidgets('a wedding with no functions offers a starter schedule', (
+    tester,
+  ) async {
+    var started = 0;
+    HostProgramBody body(HostProgramState state) => HostProgramBody(
+      state: state,
+      onOpenFunction: (_) {},
+      onAddFunction: () {},
+      onStarterSchedule: () => started++,
+      onWaiting: () {},
+      onRetry: () {},
+    );
+    final starter = find.byKey(const ValueKey('host-programme-starter'));
+    await pumpPlannerBody(
+      tester,
+      body(
+        HostProgramState(
+          status: HostProgramStatus.ready,
+          detail: OrganizerProgramDetail(
+            program: plannerState.program!,
+            functions: const [],
+            pickupPoints: const [],
+            hotels: const [],
+            counts: plannerState.detail!.counts,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(starter);
+    expect(started, 1);
+
+    await pumpPlannerBody(tester, body(plannerState));
+    expect(starter, findsNothing);
   });
 
   testWidgets('the workspace shows the error with Try again', (tester) async {

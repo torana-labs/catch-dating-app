@@ -20,6 +20,7 @@ class HostProgramBody extends StatelessWidget {
     required this.onAddFunction,
     required this.onWaiting,
     required this.onRetry,
+    this.onStarterSchedule,
     this.daysToGo,
     this.messages,
     this.onMessages,
@@ -29,6 +30,10 @@ class HostProgramBody extends StatelessWidget {
   final HostProgramState state;
   final ValueChanged<OrganizerFunctionDetail> onOpenFunction;
   final VoidCallback? onAddFunction;
+
+  /// Offers a ready-made schedule while there are no functions; null leaves
+  /// it out.
+  final VoidCallback? onStarterSchedule;
   final VoidCallback onWaiting;
   final VoidCallback onRetry;
 
@@ -92,6 +97,15 @@ class HostProgramBody extends StatelessWidget {
                   onTap: () => onOpenFunction(function),
                 ),
             ],
+          ),
+        if (days.isEmpty &&
+            onStarterSchedule != null &&
+            program.status != ProgramStatus.archived)
+          CatchButton(
+            key: const ValueKey<String>('host-programme-starter'),
+            label: l10n.hostProgramStarterTitle,
+            fullWidth: true,
+            onPressed: onStarterSchedule,
           ),
         CatchButton(
           key: const ValueKey<String>('host-programme-add-function'),

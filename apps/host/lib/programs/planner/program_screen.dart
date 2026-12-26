@@ -448,13 +448,35 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
 /// It opens a function, Guests on the households still to reply, the
 /// messages and the live board, and adds a function through
 /// `upsertProgramFunction`.
-class HostProgramScheduleViewBody extends ConsumerWidget {
+///
+/// A wedding with no functions yet is offered a starter schedule. Once used
+/// it isn't offered again, so a second tap can't add the functions twice.
+class HostProgramScheduleViewBody extends ConsumerStatefulWidget {
   const HostProgramScheduleViewBody({super.key, required this.programId});
 
   final String programId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HostProgramScheduleViewBody> createState() =>
+      _HostProgramScheduleViewBodyState();
+}
+
+class _HostProgramScheduleViewBodyState
+    extends ConsumerState<HostProgramScheduleViewBody> {
+  bool _starterUsed = false;
+
+  Future<void> _addStarter(OrganizerProgramSettings program) async {
+    setState(() => _starterUsed = true);
+    final added = await addHostProgramStarterSchedule(
+      context,
+      program: program,
+    );
+    if (!added && mounted) setState(() => _starterUsed = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final programId = widget.programId;
     final state = ref.watch(hostProgramControllerProvider(programId));
     final program = state.program;
     final days = state.daysToGo(ref.watch(appClockProvider).now());
@@ -473,6 +495,10 @@ class HostProgramScheduleViewBody extends ConsumerWidget {
       onAddFunction: program == null
           ? null
           : () => unawaited(editHostProgramFunction(context, program: program)),
+      onStarterSchedule:
+          program == null || program.kind != ProgramKind.wedding || _starterUsed
+          ? null
+          : () => unawaited(_addStarter(program)),
       onWaiting: () => switchRouteView(
         context,
         hostProgramRouteView,
