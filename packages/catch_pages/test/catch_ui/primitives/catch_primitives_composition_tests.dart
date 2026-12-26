@@ -153,6 +153,12 @@ void _registerCatchPrimitivesCompositionTests() {
                 showLabel: false,
                 onChanged: (value) => selected = value,
               ),
+              CatchField.input(
+                copy: catchFieldCopy(AppLocalizationsEn()),
+                key: const Key('control-text-input'),
+                title: 'Name',
+                labelMode: CatchFieldLabelTextMode.hidden,
+              ),
               const SizedBox(height: 12),
               CatchStepper(
                 decreaseSemanticLabel: 'Decrease',
@@ -170,10 +176,21 @@ void _registerCatchPrimitivesCompositionTests() {
       ),
     );
 
-    const expectedHeight = CatchControlMetrics.mdMinHeight;
+    // Without its label a select is still the text input's box.
     expect(
       tester.getSize(find.byKey(const Key('control-select-menu'))).height,
-      expectedHeight,
+      tester.getSize(find.byKey(const Key('control-text-input'))).height,
+    );
+    expect(
+      tester
+          .getSize(
+            find.descendant(
+              of: find.byKey(const Key('control-select-menu')),
+              matching: find.byKey(const ValueKey('catch-field-input-box')),
+            ),
+          )
+          .height,
+      CatchFieldTokens.boxMinHeight,
     );
     expect(
       tester.getSize(find.byKey(const Key('control-number-stepper'))).height,
