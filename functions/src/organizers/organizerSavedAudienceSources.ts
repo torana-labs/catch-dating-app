@@ -10,6 +10,7 @@ import type {ListOrganizerSavedAudiencesCallableResponse} from
   "../shared/generated/listOrganizerSavedAudiencesCallableResponse";
 import {savedAudienceSpendMatches, staticAudienceMembers} from
   "./organizerSavedAudienceMembership";
+import {isProgramEvent, withoutProgramEvents} from "../shared/programEvents";
 
 type Definition = OrganizerSavedAudienceDocument["definition"];
 type Predicate = Definition["predicates"][number];
@@ -91,7 +92,8 @@ export async function assertSavedAudienceSources(
     } else if (predicate.kind === "attendedEvent") {
       const event = (await db.collection("events").doc(predicate.eventId)
         .get()).data() as EventDocument | undefined;
-      if (!event || event.organizerId !== organizerId) {
+      if (!event || isProgramEvent(event) ||
+          event.organizerId !== organizerId) {
         throw new HttpsError("not-found", "Audience event is unavailable.");
       }
     }
@@ -255,7 +257,7 @@ export async function savedAudienceFilterOptions(
     questions: questions.sort((a, b) => a.formTitle.localeCompare(
       b.formTitle) ||
       b.version - a.version || a.label.localeCompare(b.label)),
-    events: events.map((doc) => ({eventId: doc.id,
+    events: withoutProgramEvents(events).map((doc) => ({eventId: doc.id,
       title: (doc.data() as EventDocument).name ?? "Untitled event"})),
     tags: tags?.organizerId === organizerId ? tags.tags : [],
   };

@@ -27,6 +27,7 @@ import {maxPlansPerOrganizer, planFacts} from "./entitlementReader";
 import {collections, readValid} from "./membershipStore";
 import {organizerManagers} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
+import {isProgramEvent} from "../shared/programEvents";
 
 const hourMillis = 60 * 60 * 1000;
 type Save = Extract<Payload, {action: "save"}>;
@@ -96,7 +97,9 @@ export async function manageEventMembershipRulesHandler(
     maxRequests: 30, windowMs: 60 * 1000});
   const eventRef = db.collection("events").doc(data.eventId);
   const eventSnap = await eventRef.get();
-  if (!eventSnap.exists) throw new HttpsError("not-found", "Event not found.");
+  if (!eventSnap.exists || isProgramEvent(eventSnap.data())) {
+    throw new HttpsError("not-found", "Event not found.");
+  }
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   const organizerId = event.organizerId;
   await deps.requireManager({db, organizerId, actorUid: uid});

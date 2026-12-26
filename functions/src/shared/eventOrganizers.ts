@@ -5,11 +5,19 @@ import type {
 } from "./generated/firestoreAdminTypes";
 import {isOrganizerManager} from "./organizerHosts";
 import {requireDoc} from "./validation";
+import {isProgramEvent} from "./programEvents";
 
 export type EventOrganizerDocument = OrganizerDocument;
 
-/** Returns an event's required canonical organizer id. */
+/**
+ * Returns an event's required canonical organizer id. A program event has no
+ * ordinary event surface, so every shared organizer check refuses it here;
+ * the program callables check the program's own access instead.
+ */
 export function eventOrganizerId(event: EventDocument): string {
+  if (isProgramEvent(event)) {
+    throw new HttpsError("not-found", "Event not found.");
+  }
   if (!event.organizerId) {
     throw new HttpsError("failed-precondition", "Event has no organizer.");
   }

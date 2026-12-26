@@ -14,6 +14,7 @@ import {
 } from "firebase-functions/v2/firestore";
 import type {DispatchDeadLetterDocument} from
   "../../shared/generated/firestoreAdminTypes";
+import {isProgramEvent} from "../../shared/programEvents";
 
 /**
  * One Firestore trigger per source collection (issue #2451).
@@ -108,6 +109,11 @@ interface SpecBase {
   readonly when: (change: DispatchChange) => boolean;
   readonly run: (change: DispatchChange, ctx: DispatchContext) =>
     unknown | Promise<unknown>;
+  /**
+   * Source `events` only: also run for a program's functions. Off unless a
+   * spec asks, because ordinary event views must not list them.
+   */
+  readonly includeProgramEvents?: boolean;
   /** The dispatcher's timeout is the largest its specs ask for. */
   readonly timeoutSeconds?: number;
   /** The dispatcher's memory is the largest its specs ask for. */
@@ -342,7 +348,10 @@ export async function dispatchEvent(source: string,
   const failures: {spec: DispatchSpec; error: unknown}[] = [];
   const matching: DispatchSpec[] = [];
   const matched: string[] = [];
+  const programEvent = source === "events" &&
+    isProgramEvent(input.after ?? input.before);
   for (const spec of specs) {
+    if (programEvent && !spec.includeProgramEvents) continue;
     try {
       if (!spec.when(change)) continue;
       matching.push(spec);

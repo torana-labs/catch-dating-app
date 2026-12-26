@@ -42,6 +42,7 @@ import {fromOutside} from "../shared/outsideService";
 import {organizerManagers, signedInWithin} from
   "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
+import {isProgramEvent} from "../shared/programEvents";
 
 // Host photos for checked-in guests. The host team stages one original per
 // photo at events/{eventId}/hostPhotoUploads/{photoId}/original.{ext} (the
@@ -150,7 +151,9 @@ async function loadEventAuthority(db: FirebaseFirestore.Firestore,
   eventId: string, uid: string): Promise<EventAuthority> {
   const eventSnap = await db.collection("events").doc(eventId).get();
   const event = eventSnap.data() as EventDocument | undefined;
-  if (!event) throw new HttpsError("not-found", "Event not found.");
+  if (!event || isProgramEvent(event)) {
+    throw new HttpsError("not-found", "Event not found.");
+  }
   const organizerId = event.organizerId;
   if (!organizerId) {
     throw new HttpsError("failed-precondition", "Event has no organizer.");

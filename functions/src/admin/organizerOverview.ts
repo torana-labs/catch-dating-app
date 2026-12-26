@@ -120,15 +120,18 @@ export async function adminGetOrganizerOverviewHandler(
       .then((snap) => snap.docs.map((doc) =>
         doc.data() as Partial<SupplyIntakeRequestsDocument>)),
     events.where("organizerId", "==", organizerId)
+      .where("publicationState", "in", ["private", "published"])
       .orderBy("startTime", "asc").limit(1).get()
       .then((snap) => snap.docs[0]?.data() as Partial<EventDocument> |
         undefined),
     events.where("organizerId", "==", organizerId)
+      .where("publicationState", "in", ["private", "published"])
       .where("startTime", ">=", at).orderBy("startTime", "asc")
       .limit(upcomingShown).get()
       .then((snap) => snap.docs.map((doc) => ({id: doc.id,
         event: doc.data() as Partial<EventDocument>}))),
     deps.count(events.where("organizerId", "==", organizerId)
+      .where("publicationState", "in", ["private", "published"])
       .where("startTime", ">=", at)),
     // An organizer has few imported events; read them and keep the upcoming.
     db.collection("externalEvents")

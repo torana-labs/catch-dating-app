@@ -20,6 +20,7 @@ import type {EventBookingDocument, HostSaleViewDocument} from
 import {validateExportEventReportCallablePayload} from
   "../shared/generated/validators/exportEventReportInput";
 import {checkRateLimit} from "../shared/rateLimit";
+import {isProgramEvent} from "../shared/programEvents";
 
 // One event's guest list or its payments, as the CSV the Host app shares.
 // The files print the same reports connected agents read, so a no-show is
@@ -245,7 +246,8 @@ const spec = (deps: ExportEventReportDeps):
     await deps.checkRateLimit(db, actor.uid, "exportEventReport",
       {maxRequests: 30, windowMs: 60 * 60 * 1000});
     const event = (await db.collection("events").doc(eventId).get()).data();
-    if (!event || event.organizerId !== organizerId) {
+    if (!event || isProgramEvent(event) ||
+        event.organizerId !== organizerId) {
       throw new HttpsError("not-found", "Event not found.");
     }
     const clock = eventClock(event.eventTimezone);

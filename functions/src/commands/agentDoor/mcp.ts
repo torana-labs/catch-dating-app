@@ -28,6 +28,7 @@ import type {AgentNotices} from "./notices";
 import {personIds} from "./personIds";
 import {AGENT_READ_HANDLERS} from "./reads";
 import {AgentDoorRefusal, AgentRateRefusal} from "./refusal";
+import {isProgramEvent} from "../../shared/programEvents";
 
 // The organizer agent door's MCP tools (README.md). Each tool is a catalog
 // command (shared/generated/agentCommandTools.ts) and runs through that
@@ -221,7 +222,8 @@ function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
       }
       const event = (await deps.db.collection("events").doc(eventId).get())
         .data();
-      if (!event || event.organizerId !== subject.organizerId) {
+      if (!event || isProgramEvent(event) ||
+          event.organizerId !== subject.organizerId) {
         throw new AgentDoorRefusal(
           "That event isn't one of this organizer's events.");
       }

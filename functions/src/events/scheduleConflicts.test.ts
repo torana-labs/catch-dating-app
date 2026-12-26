@@ -77,3 +77,10 @@ test("an event lasts up to three days", () => {
   assert.throws(lasting(72.1), /longer than 3 days/u);
   assert.throws(lasting(0), /after the start/u);
 });
+
+test("a program's functions never block an organizer's events", async () => {
+  const db = new FakeFirestore({"events/sangeet":
+    {...event(0, 4), publicationState: "program"}} as never).asFirestore();
+  await db.runTransaction((tx) => assertOrganizerScheduleFreeInTransaction(
+    tx, db, {organizerId: "organizer-1", eventId: "next", ...window(1, 2)}));
+});

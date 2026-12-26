@@ -17,6 +17,7 @@ import {
   membershipViewsCollection,
 } from "./guestViewSupport";
 import {defineProjections} from "../platform/dispatch/runtime";
+import {withoutProgramEvents} from "../shared/programEvents";
 
 type SourceData = FirebaseFirestore.DocumentData | undefined;
 
@@ -201,7 +202,7 @@ async function* eventsOfOrganizer(db: FirebaseFirestore.Firestore,
       .orderBy(admin.firestore.FieldPath.documentId()).limit(pageSize);
     if (cursor) query = query.startAfter(cursor);
     const page = await query.get();
-    for (const doc of page.docs) yield doc.id;
+    for (const doc of withoutProgramEvents(page.docs)) yield doc.id;
     cursor = page.size === pageSize ? page.docs.at(-1) : undefined;
   } while (cursor);
 }

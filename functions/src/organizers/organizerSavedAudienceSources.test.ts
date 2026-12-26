@@ -133,6 +133,19 @@ test("authoring exposes immutable version choices and excludes private " +
     title: "Sunday social"}]);
 });
 
+test("a program's function is never an audience event", async () => {
+  const source = store();
+  source.docs["events/sangeet"] = {organizerId: "org-1", name: "Sangeet",
+    publicationState: "program"};
+  const db = source.asFirestore();
+  const options = await db.runTransaction((tx) =>
+    savedAudienceFilterOptions(db, "org-1", tx));
+  assert.deepEqual(options.events.map(({eventId}) => eventId), ["event-1"]);
+  await assert.rejects(assertSavedAudienceSources(db, "org-1",
+    definition({kind: "attendedEvent", eventId: "sangeet"})),
+  {code: "not-found"});
+});
+
 test("over-limit evidence fails instead of returning an incomplete " +
   "match set", async () => {
   const db = store();

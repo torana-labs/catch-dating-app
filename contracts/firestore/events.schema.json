@@ -30,12 +30,9 @@
     "publicationState",
     "setupRevision",
     "name",
-    "eventCityId",
-    "eventMarketId",
     "eventLocalDate",
     "eventLocalStartTime",
-    "eventTimezone",
-    "setupDefaults"
+    "eventTimezone"
   ],
   "properties": {
     "name": {
@@ -412,9 +409,10 @@
       "type": "string",
       "enum": [
         "private",
-        "published"
+        "published",
+        "program"
       ],
-      "description": "Explicit publication boundary: a private event is still being set up by its managers; a published event carries the full rich event data.",
+      "description": "Explicit publication boundary: a private event is still being set up by its managers; a published event carries the full rich event data; a program event is one function of a program (a ceremony, a dinner, an offsite session), live only for the program's own guests and team and never public.",
       "x-catch-ownership": "callable-owned"
     },
     "setupRevision": {
@@ -551,6 +549,79 @@
       "maximum": 8,
       "description": "The event's place in its series, from 0. The event a series was created from is 0 and the weekly events after it count on from 1. Present with seriesId.",
       "x-catch-ownership": "callable-owned"
+    },
+    "programId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "description": "The program this event is a function of. Present exactly when publicationState is program.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "programDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What a program function carries beyond a regular event. Written by the program callables only.",
+      "x-catch-ownership": "callable-owned",
+      "required": [
+        "invitationMode",
+        "checkInEnabled",
+        "completed",
+        "revision"
+      ],
+      "properties": {
+        "invitationMode": {
+          "$ref": "../shared/program_common.schema.json#/definitions/programFunctionInvitationMode"
+        },
+        "checkInEnabled": {
+          "type": "boolean",
+          "description": "When true, functionCheckIn and functionLead duties may mark guests at this function's door."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "The planner marked the function as finished."
+        },
+        "venueNotes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500,
+          "description": "Staff-only venue notes. Never shown to guests."
+        },
+        "dressCode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 140,
+          "description": "Short wardrobe guidance shown on invitations and reminders."
+        },
+        "instructions": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2000,
+          "description": "Guest-facing instructions. Never carries staff-only detail."
+        },
+        "expectedCount": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "Attending party sizes, for catering and venue counts."
+        },
+        "anonymizedAt": {
+          "$ref": "../shared/event_common.schema.json#/definitions/nullableTimestamp",
+          "description": "Set when the program's retention sweep removes free text."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "The program's own revision, which outgrows setupRevision."
+        }
+      }
     }
   },
   "allOf": [
@@ -567,15 +638,30 @@
       },
       "then": {
         "required": [
-          "publicRegistrationEnabled"
+          "publicRegistrationEnabled",
+          "eventCityId",
+          "eventMarketId",
+          "setupDefaults"
         ],
         "properties": {
           "publicRegistrationEnabled": {
             "const": false
           }
         }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "publicationState"
+        ],
+        "properties": {
+          "publicationState": {
+            "const": "published"
+          }
+        }
       },
-      "else": {
+      "then": {
         "required": [
           "organizerId",
           "startTime",
@@ -611,8 +697,116 @@
           "discoveryMembershipRequired",
           "discoveryManualApprovalRequired",
           "discoveryMinAge",
-          "discoveryMaxAge"
+          "discoveryMaxAge",
+          "eventCityId",
+          "eventMarketId",
+          "setupDefaults"
         ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "publicationState"
+        ],
+        "properties": {
+          "publicationState": {
+            "const": "program"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "programId",
+          "programDetails",
+          "endTime",
+          "meetingPoint",
+          "publicRegistrationEnabled"
+        ],
+        "properties": {
+          "publicRegistrationEnabled": {
+            "const": false
+          },
+          "bookedCount": {
+            "const": 0
+          },
+          "checkedInCount": {
+            "const": 0
+          },
+          "waitlistedCount": {
+            "const": 0
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "eventCityId"
+              ]
+            },
+            {
+              "required": [
+                "eventMarketId"
+              ]
+            },
+            {
+              "required": [
+                "setupDefaults"
+              ]
+            },
+            {
+              "required": [
+                "seriesId"
+              ]
+            },
+            {
+              "required": [
+                "eventOrigin"
+              ]
+            },
+            {
+              "required": [
+                "runtimeAccess"
+              ]
+            },
+            {
+              "required": [
+                "publicRegistrationMode"
+              ]
+            },
+            {
+              "required": [
+                "listing"
+              ]
+            },
+            {
+              "required": [
+                "firstPublishedAt"
+              ]
+            },
+            {
+              "required": [
+                "discoveryMarketId"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "programId"
+              ]
+            },
+            {
+              "required": [
+                "programDetails"
+              ]
+            }
+          ]
+        }
       }
     },
     {

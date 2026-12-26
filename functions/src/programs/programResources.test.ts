@@ -158,3 +158,27 @@ test("program creation cannot commit after organizer management is revoked",
     assert.equal([...db.docs.keys()].filter((path) =>
       path.startsWith("organizerPrograms/")).length, 1);
   });
+
+test("saving a function keeps the details its form doesn't edit", async () => {
+  const seed = resourceSeed();
+  const kept = {dressCode: "Festive", instructions: "Dinner at eight.",
+    invitationMode: "selectedGuests", checkInEnabled: true, expectedCount: 180,
+    venueLocation: {name: "Lakeside Lawn", latitude: 24.5, longitude: 73.7}};
+  Object.assign(seed["programFunctions/function-1"], kept);
+  const db = new FakeFirestore(seed);
+  await upsertProgramFunctionHandler(request({programId: "program-1",
+    ...scopes[2].input}, "manager-1"), deps(db));
+  const saved = db.getDoc("programFunctions/function-1")!;
+  assert.equal(saved.name, "Ceremony");
+  for (const [field, value] of Object.entries(kept)) {
+    assert.deepEqual(saved[field], value, field);
+  }
+});
+
+test("a function id the server didn't make is refused", async () => {
+  const db = new FakeFirestore(resourceSeed());
+  await assert.rejects(upsertProgramFunctionHandler(request({
+    programId: "program-1", ...scopes[2].input, functionId: "my-own-id",
+  }, "manager-1"), deps(db)), code("not-found"));
+  assert.equal(db.getDoc("programFunctions/my-own-id"), undefined);
+});

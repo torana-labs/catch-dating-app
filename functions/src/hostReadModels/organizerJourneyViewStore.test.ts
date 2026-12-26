@@ -103,9 +103,12 @@ test("an approved claim makes the claimant a manager, and a removed " +
 test("the first event and first paid booking reach every view", async () => {
   const db = seed({
     "events/late": {organizerId: "org", name: "Later run",
-      startTime: at(900)},
+      publicationState: "published", startTime: at(900)},
     "events/early": {organizerId: "org", name: "Tuesday Trivia",
-      startTime: at(400)},
+      publicationState: "private", startTime: at(400)},
+    // A program's function is not the organizer's first event.
+    "events/sangeet": {organizerId: "org", name: "Sangeet",
+      publicationState: "program", startTime: at(300)},
     "organizerGrowthFacts/org": {milestones: {firstPaidBookingAt: at(500)}},
   });
   await reconcileOrganizerJourneyViews(db.asFirestore(), "org");

@@ -89,7 +89,15 @@ export async function upsertProgramFunctionHandler(
   const revision = await runUpsert(db, ref, data.expectedRevision,
     data.programId, actorUid, deps, (existing, now, organizerId) => {
       const doc = existing as ProgramFunctionDocument | undefined;
+      // Only a server-made id may name a function: an id that isn't stored
+      // here belongs to a deleted function or to something else.
+      if (data.functionId && !doc) {
+        throw new HttpsError("not-found", "Function not found.");
+      }
+      // Keep what this form doesn't edit: dress code, instructions, door
+      // settings, counts and the mapped place.
       const document: ProgramFunctionDocument = {
+        ...doc,
         programId: data.programId,
         organizerId,
         name: data.name,

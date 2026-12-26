@@ -73,6 +73,7 @@ import type {ProgramAudienceRecipient, ReadProgramAudience} from
 import {organizerContactChannelStateId} from
   "../domain/audience/contactChannelState";
 import {hashCanonical} from "../platform/canonicalHash";
+import {isProgramEvent} from "../shared/programEvents";
 
 
 type CampaignBlocker = OrganizerCampaignCallableResponse["blockers"][number];
@@ -861,7 +862,8 @@ async function campaignContext(
         template :
         null,
     event:
-      event && (event.organizerId) === organizerId ?
+      event && !isProgramEvent(event) &&
+        event.organizerId === organizerId ?
         event :
         null,
     summary: summaryForOrganizer ? {

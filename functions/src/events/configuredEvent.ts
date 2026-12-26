@@ -1,6 +1,7 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {EventDocument} from "../shared/generated/firestoreAdminTypes";
 import {isEventPubliclyAccessible} from "./eventPublicationAccess";
+import {isProgramEvent} from "../shared/programEvents";
 
 type TimedFields = "endTime";
 type ScheduledFields = "eventFormat";
@@ -94,7 +95,7 @@ export function requireEventPolicyTerms(
 export function isRuntimeVenueEvent(
   event: EventDocument | null | undefined
 ): event is RuntimeVenueEventDocument {
-  if (!isScheduledEvent(event)) return false;
+  if (isProgramEvent(event) || !isScheduledEvent(event)) return false;
   if (typeof event.meetingPoint !== "string" ||
       event.meetingPoint.trim().length === 0) return false;
   const location = event.meetingLocation;

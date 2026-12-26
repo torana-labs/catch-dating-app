@@ -320,3 +320,24 @@ test("dead letter ids stay valid and bounded", () => {
   const long = deadLetterId("view", "x/".repeat(80));
   assert.match(long, /^view_h[a-f0-9]{64}$/);
 });
+
+test("program events reach only the event specs that ask for them",
+  async () => {
+    const ran: string[] = [];
+    const specs: DispatchSpec[] = [
+      projection("ordinary", () => void ran.push("ordinary")),
+      {...projection("programs", () => void ran.push("programs")),
+        includeProgramEvents: true},
+    ];
+    const deps = {db: fakeDb().db, nowMillis: () => NOW, log: logs().log};
+    const row = {publicationState: "program"};
+    await dispatchEvent("events", specs,
+      event({before: undefined, after: row}), deps);
+    await dispatchEvent("events", specs,
+      event({before: row, after: undefined}), deps);
+    assert.deepEqual(ran, ["programs", "programs"]);
+    ran.length = 0;
+    await dispatchEvent("events", specs,
+      event({after: {publicationState: "private"}}), deps);
+    assert.deepEqual(ran, ["ordinary", "programs"]);
+  });

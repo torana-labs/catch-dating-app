@@ -21,6 +21,7 @@ import {
   ViewOutcome,
   ViewOutcomeCounts,
 } from "./support/viewWrite";
+import {withoutProgramEvents} from "../shared/programEvents";
 
 export const eventSetupViewsCollection = "hostEventSetupViews";
 
@@ -217,7 +218,7 @@ export async function* setupEventIdsForOrganizer(
       .limit(organizerEventPageSize);
     if (cursor) query = query.startAfter(cursor);
     const page = await query.get();
-    for (const doc of page.docs) {
+    for (const doc of withoutProgramEvents(page.docs)) {
       if (Object.prototype.hasOwnProperty.call(doc.data(), "setupRevision")) {
         yield doc.id;
       }

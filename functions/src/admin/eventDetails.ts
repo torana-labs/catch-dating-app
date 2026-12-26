@@ -55,6 +55,7 @@ import {readEventWithCohortCounts} from
   "../domain/events/eventCohortCounts";
 import {adminRoles} from "../platform/callables/policies";
 import {callable} from "../platform/callables/callable";
+import {isProgramEvent} from "../shared/programEvents";
 
 const eventDetailsRoles = ["admin", "adminOwner", "support"] as const;
 type EventListTimeWindow = "upcoming" | "past" | "all";
@@ -80,7 +81,7 @@ type AdminRichEventDocument = ConfiguredEventDocument &
 function isAdminRichEvent(
   event: EventDocument
 ): event is AdminRichEventDocument {
-  return isConfiguredEvent(event) &&
+  return !isProgramEvent(event) && isConfiguredEvent(event) &&
     typeof event.description === "string" &&
     Number.isFinite(event.distanceKm) &&
     typeof event.pace === "string";

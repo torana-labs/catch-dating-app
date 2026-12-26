@@ -69,6 +69,7 @@ describe("firestore.rules", () => {
       const {publicationState: _omitted, ...unlabelled} = event();
       await seed(["events", "unlabelled"], unlabelled);
       await seed(["events", "malformed"], event({publicationState: null}));
+      await seed(["events", "program"], event({publicationState: "program"}));
 
       // A team edge alone is not organiser management (#2474 step 3): the
       // organiser's access documents, written with its manager fields, are.
@@ -87,6 +88,11 @@ describe("firestore.rules", () => {
       await assertFails(getDoc(doc(authedDb("operator-1"), "events", "event-1")));
       for (const id of ["private", "unlabelled", "malformed"]) {
         await assertFails(getDoc(doc(anonymous, "events", id)));
+      }
+      // A program's function is read through the program, so not even its
+      // organizer opens the event document directly.
+      for (const db of [anonymous, authedDb("guest-1"), authedDb("host-1")]) {
+        await assertFails(getDoc(doc(db, "events", "program")));
       }
       await seed(["deletedUsers", "host-1"], {});
       await assertFails(getDoc(doc(authedDb("host-1"), "events", "event-1")));
