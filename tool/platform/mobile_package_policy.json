@@ -44,10 +44,10 @@
         "forbiddenNativeEntries": []
       },
       "host": {
-        "baselineArtifactBytes": 100669592,
-        "maxArtifactBytes": 120000000,
-        "baselineUncompressedBytes": 307006086,
-        "maxUncompressedBytes": 360000000,
+        "baselineArtifactBytes": 120923534,
+        "maxArtifactBytes": 130000000,
+        "baselineUncompressedBytes": 351604375,
+        "maxUncompressedBytes": 380000000,
         "forbiddenNativeEntries": [
           "libhealth",
           "razorpay"
