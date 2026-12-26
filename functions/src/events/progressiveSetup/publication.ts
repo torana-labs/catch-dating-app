@@ -16,7 +16,7 @@ import {validateEventDocument} from
   "../../shared/generated/validators/eventDocument";
 import {preparePublishedEventPatch, publicationRegistrationPatch} from
   "./publicationReadiness";
-import {claimOrganizerScheduleInTransaction} from "../scheduleConflicts";
+import {assertOrganizerScheduleFreeInTransaction} from "../scheduleConflicts";
 import type {PrepareNewEventPlan} from "../newEventPlan";
 import {publishedRuntimeAccessPatch} from "../runtimeAccess";
 import {preparePrivateListingTerms} from "./listingTerms";
@@ -192,8 +192,7 @@ export async function setEventPublication(params: {
       eventId: command.eventId, before: event as EventDocument,
       after: {...event, ...admission} as EventDocument}) : null;
     if (!settingsOnly && operation === "publish") {
-      // This helper performs the final reads before writing schedule locks.
-      await claimOrganizerScheduleInTransaction(tx, db, {
+      await assertOrganizerScheduleFreeInTransaction(tx, db, {
         organizerId: command.organizerId, eventId: command.eventId,
         startTimeMillis: event.startTime.toMillis(),
         endTimeMillis: event.endTime.toMillis(),

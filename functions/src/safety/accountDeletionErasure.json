@@ -1347,11 +1347,6 @@
       "handling": "deleted",
       "how": "queueSavedEventCleanup deletes the account's saved events."
     },
-    "scheduleLocks": {
-      "handling": "kept",
-      "needsDecision": true,
-      "reason": "Time-slot claim that can name the account holding it. Proposed: release and delete the account's locks."
-    },
     "seedEvents": {
       "handling": "kept",
       "reason": "Internal Suvbot and seed tooling: it names staff testers and synthetic accounts only, never a real guest."

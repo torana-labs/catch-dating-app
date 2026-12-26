@@ -174,7 +174,6 @@ export async function buildResetPlan(
   if (scope === "all" || scope === "bookings") {
     for (const [collection, field] of [
       ["eventBookings", "uid"],
-      ["scheduleLocks", "uid"],
       ["savedEvents", "uid"],
     ]) {
       await collectQuery(db.collection(collection)

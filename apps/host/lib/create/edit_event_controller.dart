@@ -106,10 +106,8 @@ class EditEventController extends _$EditEventController
   /// The end as minutes after the start, crossing midnight when earlier,
   /// kept within the length an event can run.
   void setEnd(int hour, int minute) {
-    final start = createMinutesOf(state.draft.eventLocalStartTime);
-    if (start == null) return;
-    var duration = hour * 60 + minute - start;
-    if (duration <= 0) duration += 24 * 60;
+    final duration = createDurationTo(state.draft, hour, minute);
+    if (duration == null) return;
     final clamped = duration.clamp(
       BusinessRules.eventMinDurationMinutes,
       BusinessRules.eventMaxDurationMinutes,

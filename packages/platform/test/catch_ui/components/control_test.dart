@@ -820,7 +820,7 @@ void main() {
 
     final stepper = tester.widget<CatchStepper>(find.byType(CatchStepper));
     expect(stepper.min, 30);
-    expect(stepper.max, 240);
+    expect(stepper.max, 4320);
     expect(stepper.step, 15);
   });
 

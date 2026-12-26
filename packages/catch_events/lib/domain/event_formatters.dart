@@ -25,11 +25,24 @@ class EventFormatters {
 
   static String time(DateTime dateTime) => AppTimeFormatters.time(dateTime);
 
+  /// The clock times. An event that ends another day names it; one that only
+  /// runs past midnight does not.
   static String timeRange(
     DateTime startTime,
     DateTime endTime, {
     String separator = ' – ',
-  }) => '${time(startTime)}$separator${time(endTime)}';
+  }) {
+    final end = endsAnotherDay(startTime, endTime)
+        ? '${shortDate(endTime)}, ${time(endTime)}'
+        : time(endTime);
+    return '${time(startTime)}$separator$end';
+  }
+
+  /// Whether the end needs its day: it falls at noon the next day or later.
+  static bool endsAnotherDay(DateTime startTime, DateTime endTime) =>
+      !endTime.isBefore(
+        DateTime(startTime.year, startTime.month, startTime.day + 1, 12),
+      );
 
   static String distanceKm(double distanceKm, {bool includeUnit = true}) {
     final value = distanceKm == distanceKm.roundToDouble()
