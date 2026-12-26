@@ -1,9 +1,10 @@
 import {brand} from "@catch/brand";
 import {
-  CatchAdminEntryLayout, CatchButton, CatchField, CatchLoadingIndicator, CatchText,
+  CatchAdminEntryLayout, CatchButton, CatchField, CatchLoadingIndicator, CatchPaneLayout, CatchText, CatchWorkspaceHeader,
 } from "@catch/web-ui";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {noop} from "./adminRouteStoryKit";
+import {AdminLoadingRows} from "../shared/ui/AdminLoadingRows";
 
 const meta = {
   title: "Admin Dashboard/Entry pages",
@@ -57,5 +58,22 @@ export const AdminEntryLayoutBusyStory: Story = {
     <CatchAdminEntryLayout busy>
       <CatchLoadingIndicator label="Checking your access" />
     </CatchAdminEntryLayout>
+  ),
+};
+
+export const AdminLoadingRowsStory: Story = {
+  name: "List loading",
+  parameters: {
+    catchComponent: {
+      id: "shared_admin_loading_rows",
+      states: ["area", "list"],
+    },
+  },
+  render: () => (
+    <CatchPaneLayout
+      detail={<AdminLoadingRows label="Loading a record" rows={2} />}
+      main={<><CatchWorkspaceHeader title="Today" /><AdminLoadingRows label="Loading tasks" /></>}
+      pattern="list-detail"
+    />
   ),
 };

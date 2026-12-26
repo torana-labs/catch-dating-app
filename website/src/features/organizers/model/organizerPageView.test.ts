@@ -163,12 +163,12 @@ describe("organizerPageView", () => {
   });
 
   it("plays the first of their links that is one video, and lists the rest", () => {
-    const video = (id: string, url: string) => ({id, label: `Film ${id}`, subtitle: null, url, icon: null, pinned: false, showUntil: null});
+    const video = (id: string, url: string) => ({id, label: id, subtitle: null, url, icon: null, pinned: false, showUntil: null});
     const links = [...claimedOrganizerPage.links, video("one", "https://youtu.be/abcdefghi_1"), video("two", "https://vimeo.com/123456789")];
     const page = view({...claimedOrganizerPage, links});
-    expect(page.video).toMatchObject({host: "YouTube", link: {title: "Film one", analytics: {linkId: "one"}}, stillUrl: page.header.coverUrl});
-    expect(page.links.map((link) => link.title)).not.toContain("Film one");
-    expect(page.links.map((link) => link.title)).toContain("Film two");
+    expect(page.video).toMatchObject({host: "YouTube", link: {key: "one", analytics: {linkId: "one"}}, stillUrl: page.header.coverUrl});
+    expect(page.links.map((link) => link.key)).not.toContain("one");
+    expect(page.links.map((link) => link.key)).toContain("two");
     // A channel stays a link, and a page nobody has claimed only links out.
     expect(view(claimedOrganizerPage).video).toBeNull();
     expect(view({...generatedOrganizerPage, links}).video).toBeNull();
