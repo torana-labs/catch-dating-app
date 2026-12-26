@@ -2,7 +2,6 @@ import 'package:catch_host_app/programs/planner/parts/program_guest_groups_secti
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_group_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_guest_sheet.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -226,25 +225,6 @@ Widget hostProgramGuestSheetStates(BuildContext context) {
     ],
   );
 }
-
-@widgetbook.UseCase(
-  name: 'Phone with its country code',
-  type: ProgramPhoneField,
-  path: '[P1 product surfaces]/Program guests',
-)
-Widget programPhoneFieldStates(BuildContext context) =>
-    WidgetbookPageCatalogFrame(
-      title: 'ProgramPhoneField',
-      contractId: 'component.host.programme.guests',
-      children: [
-        WidgetbookPageStateCard(
-          label: 'India first',
-          child: _DialogFrame(
-            child: ProgramPhoneField(title: 'Phone', onChanged: (_) {}),
-          ),
-        ),
-      ],
-    );
 
 @widgetbook.UseCase(
   name: 'New and existing group',

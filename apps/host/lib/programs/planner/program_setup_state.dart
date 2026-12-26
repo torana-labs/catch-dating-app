@@ -1,4 +1,3 @@
-import 'package:catch_host_app/programs/planner/program_phone.dart';
 import 'package:flutter/foundation.dart';
 
 /// Which setup page: a hotel, a pickup point or a car vendor.
@@ -41,8 +40,7 @@ class HostProgramSetupDraft {
       code.trim().isEmpty ||
       RegExp(r'^[A-Za-z]{3}$').hasMatch(code.trim());
 
-  bool get ready =>
-      name.trim().isNotEmpty && codeReady && programPhoneReady(phone);
+  bool get ready => name.trim().isNotEmpty && codeReady;
 
   HostProgramSetupDraft copyWith({
     String? name,
