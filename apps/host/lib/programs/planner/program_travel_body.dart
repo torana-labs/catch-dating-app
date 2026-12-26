@@ -51,21 +51,19 @@ class HostProgramTravelBody extends StatelessWidget {
         CatchStack(
           direction: CatchStackDirection.row,
           equal: true,
+          minShare: 96,
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramTravelFlying,
               value: '${state.flyingIn}',
-              mode: CatchMetricTileMode.plain,
             ),
             CatchMetricTile.stat(
               label: l10n.hostProgramTravelWithFlight,
               value: '${state.withFlight}',
-              mode: CatchMetricTileMode.plain,
             ),
             CatchMetricTile.stat(
               label: l10n.hostProgramTravelMissing,
               value: '${state.missing}',
-              mode: CatchMetricTileMode.plain,
               noteTone: CatchMetricTileTone.warning,
             ),
           ],

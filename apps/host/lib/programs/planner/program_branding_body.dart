@@ -2,19 +2,11 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-
-/// The format colour each brand colour previews in.
-CatchFormat hostProgramBrandFormat(ProgramBrandColor color) => switch (color) {
-  ProgramBrandColor.rani => CatchFormat.nightsOut,
-  ProgramBrandColor.marigold => CatchFormat.dinner,
-  ProgramBrandColor.mehendi => CatchFormat.courts,
-  ProgramBrandColor.rose => CatchFormat.games,
-  ProgramBrandColor.haldi => CatchFormat.run,
-};
 
 /// How it looks (RbProgBranding): the credit line, the colour, the cover
 /// photo, a preview of the guest page and whether the credit shows.
@@ -94,7 +86,7 @@ class HostProgramBrandingBody extends StatelessWidget {
                     label: hostProgramBrandColorLabel(l10n, color),
                     selected: branding.color == color,
                     mode: CatchChipMode.single,
-                    dot: hostProgramBrandFormat(color),
+                    dot: programBrandFormat(color),
                     colourWhenSelected: true,
                     onPressed: () => onChanged(branding.copyWith(color: color)),
                   ),
@@ -140,9 +132,7 @@ class HostProgramBrandingBody extends StatelessWidget {
               ).copyWith(register: CatchRegister.app),
               child: CatchSurface(
                 block: CatchSurfaceBlock.spotlight,
-                color: CatchSurfaceColor.values.byName(
-                  hostProgramBrandFormat(branding.color).name,
-                ),
+                color: programBrandSurface(branding.color),
                 child: CatchStack(
                   children: [
                     CatchText(

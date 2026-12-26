@@ -116,26 +116,23 @@ class HostProgramIdTrackerBody extends StatelessWidget {
             CatchStack(
               direction: CatchStackDirection.row,
               equal: true,
+              minShare: 96,
               children: [
                 CatchMetricTile.stat(
                   label: l10n.hostProgramIdsStaying,
                   value: '${tracker.staying}',
-                  mode: CatchMetricTileMode.plain,
                 ),
                 CatchMetricTile.stat(
                   label: l10n.hostProgramIdsIn,
                   value: '${tracker.idsIn}',
-                  mode: CatchMetricTileMode.plain,
                 ),
                 CatchMetricTile.stat(
                   label: l10n.hostProgramIdsToCheck,
                   value: '${tracker.toCheck}',
-                  mode: CatchMetricTileMode.plain,
                 ),
                 CatchMetricTile.stat(
                   label: l10n.hostProgramIdsMissing,
                   value: '${tracker.missing}',
-                  mode: CatchMetricTileMode.plain,
                 ),
               ],
             ),
