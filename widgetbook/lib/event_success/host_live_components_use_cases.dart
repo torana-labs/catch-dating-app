@@ -18,6 +18,7 @@ Widget previewSpatialAttendeeRow(BuildContext context) =>
       children: [
         EventSuccessAttendeeSpatialRow(
           assignment: EventSuccessCompanionFixtures.microPodAssignment,
+          unitLabel: 'Table 1',
           profile: null,
           selected: true,
           pending: false,
