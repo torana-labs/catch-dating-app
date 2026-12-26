@@ -32,7 +32,7 @@ export const ISSUE_TITLE = "Website release failed its post-deploy checks";
 /**
  * Hosting forwards the visitor's host to the runtime, and the runtime serves
  * public pages only for Catch hosts (`websiteRequestHostname`, proxy.ts). A
- * bare run.app request gets the private shell and a 404 for /api/. The checks
+ * bare run.app request gets the custom-domain page and a 404 for /api/. The checks
  * send the host form Hosting uses for a production preview channel: the
  * runtime serves it like the public site, without the canonical redirect that
  * the production Firebase hosts get.

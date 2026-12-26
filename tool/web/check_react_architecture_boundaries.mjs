@@ -75,18 +75,14 @@ const requiredRules = [
   {
     id: "website-claim-route-state-shell",
     surface: "website",
-    path: "website/src/app/App.tsx",
+    path: "website/src/app/next/PublicPage.tsx",
     required: [
       {
         pattern: /\bclaimRouteStateForLocation\b/u,
-        description: "React Router shell derives ClaimRouteState",
+        description: "the public page derives ClaimRouteState",
       },
       {
-        pattern: /\buseParams\b/u,
-        description: "React Router shell reads the claim listing path param",
-      },
-      {
-        pattern: /<ClaimPage\b[\s\S]*\brouteState=/u,
+        pattern: /<Claim\b[^>]*\brouteState=/u,
         description: "ClaimPage receives explicit routeState",
       },
     ],

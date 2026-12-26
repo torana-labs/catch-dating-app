@@ -9,17 +9,16 @@ import {
   buildPublicEventDetailRecords,
   getEventDetailForPath,
 } from "../../events/model/eventDetailModel";
-import {eventPageFromListing} from "../../events/model/eventPageFromListing";
 import {buildEventPageView} from "../../events/model/eventPageModel";
 import {EventBookingCard, EventPageMain} from "../../events/ui/sections/EventPageSections";
 import {hostListings} from "../model/data";
 import {organizerPageCopy} from "../../../content/organizerPage";
 import {HostListingPage} from "./HostListingPage";
-import {organizerPageFromListing} from "../model/organizerPage";
 import {organizerPageView} from "../model/organizerPageView";
 import {organizerPolicyForListing} from "../model/organizerPolicy";
 import {getHostListingRouteForPath} from "../model/routing";
 import type {HostListing} from "../model/types";
+import {eventPageFromListing, organizerPageFromListing} from "../../../stories/fixtures/pagesFromListings";
 
 const samplePlan = "Sample supper";
 const sampleRun = "Sample river run";
@@ -199,7 +198,7 @@ function verifyListing(configuration: MatrixConfiguration, organizer: HostListin
   expect(expectations["route.access"].disposition).toBe(route ? "visibleWeb" : "hidden");
   const page = document.createElement("div");
   page.innerHTML = route ? renderToStaticMarkup(createElement(QueryClientProvider, {client: new QueryClient()},
-    createElement(HostListingPage, {listing: route.listing, readAt, backends: {
+    createElement(HostListingPage, {listing: route.listing, page: organizerPageFromListing(route.listing, readAt), readAt, backends: {
       followByPhone: null,
       submitReview: values["website.reviewRuntimeAvailability"] === "available" ? async () => "pending" as const : null,
     }}))) : "";

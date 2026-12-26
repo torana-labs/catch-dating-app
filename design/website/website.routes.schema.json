@@ -84,9 +84,9 @@
           "metaKey": {"type": "string"},
           "metaFactory": {"type": "string"},
           "renderedBy": {
-            "description": "public-page: website/app/[[...path]]/page.tsx draws it from published data. private-shell: an empty page whose link or sign-in never reaches server HTML. website/src/server/routeContract.test.ts asks the site's own code about each.",
+            "description": "public-page: website/app/[[...path]]/page.tsx draws it from published data. private-page: website/app/private-page/[family]/page.tsx answers with a prebuilt page, and the browser alone reads the link or sign-in in its address. website/src/server/routeContract.test.ts asks the site's own code about each.",
             "type": "string",
-            "enum": ["public-page", "private-shell"]
+            "enum": ["public-page", "private-page"]
           },
           "httpStatus": {"type": "integer", "enum": [200, 404]},
           "indexing": {

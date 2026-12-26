@@ -3,7 +3,7 @@ import {useEffect, useMemo, useState, type ReactNode} from "react";
 import {Router, createPath, type To} from "react-router";
 import {WebsiteQueryProvider} from "../../shared/query/queryClient";
 import {PendingRequestProvider} from "../../shared/pendingRequest";
-import {publicEventListingsContext} from "../../features/organizers/controllers/usePublicEventListingsController";
+import {publicEventListingsContext} from "../../features/organizers/controllers/usePublicHostListings";
 import {eventPageContext} from "../../features/events/model/eventPageContext";
 import {SiteAccountProvider} from "../../features/account/ui/SignInSheet";
 import type {PublicCatalog} from "./publicCatalogTypes";
@@ -79,7 +79,7 @@ export function PublicProviders({children, catalog, pathname, initialSearch = ""
   }, []);
   return <Router location={location} navigator={navigator}>
     <WebsiteQueryProvider><PendingRequestProvider>
-      <publicEventListingsContext.Provider value={{listings: current?.listings ?? [], phase: current ? "ready" : "unavailable", readAt: current?.readAt,
+      <publicEventListingsContext.Provider value={{listings: current?.listings ?? [], readAt: current?.readAt,
         organizerPage: current?.organizerPage ?? null, directory: current?.directory ?? []}}>
         <eventPageContext.Provider value={current?.eventPage ? {page: current.eventPage, mapImageUrl: current.eventMap} : null}>
           <SiteAccountProvider>{children}</SiteAccountProvider>

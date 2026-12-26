@@ -137,9 +137,6 @@ function layerFor(relativePath) {
   if (relativePath.startsWith("shared/analytics/") || firebaseServiceFile(relativePath)) return {name: "service"};
   if (parts[0] === "shared") return {name: "shared"};
   if (parts[0] === "stories") return {name: "story"};
-  if (relativePath === "App.tsx" || relativePath === "main.tsx") {
-    return {name: "entry"};
-  }
   return {name: "root"};
 }
 
@@ -197,7 +194,7 @@ function allowedExternalImport(sourceRelativePath, targetAbsolutePath) {
   ].some(target => targetAbsolutePath === path.join(repoRoot, target))) return true;
   // The private page test drives the Next proxy itself, which sits beside
   // website/src, to pin that receipts, offers and invitations stay unstored.
-  if (sourceRelativePath === "server/privateShellCache.test.ts" &&
+  if (sourceRelativePath === "server/privatePageCache.test.ts" &&
     targetAbsolutePath === path.join(repoRoot, "website/proxy")) return true;
   // The route test asks the live site about every page in the register,
   // including its sitemap, which Next keeps in website/app.
@@ -237,8 +234,8 @@ function violationFor(sourceRelativePath, sourceLayer, targetLayer, targetRelati
     return "browser layers must not import server modules; shared DTO types belong outside server";
   }
   if (sourceLayer.name === "server") {
-    if (["entry", "service", "generated", "story", "root"].includes(targetLayer.name)) {
-      return "server readers must not import browser services, entries or build-time data";
+    if (["service", "generated", "story", "root"].includes(targetLayer.name)) {
+      return "server readers must not import browser services or build-time data";
     }
     return null;
   }
@@ -258,8 +255,8 @@ function violationFor(sourceRelativePath, sourceLayer, targetLayer, targetRelati
   }
 
   if (sourceLayer.name === "shared") {
-    if (targetLayer.name === "app" || targetLayer.name === "entry" || targetLayer.name === "feature") {
-      return "shared modules must not import app, entry, or feature modules";
+    if (targetLayer.name === "app" || targetLayer.name === "feature") {
+      return "shared modules must not import app or feature modules";
     }
     if (targetLayer.name === "generated") {
       return "shared modules must not import generated website projections directly";
@@ -276,8 +273,8 @@ function violationFor(sourceRelativePath, sourceLayer, targetLayer, targetRelati
   }
 
   if (sourceLayer.name === "feature") {
-    if (targetLayer.name === "app" || targetLayer.name === "entry" || targetLayer.name === "root") {
-      return "feature modules must not import app-shell, entry, or uncategorized root modules";
+    if (targetLayer.name === "app" || targetLayer.name === "root") {
+      return "feature modules must not import app-shell or uncategorized root modules";
     }
     if (targetLayer.name === "generated" && !isAllowedGeneratedImport(sourceRelativePath)) {
       return "generated organizer projections must be read through features/organizers/model/data.ts";
@@ -293,8 +290,8 @@ function violationFor(sourceRelativePath, sourceLayer, targetLayer, targetRelati
   }
 
   if (sourceLayer.name === "app") {
-    if (targetLayer.name === "entry" || targetLayer.name === "root") {
-      return "app-shell modules must not import entry or uncategorized root modules";
+    if (targetLayer.name === "root") {
+      return "app-shell modules must not import uncategorized root modules";
     }
     return null;
   }
@@ -310,8 +307,6 @@ function violationFor(sourceRelativePath, sourceLayer, targetLayer, targetRelati
     }
     return null;
   }
-
-  if (sourceLayer.name === "entry") return null;
 
   if (sourceLayer.name === "root") {
     if (targetLayer.name !== "service") {

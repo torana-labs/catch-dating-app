@@ -39,8 +39,7 @@ const routesPath = fromRepo(args.routes ?? "design/website/routes.json");
 const schemaPath = fromRepo("design/website/website.routes.schema.json");
 const pageMetaPath = fromRepo("website/src/app/pageMeta.ts");
 const routingPath = fromRepo("website/src/features/organizers/model/routing.ts");
-const appPath = fromRepo("website/src/app/App.tsx");
-const routeRegistryPath = fromRepo("website/src/app/routeRegistry.ts");
+const publicPagePath = fromRepo("website/src/app/next/PublicPage.tsx");
 const discoveryRoutePath = fromRepo("website/src/features/discovery/model/discoveryRoute.ts");
 const hostListingsPath = fromRepo("website/src/generated/hostListings.json");
 const storiesRoot = fromRepo("website/src/stories");
@@ -72,9 +71,7 @@ if (metaContentPath) {
 const hostListings = readJson(hostListingsPath, "generated host listings");
 const pageMetaSource = readText(pageMetaPath);
 const routingSource = readText(routingPath);
-const appSource = readText(appPath);
-const routeRegistrySource = readText(routeRegistryPath);
-const appRoutingSource = `${appSource}\n${routeRegistrySource}`;
+const publicPageSource = readText(publicPagePath);
 const discoveryRouteSource = readText(discoveryRoutePath);
 const routeStoryDeclarations = collectStoryRouteDeclarations(storiesRoot);
 
@@ -232,8 +229,8 @@ function validateRoute(route, storyDeclarations) {
   if (!route.id) errors.push("route missing id.");
   if (!allowedKinds.has(route.kind)) errors.push(`${label}: invalid kind ${route.kind}.`);
   // website/src/server/routeContract.test.ts asks the site's own code whether it is.
-  if (!["public-page", "private-shell"].includes(route.renderedBy)) {
-    errors.push(`${label}: renderedBy must be public-page or private-shell.`);
+  if (!["public-page", "private-page"].includes(route.renderedBy)) {
+    errors.push(`${label}: renderedBy must be public-page or private-page.`);
   }
   if (!allowedIndexing.has(route.indexing)) {
     errors.push(`${label}: invalid indexing ${route.indexing}.`);
@@ -324,68 +321,21 @@ function validatePageKey(route) {
   if ((route.pageKey === "discovery") !== (route.kind === "dataFamily")) {
     errors.push(`${route.id}: the discovery pageKey is for dataFamily routes, and they use only it.`);
   }
-  if (route.pageKey === "discovery") {
-    if (!appRoutingSource.includes("matchDiscoveryRoute(location.pathname)")) {
-      errors.push(`${route.id}: App.tsx must match discovery pages before its router.`);
-    }
-    if (!pageMetaSource.includes('if (matchDiscoveryRoute(pathname)) return "discovery";')) {
-      errors.push(`${route.id}: getPageKey must return discovery for a discovery page.`);
-    }
-    return;
-  }
-  if (route.pageKey === "listing") {
-    if (!appRoutingSource.includes("getHostListingRouteForPath")) {
-      errors.push(`${route.id}: App.tsx must resolve generated listing routes first.`);
-    }
-    return;
-  }
-  if (route.pageKey === "event_detail") {
-    if (!appRoutingSource.includes("getEventDetailForPath")) {
-      errors.push(`${route.id}: App.tsx must resolve generated event routes first.`);
-    }
-    if (!appRoutingSource.includes("marketingRoutePaths.event_detail")) {
-      errors.push(`${route.id}: App.tsx must render the event detail route.`);
-    }
-    return;
-  }
-
-  const routePath = route.path ?? route.pathPattern ?? "";
-  const expectedChecks = {
-    claim: "pathname.startsWith(\"/claim\")",
-    privacy: "pathname.startsWith(\"/privacy\")",
-    terms: "pathname.startsWith(\"/terms\")",
-    help: "pathname.startsWith(\"/help\")",
-    account_deletion: "pathname.startsWith(\"/delete-account\")",
-    refunds: "pathname.startsWith(\"/refunds\")",
-    contact: "pathname.startsWith(\"/contact\")",
-    host: '["/host", "/host/"].includes(pathname)',
-    weddings: '["/weddings", "/weddings/", "/weddings/apply", "/weddings/apply/"].includes(pathname)',
-    event_runtime: "pathname.startsWith(\"/join/\")",
-    sales_demo: "pathname.startsWith(\"/demo/\")",
-    event_assistance: "pathname.startsWith(\"/event-update/\")",
-    event_rehearsal: "pathname.startsWith(\"/rehearse/\")",
-    organizers: "pathname.startsWith(\"/organizers\")",
-  };
-  const expected = expectedChecks[route.pageKey];
-  if (expected && !pageMetaSource.includes(expected)) {
-    errors.push(`${route.id}: getPageKey does not contain ${expected}.`);
-  }
-  if (route.pageKey === "home" && routePath !== "/") {
+  if (route.pageKey === "discovery") return;
+  if (route.pageKey === "home" && route.path !== "/") {
     errors.push(`${route.id}: home pageKey should be reserved for /.`);
   }
-  if (route.pageKey === "not_found") {
-    if (route.id !== "not_found") {
-      errors.push(`${route.id}: not_found pageKey is reserved for not_found.`);
-    }
-    if (!pageMetaSource.includes('return "not_found"')) {
-      errors.push("not_found: getPageKey must return not_found for unknown paths.");
-    }
-    if (!appRoutingSource.includes("marketingRoutePaths.not_found")) {
-      errors.push("not_found: App.tsx must route unknown paths through marketingRoutePaths.not_found.");
-    }
-    if (!appRoutingSource.includes("<NotFoundPage />")) {
-      errors.push("not_found: App.tsx must render NotFoundPage for fallback routes.");
-    }
+  if (route.pageKey === "not_found" && route.id !== "not_found") {
+    errors.push(`${route.id}: not_found pageKey is reserved for not_found.`);
+  }
+  // Which page an address opens, private pages included, is asked of the site's own
+  // code in website/src/server/routeContract.test.ts. Here, that page must have an owner.
+  // /organizers/ redirects to Explore before anything draws, and the legal pages share one branch.
+  if (route.renderedBy === "private-page" || ["organizers", "not_found"].includes(route.pageKey)) return;
+  const branch = ["privacy", "terms", "help", "account_deletion", "refunds", "contact"].includes(route.pageKey) ?
+    "isLegalPageKey(page)" : `page === "${route.pageKey}"`;
+  if (!publicPageSource.includes(branch)) {
+    errors.push(`${route.id}: PublicPage.tsx must draw ${route.pageKey} (${branch}).`);
   }
 }
 
@@ -471,9 +421,6 @@ function validateMeta(route) {
   const metaFactorySource = route.kind === "dataFamily" ? discoveryRouteSource : pageMetaSource;
   if (route.metaFactory && !metaFactorySource.includes(`function ${route.metaFactory}`)) {
     errors.push(`${route.id}: missing meta factory ${route.metaFactory}.`);
-  }
-  if (route.id === "organizer_listing_legacy" && !pageMetaSource.includes("noindexOverride")) {
-    errors.push("organizer_listing_legacy: pageMetaForListing must accept noindexOverride.");
   }
 }
 

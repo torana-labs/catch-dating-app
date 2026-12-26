@@ -35,17 +35,16 @@
     "website": {
       "entry": [
         "eslint.config.mjs",
-        // What ships: the Next app, the private pages' Vite app and their servers.
-        "app/**/*.{ts,tsx}!", "src/main.tsx!", "next.config.mjs!", "vite.config.ts!", "instrumentation.ts!", "proxy.ts!",
+        // What ships: the Next app and its server. Vite serves Storybook and the unit tests.
+        "app/**/*.{ts,tsx}!", "next.config.mjs!", "vite.config.ts", "instrumentation.ts!", "proxy.ts!",
         // Loaded by their HTML document or an embed script tag, not an ESM import.
         "measurement-runtime/catch-acquisition-runtime.js!",
         "public/form-embed-resize.js!",
         "public/organizer-tracking-runtime.js!",
         // Run by the preview workflow from the release source's own checkout.
         "scripts/next/containerSmoke.mjs",
-        // Webpack/Vite replacement modules in next.config.mjs/buildPrivateShell.mjs.
+        // Webpack replacement modules in next.config.mjs.
         "scripts/next/publicValidators.mjs!",
-        "scripts/next/buildPrivateShell.mjs!",
         "src/features/organizers/model/emptyData.ts!",
         // Included by tsconfig.json to exercise negative compile-time contracts.
         "src/content/interpolate.typecheck.ts"

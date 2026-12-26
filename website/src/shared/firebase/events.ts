@@ -10,7 +10,7 @@ import type {RegisterPublicEventCallableResponse} from "../../../../functions/sr
 import type {ResolveEventInviteLandingCallablePayload} from "../../../../functions/src/shared/generated/resolveEventInviteLandingCallablePayload";
 import type {ResolveEventInviteLandingCallableResponse} from "../../../../functions/src/shared/generated/resolveEventInviteLandingCallableResponse";
 import {eventRuntimeFirebaseConfigured, publicEventRegistrationFirebaseConfigured, publicFormsFirebaseConfigured} from "./firebaseConfig";
-import {getFirebaseRuntime, getPublicFirebaseRuntime, invokeWebsiteCallable, websiteFirestore} from "./runtime";
+import {getFirebaseRuntime, invokeWebsiteCallable} from "./runtime";
 
 /**
  * Public event registration, checkout, invites and the guest's live event documents.
@@ -58,27 +58,6 @@ export async function resolveEventInviteLanding(
 export async function managePublicEventCheckout(payload: ManagePublicEventCheckoutCallablePayload): Promise<ManagePublicEventCheckoutCallableResponse> {
   return invokeWebsiteCallable("managePublicEventCheckout", payload, publicEventRegistrationFirebaseConfigured, "Event registration");
 }
-
-/** Listed public event copies (#1666), live. Rules list only listed copies and
- * keep events/{id} to the organizer's team. Never deliver Firestore's local
- * cache as authority. */
-export async function subscribePublicCatchEvents(
-  onSnapshotReceived: (snapshot: {
-    metadata: {fromCache: boolean; hasPendingWrites: boolean};
-    size: number; docs: readonly {id: string; data(): unknown}[];
-  }) => void,
-  onUnavailable: () => void
-): Promise<() => void> {
-  const runtime = await getPublicFirebaseRuntime();
-  if (!runtime) throw new Error("Public event service is unavailable.");
-  const {collection, query, where, limit, onSnapshot} =
-    await import("firebase/firestore");
-  const source = query(collection(await websiteFirestore(runtime.app), "publicEvents"),
-    where("listing", "==", "listed"), limit(401));
-  return onSnapshot(source, {includeMetadataChanges: true}, onSnapshotReceived, onUnavailable);
-
-}
-
 
 /** The raw documents behind a guest's step on an event page; the caller parses them. */
 export interface GuestEventDocuments {

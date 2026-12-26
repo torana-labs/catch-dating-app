@@ -1,8 +1,10 @@
 import {describe, expect, it} from "vitest";
-import {hostListings} from "../../organizers/model/data";
-import type {HostListing, HostListingCatchEvent, HostListingExternalEvent} from "../../organizers/model/types";
-import {eventPageFromListing} from "./eventPageFromListing";
-import {buildEventPageView} from "./eventPageModel";
+import {buildEventPageView} from "../../features/events/model/eventPageModel";
+import {hostListings} from "../../features/organizers/model/data";
+import type {HostListing, HostListingCatchEvent, HostListingExternalEvent} from "../../features/organizers/model/types";
+import {hostListings as demoListings} from "./hostListings";
+import {organizerPageReadAt} from "./organizerPages";
+import {eventPageFromListing, organizerPageFromListing} from "./pagesFromListings";
 
 const catchEvent: HostListingCatchEvent = {
   id: "listing-dinner", role: "hostEventSetup", title: "Singles mixer", activityKind: "singlesMixer", timeline: "upcoming",
@@ -61,5 +63,47 @@ describe("eventPageFromListing", () => {
   it("withholds reviews the organiser's page cannot show, and unknown events", () => {
     expect(eventPageFromListing(listing(false), "listing-run")?.reviews).toEqual([]);
     expect(eventPageFromListing(listing(true), "missing")).toBeNull();
+  });
+});
+
+describe("organizerPageFromListing", () => {
+  const demo = (demoListings as HostListing[]).find((listing) => listing.catchEvents?.length)!;
+
+  it("builds the same record from a listing, as the read model's builder does", () => {
+    const record = organizerPageFromListing(demo, Date.parse("2026-01-01T00:00:00Z"));
+    expect(record).toMatchObject({organizerId: demo.id, path: demo.path, links: [], womenLed: false,
+      followerCount: demo.metrics?.followerCount ?? 0, identity: {name: demo.name, verified: true}});
+    const ids = [...record.upcomingEvents, ...record.pastMoments].map((item) => item.eventId).sort();
+    expect(ids).toEqual((demo.catchEvents ?? []).map((event) => event.id).sort());
+    for (const item of record.upcomingEvents) {
+      expect(item.booking).toMatchObject({kind: "catch", path: `/events/${item.eventId}/`});
+    }
+  });
+
+  it("averages verified reviews only, counts every review and hides them when they are not readable", () => {
+    const reviews = [
+      {...demo.reviews[0], rating: 5, verificationStatus: "verified" as const, createdAt: "2026-01-01T00:00:00Z"},
+      {...demo.reviews[0], rating: 3, verificationStatus: "verified" as const, createdAt: "2026-02-01T00:00:00Z"},
+      {...demo.reviews[0], rating: 1, verificationStatus: "unverified" as const, createdAt: "2026-03-01T00:00:00Z"},
+    ];
+    const readable = {...demo, reviews, capabilities: {...demo.capabilities,
+      publicReviews: {...demo.capabilities.publicReviews, readState: "enabled" as const}}};
+    const record = organizerPageFromListing(readable, organizerPageReadAt);
+    expect(record.reviewSummary).toEqual({readState: "enabled", rating: 4, count: 3, verifiedCount: 2,
+      distribution: {"1": 1, "2": 0, "3": 1, "4": 0, "5": 1}});
+    expect(record.latestReviews.map((review) => review.createdAt)).toEqual(
+      ["2026-03-01T00:00:00Z", "2026-02-01T00:00:00Z", "2026-01-01T00:00:00Z"]);
+    const hidden = organizerPageFromListing({...readable, capabilities: {...readable.capabilities,
+      publicReviews: {...readable.capabilities.publicReviews, readState: "disabled"}}}, organizerPageReadAt);
+    expect(hidden).toMatchObject({latestReviews: [], reviewSummary: {readState: "disabled", count: 0, rating: null}});
+  });
+
+  it("reads an organizer who made their page, or whose ownership was checked, as verified, and a sourced listing as not", () => {
+    const listed = hostListings[0];
+    const verified = (authority: Partial<HostListing["authority"]>) =>
+      organizerPageFromListing({...listed, authority: {...listed.authority, ...authority}}, organizerPageReadAt).identity.verified;
+    expect(verified({claimState: "verified", ownershipState: "userCreated", verificationStatus: "ownerVerified"})).toBe(true);
+    expect(verified({ownershipState: "claimed", claimState: "claimed", verificationStatus: "ownerVerified"})).toBe(true);
+    expect(verified({})).toBe(false);
   });
 });
