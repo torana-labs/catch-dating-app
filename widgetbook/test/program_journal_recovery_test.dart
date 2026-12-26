@@ -50,6 +50,7 @@ Widget _app(ProviderContainer container) => UncontrolledProviderScope(
 
 void main() {
   testWidgets(
+    tags: 'golden',
     'quarantined work exports only after explicit action and remains intact',
     (tester) async {
       tester.view.devicePixelRatio = 1;

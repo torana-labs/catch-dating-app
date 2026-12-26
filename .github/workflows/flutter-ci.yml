@@ -576,6 +576,15 @@ jobs:
         if: ${{ !cancelled() && steps.widgetbook_codegen.outcome == 'success' }}
         run: node tool/design/lib/widgetbook_use_cases.mjs --verify-generated
 
+      # Every preview mounts, on the pull request. The macOS lane that also
+      # compares the PNGs runs only after the merge, so a preview that no
+      # longer loads would otherwise first fail on main.
+      - name: Widgetbook package tests
+        id: widgetbook
+        if: ${{ !cancelled() && steps.widgetbook_codegen.outcome == 'success' && steps.scope.outputs.widgetbook == 'true' }}
+        working-directory: widgetbook
+        run: flutter test --concurrency=2 --exclude-tags=golden
+
       # The golden inventory check renders nothing, so pull requests run it
       # here on Linux instead of waiting for the merge queue's macOS goldens.
       - name: Check the Widgetbook golden inventory
@@ -601,6 +610,7 @@ jobs:
           KERNEL: ${{ steps.kernel.outcome }}
           CATCH_UI: ${{ steps.catch_ui.outcome }}
           WIDGETBOOK_PUB: ${{ steps.widgetbook_pub.outcome }}
+          WIDGETBOOK: ${{ steps.widgetbook.outcome }}
           WIDGETBOOK_INVENTORY: ${{ steps.widgetbook_inventory.outcome }}
           WIDGETBOOK_BUILD: ${{ steps.widgetbook_build.outcome }}
         run: |
@@ -617,6 +627,7 @@ jobs:
             echo "| Kernel package tests | $(outcome "$SCOPE_KERNEL" "$KERNEL") |"
             echo "| Catch UI package tests | $(outcome "$SCOPE_CATCH_UI" "$CATCH_UI") |"
             echo "| Resolve Widgetbook dependencies | $(outcome "$SCOPE_WIDGETBOOK" "$WIDGETBOOK_PUB") |"
+            echo "| Widgetbook package tests | $(outcome "$SCOPE_WIDGETBOOK" "$WIDGETBOOK") |"
             echo "| Check the Widgetbook golden inventory | $(outcome "$SCOPE_WIDGETBOOK" "$WIDGETBOOK_INVENTORY") |"
             echo "| Build Widgetbook web app | $(outcome "$SCOPE_WIDGETBOOK" "$WIDGETBOOK_BUILD") |"
           } >> "$GITHUB_STEP_SUMMARY"
