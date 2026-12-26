@@ -8,6 +8,12 @@
   "required": ["eventId", "rounds"],
   "properties": {
     "eventId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "expectedRevision": {
+      "description": "Saves the groups as a host-only draft. Without it, as older Host apps send, guests see them at once.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
     "rounds": {
       "type": "array",
       "minItems": 1,

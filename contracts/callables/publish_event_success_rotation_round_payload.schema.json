@@ -2,13 +2,18 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callables/publish_event_success_rotation_round_payload.schema.json",
   "title": "PublishEventSuccessRotationRoundCallablePayload",
-  "description": "Confirmed revision-fenced publication of one precomputed guided-rotation round.",
+  "description": "Confirmed revision-fenced publication of prepared groups: one guided-rotation round, or a whole draft of tables, teams or pods (round 0).",
   "x-callable-aliases": ["publishEventSuccessRotationRound"],
   "type": "object",
   "additionalProperties": false,
   "required": ["eventId", "expectedRevision", "roundIndex", "confirmed"],
   "properties": {
     "eventId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "moduleId": {
+      "description": "Which grouping to publish; guided rotations when left out.",
+      "type": "string",
+      "enum": ["guided_rotations", "micro_pods"]
+    },
     "expectedRevision": {
       "type": "integer",
       "minimum": 0,

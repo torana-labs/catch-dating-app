@@ -4,13 +4,13 @@ import type {
   EventDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {requireAuth} from "../shared/auth";
-import type {EventIdCallablePayload} from
-  "../shared/generated/eventIdCallablePayload";
+import type {PrepareEventSuccessGroupsCallablePayload} from
+  "../shared/generated/prepareEventSuccessGroupsCallablePayload";
 import type {OverrideEventSuccessGroupsCallablePayload} from
   "../shared/generated/overrideEventSuccessGroupsCallablePayload";
 import {
-  validateEventIdCallablePayload,
-} from "../shared/generated/validators/eventIdInput";
+  validatePrepareEventSuccessGroupsCallablePayload,
+} from "../shared/generated/validators/prepareEventSuccessGroupsInput";
 import {
   validateOverrideEventSuccessGroupsCallablePayload,
 } from
@@ -20,12 +20,10 @@ import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {normalizeEventIdPayload} from "../events/eventPayloadNormalization";
 import {
   assignmentPairKey,
-  AssignmentRotationPolicy,
   OptimizedGroup,
   OptimizedRotationRound,
   runAssignmentEngine,
 } from "./assignmentOptimizer";
-import {AssignmentConstraintConfig} from "./assignmentConstraints";
 import {
   AssignmentTopology,
   EventSuccessUnitKind,
@@ -36,9 +34,6 @@ import {
   unitSubtitle,
 } from "../domain/formats/assignmentTopology";
 import {
-  EventSuccessAssignmentAlgorithm,
-  EventSuccessCompatibilityPolicy,
-  EventSuccessMatchingObjective,
   eventSuccessPrimitivesFor,
 } from "../domain/formats/formatPrimitives";
 import {
@@ -47,19 +42,16 @@ import {
 } from "./assignmentPrimitiveControls";
 import type {EventRunSettings} from
   "../domain/formats/eventRunSettings";
-import type {PlannerArrivalGroupPolicy} from "./assignmentPlanner";
-import type {AssignmentAttributeObjectiveConfig} from "./assignmentOptimizer";
 import {GROUPS_KIND, loadGroupingContext, loadGroupingGuests,
   type GroupingGuest} from "./groupingInputs";
-import {loadAuthorizedAssignmentFeatures,
-  recheckAssignmentFeatureSnapshots} from "./assignmentFeatureConsent";
-import type {AssignmentFeatureRule,
-  EventAssignmentFeatureSnapshot} from "./assignmentFeatureScoring";
-import {buildAssignmentFeatureAudit,
-  type AssignmentFeatureAudit} from "./assignmentFeatureAudit";
+import {groupingAssignmentId, groupingEngineInputs, loadGroupingFeatures,
+  rotationFairness, stampFeatureAudit, type GroupingEngineInputs,
+  type GroupingFeatures, type MatchingPlan,
+  type RotationFairness} from "./groupingPlan";
+import {saveGroupingDraft, showGroupingNow} from "./groupingWrites";
+import type {AssignmentFeatureAudit} from "./assignmentFeatureAudit";
 import {
   applyEventSuccessSpatialLayout,
-  assignmentConstraintsForSpatialPlan,
   loadSelectedEventSuccessLayout,
 } from "./spatialLayout";
 import {eventManagers} from "../platform/callables/policies";
@@ -73,14 +65,11 @@ interface EventSuccessPodsDeps {
   checkRateLimit?: typeof defaultCheckRateLimit;
 }
 
-interface EventSuccessPlanDocument {
+interface EventSuccessPlanDocument extends MatchingPlan {
   eventId?: string;
   organizerId?: string;
   selectedModuleIds?: unknown;
   runSettings?: EventRunSettings;
-  assignmentFeatureRules?: AssignmentFeatureRule[];
-  assignmentFeatureRevision?: number;
-  assignmentFeatureConfigHash?: string;
   layoutId?: string | null;
   affinityConstraints?: Array<{
     aUid: string;
@@ -101,8 +90,6 @@ interface EventSuccessPlanDocument {
     rotationIntervalMinutes?: unknown;
   } & AssignmentPrimitiveStructureConfig;
 }
-
-type ActiveParticipant = GroupingGuest;
 
 type GroupCompatibilitySignal =
   "mutual_interest" |
@@ -125,13 +112,6 @@ type AssignmentWhyCode =
   "table_slot" |
   "team_slot" |
   "whole_group_slot";
-
-interface RotationFairnessSummary {
-  assignedRoundCount: number;
-  sitOutRoundCount: number;
-  uniquePeerCount: number;
-  repeatPeerCount: number;
-}
 
 interface GeneratedGroupRotationSlot {
   slotId?: string;
@@ -165,7 +145,7 @@ interface GeneratedAssignment {
   confirmedLayoutUnitId?: string | null;
   whySummary?: string;
   whyCodes?: AssignmentWhyCode[];
-  rotationFairness?: RotationFairnessSummary;
+  rotationFairness?: RotationFairness;
   groupRotationSlots?: GeneratedGroupRotationSlot[];
   source: string;
   assignmentFeatureAudit?: AssignmentFeatureAudit;
@@ -173,7 +153,7 @@ interface GeneratedAssignment {
   updatedAt: FirebaseFirestore.FieldValue;
 }
 
-interface AssignmentGroup extends OptimizedGroup<ActiveParticipant> {
+interface AssignmentGroup extends OptimizedGroup<GroupingGuest> {
   label?: string;
 }
 
@@ -210,11 +190,12 @@ export async function generateEventSuccessPodsHandler(
   deps: EventSuccessPodsDeps = defaultDeps
 ): Promise<{assignmentCount: number; podCount: number}> {
   const uid = requireAuth(request);
-  const {eventId} = validateCallableWithAjv<EventIdCallablePayload>(
-    request,
-    validateEventIdCallablePayload,
-    normalizeEventIdPayload
-  );
+  const {eventId, expectedRevision} =
+    validateCallableWithAjv<PrepareEventSuccessGroupsCallablePayload>(
+      request,
+      validatePrepareEventSuccessGroupsCallablePayload,
+      normalizeEventIdPayload
+    );
 
   const db = deps.firestore();
   await deps.checkRateLimit?.(db, uid, "generateEventSuccessPods", {
@@ -233,59 +214,32 @@ export async function generateEventSuccessPodsHandler(
     );
   }
 
-  const structureInputs = engineInputsForPlan(plan, event.eventFormat);
-  const {guests: eligibleParticipants, blockedPairs} =
-    await loadGroupingGuests({
-      db,
-      eventId,
-      kind: GROUPS_KIND,
-      nowMillis: Date.now(),
-      maxEntries: plan.assignmentFeatureRules?.length ? 1000 : undefined,
-      attributes: {
-        inputs: structureInputs,
-        atMillis: optionalTimestampMillis(event.startTime) ?? Date.now(),
-      },
-    });
+  const structure = engineInputsForPlan(plan, event.eventFormat);
+  const {guests, blockedPairs} = await loadGroupingGuests({
+    db,
+    eventId,
+    kind: GROUPS_KIND,
+    nowMillis: Date.now(),
+    maxEntries: plan.assignmentFeatureRules?.length ? 1000 : undefined,
+    attributes: {
+      inputs: structure,
+      atMillis: optionalTimestampMillis(event.startTime) ?? Date.now(),
+    },
+  });
 
-  const featureRules = plan.assignmentFeatureRules ?? [];
-  const featureSnapshots = await loadAuthorizedAssignmentFeatures({db,
-    eventId, organizerId: event.organizerId,
-    eligibleUids: eligibleParticipants.map((person) => person.uid),
-    rules: featureRules});
-
-  const constraints = assignmentConstraintsForSpatialPlan(
-    structureInputs.constraints,
-    plan
-  );
-  const topology = resolveAssignmentTopology(
-    plan,
-    eligibleParticipants.length,
-    {
-      defaultUnitKind: "pods",
-      defaultUnitSize: DEFAULT_TARGET_UNIT_SIZE,
-    }
-  );
+  const topology = groupsTopology(plan, guests);
+  const features = await loadGroupingFeatures({
+    db, eventId, organizerId: event.organizerId, plan, guests, topology,
+  });
   const timing = topology.rotationsEnabled ? eventTimingFor(event) : undefined;
-  if (featureRules.length && topology.topology === "sequence") {
-    throw new HttpsError("failed-precondition",
-      "Structured matching is unavailable for sequence assignments.");
-  }
   const builtPods = buildPods({
-    participants: eligibleParticipants,
-    blockedPairs,
-    topology,
-    assignmentAlgorithm: primitives.assignmentAlgorithm,
-    compatibilityPolicy: primitives.compatibilityPolicy,
-    matchingObjective: primitives.matchingObjective,
-    constraints,
-    rotationPolicy: structureInputs.rotationPolicy,
+    engine: groupingEngineInputs({
+      event, plan, structure, guests, blockedPairs, topology, features,
+    }),
     timing,
-    softFeatures: {eventId, organizerId: event.organizerId,
-      rules: featureRules, snapshots: featureSnapshots},
-    attributeObjectives: structureInputs.attributeObjectives,
-    arrivalGroupPolicy: structureInputs.arrivalGroupPolicy,
     seed: eventId,
   });
+  const now = deps.serverTimestamp();
   const assignments = buildAssignments({
     eventId,
     organizerId: event.organizerId,
@@ -295,7 +249,7 @@ export async function generateEventSuccessPodsHandler(
     rotationIntervalMinutes: topology.rotationIntervalMinutes,
     eventStartMillis: timing?.startMillis,
     source: "server_v1",
-    now: deps.serverTimestamp(),
+    now,
   });
   const layout = await loadSelectedEventSuccessLayout(
     db,
@@ -303,21 +257,10 @@ export async function generateEventSuccessPodsHandler(
     plan
   );
   applyEventSuccessSpatialLayout(assignments, layout, plan, 0);
-  if (featureRules.length) {
-    const audit = buildAssignmentFeatureAudit({eventId,
-      organizerId: event.organizerId,
-      configHash: plan.assignmentFeatureConfigHash ?? "",
-      snapshots: featureSnapshots});
-    for (const assignment of assignments.values()) {
-      assignment.assignmentFeatureAudit = audit;
-    }
-  }
-  await writeAssignments(db, eventId, assignments, featureRules.length ? {
-    organizerId: event.organizerId, rules: featureRules,
-    snapshots: featureSnapshots,
-    revision: plan.assignmentFeatureRevision ?? 0,
-    configHash: plan.assignmentFeatureConfigHash ?? "",
-  } : undefined);
+  stampFeatureAudit(assignments, features);
+  await saveGroups({
+    db, eventId, assignments, features, expectedRevision, now,
+  });
 
   return {
     assignmentCount: assignments.size,
@@ -328,7 +271,7 @@ export async function generateEventSuccessPodsHandler(
 export const generateEventSuccessPods = callable({
   name: "generateEventSuccessPods",
   policy: eventManagers,
-  input: validateEventIdCallablePayload,
+  input: validatePrepareEventSuccessGroupsCallablePayload,
   handler: (request) => generateEventSuccessPodsHandler(request),
 });
 
@@ -370,14 +313,7 @@ export async function overrideEventSuccessGroupsHandler(
       kind: GROUPS_KIND,
       nowMillis: Date.now(),
     });
-  const topology = resolveAssignmentTopology(
-    plan,
-    eligibleParticipants.length,
-    {
-      defaultUnitKind: "pods",
-      defaultUnitSize: DEFAULT_TARGET_UNIT_SIZE,
-    }
-  );
+  const topology = groupsTopology(plan, eligibleParticipants);
   const timing = topology.rotationsEnabled ? eventTimingFor(event) : undefined;
   const rounds = buildOverrideGroupRounds({
     inputRounds: payload.rounds,
@@ -386,6 +322,7 @@ export async function overrideEventSuccessGroupsHandler(
     topology,
     timing,
   });
+  const now = deps.serverTimestamp();
   const assignments = buildAssignments({
     eventId: payload.eventId,
     organizerId: event.organizerId,
@@ -395,9 +332,12 @@ export async function overrideEventSuccessGroupsHandler(
     rotationIntervalMinutes: topology.rotationIntervalMinutes,
     eventStartMillis: timing?.startMillis,
     source: "host_override_v1",
-    now: deps.serverTimestamp(),
+    now,
   });
-  await writeAssignments(db, payload.eventId, assignments);
+  await saveGroups({
+    db, eventId: payload.eventId, assignments,
+    expectedRevision: payload.expectedRevision, now,
+  });
 
   return {
     assignmentCount: assignments.size,
@@ -412,6 +352,40 @@ export const overrideEventSuccessGroups = callable({
   input: validateOverrideEventSuccessGroupsCallablePayload,
   handler: (request) => overrideEventSuccessGroupsHandler(request),
 });
+
+/** How this event's tables, teams or pods are sized for its guests. */
+function groupsTopology(
+  plan: EventSuccessPlanDocument,
+  guests: GroupingGuest[]
+): AssignmentTopology {
+  return resolveAssignmentTopology(plan, guests.length, {
+    defaultUnitKind: "pods",
+    defaultUnitSize: DEFAULT_TARGET_UNIT_SIZE,
+  });
+}
+
+/**
+ * Saves a draft when the Host app names the plan revision it is working from.
+ * Older Host apps do not, and have no draft to publish: their groups show at
+ * once, as they always have.
+ */
+async function saveGroups(params: {
+  db: FirebaseFirestore.Firestore;
+  eventId: string;
+  assignments: Map<string, GeneratedAssignment>;
+  features?: GroupingFeatures;
+  expectedRevision?: number;
+  now: FirebaseFirestore.FieldValue;
+}): Promise<void> {
+  const {expectedRevision, now, ...save} = params;
+  if (expectedRevision === undefined) {
+    await showGroupingNow({...save, kind: GROUPS_KIND});
+  } else {
+    await saveGroupingDraft({
+      ...save, kind: GROUPS_KIND, expectedRevision, now,
+    });
+  }
+}
 
 /**
  * Reads event timing for rotating group assignments.
@@ -468,26 +442,14 @@ function timestampMillis(value: unknown, field: string): number {
  * @return {BuiltPods} Assignment groups and optional group rounds.
  */
 function buildPods(params: {
-  participants: ActiveParticipant[];
-  blockedPairs: Set<string>;
-  topology: AssignmentTopology;
-  assignmentAlgorithm: EventSuccessAssignmentAlgorithm;
-  compatibilityPolicy: EventSuccessCompatibilityPolicy;
-  matchingObjective: EventSuccessMatchingObjective;
-  constraints?: AssignmentConstraintConfig;
-  rotationPolicy?: AssignmentRotationPolicy;
+  engine: GroupingEngineInputs<GroupingGuest>;
   timing?: EventTiming;
-  softFeatures?: {eventId: string; organizerId: string;
-    rules: AssignmentFeatureRule[];
-    snapshots: EventAssignmentFeatureSnapshot[]};
-  attributeObjectives?: AssignmentAttributeObjectiveConfig[];
-  arrivalGroupPolicy?: PlannerArrivalGroupPolicy;
-  seed?: string;
+  seed: string;
 }): BuiltPods {
-  if (params.participants.length === 0) {
+  if (params.engine.participants.length === 0) {
     return {groups: [], groupRounds: [], podCount: 0};
   }
-  const rotationIntervalMinutes = params.topology.rotationIntervalMinutes;
+  const {rotationIntervalMinutes} = params.engine.topology;
   const rotationRoundCount = rotationIntervalMinutes === null ?
     0 :
     rotationRoundCountForDuration({
@@ -496,19 +458,9 @@ function buildPods(params: {
       rotationIntervalMinutes,
     });
   const plan = runAssignmentEngine({
-    participants: params.participants,
-    blockedPairs: params.blockedPairs,
-    topology: params.topology,
-    assignmentAlgorithm: params.assignmentAlgorithm,
-    compatibilityPolicy: params.compatibilityPolicy,
-    matchingObjective: params.matchingObjective,
+    ...params.engine,
     questionnaireMode: "icebreaker",
     rotationRoundCount,
-    constraints: params.constraints,
-    rotationPolicy: params.rotationPolicy,
-    softFeatures: params.softFeatures,
-    attributeObjectives: params.attributeObjectives,
-    arrivalGroupPolicy: params.arrivalGroupPolicy,
     seed: params.seed,
   });
   const groupRounds = [
@@ -524,18 +476,18 @@ function buildPods(params: {
   }
   const groups = plan.groups.map((group) => ({
     ...group,
-    label: unitLabel(params.topology.unitKind, group.groupIndex),
+    label: unitLabel(params.engine.topology.unitKind, group.groupIndex),
   }));
   return {groups, groupRounds: [], podCount: groups.length};
 }
 
 /**
  * Adapts pair-sized optimizer rounds into the group-slot payload shape.
- * @param {OptimizedRotationRound<ActiveParticipant>} round Pair round.
+ * @param {OptimizedRotationRound<GroupingGuest>} round Pair round.
  * @return {AssignmentGroupRound} Group-compatible round.
  */
 function pairRoundToGroupRound(
-  round: OptimizedRotationRound<ActiveParticipant>
+  round: OptimizedRotationRound<GroupingGuest>
 ): AssignmentGroupRound {
   return {
     roundIndex: round.roundIndex,
@@ -556,7 +508,7 @@ function pairRoundToGroupRound(
  */
 function buildOverrideGroupRounds(params: {
   inputRounds: OverrideEventSuccessGroupsCallablePayload["rounds"];
-  participants: ActiveParticipant[];
+  participants: GroupingGuest[];
   blockedPairs: Set<string>;
   topology: AssignmentTopology;
   timing?: EventTiming;
@@ -643,11 +595,11 @@ function overrideMaxRoundCount(params: {
 
 /**
  * Rejects a host group that contains a blocked pair.
- * @param {ActiveParticipant[]} participants Participants in one group.
+ * @param {GroupingGuest[]} participants Participants in one group.
  * @param {Set<string>} blockedPairs Undirected blocked pair keys.
  */
 function assertGroupHasNoBlockedPair(
-  participants: ActiveParticipant[],
+  participants: GroupingGuest[],
   blockedPairs: Set<string>
 ): void {
   for (let i = 0; i < participants.length; i++) {
@@ -710,7 +662,8 @@ function buildAssignments(params: {
       source: params.source,
     });
     for (const participant of group.participants) {
-      const docId = assignmentId(params.eventId, participant.uid);
+      const docId = groupingAssignmentId(
+        GROUPS_KIND, params.eventId, participant.uid);
       assignments.set(docId, {
         eventId: params.eventId,
         organizerId: params.organizerId,
@@ -814,9 +767,9 @@ function buildGroupRotationAssignments(params: {
   for (const uid of [...participantUids].sort()) {
     const slots = (slotsByUid.get(uid) ?? [])
       .sort((a, b) => a.roundIndex - b.roundIndex);
-    const peerUids = uniqueSorted(
+    const peerUids = [...new Set(
       slots.flatMap((slot) => slot.peerUids)
-    );
+    )].sort();
     const rotationNoun = unitSingularLabel(params.unitKind).toLowerCase();
     const title =
       `${slots.length} ${rotationNoun} ` +
@@ -825,7 +778,7 @@ function buildGroupRotationAssignments(params: {
       `${params.rotationIntervalMinutes}-minute ${rotationNoun}s`;
     const peerCountLabel =
       `${peerUids.length} ${peerUids.length === 1 ? "person" : "people"}`;
-    const docId = assignmentId(params.eventId, uid);
+    const docId = groupingAssignmentId(GROUPS_KIND, params.eventId, uid);
     assignments.set(docId, {
       eventId: params.eventId,
       organizerId: params.organizerId,
@@ -839,10 +792,8 @@ function buildGroupRotationAssignments(params: {
       unitKind: params.unitKind,
       unitLabel: `${unitSingularLabel(params.unitKind)} rotations`,
       whySummary: `${title} with ${peerCountLabel}.`,
-      whyCodes: uniqueWhyCodes(slots.flatMap((slot) =>
-        slot.whyCodes ?? []
-      )),
-      rotationFairness: rotationFairnessSummary(slots, []),
+      whyCodes: [...new Set(slots.flatMap((slot) => slot.whyCodes ?? []))],
+      rotationFairness: rotationFairness(slots.map((slot) => slot.peerUids), 0),
       groupRotationSlots: slots,
       source: params.source,
       createdAt: params.now,
@@ -858,7 +809,7 @@ function buildGroupRotationAssignments(params: {
  * @return {string} Human-readable assignment reason.
  */
 function groupWhySummary(params: {
-  group: OptimizedGroup<ActiveParticipant>;
+  group: OptimizedGroup<GroupingGuest>;
   unitKind: EventSuccessUnitKind;
   unitLabel: string;
   source: string;
@@ -884,7 +835,7 @@ function groupWhySummary(params: {
  * @return {AssignmentWhyCode[]} Stable reason codes.
  */
 function groupWhyCodes(params: {
-  group: OptimizedGroup<ActiveParticipant>;
+  group: OptimizedGroup<GroupingGuest>;
   unitKind: EventSuccessUnitKind;
   source: string;
 }): AssignmentWhyCode[] {
@@ -899,7 +850,7 @@ function groupWhyCodes(params: {
   if (params.group.participants.length > 1) {
     codes.push("balanced_group");
   }
-  return uniqueWhyCodes(codes);
+  return [...new Set(codes)];
 }
 
 /**
@@ -924,48 +875,12 @@ function unitWhyCode(unitKind: EventSuccessUnitKind): AssignmentWhyCode {
 }
 
 /**
- * Builds fairness metadata from rotation slots and sit-outs.
- * @param {GeneratedGroupRotationSlot[]} slots Assigned rotation slots.
- * @param {unknown[]} sitOutSlots Sit-out slots.
- * @return {RotationFairnessSummary} Fairness counts.
- */
-function rotationFairnessSummary(
-  slots: GeneratedGroupRotationSlot[],
-  sitOutSlots: unknown[]
-): RotationFairnessSummary {
-  const peerCounts = new Map<string, number>();
-  for (const slot of slots) {
-    for (const peerUid of slot.peerUids) {
-      peerCounts.set(peerUid, (peerCounts.get(peerUid) ?? 0) + 1);
-    }
-  }
-  return {
-    assignedRoundCount: slots.length,
-    sitOutRoundCount: sitOutSlots.length,
-    uniquePeerCount: peerCounts.size,
-    repeatPeerCount: [...peerCounts.values()].reduce(
-      (sum, count) => sum + Math.max(0, count - 1),
-      0
-    ),
-  };
-}
-
-/**
- * Deduplicates reason codes while preserving first-seen order.
- * @param {AssignmentWhyCode[]} codes Raw reason codes.
- * @return {AssignmentWhyCode[]} Unique codes.
- */
-function uniqueWhyCodes(codes: AssignmentWhyCode[]): AssignmentWhyCode[] {
-  return [...new Set(codes)];
-}
-
-/**
  * Summarizes group compatibility into the assignment contract enum.
- * @param {OptimizedGroup<ActiveParticipant>} group Optimized group summary.
+ * @param {OptimizedGroup<GroupingGuest>} group Optimized group summary.
  * @return {GroupCompatibilitySignal} Group compatibility label.
  */
 function groupCompatibilitySignal(
-  group: OptimizedGroup<ActiveParticipant>
+  group: OptimizedGroup<GroupingGuest>
 ): GroupCompatibilitySignal {
   if (group.mutualDyadCount > 0 && group.plausibleDyadCount > 1) {
     return "mixed";
@@ -975,92 +890,3 @@ function groupCompatibilitySignal(
   return "mixed";
 }
 
-/**
- * Returns sorted unique values.
- * @param {string[]} values Raw values.
- * @return {string[]} Stable unique list.
- */
-function uniqueSorted(values: string[]): string[] {
-  return [...new Set(values)].sort();
-}
-
-/**
- * Replaces stale generated assignment docs for this event and module.
- * @param {FirebaseFirestore.Firestore} db Firestore instance.
- * @param {string} eventId Event id.
- * @param {Map<string, GeneratedAssignment>} assignments New assignments.
- */
-async function writeAssignments(
-  db: FirebaseFirestore.Firestore,
-  eventId: string,
-  assignments: Map<string, GeneratedAssignment>,
-  featureGuard?: {organizerId: string; rules: AssignmentFeatureRule[];
-    snapshots: EventAssignmentFeatureSnapshot[];
-    revision: number; configHash: string}
-): Promise<void> {
-  const existingQuery = db.collection("eventSuccessAssignments")
-    .where("eventId", "==", eventId)
-    .where("moduleId", "==", GROUPS_KIND.moduleId);
-  if (featureGuard) {
-    if (assignments.size > 400 || !featureGuard.configHash) {
-      throw new HttpsError("failed-precondition",
-        "Structured matching exceeds the supported publication size.");
-    }
-    await db.runTransaction(async (tx) => {
-      const planRef = db.collection("eventSuccessPlans").doc(eventId);
-      const [planSnap, existingSnap] = await Promise.all([
-        tx.get(planRef), tx.get(existingQuery.limit(401)),
-      ]);
-      const staleDocs = existingSnap.docs.filter((doc) =>
-        !assignments.has(doc.id));
-      if (existingSnap.size > 400 ||
-          staleDocs.length + assignments.size > 400) {
-        throw new HttpsError("failed-precondition",
-          "Structured matching exceeds the supported publication size.");
-      }
-      if (!planSnap.exists) {
-        throw new HttpsError("aborted",
-          "Assignment feature setup changed.");
-      }
-      const plan = planSnap.data() as EventSuccessPlanDocument;
-      if (plan.assignmentFeatureRevision !== featureGuard.revision ||
-          plan.assignmentFeatureConfigHash !== featureGuard.configHash) {
-        throw new HttpsError("aborted", "Assignment feature setup changed.");
-      }
-      await recheckAssignmentFeatureSnapshots({tx, db, eventId,
-        organizerId: featureGuard.organizerId,
-        rules: featureGuard.rules,
-        snapshots: featureGuard.snapshots});
-      for (const doc of staleDocs) tx.delete(doc.ref);
-      for (const [docId, assignment] of assignments.entries()) {
-        tx.set(db.collection("eventSuccessAssignments").doc(docId),
-          assignment);
-      }
-    });
-    return;
-  }
-  const existingSnap = await existingQuery.get();
-  const batch = db.batch();
-  for (const doc of existingSnap.docs) {
-    if (!assignments.has(doc.id)) {
-      batch.delete(doc.ref);
-    }
-  }
-  for (const [docId, assignment] of assignments.entries()) {
-    batch.set(
-      db.collection("eventSuccessAssignments").doc(docId),
-      assignment
-    );
-  }
-  await batch.commit();
-}
-
-/**
- * Returns the deterministic micro-pod assignment document id.
- * @param {string} eventId Event id.
- * @param {string} uid User id.
- * @return {string} Assignment document id.
- */
-function assignmentId(eventId: string, uid: string): string {
-  return `${eventId}_${GROUPS_KIND.moduleId}_${uid}`;
-}
