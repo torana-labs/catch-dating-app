@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
+import 'package:catch_audience/domain/crm/host_contact_message.dart';
 import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
@@ -65,6 +67,9 @@ void main() {
     _Whatsapp whatsapp, {
     String detailUid = 'guest',
     bool validCatch = true,
+    AsyncValue<HostContactMessages> received = const AsyncData(
+      HostContactMessages(messages: [], partial: false),
+    ),
   }) {
     final source = preview('source-id', 'guest');
     final drafts = HostReplyDrafts();
@@ -100,6 +105,10 @@ void main() {
           ),
         ),
         conversationRepositoryProvider.overrideWithValue(conversations),
+        hostContactMessagesProvider(
+          'org',
+          contactId: 'contact',
+        ).overrideWithValue(received),
         hostWhatsappRepositoryProvider.overrideWithValue(whatsapp),
         watchConversationMessagesProvider('source-id').overrideWithValue(
           AsyncData([
@@ -202,6 +211,63 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  testWidgets('what they were sent with others sits in the conversation by '
+      'time, and does not change who a reply goes to', (tester) async {
+    await tester.pumpWidget(
+      screen(
+        _Conversations(),
+        _Whatsapp(),
+        received: AsyncData(
+          HostContactMessages(
+            partial: false,
+            messages: [
+              HostContactMessage(
+                messageId: 'eventUpdate:1',
+                kind: HostContactMessageKind.eventUpdate,
+                channel: HostContactMessageChannel.app,
+                name: 'Supper',
+                text: 'Doors open at 7:30.',
+                recipientCount: 28,
+                delivery: HostContactMessageDelivery.sent,
+                sentAt: DateTime(2026, 9, 10, 12),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.text('Supper · Sent to all 28 guests'), findsOneWidget);
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Catch history'), lessThan(top('Doors open at 7:30.')));
+    expect(top('Doors open at 7:30.'), lessThan(top('WhatsApp history')));
+    expect(route(Brand.name), findsOneWidget);
+    expect(route('WhatsApp'), findsOneWidget);
+    expect(
+      find.textContaining('Some conversations are still loading'),
+      findsNothing,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a conversation still opens when group messages cannot be '
+      'read, and says some are missing', (tester) async {
+    await tester.pumpWidget(
+      screen(
+        _Conversations(),
+        _Whatsapp(),
+        received: AsyncError(StateError('offline'), StackTrace.empty),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.text('Catch history'), findsOneWidget);
+    expect(
+      find.textContaining('Some conversations are still loading'),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets(
     'revoked membership and a changed identity link cannot leak source history',

@@ -413,6 +413,76 @@ mixin EventRepositoryActions {
         ),
       );
 
+  /// Works out who an update would reach and shows its exact words. Nothing
+  /// is sent.
+  Future<EventUpdateReview> previewEventUpdate({
+    required String requestId,
+    required String eventId,
+    required EventBroadcastAudience audience,
+    required String body,
+  }) => _eventUpdate(
+    mode: 'preview',
+    requestId: requestId,
+    eventId: eventId,
+    audience: audience,
+    body: body,
+  );
+
+  /// Sends the update the host just read. The server refuses if who gets it
+  /// or what it says changed since [previewHash].
+  Future<EventUpdateReview> sendReviewedEventUpdate({
+    required String requestId,
+    required String eventId,
+    required EventBroadcastAudience audience,
+    required String body,
+    required String previewHash,
+  }) => _eventUpdate(
+    mode: 'apply',
+    requestId: requestId,
+    eventId: eventId,
+    audience: audience,
+    body: body,
+    previewHash: previewHash,
+  );
+
+  Future<EventUpdateReview> _eventUpdate({
+    required String mode,
+    required String requestId,
+    required String eventId,
+    required EventBroadcastAudience audience,
+    required String body,
+    String? previewHash,
+  }) => withBackendErrorContext(
+    () async {
+      final result = await _functions
+          .httpsCallable('prepareEventUpdate')
+          .call<Object?>(
+            PrepareEventUpdateCallableRequest(
+              mode: mode,
+              idempotencyKey: requestId,
+              surface: 'catch_host',
+              confirm: previewHash == null
+                  ? null
+                  : {
+                      'commandId': 'message.event-update',
+                      'previewHash': previewHash,
+                    },
+              input: {
+                'eventId': eventId,
+                'audience': audience.name,
+                'body': body,
+              },
+            ).toJson(),
+          );
+      return EventUpdateReview.fromCallableData(result.data);
+    },
+    context: BackendErrorContext(
+      service: BackendService.functions,
+      action: '$mode event update',
+      resource: 'eventBroadcasts',
+    ),
+  );
+
   Future<SendEventBroadcastCallableResponse> sendEventBroadcast({
     required String requestId,
     required String eventId,

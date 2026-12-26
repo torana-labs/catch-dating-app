@@ -249,6 +249,7 @@
 "listOrganizerFormResponses": {"person":"owner","reaches":"ok","payload":"with includeApplications","steps":[{"payload":{"cursor":null}}]},
 "listOrganizerGuestBlocks": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "listParticipantActivity": {"person":"owner","reaches":"ok","payload":"required only","steps":[{"payload":{"cursor":null}}]},
+"listProgramGuestDifferences": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "listProgramGuestGroups": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "listProgramHouseholds": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "listProgramIdTracker": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},

@@ -1,11 +1,12 @@
 import 'dart:async';
 
-import 'package:catch_events/data/event_callable_responses.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_update_review.dart';
 import 'package:catch_host_app/people/compose_body.dart';
 import 'package:catch_host_app/people/compose_controller.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_host_app/people/people_controller.dart';
+import 'package:catch_host_app/people/widgets/compose_review_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -18,8 +19,9 @@ import 'package:material_ui/material_ui.dart';
 /// and the event, then Send to N.
 ///
 /// It watches [hostComposeControllerProvider], keeps the draft, the
-/// audience and the event, and sends with the existing event broadcast
-/// command under a request id that changes whenever the draft does.
+/// audience and the event, and shows who the message reaches and its exact
+/// words before it sends them, under a request id that changes whenever the
+/// draft does.
 class HostComposeScreen extends ConsumerStatefulWidget {
   const HostComposeScreen({
     super.key,
@@ -87,10 +89,15 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen> {
     listenToCatchMutationErrors(
       context,
       ref,
-      mutations: [HostComposeCommands.sendMutation],
+      mutations: [
+        HostComposeCommands.reviewMutation,
+        HostComposeCommands.sendReviewedMutation,
+      ],
       errorContext: AppErrorContext.event,
     );
-    final sending = ref.watch(HostComposeCommands.sendMutation).isPending;
+    final sending =
+        ref.watch(HostComposeCommands.reviewMutation).isPending ||
+        ref.watch(HostComposeCommands.sendReviewedMutation).isPending;
     final state = organizerId == null && scope.error != null
         ? HostComposeState(status: HostComposeStatus.error, error: scope.error)
         : organizerId == null
@@ -184,21 +191,49 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen> {
     final requestId = _requestId ??= ref
         .read(hostComposeCommandsProvider)
         .newRequestId();
+    final audience = _audience;
+    final body = _message.text.trim();
     try {
-      final result = await HostComposeCommands.sendMutation.run(
+      final review = await HostComposeCommands.reviewMutation.run(
         ref,
         (tx) => tx
             .get(hostComposeCommandsProvider)
-            .send(
+            .review(
               requestId: requestId,
               eventId: event.id,
-              audience: _audience,
-              body: _message.text.trim(),
+              audience: audience,
+              body: body,
+            ),
+      );
+      if (!mounted) return;
+      final approved = await showCatchBottomSheet<bool>(
+        context: context,
+        builder: (_) => HostComposeReviewSheet(review: review),
+      );
+      if (approved != true || !mounted) return;
+      final result = await HostComposeCommands.sendReviewedMutation.run(
+        ref,
+        (tx) => tx
+            .get(hostComposeCommandsProvider)
+            .sendReviewed(
+              requestId: requestId,
+              eventId: event.id,
+              audience: audience,
+              body: body,
+              review: review,
             ),
       );
       if (!mounted) return;
       final l10n = context.l10n;
-      final partial = result.status == EventBroadcastDeliveryStatus.partial;
+      // What changed between the last look and the send is said again.
+      if (result.status == EventUpdateStatus.refused) {
+        await showCatchBottomSheet<bool>(
+          context: context,
+          builder: (_) => HostComposeReviewSheet(review: result),
+        );
+        return;
+      }
+      final partial = result.partial;
       showCatchNotice(
         context,
         partial

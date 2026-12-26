@@ -6,10 +6,14 @@ import 'package:catch_audience/domain/host_roster_import.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_import_body.dart';
 import 'package:catch_host_app/programs/planner/program_import_detach_controller.dart';
+import 'package:catch_host_app/programs/planner/program_import_differences_controller.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_guest_difference_sheet.dart';
 import 'package:catch_host_app/programs/program_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_programmes/data/program_setup_repository.dart';
+import 'package:catch_programmes/domain/program_guest_difference.dart';
 import 'package:catch_programmes/domain/program_manifest_mapper.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -23,7 +27,8 @@ import 'package:go_router/go_router.dart';
 ///
 /// Check runs `importProgramManifest` in preview mode and Add in commit
 /// mode, each with its own operation id (the receipt hash includes the
-/// mode), then refreshes the program and its guest list.
+/// mode), then refreshes the program and its guest list. Guests an earlier
+/// list described differently wait here for someone to say which is right.
 class HostProgramImportScreen extends ConsumerStatefulWidget {
   const HostProgramImportScreen({super.key, required this.programId});
 
@@ -105,7 +110,10 @@ class _HostProgramImportScreenState
                 'manifest_${mode}_${DateTime.now().microsecondsSinceEpoch}',
             rows: mapped.rows,
           );
-      if (mode == 'commit') refreshHostProgramIn(container, widget.programId);
+      if (mode == 'commit') {
+        refreshHostProgramIn(container, widget.programId);
+        container.invalidate(programGuestDifferencesProvider(widget.programId));
+      }
       if (!mounted) return;
       setState(() {
         if (mode == 'preview') {
@@ -141,6 +149,36 @@ class _HostProgramImportScreenState
     await _run('preview');
   }
 
+  /// Asks which of [guest]'s details are right. The sheet stays open until
+  /// the answers are saved; a failure shows as a notice.
+  Future<void> _settle(ProgramGuestDifference guest) async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    await showCatchBottomSheet<void>(
+      context: context,
+      builder: (_) => HostProgramGuestDifferenceSheet(
+        guest: guest,
+        onSave: (choices) async {
+          try {
+            await HostProgramImportDifferenceCommands.settleMutation.run(
+              container,
+              (tx) => tx
+                  .get(hostProgramImportDifferenceCommandsProvider.notifier)
+                  .settle(
+                    programId: widget.programId,
+                    guest: guest,
+                    choices: choices,
+                  ),
+            );
+            return true;
+          } on Object {
+            // The mutation's error shows as a notice.
+            return false;
+          }
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -161,7 +199,10 @@ class _HostProgramImportScreenState
     listenToCatchMutationErrors(
       context,
       ref,
-      mutations: [HostProgramImportDetachCommands.detachMutation],
+      mutations: [
+        HostProgramImportDetachCommands.detachMutation,
+        HostProgramImportDifferenceCommands.settleMutation,
+      ],
       errorContext: AppErrorContext.event,
     );
     final confirming = _confirming;
@@ -213,6 +254,10 @@ class _HostProgramImportScreenState
           preview: preview,
           committed: committed,
           issues: mapped.rowIssues,
+          differences: ref.watch(
+            hostProgramImportDifferencesProvider(widget.programId),
+          ),
+          onSettle: (guest) => unawaited(_settle(guest)),
           error: error == null
               ? null
               : appErrorMessage(

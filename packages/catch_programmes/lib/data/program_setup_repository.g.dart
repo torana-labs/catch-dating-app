@@ -550,3 +550,96 @@ final class ProgramHouseholdListFamily extends $Family
   @override
   String toString() => r'programHouseholdListProvider';
 }
+
+/// The guests a later guest list described differently, read when the
+/// import page opens and again after a list is added or one is settled.
+
+@ProviderFor(programGuestDifferences)
+final programGuestDifferencesProvider = ProgramGuestDifferencesFamily._();
+
+/// The guests a later guest list described differently, read when the
+/// import page opens and again after a list is added or one is settled.
+
+final class ProgramGuestDifferencesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ProgramGuestDifferences>,
+          ProgramGuestDifferences,
+          FutureOr<ProgramGuestDifferences>
+        >
+    with
+        $FutureModifier<ProgramGuestDifferences>,
+        $FutureProvider<ProgramGuestDifferences> {
+  /// The guests a later guest list described differently, read when the
+  /// import page opens and again after a list is added or one is settled.
+  ProgramGuestDifferencesProvider._({
+    required ProgramGuestDifferencesFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'programGuestDifferencesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$programGuestDifferencesHash();
+
+  @override
+  String toString() {
+    return r'programGuestDifferencesProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<ProgramGuestDifferences> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ProgramGuestDifferences> create(Ref ref) {
+    final argument = this.argument as String;
+    return programGuestDifferences(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ProgramGuestDifferencesProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$programGuestDifferencesHash() =>
+    r'bbd2c42daa08fa18310892968774347cfc6d1381';
+
+/// The guests a later guest list described differently, read when the
+/// import page opens and again after a list is added or one is settled.
+
+final class ProgramGuestDifferencesFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<ProgramGuestDifferences>, String> {
+  ProgramGuestDifferencesFamily._()
+    : super(
+        retry: null,
+        name: r'programGuestDifferencesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The guests a later guest list described differently, read when the
+  /// import page opens and again after a list is added or one is settled.
+
+  ProgramGuestDifferencesProvider call(String programId) =>
+      ProgramGuestDifferencesProvider._(argument: programId, from: this);
+
+  @override
+  String toString() => r'programGuestDifferencesProvider';
+}

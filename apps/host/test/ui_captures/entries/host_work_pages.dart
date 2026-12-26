@@ -22,6 +22,7 @@ import 'package:catch_host_app/programs/planner/program_import_screen.dart';
 import 'package:catch_host_app/programs/planner/program_reports_controller.dart';
 import 'package:catch_host_app/programs/planner/program_reports_state.dart';
 import 'package:catch_host_app/programs/planner/program_share_screen.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_guest_difference_sheet.dart';
 import 'package:catch_host_app/programs/program_hotel_rooms_screen.dart';
 import 'package:catch_host_app/programs/staff/staff_event_screen.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_screen.dart';
@@ -36,6 +37,7 @@ import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/phone_contact.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
+import 'package:catch_programmes/domain/program_guest_difference.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
@@ -292,6 +294,45 @@ List<Object> _fileImport({bool readable = true}) => [
     _GuestListFile(readable: readable),
   ),
   hostProgramImportCanDetachProvider(plannerProgramId).overrideWithValue(false),
+];
+
+/// Two guests a later list described differently.
+final _differingGuests = [
+  for (final (id, name, fields) in [
+    (
+      'guest-1',
+      'Rohan Mehta',
+      {
+        ProgramGuestField.phoneE164: ['+919900001111', '+919900002222'],
+        ProgramGuestField.email: ['rohan@example.com', null],
+      },
+    ),
+    (
+      'guest-2',
+      'Asha Example',
+      {
+        ProgramGuestField.displayName: ['Asha Example', 'Asha E.'],
+      },
+    ),
+  ])
+    ProgramGuestDifference(
+      guestId: id,
+      displayName: name,
+      revision: 1,
+      fields: {
+        for (final MapEntry(:key, :value) in fields.entries)
+          key: [
+            for (final (index, option) in value.indexed)
+              ProgramGuestFieldOption(
+                assertionId: '$id-${key.name}-$index',
+                value: option,
+                fromList: index > 0,
+                observedAt: DateTime(2026, 10, 12 + index * 6),
+                current: index == 0,
+              ),
+          ],
+      },
+    ),
 ];
 
 Future<void> _pickFile(WidgetTester tester) async {
@@ -646,6 +687,37 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
     providerOverrides: _fileImport(),
     builder: (context) =>
         const HostProgramImportScreen(programId: plannerProgramId),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_program_import_differences',
+    routeIds: const <String>['hostWorkImportScreen', 'hostProgramImportScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: [
+      ..._staff(),
+      hostRosterFileServiceProvider.overrideWithValue(
+        const _GuestListFile(readable: true),
+      ),
+      hostProgramImportCanDetachProvider(
+        plannerProgramId,
+      ).overrideWithValue(true),
+      programGuestDifferencesProvider(plannerProgramId).overrideWithValue(
+        AsyncData(ProgramGuestDifferences(guests: _differingGuests)),
+      ),
+    ],
+    builder: (context) =>
+        const HostProgramImportScreen(programId: plannerProgramId),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_program_import_difference_sheet',
+    routeIds: const <String>['hostWorkImportScreen', 'hostProgramImportScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _staff(),
+    builder: (context) => HostProgramGuestDifferenceSheet(
+      guest: _differingGuests.first,
+      onSave: (_) async => true,
+    ),
   ),
   ScreenCaptureEntry(
     id: 'host_program_import_error',

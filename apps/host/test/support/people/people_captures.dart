@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:catch_events/data/event_callable_responses.dart';
+import 'package:catch_audience/domain/crm/host_customer_memory.dart';
+import 'package:catch_audience/domain/crm/host_removed_person.dart';
+import 'package:catch_events/domain/event_update_review.dart';
 import 'package:catch_host_app/people/automations_controller.dart';
 import 'package:catch_host_app/people/automations_screen.dart';
 import 'package:catch_host_app/people/compose_controller.dart';
@@ -16,12 +18,17 @@ import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/people_filter_sheet.dart';
 import 'package:catch_host_app/people/people_screen.dart';
 import 'package:catch_host_app/people/people_state.dart';
+import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/person_screen.dart';
+import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/saved_group_controller.dart';
 import 'package:catch_host_app/people/saved_group_screen.dart';
 import 'package:catch_host_app/people/sends/sends_controller.dart';
 import 'package:catch_host_app/people/sends/sends_screen.dart';
+import 'package:catch_host_app/people/widgets/compose_review_sheet.dart';
+import 'package:catch_host_app/people/widgets/removed_people_sheet.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod/misc.dart' show Override;
@@ -101,6 +108,7 @@ Widget hostPeopleCapture() => const HostPeopleScreen();
 Widget hostPeopleFilterCapture() => HostPeopleFilterSheet(
   state: peopleState(filter: HostPeopleFilter.regulars),
   onFilter: (_) {},
+  onOpenRemoved: () {},
   onOpenGroup: (_) {},
   onDone: () {},
 );
@@ -166,14 +174,14 @@ class _ComposeSendCapture extends ConsumerStatefulWidget {
 }
 
 class _ComposeSendCaptureState extends ConsumerState<_ComposeSendCapture> {
-  final _pending = Completer<SendEventBroadcastCallableResponse>();
+  final _pending = Completer<EventUpdateReview>();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final send = HostComposeCommands.sendMutation.run(
+      final send = HostComposeCommands.reviewMutation.run(
         ref,
         (_) => switch (widget.send) {
           HostComposeCaptureSend.pending => _pending.future,
@@ -195,3 +203,83 @@ Widget hostAutomationsCapture() =>
 
 Widget hostSavedGroupCapture() =>
     HostSavedGroupScreen(organizerId: peopleOrganizer.id, audienceId: 'trivia');
+
+/// Removed people, over nothing: one with a name, one without.
+Widget hostRemovedPeopleCapture() => HostRemovedPeopleSheet(
+  removed: HostRemovedPeople(
+    truncated: false,
+    people: [
+      HostRemovedPerson(
+        contactId: 'ib',
+        displayName: 'Ishaan Bose',
+        removedAt: DateTime(2026, 10, 21),
+        revision: 3,
+      ),
+      HostRemovedPerson(
+        contactId: 'nameless',
+        displayName: null,
+        removedAt: DateTime(2026, 10, 18),
+        revision: 1,
+      ),
+    ],
+  ),
+  failed: false,
+  restoring: false,
+  onRestore: (_) {},
+  onRetry: () {},
+);
+
+/// The last look before an update goes out; [refused] says why it can't.
+Widget hostComposeReviewCapture({bool refused = false}) =>
+    HostComposeReviewSheet(
+      review: EventUpdateReview(
+        status: refused ? EventUpdateStatus.refused : EventUpdateStatus.ready,
+        previewHash: 'hash',
+        headline: refused
+            ? 'This update can’t be sent.'
+            : 'Send an update to 74 guests of Tuesday Trivia Night.',
+        lines: refused
+            ? const ['You can send three updates an hour. Try again later.']
+            : const [
+                'Title: Tuesday Trivia Night',
+                'Text: Doors open at 7:45, fifteen minutes later than planned.',
+                '5 guests can’t get it in the app.',
+              ],
+        recipientCount: refused ? 0 : 74,
+        partial: false,
+      ),
+    );
+
+/// A person with two calls logged.
+Widget hostPersonCallsCapture() => CatchScreen(
+  body: HostPersonBody(
+    state: HostPersonState(
+      status: HostPersonStatus.ready,
+      detail: peopleDetail(),
+      calls: [
+        for (final (day, outcome, note) in [
+          (
+            21,
+            HostCustomerOutreachOutcome.reached,
+            'Will bring two friends in November.',
+          ),
+          (12, HostCustomerOutreachOutcome.noAnswer, null),
+        ])
+          HostCustomerOutreach(
+            outreachId: 'call-$day',
+            channel: HostCustomerOutreachChannel.phoneCall,
+            outcome: outcome,
+            note: note,
+            authorUid: 'manager-1',
+            occurredAt: DateTime(2026, 10, day),
+            createdAt: DateTime(2026, 10, day),
+            updatedAt: DateTime(2026, 10, day),
+            revision: 1,
+          ),
+      ],
+    ),
+    onMessage: () {},
+    onAddTag: () {},
+    onRetry: () {},
+  ),
+);

@@ -935,6 +935,7 @@
     "OrganizerClaimInstagramMessageDocument",
     "OrganizerClaimVerificationOptionsCallableResponse",
     "ListOrganizerContactMessagesCallableResponse",
+    "ListProgramGuestDifferencesCallableResponse",
     "ListRemovedOrganizerContactsCallableResponse",
     "OrganizerContactNoteCallableResponse",
     "OrganizerContactOutreachCallableResponse",
