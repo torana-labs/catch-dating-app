@@ -52,12 +52,12 @@ function buildPublicPages(project) {
 
 /** Runs the built site, which may talk only to the emulator. */
 async function serveSite(project) {
-  const {prepareStandalone} = await import(path.join(WEBSITE, "scripts/next/prepareStandalone.mjs"));
+  const {loopbackServer, prepareStandalone} = await import(path.join(WEBSITE, "scripts/next/prepareStandalone.mjs"));
   const runtime = await prepareStandalone(WEBSITE);
   const port = await freePort();
-  const child = spawn(process.execPath, ["--require", path.join(__dirname, "offline.cjs"), path.join(runtime, "server.js")], {
+  const child = spawn(process.execPath, [...loopbackServer.args, "--require", path.join(__dirname, "offline.cjs"), path.join(runtime, "server.js")], {
     stdio: ["ignore", "ignore", "pipe"],
-    env: {PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "production", HOSTNAME: "127.0.0.1", PORT: String(port), CATCH_WEBSITE_STAGE: "preview", METADATA_SERVER_DETECTION: "none",
+    env: {PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "production", ...loopbackServer.env, PORT: String(port), CATCH_WEBSITE_STAGE: "preview", METADATA_SERVER_DETECTION: "none",
       CATCH_PUBLIC_FIRESTORE_PROJECT: project, FIRESTORE_EMULATOR_HOST: process.env.FIRESTORE_EMULATOR_HOST}});
   const said = [];
   child.stderr.on("data", (chunk) => said.push(String(chunk)));
@@ -205,6 +205,7 @@ async function main() {
   const news = verdict(report, JSON.parse(fs.readFileSync(path.join(__dirname, "reviewed.json"), "utf8")).website, "samplesFrom or LINKS (functions/test/screens/website.cjs)");
   console.log(`${report.rows.length} website pages opened, ${news.length ? `${news.length} problems:` : "nothing wrong."}`);
   for (const line of news) console.log(`- ${line}`);
+  if (news.length && report.said) console.log(`The site's server said:\n${report.said}`);
   if (news.length) console.log("See docs/testing/screen_sweep.md.");
   return news.length ? 1 : 0;
 }

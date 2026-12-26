@@ -31,38 +31,33 @@ function harness(children: ReactNode, pending = false) {
 
 describe("route chunk recovery", () => {
   it("shows a focused accessible fallback and loads a new lazy entry on deliberate retry", async () => {
-    const load = vi.fn().mockRejectedValue(new Error("private chunk URL/token"));
-    const recover = vi.fn().mockResolvedValue({default: () => <h1>Recovered route</h1>});
-    const Page = recoverableLazy(load, recover);
+    const load = vi.fn().mockRejectedValueOnce(new Error("private chunk URL/token"))
+      .mockResolvedValue(() => <h1>Recovered route</h1>);
+    const Page = recoverableLazy(load);
     harness(<Page />);
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).not.toContain("private chunk");
     expect(document.activeElement).toBe(screen.getByRole("heading"));
     expect(load).toHaveBeenCalledTimes(1);
-    expect(recover).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", {name: "Try again"}));
     await screen.findByRole("heading", {name: "Recovered route"});
-    expect(recover).toHaveBeenCalledTimes(1);
-    expect(load).toHaveBeenCalledTimes(1);
+    expect(load).toHaveBeenCalledTimes(2);
   });
 
   it("bounds persistent failures to one recovery attempt and retains safe navigation", async () => {
     const load = vi.fn().mockRejectedValue(new Error("offline"));
-    const recover = vi.fn().mockRejectedValue(new Error("offline again"));
-    const Page = recoverableLazy(load, recover);
+    const Page = recoverableLazy(load);
     harness(<Page />);
     fireEvent.click(await screen.findByRole("button", {name: "Try again"}));
     await screen.findByText("This page is still unavailable. Please try again later.");
     expect(screen.queryByRole("button", {name: "Try again"})).toBeNull();
     expect(screen.getByRole("button", {name: `Return to ${brand.name}`})).not.toBeNull();
-    expect(load).toHaveBeenCalledTimes(1);
-    expect(recover).toHaveBeenCalledTimes(1);
+    expect(load).toHaveBeenCalledTimes(2);
   });
 
   it("blocks recovery and safe navigation while a surrounding request is pending", async () => {
-    const recover = vi.fn();
-    const Page = recoverableLazy<Record<string, never>>(
-      () => Promise.reject(new Error("offline")), recover);
+    const load = vi.fn().mockRejectedValue(new Error("offline"));
+    const Page = recoverableLazy<Record<string, never>>(load);
     harness(<Page />, true);
     const retry = await screen.findByRole("button", {name: "Try again"});
     const home = screen.getByRole("button", {name: `Return to ${brand.name}`});
@@ -70,7 +65,7 @@ describe("route chunk recovery", () => {
     expect((home as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(retry);
     fireEvent.click(home);
-    expect(recover).not.toHaveBeenCalled();
+    expect(load).toHaveBeenCalledTimes(1);
     const beforeUnload = new Event("beforeunload", {cancelable: true});
     window.dispatchEvent(beforeUnload);
     expect(beforeUnload.defaultPrevented).toBe(true);
@@ -78,7 +73,7 @@ describe("route chunk recovery", () => {
 
   it("does not remount a healthy form when the history entry changes", async () => {
     const mounts = vi.fn();
-    const load = vi.fn().mockResolvedValue({default: function Form() {
+    const load = vi.fn().mockResolvedValue(function Form() {
       const [answer, setAnswer] = useState(() => { mounts(); return ""; });
       const navigate = useNavigate();
       return <><CatchField
@@ -89,9 +84,8 @@ describe("route chunk recovery", () => {
         onChanged={(value) => setAnswer(value)}
       />
         <CatchButton label="Next step" onPressed={() => void navigate("/?step=2")} /></>;
-    }});
-    const recover = vi.fn();
-    const Page = recoverableLazy(load, recover);
+    });
+    const Page = recoverableLazy(load);
     harness(<Page />);
     fireEvent.change(await screen.findByLabelText("Answer"), {target: {value: "Retained draft"}});
     fireEvent.click(screen.getByRole("button", {name: "Next step"}));
@@ -99,18 +93,17 @@ describe("route chunk recovery", () => {
       .toBe("Retained draft"));
     expect(mounts).toHaveBeenCalledTimes(1);
     expect(load).toHaveBeenCalledTimes(1);
-    expect(recover).not.toHaveBeenCalled();
   });
 
   it("propagates mounted render errors without new recovery, navigation or repeated side effects", async () => {
-    const recover = vi.fn();
     const mounted = vi.fn();
-    const Page = recoverableLazy(async () => ({default: function BrokenForm() {
+    const load = vi.fn(async () => function BrokenForm() {
       const [broken, setBroken] = useState(false);
       useEffect(() => { mounted(); }, []);
       if (broken) throw new Error("render error containing private form data");
       return <CatchButton label="Break mounted form" onPressed={() => setBroken(true)} />;
-    }}), recover);
+    });
+    const Page = recoverableLazy(load);
     harness(<Page />, true);
     fireEvent.click(await screen.findByRole("button", {name: "Break mounted form"}));
     await screen.findByText("Existing runtime error policy");
@@ -118,7 +111,7 @@ describe("route chunk recovery", () => {
     expect(screen.queryByRole("button", {name: "Try again"})).toBeNull();
     expect(screen.queryByRole("button", {name: `Return to ${brand.name}`})).toBeNull();
     await act(async () => undefined);
-    expect(recover).not.toHaveBeenCalled();
+    expect(load).toHaveBeenCalledTimes(1);
     expect(mounted).toHaveBeenCalledTimes(1);
   });
 });

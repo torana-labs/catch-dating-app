@@ -26,10 +26,8 @@
 !tool/contracts/generated/**
 **/node_modules
 **/.next
-**/.next-legacy
 **/dist
 **/storybook-static
-website/public/_legacy
 **/.env*
 **/*.pem
 **/*.p8

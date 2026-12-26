@@ -8,8 +8,11 @@ import {organizerFixture} from "./organizerFixture.mjs";
 import {rebuildPublicPages} from "./publicPagesEmulator.mjs";
 import {sharedCachePage} from "./deployedSmoke.mjs";
 import {PUBLIC_PAGE_CACHE_CONTROL} from "../../src/app/next/publicPageCache.ts";
+import {checkPrivatePages} from "./privatePagesCheck.mjs";
 import {explorePageCopy} from "../../src/content/explorePage.ts";
-import {brand} from "../../../packages/brand/index.mjs";
+import {marketingConsentPreferencesCopy} from "../../src/content/marketingConsent.ts";
+import {organizerPageCopy} from "../../src/content/organizerPage.ts";
+import {publicSiteCopy} from "../../src/content/site.ts";
 
 // Writes are hard-bound to the task's isolated emulator; never a live project.
 if (process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8765") throw new Error("Isolated emulator required");
@@ -24,6 +27,11 @@ await db.doc("events/next-native-event").set({name: "Next proof event", organize
 const external = JSON.parse(fs.readFileSync(new URL("../../../contracts/fixtures/valid/external_event_doc.json", import.meta.url), "utf8"));
 external.canonicalHostId = external.canonicalHostId = "next-proof";
 await db.doc(`externalEvents/${external.eventId}`).set(external);
+// Nobody has claimed this organizer, and the home and browse pages leave such
+// organizers out unless the owner's Discovery settings let them in.
+const shown = {onCatch: true, notOnCatch: true};
+await db.doc("discoverySettings/current").set({homeOrganizersMinimum: 1, homeClaimAction: false,
+  surfaces: {homeOrganizers: shown, cityOrganizers: shown, plans: shown, totals: shown}});
 const rebuild = () => rebuildPublicPages("demo-catch-nextjs", "next-proof");
 rebuild();
 const results = [];
@@ -51,7 +59,7 @@ async function check(path, status, needle) {
 let browser;
 try {
   for (const path of ["/", "/explore/", "/host/", "/privacy/", "/terms/", "/help/", "/delete-account/", "/refunds/", "/contact/"]) await check(path, 200, "<h1");
-  await check("/", 200, "Next proof organizer");
+  for (const path of ["/?city=indore", "/indore/"]) await check(path, 200, "Next proof organizer");
   await check("/claim/", 200, "Next proof organizer");
   const listing = await check("/organizers/next-proof/", 200, "Next proof organizer");
   assert(listing.text.includes('application/ld+json'));
@@ -90,20 +98,13 @@ try {
   // The host pilot application retired: Catch Host's free trial starts in the app.
   const application = await check("/host/apply/?utm_source=proof", 301);
   assert.equal(application.response.headers.get("location"), "/host/?utm_source=proof#start");
-  for (const family of ["join", "booking", "event-update", "rehearse", "invite", "rsvp", "f", "demo"]) {
-    const {response, text} = await check(`/${family}/private-proof-token/?grant=private-proof-grant`, 200);
-    assert(!text.includes("private-proof-token") && !text.includes("private-proof-grant") && !text.includes("self.__next_f"));
-    assert.match(response.headers.get("x-robots-tag"), /noindex/);
-    assert(text.includes(`rel="canonical" href="${brand.web.origin}/${family}/"`), `Missing generic ${family} canonical`);
-    assert(text.includes(`property="og:image" content="${brand.web.origin}/assets/og/`) && !text.includes(`${brand.web.domain}/og/`), `${family} must keep a static card`);
-  }
-  await check("/offer/?grant=private-proof-grant", 200);
+  results.push({privatePages: await checkPrivatePages(origin)});
   assert.equal((await fetch(origin + "/form-embed-resize.js")).status, 200, "/form-embed-resize.js");
   const association = await check("/.well-known/apple-app-site-association", 200);
   assert.match(association.response.headers.get("content-type"), /application\/json/);
   const custom = await customHostRequest("/organizers/next-proof/");
   const customBody = custom.body;
-  assert(!customBody.includes("Next proof organizer") && !customBody.includes("self.__next_f"));
+  assert(!customBody.includes("Next proof organizer") && !customBody.includes("next-proof"));
   assert.match(custom.headers["cache-control"], /no-store/);
   assert.equal((await customHostRequest("/api/public-catalog")).status, 404);
   assert.equal((await customHostRequest("/og/organizers/next-proof/card.png")).status, 404);
@@ -119,12 +120,18 @@ try {
   const page = await context.newPage(); const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(origin + "/organizers/next-proof/");
-  await page.getByRole("button", {name: "Essential only", exact: true}).click();
+  await page.getByRole("button", {name: marketingConsentPreferencesCopy.reject, exact: true}).click();
   await page.getByRole("button", {name: "Share", exact: true}).click();
-  await page.getByText("Listing link copied.", {exact: true}).waitFor();
+  await page.getByRole("button", {name: organizerPageCopy.copyLink, exact: true}).click();
+  await page.getByRole("button", {name: organizerPageCopy.copied, exact: true}).waitFor();
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /\/organizers\/next-proof\//);
   await page.screenshot({path: "/tmp/catch-nextjs-organizer-desktop.png"});
   await page.setViewportSize({width: 390, height: 844});
   await page.screenshot({path: "/tmp/catch-nextjs-organizer-mobile.png"});
+  // Next's CSS minifier can drop the reset that gives phones two footer columns; Storybook's own build never shows that.
+  const footerColumns = await page.locator("footer [data-columns] > * > *").evaluateAll(groups =>
+    new Set(groups.map(group => Math.round(group.getBoundingClientRect().left))).size);
+  assert.equal(footerColumns, 2, "The footer must keep two columns on a phone");
   // The directory redirects to Explore's organisers view, which searches the city's organisers (CAT-261).
   await page.goto(origin + "/organizers/?city=indore");
   assert.equal(new URL(page.url()).pathname, "/explore/");
@@ -132,43 +139,45 @@ try {
   const field = page.getByPlaceholder(explorePageCopy.search.placeholder);
   await field.fill("no-matching-organizer-proof");
   await field.press("Enter");
-  await page.locator('a[href="/organizers/next-proof/"]').first().waitFor({state: "hidden"});
+  await page.locator('a[href^="/organizers/next-proof/"]').first().waitFor({state: "hidden"});
   assert(new URL(page.url()).searchParams.get("q")?.includes("no-matching"));
   await field.fill("Next proof");
   await field.press("Enter");
-  await page.locator('a[href="/organizers/next-proof/"]').first().waitFor({state: "visible"});
+  await page.locator('a[href^="/organizers/next-proof/"]').first().waitFor({state: "visible"});
   await page.goto(origin + "/host/");
   const menu = page.getByRole("button", {name: "Menu", exact: true});
   for (let step = 0; step < 10 && !await menu.evaluate(node => node === document.activeElement); step++) await page.keyboard.press("Tab");
   assert(await menu.evaluate(node => node === document.activeElement), "Menu must be reachable by keyboard");
   await page.keyboard.press("Enter");
-  const dialog = page.getByRole("dialog");
-  const close = dialog.getByRole("button", {name: "Close", exact: true});
-  assert(await close.evaluate(node => node === document.activeElement));
-  await page.keyboard.press("Shift+Tab");
-  // The trap wraps backwards from Close to the dialog's last link.
-  assert(await dialog.getByRole("link").last().evaluate(node => node === document.activeElement));
-  await page.keyboard.press("Tab");
-  assert(await close.evaluate(node => node === document.activeElement));
+  // The phone menu opens on its first link, moves with the arrows and gives focus back on Escape.
+  const links = page.getByRole("menuitem");
+  await links.first().waitFor();
+  const focused = locator => locator.evaluate(node => node === document.activeElement);
+  assert(await focused(links.first()), "The menu must open on its first link");
+  await page.keyboard.press("ArrowDown");
+  assert(await focused(links.nth(1)));
+  await page.keyboard.press("ArrowUp");
+  assert(await focused(links.first()));
   await page.keyboard.press("Escape");
-  assert(await menu.evaluate(node => node === document.activeElement));
+  await links.first().waitFor({state: "hidden"});
+  assert(await focused(menu));
   await page.keyboard.press("Enter");
-  await page.keyboard.press("Tab");
-  assert(await dialog.getByRole("link", {name: "Find events", exact: true}).evaluate(node => node === document.activeElement));
+  assert(await focused(page.getByRole("menuitem", {name: publicSiteCopy.whatsOn.label, exact: true})));
   await page.keyboard.press("Enter");
   await page.waitForURL("**/explore/");
+  // A page still starting rewrites its own history entry, which can swallow a step back.
+  await page.waitForLoadState("networkidle");
   await page.goBack();
   assert.equal(new URL(page.url()).pathname, "/host/");
   await page.setViewportSize({width: 1440, height: 1000});
-  await page.getByRole("link", {name: "How it works", exact: true}).first().click();
-  await page.waitForURL("**/host/#how-it-works");
-  await page.locator("#how-it-works").waitFor();
+  await page.locator('a[href="#start"]').first().click();
+  await page.waitForURL("**/host/#start");
   await page.waitForFunction(() => {
-    const bounds = document.getElementById("how-it-works").getBoundingClientRect();
-    return bounds.top >= 0 && bounds.top < innerHeight;
+    const bounds = document.getElementById("start").getBoundingClientRect();
+    return bounds.top > -1 && bounds.top < innerHeight; // A section can start on a fraction of a pixel.
   });
   await page.goBack(); await page.waitForURL(url => url.pathname === "/host/" && url.hash === "");
-  await page.goForward(); await page.waitForURL("**/host/#how-it-works");
+  await page.goForward(); await page.waitForURL("**/host/#start");
   await page.goto(origin + "/organizers/next-proof/");
   await db.doc("organizers/next-proof").update({"publicPage.publishStatus": "removed"});
   rebuild();
@@ -184,7 +193,7 @@ try {
   assert(noindex.text.includes('content="noindex, follow"'));
   assert(!(await check("/sitemap.xml", 200)).text.includes("next-proof"));
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({passed: true, http: results, browser: ["no-JS content", "desktop/mobile", "share", "directory filter", "keyboard menu/focus trap", "back/forward/hash navigation", "live withdrawal", "no hydration errors"]}, null, 2));
+  console.log(JSON.stringify({passed: true, http: results, browser: ["no-JS content", "desktop/mobile", "share", "directory filter", "keyboard menu", "back/forward/hash navigation", "live withdrawal", "no hydration errors"]}, null, 2));
 } finally {
   await browser?.close();
   await db.doc("organizers/next-proof").set(organizer);

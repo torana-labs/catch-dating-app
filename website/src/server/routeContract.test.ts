@@ -4,9 +4,10 @@ import {describe, expect, it, vi} from "vitest";
 import contract from "../../../design/website/routes.json";
 import {GET as sitemap} from "../../app/sitemap.xml/route";
 import {pageMeta} from "../app/pageMeta";
+import {privatePageForPath, privatePageIds, privatePageKey} from "../app/privatePages";
 import {retiredMarketingDestination} from "../app/retiredMarketingRoutes";
 import {approvedPlaybookPaths, registeredPlaybookPages} from "../features/playbook/model/playbookPages";
-import {privateShellFamily, privateShellHead} from "./privateShellMetadata";
+import {privatePageTitle} from "./privatePageMetadata";
 import {resolvePublicRoute} from "./publicRoute";
 
 // The register of pages, asked of the code that serves them: each address
@@ -41,22 +42,34 @@ describe("registered pages", () => {
     expect(metadata.robots).toBe(route.indexing === "index" ? "index, follow" : "noindex, follow");
   });
 
-  it.each(routes.filter((route) => route.renderedBy === "private-shell"))(
-    "$id keeps its link out of server HTML", (route) => {
-      const family = privateShellFamily(address(route));
-      expect(family).not.toBeNull();
-      expect(privateShellHead(family)).toContain(`<title>${metaOf(route).title}</title>`);
+  it.each(routes.filter((route) => route.renderedBy === "private-page"))(
+    "$id opens a page that learns only its name", (route) => {
+      const page = privatePageForPath(address(route));
+      expect(page && privatePageKey(page)).toBe(route.pageKey);
+      expect(privatePageTitle(page!)).toBe(metaOf(route).title);
       expect(route.indexing).toBe("noindex-follow");
     });
 
-  it("a public page's address never falls to the private shell", () => {
+  it("registers every private page, and no public page's address opens one", () => {
+    const registered = routes.filter((route) => route.renderedBy === "private-page").map((route) => privatePageForPath(address(route)));
+    expect(registered.sort()).toEqual([...privatePageIds].sort());
     for (const route of routes.filter((it) => it.renderedBy === "public-page")) {
-      expect(privateShellFamily(address(route)), route.id).toBeNull();
+      expect(privatePageForPath(address(route)), route.id).toBeNull();
     }
   });
 
-  it("an address nobody registered is not found", async () => {
-    expect((await resolvePublicRoute("/nobody-registered-this/")).page).toBe("not_found");
+  it.each(["/nobody-registered-this/", "/host/apply/", "/host/unknown/", "/host/events/", "/host/agents/x/", "/weddings/unknown/",
+    "/start/", "/agents/", "/agents/connect/x/", "/accounts/", "/hotels/", "/app/memberships/hm_x/", "/link-unavailable/x/",
+    "/mumbai/not-a-format/", "/new-to-atlantis/"])("%s, which nobody registered, is not found", async (path) => {
+    expect((await resolvePublicRoute(path)).page).toBe("not_found");
+  });
+
+  it("opens a page with or without its last slash, and nested pages as their own", async () => {
+    for (const [path, page] of Object.entries({"/host": "host", "/weddings": "weddings", "/weddings/apply": "weddings",
+      "/weddings/apply/": "weddings", "/app/memberships": "app_memberships", "/app/": "playbook", "/mumbai/": "visitor_discovery",
+      "/link-unavailable": "link_unavailable"})) {
+      expect((await resolvePublicRoute(path)).page, path).toBe(page);
+    }
   });
 });
 

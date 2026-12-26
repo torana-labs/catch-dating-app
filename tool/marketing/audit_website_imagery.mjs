@@ -37,7 +37,7 @@ playbook content pages) at 390px and 1440px and flags large blocks with no
 img, video, canvas, photo background or labelled SVG and little text.
 
 Start the website first, for example:
-  npm --prefix website run dev -- --port 5311 --strictPort
+  npm --prefix website run dev -- --port 5311
 
 Options:
   --base-url <url>        Website origin (required), e.g. http://127.0.0.1:5311
