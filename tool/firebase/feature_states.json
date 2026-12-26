@@ -445,8 +445,16 @@
       "code": "packages/catch_programmes/lib/data/program_setup_repository.dart"
     },
     {
+      "id": "wedding-starter-schedule",
+      "title": "Start a wedding with its usual functions",
+      "for": "planners",
+      "state": "on",
+      "gates": [],
+      "code": "apps/host/lib/programs/planner/program_function_choices.dart"
+    },
+    {
       "id": "wedding-shortcuts",
-      "title": "Starter schedule, ready-made messages and schedule warnings",
+      "title": "Ready-made messages and schedule warnings",
       "for": "planners",
       "state": "unfinished",
       "why": "The server side exists, but no screen uses it.",
@@ -454,7 +462,7 @@
       "waitingOn": "engineering",
       "review": "2027-02-28",
       "gates": [],
-      "code": "functions/src/programs/weddingPreset.ts"
+      "code": "functions/src/programSchedule/programTimeline.ts"
     },
     {
       "id": "event-chat-alerts",

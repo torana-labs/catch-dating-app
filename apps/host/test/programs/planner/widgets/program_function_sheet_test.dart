@@ -27,10 +27,11 @@ void main() {
 
   Future<ValueGetter<HostProgramFunctionDraft?>> open(
     WidgetTester tester,
-    OrganizerFunctionDetail? function,
-  ) async {
+    OrganizerFunctionDetail? function, {
+    HostProgramVenuePicker? onPickVenue,
+  }) async {
     HostProgramFunctionDraft? saved;
-    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.physicalSize = const Size(390, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -48,6 +49,7 @@ void main() {
                       builder: (_) => HostProgramFunctionSheet(
                         program: plannerState.program!,
                         function: function,
+                        onPickVenue: onPickVenue,
                       ),
                     ),
               ),
@@ -118,5 +120,131 @@ void main() {
           find.byType(CatchWheelPickerSheet).evaluate().isNotEmpty,
       isTrue,
     );
+  });
+
+  Finder choice(String name) =>
+      find.byKey(ValueKey('host-programme-function-choice-$name'));
+  Finder field(String name) =>
+      find.byKey(ValueKey('host-programme-function-$name'));
+  Future<void> type(WidgetTester tester, String name, String text) async {
+    await tester.enterText(
+      find.descendant(of: field(name), matching: find.byType(EditableText)),
+      text,
+    );
+    await tester.pump();
+  }
+
+  testWidgets('a ready-made name brings its usual times', (tester) async {
+    final saved = await open(tester, null);
+    expect(field('name'), findsNothing);
+    await tester.tap(choice('haldi'));
+    await tester.pump();
+    await type(tester, 'venue', 'Lakeview Haveli');
+    await save(tester);
+    expect(saved()!.name, 'Haldi');
+    expect(saved()!.startsAt, DateTime(2026, 12, 12, 10));
+    expect(saved()!.endsAt, DateTime(2026, 12, 12, 12));
+    expect(saved()!.details.checkInEnabled, isTrue);
+    expect(saved()!.details.dressCode, isNull);
+  });
+
+  testWidgets('Something else takes a name of its own', (tester) async {
+    final saved = await open(tester, null);
+    await tester.tap(choice('sangeet'));
+    await tester.pump();
+    await tester.tap(choice('other'));
+    await tester.pump();
+    await type(tester, 'venue', 'Lakeview Haveli');
+    await save(tester);
+    expect(saved(), isNull, reason: 'Save waits for a name');
+    await type(tester, 'name', 'Tilak');
+    await save(tester);
+    expect(saved()!.name, 'Tilak');
+  });
+
+  testWidgets('editing shows the name, and an emptied detail is cleared', (
+    tester,
+  ) async {
+    final saved = await open(
+      tester,
+      OrganizerFunctionDetail(
+        functionId: 'baraat',
+        name: 'Baraat',
+        startsAt: DateTime(2026, 12, 13, 17),
+        endsAt: DateTime(2026, 12, 13, 18),
+        venueName: 'Lakeview Haveli',
+        status: ProgramFunctionStatus.scheduled,
+        invitationMode: 'allGuests',
+        checkInEnabled: false,
+        dressCode: 'Turbans',
+        instructions: 'Enter by the lake gate',
+        revision: 3,
+      ),
+    );
+    expect(find.text('Baraat'), findsOneWidget);
+    await type(tester, 'wear', '');
+    await tester.tap(field('check-in'));
+    await tester.pump();
+    await save(tester);
+    expect(saved()!.name, 'Baraat');
+    expect(saved()!.startsAt, DateTime(2026, 12, 13, 17));
+    expect(saved()!.details.dressCode, isNull);
+    expect(saved()!.details.instructions, 'Enter by the lake gate');
+    expect(saved()!.details.checkInEnabled, isTrue);
+  });
+
+  testWidgets('a place from the map names the venue and can be removed', (
+    tester,
+  ) async {
+    const pin = ProgramVenuePin(
+      name: 'Lakeview Haveli',
+      address: '12 Lake Road, Udaipur',
+      latitude: 24.5,
+      longitude: 73.7,
+    );
+    final saved = await open(
+      tester,
+      null,
+      onPickVenue: ({current, label}) async => pin,
+    );
+    await tester.tap(choice('reception'));
+    await tester.tap(field('map'));
+    await pumpFeatureUi(tester);
+    expect(find.text('12 Lake Road, Udaipur'), findsOneWidget);
+    await save(tester);
+    expect(saved()!.venue, 'Lakeview Haveli');
+    expect(saved()!.details.venuePin, same(pin));
+
+    final again = await open(
+      tester,
+      null,
+      onPickVenue: ({current, label}) async => pin,
+    );
+    await tester.tap(choice('reception'));
+    await tester.tap(field('map'));
+    await pumpFeatureUi(tester);
+    await tester.tap(field('map-remove'));
+    await tester.pump();
+    await save(tester);
+    expect(again()!.venue, 'Lakeview Haveli');
+    expect(again()!.details.venuePin, isNull);
+  });
+
+  testWidgets('the form scrolls on a small phone with large text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await open(tester, null, onPickVenue: ({current, label}) async => null);
+    tester.view.physicalSize = const Size(320, 640);
+    await pumpFeatureUi(tester);
+    await tester.scrollUntilVisible(
+      field('check-in'),
+      200,
+      scrollable: find
+          .ancestor(of: field('venue'), matching: find.byType(Scrollable))
+          .first,
+    );
+    expect(tester.takeException(), isNull);
   });
 }

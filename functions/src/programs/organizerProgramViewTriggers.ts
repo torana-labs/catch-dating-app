@@ -78,8 +78,9 @@ export const onOrganizerProgramFunctionChanged = onDocumentWritten({
   const before = event.data?.before.data();
   const after = event.data?.after.data();
   if (unchanged(before, after, ["programId", "organizerId", "name",
-    "startsAt", "endsAt", "venueName", "status", "invitationMode",
-    "checkInEnabled", "dressCode", "instructions", "revision"])) return;
+    "startsAt", "endsAt", "venueName", "venueLocation", "status",
+    "invitationMode", "checkInEnabled", "dressCode", "instructions",
+    "revision"])) return;
   await reconcilePrograms(before, after);
 });
 

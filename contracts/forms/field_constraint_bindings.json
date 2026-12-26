@@ -509,6 +509,11 @@
       "name",
       "sense"
     ],
+    "upsertProgramFunctionCallablePayload": [
+      "checkInEnabled",
+      "dressCode",
+      "instructions"
+    ],
     "upsertProgramGuestCallablePayload": [
       "displayName",
       "email",
