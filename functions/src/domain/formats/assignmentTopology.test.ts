@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import {
   assertPairRotationTopology,
+  MAX_ROTATION_ROUNDS,
   resolveAssignmentTopology,
   resolveSequenceConcurrentUnits,
+  rotationRoundCountForDuration,
   unitLabel,
   unitSubtitle,
 } from "./assignmentTopology";
@@ -156,4 +160,21 @@ test("resolves configurable sequence capacity", () => {
       resourceCapacity: topology.resourceCapacity,
     },
   }, 12, 2), 2);
+});
+
+test("plans no more rounds than a saved assignment can hold", () => {
+  const rounds = (hours: number) => rotationRoundCountForDuration({
+    eventStartMillis: 0,
+    eventEndMillis: hours * 60 * 60 * 1000,
+    rotationIntervalMinutes: 15,
+  });
+  assert.equal(rounds(3), 12);
+  assert.equal(rounds(72), MAX_ROTATION_ROUNDS);
+
+  const contracts = path.resolve(__dirname, "../../../../contracts");
+  const {properties} = JSON.parse(fs.readFileSync(path.join(
+    contracts, "firestore/event_success_assignments.schema.json"), "utf8"));
+  for (const field of ["rotationSlots", "groupRotationSlots", "sitOutSlots"]) {
+    assert.equal(properties[field].maxItems, MAX_ROTATION_ROUNDS, field);
+  }
 });

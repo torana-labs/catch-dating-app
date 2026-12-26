@@ -7,8 +7,6 @@ import {
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {
-  EventDocument,
-  BlockDocument,
   OrganizerEventSuccessLayoutDocument,
 } from
   "../shared/generated/firestoreAdminTypes";
@@ -25,18 +23,12 @@ import {
   validateOverrideEventSuccessRotationsCallablePayload,
 } from
   "../shared/generated/validators/overrideEventSuccessRotationsInput";
-import {validateCallableWithAjv, requireDoc} from "../shared/validation";
+import {validateCallableWithAjv} from "../shared/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {normalizeEventIdPayload} from "../events/eventPayloadNormalization";
 import {requireScheduledEvent,
   type ScheduledEventDocument} from "../events/configuredEvent";
 import {
-  eventOrganizerRef,
-  isEventOrganizerManager,
-  requireEventOrganizer,
-} from "../shared/eventOrganizers";
-import {
-  AssignmentParticipant,
   assignmentPairKey,
   AssignmentRotationPolicy,
   OptimizedPair,
@@ -73,24 +65,20 @@ import {
   eventSuccessVariableResolutionFor,
 } from "../domain/formats/formatPrimitives";
 import {
-  activityAttributesForRosterEntry,
   AssignmentPrimitiveStructureConfig,
   engineInputsForPlan,
   type StructureConfigEngineInputs,
 } from "./assignmentPrimitiveControls";
 import type {EventRunSettings} from
   "../domain/formats/eventRunSettings";
-import {loadEventSuccessRoster} from "./eventSuccessRoster";
+import {ROTATIONS_KIND, loadGroupingContext, loadGroupingGuests,
+  planUsesModule, type GroupingGuest} from "./groupingInputs";
 import {loadAuthorizedAssignmentFeatures,
   recheckAssignmentFeatureSnapshots} from "./assignmentFeatureConsent";
 import type {AssignmentFeatureRule,
   EventAssignmentFeatureSnapshot} from "./assignmentFeatureScoring";
 import {buildAssignmentFeatureAudit,
   type AssignmentFeatureAudit} from "./assignmentFeatureAudit";
-import {
-  eventSuccessPresencePolicy,
-  loadLikelyDepartedEventSuccessUids,
-} from "./presence";
 import {
   applyEventSuccessSpatialLayout,
   assignmentConstraintsForSpatialPlan,
@@ -102,11 +90,8 @@ import {buildEventSuccessSequenceSchedule} from "./sequenceScheduler";
 import {eventManagers} from "../platform/callables/policies";
 import {callable} from "../platform/callables/callable";
 
-const GUIDED_ROTATIONS_MODULE_ID = "guided_rotations";
 const COMPATIBILITY_QUESTIONNAIRE_MODULE_ID = "compatibility_questionnaire";
 const ROUND_LENGTH_MINUTES = 15;
-const MAX_IN_FILTER_VALUES = 30;
-type ActiveStatus = "attended" | "signedUp";
 
 interface EventSuccessRotationsDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -150,22 +135,13 @@ interface EventSuccessPlanDocument {
   } & AssignmentPrimitiveStructureConfig;
 }
 
-interface EventSuccessPreferenceDocument {
-  uid?: string;
-  guidedRotationsOptedOut?: boolean;
-}
-
 interface EventSuccessCompatibilityResponseDocument {
   uid?: string;
   eventId?: string;
   answerIds?: unknown;
 }
 
-interface RotationParticipant extends AssignmentParticipant {
-  uid: string;
-  status: ActiveStatus;
-  gender?: string;
-  interestedInGenders: string[];
+interface RotationParticipant extends GroupingGuest {
   compatibilityAnswerIds: string[];
 }
 
@@ -345,7 +321,6 @@ export async function prepareEventSuccessRotationDraft(
       input.eventId,
       questionnaireMode !== "icebreaker",
       deps.nowMillis?.() ?? Date.now(),
-      eventSuccessPresencePolicy(),
       featureRules.length ? 1000 : undefined,
       {inputs: structureInputs, atMillis: event.startTime.toMillis()}
     );
@@ -503,8 +478,7 @@ export async function overrideEventSuccessRotationsHandler(
       db,
       payload.eventId,
       false,
-      deps.nowMillis?.() ?? Date.now(),
-      eventSuccessPresencePolicy()
+      deps.nowMillis?.() ?? Date.now()
     );
   const primitives = eventSuccessPrimitivesFor(event.eventFormat);
   const topology = {
@@ -618,59 +592,11 @@ async function loadRotationEventContext(
   rotationPolicy: AssignmentRotationPolicy;
   structureInputs: StructureConfigEngineInputs;
 }> {
-  const eventRef = db.collection("events").doc(eventId);
-  const planRef = db.collection("eventSuccessPlans").doc(eventId);
-  const [eventSnap, planSnap] = await Promise.all([
-    eventRef.get(),
-    planRef.get(),
-  ]);
-
-  if (!eventSnap.exists) {
-    throw new HttpsError("not-found", "Event not found.");
-  }
-  if (!planSnap.exists) {
-    throw new HttpsError("failed-precondition",
-      "Event-success setup has not been saved.");
-  }
-
-  const event = requireScheduledEvent(requireDoc<EventDocument>(
-
-    eventSnap,
-
-    "EventDocument"
-
-  ));
-  if (event.status === "cancelled") {
-    throw new HttpsError("failed-precondition",
-      "This event has been cancelled.");
-  }
-
-  if (uid !== undefined) {
-    const organizerSnap = await eventOrganizerRef(db, event).get();
-    const organizer = requireEventOrganizer(organizerSnap, event);
-    if (!isEventOrganizerManager(organizer, event, uid)) {
-      throw new HttpsError("permission-denied",
-        "Only an organizer manager can manage event rotations.");
-    }
-  }
-
-  const plan = requireDoc<EventSuccessPlanDocument>(
-    planSnap,
-    "EventSuccessPlanDocument"
-  );
-  if (plan.eventId !== undefined && plan.eventId !== eventId) {
-    throw new HttpsError("failed-precondition",
-      "Event-success plan does not match this event.");
-  }
-  if (plan.organizerId !== undefined &&
-      plan.organizerId !== event.organizerId) {
-    throw new HttpsError("failed-precondition",
-      "Event-success plan does not match this club.");
-  }
-  if (!moduleSelected(plan.selectedModuleIds, GUIDED_ROTATIONS_MODULE_ID)) {
-    throw new HttpsError("failed-precondition",
-      "Guided rotations are not enabled for this event.");
-  }
+  const context = await loadGroupingContext<EventSuccessPlanDocument>({
+    db, eventId, kind: ROTATIONS_KIND, managerUid: uid,
+  });
+  const event = requireScheduledEvent(context.event);
+  const {plan} = context;
   assertPairRotationTopology(plan);
   const structureInputs = engineInputsForPlan(plan, event.eventFormat);
 
@@ -680,7 +606,7 @@ async function loadRotationEventContext(
     rotationIntervalMinutes:
       resolveRotationIntervalMinutes(plan) ?? ROUND_LENGTH_MINUTES,
     questionnaireMode:
-      moduleSelected(
+      planUsesModule(
         plan.selectedModuleIds,
         COMPATIBILITY_QUESTIONNAIRE_MODULE_ID
       ) && plan.compatibilityAffectsRanking === true ?
@@ -701,7 +627,6 @@ async function loadRotationEventContext(
  * @param {string} eventId Event id.
  * @param {boolean} compatibilityAffectsRanking Whether answers can rank pairs.
  * @param {number} nowMillis Current time for presence checks.
- * @param {object} presencePolicy Presence policy.
  * @param {number} maxEntries Optional roster cap.
  * @param {object} attributeProjection Structure inputs that may opt gender or
  * age band into the engine attributes; absent for host overrides, which never
@@ -713,7 +638,6 @@ async function loadEligibleRotationParticipants(
   eventId: string,
   compatibilityAffectsRanking: boolean,
   nowMillis: number,
-  presencePolicy: ReturnType<typeof eventSuccessPresencePolicy>,
   maxEntries?: number,
   attributeProjection?: {
     inputs: StructureConfigEngineInputs;
@@ -723,37 +647,17 @@ async function loadEligibleRotationParticipants(
   participants: RotationParticipant[];
   blockedPairs: Set<string>;
 }> {
-  const [roster, optedOutUids] = await Promise.all([
-    loadEventSuccessRoster(db, eventId, maxEntries),
-    fetchGuidedRotationOptOutUids(db, eventId),
-  ]);
-  const activeEdges = roster
-    .filter((participant) => !optedOutUids.has(participant.uid));
-  const preferredEdges = preferCheckedInParticipants(activeEdges);
-  const likelyDepartedUids = await loadLikelyDepartedEventSuccessUids({
+  const {guests, blockedPairs} = await loadGroupingGuests({
     db,
     eventId,
-    eligibleUids: new Set(preferredEdges.map((participant) => participant.uid)),
+    kind: ROTATIONS_KIND,
     nowMillis,
-    policy: presencePolicy,
+    maxEntries,
+    attributes: attributeProjection,
   });
-  const eligibleEdges = preferredEdges.filter(
-    (participant) => !likelyDepartedUids.has(participant.uid)
-  );
-  let participants = eligibleEdges.map((participant): RotationParticipant => ({
-    uid: participant.uid,
-    status: participant.status,
-    gender: participant.gender,
-    interestedInGenders: participant.interestedInGenders,
-    arrivalGroup: participant.arrivalGroup,
+  let participants = guests.map((guest): RotationParticipant => ({
+    ...guest,
     compatibilityAnswerIds: [],
-    activityAttributes: attributeProjection === undefined ?
-      participant.activityAttributes :
-      activityAttributesForRosterEntry(
-        participant,
-        attributeProjection.inputs,
-        attributeProjection.atMillis
-      ),
   }));
   if (compatibilityAffectsRanking) {
     const answerIdsByUid = await fetchCompatibilityAnswerIdsByUid(db, eventId);
@@ -762,59 +666,7 @@ async function loadEligibleRotationParticipants(
       compatibilityAnswerIds: answerIdsByUid.get(participant.uid) ?? [],
     }));
   }
-  const blockedPairs = await fetchBlockedPairs(db, participants);
   return {participants, blockedPairs};
-}
-
-/**
- * Checks whether the saved event-success plan includes a module.
- * @param {unknown} selectedModuleIds Persisted selected module ids.
- * @param {string} moduleId Module id to check.
- * @return {boolean} True when selected.
- */
-function moduleSelected(selectedModuleIds: unknown, moduleId: string): boolean {
-  return Array.isArray(selectedModuleIds) &&
-    selectedModuleIds.includes(moduleId);
-}
-
-/**
- * Uses checked-in attendees when at least two are present.
- * @param {Array<object>} edges Active participation edges.
- * @return {Array<object>} Rotation input.
- */
-function preferCheckedInParticipants<
-  T extends {uid: string; status: ActiveStatus}
->(edges: T[]): T[] {
-  const attended = edges.filter((edge) => edge.status === "attended");
-  return attended.length >= 2 ? attended : edges;
-}
-
-/**
- * Loads attendee guided-rotation opt-outs for the event.
- * @param {FirebaseFirestore.Firestore} db Firestore instance.
- * @param {string} eventId Event id.
- * @return {Promise<Set<string>>} Uids excluded from rotations.
- */
-async function fetchGuidedRotationOptOutUids(
-  db: FirebaseFirestore.Firestore,
-  eventId: string
-): Promise<Set<string>> {
-  const snap = await db
-    .collection("eventSuccessPreferences")
-    .where("eventId", "==", eventId)
-    .get();
-  const optedOut = new Set<string>();
-  for (const doc of snap.docs) {
-    const preference = doc.data() as EventSuccessPreferenceDocument;
-    if (
-      preference.guidedRotationsOptedOut === true &&
-      typeof preference.uid === "string" &&
-      preference.uid.length > 0
-    ) {
-      optedOut.add(preference.uid);
-    }
-  }
-  return optedOut;
 }
 
 /**
@@ -847,50 +699,6 @@ async function fetchCompatibilityAnswerIdsByUid(
     );
   }
   return answerIdsByUid;
-}
-
-/**
- * Loads block edges among the rotation participants in either direction.
- * @param {FirebaseFirestore.Firestore} db Firestore instance.
- * @param {RotationParticipant[]} participants Rotation participants.
- * @return {Promise<Set<string>>} Undirected blocked pair keys.
- */
-async function fetchBlockedPairs(
-  db: FirebaseFirestore.Firestore,
-  participants: RotationParticipant[]
-): Promise<Set<string>> {
-  const participantUids = [...new Set(
-    participants.map((participant) => participant.uid)
-  )];
-  if (participantUids.length < 2) return new Set();
-
-  const participantSet = new Set(participantUids);
-  const chunks = chunk(participantUids, MAX_IN_FILTER_VALUES);
-  const snaps = await Promise.all(
-    chunks.map((uids) =>
-      db
-        .collection("blocks")
-        .where("blockerUserId", "in", uids)
-        .get()
-    )
-  );
-
-  const pairs = new Set<string>();
-  for (const snap of snaps) {
-    for (const doc of snap.docs) {
-      const block = doc.data() as Partial<BlockDocument>;
-      if (
-        typeof block.blockerUserId !== "string" ||
-        typeof block.blockedUserId !== "string" ||
-        !participantSet.has(block.blockerUserId) ||
-        !participantSet.has(block.blockedUserId)
-      ) {
-        continue;
-      }
-      pairs.add(pairKey(block.blockerUserId, block.blockedUserId));
-    }
-  }
-  return pairs;
 }
 
 /** Returns stable physical resource ids in traversal order. */
@@ -1148,7 +956,8 @@ function buildOverrideRounds(params: {
         throw new HttpsError("invalid-argument",
           "A participant can have only one partner per round.");
       }
-      if (params.blockedPairs.has(pairKey(pairing.uidA, pairing.uidB))) {
+      const pairKey = assignmentPairKey(pairing.uidA, pairing.uidB);
+      if (params.blockedPairs.has(pairKey)) {
         throw new HttpsError("failed-precondition",
           "Blocked attendees cannot be paired.");
       }
@@ -1405,7 +1214,7 @@ function buildAssignments(params: {
       eventId: params.eventId,
       organizerId: params.organizerId,
       uid,
-      moduleId: GUIDED_ROTATIONS_MODULE_ID,
+      moduleId: ROTATIONS_KIND.moduleId,
       label: "Guided rotations",
       displayTitle: `${slots.length} guided rotations`,
       displaySubtitle: `${params.rotationIntervalMinutes} min each · ` +
@@ -1603,7 +1412,7 @@ async function writeAssignmentDrafts(params: {
   const planRef = params.db.collection("eventSuccessPlans").doc(params.eventId);
   const draftQuery = params.db.collection("eventSuccessAssignmentDrafts")
     .where("eventId", "==", params.eventId)
-    .where("moduleId", "==", GUIDED_ROTATIONS_MODULE_ID);
+    .where("moduleId", "==", ROTATIONS_KIND.moduleId);
   if (params.featureGuard &&
       (params.assignments.size > 400 ||
         !params.featureGuard.configHash)) {
@@ -1668,7 +1477,7 @@ async function writeAssignmentDrafts(params: {
           eventId: params.eventId,
           organizerId: assignment.organizerId,
           uid: assignment.uid,
-          moduleId: GUIDED_ROTATIONS_MODULE_ID,
+          moduleId: ROTATIONS_KIND.moduleId,
           roundIndex: params.targetRoundIndex,
           baseAssignmentRevision: assignmentRevision,
           assignment,
@@ -1700,32 +1509,7 @@ async function writeAssignmentDrafts(params: {
  * @return {string} Assignment document id.
  */
 function assignmentId(eventId: string, uid: string): string {
-  return `${eventId}_${GUIDED_ROTATIONS_MODULE_ID}_${uid}`;
-}
-
-/**
- * Builds a deterministic undirected pair key.
- * @param {string} uidA First uid.
- * @param {string} uidB Second uid.
- * @return {string} Pair key.
- */
-function pairKey(uidA: string, uidB: string): string {
-  return assignmentPairKey(uidA, uidB);
-}
-
-/**
- * Splits an array into chunks for Firestore `in` query limits.
- * @template T
- * @param {Array<T>} values Values to chunk.
- * @param {number} size Chunk size.
- * @return {Array<Array<T>>} Chunks.
- */
-function chunk<T>(values: T[], size: number): T[][] {
-  const chunks: T[][] = [];
-  for (let index = 0; index < values.length; index += size) {
-    chunks.push(values.slice(index, index + size));
-  }
-  return chunks;
+  return `${eventId}_${ROTATIONS_KIND.moduleId}_${uid}`;
 }
 
 function staleLiveControlError(): HttpsError {

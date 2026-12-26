@@ -3451,6 +3451,11 @@ the format calls for them, recap viewed, and a second event scheduled. Billing,
 marketplace demand, a general quiz engine, tournament brackets, live run
 tracking, and fully self-serve onboarding are outside this first tranche.
 
+Groups and pair rotations load the event, its plan, the guests and their blocks
+through `functions/src/eventSuccess/groupingInputs.ts`; what differs between them
+is a named setting there. A guest's saved assignment holds at most 24 rounds, so
+a longer event is planned for its first 24.
+
 Assignment generation is deliberately narrower than the format taxonomy. The
 format primitives now resolve a `matchingObjective` independently from
 `compatibilityPolicy`: the objective selects the product goal (`coverage`,
