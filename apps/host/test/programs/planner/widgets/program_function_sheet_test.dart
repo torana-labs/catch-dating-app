@@ -2,6 +2,7 @@ import 'package:catch_host_app/programs/planner/widgets/program_function_sheet.d
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,7 +57,7 @@ void main() {
       ),
     );
     await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
+    await pumpFeatureUi(tester);
     return () => saved;
   }
 
@@ -64,7 +65,7 @@ void main() {
     await tester.tap(
       find.byKey(const ValueKey('host-programme-function-save')),
     );
-    await tester.pumpAndSettle();
+    await pumpFeatureUi(tester);
   }
 
   testWidgets('a program day is a tile, and picking one moves the function', (
@@ -111,7 +112,7 @@ void main() {
     await tester.tap(
       find.byKey(const ValueKey('host-programme-function-starts')),
     );
-    await tester.pumpAndSettle();
+    await pumpFeatureUi(tester);
     expect(
       find.byType(TimePickerDialog).evaluate().isNotEmpty ||
           find.byType(CatchWheelPickerSheet).evaluate().isNotEmpty,

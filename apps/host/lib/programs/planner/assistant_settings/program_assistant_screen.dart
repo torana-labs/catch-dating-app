@@ -110,7 +110,7 @@ class _HostProgramAssistantScreenState
     );
     final settings = read.value?.value;
     return CatchRoot(
-      format: watchProgramFormat(ref, widget.programId),
+      format: ref.watch(hostProgramFormatProvider(widget.programId)),
       child: CatchScreen(
         key: const ValueKey<String>('host-programme-assistant-screen'),
         topBar: CatchTopBar(

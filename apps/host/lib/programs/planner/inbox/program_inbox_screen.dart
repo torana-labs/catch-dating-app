@@ -219,7 +219,7 @@ class _HostProgramInboxScreenState
         ? HostProgramStatus.loading
         : HostProgramStatus.ready;
     return CatchRoot(
-      format: watchProgramFormat(ref, widget.programId),
+      format: ref.watch(hostProgramFormatProvider(widget.programId)),
       child: CatchScreen.fixed(
         key: const ValueKey<String>('host-programme-inbox-screen'),
         // Once the inbox is ready its pane header carries the title, back

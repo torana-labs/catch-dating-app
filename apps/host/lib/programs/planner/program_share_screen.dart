@@ -20,7 +20,7 @@ class HostProgramShareScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final state = ref.watch(hostProgramShareControllerProvider(programId));
     return CatchRoot(
-      format: watchProgramFormat(ref, programId),
+      format: ref.watch(hostProgramFormatProvider(programId)),
       child: CatchScreen(
         key: const ValueKey<String>('host-programme-share-screen'),
         topBar: CatchTopBar(

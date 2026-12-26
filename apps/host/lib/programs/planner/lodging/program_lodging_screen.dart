@@ -189,7 +189,7 @@ class _HostProgramLodgingScreenState
       ),
     };
     return CatchRoot(
-      format: watchProgramFormat(ref, widget.programId),
+      format: ref.watch(hostProgramFormatProvider(widget.programId)),
       // The board's list and rooms are panes that scroll themselves; the
       // frame scrolls every other view.
       child: body is HostProgramLodgingBody

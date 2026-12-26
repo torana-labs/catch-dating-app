@@ -86,7 +86,7 @@ class _HostProgramPhotosScreenState
     );
     final photos = read.value?.value;
     return CatchRoot(
-      format: watchProgramFormat(ref, widget.programId),
+      format: ref.watch(hostProgramFormatProvider(widget.programId)),
       child: CatchScreen(
         key: const ValueKey<String>('host-programme-photos-screen'),
         topBar: CatchTopBar(

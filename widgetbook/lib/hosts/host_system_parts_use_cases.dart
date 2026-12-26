@@ -322,21 +322,23 @@ Widget hostEventsProgramTileUseCase(BuildContext context) => CatchStack(
   type: HostEventsFunctionRow,
   path: _eventsPath,
 )
-Widget hostEventsFunctionRowUseCase(BuildContext context) => CatchSection(
-  children: [
-    HostEventsFunctionRow(
-      program: _wedding,
-      function: _sangeet,
-      tonight: true,
-      onTap: widgetbookNoop,
-    ),
-    HostEventsFunctionRow(
-      program: _offsite,
-      function: _sangeet,
-      onTap: widgetbookNoop,
-    ),
-  ],
-);
+Widget hostEventsFunctionRowUseCase(BuildContext context) =>
+    CatchSection.divided(
+      first: true,
+      children: [
+        HostEventsFunctionRow(
+          program: _wedding,
+          function: _sangeet,
+          tonight: true,
+          onTap: widgetbookNoop,
+        ),
+        HostEventsFunctionRow(
+          program: _offsite,
+          function: _sangeet,
+          onTap: widgetbookNoop,
+        ),
+      ],
+    );
 
 @widgetbook.UseCase(
   name: 'Programs with New program',

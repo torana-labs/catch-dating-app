@@ -159,7 +159,7 @@ class _HostProgramReconcileScreenState
       _note.text = view.bill?.note ?? '';
     }
     return CatchRoot(
-      format: watchProgramFormat(ref, widget.programId),
+      format: ref.watch(hostProgramFormatProvider(widget.programId)),
       child: CatchScreen(
         key: const ValueKey<String>('host-programme-reconcile-screen'),
         topBar: CatchTopBar(

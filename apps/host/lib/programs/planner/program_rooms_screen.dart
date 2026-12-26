@@ -60,7 +60,7 @@ class _HostProgramRoomsScreenState
     final canPlanStays =
         access?.view?.hasFullReach(access.evaluatedAt) ?? false;
     return CatchRoot(
-      format: watchProgramFormat(ref, widget.programId),
+      format: ref.watch(hostProgramFormatProvider(widget.programId)),
       child: CatchScreen.fixed(
         key: const ValueKey<String>('host-programme-rooms-screen'),
         body: HostProgramRoomsBody(
