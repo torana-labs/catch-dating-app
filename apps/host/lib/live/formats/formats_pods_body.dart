@@ -67,21 +67,19 @@ class HostFormatsPodsBody extends StatelessWidget {
         CatchStack(
           direction: CatchStackDirection.row,
           equal: true,
+          minShare: 96,
           children: [
             CatchMetricTile.stat(
               label: l10n.hostFormatsStatRunners,
               value: '${state.runners}',
-              mode: CatchMetricTileMode.plain,
             ),
             CatchMetricTile.stat(
               label: l10n.hostFormatsStatPods,
               value: '${state.pods.length}',
-              mode: CatchMetricTileMode.plain,
             ),
             CatchMetricTile.stat(
               label: l10n.hostFormatsStatNoPod,
               value: '${state.unplaced.length}',
-              mode: CatchMetricTileMode.plain,
             ),
           ],
         ),
