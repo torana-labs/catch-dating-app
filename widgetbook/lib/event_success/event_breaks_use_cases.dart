@@ -51,9 +51,12 @@ final _guests = [
 )
 Widget eventAssistanceBreaksSectionUseCase(BuildContext context) => _preview(
   CatchPageBody.screen(
-    child: EventAssistanceBreaksSection(
-      event: _event,
-      attendees: AsyncData(_guests),
+    // Watches the guest list, as the live tools screen does.
+    child: Consumer(
+      builder: (_, ref, _) => EventAssistanceBreaksSection(
+        event: _event,
+        attendees: ref.watch(watchEventAttendeesProvider(_event.id)),
+      ),
     ),
   ),
 );
