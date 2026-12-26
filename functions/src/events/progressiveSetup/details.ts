@@ -20,6 +20,7 @@ import {projectManagerEventSetupDefaults} from
   "../../organizers/eventSetupDefaults/service";
 import {eventSetupDefaultsDependencies} from
   "../../organizers/eventSetupDefaults/dependencies";
+import {eventCityForVenue} from "../eventVenueCity";
 import {assertPrivateEventBasicsEditable} from "./commitments";
 import {eventListingTermsPatch, listingTermsCurrency,
   preparePrivateListingTerms, privateListingInviteCode} from "./listingTerms";
@@ -246,6 +247,12 @@ export async function updatePrivateEventDetails(params: {
         set("startingPointLat", savedVenue.meetingLocation.latitude);
         set("startingPointLng", savedVenue.meetingLocation.longitude);
         set("locationDetails", savedVenue.meetingLocation.notes ?? null);
+      }
+      const city = eventCityForVenue(event,
+        next.meetingLocation as EventDocument["meetingLocation"]);
+      if (city) {
+        set("eventCityId", city.eventCityId);
+        set("eventMarketId", city.eventMarketId);
       }
     }
     const formatDecision = command.details.eventFormat;

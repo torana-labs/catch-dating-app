@@ -7,6 +7,7 @@ export {manageEventChatMember} from "./manageEventChatMember";
 export {sendEventChatMessage, setEventChatReaction, setEventChatTyping}
   from "./eventChatMessages";
 export {actOnEventChatMessage} from "./eventChatMessageActions";
+export {onEventChatMessageCreated} from "./eventChatAlerts";
 export {listEventChatParticipants} from "./listEventChatParticipants";
 export {listEventChatMessages} from "./listEventChatMessages";
 export {getEventChatProfileSharing, updateEventChatProfileSharing,

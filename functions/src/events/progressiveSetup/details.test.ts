@@ -319,6 +319,15 @@ test("map selection saves coordinates and clears saved venue provenance",
     assert.equal(event.publicationState, "private");
   });
 
+test("a map venue in another city moves the event to that city", async () => {
+  const {store, command, save} = await setup();
+  const event = () => store.rows.get("events/event1")!;
+  assert.equal(event().eventMarketId, "in-mh-mumbai");
+  await save({...command, details: {venue: {mode: "set", value: {
+    name: "Courtyard", latitude: 22.72, longitude: 75.86}}}});
+  assert.equal(event().eventCityId, "in-mp-indore");
+  assert.equal(event().eventMarketId, "in-mp-indore");
+});
 
 test("private content saves, replays and clears without publishing",
   async () => {

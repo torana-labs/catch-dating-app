@@ -16,6 +16,7 @@ import {
 import {createEventSeatLedgerInTransaction} from
   "../../domain/events/eventSeatLedgers";
 import {OrganizerSetupDefaults} from "./defaults";
+import {eventCityForVenue} from "../eventVenueCity";
 import type {PrepareNewEventPlan} from "../newEventPlan";
 import {projectManagerEventSetupDefaults} from
   "../../organizers/eventSetupDefaults/service";
@@ -217,6 +218,11 @@ export async function updatePrivateEventBasics(params: {
       defaults: organizerDefaults(command.organizerId, organizer,
         defaultsSnap.data(), db),
     });
+    // The app sends the organizer's city with every basics edit. A mapped
+    // venue has already placed the event, so it decides.
+    Object.assign(basics, eventCityForVenue(basics,
+      event.meetingLocation as {latitude?: number; longitude?: number} |
+        undefined));
     if ((basics.eventCityId !== event.eventCityId ||
         basics.eventMarketId !== event.eventMarketId) &&
         (event.meetingLocation !== undefined ||

@@ -350,7 +350,7 @@ function switchEventNotificationKey(type: ActivityNotificationType):
  * @param {string} id Notification document ID.
  * @return {FirebaseFirestore.DocumentReference} Notification doc reference.
  */
-function activityNotificationRef(
+export function activityNotificationRef(
   db: FirebaseFirestore.Firestore,
   uid: string,
   id: string
