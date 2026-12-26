@@ -25,8 +25,9 @@
 // of those changed: a change that sends "affected" to the full matrix would
 // leave them to CI. "web" runs the unit tests and types of each web surface
 // whose code changed. The last job, "pictures", compares the kit's, the design
-// sheet's, the apps' and the gallery's pictures with the committed ones when
-// what they draw changed: CI does that only after the merge. Lock files the pub
+// sheet's, the apps' and the gallery's pictures with the committed ones, and
+// opens every gallery preview, when what they draw changed: CI compares
+// pictures only after the merge. Lock files the pub
 // gets rewrite are put back afterwards: CI runs those steps too but never
 // checks them.
 import {spawnSync} from "node:child_process";
@@ -183,8 +184,9 @@ export const PICTURE_SUITES = [
     test: "flutter test --concurrency=1 --tags=golden"},
   {name: "design sheet", paths: [...APP_LIB, "test/goldens"], folder: ".", test: "flutter test --concurrency=1 test/goldens"},
   {name: "app", paths: [...APP_LIB, "apps/*/test/goldens"], folder: "apps/*/", test: "flutter test --concurrency=1 test/goldens"},
-  {name: "gallery", paths: [...KIT_LIB, "widgetbook/lib", "widgetbook/test"], folder: "widgetbook",
-    before: "dart run build_runner build", test: "flutter test --concurrency=1 test/primitive_goldens_test.dart"},
+  // Its other tests open the apps' previews, whose data are files, not Dart.
+  {name: "gallery", paths: ["packages/*/lib/*", "apps/*/lib/*", "widgetbook/*"], folder: "widgetbook",
+    before: "dart run build_runner build", test: "flutter test --concurrency=1 test"},
 ];
 
 /** Each picture comparison, as the macOS goldens job runs it, once that job still does. */
@@ -201,7 +203,7 @@ export function picturesPlan(workflowText, jobName = JOBS.pictures.name) {
       "  status=0",
       `  for folder in ${folder}; do`,
       `    [ -d "$folder/${test.endsWith("test/goldens") ? "test/goldens" : "test"}" ] || continue`,
-      `    (cd "$folder" && ${before ? `${before} && ` : ""}${test}) || status=$?`,
+      `    (cd "$folder" && ${before ? `${before} && ` : ""}${test.replace("--concurrency=1", "--concurrency=4")}) || status=$?`,
       "  done",
       "  exit $status",
       "fi",

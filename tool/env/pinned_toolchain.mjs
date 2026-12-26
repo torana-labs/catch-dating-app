@@ -49,10 +49,17 @@ export function flutterVersion(root) {
     // A folder that has never run has no cache yet; older releases ship this file.
   }
   try {
-    return fs.readFileSync(path.join(root, "version"), "utf8").trim() || null;
+    const version = fs.readFileSync(path.join(root, "version"), "utf8").trim();
+    if (version) return version;
   } catch {
-    return null;
+    // Newer releases don't write it.
   }
+  // Flutter deletes both files when it runs inside a Git hook, whose GIT_DIR
+  // makes it read this project's commit as its own. The release tag remains.
+  if (!fs.existsSync(path.join(root, ".git"))) return null;
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
+  const tag = spawnSync("git", ["-C", root, "describe", "--tags", "--exact-match", "HEAD"], {env, encoding: "utf8"});
+  return tag.status === 0 ? tag.stdout.trim() || null : null;
 }
 
 /** The pinned Flutter's folder, and what is on PATH instead when it differs. */

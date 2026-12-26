@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -45,6 +46,19 @@ test("a leftover FLUTTER_ROOT for another version is corrected", (t) => {
 test("a folder's name is not proof of its version", (t) => {
   const root = folder(t, {...sdk("flutter", "1.0.0"), ...sdk(`flutter-${pinned}`, "2.0.0")});
   assert.equal(findFlutter({version: pinned, env: env(root, "flutter"), home: root}).root, null);
+});
+
+test("a Flutter whose version file a Git hook made it delete is known by its release tag", (t) => {
+  const root = folder(t, {...sdk("flutter", "1.0.0"), [`flutter-${pinned}/bin/flutter`]: "#!/bin/sh\n"});
+  const sdkRoot = path.join(root, `flutter-${pinned}`);
+  const git = (...args) => execFileSync("git", ["-C", sdkRoot, "-c", "user.name=Test", "-c", "user.email=test@example.com",
+    "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", ...args], {env: {PATH: process.env.PATH}});
+  assert.equal(findFlutter({version: pinned, env: env(root, "flutter"), home: root}).root, null);
+  git("init", "-q");
+  git("add", ".");
+  git("commit", "-qm", "release");
+  git("tag", pinned);
+  assert.equal(findFlutter({version: pinned, env: env(root, "flutter"), home: root}).root, sdkRoot);
 });
 
 test("no pinned Flutter says what is there and what to do", (t) => {

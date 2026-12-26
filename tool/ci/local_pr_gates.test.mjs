@@ -135,10 +135,12 @@ test("the pictures job compares every picture suite the macOS goldens job runs",
     assert.match(step.command, /git diff --quiet origin\/main -- '/u, "runs only when what it draws changed");
     assert.doesNotMatch(step.command, /update-goldens/u, "never refreshes a picture by itself");
   }
-  assert.match(steps.at(-1).command, /build_runner build && flutter test --concurrency=1 test\/primitive_goldens_test\.dart/u);
+  // The whole gallery suite: a preview that can't load its data draws no picture.
+  assert.match(steps.at(-1).command, /build_runner build && flutter test --concurrency=4 test\)/u);
   // A golden suite added to CI has to be added here too, or main finds it first.
+  // The gallery's second pass repeats part of its first.
   const inCi = [...text.matchAll(/flutter test --concurrency=1 [^\s)]+/gu)].map(([command]) => command)
-    .filter((command) => !/ test$/u.test(command));
+    .filter((command) => !command.endsWith(" test/primitive_goldens_test.dart"));
   assert.deepEqual([...new Set(inCi)].sort(), [...new Set(PICTURE_SUITES.map(({test}) => test))].sort());
   // Every folder that keeps pictures belongs to one of them.
   const kept = fs.globSync(["test/goldens", "{apps,packages}/*/test/goldens"], {cwd: repoRoot}).sort();
