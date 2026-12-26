@@ -197,22 +197,20 @@ String createLocalDate(DateTime date) =>
 String createLocalTime(int hour, int minute) =>
     '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
-/// The length that ends the event at [endMinutes] on the clock. An event under
-/// a day ends at the next such time after its start; a longer one keeps its
-/// days, ending at that time nearest to where it ends now.
-int createDurationTo({
-  required int startMinutes,
-  required int endMinutes,
-  required int currentDuration,
-}) {
+/// The length that ends [draft]'s event at that time on the clock, or null
+/// before it has a start. An event under a day ends at the next such time
+/// after its start; a longer one keeps its days, ending at that time nearest
+/// to where it ends now.
+int? createDurationTo(EventDraft draft, int hour, int minute) {
+  final start = createMinutesOf(draft.eventLocalStartTime);
+  if (start == null) return null;
   const day = Duration.minutesPerDay;
-  final clock = (endMinutes - startMinutes) % day;
+  final clock = (hour * 60 + minute - start) % day;
   final first = clock == 0 ? day : clock;
-  if (currentDuration < day) return first;
+  if (draft.durationMinutes < day) return first;
   const longest = BusinessRules.eventMaxDurationMinutes;
-  final days = ((currentDuration - first) / day).round();
-  final fits = (longest - first) ~/ day;
-  return first + days.clamp(0, fits) * day;
+  final days = ((draft.durationMinutes - first) / day).round();
+  return first + days.clamp(0, (longest - first) ~/ day) * day;
 }
 
 int? createMinutesOf(String? localTime) {

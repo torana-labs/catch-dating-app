@@ -104,10 +104,11 @@ void main() {
   });
 
   test('a longer event keeps its days when its end time changes', () {
-    int to(int endHour, int current) => createDurationTo(
-      startMinutes: 10 * 60,
-      endMinutes: endHour * 60,
-      currentDuration: current,
+    controller().setStart(10, 0);
+    int? to(int endHour, int current) => createDurationTo(
+      state().draft.copyWith(durationMinutes: current),
+      endHour,
+      0,
     );
     const day = Duration.minutesPerDay;
     expect(to(20, 120), 10 * 60);
