@@ -8,6 +8,7 @@ import type {SalesApproval} from "../api/salesApprovalsRepository";
 import type {SalesApprovalsController} from "../controllers/useSalesApprovalsController";
 import {salesLinkText} from "../model/salesLinkText";
 import {salesMessageText, salesRecipientLabel, salesRecipientText} from "./salesMessageText";
+import {AdminLoadingRows} from "../../../shared/ui/AdminLoadingRows";
 
 interface Row {
   key: string;
@@ -31,7 +32,7 @@ export function SalesApprovalsWorkspace({controller, selectedDraftId, onSelect}:
     return <CatchEmptyState title="Messages could not be loaded" message="Nothing was approved or sent back."
       actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void approvals.refetch()} />} />;
   }
-  if (!approvals.data) return <CatchEmptyState title="Loading messages…" announce="polite" />;
+  if (!approvals.data) return <AdminLoadingRows label="Loading messages" />;
   if (!rows.length) {
     return <CatchEmptyState kind="done" title="Nothing to approve" message="New messages wait here until someone approves them." />;
   }

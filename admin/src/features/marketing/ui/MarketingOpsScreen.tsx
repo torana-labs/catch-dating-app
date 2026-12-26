@@ -1,6 +1,5 @@
 import {
   CatchButton,
-  CatchLoadingIndicator,
   CatchMetaRow,
   CatchNotice,
   CatchPageTabBar,
@@ -24,6 +23,7 @@ import {
 import {marketingComposerPanels} from "./marketingComposerPanels";
 import {marketingLibraryPanels} from "./marketingLibraryPanels";
 import {marketingWorkflowPanels} from "./marketingWorkflowPanels";
+import {AdminLoadingRows} from "../../../shared/ui/AdminLoadingRows";
 
 type StudioTab = Exclude<MarketingStudioTab, "draft" | "new">;
 
@@ -90,7 +90,7 @@ export function MarketingOpsWorkspace({controller}: {controller: MarketingOpsCon
         main={(
           <>
             <CatchWorkspaceHeader title="Marketing" />
-            {isLoading ? <CatchLoadingIndicator label="Loading marketing dashboard" /> : (
+            {isLoading ? <AdminLoadingRows label="Loading marketing dashboard" /> : (
               <CatchNotice
                 action={{label: "Retry dashboard read", onPressed: () => void loadBridge()}}
                 body="Try reading it again."
@@ -213,7 +213,7 @@ function MarketingView({bridge, controller}: {
           title="This draft is no longer here"
           tone="warning"
         />
-      ) : <CatchLoadingIndicator label="Loading draft" />;
+      ) : <AdminLoadingRows label="Loading draft" />;
     case "events":
       return (
         <marketingLibraryPanels.MarketingEventLibrary

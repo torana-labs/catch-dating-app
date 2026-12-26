@@ -1,6 +1,7 @@
-import {CatchEmptyState, CatchLoadingIndicator, CatchNotice, CatchPaneLayout, CatchStack} from "@catch/web-ui";
+import {CatchEmptyState, CatchNotice, CatchPaneLayout, CatchStack} from "@catch/web-ui";
 import type {EventPublishingController} from "../controllers/useEventPublishingController";
 import {eventPublishingSupplyPanels} from "./eventPublishingSupplyPanels";
+import {AdminLoadingRows} from "../../../shared/ui/AdminLoadingRows";
 
 /** An imported event's source record and its takedown. The event page draws the header and the way back. */
 function ExternalEventDetailView({controller}: {controller: EventPublishingController}) {
@@ -11,7 +12,7 @@ function ExternalEventDetailView({controller}: {controller: EventPublishingContr
       main={(
         <CatchStack gap={28}>
           {controller.isExternalListLoading ? (
-            <CatchLoadingIndicator label="Loading external event" />
+            <AdminLoadingRows label="Loading external event" />
           ) : controller.isExternalDetailError ? (
             <CatchNotice
               action={{label: "Retry", onPressed: () => void controller.refreshExternalList()}}

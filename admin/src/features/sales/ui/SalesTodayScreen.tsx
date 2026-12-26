@@ -16,6 +16,7 @@ import type {SalesInHandOutreach} from "../api/salesRepository";
 import type {SalesAccountDetail, SalesTask} from "../model/salesTypes";
 import {dueLabel, researchLabels, stageLabel, taskKindLabels, todayKinds, todayScopeLabels, type TodayKind, type TodayScope} from "../model/salesLabels";
 import type {SalesTodayController} from "../controllers/useSalesTodayController";
+import {AdminLoadingRows} from "../../../shared/ui/AdminLoadingRows";
 
 export type SalesTodayModel = Pick<SalesTodayController,
   "scope" | "setScope" | "kind" | "setKind" | "rows" | "counts" | "loadState" | "selected" | "nextTask" | "position" |
@@ -135,7 +136,7 @@ export function SalesTodayScreen({model, selectedTaskId, onSelect}: {
         {model.messages ? <MessagesToday {...model.messages} /> : null}
         {rows.length ? <CatchTable columns={columns} rows={rows} label="Today" rowKey="key" selectedKey={selectedTaskId}
           onRowPressed={(row) => { setNote(""); onSelect(row.key); }} density="compact" /> :
-          model.loadState === "loading" ? <CatchEmptyState title="Loading tasks…" announce="polite" /> :
+          model.loadState === "loading" ? <AdminLoadingRows label="Loading tasks" /> :
             model.loadState === "error" ? <CatchEmptyState title="Tasks couldn't be loaded" /> :
               <CatchEmptyState title="Nothing due" message="Every task in this view is done." kind="done" />}
       </>}
