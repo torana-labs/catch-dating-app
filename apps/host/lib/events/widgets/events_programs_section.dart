@@ -1,6 +1,7 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/host_events_program_tile.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -40,17 +41,20 @@ class HostEventsProgramsSection extends StatelessWidget {
       empty: empty,
       children: [
         if (programs.isNotEmpty)
-          CatchStack(
-            children: [
-              for (final program in programs)
-                HostEventsProgramTile(
-                  key: ValueKey<String>(
-                    'host-events-programme-${program.programId}',
+          Padding(
+            padding: CatchInsets.hostEventsProgramsEnd,
+            child: CatchStack(
+              children: [
+                for (final program in programs)
+                  HostEventsProgramTile(
+                    key: ValueKey<String>(
+                      'host-events-programme-${program.programId}',
+                    ),
+                    program: program,
+                    onTap: () => onOpen(program),
                   ),
-                  program: program,
-                  onTap: () => onOpen(program),
-                ),
-            ],
+              ],
+            ),
           ),
       ],
     );
