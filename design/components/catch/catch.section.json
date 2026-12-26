@@ -456,7 +456,8 @@
         "values": [
           "between",
           "all",
-          "none"
+          "none",
+          "spaced"
         ],
         "notes": "The Flutter enum takes the Placement axis because the grammar has no Dividers axis; the web names the same values CatchSectionDividers."
       },
@@ -627,7 +628,7 @@
       "Section headers, section labels, day headers, and vertical sections are public members of this grouping family, not separate section systems.",
       "A titled row that scrolls sideways is a CatchRail inside a section.",
       "Host operational sections use action for one task and fieldRows for navigation. The action module owns its padding and full-width command and grows from content without a reserved height. Do not hand-build centered section commands. CatchAsyncBoundary retains loading, failure and retry ownership outside the shared section recipe.",
-      "The unnamed CatchSection is the system Section: title, note or action, dividers (between, all, none) and the empty copy, around system CatchIndexRow rows or any other children."
+      "The unnamed CatchSection is the system Section: title, note or action, dividers (between, all, none, or spaced for separate cards 12 px apart) and the empty copy, around system CatchIndexRow rows or any other children."
     ]
   },
   "governance": {

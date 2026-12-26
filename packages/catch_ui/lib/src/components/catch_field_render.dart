@@ -56,7 +56,8 @@ extension _CatchFieldRendering on _CatchFieldState {
           error: _displayError,
           helperText: widget.helperText,
           helperTone: widget.helperTone,
-          status: _active
+          boxPadding: widget._outlinedSelect ? _rowPadding : null,
+          status: widget.focused || widget.states.contains(WidgetState.selected)
               ? CatchFieldContentRowStatus.active
               : CatchFieldContentRowStatus.idle,
         );

@@ -147,7 +147,7 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostFormatsAimTitle,
-          dividers: CatchSectionPlacement.none,
+          dividers: CatchSectionPlacement.spaced,
           children: [
             for (final aim in HostFormatsCourtsAim.values)
               CatchChoiceTile(

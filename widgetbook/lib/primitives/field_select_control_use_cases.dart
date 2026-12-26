@@ -74,3 +74,43 @@ Widget fieldSelectControlStates(BuildContext context) {
     ],
   );
 }
+
+@widgetbook.UseCase(
+  name: 'Field box states',
+  type: CatchFieldBoxLayout,
+  path: '[Core primitives]/Fields',
+)
+Widget fieldBoxLayoutStates(BuildContext context) {
+  final copy = catchFieldCopy(context.l10n);
+  return WidgetbookCatalogFrame(
+    title: 'Field box',
+    catalogId: 'catch.field.box_layout',
+    children: [
+      for (final (label, states, support) in const [
+        ('At rest', <WidgetState>{}, 'Helper text sits under the box.'),
+        ('Focused or open', {WidgetState.focused}, null),
+        ('Error', {WidgetState.error}, 'Choose a location.'),
+        ('Disabled', {WidgetState.disabled}, null),
+      ])
+        CatchFieldBoxLayout(
+          copy: copy.label,
+          label: label,
+          states: states,
+          supportText: support,
+          leading: CatchIcon(CatchIcons.location),
+          child: const CatchText('Riverside'),
+        ),
+      // A text input and a select, which draw through the same box.
+      CatchField.input(copy: copy, title: 'Name', initialValue: 'Trivia night'),
+      CatchField<String>.select(
+        copy: copy,
+        title: 'Location',
+        contractExemption: 'Catalog-only field selection fixture.',
+        values: const ['Riverside'],
+        itemLabelBuilder: (value) => value,
+        value: 'Riverside',
+        onChanged: (_) {},
+      ),
+    ],
+  );
+}

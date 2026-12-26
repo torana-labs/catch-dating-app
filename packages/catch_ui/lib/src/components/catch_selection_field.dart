@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_field_box_layout.dart';
 import 'package:catch_ui/src/components/catch_field_content_row.dart';
 import 'package:catch_ui/src/components/catch_field_content_row_mode.dart';
 import 'package:catch_ui/src/components/catch_field_content_row_status.dart';
@@ -16,7 +17,10 @@ import 'package:catch_ui/src/primitives/catch_control_surface.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Field-owned selection menu, validation state, and labelled value row.
+/// Field-owned selection menu, validation state, and labelled value.
+///
+/// With [boxPadding] it draws the same label and box as a text input
+/// ([CatchFieldBoxLayout]); without, the unlabelled floating row.
 ///
 /// The enclosing field owns the supplied focus and menu controllers. This
 /// renderer keeps the selected form value in sync when the caller changes
@@ -42,6 +46,7 @@ class CatchSelectionField extends StatefulWidget {
     this.helperText,
     this.helperTone = CatchFieldSupportRowTone.neutral,
     this.status = CatchFieldContentRowStatus.idle,
+    this.boxPadding,
   });
 
   final CatchFieldCopy copy;
@@ -63,12 +68,22 @@ class CatchSelectionField extends StatefulWidget {
   final CatchFieldSupportRowTone helperTone;
   final CatchFieldContentRowStatus status;
 
+  /// The row's inset around the outlined box; null draws no box.
+  final EdgeInsets? boxPadding;
+
+  /// Room for a label at double text size.
+  static const _labelMaxLines = 3;
+
   @override
   State<CatchSelectionField> createState() => _CatchSelectionFieldState();
 }
 
 class _CatchSelectionFieldState extends State<CatchSelectionField> {
   final _fieldKey = GlobalKey<FormFieldState<Object?>>();
+
+  /// Focus reached with the keyboard, which the box shows as a text input
+  /// shows its cursor. A tap shows the open menu instead.
+  bool _keyboardFocused = false;
 
   @override
   void didUpdateWidget(CatchSelectionField oldWidget) {
@@ -95,9 +110,9 @@ class _CatchSelectionFieldState extends State<CatchSelectionField> {
       CatchFieldSize.compact => CatchControlSurfaceSize.compact,
       CatchFieldSize.md => CatchControlSurfaceSize.md,
     };
-    final rowConstraints = widget.showLabel
-        ? const BoxConstraints()
-        : BoxConstraints(minHeight: CatchControlMetrics.minHeight(controlSize));
+    final rowConstraints = BoxConstraints(
+      minHeight: CatchControlMetrics.minHeight(controlSize),
+    );
     final containerOwnsGutter =
         CatchFieldGeometryScope.gutterOwnershipOf(context) ==
         CatchFieldGeometryScopeMode.container;
@@ -151,21 +166,147 @@ class _CatchSelectionFieldState extends State<CatchSelectionField> {
         final canOpen =
             widget.enabled && onChanged != null && values.isNotEmpty;
 
-        return CatchMenu<Object?>.anchored(
-          controller: widget.menuController,
-          items: [
-            for (final item in values)
-              CatchMenuItem<Object?>(
-                value: item,
-                label: labelOf(item),
-                selected: item == value,
-                variant: CatchMenuItemVariant.choice,
+        final items = [
+          for (final item in values)
+            CatchMenuItem<Object?>(
+              value: item,
+              label: labelOf(item),
+              selected: item == value,
+              variant: CatchMenuItemVariant.choice,
+            ),
+        ];
+        final placeholder =
+            widget.placeholder ?? widget.copy.selectPlaceholder(widget.title);
+        final controller = widget.menuController;
+        final VoidCallback? toggleMenu = canOpen
+            ? () {
+                widget.focusNode.requestFocus();
+                controller.isOpen ? controller.close() : controller.open();
+              }
+            : null;
+
+        final boxPadding = widget.boxPadding;
+        if (boxPadding != null) {
+          // The menu opens from the field's own edges, so the inset around it
+          // is outside the anchor but still takes the tap.
+          return TapRegion(
+            groupId: controller,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: toggleMenu,
+              child: Padding(
+                padding: boxPadding,
+                child: CatchMenu<Object?>.anchored(
+                  controller: controller,
+                  items: items,
+                  onSelected: (item, _) => onChanged?.call(item),
+                  builder: (context, controller, _) {
+                    final active =
+                        controller.isOpen ||
+                        _keyboardFocused ||
+                        widget.status == CatchFieldContentRowStatus.active;
+                    return Semantics(
+                      container: true,
+                      button: true,
+                      enabled: canOpen,
+                      label: widget.title,
+                      value: label,
+                      hint: label == null ? placeholder : null,
+                      onTap: toggleMenu,
+                      child: FocusableActionDetector(
+                        enabled: canOpen,
+                        focusNode: widget.focusNode,
+                        mouseCursor: SystemMouseCursors.click,
+                        onShowFocusHighlight: (focused) =>
+                            setState(() => _keyboardFocused = focused),
+                        actions: <Type, Action<Intent>>{
+                          ActivateIntent: CallbackAction<ActivateIntent>(
+                            onInvoke: (_) {
+                              toggleMenu?.call();
+                              return null;
+                            },
+                          ),
+                        },
+                        child: CatchFieldBoxLayout(
+                          copy: widget.copy.label,
+                          label: widget.showLabel ? widget.title : null,
+                          labelMaxLines: CatchSelectionField._labelMaxLines,
+                          leading: widget.leading == null
+                              ? null
+                              : IconTheme(
+                                  data: IconThemeData(
+                                    color: hasError
+                                        ? t.danger
+                                        : active
+                                        ? t.ink
+                                        : t.ink2,
+                                    size: CatchFieldRow.leadingSlotIconSize,
+                                  ),
+                                  child: widget.leading!,
+                                ),
+                          trailing: CatchFieldTrailingRow.rotatingChevron(
+                            open: controller.isOpen,
+                            color: t.ink3,
+                            topPadding: 0,
+                          ),
+                          supportText: supportText,
+                          helperTone: widget.helperTone,
+                          states: {
+                            if (hasError) WidgetState.error,
+                            if (!widget.enabled) WidgetState.disabled,
+                            if (active) WidgetState.focused,
+                          },
+                          child: ExcludeSemantics(
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                final text = label ?? placeholder;
+                                final style = CatchTextStyles.fieldRowValue(
+                                  context,
+                                  color: label == null
+                                      ? t.ink2
+                                      : widget.enabled
+                                      ? t.ink
+                                      : t.ink3,
+                                );
+                                // One line keeps the height of a text input's
+                                // box. A longer choice wraps, with the room a
+                                // multiline input leaves around its text.
+                                final line = TextPainter(
+                                  text: TextSpan(text: text, style: style),
+                                  textDirection: Directionality.of(context),
+                                  textScaler: MediaQuery.textScalerOf(context),
+                                  maxLines: 1,
+                                )..layout(maxWidth: constraints.maxWidth);
+                                final wraps = line.didExceedMaxLines;
+                                line.dispose();
+                                return Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: wraps
+                                        ? CatchFieldTokens
+                                              .boxMultilineVerticalPadding
+                                        : 0,
+                                  ),
+                                  child: Text(text, style: style),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
-          ],
+            ),
+          );
+        }
+
+        return CatchMenu<Object?>.anchored(
+          controller: controller,
+          items: items,
           onSelected: (item, _) => onChanged?.call(item),
           builder: (context, controller, child) {
-            final selectHasLabel =
-                widget.showLabel && (widget.title?.trim().isNotEmpty ?? false);
             return Semantics(
               button: true,
               enabled: canOpen,
@@ -174,14 +315,7 @@ class _CatchSelectionFieldState extends State<CatchSelectionField> {
               child: Focus(
                 focusNode: widget.focusNode,
                 child: CatchFieldRow.standard(
-                  onTap: canOpen
-                      ? () {
-                          widget.focusNode.requestFocus();
-                          controller.isOpen
-                              ? controller.close()
-                              : controller.open();
-                        }
-                      : null,
+                  onTap: toggleMenu,
                   constraints: rowConstraints,
                   padding: rowPadding,
                   leading: widget.leading == null
@@ -196,11 +330,7 @@ class _CatchSelectionFieldState extends State<CatchSelectionField> {
                   body: CatchFieldContentRow.value(
                     labelCopy: widget.copy.label,
                     helperTone: widget.helperTone,
-                    label: widget.showLabel ? widget.title?.trim() : null,
-                    value:
-                        label ??
-                        widget.placeholder ??
-                        widget.copy.selectPlaceholder(widget.title),
+                    value: label ?? placeholder,
                     supportText: supportText,
                     status: hasError
                         ? CatchFieldContentRowStatus.error
@@ -208,39 +338,15 @@ class _CatchSelectionFieldState extends State<CatchSelectionField> {
                     mode: label == null
                         ? CatchFieldContentRowMode.placeholder
                         : CatchFieldContentRowMode.value,
-                    labelStyle: CatchFieldContentRow.captionStyle(
-                      context,
-                      color: hasError ? t.danger : t.ink2,
-                    ),
                     valueStyle: CatchTextStyles.fieldRowValue(
                       context,
                       color: label == null || !widget.enabled ? t.ink3 : t.ink,
                     ),
                   ),
-                  trailing: selectHasLabel
-                      ? Padding(
-                          padding: EdgeInsets.only(
-                            top: CatchFieldTokens.captionExtent,
-                          ),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: CatchFieldTokens.valueLineExtent,
-                            ),
-                            child: Align(
-                              widthFactor: 1,
-                              heightFactor: 1,
-                              child: CatchFieldTrailingRow.rotatingChevron(
-                                open: controller.isOpen,
-                                color: t.ink3,
-                                topPadding: 0,
-                              ),
-                            ),
-                          ),
-                        )
-                      : CatchFieldTrailingRow.rotatingChevron(
-                          open: controller.isOpen,
-                          color: t.ink3,
-                        ),
+                  trailing: CatchFieldTrailingRow.rotatingChevron(
+                    open: controller.isOpen,
+                    color: t.ink3,
+                  ),
                 ),
               ),
             );

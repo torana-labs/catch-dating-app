@@ -179,7 +179,7 @@ class _HostFormatsRuleSheetState extends State<HostFormatsRuleSheet> {
             ),
           CatchSection(
             title: l10n.hostFormatsRuleHow,
-            dividers: CatchSectionPlacement.none,
+            dividers: CatchSectionPlacement.spaced,
             children: [
               for (final mode in [
                 'preferSimilar',

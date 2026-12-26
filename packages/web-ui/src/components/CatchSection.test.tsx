@@ -1,3 +1,4 @@
+import type React from "react";
 import {cleanup, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it} from "vitest";
 import {CatchIndexRow} from "./CatchIndexRow";
@@ -29,6 +30,14 @@ describe("CatchSection", () => {
   it("makes a kicker with no title the section label", () => {
     render(<CatchSection kicker="Arriving"><span>Asha</span></CatchSection>);
     expect(screen.getByRole("heading", {level: 2, name: "Arriving"})).toBeTruthy();
+  });
+
+  it("keeps the room between spaced cards in columns, where lines go", () => {
+    const placement = (section: React.ReactElement) =>
+      (render(section).container.querySelector("[data-dividers]") as HTMLElement).dataset.dividers;
+    expect(placement(<CatchSection dividers="spaced"><span>Asha</span></CatchSection>)).toBe("spaced");
+    expect(placement(<CatchSection columns={2} dividers="spaced"><span>Asha</span></CatchSection>)).toBe("spaced");
+    expect(placement(<CatchSection columns={2} dividers="all"><span>Asha</span></CatchSection>)).toBe("none");
   });
 
   it("shows the empty slot without children", () => {

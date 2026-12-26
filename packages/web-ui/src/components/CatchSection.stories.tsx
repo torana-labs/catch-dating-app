@@ -82,3 +82,15 @@ export const TimelineRows: Story = {
     </CatchRoot>
   ),
 };
+
+/** dividers="spaced": separate cards, each with its own box, 12px apart and with no lines. */
+export const SpacedCards: Story = {
+  render: () => (
+    <CatchRoot size="compact" theme="day">
+      <CatchSection dividers="spaced" title="What matters most">
+        <CatchSurface>Meet as many people as possible</CatchSurface>
+        <CatchSurface>Close games</CatchSurface>
+      </CatchSection>
+    </CatchRoot>
+  ),
+};
