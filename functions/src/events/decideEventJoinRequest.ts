@@ -38,9 +38,6 @@ import {
 } from "../shared/relationshipDocuments";
 import {readBookingCohort} from "../shared/bookingPrivateFacts";
 import {
-  releaseUserEventScheduleInTransaction,
-} from "./scheduleConflicts";
-import {
   assertPolicyAllowsSignup,
   cohortIdForUser,
   decrementCount,
@@ -193,7 +190,7 @@ export async function decideEventJoinRequestHandler(
         "This person does not have an active request."
       );
     }
-    const scheduledEvent = requireEventTimeRange(event);
+    requireEventTimeRange(event);
 
     const cohortId = await readBookingCohort({db, tx, eventId, uid: userId,
       booking: participation}) ?? cohortIdForUser(requester);
@@ -223,12 +220,6 @@ export async function decideEventJoinRequestHandler(
       };
       tx.set(participationRef, declined, {merge: true});
       writeRoster(declined);
-      releaseUserEventScheduleInTransaction(tx, db, {
-        uid: userId,
-        eventId,
-        startTimeMillis: event.startTime.toMillis(),
-        endTimeMillis: scheduledEvent.endTime.toMillis(),
-      });
       queueRequestDecisionNotification({
         tx,
         db,

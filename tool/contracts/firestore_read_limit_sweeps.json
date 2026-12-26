@@ -242,13 +242,13 @@
     },
     {
       "path": "functions/src/events/scheduleConflicts.ts",
-      "function": "assertNoOrganizerConflictByEventsQuery",
+      "function": "assertOrganizerScheduleFreeInTransaction",
       "collection": "events",
       "reason": "Transaction reads one organizer's live events to reject an overlapping schedule; the check needs every one."
     },
     {
       "path": "functions/src/events/scheduleConflicts.ts",
-      "function": "assertNoUserEventScheduleConflict",
+      "function": "readUserScheduleConflict",
       "collection": "eventBookings",
       "reason": "Reads one user's active bookings to reject a clashing booking; the check needs every one."
     },

@@ -244,10 +244,6 @@ test("decideEventJoinRequestHandler declines active requests", async () => {
       waitlistedCohortCounts: {menInterestedInWomen: 1},
     }),
     "eventBookings/event-1_runner-2": participation("runner-2"),
-    "scheduleLocks/user_runner-2_494184": {
-      uid: "runner-2",
-      eventId: "event-1",
-    },
   });
 
   const result = await decideEventJoinRequestHandler(

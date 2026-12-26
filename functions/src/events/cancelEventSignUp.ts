@@ -44,8 +44,7 @@ import {deleteEventGuestDisclosure} from "../shared/admissionVisibility";
 import {readBookingCohort, writeBookingCohort} from
   "../shared/bookingPrivateFacts";
 import {
-  prepareUserEventScheduleClaimInTransaction,
-  releaseUserEventScheduleInTransaction,
+  assertUserScheduleFreeInTransaction,
 } from "./scheduleConflicts";
 import {isPublicPaymentBooking} from
   "./publicRegistration/catchBookingBridge";
@@ -334,7 +333,6 @@ export async function cancelEventSignUpHandler(
         null;
     let promotedUid: string | null = null;
     let promotedCohort: string | null = null;
-    let promotedScheduleClaim: {apply: () => void} | null = null;
 
     // Revalidate current profile and policy before promoting a waitlist user.
     const activePeerIds = participantUids(activeParticipations, userId);
@@ -388,14 +386,12 @@ export async function cancelEventSignUpHandler(
         if (quotedAmountInPaise > 0) {
           continue;
         }
-        promotedScheduleClaim =
-          await prepareUserEventScheduleClaimInTransaction(tx, db, {
-            uid: waitlistUserId,
-            eventId,
-            organizerId: event.organizerId,
-            startTimeMillis: event.startTime.toMillis(),
-            endTimeMillis: scheduledEvent.endTime.toMillis(),
-          });
+        await assertUserScheduleFreeInTransaction(tx, db, {
+          uid: waitlistUserId,
+          eventId,
+          startTimeMillis: event.startTime.toMillis(),
+          endTimeMillis: scheduledEvent.endTime.toMillis(),
+        });
       } catch (error) {
         if (error instanceof HttpsError &&
               error.code === "failed-precondition") {
@@ -527,7 +523,6 @@ export async function cancelEventSignUpHandler(
     }
     if (seatPreparation) applyFirestoreSeatBatch(seatPreparation);
     for (const applyIdentity of applySeatIdentities) applyIdentity();
-    promotedScheduleClaim?.apply();
     updateEventBookingCounters(tx, eventRef, {
       bookedCount: nextBookedCount,
       waitlistedCount: nextWaitlistedCount,
@@ -555,12 +550,6 @@ export async function cancelEventSignUpHandler(
     writeCatchBookingRoster({db, tx, slot: cancellerRoster,
       booking: participationAfterPatch(participationSnap.data(), cancellation),
       now: rosterNow});
-    releaseUserEventScheduleInTransaction(tx, db, {
-      uid: userId,
-      eventId,
-      startTimeMillis: event.startTime.toMillis(),
-      endTimeMillis: scheduledEvent.endTime.toMillis(),
-    });
     if (promotedParticipationRef && promotedParticipationPatch) {
       tx.set(promotedParticipationRef, promotedParticipationPatch, {
         merge: true,

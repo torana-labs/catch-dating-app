@@ -183,10 +183,8 @@ class CreateController extends _$CreateController with CreatePolicyFields {
 
   /// The end as minutes after the start, crossing midnight when earlier.
   void setEnd(int hour, int minute) {
-    final start = createMinutesOf(state.draft.eventLocalStartTime);
-    if (start == null) return;
-    var duration = hour * 60 + minute - start;
-    if (duration <= 0) duration += 24 * 60;
+    final duration = createDurationTo(state.draft, hour, minute);
+    if (duration == null) return;
     edit((draft) => draft.copyWith(durationMinutes: duration));
   }
 

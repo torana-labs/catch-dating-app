@@ -211,7 +211,7 @@ void main() {
       ),
       onChange: saved.add,
     );
-    expect(find.text('90 min'), findsOneWidget);
+    expect(find.text('1h 30m'), findsOneWidget);
     for (final key in [
       'event-defaults-clear-duration',
       'event-defaults-clear-venue',

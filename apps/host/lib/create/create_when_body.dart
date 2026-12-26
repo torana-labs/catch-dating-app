@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_saved_places.dart';
@@ -88,6 +89,7 @@ class CreateWhenBody extends StatelessWidget {
       draft.eventLocalStartTime,
       draft.durationMinutes,
       locale,
+      date: picked,
     );
     final lat = draft.startingPointLat;
     final lng = draft.startingPointLng;
@@ -388,14 +390,26 @@ String? createClock(String? localTime, String locale) {
   return DateFormat.jm(locale).format(DateTime(2000, 1, 1, hour, minute));
 }
 
-/// The end clock, [durationMinutes] after the start.
-String? createEndClock(String? localTime, int durationMinutes, String locale) {
-  final parts = localTime?.split(':');
-  if (parts == null || parts.length != 2) return null;
-  final hour = int.tryParse(parts[0]);
-  final minute = int.tryParse(parts[1]);
-  if (hour == null || minute == null) return null;
-  return DateFormat.jm(
-    locale,
-  ).format(DateTime(2000, 1, 1, hour, minute + durationMinutes));
+/// The end clock, [durationMinutes] after the start. An event that runs past
+/// its night names the day too, such as Sun 5:00 PM.
+String? createEndClock(
+  String? localTime,
+  int durationMinutes,
+  String locale, {
+  DateTime? date,
+}) {
+  final start = createMinutesOf(localTime);
+  if (start == null) return null;
+  final from = date ?? DateTime(2000);
+  final end = DateTime(
+    from.year,
+    from.month,
+    from.day,
+    0,
+    start + durationMinutes,
+  );
+  final clock = DateFormat.jm(locale).format(end);
+  return date != null && EventFormatters.endsAnotherDay(date, end)
+      ? '${DateFormat.E(locale).format(end)} $clock'
+      : clock;
 }

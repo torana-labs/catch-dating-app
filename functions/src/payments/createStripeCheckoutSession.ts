@@ -176,7 +176,6 @@ export async function createStripeCheckoutSessionHandler(
   await assertNoUserEventScheduleConflict(db, {
     uid,
     eventId,
-    organizerId: event.organizerId,
     startTimeMillis: event.startTime.toMillis(),
     endTimeMillis: event.endTime.toMillis(),
   });

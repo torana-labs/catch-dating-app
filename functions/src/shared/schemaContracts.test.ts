@@ -150,8 +150,6 @@ const validateReportUserCallablePayload =
 const validateReviewDocument = contractValidator("ReviewDocument");
 const validateResetMatchUnreadCountClientWrite =
   contractValidator("ResetMatchUnreadCountClientWrite");
-const validateScheduleLockDocument =
-  contractValidator("ScheduleLockDocument");
 const validateEventIdCallablePayload =
   contractValidator<EventIdCallablePayload>("EventIdCallablePayload");
 const validateOrganizerDocument =
@@ -384,10 +382,6 @@ test("generated schema validators accept valid contract fixtures", () => {
     readFixture("fixtures/valid/event_safety_report_doc.json")
   );
   assertValid(
-    validateScheduleLockDocument as Validator,
-    readFixture("fixtures/valid/schedule_lock_doc.json")
-  );
-  assertValid(
     validateSavedEventDocument as Validator,
     readFixture("fixtures/valid/saved_event_doc.json")
   );
@@ -605,10 +599,6 @@ test("generated schema validators reject invalid contract fixtures", () => {
   assertInvalid(
     validateSwipeDocument as Validator,
     readFixture("fixtures/invalid/swipe_doc_invalid_reaction_target.json")
-  );
-  assertInvalid(
-    validateScheduleLockDocument as Validator,
-    readFixture("fixtures/invalid/schedule_lock_invalid_owner.json")
   );
   assertInvalid(
     validateUpdateOrganizerCallablePayload as Validator,

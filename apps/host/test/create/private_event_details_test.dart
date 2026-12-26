@@ -141,7 +141,7 @@ void main() {
       );
       expect(
         const PrivateEventDetailsPatch(
-          durationMinutes: EventSetupValue.set(241),
+          durationMinutes: EventSetupValue.set(4321),
         ).isValid,
         isFalse,
       );
