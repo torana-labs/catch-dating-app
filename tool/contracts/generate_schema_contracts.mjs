@@ -4226,9 +4226,7 @@ function profileDecisionPathParts(schemaOrPath) {
   }
   return {
     pathTemplate,
-    triggerPath: pathTemplate
-      .replace("{userId}", "{swiperId}")
-      .replace("{targetId}", "{targetId}"),
+    triggerPath: pathTemplate.replace("{userId}", "{swiperId}"),
     collectionPath: parts[0],
     outgoingSubcollectionPath: parts[2],
   };

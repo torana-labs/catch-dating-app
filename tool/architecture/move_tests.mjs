@@ -415,7 +415,7 @@ export function placeSupport({files, sources, packages, placed, readText}) {
   // A data file's users name its path. A folder of data files moves whole.
   const data = support.filter((file) => file.endsWith(".json"));
   if (data.length > 0) {
-    const find = new RegExp(data.map((file) => file.replace(/[.]/gu, "\\.")).join("|"), "gu");
+    const find = new RegExp(data.map((file) => file.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")).join("|"), "gu");
     for (const file of files) {
       if (!/\.(?:dart|ts|cjs|mjs)$/u.test(file) || /\.test\.mjs$/u.test(file)) continue;
       const text = sources.get(file) ?? readText(file);
