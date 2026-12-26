@@ -11,9 +11,9 @@
   "owner": "Programme read model projector: programDoorViewTriggers",
   "writerContext": "programmes",
   "read": "get and list (query naming programId and functionId) where a door duty covers the function, and the programme owner, while not deleted",
-  "write": "server only; written from programFunctionGuests, programGuests, programHouseholds and programFunctions",
+  "write": "server only; written from programFunctionGuests, programGuests, programHouseholds and program events",
   "exportedFunctions": [
-    "onProgramDoorFunctionChanged",
+    "dispatchEvents",
     "onProgramDoorJoinChanged",
     "dispatchProgramGuests",
     "dispatchProgramHouseholds"

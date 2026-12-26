@@ -212,7 +212,8 @@ test("submit lands member responses, rollups and explicit consent",
       db.getDoc("programFunctionGuests/fn-mehndi_g-2")!.rsvpStatus,
       "declined");
     // Function counters and guest rollups derived.
-    assert.equal(programFunctionOf(db.getDoc("events/fn-sangeet"))!.expectedCount,
+    const fn = programFunctionOf(db.getDoc("events/fn-sangeet"))!;
+    assert.equal(fn.expectedCount,
       2);
     assert.equal(db.getDoc("programGuests/g-1")!.rsvpStatus, "attending");
     assert.equal(db.getDoc("programGuests/g-2")!.rsvpStatus, "declined");

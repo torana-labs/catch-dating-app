@@ -201,15 +201,16 @@ for (const organizerId of ["org-1", "foreign"]) {
     });
 }
 
-const functionDoc = (id: string, patch: Record<string, unknown> = {}) => functionEvent({
-  programId: "program-1", organizerId: "org-1", name: id,
-  startsAt: now, endsAt: now,
-  venueName: "Venue", venueNotes: null, venueLocation: null,
-  dressCode: null, instructions: null, invitationMode: "selectedGuests",
-  checkInEnabled: true, expectedCount: 3, checkedInCount: 1,
-  status: "scheduled", createdAt: now, updatedAt: now, revision: 1,
-  ...patch,
-});
+const functionDoc = (id: string, patch: Record<string, unknown> = {}) =>
+  functionEvent({
+    programId: "program-1", organizerId: "org-1", name: id,
+    startsAt: now, endsAt: now,
+    venueName: "Venue", venueNotes: null, venueLocation: null,
+    dressCode: null, instructions: null, invitationMode: "selectedGuests",
+    checkInEnabled: true, expectedCount: 3, checkedInCount: 1,
+    status: "scheduled", createdAt: now, updatedAt: now, revision: 1,
+    ...patch,
+  });
 
 const doorGrant = (uid: string, duty: string, functionIds?: string[]) => ({
   organizerId: "org-1", programId: "program-1", uid, displayName: uid,

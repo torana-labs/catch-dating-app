@@ -69,7 +69,7 @@ test("reconcile writes on change only and follows the sources", async () => {
   await reconcileOrganizerProgramView(db, "program-1");
   assert.equal(writes, 0, "a no-op writes nothing");
 
-  store.updateDoc("events/sangeet", {name: "Sangeet night",
+  store.updateDoc("events/sangeet", {"name": "Sangeet night",
     "programDetails.revision": 5});
   await reconcileOrganizerProgramView(db, "program-1");
   assert.equal((store.getDoc("organizerProgramViews/program-1")!

@@ -31,26 +31,27 @@ const grant = (uid: string, duty: string,
   revision: 1,
 });
 
-const fn = (id: string, patch: Record<string, unknown> = {}): FakeData => functionEvent({
-  programId: "program-1",
-  organizerId: "org-1",
-  name: `Function ${id}`,
-  status: "scheduled",
-  invitationMode: "allGuests",
-  checkInEnabled: true,
-  startsAt: admin.firestore.Timestamp.fromMillis(1_800_100_000_000),
-  endsAt: admin.firestore.Timestamp.fromMillis(1_800_110_000_000),
-  venueName: null,
-  venueNotes: null,
-  dressCode: null,
-  instructions: null,
-  expectedCount: 0,
-  checkedInCount: 0,
-  createdAt: now,
-  updatedAt: now,
-  revision: 1,
-  ...patch,
-});
+const fn = (id: string, patch: Record<string, unknown> = {}): FakeData =>
+  functionEvent({
+    programId: "program-1",
+    organizerId: "org-1",
+    name: `Function ${id}`,
+    status: "scheduled",
+    invitationMode: "allGuests",
+    checkInEnabled: true,
+    startsAt: admin.firestore.Timestamp.fromMillis(1_800_100_000_000),
+    endsAt: admin.firestore.Timestamp.fromMillis(1_800_110_000_000),
+    venueName: null,
+    venueNotes: null,
+    dressCode: null,
+    instructions: null,
+    expectedCount: 0,
+    checkedInCount: 0,
+    createdAt: now,
+    updatedAt: now,
+    revision: 1,
+    ...patch,
+  });
 
 const joinRow = (functionId: string, guestId: string,
   patch: Record<string, unknown> = {}): FakeData => ({

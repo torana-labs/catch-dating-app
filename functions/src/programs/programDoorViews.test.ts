@@ -140,7 +140,8 @@ test("reconcile writes rows on change only and removes unlisted ones",
       .householdLabel, "Rao");
 
     // The guest leaves a selectedGuests list: the row goes.
-    store.updateDoc("events/f1", {"programDetails.invitationMode": "selectedGuests"});
+    store.updateDoc("events/f1",
+      {"programDetails.invitationMode": "selectedGuests"});
     store.deleteDoc("programFunctionGuests/f1_g1");
     await reconcileProgramDoorRow(db, "f1", "g1");
     assert.equal(store.getDoc(rowPath), undefined);

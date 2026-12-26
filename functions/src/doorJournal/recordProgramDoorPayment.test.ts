@@ -15,7 +15,8 @@ import {functionEvent} from
 
 const future = now.toMillis() + 86_400_000;
 
-const fn = (patch: FakeData = {}): FakeData => functionEvent({programId: "program-1",
+const fn = (patch: FakeData = {}): FakeData => functionEvent({
+  programId: "program-1",
   organizerId: "org-1", name: "Dinner", checkInEnabled: true,
   checkedInCount: 0, status: "scheduled", createdAt: now, updatedAt: now,
   revision: 1, ...patch});

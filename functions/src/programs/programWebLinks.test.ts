@@ -36,7 +36,8 @@ const seed = (): Record<string, FakeData> => {
       vendorId: "shree", plateDisplay: "RJ 27 TA 4471", legIds: [],
       passengerCount: 0, status: "enRoute",
       departedAt: admin.firestore.Timestamp.fromMillis(now.toMillis())},
-    "events/sangeet": functionEvent({programId: "program-1", organizerId: "org-1",
+    "events/sangeet": functionEvent({programId: "program-1",
+      organizerId: "org-1",
       name: "Sangeet", venueName: "Durbar hall", status: "active",
       startsAt: now, endsAt: now}),
   };

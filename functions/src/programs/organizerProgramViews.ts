@@ -120,11 +120,11 @@ export async function readOrganizerProgramView(
   const read = <T>(collection: string, limit: number,
     decode = (data: FirebaseFirestore.DocumentData) =>
       data as T | undefined) =>
-    tx.get(db.collection(collection).where("programId", "==", programId)
-      .limit(limit)).then((snap) => snap.docs.flatMap((doc) => {
-      const data = decode(doc.data());
-      return data ? [{id: doc.id, data}] : [];
-    }));
+      tx.get(db.collection(collection).where("programId", "==", programId)
+        .limit(limit)).then((snap) => snap.docs.flatMap((doc) => {
+        const data = decode(doc.data());
+        return data ? [{id: doc.id, data}] : [];
+      }));
   const [functions, pickups, hotels] = await Promise.all([
     read("events", functionLimit, programFunctionOf),
     read<ProgramPickupPointDocument>("programPickupPoints", pickupLimit),

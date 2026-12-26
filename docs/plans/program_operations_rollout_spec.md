@@ -81,7 +81,7 @@ never CRM, saved audiences, sender connections, or payouts.
 
 | Feature | State | Where |
 |---|---|---|
-| Per-function invitations (not everyone to everything) | **built** | `programFunctionGuests.invited` + `programFunctions.invitationMode` + `applyProgramFunctionInvitations` |
+| Per-function invitations (not everyone to everything) | **built** | `programFunctionGuests.invited` + `events.programDetails.invitationMode` + `applyProgramFunctionInvitations` |
 | Per-function RSVP + attendance | **built** | `programFunctionGuests.rsvpStatus/attendanceStatus/partySize`, `recordProgramFunctionRsvp` |
 | Household link RSVP page | **built** | `website/src/features/householdRsvp/` — per-member × per-function drafts, party size, notes, explicit messaging consent |
 | Guest identity + households | **built** | `programGuests` (contact link optional — CRM never auto-created), `programHouseholds` |
@@ -112,7 +112,7 @@ never CRM, saved audiences, sender connections, or payouts.
 | Feature | State | Where |
 |---|---|---|
 | Flight details + enrichment | **built** | `programTravelLegs` (number, carrier, IATA, sched/est/actual, status, alert subscription via `flightAlertWebhook`, terminal, readiness, pax/luggage, party, destination hotel) |
-| Venue details | **built** | `programFunctions.venueName/venueNotes/venueLocation` (coords); `programPickupPoints` carry airport/terminal/station kind |
+| Venue details | **built** | a function's program event: `meetingPoint`, `meetingLocation` (coords), `programDetails.venueNotes`; `programPickupPoints` carry airport/terminal/station kind |
 | Hotels | **built** | `programHotels` (name/address/lat/lng/reception contact) + `programStays` + `programRoomBlocks` schemas and callables (`getProgramHotelRooms`, `upsertProgramStay`, `upsertProgramRoomBlock`) with hotel-scoped `hotelDesk` authority |
 | Room allocation | **built** | stays/room-block model with transactional capacity rollups; group-aware `suggestStayBlock` prefers group-held blocks; desk room board assigns block + room label, marks ready/arrived, and runs lifecycle status |
 | Taxi/transport tracking | **built backend + staff UI** | `transportTrips` (vehicle class, vendor, plate, parties/legs, depart/arrive, rate snapshot), dispatch + hotel-inbound + trips-ledger screens. **How it's exposed:** dispatcher creates trip at `/dispatch/:pickupPointId`; hotel desk sees inbound at `/hotel/:hotelId`; ledger at `/trips`. No guest-facing tracking. |

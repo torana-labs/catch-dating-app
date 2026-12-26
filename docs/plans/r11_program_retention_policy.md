@@ -67,7 +67,7 @@ requiring it.
 | `programGuestGroups` | `label` | `label: "Group <shortId>"` *(added — group labels often carry family names)* |
 | `programRoomBlocks` | `label`, `notes` | `label: "Block <shortId>"`, `notes` null *(added — same surname/free-text class)* |
 | `programHotels` | `receptionContact`, `notes` | null *(added — reception contact is a named person's details)* |
-| `programFunctions` | `venueNotes` | null *(added — free-text ops notes; name/venue/dressCode/instructions survive as program content)* |
+| `events` with `publicationState: "program"` | `programDetails.venueNotes` | null *(added — free-text ops notes; name/venue/dressCode/instructions survive as program content)* |
 | `transportTrips` | `notes` | null *(added — free-text; voidReason/vendorNameSnapshot/plates stay operational)* |
 
 ### Keep (operational truth)

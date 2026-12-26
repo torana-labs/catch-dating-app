@@ -12,6 +12,9 @@ import {programFunctionOf} from "../shared/programEvents";
 import {functionEvent} from
   "../shared/testing/programFunctionFixture";
 
+const sangeet = (db: FakeFirestore) =>
+  programFunctionOf(db.getDoc("events/fn-sangeet"))!;
+
 const FUTURE = now.toMillis() + 86_400_000;
 
 const fn = (id: string, patch: FakeData = {}): FakeData => functionEvent({
@@ -131,13 +134,13 @@ test("selectedGuests apply creates invited rows and revokes drops",
     assert.deepEqual(
       {c: first.createdCount, r: first.revokedCount, k: first.keptCount},
       {c: 2, r: 0, k: 0});
-    assert.equal(programFunctionOf(db.getDoc("events/fn-sangeet"))!.invitationMode,
+    assert.equal(sangeet(db).invitationMode,
       "selectedGuests");
     assert.equal(row(db, "fn-sangeet_g-1")!.invited, true);
     assert.equal(row(db, "fn-sangeet_g-1")!.rsvpStatus, "pending");
     // Unknown program guests are ignored, never planned.
     assert.equal(row(db, "fn-sangeet_ghost"), undefined);
-    const fnRevision = programFunctionOf(db.getDoc("events/fn-sangeet"))!.revision;
+    const fnRevision = sangeet(db).revision;
     const second = await applyInvites(db, "manager-1",
       {selectedGuestIds: ["g-2"], expectedRevision: fnRevision});
     assert.deepEqual(
@@ -168,7 +171,7 @@ test("opening a function to all guests writes no rows and drops nobody",
     assert.deepEqual({c: out.createdCount, r: out.revokedCount},
       {c: 0, r: 0});
     assert.equal(row(db, "fn-sangeet_g-3")!.invited, true);
-    assert.equal(programFunctionOf(db.getDoc("events/fn-sangeet"))!.expectedCount, 2);
+    assert.equal(sangeet(db).expectedCount, 2);
   });
 
 const denied = (err: unknown) =>
@@ -201,7 +204,7 @@ test("staff record RSVP derives guest rollup and function counters",
     assert.equal(doc.attendanceStatus, "expected");
     assert.equal(doc.responseSource, "staff");
     assert.equal(doc.recordedByUid, "staff-1");
-    assert.equal(programFunctionOf(db.getDoc("events/fn-sangeet"))!.expectedCount, 4);
+    assert.equal(sangeet(db).expectedCount, 4);
     assert.equal(db.getDoc("programGuests/g-1")!.rsvpStatus, "attending");
     assert.equal(db.getDoc("programGuests/g-1")!.invitationStatus,
       "responded");
@@ -240,10 +243,10 @@ test("re-response preserves attendance state; rollup spans functions",
     assert.equal(doc.rsvpStatus, "declined");
     // Door state survives a re-response; expected count drains.
     assert.equal(doc.attendanceStatus, "checkedIn");
-    assert.equal(programFunctionOf(db.getDoc("events/fn-sangeet"))!.expectedCount, 0);
+    assert.equal(sangeet(db).expectedCount, 0);
     // checkedIn rows still count toward checkedInCount (they arrived).
     assert.equal(
-      programFunctionOf(db.getDoc("events/fn-sangeet"))!.checkedInCount, 2);
+      sangeet(db).checkedInCount, 2);
     assert.equal(db.getDoc("programGuests/g-1")!.rsvpStatus, "declined");
   });
 
