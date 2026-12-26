@@ -4,7 +4,7 @@ import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_rooms_body.dart';
 import 'package:catch_host_app/programs/planner/program_rooms_controller.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_stay_actions_controller.dart';
+import 'package:catch_host_app/programs/program_stay_actions_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';

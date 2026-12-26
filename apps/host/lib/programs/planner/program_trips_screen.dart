@@ -6,7 +6,7 @@ import 'package:catch_host_app/programs/planner/program_reports_controller.dart'
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_trips_body.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_trip_sheet.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_trip_actions_controller.dart';
+import 'package:catch_host_app/programs/program_trip_actions_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';

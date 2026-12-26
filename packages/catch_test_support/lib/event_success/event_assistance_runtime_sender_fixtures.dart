@@ -10,7 +10,7 @@ import 'package:catch_test_support/repo_file.dart';
 Map<Object?, Object?> fixture() => assistanceObject(
   jsonDecode(
     repoFile(
-      'test/event_success/fixtures/runtime_senders.json',
+      'packages/catch_test_support/lib/event_success/fixtures/runtime_senders.json',
     ).readAsStringSync(),
   ),
 );

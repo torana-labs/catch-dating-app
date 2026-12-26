@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/programs/planner/program_create_body.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_create_controller.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_create_state.dart';
+import 'package:catch_host_app/programs/program_create_controller.dart';
+import 'package:catch_host_app/programs/program_create_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';

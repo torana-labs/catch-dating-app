@@ -1,4 +1,4 @@
-import 'package:catch_host_app/live/assistance/host_components/event_success_compatibility_section.dart';
+import 'package:catch_host_app/live/assistance/event_success_compatibility_section.dart';
 import 'package:catch_host_app/live/formats/formats_mix_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/parts/formats_table_row.dart';

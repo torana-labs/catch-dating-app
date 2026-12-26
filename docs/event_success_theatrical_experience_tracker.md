@@ -270,22 +270,22 @@ Status: deferred pending manual review of native haptics/system sounds.
 
 - Passed: `flutter test apps/consumer/test/companion/event_success_live_screens_test.dart test/event_success/event_success_manual_qa_screen_test.dart`
 - Passed: `flutter test test/event_success`
-- Passed: `flutter test test/core/catch_celebration_screen_test.dart test/pages/inbox/match_celebration_dialog_test.dart`
+- Passed: `flutter test packages/catch_pages/test/celebration/catch_celebration_screen_test.dart packages/catch_pages/test/inbox/match_celebration_dialog_test.dart`
 - Passed: `flutter analyze --no-fatal-infos`
 - Passed: `git diff --check`
 - Phase 1B passed: `flutter test apps/consumer/test/companion/event_success_live_screens_test.dart test/event_success/event_success_manual_qa_screen_test.dart`
 - Phase 1B passed: `flutter test test/event_success`
-- Phase 1B passed: `flutter test test/core/catch_celebration_screen_test.dart test/pages/inbox/match_celebration_dialog_test.dart`
+- Phase 1B passed: `flutter test packages/catch_pages/test/celebration/catch_celebration_screen_test.dart packages/catch_pages/test/inbox/match_celebration_dialog_test.dart`
 - Phase 1B passed: `flutter analyze --no-fatal-infos`
 - Phase 1B passed: `git diff --check`
 - Phase 1B visual check: hot reloaded running macOS debug app and inspected
   production attendee companion via Computer Use screenshot.
 - Historical note: Phase 1B used the former audit-stamp/report commands. Those
   commands are retired; Git retains the original record.
-- Phase 2/3 passed: `flutter test apps/consumer/test/payments/payment_confirmation_controller_test.dart apps/consumer/test/payments/payment_confirmation_screen_test.dart test/events/event_detail_widgets_test.dart apps/consumer/test/companion/event_success_live_screens_test.dart`
+- Phase 2/3 passed: `flutter test apps/consumer/test/payments/payment_confirmation_controller_test.dart apps/consumer/test/payments/payment_confirmation_screen_test.dart packages/catch_pages/test/event/event_detail_widgets_test.dart apps/consumer/test/companion/event_success_live_screens_test.dart`
 - Phase 2/3 passed: focused `flutter analyze --no-fatal-infos` on touched event,
   payment, host, and event-success files.
-- Phase 2/3 passed: `flutter test test/event_success test/payments test/events/event_detail_widgets_test.dart`
+- Phase 2/3 passed: `flutter test test/event_success test/payments packages/catch_pages/test/event/event_detail_widgets_test.dart`
 - Phase 2/3 passed: full `flutter analyze --no-fatal-infos`
 - Phase 2/3 passed: `git diff --check`
 - Phase 2/3 ran: `bash tool/widget_cleanup_scan.sh` (triage-only scanner; no
@@ -294,7 +294,7 @@ Status: deferred pending manual review of native haptics/system sounds.
   dedicated cleanup pass).
 - Historical note: Phase 2/3 used the former audit-stamp/report commands. They
   are not part of the current completion loop.
-- Phase 3B passed: `flutter test test/event_success/event_success_runtime_test.dart test/event_success/event_success_playbooks_test.dart apps/consumer/test/companion/event_success_live_screens_test.dart test/event_success/event_success_manual_qa_screen_test.dart`
+- Phase 3B passed: `flutter test packages/catch_pages/test/live_room/event_success_runtime_test.dart packages/catch_live/test/domain/event_success_playbooks_test.dart apps/consumer/test/companion/event_success_live_screens_test.dart test/event_success/event_success_manual_qa_screen_test.dart`
 - Phase 3B passed: `flutter test test/event_success`
 - Phase 3B passed: `flutter analyze --no-fatal-infos`
 - Phase 3B passed: `git diff --check`
@@ -309,7 +309,7 @@ Status: deferred pending manual review of native haptics/system sounds.
   --test --test-concurrency=1 --test-name-pattern 'First Hello'
   test/firestore.rules.test.cjs"`
 - Phase 3B backend/QR passed: `flutter test
-  test/events/event_check_in_qr_payload_test.dart test/event_success`
+  packages/catch_pages/test/check_in/event_check_in_qr_payload_test.dart test/event_success`
 - Phase 3B backend/QR passed: `./tool/check_data_contract.sh`
 - Phase 3B backend/QR passed: `flutter analyze --no-fatal-infos`
 - Phase 3B backend/QR passed: `git diff --check`

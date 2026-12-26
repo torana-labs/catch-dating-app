@@ -13,8 +13,8 @@ Map<String, Object?> deliveryQueueFixture(
     (jsonDecode(
               repoFile(
                 practice
-                    ? 'test/event_rehearsal/fixtures/delivery_queue.json'
-                    : 'test/event_success/fixtures/delivery_queue.json',
+                    ? 'packages/catch_test_support/lib/event_rehearsal/fixtures/delivery_queue.json'
+                    : 'packages/catch_test_support/lib/event_success/fixtures/delivery_queue.json',
               ).readAsStringSync(),
             )
             as Map)[stage]

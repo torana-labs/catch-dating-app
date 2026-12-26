@@ -126,7 +126,7 @@ Functions exports in step. The commands so far are `workspace.ensure`
 `night.plan` (`planNight`) and `sales.import-past` (`importPastSales`), all below. The try-it link commands that read organizer and event pages share one
 reader, `functions/src/commands/linkRead.ts`, which reads through a Supply
 Intake request. Links read outside a Supply Intake request (`form.import-from-link`
-and the Luma claim check) use `functions/src/commands/pageRead.ts`: the try-it
+and the Luma claim check) use `functions/src/domain/supply/pageRead.ts`: the try-it
 read budgets (`spendTryItReadBudget`, which `linkRead.ts` also spends, each
 command under its own limiter names), the do-not-list check that fails closed
 (`registryLinkSuppression`, `linksSuppressed`) and the guarded page fetcher
@@ -236,7 +236,7 @@ public write.
 
 | Priority | Finding | Status |
 |---|---|---|
-| P0 | `tool/contracts/firestore_contract.json` was stale for `users/{uid}.firstName`, `lastName`, and `displayName`; the generated Functions type and Firestore rules already had the fields. | Fixed in this pass. |
+| P0 | The Firestore contract file, since split into `tool/contracts/firestore_contract/`, was stale for `users/{uid}.firstName`, `lastName`, and `displayName`; the generated Functions type and Firestore rules already had the fields. | Fixed in this pass. |
 | P0 | Account deletion anonymized `name` but did not clear retained `firstName`, `lastName`, or `displayName` on `users/{uid}`. | Fixed in this pass. |
 | P1 | `RATE_LIMITS` declared several callable limits that were not applied at the handlers: `verifyRazorpayPayment`, `cancelEventSignUp`, `joinEventWaitlist`, `blockUser`, `unblockUser`, and `requestAccountDeletion`. `updateUserProfile` also had no configured limit. | Fixed. All listed handlers now call `checkRateLimit`; `updateUserProfile` is 60/minute to allow brisk field-by-field editing without leaving profile writes unbounded. |
 | P2 | The machine-readable contract records operations by collection, but not the Dart initiator method for every operation. | This doc fills the human map; a later tooling pass can validate Dart initiators automatically. |

@@ -51,7 +51,7 @@ function fixture() {
     const ownerFile = `lib/${id}.dart`;
     const dataContract = `contracts/${id}.json`;
     const testFile = `test/${id}.dart`;
-    const currentRoot = index < 2 ? `lib/hosts/${id}` : `lib/legacy/${id}`;
+    const currentRoot = index < 2 ? hostFeatureTargetRoots(id)[0] : `lib/legacy/${id}`;
     for (const repoPath of [ownerFile, dataContract, testFile, currentRoot]) {
       existing.add(repoPath);
     }
@@ -67,7 +67,7 @@ function fixture() {
       primaryRouteId: routeIds[index],
       ownedRouteIds: [routeIds[index]],
       handoffRouteIds: ["hostSharedScreen"],
-      targetRoot: `lib/hosts/${id}`,
+      targetRoot: hostFeatureTargetRoots(id)[0],
       migrationStatus: index < 2
         ? "verticalSlice"
         : "targetDefinedLegacyImplementation",
@@ -137,7 +137,7 @@ test("a destination's folder in the host app package is a target root too", () =
   const exists = input.pathExists;
   const moved = new Set();
   for (const [index, feature] of input.contract.features.entries()) {
-    feature.targetRoot = hostFeatureTargetRoots(feature.id)[1];
+    feature.targetRoot = hostFeatureTargetRoots(feature.id)[0];
     if (index < 2) {
       feature.currentRoots = [feature.targetRoot];
       moved.add(feature.targetRoot);
@@ -161,7 +161,7 @@ test("a destination's folder in the host app package is a target root too", () =
   assert.throws(
     () => validateAndResolveHostFeatureResponsibilities(input),
     (error) => error.errors.some((message) =>
-      message.includes("targetRoot must be lib/hosts/audience or apps/host/lib/people/audience")),
+      message.includes("targetRoot must be apps/host/lib/people/audience")),
   );
 });
 

@@ -75,7 +75,7 @@ the web, through the invoice link Catch emails to the owner. The push for a
 new bill says only "Catch bill issued" with the period and opens Payments. The
 dormant Route payout (KYC) card is hidden in the app. Source:
 `apps/host/lib/organizer/payments_body.dart` and
-`apps/host/test/hosts/organizer/payments_body_test.dart`.
+`apps/host/test/organizer/payments_body_test.dart`.
 
 **Sales (Dec 2026).** Organizer → Payments → Sales shows the organizer's own
 money: what guests paid into the organizer's own provider account for website
@@ -85,7 +85,7 @@ bookings, which Catch collects, are left out. Sales shows nothing Catch
 charges: no commission, cap, bill amount or price. It is the owner's
 receivables, like a payout report, not a purchase. Source:
 `apps/host/lib/organizer/sales_body.dart`, `functions/src/hostReadModels/saleViewStore.ts`
-and `apps/host/test/hosts/sales/sales_body_test.dart`, which asserts no Catch wording.
+and `apps/host/test/organizer/sales_body_test.dart`, which asserts no Catch wording.
 
 ### External pages the Host app opens
 

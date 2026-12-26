@@ -41,7 +41,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/hosts/events/events_fixtures.dart' as events_fixtures;
+import '../../support/events/events_fixtures.dart' as events_fixtures;
 
 const _title = 'The Long Monsoon Trivia Championship and Late Supper';
 const _guestNames = [

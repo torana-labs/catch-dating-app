@@ -228,7 +228,7 @@ audit fit findings on row second lines; the row kinds by eye.
 
 Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`; the
 hand-built control lints; the type of the frame's `floatingAction` slot; peer
-views by `packages/catch_ui/test/catch_view_screen_test.dart`; where search and
+views by `packages/catch_ui/test/patterns/catch_view_screen_test.dart`; where search and
 Filter go, by eye.
 
 ## R8. Badges

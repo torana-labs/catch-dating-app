@@ -34,11 +34,6 @@ declare(`${ui}components/catch_action_module.dart`, section, null,
   ["_buildActionModule"], ["Widget"]);
 declare(`${ui}components/catch_banner.dart`, `${ui}components/catch_banner.dart`,
   "CatchBanner", ["_buildBodyFeedback"], ["Widget"]);
-// Typed factories return the canonical component itself, preventing an outer
-// GestureDetector, inset, or alternate interaction shell around their result.
-declare("apps/host/lib/programs/programs/presentation/program_events_row.dart",
-  "apps/host/lib/programs/programs/presentation/program_events_row.dart", null,
-  ["programEventsField"], ["CatchField"]);
 // Route-argument factories: each router turns its route's URI and extra into
 // the screen it mounts. They construct one screen (or pick one of a route's
 // screens by its view), add no UI of their own, and sit beside the GoRoutes

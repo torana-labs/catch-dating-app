@@ -8479,14 +8479,14 @@
   },
   "eventSuccessEventSuccessHostSetupTextTargetAttendees": "Target attendees",
   "@eventSuccessEventSuccessHostSetupTextTargetAttendees": {
-    "description": "Product copy used by apps/host/lib/live/assistance/host_setup/event_success_target_attendees_field.dart (Text).",
+    "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (Text).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_setup"
   },
   "eventSuccessEventSuccessHostSetupTextRecommendedRangeRecommendedminRecommendedmax": "Recommended range: {recommendedMin}-{recommendedMax}",
   "@eventSuccessEventSuccessHostSetupTextRecommendedRangeRecommendedminRecommendedmax": {
-    "description": "Product copy used by apps/host/lib/live/assistance/host_setup/event_success_target_attendees_field.dart (Text).",
+    "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (Text).",
     "placeholders": {
       "recommendedMin": {},
       "recommendedMax": {}
@@ -8511,35 +8511,35 @@
   },
   "eventSuccessEventSuccessHostSharedTextMatchClueQuestions": "Conversation questions",
   "@eventSuccessEventSuccessHostSharedTextMatchClueQuestions": {
-    "description": "Product copy used by apps/host/lib/live/assistance/host_components/event_success_compatibility_section.dart (Text).",
+    "description": "Product copy used by apps/host/lib/live/assistance/event_success_compatibility_section.dart (Text).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_shared"
   },
   "eventSuccessEventSuccessHostSharedLabelCanGuidePairings": "Can guide pairings",
   "@eventSuccessEventSuccessHostSharedLabelCanGuidePairings": {
-    "description": "Product copy used by apps/host/lib/live/assistance/host_components/event_success_compatibility_section.dart (label).",
+    "description": "Product copy used by apps/host/lib/live/assistance/event_success_compatibility_section.dart (label).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_shared"
   },
   "eventSuccessEventSuccessHostSharedLabelCluesOnly": "Clues only",
   "@eventSuccessEventSuccessHostSharedLabelCluesOnly": {
-    "description": "Product copy used by apps/host/lib/live/assistance/host_components/event_success_compatibility_section.dart (label).",
+    "description": "Product copy used by apps/host/lib/live/assistance/event_success_compatibility_section.dart (label).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_shared"
   },
   "eventSuccessEventSuccessHostSharedTextSuggestedPairingsCanUse": "Suggested pairings can use shared answers as one light input after interest, safety, and attendee opt-out checks.",
   "@eventSuccessEventSuccessHostSharedTextSuggestedPairingsCanUse": {
-    "description": "Product copy used by apps/host/lib/live/assistance/host_components/event_success_compatibility_section.dart (Text).",
+    "description": "Product copy used by apps/host/lib/live/assistance/event_success_compatibility_section.dart (Text).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_shared"
   },
   "eventSuccessEventSuccessHostSharedTextAnswersCanStillShape": "Answers can still shape reveal clues, but suggested pairings will not use them.",
   "@eventSuccessEventSuccessHostSharedTextAnswersCanStillShape": {
-    "description": "Product copy used by apps/host/lib/live/assistance/host_components/event_success_compatibility_section.dart (Text).",
+    "description": "Product copy used by apps/host/lib/live/assistance/event_success_compatibility_section.dart (Text).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_shared"
@@ -12145,7 +12145,7 @@
   },
   "eventSuccessEventSuccessHostSetupVisiblecopyToint": "{toInt}",
   "@eventSuccessEventSuccessHostSetupVisiblecopyToint": {
-    "description": "Product copy used by apps/host/lib/live/assistance/host_setup/event_success_target_attendees_field.dart (visibleCopy).",
+    "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (visibleCopy).",
     "placeholders": {
       "toInt": {}
     },
@@ -12155,14 +12155,14 @@
   },
   "eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees": "Decrease target attendees",
   "@eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees": {
-    "description": "Product copy used by apps/host/lib/live/assistance/host_setup/event_success_target_attendees_field.dart (visibleCopy).",
+    "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (visibleCopy).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_setup"
   },
   "eventSuccessEventSuccessHostSetupVisiblecopyIncreaseTargetAttendees": "Increase target attendees",
   "@eventSuccessEventSuccessHostSetupVisiblecopyIncreaseTargetAttendees": {
-    "description": "Product copy used by apps/host/lib/live/assistance/host_setup/event_success_target_attendees_field.dart (visibleCopy).",
+    "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (visibleCopy).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_setup"
@@ -12428,14 +12428,14 @@
   },
   "hostsHostPaymentAccountCardVisiblecopyNotSetUp": "Not set up",
   "@hostsHostPaymentAccountCardVisiblecopyNotSetUp": {
-    "description": "Product copy used by apps/host/lib/presentation/payments/host_payment_account_card.dart (visibleCopy).",
+    "description": "Product copy used by apps/host/lib/organizer/payments/host_payment_account_card.dart (visibleCopy).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.payments.host_payment_account_card"
   },
   "hostsHostPaymentAccountCardVisiblecopyReady": "Ready",
   "@hostsHostPaymentAccountCardVisiblecopyReady": {
-    "description": "Product copy used by apps/host/lib/presentation/payments/host_payment_account_card.dart (visibleCopy).",
+    "description": "Product copy used by apps/host/lib/organizer/payments/host_payment_account_card.dart (visibleCopy).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.payments.host_payment_account_card"

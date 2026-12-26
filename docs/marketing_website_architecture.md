@@ -629,7 +629,7 @@ The website is already split out of the old monolithic shell:
   must not render it as a percentage or quality score.
 - `website/src/features/home/ui/HomePage.tsx` is now a thin home route shell.
   Visible Home route sections live in
-  `website/src/features/home/sections/consumerHomeSections.tsx`, with route and
+  `website/src/features/home/ui/sections/homeSections.tsx`, with route and
   section Storybook coverage registered in `design/website/components.json`.
 - The analytics consent banner is `CatchConsentBanner` from `@catch/web-ui`.
   `website/src/features/marketing/ui/MarketingConsentBanner.tsx` owns consent
@@ -641,10 +641,7 @@ The website is already split out of the old monolithic shell:
 - The consumer waitlist form was retired in CAT-218 (Linear CAT-224). The
   `joinWaitlist` contract and `/api/join-waitlist` route stay, because the
   host application flow submits through them.
-- `website/src/features/organizers/OrganizerSearchPage.tsx` now composes
-  organizer-owned search sections from
-  `website/src/features/organizers/sections/OrganizerSearchSections.tsx`; the
-  controller remains the URL/search-param state owner.
+- Organizer search is part of Explore: `/organizers/` redirects there (CAT-261).
 - `contracts/catalogs/public_page_layout.json` sets the sections of the
   organizer and event pages, their order and their headings, for the website
   and the app. `tool/contracts/generate_public_page_layout.mjs` writes
@@ -705,9 +702,8 @@ The website is already split out of the old monolithic shell:
   Neutral site chrome composed from web-ui lives in `website/src/shared/site/**`;
   domain adapters live in their owning feature folder.
 - `website/.storybook/**`, `website/src/stories/MarketingRoutes.stories.tsx`,
-  `website/src/stories/HostSections.stories.tsx`, and
-  `website/src/stories/ClaimSections.stories.tsx`,
-  `website/src/stories/OrganizerSearchSections.stories.tsx`, and
+  `website/src/stories/HostSections.stories.tsx`,
+  `website/src/stories/ClaimSections.stories.tsx`, and
   `website/src/stories/OrganizerPage.stories.tsx` provide the first
   component-first workbench for route-linked and section-linked review.
 - Website CSS ceilings come from the merge base (`screens.web_page_css_lines`),
@@ -1062,7 +1058,7 @@ src/features/<area>/
   account menu. Both stay fail-closed: an entry renders only when
   `CATCH_PRIVACY_POLICY_URL`, `CATCH_TERMS_URL`, or `CATCH_HELP_URL` holds a
   valid https destination. Every `tool/env/dart_defines/*.json` file sets the
-  same canonical trailing-slash routes; `test/core/legal_links_test.dart` and
+  same canonical trailing-slash routes; `packages/platform/test/legal_links_test.dart` and
   `tool/validate_firebase_environment.sh` reject missing, non-https, or aliased
   values. Privacy and Terms are separate documents and must never alias the
   same route.
@@ -1178,8 +1174,7 @@ src/features/<area>/
    blocks are route-contract evidence, so keep `reviewStates` and
    `stateCoverage` synchronized with `routes.json`. `HostSections.stories.tsx`
    covers the shared host sections plus the Host Preview route section layer.
-   `ClaimSections.stories.tsx`, `OrganizerSearchSections.stories.tsx`, and
-   `OrganizerPage.stories.tsx` cover the first claim/organizer
+   `ClaimSections.stories.tsx` and `OrganizerPage.stories.tsx` cover the first claim/organizer
    section layers. Add
    route plus section stories before smaller reusable component atoms.
 

@@ -37,7 +37,8 @@ bool needsUiLintSmoke({
             !name.endsWith('.dart') ||
             !(name.startsWith('lib/') ||
                 isPagesSource(name) ||
-                name.startsWith('test/')),
+                name.startsWith('test/') ||
+                isPackageTestFile(name)),
       )) {
     return true;
   }
@@ -65,9 +66,9 @@ bool needsUiLintSmoke({
   }
 }
 
-/// Only narrows the root and app-package unit and widget tests the shards run
-/// ([testPackage]). Native, other package, golden, integration, analysis and
-/// contract gates retain their independent owners.
+/// Only narrows the unit and widget tests the shards run ([testPackage]).
+/// Native, Catch UI, kernel, golden, integration, analysis and contract gates
+/// retain their independent owners.
 ///
 /// [generatedBefore] and [generatedAfter] hold the untracked Dart the schema
 /// contract generator emits at base and head. With both, a contract or

@@ -370,7 +370,7 @@ files:
 |---|---|
 | `packages/catch_ui/lib/src/components/<name>.dart` (or `primitives/`, `patterns/`) | `tool/scaffold.mjs` |
 | `widgetbook/lib/primitives/contracts/<case>.dart` | `tool/scaffold.mjs` |
-| `test/core/<name>_test.dart` | `tool/scaffold.mjs` |
+| `packages/catch_ui/test/components/<name>_test.dart` | `tool/scaffold.mjs` |
 | `design/components/catch/<id>.json`, and `members/<id>/<member-id>.json` for each member | `tool/scaffold.mjs`, then by hand |
 | `test/goldens/baseline/widgetbook/corpus/<stem>[@2.0].<light\|dark>.png` | the golden update run for the case |
 

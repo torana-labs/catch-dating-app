@@ -442,7 +442,8 @@ test("native movement fixtures retain selected departures and real source " +
     dueAt: h.session.virtualNow.toMillis() + 1800000};
   await h.execute(uiDeparture, "departure_ui_0001");
   await sample("uiDeparted");
-  const path = "../test/event_rehearsal/fixtures/movement_reviews.json";
+  // eslint-disable-next-line max-len
+  const path = "../packages/catch_test_support/lib/event_rehearsal/fixtures/movement_reviews.json";
   // Update only deliberately, then both runtimes validate this shared fixture.
   if (process.env.UPDATE_REHEARSAL_MOVEMENT_FIXTURE === "1") {
     writeFileSync(path, JSON.stringify(samples, null, 2) + "\n");

@@ -839,18 +839,14 @@ through `docs/agent_skills/catch-react-surface-refactor.md`.
   fails that gate. Marking a candidate adopted also requires both surface
   adapters to import and use a classified package symbol.
 
-  The same adoption check enforces `tool/web/react_consolidation_baseline.json`:
+  The same adoption check holds consolidation at zero debt:
   missing styled T1/priority T2 contracts, headless controls, catalog-parity
   gaps, adapters and single-owner shared components cannot gain debt identities.
   Page CSS outside the two website foundation layers has a separate newline
   ceiling for each file, so another file or surface cannot spend its allowance.
   That ceiling is the file's line count on the fetched-main merge base, so a
-  merged reduction lowers it with no edit. Only growth fails: a fixed identity
-  passes and may stay in the baseline as a ceiling. Drop fixed identities when
-  convenient with `node tool/web/check_shared_web_ui_adoption.mjs
-  --update-consolidation-baseline`; the generator rejects growth against both
-  the local baseline and fetched-main merge base. `--write` still writes only
-  the ignored inventory. Bare `--json` is the scorecard's read-only inventory
+  merged reduction lowers it with no edit. Only growth fails. `--write` writes
+  only the ignored inventory. Bare `--json` is the scorecard's read-only inventory
   feed; `--check --json` also enforces the ratchet.
 
 ## Admin Console Route and Information Architecture

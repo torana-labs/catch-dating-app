@@ -4,7 +4,7 @@
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 
-import '../../support/hosts/forms/forms_captures.dart';
+import '../../support/forms/forms_captures.dart';
 
 final hostResponsePhoneCapture = ScreenCaptureEntry(
   id: 'host_response_phone',

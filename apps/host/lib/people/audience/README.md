@@ -100,7 +100,7 @@ These are schema declarations, not independent proof of runtime limits.
 - Source: [functions/src/organizers/organizerForms.ts](../../../../../functions/src/organizers/organizerForms.ts)
 - Source: [contracts/shared/organizer_form_common.schema.json](../../../../../contracts/shared/organizer_form_common.schema.json)
 - Source: [contracts/shared/organizer_form_response_common.schema.json](../../../../../contracts/shared/organizer_form_response_common.schema.json)
-- Example: [apps/host/test/hosts/forms/host_form_test.dart](../../../test/hosts/forms/host_form_test.dart) — response pages preserve provenance, pagination, and conversions
+- Example: [packages/catch_forms/test/domain/forms/host_form_test.dart](../../../../../packages/catch_forms/test/domain/forms/host_form_test.dart) — response pages preserve provenance, pagination, and conversions
 
 **Who enforces access, and where does messaging happen?**
 
@@ -246,12 +246,12 @@ Typed handoffs:
 
 ## Focused tests
 
-- `apps/host/test/hosts/host_customers_screen_state_test.dart`
-- `apps/host/test/hosts/people/duplicates/duplicates_controller_test.dart`
-- `apps/host/test/hosts/people/duplicates/duplicates_body_test.dart`
-- `apps/host/test/hosts/people/duplicates/duplicates_flow_test.dart`
-- `apps/host/test/hosts/forms/forms_body_test.dart`
-- `apps/host/test/hosts/forms/form_payments_test.dart`
+- `apps/host/test/people/host_customers_screen_state_test.dart`
+- `apps/host/test/people/duplicates/duplicates_controller_test.dart`
+- `apps/host/test/people/duplicates/duplicates_body_test.dart`
+- `apps/host/test/people/duplicates/duplicates_flow_test.dart`
+- `apps/host/test/forms/forms_body_test.dart`
+- `apps/host/test/forms/form_payments_test.dart`
 
 ## Maintenance
 

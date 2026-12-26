@@ -71,7 +71,7 @@ export function organizerMoneySummary(bills: readonly Bill[]): OrganizerMoneySum
 
 /**
  * The same figures the organizer reads in the host app. The provider's fee already includes its
- * tax. test/contexts/payments/fixtures/organizer_kept_months.json holds the two to one answer.
+ * tax. packages/catch_payments/test/domain/fixtures/organizer_kept_months.json holds the two to one answer.
  */
 export function organizerMonthBreakdown(bill: Bill): OrganizerMonthBreakdown {
   const salesMinor = organizerSalesMinor(bill);

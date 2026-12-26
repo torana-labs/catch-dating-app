@@ -303,7 +303,8 @@ test("native delivery fixture holds actual delivery views", async () => {
     ((v.data as Data).view as Data).displayName === null));
   const samples = {initial, uncertain, command, handedOff, delivered,
     replaced};
-  const path = "../test/event_success/fixtures/delivery_queue.json";
+  // eslint-disable-next-line max-len
+  const path = "../packages/catch_test_support/lib/event_success/fixtures/delivery_queue.json";
   if (process.env.UPDATE_DELIVERY_QUEUE_FIXTURE === "1") {
     writeFileSync(path, JSON.stringify(samples, null, 2) + "\n");
   }

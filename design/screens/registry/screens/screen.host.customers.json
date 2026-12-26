@@ -179,7 +179,7 @@
       "status": "implemented",
       "source": "HostCustomersList filtered branch",
       "tests": [
-        "apps/host/test/hosts/host_customers_screen_state_test.dart"
+        "apps/host/test/people/host_customers_screen_state_test.dart"
       ],
       "nextAction": "Add deterministic filtered-empty capture."
     },
@@ -196,8 +196,8 @@
       "status": "tested",
       "source": "HostCustomersScreen _sort + listOrganizerContacts mostAttended",
       "tests": [
-        "apps/host/test/hosts/host_customers_screen_state_test.dart",
-        "apps/host/test/hosts/host_crm_repository_test.dart"
+        "apps/host/test/people/host_customers_screen_state_test.dart",
+        "packages/catch_audience/test/domain/crm/host_crm_repository_test.dart"
       ],
       "nextAction": "Add a dedicated visual variant only if the selected menu state diverges from the populated directory capture."
     },
@@ -207,8 +207,8 @@
       "status": "tested",
       "source": "HostCustomersScreen _sort + listOrganizerContacts name",
       "tests": [
-        "apps/host/test/hosts/host_customers_screen_state_test.dart",
-        "apps/host/test/hosts/host_crm_repository_test.dart"
+        "apps/host/test/people/host_customers_screen_state_test.dart",
+        "packages/catch_audience/test/domain/crm/host_crm_repository_test.dart"
       ],
       "nextAction": "Keep alphabetical pagination bound to the normalized searchName cursor."
     },
@@ -218,7 +218,7 @@
       "status": "implemented",
       "source": "HostCustomerFilterSheet grouped counted segments",
       "tests": [
-        "apps/host/test/hosts/host_customers_screen_state_test.dart"
+        "apps/host/test/people/host_customers_screen_state_test.dart"
       ],
       "nextAction": "Add deterministic grouped-filter-sheet capture."
     },
@@ -252,7 +252,7 @@
       "status": "tested",
       "source": "HostAudienceController save then exact preview",
       "tests": [
-        "apps/host/test/hosts/host_crm_repository_test.dart",
+        "packages/catch_audience/test/domain/crm/host_crm_repository_test.dart",
         "functions/src/organizers/organizerSavedAudiences.test.ts"
       ],
       "nextAction": "Add a deterministic pending-state capture."
@@ -263,7 +263,7 @@
       "status": "implemented",
       "source": "HostSavedAudienceEditorScreen archive confirmation",
       "tests": [
-        "apps/host/test/hosts/host_crm_repository_test.dart"
+        "packages/catch_audience/test/domain/crm/host_crm_repository_test.dart"
       ],
       "nextAction": "Add a focused confirmation interaction test."
     },
@@ -276,7 +276,7 @@
         "host_customer_add"
       ],
       "tests": [
-        "apps/host/test/hosts/organizer/organizer_screen_test.dart"
+        "apps/host/test/organizer/organizer_screen_test.dart"
       ],
       "nextAction": "Keep the route-level name-plus-endpoint validation aligned with the callable schema."
     },
@@ -300,8 +300,8 @@
       "status": "implemented",
       "source": "HostCustomerIdentityCard",
       "tests": [
-        "apps/host/test/hosts/host_customers_screen_state_test.dart",
-        "apps/host/test/hosts/host_crm_repository_test.dart"
+        "apps/host/test/people/host_customers_screen_state_test.dart",
+        "packages/catch_audience/test/domain/crm/host_crm_repository_test.dart"
       ],
       "nextAction": "Capture linked identity and conversation availability."
     },
@@ -312,7 +312,7 @@
       "source": "resolveIndividualCommunicationPlan catchAccountRequired route blocker",
       "tests": [
         "functions/src/domain/audience/organizerCommunicationPlan.test.ts",
-        "apps/host/test/hosts/organizer/organizer_screen_test.dart"
+        "apps/host/test/organizer/organizer_screen_test.dart"
       ],
       "nextAction": "Capture the server-resolved manual handoff path for an organizer-only contact."
     },
@@ -323,7 +323,7 @@
       "source": "resolveIndividualCommunicationPlan identityAmbiguous route blocker",
       "tests": [
         "functions/src/domain/audience/organizerCommunicationPlan.test.ts",
-        "apps/host/test/hosts/organizer/organizer_screen_test.dart"
+        "apps/host/test/organizer/organizer_screen_test.dart"
       ],
       "nextAction": "Capture the server-resolved ambiguous-identity messaging boundary."
     },
@@ -333,7 +333,7 @@
       "status": "tested",
       "source": "HostCustomerNoteSheet",
       "tests": [
-        "apps/host/test/hosts/organizer/organizer_screen_test.dart"
+        "apps/host/test/organizer/organizer_screen_test.dart"
       ],
       "nextAction": "Preserve optimistic note revisions and original author stamps."
     },
@@ -343,7 +343,7 @@
       "status": "tested",
       "source": "HostCustomerTagsSheet",
       "tests": [
-        "apps/host/test/hosts/organizer/organizer_screen_test.dart"
+        "apps/host/test/organizer/organizer_screen_test.dart"
       ],
       "nextAction": "Keep the five-per-contact and twenty-per-organizer caps visible and server-enforced."
     },
@@ -353,7 +353,7 @@
       "status": "tested",
       "source": "HostContactMergeReviewSheet + HostContactMergeCandidateCard",
       "tests": [
-        "apps/host/test/hosts/host_crm_repository_test.dart"
+        "packages/catch_audience/test/domain/crm/host_crm_repository_test.dart"
       ],
       "nextAction": "Add a deterministic candidate-card preview after an approved reference exists."
     },
@@ -363,7 +363,7 @@
       "status": "tested",
       "source": "HostContactMergeDismissedCard",
       "tests": [
-        "apps/host/test/hosts/host_crm_repository_test.dart"
+        "packages/catch_audience/test/domain/crm/host_crm_repository_test.dart"
       ],
       "nextAction": "Keep Different people durable and same-manager reversible."
     },
@@ -380,7 +380,7 @@
       "status": "tested",
       "source": "HostCustomerActiveMerges",
       "tests": [
-        "apps/host/test/hosts/host_crm_repository_test.dart"
+        "packages/catch_audience/test/domain/crm/host_crm_repository_test.dart"
       ],
       "nextAction": "Keep active survivor receipts newest-first and individually reversible."
     },
@@ -397,7 +397,7 @@
       "status": "implemented",
       "source": "HostCustomerRevenueCard exact coverage",
       "tests": [
-        "apps/host/test/hosts/host_crm_repository_test.dart"
+        "packages/catch_audience/test/domain/crm/host_crm_repository_test.dart"
       ],
       "nextAction": "Add multi-currency revenue formatting test."
     },
@@ -422,8 +422,8 @@
       "source": "resolveIndividualCommunicationPlan available Catch chat route",
       "tests": [
         "functions/src/domain/audience/organizerCommunicationPlan.test.ts",
-        "apps/host/test/hosts/host_crm_repository_test.dart",
-        "apps/host/test/hosts/organizer/organizer_screen_test.dart"
+        "packages/catch_audience/test/domain/crm/host_crm_repository_test.dart",
+        "apps/host/test/organizer/organizer_screen_test.dart"
       ],
       "nextAction": "Keep route authority on the server and recheck it inside every delivery mutation."
     },
@@ -434,8 +434,8 @@
       "source": "resolveIndividualCommunicationPlan unavailable Catch chat route with blocker",
       "tests": [
         "functions/src/domain/audience/organizerCommunicationPlan.test.ts",
-        "apps/host/test/hosts/host_crm_repository_test.dart",
-        "apps/host/test/hosts/organizer/organizer_screen_test.dart"
+        "packages/catch_audience/test/domain/crm/host_crm_repository_test.dart",
+        "apps/host/test/organizer/organizer_screen_test.dart"
       ],
       "nextAction": "Add a dedicated deterministic unavailable-plan capture."
     },
@@ -446,8 +446,8 @@
       "source": "resolveIndividualCommunicationPlan + HostCustomerConversationCard",
       "tests": [
         "functions/src/domain/audience/organizerCommunicationPlan.test.ts",
-        "apps/host/test/hosts/organizer/organizer_screen_test.dart",
-        "apps/host/test/hosts/host_crm_repository_test.dart"
+        "apps/host/test/organizer/organizer_screen_test.dart",
+        "packages/catch_audience/test/domain/crm/host_crm_repository_test.dart"
       ],
       "nextAction": "Keep the exact server-derived missing-phone, organizer-suppression, or contact-opt-out reason visible without exposing an executable action."
     },
@@ -457,8 +457,8 @@
       "status": "tested",
       "source": "HostCustomerDetailScreen _openWhatsapp + _HostWhatsappHandoffSheet + ExternalLinks.openWhatsappHandoff",
       "tests": [
-        "apps/host/test/hosts/organizer/organizer_screen_test.dart",
-        "test/core/external_links_test.dart"
+        "apps/host/test/organizer/organizer_screen_test.dart",
+        "packages/platform/test/device/external_links_test.dart"
       ],
       "nextAction": "Add a deterministic Widgetbook variant for the editable handoff sheet; never present external app launch as message delivery."
     },
@@ -475,8 +475,8 @@
       "status": "tested",
       "source": "HostCustomerIdentityCard inline editor + HostCustomerDetailScreen _saveCustomerDetails",
       "tests": [
-        "apps/host/test/hosts/organizer/organizer_screen_test.dart",
-        "apps/host/test/hosts/host_customers_screen_state_test.dart"
+        "apps/host/test/organizer/organizer_screen_test.dart",
+        "apps/host/test/people/host_customers_screen_state_test.dart"
       ],
       "nextAction": "Keep organizer-owned identity edits inline while verified Catch endpoints remain read-only."
     },

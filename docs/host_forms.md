@@ -69,7 +69,7 @@ create the event first. Acceptance stays a separate review action; choosing an
 event never approves the application or creates an offer. After acceptance and
 CRM linkage, Offer an event becomes the primary continuation; Open person is
 secondary. Single-response and query-selection entry points use
-`HostResponseOfferScreen` and the same offer controller. The chooser always
+`HostOfferScreen` and the same offer controller. The chooser always
 provides Create event, including when other events exist. Saving a private draft
 returns it selected through Save & return to review; the helper copy makes clear
 that full event setup can wait. Cancellation preserves the originating page and

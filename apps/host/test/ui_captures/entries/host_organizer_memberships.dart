@@ -11,7 +11,7 @@ import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 
-import '../../hosts/organizer/organizer_captures.dart';
+import '../../support/organizer/organizer_captures.dart';
 import '../shared/host_routed_shell_capture.dart';
 
 // Paid memberships in Catch Host: the programme is on, with a monthly plan

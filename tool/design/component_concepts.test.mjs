@@ -119,8 +119,8 @@ test("screens, bodies, states and widgets/ under the new roots take no Widgetboo
     ["TodayState", "apps/host/lib/today/today_state.dart"],
     ["TodayRow", "apps/host/lib/today/widgets/today_row.dart"],
     ["ExploreBody", "apps/consumer/lib/explore/explore_body.dart"],
-    ["WelcomeBody", "lib/pages/welcome/welcome_body.dart"],
-    ["WelcomeRow", "lib/pages/welcome/widgets/welcome_row.dart"],
+    ["WelcomeBody", "packages/catch_pages/lib/welcome/welcome_body.dart"],
+    ["WelcomeRow", "packages/catch_pages/lib/welcome/widgets/welcome_row.dart"],
   ]) {
     assert.deepEqual(newWidgetPolicyIssues({name, file, visibility: "public"}, uncovered), [], file);
   }

@@ -284,7 +284,8 @@ test("native help queue fixtures hold actual case views", async () => {
   h.clock.now += 1000;
   const handled = await stage();
   const samples = {initial, transfer, assigned, resolved, handled};
-  const file = "../test/event_success/fixtures/help_queue.json";
+  // eslint-disable-next-line max-len
+  const file = "../packages/catch_test_support/lib/event_success/fixtures/help_queue.json";
   if (process.env.UPDATE_HELP_QUEUE_FIXTURE === "1") {
     writeFileSync(file, JSON.stringify(samples, null, 2) + "\n");
   }

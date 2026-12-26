@@ -8,10 +8,12 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:flutter/services.dart';
 
 Future<Map<String, Object?>>? _fixture;
-Future<Map<String, Object?>> loadLateJoinPreviewFixture() =>
-    _fixture ??= rootBundle
-        .loadString('../test/event_success/fixtures/late_join_settings.json')
-        .then((raw) => (jsonDecode(raw) as Map).cast<String, Object?>());
+Future<Map<String, Object?>>
+loadLateJoinPreviewFixture() => _fixture ??= rootBundle
+    .loadString(
+      '../packages/catch_test_support/lib/event_success/fixtures/late_join_settings.json',
+    )
+    .then((raw) => (jsonDecode(raw) as Map).cast<String, Object?>());
 
 class LateJoinPreviewRepository
     implements EventAssistanceLateJoinSettingRepository {

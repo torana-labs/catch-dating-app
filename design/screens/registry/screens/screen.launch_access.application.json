@@ -89,7 +89,7 @@
       "id": "repo.launch-access-repository-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/launch_access/launch_access_repository_test.dart",
+      "path": "packages/catch_account/test/data/launch_access_repository_test.dart",
       "notes": "Repository tests prove creation, editable updates, locked-status rejection, and Firebase provider ownership."
     }
   ],
@@ -235,7 +235,7 @@
         "LaunchAccessApplicationScreen/Screen states"
       ],
       "tests": [
-        "test/launch_access/launch_access_repository_test.dart",
+        "packages/catch_account/test/data/launch_access_repository_test.dart",
         "apps/consumer/test/ui_captures/capture_runner_test.dart"
       ],
       "nextAction": "Keep status labels and editability derived from LaunchAccessApplicationStatus."
@@ -250,7 +250,7 @@
       ],
       "tests": [
         "apps/consumer/test/launch_access/launch_access_controller_test.dart",
-        "test/launch_access/launch_access_repository_test.dart"
+        "packages/catch_account/test/data/launch_access_repository_test.dart"
       ],
       "previewIds": [
         "LaunchAccessApplicationScreen/Screen states",

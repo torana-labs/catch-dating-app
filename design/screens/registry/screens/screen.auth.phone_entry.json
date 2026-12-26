@@ -97,13 +97,13 @@
       "kind": "repo",
       "status": "available",
       "path": "apps/consumer/test/auth/auth_screen_test.dart",
-      "notes": "Guest route tests cover the one-screen composition, Look around first (back, or Explore when sign-in came first), large-text control visibility, phone validation on the keyboard's done key, send/verify mutations, resend and Change. Shared body tests in test/pages/sign_in/sign_in_body_test.dart cover both roles' header and the 393/720/1180 layout; Host route tests live in apps/host/test/hosts/onboarding/sign_in_screen_test.dart."
+      "notes": "Guest route tests cover the one-screen composition, Look around first (back, or Explore when sign-in came first), large-text control visibility, phone validation on the keyboard's done key, send/verify mutations, resend and Change. Shared body tests in packages/catch_pages/test/sign_in/sign_in_body_test.dart cover both roles' header and the 393/720/1180 layout; Host route tests live in apps/host/test/onboarding/sign_in_screen_test.dart."
     },
     {
       "id": "repo.auth-input-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/pages/sign_in/auth_input_test.dart",
+      "path": "packages/catch_pages/test/sign_in/auth_input_test.dart",
       "notes": "Auth input tests cover phone and OTP validation/normalization logic used by the visible form states."
     },
     {
@@ -250,8 +250,8 @@
       ],
       "tests": [
         "apps/consumer/test/auth/auth_screen_test.dart",
-        "apps/host/test/hosts/onboarding/sign_in_screen_test.dart",
-        "test/pages/sign_in/sign_in_body_test.dart"
+        "apps/host/test/onboarding/sign_in_screen_test.dart",
+        "packages/catch_pages/test/sign_in/sign_in_body_test.dart"
       ],
       "nextAction": "Empty, valid, pending, error, country-picker, alternate-market, text-scale and light/dark app states have deterministic captures. Export an approved app phone-entry reference before replacing the historical manifest comparison."
     },
@@ -286,7 +286,7 @@
         "auth_app_phone_validation_error"
       ],
       "tests": [
-        "test/pages/sign_in/auth_input_test.dart",
+        "packages/catch_pages/test/sign_in/auth_input_test.dart",
         "apps/consumer/test/auth/auth_screen_test.dart"
       ],
       "nextAction": "Phone validation-error UI is captured; add incomplete-OTP validation capture only if product treats it as visually distinct."
@@ -328,8 +328,8 @@
       ],
       "tests": [
         "apps/consumer/test/auth/auth_screen_test.dart",
-        "apps/host/test/hosts/onboarding/sign_in_screen_test.dart",
-        "test/pages/sign_in/sign_in_body_test.dart"
+        "apps/host/test/onboarding/sign_in_screen_test.dart",
+        "packages/catch_pages/test/sign_in/sign_in_body_test.dart"
       ],
       "nextAction": "OTP entry, partial, resend-ready, verify pending/error, resend pending/error, text-scale and reduced-motion app states are deterministic. Export an approved app OTP reference before strict pixel comparison."
     },

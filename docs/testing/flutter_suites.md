@@ -12,7 +12,7 @@ the shared habits and the index of area guides.
 `.github/workflows/flutter-ci.yml` runs the Kernel and Catch UI package suites
 and compiles Widgetbook in one job, "Kernel, Catch UI & Widgetbook package
 tests", on every relevant Flutter change; a failing suite doesn't stop the
-others, and the job summary lists each outcome. The Consumer and Host package
+others, and the job summary lists each outcome. Every other package's and app's
 tests run in the unit and widget test shards instead. The selector plans them
 with the root tests, and each shard runs them from their package directory
 (`docs/release_operations.md`). On
@@ -25,7 +25,11 @@ with a "not affected" reason in the job summary. Locally,
 `catch_tokens`) alone that needs no root test helper belongs in
 `packages/catch_ui/test`, where its suite already runs on every change that
 reaches it; `no_root_test_imports_test.dart` keeps that tree from importing
-root `test/` files. Each test shard uploads its
+root `test/` files. It keeps its own copies of the pump, tooltip and font
+helpers in `test/support` and `test/goldens/support`: depending on
+`catch_test_support` would make every package part of what its suite waits
+for. A component test that needs more than those sits in
+`packages/platform/test/catch_ui`. Each test shard uploads its
 own LCOV; nightly and unverified main runs merge them into a feature-level
 Markdown coverage report. The iOS simulator builds in
 `.github/workflows/app-build-matrix.yml` run in the merge queue only for a

@@ -86,7 +86,6 @@ flutter analyze --fatal-infos \
   apps/host/lib/onboarding/create_organizer_controller.dart \
   packages/catch_reviews/lib/data/reviews_repository.dart \
   packages/catch_reviews/lib/data/review_callable_adapters.dart \
-  packages/catch_pages/lib/reviews/reviews_section.dart \
   packages/catch_events/lib/data/event_repository.dart \
   packages/catch_events/lib/data/event_callable_adapters.dart \
   packages/catch_events/lib/data/event_callable_responses.dart \
@@ -103,40 +102,40 @@ flutter analyze --fatal-infos \
   packages/catch_live/lib/data/event_success_callable_responses.dart \
   packages/catch_live/lib/data/event_success_repository.dart \
   packages/catch_profiles/lib/data/public_profile_repository.dart \
-  test/core/schema_contracts_generated_test.dart \
-  test/core/callable_dto_contracts_test.dart \
-  test/core/domain_fixture_parity_test.dart \
-  test/core/update_user_profile_patch_test.dart \
-  test/core/update_organizer_patch_test.dart \
-  test/organizers/organizers_repository_test.dart \
-  test/image_uploads/image_upload_repository_test.dart \
-  test/reviews/reviews_repository_test.dart \
-  test/events/event_repository_test.dart \
-  test/user_profile/user_profile_repository_test.dart \
-  test/safety/safety_repository_test.dart \
-  test/payments/payment_repository_test.dart \
-  test/payments/payment_history_repository_test.dart \
-  test/locations/places_repository_test.dart \
-  test/event_success/event_success_repository_test.dart \
-  test/public_profile/public_profile_repository_test.dart
+  packages/platform/test/schema_contracts/schema_contracts_generated_test.dart \
+  test/architecture/callable_dto_contracts_test.dart \
+  test/architecture/domain_fixture_parity_test.dart \
+  packages/catch_profiles/test/domain/update_user_profile_patch_test.dart \
+  packages/catch_organizers/test/domain/update_organizer_patch_test.dart \
+  packages/catch_organizers/test/data/organizers_repository_test.dart \
+  packages/catch_profiles/test/data/image_upload_repository_test.dart \
+  packages/catch_reviews/test/data/reviews_repository_test.dart \
+  packages/catch_events/test/data/event_repository_test.dart \
+  packages/catch_profiles/test/data/user_profile_repository_test.dart \
+  packages/catch_safety/test/data/safety_repository_test.dart \
+  packages/catch_payments/test/data/payment_repository_test.dart \
+  packages/catch_payments/test/data/payment_history_repository_test.dart \
+  packages/catch_events/test/data/places_repository_test.dart \
+  packages/catch_live/test/data/event_success_repository_test.dart \
+  packages/catch_profiles/test/data/public_profile_repository_test.dart
 
 echo "==> Running focused Flutter tests"
-flutter test \
-  test/core/schema_contracts_generated_test.dart \
-  test/core/callable_dto_contracts_test.dart \
-  test/core/domain_fixture_parity_test.dart \
-  test/core/update_user_profile_patch_test.dart \
-  test/core/update_organizer_patch_test.dart \
-  test/organizers/organizers_repository_test.dart \
-  test/image_uploads/image_upload_repository_test.dart \
-  test/reviews/reviews_repository_test.dart \
-  test/events/event_repository_test.dart \
-  test/user_profile/user_profile_repository_test.dart \
-  test/safety/safety_repository_test.dart \
-  test/payments/payment_repository_test.dart \
-  test/payments/payment_history_repository_test.dart \
-  test/locations/places_repository_test.dart \
-  test/event_success/event_success_repository_test.dart \
-  test/public_profile/public_profile_repository_test.dart
+node tool/test/run_flutter_tests.mjs \
+  packages/platform/test/schema_contracts/schema_contracts_generated_test.dart \
+  test/architecture/callable_dto_contracts_test.dart \
+  test/architecture/domain_fixture_parity_test.dart \
+  packages/catch_profiles/test/domain/update_user_profile_patch_test.dart \
+  packages/catch_organizers/test/domain/update_organizer_patch_test.dart \
+  packages/catch_organizers/test/data/organizers_repository_test.dart \
+  packages/catch_profiles/test/data/image_upload_repository_test.dart \
+  packages/catch_reviews/test/data/reviews_repository_test.dart \
+  packages/catch_events/test/data/event_repository_test.dart \
+  packages/catch_profiles/test/data/user_profile_repository_test.dart \
+  packages/catch_safety/test/data/safety_repository_test.dart \
+  packages/catch_payments/test/data/payment_repository_test.dart \
+  packages/catch_payments/test/data/payment_history_repository_test.dart \
+  packages/catch_events/test/data/places_repository_test.dart \
+  packages/catch_live/test/data/event_success_repository_test.dart \
+  packages/catch_profiles/test/data/public_profile_repository_test.dart
 
 echo "Data contract checks passed."

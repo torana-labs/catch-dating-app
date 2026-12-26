@@ -260,7 +260,7 @@
       "status": "captured",
       "source": "AsyncLoading from eventDetailViewModelProvider renders EventDetailLoadingBody, a content-shaped skeleton inside the same CatchScreen; credible initialEvent fallback data renders EventDetailBody instead.",
       "tests": [
-        "test/events/event_detail_widgets_test.dart"
+        "packages/catch_pages/test/event/event_detail_widgets_test.dart"
       ],
       "nextAction": "Compare the event-detail loading skeleton against Claude references once canonical PNG export exists.",
       "captureIds": [
@@ -276,7 +276,7 @@
       "status": "captured",
       "source": "AsyncData(null) renders CatchErrorScaffold with Event not found copy.",
       "tests": [
-        "test/events/event_detail_widgets_test.dart"
+        "packages/catch_pages/test/event/event_detail_widgets_test.dart"
       ],
       "nextAction": "Decide whether not-found remains a branded error surface or needs a dedicated empty Event Detail state.",
       "captureIds": [
@@ -292,7 +292,7 @@
       "status": "captured",
       "source": "AsyncError renders CatchLocalizedErrorScaffold for AppErrorContext.event.",
       "tests": [
-        "test/events/event_detail_widgets_test.dart"
+        "packages/catch_pages/test/event/event_detail_widgets_test.dart"
       ],
       "nextAction": "Define whether offline-specific copy should diverge from the generic branded event error surface.",
       "captureIds": [
@@ -315,7 +315,7 @@
         "EventDetailScreen/Screen states"
       ],
       "tests": [
-        "test/events/event_detail_widgets_test.dart"
+        "packages/catch_pages/test/event/event_detail_widgets_test.dart"
       ],
       "nextAction": "Move EventDetailBody visibility decisions into section view-state adapters before visual parity edits."
     },
@@ -330,7 +330,7 @@
         "EventDetailScreen/Screen states"
       ],
       "tests": [
-        "test/events/event_detail_widgets_test.dart"
+        "packages/catch_pages/test/event/event_detail_widgets_test.dart"
       ],
       "nextAction": "Compare guest booking dock, locked social proof, and auth redirect copy against Claude references.",
       "captureIds": [
@@ -343,8 +343,8 @@
       "status": "captured",
       "source": "Host role suppresses consumer booking actions and treats hosted clubs as host context.",
       "tests": [
-        "test/pages/event/event_detail_controller_test.dart",
-        "test/events/event_detail_widgets_test.dart"
+        "packages/catch_pages/test/event/event_detail_controller_test.dart",
+        "packages/catch_pages/test/event/event_detail_widgets_test.dart"
       ],
       "nextAction": "Keep host app Event Detail in this read-only detail contract; host management actions belong to the future host event management contract.",
       "captureIds": [
@@ -367,8 +367,8 @@
         "EventDetailBody/Prompt states"
       ],
       "tests": [
-        "test/pages/event/event_detail_screen_state_test.dart",
-        "test/events/event_detail_widgets_test.dart"
+        "packages/catch_pages/test/event/event_detail_screen_state_test.dart",
+        "packages/catch_pages/test/event/event_detail_widgets_test.dart"
       ],
       "nextAction": "Signed-up booking-dock mode derivation now maps through EventDetailBookingDockState; continue visual comparison only if the captured dock diverges from the booking dock reference."
     },
@@ -381,8 +381,8 @@
         "EventBookingDock/BookingDock states"
       ],
       "tests": [
-        "test/pages/event/event_detail_screen_state_test.dart",
-        "test/events/event_detail_widgets_test.dart"
+        "packages/catch_pages/test/event/event_detail_screen_state_test.dart",
+        "packages/catch_pages/test/event/event_detail_widgets_test.dart"
       ],
       "captureIds": [
         "event_detail_booking_pending",
@@ -399,8 +399,8 @@
         "EventBookingDock/BookingDock states"
       ],
       "tests": [
-        "test/pages/event/event_detail_screen_state_test.dart",
-        "test/events/event_detail_widgets_test.dart"
+        "packages/catch_pages/test/event/event_detail_screen_state_test.dart",
+        "packages/catch_pages/test/event/event_detail_widgets_test.dart"
       ],
       "captureIds": [
         "event_detail_booking_failure",
@@ -419,8 +419,8 @@
         "EventBookingDock/BookingDock states"
       ],
       "tests": [
-        "test/pages/event/event_detail_screen_state_test.dart",
-        "test/events/event_detail_widgets_test.dart"
+        "packages/catch_pages/test/event/event_detail_screen_state_test.dart",
+        "packages/catch_pages/test/event/event_detail_widgets_test.dart"
       ],
       "nextAction": "Split waitlist, offer, full, attended, cancelled, and past states into separate BookingDock adapter states after the adapter exists.",
       "captureIds": [
@@ -438,7 +438,7 @@
       "status": "captured",
       "source": "Current fatal-error path can show backend/network failures, but there is no explicit offline composition state.",
       "tests": [
-        "test/events/event_detail_widgets_test.dart"
+        "packages/catch_pages/test/event/event_detail_widgets_test.dart"
       ],
       "nextAction": "Define explicit offline copy and retry behavior if product wants this to diverge from the generic event error surface.",
       "captureIds": [
@@ -454,7 +454,7 @@
       "status": "captured",
       "source": "Text-scale 2.0 is exercised through the full Event Detail composition on the tall review device.",
       "tests": [
-        "test/events/event_detail_widgets_test.dart"
+        "packages/catch_pages/test/event/event_detail_widgets_test.dart"
       ],
       "nextAction": "Compare tall-device text-scale capture after section adapters reduce layout drift.",
       "captureIds": [
@@ -470,7 +470,7 @@
       "status": "captured",
       "source": "Hero and route transition motion is exercised with animations disabled across the full Event Detail composition.",
       "tests": [
-        "test/events/event_detail_widgets_test.dart"
+        "packages/catch_pages/test/event/event_detail_widgets_test.dart"
       ],
       "nextAction": "Compare reduced-motion capture for hero presentation modes and route transition.",
       "captureIds": [

@@ -159,11 +159,10 @@ export function parseDartRoutes(source) {
 const appDestinations = new Map([["audience", "people/audience"], ["inbox", "people/inbox"]]);
 
 /**
- * Where a host feature's README may live: its legacy folder until the Phase 4
- * codemod moves the destination, then its folder in the host app package.
+ * Where a host feature lives: its folder in the Host app package.
  */
 export function hostFeatureTargetRoots(id) {
-  return [`lib/hosts/${id}`, `apps/host/lib/${appDestinations.get(id) ?? id}`];
+  return [`apps/host/lib/${appDestinations.get(id) ?? id}`];
 }
 
 export function validateAndResolveHostFeatureResponsibilities({

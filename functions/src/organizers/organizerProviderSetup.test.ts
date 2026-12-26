@@ -55,7 +55,8 @@ test("provider identifiers are deterministic and independently scoped", () => {
 });
 
 test("the mapping id matches the vector the Host app computes", () => {
-  // test/contexts/audience/host_provider_setup_reads_test.dart pins the same
+  // packages/catch_audience/test/data/host_provider_setup_reads_test.dart pins
+  // the same
   // vectors: the phone listens to externalEventMappings/{this id}.
   assert.equal(externalEventMappingId("event-1"),
     "eem_ce36863f51b6baf9d16397ffb3e9af506b284a816f72d487");

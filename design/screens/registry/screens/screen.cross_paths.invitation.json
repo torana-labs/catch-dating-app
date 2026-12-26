@@ -118,7 +118,7 @@
       "source": "Accepted invitation exposes the temporary event plan and an explicit cancel-plan inverse without creating dating-match UI.",
       "tests": [
         "apps/consumer/test/cross_paths/cross_paths_invitation_screen_test.dart",
-        "test/pages/chat/chat_screen_test.dart",
+        "packages/catch_pages/test/chat/chat_screen_test.dart",
         "apps/consumer/test/chats/chat_inbox_screen_test.dart"
       ],
       "previewIds": [

@@ -119,14 +119,14 @@
       "id": "repo.chat-screen-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/pages/chat/chat_screen_test.dart",
+      "path": "packages/catch_pages/test/chat/chat_screen_test.dart",
       "notes": "Chat screen tests cover routed profile fallback, ChatThreadLookupState lookup policy, event-grounded empty thread copy, read marker resets, ChatReadMarkerState policy, ChatReadMarkerController mark-read execution, ChatThreadActionController profile/share/report/block execution, ChatRetryController route/message/Suvbot retry execution through the screen, HostChatActionIntent top-bar policy, empty-share feedback, send success/failure, incoming-message read reset, message load error, and Suvbot separation."
     },
     {
       "id": "repo.chat-top-bar-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/pages/chat/chat_screen_test.dart",
+      "path": "packages/catch_pages/test/chat/chat_screen_test.dart",
       "notes": "Top bar tests cover chat title/action behavior shared by professional host conversations."
     },
     {
@@ -294,7 +294,7 @@
         "ChatScreen/Host chat states"
       ],
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
       "captureIds": [
         "host_chat_inquiry"
@@ -310,7 +310,7 @@
         "ChatScreen/Host chat states"
       ],
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ]
     },
     {
@@ -323,7 +323,7 @@
         "ChatScreen/Host chat states"
       ],
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ]
     },
     {
@@ -332,7 +332,7 @@
       "status": "tested",
       "source": "The top bar names the latest shared event and the first line of ChatMessageList says how the two people know each other, with the event date.",
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
       "nextAction": "Add host inquiry capture with event-grounded context and professional copy.",
       "previewIds": [
@@ -371,7 +371,7 @@
       "status": "captured",
       "source": "ChatMessageList renders Messages unavailable / Unable to load messages with retry intent supplied through HostChatScreenState and invalidation dispatched by _ChatContent.",
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
       "nextAction": "Keep message retry typed while moving remaining retry dispatch side effects out of _ChatContent.",
       "previewIds": [
@@ -387,7 +387,7 @@
       "status": "captured",
       "source": "Empty threads render CatchEmptyState with Say hi copy grounded in the latest shared event and other participant name.",
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
       "nextAction": "Decide whether host inquiry empty copy should use attendee-query language instead of Say hi.",
       "previewIds": [
@@ -417,7 +417,7 @@
       "status": "tested",
       "source": "ChatScreen delegates read-marker execution to ChatReadMarkerController for uid availability, incoming latest messages, and dispose. CatchMessageList opens on the newest message and its controller brings the thread back to it after a send. ChatRetryController owns typed route/message/Suvbot retry invalidation. ChatReadMarkerState owns duplicate, forced, incoming-latest, and dispose read-marker decisions.",
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
       "nextAction": "Closed for current Host Chat architecture; reopen only if future product-specific scroll or retry policy needs a new adapter seam.",
       "previewIds": [
@@ -430,7 +430,7 @@
       "status": "captured",
       "source": "ChatInput is enabled for active non-blocked matches and sends trimmed text through ChatController.sendMessageMutation.",
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
       "nextAction": "Keep draft seeding available for deterministic route captures while moving send callback execution into the adapter/controller seam.",
       "previewIds": [
@@ -488,7 +488,7 @@
       "status": "tested",
       "source": "Send failures keep composed text in the field and surface through Chat mutation listeners/snackbar.",
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
       "nextAction": "Add deterministic send-failure capture with mapped copy and retained draft text.",
       "previewIds": [
@@ -518,7 +518,7 @@
         "ChatScreen/Host chat states"
       ],
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
       "captureIds": [
         "host_chat_safety_pending_menu"

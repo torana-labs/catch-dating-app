@@ -390,7 +390,7 @@ aliasing the iOS profile, and `typography.brand` holds the Archivo voice and
 older data roles under their `CatchTextStyles` names. The generator also
 emits `--catch-theme-<role>` for every colour role: light on `:root` and
 `[data-catch-theme="light"]`, dark on `[data-catch-theme="dark"]`.
-`test/core/theme/web_token_families_parity_test.dart` pins the generated CSS to
+`packages/platform/test/catch_ui/foundations/web_token_families_parity_test.dart` pins the generated CSS to
 the Flutter values. The shared stylelint preset in `@catch/web-config` rejects
 raw values that have a token family.
 
@@ -432,7 +432,7 @@ form for long lists and date-grouped rails (DateTicket rows, index rows).
 More tiers are allowed when a surface justifies them; a surface never mixes
 tiers within one list.
 
-- **Ticket → events: keep & refine.** `catch_ticket_shape_clipper.dart` (real `CustomClipper`
+- **Ticket → events: keep & refine.** The ticket shape (real `CustomClipper`
   notches, perforation, Hero card→detail) is strong, award-adjacent craft. Refine: the
   fixed `eventTicketMediaHeight = 136` → aspect-ratio/constraint (Dynamic Type); push
   the ticket-stub typography (serial/time treatment).
@@ -528,8 +528,6 @@ capacity. Section headings remain outside metric surfaces. Audience channel
 explanations are full-width, stacked text rows under their own section heading;
 counts do not imply that a messaging channel is enabled.
 
-`packages/catch_ui/test/metric_section_test.dart` checks equal gutters, paired
-geometry, semantic boundaries, readable large text and missing-data behavior.
 Intentional layout corrections update reviewed captures; historical goldens do
 not override these rules.
 
@@ -570,8 +568,7 @@ self-contained modules without an explicit parent-owned section boundary.
 Goldens record a reviewed result, not design authority. Approve fresh renders
 against these rules before updating baselines. Regression tests verify full-width
 copy, matching geometry across semantic tones, action state and report spacing
-in packages/catch_ui/test/surface_composition_test.dart and
-test/design_system/surface_composition_test.dart.
+in packages/catch_ui/test/primitives/surface_composition_test.dart.
 
 ### 7.1.1 Semantic line system — how an earned line looks
 
@@ -865,8 +862,10 @@ specialized primitives. Use `CatchSection.content` for those non-row regions.
 A screen can combine both families without making content widgets own row state.
 
 New `CatchField` modes or slots require a `docs/widget_catalog.md` entry, a
-Widgetbook contract story, and a behavior-contract test under
-`test/core/widgets/catch_field/` in the same PR.
+Widgetbook contract story, and a behavior-contract test beside the other field
+tests (`packages/catch_ui/test/components/`, or
+`packages/platform/test/catch_ui/components/` when it needs Catch's copy or
+theme) in the same PR.
 
 The cross-stack vocabulary is machine-readable at
 `design/components/catch.components.json#interactionContracts`. Flutter owns
@@ -1025,7 +1024,7 @@ What we tried and why, so we don't relitigate it:
 3. ✅ Wire **Archivo / platform system / IBM Plex Mono** into `CatchFonts` +
    `CatchTextStyles` (upright titles, condensed head roles, scale/zero
    tracking/leading).
-4. ✅ Refresh or delete the superseded `identity_candidate_lab_app.dart`.
+4. ✅ Delete the superseded identity candidate lab.
 
 **Implemented rollout phases:**
 - **Phase 1** — route palette-owners (`event_activity_visuals.dart`,
@@ -1097,8 +1096,7 @@ leading and delete icons against the complete text block. Draft actions omit
 the disclosure chevron, matching the other Create event options. Do not
 correct alignment with feature-owned offsets. Secondary actions retain separate
 platform-sized hit targets. Blocking source policy and rendered geometry tests
-cover these rules in `catch_bottom_sheet_policy_test.dart` and
-`host_sheet_composition_test.dart`; shared sheet tests cover action roles and
+cover these rules in `catch_bottom_sheet_policy_test.dart`; shared sheet tests cover action roles and
 persistent dismissal at small viewports and 200% text.
 
 Host operational modules use `CatchSection.action`, `.collection`, and `.status`: one quiet token surface with content-derived height, shared padding, and full-width commands. Collection owns empty/populated presentation and sibling separators; the feature owns data, permissions and callbacks. Use `.fieldRows` for navigation and outlined field recipes for actual form groups. `design:component-contracts` rejects generic card/flat-section and local empty-state composition on migrated Program and Recap surfaces.

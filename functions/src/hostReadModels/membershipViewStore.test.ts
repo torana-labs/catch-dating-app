@@ -140,7 +140,8 @@ test("native membership fixtures hold actual views and the manager's actions",
     await stage("expiredTransfer", h.attendeeId, start + 10_000);
     const samples = {scope: {organizerId: context.organizerId,
       eventId: context.eventId}, states};
-    const file = "../test/event_success/fixtures/membership_views.json";
+    // eslint-disable-next-line max-len
+    const file = "../packages/catch_test_support/lib/event_success/fixtures/membership_views.json";
     if (process.env.UPDATE_MEMBERSHIP_VIEW_FIXTURE === "1") {
       writeFileSync(file, JSON.stringify(samples, null, 2) + "\n");
     }

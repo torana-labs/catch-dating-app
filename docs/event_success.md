@@ -3624,8 +3624,8 @@ rather than embedded in event-type logic.
 | Domain/runtime/playbooks | `packages/catch_live/lib/domain/` (runtime), `packages/catch_formats/lib/domain/` (playbooks, structures, questionnaires, defaults) |
 | Repository/providers | `packages/catch_live/lib/data/event_success_repository.dart` |
 | Host live consoles and practice | Live nights run on the rebuilt console under `apps/host/lib/live/` (one room, run, crawl). Rehearsal practice (`apps/host/lib/events/rehearsal_practice_*.dart`) renders the same console bodies from the rehearsal projection; every practice command is a rehearsal command, and Practice tools reuse the rehearsal's own sections. |
-| Host setup components | `apps/host/lib/live/assistance/host_setup/` owns the readiness and attendee target fields the plan screen uses. The event report lives under `apps/host/lib/`. Host presentation has no handwritten part files. |
-| Host shared components | `apps/host/lib/live/assistance/host_live/` keeps the outcome-unit state the scores screen reads; `host_components/` keeps the compatibility section the mix board uses. |
+| Host setup components | `apps/host/lib/live/assistance/` owns the readiness and attendee target fields the plan screen uses. The event report lives under `apps/host/lib/`. Host presentation has no handwritten part files. |
+| Host shared components | `apps/host/lib/live/assistance/` keeps the outcome-unit state the scores screen reads and the compatibility section the mix board uses. |
 | Attendee companion UI | `apps/consumer/lib/companion/event_success_companion_screen.dart` and `companion_parts/` |
 | Companion loading UI | `apps/consumer/lib/companion/event_success_companion_loading_page_body.dart` (page, stage, and primary-action skeletons) |
 | Companion moment presentation | `apps/consumer/lib/companion/event_success_moment_presentation_state.dart` (localized copy, icons, and choreography projection) |
@@ -3635,7 +3635,7 @@ rather than embedded in event-type logic.
 | Backend generators/wingman callables | `functions/src/eventSuccess/` |
 | No-download guest runtime | `website/src/features/eventRuntime/` |
 | Feedback scorecards/safety mirror | `functions/src/marketplace/eventSuccessScorecards.ts` |
-| Tests | `test/event_success/`, `functions/src/eventSuccess/*.test.ts`, `functions/src/marketplace/eventSuccessScorecards.test.ts` |
+| Tests | `packages/catch_live/test/`, `packages/catch_formats/test/`, `packages/catch_pages/test/live_room/`, `apps/host/test/live/`, `apps/consumer/test/companion/`, `functions/src/eventSuccess/*.test.ts`, `functions/src/marketplace/eventSuccessScorecards.test.ts` |
 
 ## Firestore Contracts
 
@@ -4545,11 +4545,11 @@ Marketing and sales caveats:
 
 Current code verification is distributed across focused tests:
 
-- `test/event_success/*`
+- `packages/catch_live/test/`, `packages/catch_pages/test/live_room/` and `apps/consumer/test/companion/`
 - `functions/src/eventSuccess/*.test.ts`
 - `functions/src/marketplace/eventSuccessScorecards.test.ts`
 - `functions/test/rules/event_success.rules.test.cjs`
-- `test/core/schema_contracts_generated_test.dart`
+- `packages/platform/test/schema_contracts/schema_contracts_generated_test.dart`
 
 Do not keep long command transcripts in this doc. Git and CI preserve the
 exact-SHA test results; update this owner document only when the durable event-

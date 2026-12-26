@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 Map<String, Object?> runtimeUiFixture(String name) =>
     (jsonDecode(
               repoFile(
-                'test/event_success/fixtures/runtime_senders.json',
+                'packages/catch_test_support/lib/event_success/fixtures/runtime_senders.json',
               ).readAsStringSync(),
             )
             as Map<String, dynamic>)[name]

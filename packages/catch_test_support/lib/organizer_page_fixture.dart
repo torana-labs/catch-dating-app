@@ -10,7 +10,7 @@ import 'package:catch_reviews/domain/review.dart';
 
 /// A page record for [organizer] with [events] and [reviews] on it, for tests
 /// and catalogs that already have those. The real one is built on the server;
-/// `test/organizers/organizer_page_test.dart` reads the contract's own.
+/// `packages/catch_organizers/test/domain/organizer_page_test.dart` reads the contract's own.
 OrganizerPage buildOrganizerPage(
   Organizer organizer, {
   List<Event> events = const [],

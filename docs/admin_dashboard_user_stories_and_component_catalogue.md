@@ -36,7 +36,6 @@ Files inspected:
 - `admin/src/shared/api/firebase.ts`
 - `admin/src/shared/api/sampleData.ts`
 - `admin/src/shared/types/adminTypes.ts`
-- `admin/src/shared/contracts/intakeApprovalContracts.ts`
 - `packages/web-ui/src/` (every drawn component)
 - `admin/src/features/marketing/api/marketingRepository.ts`
 - `admin/src/features/marketing/controllers/useMarketingOpsController.ts`
@@ -71,7 +70,7 @@ Files inspected:
 - `admin/src/features/system/ui/SystemScreen.tsx`
 - `admin/src/stories/AdminRoutes<Feature>.stories.tsx`
 - `design/admin/components/`
-- `functions/src/admin/**` and `functions/src/clubs/organizerClaims.ts` for API
+- `functions/src/admin/**` and `functions/src/organizers/organizerClaims.ts` for API
   ownership context
 - the admin and analytics dashboard spec, now
   [in catch-knowledge](https://github.com/torana-labs/catch-knowledge/blob/main/plans/admin-analytics-dashboard.md)

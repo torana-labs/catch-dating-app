@@ -59,7 +59,7 @@ section under 120 lines.
 
 Shared foundations are imported through `package:catch_ui/catch_ui.dart`.
 That barrel is a tracked stub that exports
-`lib/src/generated/catch_ui_exports.dart`, which
+`packages/catch_ui/lib/src/generated/catch_ui_exports.dart`, which
 `node tool/design/generate_catch_ui_barrel.mjs` writes and git never tracks.
 Every library under `lib/src/` is exported, sorted, except `part of` files,
 generated `.g.dart` and `.freezed.dart` files, and libraries that mark
@@ -650,7 +650,7 @@ a time, so every legacy screen moves as it is, with no behavior change:
   `canonicalRouterFiles`, each as its own graph, and
   `test/routing/router_topology_test.dart` holds both routers' routes against
   committed snapshots, which the split must leave unchanged.
-- **The codemod.** `tool/architecture/move_screens.mjs` made every move from
+- **The codemod.** The retired `tool/architecture/move_screens.mjs` made every move from
   the `moveTo` and `group` fields of the map's legacy entries. A library moved
   with its parts and generated parts, tests followed the files they import into
   the app package, path mentions outside Dart were rewritten, generated outputs
@@ -845,16 +845,10 @@ applied after this spec uses these owners:
 
 ### Explore discovery scope and filter boundary
 
-Explore display models are split by responsibility: `explore_screen_state.dart`
-owns route branches and empty recovery; `explore_chrome_state.dart` owns search,
-city and map-launcher display; `explore_filter_state.dart` owns filter choices
-and live counts; `explore_event_display_state.dart` and
-`explore_organizer_display_state.dart` own event and organizer labels;
-`explore_mixed_feed_state.dart` owns feed ordering and grouping. These libraries
-accept plain values and keep provider reads in the route boundary.
-The screen mounts `ExploreScreenEmptyState`, `ExploreClearButton`, and
-`ExploreFeedSkeleton` from their component files; empty-state callbacks and
-loading shapes retain their existing contracts.
+Explore display models are split by responsibility: `explore_state.dart` owns
+what the page shows, `explore_filter_state.dart` owns filter choices and live
+counts, and `explore_organizer_display_state.dart` owns organizer labels. These
+libraries accept plain values and keep provider reads in the route boundary.
 `explore_feed_view_model.dart` owns feed values and cover selection;
 `explore_feed_providers.dart` owns Riverpod reads, discovery orchestration, and
 recommendation loading. Screens import the provider seam explicitly.
@@ -1318,7 +1312,7 @@ Bottom sheets must be opened through `showCatchBottomSheet` from
 `packages/catch_ui/lib/src/components/catch_sheet.dart`. It presents above shell
 chrome on the root navigator. Raw Material sheet calls belong only in that
 shared presenter; Cupertino date/time popups belong only in the shared adaptive
-picker. `test/core/catch_bottom_sheet_policy_test.dart` enforces these boundaries.
+picker. `test/architecture/catch_bottom_sheet_policy_test.dart` enforces these boundaries.
 
 Host, private-program operations, Event Assistance and rehearsal use
 `CatchSheet.standard` or `.filter`. Natural-height
@@ -1466,8 +1460,7 @@ The pane combines authorized history but requires an explicit reply route; no
 transport fallback or fan-out is permitted. New message chooses a person and
 then an available route. Partial source coverage is shown as partial, including
 counts; unknown booking membership never becomes a prospective classification.
-`HostInboxCatchPages`, `HostInboxWhatsappPages` and `HostConversationHistory`
-controllers own pagination and generation fences. `hostConversationController`
+`HostInboxCatchPages` and `HostConversationHistory` controllers own pagination and generation fences. `hostConversationController`
 composes the person's authorized sources and `HostConversationCommands` owns
 WhatsApp reply and read IO; the screen owns only presentation and ephemeral
 selection. Reply drafts (owned by Messages) are scoped by account,
@@ -2657,11 +2650,8 @@ the keyboard and replaces the composer until the selection closes.
 Consumer `/chats` opens an Events directory independently of dating-profile
 setup and dating-match providers. Direct messages remain a separate tab, and
 individual direct-message routes retain their profile prerequisites. Host inbox
-composition is unchanged. `EventChatDirectoryController` deduplicates candidate
-pages by event ID and revalidates previously loaded windows on refresh or load
-more; errors and account changes discard old entries. The directory refreshes
-on returning from a room, resuming the app while visible, or explicit refresh.
-Empty filtered pages retain a continuation action until all sources are scanned.
+composition is unchanged. `EventChatDirectoryRepository` listens to the person's
+own directory rows, so the list needs no paging or refresh.
 
 `EventProfileEditorController` owns account-bound sharing reads, card pagination,
 reviewed revisions and payload-bound save retries. Card choices retain organizer
@@ -2738,7 +2728,7 @@ Reference files:
 - `packages/catch_pages/lib/sign_in/auth_controller.dart`
 - `packages/catch_pages/lib/sign_in/auth_presentation_state.dart`
 - `packages/catch_pages/lib/sign_in/sign_in_screen.dart`
-- `test/pages/sign_in/auth_controller_test.dart`
+- `packages/catch_pages/test/sign_in/auth_controller_test.dart`
 - `apps/consumer/test/auth/auth_screen_test.dart`
 
 An in-flight request owns the exact input snapshot that was submitted. A
@@ -3861,9 +3851,9 @@ Rules:
 
 ### Host Audience CRM, Provider, Staff, And Offline Boundaries
 
-- `HostCrmRepository` is the single Flutter Functions facade for organizer
-  customer summary, directory/detail, contact controls/export, Meta sender
-  setup and campaign lifecycle. The top-level Audience branch owns peer People,
+- The repositories in `packages/catch_audience/lib/data/crm/` are the only
+  Flutter facade for organizer customer summary, directory/detail, contact
+  controls/export, Meta sender setup and campaign lifecycle. The top-level Audience branch owns peer People,
   Audiences, Forms, and Responses workspaces: People owns the organizer CRM
   directory and customer detail; Audiences owns reusable definition authoring
   and exact previews; Forms and Responses own intake and review. The top-level
@@ -4419,8 +4409,7 @@ Every handwritten `Scaffold.appBar` is registered by exact file, role,
 expression, and canonical owner in `tool/design/screen_top_bar_contracts.json`.
 `CatchTopBar` is the single renderer: `.route` owns compact pushed task titles,
 `.identity` owns avatar-backed conversation identity, `.screen` owns a standalone
-root app bar, and `.primaryRail` owns embedded root titles whose scroll parent
-supplies safe area. Root recipes default to no navigation. Search is a typed
+root app bar, embedded or not. Root recipes default to no navigation. Search is a typed
 capability, not a different typography family. Navigation remains a typed mode,
 icon treatment and callback; actions and preferred-size footers retain their
 functional slots.
@@ -4677,8 +4666,8 @@ Reference files:
 - `packages/catch_audience/lib/data/crm/host_communication_repository.dart`
 - `apps/host/lib/people/person_screen.dart`
 - `apps/host/lib/people/sends/sends_sheets_body.dart`
-- `apps/host/test/hosts/host_crm_repository_test.dart`
-- `apps/host/test/hosts/people/sends/sends_body_test.dart`
+- `packages/catch_audience/test/domain/crm/host_crm_repository_test.dart`
+- `apps/host/test/people/sends/sends_body_test.dart`
 
 External handoff uses two durable phases. Before Flutter launches WhatsApp, the
 prepare callable reauthorizes the organizer manager, re-resolves the named
@@ -4768,9 +4757,8 @@ Preview is an exact server computation or an explicit failure. It refuses
 partial source coverage and refuses organizers above the bounded 2,500-contact
 evaluation limit rather than returning a plausible-looking subset. The client
 labels stored counts as last-preview facts and never presents them as live.
-`HostSavedAudienceSection` owns rule summaries, evaluated time, reach, member
-links and the scoped Inbox handoff. `HostSavedAudienceMembersController` pages
-exact membership; cursors bind organizer, audience revision and all ordered
+The saved group screen owns rule summaries, evaluated time, reach, member
+links and the scoped Inbox handoff, and pages exact membership; cursors bind organizer, audience revision and all ordered
 member ids. Membership changes require a refresh instead of mixing pages.
 Source joins are capped at 5,000 records; authoring catalogs are bounded at 200
 records per source category and 100 filterable versioned questions. Exceeding
@@ -4838,7 +4826,6 @@ Reference files:
 
 - `packages/catch_ui/lib/src/components/catch_poster_image.dart`
 - `packages/catch_ui/lib/src/components/catch_polaroid.dart`
-- `apps/consumer/lib/explore/widgets/organizer_card.dart`
 - `packages/catch_pages/lib/profile/profile_surface/profile_body.dart`
 - `design/components/catch.components.json`
 - `widgetbook/lib/catches/catalog/profile_media.dart`
@@ -4922,7 +4909,7 @@ Reference files:
 - `functions/src/crossPaths/pairHolds.ts`
 - `functions/src/events/eventPolicy.ts`
 - `functions/src/events/signUpUserForEvent.ts`
-- `test/pages/event/cross_paths_event_consent_section_test.dart`
+- `packages/catch_pages/test/event/cross_paths_event_consent_section_test.dart`
 
 Use layered consent for an identifiable people surface: a private default-false
 global preference is the master permission, a deterministic caller-scoped edge
@@ -5027,9 +5014,9 @@ Reference files:
 
 - `packages/catch_pages/lib/event/event_detail_screen.dart`
 - `packages/catch_pages/lib/event/event_detail_controller.dart`
-- `packages/catch_pages/lib/event/widgets/event_detail_body.dart`
-- `test/pages/event/event_detail_controller_test.dart`
-- `test/events/event_detail_widgets_test.dart`
+- `packages/catch_pages/lib/event/event_detail_body.dart`
+- `packages/catch_pages/test/event/event_detail_controller_test.dart`
+- `packages/catch_pages/test/event/event_detail_widgets_test.dart`
 - `design/screens/catch.screens.json`
 - `widgetbook/lib/events/catalog/detail_screen.dart`
 
@@ -5296,14 +5283,12 @@ Widget build(BuildContext context) {
 Reference files:
 
 - `packages/catch_ui/lib/src/components/catch_top_bar.dart`
-- `apps/consumer/lib/home/dashboard_home_screen.dart`
-- `packages/catch_pages/lib/inbox/widgets/chats_sliver_header.dart`
-- `apps/consumer/lib/explore/widgets/explore_header.dart`
+- `apps/consumer/lib/home/dashboard_screen.dart`
+- `apps/consumer/lib/explore/explore_screen.dart`
 - `apps/consumer/lib/profile/profile_screen.dart`
 
 Use this pattern for root tab screens and root-like shell destinations.
-Scroll-owned root titles use `CatchTopBar.primaryRail`; standalone root app bars
-use `.screen`. Both use the platform `headline` role, optional contextual
+Root titles use `CatchTopBar.screen`, with the platform `headline` role, optional contextual
 `bodyS`, and leading/action/search slots in the canonical renderer.
 The former `CatchScreenHeader` renderer is retired.
 
@@ -5350,36 +5335,34 @@ CatchTopBar(
 
 Reference files:
 
-- `apps/consumer/lib/calendar/calendar_screen_state.dart`
-- `test/calendar/calendar_screen_state_test.dart`
-- `apps/consumer/lib/calendar/calendar_screen.dart`
+- `apps/consumer/lib/calendar/saved_events_state.dart`
+- `apps/consumer/lib/calendar/saved_events_body.dart`
+- `apps/consumer/test/calendar/saved_events_screen_test.dart`
 
 Current Host adopters:
 
 - `apps/host/lib/today/host_today_state.dart`
 - `apps/host/lib/today/host_today_body.dart`
-- `apps/host/test/hosts/today/host_today_body_test.dart`
-- `apps/host/lib/events/presentation/host_events_state.dart`
-- `apps/host/lib/events/presentation/host_events_view_model.dart`
-- `apps/host/lib/events/presentation/widgets/host_events_list.dart`
-- `apps/host/test/hosts/organizer/organizer_screen_test.dart`
+- `apps/host/test/today/host_today_body_test.dart`
+- `apps/host/lib/events/events_state.dart`
+- `apps/host/lib/events/events_controller.dart`
+- `apps/host/lib/events/events_body.dart`
+- `apps/host/test/organizer/organizer_screen_test.dart`
 
 The host event route keeps its section and lifecycle phase helpers in
 `host_event_manage_screen_state.dart`; they receive plain data. The booking
 controller owns single-versus-bulk mutation key selection; provider reads and
 route effects remain at their existing edges.
 
-`HostTodayState` and `HostTodayAttentionData` apply the boundary to the
+`HostTodayState` applies the boundary to the
 command-centre projection: `HostTodayScreen` translates provider snapshots at
 the route edge, the provider-free builder prioritizes live before upcoming,
 keeps every supported event-identified attention item, and prepares the bounded
-Later preview. `HostAttentionPolicy` owns whether backend event facts qualify
-as actionable work, applies the named seven-day Today horizon, and orders work
-by immediate, soon, then upcoming urgency. Widgets render that result and emit
+Later preview. Widgets render that result and emit
 typed callbacks; they do not inspect repositories, admission policy, or route
 state.
 
-`HostEventsWorkspaceState` applies the same boundary to inventory lifecycle
+`HostEventsState` applies the same boundary to inventory lifecycle
 policy: the provider adapter supplies events and an injected clock once; the
 state object owns cancellation exclusion, exact Upcoming/Live/Past
 classification, ordering, month/year grouping, Repeat availability, fill
@@ -5512,7 +5495,7 @@ Reference files:
 - `apps/consumer/lib/profile/self_profile_edit_tab_state.dart`
 - `apps/consumer/lib/profile/widgets/profile_tab_body.dart`
 - `apps/host/lib/organizer/page_edit_body.dart`
-- `test/core/forms/catch_form_descriptors_test.dart`
+- `packages/platform/test/catch_ui/patterns/catch_form_descriptors_test.dart`
 - `apps/host/test/organizer/contract_alignment_test.dart`
 - `apps/consumer/test/profile/self_profile_edit_tab_state_test.dart`
 - on-demand `build/reports/flutter_form_contract_inventory.json`

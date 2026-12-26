@@ -32,7 +32,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../support/hosts/organizer/organizer_fixtures.dart';
+import '../support/organizer/organizer_fixtures.dart';
 
 final _now = DateTime(2026, 12, 22, 15);
 

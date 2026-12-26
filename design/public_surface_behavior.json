@@ -1907,7 +1907,7 @@
           ]
         },
         {
-          "path": "test/pages/organizer/widgets/organizer_detail_body_test.dart",
+          "path": "packages/catch_pages/test/organizer/widgets/organizer_detail_body_test.dart",
           "contains": [
             "a follower sees Following and the notifications switch"
           ]
@@ -3887,7 +3887,7 @@
       ],
       "evidence": [
         {
-          "path": "test/pages/event/event_detail_screen_state_test.dart",
+          "path": "packages/catch_pages/test/event/event_detail_screen_state_test.dart",
           "contains": [
             "derives eligible paid and paid-unsupported booking states",
             "locks member context for guests",
@@ -4176,7 +4176,7 @@
       ],
       "evidence": [
         {
-          "path": "test/events/events_widgets_test.dart",
+          "path": "packages/catch_pages/test/event/events_widgets_test.dart",
           "contains": [
             "event location map centers a pinned event and labels it",
             "event location map keeps directions as an explicit action"
@@ -4457,7 +4457,7 @@
       ],
       "evidence": [
         {
-          "path": "apps/consumer/test/routing/consumer_tab_layout_guest_cta_test.dart",
+          "path": "apps/consumer/test/routing/shell/consumer_tab_layout_guest_cta_test.dart",
           "contains": [
             "expect(find.text('Home'), findsNothing)",
             "expect(find.text('Chats'), findsNothing)",
@@ -4596,7 +4596,7 @@
       ],
       "evidence": [
         {
-          "path": "test/pages/frame/routing/router_redirect_test.dart",
+          "path": "packages/catch_pages/test/frame/routing/router_redirect_test.dart",
           "contains": [
             "own account access before profile setup",
             "does not waive adjacent private or booking routes"

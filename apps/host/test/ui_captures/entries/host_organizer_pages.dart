@@ -38,7 +38,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../hosts/organizer/organizer_captures.dart';
+import '../../support/organizer/organizer_captures.dart';
 import '../shared/host_routed_shell_capture.dart';
 
 final _organizer = organizerCaptureOrganizer.copyWith(

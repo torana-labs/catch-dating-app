@@ -111,6 +111,6 @@ provider, feature code hand-rolling native interactive controls instead of
 using shared primitives, or raw governed component shells such as featured
 organizer card shells instead of shared component-family primitives, or
 passing governed route-shell class names through generic primitives instead of
-adding a named shared wrapper, or recreating/importing
-`website/src/components/site.tsx` instead of importing from `shared/site`,
+adding a named shared wrapper, or recreating/importing the
+retired `website/src/components/site.tsx` instead of importing from `shared/site`,
 `shared/ui/primitives`, or a feature-owned adapter.

@@ -3619,7 +3619,7 @@ function renderDartCallableRequestClasses({schemaSpecs, schemaMap, commonSchema}
   const text = `${dartGeneratedHeader()}
 // Typed callable request DTOs emitted from contracts/callables/ and
 // contracts/patches/. The toJson() output of each class is validated against
-// the corresponding JSON Schema by test/core/callable_dto_contracts_test.dart.
+// the corresponding JSON Schema by test/architecture/callable_dto_contracts_test.dart.
 // Patch helper classes are emitted for schemas with x-callable-shape: patch.
 // This file is a stable barrel; individual generated classes live under
 // packages/platform/lib/schema_contracts/generated/callables/. DTOs that carry a context's
@@ -4226,9 +4226,7 @@ function profileDecisionPathParts(schemaOrPath) {
   }
   return {
     pathTemplate,
-    triggerPath: pathTemplate
-      .replace("{userId}", "{swiperId}")
-      .replace("{targetId}", "{targetId}"),
+    triggerPath: pathTemplate.replace("{userId}", "{swiperId}"),
     collectionPath: parts[0],
     outgoingSubcollectionPath: parts[2],
   };

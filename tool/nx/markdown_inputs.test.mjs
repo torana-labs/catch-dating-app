@@ -75,7 +75,6 @@ export const markdownMentions = {
   "tool/nx/lanes.mjs": "lane rules that classify Markdown paths (queue capture inputs, native build inputs)",
   "tool/nx/shadow_plan.mjs": "selection logic that classifies Markdown paths",
   "tool/nx/workflow_callers.mjs": "lists the pull request template as CI configuration no workflow runs",
-  "tool/scaffold.mjs": "names the READMEs the generator writes",
 };
 
 const scanRoots = ["tool", "website/scripts", "admin/scripts", "functions/src", "functions/scripts", "test",

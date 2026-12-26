@@ -79,7 +79,7 @@ disabled for deterministic review.
 ## Geometry System Atlas
 
 The `[Geometry system]` folder is the durable cross-family comparison surface.
-It is implemented in `lib/geometry/component_geometry_use_cases.dart` and
+It is implemented in `lib/geometry/specimens/` and
 renders production fields, sections, buttons, top bars, bottom navigation,
 menus, sheets, and dialogs side by side.
 

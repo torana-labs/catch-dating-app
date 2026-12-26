@@ -14,7 +14,7 @@ Own the organizer as an operating entity: profile and media, publication readine
 Current implementation roots:
 
 - `apps/host/lib/organizer`
-- `apps/host/lib/presentation/payments`
+- `apps/host/lib/organizer/payments`
 - `apps/host/lib/insights`
 
 ## This feature owns
@@ -115,21 +115,21 @@ Typed handoffs:
 
 ## Focused tests
 
-- `apps/host/test/hosts/host_organizer_defaults_saver_test.dart`
-- `apps/host/test/hosts/host_organizer_identity_switcher_test.dart`
-- `apps/host/test/hosts/host_team_management_controller_test.dart`
-- `apps/host/test/hosts/organizer/team_screen_test.dart`
-- `test/payments/host_payment_account_test.dart`
-- `apps/host/test/hosts/insights/host_insights_body_test.dart`
-- `apps/host/test/hosts/insights/host_event_report_body_test.dart`
-- `apps/host/test/hosts/insights/host_insights_controller_test.dart`
-- `apps/host/test/hosts/organizer/organizer_screen_test.dart`
-- `apps/host/test/hosts/organizer/page_edit_test.dart`
-- `apps/host/test/hosts/organizer/settings_screen_test.dart`
-- `apps/host/test/hosts/organizer/team_settings_memberships_test.dart`
-- `apps/host/test/hosts/organizer/payments_body_test.dart`
-- `apps/host/test/hosts/events/event_defaults_details_test.dart`
-- `apps/host/test/hosts/events/event_defaults_retry_test.dart`
+- `apps/host/test/organizer/edit/host_organizer_defaults_saver_test.dart`
+- `apps/host/test/organizer/selection/host_organizer_identity_switcher_test.dart`
+- `apps/host/test/organizer/team/host_team_management_controller_test.dart`
+- `apps/host/test/organizer/team_screen_test.dart`
+- `packages/catch_payments/test/domain/host_payment_account_test.dart`
+- `apps/host/test/insights/host_insights_body_test.dart`
+- `apps/host/test/insights/host_event_report_body_test.dart`
+- `apps/host/test/insights/host_insights_controller_test.dart`
+- `apps/host/test/organizer/organizer_screen_test.dart`
+- `apps/host/test/organizer/page_edit_test.dart`
+- `apps/host/test/organizer/settings_screen_test.dart`
+- `apps/host/test/organizer/team_settings_memberships_test.dart`
+- `apps/host/test/organizer/payments_body_test.dart`
+- `apps/host/test/events/event_defaults_details_test.dart`
+- `apps/host/test/events/event_defaults_retry_test.dart`
 - `apps/host/test/organizer/agents_screen_test.dart`
 
 ## Maintenance

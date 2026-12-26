@@ -39,7 +39,7 @@
     "primary": "programWorkspaceActions",
     "files": [
       {
-        "file": "apps/host/lib/programs/programs/presentation/program_workspace_controller.dart",
+        "file": "apps/host/lib/programs/program_workspace_controller.dart",
         "symbol": "ProgramWorkspaceController"
       },
       {
@@ -53,7 +53,7 @@
     ],
     "mutationOwners": [
       {
-        "file": "apps/host/lib/programs/programs/presentation/program_workspace_controller.dart",
+        "file": "apps/host/lib/programs/program_workspace_controller.dart",
         "symbol": "ProgramWorkspaceController"
       },
       {

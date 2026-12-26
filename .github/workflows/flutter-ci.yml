@@ -335,8 +335,8 @@ jobs:
             exit 1
           fi
 
-          # Each group runs from its package directory (the root, or
-          # apps/<app>), where its pubspec, dart_test.yaml and relative paths
+          # Each group runs from its package directory (the root, apps/<app>
+          # or packages/<package>), where its pubspec, dart_test.yaml and relative paths
           # apply. A failed group doesn't skip the next; any failure fails the step.
           mapfile -t packages < <(jq -r --argjson index "$SHARD_INDEX" '.shards[$index].groups[].package' "$plan")
           status=0
@@ -358,7 +358,7 @@ jobs:
           done
 
           # Flutter writes each group's paths relative to its package; the shard's
-          # LCOV uses repository paths, so an app's lib/ stays apart from the root's.
+          # LCOV uses repository paths, so each package's lib/ stays apart.
           node tool/test/flutter_coverage_report.mjs "${coverage[@]}" --output coverage/lcov.info
           exit "$status"
 
@@ -493,8 +493,8 @@ jobs:
           retention-days: 14
 
   app-package-tests:
-    # Also builds Widgetbook. The Consumer and Host package tests run in the
-    # test shards, which the selector plans from both app packages.
+    # Also builds Widgetbook. Every other package's and app's tests run in the
+    # test shards, which the selector plans.
     name: Kernel, Catch UI & Widgetbook package tests
     runs-on: ubuntu-latest
     # The package suites' 15 minutes plus Widgetbook's 20.

@@ -15,7 +15,8 @@ import {programMomentSends} from "../domain/programmes/momentSends";
 
 const NOW = 1_700_000_000_000;
 const fixture = JSON.parse(readFileSync(resolve(__dirname,
-  "../../../test/chats/fixtures/moment_push_payloads.json"), "utf8")) as
+  // eslint-disable-next-line max-len
+  "../../../packages/catch_pages/test/frame/routing/shell/fixtures/moment_push_payloads.json"), "utf8")) as
   Record<string, Record<string, string>>;
 
 // The shared program fake intentionally models flat collections. Add only

@@ -366,7 +366,7 @@
         "CrossPathsExploreCard/Cross Paths person card"
       ],
       "tests": [
-        "test/cross_paths/cross_paths_contract_test.dart",
+        "packages/catch_connections/test/domain/cross_paths_contract_test.dart",
         "apps/consumer/test/cross_paths/cross_paths_explore_card_test.dart",
         "apps/consumer/test/explore/explore_cross_paths_feed_test.dart",
         "apps/consumer/test/explore/explore_screen_test.dart"
@@ -457,7 +457,7 @@
         "ExploreScreen/Screen states"
       ],
       "tests": [
-        "test/organizers/organizers_repository_test.dart",
+        "packages/catch_organizers/test/data/organizers_repository_test.dart",
         "apps/consumer/test/explore/explore_view_model_test.dart"
       ],
       "nextAction": "Unclaimed organizer projection is captured; keep host-card parity null-tolerant before tightening organizer profile visuals."

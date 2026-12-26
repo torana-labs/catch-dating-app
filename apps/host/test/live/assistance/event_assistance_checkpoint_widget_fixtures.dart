@@ -19,7 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 Map<String, Object?> checkpointUiSample(String name) =>
     ((jsonDecode(
                   repoFile(
-                    'test/event_success/fixtures/checkpoint_reviews.json',
+                    'packages/catch_test_support/lib/event_success/fixtures/checkpoint_reviews.json',
                   ).readAsStringSync(),
                 )
                 as Map)[name]

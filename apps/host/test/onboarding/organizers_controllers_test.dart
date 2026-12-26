@@ -27,7 +27,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 
-part '../../../../test/organizers/organizers_controller_media_reliability_tests.dart';
+part 'organizers_controller_media_reliability_tests.dart';
 
 OrganizerFollow _membership({
   String organizerId = 'club-1',

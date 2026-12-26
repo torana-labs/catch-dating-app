@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_function_sheet.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_workspace_controller.dart';
+import 'package:catch_host_app/programs/program_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';

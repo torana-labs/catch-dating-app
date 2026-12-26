@@ -15,7 +15,7 @@ function snapshot(pubspecs) {
 
 const repositoryPubspecs = {
   "packages/catch_ui/pubspec.yaml": "name: catch_ui\nresolution: workspace\n",
-  "packages/catch_ui/test/foundations_test.dart": "",
+  "packages/catch_ui/test/foundations/foundations_test.dart": "",
   "packages/catch_test_support/pubspec.yaml": "name: catch_test_support\nresolution: workspace\n",
   "packages/catch_tokens/pubspec.yaml": "name: catch_tokens\nresolution: workspace\n",
   "packages/kernel/pubspec.yaml": "name: catch_kernel\nresolution: workspace\n",

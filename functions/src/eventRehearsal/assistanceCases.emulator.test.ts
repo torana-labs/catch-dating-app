@@ -283,7 +283,8 @@ test("native practice help fixture names and managers come from source",
     h.setActor({...h.actor(), displayName: row.displayName!});
     await h.resolve((await h.view()).cases[0], "resolved");
     await sample("resolved");
-    const path = "../test/event_rehearsal/fixtures/help_queue.json";
+    // eslint-disable-next-line max-len
+    const path = "../packages/catch_test_support/lib/event_rehearsal/fixtures/help_queue.json";
     if (process.env.UPDATE_HELP_QUEUE_FIXTURE === "1") {
       writeFileSync(path, JSON.stringify(samples, null, 2) + "\n");
     }

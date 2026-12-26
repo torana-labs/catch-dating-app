@@ -328,6 +328,7 @@
                 "command": "true",
                 "cache": false,
                 "inputs": [
+                  "{workspaceRoot}/packages/catch_test_support/lib/**/*",
                   "{workspaceRoot}/tool/**/*",
                   "{workspaceRoot}/design/**/*",
                   "toolImpactPaths",
@@ -536,6 +537,7 @@
                 "inputs": [
                   "{workspaceRoot}/lib/**/*",
                   "{workspaceRoot}/test/**/*",
+                  "{workspaceRoot}/packages/*/test/**/*",
                   "{workspaceRoot}/integration_test/**/*",
                   "{workspaceRoot}/apps/**/*",
                   "{workspaceRoot}/assets/**/*",

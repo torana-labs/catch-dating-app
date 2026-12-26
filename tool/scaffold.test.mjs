@@ -23,36 +23,11 @@ function assertOk(result, label) {
   assert.equal(result.status, 0, `${label} failed:\n${result.stdout}\n${result.stderr}`);
 }
 
-// The distinct findings in `flutter analyze` text output, as
-// "severity|file:line:column|code", sorted. Repeated lines count once.
-function distinctAnalyzerFindings(report) {
-  const findings = new Set();
-  for (const line of report.split("\n")) {
-    const match = /^\s*(error|warning|info) • .+ • (\S+:\d+:\d+) • (\w+)\s*$/u.exec(line);
-    if (match) findings.add(`${match[1]}|${match[2]}|${match[3]}`);
-  }
-  return [...findings].sort();
-}
-
 const listedFiles = (stdout) => stdout.split("\n")
   .filter((line) => /^ {2}\S/u.test(line))
   .map((line) => line.trim());
 
 const dryRuns = [
-  {
-    args: ["context", "--name", "zebras"],
-    files: [
-      "packages/contexts/zebras/pubspec.yaml",
-      "packages/contexts/zebras/analysis_options.yaml",
-      "packages/contexts/zebras/lib/zebras.dart",
-      "packages/contexts/zebras/lib/src/domain/README.md",
-      "packages/contexts/zebras/lib/src/data/zebras_repository.dart",
-      "packages/contexts/zebras/lib/src/actions/README.md",
-      "packages/contexts/zebras/lib/src/parts/README.md",
-      "packages/contexts/zebras/test/fakes/fake_zebras_repository.dart",
-      "packages/contexts/zebras/test/zebras_test.dart",
-    ],
-  },
   {
     args: ["screen", "--app", "host", "--name", "today_probe"],
     files: [
@@ -94,7 +69,7 @@ const dryRuns = [
       "packages/catch_pages/lib/page_probe/page_probe_view_model.dart",
       "packages/catch_pages/lib/page_probe/page_probe_view_model.g.dart",
       "packages/catch_pages/lib/page_probe/widgets/.gitkeep",
-      "test/pages/page_probe/page_probe_body_test.dart",
+      "packages/catch_pages/test/page_probe/page_probe_body_test.dart",
     ],
   },
   {
@@ -102,7 +77,7 @@ const dryRuns = [
     files: [
       "packages/catch_ui/lib/src/components/catch_venue_probe_row.dart",
       "widgetbook/lib/primitives/contracts/venue_probe_row.dart",
-      "test/core/catch_venue_probe_row_test.dart",
+      "packages/catch_ui/test/components/catch_venue_probe_row_test.dart",
       "packages/catch_ui/lib/src/generated/catch_ui_exports.dart: would rewrite the export list (not committed)",
     ],
   },
@@ -150,14 +125,6 @@ describe("dry runs", () => {
     const consumer = scaffoldIn(repoRoot, "screen", "--page", "page_probe", "--dry-run").stdout;
     assert.match(consumer, /derived from the router:\n {2}pageProbeScreen$/mu);
   });
-
-  test("a context prints its workspace line and the context map duty", () => {
-    const {stdout} = scaffoldIn(repoRoot, "context", "--name", "zebras", "--dry-run");
-    assert.match(stdout, /^ {2}- packages\/contexts\/zebras$/mu);
-    assert.match(stdout, /tool\/architecture\/context_map\.json must list zebras/u);
-    const listed = scaffoldIn(repoRoot, "context", "--name", "events", "--dry-run").stdout;
-    assert.match(listed, /tool\/architecture\/context_map\.json lists events/u);
-  });
 });
 
 describe("arguments and names", () => {
@@ -171,8 +138,7 @@ describe("arguments and names", () => {
     [["component", "--name", "venue_row", "--tier", "T2"], 64, /must be PascalCase/u],
     [["component", "--name", "VenueRow"], 64, /--tier requires a value/u],
     [["web-component", "--name", "CatchVenuePanel"], 1, /Panel is spelled Section or Surface here/u],
-    [["context", "--name", "platform"], 1, /pub name 'platform' is already taken/u],
-    [["context", "--name", "NotSnake"], 64, /must be lower_snake_case/u],
+    [["screen", "--app", "host", "--name", "NotSnake"], 64, /must be lower_snake_case/u],
     [["screen", "--name", "today"], 64, /--app requires a value/u],
     [["screen", "--app", "admin", "--name", "today"], 64, /--app must be host or consumer/u],
     [["screen", "--page", "today", "--app", "host"], 64, /--page takes the place of/u],
@@ -238,23 +204,6 @@ describe("templates", () => {
 const toolchainMissing = !process.env.CI &&
   (run("flutter", ["--version"]).status !== 0 || !fs.existsSync(fromRepo("node_modules/.bin/tsc")));
 
-test("analyzer findings count each distinct diagnostic once", () => {
-  // The text of the 18 Nov queue failure: one seeded error reported twice.
-  const repeated = "Analyzing zebras...\n\n" +
-    "  error • Undefined name 'notARealSymbol'. Try correcting the name to one that is defined, or defining the name • lib/src/parts/analysis_probe.dart:1:30 • undefined_identifier\n" +
-    "  error • Undefined name 'notARealSymbol'. Try correcting the name to one that is defined, or defining the name • lib/src/parts/analysis_probe.dart:1:30 • undefined_identifier\n\n" +
-    "2 issues found. (ran in 28.5s)\n";
-  assert.deepEqual(distinctAnalyzerFindings(repeated),
-    ["error|lib/src/parts/analysis_probe.dart:1:30|undefined_identifier"]);
-  // A second, different finding must still show up, so a dirty generated file fails.
-  const dirty = `${repeated}  info • Unused import • lib/src/zebras.dart:3:8 • unused_import\n`;
-  assert.deepEqual(distinctAnalyzerFindings(dirty), [
-    "error|lib/src/parts/analysis_probe.dart:1:30|undefined_identifier",
-    "info|lib/src/zebras.dart:3:8|unused_import",
-  ]);
-  assert.deepEqual(distinctAnalyzerFindings("No issues found!\n"), []);
-});
-
 describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "flutter or node_modules is missing"}, () => {
   // A stable path, so the analyzer's per-path plugin build is reused between runs.
   const tree = path.join(fs.realpathSync(os.tmpdir()), `catch-scaffold-test-${createHash("sha1").update(repoRoot).digest("hex").slice(0, 8)}`);
@@ -264,7 +213,6 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
   const outputs = new Map();
 
   const commands = [
-    ["context", "--name", "zebras"],
     ["screen", "--app", "host", "--name", "today_probe"],
     // Long enough that the formatter must move line breaks in every file.
     ["screen", "--app", "host", "--name", "event_setup_review_probe", "--destination", "discover_probe"],
@@ -278,9 +226,6 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
   ];
 
   function applyPrintedLines() {
-    const root = fs.readFileSync(inTree("pubspec.yaml"), "utf8");
-    const workspaceLine = /under workspace:\n( {2}- \S+)/u.exec(outputs.get("context --name zebras"))[1];
-    fs.writeFileSync(inTree("pubspec.yaml"), root.replace("workspace:\n", `workspace:\n${workspaceLine}\n`));
     for (const app of ["host", "consumer"]) {
       const printed = [...outputs.values()].map((stdout) =>
         new RegExp(`apps/${app}/pubspec\\.yaml, under dependencies:\\n((?:.*\\n)*?)then flutter pub get`, "u").exec(stdout)?.[1]).find(Boolean);
@@ -347,23 +292,9 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
     assertOk(run(process.execPath, ["tool/design/generate_catch_ui_barrel.mjs", "--check"], tree), "barrel --check");
   });
 
-  test("the context package and catch_ui pass their own analysis gates", () => {
-    // Steps tool/ci/check_flutter_workspace_analysis.mjs runs. The root run below
+  test("catch_ui passes its own analysis gate", () => {
+    // A step tool/ci/check_flutter_workspace_analysis.mjs runs. The root run below
     // covers the app packages, whose options files the scaffold does not write.
-    // A seeded error must be the only finding: that proves the directory-wide
-    // analyzer visited this package and found the generated files clean.
-    const seeded = inTree("packages/contexts/zebras/lib/src/parts/analysis_probe.dart");
-    fs.writeFileSync(seeded, "final Object analysisProbe = notARealSymbol;\n");
-    const context = run("flutter", ["analyze", "--fatal-infos", "--no-pub"], inTree("packages/contexts/zebras"));
-    fs.rmSync(seeded);
-    assert.notEqual(context.status, 0);
-    const report = context.stdout + context.stderr;
-    // Analyzer 13 can report one diagnostic once per analysis context (the
-    // package and its pub workspace), so its "N issues found" total counts
-    // repeats. Compare distinct findings instead: the seeded one must be the
-    // only one.
-    assert.deepEqual(distinctAnalyzerFindings(report),
-      ["error|lib/src/parts/analysis_probe.dart:1:30|undefined_identifier"], report);
     assertOk(run("dart", ["analyze", "lib/catch_ui.dart", "lib/src/components/catch_venue_probe_row.dart",
       "lib/src/components/catch_probe_badge.dart", "--fatal-infos"], inTree("packages/catch_ui")), "catch_ui");
   });
@@ -378,7 +309,6 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
       "apps/host/lib/today_probe/widgets/probe_body.dart",
       "apps/consumer/lib/wallet_probe/widgets/probe_body.dart",
       "apps/host/lib/people/audience_probe/widgets/probe_body.dart",
-      "packages/contexts/zebras/lib/src/parts/probe_body.dart",
       "packages/catch_pages/lib/page_probe/widgets/probe_body.dart",
     ];
     for (const file of probes) fs.writeFileSync(inTree(file), probe);
@@ -395,8 +325,7 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
         `the plugins did not reach ${file}`);
     }
     // The shared pages keep the zero-drawing rules they had under lib/ (#3094).
-    for (const file of probes.filter((candidate) => !candidate.startsWith("packages/") ||
-      candidate.startsWith("packages/catch_pages/"))) {
+    for (const file of probes) {
       assert.ok(findings.some((finding) => finding.file === file && finding.code === "CATCH_NO_RAW_SURFACE_SHELL"),
         `the zero-drawing rules did not reach ${file}`);
     }
@@ -414,10 +343,10 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
   });
 
   test("generated tests pass", () => {
-    assertOk(run("flutter", ["test", "--no-pub"], inTree("packages/contexts/zebras")), "context test");
     assertOk(run("flutter", ["test", "--no-pub", "test/today_probe"], inTree("apps/host")), "host body test");
-    assertOk(run("flutter", ["test", "--no-pub", "test/pages/page_probe", "test/core/catch_venue_probe_row_test.dart",
-      "test/core/catch_probe_badge_test.dart"], tree), "root tests");
+    assertOk(run("flutter", ["test", "--no-pub", "test/page_probe"], inTree("packages/catch_pages")), "page test");
+    assertOk(run("flutter", ["test", "--no-pub", "test/components/catch_venue_probe_row_test.dart",
+      "test/components/catch_probe_badge_test.dart"], inTree("packages/catch_ui")), "component tests");
   });
 
   test("build_runner writes the same provider, whatever the name's length", () => {

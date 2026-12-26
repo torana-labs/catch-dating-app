@@ -46,8 +46,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/hosts/people/people_captures.dart';
-import '../../support/hosts/people/people_fixtures.dart';
+import '../../support/people/people_captures.dart';
+import '../../support/people/people_fixtures.dart';
 
 final _organizerId = HostOperationsFixtures.primaryOrganizer.id;
 const _uid = 'capture-manager';

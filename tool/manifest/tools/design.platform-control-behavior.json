@@ -1,7 +1,7 @@
 {
   "id": "design:platform-control-behavior",
   "category": "design",
-  "path": "test/core/widgets/platform_control_targets_test.dart",
+  "path": "packages/platform/test/catch_ui/components/platform_control_targets_test.dart",
   "impactPaths": [
     "design/tokens/**",
     "packages/platform/lib/theme/**",
@@ -10,11 +10,11 @@
     "packages/catch_*/lib/parts/**",
     "packages/platform/lib/media/**",
     "packages/catch_pages/lib/startup/**",
-    "test/core/widgets/platform_control_targets_test.dart",
-    "test/core/platform_typography_test.dart",
-    "test/core/widgets/catch_tab_bar_test.dart"
+    "packages/platform/test/catch_ui/components/platform_control_targets_test.dart",
+    "packages/platform/test/catch_ui/foundations/platform_typography_test.dart",
+    "packages/platform/test/catch_ui/components/catch_tab_bar_test.dart"
   ],
-  "command": "flutter test --concurrency=1 test/core/widgets/platform_control_targets_test.dart test/core/platform_typography_test.dart test/core/widgets/catch_tab_bar_test.dart packages/catch_ui/test/foundations_test.dart",
+  "command": "node tool/test/run_flutter_tests.mjs --concurrency=1 packages/platform/test/catch_ui/components/platform_control_targets_test.dart packages/platform/test/catch_ui/foundations/platform_typography_test.dart packages/platform/test/catch_ui/components/catch_tab_bar_test.dart packages/catch_ui/test/foundations/foundations_test.dart",
   "surface": "local-writes-scratch",
   "status": "active",
   "description": "Measures platform targets, disjoint edge taps, keyboard and disabled semantics, text reflow, scaled ancestors and pinned floating-navigation typography using production widgets.",
@@ -27,7 +27,7 @@
     ]
   },
   "checks": [
-    "flutter test --concurrency=1 test/core/widgets/platform_control_targets_test.dart test/core/platform_typography_test.dart test/core/widgets/catch_tab_bar_test.dart packages/catch_ui/test/foundations_test.dart"
+    "node tool/test/run_flutter_tests.mjs --concurrency=1 packages/platform/test/catch_ui/components/platform_control_targets_test.dart packages/platform/test/catch_ui/foundations/platform_typography_test.dart packages/platform/test/catch_ui/components/catch_tab_bar_test.dart packages/catch_ui/test/foundations/foundations_test.dart"
   ],
   "role": "gate",
   "alsoEnforces": [

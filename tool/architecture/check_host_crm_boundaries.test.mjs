@@ -155,22 +155,22 @@ test("flags an Audience view or saved-audience route that drifts", () => {
 
 test("new-message presentation consumes the resolved conversation outcome", () => {
   assert.deepEqual(scanPresentationFile({
-    relativePath: "lib/hosts/people/compose_screen.dart",
+    relativePath: "apps/host/lib/people/compose_screen.dart",
     source: "plan.singleRecipient.outcome == HostCommunicationOutcome.inCatch",
   }), []);
 });
 
 test("flags saved-audience mutation outside Customers", () => {
   const findings = scanPresentationFile({
-    relativePath: "lib/hosts/people/sends/broadcast.dart",
-    source: "await controller.saveAudience(definition);",
+    relativePath: "apps/host/lib/people/sends/broadcast.dart",
+    source: "await repository.upsertSavedAudience(definition);",
   });
   assert.match(findings[0].reason, /belong to Customers/u);
 });
 
 test("flags host-visible communication route pickers", () => {
   const findings = scanPresentationFile({
-    relativePath: "lib/hosts/people/sends/channel_picker.dart",
+    relativePath: "apps/host/lib/people/sends/channel_picker.dart",
     source: "CatchField<HostCommunicationRouteId>.select(items: routes)",
   });
   assert.ok(findings.some((item) => /server-resolved/u.test(item.reason)));
@@ -179,7 +179,7 @@ test("flags host-visible communication route pickers", () => {
 
 test("flags manual-send queues outside Sends", () => {
   const findings = scanPresentationFile({
-    relativePath: "lib/hosts/people/messages_body.dart",
+    relativePath: "apps/host/lib/people/messages_body.dart",
     source: "HostManualSendSheet(task: task)",
   });
   assert.match(findings[0].reason, /Sends workspace/u);

@@ -116,7 +116,8 @@ test("an event change re-evaluates its group views and every roster view",
 test("view ids are pinned: the phone derives the same ones", () => {
   const context = {mode: "live" as const, organizerId: "org-1",
     eventId: "event-1"};
-  // test/contexts/live/event_assistance_view_identity_test.dart pins these.
+  // packages/catch_live/test/data/event_assistance_view_identity_test.dart pins
+  // these.
   assert.equal(progressIdentity(context, "event:whole"), "progress:" +
     "763536da95cdb87bce6bad6f19ac4b406a48212521bb493f673300ca87bde7a5");
   assert.equal(progressIdentity(context, "easy"), "progress:" +

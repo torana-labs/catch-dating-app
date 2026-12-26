@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_operations_controller.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_operations_notice.dart';
+import 'package:catch_host_app/programs/program_operations_controller.dart';
+import 'package:catch_host_app/programs/program_operations_notice.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/device/external_share.dart';
