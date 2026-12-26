@@ -7108,6 +7108,9 @@ list. Both lanes are off until `PAYMENT_REQUEST_EMAIL_ENABLED` or
 `PAYMENT_REQUEST_WHATSAPP_ENABLED` is on; WhatsApp also needs Meta's approval
 of the `event_payment_request` template.
 
+With `previewOnly`, it sends nothing and returns the message as the guest would
+read it and what each lane can do now, so the Host app shows both before asking.
+
 ## Event Policy Applicability
 
 `contracts/shared/event_common.schema.json` owns the versioned event-policy
