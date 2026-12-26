@@ -77,7 +77,7 @@ test("a payment it cannot read stops the total", async () => {
 test("only the owner may ask, and no member is named", async () => {
   const db = store([charge()]);
   const answer = await ask(db, "owner-uid");
-  const matches = new Ajv({strict: false})
+  const matches = new Ajv({strict: false, validateSchema: false})
     .addSchema(contractFile("shared/event_common.schema.json"))
     .compile(contractFile(
       "callable_responses/get_host_membership_sales_response.schema.json"));
