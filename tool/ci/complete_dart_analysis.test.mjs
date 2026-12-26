@@ -52,6 +52,12 @@ test("a file its options exclude, which the plugins skip, is not waited for", ()
   assert.equal(ledger.complete(), true);
 });
 
+test("analyzed files leave out whatever the plugins have not reached", () => {
+  const ledger = new AnalysisLedger();
+  for (const file of ["/repo/lib/a.dart", "/repo/lib/a.dart", "/repo/lib/b.dart", "/repo/pubspec.yaml"]) ledger.accept(errors(file));
+  assert.deepEqual(ledger.analyzedFiles("/repo"), ["lib/a.dart"]);
+});
+
 test("the latest notification for a file holds its diagnostics", () => {
   const ledger = new AnalysisLedger();
   ledger.accept(errors("/repo/lib/a.dart", [finding("/repo/lib/a.dart", "INFO", "prefer_const_constructors")]));
@@ -80,7 +86,9 @@ test("exit codes and formats follow dart analyze", () => {
 
 test("arguments follow dart analyze, and unknown ones are refused", () => {
   assert.deepEqual(parseArguments(["lib", "test", "--fatal-infos"]),
-    {targets: ["lib", "test"], fatalInfos: true, fatalWarnings: true, format: "default", timeoutSeconds: 900});
+    {targets: ["lib", "test"], fatalInfos: true, fatalWarnings: true, format: "default", timeoutSeconds: 900, filesOut: null});
+  assert.equal(parseArguments(["--files-out", "/tmp/files.json"]).filesOut, "/tmp/files.json");
+  assert.throws(() => parseArguments(["--files-out"]), /Unknown or incomplete/u);
   assert.deepEqual(parseArguments(["--format", "machine"]).targets, ["."]);
   assert.throws(() => parseArguments(["--fatal"]), /Unknown/u);
   assert.throws(() => parseArguments(["--format", "json"]), /Unsupported/u);
