@@ -3666,7 +3666,7 @@ rather than embedded in event-type logic.
 | `eventVenueSessions/{sessionId}` | Short-lived server-owned Host venue authority. Direct client reads/writes are denied; TTL uses `expiresAt`. |
 | `eventVenueSessionRedemptions/{sha256(eventId_sessionId_uid)}` | Server-only single-use receipt. One live session may admit multiple attendees, but the same authenticated attendee cannot replay it. TTL uses `expiresAt`. |
 | `eventSuccessAssignments/{eventId_moduleId_uid}` | Server-owned assignment docs for micro-pods/guided rotations. |
-| `eventSuccessAssignmentDrafts/{eventId_moduleId_uid}` | Server-owned, Host-readable next-round rotation drafts. Participants cannot read or write this collection. |
+| `eventSuccessAssignmentDrafts/{eventId_moduleId_uid}` | Server-owned, Host-readable drafts: the next round of pairs, or a whole set of tables, teams or pods. Participants cannot read or write this collection. |
 | `eventSuccessPresence/{eventId_uid}` | Server-owned heartbeat timestamps for checked-in Flutter and no-download runtime attendees. Current organizer managers get or list an event's heartbeats and derive presence on the phone; attendees cannot read them and every direct write is denied. |
 | `eventSuccessLateArrivals/{eventId_uid}` | Server-owned Host resolution for one checked-in late attendee. The attendee and event Host may get the deterministic document, and a current organizer manager may list an event's resolutions; every direct write is denied. |
 | `eventEntries/{entryId}`, `eventContests/{contestId}`, `eventContestMarks/{markId}` | Server-only entries, matches or stage turns, and judges' marks. No screen or callable writes them yet; the plan's `runSettings` decides which an event uses. |
