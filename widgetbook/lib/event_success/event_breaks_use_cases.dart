@@ -1,4 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_break_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_break_sheet.dart';
@@ -38,6 +39,11 @@ EventAttendee _guest(String id, String name) => EventAttendee(
   updatedAt: DateTime(2026, 11),
 );
 
+final _guests = [
+  _guest('guest-1', 'Tara Menon'),
+  _guest('guest-2', 'Rhea Kapoor'),
+];
+
 @widgetbook.UseCase(
   name: 'A guest on a break',
   type: EventAssistanceBreaksSection,
@@ -47,10 +53,7 @@ Widget eventAssistanceBreaksSectionUseCase(BuildContext context) => _preview(
   CatchPageBody.screen(
     child: EventAssistanceBreaksSection(
       event: _event,
-      attendees: AsyncData([
-        _guest('guest-1', 'Tara Menon'),
-        _guest('guest-2', 'Rhea Kapoor'),
-      ]),
+      attendees: AsyncData(_guests),
     ),
   ),
 );
@@ -86,6 +89,9 @@ Widget _sheet() => _preview(
 Widget _preview(Widget child) => ProviderScope(
   overrides: [
     uidProvider.overrideWith((ref) => Stream.value('host-1')),
+    watchEventAttendeesProvider(
+      _event.id,
+    ).overrideWith((ref) => Stream.value(_guests)),
     eventAssistanceParticipationRepositoryProvider.overrideWithValue(
       _BreaksRepository(),
     ),
