@@ -17,18 +17,26 @@ typedef HostContactSummaryRow = ({
 /// The team's newest notes on one contact and whether older ones exist.
 typedef HostContactNotes = ({List<HostCustomerNote> notes, bool truncated});
 
+/// The newest calls the team logged with one contact and whether older ones
+/// exist.
+typedef HostContactCalls = ({List<HostCustomerOutreach> calls, bool truncated});
+
 /// Manager listeners behind one person's page, each section its own
 /// bounded read: the contact's `hostContactSummaries` row (name, endpoints,
 /// tags, revision), its `hostContactDetailViews` document (traits, revenue
 /// and the newest event rows, kept by the server's triggers) and its newest
-/// `organizerContactNotes`. Rules let a current manager of the contact's
-/// organizer read all three.
+/// `organizerContactNotes` and `organizerContactOutreach`. Rules let a current
+/// manager of the contact's organizer read all four.
 class HostContactDetailReads {
   const HostContactDetailReads(this._db);
 
   static const summaries = 'hostContactSummaries';
   static const views = 'hostContactDetailViews';
   static const notes = 'organizerContactNotes';
+  static const outreach = 'organizerContactOutreach';
+
+  /// The calls a person's page shows.
+  static const shownCalls = 10;
 
   final FirebaseFirestore _db;
 
@@ -139,6 +147,49 @@ class HostContactDetailReads {
           resource: notes,
         ),
       );
+
+  /// The newest calls logged with the contact, by when they happened.
+  // firestore-index: organizerContactOutreach (organizerId:ASCENDING, contactId:ASCENDING, occurredAt:DESCENDING, __name__:DESCENDING)
+  Stream<HostContactCalls> watchCalls(String organizerId, String contactId) =>
+      withBackendErrorStream(
+        () => _db
+            .collection(outreach)
+            .where('organizerId', isEqualTo: organizerId)
+            .where('contactId', isEqualTo: contactId)
+            .orderBy('occurredAt', descending: true)
+            .orderBy(FieldPath.documentId, descending: true)
+            .limit(shownCalls + 1)
+            .snapshots()
+            .map(
+              (snapshot) => (
+                calls: snapshot.docs
+                    .take(shownCalls)
+                    .map(_call)
+                    .toList(growable: false),
+                truncated: snapshot.docs.length > shownCalls,
+              ),
+            ),
+        context: const BackendErrorContext(
+          service: BackendService.firestore,
+          action: 'watch organizer contact calls',
+          resource: outreach,
+        ),
+      );
+}
+
+HostCustomerOutreach _call(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
+  final data = doc.data();
+  int millis(String field) => switch (data[field]) {
+    final Timestamp value => value.millisecondsSinceEpoch,
+    _ => throw FormatException('Logged call has no $field.'),
+  };
+  return HostCustomerOutreach.fromMap({
+    ...data,
+    'outreachId': doc.id,
+    'occurredAtMillis': millis('occurredAt'),
+    'createdAtMillis': millis('createdAt'),
+    'updatedAtMillis': millis('updatedAt'),
+  });
 }
 
 /// One note document as the detail callable returned it; a blank note is

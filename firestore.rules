@@ -1947,10 +1947,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Manager-asserted outreach attempts are append-only facts written and
-    // read only through manager-authorized callables.
+    // Manager-asserted outreach attempts are append-only facts written only
+    // through a manager-authorized callable. The Host person page reads the
+    // newest ones.
     match /organizerContactOutreach/{outreachId} {
-      allow read, write: if false;
+      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow write: if false;
     }
 
     match /organizerContactTagVocabularies/{organizerId} {

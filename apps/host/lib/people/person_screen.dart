@@ -4,6 +4,7 @@ import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
+import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
 import 'package:catch_host_app/people/person_actions.dart';
 import 'package:catch_host_app/people/person_body.dart';
@@ -54,6 +55,7 @@ class HostPersonScreen extends ConsumerWidget {
       mutations: [
         HostPeopleCommands.messageMutation,
         HostPeopleCommands.noteMutation,
+        HostAudienceController.prepareManualSendMutation,
         HostPeopleCommands.tagsMutation,
         HostDuplicateCommands.undoMutation,
         HostCustomersController.noteEditMutation,

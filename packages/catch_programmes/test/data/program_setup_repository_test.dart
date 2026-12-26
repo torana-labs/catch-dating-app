@@ -1,4 +1,5 @@
 import 'package:catch_programmes/data/program_setup_repository.dart';
+import 'package:catch_programmes/domain/program_guest_difference.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -115,6 +116,77 @@ void main() {
       },
     );
   });
+
+  test(
+    'settling a guest answers every detail and leaves the RSVP alone',
+    () async {
+      Map<String, Object?> option(
+        String id,
+        String value, {
+        bool current = false,
+      }) => {
+        'assertionId': id,
+        'value': value,
+        'source': current ? 'manualEntry' : 'manifestRow',
+        'observedAtMillis': 1000,
+        'current': current,
+      };
+      final functions = _Functions()
+        ..response = {
+          'programId': 'program',
+          'guests': [
+            {
+              'guestId': 'guest-1',
+              'displayName': 'Asha Example',
+              'revision': 4,
+              'fields': [
+                {
+                  'fieldKey': 'displayName',
+                  'options': [
+                    option('name-1', 'Asha Example', current: true),
+                    option('name-2', 'Asha E.'),
+                  ],
+                },
+                {
+                  'fieldKey': 'phoneE164',
+                  'options': [
+                    option('phone-1', '+919900000001', current: true),
+                    option('phone-2', '+919900000002'),
+                  ],
+                },
+              ],
+            },
+          ],
+          'truncated': false,
+        };
+      final repository = ProgramSetupRepository(functions);
+      final guest = (await repository.listGuestDifferences(
+        'program',
+      )).guests.single;
+      functions.response = {
+        'entityId': 'guest-1',
+        'revision': 5,
+        'alreadyApplied': false,
+      };
+      await repository.settleGuestDifference(
+        programId: 'program',
+        guest: guest,
+        choices: {
+          ProgramGuestField.displayName:
+              guest.fields[ProgramGuestField.displayName]!.last,
+          ProgramGuestField.phoneE164:
+              guest.fields[ProgramGuestField.phoneE164]!.first,
+        },
+      );
+      expect(functions.payload, {
+        'programId': 'program',
+        'guestId': 'guest-1',
+        'expectedRevision': 4,
+        'displayName': 'Asha E.',
+        'fieldChoices': {'displayName': 'name-2', 'phoneE164': 'phone-1'},
+      });
+    },
+  );
 
   group('program lifecycle', () {
     test('archiveProgram and unarchiveProgram fence on revision', () async {

@@ -1,5 +1,6 @@
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
+import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_audience/domain/crm/host_customer_revenue.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:flutter/foundation.dart';
@@ -9,7 +10,8 @@ import 'package:flutter/foundation.dart';
 enum HostPersonStatus { loading, ready, error }
 
 /// One person as the People pages show them: their facts, what they spent,
-/// their nights with the organizer, and the team's tags and latest note.
+/// their nights with the organizer, the team's tags and latest note, and the
+/// calls it logged.
 @immutable
 class HostPersonState {
   const HostPersonState({
@@ -17,6 +19,8 @@ class HostPersonState {
     this.detail,
     this.error,
     this.marketCurrency = defaultCurrencyCode,
+    this.calls = const <HostCustomerOutreach>[],
+    this.callsFailed = false,
   });
 
   const HostPersonState.loading() : this(status: HostPersonStatus.loading);
@@ -28,6 +32,12 @@ class HostPersonState {
   /// The currency of the organizer's market, which [spent] is read in. The
   /// market catalog's default stands in until the organizer is known.
   final String marketCurrency;
+
+  /// The newest calls the team logged with them, latest first.
+  final List<HostCustomerOutreach> calls;
+
+  /// The calls could not be read; the rest of the page stands.
+  final bool callsFailed;
 
   String get name => detail?.displayName ?? '';
 

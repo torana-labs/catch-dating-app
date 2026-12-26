@@ -3,6 +3,7 @@ import 'package:catch_bookings/domain/event_participation_roster.dart';
 import 'package:catch_events/data/event_callable_responses.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_update_review.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
@@ -82,8 +83,9 @@ HostComposeState hostComposeController(Ref ref, HostComposeRequest request) {
   );
 }
 
-/// The existing event broadcast command: one message to an event's booked
-/// guests, waitlist or both, idempotent by its request id.
+/// One message to an event's booked guests, waitlist or both, idempotent by
+/// its request id: reviewed first from the compose screen, or sent at once
+/// from a running crawl.
 @riverpod
 HostComposeCommands hostComposeCommands(Ref ref) =>
     HostComposeCommands(ref.watch(eventRepositoryProvider));
@@ -92,6 +94,9 @@ class HostComposeCommands {
   const HostComposeCommands(this._events);
 
   static final sendMutation = Mutation<SendEventBroadcastCallableResponse>();
+
+  static final reviewMutation = Mutation<EventUpdateReview>();
+  static final sendReviewedMutation = Mutation<EventUpdateReview>();
 
   final EventRepository _events;
 
@@ -105,13 +110,44 @@ class HostComposeCommands {
   }) => _events.sendEventBroadcast(
     requestId: requestId,
     eventId: eventId,
-    audience: switch (audience) {
-      HostComposeAudience.booked => EventBroadcastAudience.booked,
-      HostComposeAudience.waitlist => EventBroadcastAudience.prospective,
-      HostComposeAudience.everyone => EventBroadcastAudience.everyone,
-    },
+    audience: _broadcastAudience(audience),
     body: body,
   );
+
+  /// Who the message would reach and its exact words; sends nothing.
+  Future<EventUpdateReview> review({
+    required String requestId,
+    required String eventId,
+    required HostComposeAudience audience,
+    required String body,
+  }) => _events.previewEventUpdate(
+    requestId: requestId,
+    eventId: eventId,
+    audience: _broadcastAudience(audience),
+    body: body,
+  );
+
+  /// Sends what the host read in [review].
+  Future<EventUpdateReview> sendReviewed({
+    required String requestId,
+    required String eventId,
+    required HostComposeAudience audience,
+    required String body,
+    required EventUpdateReview review,
+  }) => _events.sendReviewedEventUpdate(
+    requestId: requestId,
+    eventId: eventId,
+    audience: _broadcastAudience(audience),
+    body: body,
+    previewHash: review.previewHash,
+  );
+
+  EventBroadcastAudience _broadcastAudience(HostComposeAudience audience) =>
+      switch (audience) {
+        HostComposeAudience.booked => EventBroadcastAudience.booked,
+        HostComposeAudience.waitlist => EventBroadcastAudience.prospective,
+        HostComposeAudience.everyone => EventBroadcastAudience.everyone,
+      };
 }
 
 /// The commands that start this screen's reads again.

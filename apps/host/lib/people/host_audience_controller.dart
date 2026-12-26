@@ -6,6 +6,7 @@ import 'package:catch_audience/domain/crm/host_campaign.dart';
 import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'host_audience_controller.g.dart';
@@ -26,6 +27,8 @@ class HostAudienceController {
     this._campaign,
     this._tags,
   );
+
+  static final prepareManualSendMutation = Mutation<HostManualSendTask>();
 
   final HostCommunicationRepository _communication;
   final HostWhatsappRepository _whatsapp;
@@ -111,7 +114,6 @@ class HostAudienceController {
     required String campaignId,
   }) => _campaign.getCampaignReport(organizerId, campaignId);
 
-  /// @feature hand-sent-tasks
   Future<HostManualSendTask> prepareManualSendTask({
     required String organizerId,
     required String contactId,

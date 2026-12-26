@@ -2603,6 +2603,20 @@
           "mode": "ASCENDING"
         },
         {
+          "fieldPath": "hiddenAt",
+          "mode": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "organizerContacts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "organizerId",
+          "mode": "ASCENDING"
+        },
+        {
           "fieldPath": "linkedUid",
           "mode": "ASCENDING"
         }
@@ -4016,6 +4030,24 @@
         },
         {
           "fieldPath": "__name__",
+          "mode": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "organizerBroadcastSummaries",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "organizerId",
+          "mode": "ASCENDING"
+        },
+        {
+          "fieldPath": "recipientContactIds",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "sentAt",
           "mode": "DESCENDING"
         }
       ]
@@ -5981,6 +6013,20 @@
         {
           "fieldPath": "dueAtMillis",
           "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "organizerMomentSends",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "recipientKey",
+          "mode": "ASCENDING"
+        },
+        {
+          "fieldPath": "dayKey",
+          "mode": "DESCENDING"
         }
       ]
     },

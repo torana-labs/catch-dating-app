@@ -3,15 +3,19 @@ import 'package:catch_audience/data/crm/host_crm_callable.dart';
 import 'package:catch_audience/data/crm/host_roster_insight_reads.dart';
 import 'package:catch_audience/data/read_models/host_contact_detail_reads.dart';
 import 'package:catch_audience/data/read_models/host_contact_summary_reads.dart';
+import 'package:catch_audience/domain/audience_tags.dart';
 import 'package:catch_audience/domain/crm/crm_response_fields.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
+import 'package:catch_audience/domain/crm/host_contact_message.dart';
 import 'package:catch_audience/domain/crm/host_crm_summary.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
+import 'package:catch_audience/domain/crm/host_removed_person.dart';
 import 'package:catch_kernel/read_model_family.dart';
+import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
@@ -21,7 +25,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 export 'package:catch_audience/data/read_models/host_contact_detail_reads.dart'
-    show HostContactNotes, HostContactSummaryRow;
+    show HostContactCalls, HostContactNotes, HostContactSummaryRow;
 export 'package:catch_audience/data/read_models/host_contact_summary_reads.dart'
     show HostContactDirectory;
 
@@ -116,6 +120,40 @@ class HostContactsRepository {
     String organizerId,
     String contactId,
   ) => _detail.watchNotes(organizerId, contactId);
+
+  /// The newest calls logged with one person, while listened to.
+  Stream<HostContactCalls> watchContactCalls(
+    String organizerId,
+    String contactId,
+  ) => _detail.watchCalls(organizerId, contactId);
+
+  /// The people removed from People. Their records hold evidence the app may
+  /// not read, so the server lists them.
+  Future<HostRemovedPeople> removedContacts(String organizerId) => callHostCrm(
+    _functions,
+    name: 'listRemovedOrganizerContacts',
+    payload: {'organizerId': organizerId},
+    action: 'list removed people',
+    parse: HostRemovedPeople.fromCallableData,
+  );
+
+  /// The group and automatic messages one person was sent. The person is a
+  /// contact, an app account, or both.
+  Future<HostContactMessages> contactMessages(
+    String organizerId, {
+    String? contactId,
+    String? linkedUid,
+  }) => callHostCrm(
+    _functions,
+    name: 'listOrganizerContactMessages',
+    payload: {
+      'organizerId': organizerId,
+      'contactId': ?contactId,
+      'linkedUid': ?linkedUid,
+    },
+    action: 'list group messages sent to a person',
+    parse: HostContactMessages.fromCallableData,
+  );
 
   Future<HostCreatedCustomer> createContact({
     required String organizerId,
@@ -449,3 +487,32 @@ Stream<HostContactNotes> hostContactNotes(
 ) => ref
     .watch(hostContactsRepositoryProvider)
     .watchContactNotes(organizerId, contactId);
+
+/// The newest calls logged with one person, as a listener.
+@riverpod
+Stream<HostContactCalls> hostContactCalls(
+  Ref ref,
+  String organizerId,
+  String contactId,
+) => ref
+    .watch(hostContactsRepositoryProvider)
+    .watchContactCalls(organizerId, contactId);
+
+/// The people removed from People, read when their list opens.
+@riverpod
+Future<HostRemovedPeople> hostRemovedPeople(Ref ref, String organizerId) {
+  ref.providesTags({AudienceTags.removedPeople(organizerId)});
+  return ref.watch(hostContactsRepositoryProvider).removedContacts(organizerId);
+}
+
+/// What one person was sent with others or automatically, read when their
+/// conversation opens.
+@riverpod
+Future<HostContactMessages> hostContactMessages(
+  Ref ref,
+  String organizerId, {
+  String? contactId,
+  String? linkedUid,
+}) => ref
+    .watch(hostContactsRepositoryProvider)
+    .contactMessages(organizerId, contactId: contactId, linkedUid: linkedUid);

@@ -182,50 +182,6 @@ class HostGroupMessageBubble extends StatelessWidget {
   }
 }
 
-/// A message this guest received that nobody typed into their conversation:
-/// one sent to a whole group, or one a rule sent. An outline, with a line
-/// above saying which.
-///
-/// Not drawn in a conversation yet: the app cannot read which of these a
-/// guest received.
-/// @feature group-messages-in-thread
-class HostReceivedMessageBubble extends StatelessWidget {
-  const HostReceivedMessageBubble.toGroup({
-    super.key,
-    required this.text,
-    required this.at,
-    required int this.guests,
-  }) : rule = null;
-
-  const HostReceivedMessageBubble.automatic({
-    super.key,
-    required this.text,
-    required this.at,
-    required String this.rule,
-  }) : guests = null;
-
-  final String text;
-  final DateTime at;
-
-  /// How many guests it went to.
-  final int? guests;
-
-  /// The rule that sent it.
-  final String? rule;
-
-  @override
-  Widget build(BuildContext context) => CatchChatBubble(
-    text: text,
-    variant: CatchChatBubbleVariant.mine,
-    outlined: true,
-    label: switch (rule) {
-      final rule? => context.l10n.hostMessagesAutomatic(rule: rule),
-      null => context.l10n.hostMessagesSentToAll(count: guests!),
-    },
-    time: AppTimeFormatters.time(at),
-  );
-}
-
 /// The thread's name alone: the event, the saved audience, or Followers.
 String hostGroupThreadTitle(AppLocalizations l10n, HostGroupThread thread) =>
     thread.audience == HostGroupAudience.followers
