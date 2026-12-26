@@ -1,0 +1,35 @@
+{
+  "eventId": "event-1",
+  "organizerId": "organizer-1",
+  "stage": "knockout",
+  "poolIndex": null,
+  "roundIndex": 0,
+  "order": 0,
+  "sides": [
+    {
+      "entryId": "entry-1",
+      "fromContestId": null
+    },
+    {
+      "entryId": null,
+      "fromContestId": "contest-2"
+    }
+  ],
+  "resourceUnitId": "court-2",
+  "startsAt": {
+    "_seconds": 1786620000,
+    "_nanoseconds": 0
+  },
+  "endsAt": null,
+  "status": "scheduled",
+  "result": null,
+  "revision": 0,
+  "createdAt": {
+    "_seconds": 1786620000,
+    "_nanoseconds": 0
+  },
+  "updatedAt": {
+    "_seconds": 1786620000,
+    "_nanoseconds": 0
+  }
+}

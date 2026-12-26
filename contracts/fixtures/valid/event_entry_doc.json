@@ -1,0 +1,18 @@
+{
+  "eventId": "event-1",
+  "organizerId": "organizer-1",
+  "kind": "team",
+  "name": "Juniper",
+  "captainUid": "guest-1",
+  "memberCount": 3,
+  "seed": null,
+  "status": "open",
+  "createdAt": {
+    "_seconds": 1786620000,
+    "_nanoseconds": 0
+  },
+  "updatedAt": {
+    "_seconds": 1786620000,
+    "_nanoseconds": 0
+  }
+}

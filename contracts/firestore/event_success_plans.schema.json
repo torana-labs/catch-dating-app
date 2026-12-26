@@ -87,6 +87,11 @@
       "$ref": "../shared/event_common.schema.json#/definitions/eventSuccessStructureConfig",
       "x-catch-ownership": "callable-owned"
     },
+    "runSettings": {
+      "$ref": "../shared/event_run_settings.schema.json#/definitions/runSettings",
+      "description": "Who enters, the grouping rules, how the event moves on and what is recorded. Missing on older plans: read them through eventRunSettingsFor.",
+      "x-catch-ownership": "callable-owned"
+    },
     "assignmentFeatureRules": {
       "type": "array",
       "maxItems": 8,

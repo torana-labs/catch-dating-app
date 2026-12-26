@@ -1,0 +1,17 @@
+{
+  "id": "eventContests",
+  "path": "eventContests/{contestId}",
+  "rulesMatch": "/eventContests/{contestId}",
+  "typescriptInterface": "EventContestDocument",
+  "rulesTestFile": "functions/test/rules/event_success.rules.test.cjs",
+  "owner": "event contest callables",
+  "writerContext": "live",
+  "read": "server only",
+  "write": "server only",
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "eventSuccessUnitOutcomes keeps every round in one document that each save replaces, so two courts finishing together would refuse one another. One record per match or stage turn lets several people save at once, and holds the schedule and who plays whom.",
+    "readers": [
+      "functions/src/safety/accountDeletionEventData.ts"
+    ]
+  }
+}

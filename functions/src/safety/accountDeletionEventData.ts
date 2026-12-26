@@ -13,7 +13,8 @@ const DELETED_GUEST_LABEL = "Deleted user";
  * 1). Its own records are deleted: meeting histories,
  * assignments and drafts, First Hello missions and host help requests on
  * either side, preferences, presence, deferred cues, late-arrival
- * resolutions, venue-session receipts and runtime claim and data requests.
+ * resolutions, venue-session receipts, runtime claim and data requests and
+ * the marks it gave as a scorer.
  * Other people's records lose the account: peers' meeting histories drop
  * it, peers' assignments and drafts drop every slot that pairs them with
  * it, and Host plans drop the constraints and overrides that name it.
@@ -38,7 +39,8 @@ export async function queueEventDataCleanup(params: {
   const [meetings, assignments, peerAssignments, drafts,
     peerDrafts, observedMissions, targetMissions, requestedWingman,
     targetWingman, preferences, presence, deferredCues, lateArrivals,
-    redemptions, claimRequests, dataRequests, bookings] = await Promise.all([
+    redemptions, claimRequests, dataRequests, bookings, entries, marks,
+    reported, confirmed] = await Promise.all([
     byField("organizerMeetingHistory", "uid"),
     byField("eventSuccessAssignments", "uid"),
     byField("eventSuccessAssignments", "peerUids", "array-contains"),
@@ -57,13 +59,17 @@ export async function queueEventDataCleanup(params: {
     byField("eventRuntimeClaimRequests", "uid"),
     byField("eventRuntimeDataRequests", "uid"),
     byField("eventBookings", "uid"),
+    byField("eventEntries", "captainUid"),
+    byField("eventContestMarks", "scorerUid"),
+    byField("eventContests", "result.reportedByUid"),
+    byField("eventContests", "result.confirmedByUid"),
   ]);
 
   const deleted = new Set<string>();
   for (const records of [meetings, assignments, drafts,
     observedMissions, targetMissions, requestedWingman, targetWingman,
     preferences, presence, deferredCues, lateArrivals, redemptions,
-    claimRequests, dataRequests]) {
+    claimRequests, dataRequests, marks]) {
     records.forEach((doc) => {
       if (deleted.has(doc.ref.path)) return;
       deleted.add(doc.ref.path);
@@ -85,6 +91,15 @@ export async function queueEventDataCleanup(params: {
         uid)},
     });
   });
+
+  entries.forEach((doc) => writer.update(doc.ref, {
+    captainUid: null,
+    ...(doc.data().kind === "person" ? {name: DELETED_GUEST_LABEL} : {}),
+  }));
+  reported.forEach((doc) =>
+    writer.update(doc.ref, {"result.reportedByUid": null}));
+  confirmed.forEach((doc) =>
+    writer.update(doc.ref, {"result.confirmedByUid": null}));
 
   const eventIds = new Set<string>();
   for (const doc of [...bookings.docs, ...assignments.docs, ...drafts.docs]) {

@@ -332,9 +332,30 @@
       "handling": "kept",
       "reason": "Names the host team member who authored, changed or ran an organiser's shared business record; kept as its authorship history. A deleted host's personal Host projections are removed by removeOrganizerHostIdentity."
     },
+    "eventContestMarks": {
+      "handling": "deleted",
+      "how": "queueEventDataCleanup deletes the marks the account gave as a scorer. The contest keeps its combined result.",
+      "handledBy": [
+        "functions/src/safety/accountDeletionEventData.ts"
+      ]
+    },
+    "eventContests": {
+      "handling": "anonymised",
+      "how": "queueEventDataCleanup clears the account from who reported and who confirmed a result. Sides name entries, never a guest.",
+      "handledBy": [
+        "functions/src/safety/accountDeletionEventData.ts"
+      ]
+    },
     "eventCrossPathsConsents": {
       "handling": "deleted",
       "how": "queueCrossPathsConsentCleanup deletes the account's consent edges."
+    },
+    "eventEntries": {
+      "handling": "anonymised",
+      "how": "queueEventDataCleanup clears captainUid, and replaces the name when the entry is that one person.",
+      "handledBy": [
+        "functions/src/safety/accountDeletionEventData.ts"
+      ]
     },
     "eventGuestDisclosures": {
       "handling": "deleted",

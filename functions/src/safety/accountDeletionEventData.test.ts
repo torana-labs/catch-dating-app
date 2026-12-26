@@ -79,6 +79,38 @@ test("deletion keeps a player's court points without their name or account " +
   assert.equal("entries" in outcomes, false);
 });
 
+test("deletion clears the account from entries and results, and erases the " +
+  "marks it gave", async () => {
+  const contest = (reportedByUid: string, confirmedByUid: string) => ({
+    eventId: "event1", result: {scores: [11, 7], winnerEntryId: "entry-1",
+      reportedByUid, confirmedByUid}});
+  const harness = await deleteRunnerOne({
+    "eventEntries/solo": {eventId: "event1", kind: "person", name: "Asha",
+      captainUid: "runner-1"},
+    "eventEntries/team": {eventId: "event1", kind: "team", name: "Juniper",
+      captainUid: "runner-1"},
+    "eventEntries/other": {eventId: "event1", kind: "person", name: "Ravi",
+      captainUid: "runner-2"},
+    "eventContests/one": contest("runner-1", "runner-2"),
+    "eventContests/two": contest("runner-2", "runner-1"),
+    "eventContestMarks/one_runner-1": {eventId: "event1",
+      scorerUid: "runner-1", mark: 8, note: "Clear demo."},
+    "eventContestMarks/one_runner-2": {eventId: "event1",
+      scorerUid: "runner-2", mark: 6, note: null},
+  });
+  assert.deepEqual(updatesOf(harness, "eventEntries/solo"),
+    [{captainUid: null, name: "Deleted user"}]);
+  assert.deepEqual(updatesOf(harness, "eventEntries/team"),
+    [{captainUid: null}]);
+  assert.deepEqual(updatesOf(harness, "eventEntries/other"), []);
+  assert.deepEqual(updatesOf(harness, "eventContests/one"),
+    [{"result.reportedByUid": null}]);
+  assert.deepEqual(updatesOf(harness, "eventContests/two"),
+    [{"result.confirmedByUid": null}]);
+  assert.ok(deletes(harness, "eventContestMarks/one_runner-1"));
+  assert.ok(!deletes(harness, "eventContestMarks/one_runner-2"));
+});
+
 test("deletion renames the account's half of rank pair labels after the " +
   "main writes", async () => {
   const slot = (peerUid: string) => ({roundIndex: 0, peerUid,

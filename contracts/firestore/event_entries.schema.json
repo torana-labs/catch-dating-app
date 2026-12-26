@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/event_entries.schema.json",
+  "title": "EventEntryDocument",
+  "description": "One person, pair or team entered in an event, stored at eventEntries/{entryId}. A pair's or team's members are the event's attendees whose arrivalGroup is this entry's id.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-firestore-collection": "eventEntries",
+  "x-firestore-path": "eventEntries/{entryId}",
+  "x-document-id-field": "id",
+  "x-owner": "event entry callables",
+  "required": [
+    "eventId",
+    "organizerId",
+    "kind",
+    "name",
+    "captainUid",
+    "memberCount",
+    "seed",
+    "status",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "eventId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "x-catch-ownership": "callable-owned"
+    },
+    "organizerId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "x-catch-ownership": "callable-owned"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "person",
+        "pair",
+        "team"
+      ],
+      "x-catch-ownership": "callable-owned"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "x-catch-ownership": "callable-owned",
+      "description": "The guest's display name for a person. For a pair or team, a chosen or numbered name, never built from its members' names."
+    },
+    "captainUid": {
+      "anyOf": [
+        {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The guest who made the entry, or the person entered; null when the server or organizer made it.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "memberCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20,
+      "x-catch-ownership": "callable-owned"
+    },
+    "seed": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 200,
+      "x-catch-ownership": "callable-owned"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "full",
+        "locked",
+        "withdrawn"
+      ],
+      "x-catch-ownership": "callable-owned"
+    },
+    "createdAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
+      "x-catch-ownership": "callable-owned"
+    },
+    "updatedAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
+      "x-catch-ownership": "callable-owned"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "eventContestMarks",
+  "path": "eventContestMarks/{markId}",
+  "rulesMatch": "/eventContestMarks/{markId}",
+  "typescriptInterface": "EventContestMarkDocument",
+  "rulesTestFile": "functions/test/rules/event_success.rules.test.cjs",
+  "owner": "event contest callables",
+  "writerContext": "live",
+  "read": "server only",
+  "write": "server only",
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "Each judge's mark and note are private to the organizer, and Firestore rules cannot hide a field of the contest. Judges also mark the same contest at the same moment.",
+    "readers": [
+      "functions/src/safety/accountDeletionEventData.ts"
+    ]
+  }
+}
