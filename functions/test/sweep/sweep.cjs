@@ -50,7 +50,7 @@ function prepareEnvironment(project) {
 /** Loads every Function behind the watch points. */
 function openStage({project = "demo-catch-sweep"} = {}) {
   prepareEnvironment(project);
-  const seen = {outside: [], written: new Set(), payloadContracts: new Set(), missing: [], unhandled: [],
+  const seen = {written: new Set(), payloadContracts: new Set(), missing: [], unhandled: [],
     read: new Map(), empty: [], ownSchemas: [], badAnswers: []};
   // Work a call left running and nobody waits for: its failure would vanish.
   process.on("unhandledRejection", (error) => seen.unhandled.push(error));
@@ -72,6 +72,7 @@ function openStage({project = "demo-catch-sweep"} = {}) {
 
 const {PEOPLE, PHONES, bind, contractsAt, hydrate, operationContracts, recordContracts, records, written} = require("./world.cjs");
 const {build, failures} = require("./contractValues.cjs");
+const {followCall, refusedHost} = require("./outsideCalls.cjs");
 const {explore, follow, guess, recordAt} = require("./explore.cjs");
 
 /** Writes the practice world and returns how to put any part of it back. */
@@ -140,11 +141,12 @@ function outcomeOf(error, noted) {
   if (!error) return {kind: "ok"};
   const {HttpsError} = require("firebase-functions/v2/https");
   // Nothing outside answers here, as on a day it is down. Saying so is right; crashing is not.
-  if (noted.outside.length) {
+  const outside = noted.outside[0] ?? refusedHost(error);
+  if (outside) {
     const told = (error instanceof HttpsError || error?.httpErrorCode) && !["internal", "unknown"].includes(error.code);
     const at = String(error?.stack ?? "").split("\n").find((line) => line.includes("/functions/lib/"))?.replace(/^.*\/functions\/lib\//u, "").replace(/\)$/u, "");
-    return told ? {kind: "outside", why: noted.outside[0]} :
-      {kind: "broken", why: `crashes when ${noted.outside[0]} ${process.env.SWEEP_OUTSIDE === "refuse" ? "refuses" : "is down"}: ${String(error?.message ?? error).split("\n")[0].slice(0, 160)}`, where: at ?? ""};
+    return told ? {kind: "outside", why: outside} :
+      {kind: "broken", why: `crashes when ${outside} ${process.env.SWEEP_OUTSIDE === "refuse" ? "refuses" : "is down"}: ${String(error?.message ?? error).split("\n")[0].slice(0, 160)}`, where: at ?? ""};
   }
   const frames = String(error.stack ?? "").split("\n").filter((line) => line.includes("/functions/lib/"))
     .map((line) => line.replace(/^.*\/functions\/lib\//u, "").replace(/\)$/u, "")).slice(0, 5);
@@ -162,7 +164,6 @@ function makeCaller({seen, callables, db}, world, contracts) {
     seen.read.clear();
     seen.empty.length = 0;
     seen.ownSchemas.length = 0;
-    seen.outside.length = 0;
     seen.missing.length = 0;
     seen.written.clear();
     seen.payloadContracts.clear();
@@ -183,8 +184,8 @@ function makeCaller({seen, callables, db}, world, contracts) {
       }
     };
     seen.skipRateLimit = times > 1;
-    const answers = await Promise.all(Array.from({length: times}, attempt));
-    const noted = {outside: [...seen.outside], missing: [...seen.missing],
+    const {answer: answers, outside} = await followCall(() => Promise.all(Array.from({length: times}, attempt)));
+    const noted = {outside: [...outside], missing: [...seen.missing],
       badAnswer: seen.badAnswers.length ? ` [answer ${seen.badAnswers[0]}]` : ""};
     const paths = [...seen.written];
     const outcomes = [...answers.map(({error}) => error), ...seen.unhandled].map((error) => outcomeOf(error, noted));
