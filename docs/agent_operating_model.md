@@ -290,6 +290,7 @@ After creating a worktree, install only its required pinned dependency family
 with the repository command:
 
 ```sh
+node tool/env/check_setup.mjs                         # what this worktree is missing
 bash tool/git/bootstrap_worktree.sh --target root       # root npm checks
 bash tool/git/bootstrap_worktree.sh --target functions  # Functions checks
 bash tool/git/bootstrap_worktree.sh --target flutter    # Flutter checks

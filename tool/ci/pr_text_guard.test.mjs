@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import {loadAllowlist} from "../check_third_party_names.mjs";
-import {guardText, mentionsIn, ownCommitMessages, withoutCode} from "./pr_text_guard.mjs";
+import {guardText, localFindings, mentionsIn, ownCommitMessages, withoutCode} from "./pr_text_guard.mjs";
 
 const allowlist = loadAllowlist();
 const collaborators = new Set(["octo-maintainer"]);
@@ -71,6 +71,14 @@ test("only the pull request's own commits are read, compared with the base branc
 test("teams outside the organisation fail", async () => {
   assert.deepEqual(await guard([{label: "body", text: "cc @other-org/team"}]),
     ["body line 1: mentions a team outside this organisation"]);
+});
+
+test("text is checked before it reaches GitHub, without the lines Git drops", async () => {
+  const check = (text, label) => localFindings(text, {label, owner: "torana-labs", allowlist});
+  assert.deepEqual(await check("Fix a@example.com and `@2.0`\n\nCo-Authored-By: A <a@example.com>", "COMMIT_EDITMSG"), []);
+  assert.deepEqual(await check("Runs at @2.0 and @kestrel", "body.md"), ["body.md line 1: @-mentions an account", "body.md line 1: @-mentions an account"]);
+  assert.deepEqual(await check("Fine\n# On branch @kestrel\n# ---- >8 ----\n@kestrel", "COMMIT_EDITMSG"), []);
+  assert.equal((await check("# About @kestrel", "body.md")).length, 1);
 });
 
 test("code stripping keeps line numbers", () => {

@@ -50,6 +50,12 @@ for required_path in "${required_paths[@]}"; do
   fi
 done
 
+# The Flutter this project pins, wherever this machine keeps it.
+if [[ $target == all || $target == flutter ]]; then
+  toolchain="$(cd "$repo_root" && node tool/env/pinned_toolchain.mjs --shell)"
+  eval "$toolchain"
+fi
+
 # The schema contract outputs and the catch_ui export list aren't tracked, and
 # every family reads them.
 functions_installed=false

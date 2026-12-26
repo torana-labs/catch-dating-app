@@ -108,10 +108,10 @@ jobs:
             exit 1
           fi
           completed="$(jq -er '.updated_at' <<<"$run_json")"
-          completed_epoch="$(date -u -d "$completed" +%s)"
+          completed_epoch="$(jq -nr --arg at "$completed" '$at | fromdateiso8601')"
           ready_epoch=$(( completed_epoch + 90 * 60 ))
           if (( $(date -u +%s) < ready_epoch )); then
-            echo "::error::Run $SOURCE_RUN_ID finished at $completed. Its changes can still be in BigQuery's streaming buffer, which DML cannot touch. Retry after $(date -u -d "@$ready_epoch" +%Y-%m-%dT%H:%MZ)."
+            echo "::error::Run $SOURCE_RUN_ID finished at $completed. Its changes can still be in BigQuery's streaming buffer, which DML cannot touch. Retry after $(jq -nr "$ready_epoch | strftime(\"%Y-%m-%dT%H:%MZ\")")."
             exit 1
           fi
           echo "completed-epoch=$completed_epoch" >> "$GITHUB_OUTPUT"
@@ -281,7 +281,7 @@ jobs:
             fi
             oldest_ms="$(jq -r '.streamingBuffer.oldestEntryTime // empty' <<<"$metadata")"
             if [[ -n "$oldest_ms" ]] && (( oldest_ms / 1000 <= SOURCE_COMPLETED_EPOCH + 15 * 60 )); then
-              echo "::error::$table's streaming buffer still holds rows from $(date -u -d "@$(( oldest_ms / 1000 ))" +%Y-%m-%dT%H:%MZ), which can include the purge's changes, and DML cannot touch them. Retry later."
+              echo "::error::$table's streaming buffer still holds rows from $(jq -nr "$(( oldest_ms / 1000 )) | strftime(\"%Y-%m-%dT%H:%MZ\")"), which can include the purge's changes, and DML cannot touch them. Retry later."
               exit 1
             fi
             local before before_rows before_docs after after_rows after_docs query output

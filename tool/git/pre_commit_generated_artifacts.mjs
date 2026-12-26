@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
+import {usePinnedToolchain} from "../env/pinned_toolchain.mjs";
 import {matchesGlobPath} from "../lib/path_glob.mjs";
 import {matchesCodegenInput} from "../harness/lib/component_graph.mjs";
 
@@ -56,6 +57,7 @@ export function runPreCommitGeneratedArtifacts({
   stagedPaths: injectedStagedPaths,
   stagedDeletions: injectedStagedDeletions,
   unstagedPaths: injectedUnstagedPaths,
+  toolchainProblem = null,
 } = {}) {
   const resolvedRoot = path.resolve(repoRoot ?? defaultRepoRoot());
   let stagedPaths = injectedStagedPaths ?? readGitPaths({
@@ -103,6 +105,9 @@ export function runPreCommitGeneratedArtifacts({
     if (!fs.readFileSync(path.join(resolvedRoot, catalog)).equals(indexedGraph)) {
       throw new PreCommitGeneratedArtifactError("Refusing to use a generator catalog that differs from the Git index.");
     }
+  }
+  if (toolchainProblem && (preflightPlan.dartPaths.length > 0 || preflightPlan.l10nInputChanged)) {
+    throw new PreCommitGeneratedArtifactError(toolchainProblem);
   }
   assertIndexIntegrity({plan: preflightPlan, repoRoot: resolvedRoot, runCommand,
     unstagedPaths: injectedUnstagedPaths});
@@ -340,8 +345,13 @@ function defaultRepoRoot() {
 }
 
 function main() {
+  // Git tells a hook which repository it serves. Flutter's own scripts would
+  // read these, take this commit for their version and drop their version file.
+  // Commands here run from the checkout's root, where Git finds it unaided.
+  delete process.env.GIT_DIR;
+  delete process.env.GIT_WORK_TREE;
   try {
-    const result = runPreCommitGeneratedArtifacts();
+    const result = runPreCommitGeneratedArtifacts({toolchainProblem: usePinnedToolchain()});
     if (result.generated.length > 0) {
       console.log(`Generated and staged: ${result.generated.join(", ")}`);
     }

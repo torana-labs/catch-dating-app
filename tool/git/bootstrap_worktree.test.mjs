@@ -54,6 +54,7 @@ printf '%s|node|%s\\n' "$PWD" "$*" >> "$CATCH_BOOTSTRAP_TEST_LOG"
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Worktree bootstrap complete/u);
   assert.deepEqual(fs.readFileSync(logPath, "utf8").trim().split("\n"), [
+    `${fixtureRoot}|node|tool/env/pinned_toolchain.mjs --shell`,
     `${fixtureRoot}|npm|ci`,
     `${fixtureRoot}|npm|--prefix functions ci`,
     `${fixtureRoot}|npm|run generate:contracts`,
@@ -82,7 +83,7 @@ test("targeted bootstrap installs only its selected locked dependency family", (
       commands: [`${fixtureRoot}|npm|ci`, `${fixtureRoot}|npm|--prefix functions ci`, `${fixtureRoot}|npm|run generate:contracts`, `${fixtureRoot}|node|tool/design/generate_catch_ui_barrel.mjs`, `${fixtureRoot}|npm|--workspace catch-admin run generate`]},
     {target: "functions", locks: ["functions/package.json", "functions/package-lock.json"],
       commands: [`${path.join(fixtureRoot, "functions")}|npm|ci`, `${fixtureRoot}|npm|run generate:contracts`, `${fixtureRoot}|node|tool/design/generate_catch_ui_barrel.mjs`, `${path.join(fixtureRoot, "functions")}|npm|run generate`]},
-    {target: "flutter", locks: ["pubspec.yaml", "pubspec.lock"], commands: [`${fixtureRoot}|flutter|pub get`, `${fixtureRoot}|npm|--prefix functions ci`, `${fixtureRoot}|npm|run generate:contracts`, `${fixtureRoot}|node|tool/design/generate_catch_ui_barrel.mjs`]},
+    {target: "flutter", locks: ["pubspec.yaml", "pubspec.lock"], commands: [`${fixtureRoot}|node|tool/env/pinned_toolchain.mjs --shell`, `${fixtureRoot}|flutter|pub get`, `${fixtureRoot}|npm|--prefix functions ci`, `${fixtureRoot}|npm|run generate:contracts`, `${fixtureRoot}|node|tool/design/generate_catch_ui_barrel.mjs`]},
   ];
 
   for (const {target, locks, commands} of families) {
