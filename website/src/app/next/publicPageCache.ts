@@ -23,7 +23,7 @@ export const PUBLIC_PAGE_CACHE_MARK = "x-catch-public-page";
 export const PUBLIC_PAGE_UNAVAILABLE_MARK = "x-catch-public-page-unavailable";
 
 // Organiser, event and city-aware discovery pages render the same HTML for
-// every viewer. Claim, booking, follow, signed-in and private-shell routes stay
+// every viewer. Claim, booking, follow, signed-in and private pages stay
 // uncached: their state loads in the browser or behind a no-store shell.
 const cachedPages: ReadonlySet<PageKey> = new Set(["home", "visitor_discovery", "cities", "discovery", "organizers", "listing", "event_detail"]);
 

@@ -1,11 +1,11 @@
 import {act, cleanup, render, screen} from "@testing-library/react";
 import {afterEach, expect, it, vi} from "vitest";
 import {PublicProviders} from "./PublicProviders";
-import {usePublicHostListings} from "../../features/organizers/controllers/usePublicEventListingsController";
+import {usePublicHostListings} from "../../features/organizers/controllers/usePublicHostListings";
 import {hostListings} from "../../features/organizers/model/data";
 function Probe() {
-  const {listings, phase} = usePublicHostListings();
-  return <output>{phase}:{listings[0]?.reviews[0]?.comment ?? "none"}</output>;
+  const {listings} = usePublicHostListings();
+  return <output>reviews:{listings[0]?.reviews[0]?.comment ?? "none"}</output>;
 }
 afterEach(() => {cleanup(); vi.useRealTimers(); vi.unstubAllGlobals();});
 it("refreshes the current detail route and replaces withdrawn reviews without stale merging", async () => {
@@ -20,10 +20,10 @@ it("refreshes the current detail route and replaces withdrawn reviews without st
   render(<PublicProviders catalog={{listings: [listing], readAt: Date.now()}} pathname="/events/detail/">
     <Probe />
   </PublicProviders>);
-  expect(screen.getByText("ready:Published feedback")).toBeTruthy();
+  expect(screen.getByText("reviews:Published feedback")).toBeTruthy();
   await act(async () => {await vi.advanceTimersByTimeAsync(25_000);});
   expect(fetcher.mock.calls[0][0]).toBe("/api/public-catalog?path=%2Fevents%2Fdetail%2F");
-  expect(screen.getByText("ready:none")).toBeTruthy();
+  expect(screen.getByText("reviews:none")).toBeTruthy();
 });
 it("keeps cached HTML on load and checks live status at once", async () => {
   vi.useFakeTimers();
@@ -33,16 +33,16 @@ it("keeps cached HTML on load and checks live status at once", async () => {
   const fetcher = vi.fn().mockResolvedValue({ok: true, json: async () => ({listings: [], readAt: Date.now()})});
   vi.stubGlobal("fetch", fetcher);
   function Count() {
-    const {listings, phase} = usePublicHostListings();
-    return <output>{phase}:{listings.length}</output>;
+    const {listings} = usePublicHostListings();
+    return <output>listings:{listings.length}</output>;
   }
   render(<PublicProviders catalog={{listings: [listing], readAt: Date.now() - 50_000}} pathname="/organizers/">
     <Count />
   </PublicProviders>);
-  expect(screen.getByText("ready:1")).toBeTruthy();
+  expect(screen.getByText("listings:1")).toBeTruthy();
   expect(fetcher).toHaveBeenCalledTimes(1);
   await act(async () => {await vi.advanceTimersByTimeAsync(0);});
-  expect(screen.getByText("ready:0")).toBeTruthy();
+  expect(screen.getByText("listings:0")).toBeTruthy();
 });
 it("withholds cached HTML when the load-time check fails or the copy is past the cache window", async () => {
   vi.useFakeTimers();
@@ -52,12 +52,12 @@ it("withholds cached HTML when the load-time check fails or the copy is past the
     <Probe />
   </PublicProviders>);
   await act(async () => {await vi.advanceTimersByTimeAsync(0);});
-  expect(screen.getByText("unavailable:none")).toBeTruthy();
+  expect(screen.getByText("reviews:none")).toBeTruthy();
   unmount();
   vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise(() => {})));
   render(<PublicProviders catalog={{listings: hostListings, readAt: Date.now() - 91_000}} pathname="/organizers/">
     <Probe />
   </PublicProviders>);
   await act(async () => {await vi.advanceTimersByTimeAsync(0);});
-  expect(screen.getByText("unavailable:none")).toBeTruthy();
+  expect(screen.getByText("reviews:none")).toBeTruthy();
 });

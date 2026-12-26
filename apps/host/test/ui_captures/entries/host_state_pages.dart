@@ -633,6 +633,13 @@ final hostStatePageCaptures = <ScreenCaptureEntry>[
     builder: (context) => hostPeopleFilterCapture(),
   ),
   ScreenCaptureEntry(
+    id: 'host_people_removed_sheet',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _peopleScope(),
+    builder: (context) => hostRemovedPeopleCapture(),
+  ),
+  ScreenCaptureEntry(
     id: 'host_people_loading',
     routeIds: const <String>['hostAudienceScreen'],
     device: CaptureDevice.claudePhone390,

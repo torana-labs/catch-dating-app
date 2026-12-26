@@ -102,13 +102,13 @@ export async function verifyDeployedWebsite(base, sourceSha, {fetchImpl = fetch}
   assert.match(privatePage.response.headers.get("x-robots-tag"), /noindex/u);
   assert.match(privatePage.response.headers.get("cache-control"), /no-store/u);
   assert.doesNotMatch(privatePage.text, /next-release-private-marker/u);
-  // The preview always serves current main, so it proves the shell keeps its
-  // route family's metadata through the real Hosting and Cloud Run rewrite.
+  // The preview always serves current main, so it proves a private address
+  // keeps its page's metadata through the real Hosting and Cloud Run rewrite.
   // Promotion may release older source; the production probe watches live.
   if (/--next-candidate-/u.test(base)) {
     const form = productionProbeContracts.find(contract => contract.path.startsWith("/f/"));
-    assert.ok(privatePage.text.includes(`<title>${form.title}</title>`), "Private shell lost its route-family title");
-    assert.ok(privatePage.text.includes(`rel="canonical" href="${brand.web.origin}${form.canonicalPath}"`), "Private shell lost its canonical");
+    assert.ok(privatePage.text.includes(`<title>${form.title}</title>`), "A private page lost its own title");
+    assert.ok(privatePage.text.includes(`rel="canonical" href="${brand.web.origin}${form.canonicalPath}"`), "A private page lost its canonical");
   }
   const robots = await get("/robots.txt");
   assert.ok(robots.text.includes(live ? "Allow: /" : "Disallow: /"));

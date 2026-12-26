@@ -4,6 +4,7 @@ import {homePageCopy} from "../../src/content/homePage.ts";
 import {hostLandingCopy, hostNightFormats} from "../../src/content/hostLanding.ts";
 import {inMarket as activeMarket} from "../../src/content/markets/in.ts";
 import {eventInviteStorageKey} from "../../src/shared/eventInviteCapture.ts";
+import {checkPrivatePages} from "./privatePagesCheck.mjs";
 const base = process.argv[2];
 assert.match(base ?? "", /^http:\/\/127\.0\.0\.1:\d+$/u);
 async function get(path) {
@@ -50,13 +51,9 @@ for (const path of ["/organizers/preview-smoke-organizer/", "/events/preview-smo
   assert.equal(unavailable.status, 503, `${path} must fail closed on public database reads`);
   assert.match(unavailable.headers.get("cache-control") ?? "", /no-store/u, `${path} must not be cached`);
 }
-const privatePage = await get("/f/preview-secret-token/");
-assert.equal(privatePage.status, 200);
-assert.match(privatePage.headers.get("x-robots-tag"), /noindex/u);
-const privateHtml = await privatePage.text();
-assert.doesNotMatch(privateHtml, /preview-secret-token/u);
-assertInviteCapturedBefore(privateHtml, 'type="module"');
+await checkPrivatePages(base);
+assertInviteCapturedBefore(await (await get("/invite/preview-invitation/")).text(), "__next_f");
 const association = await get("/.well-known/apple-app-site-association");
 assert.equal(association.status, 200);
 assert.ok((await association.json()).applinks);
-console.log("Container source, production eligibility, failure, private-shell and app-link checks passed.");
+console.log("Container source, production eligibility, failure, private-page and app-link checks passed.");

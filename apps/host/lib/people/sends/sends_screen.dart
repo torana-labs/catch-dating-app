@@ -10,6 +10,7 @@ import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/sends/campaign_screen.dart';
 import 'package:catch_host_app/people/sends/host_organizer_post_controller.dart';
+import 'package:catch_host_app/people/sends/manual_send_handoff.dart';
 import 'package:catch_host_app/people/sends/sends_body.dart';
 import 'package:catch_host_app/people/sends/sends_controller.dart';
 import 'package:catch_host_app/people/sends/sends_detail_body.dart';
@@ -22,7 +23,6 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -462,30 +462,11 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
     }
   }
 
-  Future<void> _openTask(HostManualSendTask task) async {
-    await showCatchBottomSheet<bool>(
-      context: context,
-      builder: (_) => HostManualSendSheet(
-        task: task,
-        onOpenWhatsapp: _openWhatsapp,
-        onMark: (task, action) => ref
-            .read(hostAudienceControllerProvider)
-            .markManualSendTask(task, action),
-      ),
-    );
-  }
-
-  /// Checks the stored number again, opens WhatsApp with the prepared
-  /// message and records that it opened.
-  Future<HostManualSendTask> _openWhatsapp(
-    HostManualSendTask task, {
-    required bool Function() stillOpen,
-  }) => openHostManualSendHandoff(
+  Future<void> _openTask(HostManualSendTask task) => showHostManualSendSheet(
+    context,
     commands: ref.read(hostAudienceControllerProvider),
     links: ref.read(externalLinkControllerProvider),
     task: task,
-    stillOpen: stillOpen,
-    openFailedMessage: context.l10n.hostCustomersWhatsappOpenFailed,
   );
 
   Future<void> _replan(
@@ -535,26 +516,3 @@ String hostSendsFlowTitle(AppLocalizations l10n, HostSendsFlow flow) =>
         _ => l10n.hostSendsAnnouncementType,
       },
     };
-
-/// Checks [task]'s stored number again, opens WhatsApp with the prepared
-/// message and records that it opened. The callers pass [commands] and
-/// [links] read before any await, so a handoff that opens after its sheet
-/// or screen closed is still recorded. If the sheet closed while the number
-/// was checked ([stillOpen] false), nothing opens and the checked task comes
-/// back unchanged.
-Future<HostManualSendTask> openHostManualSendHandoff({
-  required HostAudienceController commands,
-  required ExternalLinkController links,
-  required HostManualSendTask task,
-  required bool Function() stillOpen,
-  required String openFailedMessage,
-}) async {
-  final validated = await commands.validateManualSendTaskLaunch(task);
-  if (!stillOpen()) return validated;
-  final opened = await links.openWhatsappHandoff(
-    phoneE164: validated.phoneE164,
-    message: validated.prefillText,
-  );
-  if (!opened) throw ExternalActionException(openFailedMessage);
-  return commands.recordManualHandoffOpened(validated);
-}

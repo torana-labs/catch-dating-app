@@ -7,10 +7,16 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The person menu's actions.
-enum HostPersonMenuAction { addNote, logCall, changeDetails, remove }
+enum HostPersonMenuAction {
+  addNote,
+  logCall,
+  whatsappByHand,
+  changeDetails,
+  remove,
+}
 
-/// The three-dot menu on a person: add a note, log a call, change their
-/// details and remove them. The server takes each from the organizer's
+/// The three-dot menu on a person: add a note, log a call, write to them from
+/// the host's own WhatsApp, change their details and remove them. The server takes each from the organizer's
 /// managers, who are also the only ones who can read [detail]; without it
 /// nothing can be picked.
 class HostPersonMenu extends StatelessWidget {
@@ -48,6 +54,14 @@ class HostPersonMenu extends StatelessWidget {
           icon: CatchIcons.phone,
           enabled: ready,
         ),
+        if (detail == null ||
+            (detail.phoneE164 != null && !detail.whatsappAdminSuppressed))
+          CatchMenuItem(
+            value: HostPersonMenuAction.whatsappByHand,
+            label: context.l10n.hostPeopleWhatsappByHand,
+            icon: CatchIcons.chat,
+            enabled: ready,
+          ),
         CatchMenuItem(
           value: HostPersonMenuAction.changeDetails,
           label: context.l10n.hostPeopleChangeDetails,
@@ -67,6 +81,10 @@ class HostPersonMenu extends StatelessWidget {
         unawaited(switch (action) {
           HostPersonMenuAction.addNote => addHostPersonNote(context, detail),
           HostPersonMenuAction.logCall => logHostPersonCall(context, detail),
+          HostPersonMenuAction.whatsappByHand => whatsappHostPersonByHand(
+            context,
+            detail,
+          ),
           HostPersonMenuAction.changeDetails => changeHostPersonDetails(
             context,
             detail,

@@ -215,10 +215,14 @@
     border-radius: var(--catch-radius-mat);
   }
 
-  /* Two flowing columns on a phone, whatever the measured width. */
+  /*
+   * Two flowing columns on a phone, whatever the measured width. Next's CSS
+   * minifier shortens `columns: 2` to `column-count: 2`, which would keep that width.
+   */
   .groups[data-columns] .flow {
     display: block;
-    columns: 2;
+    column-width: auto;
+    column-count: 2;
     margin-bottom: calc(-1 * var(--catch-space-s8));
   }
 

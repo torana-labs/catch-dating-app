@@ -409,7 +409,7 @@ capture.
 
 `tool/marketing/audit_website_imagery.mjs` finds the places on public pages
 that should carry imagery but draw a colour block, a pattern or empty space.
-Start the website (`npm --prefix website run dev -- --port 5311 --strictPort`),
+Start the website (`npm --prefix website run dev -- --port 5311`),
 then run:
 
 ```sh

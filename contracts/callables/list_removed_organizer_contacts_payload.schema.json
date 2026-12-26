@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/list_removed_organizer_contacts_payload.schema.json",
+  "title": "ListRemovedOrganizerContactsCallablePayload",
+  "description": "Asks for the people an organizer's managers removed from People, so one can be restored.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["organizerId"],
+  "properties": {
+    "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"}
+  }
+}

@@ -9,6 +9,7 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
+import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/data/program_access_repository.dart';
 import 'package:catch_programmes/domain/program_access_view.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -146,6 +147,79 @@ void main() {
       expect(find.text('Detach from party'), findsNothing);
     });
   });
+
+  group('guests another list described differently', () {
+    testWidgets('one answer settles the guest and the section goes', (
+      tester,
+    ) async {
+      final functions = _Functions()..differing = true;
+      await _pumpScreen(tester, functions, canDetach: true);
+      expect(find.text('1 guest needs your answer'), findsOneWidget);
+      expect(find.text('Phone'), findsOneWidget);
+
+      await tester.tap(find.text('Rohan Mehta'));
+      await pumpFeatureUi(tester);
+      expect(find.text('+919900001111'), findsOneWidget);
+      expect(find.textContaining('In use · Typed in'), findsOneWidget);
+      await tester.tap(find.text('+919900002222'));
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await pumpFeatureUi(tester);
+
+      expect(functions.settled, [
+        {
+          'programId': _programId,
+          'guestId': 'guest-1',
+          'expectedRevision': 3,
+          'displayName': 'Rohan Mehta',
+          'fieldChoices': {'phoneE164': 'fact-list'},
+        },
+      ]);
+      expect(find.text('Which details are right?'), findsNothing);
+      expect(find.text('1 guest needs your answer'), findsNothing);
+    });
+
+    testWidgets('answers that did not save stay open to try again', (
+      tester,
+    ) async {
+      final functions = _Functions()
+        ..differing = true
+        ..settleFails = true;
+      final container = await _pumpScreen(tester, functions, canDetach: true);
+      await tester.tap(find.text('Rohan Mehta'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('+919900002222'));
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await pumpFeatureUi(tester);
+
+      expect(find.text('+919900002222'), findsOneWidget);
+      expect(container.read(catchNoticeControllerProvider).notices, isNotEmpty);
+
+      functions.settleFails = false;
+      await tester.tap(find.text('Save'));
+      await pumpFeatureUi(tester);
+      expect(functions.settled, hasLength(2));
+      expect(functions.settled.toSet().toString(), contains('fact-list'));
+      expect(find.text('1 guest needs your answer'), findsNothing);
+    });
+
+    testWidgets('while a file is being matched its own rows come first', (
+      tester,
+    ) async {
+      final functions = _Functions()..differing = true;
+      await _pumpScreen(tester, functions, canDetach: true);
+      await _check(tester);
+      expect(find.text('1 guest needs your answer'), findsNothing);
+    });
+
+    testWidgets('someone who cannot settle them is not asked', (tester) async {
+      final functions = _Functions()..differing = true;
+      await _pumpScreen(tester, functions, canDetach: false);
+      expect(find.text('1 guest needs your answer'), findsNothing);
+      expect(functions.differenceReads, 0);
+    });
+  });
 }
 
 Future<ProviderContainer> _pumpScreen(
@@ -172,10 +246,11 @@ Future<ProviderContainer> _pumpScreen(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: const MaterialApp(
+      child: MaterialApp(
+        theme: AppTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: HostProgramImportScreen(programId: _programId),
+        home: const HostProgramImportScreen(programId: _programId),
       ),
     ),
   );
@@ -201,52 +276,101 @@ class _RosterFile implements HostRosterFileService {
   );
 }
 
-/// The two callables the screen runs: the guest list check, blocked by a
-/// party until the journey is detached, and the detach itself.
+/// The callables the screen runs: the guest list check, blocked by a party
+/// until the journey is detached, the detach itself, and the guests whose
+/// details differ with the save that settles them.
 class _Functions extends Fake implements FirebaseFunctions {
   bool detachFails = false;
   bool detached = false;
   int previews = 0;
   final detachPayloads = <Object?>[];
+  bool differing = false;
+  int differenceReads = 0;
+  bool settleFails = false;
+  final settled = <Object?>[];
 
   @override
-  HttpsCallable httpsCallable(String name, {HttpsCallableOptions? options}) =>
-      _Callable((payload) {
-        if (name == 'detachProgramTravelLeg') {
-          detachPayloads.add(payload);
-          if (detachFails) {
-            throw FirebaseFunctionsException(
-              code: 'aborted',
-              message: 'Record changed since you loaded it.',
-            );
-          }
-          detached = true;
-          return {'entityId': 'leg-1', 'revision': 5, 'alreadyApplied': false};
-        }
-        expect(name, 'importProgramManifest');
-        previews += 1;
-        return {
-          'mode': 'preview',
-          'totalRows': 2,
-          'guestsCreated': 0,
-          'guestsUpdated': 1,
-          'legsCreated': 0,
-          'legsUpdated': 0,
-          'householdsCreated': 0,
-          'partiesCreated': 0,
-          'groupsCreated': 0,
-          'rowErrors': [
-            if (!detached)
-              {
-                'index': 0,
-                'message': _blocked,
-                'partyJourney': {'legId': 'leg-1', 'revision': 4},
-              },
-            {'index': 1, 'message': 'Guest name is required.'},
-          ],
-          'alreadyApplied': false,
-        };
-      });
+  HttpsCallable httpsCallable(
+    String name, {
+    HttpsCallableOptions? options,
+  }) => _Callable((payload) {
+    if (name == 'detachProgramTravelLeg') {
+      detachPayloads.add(payload);
+      if (detachFails) {
+        throw FirebaseFunctionsException(
+          code: 'aborted',
+          message: 'Record changed since you loaded it.',
+        );
+      }
+      detached = true;
+      return {'entityId': 'leg-1', 'revision': 5, 'alreadyApplied': false};
+    }
+    if (name == 'listProgramGuestDifferences') {
+      differenceReads += 1;
+      Map<String, Object?> option(String id, String phone, bool current) => {
+        'assertionId': id,
+        'value': phone,
+        'source': current ? 'manualEntry' : 'manifestRow',
+        'observedAtMillis': 1000,
+        'current': current,
+      };
+      return {
+        'programId': _programId,
+        'guests': [
+          if (differing)
+            {
+              'guestId': 'guest-1',
+              'displayName': 'Rohan Mehta',
+              'revision': 3,
+              'fields': [
+                {
+                  'fieldKey': 'phoneE164',
+                  'options': [
+                    option('fact-typed', '+919900001111', true),
+                    option('fact-list', '+919900002222', false),
+                  ],
+                },
+              ],
+            },
+        ],
+        'truncated': false,
+      };
+    }
+    if (name == 'upsertProgramGuest') {
+      settled.add(payload);
+      if (settleFails) {
+        throw FirebaseFunctionsException(
+          code: 'aborted',
+          message: 'Record changed since you loaded it.',
+        );
+      }
+      differing = false;
+      return {'entityId': 'guest-1', 'revision': 4, 'alreadyApplied': false};
+    }
+    expect(name, 'importProgramManifest');
+    previews += 1;
+    return {
+      'mode': 'preview',
+      'totalRows': 2,
+      'guestsCreated': 0,
+      'guestsUpdated': 1,
+      'legsCreated': 0,
+      'legsUpdated': 0,
+      'householdsCreated': 0,
+      'partiesCreated': 0,
+      'groupsCreated': 0,
+      'rowErrors': [
+        if (!detached)
+          {
+            'index': 0,
+            'message': _blocked,
+            'partyJourney': {'legId': 'leg-1', 'revision': 4},
+          },
+        {'index': 1, 'message': 'Guest name is required.'},
+      ],
+      'alreadyApplied': false,
+    };
+  });
 }
 
 class _Callable extends Fake implements HttpsCallable {

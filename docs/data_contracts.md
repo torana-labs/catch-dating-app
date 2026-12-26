@@ -4117,6 +4117,8 @@ outreach attempts (channel plus outcome with an optional bounded note); the
 record callable validates the active contact, rejects future timestamps beyond
 a short skew, and contact detail projects the newest bounded window onto the
 timeline with explicit coverage while exports never include outreach content.
+Managers may also read the records of their own organizer directly: the Host
+person page listens to the newest ten calls logged with one contact.
 Existing contact documents may omit `manualTagIds` and read as an empty
 assignment, so none of these features requires a backfill.
 

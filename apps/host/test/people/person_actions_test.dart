@@ -1,10 +1,15 @@
 import 'dart:async';
 
 import 'package:catch_account/account.dart';
+import 'package:catch_audience/data/crm/host_campaign_repository.dart';
+import 'package:catch_audience/data/crm/host_communication_repository.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
+import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
+import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
+import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_host_app/people/people_screen.dart';
 import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/person_screen.dart';
@@ -137,6 +142,26 @@ const _addedByHand = HostAudienceContact(
   revision: 4,
 );
 
+/// The same person, added without a phone number.
+const _addedByHandWithoutPhone = HostAudienceContact(
+  contactId: 'rk',
+  displayName: 'Rhea Kapoor',
+  phoneE164: null,
+  email: null,
+  identityState: HostAudienceIdentityState.unlinked,
+  identityConfidence: 'none',
+  ambiguousCandidateCount: 0,
+  attendedEventCount: 0,
+  expectedEventCount: 0,
+  lastAttendedAt: null,
+  segments: {},
+  whatsappStatus: HostAudiencePermissionStatus.unknown,
+  whatsappAdminSuppressed: false,
+  smsStatus: HostAudiencePermissionStatus.unknown,
+  sourceCoverage: HostAudienceSourceCoverage.exact,
+  revision: 4,
+);
+
 Future<void> _pumpApp(
   WidgetTester tester,
   Widget home, {
@@ -176,6 +201,8 @@ Future<_Contacts> _openPerson(
   Object? readError,
   Size size = peoplePhone,
   double textScale = 1,
+  Stream<HostContactCalls>? calls,
+  List<Override> more = const [],
 }) async {
   final contacts = _Contacts();
   final detail = peopleDetail();
@@ -215,6 +242,15 @@ Future<_Contacts> _openPerson(
       hostContactNotesProvider(_org, 'rk').overrideWith(
         (ref) => Stream.value((notes: detail.notes, truncated: false)),
       ),
+      hostContactCallsProvider(_org, 'rk').overrideWith(
+        (ref) =>
+            calls ??
+            Stream.value((
+              calls: const <HostCustomerOutreach>[],
+              truncated: false,
+            )),
+      ),
+      ...more,
     ],
   );
   await tester.tap(find.text('Open person'));
@@ -274,8 +310,151 @@ Future<void> _pickOutcome(WidgetTester tester, String outcome) async {
   await pumpFeatureUi(tester);
 }
 
+/// The by-hand commands the page runs; [failure] refuses the next message.
+class _ByHand extends Fake implements HostCommunicationRepository {
+  Object? failure;
+  final prepared = <Map<String, Object?>>[];
+
+  @override
+  Future<HostManualSendTask> prepareManualSendTask({
+    required String organizerId,
+    required String contactId,
+    required String requestId,
+    required String prefillText,
+  }) async {
+    prepared.add({
+      'contactId': contactId,
+      'requestId': requestId,
+      'text': prefillText,
+    });
+    if (failure case final failure?) throw failure;
+    return HostManualSendTask(
+      organizerId: organizerId,
+      taskId: 'task-1',
+      contactId: contactId,
+      displayName: 'Rhea Kapoor',
+      status: HostManualSendTaskStatus.queued,
+      active: true,
+      revision: 1,
+      phoneE164: '+919800000001',
+      prefillText: prefillText,
+      openCount: 0,
+      openedAt: null,
+      createdAt: DateTime(2026, 11, 26, 9),
+      updatedAt: DateTime(2026, 11, 26, 9),
+      expiresAt: DateTime(2026, 12, 26, 9),
+    );
+  }
+}
+
+class _Whatsapp extends Fake implements HostWhatsappRepository {}
+
+class _Campaigns extends Fake implements HostCampaignRepository {}
+
+class _Events extends Fake implements EventRepository {
+  int ids = 0;
+
+  @override
+  String generateId() => 'request-${++ids}';
+}
+
 void main() {
   setUpAll(loadCatchTestFonts);
+
+  group('Calls', () {
+    testWidgets('the calls the team logged show how they went', (tester) async {
+      await _openPerson(
+        tester,
+        calls: Stream.value((
+          calls: [
+            HostCustomerOutreach(
+              outreachId: 'call-1',
+              channel: HostCustomerOutreachChannel.phoneCall,
+              outcome: HostCustomerOutreachOutcome.leftMessage,
+              note: 'Asked about the January list.',
+              authorUid: 'manager-1',
+              occurredAt: DateTime(2026, 10, 21),
+              createdAt: DateTime(2026, 10, 21),
+              updatedAt: DateTime(2026, 10, 21),
+              revision: 1,
+            ),
+          ],
+          truncated: false,
+        )),
+      );
+      expect(find.text('Calls'), findsOneWidget);
+      expect(_key('host-person-call-call-1'), findsOneWidget);
+      expect(find.text('Asked about the January list.'), findsOneWidget);
+    });
+
+    testWidgets('no calls, no section', (tester) async {
+      await _openPerson(tester);
+      expect(find.text('Calls'), findsNothing);
+    });
+
+    testWidgets('a failed read says so and keeps the page', (tester) async {
+      await _openPerson(tester, calls: Stream.error(StateError('offline')));
+      expect(find.text('Rhea Kapoor'), findsWidgets);
+      expect(
+        find.text('We couldn’t load the calls logged with them.'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('WhatsApp by hand', () {
+    Future<void> write(WidgetTester tester, String text) async {
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(CatchSheet),
+          matching: find.byType(EditableText),
+        ),
+        text,
+      );
+      await tester.pump();
+      await tester.tap(find.text('Continue'));
+      await pumpFeatureUi(tester);
+    }
+
+    testWidgets('prepares the message once and offers to open WhatsApp', (
+      tester,
+    ) async {
+      final byHand = _ByHand()..failure = _refusal('unavailable', 'Try again.');
+      await _openPerson(
+        tester,
+        more: [
+          hostCommunicationRepositoryProvider.overrideWithValue(byHand),
+          hostWhatsappRepositoryProvider.overrideWithValue(_Whatsapp()),
+          hostCampaignRepositoryProvider.overrideWithValue(_Campaigns()),
+          eventRepositoryProvider.overrideWithValue(_Events()),
+        ],
+      );
+      await _pick(tester, 'WhatsApp by hand');
+      await write(tester, 'See you on Saturday!');
+      expect(find.text('Continue'), findsOneWidget, reason: 'It failed');
+
+      byHand.failure = null;
+      await tester.tap(find.text('Continue'));
+      await pumpFeatureUi(tester);
+      expect(byHand.prepared, [
+        for (var attempt = 0; attempt < 2; attempt++)
+          {
+            'contactId': 'rk',
+            'requestId': 'request-1',
+            'text': 'See you on Saturday!',
+          },
+      ]);
+      expect(find.text('Open WhatsApp'), findsOneWidget);
+    });
+
+    testWidgets('someone with no number is not offered it', (tester) async {
+      await _openPerson(tester, contact: _addedByHandWithoutPhone);
+      await tester.tap(find.bySemanticsLabel('More actions'));
+      await pumpFeatureUi(tester);
+      expect(find.text('Log a call'), findsOneWidget);
+      expect(find.text('WhatsApp by hand'), findsNothing);
+    });
+  });
 
   group('Edit note', () {
     testWidgets('saves the changed text once against its revision', (

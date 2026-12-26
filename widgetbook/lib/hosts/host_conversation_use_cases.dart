@@ -1,3 +1,4 @@
+import 'package:catch_audience/domain/crm/host_contact_message.dart';
 import 'package:catch_connections/domain/match.dart';
 import 'package:catch_host_app/people/conversation/conversation_body.dart';
 import 'package:catch_host_app/people/conversation/conversation_controller.dart';
@@ -90,6 +91,30 @@ final _ready = HostConversationState(
       mine: false,
       channel: HostConversationChannel.catchApp,
       sentAt: _sent.add(const Duration(minutes: 9)),
+    ),
+    HostConversationMessage.received(
+      HostContactMessage(
+        messageId: 'eventUpdate:1',
+        kind: HostContactMessageKind.eventUpdate,
+        channel: HostContactMessageChannel.app,
+        name: 'Tuesday Trivia Night',
+        text: 'Doors open at 7:30.',
+        recipientCount: 28,
+        delivery: HostContactMessageDelivery.sent,
+        sentAt: _sent.add(const Duration(minutes: 20)),
+      ),
+    ),
+    HostConversationMessage.received(
+      HostContactMessage(
+        messageId: 'automatic:1',
+        kind: HostContactMessageKind.automatic,
+        channel: HostContactMessageChannel.whatsapp,
+        name: 'Day before',
+        text: null,
+        recipientCount: null,
+        delivery: HostContactMessageDelivery.failed,
+        sentAt: _sent.add(const Duration(minutes: 32)),
+      ),
     ),
   ],
 );
@@ -245,3 +270,21 @@ Widget conversationScreen(BuildContext context) {
     ),
   );
 }
+
+@widgetbook.UseCase(
+  name: 'An update to everyone at the event',
+  type: HostReceivedMessageBubble,
+  path: _path,
+)
+Widget receivedMessage(BuildContext context) => HostReceivedMessageBubble(
+  message: HostContactMessage(
+    messageId: 'eventUpdate:1',
+    kind: HostContactMessageKind.eventUpdate,
+    channel: HostContactMessageChannel.app,
+    name: 'Tuesday Trivia Night',
+    text: 'Doors open at 7:30.',
+    recipientCount: 28,
+    delivery: HostContactMessageDelivery.sent,
+    sentAt: _sent,
+  ),
+);

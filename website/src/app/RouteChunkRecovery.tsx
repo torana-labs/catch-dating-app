@@ -3,7 +3,7 @@ import {
   Component, lazy, useEffect, useId,
   type ComponentType, type ReactNode,
 } from "react";
-import {useLocation, useNavigate} from "react-router";
+import {useLocation} from "react-router";
 import {routeRecoveryCopy as copy} from "../content/routeRecovery";
 import {usePendingRequestNavigationBlocked} from "../shared/pendingRequest";
 import {WebsitePageMain} from "../shared/site";
@@ -16,13 +16,10 @@ class RouteChunkLoadError extends Error {
 }
 
 /** Retry only a loader that never mounted its page, once per route module/session.
- * A fresh lazy type clears React's rejected promise; the recovery loader must
- * use a separate compiled entry to avoid the browser's failed-module cache.
+ * A fresh lazy type clears React's rejected promise, and webpack asks for a
+ * chunk that failed again.
  */
-export function recoverableLazy<P extends object>(
-  load: () => Promise<{default: ComponentType<P>}>,
-  recover: () => Promise<{default: ComponentType<P>}>,
-) {
+export function recoverableLazy<P extends object>(load: () => Promise<ComponentType<P>>) {
   let recoveryUsed = false;
   const retry = () => {
     if (recoveryUsed) return false;
@@ -31,11 +28,11 @@ export function recoverableLazy<P extends object>(
     return true;
   };
   const loadRecovery = async () => {
-    try { return await recover(); }
+    try { return {default: await load()}; }
     catch { throw new RouteChunkLoadError(null); }
   };
   let LazyPage = lazy(async () => {
-    try { return await load(); }
+    try { return {default: await load()}; }
     catch { throw new RouteChunkLoadError(retry); }
   });
   return function RecoverableRoute(props: P) {
@@ -79,7 +76,6 @@ function RouteFailure({canRecover, onRecover}: {
   canRecover: boolean; onRecover: () => void;
 }) {
   const blocked = usePendingRequestNavigationBlocked();
-  const navigate = useNavigate();
   const titleId = useId();
   // Keyboard and screen-reader users land on the failure, not the page top.
   useEffect(() => { document.getElementById(titleId)?.focus(); }, [titleId]);
@@ -92,7 +88,7 @@ function RouteFailure({canRecover, onRecover}: {
           {canRecover ? <CatchButton label={copy.retry}
             onPressed={blocked ? null : onRecover} type="button" /> : null}
           {isCatchWebsiteHost(window.location.hostname) ?
-            <CatchButton label={copy.home} onPressed={blocked ? null : () => void navigate("/")}
+            <CatchButton label={copy.home} onPressed={blocked ? null : () => window.location.assign("/")}
               type="button" variant="secondary" /> : null}
         </CatchStack>
       </CatchStack>

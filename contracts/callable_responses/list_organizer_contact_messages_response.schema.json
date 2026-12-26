@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/list_organizer_contact_messages_response.schema.json",
+  "title": "ListOrganizerContactMessagesCallableResponse",
+  "description": "Messages one person was sent with others or automatically, oldest first. One-to-one messages are not included; the conversation reads those itself.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["organizerId", "messages", "partial"],
+  "properties": {
+    "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "messages": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["messageId", "kind", "channel", "name", "text", "recipientCount", "delivery", "sentAtMillis"],
+        "properties": {
+          "messageId": {"type": "string", "minLength": 1, "maxLength": 420},
+          "kind": {"type": "string", "enum": ["eventUpdate", "campaign", "followerUpdate", "automatic"]},
+          "channel": {"type": "string", "enum": ["app", "whatsapp"]},
+          "name": {"type": ["string", "null"], "minLength": 1, "maxLength": 200, "description": "The event, campaign or automation the message belongs to."},
+          "text": {"type": ["string", "null"], "minLength": 1, "maxLength": 1000, "description": "Null when the words are not kept, as for a WhatsApp template."},
+          "recipientCount": {"type": ["integer", "null"], "minimum": 0, "maximum": 9007199254740991},
+          "delivery": {"type": "string", "enum": ["sent", "failed", "unconfirmed"]},
+          "sentAtMillis": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}
+        }
+      }
+    },
+    "partial": {"type": "boolean", "description": "A source could not be read or held more than the list shows, so messages may be missing."}
+  }
+}

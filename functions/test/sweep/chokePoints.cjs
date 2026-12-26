@@ -10,16 +10,10 @@
 
 const net = require("node:net");
 const path = require("node:path");
+const {OutsideWorldError, noteOutside} = require("./outsideCalls.cjs");
 const {PEOPLE, PHONES} = require("./world.cjs");
 
 const LOCAL = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
-
-class OutsideWorldError extends Error {
-  constructor(host) {
-    super(`The sweep does not let calls leave this machine (${host}).`);
-    this.code = "SWEEP_OUTSIDE_WORLD";
-  }
-}
 
 function install(seen) {
   const connect = net.Socket.prototype.connect;
@@ -28,7 +22,7 @@ function install(seen) {
     const host = typeof first === "object" ? first?.host ?? (first?.path ? "localhost" : "localhost") :
       typeof args[1] === "string" ? args[1] : "localhost";
     if (LOCAL.has(host)) return connect.apply(this, args);
-    seen.outside.push(host);
+    noteOutside(host);
     process.nextTick(() => this.destroy(new OutsideWorldError(host)));
     return this;
   };
@@ -36,7 +30,7 @@ function install(seen) {
   globalThis.fetch = async (input, init) => {
     const {hostname} = new URL(typeof input === "string" ? input : input.url ?? String(input));
     if (LOCAL.has(hostname)) return realFetch(input, init);
-    seen.outside.push(hostname);
+    noteOutside(hostname);
     // Set while the sweep asks the other question: what if they answer, and say no?
     if (process.env.SWEEP_OUTSIDE === "refuse") return Response.json({error: {message: "Refused.", code: 100}}, {status: 400});
     throw new OutsideWorldError(hostname);
@@ -48,7 +42,7 @@ function install(seen) {
   for (const name of Object.getOwnPropertyNames(SecretManagerServiceClient.prototype)) {
     if (!/^(?:access|add|create|delete|destroy|disable|enable|get|list|update)[A-Z]?.*Secret/u.test(name) || /Async$|Stream$/u.test(name)) continue;
     SecretManagerServiceClient.prototype[name] = async () => {
-      seen.outside.push("secretmanager.googleapis.com");
+      noteOutside("secretmanager.googleapis.com");
       throw new OutsideWorldError("secretmanager.googleapis.com");
     };
   }
@@ -129,7 +123,7 @@ function install(seen) {
   const messaging = Object.getPrototypeOf(getMessaging());
   for (const name of ["send", "sendEach", "sendEachForMulticast"]) {
     messaging[name] = async (message) => {
-      seen.outside.push("fcm");
+      noteOutside("fcm");
       const count = Array.isArray(message) ? message.length : message.tokens?.length ?? 1;
       return name === "send" ? "sample-message" : {successCount: count, failureCount: 0,
         responses: Array.from({length: count}, () => ({success: true, messageId: "sample-message"}))};

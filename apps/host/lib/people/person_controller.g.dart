@@ -8,33 +8,36 @@ part of 'person_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// One person from four listeners: the directory row (name, tags,
+/// One person from five listeners: the directory row (name, tags,
 /// revision), the contact detail read model (attendance, revenue, nights),
-/// the team's newest note and the organizer, whose market currency spend is
-/// shown in. A write reaches the page through them. An organizer read that
-/// fails does not fail the page: spend falls back to the catalog default
-/// currency.
+/// the team's newest note, the calls it logged and the organizer, whose
+/// market currency spend is shown in. A write reaches the page through them.
+/// An organizer read that fails does not fail the page: spend falls back to
+/// the catalog default currency. Nor do the calls, which arrive after the
+/// page and say so when they cannot be read.
 
 @ProviderFor(hostPersonController)
 final hostPersonControllerProvider = HostPersonControllerFamily._();
 
-/// One person from four listeners: the directory row (name, tags,
+/// One person from five listeners: the directory row (name, tags,
 /// revision), the contact detail read model (attendance, revenue, nights),
-/// the team's newest note and the organizer, whose market currency spend is
-/// shown in. A write reaches the page through them. An organizer read that
-/// fails does not fail the page: spend falls back to the catalog default
-/// currency.
+/// the team's newest note, the calls it logged and the organizer, whose
+/// market currency spend is shown in. A write reaches the page through them.
+/// An organizer read that fails does not fail the page: spend falls back to
+/// the catalog default currency. Nor do the calls, which arrive after the
+/// page and say so when they cannot be read.
 
 final class HostPersonControllerProvider
     extends
         $FunctionalProvider<HostPersonState, HostPersonState, HostPersonState>
     with $Provider<HostPersonState> {
-  /// One person from four listeners: the directory row (name, tags,
+  /// One person from five listeners: the directory row (name, tags,
   /// revision), the contact detail read model (attendance, revenue, nights),
-  /// the team's newest note and the organizer, whose market currency spend is
-  /// shown in. A write reaches the page through them. An organizer read that
-  /// fails does not fail the page: spend falls back to the catalog default
-  /// currency.
+  /// the team's newest note, the calls it logged and the organizer, whose
+  /// market currency spend is shown in. A write reaches the page through them.
+  /// An organizer read that fails does not fail the page: spend falls back to
+  /// the catalog default currency. Nor do the calls, which arrive after the
+  /// page and say so when they cannot be read.
   HostPersonControllerProvider._({
     required HostPersonControllerFamily super.from,
     required (String, String) super.argument,
@@ -87,14 +90,15 @@ final class HostPersonControllerProvider
 }
 
 String _$hostPersonControllerHash() =>
-    r'e35c37bef47dc9eade194dc06deee6cfa22aadaf';
+    r'00ea94020b3b3ca965561456172891056c8762ba';
 
-/// One person from four listeners: the directory row (name, tags,
+/// One person from five listeners: the directory row (name, tags,
 /// revision), the contact detail read model (attendance, revenue, nights),
-/// the team's newest note and the organizer, whose market currency spend is
-/// shown in. A write reaches the page through them. An organizer read that
-/// fails does not fail the page: spend falls back to the catalog default
-/// currency.
+/// the team's newest note, the calls it logged and the organizer, whose
+/// market currency spend is shown in. A write reaches the page through them.
+/// An organizer read that fails does not fail the page: spend falls back to
+/// the catalog default currency. Nor do the calls, which arrive after the
+/// page and say so when they cannot be read.
 
 final class HostPersonControllerFamily extends $Family
     with $FunctionalFamilyOverride<HostPersonState, (String, String)> {
@@ -107,12 +111,13 @@ final class HostPersonControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// One person from four listeners: the directory row (name, tags,
+  /// One person from five listeners: the directory row (name, tags,
   /// revision), the contact detail read model (attendance, revenue, nights),
-  /// the team's newest note and the organizer, whose market currency spend is
-  /// shown in. A write reaches the page through them. An organizer read that
-  /// fails does not fail the page: spend falls back to the catalog default
-  /// currency.
+  /// the team's newest note, the calls it logged and the organizer, whose
+  /// market currency spend is shown in. A write reaches the page through them.
+  /// An organizer read that fails does not fail the page: spend falls back to
+  /// the catalog default currency. Nor do the calls, which arrive after the
+  /// page and say so when they cannot be read.
 
   HostPersonControllerProvider call(String organizerId, String contactId) =>
       HostPersonControllerProvider._(
