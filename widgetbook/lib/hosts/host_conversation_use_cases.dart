@@ -92,6 +92,30 @@ final _ready = HostConversationState(
       channel: HostConversationChannel.catchApp,
       sentAt: _sent.add(const Duration(minutes: 9)),
     ),
+    HostConversationMessage.received(
+      HostContactMessage(
+        messageId: 'eventUpdate:1',
+        kind: HostContactMessageKind.eventUpdate,
+        channel: HostContactMessageChannel.app,
+        name: 'Tuesday Trivia Night',
+        text: 'Doors open at 7:30.',
+        recipientCount: 28,
+        delivery: HostContactMessageDelivery.sent,
+        sentAt: _sent.add(const Duration(minutes: 20)),
+      ),
+    ),
+    HostConversationMessage.received(
+      HostContactMessage(
+        messageId: 'automatic:1',
+        kind: HostContactMessageKind.automatic,
+        channel: HostContactMessageChannel.whatsapp,
+        name: 'Day before',
+        text: null,
+        recipientCount: null,
+        delivery: HostContactMessageDelivery.failed,
+        sentAt: _sent.add(const Duration(minutes: 32)),
+      ),
+    ),
   ],
 );
 

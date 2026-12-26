@@ -36,7 +36,7 @@ Widget hostProgramGuestDifferenceSheet(BuildContext context) => SizedBox(
           ],
         },
       ),
-      onSave: (_) async => true,
+      onSave: (_) {},
     ),
   ),
 );

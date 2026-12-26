@@ -1,3 +1,5 @@
+import 'package:catch_platform/cache/cache_tags.dart';
+
 /// A guest detail two sources can disagree on, by its contract name.
 enum ProgramGuestField { displayName, phoneE164, email }
 
@@ -94,4 +96,15 @@ class ProgramGuestDifferences {
 
   /// More guests differ than the list holds.
   final bool truncated;
+}
+
+/// The guests of one program still waiting for an answer, which adding a list
+/// or settling a guest changes.
+final class ProgramGuestDifferencesTag extends CacheTag {
+  const ProgramGuestDifferencesTag(this.programId);
+
+  final String programId;
+
+  @override
+  List<Object?> get props => [programId];
 }

@@ -716,7 +716,7 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
     providerOverrides: _staff(),
     builder: (context) => HostProgramGuestDifferenceSheet(
       guest: _differingGuests.first,
-      onSave: (_) async => true,
+      onSave: (_) {},
     ),
   ),
   ScreenCaptureEntry(

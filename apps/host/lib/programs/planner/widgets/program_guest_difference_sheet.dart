@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_guest_difference.dart';
@@ -13,15 +11,15 @@ class HostProgramGuestDifferenceSheet extends StatefulWidget {
     super.key,
     required this.guest,
     required this.onSave,
+    this.saving = false,
   });
 
   final ProgramGuestDifference guest;
 
-  /// Saves the answers; false when it did not work.
-  final Future<bool> Function(
-    Map<ProgramGuestField, ProgramGuestFieldOption> choices,
-  )
-  onSave;
+  /// The answers are being saved, so they cannot change.
+  final bool saving;
+
+  final ValueChanged<Map<ProgramGuestField, ProgramGuestFieldOption>> onSave;
 
   @override
   State<HostProgramGuestDifferenceSheet> createState() =>
@@ -34,19 +32,6 @@ class _HostProgramGuestDifferenceSheetState
     for (final MapEntry(:key, :value) in widget.guest.fields.entries)
       key: value.first,
   };
-  bool _saving = false;
-
-  Future<void> _save() async {
-    if (_saving) return;
-    setState(() => _saving = true);
-    final saved = await widget.onSave(Map.unmodifiable(_choices));
-    if (!mounted) return;
-    setState(() => _saving = false);
-    // Closed by hand meanwhile: a pop would take the page under it.
-    if (saved && (ModalRoute.isCurrentOf(context) ?? false)) {
-      Navigator.of(context).pop();
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,8 +43,12 @@ class _HostProgramGuestDifferenceSheetState
         key: const ValueKey<String>('host-programme-difference-save'),
         label: l10n.hostProgramSave,
         role: CatchButtonEmphasis.commit,
-        status: _saving ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-        onPressed: _saving ? null : () => unawaited(_save()),
+        status: widget.saving
+            ? CatchButtonStatus.loading
+            : CatchButtonStatus.idle,
+        onPressed: widget.saving
+            ? null
+            : () => widget.onSave(Map.unmodifiable(_choices)),
       ),
       child: CatchStack(
         gap: CatchStackGap.g16,
@@ -81,7 +70,7 @@ class _HostProgramGuestDifferenceSheetState
                       sublabel: _source(l10n, option),
                       selected: _choices[field] == option,
                       variant: CatchMenuItemVariant.choice,
-                      enabled: !_saving,
+                      enabled: !widget.saving,
                     ),
                     onSelected: (value, _) =>
                         setState(() => _choices[field] = value),

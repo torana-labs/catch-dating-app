@@ -1,3 +1,4 @@
+import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
@@ -666,4 +667,9 @@ Future<List<ProgramHouseholdRow>> programHouseholdList(
 Future<ProgramGuestDifferences> programGuestDifferences(
   Ref ref,
   String programId,
-) => ref.watch(programSetupRepositoryProvider).listGuestDifferences(programId);
+) {
+  ref.providesTags({ProgramGuestDifferencesTag(programId)});
+  return ref
+      .watch(programSetupRepositoryProvider)
+      .listGuestDifferences(programId);
+}

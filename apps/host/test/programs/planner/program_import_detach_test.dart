@@ -179,6 +179,31 @@ void main() {
       expect(find.text('1 guest needs your answer'), findsNothing);
     });
 
+    testWidgets('answers that did not save stay open to try again', (
+      tester,
+    ) async {
+      final functions = _Functions()
+        ..differing = true
+        ..settleFails = true;
+      final container = await _pumpScreen(tester, functions, canDetach: true);
+      await tester.tap(find.text('Rohan Mehta'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('+919900002222'));
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await pumpFeatureUi(tester);
+
+      expect(find.text('+919900002222'), findsOneWidget);
+      expect(container.read(catchNoticeControllerProvider).notices, isNotEmpty);
+
+      functions.settleFails = false;
+      await tester.tap(find.text('Save'));
+      await pumpFeatureUi(tester);
+      expect(functions.settled, hasLength(2));
+      expect(functions.settled.toSet().toString(), contains('fact-list'));
+      expect(find.text('1 guest needs your answer'), findsNothing);
+    });
+
     testWidgets('while a file is being matched its own rows come first', (
       tester,
     ) async {
@@ -261,6 +286,7 @@ class _Functions extends Fake implements FirebaseFunctions {
   final detachPayloads = <Object?>[];
   bool differing = false;
   int differenceReads = 0;
+  bool settleFails = false;
   final settled = <Object?>[];
 
   @override
@@ -312,6 +338,12 @@ class _Functions extends Fake implements FirebaseFunctions {
     }
     if (name == 'upsertProgramGuest') {
       settled.add(payload);
+      if (settleFails) {
+        throw FirebaseFunctionsException(
+          code: 'aborted',
+          message: 'Record changed since you loaded it.',
+        );
+      }
       differing = false;
       return {'entityId': 'guest-1', 'revision': 4, 'alreadyApplied': false};
     }

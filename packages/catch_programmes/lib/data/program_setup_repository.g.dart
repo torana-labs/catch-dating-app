@@ -618,7 +618,7 @@ final class ProgramGuestDifferencesProvider
 }
 
 String _$programGuestDifferencesHash() =>
-    r'bbd2c42daa08fa18310892968774347cfc6d1381';
+    r'77ab387c70223754541fe505af797313a208ff2b';
 
 /// The guests a later guest list described differently, read when the
 /// import page opens and again after a list is added or one is settled.

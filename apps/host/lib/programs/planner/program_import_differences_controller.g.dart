@@ -156,7 +156,7 @@ final class HostProgramImportDifferenceCommandsProvider
 }
 
 String _$hostProgramImportDifferenceCommandsHash() =>
-    r'47c1ab902a51c3b443d0b54f239230d050558ca9';
+    r'8a5b04091360f91a385586d6f42b347ed5539957';
 
 /// Settles which of a guest's differing details are right, then reads who is
 /// left. The guest list's own listener shows the change.

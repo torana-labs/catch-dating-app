@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_import_detach_controller.dart';
+import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/domain/program_guest_difference.dart';
@@ -42,6 +43,11 @@ class HostProgramImportDifferenceCommands
           guest: guest,
           choices: choices,
         );
-    ref.invalidate(programGuestDifferencesProvider(programId));
+    recheck(programId);
   }
+
+  /// Reads again who is waiting: a list was added, or a guest was settled.
+  void recheck(String programId) => ref.read(cacheTagsProvider).invalidate({
+    ProgramGuestDifferencesTag(programId),
+  });
 }

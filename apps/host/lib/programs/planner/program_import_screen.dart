@@ -12,7 +12,6 @@ import 'package:catch_host_app/programs/program_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/domain/program_guest_difference.dart';
 import 'package:catch_programmes/domain/program_manifest_mapper.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -112,7 +111,9 @@ class _HostProgramImportScreenState
           );
       if (mode == 'commit') {
         refreshHostProgramIn(container, widget.programId);
-        container.invalidate(programGuestDifferencesProvider(widget.programId));
+        container
+            .read(hostProgramImportDifferenceCommandsProvider.notifier)
+            .recheck(widget.programId);
       }
       if (!mounted) return;
       setState(() {
@@ -155,28 +156,43 @@ class _HostProgramImportScreenState
     final container = ProviderScope.containerOf(context, listen: false);
     await showCatchBottomSheet<void>(
       context: context,
-      builder: (_) => HostProgramGuestDifferenceSheet(
-        guest: guest,
-        onSave: (choices) async {
-          try {
-            await HostProgramImportDifferenceCommands.settleMutation.run(
-              container,
-              (tx) => tx
-                  .get(hostProgramImportDifferenceCommandsProvider.notifier)
-                  .settle(
-                    programId: widget.programId,
-                    guest: guest,
-                    choices: choices,
-                  ),
-            );
-            return true;
-          } on Object {
-            // The mutation's error shows as a notice.
-            return false;
-          }
-        },
+      builder: (sheet) => Consumer(
+        builder: (_, ref, _) => HostProgramGuestDifferenceSheet(
+          guest: guest,
+          saving: ref
+              .watch(HostProgramImportDifferenceCommands.settleMutation)
+              .isPending,
+          onSave: (choices) =>
+              unawaited(_saveSettled(sheet, container, guest, choices)),
+        ),
       ),
     );
+  }
+
+  Future<void> _saveSettled(
+    BuildContext sheet,
+    ProviderContainer container,
+    ProgramGuestDifference guest,
+    Map<ProgramGuestField, ProgramGuestFieldOption> choices,
+  ) async {
+    try {
+      await HostProgramImportDifferenceCommands.settleMutation.run(
+        container,
+        (tx) => tx
+            .get(hostProgramImportDifferenceCommandsProvider.notifier)
+            .settle(
+              programId: widget.programId,
+              guest: guest,
+              choices: choices,
+            ),
+      );
+    } on Object {
+      return; // The mutation's error shows as a notice.
+    }
+    // Closed by hand meanwhile: a pop would take the page under it.
+    if (sheet.mounted && (ModalRoute.isCurrentOf(sheet) ?? false)) {
+      Navigator.of(sheet).pop();
+    }
   }
 
   @override

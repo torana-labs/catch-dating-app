@@ -19487,7 +19487,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.inbox"
   },
-  "hostInboxHistoryCoverage": "This conversation shows available retained history. Some older messages may be missing.",
+  "hostInboxHistoryCoverage": "Some older messages may be missing.",
   "@hostInboxHistoryCoverage": {
     "description": "Person-based Host messaging interface copy.",
     "x-audience": "host",
