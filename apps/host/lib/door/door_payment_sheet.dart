@@ -1,3 +1,5 @@
+import 'package:catch_host_app/door/door_payment_qr.dart';
+import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/door_payment.dart';
@@ -27,6 +29,7 @@ Future<RecordedDoorPayment?> showDoorPaymentSheet(
   int? paidMinor,
   String? paidCurrency,
   int? suggestedMinor,
+  DoorPayee? payee,
 }) async {
   final recorded = await showCatchBottomSheet<RecordedDoorPayment>(
     context: context,
@@ -36,6 +39,7 @@ Future<RecordedDoorPayment?> showDoorPaymentSheet(
       paidMinor: paidMinor,
       paidCurrency: paidCurrency,
       suggestedMinor: suggestedMinor,
+      payee: payee,
       onRecord: onRecord,
     ),
   );
@@ -71,6 +75,7 @@ class DoorPaymentSheet extends StatefulWidget {
     this.paidMinor,
     this.paidCurrency,
     this.suggestedMinor,
+    this.payee,
   });
 
   final String guestName;
@@ -85,6 +90,10 @@ class DoorPaymentSheet extends StatefulWidget {
   /// What the guest's places cost, filled in to start with. Left out once
   /// the guest has a payment.
   final int? suggestedMinor;
+
+  /// Where a transfer goes, to show the guest; null when none is saved or
+  /// this phone may not read it.
+  final DoorPayee? payee;
 
   /// Sends the payment. The caller keeps one id for the sheet, so sending
   /// again after a lost answer records it once.
@@ -227,6 +236,14 @@ class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
                 ? null
                 : (selected) => setState(() => _method = selected.single),
           ),
+          if (widget.payee case final payee?
+              when _method == DoorPaymentMethod.localTransfer &&
+                  payee.rail == rail)
+            DoorPaymentQr(
+              payee: payee,
+              currency: widget.currency,
+              amountMinor: _amountMinor,
+            ),
           CatchFieldLanes.divided(
             children: [
               CatchField.input(

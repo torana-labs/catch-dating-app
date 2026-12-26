@@ -137,6 +137,69 @@ void main() {
     expect(saved.single.cashEnabled, isTrue);
   });
 
+  testWidgets('a new UPI ID is checked, read back and then saved beside the '
+      'other methods', (tester) async {
+    const link = PaymentLink.on('https://example.com/pay');
+    final saved = <OrganizerCollectionMethods>[];
+    await _pump(
+      tester,
+      collectionMethods: const OrganizerCollectionMethods(
+        paymentLink: link,
+        cashEnabled: true,
+      ),
+      onCollectionMethods: saved.add,
+    );
+    expect(find.text('UPI ID'), findsOneWidget);
+    final input = await _entry(tester, 'event-defaults-payee-null');
+    Future<void> submit(String value) async {
+      await tester.enterText(input, value);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await pumpFeatureUi(tester);
+    }
+
+    await submit('riverside');
+    expect(find.text('Check your UPI ID'), findsNothing);
+    expect(saved, isEmpty);
+
+    await submit(' riverside@okbank ');
+    expect(find.text('Check your UPI ID'), findsOneWidget);
+    expect(find.textContaining('straight to riverside@okbank'), findsOneWidget);
+    await tester.tap(find.text('It’s right'));
+    await pumpFeatureUi(tester);
+    expect(
+      saved.single,
+      const OrganizerCollectionMethods(
+        paymentLink: link,
+        localTransfer: LocalTransferMethod(
+          enabled: true,
+          rail: 'upi',
+          payee: 'riverside@okbank',
+        ),
+        cashEnabled: true,
+      ),
+    );
+  });
+
+  testWidgets('an emptied UPI ID turns transfers off', (tester) async {
+    final saved = <OrganizerCollectionMethods>[];
+    await _pump(
+      tester,
+      collectionMethods: const OrganizerCollectionMethods(
+        localTransfer: LocalTransferMethod(
+          enabled: true,
+          rail: 'upi',
+          payee: 'riverside@okbank',
+        ),
+      ),
+      onCollectionMethods: saved.add,
+    );
+    final input = await _entry(tester, 'event-defaults-payee-riverside@okbank');
+    await tester.enterText(input, '');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await pumpFeatureUi(tester);
+    expect(saved.single.localTransfer, LocalTransferMethod.off);
+  });
+
   testWidgets('text defaults save trimmed, and a bad currency is refused', (
     tester,
   ) async {

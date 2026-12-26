@@ -164,6 +164,45 @@ class HostSalesBody extends StatelessWidget {
             ],
           );
 
+    // Memberships renew on their own, so they stay out of the net above.
+    final totals = state.memberships ?? const [];
+    final memberships = totals.isEmpty
+        ? null
+        : CatchSection.containedRows(
+            key: const ValueKey<String>('host-sales-memberships'),
+            title: l10n.hostSalesMembershipsTitle,
+            children: [
+              for (final total in totals) ...[
+                CatchField.read(
+                  copy: fieldCopy,
+                  key: ValueKey<String>('host-sales-members-${total.currency}'),
+                  title: l10n.hostSalesMembershipsPaid,
+                  body: l10n.hostSalesMembershipsNote(
+                    payments: total.paymentCount,
+                  ),
+                  valueText: hostSalesMoney(
+                    locale,
+                    total.currency,
+                    total.paidMinor,
+                  ),
+                ),
+                if (total.receivedMinor != total.paidMinor)
+                  CatchField.read(
+                    copy: fieldCopy,
+                    key: ValueKey<String>(
+                      'host-sales-members-received-${total.currency}',
+                    ),
+                    title: l10n.hostSalesMembershipsReceived,
+                    valueText: hostSalesMoney(
+                      locale,
+                      total.currency,
+                      total.receivedMinor,
+                    ),
+                  ),
+              ],
+            ],
+          );
+
     // Six months of sales on one scale, the month on screen last.
     final short = DateFormat.MMM(locale);
     final months = state.month.trailing(state.history.length);
@@ -288,6 +327,7 @@ class HostSalesBody extends StatelessWidget {
             ),
           ),
         ?breakdown,
+        ?memberships,
         ?history,
         payments,
       ],

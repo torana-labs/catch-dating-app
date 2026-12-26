@@ -5,11 +5,13 @@ import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_bookings/data/host_attendance_outbox.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_host_app/door/door_payment_controller.dart';
 import 'package:catch_host_app/door/door_screen.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/data/door_payment_repository.dart';
 import 'package:catch_payments/domain/door_payment.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -97,6 +99,18 @@ Future<_Payments> _pump(
         watchEventProvider(
           doorEvent.id,
         ).overrideWith((ref) => Stream.value(_paidEvent)),
+        doorPayeeProvider(
+          organizerId: _paidEvent.organizerId,
+          currency: _paidEvent.currency,
+          eventName: _paidEvent.name,
+        ).overrideWithValue(
+          const DoorPayee(
+            rail: CatalogTransferRail.upi,
+            payee: 'riverside@okbank',
+            payeeName: 'Riverside Runners',
+            note: 'Harbor run',
+          ),
+        ),
         doorPaymentRepositoryProvider.overrideWithValue(payments),
         eventAttendeeRepositoryProvider.overrideWithValue(_Attendees()),
       ],
@@ -181,6 +195,27 @@ void main() {
     await pumpFeatureUi(tester);
     await _save(tester);
     expect(payments.attendeeIds, ['design-door-tm']);
+  });
+
+  testWidgets('a manager can show where to pay; other door staff cannot', (
+    tester,
+  ) async {
+    Future<void> openTransfer() async {
+      await tester.tap(find.text('Tara Menon'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('UPI'));
+      await pumpFeatureUi(tester);
+    }
+
+    final payee = find.text('UPI ID: riverside@okbank');
+    await _pump(tester);
+    await openTransfer();
+    expect(payee, findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await _pump(tester, access: const DoorAccess(manage: false));
+    await openTransfer();
+    expect(payee, findsNothing);
   });
 
   testWidgets('staff who may not check guests in cannot record a payment', (

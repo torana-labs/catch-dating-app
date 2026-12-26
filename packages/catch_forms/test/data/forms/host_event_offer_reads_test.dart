@@ -142,6 +142,25 @@ void main() {
       expect(offer.effectiveStatus, HostOfferStatus.expired);
     });
 
+    test('an offer says when its guest signed in, once they have', () async {
+      await _put(db, _stored('kabir'));
+      await _put(db, {..._stored('zoya'), 'guestSignedInAtMillis': 1400});
+      Future<DateTime?> signedInAt(String contactId) async =>
+          (await reads
+                  .watchOffer(
+                    organizerId: 'org',
+                    eventId: 'event-one',
+                    contactId: contactId,
+                  )
+                  .first)!
+              .guestSignedInAt;
+      expect(await signedInAt('kabir'), isNull);
+      expect(
+        await signedInAt('zoya'),
+        DateTime.fromMillisecondsSinceEpoch(1400),
+      );
+    });
+
     test('no selected people lists nothing without a read', () async {
       expect(
         await reads

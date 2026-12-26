@@ -2,6 +2,7 @@ import 'package:catch_host_app/organizer/sale_sheet.dart';
 import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_payments/domain/host_membership_sales.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_test_support/empty_host_sales.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,7 +50,9 @@ HostSalesState _state({
   HostSalesSummary? summary = _summary,
   HostSalesPage? page,
   HostSalesMonth month = _december,
+  List<HostMembershipSales>? memberships,
 }) => HostSalesState(
+  memberships: memberships,
   isOwner: isOwner,
   currencyCode: 'INR',
   month: month,
@@ -125,6 +128,59 @@ void main() {
       HostSalesAction.showMore,
     ]);
     expect(calls.opened.single.paymentId, 'pp_1');
+  });
+
+  testWidgets('memberships stay apart from the net, each currency on its own', (
+    tester,
+  ) async {
+    const month = HostSalesMonth(2026, 12);
+    await _pump(
+      tester,
+      _state(
+        page: const HostSalesPage(sales: [], hasMore: false),
+        memberships: const [
+          HostMembershipSales(
+            month: month,
+            currency: 'INR',
+            paymentCount: 2,
+            paidMinor: 99800,
+            receivedMinor: 89820,
+          ),
+          HostMembershipSales(
+            month: month,
+            currency: 'NPR',
+            paymentCount: 1,
+            paidMinor: 100000,
+            receivedMinor: 100000,
+          ),
+        ],
+      ),
+    );
+
+    expect(find.text('Memberships'), findsOneWidget);
+    expect(find.text('₹998'), findsOneWidget);
+    expect(
+      find.text('2 payments · before provider fees, not in the net above'),
+      findsOneWidget,
+    );
+    // Only money we split shows what reached the organizer.
+    expect(find.text('₹898.20'), findsOneWidget);
+    expect(find.text('Sent to your account'), findsOneWidget);
+    // The net is still the ticket sales alone.
+    expect(find.text('₹2,429.20'), findsWidgets);
+  });
+
+  testWidgets('a month no member paid in has no Memberships heading', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _state(
+        page: const HostSalesPage(sales: [], hasMore: false),
+        memberships: const [],
+      ),
+    );
+    expect(find.text('Memberships'), findsNothing);
   });
 
   testWidgets('the current month cannot step forward; a past month can', (

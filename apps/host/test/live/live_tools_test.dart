@@ -43,6 +43,7 @@ void main() {
     ]);
     // Located stops bring departures and checkpoints.
     expect(hostLiveTools(crawlEvent), contains(HostLiveTool.movement));
+    expect(hostLiveTools(crawlEvent), contains(HostLiveTool.breaks));
 
     final paced = buildEvent(
       eventFormat: EventFormatSnapshot.fromActivityKind(
@@ -64,6 +65,7 @@ void main() {
       ),
     );
     expect(hostLiveTools(paced), contains(HostLiveTool.groups));
+    expect(hostLiveTools(paced), contains(HostLiveTool.breaks));
     expect(hostLiveTools(paced), isNot(contains(HostLiveTool.movement)));
     // A plan with conversation cues shows them first.
     expect(hostLiveTools(liveEvent, cues: true).first, HostLiveTool.cues);

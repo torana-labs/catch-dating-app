@@ -4,7 +4,10 @@ import {describe, expect, it, vi} from "vitest";
 import {mumbaiLiveCatalog, puneLaunchingSoonCatalog} from "../../../stories/fixtures/homeCatalogs";
 import {mumbaiQuietCatalog} from "../../../stories/fixtures/discoveryCatalogFixtures";
 import {trackMarketingEvent} from "../../../shared/analytics/analytics";
+import {trackOrganizerSearchAppearances} from "../../organizers/model/analytics";
 import {useExplorePageController} from "./useExplorePageController";
+
+vi.mock("../../organizers/model/analytics", () => ({trackOrganizerSearchAppearances: vi.fn()}));
 
 vi.mock("../../../shared/analytics/analytics", async (original) => ({...await original<typeof import("../../../shared/analytics/analytics")>(), trackMarketingEvent: vi.fn()}));
 
@@ -61,6 +64,36 @@ describe("useExplorePageController", () => {
     const sent = vi.mocked(trackMarketingEvent).mock.calls.map(([, params]) => params);
     expect(sent.map((params) => params?.has_results)).toEqual([false, true]);
     expect(JSON.stringify(sent)).not.toContain("chess");
+  });
+
+  it("counts who a search showed, never who the unfiltered page lists", () => {
+    const counted = vi.mocked(trackOrganizerSearchAppearances);
+    counted.mockClear();
+    const open = (search: string) => renderHook(() =>
+      useExplorePageController(mumbaiLiveCatalog, {pathname: "/mumbai/", search}, vi.fn())).result.current;
+    open("");
+    open("?show=organisers");
+    expect(counted).not.toHaveBeenCalled();
+    const byPlan = new Map(mumbaiLiveCatalog.plans.plans.map((plan) => [plan.eventId, plan.organizer.organizerId]));
+    expect(open("?format=games").plans).toHaveLength(3);
+    expect(counted).toHaveBeenCalledTimes(1);
+    expect(counted.mock.calls[0][0]).toHaveLength(3);
+    expect([...byPlan.values()]).toEqual(expect.arrayContaining([...counted.mock.calls[0][0]]));
+    const listed = open("?format=games&show=organisers").organizers;
+    expect(listed.length).toBeGreaterThan(0);
+    expect(counted.mock.calls[1][0].length).toBeLessThanOrEqual(listed.length);
+    expect(counted.mock.calls[1][0].length).toBeGreaterThan(0);
+  });
+
+  it("counts a host with several matching plans once, and only a long search's first results", () => {
+    const counted = vi.mocked(trackOrganizerSearchAppearances);
+    counted.mockClear();
+    const [plan] = mumbaiLiveCatalog.plans.plans;
+    const plans = Array.from({length: 60}, (_, index) => ({...plan, eventId: `plan-${index}`,
+      organizer: {...plan.organizer, organizerId: `host-${Math.floor(index / 2)}`}}));
+    renderHook(() => useExplorePageController({...mumbaiLiveCatalog, plans: {...mumbaiLiveCatalog.plans, plans}},
+      {pathname: "/mumbai/", search: `?format=${plan.format}`}, vi.fn()));
+    expect(counted.mock.calls[0][0]).toEqual(Array.from({length: 20}, (_, index) => `host-${index}`));
   });
 
   it("finds an organizer by the name of their next event", () => {

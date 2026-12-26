@@ -1,0 +1,11 @@
+{
+  "description": "What a transfer QR says for a rail, payee and amount. The backend (functions/src/platform/paymentsCatalog.ts) and the Host app (packages/catch_payments/lib/domain/transfer_rails.dart) each build it, and both are tested against these.",
+  "cases": [
+    {"rail": "upi", "payee": "riverside@okbank", "payeeName": "Riverside Runners", "amountMinor": 49900, "currency": "INR", "note": "Sunday 10K", "payload": "upi://pay?pa=riverside%40okbank&pn=Riverside%20Runners&am=499.00&cu=INR&tn=Sunday%2010K"},
+    {"rail": "upi", "payee": "lantern.lane@okbank", "payeeName": " Lantern & Lane ", "amountMinor": 7, "currency": "INR", "note": "Quiz night: round 2 (₹0.07)", "payload": "upi://pay?pa=lantern.lane%40okbank&pn=Lantern%20%26%20Lane&am=0.07&cu=INR&tn=Quiz%20night%3A%20round%202%20(%E2%82%B90.07)"},
+    {"rail": "upi", "payee": "not a upi id", "payeeName": "Riverside", "amountMinor": 100, "currency": "INR", "note": "", "payload": null},
+    {"rail": "upi", "payee": "riverside@okbank", "payeeName": "Riverside", "amountMinor": 0, "currency": "INR", "note": "", "payload": null},
+    {"rail": "nepalQr", "payee": "riverside", "payeeName": "Riverside", "amountMinor": 100, "currency": "NPR", "note": "", "payload": null},
+    {"rail": "payId", "payee": "payments@riverside.example", "payeeName": "Riverside", "amountMinor": 100, "currency": "AUD", "note": "", "payload": null}
+  ]
+}

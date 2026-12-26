@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {listHostMembershipChargesForStatement} from "./charges";
+import {monthOf} from "../money/billComputation";
+import {readMembershipSales} from "../money/membershipSales";
 import {processHostMembershipWebhook} from "./webhook";
 import {hostMembershipId} from "./ids";
 import {
@@ -121,11 +122,14 @@ test("hostCollected charges stay with the host and freeze the terms",
     db.updateDoc("commercialTerms/platform", {revision: 2});
     assert.deepEqual(db.getDoc("hostMembershipCharges/pay_Charge1")!
       .commercialTerms, terms);
-    // The commission statement reads the organizer's charges by window.
-    const rows = await listHostMembershipChargesForStatement({
-      db: db as unknown as FirebaseFirestore.Firestore, organizerId,
-      afterMillis: now - 1, throughMillis: now + 60_000});
-    assert.deepEqual(rows.map((row) => row.chargeId), ["pay_Charge1"]);
+    // Host Sales adds the organizer's charges up by month.
+    const month = monthOf(now);
+    db.updateDoc("hostMembershipCharges/pay_Charge1", {mode: "live"});
+    assert.deepEqual(await readMembershipSales(
+      db as unknown as FirebaseFirestore.Firestore,
+      {organizerId, fromMonth: month, toMonth: month}), [{currency: "INR",
+      chargeCount: 1, paidMinor: charge.amountPaise,
+      receivedMinor: charge.amountPaise}]);
   });
 
 test("a merchant account cannot write a checkout bound elsewhere",

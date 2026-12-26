@@ -204,6 +204,9 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
             ),
           );
     final event = state.event ?? widget.initialEvent;
+    // Read ahead, so opening a payment never waits on the network. Only
+    // managers may read it.
+    if (event != null && access.manage) ref.watch(_payee(event));
     final format = event == null
         ? null
         : catchFormatForActivity(event.eventFormat.activityKind);
@@ -302,6 +305,12 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     );
   }
 
+  DoorPayeeProvider _payee(Event event) => doorPayeeProvider(
+    organizerId: event.organizerId,
+    currency: event.currency,
+    eventName: event.name,
+  );
+
   Future<void> _recordPayment(HostDoorGuest guest, Event event) async {
     final payments = ref.read(doorPaymentControllerProvider);
     final operationId = doorOperationId(guest.attendeeId);
@@ -312,6 +321,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
       paidMinor: guest.paidMinor,
       paidCurrency: guest.paidCurrency,
       suggestedMinor: event.priceInPaise * guest.partySize,
+      payee: widget.access.manage ? ref.read(_payee(event)) : null,
       onRecord: (entry) => payments.recordForEvent(
         eventId: widget.eventId,
         attendeeId: guest.attendeeId,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_breaks_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_delivery_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_groups_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_help_section.dart';
@@ -34,6 +35,9 @@ enum HostLiveTool {
   /// Pace groups and who runs in each.
   groups,
 
+  /// Who is on a break or gone, on a night that moves or runs in groups.
+  breaks,
+
   /// Every help request, paged.
   help,
 
@@ -48,12 +52,13 @@ List<HostLiveTool> hostLiveTools(Event event, {bool cues = false}) {
   final paceGroups =
       route?.groupStrategy == RouteGroupStrategy.paceGroups &&
       (route?.paceGroups.isNotEmpty ?? false);
+  final moves = event.itinerary.any((stop) => stop.location != null);
   return [
     if (cues) HostLiveTool.cues,
     HostLiveTool.settings,
-    if (event.itinerary.any((stop) => stop.location != null))
-      HostLiveTool.movement,
+    if (moves) HostLiveTool.movement,
     if (paceGroups) HostLiveTool.groups,
+    if (moves || paceGroups) HostLiveTool.breaks,
     HostLiveTool.help,
     HostLiveTool.deliveries,
   ];
@@ -61,7 +66,7 @@ List<HostLiveTool> hostLiveTools(Event event, {bool cues = false}) {
 
 /// Night tools, on the night theme: the old console's conversation cues and
 /// assistance sections, reused as they are, for the cues, settings,
-/// departures and checkpoints, pace groups and the full help and delivery
+/// departures and checkpoints, pace groups, breaks and the full help and delivery
 /// queues the rebuilt console does not draw. Each section owns its reads and its existing commands.
 class HostLiveToolsScreen extends ConsumerWidget {
   const HostLiveToolsScreen({super.key, required this.event});
@@ -83,7 +88,7 @@ class HostLiveToolsScreen extends ConsumerWidget {
       event,
       cues: runtime?.conversationCuesEnabled ?? false,
     );
-    final attendees = tools.contains(HostLiveTool.groups)
+    final attendees = tools.contains(HostLiveTool.breaks)
         ? ref.watch(watchEventAttendeesProvider(event.id))
         : null;
     return CatchRoot(
@@ -133,6 +138,10 @@ class HostLiveToolsScreen extends ConsumerWidget {
                     event: event,
                   ),
                   HostLiveTool.groups => EventAssistanceLiveGroupsSection(
+                    event: event,
+                    attendees: attendees!,
+                  ),
+                  HostLiveTool.breaks => EventAssistanceBreaksSection(
                     event: event,
                     attendees: attendees!,
                   ),

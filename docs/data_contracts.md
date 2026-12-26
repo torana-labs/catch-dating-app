@@ -2946,6 +2946,9 @@ missing) and list an event's offers to the selected people
 retired `getEventOffer` callable returned; an offered offer past `expiresAtMillis` reads as
 expired by the phone's clock. Receipts and audits stay server-only, and every
 offer command rereads the offer and checks its revision and generation.
+`guestSignedInAtMillis` is when the guest first signed in to the offer. Signing in
+writes it without moving the revision, because links already sent are bound to
+that; making the offer again or deleting the guest's account removes it.
 The offer settings screen reads the event's `eventSetupPreferences/{eventId}`
 document directly: current managers of the event's organizer get it under rules,
 and an event without saved settings reads as missing. The phone combines it with

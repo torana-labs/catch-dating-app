@@ -7,6 +7,7 @@ import 'package:catch_forms/data/forms/host_offer_event_targets_gateway.dart';
 import 'package:catch_forms/data/host_application_repository.dart';
 import 'package:catch_forms/domain/forms/host_event_offer.dart';
 import 'package:catch_forms/domain/forms/host_form_admission.dart';
+import 'package:catch_forms/domain/forms/host_offer_payment_request.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/forms/forms_controller.dart';
 import 'package:catch_host_app/forms/host_event_offer_controller.dart';
@@ -16,6 +17,7 @@ import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_host_app/forms/host_form_response_query_controller.dart';
 import 'package:catch_host_app/forms/host_manual_payment_review_controller.dart';
 import 'package:catch_host_app/forms/offer_body.dart';
+import 'package:catch_host_app/forms/offer_payment_request_controller.dart';
 import 'package:catch_host_app/forms/offer_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -28,6 +30,7 @@ import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
@@ -447,7 +450,14 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
         );
       });
     }
-    final state = _state(l10n, ws, manual, admission);
+    final version = offer == null ? null : _requestVersion(offer);
+    final state = _state(
+      l10n,
+      ws,
+      manual,
+      admission,
+      version == null ? null : _paymentRequest(version),
+    );
     return CatchRoot(
       child: CatchScreen(
         topBar: topBar,
@@ -469,6 +479,9 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
               unawaited(_workspace.prepareSelectedHandoff()),
           onOpenWhatsapp: () => unawaited(_workspace.openPreparedWhatsapp()),
           onCopyMessage: () => unawaited(_workspace.copyPreparedHandoff()),
+          onSendRequest: version == null
+              ? () {}
+              : () => unawaited(_sendRequest(version)),
           onReference: (value) => setState(() => _reference = value),
           onManualNote: (value) => _manualNote = value,
           onBankChecked: (value) => setState(() => _bankChecked = value),
@@ -669,6 +682,56 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
     name: target.name,
     startsAt: target.startTime,
   );
+
+  /// The payment request for [version], or null where there is nothing to
+  /// show: it is still being read, the platform sends none, or the server
+  /// refuses this offer. The host's own message above covers each of those.
+  HostOfferRequestView? _paymentRequest(HostOfferVersion version) {
+    final request = catchAsyncStateFromAsyncValue(
+      ref.watch(hostOfferPaymentRequestControllerProvider(version)),
+    ).value;
+    final mutation = ref.watch(
+      HostOfferPaymentRequestController.sendMutation(version),
+    );
+    if (request == null || !request.available) return null;
+    return HostOfferRequestView(
+      request: request,
+      sending: mutation is MutationPending,
+      failed: mutation is MutationError,
+    );
+  }
+
+  Future<void> _sendRequest(HostOfferVersion version) async {
+    try {
+      await HostOfferPaymentRequestController.sendMutation(version).run(
+        ref,
+        (tx) => tx
+            .get(hostOfferPaymentRequestControllerProvider(version).notifier)
+            .send(),
+      );
+    } on Object {
+      // The section shows the failure and keeps its button.
+    }
+  }
+
+  /// The offer a payment request is about: one paid outside the checkout
+  /// with no payment recorded yet.
+  static HostOfferVersion? _requestVersion(HostEventOffer offer) {
+    final paid = offer.manualPayment.status;
+    if (!_manualApplies(offer) ||
+        paid != HostManualPaymentStatus.none &&
+            paid != HostManualPaymentStatus.rejected) {
+      return null;
+    }
+    return (
+      offerId: offer.offerId,
+      organizerId: offer.organizerId,
+      eventId: offer.eventId,
+      contactId: offer.contactId,
+      revision: offer.revision,
+      generation: offer.generation,
+    );
+  }
 
   static bool _manualApplies(HostEventOffer offer) {
     final payment = offer.paymentSnapshot;

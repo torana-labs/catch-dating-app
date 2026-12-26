@@ -166,13 +166,14 @@ test("revision/generation fence simultaneous writes and closed offers", () => {
     expectedRevision: 2, expectedGeneration: 1}), "conflict");
   const expired = act(first, {kind: "expire", requestId: "due-expire",
     expectedRevision: 2, expectedGeneration: 1}, terms.expiresAtMillis).offer;
-  const reissued = act(expired, {kind: "reissueDraft",
-    requestId: "new-generation", expectedRevision: 3,
+  const reissued = act({...expired, guestSignedInAtMillis: now}, {
+    kind: "reissueDraft", requestId: "new-generation", expectedRevision: 3,
     expectedGeneration: 1, terms: {...terms,
       expiresAtMillis: now + 1_200_000}}, now + 800_000).offer;
   assert.equal(reissued.generation, 2);
   assert.equal(reissued.revision, 4);
   assert.equal(reissued.manualPayment.status, "none");
+  assert.equal("guestSignedInAtMillis" in reissued, false);
   assertCode(() => act(reissued, {kind: "offer", requestId: "old-generation",
     expectedRevision: 4, expectedGeneration: 1}, now + 800_001), "conflict");
   assertCode(() => act(reissued, {kind: "expire", requestId: "old-expiry",

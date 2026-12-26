@@ -6,7 +6,9 @@ import 'package:flutter/widgets.dart';
 
 typedef EventAssistanceGroupGuest = ({String id, String name});
 
-/// A compact entry to one guest's group action, shared by both runtimes.
+/// A compact entry to one guest's group action, shared by both runtimes. The
+/// wording is the pace groups' unless the caller gives its own, and
+/// [children] sit above the choice of a guest.
 class EventAssistanceGroupRosterSection extends StatefulWidget {
   const EventAssistanceGroupRosterSection({
     super.key,
@@ -15,12 +17,19 @@ class EventAssistanceGroupRosterSection extends StatefulWidget {
     this.loading = false,
     this.error,
     this.onReload,
+    this.title,
+    this.body,
+    this.emptyLabel,
+    this.reviewLabel,
+    this.children = const [],
   });
   final List<EventAssistanceGroupGuest> guests;
   final ValueChanged<String>? onReview;
   final bool loading;
   final Object? error;
   final VoidCallback? onReload;
+  final String? title, body, emptyLabel, reviewLabel;
+  final List<Widget> children;
   @override
   State<EventAssistanceGroupRosterSection> createState() =>
       _EventAssistanceGroupRosterSectionState();
@@ -36,13 +45,13 @@ class _EventAssistanceGroupRosterSectionState
         .firstOrNull;
     final l10n = context.l10n;
     return CatchSection(
-      title: l10n.eventAssistanceGroupRosterTitle,
+      title: widget.title ?? l10n.eventAssistanceGroupRosterTitle,
       dividers: CatchSectionPlacement.none,
       children: [
         CatchStack(
           children: [
             CatchText(
-              l10n.eventAssistanceGroupRosterBody,
+              widget.body ?? l10n.eventAssistanceGroupRosterBody,
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
@@ -51,11 +60,12 @@ class _EventAssistanceGroupRosterSectionState
                 widget.error!,
                 onRetry: widget.onReload,
               ),
+            ...widget.children,
             if (widget.loading)
               const CatchLoadingIndicator()
             else if (widget.guests.isEmpty)
               CatchText(
-                l10n.eventAssistanceGroupNoGuests,
+                widget.emptyLabel ?? l10n.eventAssistanceGroupNoGuests,
                 variant: CatchTextVariant.bodySmall,
                 tone: CatchTextTone.secondary,
               )
@@ -65,7 +75,7 @@ class _EventAssistanceGroupRosterSectionState
                   copy: catchFieldCopy(l10n),
                   title: l10n.eventAssistanceGroupGuest,
                   contractExemption:
-                      'Local navigation selection. The selected guest scope is verified by the membership review before any write.',
+                      'Local navigation selection. The selected guest scope is verified by the opened review before any write.',
                   values: widget.guests.map((g) => g.id).toList(),
                   value: selected?.id,
                   itemLabelBuilder: (id) =>
@@ -74,7 +84,7 @@ class _EventAssistanceGroupRosterSectionState
                 ),
               ),
               CatchButton(
-                label: l10n.eventAssistanceGroupReview,
+                label: widget.reviewLabel ?? l10n.eventAssistanceGroupReview,
                 variant: CatchButtonVariant.secondary,
                 fullWidth: true,
                 onPressed: selected == null || widget.onReview == null

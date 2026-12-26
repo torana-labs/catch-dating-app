@@ -1,4 +1,5 @@
 import {monthOf, monthsBetween} from "../../money/billComputation";
+import {readMembershipSales} from "../../money/membershipSales";
 import {canReadSales, eventSalesTotals, readOrganizerEventPayments,
   readOrganizerMonthSales, SALES_OWNER_ONLY, type SalesTotal} from
   "../../money/organizerSalesReport";
@@ -18,8 +19,8 @@ const MAX_EVENTS = 50;
 
 const NOTE = "These are sales, not bank payouts. A refund counts in the " +
   "month of its sale. Fees are what the payment provider has reported so " +
-  `far. ${BRAND.name}'s commission isn't taken off, and memberships and ` +
-  "payments confirmed by hand aren't included.";
+  `far. ${BRAND.name}'s commission isn't taken off, and payments ` +
+  "confirmed by hand aren't included.";
 
 async function requireOwner(context: AgentReadContext): Promise<void> {
   const organizer = (await context.db.collection("organizers")
@@ -78,6 +79,7 @@ export const getMoneySummary: AgentReadHandler = async (context, input) => {
         gross: {amountMinor: total.grossMinor, currency: total.currency},
         refunded: {amountMinor: total.refundedMinor,
           currency: total.currency}})), unclearCount: inApp.unclearCount},
+      memberships: null,
       byEvent: null,
       note: `${NOTE} Bookings paid in the ${BRAND.name} app are apart, in ` +
         "inAppBookings, with no fees because those aren't recorded." +
@@ -86,16 +88,24 @@ export const getMoneySummary: AgentReadHandler = async (context, input) => {
     };
   }
   const period = months(input, context.now);
-  const {totals, byEvent} = await readOrganizerMonthSales(db,
-    {organizerId, ...period});
+  const [{totals, byEvent}, memberships] = await Promise.all([
+    readOrganizerMonthSales(db, {organizerId, ...period}),
+    readMembershipSales(db, {organizerId, ...period}),
+  ]);
   return {
     period, event: null,
     totals: totals.map(totalRow),
     inAppBookings: null,
+    memberships: memberships.map((total) => ({
+      currency: total.currency, paymentsCount: total.chargeCount,
+      paid: {amountMinor: total.paidMinor, currency: total.currency},
+      received: {amountMinor: total.receivedMinor,
+        currency: total.currency}})),
     byEvent: byEvent.slice(0, MAX_EVENTS).map((sales) => ({
       eventId: sales.eventId, name: sales.name,
       totals: sales.totals.map(totalRow)})),
-    note: `${NOTE} Bookings paid in the ${BRAND.name} app aren't included; ` +
+    note: `${NOTE} Memberships are apart, in memberships. Bookings paid in ` +
+      `the ${BRAND.name} app aren't included; ` +
       "ask for one event to see them." + (byEvent.length > MAX_EVENTS ?
       ` byEvent lists the ${MAX_EVENTS} with the most sales, of ${
         byEvent.length}. The totals cover all of them.` : ""),

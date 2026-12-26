@@ -349,6 +349,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
                 EventSuccessAttendeeSpatialRow(
                   assignment: assignment,
                   profile: profileByUid[assignment.uid],
+                  unitLabel: unitById(assignment.layoutUnitId)?.label,
                   selected: _selected?.uid == assignment.uid,
                   pending: _pending,
                   canDrag: canDrag,
