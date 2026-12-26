@@ -30,6 +30,7 @@ import {
 } from "../shared/commandReceipts";
 import {stageEventSetupPreferences} from
   "../domain/events/eventSetupPreferences";
+import {isProgramEvent} from "../shared/programEvents";
 
 export type ConfigureEventOfferPreferencesCommand =
   ConfigureEventOfferPreferencesCallablePayload;
@@ -106,7 +107,8 @@ export async function configureEventOfferPreferences(params:
     const organizer = authorizeSetupManager(organizerSnap, deletedSnap,
       actorUid);
     const event = eventSnap.data();
-    if (!event || event.organizerId !== command.organizerId ||
+    if (!event || isProgramEvent(event) ||
+        event.organizerId !== command.organizerId ||
         event.organizerId !== undefined &&
         event.organizerId !== command.organizerId) {
       throw new HttpsError("not-found", "Event not found.");

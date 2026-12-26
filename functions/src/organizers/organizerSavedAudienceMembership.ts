@@ -5,6 +5,7 @@ import type {
   PaymentDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {catchSpendProjection} from "./eventRosterInsights";
+import {withoutProgramEvents} from "../shared/programEvents";
 
 type Predicate =
   OrganizerSavedAudienceDocument["definition"]["predicates"][number];
@@ -112,7 +113,8 @@ export async function savedAudienceSpendMatches(params: {
       .limit(maxEvents + 1).get(),
   ]);
   const events = new Map(eventSnapshots.flatMap((snap) =>
-    snap.docs.map((doc) => [doc.id, doc.data() as EventDocument] as const)));
+    withoutProgramEvents(snap.docs).map((doc) =>
+      [doc.id, doc.data() as EventDocument] as const)));
   if (events.size > maxEvents ||
       eventSnapshots.some((snap) => snap.size > maxEvents)) {
     throw new HttpsError("resource-exhausted",

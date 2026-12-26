@@ -5,6 +5,7 @@ import type {
 } from "../shared/generated/eventOrganizerSummary";
 import {updateEventOrganizerSummary} from
   "../domain/events/eventDocumentWrites";
+import {withoutProgramEvents} from "../shared/programEvents";
 
 /**
  * The organizer summary on each event (#1340).
@@ -184,7 +185,7 @@ export async function refreshOrganizerEventSummaries(
   let written = 0;
   let page = await base.get();
   while (page.docs.length > 0) {
-    const stale = page.docs.filter((doc) =>
+    const stale = withoutProgramEvents(page.docs).filter((doc) =>
       !isDeepStrictEqual(doc.get("organizerSummary"), summary));
     for (let i = 0; i < stale.length; i += concurrency) {
       const outcomes = await Promise.all(stale.slice(i, i + concurrency)

@@ -3,6 +3,7 @@ import type {
   EventDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {EVENT_MAX_DURATION_MINUTES} from "../shared/businessRules";
+import {withoutProgramEvents} from "../shared/programEvents";
 
 const MINUTE_MS = 60 * 1000;
 const USER_SCHEDULE_STATUSES = ["signedUp", "waitlisted", "attended"];
@@ -69,7 +70,8 @@ export async function assertOrganizerScheduleFreeInTransaction(
     .collection("events")
     .where("organizerId", "==", params.organizerId)
     .where("status", "==", "active"));
-  if (snap.docs.some((doc) => doc.id !== params.eventId &&
+  // A program's functions overlap each other and the organizer's own events.
+  if (withoutProgramEvents(snap.docs).some((doc) => doc.id !== params.eventId &&
       eventDocOverlaps(doc.data() as EventDocument, params.startTimeMillis,
         params.endTimeMillis))) {
     throw new HttpsError(

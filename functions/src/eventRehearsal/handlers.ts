@@ -149,6 +149,7 @@ import {BRAND} from "../shared/generated/brand";
 import {linkHolder, organizerManagers, rehearsalHost} from
   "../platform/callables/policies";
 import {callable, callableWithLimits} from "../platform/callables/callable";
+import {isProgramEvent} from "../shared/programEvents";
 
 const sessions = "eventRehearsals";
 const actors = "eventRehearsalActors";
@@ -1449,7 +1450,7 @@ async function sourceSetup(
   eventId: string
 ): Promise<{setup: RehearsalSetup; organizerId: string; revision: string}> {
   const snap = await db.collection("events").doc(eventId).get();
-  if (!snap.exists) {
+  if (!snap.exists || isProgramEvent(snap.data())) {
     throw new HttpsError("not-found", "Source event not found.");
   }
   const event = requireDoc<EventDocument>(snap, "EventDocument");

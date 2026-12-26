@@ -204,6 +204,7 @@ export async function adminGetOverviewHandler(
     ),
     countCollection(
       db.collection("events").where("status", "==", "active")
+        .where("publicationState", "in", ["private", "published"])
     ),
     countCollection(
       bookingPayments(db).where("status", "==", "completed")

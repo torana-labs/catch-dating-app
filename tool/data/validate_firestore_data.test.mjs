@@ -295,3 +295,10 @@ test("a profile in onboarding may omit date of birth and gender, a completed one
     ["dateOfBirth must be Firestore Timestamp.", "gender must be string."]);
   assert.deepEqual(typeErrors("users/mistyped"), ["gender must be string."]);
 });
+
+test("a program's functions need no map place and may overlap", () => {
+  const data = {...fixture("event_program_doc.json"), organizerId: "club-1"};
+  const rows = [doc("events/sangeet", data), doc("events/dinner", {...data, name: "Dinner"})];
+  assert.deepEqual(reportFor({organizers: [organizer()], events: rows}).issues
+    .filter((item) => item.severity === "error"), []);
+});

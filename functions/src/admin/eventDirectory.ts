@@ -36,6 +36,7 @@ import {
 } from "../platform/callables/callable";
 import {adminRoles} from "../platform/callables/policies";
 import type {AdminContext} from "../platform/adminAuth";
+import {withoutProgramEvents} from "../shared/programEvents";
 
 /** The most events of one source a directory read covers. */
 export const eventDirectoryScanLimit = 3000;
@@ -116,7 +117,8 @@ async function adminListEventDirectoryWork(
   const imported = db.collection("externalEvents");
 
   const [views, catchSnap, importedSnap] = await Promise.all([
-    viewCounts(deps.count, [events, imported], now),
+    viewCounts(deps.count, [events.where("publicationState", "in",
+      ["private", "published"]), imported], now),
     viewQuery(events, view, now).select(...catchEventFields)
       .limit(eventDirectoryScanLimit + 1).get(),
     viewQuery(imported, view, now).select(...importedEventFields)
@@ -128,7 +130,7 @@ async function adminListEventDirectoryWork(
   const importedDocs = importedSnap.docs.slice(0, eventDirectoryScanLimit);
 
   const candidates: Candidate[] = [
-    ...catchDocs.map((doc) => catchCandidate(doc.id,
+    ...withoutProgramEvents(catchDocs).map((doc) => catchCandidate(doc.id,
       doc.data() as Partial<EventDocument>)),
     ...importedDocs.map((doc) => importedCandidate(doc.id,
       doc.data() as Partial<ExternalEventDocument>)),
@@ -224,7 +226,7 @@ function inView(c: Candidate, view: View, nowMillis: number): boolean {
 
 /**
  * Exact totals of each view across both sources, from count aggregations
- * on the existing (status, startTime) indexes.
+ * on the (status, startTime) indexes, with publicationState for events.
  * @param {EventDirectoryDeps["count"]} count Count reader.
  * @param {Query[]} collections Events and externalEvents.
  * @param {Date} now Clock.

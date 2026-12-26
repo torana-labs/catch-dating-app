@@ -267,7 +267,7 @@ const SPECS = [
   "classes": [
     {
       "name": "Event",
-      "requiredPointer": "/allOf/0/else/required",
+      "requiredPointer": "/allOf/1/then/required",
       "fields": [
         {
           "name": "id",

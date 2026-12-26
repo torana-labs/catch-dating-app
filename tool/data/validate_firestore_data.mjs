@@ -469,7 +469,8 @@ function validateRun(doc, organizers, currentReport) {
   if (Object.hasOwn(data, "endTime")) requireTimestamp(data, "endTime", doc, currentReport);
   // Private setup can have a named venue before geocoding. Any supplied
   // structured location still needs coherent mirrors.
-  if (data.publicationState !== "private" ||
+  // A program's function names its venue; the map place is optional.
+  if (!["private", "program"].includes(data.publicationState) ||
       ["meetingLocation", "startingPointLat", "startingPointLng"]
         .some((field) => Object.hasOwn(data, field))) {
     validateEventMeetingLocation(data, doc, currentReport);
@@ -487,7 +488,9 @@ function validateRun(doc, organizers, currentReport) {
   if (isTimestamp(data.startTime) && isTimestamp(data.endTime)) {
     const durationMinutes =
       (data.endTime.toMillis() - data.startTime.toMillis()) / (60 * 1000);
-    if (durationMinutes > EVENT_MAX_DURATION_MINUTES) {
+    // A program's function may run for days, like a wedding weekend.
+    if (data.publicationState !== "program" &&
+        durationMinutes > EVENT_MAX_DURATION_MINUTES) {
       issue(currentReport, "error", doc.path, "event-duration-too-long",
         `Event duration is ${durationMinutes} minutes, max ${EVENT_MAX_DURATION_MINUTES}.`);
     }
@@ -917,7 +920,9 @@ function validateSchedulePolicy(collections, currentReport) {
     }
   }
   const issues = scheduleComplianceIssues({
-    events: collections.events.filter((doc) => !unscheduled.has(doc.id)),
+    // A program's functions may overlap each other and the organizer's events.
+    events: collections.events.filter((doc) => !unscheduled.has(doc.id) &&
+      doc.data.publicationState !== "program"),
     participations: collections.eventBookings.filter((doc) =>
       !unscheduled.has(doc.data.eventId)),
   });
@@ -1056,7 +1061,7 @@ function documentState(doc) {
   const enums = {
     status: ["active", "archived", "cancelled", "deleted", "left", "signedUp",
       "waitlisted", "attended"],
-    publicationState: ["private", "published"],
+    publicationState: ["private", "published", "program"],
     role: ["owner", "host", "member"],
   };
   for (const [field, values] of Object.entries(enums)) {

@@ -3,6 +3,7 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import {checkRateLimit, type RateLimitConfig} from "../../shared/rateLimit";
 import type {PersonIds} from "./personIds";
 import {AgentDoorRefusal} from "./refusal";
+import {isProgramEvent} from "../../shared/programEvents";
 
 // What every agent read shares (README.md, Reads): the member and organizer
 // it runs as, the daily limits it counts against and its input checks.
@@ -87,7 +88,8 @@ export async function agentEvent(context: AgentReadContext, input: Data):
   const eventId = idInput(input, "eventId", "Name the event.");
   const event = (await context.db.collection("events").doc(eventId).get())
     .data();
-  if (!event || event.organizerId !== context.organizerId) {
+  if (!event || isProgramEvent(event) ||
+      event.organizerId !== context.organizerId) {
     throw new AgentDoorRefusal(
       "That event isn't one of this organizer's events.");
   }

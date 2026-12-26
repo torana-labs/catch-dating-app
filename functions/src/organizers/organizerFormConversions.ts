@@ -48,6 +48,7 @@ import {eventAttendeeId, normalizeRosterPhone} from
 import {organizerManagers} from "../platform/callables/policies";
 import {callableWithLimits, callableWithSecrets} from
   "../platform/callables/callable";
+import {isProgramEvent} from "../shared/programEvents";
 
 type ConversionFields =
   PreviewOrganizerFormConversionCallableResponse["fields"];
@@ -324,7 +325,7 @@ async function conversionContext(
       allowed = false;
     } else {
       const eventSnap = await read(db.collection("events").doc(data.eventId));
-      if (!eventSnap.exists ||
+      if (!eventSnap.exists || isProgramEvent(eventSnap.data()) ||
           eventSnap.data()?.organizerId !== data.organizerId) {
         warnings.push("The selected event is not managed by this organizer.");
         allowed = false;

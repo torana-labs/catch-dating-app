@@ -90,6 +90,7 @@ export function organizerJourneySourceRefs(db: Db, organizerId: string) {
       .where("approval.organizerId", "==", organizerId)
       .limit(organizerJourneyIntakeCap),
     firstEvent: db.collection("events").where("organizerId", "==", organizerId)
+      .where("publicationState", "in", ["private", "published"])
       .orderBy("startTime", "asc").limit(1),
     growth: db.collection("organizerGrowthFacts").doc(organizerId),
   };

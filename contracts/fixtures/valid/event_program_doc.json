@@ -1,0 +1,38 @@
+{
+  "organizerId": "club-1",
+  "name": "Sangeet",
+  "publicationState": "program",
+  "setupRevision": 1,
+  "programId": "program-1",
+  "programDetails": {
+    "invitationMode": "selectedGuests",
+    "checkInEnabled": true,
+    "completed": false,
+    "venueNotes": "Service gate on the east side.",
+    "dressCode": "Festive",
+    "instructions": "Dinner opens at eight.",
+    "expectedCount": 180,
+    "anonymizedAt": null,
+    "revision": 1778889600000
+  },
+  "eventLocalDate": "2026-05-16",
+  "eventLocalStartTime": "18:30",
+  "eventTimezone": "Asia/Kolkata",
+  "startTime": {
+    "_seconds": 1778936400,
+    "_nanoseconds": 0
+  },
+  "endTime": {
+    "_seconds": 1778950800,
+    "_nanoseconds": 0
+  },
+  "meetingPoint": "Lakeside Lawn",
+  "publicRegistrationEnabled": false,
+  "bookedCount": 0,
+  "checkedInCount": 0,
+  "waitlistedCount": 0,
+  "genderCounts": {},
+  "status": "active",
+  "cancelledAt": null,
+  "cancellationReason": null
+}

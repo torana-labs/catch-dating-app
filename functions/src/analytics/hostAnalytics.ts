@@ -40,6 +40,7 @@ import {
 import {BRAND} from "../shared/generated/brand";
 import {adminRoles, signedInWithin} from "../platform/callables/policies";
 import {callable} from "../platform/callables/callable";
+import {isProgramEvent, withoutProgramEvents} from "../shared/programEvents";
 
 type AnalyticsGranularity = "day" | "week" | "month";
 type QueryScope = "host" | "admin";
@@ -784,7 +785,7 @@ async function resolveOrganizers(
 ): Promise<OrganizerRecord[]> {
   if (payload.eventId) {
     const eventSnap = await db.collection("events").doc(payload.eventId).get();
-    if (!eventSnap.exists) {
+    if (!eventSnap.exists || isProgramEvent(eventSnap.data())) {
       throw new HttpsError("not-found", "Event not found.");
     }
     const event = eventSnap.data() as EventDocument;
@@ -847,7 +848,9 @@ async function resolveEvents(
 ): Promise<EventRecord[]> {
   if (payload.eventId) {
     const snap = await db.collection("events").doc(payload.eventId).get();
-    if (!snap.exists) throw new HttpsError("not-found", "Event not found.");
+    if (!snap.exists || isProgramEvent(snap.data())) {
+      throw new HttpsError("not-found", "Event not found.");
+    }
     const event = snap.data() as EventDocument;
     if (!organizers.some((organizer) =>
       organizer.id === (event.organizerId))) {
@@ -866,7 +869,7 @@ async function resolveEvents(
       ))
       .limit(maxAdminEvents)
       .get();
-    return snap.docs.map((doc) => ({
+    return withoutProgramEvents(snap.docs).map((doc) => ({
       id: doc.id,
       data: doc.data() as EventDocument,
     }));
@@ -878,7 +881,8 @@ async function resolveEvents(
       .limit(maxHostEventsPerOrganizer)
       .get())
   );
-  return eventSnapshots.flatMap((snapshot) => snapshot.docs.map((doc) => ({
+  return eventSnapshots.flatMap((snapshot) => withoutProgramEvents(
+    snapshot.docs).map((doc) => ({
     id: doc.id,
     data: doc.data() as EventDocument,
   }))).filter((event) => {

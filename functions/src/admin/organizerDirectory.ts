@@ -41,6 +41,7 @@ import {
 } from "../platform/callables/callable";
 import {adminRoles} from "../platform/callables/policies";
 import type {AdminContext} from "../platform/adminAuth";
+import {withoutProgramEvents} from "../shared/programEvents";
 
 /** The most organizers, sales accounts or upcoming events one read covers. */
 export const organizerDirectoryScanLimit = 5000;
@@ -254,7 +255,7 @@ export async function upcomingEventCounts(
   const [catchEvents, importedEvents] = await Promise.all([
     db.collection("events").where("startTime", ">=", at)
       .orderBy("startTime", "asc")
-      .select("organizerId", "status")
+      .select("organizerId", "status", "publicationState")
       .limit(organizerDirectoryScanLimit).get(),
     db.collection("externalEvents").where("startTime", ">=", at)
       .orderBy("startTime", "asc")
@@ -266,7 +267,7 @@ export async function upcomingEventCounts(
     if (!organizerId) return;
     counts.set(organizerId, (counts.get(organizerId) ?? 0) + 1);
   };
-  for (const doc of catchEvents.docs) {
+  for (const doc of withoutProgramEvents(catchEvents.docs)) {
     const event = doc.data() as Partial<EventDocument>;
     if (event.status !== "cancelled") add(event.organizerId);
   }

@@ -14,6 +14,7 @@ import {
   sumCatchSpend,
   topQuartileSpend,
 } from "../organizers/eventRosterInsights";
+import {withoutProgramEvents} from "../shared/programEvents";
 
 export const spendTotalsCollection = "organizerSpendTotals";
 export const spendProjectionsCollection = "hostOrganizerSpendProjections";
@@ -380,7 +381,9 @@ export async function* organizerEventIds(
       .limit(organizerPageSize);
     if (cursor) query = query.startAfter(cursor);
     const page = await query.get();
-    for (const doc of page.docs) yield {id: doc.id, data: doc.data()};
+    for (const doc of withoutProgramEvents(page.docs)) {
+      yield {id: doc.id, data: doc.data()};
+    }
     cursor = page.size === organizerPageSize ? page.docs.at(-1) : undefined;
   } while (cursor);
 }

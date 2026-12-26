@@ -28,6 +28,7 @@ import {
 import {publicCatchEventAuthorized} from "./sourceProjections";
 import {publicExternalEvent} from "./publicExternalEvent";
 import {projectPublicOrganizer} from "./publicOrganizer";
+import {isProgramEvent} from "../shared/programEvents";
 
 type Firestore = FirebaseFirestore.Firestore;
 type Snapshot = FirebaseFirestore.DocumentSnapshot;
@@ -190,7 +191,9 @@ export async function readOrganizerScope(
   sources.pathConflict = peers.docs.some((doc) => doc.id !== organizerId &&
     projectPublicOrganizer(doc.id, doc.data(), liveMarkets)?.path ===
       listing.path);
-  const catchEvents = preview ? byOrganizer.map((doc) =>
+  // A preview reads drafts too, but never a program's functions.
+  const catchEvents = preview ? byOrganizer.filter((doc) =>
+    !isProgramEvent(doc.data)).map((doc) =>
     eventAsPublished(doc, organizerIsPublished(stored))) : byOrganizer;
   // An id published as both kinds is ambiguous, so its event page is
   // withheld.

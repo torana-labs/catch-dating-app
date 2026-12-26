@@ -43,6 +43,7 @@ import {
   type ReadyPaymentConnection,
 } from "./organizerAttentionPolicy";
 import {momentAttentionWindowMillis} from "../moments/momentDocuments";
+import {withoutProgramEvents} from "../shared/programEvents";
 
 export const maxAttentionSourceRows = 400;
 const resolvedRetentionMillis = 30 * 24 * 60 * 60 * 1000;
@@ -217,7 +218,7 @@ export async function loadOrganizerAttentionSources(
 
   const eventRows = new Map<string, AttentionSourceRow<EventDocument>>();
   for (const snapshot of [canonicalEvents, compatibilityEvents]) {
-    for (const doc of snapshot.docs) {
+    for (const doc of withoutProgramEvents(snapshot.docs)) {
       eventRows.set(doc.id, sourceRow<EventDocument>(doc, "events"));
     }
   }

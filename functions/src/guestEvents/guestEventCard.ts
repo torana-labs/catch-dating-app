@@ -1,6 +1,7 @@
 import type {EventDocument} from "../shared/generated/firestoreAdminTypes";
 import type {GuestEventCard} from "../shared/generated/guestEventCard";
 import {publicEventPriceHidden} from "../events/publicEventProjection";
+import {isProgramEvent} from "../shared/programEvents";
 
 export type {GuestEventCard};
 
@@ -39,7 +40,7 @@ export function guestEventCard(
   eventId: string,
   event: EventDocument | undefined,
 ): GuestEventCard | null {
-  if (!event) return null;
+  if (!event || isProgramEvent(event)) return null;
   const startTimeMillis = millis(event.startTime);
   const format = event.eventFormat;
   if (typeof event.organizerId !== "string" || startTimeMillis === null ||

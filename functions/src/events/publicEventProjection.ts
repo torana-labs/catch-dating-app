@@ -62,6 +62,7 @@ export const PRIVATE_EVENT_FIELDS = [
   "crossPathsPairHeldCount", "crossPathsPairConfirmedCount",
   "crossPathsPairHeldCohortCounts", "adminSearch", "seedPrefix", "scenario",
   "demoOps", "demoOpsId", "demoOpsCommand", "setupDefaults",
+  "programId", "programDetails",
 ] as const;
 
 const DEMO_MARKERS = ["seedPrefix", "scenario", "demoOps", "demoOpsId",

@@ -1,5 +1,6 @@
 import {createHash} from "crypto";
 import {HttpsError} from "firebase-functions/v2/https";
+import {isProgramEvent} from "../../shared/programEvents";
 
 /**
  * One event's place inventory: its capacity and policy, from the event, and
@@ -106,7 +107,7 @@ export function deriveEventSeatPolicy(value: unknown): {
   status: "active" | "cancelled";
 } {
   const capacity = object(value) ? value.capacityLimit ?? null : null;
-  if (!object(value) ||
+  if (!object(value) || isProgramEvent(value) ||
       typeof value.organizerId !== "string" ||
       value.organizerId.length === 0 ||
       !validSeatCapacity(capacity) ||

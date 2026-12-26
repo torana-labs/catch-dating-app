@@ -3,6 +3,7 @@ import type {EventDocument} from "../shared/generated/eventDocument";
 import {timestampEvidence} from
   "../eventSuccess/operations/groupProgressSource";
 import {isAssistanceId} from "./support/ids";
+import {isProgramEvent} from "../shared/programEvents";
 
 export const groupProgressViewsCollection = "hostEventGroupProgressViews";
 export const departureViewsCollection = "hostEventDepartureViews";
@@ -28,7 +29,8 @@ export type LiveContext = {mode: "live"; organizerId: string; eventId: string};
 export function operableEvent(eventId: string,
   event: FirebaseFirestore.DocumentData | undefined):
   {context: LiveContext; endAtMillis: number} | null {
-  if (!event || !event.eventFormat || !isAssistanceId(eventId) ||
+  if (!event || isProgramEvent(event) || !event.eventFormat ||
+      !isAssistanceId(eventId) ||
       !isAssistanceId(event.organizerId)) return null;
   let endAtMillis: number;
   try {

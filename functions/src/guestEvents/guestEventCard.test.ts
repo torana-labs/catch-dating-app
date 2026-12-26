@@ -103,3 +103,8 @@ test("an event change rewrites only its stale saved cards", async () => {
   assert.equal(await refreshSavedEventCardsForEvent(firestore, "e1"), 2);
   assert.equal(savedCard(db, "savedEvents/b_e1")?.name, "Renamed");
 });
+
+test("a program's function never becomes a guest's saved card", () => {
+  assert.equal(guestEventCard("e1",
+    asEvent(event({publicationState: "program"}))), null);
+});

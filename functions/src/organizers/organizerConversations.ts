@@ -33,6 +33,7 @@ import {stageOrganizerInquiry} from
   "../domain/connections/organizerInquiry";
 import {organizerManagers, signedIn} from "../platform/callables/policies";
 import {callable} from "../platform/callables/callable";
+import {isProgramEvent} from "../shared/programEvents";
 
 interface OrganizerConversationDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -188,7 +189,7 @@ async function startOrganizerConversationCore(
         throw new HttpsError("not-found", "Event not found.");
       }
       const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
-      if (event.organizerId !== data.organizerId) {
+      if (isProgramEvent(event) || event.organizerId !== data.organizerId) {
         throw new HttpsError(
           "failed-precondition",
           "That event does not belong to this organizer."
