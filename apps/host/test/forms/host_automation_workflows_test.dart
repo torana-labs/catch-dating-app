@@ -338,6 +338,9 @@ Future<void> _choose(WidgetTester tester, String field, String value) async {
   final anchor = find.byWidgetPredicate(
     (widget) => widget is CatchField && widget.title == field,
   );
+  // Typing scrolls its caret into view on the next frame, and a menu closes
+  // when its page scrolls.
+  await pumpFeatureUi(tester);
   await ensureCentered(tester, anchor);
   await tester.tap(anchor);
   await pumpFeatureUi(tester);
