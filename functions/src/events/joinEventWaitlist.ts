@@ -30,12 +30,11 @@ import {readBookingCohort, writeBookingCohort} from
   "../shared/bookingPrivateFacts";
 import {checkRateLimit} from "../shared/rateLimit";
 import {
-  claimUserEventScheduleInTransaction,
-  releaseUserEventScheduleInTransaction,
+  assertUserScheduleFreeInTransaction,
 } from "./scheduleConflicts";
 import {normalizeEventIdPayload} from "./eventPayloadNormalization";
 import {requireCatchBookingAuthority} from "./eventOrigin";
-import {requirePublicConfiguredEvent, requireEventTimeRange} from
+import {requirePublicConfiguredEvent} from
   "./configuredEvent";
 import {requireEventSeatLedger} from "../domain/events/eventSeatLedgers";
 import {loadVerifiedRosterPhone, participationAfterPatch,
@@ -206,13 +205,11 @@ export async function joinEventWaitlistHandler(
       }),
     });
     const cohortAtSignup = cohortIdForUser(user);
-    // Every read precedes the schedule claim, which writes immediately.
     const rosterSlot = await readCatchBookingRoster({db, tx, eventId,
       uid: userId, verifiedPhone: () => loadVerifiedRosterPhone(userId)});
-    await claimUserEventScheduleInTransaction(tx, db, {
+    await assertUserScheduleFreeInTransaction(tx, db, {
       uid: userId,
       eventId,
-      organizerId: event.organizerId,
       startTimeMillis: event.startTime.toMillis(),
       endTimeMillis: configuredEvent.endTime.toMillis(),
     });
@@ -338,7 +335,6 @@ export async function leaveEventWaitlistHandler(
     if (!isWaitlisted) {
       return;
     }
-    const scheduledEvent = requireEventTimeRange(event);
 
     const cohortAtSignup = await readBookingCohort({db, tx, eventId,
       uid: userId, booking: existingParticipation});
@@ -356,12 +352,6 @@ export async function leaveEventWaitlistHandler(
           ),
         } :
         {}),
-    });
-    releaseUserEventScheduleInTransaction(tx, db, {
-      uid: userId,
-      eventId,
-      startTimeMillis: event.startTime.toMillis(),
-      endTimeMillis: scheduledEvent.endTime.toMillis(),
     });
     const leaving = eventParticipationPatch({
       exists: participationSnap.exists,

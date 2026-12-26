@@ -186,7 +186,6 @@ try {
           transform: none !important;
         }
       `});
-      await page.waitForTimeout(40);
       const errorDisplay = page.locator(".sb-errordisplay");
       const storyError = await errorDisplay.isVisible().catch(() => false)
         ? await errorDisplay.textContent()
@@ -194,7 +193,7 @@ try {
       if (storyError?.trim()) throw new Error(storyError.trim().replace(/\s+/gu, " ").slice(0, 2000));
       await waitForStoryFinished(page);
       const captureSequence = await page.evaluate(() => globalThis.__catchVisualLifecycle.sequence);
-      actual = await page.screenshot({animations: "disabled", fullPage: false});
+      actual = await settledScreenshot(() => page.screenshot({animations: "disabled", fullPage: false}));
       receipt.capturedAt = new Date().toISOString();
       receipt.lifecycle = await page.evaluate(() => globalThis.__catchVisualLifecycleSnapshot());
       if (!captureMatchesLifecycle(receipt.lifecycle, captureSequence)) throw new Error("Story changed or failed during screenshot");
@@ -354,6 +353,22 @@ async function waitForStoryFinished(page, timeout = 30_000) {
   await page.waitForFunction(storyLifecycleSettled, undefined, {timeout});
   const error = await page.evaluate(() => globalThis.__catchVisualLifecycle.error);
   if (error) throw new Error(error);
+}
+
+/**
+ * The page once it has stopped moving: the first screenshot identical to the one
+ * before it. A page that keeps changing fails, whatever its baseline shows.
+ */
+async function settledScreenshot(capture, {pauseMs = 40, timeoutMs = 5_000} = {}) {
+  const deadline = Date.now() + timeoutMs;
+  let previous = await capture();
+  do {
+    await new Promise((resolve) => setTimeout(resolve, pauseMs));
+    const next = await capture();
+    if (next.equals(previous)) return next;
+    previous = next;
+  } while (Date.now() < deadline);
+  throw new Error(`Story never settled: it was still changing after ${timeoutMs / 1000}s`);
 }
 
 async function retainFailureCapture(page, actualPath, receipt, actual) {
@@ -858,6 +873,14 @@ async function runBrowserSelfTest() {
 
 async function runSelfTest() {
   runLifecycleSelfTest();
+  const frames = ["loading", "moving", "still", "still", "later"].map((name) => Buffer.from(name));
+  const settled = await settledScreenshot(async () => frames.shift(), {pauseMs: 0});
+  assert.equal(settled.toString(), "still");
+  let frame = 0;
+  await assert.rejects(
+    settledScreenshot(async () => Buffer.from(String(frame += 1)), {pauseMs: 1, timeoutMs: 20}),
+    /never settled/u
+  );
   const first = new PNG({width: 2, height: 1});
   first.data.set([10, 10, 10, 255, 20, 20, 20, 255]);
   const same = comparePng(PNG.sync.write(first), PNG.sync.write(first), 0);

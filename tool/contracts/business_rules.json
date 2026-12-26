@@ -2,9 +2,8 @@
   "eventScheduling": {
     "defaultDurationMinutes": 60,
     "minDurationMinutes": 30,
-    "maxDurationMinutes": 240,
+    "maxDurationMinutes": 4320,
     "durationStepMinutes": 15,
-    "scheduleLockSlotMinutes": 1,
     "editDatePickerWindowDays": 365
   },
   "eventAttendance": {

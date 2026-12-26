@@ -1970,6 +1970,25 @@ contract is [assignment_engine.md](assignment_engine.md).
 
 ### Event Success Unit Outcomes And Standings
 
+`contracts/shared/event_run_settings.schema.json` owns the one description of
+how an event runs, saved as `runSettings` on its live plan: who enters (person,
+pair or team), the grouping rules, how the event moves on, and what is
+recorded. `eventRunSettingsFor` is its only reader, and works the same settings
+out of the older fields for a plan saved without them. Settings the engine
+cannot run yet are refused with the reason. The block sits beside
+`structureConfig` because older Host apps rewrite that block whole.
+
+Three server-only collections hold what those settings produce:
+`eventEntries/{entryId}` (one person, pair or team; members are the attendees
+whose `arrivalGroup` is the entry's id), `eventContests/{contestId}` (one match
+with two sides, or one entry's stage turn) and
+`eventContestMarks/{contestId_scorerUid}` (one judge's private mark). Nothing
+writes them yet.
+
+An event lasts at most three days (`tool/contracts/business_rules.json`).
+Overlaps are refused by a query inside the transaction that saves the event or
+booking; no time slot is reserved in a record of its own.
+
 `contracts/firestore/event_success_unit_outcomes.schema.json` owns the
 server-written round facts at `eventSuccessUnitOutcomes/{eventId}`. One entry
 contains exactly one of `completed`, `score`, or `rank`; duplicate units,
@@ -2264,7 +2283,7 @@ are recorded in `docs/migrations/clubs_to_organizers.md`; the one-time
 migration is complete and its tool is retired.
 
 New contracts use `organizerId`, `organizerTeamMemberships`,
-`organizerFollows`, `organizerClaimRequests`, `scheduleLocks`, and
+`organizerFollows`, `organizerClaimRequests`, and
 `organizers/{organizerId}/posts`. Legacy `clubs`, `organizerMemberships`,
 `organizerClaimRequests`, `organizerScheduleLocks`, `organizerId`, and club-media projections
 are not local contracts, callable aliases, rule paths, or client fallbacks.

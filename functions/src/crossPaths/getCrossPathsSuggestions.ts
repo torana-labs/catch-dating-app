@@ -427,7 +427,6 @@ async function loadEventContext(params: {
       await assertNoUserEventScheduleConflict(db, {
         uid: viewerUid,
         eventId,
-        organizerId: event.organizerId,
         startTimeMillis: startMillis,
         endTimeMillis: event.endTime.toMillis(),
       });

@@ -1,3 +1,5 @@
+import 'package:catch_kernel/business_rules.dart';
+
 /// Manager-only suggestions for future events. This object must come from an
 /// authorized setup-preferences read, never from the public organizer document.
 /// It is not a payment capability or an event-specific amount.
@@ -213,7 +215,9 @@ class ManagerEventSetupPreferences {
   bool get isValid =>
       (timezone == null || (timezone!.isNotEmpty && timezone!.length <= 100)) &&
       (usualDurationMinutes == null ||
-          (usualDurationMinutes! >= 15 && usualDurationMinutes! <= 240)) &&
+          (usualDurationMinutes! >= 15 &&
+              usualDurationMinutes! <=
+                  BusinessRules.eventMaxDurationMinutes)) &&
       (preferredVenueId == null || _validId(preferredVenueId!)) &&
       (offerValidityMinutes == null ||
           (offerValidityMinutes! >= 5 && offerValidityMinutes! <= 10080)) &&
