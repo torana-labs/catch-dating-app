@@ -9,22 +9,31 @@ part of 'program_format.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// The color the planner picked for [programId], for a page that reads its
-/// own view rather than the program. The program page underneath already
-/// holds this read; until it lands the page shows the default color.
+/// own view rather than the program.
+///
+/// The color only adds a detail, so the page shows the default color while
+/// the program loads and also when that read fails. The page's own content
+/// reads carry its loading and failed states.
 
 @ProviderFor(hostProgramFormat)
 final hostProgramFormatProvider = HostProgramFormatFamily._();
 
 /// The color the planner picked for [programId], for a page that reads its
-/// own view rather than the program. The program page underneath already
-/// holds this read; until it lands the page shows the default color.
+/// own view rather than the program.
+///
+/// The color only adds a detail, so the page shows the default color while
+/// the program loads and also when that read fails. The page's own content
+/// reads carry its loading and failed states.
 
 final class HostProgramFormatProvider
     extends $FunctionalProvider<CatchFormat, CatchFormat, CatchFormat>
     with $Provider<CatchFormat> {
   /// The color the planner picked for [programId], for a page that reads its
-  /// own view rather than the program. The program page underneath already
-  /// holds this read; until it lands the page shows the default color.
+  /// own view rather than the program.
+  ///
+  /// The color only adds a detail, so the page shows the default color while
+  /// the program loads and also when that read fails. The page's own content
+  /// reads carry its loading and failed states.
   HostProgramFormatProvider._({
     required HostProgramFormatFamily super.from,
     required String super.argument,
@@ -76,11 +85,14 @@ final class HostProgramFormatProvider
   }
 }
 
-String _$hostProgramFormatHash() => r'0ef5cc9fa0cf4ee05b5214257d27a94119271a09';
+String _$hostProgramFormatHash() => r'1107bb37071eae17b5e6471007d3e52f9efdf865';
 
 /// The color the planner picked for [programId], for a page that reads its
-/// own view rather than the program. The program page underneath already
-/// holds this read; until it lands the page shows the default color.
+/// own view rather than the program.
+///
+/// The color only adds a detail, so the page shows the default color while
+/// the program loads and also when that read fails. The page's own content
+/// reads carry its loading and failed states.
 
 final class HostProgramFormatFamily extends $Family
     with $FunctionalFamilyOverride<CatchFormat, String> {
@@ -94,8 +106,11 @@ final class HostProgramFormatFamily extends $Family
       );
 
   /// The color the planner picked for [programId], for a page that reads its
-  /// own view rather than the program. The program page underneath already
-  /// holds this read; until it lands the page shows the default color.
+  /// own view rather than the program.
+  ///
+  /// The color only adds a detail, so the page shows the default color while
+  /// the program loads and also when that read fails. The page's own content
+  /// reads carry its loading and failed states.
 
   HostProgramFormatProvider call(String programId) =>
       HostProgramFormatProvider._(argument: programId, from: this);
