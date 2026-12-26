@@ -1,5 +1,5 @@
 import type {Preview} from "@storybook/react-vite";
-import {nestedFormsFailure, watchNestedForms} from "@catch/web-ui/testing";
+import {loadStoryFonts, nestedFormsFailure, watchNestedForms} from "@catch/web-ui/testing";
 import {createElement} from "react";
 import {WebsiteQueryProvider} from "../src/shared/query/queryClient";
 import "@catch/web-config/styles/catch-web.css";
@@ -9,6 +9,7 @@ import "@catch/web-config/styles/catch-web.css";
 let watch: ReturnType<typeof watchNestedForms> | null = null;
 
 const preview: Preview = {
+  loaders: [() => loadStoryFonts()],
   beforeEach: () => {
     watch = watchNestedForms(document);
     return () => {watch?.stop(); watch = null;};
