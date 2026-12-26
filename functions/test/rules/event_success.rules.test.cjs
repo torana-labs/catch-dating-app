@@ -1049,6 +1049,8 @@ describe("firestore.rules", () => {
     });
 
     it("shows a draft of tables or teams to hosts, not guests", async () => {
+      await seed(["organizers", "club-1"], organizer());
+      await seed(["events", "event-1"], event());
       await seed(["eventSuccessAssignmentDrafts", "event-1_micro_pods_runner-1"],
         {
           eventId: "event-1",
