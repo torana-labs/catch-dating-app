@@ -286,6 +286,11 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
               ),
             );
           },
+          onOpenRemoved: () {
+            Navigator.of(sheetContext).pop();
+            if (!mounted) return;
+            unawaited(showHostRemovedPeople(context, organizerId));
+          },
           onDone: () => Navigator.of(sheetContext).pop(),
         ),
       ),
@@ -392,6 +397,7 @@ class HostPeopleListBody extends ConsumerWidget {
         HostCustomersController.callMutation,
         HostCustomersController.detailsMutation,
         HostCustomersController.removeMutation,
+        HostCustomersController.restoreMutation,
         HostPeopleCommands.noteMutation,
         HostPeopleCommands.tagsMutation,
       ],

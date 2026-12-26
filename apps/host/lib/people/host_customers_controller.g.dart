@@ -55,4 +55,4 @@ final class HostCustomersControllerProvider
 }
 
 String _$hostCustomersControllerHash() =>
-    r'1cd01c9d1202e1019a6f27c77415ba0afb4a5a4b';
+    r'cf342cd250e96c67b1f5b8df6fba9f447432d2c9';

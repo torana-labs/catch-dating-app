@@ -2603,6 +2603,20 @@
           "mode": "ASCENDING"
         },
         {
+          "fieldPath": "hiddenAt",
+          "mode": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "organizerContacts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "organizerId",
+          "mode": "ASCENDING"
+        },
+        {
           "fieldPath": "linkedUid",
           "mode": "ASCENDING"
         }

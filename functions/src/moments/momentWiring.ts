@@ -14,8 +14,6 @@ import {
   activityNotificationId,
   allowsPushPreference,
   createActivityNotificationIfAbsent,
-  eventActivityNotificationCopy,
-  eventFeedbackNotificationCopy,
   sendFcmNotification,
   type ActivityNotificationType,
   type NotificationPreference,
@@ -26,10 +24,8 @@ import type {
   OrganizerContactDocument,
   UserProfileDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import type {
-  MomentDefinition,
-  MomentScope,
-} from "./momentModel";
+import type {MomentScope} from "./momentModel";
+import {ACTIVITY_TYPES, momentPushCopy} from "./momentPushCopy";
 import type {ResolvedRecipient} from "./momentDocuments";
 import type {ConsentFacts, QuietHours} from "./momentPolicy";
 import type {MomentRunnerDeps} from "./momentRunner";
@@ -62,14 +58,6 @@ const DEFAULT_DAILY_CAP = 4;
 // (an unknown type fails the whole activity list there). Other push types,
 // such as eventFeedback, keep their own push type and copy, while the item
 // falls back to organizerUpdate and still opens the event from its ids.
-const ACTIVITY_TYPES: ReadonlySet<string> = new Set([
-  "message", "match", "eventReminder", "eventSignup", "waitlistPromotion",
-  "waitlistOffer", "waitlistOfferExpiring", "waitlistOfferExpired",
-  "eventCancelled", "eventUpdated", "organizerUpdate",
-  "formResponse", "crossPathsInvitation", "crossPathsInvitationAccepted",
-  "crossPathsInvitationDeclined", "crossPathsPlanCancelled",
-]);
-
 const PREFERENCE_KEYS: ReadonlySet<string> = new Set([
   "matches", "messages", "eventReminders", "eventStatusUpdates",
   "organizerUpdates", "crossPathsInvitations",
@@ -114,7 +102,7 @@ export function buildMomentRunnerDeps(
       localMinuteAt(nowMillis, await timezoneFor(scope)),
     quietHoursFor: (scope) => loadQuietHours(firestore(), scope),
     dailyCapFor: (scope) => loadDailyCap(firestore(), scope),
-    pushCopyFor: (moment) => pushCopy(firestore(), moment),
+    pushCopyFor: (moment) => momentPushCopy(firestore(), moment),
     deliverProgramReminder: (params) => programs.deliverReminder({
       db: firestore(),
       provider: provider(),
@@ -249,48 +237,6 @@ export function quietEndWith(
 }
 
 // --- Delivery seams ----------------------------------------------------------
-
-async function pushCopy(
-  db: Firestore,
-  moment: MomentDefinition,
-): Promise<{title: string; body: string}> {
-  if (moment.scope.kind === "event" &&
-      moment.action.kind === "push" &&
-      moment.action.notificationType === "eventFeedback") {
-    const event = (await db.collection("events")
-      .doc(moment.scope.eventId).get()).data() as
-      Parameters<typeof eventFeedbackNotificationCopy>[0] | undefined;
-    if (event) {
-      return eventFeedbackNotificationCopy(event,
-        await organizerName(db, event.organizerId));
-    }
-  }
-  if (moment.scope.kind === "event" &&
-      moment.action.kind === "push" &&
-      ACTIVITY_TYPES.has(moment.action.notificationType)) {
-    const eventSnap = await db.collection("events")
-      .doc(moment.scope.eventId).get();
-    const event = eventSnap.data() as
-      Parameters<typeof eventActivityNotificationCopy>[1] | undefined;
-    if (event) {
-      return eventActivityNotificationCopy(
-        moment.action.notificationType as ActivityNotificationType, event);
-    }
-  }
-  return {title: moment.name, body: ""};
-}
-
-async function organizerName(
-  db: Firestore,
-  organizerId: unknown,
-): Promise<string | null> {
-  if (typeof organizerId !== "string" || organizerId.length === 0) {
-    return null;
-  }
-  const name = (await db.collection("organizers").doc(organizerId).get())
-    .data()?.name;
-  return typeof name === "string" && name.trim() ? name.trim() : null;
-}
 
 /** IDs are interpolated by the native route parser; preserve exact safe
  *  segments and withhold malformed/encoded routing rather than normalize. */

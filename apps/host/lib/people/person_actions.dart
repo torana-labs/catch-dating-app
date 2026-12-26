@@ -1,4 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
@@ -6,6 +7,7 @@ import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_call_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_details_sheet.dart';
+import 'package:catch_host_app/people/widgets/removed_people_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -188,6 +190,49 @@ Future<void> removeHostPerson(
     );
   }
   onRemoved();
+}
+
+/// Lists the people removed from People and restores the ones picked. The
+/// sheet stays open, so a slip can be undone and more than one restored.
+Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  return showCatchBottomSheet<void>(
+    context: context,
+    builder: (_) => Consumer(
+      builder: (sheetContext, ref, _) {
+        final removed = catchAsyncStateFromAsyncValue(
+          ref.watch(hostRemovedPeopleProvider(organizerId)),
+        );
+        return HostRemovedPeopleSheet(
+          removed: removed.value,
+          failed: removed.hasError,
+          restoring:
+              removed.isLoading ||
+              ref.watch(HostCustomersController.restoreMutation).isPending,
+          onRetry: () => ref.invalidate(hostRemovedPeopleProvider(organizerId)),
+          onRestore: (person) async {
+            final restored = await _ran(
+              container,
+              HostCustomersController.restoreMutation,
+              (customers) => customers.restoreCustomer(
+                organizerId: organizerId,
+                person: person,
+              ),
+            );
+            if (!restored || !context.mounted) return;
+            showCatchNotice(
+              context,
+              context.l10n.hostPeopleRestored(
+                name:
+                    person.displayName ?? context.l10n.hostPeopleRemovedNoName,
+              ),
+              tone: CatchNoticeTone.success,
+            );
+          },
+        );
+      },
+    ),
+  );
 }
 
 /// Runs [command] as [mutation] and says whether it worked. The page listens
