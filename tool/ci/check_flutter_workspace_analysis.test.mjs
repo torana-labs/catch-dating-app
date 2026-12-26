@@ -3,6 +3,7 @@ import test from "node:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import {spawnSync} from "node:child_process";
 import {buildWorkspaceAnalysisPlan, rootFilesNotAnalyzed, runWorkspaceAnalysis} from "./check_flutter_workspace_analysis.mjs";
 
 function snapshot(pubspecs) {
@@ -237,6 +238,27 @@ test("app packages reach the plugins through the root options, not a block of th
     const options = fs.readFileSync(path.join(root, "packages", name, "analysis_options.yaml"), "utf8");
     assert.match(options, /^include: \.\.\/\.\.\/analysis_options\.yaml$/mu, name);
     assert.doesNotMatch(options, /^plugins:/mu, name);
+  }
+});
+
+test("the analysis job starts without the test plan, and the lint smoke check it selected stays required", () => {
+  const source = fs.readFileSync(new URL("../../.github/workflows/flutter-ci.yml", import.meta.url), "utf8");
+  const job = (id) => source.split(`\n  ${id}:\n`)[1].split(/\n  [a-z][a-z-]*:\n/u)[0];
+  assert.doesNotMatch(job("analysis-gates"), /^    needs:|needs[.[]/mu);
+  assert.match(job("ui-lint-smoke"), /^    needs: test-plan$/mu);
+  assert.match(job("ui-lint-smoke"), /run: bash tool\/check_catch_ui_lints\.sh/u);
+  const result = job("analyze-and-test");
+  assert.match(result, /^      - analysis-gates$/mu);
+  assert.match(result, /^      - ui-lint-smoke$/mu);
+  const step = result.split("- name: Check the Catch UI lint smoke result\n")[1];
+  const selected = "needs.test-plan.outputs.ui_lint_smoke == 'true' && !inputs.ui_lint_smoke_in_tools";
+  assert.ok(job("ui-lint-smoke").includes(`    if: \${{ ${selected} }}`) && step.includes(`SELECTED: \${{ ${selected} }}`),
+    "the job runs exactly when the result check expects it to");
+  const script = step.split("run: |\n")[1].split(/\n {0,8}\S/u)[0];
+  for (const [RESULT, SELECTED, passes] of [["success", "true", true], ["skipped", "false", true], ["skipped", "true", false],
+    ["failure", "true", false], ["cancelled", "true", false], ["", "false", false]]) {
+    const {status} = spawnSync("bash", ["-e", "-c", script], {env: {...process.env, RESULT, SELECTED}});
+    assert.equal(status === 0, passes, `${RESULT || "no result"}, selected ${SELECTED}`);
   }
 });
 

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import fs from "node:fs";
 import {ghRead} from "../lib/gh_read_retry.mjs";
-import {githubRequest, inspectMarketingValidation, isMainCiSource, selectCaptureBinding, selectSameSourceRun, waitMainMarketingValidation} from "./wait_main_marketing_validation.mjs";
+import {githubRequest, inspectMarketingValidation, isMainCiSource, selectCaptureBinding, selectSameSourceRun, UNIT_TESTS_JOB, waitMainMarketingValidation} from "./wait_main_marketing_validation.mjs";
 const repository = "owner/repo", sourceSha = "a".repeat(40);
 const canonical = {id: 7, path: ".github/workflows/ci.yml"};
 const run = {id: 10, run_number: 9, run_attempt: 2, workflow_id: 7,
@@ -105,6 +106,31 @@ test("a newer merge cancelling CI after its jobs succeeded keeps their exact evi
   assert.equal(result.validated, true);
   assert.equal(result.captureBinding.artifactId, "40");
   assert.equal(result.authority, "same-source-marketing-and-capture-jobs");
+});
+
+const withUnitTests = (conclusion, overrides = {}) => [...jobs, {...job(22, UNIT_TESTS_JOB, conclusion), ...overrides}];
+
+test("website validation counts only once its unit tests passed too", async () => {
+  assert.equal((await waitMainMarketingValidation(fixture({results: withUnitTests("success")}))).validated, true);
+  await assert.rejects(() => waitMainMarketingValidation(fixture({results: withUnitTests("failure")})), /did not succeed/);
+  await assert.rejects(() => waitMainMarketingValidation(fixture({results: withUnitTests("skipped")})), /Timed out/);
+  await assert.rejects(() => waitMainMarketingValidation(fixture({
+    results: withUnitTests(null, {status: "in_progress", completed_at: null})})), /Timed out/);
+});
+
+test("unit tests that a newer merge cancelled are not mistaken for a source that never had the job", async () => {
+  const result = await waitMainMarketingValidation(fixture({runs: [cancelledRun], results: withUnitTests("cancelled")}));
+  assert.deepEqual([result.validated, result.reason], [false, "source-ci-cancelled-before-evidence"]);
+});
+
+test("the unit test job a release requires is the one the website lane runs", () => {
+  const lane = fs.readFileSync(new URL("../../.github/workflows/react-surface-validation.yml", import.meta.url), "utf8");
+  const unitTests = lane.split("\n  unit-tests:\n")[1].split(/\n  [a-z][a-z-]*:\n/u)[0];
+  assert.equal(`marketing / ${unitTests.match(/^    name: (.+)$/mu)[1]}`, UNIT_TESTS_JOB);
+  assert.match(unitTests, /^    if: \$\{\{ inputs\.surface == 'marketing' \}\}$/mu);
+  assert.match(unitTests, /run: npm --workspace catch-marketing run test:unit:coverage\n/u);
+  assert.match(unitTests, /run: npm run web:ui:test && npm run web:ui:typecheck\n/u);
+  assert.doesNotMatch(unitTests, /continue-on-error/u);
 });
 
 test("CI cancelled before its capture job finished hands validation to the standalone path", async () => {
