@@ -1961,19 +1961,29 @@ function selectRotationPairsForRound<T extends AssignmentParticipant>(
     !params.usedUids.has(pair.b.uid)
   );
   while (available.length > 0) {
-    const pair = available.sort((a, b) =>
-      compareRotationPairsForRound({
-        a,
-        b,
-        candidates: available,
+    // Looking ahead costs far more than comparing, so do it once per pair.
+    const candidates = available;
+    const choices = candidates.map((candidate) => ({
+      pair: candidate,
+      projection: projectRoundExclusionAfterPair({
+        selected: candidate,
+        candidates,
         usedUids: params.usedUids,
+        participantUids: params.participantUids,
+        exclusionMinutesByUid: params.exclusionMinutesByUid,
+        intervalMinutes: params.exclusionIntervalMinutes,
+      }),
+    }));
+    const {pair} = firstInOrder(choices, (a, b) =>
+      compareRotationPairsForRound({
+        a: a.pair,
+        b: b.pair,
+        aProjection: a.projection,
+        bProjection: b.projection,
         meetingCounts: params.meetingCounts,
         breakCounts: params.breakCounts,
-        exclusionMinutesByUid: params.exclusionMinutesByUid,
-        exclusionIntervalMinutes: params.exclusionIntervalMinutes,
-        participantUids: params.participantUids,
       })
-    )[0];
+    );
     params.roundPairs.push(pair);
     params.usedUids.add(pair.a.uid);
     params.usedUids.add(pair.b.uid);
@@ -2161,30 +2171,12 @@ function groupRepeatPairPlacementPenalty(params: {
 function compareRotationPairsForRound<T extends AssignmentParticipant>(params: {
   a: OptimizedPair<T>;
   b: OptimizedPair<T>;
-  candidates: Array<OptimizedPair<T>>;
-  usedUids: Set<string>;
+  aProjection: ProjectedRoundExclusion;
+  bProjection: ProjectedRoundExclusion;
   meetingCounts: Map<string, number>;
   breakCounts: Map<string, number>;
-  exclusionMinutesByUid: Map<string, number>;
-  exclusionIntervalMinutes: number;
-  participantUids: string[];
 }): number {
-  const aProjection = projectRoundExclusionAfterPair({
-    selected: params.a,
-    candidates: params.candidates,
-    usedUids: params.usedUids,
-    participantUids: params.participantUids,
-    exclusionMinutesByUid: params.exclusionMinutesByUid,
-    intervalMinutes: params.exclusionIntervalMinutes,
-  });
-  const bProjection = projectRoundExclusionAfterPair({
-    selected: params.b,
-    candidates: params.candidates,
-    usedUids: params.usedUids,
-    participantUids: params.participantUids,
-    exclusionMinutesByUid: params.exclusionMinutesByUid,
-    intervalMinutes: params.exclusionIntervalMinutes,
-  });
+  const {aProjection, bProjection} = params;
   return aProjection.maximumMinutes - bProjection.maximumMinutes ||
     aProjection.unassignedCount - bProjection.unassignedCount ||
     aProjection.totalMinutes - bProjection.totalMinutes ||
@@ -2231,7 +2223,7 @@ function projectRoundExclusionAfterPair<
     );
     while (available.length > 0) {
       const degrees = participantPairDegrees(available);
-      const next = available.sort((a, b) =>
+      const next = firstInOrder(available, (a, b) =>
         pairMaximumExclusion(b, params.exclusionMinutesByUid) -
           pairMaximumExclusion(a, params.exclusionMinutesByUid) ||
         pairExclusionLoad(b, params.exclusionMinutesByUid) -
@@ -2239,7 +2231,7 @@ function projectRoundExclusionAfterPair<
         pairDegreeLoad(a, degrees) - pairDegreeLoad(b, degrees) ||
         assignmentPairKey(a.a.uid, a.b.uid)
           .localeCompare(assignmentPairKey(b.a.uid, b.b.uid))
-      )[0];
+      );
       assignedUids.add(next.a.uid);
       assignedUids.add(next.b.uid);
       available = params.candidates.filter((pair) =>
@@ -2262,6 +2254,11 @@ function projectRoundExclusionAfterPair<
     totalMinutes += projectedMinutes;
   }
   return {maximumMinutes, totalMinutes, unassignedCount};
+}
+
+/** The item a stable sort would put first, without sorting the rest. */
+function firstInOrder<T>(items: T[], compare: (a: T, b: T) => number): T {
+  return items.reduce((first, item) => compare(item, first) < 0 ? item : first);
 }
 
 /** Returns the larger current exclusion total inside a candidate pair. */

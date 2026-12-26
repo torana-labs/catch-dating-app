@@ -1,7 +1,6 @@
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {
-  BlockDocument,
   EventDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {requireAuth} from "../shared/auth";
@@ -16,16 +15,10 @@ import {
   validateOverrideEventSuccessGroupsCallablePayload,
 } from
   "../shared/generated/validators/overrideEventSuccessGroupsInput";
-import {validateCallableWithAjv, requireDoc} from "../shared/validation";
+import {validateCallableWithAjv} from "../shared/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {normalizeEventIdPayload} from "../events/eventPayloadNormalization";
 import {
-  eventOrganizerRef,
-  isEventOrganizerManager,
-  requireEventOrganizer,
-} from "../shared/eventOrganizers";
-import {
-  AssignmentParticipant,
   assignmentPairKey,
   AssignmentRotationPolicy,
   OptimizedGroup,
@@ -49,7 +42,6 @@ import {
   eventSuccessPrimitivesFor,
 } from "../domain/formats/formatPrimitives";
 import {
-  activityAttributesForRosterEntry,
   AssignmentPrimitiveStructureConfig,
   engineInputsForPlan,
 } from "./assignmentPrimitiveControls";
@@ -57,7 +49,8 @@ import type {EventRunSettings} from
   "../domain/formats/eventRunSettings";
 import type {PlannerArrivalGroupPolicy} from "./assignmentPlanner";
 import type {AssignmentAttributeObjectiveConfig} from "./assignmentOptimizer";
-import {loadEventSuccessRoster} from "./eventSuccessRoster";
+import {GROUPS_KIND, loadGroupingContext, loadGroupingGuests,
+  type GroupingGuest} from "./groupingInputs";
 import {loadAuthorizedAssignmentFeatures,
   recheckAssignmentFeatureSnapshots} from "./assignmentFeatureConsent";
 import type {AssignmentFeatureRule,
@@ -72,10 +65,7 @@ import {
 import {eventManagers} from "../platform/callables/policies";
 import {callable} from "../platform/callables/callable";
 
-const MICRO_PODS_MODULE_ID = "micro_pods";
 const DEFAULT_TARGET_UNIT_SIZE = 5;
-const MAX_IN_FILTER_VALUES = 30;
-type ActiveStatus = "attended" | "signedUp";
 
 interface EventSuccessPodsDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -112,17 +102,7 @@ interface EventSuccessPlanDocument {
   } & AssignmentPrimitiveStructureConfig;
 }
 
-interface EventSuccessPreferenceDocument {
-  uid?: string;
-  microPodsOptedOut?: boolean;
-}
-
-interface ActiveParticipant extends AssignmentParticipant {
-  uid: string;
-  status: ActiveStatus;
-  gender?: string;
-  interestedInGenders: string[];
-}
+type ActiveParticipant = GroupingGuest;
 
 type GroupCompatibilitySignal =
   "mutual_interest" |
@@ -241,57 +221,9 @@ export async function generateEventSuccessPodsHandler(
     maxRequests: 30, windowMs: 60 * 1000,
   });
 
-  const eventRef = db.collection("events").doc(eventId);
-  const planRef = db.collection("eventSuccessPlans").doc(eventId);
-  const [eventSnap, planSnap] = await Promise.all([
-    eventRef.get(),
-    planRef.get(),
-  ]);
-
-  if (!eventSnap.exists) {
-    throw new HttpsError("not-found", "Event not found.");
-  }
-  if (!planSnap.exists) {
-    throw new HttpsError("failed-precondition",
-      "Event-success setup has not been saved.");
-  }
-
-  const event = requireDoc<EventDocument>(
-
-    eventSnap,
-
-    "EventDocument"
-
-  );
-  if (event.status === "cancelled") {
-    throw new HttpsError("failed-precondition",
-      "This event has been cancelled.");
-  }
-
-  const organizerSnap = await eventOrganizerRef(db, event).get();
-  const organizer = requireEventOrganizer(organizerSnap, event);
-  if (!isEventOrganizerManager(organizer, event, uid)) {
-    throw new HttpsError("permission-denied",
-      "Only an organizer manager can generate event pods.");
-  }
-
-  const plan = requireDoc<EventSuccessPlanDocument>(
-    planSnap,
-    "EventSuccessPlanDocument"
-  );
-  if (plan.eventId !== undefined && plan.eventId !== eventId) {
-    throw new HttpsError("failed-precondition",
-      "Event-success plan does not match this event.");
-  }
-  if (plan.organizerId !== undefined &&
-      plan.organizerId !== event.organizerId) {
-    throw new HttpsError("failed-precondition",
-      "Event-success plan does not match this club.");
-  }
-  if (!moduleSelected(plan.selectedModuleIds, MICRO_PODS_MODULE_ID)) {
-    throw new HttpsError("failed-precondition",
-      "Micro-pods are not enabled for this event.");
-  }
+  const {event, plan} = await loadGroupingContext<EventSuccessPlanDocument>({
+    db, eventId, kind: GROUPS_KIND, managerUid: uid,
+  });
 
   const primitives = eventSuccessPrimitivesFor(event.eventFormat);
   if (primitives.assignmentResolution.status === "unsupported") {
@@ -301,28 +233,19 @@ export async function generateEventSuccessPodsHandler(
     );
   }
 
-  const roster = await loadEventSuccessRoster(db, eventId,
-    plan.assignmentFeatureRules?.length ? 1000 : undefined);
-  const optedOutUids = await fetchMicroPodsOptOutUids(db, eventId);
   const structureInputs = engineInputsForPlan(plan, event.eventFormat);
-  const ageReferenceMillis = optionalTimestampMillis(event.startTime) ??
-    Date.now();
-  const participants = roster
-    .map((participant): ActiveParticipant => ({
-      uid: participant.uid,
-      status: participant.status,
-      gender: participant.gender,
-      interestedInGenders: participant.interestedInGenders,
-      arrivalGroup: participant.arrivalGroup,
-      activityAttributes: activityAttributesForRosterEntry(
-        participant,
-        structureInputs,
-        ageReferenceMillis
-      ),
-    }))
-    .filter((participant) => !optedOutUids.has(participant.uid))
-    .sort(compareParticipants);
-  const eligibleParticipants = preferCheckedInParticipants(participants);
+  const {guests: eligibleParticipants, blockedPairs} =
+    await loadGroupingGuests({
+      db,
+      eventId,
+      kind: GROUPS_KIND,
+      nowMillis: Date.now(),
+      maxEntries: plan.assignmentFeatureRules?.length ? 1000 : undefined,
+      attributes: {
+        inputs: structureInputs,
+        atMillis: optionalTimestampMillis(event.startTime) ?? Date.now(),
+      },
+    });
 
   const featureRules = plan.assignmentFeatureRules ?? [];
   const featureSnapshots = await loadAuthorizedAssignmentFeatures({db,
@@ -330,7 +253,6 @@ export async function generateEventSuccessPodsHandler(
     eligibleUids: eligibleParticipants.map((person) => person.uid),
     rules: featureRules});
 
-  const blockedPairs = await fetchBlockedPairs(db, eligibleParticipants);
   const constraints = assignmentConstraintsForSpatialPlan(
     structureInputs.constraints,
     plan
@@ -436,22 +358,18 @@ export async function overrideEventSuccessGroupsHandler(
     maxRequests: 30, windowMs: 60 * 1000,
   });
 
-  const {event, plan} = await loadGroupEventContext(db, payload.eventId, uid);
-  const roster = await loadEventSuccessRoster(db, payload.eventId);
-  const optedOutUids = await fetchMicroPodsOptOutUids(db, payload.eventId);
-  const participants = roster
-    .map((participant): ActiveParticipant => ({
-      uid: participant.uid,
-      status: participant.status,
-      gender: participant.gender,
-      interestedInGenders: participant.interestedInGenders,
-      arrivalGroup: participant.arrivalGroup,
-      activityAttributes: participant.activityAttributes,
-    }))
-    .filter((participant) => !optedOutUids.has(participant.uid))
-    .sort(compareParticipants);
-  const eligibleParticipants = preferCheckedInParticipants(participants);
-  const blockedPairs = await fetchBlockedPairs(db, eligibleParticipants);
+  const {event, plan} = await loadGroupingContext<
+    EventSuccessPlanDocument
+  >({
+    db, eventId: payload.eventId, kind: GROUPS_KIND, managerUid: uid,
+  });
+  const {guests: eligibleParticipants, blockedPairs} =
+    await loadGroupingGuests({
+      db,
+      eventId: payload.eventId,
+      kind: GROUPS_KIND,
+      nowMillis: Date.now(),
+    });
   const topology = resolveAssignmentTopology(
     plan,
     eligibleParticipants.length,
@@ -494,151 +412,6 @@ export const overrideEventSuccessGroups = callable({
   input: validateOverrideEventSuccessGroupsCallablePayload,
   handler: (request) => overrideEventSuccessGroupsHandler(request),
 });
-
-/**
- * Checks whether the saved event-success plan includes a module.
- * @param {unknown} selectedModuleIds Persisted selected module ids.
- * @param {string} moduleId Module id to check.
- * @return {boolean} True when selected.
- */
-function moduleSelected(selectedModuleIds: unknown, moduleId: string): boolean {
-  return Array.isArray(selectedModuleIds) &&
-    selectedModuleIds.includes(moduleId);
-}
-
-/**
- * Loads and authorizes the group assignment context for a hosted event.
- * @param {FirebaseFirestore.Firestore} db Firestore instance.
- * @param {string} eventId Event id.
- * @param {string} uid Requesting user id.
- * @return {Promise<object>} Authorized event and saved plan.
- */
-async function loadGroupEventContext(
-  db: FirebaseFirestore.Firestore,
-  eventId: string,
-  uid: string
-): Promise<{event: EventDocument; plan: EventSuccessPlanDocument}> {
-  const eventRef = db.collection("events").doc(eventId);
-  const planRef = db.collection("eventSuccessPlans").doc(eventId);
-  const [eventSnap, planSnap] = await Promise.all([
-    eventRef.get(),
-    planRef.get(),
-  ]);
-
-  if (!eventSnap.exists) {
-    throw new HttpsError("not-found", "Event not found.");
-  }
-  if (!planSnap.exists) {
-    throw new HttpsError("failed-precondition",
-      "Event-success setup has not been saved.");
-  }
-
-  const event = requireDoc<EventDocument>(
-
-    eventSnap,
-
-    "EventDocument"
-
-  );
-  if (event.status === "cancelled") {
-    throw new HttpsError("failed-precondition",
-      "This event has been cancelled.");
-  }
-
-  const organizerSnap = await eventOrganizerRef(db, event).get();
-  const organizer = requireEventOrganizer(organizerSnap, event);
-  if (!isEventOrganizerManager(organizer, event, uid)) {
-    throw new HttpsError("permission-denied",
-      "Only an organizer manager can manage event groups.");
-  }
-
-  const plan = requireDoc<EventSuccessPlanDocument>(
-    planSnap,
-    "EventSuccessPlanDocument"
-  );
-  if (plan.eventId !== undefined && plan.eventId !== eventId) {
-    throw new HttpsError("failed-precondition",
-      "Event-success plan does not match this event.");
-  }
-  if (plan.organizerId !== undefined &&
-      plan.organizerId !== event.organizerId) {
-    throw new HttpsError("failed-precondition",
-      "Event-success plan does not match this club.");
-  }
-  if (!moduleSelected(plan.selectedModuleIds, MICRO_PODS_MODULE_ID)) {
-    throw new HttpsError("failed-precondition",
-      "Micro-pods are not enabled for this event.");
-  }
-
-  return {event, plan};
-}
-
-/**
- * Loads attendee micro-pod opt-outs for the event.
- * @param {FirebaseFirestore.Firestore} db Firestore instance.
- * @param {string} eventId Event id.
- * @return {Promise<Set<string>>} Uids excluded from micro-pod generation.
- */
-async function fetchMicroPodsOptOutUids(
-  db: FirebaseFirestore.Firestore,
-  eventId: string
-): Promise<Set<string>> {
-  const snap = await db
-    .collection("eventSuccessPreferences")
-    .where("eventId", "==", eventId)
-    .get();
-  const optedOut = new Set<string>();
-  for (const doc of snap.docs) {
-    const preference = doc.data() as EventSuccessPreferenceDocument;
-    if (
-      preference.microPodsOptedOut === true &&
-      typeof preference.uid === "string" &&
-      preference.uid.length > 0
-    ) {
-      optedOut.add(preference.uid);
-    }
-  }
-  return optedOut;
-}
-
-/**
- * Sorts active participants into deterministic pod input order.
- * @param {ActiveParticipant} a First participant.
- * @param {ActiveParticipant} b Second participant.
- * @return {number} Sort comparison value.
- */
-function compareParticipants(
-  a: ActiveParticipant,
-  b: ActiveParticipant
-): number {
-  const byStatus = statusRank(a.status) - statusRank(b.status);
-  if (byStatus !== 0) return byStatus;
-  return a.uid.localeCompare(b.uid);
-}
-
-/**
- * Ranks checked-in attendees ahead of signed-up attendees.
- * @param {string} status Participation status.
- * @return {number} Sort rank.
- */
-function statusRank(status: ActiveParticipant["status"]): number {
-  return status === "attended" ? 0 : 1;
-}
-
-/**
- * Uses checked-in attendees once a live pod can be formed.
- * Falls back to signed-up attendees for pre-arrival planning.
- * @param {ActiveParticipant[]} participants Active participation edges.
- * @return {ActiveParticipant[]} Pod input.
- */
-function preferCheckedInParticipants(
-  participants: ActiveParticipant[]
-): ActiveParticipant[] {
-  const attended = participants.filter((participant) =>
-    participant.status === "attended"
-  );
-  return attended.length >= 2 ? attended : participants;
-}
 
 /**
  * Reads event timing for rotating group assignments.
@@ -879,7 +652,7 @@ function assertGroupHasNoBlockedPair(
 ): void {
   for (let i = 0; i < participants.length; i++) {
     for (let j = i + 1; j < participants.length; j++) {
-      if (blockedPairs.has(blockedPairKey(
+      if (blockedPairs.has(assignmentPairKey(
         participants[i].uid,
         participants[j].uid
       ))) {
@@ -888,75 +661,6 @@ function assertGroupHasNoBlockedPair(
       }
     }
   }
-}
-
-/**
- * Loads block edges among the active participants in either direction.
- * @param {FirebaseFirestore.Firestore} db Firestore instance.
- * @param {ActiveParticipant[]} participants Active participants.
- * @return {Promise<Set<string>>} Undirected blocked pair keys.
- */
-async function fetchBlockedPairs(
-  db: FirebaseFirestore.Firestore,
-  participants: ActiveParticipant[]
-): Promise<Set<string>> {
-  const participantUids = [...new Set(
-    participants.map((participant) => participant.uid)
-  )];
-  if (participantUids.length < 2) return new Set();
-
-  const participantSet = new Set(participantUids);
-  const chunks = chunk(participantUids, MAX_IN_FILTER_VALUES);
-  const snaps = await Promise.all(
-    chunks.map((uids) =>
-      db
-        .collection("blocks")
-        .where("blockerUserId", "in", uids)
-        .get()
-    )
-  );
-
-  const pairs = new Set<string>();
-  for (const snap of snaps) {
-    for (const doc of snap.docs) {
-      const block = doc.data() as Partial<BlockDocument>;
-      if (
-        typeof block.blockerUserId !== "string" ||
-        typeof block.blockedUserId !== "string" ||
-        !participantSet.has(block.blockerUserId) ||
-        !participantSet.has(block.blockedUserId)
-      ) {
-        continue;
-      }
-      pairs.add(blockedPairKey(block.blockerUserId, block.blockedUserId));
-    }
-  }
-  return pairs;
-}
-
-/**
- * Builds a deterministic undirected pair key.
- * @param {string} uidA First uid.
- * @param {string} uidB Second uid.
- * @return {string} Pair key.
- */
-function blockedPairKey(uidA: string, uidB: string): string {
-  return assignmentPairKey(uidA, uidB);
-}
-
-/**
- * Splits an array into chunks for Firestore `in` query limits.
- * @template T
- * @param {Array<T>} values Values to chunk.
- * @param {number} size Chunk size.
- * @return {Array<Array<T>>} Chunks.
- */
-function chunk<T>(values: T[], size: number): T[][] {
-  const chunks: T[][] = [];
-  for (let index = 0; index < values.length; index += size) {
-    chunks.push(values.slice(index, index + size));
-  }
-  return chunks;
 }
 
 /**
@@ -1011,7 +715,7 @@ function buildAssignments(params: {
         eventId: params.eventId,
         organizerId: params.organizerId,
         uid: participant.uid,
-        moduleId: MICRO_PODS_MODULE_ID,
+        moduleId: GROUPS_KIND.moduleId,
         label,
         displayTitle: label,
         displaySubtitle: unitSubtitle(
@@ -1126,7 +830,7 @@ function buildGroupRotationAssignments(params: {
       eventId: params.eventId,
       organizerId: params.organizerId,
       uid,
-      moduleId: MICRO_PODS_MODULE_ID,
+      moduleId: GROUPS_KIND.moduleId,
       label: `${unitSingularLabel(params.unitKind)} rotations`,
       displayTitle: title,
       displaySubtitle:
@@ -1296,7 +1000,7 @@ async function writeAssignments(
 ): Promise<void> {
   const existingQuery = db.collection("eventSuccessAssignments")
     .where("eventId", "==", eventId)
-    .where("moduleId", "==", MICRO_PODS_MODULE_ID);
+    .where("moduleId", "==", GROUPS_KIND.moduleId);
   if (featureGuard) {
     if (assignments.size > 400 || !featureGuard.configHash) {
       throw new HttpsError("failed-precondition",
@@ -1358,5 +1062,5 @@ async function writeAssignments(
  * @return {string} Assignment document id.
  */
 function assignmentId(eventId: string, uid: string): string {
-  return `${eventId}_${MICRO_PODS_MODULE_ID}_${uid}`;
+  return `${eventId}_${GROUPS_KIND.moduleId}_${uid}`;
 }
