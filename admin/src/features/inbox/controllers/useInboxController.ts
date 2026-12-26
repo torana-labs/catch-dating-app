@@ -1,6 +1,7 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useMemo, useRef, useState} from "react";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
+import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import {
   approveListing,
   decideAccess,
@@ -16,6 +17,7 @@ import {
   nominateOrganizer,
   publishListingEvent,
   recommendOrganizerClaim,
+  settleWalkthrough,
   updateInboxItem,
   type ClaimRecommendationInput,
   type InboxItem,
@@ -29,7 +31,7 @@ import {
 import {blockerLabel, type ListingEventPublishRequest} from "../model/listingEventPublish";
 
 const pageSize = 25;
-const inboxKey = ["inbox"] as const;
+const inboxKey = adminQueryKeys.inbox();
 
 export const inboxTypeLabels: Record<InboxType, string> = {
   listing: "Listings", event: "Events", claim: "Claims", enquiry: "Enquiries", lead: "Leads", access: "Launch access", stuck: "Stuck",
@@ -76,6 +78,7 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
   const claimDecision = useMutation({mutationFn: decideClaim});
   const accessDecision = useMutation({mutationFn: decideAccess});
   const enquiryLink = useMutation({mutationFn: linkEnquiry});
+  const walkthrough = useMutation({mutationFn: settleWalkthrough});
   const followUp = useMutation({mutationFn: sendLeadFollowUp});
   // A retry after a lost answer keeps its request id, so the server replays it instead of sending again.
   const followUpRequestIds = useRef(new Map<string, string>());
@@ -223,6 +226,13 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
     hostMatches: hostQuery.trim().length >= 2 ? hostSearch.data ?? [] : [],
     linkEnquiry: (input: Parameters<typeof linkEnquiry>[0], name: string) => run(() => enquiryLink.mutateAsync(input),
       `Linked to ${name}. Their Sales work is open.`, true),
+    /** Records that staff confirmed a walkthrough's time on WhatsApp, or cancels it. */
+    settleWalkthrough: async (input: Parameters<typeof settleWalkthrough>[0], name: string) => {
+      const done = await run(() => walkthrough.mutateAsync(input), input.action === "confirm" ? `${name}'s walkthrough is confirmed.` :
+        `Cancelled. ${name} isn't told, so message them on WhatsApp.`, true);
+      if (done) void queryClient.invalidateQueries({queryKey: adminQueryKeys.walkthroughs.all()});
+      return done;
+    },
     /** Sends the approved WhatsApp follow-up template to a host lead; it shows in their Support thread. */
     sendFollowUp: (intentId: string) => {
       const ids = followUpRequestIds.current;
@@ -240,7 +250,7 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
     },
     isSendingFollowUp: followUp.isPending,
     isWorking: update.isPending || recommend.isPending || claimDecision.isPending || accessDecision.isPending ||
-      enquiryLink.isPending || followUp.isPending,
+      enquiryLink.isPending || followUp.isPending || walkthrough.isPending,
     refresh,
     /** For panels that take their own steps, such as a listing request: refresh the queue after one. */
     refreshItem: () => void refresh(),

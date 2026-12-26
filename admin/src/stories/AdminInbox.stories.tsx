@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {sampleClaimEvidence, sampleEventReviews, sampleInboxItems, sampleInboxJourneys, sampleNow} from "../features/inbox/model/inboxSampleData";
+import {sampleClaimEvidence, sampleEventReviews, sampleInboxItems, sampleInboxJourneys, sampleNow, sampleWalkthroughItem} from "../features/inbox/model/inboxSampleData";
 import {InboxScreen, type InboxScreenModel} from "../features/inbox/ui/InboxScreen";
 
 const meta = {
@@ -28,7 +28,7 @@ const noop = () => undefined;
 const done = async () => true;
 
 function model(selectedItemId: string | null, canDecideClaim = false, eventSheet = false): InboxScreenModel {
-  const items = sampleInboxItems;
+  const items = selectedItemId === sampleWalkthroughItem.itemId ? [...sampleInboxItems, sampleWalkthroughItem] : sampleInboxItems;
   const index = items.findIndex((item) => item.itemId === selectedItemId);
   const item = index >= 0 ? items[index] : null;
   return {
@@ -47,7 +47,7 @@ function model(selectedItemId: string | null, canDecideClaim = false, eventSheet
     openEventReview: noop, eventReview: eventSheet ? sampleEventReviews["work-rooftop"] : null, eventReviewFailed: false,
     publishEvent: done, isPublishingEvent: false,
     fillInByHand: done, isFillingIn: false,
-    updateItem: done, recommendClaim: done, decideClaim: done, decideAccess: done, linkEnquiry: done,
+    updateItem: done, recommendClaim: done, decideClaim: done, decideAccess: done, linkEnquiry: done, settleWalkthrough: done,
     sendFollowUp: done, isSendingFollowUp: false,
     hostQuery: selectedItemId === "enquiry-harbor" ? "Harbor" : "", setHostQuery: noop,
     hostMatches: selectedItemId === "enquiry-harbor" ? [{organizerId: "quayside-supper", name: "Quayside Supper Club", city: "Mumbai"}] : [],
@@ -60,6 +60,7 @@ function model(selectedItemId: string | null, canDecideClaim = false, eventSheet
 const screen = (selectedItemId: string | null, canDecideClaim = false, eventSheet = false) => (
   <InboxScreen
     canFillIn
+    canSettleWalkthroughs
     model={model(selectedItemId, canDecideClaim, eventSheet)}
     onSelect={noop}
     selectedItemId={selectedItemId}
@@ -96,6 +97,12 @@ export const InboxEnquiryStory: Story = {
   name: "Inbox · an enquiry, linking it to a host",
   beforeEach: pinClock,
   render: () => screen("enquiry-harbor"),
+};
+
+export const InboxWalkthroughStory: Story = {
+  name: "Inbox · a booked walkthrough",
+  beforeEach: pinClock,
+  render: () => screen(sampleWalkthroughItem.itemId),
 };
 
 export const InboxEventStory: Story = {

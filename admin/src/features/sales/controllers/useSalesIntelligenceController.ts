@@ -224,7 +224,7 @@ export function useSalesIntelligenceController({actorUid, organizerId,
     selectedDraftId, setSelectedDraftId, jobRequestId,
     pending: retryTicket, busy, error,
     notice, retry, refresh, assess, savePolicy, confirmedPolicy,
-    saveClause, reviewClause, generate,
+    saveClause, reviewClause, draftFacts: api.draftFacts, generate,
     copy,
     contactHistory, evidenceHistory, nextContactPage, previousContactPage,
     nextEvidencePage, previousEvidencePage};

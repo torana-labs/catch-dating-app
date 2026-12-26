@@ -7,7 +7,7 @@
 //
 // Needs FIRESTORE_EMULATOR_HOST and compiled Functions, as the Function sweep does.
 
-module.exports = {sweepAdmin, verdict};
+module.exports = {sweepAdmin, unsampled, verdict};
 
 const fs = require("node:fs");
 const http = require("node:http");
@@ -22,6 +22,7 @@ const ADMIN = path.join(ROOT, "admin");
 const SAMPLE_IDS = {
   approvalId: [idFor("approvalId")],
   billId: [idFor("paymentId")],
+  bookingId: [idFor("bookingId")],
   eventId: [idFor("eventId")],
   externalEventId: [idFor("eventId")],
   inboxItemId: [idFor("itemId")],
@@ -145,6 +146,14 @@ async function sweepAdmin({shard = 1, shards = 1, only = null, workers = 3, shot
     site.close();
     fs.rmSync(directory, {recursive: true, force: true});
   }
+}
+
+/** The ids in Admin's page addresses that have no sample here, read from the area files without starting Admin. */
+function unsampled(areas = path.join(ADMIN, "src/app/areas")) {
+  const source = fs.readdirSync(areas).filter((name) => name.endsWith(".ts")).map((name) => fs.readFileSync(path.join(areas, name), "utf8")).join("\n");
+  const ids = [...source.matchAll(/["'`]\/[^"'`\s]*?:(\w+)/gu)].map(([, id]) => id);
+  // A marketing draft is made while the check runs.
+  return [...new Set(ids)].filter((id) => id !== "draftId" && !SAMPLE_IDS[id]).sort();
 }
 
 /** What is wrong and has not been judged right in reviewed.json, in plain words. */

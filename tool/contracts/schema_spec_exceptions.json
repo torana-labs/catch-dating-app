@@ -301,7 +301,15 @@
       "AdminDecideAssistantRequestCallablePayload",
       "AdminDecideAssistantRequestCallableResponse",
       "AdminListAssistantActivityCallablePayload",
-      "AdminListAssistantActivityCallableResponse"
+      "AdminListAssistantActivityCallableResponse",
+      "AdminBuildSalesOutreachInputResponse",
+      "OutreachDraftingInput",
+      "AdminListWalkthroughBookingsCallablePayload",
+      "AdminListWalkthroughBookingsCallableResponse",
+      "AdminSetWalkthroughAvailabilityCallablePayload",
+      "AdminSetWalkthroughAvailabilityCallableResponse",
+      "AdminUpdateWalkthroughBookingCallablePayload",
+      "AdminUpdateWalkthroughBookingCallableResponse"
     ],
     "website/src/shared/contracts/generated": [
       "EventAssistanceGuestViewCallableResponse",

@@ -1,0 +1,42 @@
+{
+  "components": [
+    {
+      "id": "route_walkthroughs",
+      "kind": "route",
+      "owner": "features/walkthroughs",
+      "source": "admin/src/features/walkthroughs/ui/WalkthroughsScreen.tsx",
+      "exportName": "WalkthroughsScreen",
+      "css": [],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminWalkthroughs.stories.tsx",
+        "exportName": "WalkthroughToConfirmStory",
+        "states": [
+          "to-confirm",
+          "confirmed",
+          "past",
+          "empty",
+          "load-error",
+          "hours"
+        ]
+      },
+      "notes": "Walkthroughs hosts booked on the website, on CatchPaneLayout queue: the bookings, then one with who booked, what they run, the message to paste into WhatsApp, and Confirm and Cancel in the pane dock. Change hours opens the times the website offers. The Inbox carries the same bookings as tasks."
+    },
+    {
+      "id": "route_walkthroughs_live_controller",
+      "kind": "route",
+      "owner": "features/walkthroughs",
+      "source": "admin/src/features/walkthroughs/ui/WalkthroughsRouteScreen.tsx",
+      "exportName": "WalkthroughsRouteScreen",
+      "css": [],
+      "preview": {
+        "status": "not-required",
+        "states": [
+          "live-query-wrapper",
+          "route-lazy-boundary"
+        ]
+      },
+      "notes": "Lazy live route wrapper owns the Walkthroughs controller/query seam; deterministic prop-driven visual coverage remains on route_walkthroughs."
+    }
+  ]
+}
