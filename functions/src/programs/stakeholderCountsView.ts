@@ -10,7 +10,6 @@ import {
   requireProgramDuty,
 } from "../shared/programAuthority";
 import type {
-  ProgramFunctionDocument,
   ProgramFunctionGuestDocument,
   ProgramGuestDocument,
   ProgramTravelLegDocument,
@@ -31,6 +30,8 @@ import {
 } from "./programStakeholderCounts";
 import {programTeam} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
+import {programFunctionOf, type ProgramFunction} from
+  "../shared/programEvents";
 
 // Counts are decision inputs, so this view fails closed rather than
 // silently truncating a program past the read cap.
@@ -77,9 +78,9 @@ export async function loadStakeholderRows(
   functions: StakeholderFunctionRow[];
   functionGuests: StakeholderFunctionGuestRow[];
   legs: StakeholderLegRow[];
-  functionDocs: Map<string, ProgramFunctionDocument>;
+  functionDocs: Map<string, ProgramFunction>;
 }> {
-  const functionDocs = new Map<string, ProgramFunctionDocument>();
+  const functionDocs = new Map<string, ProgramFunction>();
   const [guests, households, functions, functionGuests, legs] =
     await Promise.all([
       collect<StakeholderGuestRow>(
@@ -99,15 +100,16 @@ export async function loadStakeholderRows(
       "households",
       (snap) => ({householdId: snap.id})),
       collect<StakeholderFunctionRow>(
-        db.collection("programFunctions")
+        db.collection("events")
           .where("programId", "==", programId),
         "functions",
         (snap) => {
-          const doc = snap.data() as ProgramFunctionDocument;
+          const doc = programFunctionOf(snap.data());
+          if (!doc) return null;
           functionDocs.set(snap.id, doc);
           return {
             functionId: snap.id,
-            invitationMode: doc.invitationMode ?? null,
+            invitationMode: doc.invitationMode,
             status: doc.status,
           };
         }),

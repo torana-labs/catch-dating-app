@@ -5,6 +5,7 @@ import {recountOrganizerProgram} from "./organizerProgramCounts";
 import {reconcileOrganizerProgramView as rewriteView} from
   "./organizerProgramViews";
 import {defineProjections} from "../platform/dispatch/runtime";
+import {programFunctionOf} from "../shared/programEvents";
 
 const options = {retry: true};
 
@@ -68,21 +69,25 @@ export const organizerProgramViewProjections = defineProjections(
   }]);
 
 /**
- * A function's setup fields. Its expected and checked-in counts are not in
- * the view, but they move its revision, which the view carries as the edit
- * fence, so a count write refreshes it too.
+ * A function's setup fields, from its program event. Its expected and
+ * checked-in counts are not in the view, but they move its revision, which
+ * the view carries as the edit fence, so a count write refreshes it too.
  */
-export const onOrganizerProgramFunctionChanged = onDocumentWritten({
-  ...options, document: "programFunctions/{functionId}",
-}, async (event) => {
-  const before = event.data?.before.data();
-  const after = event.data?.after.data();
-  if (unchanged(before, after, ["programId", "organizerId", "name",
-    "startsAt", "endsAt", "venueName", "venueLocation", "status",
-    "invitationMode", "checkInEnabled", "dressCode", "instructions",
-    "revision"])) return;
-  await reconcilePrograms(before, after);
-});
+export const organizerProgramFunctionProjections = defineProjections(
+  "events", [{
+    id: "organizerProgramFunctionChanged", kind: "projection",
+    includeProgramEvents: true,
+    when: (change) => {
+      const before = programFunctionOf(change.before);
+      const after = programFunctionOf(change.after);
+      return (before ?? after) !== undefined &&
+        !unchanged(before, after, ["programId", "organizerId", "name",
+          "startsAt", "endsAt", "venueName", "venueLocation", "status",
+          "invitationMode", "checkInEnabled", "dressCode", "instructions",
+          "revision"]);
+    },
+    run: ({before, after}) => reconcilePrograms(before, after),
+  }]);
 
 /** A pickup point's label, place, instructions or active flag. */
 export const onOrganizerProgramPickupPointChanged = onDocumentWritten({

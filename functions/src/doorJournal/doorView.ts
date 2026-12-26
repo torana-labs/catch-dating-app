@@ -11,7 +11,6 @@ import {
 } from "../shared/programAuthority";
 import type {
   ProgramDoorJournalDocument,
-  ProgramFunctionDocument,
   ProgramFunctionGuestDocument,
   ProgramGuestDocument,
 } from "../shared/generated/firestoreAdminTypes";
@@ -27,6 +26,8 @@ import {journalIdFor} from "./journalPlan";
 import {requireDoorAuthority} from "./recordProgramDoorJournal";
 import {programTeam} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
+import {programFunctionOf, programFunctionUpdate, type ProgramFunction} from
+  "../shared/programEvents";
 
 const WALK_IN_ID_PREFIX = "walkin_";
 
@@ -61,12 +62,12 @@ async function loadFunction(
   db: FirebaseFirestore.Firestore,
   programId: string,
   functionId: string,
-): Promise<ProgramFunctionDocument> {
-  const snap = await db.collection("programFunctions").doc(functionId).get();
-  if (!snap.exists) {
+): Promise<ProgramFunction> {
+  const snap = await db.collection("events").doc(functionId).get();
+  const fn = programFunctionOf(snap.data());
+  if (!fn) {
     throw new HttpsError("not-found", "Function not found.");
   }
-  const fn = snap.data() as ProgramFunctionDocument;
   if (fn.programId !== programId) {
     throw new HttpsError(
       "not-found", "Function not found in this program.");
@@ -207,11 +208,9 @@ export async function createProgramWalkInHandler(
       if (row.programId !== data.programId) continue;
       checkedInHeads += row.partySize ?? 1;
     }
-    tx.update(db.collection("programFunctions").doc(data.functionId), {
-      checkedInCount: checkedInHeads,
-      updatedAt: now,
-      revision: nextRevision(fn.revision, now),
-    });
+    tx.update(db.collection("events").doc(data.functionId),
+      programFunctionUpdate({checkedInCount: checkedInHeads},
+        nextRevision(fn.revision, now), now));
 
     return {entityId: guestId, revision: 1, alreadyApplied: false};
   });

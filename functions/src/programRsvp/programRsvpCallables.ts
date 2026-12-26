@@ -14,7 +14,6 @@ import {
   type ProgramAccess,
 } from "../shared/programAuthority";
 import type {
-  ProgramFunctionDocument,
   ProgramFunctionGuestDocument,
   ProgramGuestDocument,
 } from "../shared/generated/firestoreAdminTypes";
@@ -44,6 +43,8 @@ import {
 import {functionCountPatch, rollupGuestRsvpForFunctions} from "./rsvpRollup";
 import {programTeam} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
+import {programFunctionOf, programFunctionUpdate, type ProgramFunction} from
+  "../shared/programEvents";
 
 interface ProgramRsvpDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -71,7 +72,7 @@ const millis = (value: unknown): number | null => {
   return typeof ts.toMillis === "function" ? ts.toMillis() : null;
 };
 
-const functionLike = (doc: ProgramFunctionDocument & {id?: string},
+const functionLike = (doc: ProgramFunction,
   id: string): FunctionLike => ({
   functionId: id,
   invitationMode: doc.invitationMode ?? "allGuests",
@@ -129,11 +130,13 @@ async function readProgramFunctions(
   db: FirebaseFirestore.Firestore,
   tx: FirebaseFirestore.Transaction,
   programId: string,
-): Promise<Map<string, ProgramFunctionDocument>> {
-  const snap = await tx.get(db.collection("programFunctions")
+): Promise<Map<string, ProgramFunction>> {
+  const snap = await tx.get(db.collection("events")
     .where("programId", "==", programId));
-  return new Map(snap.docs.map((doc) =>
-    [doc.id, doc.data() as ProgramFunctionDocument]));
+  return new Map(snap.docs.flatMap((doc) => {
+    const fn = programFunctionOf(doc.data());
+    return fn ? [[doc.id, fn]] : [];
+  }));
 }
 
 export async function applyProgramFunctionInvitationsHandler(
@@ -148,7 +151,7 @@ export async function applyProgramFunctionInvitationsHandler(
   await deps.checkRateLimit(db, actorUid, "applyProgramFunctionInvitations", {
     maxRequests: 30, windowMs: 60 * 1000,
   });
-  const functionRef = db.collection("programFunctions").doc(data.functionId);
+  const functionRef = db.collection("events").doc(data.functionId);
   let result: ProgramFunctionInvitationsCallableResponse | null = null;
   await db.runTransaction(async (tx) => {
     const access = await requireProgramAccess({
@@ -158,13 +161,10 @@ export async function applyProgramFunctionInvitationsHandler(
     requireProgramMutable(access.program);
     requireProgramDuty(access, "programCoordinator");
     const functionSnap = await tx.get(functionRef);
-    if (!functionSnap.exists ||
-        (functionSnap.data() as ProgramFunctionDocument).programId !==
-          data.programId) {
+    const fn = programFunctionOf(functionSnap.data());
+    if (fn?.programId !== data.programId) {
       throw new HttpsError("not-found", "Function not found in this program.");
     }
-    const fn = requireDoc<ProgramFunctionDocument>(
-      functionSnap, "ProgramFunctionDocument");
     assertRevision(fn.revision, data.expectedRevision);
     if (fn.status === "cancelled") {
       throw new HttpsError("failed-precondition",
@@ -284,12 +284,9 @@ export async function applyProgramFunctionInvitationsHandler(
           (rowsByGuest.get(guestId) ?? [])
             .filter((row) => row.functionId === data.functionId))));
     const revision = nextRevision(fn.revision, now);
-    tx.update(functionRef, {
-      invitationMode: data.invitationMode,
-      ...(countPatch ?? {}),
-      updatedAt: now,
-      revision,
-    });
+    tx.update(functionRef, programFunctionUpdate(
+      {invitationMode: data.invitationMode, ...(countPatch ?? {})},
+      revision, now));
     result = {
       entityId: functionRef.id,
       revision,
@@ -314,7 +311,7 @@ export async function recordProgramFunctionRsvpHandler(
   await deps.checkRateLimit(db, actorUid, "recordProgramFunctionRsvp", {
     maxRequests: 60, windowMs: 60 * 1000,
   });
-  const functionRef = db.collection("programFunctions").doc(data.functionId);
+  const functionRef = db.collection("events").doc(data.functionId);
   const guestRef = db.collection("programGuests").doc(data.guestId);
   let result: RecordProgramFunctionRsvpCallableResponse | null = null;
   await db.runTransaction(async (tx) => {
@@ -334,9 +331,8 @@ export async function recordProgramFunctionRsvpHandler(
           .where("guestId", "==", data.guestId)),
         readProgramFunctions(db, tx, data.programId),
       ]);
-    if (!functionSnap.exists ||
-        (functionSnap.data() as ProgramFunctionDocument).programId !==
-          data.programId) {
+    const fn = programFunctionOf(functionSnap.data());
+    if (fn?.programId !== data.programId) {
       throw new HttpsError("not-found", "Function not found in this program.");
     }
     if (!guestSnap.exists ||
@@ -344,8 +340,6 @@ export async function recordProgramFunctionRsvpHandler(
           data.programId) {
       throw new HttpsError("not-found", "Guest not found in this program.");
     }
-    const fn = requireDoc<ProgramFunctionDocument>(
-      functionSnap, "ProgramFunctionDocument");
     const guest = requireDoc<ProgramGuestDocument>(
       guestSnap, "ProgramGuestDocument");
     const now = deps.now();
@@ -402,10 +396,8 @@ export async function recordProgramFunctionRsvpHandler(
     const countPatch = functionCountPatch(
       functionLike(fn, functionRef.id), nextFnRows);
     if (countPatch !== null) {
-      tx.update(functionRef, {
-        ...countPatch, updatedAt: now,
-        revision: nextRevision(fn.revision, now),
-      });
+      tx.update(functionRef, programFunctionUpdate(countPatch,
+        nextRevision(fn.revision, now), now));
     }
     const rollup = plan.guestRollup.rsvpStatus;
     if (rollup !== guest.rsvpStatus ||

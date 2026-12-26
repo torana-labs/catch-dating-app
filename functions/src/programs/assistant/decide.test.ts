@@ -15,6 +15,8 @@ import {
 } from "./decide";
 import {previewProgramAssistantReplyHandler} from "./preview";
 import {assistantRunId} from "./runs";
+import {functionEvent} from
+  "../../shared/testing/programFunctionFixture";
 
 const validateRun = contractValidator("ProgramAssistantRunDocument");
 const validateSend = contractValidator("OrganizerMomentSendDocument");
@@ -34,10 +36,10 @@ function seed(overrides: Record<string, FakeData | undefined> = {}): Record<stri
       createdAt: now, updatedAt: now, revision: 1},
     "programGuests/guest-1": {...base["programGuests/guest-1"], householdId: "hh-1",
       displayName: "Asha Sharma", invitationStatus: "responded", rsvpStatus: "attending"},
-    "programFunctions/fn-haldi": {programId: "program-1", organizerId: "org-1",
+    "events/fn-haldi": functionEvent({programId: "program-1", organizerId: "org-1",
       name: "Haldi", startsAt: ts(NOW + 86_400_000), endsAt: ts(NOW + 90_000_000),
       venueName: "The Courtyard", status: "scheduled", dressCode: "Yellow",
-      createdAt: now, updatedAt: now, revision: 1},
+      createdAt: now, updatedAt: now, revision: 1}),
     "programAssistantSettings/program-1": {enabled: true, languages: ["en", "hi"],
       replyWithin: "sameDay", escalationStaffUids: ["manager-1"], neverDoes: [],
       tone: "warm", dailyTokenBudget: 100_000},

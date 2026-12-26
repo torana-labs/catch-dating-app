@@ -16,7 +16,6 @@ import {staffTimestampMillis} from "../shared/eventOperatorAuthority";
 import {programGuestBrandingField} from "../programs/programBranding";
 import type {
   OrganizerProgramDocument,
-  ProgramFunctionDocument,
   ProgramFunctionGuestDocument,
   ProgramGuestDocument,
   ProgramHouseholdDocument,
@@ -70,6 +69,8 @@ import {reconcileTravelLegState} from "../transport/travelLegState";
 import {requireMutableTravelLeg} from "../transport/travelPartyPolicy";
 import {linkHolder, programTeam} from "../platform/callables/policies";
 import {callableWithSecrets} from "../platform/callables/callable";
+import {programFunctionOf, programFunctionUpdate, type ProgramFunction} from
+  "../shared/programEvents";
 
 export const householdRsvpSecret =
   defineSecret("PROGRAM_HOUSEHOLD_RSVP_SECRET");
@@ -100,7 +101,7 @@ const millis = (value: unknown): number | null => {
   return typeof ts.toMillis === "function" ? ts.toMillis() : null;
 };
 
-const functionLike = (doc: ProgramFunctionDocument,
+const functionLike = (doc: ProgramFunction,
   id: string): FunctionLike => ({
   functionId: id,
   invitationMode: doc.invitationMode ?? "allGuests",
@@ -222,9 +223,9 @@ async function loadHouseholdBundle(
   const household = householdSnap.data() as ProgramHouseholdDocument;
   const memberIds = household.memberGuestIds;
   const [functionSnap, guestSnaps, rowSnaps] = await Promise.all([
-    tx ? tx.get(db.collection("programFunctions")
+    tx ? tx.get(db.collection("events")
       .where("programId", "==", programId)) :
-      db.collection("programFunctions")
+      db.collection("events")
         .where("programId", "==", programId).get(),
     Promise.all(memberIds.map((id) =>
       read(db.collection("programGuests").doc(id)))),
@@ -252,9 +253,10 @@ async function loadHouseholdBundle(
     rowMeta.set(doc.id, {
       revision: data.revision, createdAt: data.createdAt});
   }
-  const functions = new Map<string, ProgramFunctionDocument>();
+  const functions = new Map<string, ProgramFunction>();
   for (const doc of functionSnap.docs) {
-    functions.set(doc.id, doc.data() as ProgramFunctionDocument);
+    const fn = programFunctionOf(doc.data());
+    if (fn) functions.set(doc.id, fn);
   }
   return {program, household, guests, rowsByGuest, rowMeta, functions};
 }
@@ -572,10 +574,8 @@ export async function submitProgramHouseholdRsvpHandler(
       const patch = functionCountPatch(
         functionLike(fn, functionId), fnRows);
       if (patch !== null) {
-        tx.update(db.collection("programFunctions").doc(functionId), {
-          ...patch, updatedAt: now,
-          revision: nextRevision(fn.revision, now),
-        });
+        tx.update(db.collection("events").doc(functionId),
+          programFunctionUpdate(patch, nextRevision(fn.revision, now), now));
       }
     }
     for (const [guestId, rollup] of guestRollups) {

@@ -5,11 +5,14 @@ import {deps, request, now} from "../shared/testing/programFixtures";
 import {FakeFirestore, type FakeData} from
   "../shared/testing/programFirestore";
 import {createProgramWalkInHandler} from "./doorView";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
+import {programFunctionOf} from "../shared/programEvents";
 
 const FUTURE = now.toMillis() + 86_400_000;
 const T0 = now.toMillis() + 1_000;
 
-const fn = (id: string, patch: FakeData = {}): FakeData => ({
+const fn = (id: string, patch: FakeData = {}): FakeData => functionEvent({
   programId: "program-1",
   organizerId: "org-1",
   name: id,
@@ -108,9 +111,9 @@ const seed = (): Record<string, FakeData> => ({
     endsAt: admin.firestore.Timestamp.fromMillis(1_800_900_000_000),
     createdBy: "manager-1", createdAt: now, updatedAt: now, revision: 1,
   },
-  "programFunctions/fn-sangeet": fn("fn-sangeet"),
-  "programFunctions/fn-mehndi": fn("fn-mehndi"),
-  "programFunctions/fn-open": fn("fn-open", {invitationMode: "allGuests"}),
+  "events/fn-sangeet": fn("fn-sangeet"),
+  "events/fn-mehndi": fn("fn-mehndi"),
+  "events/fn-open": fn("fn-open", {invitationMode: "allGuests"}),
   "programGuests/g-1": guest("g-1"),
   "programGuests/g-2": guest("g-2", {rsvpStatus: "pending"}),
   "programGuests/g-3": guest("g-3"),
@@ -174,7 +177,7 @@ test("walk-in creates the guest, join row, and journal entry atomically",
       .map((doc) => doc.data() as FakeData)
       .filter((doc) => doc.guestId === guestId);
     assert.equal(journal.length, 1);
-    const fnDoc = db.getDoc("programFunctions/fn-sangeet") as FakeData;
+    const fnDoc = programFunctionOf(db.getDoc("events/fn-sangeet"))!;
     assert.equal(fnDoc.checkedInCount, 3 + 2); // w-1 party of 3 + walk-in
   });
 
@@ -205,12 +208,12 @@ test("walk-in requires door authority over the function", async () => {
 test("walk-in refuses cancelled and check-in-disabled functions",
   async () => {
     const cancelled = seed();
-    cancelled["programFunctions/fn-sangeet"] =
+    cancelled["events/fn-sangeet"] =
       fn("fn-sangeet", {status: "cancelled"});
     await assert.rejects(
       walkIn(new FakeFirestore(cancelled), "door-1"), precondition);
     const disabled = seed();
-    disabled["programFunctions/fn-sangeet"] =
+    disabled["events/fn-sangeet"] =
       fn("fn-sangeet", {checkInEnabled: false});
     await assert.rejects(
       walkIn(new FakeFirestore(disabled), "door-1"), precondition);

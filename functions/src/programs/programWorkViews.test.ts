@@ -12,6 +12,8 @@ import {
   reconcileProgramResourceView,
   reconcileProgramWorkSummary,
 } from "./programWorkViews";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const at = (millis: number) => Timestamp.fromMillis(millis);
 
@@ -53,10 +55,10 @@ test("resource views copy labels only, never contacts or notes", () => {
   assert.equal(pickup!.active, false);
   assert.equal(JSON.stringify(pickup).includes("gate 4"), false);
 
-  const fn = programResourceView("function", "f1", {programId: "p1",
-    organizerId: "o1", name: "Sangeet", venueName: "Lawn",
+  const fn = programResourceView("function", "f1", functionEvent({
+    programId: "p1", organizerId: "o1", name: "Sangeet", venueName: "Lawn",
     venueNotes: "ring Ravi", instructions: "shoes off", dressCode: "gold",
-    startsAt: at(1000), endsAt: at(5000), status: "scheduled"});
+    startsAt: at(1000), endsAt: at(5000), status: "scheduled"}));
   assert.equal(fn!.active, true);
   assert.equal(fn!.checkInEnabled, true);
   assert.equal(fn!.expectedCount, 0);

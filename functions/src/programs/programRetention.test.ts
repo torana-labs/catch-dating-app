@@ -23,6 +23,9 @@ import {getProgramAttendanceReportHandler} from "./attendanceReportView";
 import {validateProgramGuestDocument} from
   "../shared/generated/validators/programGuestDocument";
 import {contractValidator} from "../shared/contractTestValidators";
+import {programFunctionOf} from "../shared/programEvents";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const validateProgramHouseholdDocument =
   contractValidator("ProgramHouseholdDocument");
@@ -48,8 +51,7 @@ const validateProgramTravelPartyDocument =
 const validateProgramHotelDocument = contractValidator("ProgramHotelDocument");
 const validateProgramRoomBlockDocument =
   contractValidator("ProgramRoomBlockDocument");
-const validateProgramFunctionDocument =
-  contractValidator("ProgramFunctionDocument");
+const validateEventDocument = contractValidator("EventDocument");
 const validateTransportTripDocument =
   contractValidator("TransportTripDocument");
 
@@ -108,7 +110,7 @@ function retentionSeed(): Record<string, FakeData> {
     updatedAt: now,
     revision: 1,
   };
-  seed["programFunctions/fn-1"] = {
+  seed["events/fn-1"] = functionEvent({
     programId: "program-1",
     organizerId: "org-1",
     name: "Sangeet",
@@ -126,7 +128,7 @@ function retentionSeed(): Record<string, FakeData> {
     createdAt: now,
     updatedAt: now,
     revision: 1,
-  };
+  });
   seed["programFunctionGuests/fg-1"] = {
     programId: "program-1",
     organizerId: "org-1",
@@ -554,7 +556,7 @@ function assertRetainedContracts(db: FakeFirestore) {
     ["programTravelParties/", validateProgramTravelPartyDocument],
     ["programHotels/", validateProgramHotelDocument],
     ["programRoomBlocks/", validateProgramRoomBlockDocument],
-    ["programFunctions/", validateProgramFunctionDocument],
+    ["events/", validateEventDocument],
     ["transportTrips/", validateTransportTripDocument],
     ["organizerPrograms/", validateOrganizerProgramDocument],
     ["programRetentionRuns/", validateProgramRetentionRunDocument],
@@ -644,8 +646,8 @@ test("anonymizeProgram scrubs identity and preserves operational truth",
     assert.equal(db.getDoc("programRoomBlocks/block-1")!.notes, null);
     assert.equal(db.getDoc("programRoomBlocks/block-1")!.label,
       "Block block1");
-    assert.equal(db.getDoc("programFunctions/fn-1")!.venueNotes, null);
-    assert.equal(db.getDoc("programFunctions/fn-1")!.name, "Sangeet");
+    assert.equal(programFunctionOf(db.getDoc("events/fn-1"))!.venueNotes, null);
+    assert.equal(programFunctionOf(db.getDoc("events/fn-1"))!.name, "Sangeet");
     assert.equal(db.getDoc("transportTrips/trip-1")!.notes, null);
     assert.equal(db.getDoc("transportTrips/trip-1")!.status, "arrived");
 

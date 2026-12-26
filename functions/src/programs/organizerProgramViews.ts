@@ -3,10 +3,11 @@ import * as logger from "firebase-functions/logger";
 import type {
   OrganizerProgramDocument,
   OrganizerProgramViewDocument,
-  ProgramFunctionDocument,
   ProgramHotelDocument,
   ProgramPickupPointDocument,
 } from "../shared/generated/firestoreAdminTypes";
+import {programFunctionOf, type ProgramFunction} from
+  "../shared/programEvents";
 
 export const organizerProgramViewsCollection = "organizerProgramViews";
 
@@ -33,14 +34,14 @@ type Doc<T> = {id: string; data: T};
  * Null when the programme is absent or has no organizer.
  * @param {string} programId The programme document id.
  * @param {FirebaseFirestore.DocumentData|undefined} data The programme.
- * @param {Doc<ProgramFunctionDocument>[]} functions Its functions.
+ * @param {Doc<ProgramFunction>[]} functions Its functions.
  * @param {Doc<ProgramPickupPointDocument>[]} pickups Its pickup points.
  * @param {Doc<ProgramHotelDocument>[]} hotels Its hotels.
  * @return {OrganizerProgramViewDocument|null} The view, or null.
  */
 export function organizerProgramView(programId: string,
   data: FirebaseFirestore.DocumentData | undefined,
-  functions: ReadonlyArray<Doc<ProgramFunctionDocument>>,
+  functions: ReadonlyArray<Doc<ProgramFunction>>,
   pickups: ReadonlyArray<Doc<ProgramPickupPointDocument>>,
   hotels: ReadonlyArray<Doc<ProgramHotelDocument>>):
   OrganizerProgramViewDocument | null {
@@ -77,12 +78,12 @@ export function organizerProgramView(programId: string,
       startsAtMillis: fn.startsAt.toMillis(),
       endsAtMillis: fn.endsAt.toMillis(),
       venueName: fn.venueName,
-      venueLocation: fn.venueLocation ?? null,
+      venueLocation: fn.venueLocation,
       status: fn.status,
-      invitationMode: fn.invitationMode ?? "allGuests",
-      checkInEnabled: fn.checkInEnabled ?? true,
-      dressCode: fn.dressCode ?? null,
-      instructions: fn.instructions ?? null,
+      invitationMode: fn.invitationMode,
+      checkInEnabled: fn.checkInEnabled,
+      dressCode: fn.dressCode,
+      instructions: fn.instructions,
       revision: fn.revision,
     })),
     pickupPoints: own(pickups).slice(0, pickupLimit)
@@ -116,12 +117,16 @@ export async function readOrganizerProgramView(
   const programSnap = await tx.get(
     db.collection("organizerPrograms").doc(programId));
   if (!programSnap.exists) return null;
-  const read = <T>(collection: string, limit: number) =>
+  const read = <T>(collection: string, limit: number,
+    decode = (data: FirebaseFirestore.DocumentData) =>
+      data as T | undefined) =>
     tx.get(db.collection(collection).where("programId", "==", programId)
-      .limit(limit)).then((snap) => snap.docs.map((doc) =>
-      ({id: doc.id, data: doc.data() as T})));
+      .limit(limit)).then((snap) => snap.docs.flatMap((doc) => {
+      const data = decode(doc.data());
+      return data ? [{id: doc.id, data}] : [];
+    }));
   const [functions, pickups, hotels] = await Promise.all([
-    read<ProgramFunctionDocument>("programFunctions", functionLimit),
+    read("events", functionLimit, programFunctionOf),
     read<ProgramPickupPointDocument>("programPickupPoints", pickupLimit),
     read<ProgramHotelDocument>("programHotels", hotelLimit),
   ]);

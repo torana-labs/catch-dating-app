@@ -33,6 +33,8 @@ import {hashEndpoint} from "../platform/delivery/endpointHash";
 import {FakeFirestore} from "../shared/testing/programFirestore";
 import {readProgramAudience, readProgramGuestPhone} from
   "../domain/programmes/campaignAudience";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const NOW = admin.firestore.Timestamp.fromMillis(1_800_000_000_000);
 const OWNER = "owner-1";
@@ -91,7 +93,7 @@ function seedBase(): Record<string, FakeData> {
       createdAt: NOW,
       updatedAt: NOW,
     },
-    "programFunctions/fn-mehndi": {
+    "events/fn-mehndi": functionEvent({
       programId: "program-1",
       organizerId: "org-1",
       status: "scheduled",
@@ -99,7 +101,7 @@ function seedBase(): Record<string, FakeData> {
       revision: 1,
       createdAt: NOW,
       updatedAt: NOW,
-    },
+    }),
     // Two guests share household hh-1 (dedupe to one recipient).
     "programGuests/g-1": {
       programId: "program-1",

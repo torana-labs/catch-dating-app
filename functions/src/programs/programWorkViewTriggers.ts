@@ -6,6 +6,7 @@ import {
 } from "./programWorkViews";
 import type {ProgramResourceKind} from "./programWorkViews";
 import {defineProjections} from "../platform/dispatch/runtime";
+import {isProgramEvent} from "../shared/programEvents";
 
 const options = {retry: true};
 
@@ -47,10 +48,13 @@ export const onProgramPickupPointViewChanged = onDocumentWritten({
 }, (event) => reconcileResource("pickupPoint", event.params.pickupPointId,
   event.data?.before.data(), event.data?.after.data()));
 
-export const onProgramFunctionViewChanged = onDocumentWritten({
-  ...options, document: "programFunctions/{functionId}",
-}, (event) => reconcileResource("function", event.params.functionId,
-  event.data?.before.data(), event.data?.after.data()));
+export const programFunctionViewProjections = defineProjections("events", [{
+  id: "programFunctionViewChanged", kind: "projection",
+  includeProgramEvents: true,
+  when: ({before, after}) => isProgramEvent(after ?? before),
+  run: ({documentId, before, after}) =>
+    reconcileResource("function", documentId, before, after),
+}]);
 
 /**
  * Dispatcher specs (issue #2451). Each body re-reads its sources, so a

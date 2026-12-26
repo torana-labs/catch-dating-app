@@ -5,7 +5,7 @@ import {
 } from "../payments/attestedPayments/doorPaymentStore";
 import {callable, type CallableSpec} from "../platform/callables/callable";
 import {programTeam, type SignedInActor} from "../platform/callables/policies";
-import type {ProgramFunctionDocument, ProgramFunctionGuestDocument} from
+import type {ProgramFunctionGuestDocument} from
   "../shared/generated/firestoreAdminTypes";
 import type {RecordDoorPaymentCallableResponse} from
   "../shared/generated/recordDoorPaymentCallableResponse";
@@ -17,6 +17,7 @@ import {requireProgramAccess, requireProgramMutable} from
   "../shared/programAuthority";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoorAuthority} from "./recordProgramDoorJournal";
+import {programFunctionOf} from "../shared/programEvents";
 
 export interface ProgramDoorPaymentDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -58,11 +59,11 @@ export function programDoorPaymentSpec(
         requireProgramMutable(access.program);
         requireDoorAuthority(access, data.functionId);
         const [functionSnap, rowSnap] = await Promise.all([
-          tx.get(db.collection("programFunctions").doc(data.functionId)),
+          tx.get(db.collection("events").doc(data.functionId)),
           tx.get(db.collection("programFunctionGuests")
             .doc(`${data.functionId}_${data.guestId}`)),
         ]);
-        const fn = functionSnap.data() as ProgramFunctionDocument | undefined;
+        const fn = programFunctionOf(functionSnap.data());
         if (fn?.programId !== data.programId) {
           throw new HttpsError("not-found",
             "Function not found in this program.");

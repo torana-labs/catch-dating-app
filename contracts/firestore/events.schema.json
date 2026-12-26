@@ -611,6 +611,15 @@
           "maximum": 1000000,
           "description": "Attending party sizes, for catering and venue counts."
         },
+        "checkedInCount": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "Checked-in party sizes at this function's door. The event's own checkedInCount counts attendee records, so it stays 0."
+        },
         "anonymizedAt": {
           "$ref": "../shared/event_common.schema.json#/definitions/nullableTimestamp",
           "description": "Set when the program's retention sweep removes free text."

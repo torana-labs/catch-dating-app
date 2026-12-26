@@ -27,6 +27,7 @@ import {parseProgramDeliveryRecord, type DeliveryAttempt,
 import type {PreparedProgramChannel, ProgramDeliveryOutbox,
   ProgramChannelDispatchResult} from "./programDeliveryWorker";
 import type {ProgramFcmSender} from "../domain/messaging/programMomentSends";
+import {programFunctionOf} from "../shared/programEvents";
 
 type Descriptor = NonNullable<MessageIntent["activity"]>;
 const FACT_WINDOW_MS = 120_000;
@@ -121,8 +122,8 @@ async function readActivityFacts(tx: Transaction, db: Firestore,
       run.travelOccurrence.createdAtMillis !== intent.createdAt ||
       run.expiresAtMillis !== intent.expiresAt) return stop("superseded");
   if (run.targetFunctionId) {
-    const target = (await tx.get(db.collection("programFunctions")
-      .doc(run.targetFunctionId))).data();
+    const target = programFunctionOf((await tx.get(db.collection("events")
+      .doc(run.targetFunctionId))).data());
     if (!target || target.programId !== intent.programId ||
         target.organizerId !== intent.context.organizerId ||
         target.status === "cancelled") return stop("superseded");

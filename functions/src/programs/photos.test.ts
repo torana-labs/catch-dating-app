@@ -10,6 +10,8 @@ import {
   upsertProgramPhotoHandler,
 } from "./photos";
 import {contractValidator} from "../shared/contractTestValidators";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const validateDocument = contractValidator("ProgramPhotoDocument");
 const validateUrls = contractValidator("ProgramPhotoUrlsCallableResponse");
@@ -25,12 +27,12 @@ function setup() {
       branding: {color: "rani",
         coverImagePath: "programs/program-1/branding/cover_" + "c".repeat(40),
         creditLine: null}},
-    "programFunctions/mehendi": {programId: "program-1",
+    "events/mehendi": functionEvent({programId: "program-1",
       organizerId: "org-1", name: "Mehendi", status: "scheduled",
-      startsAt: stamp(now.toMillis() + 1000), endsAt: now},
-    "programFunctions/sangeet": {programId: "program-1",
+      startsAt: stamp(now.toMillis() + 1000), endsAt: now}),
+    "events/sangeet": functionEvent({programId: "program-1",
       organizerId: "org-1", name: "Sangeet", status: "scheduled",
-      startsAt: stamp(now.toMillis() + 2000), endsAt: now},
+      startsAt: stamp(now.toMillis() + 2000), endsAt: now}),
   });
   const bucket = new FakeProgramBucket();
   const photoDeps = deps(db, {secret: () => "s",

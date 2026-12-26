@@ -74,6 +74,7 @@ import {
 import {momentToWire} from "./momentWire";
 import {momentTeam} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
+import {programFunctionOf} from "../shared/programEvents";
 
 /**
  * Organizer-facing moment management, kept as deps-injected handlers so the
@@ -249,11 +250,11 @@ async function requireAnchorInScope(
       "invalid-argument",
       "Function and flight anchors apply to programme moments only.");
   }
-  const collection = anchor.kind === "function" ?
-    "programFunctions" : "programTravelLegs";
-  const snap = await db.collection(collection).doc(anchor.id).get();
-  if (!snap.exists ||
-      (snap.data() as Record<string, unknown>).programId !== scope.programId) {
+  const isFunction = anchor.kind === "function";
+  const snap = await db.collection(isFunction ? "events" : "programTravelLegs")
+    .doc(anchor.id).get();
+  const target = isFunction ? programFunctionOf(snap.data()) : snap.data();
+  if (target?.programId !== scope.programId) {
     throw new HttpsError(
       "invalid-argument", "The anchor is not part of this programme.");
   }

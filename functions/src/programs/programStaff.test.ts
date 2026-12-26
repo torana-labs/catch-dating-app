@@ -5,6 +5,8 @@ import {baseSeed, deps, now, request} from "../shared/testing/programFixtures";
 import {FakeFirestore} from "../shared/testing/programFirestore";
 import {getProgramWorkAccessHandler, grantProgramStaffHandler,
   revokeProgramStaffHandler} from "./programStaff";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const payload = {programId: "program-1", phoneNumber: "+919900001111",
   expiresAtMillis: now.toMillis() + 60_000,
@@ -199,7 +201,7 @@ for (const organizerId of ["org-1", "foreign"]) {
     });
 }
 
-const functionDoc = (id: string, patch: Record<string, unknown> = {}) => ({
+const functionDoc = (id: string, patch: Record<string, unknown> = {}) => functionEvent({
   programId: "program-1", organizerId: "org-1", name: id,
   startsAt: now, endsAt: now,
   venueName: "Venue", venueNotes: null, venueLocation: null,
@@ -226,9 +228,9 @@ const doorGrant = (uid: string, duty: string, functionIds?: string[]) => ({
 test("work access lists functions for door and guest duties, scoped by grant",
   async () => {
     const seed = baseSeed();
-    seed["programFunctions/fn-sangeet"] = functionDoc("fn-sangeet");
-    seed["programFunctions/fn-mehndi"] = functionDoc("fn-mehndi");
-    seed["programFunctions/fn-foreign"] = functionDoc("fn-foreign",
+    seed["events/fn-sangeet"] = functionDoc("fn-sangeet");
+    seed["events/fn-mehndi"] = functionDoc("fn-mehndi");
+    seed["events/fn-foreign"] = functionDoc("fn-foreign",
       {organizerId: "foreign"});
     seed["programStaffGrants/program-1__door-1"] =
       doorGrant("door-1", "functionCheckIn", ["fn-sangeet"]);
@@ -271,9 +273,9 @@ test("scoped door staff are not crowded out by unrelated functions",
   async () => {
     const seed = baseSeed();
     const noise = Object.fromEntries(Array.from({length: 80}, (_, i) =>
-      [`programFunctions/fn-noise-${i}`, functionDoc(`fn-noise-${i}`)]));
+      [`events/fn-noise-${i}`, functionDoc(`fn-noise-${i}`)]));
     Object.assign(seed, noise);
-    seed["programFunctions/fn-mine"] = functionDoc("fn-mine");
+    seed["events/fn-mine"] = functionDoc("fn-mine");
     seed["programStaffGrants/program-1__door-1"] =
       doorGrant("door-1", "functionCheckIn", ["fn-mine"]);
     const store = new FakeFirestore(seed);
@@ -286,7 +288,7 @@ test("scoped door staff are not crowded out by unrelated functions",
 test("unrestricted function overflow is explicit", async () => {
   const seed = baseSeed();
   for (let i = 0; i < 60; i++) {
-    seed[`programFunctions/fn-${i}`] = functionDoc(`fn-${i}`);
+    seed[`events/fn-${i}`] = functionDoc(`fn-${i}`);
   }
   const store = new FakeFirestore(seed);
   await assert.rejects(getProgramWorkAccessHandler(

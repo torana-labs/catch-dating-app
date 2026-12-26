@@ -10,6 +10,9 @@ import {
 import {createFunctionsRequire} from "../lib/repo_paths.mjs";
 import {applyMigrationPlan, planMigration, writePlanBackup} from "./lib/copy_forward.mjs";
 
+const {functionEvent} = createFunctionsRequire()(
+  "./lib/shared/testing/programFunctionFixture.js");
+
 const retiredOwnerField = "clubId";
 const scheduleLocks = MIGRATIONS.find((migration) => migration.name === "schedule-locks");
 
@@ -683,9 +686,9 @@ test("program-work-views creates each summary and label once, without contacts",
       receptionContact: "+919900000000", notes: "side door", active: true},
     "programPickupPoints/pp1": {programId: "p1", organizerId: "o1", kind: "airport",
       label: "DEL T3", iataCode: "DEL", terminal: "T3", instructions: "gate 4", active: true},
-    "programFunctions/f1": {programId: "p1", organizerId: "o1", name: "Sangeet",
+    "events/f1": functionEvent({programId: "p1", organizerId: "o1", name: "Sangeet",
       venueName: "Lawn", venueNotes: "ring Ravi", startsAt: at(1000), endsAt: at(5000),
-      status: "scheduled"},
+      status: "scheduled"}),
     "programHotels/orphan": {name: "No programme", active: true},
   });
   const plan = await planMigration(db, migration);
@@ -935,9 +938,9 @@ test("organizer-program-views creates each programme's setup view once", async (
       timezone: "Asia/Kolkata", status: "active", startsAt: at(1_000), endsAt: at(2_000),
       capabilities: [], transportSettings: {}, revision: 1},
     "organizerProgramViews/p2": {existing: true},
-    "programFunctions/f1": {programId: "p1", organizerId: "o1", name: "Sangeet",
+    "events/f1": functionEvent({programId: "p1", organizerId: "o1", name: "Sangeet",
       startsAt: at(1_500), endsAt: at(1_600), venueName: "Lawns", status: "scheduled",
-      expectedCount: 99, checkedInCount: 7, revision: 2},
+      expectedCount: 99, checkedInCount: 7, revision: 2}),
     "programHotels/h1": {programId: "p1", organizerId: "o1", name: "The Grand", address: "Road 1",
       receptionContact: "+910000000", active: true, revision: 1},
   });
@@ -1259,15 +1262,15 @@ test("access-grants-programs grants each owner and staff member once, then agree
 test("program-door-views creates headers, roster rows and journal views once, without contacts", async () => {
   const migration = MIGRATIONS.find((entry) => entry.name === "program-door-views");
   const at = (millis) => ({toMillis: () => millis, seconds: Math.floor(millis / 1000), nanoseconds: 0});
-  const fn = (overrides = {}) => ({programId: "p1", organizerId: "o1", name: "Sangeet",
-    venueName: "Lawn", venueNotes: "ring Ravi", startsAt: at(1000), endsAt: at(5000),
-    status: "scheduled", ...overrides});
+  const fn = (overrides = {}) => functionEvent({programId: "p1", organizerId: "o1",
+    name: "Sangeet", venueName: "Lawn", venueNotes: "ring Ravi", startsAt: at(1000),
+    endsAt: at(5000), status: "scheduled", ...overrides});
   const guest = (name, overrides = {}) => ({programId: "p1", organizerId: "o1",
     displayName: name, householdId: null, phoneE164: "+919900000000", email: "private-email-marker",
     ...overrides});
   const db = fakeDb({
-    "programFunctions/f1": fn(),
-    "programFunctions/f2": fn({name: "Wedding", invitationMode: "selectedGuests"}),
+    "events/f1": fn(),
+    "events/f2": fn({name: "Wedding", invitationMode: "selectedGuests"}),
     "programHouseholds/hh1": {programId: "p1", label: "Sharma"},
     "programGuests/g1": guest("Rohan", {householdId: "hh1"}),
     "programGuests/g2": guest("Meera"),

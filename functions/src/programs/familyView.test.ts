@@ -7,6 +7,8 @@ import {FakeFirestore, type FakeData} from
 import {getProgramFamilyViewHandler} from "./familyView";
 import {issueProgramWebLinkHandler, mintWebLinkToken} from
   "./programWebLinks";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const SECRET = "test-secret";
 const linkDeps = (db: FakeFirestore) =>
@@ -15,7 +17,7 @@ const code = (expected: string) => (err: unknown) =>
   (err as {code?: string}).code === expected;
 
 const fn = (name: string, startsAtMillis: number,
-  patch: Record<string, unknown> = {}): FakeData => ({
+  patch: Record<string, unknown> = {}): FakeData => functionEvent({
   programId: "program-1", organizerId: "org-1", name,
   status: "scheduled", invitationMode: "allGuests", checkInEnabled: true,
   startsAt: admin.firestore.Timestamp.fromMillis(startsAtMillis),
@@ -47,9 +49,9 @@ const seed = (): Record<string, FakeData> => {
       householdId: "hh-2", invitationStatus: "delivered"},
     "programHouseholds/hh-1": household("Mehra family", ["guest-1"]),
     "programHouseholds/hh-2": household("Kapoor family", ["guest-2"]),
-    "programFunctions/wedding": fn("Wedding", 1_800_200_000_000),
-    "programFunctions/sangeet": fn("Sangeet", 1_800_100_000_000),
-    "programFunctions/haldi": fn("Haldi", 1_800_150_000_000,
+    "events/wedding": fn("Wedding", 1_800_200_000_000),
+    "events/sangeet": fn("Sangeet", 1_800_100_000_000),
+    "events/haldi": fn("Haldi", 1_800_150_000_000,
       {status: "cancelled"}),
     "programFunctionGuests/sangeet_guest-1": {
       programId: "program-1", organizerId: "org-1", functionId: "sangeet",

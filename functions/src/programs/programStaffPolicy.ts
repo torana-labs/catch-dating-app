@@ -6,7 +6,7 @@ import type {ProgramAccess, ProgramAuthorization} from
   "../shared/programAuthority";
 import {staffTimestampMillis} from "../shared/eventOperatorAuthority";
 import type {
-  ProgramFunctionDocument,
+  EventDocument,
   ProgramHotelDocument,
   ProgramPickupPointDocument,
   ProgramStaffGrantDocument,
@@ -88,7 +88,7 @@ export async function validateDutyStations(params: {
         "Assigned resources must be active and belong to this program.",
     })),
     ...[...functionIds].map((id) => ({
-      ref: params.db.collection("programFunctions").doc(id),
+      ref: params.db.collection("events").doc(id),
       requireActive: false,
       failure: "Assigned functions must belong to this program.",
     })),
@@ -97,7 +97,7 @@ export async function validateDutyStations(params: {
     params.transaction.get(check.ref) : check.ref.get()));
   for (const [index, snap] of snaps.entries()) {
     const resource = snap.data() as ProgramPickupPointDocument |
-      ProgramHotelDocument | ProgramFunctionDocument | undefined;
+      ProgramHotelDocument | EventDocument | undefined;
     const check = checks[index];
     if (!resource || resource.programId !== params.programId ||
         resource.organizerId !== params.organizerId ||

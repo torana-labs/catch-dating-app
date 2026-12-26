@@ -5,6 +5,8 @@ import {baseSeed, deps, request, now} from "../shared/testing/programFixtures";
 import {FakeFirestore, type FakeData} from
   "../shared/testing/programFirestore";
 import {getProgramStakeholderCountsHandler} from "./stakeholderCountsView";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const DAY = 86_400_000;
 
@@ -29,7 +31,7 @@ const grant = (uid: string, duty: string,
   revision: 1,
 });
 
-const fn = (id: string, patch: Record<string, unknown> = {}): FakeData => ({
+const fn = (id: string, patch: Record<string, unknown> = {}): FakeData => functionEvent({
   programId: "program-1",
   organizerId: "org-1",
   name: `Function ${id}`,
@@ -79,8 +81,8 @@ const seed = () => ({
     deliveryPreference: "none",
     createdAt: now, updatedAt: now, revision: 1,
   },
-  "programFunctions/fn-1": fn("fn-1"),
-  "programFunctions/fn-2": fn("fn-2",
+  "events/fn-1": fn("fn-1"),
+  "events/fn-2": fn("fn-2",
     {invitationMode: "selectedGuests"}),
   "programFunctionGuests/fn-2_guest-1": joinRow("fn-2", "guest-1",
     {rsvpStatus: "attending", partySize: 2}),

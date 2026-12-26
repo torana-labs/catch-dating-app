@@ -14,6 +14,7 @@ import type {
   FactStayInput,
   FactTravelLegInput,
 } from "./facts";
+import {programFunctionOf} from "../../shared/programEvents";
 
 const IN_LIMIT = 30;
 const MAX_MEMBERS = 30;
@@ -75,7 +76,7 @@ export async function loadFactPackInput(db: FirebaseFirestore.Firestore,
   const [memberSnaps, functionSnap, hotelSnap, pickupSnap, rows, stays, legs] =
     await Promise.all([
       Promise.all(memberIds.map((id) => db.collection("programGuests").doc(id).get())),
-      db.collection("programFunctions").where("programId", "==", programId)
+      db.collection("events").where("programId", "==", programId)
         .limit(80).get(),
       db.collection("programHotels").where("programId", "==", programId)
         .limit(50).get(),
@@ -98,16 +99,14 @@ export async function loadFactPackInput(db: FirebaseFirestore.Firestore,
       rsvpStatus: data.rsvpStatus as FactMemberInput["rsvpStatus"]}];
   });
   const functions: FactFunctionInput[] = functionSnap.docs.flatMap((doc) => {
-    const data = doc.data() as Data;
-    if (!sameProgram(data)) return [];
-    return [{functionId: doc.id, name: String(data.name ?? ""),
-      startsAtMillis: staffTimestampMillis(data.startsAt),
-      endsAtMillis: staffTimestampMillis(data.endsAt),
-      venueName: str(data.venueName),
-      status: data.status as FactFunctionInput["status"],
-      dressCode: str(data.dressCode), instructions: str(data.instructions),
-      invitationMode: data.invitationMode === "selectedGuests" ?
-        "selectedGuests" : "allGuests"}];
+    const fn = programFunctionOf(doc.data());
+    if (fn?.programId !== programId || fn.organizerId !== organizerId) return [];
+    return [{functionId: doc.id, name: fn.name,
+      startsAtMillis: staffTimestampMillis(fn.startsAt),
+      endsAtMillis: staffTimestampMillis(fn.endsAt),
+      venueName: str(fn.venueName), status: fn.status,
+      dressCode: str(fn.dressCode), instructions: str(fn.instructions),
+      invitationMode: fn.invitationMode}];
   });
   const functionGuests: FactFunctionGuestInput[] = rows.flatMap(({data}) =>
     sameProgram(data) ? [{functionId: String(data.functionId),

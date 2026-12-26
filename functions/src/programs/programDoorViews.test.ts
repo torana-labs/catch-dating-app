@@ -12,10 +12,12 @@ import {
   reconcileProgramDoorJournalView,
   reconcileProgramDoorRow,
 } from "./programDoorViews";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const at = (millis: number) => Timestamp.fromMillis(millis);
 
-const fn = (overrides: Record<string, unknown> = {}) => ({
+const fn = (overrides: Record<string, unknown> = {}) => functionEvent({
   programId: "program-1", organizerId: "org-1", name: "Sangeet",
   venueName: "Lawn", venueNotes: "ring Ravi", dressCode: "gold",
   instructions: "gate 2", startsAt: at(1000), endsAt: at(5000),
@@ -30,16 +32,18 @@ const join = (overrides: Record<string, unknown> = {}) => ({
   rsvpStatus: "attending", attendanceStatus: "expected", partySize: 3,
   responseNote: "vegan", ...overrides});
 
-test("the door header is the callable's function fields, with defaults", () => {
-  const header = programDoorFunction("f1", fn({invitationMode: undefined,
-    checkInEnabled: undefined, expectedCount: undefined,
-    checkedInCount: undefined}))!;
+test("the door header is the function's fields, with counts from 0", () => {
+  const header = programDoorFunction("f1", fn({expectedCount: null,
+    checkedInCount: null}))!;
   assert.equal(header.invitationMode, "allGuests");
   assert.equal(header.checkInEnabled, true);
   assert.equal(header.expectedCount, 0);
   assert.equal(header.venueNotes, "ring Ravi");
   assert.equal(header.startsAtMillis, 1000);
   assert.equal(programDoorFunction("f1", undefined), null);
+  // An ordinary event has no program door.
+  assert.equal(programDoorFunction("f1",
+    {...fn(), publicationState: "published"}), null);
 });
 
 test("a row never carries a contact field", () => {
@@ -100,7 +104,7 @@ test("an anonymized journal entry carries no name, note or label", () => {
 test("reconcile writes rows on change only and removes unlisted ones",
   async () => {
     const seed = {...baseSeed(),
-      "programFunctions/f1": fn(),
+      "events/f1": fn(),
       "programHouseholds/hh1": {programId: "program-1", label: "Sharma"},
       "programGuests/g1": guest({householdId: "hh1"}),
       "programFunctionGuests/f1_g1": join(),
@@ -136,7 +140,7 @@ test("reconcile writes rows on change only and removes unlisted ones",
       .householdLabel, "Rao");
 
     // The guest leaves a selectedGuests list: the row goes.
-    store.updateDoc("programFunctions/f1", {invitationMode: "selectedGuests"});
+    store.updateDoc("events/f1", {"programDetails.invitationMode": "selectedGuests"});
     store.deleteDoc("programFunctionGuests/f1_g1");
     await reconcileProgramDoorRow(db, "f1", "g1");
     assert.equal(store.getDoc(rowPath), undefined);

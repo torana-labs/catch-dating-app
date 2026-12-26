@@ -1,6 +1,6 @@
-/* firestore-index: programFunctions (
+/* firestore-index: events (
   programId:ASCENDING,
-  startsAt:ASCENDING
+  startTime:ASCENDING
 ) */
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
@@ -67,9 +67,9 @@ export async function getProgramAttendanceReportHandler(
   const assignments = requireProgramDuty(access, "reconciliationViewer");
   const now = deps.now();
 
-  const functionsSnap = await db.collection("programFunctions")
+  const functionsSnap = await db.collection("events")
     .where("programId", "==", data.programId)
-    .orderBy("startsAt")
+    .orderBy("startTime")
     .limit(FUNCTION_LIMIT + 1)
     .get();
   if (functionsSnap.size > FUNCTION_LIMIT) {
