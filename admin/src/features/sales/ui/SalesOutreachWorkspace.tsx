@@ -4,7 +4,7 @@ import {
 import {useState} from "react";
 import type {SalesInHandOutreach, SalesOutreachPolicy, SalesOutreachStatus, SalesOutreachTemplate,
   SalesUnconfirmedOutreach} from "../api/salesRepository";
-import {selectChoices} from "../controllers/salesLabels";
+import {selectChoices} from "../model/salesLabels";
 import type {OutreachNotSentReason, SalesOutreachController} from "../controllers/useSalesOutreachController";
 import {salesMessageText, salesRecipientLabel} from "./salesMessageText";
 

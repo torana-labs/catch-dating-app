@@ -7,8 +7,8 @@ import yourPage from "@content/playbook/pages/product/your-page.json";
 import {livePlaybookPage, validatedPlaybookPage, type PlaybookPageDocument} from "@content/playbook/playbookContract";
 import {tryItCopy} from "@content/tryIt";
 import {marketingCaptures} from "../app/marketingCaptures";
-import {PlaybookPage} from "../features/playbook/PlaybookPage";
-import {provideTryItDeps, type TryItToolDeps} from "../features/tryIt/useTryItToolController";
+import {PlaybookPage} from "../features/playbook/ui/PlaybookPage";
+import {provideTryItDeps, type TryItToolDeps} from "../features/tryIt/controllers/useTryItToolController";
 import {PageShell} from "../shared/site";
 import {
   eventFixtures,

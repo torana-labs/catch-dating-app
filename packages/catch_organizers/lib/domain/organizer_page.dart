@@ -384,7 +384,7 @@ List<OrganizerPageLink> _sourceLinks(List<Map<String, dynamic>> sources) {
 }
 
 /// What an organizer's events are usually like, as the website works it out
-/// (`usualFacts` in website/src/features/organizers/organizerPageView.ts).
+/// (`usualFacts` in website/src/features/organizers/model/organizerPageView.ts).
 /// Each part is null until enough events say it.
 @immutable
 class OrganizerPageHabits {

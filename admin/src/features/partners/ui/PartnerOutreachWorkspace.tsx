@@ -6,7 +6,7 @@ import {selectOptions} from "../../../shared/ui/selectOptions";
 import {submitForm} from "../../../shared/ui/submitForm";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
 import {usePartnerOutreachController} from "../controllers/usePartnerOutreachController";
-import type {PartnerOutreachApi} from "../api/partnerOutreachTypes";
+import type {PartnerOutreachApi} from "../model/partnerOutreachTypes";
 
 export function PartnerOutreachWorkspace(props: {actorUid: string; organizerId: string;
   assignmentRevision: number; accessExpiresAt: string; channel: string | null;

@@ -2,13 +2,13 @@ import {brand} from "@catch/brand";
 import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchStack, CatchIndexRow, CatchMetaRow, CatchSection, CatchText} from "@catch/web-ui";
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {dataMode} from "../../../shared/api/dataMode";
-import {selectChoices} from "../controllers/salesLabels";
+import {selectChoices} from "../model/salesLabels";
 import type {ApprovedClause, IntelligenceApi,
   IntelligenceFactor, IntelligencePolicy,
-  EvidenceClaim} from "../api/salesIntelligenceTypes";
+  EvidenceClaim} from "../model/salesIntelligenceTypes";
 import {useSalesIntelligenceController} from
   "../controllers/useSalesIntelligenceController";
-import {salesLinkOpensText, salesLinkText} from "./salesLinkText";
+import {salesLinkOpensText, salesLinkText} from "../model/salesLinkText";
 import {salesOutreachCompositionReview} from
   "./SalesOutreachCompositionReview";
 

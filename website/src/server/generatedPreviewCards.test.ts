@@ -3,9 +3,9 @@ import {readFileSync} from "node:fs";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import previewCards from "../content/previewCards.json" with {type: "json"};
 import {activityMeta} from "../content/marketing";
-import {buildPublicEventDetailRecords} from "../features/events/eventDetailModel";
-import {hostListings} from "../features/organizers/data";
-import type {HostListing, HostListingCatchEvent} from "../features/organizers/types";
+import {buildPublicEventDetailRecords} from "../features/events/model/eventDetailModel";
+import {hostListings} from "../features/organizers/model/data";
+import type {HostListing, HostListingCatchEvent} from "../features/organizers/model/types";
 vi.mock("server-only", () => ({}));
 import {renderGeneratedPreviewCard} from "./generatedPreviewCardImage";
 import {

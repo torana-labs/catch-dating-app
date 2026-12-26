@@ -19,7 +19,7 @@ import {
   termsFields,
   termsSummaryRows,
   type TermsField,
-} from "../controllers/commercialTermsForm";
+} from "../model/commercialTermsForm";
 import type {CommercialTermsController} from "../controllers/useCommercialTermsController";
 import type {PaymentSettingsController} from "../controllers/usePaymentSettingsController";
 import type {PaymentRoutingController} from "../controllers/usePaymentRoutingController";
@@ -38,7 +38,7 @@ import {
   storedSelection,
   type RoutingChoice,
   type RoutingScope,
-} from "../controllers/paymentRoutingForm";
+} from "../model/paymentRoutingForm";
 import {generatedMarketCountries} from "../../../shared/config/generated/marketCatalog";
 
 const everyMarket = "all";

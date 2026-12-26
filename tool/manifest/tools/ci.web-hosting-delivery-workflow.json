@@ -22,11 +22,10 @@
     "tool/ci/web_hosting_workflow.test.mjs",
     "tool/ci/web_hosting_freshness.mjs",
     "website/scripts/marketingDeployWorkflow.test.mjs",
-    "tool/ci/marketing_capture_package.test.mjs",
     "tool/marketing/export_hosted_captures.mjs",
     "tool/marketing/capture_manifest.json"
   ],
-  "description": "Guards the exact Admin, standalone Host, and Marketing Hosting path: runtime-complete triggers, one production build, immutable artifact-id and digest promotion, no deploy-time rebuild, current-main freshness, and terminal source-bound recovery.",
+  "description": "Guards the exact Admin and standalone Host Hosting path: runtime-complete triggers, one production build, immutable artifact-id and digest promotion, no deploy-time rebuild, current-main freshness, and terminal source-bound recovery.",
   "checks": [
     "node --check tool/ci/web_hosting_workflow.test.mjs",
     "node --check tool/ci/web_hosting_freshness.mjs",

@@ -5,7 +5,7 @@ import type {
   MarketingOpsDecision,
   MarketingOpsTargetType,
 } from "../../../shared/types/adminTypes";
-import {plainWords} from "../controllers/marketingDraftHelpers";
+import {plainWords} from "../model/marketingDraftHelpers";
 
 /** The note and decisions that end a review; after one is recorded, its receipt. */
 function DecisionFooter({

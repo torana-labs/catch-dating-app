@@ -1,7 +1,7 @@
 import {fireEvent, render, screen} from "@testing-library/react";
 import {describe, expect, it, vi} from "vitest";
-import {featureStates} from "../api/featureStates";
-import {featureStateGroups} from "../controllers/featureStateRows";
+import {featureStates} from "../model/featureStates";
+import {featureStateGroups} from "../model/featureStateRows";
 import {FeatureStatesScreen} from "./FeatureStatesScreen";
 
 const entries = [

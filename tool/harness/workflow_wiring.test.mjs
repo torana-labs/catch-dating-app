@@ -1203,7 +1203,7 @@ test("Tools reuses only marketing builds and browser checks owned by the require
   }
   assert.match(react, /update_visual_baselines:[\s\S]*?default: false/u);
   assert.match(namedStep(react, "Build marketing website"),
-    /if: \$\{\{ inputs.surface == 'marketing' && !inputs.skip_deployable_build \}\}/u);
+    /if: \$\{\{ inputs.surface == 'marketing' \}\}/u);
   assert.match(namedStep(react, "Build marketing Storybook"),
     /if: \$\{\{ inputs.surface == 'marketing' && \(github\.event_name != 'pull_request' \|\| inputs\.update_visual_baselines\) \}\}/u);
   // The admin visual report runs only in the CI nightly and reports pixel
@@ -1310,7 +1310,7 @@ test("Tools reuses only marketing builds and browser checks owned by the require
   const rootScripts = repositorySnapshot.readJson("package.json", {required: true}).scripts;
   assert.equal(rootScripts["web:marketing:build"], "npm --workspace catch-marketing run build");
   const scripts = repositorySnapshot.readJson("website/package.json", {required: true}).scripts;
-  assert.equal(scripts.build, "npm run typecheck && vite build && node scripts/postbuild.mjs && npm run build:next");
+  assert.equal(scripts.build, "npm run typecheck && npm run build:next");
   assert.equal(scripts["build:next"], "node scripts/next/buildPrivateShell.mjs && next build --webpack");
   assert.ok(scripts.pretypecheck.includes("npm run test:next-policy"));
   assert.match(scripts.pretypecheck, /npm run check:organizer-listings && npm run check:routes && npm run check:components/u);
@@ -1319,11 +1319,7 @@ test("Tools reuses only marketing builds and browser checks owned by the require
   const registered = toolsManifest.tools.find((tool) => tool.id === "web:storybook-visuals");
   assert.ok(registered.checks.includes("npm --workspace catch-marketing run build:storybook && node tool/web/check_storybook_visuals.mjs --surface website --report"));
   const siteBuild = toolsManifest.tools.find((tool) => tool.id === "marketing:website-build");
-  for (const command of [
-    "node --test website/scripts/checkOrganizerBuildOutputs.test.mjs",
-    "node --test website/scripts/postbuild.test.mjs",
-    "npm --prefix website run build",
-  ]) assert.ok(siteBuild.checks.includes(command), command);
+  assert.deepEqual(siteBuild.checks, ["npm --prefix website run build"]);
   const storybookBuild = toolsManifest.tools.find((tool) => tool.id === "marketing:website-storybook");
   assert.deepEqual(storybookBuild.checks, [
     "npm --workspace catch-marketing run check:storybook-config",
@@ -1937,7 +1933,7 @@ test("canonical native captures reach consumers before dependency setup and buil
   }
   // Tools checks no image provenance; the release path below keeps it blocking.
   assert.doesNotMatch(workflow("tools-ci.yml"), /import_hosted_captures|marketing-captures\.yml|CAPTURE_BINDING/u);
-  for (const file of ["react-surface-validation.yml", "_web-hosting-build.yml"]) {
+  for (const file of ["react-surface-validation.yml"]) {
     const source = workflow(file);
     const marker = "      - name: Import verified exact-source marketing captures";
     const parts = source.split(marker).slice(1);
@@ -1947,11 +1943,6 @@ test("canonical native captures reach consumers before dependency setup and buil
       assert.match(part.split(/\n      - /u)[0], /CAPTURE_BINDING:/u);
       assert.doesNotMatch(part.split(/\n      - /u)[0], /continue-on-error|\|\| true/u);
     }
-  }
-  for (const file of ["react-surface-validation.yml", "_web-hosting-build.yml"]) {
-    const source = workflow(file);
-    assert.match(source, /run: node tool\/marketing\/import_hosted_captures.mjs --check-dist/u);
-    if (file === "_web-hosting-build.yml") assert.ok(source.indexOf("--check-dist") < source.indexOf("node tool/ci/package_web_hosting.mjs prepare"));
   }
 });
 
@@ -2266,9 +2257,8 @@ test("the merge queue skips the capture render, and marketing builds without it 
   const decide = steps.find((entry) => entry.name === "Decide whether the capture render was deferred");
   assert.ok(decide?.run, "missing the capture deferral step");
   assert.equal(decide.if, "${{ inputs.surface == 'marketing' && github.event_name == 'merge_group' }}");
-  for (const name of ["Import verified exact-source marketing captures", "Verify built marketing capture bytes"]) {
-    assert.match(steps.find((entry) => entry.name === name).if, /&& steps\.captures\.outputs\.deferred != 'true' \}\}$/u, name);
-  }
+  assert.match(steps.find((entry) => entry.name === "Import verified exact-source marketing captures").if,
+    /&& steps\.captures\.outputs\.deferred != 'true' \}\}$/u);
   assert.ok(react.indexOf("name: Decide whether the capture render was deferred") <
     react.indexOf("name: Import verified exact-source marketing captures"));
 

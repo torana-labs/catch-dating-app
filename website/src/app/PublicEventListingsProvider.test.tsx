@@ -3,7 +3,7 @@ import {MemoryRouter} from "react-router";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {createContext} from "react";
 const {feed} = vi.hoisted(() => ({feed: vi.fn(() => ({}))}));
-vi.mock("../features/organizers/usePublicEventListingsController", () => ({
+vi.mock("../features/organizers/controllers/usePublicEventListingsController", () => ({
   usePublicEventListingsController: feed,
   publicEventListingsContext: createContext({}),
 }));

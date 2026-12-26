@@ -4,24 +4,24 @@ import type {ReactNode} from "react";
 import {MemoryRouter} from "react-router";
 import {expect, userEvent, within} from "storybook/test";
 import {accountCopy} from "../content/account";
-import type {WebsiteAccountController} from "../features/account/useWebsiteAccountController";
-import {HostListingPage} from "../features/organizers/HostListingPage";
-import type {OrganizerPageRecord} from "../features/organizers/organizerPage";
-import {OrganizerAboutSection, OrganizerClaimSection, OrganizerCreditsSection} from "../features/organizers/sections/organizerPage/OrganizerAboutSections";
-import {OrganizerEventsSection, OrganizerPhotosSection} from "../features/organizers/sections/organizerPage/OrganizerEventsSections";
-import {OrganizerFollowActions, OrganizerFollowPanels, OrganizerIdentitySection} from "../features/organizers/sections/organizerPage/OrganizerIdentitySection";
+import type {WebsiteAccountController} from "../features/account/controllers/useWebsiteAccountController";
+import {HostListingPage} from "../features/organizers/ui/HostListingPage";
+import type {OrganizerPageRecord} from "../features/organizers/model/organizerPage";
+import {OrganizerAboutSection, OrganizerClaimSection, OrganizerCreditsSection} from "../features/organizers/ui/sections/organizerPage/OrganizerAboutSections";
+import {OrganizerEventsSection, OrganizerPhotosSection} from "../features/organizers/ui/sections/organizerPage/OrganizerEventsSections";
+import {OrganizerFollowActions, OrganizerFollowPanels, OrganizerIdentitySection} from "../features/organizers/ui/sections/organizerPage/OrganizerIdentitySection";
 import {
   OrganizerLinksSection,
   OrganizerNextUpSection,
-} from "../features/organizers/sections/organizerPage/OrganizerRailSections";
-import {OrganizerReviewsSection} from "../features/organizers/sections/organizerPage/OrganizerReviewsSection";
+} from "../features/organizers/ui/sections/organizerPage/OrganizerRailSections";
+import {OrganizerReviewsSection} from "../features/organizers/ui/sections/organizerPage/OrganizerReviewsSection";
 import {
   organizerPageBackends,
   useOrganizerPageController,
   type OrganizerPageBackends,
   type OrganizerPageController,
-} from "../features/organizers/useOrganizerPageController";
-import {PublicPageReviewRow} from "../features/reviews/PublicPageReviewRow";
+} from "../features/organizers/controllers/useOrganizerPageController";
+import {PublicPageReviewRow} from "../features/reviews/ui/PublicPageReviewRow";
 import {WebsiteQueryProvider} from "../shared/query/queryClient";
 import {
   claimedOrganizerPage,

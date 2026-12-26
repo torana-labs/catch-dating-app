@@ -1,9 +1,9 @@
 import {useQuery} from "@tanstack/react-query";
 import {useMemo, useState} from "react";
 import {previewSalesHeldLead} from "../api/salesRepository";
-import type {SalesHeldLead, SalesHeldLeadInput, SalesImportIdentity} from "../api/salesTypes";
-import {matchSalesImportColumns} from "./salesImportColumns";
-import {salesImportName} from "./salesImports";
+import type {SalesHeldLead, SalesHeldLeadInput, SalesImportIdentity} from "../model/salesTypes";
+import {matchSalesImportColumns} from "../model/salesImportColumns";
+import {salesImportName} from "../model/salesImports";
 
 /** The details a person can add to a held lead. */
 export const heldLeadFields = ["instagram", "website", "email", "phone", "city"] as const;

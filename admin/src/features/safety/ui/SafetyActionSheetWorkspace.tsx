@@ -15,7 +15,7 @@ import {
   type ActionDuration,
   type SafetyJob,
   type SafetyReason,
-} from "../controllers/safetyActionSheet";
+} from "../model/safetyActionSheet";
 import type {SafetyActionSheetController} from
   "../controllers/useSafetyActionSheetController";
 

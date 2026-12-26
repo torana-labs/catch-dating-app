@@ -6,14 +6,14 @@ import {
   ClaimHeroSection,
   ClaimSearchSection,
   ClaimUrlStateSection,
-} from "../features/claims/sections/ClaimPageSections";
-import type {ClaimFlowController} from "../features/claims/useClaimFlowController";
-import {InstantClaimPanel} from "../features/claims/sections/InstantClaimSection";
-import type {InstantClaimController} from "../features/claims/useInstantClaimController";
+} from "../features/claims/ui/sections/ClaimPageSections";
+import type {ClaimFlowController} from "../features/claims/controllers/useClaimFlowController";
+import {InstantClaimPanel} from "../features/claims/ui/sections/InstantClaimSection";
+import type {InstantClaimController} from "../features/claims/controllers/useInstantClaimController";
 import {directoryOrganizerOf} from "./fixtures/directoryOrganizers";
 import {hostListings} from "./fixtures/hostListings";
-import {organizerPolicyForListing} from "../features/organizers/organizerPolicy";
-import type {DirectoryOrganizer, HostListing} from "../features/organizers/types";
+import {organizerPolicyForListing} from "../features/organizers/model/organizerPolicy";
+import type {DirectoryOrganizer, HostListing} from "../features/organizers/model/types";
 
 const claimableListing = directoryOrganizerOf(hostListings.find((listing) => organizerPolicyForListing(listing).claimState === "unclaimed") ?? requireListing("moonmoth"));
 const claimedListing = directoryOrganizerOf(hostListings.find((listing) =>

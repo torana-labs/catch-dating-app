@@ -1,7 +1,7 @@
 import {
   marketingCtaClickParameters,
   trackMarketingEvent,
-} from "../../analytics";
+} from "../analytics/analytics";
 
 export function trackSiteCtaClick(label: string, href: string) {
   trackMarketingEvent("cta_click", marketingCtaClickParameters(label, href));

@@ -20,7 +20,7 @@ import {
   systemSignals,
   type SystemHealthSource,
   type SystemHealthSourceId,
-} from "./systemHealth";
+} from "../model/systemHealth";
 
 const activityPageSize = 100;
 

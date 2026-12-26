@@ -1,6 +1,6 @@
 import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {afterEach, beforeAll, expect, it, vi} from "vitest";
-import type {SalesAccountDetail, SalesCustomFieldDefinition} from "../api/salesTypes";
+import type {SalesAccountDetail, SalesCustomFieldDefinition} from "../model/salesTypes";
 import {SalesHostDetailsWorkspace, type SalesHostDetailsModel} from "./SalesHostDetailsWorkspace";
 
 beforeAll(() => {

@@ -9,7 +9,7 @@ import {
   eventPriceLabel,
   eventSourceLabel,
   eventStatusLabel,
-} from "./eventRecordLabels";
+} from "../model/eventRecordLabels";
 
 describe("useEventDirectoryController", () => {
   it("lists Catch and imported events in one table", async () => {

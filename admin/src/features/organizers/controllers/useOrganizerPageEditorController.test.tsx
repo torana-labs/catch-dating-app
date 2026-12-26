@@ -5,7 +5,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {AdminPendingOperationProvider, useAdminOperationPending} from "../../../shared/pendingOperation";
 import {sampleOrganizerDetails} from "../../../shared/api/sampleData";
 import * as repository from "../api/organizerPublishingRepository";
-import {updateOrganizerSlug} from "./organizerPublishingHelpers";
+import {updateOrganizerSlug} from "../model/organizerPublishingHelpers";
 import {useOrganizerPageEditorController} from "./useOrganizerPageEditorController";
 
 vi.mock("../api/organizerPublishingRepository", () => ({

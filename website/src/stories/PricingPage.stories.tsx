@@ -2,7 +2,7 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {applyBrand} from "@content/brand";
 import pricing from "@content/playbook/pages/product/pricing.json";
 import {validatedPlaybookPage, type PlaybookSectionOf} from "@content/playbook/playbookContract";
-import {PricingCapBand, PricingExamplesBand, PricingIncludedBand, PricingOrganisationsBand} from "../features/marketing/PricingBands";
+import {PricingCapBand, PricingExamplesBand, PricingIncludedBand, PricingOrganisationsBand} from "../features/marketing/ui/PricingBands";
 import {CatchRoot} from "@catch/web-ui";
 
 const meta = {

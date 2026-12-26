@@ -14,7 +14,7 @@ const publicRoot = path.resolve(srcRoot, "../public");
 // every city-by-format page, /new-to-mumbai/ for every new-to-the-city page.
 const pageFeatures: Record<string, string> = {
   "/": "features/home/", "/host/": "features/host/", "/weddings/": "features/weddings/",
-  "/mumbai/run-clubs/": "features/discovery/CityFormatPage.tsx", "/new-to-mumbai/": "features/discovery/NewToCityPage.tsx",
+  "/mumbai/run-clubs/": "features/discovery/ui/CityFormatPage.tsx", "/new-to-mumbai/": "features/discovery/ui/NewToCityPage.tsx",
 };
 
 function featureSources() {

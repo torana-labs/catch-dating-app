@@ -5,7 +5,7 @@ import {brand} from "@catch/brand";
 
 installBrowserFixture();
 
-const analytics = await import("../src/analytics.ts");
+const analytics = await import("../src/shared/analytics/analytics.ts");
 
 test("marketing events carry the immutable website copy content version", () => {
   window.dataLayer = [];
@@ -267,7 +267,7 @@ function installBrowserFixture() {
 }
 
 test("event detail rendered views use the backend source vocabulary and shared public chrome", () => {
-  const page = readFileSync(new URL("../src/features/events/EventDetailPage.tsx", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../src/features/events/ui/EventDetailPage.tsx", import.meta.url), "utf8");
   const ingestion = readFileSync(new URL("../../functions/src/analytics/organizerAnalyticsEvents.ts", import.meta.url), "utf8");
   const source = page.match(/observeOrganizerPageView\(listing,\s*"eventView",\s*"([^"]+)"/u)?.[1];
   assert.equal(source, "event_detail");

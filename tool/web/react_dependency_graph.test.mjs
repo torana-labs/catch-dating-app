@@ -40,7 +40,7 @@ test("parses imports, dynamic imports, re-exports, aliases, and workspace module
 import {homeCopy} from "@content/home";
 import {ButtonControl} from "@catch/web-ui";
 import {sharedValue} from "../shared";
-export {HomePage} from "../features/home/HomePage";
+export {HomePage} from "../features/home/ui/HomePage";
 export async function loadAdminSafeChunk() {
   return import("../features/home/lazy");
 }
@@ -87,7 +87,7 @@ export const App = () => ButtonControl({children: (homeCopy + sharedValue) satis
   assert.deepEqual(
     graph.modules.find((module) => module.id.endsWith("/HomePage.tsx")),
     {
-      id: "website/src/features/home/HomePage.tsx",
+      id: "website/src/features/home/ui/HomePage.tsx",
       surface: "website",
       layer: "feature",
       scope: "feature",
@@ -372,7 +372,7 @@ function createFixture(t) {
   });
   write(repoRoot, "website/src/app/App.tsx", "export const App = () => null;\n");
   write(repoRoot, "website/src/content/home.ts", 'export const homeCopy = "Home";\n');
-  write(repoRoot, "website/src/features/home/HomePage.tsx", "export const HomePage = () => null;\n");
+  write(repoRoot, "website/src/features/home/ui/HomePage.tsx", "export const HomePage = () => null;\n");
   write(repoRoot, "website/src/features/home/model.ts", "export type HomeModel = string;\n");
   write(repoRoot, "website/src/features/home/lazy.ts", "export const lazy = true;\n");
   write(repoRoot, "website/src/shared/index.ts", 'export const sharedValue = " shared";\n');

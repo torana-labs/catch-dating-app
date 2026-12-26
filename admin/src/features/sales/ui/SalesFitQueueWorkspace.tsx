@@ -2,7 +2,7 @@ import {dataMode} from "../../../shared/api/dataMode";
 import {useSalesFitQueueController} from
   "../controllers/useSalesFitQueueController";
 import type {FitQueueEntry, FitQueueView} from
-  "../api/salesFitQueueTypes";
+  "../model/salesFitQueueTypes";
 import {CatchButton, CatchEmptyState, CatchStack, CatchIndexRow, CatchPageTabBar, CatchSection, CatchTable, CatchText, type CatchTableColumn} from "@catch/web-ui";
 
 const views: Array<{id: FitQueueView; label: string}> = [

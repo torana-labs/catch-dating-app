@@ -1,9 +1,9 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, within} from "storybook/test";
 import {hostBillingCopy} from "../content/hostBilling";
-import {HostBillingView} from "../features/hostBilling/HostBillingPage";
-import type {Bill, PlanView} from "../features/hostBilling/hostBillingModel";
-import type {HostBillingController} from "../features/hostBilling/useHostBillingController";
+import {HostBillingView} from "../features/hostBilling/ui/HostBillingPage";
+import type {Bill, PlanView} from "../features/hostBilling/model/hostBillingModel";
+import type {HostBillingController} from "../features/hostBilling/controllers/useHostBillingController";
 
 // The organizer owner's /host/billing/: drawn from the system (no board) and
 // reviewed at the phone's 390 and a desktop's 1280. Every name and number is

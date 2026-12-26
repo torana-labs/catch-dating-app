@@ -2,7 +2,7 @@ import {httpsCallable} from "../../../shared/api/httpsCallable";
 import {loadAdminCallableValidators} from "../../../generated/validators/adminCallableValidators";
 import {dataMode} from "../../../shared/api/dataMode";
 import {functions} from "../../../shared/api/firebaseFunctions";
-import type {SalesEvidence} from "./salesTypes";
+import type {SalesEvidence} from "../model/salesTypes";
 
 async function call<Request, Response>(name: string, payload: Request): Promise<Response> {
   const {validateAdminCallableRequest, validateAdminCallableResponse} = await loadAdminCallableValidators(name);

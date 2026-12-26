@@ -15,7 +15,7 @@ import {
   eventSourceLabel,
   eventStatusLabel,
   type ToneText,
-} from "../controllers/eventRecordLabels";
+} from "../model/eventRecordLabels";
 import type {
   EventDirectoryController,
   EventDirectoryView,

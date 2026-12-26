@@ -2,8 +2,8 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {marketingCaptures} from "../app/marketingCaptures";
 import type {ReactNode} from "react";
 import {expect, userEvent, within} from "storybook/test";
-import {HomePage} from "../features/home/HomePage";
-import type {HomeCatalog} from "../features/home/homeTypes";
+import {HomePage} from "../features/home/ui/HomePage";
+import type {HomeCatalog} from "../features/home/model/homeTypes";
 import {homeCatalogFixture, mumbaiLiveCatalog, mumbaiThinCatalog, puneLaunchingSoonCatalog} from "./fixtures/homeCatalogs";
 
 const meta = {

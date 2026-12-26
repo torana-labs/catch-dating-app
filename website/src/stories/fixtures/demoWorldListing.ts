@@ -1,7 +1,7 @@
 import {brand} from "@content/brand";
-import {buildPublicEventDetailRecords, type EventDetailRecord} from "../../features/events/eventDetailModel";
-import {projectLivePublicCatchEvent} from "../../features/organizers/publicCatchEventProjection";
-import type {HostListing} from "../../features/organizers/types";
+import {buildPublicEventDetailRecords, type EventDetailRecord} from "../../features/events/model/eventDetailModel";
+import {projectLivePublicCatchEvent} from "../../features/organizers/model/publicCatchEventProjection";
+import type {HostListing} from "../../features/organizers/model/types";
 import {
   cityLabel,
   eventStateAt,

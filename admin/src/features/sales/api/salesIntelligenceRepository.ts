@@ -5,7 +5,7 @@ import {dataMode} from "../../../shared/api/dataMode";
 import {functions} from "../../../shared/api/firebaseFunctions";
 import {getSalesAccount, listSalesContacts,
   listSalesEvidence} from "./salesRepository";
-import type {IntelligenceApi} from "./salesIntelligenceTypes";
+import type {IntelligenceApi} from "../model/salesIntelligenceTypes";
 
 async function call<Request, Response>(name: string, payload: Request): Promise<Response> {
   if (dataMode() === "sample") {

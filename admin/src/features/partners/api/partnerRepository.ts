@@ -1,6 +1,6 @@
 import {httpsCallable} from "../../../shared/api/httpsCallable";
 import {functions} from "../../../shared/api/firebaseFunctions";
-import {parsePartnerWorkspace} from "./partnerWorkspaceResponse";
+import {parsePartnerWorkspace} from "../model/partnerWorkspaceResponse";
 export interface PartnerLead {
   assignment: {organizerId: string; revision: number; status: "offered" | "accepted";
     nextAction: string; reviewAt: string; expiresAt: string;

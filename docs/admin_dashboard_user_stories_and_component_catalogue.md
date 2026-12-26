@@ -41,7 +41,7 @@ Files inspected:
 - `admin/src/features/marketing/api/marketingRepository.ts`
 - `admin/src/features/marketing/controllers/useMarketingOpsController.ts`
 - `admin/src/shared/api/sampleOperationalData.ts`
-- `admin/src/features/marketing/renderers/marketingFeatureDropRenderer.ts`
+- `admin/src/features/marketing/model/marketingFeatureDropRenderer.ts`
 - `admin/src/features/marketing/ui/MarketingOpsScreen.tsx`
 - `admin/src/shared/controllers/marketingReviewDecisionHelpers.ts`
 - `admin/src/features/safety/api/safetyTriageRepository.ts`
@@ -57,7 +57,7 @@ Files inspected:
 - `admin/src/features/money/ui/MoneyScreen.tsx`
 - `admin/src/features/events/api/eventPublishingRepository.ts`
 - `admin/src/features/events/controllers/useEventPublishingController.ts`
-- `admin/src/features/events/controllers/eventPublishingHelpers.ts`
+- `admin/src/features/events/model/eventPublishingHelpers.ts`
 - `admin/src/features/events/ui/EventPublishingScreen.tsx`
 - `admin/src/features/safety/api/accessReviewRepository.ts`
 - `admin/src/features/safety/controllers/useAccessReviewController.ts`
@@ -67,7 +67,7 @@ Files inspected:
 - `admin/src/features/people/ui/PeopleScreen.tsx`
 - `admin/src/features/system/api/systemRepository.ts`
 - `admin/src/features/system/controllers/useSystemController.ts`
-- `admin/src/features/system/controllers/systemHealth.ts`
+- `admin/src/features/system/model/systemHealth.ts`
 - `admin/src/features/system/ui/SystemScreen.tsx`
 - `admin/src/stories/AdminRoutes<Feature>.stories.tsx`
 - `design/admin/components/`

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import fs from "node:fs";
 import {describe, expect, it} from "vitest";
-import {projectLivePublicCatchEvent} from "../features/organizers/publicCatchEventProjection";
+import {projectLivePublicCatchEvent} from "../features/organizers/model/publicCatchEventProjection";
 
 /**
  * The live event list projects publicEvents copies in the browser with

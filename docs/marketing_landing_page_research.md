@@ -643,8 +643,6 @@ Implemented surfaces:
   structure, mobile-first constraints, breakpoints at `720px`, `980px`, and
   `1180px`, controlled text measures, 8px surfaces, and a dark premium palette
   led by ink, bone, lime, oxblood/plum, teal, and cobalt accents.
-- `website/scripts/postbuild.mjs`: creates route-specific static metadata for
-  `/` and `/host/` in the deployable Vite output.
 - `website/public/assets/marketing/catch-hero-event-temporary.png`: temporary
   generated event media used as the homepage hero until owned event photography
   replaces it.

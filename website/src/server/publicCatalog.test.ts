@@ -16,7 +16,7 @@ vi.mock("firebase-admin/app", () => ({
 vi.mock("firebase-admin/firestore", () => ({getFirestore: () => admin.db}));
 // Maps stay off unless a test turns them on: no Secret Manager call from tests.
 vi.mock("./websiteSecrets", () => ({readWebsiteSecret: async () => null}));
-import {buildPublicEventDetailRecords, getEventDetailForPath} from "../features/events/eventDetailModel";
+import {buildPublicEventDetailRecords, getEventDetailForPath} from "../features/events/model/eventDetailModel";
 import {eventMapImagePath} from "./eventMapLink";
 import {
   assembleDirectoryCatalog,

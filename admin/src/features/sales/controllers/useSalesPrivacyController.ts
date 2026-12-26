@@ -2,7 +2,7 @@ import {useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {salesPrivacyApi} from "../api/salesPrivacyRepository";
-import type {PrivacyApi, PrivacyPreview} from "../api/salesPrivacyTypes";
+import type {PrivacyApi, PrivacyPreview} from "../model/salesPrivacyTypes";
 
 type Ticket =
   | {kind: "policy"; input: Parameters<PrivacyApi["reviewPolicy"]>[0]}

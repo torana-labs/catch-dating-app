@@ -13,8 +13,8 @@ import {
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {SalesInHandOutreach} from "../api/salesRepository";
-import type {SalesAccountDetail, SalesTask} from "../api/salesTypes";
-import {dueLabel, researchLabels, stageLabel, taskKindLabels, todayKinds, todayScopeLabels, type TodayKind, type TodayScope} from "../controllers/salesLabels";
+import type {SalesAccountDetail, SalesTask} from "../model/salesTypes";
+import {dueLabel, researchLabels, stageLabel, taskKindLabels, todayKinds, todayScopeLabels, type TodayKind, type TodayScope} from "../model/salesLabels";
 import type {SalesTodayController} from "../controllers/useSalesTodayController";
 
 export type SalesTodayModel = Pick<SalesTodayController,

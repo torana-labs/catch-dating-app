@@ -25,8 +25,8 @@ import type {
   MarketingRecommendationSet,
 } from "../../../shared/types/adminTypes";
 import {displayAdminCode} from "../../../shared/ui/adminPresentation";
-import {appScreenshotPreviewUrl} from "../assets/marketingAppScreenshotAssets";
-import {guideNextAction, isLeftOut, plainWords, verifiedEventCandidates} from "../controllers/marketingDraftHelpers";
+import {appScreenshotPreviewUrl} from "../model/marketingAppScreenshotAssets";
+import {guideNextAction, isLeftOut, plainWords, verifiedEventCandidates} from "../model/marketingDraftHelpers";
 import {marketingPreviewPanels} from "./marketingPreviewPanels";
 import {marketingReviewPanels} from "./marketingReviewPanels";
 import {marketingWorkflowPanels} from "./marketingWorkflowPanels";

@@ -13,7 +13,7 @@ import {
   type EventDiffRow,
   type EventPublishingFormState,
   type EventValidationIssue,
-} from "./eventPublishingHelpers";
+} from "../model/eventPublishingHelpers";
 
 function messageFromError(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;

@@ -89,7 +89,7 @@ const hostPlaybooksLink = {href: "/playbooks/", label: "Host playbooks"} as cons
 
 /**
  * The host product pages (product pages v2), in the canvas's order. Each is a
- * playbook page (features/playbook/playbookRoutes.ts); the chrome test holds
+ * playbook page (features/playbook/model/playbookRoutes.ts); the chrome test holds
  * every link here to a route with content.
  */
 const productPageLinks = {

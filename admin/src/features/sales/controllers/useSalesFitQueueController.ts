@@ -3,7 +3,7 @@ import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {salesFitQueueApi} from "../api/salesFitQueueRepository";
 import type {FitBatchResult, FitQueueApi, FitQueueView} from
-  "../api/salesFitQueueTypes";
+  "../model/salesFitQueueTypes";
 
 type Pending =
   | {kind: "host"; organizerId: string; requestId: string}

@@ -3,8 +3,8 @@ import type {ReactNode} from "react";
 import {MemoryRouter} from "react-router";
 import {marketingCaptures} from "../app/marketingCaptures";
 import {expect, userEvent, within} from "storybook/test";
-import {ExplorePage} from "../features/home/ExplorePage";
-import type {HomeCatalog} from "../features/home/homeTypes";
+import {ExplorePage} from "../features/home/ui/ExplorePage";
+import type {HomeCatalog} from "../features/home/model/homeTypes";
 import {mumbaiEmptyMonthCatalog, mumbaiQuietCatalog} from "./fixtures/discoveryCatalogFixtures";
 import {homeCatalogFixture, mumbaiLiveCatalog, puneLaunchingSoonCatalog} from "./fixtures/homeCatalogs";
 

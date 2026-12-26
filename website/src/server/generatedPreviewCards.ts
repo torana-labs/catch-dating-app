@@ -2,9 +2,9 @@ import crypto from "node:crypto";
 import previewCards from "../content/previewCards.json" with {type: "json"};
 import {consumerHomeCopy} from "../content/consumerHome";
 import {interpolateContent} from "../content/interpolate";
-import {activityForKind, activityForListing} from "../features/organizers/publicDiscovery";
-import type {EventDetailRecord} from "../features/events/eventDetailModel";
-import type {HostListingRoute} from "../features/organizers/types";
+import {activityForKind, activityForListing} from "../features/organizers/model/publicDiscovery";
+import type {EventDetailRecord} from "../features/events/model/eventDetailModel";
+import type {HostListingRoute} from "../features/organizers/model/types";
 import {brand} from "@catch/brand";
 
 /**

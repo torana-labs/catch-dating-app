@@ -45,10 +45,6 @@
         },
         {
           "kind": "workflow",
-          "ref": ".github/workflows/marketing-website.yml"
-        },
-        {
-          "kind": "workflow",
           "ref": ".github/workflows/_web-hosting-build.yml"
         },
         {
@@ -417,10 +413,6 @@
         {
           "kind": "workflow",
           "ref": ".github/workflows/admin-website.yml"
-        },
-        {
-          "kind": "workflow",
-          "ref": ".github/workflows/marketing-website.yml"
         },
         {
           "kind": "workflow",

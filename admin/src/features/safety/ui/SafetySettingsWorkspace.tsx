@@ -8,7 +8,7 @@ import {
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {SafetySettingsUpdate} from "../api/accountSafetyRepository";
-import {ACTION_STEPS} from "../controllers/safetyActionSheet";
+import {ACTION_STEPS} from "../model/safetyActionSheet";
 import type {SafetySettingsController} from
   "../controllers/useSafetySettingsController";
 

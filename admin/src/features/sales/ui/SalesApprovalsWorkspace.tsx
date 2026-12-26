@@ -6,7 +6,7 @@ import {useState} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
 import type {SalesApproval} from "../api/salesApprovalsRepository";
 import type {SalesApprovalsController} from "../controllers/useSalesApprovalsController";
-import {salesLinkText} from "./salesLinkText";
+import {salesLinkText} from "../model/salesLinkText";
 import {salesMessageText, salesRecipientLabel, salesRecipientText} from "./salesMessageText";
 
 interface Row {

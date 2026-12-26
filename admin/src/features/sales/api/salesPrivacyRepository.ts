@@ -3,7 +3,7 @@ import {loadAdminCallableValidators} from
   "../../../generated/validators/adminCallableValidators";
 import {dataMode} from "../../../shared/api/dataMode";
 import {functions} from "../../../shared/api/firebaseFunctions";
-import type {PrivacyApi} from "./salesPrivacyTypes";
+import type {PrivacyApi} from "../model/salesPrivacyTypes";
 
 async function call<Response>(name: string, payload: unknown): Promise<Response> {
   if (dataMode() === "sample") {

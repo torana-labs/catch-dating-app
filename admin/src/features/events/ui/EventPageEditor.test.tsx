@@ -2,7 +2,7 @@ import {CatchTopBar} from "@catch/web-ui";
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {sampleEventDetails} from "../../../shared/api/sampleData";
-import {formFromEventProfile} from "../controllers/eventPublishingHelpers";
+import {formFromEventProfile} from "../model/eventPublishingHelpers";
 import type {EventPageEditorController} from "../controllers/useEventPageEditorController";
 import {eventPageEditorPanels} from "./EventPageEditor";
 

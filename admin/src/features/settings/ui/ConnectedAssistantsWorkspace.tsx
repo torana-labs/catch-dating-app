@@ -9,7 +9,7 @@ import type {
 import {useAssistantActivity} from "../controllers/useAssistantActivity";
 import type {ConnectedAssistantsController} from "../controllers/useConnectedAssistantsController";
 import {accessChoiceReady, accessFrom, AssistantAccessWorkspace, type AssistantAccessChoice} from "./AssistantAccessWorkspace";
-import {adminPermissionsLine} from "./assistantAccessCopy";
+import {adminPermissionsLine} from "../model/assistantAccessCopy";
 
 const permissionLabels: Record<AssistantPermission, string> = {
   send: "send approved messages", draft: "draft messages", demo: "prepare demos",

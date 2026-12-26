@@ -19,7 +19,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/foundation.dart';
 
 /// The event page as one model, built from the record the website's event page
-/// is built from (`website/src/features/events/eventPageModel.ts`). Each part
+/// is built from (`website/src/features/events/model/eventPageModel.ts`). Each part
 /// is null or empty when the event has nothing to show, so its section
 /// disappears. `contracts/catalogs/public_page_layout.json` sets the order.
 @immutable

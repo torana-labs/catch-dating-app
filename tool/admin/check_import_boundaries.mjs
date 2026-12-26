@@ -27,9 +27,9 @@ const firestoreSdkReason =
  * each. A change to one also rebuilds Admin (admin-website.yml).
  */
 const sharedLists = new Map([
-  ["features/marketing/assets/marketingAppScreenshotLibrary.ts",
+  ["features/marketing/model/marketingAppScreenshotLibrary.ts",
     "website/public/assets/app-screenshots/manifest.json"],
-  ["features/system/api/featureStates.ts",
+  ["features/system/model/featureStates.ts",
     "tool/firebase/feature_states.json"],
 ]);
 const browserContractSchemaDirectories = [

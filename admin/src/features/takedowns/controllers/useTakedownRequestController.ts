@@ -9,7 +9,7 @@ import {
   type TakedownOutcome,
   type TakedownStep,
 } from "../api/takedownRepository";
-import {takedownStepNotices} from "./takedownLabels";
+import {takedownStepNotices} from "../model/takedownLabels";
 
 const caseIdPattern = /^TD-[0-9]{4,6}$/u;
 

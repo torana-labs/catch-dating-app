@@ -17,8 +17,8 @@ import {
 } from "@catch/web-ui";
 import {useCallback, useEffect, useState} from "react";
 import {selectOptions} from "../../../shared/ui/selectOptions";
-import {appScreenshotPreviewUrl, appScreenshotRawPreviewUrl} from "../assets/marketingAppScreenshotAssets";
-import {readImageFileAsDataUrl} from "../renderers/marketingDraftRenderer";
+import {appScreenshotPreviewUrl, appScreenshotRawPreviewUrl} from "../model/marketingAppScreenshotAssets";
+import {readImageFileAsDataUrl} from "../model/marketingDraftRenderer";
 import {
   exportFeatureDropPngSlides,
   marketingFeatureDropDefaults,
@@ -28,7 +28,7 @@ import {
   type MarketingFeatureDropAudience,
   type MarketingFeatureDropConfig,
   type MarketingFeatureDropRegister,
-} from "../renderers/marketingFeatureDropRenderer";
+} from "../model/marketingFeatureDropRenderer";
 import type {
   AdminRecordMarketingReviewDecisionResponse,
   MarketingAppScreenshotCapture,

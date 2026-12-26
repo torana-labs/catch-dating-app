@@ -1,6 +1,6 @@
-import type {EventPageData} from "../../features/events/eventPageModel";
-import type {OrganizerPageRecord} from "../../features/organizers/organizerPage";
-import type {DirectoryOrganizer, HostListing} from "../../features/organizers/types";
+import type {EventPageData} from "../../features/events/model/eventPageModel";
+import type {OrganizerPageRecord} from "../../features/organizers/model/organizerPage";
+import type {DirectoryOrganizer, HostListing} from "../../features/organizers/model/types";
 /**
  * The claim route and a catalog read without a path carry every public
  * organizer in brief (`directory`) and no listings.

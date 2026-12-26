@@ -21,7 +21,7 @@ import {
   type OrganizerPublishingFormState,
   type OrganizerValidationIssue,
   type PublishChecklistState,
-} from "./organizerPublishingHelpers";
+} from "../model/organizerPublishingHelpers";
 
 export interface OrganizerPageEditorController {
   organizer: AdminOrganizerDetails | null;

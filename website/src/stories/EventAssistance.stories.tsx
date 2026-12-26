@@ -1,8 +1,8 @@
 import {useState} from "react";
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {EventAssistanceView} from "../features/eventAssistance/EventAssistancePage";
+import {EventAssistanceView} from "../features/eventAssistance/ui/EventAssistancePage";
 import {guestUpdateFixture} from "./fixtures/eventAssistance";
-import type {AssistanceScreen} from "../features/eventAssistance/eventAssistanceModel";
+import type {AssistanceScreen} from "../features/eventAssistance/model/eventAssistanceModel";
 
 const states = ["loading", "instructions", "responded", "stale", "unavailable"];
 const meta = {

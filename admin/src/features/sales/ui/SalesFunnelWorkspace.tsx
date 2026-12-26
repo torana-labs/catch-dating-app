@@ -1,10 +1,10 @@
 import {brand} from "@catch/brand";
 import {CatchButton, CatchEmptyState, CatchSection, CatchStack, CatchTable, CatchText, type CatchTableColumn} from "@catch/web-ui";
 import {dataMode} from "../../../shared/api/dataMode";
-import {lifecycleLabels, stageLabel} from "../controllers/salesLabels";
+import {lifecycleLabels, stageLabel} from "../model/salesLabels";
 import {useSalesFunnelController} from "../controllers/useSalesFunnelController";
 import type {SalesOutreachReport} from "../api/salesFunnelRepository";
-import {MIN_SENDS_FOR_RATE, replyRate, salesChannelLabels, salesCopySlotLabels, salesRecipientLabels} from "../controllers/salesReplyRates";
+import {MIN_SENDS_FOR_RATE, replyRate, salesChannelLabels, salesCopySlotLabels, salesRecipientLabels} from "../model/salesReplyRates";
 
 interface StageRow {
   key: string;

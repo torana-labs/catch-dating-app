@@ -5,7 +5,7 @@ import {renderHook, waitFor} from "@testing-library/react";
 import {describe, expect, it} from "vitest";
 import {createQueryHarness} from "../../../shared/test/queryHarness";
 import type {Bill} from "../api/moneyRepository";
-import {sampleManageOrganizerBills} from "../api/moneySamples";
+import {sampleManageOrganizerBills} from "../model/moneySamples";
 import {
   organizerMonthBreakdown,
   organizerMoneySummary,

@@ -3,7 +3,7 @@ import type {
   RoutingPolicy,
   RoutingReplacement,
   RoutingScope,
-} from "../controllers/paymentRoutingForm";
+} from "../model/paymentRoutingForm";
 
 /**
  * Catch's routing default for every market (null) or one country's market

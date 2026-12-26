@@ -18,8 +18,8 @@ import type {
   CommercialSettlementInput,
   CommercialStatus,
   CommercialTerms,
-} from "../api/salesCommercialTypes";
-import type {SalesEvidence, SalesOpportunity} from "../api/salesTypes";
+} from "../model/salesCommercialTypes";
+import type {SalesEvidence, SalesOpportunity} from "../model/salesTypes";
 import {
   billingCadenceLabels,
   evidenceClaimLabels,
@@ -30,7 +30,7 @@ import {
   quoteStatusLabels,
   settlementMethodLabels,
   stageLabel,
-} from "../controllers/salesLabels";
+} from "../model/salesLabels";
 import type {SalesHostCommercialController} from "../controllers/useSalesHostCommercialController";
 import {currencyExponent, homeCurrency} from "../../../shared/config/money";
 

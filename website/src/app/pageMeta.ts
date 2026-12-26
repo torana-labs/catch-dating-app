@@ -1,5 +1,5 @@
-import type {HostListing} from "../features/organizers/types";
-import type {EventDetailRecord} from "../features/events/eventDetailModel";
+import type {HostListing} from "../features/organizers/model/types";
+import type {EventDetailRecord} from "../features/events/model/eventDetailModel";
 import metaContent from "../content/meta.json";
 import {interpolateContent} from "../content/interpolate";
 import {validatedWebsiteMeta} from "../content/metaContract";
@@ -8,8 +8,8 @@ import {websiteCities} from "../content/markets";
 import type {MarketCity} from "../content/markets/types";
 import {explorePageCopy} from "../content/explorePage";
 import type {PlaybookPageDocument} from "../content/playbook/playbookContract";
-import {resolvePlaybookPage} from "../features/playbook/playbookPages";
-import {matchDiscoveryRoute} from "../features/discovery/discoveryModel";
+import {resolvePlaybookPage} from "../features/playbook/model/playbookPages";
+import {matchDiscoveryRoute} from "../features/discovery/model/discoveryModel";
 
 export type PageKey =
   | "sales_demo"

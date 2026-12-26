@@ -6,8 +6,8 @@ import reportsPage from "@content/playbook/pages/product/reports.json";
 import {livePlaybookPage, validatedPlaybookPage} from "@content/playbook/playbookContract";
 import {tryItCopy} from "@content/tryIt";
 import {marketingCaptures} from "../app/marketingCaptures";
-import {providePastSalesDeps, type PastSalesToolDeps} from "../features/pastSalesTryIt/usePastSalesToolController";
-import {PlaybookPage} from "../features/playbook/PlaybookPage";
+import {providePastSalesDeps, type PastSalesToolDeps} from "../features/pastSalesTryIt/controllers/usePastSalesToolController";
+import {PlaybookPage} from "../features/playbook/ui/PlaybookPage";
 import {PageShell} from "../shared/site";
 import {fixtureExportFile, pastSalesFixtures, scriptedPastSalesClient} from "./fixtures/pastSalesTryItCommands";
 

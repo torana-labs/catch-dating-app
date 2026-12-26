@@ -26,12 +26,8 @@ it("serves a page where the link redirect sends people, reading no record", asyn
   expect(reads.home).not.toHaveBeenCalled();
 });
 
-it("answers /go/ links with that redirect on both Hosting setups", () => {
-  const live = (JSON.parse(read("firebase.json")) as {hosting: {target: string; rewrites: Rewrite[]}[]})
-    .hosting.find((site) => site.target === "marketing");
-  const preview = JSON.parse(read("website/next-hosting.preview.json")) as {hosting: {rewrites: Rewrite[]}};
-  for (const rewrites of [live?.rewrites ?? [], preview.hosting.rewrites]) {
-    expect(rewrites.filter((rewrite) => rewrite.source?.startsWith("/go")))
-      .toEqual([{source: "/go/**", function: {functionId: "openLink", region: "asia-south1"}}]);
-  }
+it("answers /go/ links with that redirect", () => {
+  const {hosting} = JSON.parse(read("website/next-hosting.preview.json")) as {hosting: {rewrites: Rewrite[]}};
+  expect(hosting.rewrites.filter((rewrite) => rewrite.source?.startsWith("/go")))
+    .toEqual([{source: "/go/**", function: {functionId: "openLink", region: "asia-south1"}}]);
 });

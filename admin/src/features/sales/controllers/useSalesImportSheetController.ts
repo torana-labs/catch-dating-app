@@ -1,10 +1,10 @@
 import {useQuery} from "@tanstack/react-query";
 import {useEffect, useMemo, useRef, useState} from "react";
 import {forecastSalesImport, previewSalesImport} from "../api/salesRepository";
-import type {SalesImportPacket, SalesImportResult} from "../api/salesTypes";
-import {parseSalesCsv, salesImportPacket, type SalesCsvMapping} from "../ui/salesCsv";
-import {matchSalesImportColumns, noSalesColumns} from "./salesImportColumns";
-import {salesImportName, salesImportSourceId} from "./salesImports";
+import type {SalesImportPacket, SalesImportResult} from "../model/salesTypes";
+import {parseSalesCsv, salesImportPacket, type SalesCsvMapping} from "../model/salesCsv";
+import {matchSalesImportColumns, noSalesColumns} from "../model/salesImportColumns";
+import {salesImportName, salesImportSourceId} from "../model/salesImports";
 
 export const salesImportBatchSize = 25;
 

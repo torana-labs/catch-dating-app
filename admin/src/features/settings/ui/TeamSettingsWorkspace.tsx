@@ -10,7 +10,7 @@ import {
   CatchWorkspaceHeader,
 } from "@catch/web-ui";
 import {useState} from "react";
-import {jobOf, jobTitle, TEAM_JOBS} from "../controllers/teamJobs";
+import {jobOf, jobTitle, TEAM_JOBS} from "../model/teamJobs";
 import type {TeamController} from "../controllers/useTeamController";
 
 /**

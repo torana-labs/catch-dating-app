@@ -10,9 +10,9 @@ import {
   CatchWorkspaceHeader,
 } from "@catch/web-ui";
 import {useState} from "react";
-import type {SalesCustomFieldDefinition, SalesCustomFieldType, SalesHeldLead} from "../api/salesTypes";
-import {selectChoices} from "../controllers/salesLabels";
-import {salesImportSummary, salesListState, type SalesImportGroup} from "../controllers/salesImports";
+import type {SalesCustomFieldDefinition, SalesCustomFieldType, SalesHeldLead} from "../model/salesTypes";
+import {selectChoices} from "../model/salesLabels";
+import {salesImportSummary, salesListState, type SalesImportGroup} from "../model/salesImports";
 import {useSalesHeldLeadsController} from "../controllers/useSalesHeldLeadsController";
 import {useSalesImportSheetController} from "../controllers/useSalesImportSheetController";
 import {useSalesOutreachController} from "../controllers/useSalesOutreachController";

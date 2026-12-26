@@ -2,7 +2,7 @@ import {act, cleanup, renderHook, waitFor} from "@testing-library/react";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import type {ReactNode} from "react";
 import {afterEach, expect, it, vi} from "vitest";
-import type {IntelligenceApi} from "../api/salesIntelligenceTypes";
+import type {IntelligenceApi} from "../model/salesIntelligenceTypes";
 import {useSalesIntelligenceController} from "./useSalesIntelligenceController";
 
 afterEach(cleanup);

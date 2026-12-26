@@ -146,7 +146,6 @@ function validateWorkflowContracts(readSource = readRepoSource) {
     {
       path: ".github/workflows/marketing-website.yml",
       includes: [
-        "packages/web-ui/**",
         reusableWorkflow,
         `uses: ./${reusableWorkflow}`,
         "surface: marketing",
@@ -197,7 +196,7 @@ function runSelfTest() {
   const workflowSources = new Map([
     [".github/workflows/react-surface-validation.yml", "workflow_call:\nrun: npm run web:shared-ui-adoption:check\n"],
     [".github/workflows/marketing-website.yml",
-      "packages/web-ui/**\n.github/workflows/react-surface-validation.yml\nuses: ./.github/workflows/react-surface-validation.yml\nsurface: marketing\n"],
+      ".github/workflows/react-surface-validation.yml\nuses: ./.github/workflows/react-surface-validation.yml\nsurface: marketing\n"],
     [".github/workflows/admin-website.yml",
       "packages/web-ui/**\n.github/workflows/react-surface-validation.yml\nuses: ./.github/workflows/react-surface-validation.yml\nsurface: admin\n"],
   ]);

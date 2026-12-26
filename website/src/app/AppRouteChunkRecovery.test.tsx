@@ -31,10 +31,10 @@ vi.mock("./usePageLifecycle", () => ({
 vi.mock("./PublicEventListingsProvider", () => ({
   PublicEventListingsProvider: ({children}: {children: ReactNode}) => children,
 }));
-vi.mock("../features/organizers/usePublicEventListingsController", () => ({
+vi.mock("../features/organizers/controllers/usePublicEventListingsController", () => ({
   usePublicHostListings: () => ({listings: [], phase: "ready"}),
 }));
-vi.mock("../features/marketing/MarketingConsentBanner", () => ({
+vi.mock("../features/marketing/ui/MarketingConsentBanner", () => ({
   MarketingConsentBanner: () => null,
 }));
 vi.mock("./CustomFormDomainGate", async importOriginal => {
@@ -45,29 +45,29 @@ vi.mock("./CustomFormDomainGate", async importOriginal => {
       <actual.CustomFormDomainGate hostname={faults.hostname}>{children}</actual.CustomFormDomainGate>,
   };
 });
-vi.mock("../features/legal/LegalPage", () => ({
+vi.mock("../features/legal/ui/LegalPage", () => ({
   get LegalPage() {
     if (faults.legal) throw new Error("Synthetic primary legal chunk failure");
     return Legal;
   },
 }));
-vi.mock("../features/legal/LegalPage?route-recovery", () => ({
+vi.mock("../features/legal/ui/LegalPage?route-recovery", () => ({
   get LegalPage() {
     faults.legalRecovery();
     if (faults.persistent) throw new Error("Synthetic persistent legal chunk failure");
     return Legal;
   },
 }));
-vi.mock("../features/forms/PublicFormPage", () => ({
+vi.mock("../features/forms/ui/PublicFormPage", () => ({
   get PublicFormPage() {
     if (faults.form) throw new Error("Synthetic primary interactive chunk failure");
     return Form;
   },
 }));
-vi.mock("../features/forms/PublicFormPage?route-recovery", () => ({
+vi.mock("../features/forms/ui/PublicFormPage?route-recovery", () => ({
   get PublicFormPage() { faults.formRecovery(); return Form; },
 }));
-vi.mock("../features/home/HomePage", () => ({
+vi.mock("../features/home/ui/HomePage", () => ({
   HomePage: () => <h1>Catch home</h1>, VisitorDiscoveryPage: () => <h1>Explore Catch</h1>,
 }));
 

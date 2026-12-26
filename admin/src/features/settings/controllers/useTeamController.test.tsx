@@ -1,7 +1,7 @@
 import {act, renderHook, waitFor} from "@testing-library/react";
 import {describe, expect, it, vi} from "vitest";
 import {createQueryHarness} from "../../../shared/test/queryHarness";
-import {jobOf, rolesForJob} from "./teamJobs";
+import {jobOf, rolesForJob} from "../model/teamJobs";
 import {useTeamController} from "./useTeamController";
 
 describe("team jobs", () => {

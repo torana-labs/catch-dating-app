@@ -1,6 +1,6 @@
 import {describe, expect, it, vi} from "vitest";
 import {createCatchMeasurementController, safeAcquisitionEvent, type CatchAcquisitionEvent,
-  type CatchProviderSession, type MeasurementContext, type SafeAcquisitionEvent} from "../../analytics/catchMeasurement";
+  type CatchProviderSession, type MeasurementContext, type SafeAcquisitionEvent} from "./catchMeasurement";
 import {brand} from "@catch/brand";
 
 interface SyntheticDestinationMessage {

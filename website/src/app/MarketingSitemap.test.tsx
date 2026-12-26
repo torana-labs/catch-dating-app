@@ -1,15 +1,15 @@
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it} from "vitest";
-import {HostPage} from "../features/host/HostPage";
+import {HostPage} from "../features/host/ui/HostPage";
 import {appLinkCopy} from "@content/appDownload";
 import {hostLandingCopy} from "@content/hostLanding";
 import {marketingCaptures} from "./marketingCaptures";
 import {retiredMarketingDestination} from "./retiredMarketingRoutes";
 import {getPageKey, pageMeta, pageMetaForWeddingsPath} from "./pageMeta";
 import {brand} from "@catch/brand";
-import {isPrivateEventUpdatePath} from "../analytics/privateRoutes";
-import {publicAdPage} from "../analytics/catchMeasurement";
+import {isPrivateEventUpdatePath} from "../shared/analytics/privateRoutes";
+import {publicAdPage} from "../shared/analytics/catchMeasurement";
 
 const redirects = [
   ["overview", "/"], ["platform", "/host/#features"], ["workflows", "/host/#how-it-works"],

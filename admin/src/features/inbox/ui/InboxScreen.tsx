@@ -40,7 +40,7 @@ import type {
   ListingEventReview,
   ListingReview,
 } from "../api/inboxRepository";
-import {claimApprovalIssue, claimChecks} from "../controllers/claimEvidence";
+import {claimApprovalIssue, claimChecks} from "../model/claimEvidence";
 import {
   emptyListingEventForm,
   eventCheckReasons,
@@ -49,9 +49,9 @@ import {
   listingEventPublishRequest,
   needsMapLocation,
   type ListingEventPublishForm,
-} from "../controllers/listingEventPublish";
+} from "../model/listingEventPublish";
 import {inboxTypeLabels, type InboxController} from "../controllers/useInboxController";
-import {inboxScopeLabels, inboxTypeLabel, queueNote, waitingLabel, waitingTone} from "../controllers/inboxLabels";
+import {inboxScopeLabels, inboxTypeLabel, queueNote, waitingLabel, waitingTone} from "../model/inboxLabels";
 
 interface Row {
   key: string;

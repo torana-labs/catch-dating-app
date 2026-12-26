@@ -12,7 +12,7 @@ import {
   type CatchTableColumn,
 } from "@catch/web-ui";
 import type {MyNominationsFilter} from "../api/myNominationsRepository";
-import {cityLabel} from "../controllers/salesLabels";
+import {cityLabel} from "../model/salesLabels";
 import type {MyNominationsController} from "../controllers/useMyNominationsController";
 
 export type MyNominationsModel = Pick<MyNominationsController,

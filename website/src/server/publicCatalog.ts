@@ -5,7 +5,7 @@ import {getFirestore} from "firebase-admin/firestore";
 import {cache} from "react";
 import {websiteCities} from "../content/markets";
 import type {PublicCatalog} from "../app/next/publicCatalogTypes";
-import {organizerPageRecord} from "../features/organizers/organizerPage";
+import {organizerPageRecord} from "../features/organizers/model/organizerPage";
 import {withinReadDeadline, type PublicReader} from "./repositories/publicReader";
 import {
   eventPageListing,
@@ -18,8 +18,8 @@ import {
   organizerPageListings,
 } from "./repositories/publicPageRepository";
 import {organizerPath, publicDocumentId} from "./publicReadPolicy";
-import type {HostListing} from "../features/organizers/types";
-import type {EventPageData} from "../features/events/eventPageModel";
+import type {HostListing} from "../features/organizers/model/types";
+import type {EventPageData} from "../features/events/model/eventPageModel";
 import {eventMapLink, eventMapsAvailable} from "./eventMapLink";
 
 /**

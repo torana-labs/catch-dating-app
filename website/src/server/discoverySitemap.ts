@@ -1,7 +1,7 @@
 import {websiteCities} from "../content/markets";
 import type {MarketCity} from "../content/markets/types";
-import {newToCityPath} from "../features/discovery/discoveryModel";
-import {indexedCityFormatPaths} from "../features/discovery/discoveryRoute";
+import {newToCityPath} from "../features/discovery/model/discoveryModel";
+import {indexedCityFormatPaths} from "../features/discovery/model/discoveryRoute";
 import {findCityPlans} from "./repositories/publicPageRepository";
 import {withinReadDeadline, type PublicReader} from "./repositories/publicReader";
 

@@ -16,7 +16,7 @@ import {
   salesOwnerShortName,
   upcomingLabel,
   type ToneText,
-} from "../controllers/organizerRecordLabels";
+} from "../model/organizerRecordLabels";
 import type {
   OrganizerDirectoryController,
   OrganizerDirectoryView,

@@ -1,14 +1,14 @@
 import {CatchLoadingIndicator, CatchPageBody, CatchStack} from "@catch/web-ui";
 import {websiteCities} from "@content/markets";
-import {cityPlansFromListings} from "../features/home/cityPlansFromListings";
-import {homeCatalogFromPlans, requestedHomeCity} from "../features/home/homeCatalog";
+import {cityPlansFromListings} from "../features/home/model/cityPlansFromListings";
+import {homeCatalogFromPlans, requestedHomeCity} from "../features/home/model/homeCatalog";
 import {organizerDirectoryDestination, retiredMarketingDestination} from "./retiredMarketingRoutes";
-import {salesDemoApiFromCallable} from "../features/salesDemo/salesDemoModel";
-import {invokeSalesDemoCallable} from "../firebase";
-import {captureOfferCredential} from "../features/eventOffers/offerCredential";
+import {salesDemoApiFromCallable} from "../features/salesDemo/model/salesDemoModel";
+import {invokeSalesDemoCallable} from "../shared/firebase/firebase";
+import {captureOfferCredential} from "../features/eventOffers/model/offerCredential";
 import {Suspense, useEffect, useMemo, useState, type ComponentType} from "react";
 import {PublicEventListingsProvider} from "./PublicEventListingsProvider";
-import {usePublicHostListings} from "../features/organizers/usePublicEventListingsController";
+import {usePublicHostListings} from "../features/organizers/controllers/usePublicEventListingsController";
 import {BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, useParams} from "react-router";
 import {
   cityForPath,
@@ -27,28 +27,28 @@ import {
   useMarketingAnalytics,
 } from "./usePageLifecycle";
 import {isOrganizerSearchPath, marketingRoutePaths} from "./routeRegistry";
-import {MarketingConsentBanner} from "../features/marketing/MarketingConsentBanner";
+import {MarketingConsentBanner} from "../features/marketing/ui/MarketingConsentBanner";
 import {publishedLegalContent} from "../content/legal";
 import {routeRecoveryCopy} from "../content/routeRecovery";
-import {assistanceCredential} from "../features/eventAssistance/eventAssistanceModel";
-import {householdRsvpCredential} from "../features/householdRsvp/householdRsvpModel";
-import {programmeLinkCredential, type ProgrammeLinkCredential} from "../features/programmes/programmeLinkModel";
-import {claimRouteStateForLocation} from "../features/claims/claimRouting";
+import {assistanceCredential} from "../features/eventAssistance/model/eventAssistanceModel";
+import {householdRsvpCredential} from "../features/householdRsvp/model/householdRsvpModel";
+import {programmeLinkCredential, type ProgrammeLinkCredential} from "../features/programmes/model/programmeLinkModel";
+import {claimRouteStateForLocation} from "../features/claims/model/claimRouting";
 import {
   buildPublicEventDetailRecords,
   getEventDetailForPath,
   isEventDetailPath,
-} from "../features/events/eventDetailModel";
-import {eventPageFromListing} from "../features/events/eventPageFromListing";
+} from "../features/events/model/eventDetailModel";
+import {eventPageFromListing} from "../features/events/model/eventPageFromListing";
 import {
   getHostListingRouteForPath,
-} from "../features/organizers/routing";
+} from "../features/organizers/model/routing";
 import {PageShell} from "../shared/site";
 import type {PlaybookPageDocument} from "../content/playbook/playbookContract";
-import {loadPlaybookPage, resolvePlaybookPage, type PlaybookPageRef} from "../features/playbook/playbookPages";
-import {matchDiscoveryRoute} from "../features/discovery/discoveryModel";
-import {discoveryPageMeta, discoveryPageStatus} from "../features/discovery/discoveryRoute";
-import {SiteAccountProvider} from "../features/account/SignInSheet";
+import {loadPlaybookPage, resolvePlaybookPage, type PlaybookPageRef} from "../features/playbook/model/playbookPages";
+import {matchDiscoveryRoute} from "../features/discovery/model/discoveryModel";
+import {discoveryPageMeta, discoveryPageStatus} from "../features/discovery/model/discoveryRoute";
+import {SiteAccountProvider} from "../features/account/ui/SignInSheet";
 import {PendingRequestProvider} from "../shared/pendingRequest";
 import {CustomFormDomainGate} from "./CustomFormDomainGate";
 import {marketingCaptures} from "./marketingCaptures";
@@ -57,44 +57,44 @@ import {recoverableLazy, RouteChunkRecovery} from "./RouteChunkRecovery";
 // Distinct compiled entries let a deliberate, bounded retry bypass a browser's
 // cached failed import. Only these route modules are included, all still lazy.
 const recoveryModules = import.meta.glob<Record<string, unknown>>([
-  "../features/salesDemo/SalesDemoPage.tsx",
-  "../features/claims/ClaimPage.tsx",
-  "../features/home/HomePage.tsx",
-  "../features/events/EventDetailPage.tsx",
-  "../features/eventRuntime/EventRuntimePage.tsx",
-  "../features/events/PublicBookingPage.tsx",
-  "../features/eventOffers/EventOfferPage.tsx",
-  "../features/account/AccountPage.tsx",
-  "../features/hostBilling/HostBillingPage.tsx",
-  "../features/agents/AgentConnectPage.tsx",
-  "../features/agents/ConnectedAgentsPage.tsx",
-  "../features/eventReview/EventReviewPage.tsx",
-  "../features/walkthroughs/WalkthroughManagePage.tsx",
-  "../features/eventAssistance/EventAssistancePage.tsx",
-  "../features/eventRehearsal/EventRehearsalPage.tsx",
-  "../features/events/EventInvitePage.tsx",
-  "../features/householdRsvp/HouseholdRsvpPage.tsx",
-  "../features/programmes/ProgrammeItineraryPage.tsx",
-  "../features/programmes/ProgrammeGuestIdsPage.tsx",
-  "../features/programmes/ProgrammeHotelHandoverPage.tsx",
-  "../features/programmes/ProgrammeDriverTripPage.tsx",
-  "../features/programmes/ProgrammeRunSheetPage.tsx",
-  "../features/programmes/ProgrammeHampersPage.tsx",
-  "../features/programmes/ProgrammeFamilyPage.tsx",
-  "../features/forms/PublicFormPage.tsx",
-  "../features/organizers/HostListingPage.tsx",
-  "../features/host/HostPage.tsx",
-  "../features/weddings/WeddingsPage.tsx",
-  "../features/weddings/WeddingsApplicationPage.tsx",
-  "../features/linkUnavailable/LinkUnavailablePage.tsx",
-  "../features/notFound/NotFoundPage.tsx",
-  "../features/legal/LegalPage.tsx",
-  "../features/listingRequests/ListingRequestPage.tsx",
-  "../features/listingRequests/ListingPolicyPage.tsx",
-  "../features/appMemberships/AppMembershipsPage.tsx",
-  "../features/playbook/PlaybookPage.tsx",
-  "../features/discovery/CityFormatPage.tsx",
-  "../features/discovery/NewToCityPage.tsx",
+  "../features/salesDemo/ui/SalesDemoPage.tsx",
+  "../features/claims/ui/ClaimPage.tsx",
+  "../features/home/ui/HomePage.tsx",
+  "../features/events/ui/EventDetailPage.tsx",
+  "../features/eventRuntime/ui/EventRuntimePage.tsx",
+  "../features/events/ui/PublicBookingPage.tsx",
+  "../features/eventOffers/ui/EventOfferPage.tsx",
+  "../features/account/ui/AccountPage.tsx",
+  "../features/hostBilling/ui/HostBillingPage.tsx",
+  "../features/agents/ui/AgentConnectPage.tsx",
+  "../features/agents/ui/ConnectedAgentsPage.tsx",
+  "../features/eventReview/ui/EventReviewPage.tsx",
+  "../features/walkthroughs/ui/WalkthroughManagePage.tsx",
+  "../features/eventAssistance/ui/EventAssistancePage.tsx",
+  "../features/eventRehearsal/ui/EventRehearsalPage.tsx",
+  "../features/events/ui/EventInvitePage.tsx",
+  "../features/householdRsvp/ui/HouseholdRsvpPage.tsx",
+  "../features/programmes/ui/ProgrammeItineraryPage.tsx",
+  "../features/programmes/ui/ProgrammeGuestIdsPage.tsx",
+  "../features/programmes/ui/ProgrammeHotelHandoverPage.tsx",
+  "../features/programmes/ui/ProgrammeDriverTripPage.tsx",
+  "../features/programmes/ui/ProgrammeRunSheetPage.tsx",
+  "../features/programmes/ui/ProgrammeHampersPage.tsx",
+  "../features/programmes/ui/ProgrammeFamilyPage.tsx",
+  "../features/forms/ui/PublicFormPage.tsx",
+  "../features/organizers/ui/HostListingPage.tsx",
+  "../features/host/ui/HostPage.tsx",
+  "../features/weddings/ui/WeddingsPage.tsx",
+  "../features/weddings/ui/WeddingsApplicationPage.tsx",
+  "../features/linkUnavailable/ui/LinkUnavailablePage.tsx",
+  "../features/notFound/ui/NotFoundPage.tsx",
+  "../features/legal/ui/LegalPage.tsx",
+  "../features/listingRequests/ui/ListingRequestPage.tsx",
+  "../features/listingRequests/ui/ListingPolicyPage.tsx",
+  "../features/appMemberships/ui/AppMembershipsPage.tsx",
+  "../features/playbook/ui/PlaybookPage.tsx",
+  "../features/discovery/ui/CityFormatPage.tsx",
+  "../features/discovery/ui/NewToCityPage.tsx",
 ], {query: "?route-recovery"});
 
 function route<P extends object>(
@@ -109,131 +109,131 @@ function route<P extends object>(
 
 const salesDemoApi = salesDemoApiFromCallable(invokeSalesDemoCallable);
 const SalesDemoPage = route(async () => ({
-  default: (await import("../features/salesDemo/SalesDemoPage")).SalesDemoPage,
-}), "../features/salesDemo/SalesDemoPage", "SalesDemoPage");
+  default: (await import("../features/salesDemo/ui/SalesDemoPage")).SalesDemoPage,
+}), "../features/salesDemo/ui/SalesDemoPage", "SalesDemoPage");
 
 const ListingRequestPage = route(async () => ({
-  default: (await import("../features/listingRequests/ListingRequestPage")).ListingRequestPage,
-}), "../features/listingRequests/ListingRequestPage", "ListingRequestPage");
+  default: (await import("../features/listingRequests/ui/ListingRequestPage")).ListingRequestPage,
+}), "../features/listingRequests/ui/ListingRequestPage", "ListingRequestPage");
 const ListingPolicyPage = route(async () => ({
-  default: (await import("../features/listingRequests/ListingPolicyPage")).ListingPolicyPage,
-}), "../features/listingRequests/ListingPolicyPage", "ListingPolicyPage");
+  default: (await import("../features/listingRequests/ui/ListingPolicyPage")).ListingPolicyPage,
+}), "../features/listingRequests/ui/ListingPolicyPage", "ListingPolicyPage");
 const AppMembershipsPage = route(async () => ({
-  default: (await import("../features/appMemberships/AppMembershipsPage")).AppMembershipsPage,
-}), "../features/appMemberships/AppMembershipsPage", "AppMembershipsPage");
+  default: (await import("../features/appMemberships/ui/AppMembershipsPage")).AppMembershipsPage,
+}), "../features/appMemberships/ui/AppMembershipsPage", "AppMembershipsPage");
 const ClaimPage = route(async () => ({
-  default: (await import("../features/claims/ClaimPage")).ClaimPage,
-}), "../features/claims/ClaimPage", "ClaimPage");
+  default: (await import("../features/claims/ui/ClaimPage")).ClaimPage,
+}), "../features/claims/ui/ClaimPage", "ClaimPage");
 const ExplorePage = route(async () => ({
-  default: (await import("../features/home/ExplorePage")).ExplorePage,
-}), "../features/home/ExplorePage", "ExplorePage");
+  default: (await import("../features/home/ui/ExplorePage")).ExplorePage,
+}), "../features/home/ui/ExplorePage", "ExplorePage");
 const CitiesPage = route(async () => ({
-  default: (await import("../features/home/CitiesPage")).CitiesPage,
-}), "../features/home/CitiesPage", "CitiesPage");
+  default: (await import("../features/home/ui/CitiesPage")).CitiesPage,
+}), "../features/home/ui/CitiesPage", "CitiesPage");
 const HomePage = route(async () => ({
-  default: (await import("../features/home/HomePage")).HomePage,
-}), "../features/home/HomePage", "HomePage");
+  default: (await import("../features/home/ui/HomePage")).HomePage,
+}), "../features/home/ui/HomePage", "HomePage");
 const EventDetailPage = route(async () => ({
-  default: (await import("../features/events/EventDetailPage")).EventDetailPage,
-}), "../features/events/EventDetailPage", "EventDetailPage");
+  default: (await import("../features/events/ui/EventDetailPage")).EventDetailPage,
+}), "../features/events/ui/EventDetailPage", "EventDetailPage");
 const EventRuntimePage = route(async () => ({
-  default: (await import("../features/eventRuntime/EventRuntimePage")).EventRuntimePage,
-}), "../features/eventRuntime/EventRuntimePage", "EventRuntimePage");
+  default: (await import("../features/eventRuntime/ui/EventRuntimePage")).EventRuntimePage,
+}), "../features/eventRuntime/ui/EventRuntimePage", "EventRuntimePage");
 const PublicBookingPage = route(async () => ({
-  default: (await import("../features/events/PublicBookingPage")).PublicBookingPage,
-}), "../features/events/PublicBookingPage", "PublicBookingPage");
+  default: (await import("../features/events/ui/PublicBookingPage")).PublicBookingPage,
+}), "../features/events/ui/PublicBookingPage", "PublicBookingPage");
 const EventOfferPage = route(async () => ({
-  default: (await import("../features/eventOffers/EventOfferPage")).EventOfferPage,
-}), "../features/eventOffers/EventOfferPage", "EventOfferPage");
+  default: (await import("../features/eventOffers/ui/EventOfferPage")).EventOfferPage,
+}), "../features/eventOffers/ui/EventOfferPage", "EventOfferPage");
 const AccountPage = route(async () => ({
-  default: (await import("../features/account/AccountPage")).AccountPage,
-}), "../features/account/AccountPage", "AccountPage");
+  default: (await import("../features/account/ui/AccountPage")).AccountPage,
+}), "../features/account/ui/AccountPage", "AccountPage");
 const HostBillingPage = route(async () => ({
-  default: (await import("../features/hostBilling/HostBillingPage")).HostBillingPage,
-}), "../features/hostBilling/HostBillingPage", "HostBillingPage");
+  default: (await import("../features/hostBilling/ui/HostBillingPage")).HostBillingPage,
+}), "../features/hostBilling/ui/HostBillingPage", "HostBillingPage");
 const AgentConnectPage = route(async () => ({
-  default: (await import("../features/agents/AgentConnectPage")).AgentConnectPage,
-}), "../features/agents/AgentConnectPage", "AgentConnectPage");
+  default: (await import("../features/agents/ui/AgentConnectPage")).AgentConnectPage,
+}), "../features/agents/ui/AgentConnectPage", "AgentConnectPage");
 const ConnectedAgentsPage = route(async () => ({
-  default: (await import("../features/agents/ConnectedAgentsPage")).ConnectedAgentsPage,
-}), "../features/agents/ConnectedAgentsPage", "ConnectedAgentsPage");
+  default: (await import("../features/agents/ui/ConnectedAgentsPage")).ConnectedAgentsPage,
+}), "../features/agents/ui/ConnectedAgentsPage", "ConnectedAgentsPage");
 const EventReviewPage = route(async () => ({
-  default: (await import("../features/eventReview/EventReviewPage")).EventReviewPage,
-}), "../features/eventReview/EventReviewPage", "EventReviewPage");
+  default: (await import("../features/eventReview/ui/EventReviewPage")).EventReviewPage,
+}), "../features/eventReview/ui/EventReviewPage", "EventReviewPage");
 const WalkthroughManagePage = route(async () => ({
-  default: (await import("../features/walkthroughs/WalkthroughManagePage")).WalkthroughManagePage,
-}), "../features/walkthroughs/WalkthroughManagePage", "WalkthroughManagePage");
+  default: (await import("../features/walkthroughs/ui/WalkthroughManagePage")).WalkthroughManagePage,
+}), "../features/walkthroughs/ui/WalkthroughManagePage", "WalkthroughManagePage");
 const EventAssistancePage = route(async () => ({
-  default: (await import("../features/eventAssistance/EventAssistancePage")).EventAssistancePage,
-}), "../features/eventAssistance/EventAssistancePage", "EventAssistancePage");
+  default: (await import("../features/eventAssistance/ui/EventAssistancePage")).EventAssistancePage,
+}), "../features/eventAssistance/ui/EventAssistancePage", "EventAssistancePage");
 const EventRehearsalPage = route(async () => ({
-  default: (await import("../features/eventRehearsal/EventRehearsalPage"))
+  default: (await import("../features/eventRehearsal/ui/EventRehearsalPage"))
     .EventRehearsalPage,
-}), "../features/eventRehearsal/EventRehearsalPage", "EventRehearsalPage");
+}), "../features/eventRehearsal/ui/EventRehearsalPage", "EventRehearsalPage");
 const EventInvitePage = route(async () => ({
-  default: (await import("../features/events/EventInvitePage")).EventInvitePage,
-}), "../features/events/EventInvitePage", "EventInvitePage");
+  default: (await import("../features/events/ui/EventInvitePage")).EventInvitePage,
+}), "../features/events/ui/EventInvitePage", "EventInvitePage");
 const HouseholdRsvpPage = route(async () => ({
-  default: (await import("../features/householdRsvp/HouseholdRsvpPage"))
+  default: (await import("../features/householdRsvp/ui/HouseholdRsvpPage"))
     .HouseholdRsvpPage,
-}), "../features/householdRsvp/HouseholdRsvpPage", "HouseholdRsvpPage");
+}), "../features/householdRsvp/ui/HouseholdRsvpPage", "HouseholdRsvpPage");
 const ProgrammeItineraryPage = route(async () => ({
-  default: (await import("../features/programmes/ProgrammeItineraryPage")).ProgrammeItineraryPage,
-}), "../features/programmes/ProgrammeItineraryPage", "ProgrammeItineraryPage");
+  default: (await import("../features/programmes/ui/ProgrammeItineraryPage")).ProgrammeItineraryPage,
+}), "../features/programmes/ui/ProgrammeItineraryPage", "ProgrammeItineraryPage");
 const ProgrammeGuestIdsPage = route(async () => ({
-  default: (await import("../features/programmes/ProgrammeGuestIdsPage")).ProgrammeGuestIdsPage,
-}), "../features/programmes/ProgrammeGuestIdsPage", "ProgrammeGuestIdsPage");
+  default: (await import("../features/programmes/ui/ProgrammeGuestIdsPage")).ProgrammeGuestIdsPage,
+}), "../features/programmes/ui/ProgrammeGuestIdsPage", "ProgrammeGuestIdsPage");
 const ProgrammeHotelHandoverPage = route(async () => ({
-  default: (await import("../features/programmes/ProgrammeHotelHandoverPage")).ProgrammeHotelHandoverPage,
-}), "../features/programmes/ProgrammeHotelHandoverPage", "ProgrammeHotelHandoverPage");
+  default: (await import("../features/programmes/ui/ProgrammeHotelHandoverPage")).ProgrammeHotelHandoverPage,
+}), "../features/programmes/ui/ProgrammeHotelHandoverPage", "ProgrammeHotelHandoverPage");
 const ProgrammeDriverTripPage = route(async () => ({
-  default: (await import("../features/programmes/ProgrammeDriverTripPage")).ProgrammeDriverTripPage,
-}), "../features/programmes/ProgrammeDriverTripPage", "ProgrammeDriverTripPage");
+  default: (await import("../features/programmes/ui/ProgrammeDriverTripPage")).ProgrammeDriverTripPage,
+}), "../features/programmes/ui/ProgrammeDriverTripPage", "ProgrammeDriverTripPage");
 const ProgrammeRunSheetPage = route(async () => ({
-  default: (await import("../features/programmes/ProgrammeRunSheetPage")).ProgrammeRunSheetPage,
-}), "../features/programmes/ProgrammeRunSheetPage", "ProgrammeRunSheetPage");
+  default: (await import("../features/programmes/ui/ProgrammeRunSheetPage")).ProgrammeRunSheetPage,
+}), "../features/programmes/ui/ProgrammeRunSheetPage", "ProgrammeRunSheetPage");
 const ProgrammeHampersPage = route(async () => ({
-  default: (await import("../features/programmes/ProgrammeHampersPage")).ProgrammeHampersPage,
-}), "../features/programmes/ProgrammeHampersPage", "ProgrammeHampersPage");
+  default: (await import("../features/programmes/ui/ProgrammeHampersPage")).ProgrammeHampersPage,
+}), "../features/programmes/ui/ProgrammeHampersPage", "ProgrammeHampersPage");
 const ProgrammeFamilyPage = route(async () => ({
-  default: (await import("../features/programmes/ProgrammeFamilyPage")).ProgrammeFamilyPage,
-}), "../features/programmes/ProgrammeFamilyPage", "ProgrammeFamilyPage");
+  default: (await import("../features/programmes/ui/ProgrammeFamilyPage")).ProgrammeFamilyPage,
+}), "../features/programmes/ui/ProgrammeFamilyPage", "ProgrammeFamilyPage");
 const PublicFormPage = route(async () => ({
-  default: (await import("../features/forms/PublicFormPage")).PublicFormPage,
-}), "../features/forms/PublicFormPage", "PublicFormPage");
+  default: (await import("../features/forms/ui/PublicFormPage")).PublicFormPage,
+}), "../features/forms/ui/PublicFormPage", "PublicFormPage");
 const HostListingPage = route(async () => ({
-  default: (await import("../features/organizers/HostListingPage")).HostListingPage,
-}), "../features/organizers/HostListingPage", "HostListingPage");
+  default: (await import("../features/organizers/ui/HostListingPage")).HostListingPage,
+}), "../features/organizers/ui/HostListingPage", "HostListingPage");
 const HostPage = route(async () => ({
-  default: (await import("../features/host/HostPage")).HostPage,
-}), "../features/host/HostPage", "HostPage");
+  default: (await import("../features/host/ui/HostPage")).HostPage,
+}), "../features/host/ui/HostPage", "HostPage");
 const WeddingsPage = route(async () => ({
-  default: (await import("../features/weddings/WeddingsPage")).WeddingsPage,
-}), "../features/weddings/WeddingsPage", "WeddingsPage");
+  default: (await import("../features/weddings/ui/WeddingsPage")).WeddingsPage,
+}), "../features/weddings/ui/WeddingsPage", "WeddingsPage");
 const WeddingsApplicationPage = route(async () => ({
-  default: (await import("../features/weddings/WeddingsApplicationPage")).WeddingsApplicationPage,
-}), "../features/weddings/WeddingsApplicationPage", "WeddingsApplicationPage");
+  default: (await import("../features/weddings/ui/WeddingsApplicationPage")).WeddingsApplicationPage,
+}), "../features/weddings/ui/WeddingsApplicationPage", "WeddingsApplicationPage");
 const LinkUnavailablePage = route(async () => ({
-  default: (await import("../features/linkUnavailable/LinkUnavailablePage")).LinkUnavailablePage,
-}), "../features/linkUnavailable/LinkUnavailablePage", "LinkUnavailablePage");
+  default: (await import("../features/linkUnavailable/ui/LinkUnavailablePage")).LinkUnavailablePage,
+}), "../features/linkUnavailable/ui/LinkUnavailablePage", "LinkUnavailablePage");
 const NotFoundPage = route(async () => ({
-  default: (await import("../features/notFound/NotFoundPage")).NotFoundPage,
-}), "../features/notFound/NotFoundPage", "NotFoundPage");
+  default: (await import("../features/notFound/ui/NotFoundPage")).NotFoundPage,
+}), "../features/notFound/ui/NotFoundPage", "NotFoundPage");
 const LegalPage = route(async () => ({
-  default: (await import("../features/legal/LegalPage")).LegalPage,
-}), "../features/legal/LegalPage", "LegalPage");
+  default: (await import("../features/legal/ui/LegalPage")).LegalPage,
+}), "../features/legal/ui/LegalPage", "LegalPage");
 
 const PlaybookPage = route(async () => ({
-  default: (await import("../features/playbook/PlaybookPage")).PlaybookPage,
-}), "../features/playbook/PlaybookPage", "PlaybookPage");
+  default: (await import("../features/playbook/ui/PlaybookPage")).PlaybookPage,
+}), "../features/playbook/ui/PlaybookPage", "PlaybookPage");
 
 const CityFormatPage = route(async () => ({
-  default: (await import("../features/discovery/CityFormatPage")).CityFormatPage,
-}), "../features/discovery/CityFormatPage", "CityFormatPage");
+  default: (await import("../features/discovery/ui/CityFormatPage")).CityFormatPage,
+}), "../features/discovery/ui/CityFormatPage", "CityFormatPage");
 
 const NewToCityPage = route(async () => ({
-  default: (await import("../features/discovery/NewToCityPage")).NewToCityPage,
-}), "../features/discovery/NewToCityPage", "NewToCityPage");
+  default: (await import("../features/discovery/ui/NewToCityPage")).NewToCityPage,
+}), "../features/discovery/ui/NewToCityPage", "NewToCityPage");
 
 /**
  * The redesign page a path names, once loaded: undefined while it loads,

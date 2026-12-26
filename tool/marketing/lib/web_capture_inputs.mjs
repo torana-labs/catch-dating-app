@@ -29,14 +29,6 @@ const sourceExtensions = [".ts", ".tsx", ".js", ".mjs", ".jsx", ".json"];
 const rendererPackages = ["playwright", "playwright-core"];
 // A capture renders from these manifest fields alone; copy and pages don't count.
 export const webRenderFields = ["id", "kind", "status", "device", "story", "address", "sourcePath"];
-// The production marketing build replaces these generated organiser listings
-// with its Firestore snapshot before it checks the imported captures against
-// their inputs again (import_hosted_captures.mjs --check-dist), so no capture
-// may read them.
-export const buildReplacedListings = Object.freeze([
-  "website/src/generated/hostListings.json", "website/src/generated/hostListings.demo.json",
-]);
-
 /** Files and external package versions a web capture's story depends on. */
 export function webCaptureClosure(storyFile) {
   const files = new Set();
@@ -70,11 +62,6 @@ export function webCaptureClosure(storyFile) {
         if (fs.existsSync(fromRepo(asset)) && fs.statSync(fromRepo(asset)).isFile()) enqueue(asset, file);
       }
     }
-  }
-  for (const file of buildReplacedListings.filter(listing => files.has(listing))) {
-    const chain = [file];
-    while (importer.get(chain[0])) chain.unshift(importer.get(chain[0]));
-    throw new Error(`Web capture input ${file} is replaced by the production build's listing snapshot: ${chain.join(" -> ")}`);
   }
   for (const name of rendererPackages) externals.set(name, packageVersion(lock, name));
   return {files, externals};

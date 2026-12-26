@@ -196,7 +196,7 @@ export const playbookLeadFieldNames = [
 /**
  * A phone-number capture: the request it files, an optional format tag, any
  * extra fields, and its words. It renders only once its slot is filled
- * (features/playbook/playbookLeadForms.ts), so no form submits to nowhere.
+ * (features/playbook/model/playbookLeadForms.ts), so no form submits to nowhere.
  * A `tool` form asks for a link or a line of text (`input`) for a try-it
  * command; no slot takes one until its command ships.
  */

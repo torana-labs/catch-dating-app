@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {LinkUnavailablePage} from "../features/linkUnavailable/LinkUnavailablePage";
+import {LinkUnavailablePage} from "../features/linkUnavailable/ui/LinkUnavailablePage";
 import {PageShell} from "../shared/site";
 
 const meta = {

@@ -1,4 +1,4 @@
-import {sampleGrowth, sampleNominatorCredits} from "../features/growth/api/growthSamples";
+import {sampleGrowth, sampleNominatorCredits} from "../features/growth/model/growthSamples";
 import type {GrowthController} from "../features/growth/controllers/useGrowthController";
 import {GrowthScreen} from "../features/growth/ui/GrowthScreen";
 import type {Meta, StoryObj} from "@storybook/react-vite";

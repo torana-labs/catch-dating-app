@@ -1,6 +1,6 @@
 import {useQuery} from "@tanstack/react-query";
 import {catchWhatsappSupportAvailable, refreshCatchWhatsappAvailability} from
-  "../api/catchWhatsappAvailability";
+  "../model/catchWhatsappAvailability";
 import type {CatchTrialScope} from "../api/catchWhatsappTrialRepository";
 
 export function useCatchWhatsappAvailabilityController(scope: CatchTrialScope, override?: boolean): boolean {

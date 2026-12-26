@@ -26,7 +26,7 @@ import {
   type ListingEventRef,
   type NominationInput,
 } from "../api/inboxRepository";
-import {blockerLabel, type ListingEventPublishRequest} from "./listingEventPublish";
+import {blockerLabel, type ListingEventPublishRequest} from "../model/listingEventPublish";
 
 const pageSize = 25;
 const inboxKey = ["inbox"] as const;

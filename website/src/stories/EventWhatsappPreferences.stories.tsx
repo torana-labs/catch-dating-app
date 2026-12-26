@@ -1,10 +1,10 @@
 import {brand} from "@content/brand";
-import {EventSenderPreferencesCard} from "../features/eventMessaging/EventSenderPreferencesCard";
+import {EventSenderPreferencesCard} from "../features/eventMessaging/ui/EventSenderPreferencesCard";
 import {useState} from "react";
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {EventWhatsappPreferencesCard} from "../features/eventMessaging/EventWhatsappPreferencesPanel";
+import {EventWhatsappPreferencesCard} from "../features/eventMessaging/ui/EventWhatsappPreferencesPanel";
 import {whatsappPreferenceFixture, whatsappEnabledFixture} from "./fixtures/whatsappPreferences";
-import type {WhatsappPreferenceState} from "../features/eventMessaging/whatsappPreferenceModel";
+import type {WhatsappPreferenceState} from "../features/eventMessaging/model/whatsappPreferenceModel";
 import {eventWhatsappMessagingCopy as copy} from "../content/eventMessaging";
 import {EventBookingFrame} from "../shared/site/EventBookingFrame";
 import {demoEventName, demoOrganizerName} from "./fixtures/demoWorld";

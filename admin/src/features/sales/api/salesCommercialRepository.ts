@@ -2,11 +2,11 @@ import {httpsCallable} from "../../../shared/api/httpsCallable";
 import {functions} from "../../../shared/api/firebaseFunctions";
 import {dataMode} from "../../../shared/api/dataMode";
 import {getSalesAccount, listSalesEvidence, upsertSalesOpportunity} from "./salesRepository";
-import type {SalesUpsertOpportunityInput} from "./salesTypes";
+import type {SalesUpsertOpportunityInput} from "../model/salesTypes";
 import type {CommercialDecisionInput, CommercialDetail, CommercialPilotInput,
   CommercialQuoteInput, CommercialReport, CommercialSettlementInput,
   CommercialCloseInput, CommercialEvidence, CommercialSettlementAttestation} from
-  "./salesCommercialTypes";
+  "../model/salesCommercialTypes";
 
 async function call<Request, Response>(name: string,
   payload: Request): Promise<Response> {

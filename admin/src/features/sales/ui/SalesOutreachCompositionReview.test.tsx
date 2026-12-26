@@ -3,8 +3,8 @@ import {act, cleanup, fireEvent, render, screen, waitFor} from
   "@testing-library/react";
 import {afterEach, expect, it, vi} from "vitest";
 import type {ApprovedClause, DraftSourceRequest} from
-  "../api/salesIntelligenceTypes";
-import type {SalesContact, SalesOpportunity} from "../api/salesTypes";
+  "../model/salesIntelligenceTypes";
+import type {SalesContact, SalesOpportunity} from "../model/salesTypes";
 import {salesOutreachCompositionReview} from
   "./SalesOutreachCompositionReview";
 

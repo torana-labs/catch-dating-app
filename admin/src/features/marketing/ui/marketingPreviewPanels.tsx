@@ -9,8 +9,8 @@ import {
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {MarketingContentDraft} from "../../../shared/types/adminTypes";
-import {draftLabel, draftTypeForDraft, exportBlockerForDraft} from "../controllers/marketingDraftHelpers";
-import {exportDraftPngSlides} from "../renderers/marketingDraftRenderer";
+import {draftLabel, draftTypeForDraft, exportBlockerForDraft} from "../model/marketingDraftHelpers";
+import {exportDraftPngSlides} from "../model/marketingDraftRenderer";
 
 /** A draft's slides side by side, with the downloads for a manual upload. */
 function MarketingDraftPreview({

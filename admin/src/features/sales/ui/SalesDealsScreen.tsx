@@ -1,6 +1,6 @@
 import {CatchIndexRow, CatchPaneLayout, CatchRail, CatchSection, CatchWorkspaceHeader} from "@catch/web-ui";
 import type {ReactNode} from "react";
-import {dueLabel, stageLabel} from "../controllers/salesLabels";
+import {dueLabel, stageLabel} from "../model/salesLabels";
 import type {SalesDealsController} from "../controllers/useSalesDealsController";
 
 export type SalesDealsModel = Pick<SalesDealsController,

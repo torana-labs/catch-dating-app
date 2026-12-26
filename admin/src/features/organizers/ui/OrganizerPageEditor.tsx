@@ -39,8 +39,8 @@ import {
   updateOrganizerSlug,
   type OrganizerOwnerLinkDraft,
   type OrganizerPublishingFormState,
-} from "../controllers/organizerPublishingHelpers";
-import {organizerClaimLabel} from "../controllers/organizerRecordLabels";
+} from "../model/organizerPublishingHelpers";
+import {organizerClaimLabel} from "../model/organizerRecordLabels";
 import type {OrganizerPageEditorController} from "../controllers/useOrganizerPageEditorController";
 
 const smallButton = {size: "sm", variant: "secondary"} as const;

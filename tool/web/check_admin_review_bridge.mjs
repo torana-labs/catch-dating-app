@@ -31,9 +31,9 @@ export const adminReviewBridgeChannels = [
 const sharedFiles = {
   adminApi: "admin/src/shared/api/adminApi.ts",
   adminRepository:
-    "admin/src/features/intake/organizer/api/supplyIntakePolicyRepository.ts",
+    "admin/src/features/intake/api/supplyIntakePolicyRepository.ts",
   adminController:
-    "admin/src/features/intake/organizer/controllers/useSupplyIntakePolicyController.ts",
+    "admin/src/features/intake/controllers/useSupplyIntakePolicyController.ts",
   adminTypes: "admin/src/shared/types/adminTypes.ts",
   functionsIndex: "functions/src/index.ts",
 };
