@@ -61,7 +61,14 @@ test("deletion undoes and retires the account's offer invitation claims",
       "organizerEventOfferRecipients/grant-3": {offerId: "offer-1",
         issuedByUid: "host-1", recipientUid: "runner-2",
         claimedAtMillis: 10, revokedAtMillis: null},
+      "organizerEventOffers/offer-1": {status: "offered",
+        guestSignedInAtMillis: 10},
     });
+    const [offer, ...others] = updatesOf(harness,
+      "organizerEventOffers/offer-1");
+    assert.deepEqual(Object.keys(offer), ["guestSignedInAtMillis"]);
+    assert.notEqual(offer.guestSignedInAtMillis, 10);
+    assert.deepEqual(others, []);
     const [first] = updatesOf(harness, "organizerEventOfferRecipients/grant-1");
     assert.equal(first.recipientUid, null);
     assert.equal(first.claimedAtMillis, null);

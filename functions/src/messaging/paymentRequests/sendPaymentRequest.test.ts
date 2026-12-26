@@ -106,7 +106,8 @@ async function offered(patch: Partial<ResolvedEventPreferences> = byLink,
       planDigest: preview.planDigest}});
   const delivered: string[][] = [];
   const send = (options: {uid?: string; config?: BridgeConfig;
-    revision?: number; deliver?: () => Promise<void>} = {}) =>
+    revision?: number; previewOnly?: boolean;
+    deliver?: () => Promise<void>} = {}) =>
     runCallable(sendEventOfferPaymentRequestSpec({
       firestore: () => store.asFirestore(),
       checkRateLimit: async () => undefined,
@@ -117,7 +118,9 @@ async function offered(patch: Partial<ResolvedEventPreferences> = byLink,
       }),
     }), request({...ids,
       expectedOfferRevision: options.revision ?? result.revision,
-      expectedGeneration: result.generation}, options.uid ?? manager));
+      expectedGeneration: result.generation,
+      ...(options.previewOnly && {previewOnly: true})},
+    options.uid ?? manager));
   const queued = () => Object.entries(store.docs)
     .filter(([path]) => path.startsWith(`${messages}/`))
     .map(([, value]) => parseMessage(value).intent);
@@ -145,6 +148,30 @@ test("a request is queued once per lane and never repeated", async () => {
     lanes("alreadyRequested", "alreadyRequested"));
   assert.equal(queued().length, 2);
   assert.deepEqual(delivered[1], []);
+});
+
+test("a preview shows the words and the lanes, and sends nothing", async () => {
+  const {send, queued, delivered, result} = await offered();
+  const preview = await send({previewOnly: true});
+  assert.deepEqual(preview.lanes, lanes("ready", "ready"));
+  assert.equal(preview.offerId, result.offerId);
+  assert.match(preview.message ?? "",
+    /Lantern Walks is offering you a spot at Lantern Evening/u);
+  assert.deepEqual([queued(), delivered], [[], []]);
+
+  // Only the lanes that are on have a say in it.
+  const whatsappOnly = await send({previewOnly: true,
+    config: config(false, true)});
+  assert.deepEqual(whatsappOnly.lanes, lanes("off", "ready"));
+  assert.match(whatsappOnly.message ?? "", /on their behalf\.$/u);
+  const off = await send({previewOnly: true, config: config(false, false)});
+  assert.deepEqual([off.lanes, off.message], [lanes("off", "off"), null]);
+
+  const sent = await send();
+  assert.equal("message" in sent, false);
+  assert.deepEqual((await send({previewOnly: true})).lanes,
+    lanes("alreadyRequested", "alreadyRequested"));
+  assert.equal(queued().length, 2);
 });
 
 test("each lane says why it was not sent", async () => {

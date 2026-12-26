@@ -349,6 +349,7 @@ class HostEventOffer {
     required this.organizerPaymentLink,
     required this.manualPayment,
     this.paymentSnapshot,
+    this.guestSignedInAt,
   });
 
   factory HostEventOffer.fromCallableData(Object? data) {
@@ -381,6 +382,11 @@ class HostEventOffer {
       paymentSnapshot: HostOfferPaymentSnapshot.fromMap(
         offer['paymentSnapshot'],
       ),
+      guestSignedInAt: offer['guestSignedInAtMillis'] == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(
+              _offerInt(offer, 'guestSignedInAtMillis'),
+            ),
     );
   }
 
@@ -398,6 +404,9 @@ class HostEventOffer {
   final Uri? organizerPaymentLink;
   final HostManualPaymentReview manualPayment;
   final HostOfferPaymentSnapshot? paymentSnapshot;
+
+  /// When the guest first signed in to this offer; null until they do.
+  final DateTime? guestSignedInAt;
 }
 
 @immutable

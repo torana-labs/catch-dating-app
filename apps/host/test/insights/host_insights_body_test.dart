@@ -62,6 +62,7 @@ HostInsightsState _content(HostInsightsRange range) => HostInsightsState(
   ],
   visits: 3412,
   linkClicks: 1086,
+  searchAppearances: 318,
   nights: [_supper, _trivia],
 );
 
@@ -113,6 +114,7 @@ void main() {
     expect(find.text('Other places · 6%'), findsOneWidget);
     expect(find.text('Your page had 3,412 visits'), findsOneWidget);
     expect(find.text('1,086 link clicks'), findsOneWidget);
+    expect(find.text('Shown in 318 searches'), findsOneWidget);
     expect(find.text('14 of 14 · rated 4.9'), findsOneWidget);
     expect(find.text('Full'), findsOneWidget);
     expect(find.text('97%'), findsOneWidget);
@@ -268,6 +270,7 @@ void main() {
         sources: base.sources,
         visits: base.visits,
         linkClicks: base.linkClicks,
+        searchAppearances: base.searchAppearances,
         nights: base.nights,
       ),
     );

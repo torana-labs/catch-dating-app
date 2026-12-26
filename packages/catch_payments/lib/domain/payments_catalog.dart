@@ -117,6 +117,11 @@ enum CatalogTransferRail {
     countries: ['IN'],
     referenceLabel: 'UPI reference (UTR)',
     referenceHint: 'The 12-digit reference in the guest\'s UPI app.',
+    payeeLabel: 'UPI ID',
+    payeePattern: '^[A-Za-z0-9._-]{2,256}@[A-Za-z][A-Za-z0-9]{1,63}\$',
+    payeeExample: 'riverside@okbank',
+    qrUriTemplate:
+        'upi://pay?pa={payee}&pn={payeeName}&am={amount}&cu={currency}&tn={note}',
   ),
   nepalQr(
     label: 'Bank or wallet QR',
@@ -129,6 +134,9 @@ enum CatalogTransferRail {
     countries: ['AU'],
     referenceLabel: 'Payment reference',
     referenceHint: 'The reference shown in the guest\'s banking app.',
+    payeeLabel: 'PayID',
+    payeePattern: '^\\S{3,256}\$',
+    payeeExample: 'payments@riverside.example',
   );
 
   const CatalogTransferRail({
@@ -136,6 +144,10 @@ enum CatalogTransferRail {
     required this.countries,
     required this.referenceLabel,
     required this.referenceHint,
+    this.payeeLabel,
+    this.payeePattern,
+    this.payeeExample,
+    this.qrUriTemplate,
   });
 
   /// The method's name, as guests know it.
@@ -149,4 +161,14 @@ enum CatalogTransferRail {
 
   /// Where the guest finds that reference.
   final String referenceHint;
+
+  /// What the organizer's own address on this method is called, the rule it
+  /// passes and an example; null for a method that has none.
+  final String? payeeLabel;
+  final String? payeePattern;
+  final String? payeeExample;
+
+  /// The text of a payment QR built for this method; null when its QR is the
+  /// organizer's own picture, or it has none.
+  final String? qrUriTemplate;
 }

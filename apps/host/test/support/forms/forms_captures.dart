@@ -2,6 +2,7 @@ import 'package:catch_forms/domain/forms/host_event_offer.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:catch_forms/domain/forms/host_form_question.dart';
+import 'package:catch_forms/domain/forms/host_offer_payment_request.dart';
 import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_host_app/forms/form_detail_body.dart';
 import 'package:catch_host_app/forms/form_new_body.dart';
@@ -352,8 +353,20 @@ Widget hostOfferCapture() {
           expiresAt: DateTime(2026, 11, 13, 21),
           message:
               'Hi Tara! There’s a place for you on the Sunday 15 Nov run. '
-              'It’s held until Friday at 9 PM. Book here: ${Brand.webDomain}/o/4fk2',
+              'The offer is open until Friday at 9 PM. Book here: ${Brand.webDomain}/o/4fk2',
           canOpenWhatsapp: true,
+          paymentRequest: const HostOfferRequestView(
+            request: HostOfferPaymentRequest(
+              lanes: {
+                HostPaymentRequestLane.email: HostPaymentRequestStatus.ready,
+                HostPaymentRequestLane.whatsapp: HostPaymentRequestStatus.ready,
+              },
+              message:
+                  'Hi Tara,\n\nLantern Lane is offering you a spot at Sunday '
+                  'run on Sun, November 15, 6:30 AM.\n\nAmount: ₹499\n'
+                  'Pay by: Fri, November 13, 9:00 PM',
+            ),
+          ),
         ),
       ),
       bankChecked: false,
@@ -366,6 +379,7 @@ Widget hostOfferCapture() {
       onPrepareMessage: () {},
       onOpenWhatsapp: () {},
       onCopyMessage: () {},
+      onSendRequest: () {},
       onReference: (_) {},
       onManualNote: (_) {},
       onBankChecked: (_) {},

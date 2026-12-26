@@ -1,4 +1,5 @@
 import 'package:catch_forms/domain/forms/host_event_offer.dart';
+import 'package:catch_host_app/forms/offer_request_section.dart';
 import 'package:catch_host_app/forms/offer_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -45,6 +46,7 @@ class HostOfferBody extends StatelessWidget {
     required this.onPrepareMessage,
     required this.onOpenWhatsapp,
     required this.onCopyMessage,
+    required this.onSendRequest,
     required this.onReference,
     required this.onManualNote,
     required this.onBankChecked,
@@ -69,6 +71,7 @@ class HostOfferBody extends StatelessWidget {
   final VoidCallback onPrepareMessage;
   final VoidCallback onOpenWhatsapp;
   final VoidCallback onCopyMessage;
+  final VoidCallback onSendRequest;
   final ValueChanged<String> onReference;
   final ValueChanged<String> onManualNote;
   final ValueChanged<bool> onBankChecked;
@@ -269,6 +272,7 @@ class HostOfferBody extends StatelessWidget {
             onPrepareMessage: onPrepareMessage,
             onOpenWhatsapp: onOpenWhatsapp,
             onCopyMessage: onCopyMessage,
+            onSendRequest: onSendRequest,
             onReference: onReference,
             onManualNote: onManualNote,
             onBankChecked: onBankChecked,
@@ -388,6 +392,7 @@ class _HostOfferSelected extends StatelessWidget {
     required this.onPrepareMessage,
     required this.onOpenWhatsapp,
     required this.onCopyMessage,
+    required this.onSendRequest,
     required this.onReference,
     required this.onManualNote,
     required this.onBankChecked,
@@ -400,6 +405,7 @@ class _HostOfferSelected extends StatelessWidget {
   final VoidCallback onPrepareMessage;
   final VoidCallback onOpenWhatsapp;
   final VoidCallback onCopyMessage;
+  final VoidCallback onSendRequest;
   final ValueChanged<String> onReference;
   final ValueChanged<String> onManualNote;
   final ValueChanged<bool> onBankChecked;
@@ -421,6 +427,13 @@ class _HostOfferSelected extends StatelessWidget {
             when: hostOfferTime(selected.expiresAt),
           ),
         ),
+        if (selected.signedInAt case final at?)
+          CatchText(
+            key: const ValueKey<String>('host-offer-signed-in'),
+            l10n.hostFormsOfferSignedIn(name: name, when: hostOfferTime(at)),
+            variant: CatchTextVariant.bodyMeta,
+            tone: CatchTextTone.secondary,
+          ),
         if (selected.status == HostOfferStatus.offered)
           CatchStack(
             gap: CatchStackGap.g6,
@@ -487,6 +500,13 @@ class _HostOfferSelected extends StatelessWidget {
                   onPressed: busy ? null : onPrepareMessage,
                 ),
             ],
+          ),
+        if (selected.paymentRequest case final request?)
+          HostOfferRequestSection(
+            name: name,
+            view: request,
+            busy: busy,
+            onSend: onSendRequest,
           ),
         if (manual != null)
           _HostOfferManual(

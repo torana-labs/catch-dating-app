@@ -10,7 +10,8 @@ import {mumbaiLiveCatalog} from "../stories/fixtures/homeCatalogs";
 import {emptyClaimRouteState} from "../features/claims/model/claimRouting";
 import {guestAppActionLabel} from "../content/site";
 
-vi.mock("../shared/analytics/analytics", () => ({trackMarketingEvent: vi.fn(), trackWebsiteLeadFormEvent: vi.fn(), openMarketingConsentPreferences: vi.fn()}));
+vi.mock(import("../shared/analytics/analytics"), async (importOriginal) => ({...await importOriginal(),
+  trackMarketingEvent: vi.fn(), trackWebsiteLeadFormEvent: vi.fn(), openMarketingConsentPreferences: vi.fn()}));
 vi.mock("../shared/firebase/firebaseConfig", () => ({claimFirebaseConfigured: false,
   publicReviewsFirebaseConfigured: false}));
 vi.mock("../shared/firebase/firebase", () => ({watchClaimAuthState: (callback: (user: null) => void) => {

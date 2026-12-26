@@ -91,7 +91,8 @@ function formatMoment(millis: number, timeZone: string): string | null {
 }
 
 /**
- * What a payment request says, in every lane. The platform sends it on the
+ * What a payment request says, in every lane. An offer doesn't hold a place,
+ * so it never says a spot is kept for the guest. The platform sends it on the
  * organizer's behalf, and the money goes to the organizer, so it never says
  * the platform takes the payment. WhatsApp carries only a link: an approved
  * template's variables cannot hold an organizer's own multi-line text.
@@ -118,7 +119,7 @@ export function renderPaymentRequest(input: {
       text: [
         `Hi ${firstName},`,
         "",
-        `${organizer} is holding a spot for you at ${eventName} on ` +
+        `${organizer} is offering you a spot at ${eventName} on ` +
           `${input.eventTime}.`,
         "",
         `Amount: ${amount}`,

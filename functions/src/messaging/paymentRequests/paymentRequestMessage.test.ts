@@ -145,8 +145,8 @@ test("a payment link goes out by email and WhatsApp for the organizer",
     assert.deepEqual(Object.keys(whatsapps[0].variables),
       template.snapshot.variableNames);
     assert.equal(template.text(whatsapps[0].variables),
-      "Hi Asha, Lantern Walks is holding a spot for you at Lantern " +
-      "Evening. To keep it, pay them ₹500 by " +
+      "Hi Asha, Lantern Walks is offering you a spot at Lantern " +
+      "Evening. To take it, pay them ₹500 by " +
       `${whatsapps[0].variables.pay_by}: ${link}. ${BRAND.name} sends this ` +
       "request on their behalf.");
   });

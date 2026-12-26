@@ -16,7 +16,6 @@ import {
 } from "../commercialTerms/resolver";
 import {atSourceFeeMinor} from "../commercialTerms/terms";
 import {
-  HostMembershipIntegrityError,
   collections,
   readMembership,
   readProgram,
@@ -35,7 +34,7 @@ const requestingLeaseMillis = 5 * 60 * 1000;
  * Records one captured subscription charge with the commercial terms in
  * force when it was captured. hostCollected money is already the
  * organizer's: nothing is deducted or transferred, and the charge feeds the
- * commission statement. platformSplit charges are split after commit.
+ * organizer's bill. platformSplit charges are split after commit.
  */
 export async function recordMembershipCharge(params: {
   db: FirebaseFirestore.Firestore;
@@ -86,32 +85,6 @@ export async function recordMembershipCharge(params: {
     if (!validateHostMembershipChargeDocument(charge)) return null;
     tx.create(chargeRef, charge);
     return payment.id;
-  });
-}
-
-/**
- * The commission statement's membership source: one organizer's captured
- * charges recorded after `afterMillis` and up to `throughMillis`, oldest
- * first, each with its frozen terms. Bounded; the caller pages by passing
- * the last createdAtMillis it saw as the next `afterMillis`.
- * @feature statement-memberships
- */
-export async function listHostMembershipChargesForStatement(params: {
-  db: FirebaseFirestore.Firestore; organizerId: string;
-  afterMillis: number; throughMillis: number; limit?: number;
-}): Promise<Array<{chargeId: string; charge: HostMembershipChargeDocument}>> {
-  const limit = Math.min(Math.max(params.limit ?? 200, 1), 500);
-  const snap = await params.db.collection(collections.charges)
-    .where("organizerId", "==", params.organizerId)
-    .where("createdAtMillis", ">", params.afterMillis)
-    .where("createdAtMillis", "<=", params.throughMillis)
-    .orderBy("createdAtMillis", "asc").limit(limit).get();
-  return snap.docs.map((doc) => {
-    const charge = doc.data();
-    if (!validateHostMembershipChargeDocument(charge)) {
-      throw new HostMembershipIntegrityError(`Invalid ${doc.ref.path}`);
-    }
-    return {chargeId: doc.id, charge};
   });
 }
 

@@ -10,6 +10,7 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_help_section.dart'
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_section.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_room_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_sweep_section.dart';
@@ -33,7 +34,7 @@ import 'package:material_ui/material_ui.dart';
 /// Practice tools, on the night theme: what a rehearsal adds to the
 /// rebuilt console, the way Night tools adds to a real night. The
 /// rehearsal's run and virtual clock, made-up guests' behaviour and
-/// faults, the help, delivery and sweep queues, settings, late joiner
+/// faults, the seats, the help, delivery and sweep queues, settings, late joiner
 /// directions and automatic updates, groups and
 /// checkpoints, staff and the role to practise as, the guest phone link,
 /// setup, the roster and the recap. Each section is the rehearsal's own,
@@ -132,6 +133,9 @@ List<Widget> hostRehearsalPracticeTools(
           actions.behave(session, actorId, behavior),
       onFault: (fault) => actions.fault(session, fault),
     ),
+    // Only a manager moves seats on the night.
+    if (role == null && rehearsalHasRoom(rehearsal))
+      EventRehearsalRoomSection(rehearsal: rehearsal),
     EventRehearsalHelpSection(sessionId: session.id, practiceOperatorId: role),
     EventRehearsalDeliverySection(
       sessionId: session.id,

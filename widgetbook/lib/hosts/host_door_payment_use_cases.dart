@@ -1,5 +1,9 @@
+import 'package:catch_host_app/door/door_payment_payee_section.dart';
 import 'package:catch_host_app/door/door_payment_sheet.dart';
+import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_payments/domain/door_payment.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -35,4 +39,23 @@ Widget doorPaymentSheetPaidUseCase(BuildContext context) =>
       paidMinor: 50000,
       currency: 'NPR',
       onRecord: _record,
+    );
+
+@widgetbook.UseCase(
+  name: 'Where to pay, with a code for the amount',
+  type: DoorPaymentPayeeSection,
+  path: _path,
+)
+Widget doorPaymentPayeeSectionUseCase(BuildContext context) =>
+    const CatchPageBody.screen(
+      child: DoorPaymentPayeeSection(
+        payee: DoorPayee(
+          rail: CatalogTransferRail.upi,
+          payee: 'riverside@okbank',
+          payeeName: 'Riverside Runners',
+          note: 'Harbor run',
+        ),
+        currency: 'INR',
+        amountMinor: 50000,
+      ),
     );
