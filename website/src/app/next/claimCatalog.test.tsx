@@ -2,7 +2,7 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {act, renderHook, waitFor} from "@testing-library/react";
 import type {PropsWithChildren} from "react";
 import {expect, it, vi} from "vitest";
-import {publicEventListingsContext} from "../../features/organizers/controllers/usePublicEventListingsController";
+import {publicEventListingsContext} from "../../features/organizers/controllers/usePublicHostListings";
 import type {DirectoryOrganizer} from "../../features/organizers/model/types";
 import {useClaimFlowController} from "../../features/claims/controllers/useClaimFlowController";
 import {directoryOrganizerOf} from "../../stories/fixtures/directoryOrganizers";
@@ -15,7 +15,7 @@ function claimOver(selected: DirectoryOrganizer, urlState: "pendingClaim" | null
   const client = new QueryClient();
   function Wrapper({children}: PropsWithChildren) {
     return <QueryClientProvider client={client}>
-      <publicEventListingsContext.Provider value={{listings: [], phase: "ready", directory}}>{children}</publicEventListingsContext.Provider>
+      <publicEventListingsContext.Provider value={{listings: [], directory}}>{children}</publicEventListingsContext.Provider>
     </QueryClientProvider>;
   }
   const hook = renderHook(() => useClaimFlowController({listing: selected,

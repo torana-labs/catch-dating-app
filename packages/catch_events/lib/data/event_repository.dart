@@ -7,6 +7,7 @@ import 'package:catch_events/data/private_event_setup_models.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_events/domain/event_private_access.dart';
+import 'package:catch_events/domain/event_update_review.dart';
 import 'package:catch_events/domain/event_venue_session.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -27,6 +28,7 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
         EventIdCallableRequest,
         EventJoinRequestDecisionCallableRequest,
         GetEventInviteLinkTokenCallableRequest,
+        PrepareEventUpdateCallableRequest,
         RecordEventInviteLinkOpenCallableRequest,
         RecordEventShareIntentCallableRequest,
         SendEventBroadcastCallableRequest,

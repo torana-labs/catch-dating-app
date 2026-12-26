@@ -123,4 +123,32 @@ void main() {
     expect(latest.notes.single.authorUid, 'host-1');
     expect(latest.truncated, isTrue);
   });
+
+  test('the calls logged with one person come newest first', () async {
+    final db = FakeFirebaseFirestore();
+    final calls = db.collection(HostContactDetailReads.outreach);
+    Map<String, Object?> call(int day, {String contactId = 'contact-1'}) => {
+      'organizerId': 'org-1',
+      'contactId': contactId,
+      'channel': 'phoneCall',
+      'outcome': 'reached',
+      'note': 'Call $day',
+      'authorUid': 'host-1',
+      'occurredAt': Timestamp.fromDate(DateTime(2026, 9, day)),
+      'createdAt': Timestamp.fromDate(DateTime(2026, 9, day)),
+      'updatedAt': Timestamp.fromDate(DateTime(2026, 9, day)),
+      'revision': 1,
+    };
+    for (var day = 1; day <= HostContactDetailReads.shownCalls + 1; day++) {
+      await calls.doc('call-$day').set(call(day));
+    }
+    await calls.doc('other').set(call(28, contactId: 'contact-2'));
+    final read = await HostContactDetailReads(
+      db,
+    ).watchCalls('org-1', 'contact-1').first;
+    expect(read.calls, hasLength(HostContactDetailReads.shownCalls));
+    expect(read.calls.first.note, 'Call 11');
+    expect(read.calls.first.occurredAt, DateTime(2026, 9, 11));
+    expect(read.truncated, isTrue);
+  });
 }

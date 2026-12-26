@@ -1,9 +1,12 @@
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
+import 'package:catch_audience/domain/audience_tags.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
+import 'package:catch_audience/domain/crm/host_removed_person.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience_definition.dart';
 import 'package:catch_host_app/people/host_customers_screen_state.dart';
+import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -108,7 +111,10 @@ HostCustomerFilter hostCustomerFilterForAudienceSegment(
 
 @riverpod
 HostCustomersController hostCustomersController(Ref ref) =>
-    HostCustomersController(ref.watch(hostContactsRepositoryProvider));
+    HostCustomersController(
+      ref.watch(hostContactsRepositoryProvider),
+      ref.watch(cacheTagsProvider),
+    );
 
 typedef HostCustomerRemovalKey = ({
   String actorUid,
@@ -117,14 +123,16 @@ typedef HostCustomerRemovalKey = ({
 });
 
 class HostCustomersController {
-  HostCustomersController(this._repository);
+  HostCustomersController(this._repository, this._tags);
 
   static final removeMutation = Mutation<void>();
   static final detailsMutation = Mutation<void>();
   static final noteEditMutation = Mutation<HostCustomerNote>();
   static final callMutation = Mutation<HostCustomerOutreach>();
+  static final restoreMutation = Mutation<void>();
 
   final HostContactsRepository _repository;
+  final CacheTagRegistry _tags;
   final _removals =
       <HostCustomerRemovalKey, ({int revision, Future<void> future})>{};
 
@@ -158,6 +166,21 @@ class HostCustomersController {
         });
     _removals[key] = (revision: expectedRevision, future: request);
     return request;
+  }
+
+  /// Brings a removed person back to People; the directory listener shows
+  /// them again.
+  Future<void> restoreCustomer({
+    required String organizerId,
+    required HostRemovedPerson person,
+  }) async {
+    await _repository.mutateContact(
+      organizerId: organizerId,
+      contactId: person.contactId,
+      expectedRevision: person.revision,
+      hidden: false,
+    );
+    _tags.invalidate({AudienceTags.removedPeople(organizerId)});
   }
 
   Future<HostCreatedCustomer> createCustomer({

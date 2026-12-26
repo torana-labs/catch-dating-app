@@ -1,7 +1,7 @@
 import {CatchRoot} from "@catch/web-ui";
 import {useMemo} from "react";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
-import {organizerPageFromListing, type OrganizerPageRecord} from "../model/organizerPage";
+import type {OrganizerPageRecord} from "../model/organizerPage";
 import {OwnerSignInPrompt, OwnerView} from "./owner/OwnerView";
 import {ownerViewBackends, type OwnerViewBackends} from "../model/ownerViewBackends";
 import {useOwnerViewController} from "../controllers/useOwnerViewController";
@@ -14,9 +14,7 @@ import {organizerPageBackends, useOrganizerPageController, type OrganizerPageBac
  * /organizers/<slug>/ on the white ground, as the WebOrgV2 board in the
  * owner-approved hero layout (17 Nov 2026), between the site header and
  * footer (owner decision, 14 Nov 2026). It renders the organizer's
- * `organizerPublicPage` read model when the route read one, and otherwise the
- * same record built from the listing (the static build). The women-led label comes from the read model's
- * `womenLed`; the listing has no such field, so its record never shows it.
+ * `organizerPublicPage` read model.
  */
 export function HostListingPage({backends = organizerPageBackends, listing, ownerBackends = ownerViewBackends, ownerUid, page,
   readAt}: {
@@ -26,14 +24,12 @@ export function HostListingPage({backends = organizerPageBackends, listing, owne
   ownerBackends?: OwnerViewBackends;
   /** Stories start the owner view signed in (a uid) or out (null). */
   ownerUid?: string | null;
-  page?: OrganizerPageRecord | null;
+  page: OrganizerPageRecord;
   readAt?: number;
 }) {
   const at = useMemo(() => readAt ?? Date.now(), [readAt]);
-  const record = useMemo(() => page?.organizerId === listing.id ? page : organizerPageFromListing(listing, at),
-    [at, listing, page]);
-  const controller = useOrganizerPageController({backends, listing, page: record, readAt: at});
-  const ownerReviews = useMemo(() => record.latestReviews.map(ownerReview), [record]);
+  const controller = useOrganizerPageController({backends, listing, page, readAt: at});
+  const ownerReviews = useMemo(() => page.latestReviews.map(ownerReview), [page]);
   const owner = useOwnerViewController({backends: ownerBackends, claimed: controller.view.kind === "claimed",
     initialUid: ownerUid, organizerId: listing.id, replyName: controller.view.name ?? listing.name, reviews: ownerReviews});
 

@@ -214,8 +214,12 @@ export function resolveRotationIntervalMinutes(
   );
 }
 
+/** The most rounds one saved assignment holds (event_success_assignments). */
+export const MAX_ROTATION_ROUNDS = 24;
+
 /**
- * Computes available rotation rounds from duration and cadence.
+ * Computes available rotation rounds from duration and cadence, up to what a
+ * guest's saved assignment holds.
  * @param {object} params Rotation timing params.
  * @param {number} params.eventStartMillis Event start timestamp in millis.
  * @param {number} params.eventEndMillis Event end timestamp in millis.
@@ -231,7 +235,10 @@ export function rotationRoundCountForDuration(params: {
     0,
     Math.floor((params.eventEndMillis - params.eventStartMillis) / 60000)
   );
-  return Math.floor(durationMinutes / params.rotationIntervalMinutes);
+  return Math.min(
+    MAX_ROTATION_ROUNDS,
+    Math.floor(durationMinutes / params.rotationIntervalMinutes)
+  );
 }
 
 /**

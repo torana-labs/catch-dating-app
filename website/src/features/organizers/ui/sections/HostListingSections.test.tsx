@@ -10,7 +10,6 @@ import {
   organizerPageReadAt,
   organizerStoryListing,
 } from "../../../../stories/fixtures/organizerPages";
-import {hostListings as demoListings} from "../../../../stories/fixtures/hostListings";
 import {HostListingPage} from "../HostListingPage";
 import type {OrganizerPageRecord} from "../../model/organizerPage";
 import type {HostListing} from "../../model/types";
@@ -23,7 +22,7 @@ vi.mock("../../model/observeOrganizerProviders", () => ({observeOrganizerProvide
 
 afterEach(cleanup);
 
-function renderPage(page: OrganizerPageRecord | null, listing: HostListing = organizerStoryListing(page ?? claimedOrganizerPage),
+function renderPage(page: OrganizerPageRecord, listing: HostListing = organizerStoryListing(page),
   props: Partial<Parameters<typeof HostListingPage>[0]> = {}) {
   return render(
     <QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}>
@@ -158,10 +157,6 @@ describe("HostListingSections", () => {
     cleanup();
     renderPage(claimedOrganizerPage);
     expect(screen.queryByText("Women-led")).toBeNull();
-    cleanup();
-    // Without a read model the page builds its record from the listing, which has no women-led field.
-    renderPage(null);
-    expect(screen.queryByText("Women-led")).toBeNull();
   });
 
   it("hides the follow-by-phone sheet and the review form until their backends land", () => {
@@ -184,11 +179,5 @@ describe("HostListingSections", () => {
     const [first, second, ...rest] = claimedOrganizerPage.upcomingEvents;
     const {container} = renderPage({...claimedOrganizerPage, upcomingEvents: [first, {...second, womenLed: true}, ...rest]});
     expect(within(container.querySelector("#events") as HTMLElement).getAllByText("Women-led")).toHaveLength(1);
-  });
-
-  it("renders from the listing when the route has no read model", () => {
-    const demo = (demoListings as HostListing[]).find((listing) => listing.catchEvents?.length)!;
-    renderPage(null, demo);
-    expect(screen.getByRole("heading", {level: 1, name: (name) => name.startsWith(demo.name)})).toBeTruthy();
   });
 });

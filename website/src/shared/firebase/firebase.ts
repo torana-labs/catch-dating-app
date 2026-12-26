@@ -109,7 +109,6 @@ export {
   recordEventInviteLinkOpen,
   resolveEventInviteLanding,
   managePublicEventCheckout,
-  subscribePublicCatchEvents,
   watchGuestEventDocuments,
   manageEventApprovalNotifications,
 } from "./events";

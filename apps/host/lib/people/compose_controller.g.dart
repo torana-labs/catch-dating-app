@@ -105,14 +105,16 @@ final class HostComposeControllerFamily extends $Family
   String toString() => r'hostComposeControllerProvider';
 }
 
-/// The existing event broadcast command: one message to an event's booked
-/// guests, waitlist or both, idempotent by its request id.
+/// One message to an event's booked guests, waitlist or both, idempotent by
+/// its request id: reviewed first from the compose screen, or sent at once
+/// from a running crawl.
 
 @ProviderFor(hostComposeCommands)
 final hostComposeCommandsProvider = HostComposeCommandsProvider._();
 
-/// The existing event broadcast command: one message to an event's booked
-/// guests, waitlist or both, idempotent by its request id.
+/// One message to an event's booked guests, waitlist or both, idempotent by
+/// its request id: reviewed first from the compose screen, or sent at once
+/// from a running crawl.
 
 final class HostComposeCommandsProvider
     extends
@@ -122,8 +124,9 @@ final class HostComposeCommandsProvider
           HostComposeCommands
         >
     with $Provider<HostComposeCommands> {
-  /// The existing event broadcast command: one message to an event's booked
-  /// guests, waitlist or both, idempotent by its request id.
+  /// One message to an event's booked guests, waitlist or both, idempotent by
+  /// its request id: reviewed first from the compose screen, or sent at once
+  /// from a running crawl.
   HostComposeCommandsProvider._()
     : super(
         from: null,

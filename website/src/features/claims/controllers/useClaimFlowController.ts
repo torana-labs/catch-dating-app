@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useRef, useState} from "react";
 import {trackCatchAcquisitionEvent} from "../../../shared/analytics/analytics";
-import {usePublicHostListings} from "../../organizers/controllers/usePublicEventListingsController";
+import {usePublicHostListings} from "../../organizers/controllers/usePublicHostListings";
 import type {DirectoryOrganizer} from "../../organizers/model/types";
 import {emptyClaimRouteState, type ClaimRouteState} from "../model/claimRouting";
 

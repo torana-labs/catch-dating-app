@@ -10,12 +10,13 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'person_controller.g.dart';
 
-/// One person from four listeners: the directory row (name, tags,
+/// One person from five listeners: the directory row (name, tags,
 /// revision), the contact detail read model (attendance, revenue, nights),
-/// the team's newest note and the organizer, whose market currency spend is
-/// shown in. A write reaches the page through them. An organizer read that
-/// fails does not fail the page: spend falls back to the catalog default
-/// currency.
+/// the team's newest note, the calls it logged and the organizer, whose
+/// market currency spend is shown in. A write reaches the page through them.
+/// An organizer read that fails does not fail the page: spend falls back to
+/// the catalog default currency. Nor do the calls, which arrive after the
+/// page and say so when they cannot be read.
 @riverpod
 HostPersonState hostPersonController(
   Ref ref,
@@ -34,6 +35,9 @@ HostPersonState hostPersonController(
   final organizer = catchAsyncStateFromAsyncValue(
     ref.watch(watchOrganizerProvider(organizerId)),
   );
+  final calls = catchAsyncStateFromAsyncValue(
+    ref.watch(hostContactCallsProvider(organizerId, contactId)),
+  );
   final row = summary.value;
   final view = facts.value;
   final latest = notes.value;
@@ -50,6 +54,8 @@ HostPersonState hostPersonController(
   }
   return HostPersonState(
     status: HostPersonStatus.ready,
+    calls: calls.value?.calls ?? const [],
+    callsFailed: calls.value == null && calls.hasError,
     marketCurrency: organizerMarketCurrency(
       organizer.hasData ? organizer.value : null,
     ),
@@ -133,6 +139,7 @@ class HostPersonReadActions {
     _ref
       ..invalidate(hostContactSummaryRowProvider(organizerId, contactId))
       ..invalidate(hostContactDetailFactsProvider(organizerId, contactId))
-      ..invalidate(hostContactNotesProvider(organizerId, contactId));
+      ..invalidate(hostContactNotesProvider(organizerId, contactId))
+      ..invalidate(hostContactCallsProvider(organizerId, contactId));
   }
 }

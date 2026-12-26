@@ -1,5 +1,6 @@
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
+import 'package:catch_host_app/people/parts/people_call_row.dart';
 import 'package:catch_host_app/people/parts/people_night_row.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_kernel/country_markets.dart';
@@ -11,11 +12,11 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 /// One person, in board order. On a phone, stacked: the avatar, their name
-/// and line, Message, their stats, Notes and tags and their nights. As the
-/// detail pane beside the People list: the pane header with Message, the
-/// avatar beside the name, the stats in one row, then their nights and
-/// Notes and tags. Records merged into the person follow, each with Undo
-/// merge.
+/// and line, Message, their stats, Notes and tags, the calls logged with
+/// them and their nights. As the detail pane beside the People list: the
+/// pane header with Message, the avatar beside the name, the stats in one
+/// row, then their nights, Notes and tags and calls. Records merged into the
+/// person follow, each with Undo merge.
 class HostPersonBody extends StatelessWidget {
   const HostPersonBody({
     super.key,
@@ -99,6 +100,19 @@ class HostPersonBody extends StatelessWidget {
       onAddTag: onAddTag,
       onEditNote: onEditNote,
     );
+    final calls = state.calls.isEmpty && !state.callsFailed
+        ? null
+        : CatchSection(
+            title: l10n.hostPeopleCallsTitle,
+            empty: l10n.hostPeopleCallsFailed,
+            children: [
+              for (final call in state.calls)
+                PeopleCallRow(
+                  key: ValueKey<String>('host-person-call-${call.outreachId}'),
+                  call: call,
+                ),
+            ],
+          );
     final undo = onUndoMerge;
     final merged = undo == null || state.merges.isEmpty
         ? null
@@ -167,7 +181,7 @@ class HostPersonBody extends StatelessWidget {
           stats,
           CatchStack(
             gap: CatchStackGap.g32,
-            children: [nights, notes, ?merged],
+            children: [nights, notes, ?calls, ?merged],
           ),
         ],
       );
@@ -195,6 +209,7 @@ class HostPersonBody extends StatelessWidget {
         message,
         stats,
         notes,
+        ?calls,
         nights,
         ?merged,
       ],

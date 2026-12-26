@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
+import 'package:catch_host_app/people/parts/people_call_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -83,17 +84,8 @@ class _HostPersonCallSheetState extends State<HostPersonCallSheet> {
                 'The values come from the outreach outcomes the server takes.',
             values: _outcomes,
             value: outcome,
-            itemLabelBuilder: (value) => switch (value) {
-              HostCustomerOutreachOutcome.reached =>
-                context.l10n.hostPeopleCallReached,
-              HostCustomerOutreachOutcome.leftMessage =>
-                context.l10n.hostPeopleCallLeftMessage,
-              HostCustomerOutreachOutcome.wrongContact =>
-                context.l10n.hostPeopleCallWrongNumber,
-              HostCustomerOutreachOutcome.noAnswer ||
-              HostCustomerOutreachOutcome.attempted =>
-                context.l10n.hostPeopleCallNoAnswer,
-            },
+            itemLabelBuilder: (value) =>
+                hostPersonCallOutcome(context.l10n, value),
             onChanged: (value) => setState(() => _outcome = value),
           ),
           CatchField.input(

@@ -148,6 +148,7 @@ void main() {
       HostPeopleFilterSheet(
         state: peopleState(),
         onFilter: filters.add,
+        onOpenRemoved: () {},
         onOpenGroup: groups.add,
         onDone: () => done++,
       ),
@@ -189,13 +190,14 @@ void main() {
           filters: [HostPeopleFilterCount(filter: HostPeopleFilter.everyone)],
         ),
         onFilter: (_) {},
+        onOpenRemoved: () {},
         onOpenGroup: (_) {},
         onDone: () {},
       ),
       size: const Size(390, 1000),
     );
     expect(find.text('Everyone'), findsOneWidget);
-    expect(find.textContaining('people'), findsNothing);
+    expect(find.textContaining(RegExp(r'\d people')), findsNothing);
     expect(find.text('Groups'), findsNothing);
   });
 }

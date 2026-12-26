@@ -6,7 +6,7 @@ import {appLinkCopy} from "@content/appDownload";
 import {hostLandingCopy} from "@content/hostLanding";
 import {marketingCaptures} from "./marketingCaptures";
 import {retiredMarketingDestination} from "./retiredMarketingRoutes";
-import {getPageKey, pageMeta, pageMetaForWeddingsPath} from "./pageMeta";
+import {pageMeta, pageMetaForWeddingsPath} from "./pageMeta";
 import {brand} from "@catch/brand";
 import {isPrivateEventUpdatePath} from "../shared/analytics/privateRoutes";
 import {publicAdPage} from "../shared/analytics/catchMeasurement";
@@ -35,17 +35,14 @@ describe("consolidated public sitemap", () => {
     expect(starts.filter((link) => link.getAttribute("href") === "#start").length).toBeGreaterThan(0);
   });
   it("retires the pilot application: Catch Host's trial starts in the app, from the start band", () => {
-    for (const pathname of ["/host/apply", "/host/apply/"]) expect(getPageKey(pathname)).toBe("not_found");
     expect(retiredMarketingDestination({pathname: "/host/apply/", search: "?utm_source=partner", hash: ""})).toBe("/host/?utm_source=partner#start");
   });
-  it("routes Catch for weddings and its application under one page key; the landing is indexed, the application is not", () => {
-    for (const pathname of ["/weddings", "/weddings/", "/weddings/apply", "/weddings/apply/"]) expect(getPageKey(pathname)).toBe("weddings");
+  it("indexes the weddings landing and keeps its application out of search", () => {
     expect(pageMeta.weddings.canonicalPath).toBe("/weddings/");
     expect(pageMeta.weddings.robots).toBeUndefined();
     expect(pageMetaForWeddingsPath("/weddings/apply")?.canonicalPath).toBe("/weddings/apply/");
     expect(pageMetaForWeddingsPath("/weddings/apply/")?.robots).toBe("noindex, follow");
     expect(pageMetaForWeddingsPath("/weddings/")).toBeNull();
-    expect(getPageKey("/weddings/unknown/")).toBe("not_found");
   });
   it("matches every Hosting retirement redirect and preserves attribution and claim lookup", () => {
     for (const [slug, destination] of redirects) {
@@ -62,7 +59,6 @@ describe("consolidated public sitemap", () => {
     expect(retiredMarketingDestination({pathname: "/host/", search: "", hash: "#features?utm_source=partner&listing=real-id"}))
       .toBe("/host/?utm_source=partner&listing=real-id#features");
     expect(retiredMarketingDestination({pathname: "/host/", search: "?utm_source=partner", hash: "#features"})).toBeNull();
-    expect(getPageKey("/host/unknown/")).toBe("not_found");
   });
   it("sends the #1983 product paths straight to their final pages, as Hosting does, keeping the query", () => {
     for (const [slug, destination] of [
@@ -79,51 +75,28 @@ describe("consolidated public sitemap", () => {
       expect(retiredMarketingDestination({pathname, search: "", hash: ""}), pathname).toBeNull();
     }
   });
-  it("routes the programme's token links under one noindex page key", () => {
+  it("keeps the wedding token links out of search and away from the redirects", () => {
     for (const pathname of ["/itinerary/t.s/", "/ids/t.s/", "/hotel/t.s/", "/trip/t.s/", "/runsheet/t.s/", "/hampers/t.s/", "/family/t.s/"]) {
-      expect(getPageKey(pathname)).toBe("programme_link");
       expect(retiredMarketingDestination({pathname, search: "", hash: ""})).toBeNull();
     }
     expect(pageMeta.programme_link.robots).toBe("noindex, follow");
-    expect(getPageKey("/hotels/")).toBe("not_found");
   });
-  it("routes the city-by-format and new-to-the-city pages under their own page key, before the playbook pages", () => {
-    expect(getPageKey("/mumbai/run-clubs/")).toBe("discovery");
-    expect(getPageKey("/new-to-mumbai/")).toBe("discovery");
-    expect(getPageKey("/mumbai/")).toBe("visitor_discovery");
-    expect(getPageKey("/mumbai/not-a-format/")).toBe("not_found");
-    expect(getPageKey("/new-to-atlantis/")).toBe("not_found");
-  });
-  it("serves the signed-in account page under its own noindex page key", () => {
-    expect(getPageKey("/account/")).toBe("account");
-    expect(getPageKey("/account")).toBe("account");
+  it("keeps the signed-in account page out of search", () => {
     expect(retiredMarketingDestination({pathname: "/account/", search: "", hash: "#following"})).toBeNull();
     expect(pageMeta.account.robots).toBe("noindex, follow");
-    expect(getPageKey("/accounts/")).toBe("not_found");
   });
-  it("serves the host billing portal under its own private page key, not the host landing", () => {
-    expect(getPageKey("/host/billing/")).toBe("host_billing");
-    expect(getPageKey("/host/billing")).toBe("host_billing");
-    expect(getPageKey("/host/")).toBe("host");
+  it("keeps the host billing portal out of search", () => {
     expect(pageMeta.host_billing.robots).toBe("noindex, follow");
   });
-  it("serves the agent consent page and the connected agents under their own private page keys", () => {
-    for (const path of ["/agents/connect/", "/agents/connect"]) expect(getPageKey(path)).toBe("agent_connect");
-    for (const path of ["/host/agents/", "/host/agents"]) expect(getPageKey(path)).toBe("host_agents");
-    for (const path of ["/agents/", "/agents/connect/x/", "/host/agents/x/"]) expect(getPageKey(path)).toBe("not_found");
+  it("keeps the agent pages and the event review page out of search and away from the redirects", () => {
     expect(pageMeta.agent_connect.robots).toBe("noindex, follow");
     expect(pageMeta.host_agents.robots).toBe("noindex, follow");
-    for (const path of ["/host/events/review/", "/host/events/review"]) expect(getPageKey(path)).toBe("event_review");
-    for (const path of ["/host/events/", "/host/events/review/x/"]) expect(getPageKey(path)).toBe("not_found");
     expect(pageMeta.event_review.robots).toBe("noindex, follow");
     expect(retiredMarketingDestination({pathname: "/host/events/review", search: "?eventId=synthetic-event", hash: ""})).toBeNull();
     expect(retiredMarketingDestination({pathname: "/agents/connect", search: "?connect=synthetic-request", hash: ""})).toBeNull();
     expect(retiredMarketingDestination({pathname: "/host/agents/", search: "", hash: ""})).toBeNull();
   });
-  it("serves the walkthrough manage link under its own private page key", () => {
-    expect(getPageKey("/start/walkthrough/manage/")).toBe("walkthrough_manage");
-    expect(getPageKey("/start/walkthrough/manage")).toBe("walkthrough_manage");
-    expect(getPageKey("/start/")).toBe("not_found");
+  it("keeps the walkthrough manage link out of search and measurement", () => {
     expect(pageMeta.walkthrough_manage.robots).toBe("noindex, follow");
     expect(retiredMarketingDestination({pathname: "/start/walkthrough/manage", search: "?booking=wt-x", hash: "#t=private"})).toBeNull();
     // The link names the booking and carries its token: no analytics, error reports or ad tags.
@@ -132,12 +105,7 @@ describe("consolidated public sitemap", () => {
       expect(publicAdPage(path)).toBeNull();
     }
   });
-  it("serves a renewal reminder's app link under its own private page key", () => {
-    expect(getPageKey("/app/memberships")).toBe("app_memberships");
-    expect(getPageKey("/app/memberships/")).toBe("app_memberships");
-    // The app page (/app/) is its own playbook page; nothing deeper is a page.
-    expect(getPageKey("/app/")).toBe("playbook");
-    expect(getPageKey("/app/memberships/hm_x/")).toBe("not_found");
+  it("keeps a renewal reminder's app link out of search and measurement", () => {
     expect(pageMeta.app_memberships.robots).toBe("noindex, follow");
     expect(retiredMarketingDestination({pathname: "/app/memberships", search: "?m=hm_x", hash: ""})).toBeNull();
     // The link names the membership: no analytics, error reports or ad tags.
@@ -146,13 +114,11 @@ describe("consolidated public sitemap", () => {
       expect(publicAdPage(path)).toBeNull();
     }
   });
-  it("serves the page for a link that didn't open, kept out of search and analytics", () => {
+  it("keeps the page for a link that didn't open out of search and analytics", () => {
     for (const path of ["/link-unavailable/", "/link-unavailable"]) {
-      expect(getPageKey(path)).toBe("link_unavailable");
       expect(isPrivateEventUpdatePath(path)).toBe(true);
       expect(publicAdPage(path)).toBeNull();
     }
-    expect(getPageKey("/link-unavailable/x/")).toBe("not_found");
     expect(pageMeta.link_unavailable.robots).toBe("noindex, follow");
   });
   it("leaves credential-bearing transactional paths and canonical profiles untouched", () => {

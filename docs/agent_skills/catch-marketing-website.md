@@ -97,8 +97,8 @@ admin intake-badge shell, admin quality-row shell, admin quality-list shell, or 
 `react-component-governance-allow: <debt-id>` override is present and tracked.
 
 Storybook stories that render query-backed website sections must wrap them in
-`WebsiteQueryProvider`, matching the production React root in
-`website/src/main.tsx`. Do this in the story when the global preview does not
+`WebsiteQueryProvider`, matching the site's own providers in
+`website/src/app/next/PublicProviders.tsx`. Do this in the story when the global preview does not
 provide the runtime wrapper.
 
 Failure modes to avoid: route metadata drifting from the route contract, generated

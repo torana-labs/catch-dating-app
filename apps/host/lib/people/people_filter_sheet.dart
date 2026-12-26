@@ -5,8 +5,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// Filter people: whom to show, one choice, and the saved groups, which open
-/// on their own page. A choice applies as it is tapped; Done only closes the
+/// Filter people: whom to show, one choice, the saved groups, which open on
+/// their own page, and the people removed from the list. A choice applies as it is tapped; Done only closes the
 /// sheet.
 class HostPeopleFilterSheet extends StatelessWidget {
   const HostPeopleFilterSheet({
@@ -14,12 +14,14 @@ class HostPeopleFilterSheet extends StatelessWidget {
     required this.state,
     required this.onFilter,
     required this.onOpenGroup,
+    required this.onOpenRemoved,
     required this.onDone,
   });
 
   final HostPeopleState state;
   final ValueChanged<HostPeopleFilter> onFilter;
   final ValueChanged<HostPeopleGroup> onOpenGroup;
+  final VoidCallback onOpenRemoved;
   final VoidCallback onDone;
 
   @override
@@ -85,6 +87,18 @@ class HostPeopleFilterSheet extends StatelessWidget {
                   ),
               ],
             ),
+          CatchSection(
+            children: [
+              CatchMenuRow<Null>.sheet(
+                key: const ValueKey<String>('host-people-removed'),
+                item: CatchMenuItem<Null>(
+                  value: null,
+                  label: l10n.hostPeopleRemovedTitle,
+                ),
+                onSelected: (_, _) => onOpenRemoved(),
+              ),
+            ],
+          ),
         ],
       ),
     );

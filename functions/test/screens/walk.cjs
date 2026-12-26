@@ -191,7 +191,8 @@ async function walk(app, {workers = 3, shots = null, press = true, fail = true, 
       // The page may be moving itself elsewhere at that moment, which stops ours.
       for (let tries = 1; ; tries += 1) {
         try {
-          await load();
+          const status = (await load())?.status();
+          if (status >= 500) note(`the server answered ${status}`);
           break;
         } catch (error) {
           if (tries === 3 || !/ERR_ABORTED/u.test(error.message)) throw error;
@@ -257,7 +258,7 @@ async function walk(app, {workers = 3, shots = null, press = true, fail = true, 
         const left = await settle(5000);
         const {text} = await look();
         made = null;
-        const crashes = problems.splice(kept).filter(({what}) => /^crashed|blank/u.test(what));
+        const crashes = problems.splice(kept).filter(({what}) => /^crashed|blank|^the server answered/u.test(what));
         doing = `failing ${name}`;
         for (const {what} of crashes) note(what);
         for (const line of waiting) note(`claims before the answer came: ${line}`);

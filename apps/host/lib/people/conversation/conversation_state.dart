@@ -1,3 +1,4 @@
+import 'package:catch_audience/domain/crm/host_contact_message.dart';
 import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_messaging/domain/chat_message.dart';
@@ -22,7 +23,20 @@ class HostConversationMessage {
     required this.channel,
     this.sentAt,
     this.imageUrl,
-  });
+  }) : received = null;
+
+  /// A message they were sent with others, or automatically.
+  HostConversationMessage.received(HostContactMessage message)
+    : id = 'group:${message.messageId}',
+      text = message.text ?? '',
+      imageUrl = null,
+      sentAt = message.sentAt,
+      mine = true,
+      channel = switch (message.channel) {
+        HostContactMessageChannel.app => HostConversationChannel.catchApp,
+        HostContactMessageChannel.whatsapp => HostConversationChannel.whatsapp,
+      },
+      received = message;
 
   /// The route and the source message id, so two sources never collide.
   final String id;
@@ -35,6 +49,9 @@ class HostConversationMessage {
   /// The host sent it.
   final bool mine;
   final HostConversationChannel channel;
+
+  /// What sent it, when nobody typed it into this conversation.
+  final HostContactMessage? received;
 }
 
 /// One way to reply: a Catch conversation or a WhatsApp thread.
