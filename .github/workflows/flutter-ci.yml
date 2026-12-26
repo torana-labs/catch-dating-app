@@ -138,8 +138,7 @@ jobs:
     needs: test-plan
     name: Flutter analysis and gates
     runs-on: ubuntu-latest
-    # Eight-package analysis and serial UI lint probes exceed 25 minutes on
-    # hosted Linux runners; retain every probe within a bounded job allowance.
+    # The workspace analysis and the serial UI lint probes share this allowance.
     timeout-minutes: 45
 
     steps:
