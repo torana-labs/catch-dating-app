@@ -8,7 +8,6 @@
     "deleteEvent",
     "fetchEventSuccessWingmanCandidates",
     "fetchSwipeCandidates",
-    "generateEventSuccessPods",
     "generateEventSuccessRotations",
     "acceptEventWaitlistOffer",
     "declineEventWaitlistOffer",

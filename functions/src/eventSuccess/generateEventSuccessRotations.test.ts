@@ -467,7 +467,7 @@ test("configured consented answers affect generated rotation drafts",
     }
     await assert.rejects(() => generateEventSuccessRotationsHandler(
       callableRequest("host-1", {expectedRevision: 1}), deps), (error) => {
-      isHttpsError(error, "failed-precondition", "supported draft size");
+      isHttpsError(error, "failed-precondition", "too many guests");
       return true;
     });
   });

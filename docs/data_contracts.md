@@ -1819,7 +1819,8 @@ revision, and full Host-preview assignment. Rules permit only the event Host to
 read drafts and deny every direct client write. Attendee-readable
 `eventSuccessAssignments` contain only slots through the rotation round
 published by `publishEventSuccessRotationRound`; later precomputed slots remain
-inside the Host-only draft.
+inside the Host-only draft. Tables, teams and pods use the same collection, with
+`moduleId: micro_pods`, and are published whole rather than round by round.
 
 Live actions, draft preparation, and rotation publication use the generated
 callable request schemas under `contracts/callables/`. Every mutating request

@@ -44,10 +44,12 @@ import {validateAssignmentFeatureRules} from
   "./assignmentFeatureScoring";
 import type {AssignmentFeatureRule, EventAssignmentFeatureSnapshot} from
   "./assignmentFeatureScoring";
+import {GROUPS_KIND, ROTATIONS_KIND} from "./groupingInputs";
+import {groupingRecords, wholeGrouping} from "./groupingWrites";
+import {integerOr, nextRevision, nonNegativeInteger,
+  staleLiveGuideError} from "./liveRevision";
 import {eventManagers} from "../platform/callables/policies";
 import {callable} from "../platform/callables/callable";
-
-const GUIDED_ROTATIONS_MODULE_ID = "guided_rotations";
 
 interface EventSuccessLiveControlDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -292,6 +294,24 @@ export function resolveEventSuccessLiveAction(
   }
 }
 
+/** Resolves publishing a whole draft of tables, teams or pods. */
+export function resolveGroupsPublish(
+  state: {liveControlRevision: number; publishedRotationRoundIndex: number},
+  payload: PublishEventSuccessRotationRoundCallablePayload
+): RotationPublishResolution {
+  requireConfirmed(payload.confirmed, "Showing the groups");
+  requireRevision(state.liveControlRevision, payload.expectedRevision);
+  if (payload.roundIndex !== 0) {
+    throw new HttpsError("invalid-argument",
+      "Tables, teams and pods are published together, as round 0.");
+  }
+  return {
+    replayed: false,
+    revision: nextRevision(state.liveControlRevision),
+    publishedRotationRoundIndex: state.publishedRotationRoundIndex,
+  };
+}
+
 /** Resolves the monotonic/idempotent portion of rotation publication. */
 export function resolveRotationPublish(
   state: {
@@ -494,7 +514,7 @@ export const controlEventSuccessLive = callable({
   handler: (request) => controlEventSuccessLiveHandler(request),
 });
 
-/** Publishes exactly one already-computed rotation round atomically. */
+/** Shows guests one prepared rotation round, or a whole draft of groups. */
 export async function publishEventSuccessRotationRoundHandler(
   request: CallableRequest<unknown>,
   deps: EventSuccessLiveControlDeps = defaultDeps
@@ -514,9 +534,10 @@ export async function publishEventSuccessRotationRoundHandler(
   );
   const event = await requireEventManager(db, payload.eventId, uid);
   const planRef = db.collection("eventSuccessPlans").doc(payload.eventId);
-  const draftQuery = db.collection("eventSuccessAssignmentDrafts")
-    .where("eventId", "==", payload.eventId)
-    .where("moduleId", "==", GUIDED_ROTATIONS_MODULE_ID);
+  const kind = payload.moduleId === GROUPS_KIND.moduleId ?
+    GROUPS_KIND : ROTATIONS_KIND;
+  const draftQuery = groupingRecords(
+    db, "eventSuccessAssignmentDrafts", payload.eventId, kind);
 
   return db.runTransaction(async (transaction) => {
     const planSnap = await transaction.get(planRef);
@@ -526,9 +547,10 @@ export async function publishEventSuccessRotationRoundHandler(
     }
     const plan = planSnap.data() as LivePlanDocument;
     assertPlanIdentity(plan, payload.eventId);
-    const currentRevision = nonNegativeInt(plan.liveControlRevision);
+    const currentRevision = nonNegativeInteger(plan.liveControlRevision);
     const publishedRoundIndex = integerOr(plan.publishedRotationRoundIndex, -1);
-    const resolution = resolveRotationPublish({
+    const resolution = (kind.shownByRound ?
+      resolveRotationPublish : resolveGroupsPublish)({
       liveControlRevision: currentRevision,
       publishedRotationRoundIndex: publishedRoundIndex,
     }, payload);
@@ -539,16 +561,23 @@ export async function publishEventSuccessRotationRoundHandler(
         revision: resolution.revision,
       };
     }
-    const draftSnap = await transaction.get(draftQuery);
-    const assignmentRevision = nonNegativeInt(plan.assignmentDraftRevision);
-    const drafts = draftSnap.docs.filter((doc) => {
+    const [draftSnap, shownSnap] = await Promise.all([
+      transaction.get(draftQuery),
+      kind.shownByRound ? null : transaction.get(groupingRecords(
+        db, "eventSuccessAssignments", payload.eventId, kind)),
+    ]);
+    const assignmentRevision = nonNegativeInteger(plan.assignmentDraftRevision);
+    const drafts = wholeGrouping(draftSnap).filter((doc) => {
       const data = doc.data();
       return data.roundIndex === payload.roundIndex &&
-        data.baseAssignmentRevision === assignmentRevision;
+        (!kind.shownByRound ||
+          data.baseAssignmentRevision === assignmentRevision);
     });
     if (drafts.length === 0) {
       throw new HttpsError("failed-precondition",
-        "The next rotation round is not prepared yet.");
+        kind.shownByRound ?
+          "The next rotation round is not prepared yet." :
+          "There is no draft to show. Make the groups first.");
     }
     const rules = validateAssignmentFeatureRules(
       plan.assignmentFeatureRules ?? []);
@@ -628,20 +657,38 @@ export async function publishEventSuccessRotationRoundHandler(
       }
       if (
         assignment.eventId !== payload.eventId ||
-        assignment.moduleId !== GUIDED_ROTATIONS_MODULE_ID ||
+        assignment.moduleId !== kind.moduleId ||
         typeof assignment.uid !== "string"
       ) {
         throw new HttpsError("failed-precondition",
           "A prepared rotation assignment does not match this event.");
       }
-      transaction.set(
-        db.collection("eventSuccessAssignments").doc(draft.id),
-        {
+      const shown = db.collection("eventSuccessAssignments").doc(draft.id);
+      if (kind.shownByRound) {
+        transaction.set(shown, {
           ...publishedAssignmentThroughRound(assignment, payload.roundIndex),
           updatedAt: now,
-        },
-        {merge: true}
-      );
+        }, {merge: true});
+      } else {
+        transaction.set(shown, {...assignment, updatedAt: now});
+        transaction.delete(draft.ref);
+      }
+    }
+    if (shownSnap !== null) {
+      // Anyone the new groups leave out must not keep an old place.
+      const published = new Set(drafts.map((draft) => draft.id));
+      for (const doc of wholeGrouping(shownSnap)) {
+        if (!published.has(doc.id)) transaction.delete(doc.ref);
+      }
+      transaction.update(planRef, {
+        liveControlRevision: resolution.revision,
+        updatedAt: now,
+      });
+      return {
+        assignmentCount: drafts.length,
+        replayed: false,
+        revision: resolution.revision,
+      };
     }
     transaction.update(planRef, {
       publishedRotationRoundIndex: resolution.publishedRotationRoundIndex,
@@ -688,18 +735,18 @@ export async function requireEventManager(
 
 function livePlanState(plan: LivePlanDocument): LivePlanState {
   return {
-    activeStepIndex: nonNegativeInt(plan.activeStepIndex),
-    liveControlRevision: nonNegativeInt(plan.liveControlRevision),
+    activeStepIndex: nonNegativeInteger(plan.activeStepIndex),
+    liveControlRevision: nonNegativeInteger(plan.liveControlRevision),
     publishedRotationRoundIndex:
       integerOr(plan.publishedRotationRoundIndex, -1),
     publishedRevealRoundIndex: integerOr(plan.publishedRevealRoundIndex, -1),
     status: plan.status ?? "setup",
     revealStatus: plan.revealStatus ?? "idle",
-    activeRevealRoundIndex: nonNegativeInt(plan.activeRevealRoundIndex),
+    activeRevealRoundIndex: nonNegativeInteger(plan.activeRevealRoundIndex),
     revealStartedAtMillis: plan.revealStartedAt?.toMillis() ?? null,
     revealCountdownSeconds: Math.max(
       0,
-      nonNegativeInt(plan.structureConfig?.revealCountdownSeconds)
+      nonNegativeInteger(plan.structureConfig?.revealCountdownSeconds)
     ),
     pausedAtMs: optionalMillis(plan.pausedAtMs),
     stepStartedAtMs: optionalMillis(plan.stepStartedAtMs),
@@ -751,8 +798,7 @@ function firestoreLiveUpdate(
 
 function requireRevision(actual: number, expected: number): void {
   if (actual !== expected) {
-    throw new HttpsError("aborted",
-      "The live event guide changed on another device. Refresh and retry.");
+    throw staleLiveGuideError();
   }
 }
 
@@ -782,24 +828,6 @@ function assertPlanIdentity(plan: LivePlanDocument, eventId: string): void {
     throw new HttpsError("failed-precondition",
       "Event-success plan does not match this event.");
   }
-}
-
-/** The next live-control revision, bounded like the stored field. */
-export function nextRevision(current: number): number {
-  if (current >= 2147483647) {
-    throw new HttpsError("resource-exhausted",
-      "The live-control revision limit has been reached.");
-  }
-  return current + 1;
-}
-
-function nonNegativeInt(value: unknown): number {
-  return Number.isInteger(value) && (value as number) >= 0 ?
-    value as number : 0;
-}
-
-function integerOr(value: unknown, fallback: number): number {
-  return Number.isInteger(value) ? value as number : fallback;
 }
 
 function objectArray(value: unknown): Array<Record<string, unknown>> {

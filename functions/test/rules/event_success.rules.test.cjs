@@ -1048,6 +1048,31 @@ describe("firestore.rules", () => {
       }));
     });
 
+    it("shows a draft of tables or teams to hosts, not guests", async () => {
+      await seed(["organizers", "club-1"], organizer());
+      await seed(["events", "event-1"], event());
+      await seed(["eventSuccessAssignmentDrafts", "event-1_micro_pods_runner-1"],
+        {
+          eventId: "event-1",
+          organizerId: "club-1",
+          uid: "runner-1",
+          moduleId: "micro_pods",
+          roundIndex: 0,
+          baseAssignmentRevision: 0,
+          assignment: eventSuccessAssignment({moduleId: "micro_pods"}),
+          createdAt: Timestamp.fromDate(new Date("2026-05-02T01:00:00.000Z")),
+          updatedAt: Timestamp.fromDate(new Date("2026-05-02T01:00:00.000Z")),
+        });
+      const draftRef = (uid) => doc(
+        authedDb(uid),
+        "eventSuccessAssignmentDrafts",
+        "event-1_micro_pods_runner-1",
+      );
+      await assertSucceeds(getDoc(draftRef("host-1")));
+      await assertFails(getDoc(draftRef("runner-1")));
+      await assertFails(setDoc(draftRef("host-1"), {eventId: "event-1"}));
+    });
+
     it("keeps event matching answer decisions callable-only", async () => {
       await seed(["eventAssignmentFeatureConsents", "consent-1"], {
         eventId: "event-1",
