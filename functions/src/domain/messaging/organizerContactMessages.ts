@@ -1,11 +1,11 @@
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
-import {momentFromDocument} from "../moments/momentDocuments";
-import {momentPushCopy} from "../moments/momentPushCopy";
-import {organizerManagers} from "../platform/callables/policies";
-import {requireAuth} from "../shared/auth";
-import {callableWithLimits} from "../platform/callables/callable";
+import {momentFromDocument} from "../../moments/momentDocuments";
+import {momentPushCopy} from "../../moments/momentPushCopy";
+import {organizerManagers} from "../../platform/callables/policies";
+import {requireAuth} from "../../shared/auth";
+import {callableWithLimits} from "../../platform/callables/callable";
 import type {
   EventBroadcastDocument,
   OrganizerBroadcastSummaryDocument,
@@ -15,17 +15,18 @@ import type {
   OrganizerMomentSendDocument,
   OrganizerPostDeliveryRecipientDocument,
   OrganizerPostDocument,
-} from "../shared/generated/firestoreAdminTypes";
+} from "../../shared/generated/firestoreAdminTypes";
 import type {ListOrganizerContactMessagesCallablePayload} from
-  "../shared/generated/listOrganizerContactMessagesCallablePayload";
+  "../../shared/generated/listOrganizerContactMessagesCallablePayload";
 import type {ListOrganizerContactMessagesCallableResponse} from
-  "../shared/generated/listOrganizerContactMessagesCallableResponse";
+  "../../shared/generated/listOrganizerContactMessagesCallableResponse";
 import {validateListOrganizerContactMessagesCallablePayload} from
-  "../shared/generated/validators/listOrganizerContactMessagesInput";
-import {requireOrganizerManager} from "../shared/organizerManagerAuthority";
-import {checkRateLimit} from "../shared/rateLimit";
-import {validateCallableWithAjv} from "../shared/validation";
-import {organizerFollowerReceiptId} from "./organizerPostDelivery";
+  "../../shared/generated/validators/listOrganizerContactMessagesInput";
+import {requireOrganizerManager} from "../../shared/organizerManagerAuthority";
+import {checkRateLimit} from "../../shared/rateLimit";
+import {validateCallableWithAjv} from "../../shared/validation";
+import {organizerFollowerReceiptId} from
+  "../../organizers/organizerPostDelivery";
 
 const maxMessages = 200;
 const maxPerSource = 100;
@@ -152,17 +153,18 @@ async function eventUpdates(
   db: Firestore, organizerId: string, contactId: string
 ): Promise<Source> {
   const snapshot = await db.collection("organizerBroadcastSummaries")
-    .where("recipientContactIds", "array-contains", contactId).get();
-  const all = snapshot.docs
-    .map((document) => document.data() as OrganizerBroadcastSummaryDocument)
-    .filter((summary) => summary.organizerId === organizerId)
-    .sort((a, b) => b.sentAt.toMillis() - a.sentAt.toMillis());
-  const summaries = all.slice(0, maxPerSource);
+    .where("organizerId", "==", organizerId)
+    .where("recipientContactIds", "array-contains", contactId)
+    .orderBy("sentAt", "desc")
+    .limit(maxPerSource + 1)
+    .get();
+  const summaries = snapshot.docs.slice(0, maxPerSource)
+    .map((document) => document.data() as OrganizerBroadcastSummaryDocument);
   const broadcasts = await readAll<EventBroadcastDocument>(db,
     summaries.map(
       (summary) => db.collection("eventBroadcasts").doc(summary.broadcastId)));
   return {
-    truncated: all.length > maxPerSource,
+    truncated: snapshot.docs.length > maxPerSource,
     messages: summaries.map((summary) => ({
       messageId: `eventUpdate:${summary.broadcastId}`,
       kind: "eventUpdate",
@@ -256,7 +258,6 @@ async function automaticMessages(
   const snapshot = await db.collection("organizerMomentSends")
     .where("recipientKey", "==", recipientKey)
     .orderBy("dayKey", "desc")
-    .orderBy("decision", "desc")
     .limit(maxPerSource + 1)
     .get();
   const sends = snapshot.docs.slice(0, maxPerSource)

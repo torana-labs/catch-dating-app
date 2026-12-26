@@ -4043,6 +4043,24 @@
           "mode": "ASCENDING"
         },
         {
+          "fieldPath": "recipientContactIds",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "sentAt",
+          "mode": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "organizerBroadcastSummaries",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "organizerId",
+          "mode": "ASCENDING"
+        },
+        {
           "fieldPath": "sentAt",
           "mode": "DESCENDING"
         },
@@ -5995,6 +6013,20 @@
         {
           "fieldPath": "dueAtMillis",
           "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "organizerMomentSends",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "recipientKey",
+          "mode": "ASCENDING"
+        },
+        {
+          "fieldPath": "dayKey",
+          "mode": "DESCENDING"
         }
       ]
     },

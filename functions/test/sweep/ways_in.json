@@ -245,7 +245,7 @@
 "listEventAssignmentFeatureChoices": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "listEventHostPhotos": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "listEventMessagePreferences": {"person":"guest","reaches":"ok","payload":"required only","steps":[]},
-"listOrganizerContactMessages": {"person":"owner","reaches":"ok","payload":"form 1, required only","steps":[]},
+"listOrganizerContactMessages": {"person":"owner","reaches":"ok","payload":"form 2, required only","steps":[]},
 "listOrganizerFormResponses": {"person":"owner","reaches":"ok","payload":"with includeApplications","steps":[{"payload":{"cursor":null}}]},
 "listOrganizerGuestBlocks": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "listParticipantActivity": {"person":"owner","reaches":"ok","payload":"required only","steps":[{"payload":{"cursor":null}}]},

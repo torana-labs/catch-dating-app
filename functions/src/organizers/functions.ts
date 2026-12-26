@@ -34,7 +34,8 @@ export {
   mutateOrganizerContactNote,
   recordOrganizerContactOutreach,
 } from "./organizerContacts";
-export {listOrganizerContactMessages} from "./organizerContactMessages";
+export {listOrganizerContactMessages} from
+  "../domain/messaging/organizerContactMessages";
 export {listRemovedOrganizerContacts} from "./organizerRemovedContacts";
 export {reviewOrganizerApplication} from "./organizerApplications";
 export {

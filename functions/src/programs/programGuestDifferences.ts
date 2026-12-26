@@ -20,6 +20,8 @@ import {
 } from "../workspaces/workspaceFieldAuthority";
 
 const maxGuests = 100;
+// More guests than one wedding has; a longer list says it is cut short.
+const maxRead = 2000;
 
 type Difference = ListProgramGuestDifferencesCallableResponse["guests"][number];
 type Option = Difference["fields"][number]["options"][number];
@@ -61,7 +63,7 @@ export async function listProgramGuestDifferencesHandler(
     return access;
   });
   const snapshot = await db.collection("programGuests")
-    .where("programId", "==", programId).get();
+    .where("programId", "==", programId).limit(maxRead).get();
   const differing = snapshot.docs
     .map((document) => ({
       guestId: document.id, guest: document.data() as ScopedProgramGuest,
@@ -77,7 +79,7 @@ export async function listProgramGuestDifferencesHandler(
   return {
     programId,
     guests: guests.filter((guest) => guest !== null),
-    truncated: differing.length > maxGuests,
+    truncated: differing.length > maxGuests || snapshot.size === maxRead,
   };
 }
 
