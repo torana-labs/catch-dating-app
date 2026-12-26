@@ -113,6 +113,7 @@
     {"path": "functions/src/organizers/organizerCampaignDispatcher.ts", "context": "messaging"},
     {"path": "functions/src/organizers/organizerCampaignModel.ts", "context": "messaging"},
     {"path": "functions/src/organizers/organizerCampaigns.ts", "context": "messaging"},
+    {"path": "functions/src/organizers/organizerContactMessages.ts", "context": "messaging"},
     {"path": "functions/src/organizers/organizerConversations.ts", "context": "messaging"},
     {"path": "functions/src/organizers/organizerFollowerWhatsapp.ts", "context": "messaging"},
     {"path": "functions/src/organizers/organizerFollowerWhatsappLeg.ts", "context": "messaging"},

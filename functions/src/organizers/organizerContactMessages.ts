@@ -1,11 +1,11 @@
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
-import {momentFromDocument} from "../../moments/momentDocuments";
-import {momentPushCopy} from "../../moments/momentPushCopy";
-import {organizerManagers} from "../../platform/callables/policies";
-import {requireAuth} from "../../shared/auth";
-import {callableWithLimits} from "../../platform/callables/callable";
+import {momentFromDocument} from "../moments/momentDocuments";
+import {momentPushCopy} from "../moments/momentPushCopy";
+import {organizerManagers} from "../platform/callables/policies";
+import {requireAuth} from "../shared/auth";
+import {callableWithLimits} from "../platform/callables/callable";
 import type {
   EventBroadcastDocument,
   OrganizerBroadcastSummaryDocument,
@@ -15,18 +15,17 @@ import type {
   OrganizerMomentSendDocument,
   OrganizerPostDeliveryRecipientDocument,
   OrganizerPostDocument,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../shared/generated/firestoreAdminTypes";
 import type {ListOrganizerContactMessagesCallablePayload} from
-  "../../shared/generated/listOrganizerContactMessagesCallablePayload";
+  "../shared/generated/listOrganizerContactMessagesCallablePayload";
 import type {ListOrganizerContactMessagesCallableResponse} from
-  "../../shared/generated/listOrganizerContactMessagesCallableResponse";
+  "../shared/generated/listOrganizerContactMessagesCallableResponse";
 import {validateListOrganizerContactMessagesCallablePayload} from
-  "../../shared/generated/validators/listOrganizerContactMessagesInput";
-import {requireOrganizerManager} from "../../shared/organizerManagerAuthority";
-import {checkRateLimit} from "../../shared/rateLimit";
-import {validateCallableWithAjv} from "../../shared/validation";
-import {organizerFollowerReceiptId} from
-  "../../organizers/organizerPostDelivery";
+  "../shared/generated/validators/listOrganizerContactMessagesInput";
+import {requireOrganizerManager} from "../shared/organizerManagerAuthority";
+import {checkRateLimit} from "../shared/rateLimit";
+import {validateCallableWithAjv} from "../shared/validation";
+import {organizerFollowerReceiptId} from "./organizerPostDelivery";
 
 const maxMessages = 200;
 const maxPerSource = 100;

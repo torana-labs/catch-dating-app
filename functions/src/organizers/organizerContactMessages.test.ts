@@ -2,11 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
-import {AudienceTestStore} from "../../organizers/organizerAudienceTestStore";
+import {AudienceTestStore} from "./organizerAudienceTestStore";
 import {listOrganizerContactMessagesHandler} from
   "./organizerContactMessages";
-import {organizerFollowerReceiptId} from
-  "../../organizers/organizerPostDelivery";
+import {organizerFollowerReceiptId} from "./organizerPostDelivery";
 
 type Docs = Record<string, Record<string, unknown>>;
 const at = Timestamp.fromMillis;
