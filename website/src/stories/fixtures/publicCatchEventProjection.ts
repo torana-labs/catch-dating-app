@@ -1,16 +1,28 @@
-import {withoutDatingFraming} from "./publicDatingFraming";
-import {opensOrganizerCheckout} from "./paymentMarkets";
-import {publicExperienceActivities} from "./publicExperience";
-import {websiteCities} from "../../../content/markets";
-import {matchesJsonSchema} from "../../../shared/contracts/jsonSchema";
-import {publicEventDisplaySchemas as displaySchemas} from "../../../shared/contracts/generated/publicEventDisplaySchemas";
-import type {HostListing} from "./types";
+import {websiteCities} from "../../content/markets";
+import {generatedWebsiteCountries} from "../../content/markets/generated/catalog";
+import {generatedPaymentProviders} from "../../shared/payments/generated/paymentsCatalog";
+import {matchesJsonSchema} from "../../shared/contracts/jsonSchema";
+import {publicEventDisplaySchemas as displaySchemas} from "../../shared/contracts/generated/publicEventDisplaySchemas";
+import type {HostListing} from "../../features/organizers/model/types";
 
 type PublicCatchEvent = NonNullable<HostListing["catchEvents"]>[number];
 export interface LivePublicCatchEvent {
   organizerId: string;
   event: PublicCatchEvent;
 }
+/** Whether a payment provider serves the currency's market. Functions own this rule (functions/src/platform/paymentMarkets.ts). */
+function opensOrganizerCheckout(currency: string) {
+  const countries = generatedWebsiteCountries.filter((country) => country.currencyCode === currency).map((country) => country.isoCode as string);
+  return Object.values(generatedPaymentProviders).some((provider) => provider.countries.some((country) => countries.includes(country)));
+}
+
+/** Explicit public participation declarations only; rotations is dating framing, so it is never public (CAT-247). */
+function publicExperienceActivities(value: unknown): Array<"introductions" | "sharedActivities"> {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 3 || new Set(value).size !== value.length ||
+    !value.every(item => item === "introductions" || item === "sharedActivities" || item === "rotations")) return [];
+  return value.filter((item): item is "introductions" | "sharedActivities" => item !== "rotations");
+}
+
 const activityTitles: Record<string, string> = {
   socialRun: "Social run", pickleball: "Pickleball social", padel: "Padel social",
   tennis: "Tennis social", badminton: "Badminton social", pubQuiz: "Pub quiz",
@@ -120,23 +132,6 @@ export function projectLivePublicCatchEvent(id: string, raw: unknown,
   } catch {
     return null;
   }
-}
-
-/** Reject local/pending snapshots before decoding any event contents. */
-export function projectPublicCatchEventSnapshot(snapshot: {
-  metadata: {fromCache: boolean; hasPendingWrites: boolean};
-  size: number;
-  docs: readonly {id: string; data(): unknown}[];
-}): LivePublicCatchEvent[] | null {
-  if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites || snapshot.size > 400) return null;
-  return snapshot.docs.flatMap((document) => {
-    const data = document.data();
-    // The live listing feed leaves out link-only events, as the server lists do.
-    if (record(data)?.listing === "link") return [];
-    const projected = projectLivePublicCatchEvent(document.id, data);
-    // A live listing arranges events for a page, as the server repositories do.
-    return projected ? [{...projected, event: withoutDatingFraming(projected.event)}] : [];
-  });
 }
 
 /** Published artwork uses the ordered gallery, then the legacy cover. Never project storage metadata. */

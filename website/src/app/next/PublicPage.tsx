@@ -9,7 +9,7 @@ import {useLocation, useNavigate} from "react-router";
 import {PageShell} from "../../shared/site";
 import {isLegalPageKey, type PageKey} from "../pageMeta";
 import {useHashScroll, useMarketingAnalytics} from "../usePageLifecycle";
-import {usePublicHostListings} from "../../features/organizers/controllers/usePublicEventListingsController";
+import {usePublicHostListings} from "../../features/organizers/controllers/usePublicHostListings";
 import {getHostListingRouteForPath} from "../../features/organizers/model/routing";
 import {buildPublicEventDetailRecords, getEventDetailForPath} from "../../features/events/model/eventDetailModel";
 import {useEventPage} from "../../features/events/model/eventPageContext";
@@ -72,7 +72,7 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
     const listing = getHostListingRouteForPath(location.pathname, listings)?.listing;
     if (listing) structured = {"@context": "https://schema.org", "@type": "Organization",
       name: listing.name, description: listing.description, url: `${brand.web.origin}${listing.path}`};
-    content = listing ? <Listing listing={listing} page={organizerPage} readAt={currentReadAt ?? readAt} /> : <Missing />;
+    content = listing && organizerPage ? <Listing listing={listing} page={organizerPage} readAt={currentReadAt ?? readAt} /> : <Missing />;
   } else if (page === "event_detail") {
     const event = getEventDetailForPath(location.pathname, buildPublicEventDetailRecords(listings, currentReadAt ?? readAt));
     if (event) structured = {"@context": "https://schema.org", "@type": "Event", name: event.title,

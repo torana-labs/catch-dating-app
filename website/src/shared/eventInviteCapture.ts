@@ -2,8 +2,7 @@
 export const eventInviteStorageKey = "catch:event-invite:v1";
 
 /**
- * Runs before any page code, in both the public render (`app/layout.tsx`)
- * and the private shell (`scripts/next/buildPrivateShell.mjs`). Next lists
+ * Runs before any page code, on every page (`app/layout.tsx`). Next lists
  * its loader scripts above it, but they start nothing until the page data
  * further down has arrived; `scripts/next/containerSmoke.mjs` checks that
  * order.

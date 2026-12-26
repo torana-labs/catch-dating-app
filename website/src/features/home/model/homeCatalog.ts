@@ -27,8 +27,3 @@ export function homeCatalogFromPlans(
     .sort((a, b) => b.weekPlanCount - a.weekPlanCount)[0] ?? null;
   return {readAt, cities: summaries, selected: summaries[selectedIndex], plans: plans[selectedIndex], liveCity};
 }
-
-/** The city a homepage URL asks for, from its search string. */
-export function requestedHomeCity(search: string) {
-  return new URLSearchParams(search).get("city");
-}

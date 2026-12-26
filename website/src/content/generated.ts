@@ -45,7 +45,4 @@ export const websiteCopy = {
   "claimpagesections_0099": "View public listing",
   "claimpagesections_0100": `You can review the organizer facts and public sources while ${brand.name} finishes claim setup.`,
   "marketingconsentbanner_0328": "Analytics consent",
-  "reviewmodel_0499": "public reviews",
-  "reviewmodel_0500": "published responses",
-  "reviewmodel_0501": "verified signals",
 } as const;

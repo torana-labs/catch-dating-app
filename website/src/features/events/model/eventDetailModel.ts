@@ -101,10 +101,6 @@ export function getEventDetailForPath(
   return records.find((record) => record.eventId === eventId) ?? null;
 }
 
-export function isEventDetailPath(pathname: string) {
-  return pathname === "/events" || pathname.startsWith("/events/");
-}
-
 function catchEventRecord(
   listing: HostListing,
   event: HostListingCatchEvent,

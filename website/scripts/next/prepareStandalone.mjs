@@ -8,9 +8,7 @@ export async function prepareStandalone(root) {
   // Repeated packaging must not retain chunks from an earlier build.
   await rm(path.join(runtime, "public"), {recursive: true, force: true});
   await rm(path.join(runtime, ".next/static"), {recursive: true, force: true});
-  await cp(path.join(root, "public"), path.join(runtime, "public"), {recursive: true,
-    filter: source => source !== path.join(root, "public/_legacy")});
-  await cp(path.join(root, ".next-legacy"), path.join(runtime, "public/_legacy"), {recursive: true});
+  await cp(path.join(root, "public"), path.join(runtime, "public"), {recursive: true});
   await cp(path.join(root, ".next/static"), path.join(runtime, ".next/static"), {recursive: true});
   return runtime;
 }

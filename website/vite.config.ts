@@ -1,15 +1,12 @@
 import {defineConfig} from "vite";
 import react from "@vitejs/plugin-react";
 import {fileURLToPath} from "node:url";
-import {eventInviteCaptureScript} from "./src/shared/eventInviteCapture.ts";
 import {createCatchReactViteConfig} from "../packages/web-config/vite-react.js";
 
+/** For Storybook and the unit tests; Next builds and serves the site. */
 export default defineConfig({
   ...createCatchReactViteConfig({
-    plugins: [react(), {
-      name: "event-invite-capture",
-      transformIndexHtml: () => [{tag: "script", children: eventInviteCaptureScript, injectTo: "head-prepend" as const}],
-    }],
+    plugins: [react()],
     publicDir: "public",
   }),
   resolve: {

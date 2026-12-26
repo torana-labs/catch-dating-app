@@ -144,7 +144,7 @@ try {
   await request(unapprovedProduction, "/host/", 503);
   const shell = await request(origins[0], "/rsvp/private-signed-sentinel/?token=private-query-sentinel", 200);
   assert(!shell.body.includes("private-signed-sentinel") && !shell.body.includes("private-query-sentinel"));
-  const assets = [...shell.body.matchAll(/(?:src|href)="(\/_legacy\/assets\/[^"?]+)"/g)].map(match => match[1]);
+  const assets = [...shell.body.matchAll(/(?:src|href)="(\/_next\/static\/[^"?]+)"/g)].map(match => match[1]);
   assert(assets.length > 0);
   for (const asset of assets) assert.equal((await fetch(origins[1] + asset)).status, 200);
   assert(!output.join("").includes(secret) && !output.join("").includes("private-signed-sentinel"));

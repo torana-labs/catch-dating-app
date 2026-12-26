@@ -58,7 +58,7 @@ pages read their plans in the page, so a city that cannot be read renders its
 own unavailable message and marks the render unavailable; the hook then sends
 it as a 503 with `private, no-store` and `Retry-After: 30`, never a cached 200
 ([unavailable public reads](web_surface_architecture.md#unavailable-public-reads)). Claim, booking, follow,
-signed-in, Host, legal, `/api/public-catalog`, `/api/home-catalog` and private-shell responses stay
+signed-in, Host, legal, `/api/public-catalog`, `/api/home-catalog` and private page responses stay
 `no-store`. Signed-in and follow state load in the browser. React cache only
 deduplicates a render's reads; there is no server-side cross-request snapshot or
 ISR fallback. The only shared read is one every two minutes per instance for the uptime
@@ -88,24 +88,41 @@ directory and unavailable readers.
 
 Next owns initial canonical/social metadata, escaped Organization/Event JSON-LD,
 robots and a live index-policy-filtered sitemap. Generated organizer snapshots
-are replaced with an empty module in both the Next graph and retained private
-shell; only request-authorized DTOs populate public pages. Reveal styling keeps
+are replaced with an empty module in the Next graph; only request-authorized
+DTOs populate public pages. Reveal styling keeps
 initial HTML visible with JavaScript disabled. The consent banner supplies
 viewer-independent initial HTML; hydration reconciles local consent without
 delaying the first paint or escalating an existing choice. Legacy Host redirects remain
 301 and preserve queries before destination anchors.
 
-Existing `/join`, `/booking`, `/offer`, `/event-update`, `/rehearse`, `/invite`,
-`/rsvp`, `/f` and `/demo` flows retain the existing browser app. A fixed shell is
-built in `.next-legacy` and copied only into the standalone runtime's
-`public/_legacy`, then served by `app/private-shell/route.ts` with
-`no-store`, `noindex,nofollow` and `no-referrer`. Signed path/query/fragment values
-never enter RSC props. Only the allowlisted route-family enum enters the
-internal rewrite, supplying a generic title/description/canonical without any
-private identifier. The request gate parses the actual Host authority; unknown
-hosts receive only this shell and the existing custom-form domain gate. They
-cannot read the public catalog endpoint. The accepted custom-domain controller
-and integration coverage remain in place.
+### Private pages
+
+The pages a private link or a sign-in opens, such as `/join`, `/booking`,
+`/offer`, `/rsvp`, `/f`, `/account` and `/host/billing`, are marked
+`"renderedBy": "private-page"` in `design/website/routes.json`. Their addresses
+can carry a credential, so the server learns only which page an address opens:
+
+- `website/src/app/privatePages.ts` maps an address to its page. The proxy
+  rewrites it to `/private-page/<page>`, without its path, query or token, and
+  sets `private, no-store`, `noindex, nofollow` and `no-referrer`.
+- `website/app/private-page/[family]/page.tsx` is built once per page at build
+  time and never runs for a request, so its HTML and page data cannot hold a
+  credential. It carries the page's own title, description, general address and
+  fixed preview card from `privatePageMetadata.ts`.
+- `website/src/app/next/PrivatePage.tsx` draws the loading state until Next has
+  started in the browser, then reads the address there, loads that page's code
+  and draws it. React Router serves these pages' path values.
+- Browser error reporting never starts on these pages, and analytics and ad
+  tags stay off the addresses `privateRoutes.ts` and `catchMeasurement.ts` name.
+
+The request gate parses the actual Host authority. A host the site does not own
+gets the same private page, whose `CustomFormDomainGate` opens the one form
+bound to that domain or says the form is unavailable. It cannot read the public
+catalog endpoint. `website/src/server/privatePageCache.test.ts` checks every
+private address through the proxy, and `website/scripts/next/privatePagesCheck.mjs`
+asks the packaged site for each one in the runtime acceptance run and the
+container check. A new private page joins the route contract, `privatePages.ts`
+and `PrivatePage.tsx`; the types and those checks refuse one without the others.
 
 `tool/web/check_website_import_boundaries.mjs` recognizes Next entry and server
 layers, parses imports and re-exports with the TypeScript AST, denies browser
@@ -464,9 +481,10 @@ every write, so the team sees the change at once.
 
 The website is already split out of the old monolithic shell:
 
-- `website/src/App.tsx` is a compatibility re-export for the app entrypoint.
-- `website/src/app/App.tsx` owns the React Router shell, metadata selection,
-  page-level lifecycle hooks, and route-level lazy loading.
+- `website/src/app/next/PublicPage.tsx` and `PlaybookPublicPage.tsx` choose and
+  draw the public pages, and `website/src/app/next/PrivatePage.tsx` the
+  [private ones](#private-pages), each with its page-level lifecycle hooks and
+  its own lazily loaded code.
 - `website/src/app/routeRegistry.ts` owns runtime route patterns.
 - `website/src/features/eventRehearsal/` owns the no-login
   `/rehearse/:publicRehearsalId` synthetic guest phone. TanStack Query redeems
@@ -608,9 +626,9 @@ The website is already split out of the old monolithic shell:
   components. The `web:shared-ui-adoption` inventory gate requires that
   decision for every shared export matching a registered contract.
 - Shared route/page shell presentation lives in `website/src/shared/site` as
-  `PageShell` and `WebsitePageMain`. `website/src/app/App.tsx` owns React
-  Router, route metadata, lifecycle hooks, and page-class selection, but
-  configures `PageShell` instead of rendering raw `page-shell` markup. Ordinary
+  `PageShell` and `WebsitePageMain`. The page choosers in
+  `website/src/app/next/` own lifecycle hooks and page selection, but
+  configure `PageShell` instead of rendering raw `page-shell` markup. Ordinary
   route files use `WebsitePageMain`; routes with their own visual shell keep
   using shared route-specific mains such as `ClaimFlowMain`. Raw `page-shell`
   wrappers and raw `<main>` tags are
@@ -685,8 +703,8 @@ The website is already split out of the old monolithic shell:
   (`?continuation=`) is drawn the same way in `DemoContinuationWorkspace.tsx`.
 - `website/src/features/claims/ui/ClaimPage.tsx` now keeps route shell and
   controller selection only. Claim URL parsing lives in
-  `website/src/features/claims/model/claimRouting.ts` and is injected from the React
-  Router shell in `website/src/app/App.tsx`; the claim controller must not read
+  `website/src/features/claims/model/claimRouting.ts` and is injected from
+  `website/src/app/next/PublicPage.tsx`; the claim controller must not read
   `window.location` or import organizer routing helpers. Claim hero,
   URL-state panels, and form workspace rendering live in
   `website/src/features/claims/ui/sections/ClaimPageSections.tsx`, with route and
@@ -790,7 +808,7 @@ framework rewrite. The largest current files are page assembly points:
 | `website/src/features/home/ui/HomePage.tsx` | Thin home route shell that wires site chrome to `consumerHomeSections` | Keep route assembly here; move future Home section edits into `features/home/sections/` and promote repeated visual parts to `@catch/web-ui`. |
 | `website/src/features/organizers/ui/HostListingPage.tsx` | Thin organiser page shell that wires `useOrganizerPageController` to `HostListingSections`, between the site header and footer (`PublicSiteHeader`, `PublicSiteFooter`) on every organiser page | Keep page sections under `features/organizers/sections/organizerPage/`; new visual parts go into `@catch/web-ui`, not feature code. |
 | `website/src/features/host/ui/HostPage.tsx` | Canonical host assembly with core, supporting, and Playbook section imports | Keep the route file as a table of contents; section bodies stay under `features/host/sections/`. |
-| `website/src/features/claims/ui/ClaimPage.tsx` | Thin claim route shell using injected `ClaimRouteState`, `useClaimFlowController`, and `ClaimPageSections` | Keep route URL parsing in `features/claims/model/claimRouting.ts` and the React Router shell; keep auth/submission behavior in the controller; keep visible route sections in `features/claims/sections/`. |
+| `website/src/features/claims/ui/ClaimPage.tsx` | Thin claim route shell using injected `ClaimRouteState`, `useClaimFlowController`, and `ClaimPageSections` | Keep route URL parsing in `features/claims/model/claimRouting.ts` and `app/next/PublicPage.tsx`; keep auth/submission behavior in the controller; keep visible route sections in `features/claims/sections/`. |
 
 ## Architecture Rules
 
@@ -970,8 +988,10 @@ and mutation machinery.
 
 Use React Router as the default router for both React apps.
 
-- In `website/`, React Router owns the route shell in `website/src/app/App.tsx`
-  and route patterns in `website/src/app/routeRegistry.ts`. It must not replace
+- In `website/`, Next's server chooses the page (`website/src/server/publicRoute.ts`,
+  or `website/src/app/privatePages.ts` for a private address). React Router only
+  gives that page its location and path values, from the route patterns in
+  `website/src/app/routeRegistry.ts`. It must not replace
   `design/website/routes.json`, or the route-contract checks; those remain the SEO/deploy source of truth. Organizer-directory
   search/filter URL state is router-owned through `useSearchParams`, not manual
   `window.history` or `popstate` listeners. Claim lookup URL state is parsed by
@@ -1092,9 +1112,8 @@ src/features/<area>/
 
 1. Keep the route shell stable.
 
-   React Router now lives in `website/src/app/App.tsx`, route patterns live in
-   `website/src/app/routeRegistry.ts`, and `website/src/App.tsx` is only a
-   compatibility re-export. Preserve public output, canonical/noindex behavior,
+   The page choosers live in `website/src/app/next/` and route patterns in
+   `website/src/app/routeRegistry.ts`. Preserve public output, canonical/noindex behavior,
    metadata, and lazy route chunks before moving deeper URL state
    or adding component-first review.
 
@@ -1144,7 +1163,7 @@ src/features/<area>/
 
    `ClaimPage` owns only site chrome, `useClaimFlowController`, and the
    route-level branch between URL-state rendering and the interactive workspace.
-   React Router owns the URL inputs in `App.tsx`, and `claimRouting.ts` owns the
+   `PublicPage.tsx` reads the URL inputs, and `claimRouting.ts` owns the
    typed `ClaimRouteState` parser that the route shell passes into `ClaimPage`.
    The flow renders on the white ground in the reading layout and ends with
    `PublicPageFooter`; only the demo continuation still wraps its content in

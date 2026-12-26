@@ -1,7 +1,7 @@
 import {brand} from "@content/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {consumerHomeStoryListings} from "./fixtures/consumerHome";
-import {publicEventListingsContext} from "../features/organizers/controllers/usePublicEventListingsController";
+import {publicEventListingsContext} from "../features/organizers/controllers/usePublicHostListings";
 import {MemoryRouter} from "react-router";
 import {ClaimPage} from "../features/claims/ui/ClaimPage";
 import {emptyClaimRouteState} from "../features/claims/model/claimRouting";
@@ -20,6 +20,7 @@ import {WebsiteQueryProvider} from "../shared/query/queryClient";
 import {PageShell} from "../shared/site";
 import {bareEventPage, fullEventPage, importedEventPage} from "./fixtures/eventPages";
 import {organizerListingAt} from "./fixtures/demoWorldListing";
+import {organizerPageFromListing} from "./fixtures/pagesFromListings";
 import type {EventPageData} from "../features/events/model/eventPageModel";
 import {EventRuntimeView} from "../features/eventRuntime/ui/EventRuntimePage";
 import {eventRuntimePhoneEntry} from "./fixtures/eventRuntimePhoneEntry";
@@ -398,7 +399,8 @@ function EventDetailRouteStory({page}: {page: EventPageData}) {
 }
 
 function OrganizerListingRouteStory({listing}: {listing: HostListing}) {
-  return <HostListingPage listing={listing} />;
+  const readAt = Date.now();
+  return <HostListingPage listing={listing} page={organizerPageFromListing(listing, readAt)} readAt={readAt} />;
 }
 
 function requireListing(id: string): HostListing {
