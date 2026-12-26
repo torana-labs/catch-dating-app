@@ -57,7 +57,7 @@ final Map<String, (int, Widget Function())> _screens = {
     3,
     () => HostFormatsCourtsBody(
       state: hostFormatsCourtsState(
-        plan: courtsPlan(round: 3),
+        plan: courtsPlan(),
         assignments: courtsAssignments(),
         drafts: const [],
         attendees: formatsAttendees(courtsEvent),
@@ -106,6 +106,7 @@ final Map<String, (int, Widget Function())> _screens = {
 
 /// A folder to also save each screen in, for looking at by eye.
 const _imageDirectory = String.fromEnvironment('NUMBER_ROWS_IMAGES');
+const _pageImage = ValueKey('number-rows-page');
 
 Future<void> _pump(
   WidgetTester tester,
@@ -119,6 +120,7 @@ Future<void> _pump(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     RepaintBoundary(
+      key: _pageImage,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -141,7 +143,7 @@ Future<void> _pump(
 Future<void> _save(WidgetTester tester, String name) async {
   if (_imageDirectory.isEmpty) return;
   final boundary = tester.renderObject<RenderRepaintBoundary>(
-    find.byType(RepaintBoundary).first,
+    find.byKey(_pageImage),
   );
   await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: 2);

@@ -124,7 +124,7 @@ void main() {
         2000,
       );
       // The page's overscroll stretch springs back first.
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(gap(tester, 99), 12);
     });
   });
