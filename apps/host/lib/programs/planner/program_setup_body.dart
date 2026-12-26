@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_setup_state.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -40,7 +41,6 @@ class HostProgramSetupBody extends StatelessWidget {
       IconData? icon,
       TextInputType? keyboardType,
       int maxLength = 140,
-      String? helper,
       String? error,
     }) => CatchField.input(
       key: ValueKey<String>('host-programme-setup-$id-$revision'),
@@ -51,7 +51,6 @@ class HostProgramSetupBody extends StatelessWidget {
       leading: icon == null ? null : CatchIcon(icon),
       keyboardType: keyboardType,
       maxLength: maxLength,
-      helperText: helper,
       errorText: error,
       onChanged: (text) => onChanged(update(text)),
     );
@@ -151,8 +150,7 @@ class HostProgramSetupBody extends StatelessWidget {
           icon: CatchIcons.taxi,
         ),
         CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
+          gap: CatchStackGap.g16,
           children: [
             field(
               'contact',
@@ -160,13 +158,10 @@ class HostProgramSetupBody extends StatelessWidget {
               draft.contact,
               (v) => draft.copyWith(contact: v),
             ),
-            field(
-              'phone',
-              l10n.hostProgramSetupPhone,
-              draft.phone,
-              (v) => draft.copyWith(phone: v),
-              keyboardType: TextInputType.phone,
-              helper: l10n.hostProgramSetupPhoneHelp,
+            ProgramPhoneField(
+              key: ValueKey<String>('host-programme-setup-phone-$revision'),
+              title: l10n.hostProgramSetupPhone,
+              onChanged: (v) => onChanged(draft.copyWith(phone: v)),
             ),
           ],
         ),

@@ -1,3 +1,5 @@
+import 'package:catch_host_app/programs/planner/program_phone.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -48,14 +50,13 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
   final Set<String> _groupIds = {};
 
   void _save() {
-    final phone = _phone.trim();
     final email = _email.trim();
     Navigator.of(context).pop(
       HostProgramGuestDraft(
         displayName: _name.trim(),
         householdId: _householdId,
         groupIds: _groupIds.toList()..sort(),
-        phoneE164: phone.isEmpty ? null : phone,
+        phoneE164: _phone.isEmpty ? null : _phone,
         email: email.isEmpty ? null : email,
       ),
     );
@@ -72,7 +73,9 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
         key: const ValueKey<String>('host-programme-guest-save'),
         label: l10n.programsWorkspaceFunctionSave,
         role: CatchButtonEmphasis.commit,
-        onPressed: _name.trim().isEmpty ? null : _save,
+        onPressed: _name.trim().isEmpty || !programPhoneReady(_phone)
+            ? null
+            : _save,
       ),
       child: CatchSection(
         dividers: CatchSectionPlacement.none,
@@ -86,14 +89,10 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
             textCapitalization: TextCapitalization.words,
             onChanged: (value) => setState(() => _name = value),
           ),
-          CatchField.input(
-            key: const ValueKey<String>('host-programme-guest-phone'),
-            copy: copy,
+          ProgramPhoneField(
+            inputKey: const ValueKey<String>('host-programme-guest-phone'),
             title: l10n.programsGuestsPhoneLabel,
-            contract: CatchContractConstraints
-                .upsertProgramGuestCallablePayloadPhoneE164,
-            keyboardType: TextInputType.phone,
-            onChanged: (value) => _phone = value,
+            onChanged: (value) => setState(() => _phone = value),
           ),
           CatchField.input(
             key: const ValueKey<String>('host-programme-guest-email'),

@@ -1,0 +1,64 @@
+import 'package:catch_host_app/programs/planner/program_phone.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_invite_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
+import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../planner_test_pump.dart';
+
+void main() {
+  setUpAll(loadCatchTestFonts);
+
+  test('the code goes in front once, however the number was typed', () {
+    String number(String typed, [String dialCode = '+91']) =>
+        programPhoneNumber(dialCode: dialCode, typed: typed);
+    expect(number('98000 00003'), '+919800000003');
+    expect(number('+91 98000 00003'), '+919800000003');
+    expect(number('09800000003'), '+919800000003');
+    // A ten-digit Indian number may itself start with 91.
+    expect(number('9198000000'), '+919198000000');
+    expect(number('7400 000003', '+44'), '+447400000003');
+    expect(number(''), '');
+  });
+
+  test('a number is optional but never half of one', () {
+    expect(programPhoneReady(''), isTrue);
+    expect(programPhoneReady('+919800000003'), isTrue);
+    expect(programPhoneReady('+919800'), isFalse);
+  });
+
+  testWidgets('a short number says so once left', (tester) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    var phone = '';
+    await pumpPlannerBody(
+      tester,
+      Column(
+        children: [
+          ProgramPhoneField(
+            inputKey: const ValueKey('phone'),
+            title: 'Phone',
+            onChanged: (value) => phone = value,
+          ),
+          Focus(focusNode: focus, child: const SizedBox.square(dimension: 10)),
+        ],
+      ),
+    );
+    expect(find.text('+91'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('phone')), '9800');
+    await tester.pump();
+    expect(phone, '+919800');
+    expect(find.text('That number doesn\u2019t look right.'), findsNothing);
+    focus.requestFocus();
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('look right'), findsOneWidget);
+  });
+
+  testWidgets('an invite needs a name and a whole number', (tester) async {
+    await pumpPlannerBody(tester, const HostProgramInviteSheet());
+    expect(tester.takeException(), isNull);
+    expect(find.byType(ProgramPhoneField), findsOneWidget);
+  });
+}

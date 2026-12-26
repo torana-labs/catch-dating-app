@@ -1,4 +1,6 @@
+import 'package:catch_host_app/programs/planner/program_phone.dart';
 import 'package:catch_host_app/programs/planner/program_team_body.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -30,7 +32,10 @@ class _HostProgramInviteSheetState extends State<HostProgramInviteSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final copy = catchFieldCopy(l10n);
-    final ready = _name.trim().isNotEmpty && _phone.trim().startsWith('+');
+    final ready =
+        _name.trim().isNotEmpty &&
+        _phone.isNotEmpty &&
+        programPhoneReady(_phone);
     return CatchSheet.standard(
       title: l10n.hostProgramTeamInvite,
       footer: CatchButton.sheet(
@@ -40,7 +45,7 @@ class _HostProgramInviteSheetState extends State<HostProgramInviteSheet> {
         onPressed: ready
             ? () => Navigator.of(context).pop<HostProgramInvite>((
                 name: _name.trim(),
-                phone: _phone.trim(),
+                phone: _phone,
                 duty: _duty,
               ))
             : null,
@@ -57,13 +62,9 @@ class _HostProgramInviteSheetState extends State<HostProgramInviteSheet> {
             textCapitalization: TextCapitalization.words,
             onChanged: (value) => setState(() => _name = value),
           ),
-          CatchField.input(
-            key: const ValueKey<String>('host-programme-invite-phone'),
-            copy: copy,
+          ProgramPhoneField(
+            inputKey: const ValueKey<String>('host-programme-invite-phone'),
             title: l10n.hostProgramSetupPhone,
-            contractExemption: 'Staff phone for inviteProgramStaff.',
-            keyboardType: TextInputType.phone,
-            helperText: l10n.hostProgramSetupPhoneHelp,
             onChanged: (value) => setState(() => _phone = value),
           ),
           CatchField.select(
