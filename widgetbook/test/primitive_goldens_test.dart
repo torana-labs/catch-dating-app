@@ -424,7 +424,7 @@ class _CatchGoldenRenderer implements WidgetbookGoldenRenderer {
     selected.add(id);
     final scales = designations[id]! ? const [1.0, 2.0] : const [1.0];
     for (final scale in scales) {
-      testWidgets('$id at scale $scale', (tester) async {
+      testWidgets(tags: 'golden', '$id at scale $scale', (tester) async {
         final preservesReference =
             _referenceCases.containsKey(id) && scale == 1;
         await goldenTestZoneRunner(

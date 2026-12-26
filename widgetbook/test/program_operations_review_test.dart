@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets(
+    tags: 'golden',
     'review identifies saved work and dismisses only the selected change',
     (tester) async {
       tester.view.devicePixelRatio = 1;
