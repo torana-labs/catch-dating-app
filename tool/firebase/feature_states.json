@@ -369,9 +369,9 @@
       "title": "A trial WhatsApp support screen in Admin",
       "for": "staff",
       "state": "off",
-      "why": "Replies already work in the main Support inbox.",
-      "next": "Confirm nothing is missing, then retire it or switch it on.",
-      "waitingOn": "engineering",
+      "why": "The main Support inbox already does everything it does.",
+      "next": "Say yes to removing it.",
+      "waitingOn": "owner",
       "review": "2027-02-28",
       "gates": [
         "remote-config:catch_whatsapp_support_enabled"
@@ -381,11 +381,7 @@
       "id": "admin-marketing-menu",
       "title": "The Marketing area is in the Admin menu",
       "for": "staff",
-      "state": "off",
-      "why": "It works, but no menu lists it.",
-      "next": "Add the menu entry after the Admin cleanup merges.",
-      "waitingOn": "engineering",
-      "review": "2027-01-08",
+      "state": "on",
       "gates": [],
       "code": "admin/src/app/areas/marketing-ops.ts"
     },
@@ -393,11 +389,7 @@
       "id": "admin-marketing-week",
       "title": "Staff see the marketing week on one page",
       "for": "staff",
-      "state": "unfinished",
-      "why": "No Marketing tab has ever shown it.",
-      "next": "Give it a tab or a place at the top of Posts when Marketing joins the menu.",
-      "waitingOn": "engineering",
-      "review": "2027-01-31",
+      "state": "on",
       "gates": [],
       "code": "admin/src/features/marketing/ui/marketingLibraryPanels.tsx"
     },
@@ -544,13 +536,9 @@
       "id": "host-lead-deadline",
       "title": "A reply deadline for host leads",
       "for": "staff",
-      "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Show overdue leads in Admin.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
-      "code": "functions/src/acquisition/responseCalendar.ts"
+      "code": "admin/src/features/inbox/model/replyDeadline.ts"
     },
     {
       "id": "web-loading-shapes",
@@ -580,16 +568,9 @@
       "id": "admin-walkthroughs",
       "title": "Staff see and confirm booked walkthroughs in Admin",
       "for": "staff",
-      "state": "unfinished",
-      "why": "Only connected assistants can do this today.",
-      "next": "Add the list to Sales.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
-      "gates": [
-        "callable:adminSetWalkthroughAvailability",
-        "callable:adminListWalkthroughBookings",
-        "callable:adminUpdateWalkthroughBooking"
-      ]
+      "state": "on",
+      "gates": [],
+      "code": "admin/src/app/areas/walkthroughs.ts"
     },
     {
       "id": "assistant-sales-research",
@@ -605,14 +586,9 @@
       "id": "sales-draft-facts",
       "title": "Staff see the facts a sales draft is written from",
       "for": "staff",
-      "state": "unfinished",
-      "why": "The backend can return them, but no screen has ever asked.",
-      "next": "Decide whether the draft screen should show them.",
-      "waitingOn": "engineering",
-      "review": "2027-01-31",
-      "gates": [
-        "callable:adminBuildSalesOutreachInput"
-      ]
+      "state": "on",
+      "gates": [],
+      "code": "admin/src/features/sales/ui/SalesOutreachCompositionReview.tsx"
     },
     {
       "id": "event-update-draft",

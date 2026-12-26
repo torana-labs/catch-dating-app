@@ -1,4 +1,3 @@
-// @feature host-lead-deadline
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const IST_OFFSET = 5.5 * HOUR;
@@ -8,7 +7,6 @@ const CLOSE = 18 * HOUR;
 /** Approved 21 Oct 2026: nine working hours, Mon-Sat 09:00-18:00 IST.
  * Sundays alone are excluded; holidays are ordinary working days.
  * Input is the authoritative accepted receipt time, never an email time.
- * This pure deadline helper neither records a response nor authorizes sends.
  */
 export function hostResponseDueAt(acceptedAt: number): number | null {
   // Modern application timestamps; reserve headroom for date arithmetic.
@@ -30,4 +28,33 @@ export function hostResponseDueAt(acceptedAt: number): number | null {
     local = midnight + DAY;
   }
   return null;
+}
+
+export interface ReplyDeadline {
+  at: number;
+  /** India time: "Mon, 26 Oct, 6:00 pm". */
+  text: string;
+  overdue: boolean;
+  /** Under two hours left. */
+  soon: boolean;
+}
+
+/** An item someone is waiting for a reply to: a website lead, or an enquiry not yet linked to a host. */
+interface AwaitingReply {
+  type: string;
+  sourceKind: string;
+  status: string;
+  waitingSince: string;
+}
+
+/** When staff owe this lead a reply, or null for anything that isn't a lead waiting for one. */
+export function replyDeadline(item: AwaitingReply, now: number = Date.now()): ReplyDeadline | null {
+  if (item.sourceKind !== "salesInboundIntent" || (item.type !== "lead" && item.type !== "enquiry") ||
+      (item.status !== "waiting" && item.status !== "snoozed")) return null;
+  const at = hostResponseDueAt(Date.parse(item.waitingSince));
+  if (at === null) return null;
+  const overdue = now > at;
+  const when = new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
+    timeZone: "Asia/Kolkata"}).format(new Date(at));
+  return {at, overdue, soon: !overdue && at - now < 2 * HOUR, text: when};
 }

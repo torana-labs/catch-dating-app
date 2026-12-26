@@ -51,7 +51,8 @@ import {
   type ListingEventPublishForm,
 } from "../model/listingEventPublish";
 import {inboxTypeLabels, type InboxController} from "../controllers/useInboxController";
-import {inboxScopeLabels, inboxTypeLabel, queueNote, waitingLabel, waitingTone} from "../model/inboxLabels";
+import {inboxScopeLabels, inboxTypeLabel, itemTone, queueNote, waitingLabel} from "../model/inboxLabels";
+import {replyDeadline} from "../model/replyDeadline";
 
 interface Row {
   key: string;
@@ -88,7 +89,7 @@ function InboxQueue({controller, selectedItemId, onSelect}: {
       item: {title: item.title, ...(item.subtitle ? {subtitle: item.subtitle} : {})},
       type: {label: inboxTypeLabel[item.type], tone: "neutral"},
       state: {text: item.state.label, ...(toneOf(item.state.tone) ? {tone: toneOf(item.state.tone)} : {})},
-      waiting: {text: waitingLabel(item.waitingSince), ...(waitingTone(item.waitingSince) ? {tone: waitingTone(item.waitingSince)} : {})},
+      waiting: {text: waitingLabel(item.waitingSince), ...(itemTone(item) ? {tone: itemTone(item)} : {})},
     })), [controller.items, search]);
   const scopes = (Object.keys(inboxScopeLabels) as Array<keyof typeof inboxScopeLabels>).map((value) => ({
     value, label: inboxScopeLabels[value],
@@ -136,7 +137,8 @@ const dayMs = 86_400_000;
 const cityLabel = (slug: string) => slug.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 
 function facts(item: InboxItem): CatchMetaEntry[] {
-  const tone = waitingTone(item.waitingSince);
+  const tone = itemTone(item);
+  const deadline = replyDeadline(item);
   const entries: CatchMetaEntry[] = [
     {label: "Type", value: inboxTypeLabel[item.type]},
     {label: "Waiting", value: waitingLabel(item.waitingSince), ...(tone ? {tone} : {})},
@@ -146,6 +148,7 @@ function facts(item: InboxItem): CatchMetaEntry[] {
       ...(item.state.tone === "success" || item.state.tone === "warning" || item.state.tone === "danger" ? {tone: item.state.tone} : {})},
     {label: "Assigned to", value: item.assigneeUid ?? "Nobody yet"},
   ];
+  if (deadline) entries.push({label: deadline.overdue ? "Reply was due" : "Reply by", value: deadline.text, ...(tone ? {tone} : {})});
   if (item.subtitle) entries.push({label: item.type === "stuck" ? "What went wrong" : "About", value: item.subtitle, wide: true,
     ...(item.type === "stuck" ? {tone: "danger" as const} : {})});
   if (item.recommendation) {
@@ -211,14 +214,16 @@ function timeline(item: InboxItem, journey: readonly JourneyStep[]): CatchSectio
  * WhatsApp and closed with what was said; once their 24-hour window has closed, a
  * host lead or enquiry can be sent the approved follow-up template. A host enquiry is linked to its host,
  * or closed with why it is junk, a test or not a fit; it comes back the same
- * way. Every type can be picked up or snoozed for a day.
+ * way. A booked walkthrough is confirmed or cancelled here, as on the Walkthroughs
+ * page. Every type can be picked up or snoozed for a day.
  */
-function InboxInspector({controller, detail, uid, onClose, canFillIn}: {
+function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleWalkthroughs}: {
   controller: InboxScreenModel;
   detail: InboxItemDetail;
   uid: string | null;
   onClose: () => void;
   canFillIn: boolean;
+  canSettleWalkthroughs: boolean;
 }) {
   const {item, journey, canWork, canDecideClaim} = detail;
   const [note, setNote] = useState("");
@@ -273,6 +278,16 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn}: {
         secondary={{label: "Snooze a day", onPressed: snooze}}
         note={{label: "Note for the record", placeholder: "Why", value: note, onChanged: setNote, required: true}}
         next={next} />;
+    } else if (item.sourceKind === "walkthroughBooking") {
+      const settle = (action: "confirm" | "cancel") => () => void controller.settleWalkthrough({bookingId: item.sourceId, action,
+        ...(noteText ? {note: noteText} : {})}, item.title);
+      dock = canSettleWalkthroughs ? <CatchDock recipe="pane"
+        primary={{label: "I confirmed it", isLoading: busy, onPressed: settle("confirm")}}
+        danger={{label: "Cancel it", onPressed: noteText ? settle("cancel") : null}}
+        secondary={holdIt}
+        note={{label: "Note for the record", placeholder: "Why. Required to cancel.", value: note, onChanged: setNote}}
+        next={`Confirm on WhatsApp first · ${next.toLowerCase()}`} /> :
+        <CatchDock recipe="pane" primary={holdIt} next="Only an admin or the owner can confirm or cancel a walkthrough" />;
     } else if (item.type === "enquiry") {
       const chosen = controller.hostMatches.find((match) => match.organizerId === hostId) ?? null;
       picker = <CatchSection title="Which host is it?" dividers="none">
@@ -670,13 +685,15 @@ export type InboxScreenModel = Omit<InboxController, "detail" | "page" | "refres
  * selected item open beside it (the queue pattern). On a narrow screen the
  * item replaces the list and Back returns to it.
  */
-export function InboxScreen({model, selectedItemId, onSelect, uid, canFillIn}: {
+export function InboxScreen({model, selectedItemId, onSelect, uid, canFillIn, canSettleWalkthroughs}: {
   model: InboxScreenModel;
   selectedItemId: string | null;
   onSelect: (itemId: string | null) => void;
   uid: string | null;
   /** Filling in starts a new nomination, which the owner and Sales can do and ops cannot. */
   canFillIn: boolean;
+  /** Confirming or cancelling a walkthrough, which support cannot do. */
+  canSettleWalkthroughs: boolean;
 }) {
   const detail = model.detail;
   return (
@@ -686,7 +703,8 @@ export function InboxScreen({model, selectedItemId, onSelect, uid, canFillIn}: {
       main={<InboxQueue controller={model} selectedItemId={selectedItemId} onSelect={onSelect} />}
       detail={selectedItemId === null ? <CatchEmptyState title="Pick an item" message="What it is, how it got here and the decision open here." /> :
         detail && detail.item.itemId === selectedItemId ?
-        <InboxInspector controller={model} detail={detail} uid={uid} onClose={() => onSelect(null)} canFillIn={canFillIn} /> :
+        <InboxInspector controller={model} detail={detail} uid={uid} onClose={() => onSelect(null)} canFillIn={canFillIn}
+          canSettleWalkthroughs={canSettleWalkthroughs} /> :
         model.detailError ?
           <CatchEmptyState title="This item could not be opened" message="It may have been decided already. Pick another." /> :
           null}

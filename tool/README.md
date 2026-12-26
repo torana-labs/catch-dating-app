@@ -1231,15 +1231,26 @@ and refuses stale/unavailable remote evidence. Its local claims are disposable; 
 branches and commits remain authoritative.
 
 Bootstrap requires an explicit target and fails before installing if omitted.
-A newly created worktree contains tracked files only. Install the selected
-locked dependency family before its checks; omit bootstrap for dependency-free
-checks:
+A newly created worktree contains tracked files only. `check_setup.mjs` says
+what is missing (pinned tools, packages that match the lock files, generated
+files), and with `--fix` it bootstraps only those families. Omit both for
+dependency-free checks:
 
 ```sh
+node tool/env/check_setup.mjs --fix --only root,functions   # or flutter, or no --only for all
 bash tool/git/bootstrap_worktree.sh --target root
 bash tool/git/bootstrap_worktree.sh --target functions
 bash tool/git/bootstrap_worktree.sh --target flutter
 # Explicit --target all only when all three families are required.
+```
+
+Project commands (`tool/run.mjs`, the commit hook, bootstrap and the local PR
+gates) find the Flutter and Java that `tool/ci/toolchain.env` pins, even when
+another version is the machine's default. For your own shell or one command:
+
+```sh
+eval "$(node tool/env/pinned_toolchain.mjs --shell)"
+node tool/env/pinned_toolchain.mjs flutter test
 ```
 
 Bootstrap installs with whatever `node` is on PATH. Cloud agent images can ship
@@ -1257,7 +1268,9 @@ formats staged Dart, and runs only the triggered committed-output freshness
 checks. It never runs the analyzer or a broad test lane, and it refuses to
 re-stage partially staged Dart files.
 
-The same setting installs `post-merge`, `post-checkout` and `post-rewrite`.
+The same setting installs `commit-msg`, which refuses a message with a bare
+`@name`; check a pull request's text the same way with
+`node tool/ci/pr_text_guard.mjs --text body.md`. It also installs `post-merge`, `post-checkout` and `post-rewrite`.
 They rewrite the untracked catch_ui export list
 (`node tool/design/generate_catch_ui_barrel.mjs`) after every pull, checkout
 and rebase, and never fail the git command. A clone without the hooks runs that

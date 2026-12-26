@@ -2,7 +2,7 @@ import {brand} from "@catch/brand";
 import {act, cleanup, fireEvent, render, screen, waitFor} from
   "@testing-library/react";
 import {afterEach, expect, it, vi} from "vitest";
-import type {ApprovedClause, DraftSourceRequest} from
+import type {ApprovedClause, DraftFacts, DraftSourceRequest} from
   "../model/salesIntelligenceTypes";
 import type {SalesContact, SalesOpportunity} from "../model/salesTypes";
 import {salesOutreachCompositionReview} from
@@ -43,6 +43,7 @@ function baseProps() {
       clause("reference-one", "reference"), clause("cta-one", "cta")],
     nextContactCursor: null, hasPreviousContacts: false,
     onNextContacts: vi.fn(), onPreviousContacts: vi.fn(),
+    onCheckFacts: vi.fn<(request: DraftSourceRequest) => Promise<DraftFacts>>(),
     onGenerate: vi.fn(async (_request: DraftSourceRequest) =>
       ({status: "completed"}))};
 }
@@ -165,4 +166,56 @@ it("reports an unconfirmed result through the existing unchanged-request recover
   fireEvent.click(screen.getByRole("button", {name: "Review plan and prepare private draft"}));
   expect((await screen.findByRole("alert")).textContent).toContain(
     "Retry the unchanged request above");
+});
+
+function factsFor(role: string): DraftFacts {
+  const row = (id: string, text: string) => ({id, text, revision: 1, organizerId: "org-one", approved: true as const,
+    validUntil: "2026-12-01T00:00:00.000Z"});
+  return {sourceHash: "a".repeat(64), sendAuthority: false, bundle: {schemaVersion: 1,
+    organizer: {organizerId: "org-one", name: "Quayside Supper Club", revision: 1, identityStatus: "verified"},
+    contact: {contactId: "contact-one", revision: 1, role, eligibility: "eligible", suppressionStatus: "clear", claimStatus: "not_required"},
+    opportunity: {opportunityId: "opportunity-one", revision: 1, stage: "ready_to_contact", motion: "first_pilot"},
+    language: "en", channel: "email", purpose: "first_message", evaluatedAt,
+    policy: {promptVersion: "p1", playbookVersion: "b1", modelId: "none"},
+    observations: [row("observation-one", "Runs two suppers a month")], capabilities: [row("capability-one", "Takes bookings")],
+    references: [], ctas: [{id: "cta-one", text: "Would a call help?", revision: 1}],
+    priorInteraction: null, evidenceConflictStatus: "clear"}};
+}
+
+it("shows the facts the server would write from, and prepares nothing", async () => {
+  const props = baseProps();
+  props.onCheckFacts.mockResolvedValue(factsFor("Founder and host"));
+  render(salesOutreachCompositionReview(props));
+  chooseRequired();
+  fireEvent.click(screen.getByRole("button", {name: "Check the facts first"}));
+  expect(await screen.findByText("Founder and host")).toBeTruthy();
+  expect(screen.getByText("Runs two suppers a month")).toBeTruthy();
+  expect(screen.getByText(/Host observation · good until 1 Dec/u)).toBeTruthy();
+  expect(screen.getByText("Would a call help?")).toBeTruthy();
+  expect(props.onCheckFacts.mock.calls[0]![0]).toMatchObject({contactId: "contact-one", observationIds: ["observation-one"], channel: "email"});
+  expect(props.onGenerate).not.toHaveBeenCalled();
+});
+
+it("says why the server refuses, and clears it when a choice changes", async () => {
+  const props = baseProps();
+  props.onCheckFacts.mockRejectedValue(new Error("Current Sales identity or contact review blocks drafting."));
+  render(salesOutreachCompositionReview(props));
+  expect(screen.getByRole("button", {name: "Check the facts first"})).toHaveProperty("disabled", true);
+  chooseRequired();
+  fireEvent.click(screen.getByRole("button", {name: "Check the facts first"}));
+  expect(await screen.findByText(/This can't be drafted yet: Current Sales identity/u)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Reviewed contact"), {target: {value: "contact-two"}});
+  expect(screen.queryByText(/This can't be drafted yet/u)).toBeNull();
+});
+
+it("drops an answer that arrives after the choices changed", async () => {
+  const props = baseProps();
+  let answer: (facts: DraftFacts) => void = () => undefined;
+  props.onCheckFacts.mockReturnValue(new Promise<DraftFacts>((resolve) => {answer = resolve;}));
+  render(salesOutreachCompositionReview(props));
+  chooseRequired();
+  fireEvent.click(screen.getByRole("button", {name: "Check the facts first"}));
+  fireEvent.change(screen.getByLabelText("Reviewed contact"), {target: {value: "contact-two"}});
+  await act(async () => answer(factsFor("Founder and host")));
+  expect(screen.queryByText("Founder and host")).toBeNull();
 });

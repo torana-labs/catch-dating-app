@@ -21,7 +21,7 @@ function fixture() {
   drafts: vi.fn(async () => ({rows: []})), draft: vi.fn(),
   job: vi.fn(), assess: vi.fn(), savePolicy: vi.fn(), saveClause: vi.fn(),
   reviewClause: vi.fn(),
-  generate: vi.fn(), copy: vi.fn()} as IntelligenceApi;
+  draftFacts: vi.fn(), generate: vi.fn(), copy: vi.fn()} as IntelligenceApi;
   const client = new QueryClient({defaultOptions: {queries: {retry: false}}});
   const wrapper = ({children}: {children: ReactNode}) =>
     <QueryClientProvider client={client}>{children}</QueryClientProvider>;

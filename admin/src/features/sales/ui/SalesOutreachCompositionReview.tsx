@@ -2,8 +2,9 @@ import {brand} from "@catch/brand";
 import {CatchButton, CatchField, CatchStack, CatchMetaRow, CatchText} from "@catch/web-ui";
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import type {ReactNode} from "react";
+import {shortDateLabel} from "../../../shared/domain/recordDates";
 import {selectChoices} from "../model/salesLabels";
-import type {ApprovedClause, DraftSourceRequest} from
+import type {ApprovedClause, DraftFacts, DraftSourceRequest} from
   "../model/salesIntelligenceTypes";
 import type {SalesContact, SalesOpportunity} from "../model/salesTypes";
 
@@ -22,6 +23,8 @@ export interface SalesOutreachCompositionReviewProps {
   hasPreviousContacts: boolean;
   onNextContacts: (cursor: string) => void;
   onPreviousContacts: () => void;
+  /** Reads what the server would write from. Nothing is saved. */
+  onCheckFacts: (request: DraftSourceRequest) => Promise<DraftFacts>;
   onGenerate: (request: DraftSourceRequest) => Promise<SubmitResult>;
 }
 
@@ -49,7 +52,7 @@ export function salesOutreachCompositionReview(
 function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
   eligible, blocked, contacts: sourceContacts, opportunities: sourceOpportunities,
   clauses, nextContactCursor, hasPreviousContacts, onNextContacts,
-  onPreviousContacts, onGenerate}: SalesOutreachCompositionReviewProps) {
+  onPreviousContacts, onCheckFacts, onGenerate}: SalesOutreachCompositionReviewProps) {
   const [contactId, setContactId] = useState("");
   const [opportunityId, setOpportunityId] = useState("");
   const [observationId, setObservationId] = useState("");
@@ -61,6 +64,10 @@ function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
   const [submittedKey, setSubmittedKey] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [facts, setFacts] = useState<DraftFacts["bundle"] | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [refusal, setRefusal] = useState("");
+  const factsRead = useRef(0);
   const mounted = useRef(false);
   const submission = useRef(false);
   const epoch = useRef(0);
@@ -115,7 +122,29 @@ function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
   useEffect(() => {
     setNotice("");
     setError("");
+    // Facts belong to the choices they were read for, so a late answer for other choices is dropped.
+    factsRead.current += 1;
+    setFacts(null);
+    setRefusal("");
+    setChecking(false);
   }, [compositionKey]);
+
+  const checkFacts = async (chosen: DraftSourceRequest) => {
+    const read = ++factsRead.current;
+    setChecking(true);
+    setFacts(null);
+    setRefusal("");
+    try {
+      const {bundle} = await onCheckFacts(chosen);
+      if (mounted.current && read === factsRead.current) setFacts(bundle);
+    } catch (failure) {
+      if (mounted.current && read === factsRead.current) {
+        setRefusal(failure instanceof Error && failure.message ? failure.message : "The facts could not be read. Try again.");
+      }
+    } finally {
+      if (mounted.current && read === factsRead.current) setChecking(false);
+    }
+  };
 
   const submit = async () => {
     if (!canSubmit || !request || submission.current) return;
@@ -187,6 +216,20 @@ function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
           "Complete every required selection", wide: true},
         {label: "Output", value: "Deterministic private draft · separate exact review · manual copy only", wide: true},
       ]} />
+      {facts ? <CatchStack gap={8}>
+        <CatchText as="h3" variant="title-row">What the draft will be written from</CatchText>
+        <CatchMetaRow columns={2} entries={[
+          {label: "Host", value: facts.organizer.name},
+          {label: "Contact's role", value: facts.contact.role},
+          ...([["Host observation", facts.observations], [`${brand.name} capability`, facts.capabilities],
+            ["Private reference", facts.references], ["Question or next step", facts.ctas]] as const)
+            .flatMap(([title, rows]) => rows.map((row) => ({label: "validUntil" in row ?
+              `${title} · good until ${shortDateLabel(row.validUntil)}` : title, value: row.text, wide: true}))),
+        ]} />
+      </CatchStack> : null}
+      {refusal ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{`This can't be drafted yet: ${refusal}`}</CatchText> : null}
+      <CatchButton variant="secondary" size="sm" label="Check the facts first" status={checking ? "loading" : "idle"}
+        onPressed={request && !interactionBlocked ? () => void checkFacts(request) : null} />
       <CatchButton size="sm" label={submitting ? "Submitting composition plan" : "Review plan and prepare private draft"} onPressed={canSubmit ? () => void submit() : null} />
     </CatchStack>
     {notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{notice}</CatchText> : null}

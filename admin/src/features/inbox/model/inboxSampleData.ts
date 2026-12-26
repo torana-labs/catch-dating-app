@@ -40,6 +40,11 @@ export const sampleInboxItems: InboxItem[] = [
     nominatorUid: "sample-riya", state: {code: "needs_person", label: "Needs a person", tone: "danger"}}, 4),
 ];
 
+/** The walkthrough sample mode's Walkthroughs page also shows, so confirming it in either place can be tried. */
+export const sampleWalkthroughItem: InboxItem = sampleItem({itemId: `walkthrough-wt-${"a".repeat(40)}`, type: "enquiry", sourceKind: "walkthroughBooking", sourceId: `wt-${"a".repeat(40)}`,
+    sourcePath: `walkthroughBookings/wt-${"a".repeat(40)}`, title: "Kavya Rao", subtitle: "Walkthrough Sun 1 Nov, 11:00 IST",
+    cameFrom: "Host website", state: {code: "confirm_on_whatsapp", label: "Confirm on WhatsApp", tone: "warning"}}, 24);
+
 export const sampleInboxJourneys: Record<string, JourneyStep[]> = {
   "supply-moonmoth": [
     {stepId: "submitted", occurredAt: hoursAgo(74), title: "Sales associate sent a link on WhatsApp", detail: "https://luma.com/moonmoth", actorUid: "sample-riya", tone: "ink"},
@@ -56,6 +61,9 @@ export const sampleInboxJourneys: Record<string, JourneyStep[]> = {
   ],
   "enquiry-lead-loft": [
     {stepId: "received", occurredAt: hoursAgo(1), title: "List a space from the website", detail: "/venues/", actorUid: null, tone: "ink"},
+  ],
+  [sampleWalkthroughItem.itemId]: [
+    {stepId: "booked", occurredAt: hoursAgo(24), title: "Booked a walkthrough for Sun 1 Nov, 11:00 IST", detail: "Reply on WhatsApp to +919800000001", actorUid: null, tone: "ink"},
   ],
   "supply-saffron-table": [
     {stepId: "submitted", occurredAt: hoursAgo(4), title: "Sales associate sent a link on WhatsApp", detail: "https://instagram.com/saffrontable", actorUid: "sample-riya", tone: "ink"},
