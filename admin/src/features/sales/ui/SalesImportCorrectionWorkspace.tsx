@@ -10,9 +10,9 @@ import {
   CatchSheet,
   CatchText,
 } from "@catch/web-ui";
-import type {SalesImportCompensationInput} from "../api/salesTypes";
-import {salesErrorMessage, selectChoices} from "../controllers/salesLabels";
-import {salesCorrectionBlocker, type SalesImportGroup} from "../controllers/salesImports";
+import type {SalesImportCompensationInput} from "../model/salesTypes";
+import {salesErrorMessage, selectChoices} from "../model/salesLabels";
+import {salesCorrectionBlocker, type SalesImportGroup} from "../model/salesImports";
 import {useSalesImportCorrectionController} from "../controllers/useSalesImportCorrectionController";
 
 const reasonLimit = 2000;

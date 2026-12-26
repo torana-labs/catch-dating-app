@@ -2,10 +2,10 @@ import {brand} from "@catch/brand";
 import {CatchButton, CatchField, CatchStack, CatchMetaRow, CatchText} from "@catch/web-ui";
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import type {ReactNode} from "react";
-import {selectChoices} from "../controllers/salesLabels";
+import {selectChoices} from "../model/salesLabels";
 import type {ApprovedClause, DraftSourceRequest} from
-  "../api/salesIntelligenceTypes";
-import type {SalesContact, SalesOpportunity} from "../api/salesTypes";
+  "../model/salesIntelligenceTypes";
+import type {SalesContact, SalesOpportunity} from "../model/salesTypes";
 
 type SubmitResult = unknown | null;
 

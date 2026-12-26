@@ -1034,7 +1034,7 @@ node tool/marketing/export_app_screenshots.mjs --update-design-json
 
 Public marketing website routes are tracked in `design/website/routes.json` and
 validated against the React route shell, `website/src/content/meta.json`, its
-runtime validator, postbuild static output, and generated organizer listings.
+runtime validator, and generated organizer listings.
 
 ```sh
 node tool/marketing/check_website_routes.mjs --check

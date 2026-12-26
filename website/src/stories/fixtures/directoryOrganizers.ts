@@ -1,4 +1,4 @@
-import type {DirectoryOrganizer, HostListing} from "../../features/organizers/types";
+import type {DirectoryOrganizer, HostListing} from "../../features/organizers/model/types";
 
 /** A demo listing as the claim search lists it. The real entry is built by functions/src/cityPlans. */
 export function directoryOrganizerOf(

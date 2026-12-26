@@ -5,7 +5,7 @@ import {
 import {useState} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
 import type {SalesProposal} from "../api/salesProposalsRepository";
-import {evidenceClaimLabels} from "../controllers/salesLabels";
+import {evidenceClaimLabels} from "../model/salesLabels";
 import type {SalesProposalsController} from "../controllers/useSalesProposalsController";
 import {salesMessageText, salesRecipientLabel, salesRecipientText} from "./salesMessageText";
 

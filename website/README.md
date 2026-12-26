@@ -5,13 +5,12 @@ status: active
 # Catch Marketing Website
 
 React marketing surface for `catchdates.com`. Production serves the Next.js
-render on Cloud Run; the Vite/Firebase Hosting artifact remains the rollback build.
+render on Cloud Run.
 
-## Next.js candidate
+## Build and run
 
-`npm run build --workspace catch-marketing` runs existing checks, produces the
-Vite deployment artifact, then builds the Next standalone candidate. To build
-only the candidate, use `npm run build:next --workspace catch-marketing`.
+`npm run build --workspace catch-marketing` runs the checks, then builds the
+private page shell and the Next app. To skip the checks, use `npm run build:next --workspace catch-marketing`.
 `npm run start:next --workspace catch-marketing` copies public/static assets into
 the standalone tree (including the private shell from `.next-legacy`) and starts it on `127.0.0.1:3107` (override `PORT` as needed).
 Set the explicit public build variables and runtime project in `env.example`.
@@ -21,7 +20,7 @@ stage change cannot promote an unconfigured preview; it returns uncached 503.
 Runtime credentials are ADC with read-only Firestore authority; they are never
 browser variables. Public organiser, event and discovery pages are CDN-cached for
 60 seconds; see `docs/marketing_website_architecture.md`. Generated private-shell
-assets never enter the checked-in public source directory or the Vite artifact.
+assets never enter the checked-in public source directory.
 Packaging replaces old runtime chunks rather than accumulating earlier builds.
 
 For isolated runtime acceptance, start the Firestore emulator on loopback port
@@ -81,23 +80,18 @@ in `docs/web_surface_architecture.md` before implementing the production switch.
 
 ## CI/CD
 
-`.github/workflows/marketing-website.yml` validates marketing-site changes on
-pull requests and deploys the production Firebase Hosting `marketing` target
-after matching changes land on `main`.
+CI validates the website on pull requests and in the merge queue: generated
+design-token CSS, app-derived media, screenshot design context, the route
+contract, unit and accessibility tests, Storybook pictures and the build.
+`Website Release` then previews and promotes a commit of main that CI validated
+(`docs/release_operations.md`). `.github/workflows/marketing-website.yml` runs
+the same validation on request and captures the Ubuntu reference pictures.
 
-The validation job checks generated design-token CSS, app-derived marketing
-media, screenshot design-context drift, route-contract drift, unit/a11y tests,
-registry-backed Storybook visual baselines, and the Vite production build.
-
-The marketing target serves generated static routes and keeps only explicit
-dynamic-family rewrites (`/host/**`, `/join/**`, `/rehearse/**`, `/invite/**`, `/f/**`, and
-`/claim/**`) plus API rewrites. It deliberately has no catch-all rewrite,
-allowing the generated `dist/404.html` to retain Firebase's HTTP 404 status.
-The route checker requires every `spa-rewrite` contract to have both a
-generated entrypoint and its exact Hosting rewrite. The deploy workflow probes
-the public Forms family and a unique unknown production URL after deployment.
-The local Hosting emulator uses port 5050 because macOS commonly reserves port
-5000.
+`next-hosting.preview.json` holds the site's Hosting rules: redirects, the API
+and connector routes, and everything else to the Next app, which answers 404 for
+an address no page owns. `src/server/routeContract.test.ts` asks the site's own
+code about every page in `design/website/routes.json`. The local Hosting emulator
+uses port 5050 because macOS commonly reserves port 5000.
 The retired `/host/preview{,/**}` family is a contract-backed permanent Hosting
 redirect to `/host/`; there is no client route or duplicate page owner.
 
@@ -113,15 +107,11 @@ Production organizer projection deliberately excludes `catchDemo` records.
 Storybook/sales fixture and is checked independently. Home discovery further
 filters production data to future Catch-bookable events in configured live
 market cities; external events remain visible only on organizer listings.
-The production read-only snapshot job regenerates
-`src/generated/hostListings.json` from canonical `organizers/{id}` documents in
-Firestore and passes only the two validated listing JSON files to the
-uncredentialed exact build. The checked-in file is a build projection for
-deterministic pull-request validation, not an operational editing surface. The
-generator has no legacy scraped-seed input; database materialization is the
-only production content path.
+The checked-in files are build projections for deterministic validation and
+Storybook, not an editing surface: the live site reads published organizer and
+event pages from Firestore.
 
-Firebase Hosting deploys run
+The release runs
 `node tool/env/check_web_hosting_env.mjs marketing` before building. Production
 deploys should also validate
 `--expected-project-id catch-dating-app-64e51` in CI or an equivalent manual
@@ -132,33 +122,15 @@ without a link shows a "Coming soon" chip that still records the press. Adding
 a link is a reviewed brand edit and a website release (see
 `packages/brand/README.md`).
 
-The production snapshot job reads the canonical organizer collection directly.
-Content publication does not itself enable claim or public-review mutations;
-those capabilities remain fail-closed until a separate Firestore-owned
-capability decision is implemented. Fixture-generated sync previews cannot
-enable production capabilities.
-
-The snapshot job uses a dedicated Firestore-read-only identity in the
-`prod-hosting` GitHub Environment:
-
-- `GCP_WEB_HOSTING_READONLY_WORKLOAD_IDENTITY_PROVIDER`
-- `GCP_WEB_HOSTING_READONLY_SERVICE_ACCOUNT_EMAIL`
-
-The separate exact promoter uses the production Firebase deploy identity:
-
-- `GCP_WORKLOAD_IDENTITY_PROVIDER`
-- `GCP_SERVICE_ACCOUNT_EMAIL`
-
-The package is hard-bound to Firebase project `catch-dating-app-64e51` and site
-`catch-dating-app-64e51`; promotion deploys only `hosting:marketing`. If a
-marketing change also modifies the
-waitlist Cloud Function, deploy Functions separately through the existing
-Firebase deploy workflow.
+The release is hard-bound to Firebase project `catch-dating-app-64e51` and the
+site of the same name. If a website change also modifies the waitlist Cloud
+Function, deploy Functions separately through the existing backend deploy
+workflow.
 
 ## Route Contracts
 
 Route-first website review is owned by `design/website/routes.json`. Update that
-contract before changing public routes, page metadata, static postbuild output,
+contract before changing public routes, page metadata,
 organizer listing route families, sitemap inclusion, robots tags, or planned
 review states.
 
@@ -178,8 +150,8 @@ projection from the completed migration; new edits belong in page-owned files
 such as `hostLanding.ts`, `site.ts`, and `marketing.ts`, not new generated keys.
 `src/content/meta.json` is validated against
 `src/content/meta.schema.json` through the shared browser-safe
-`src/content/metaContract.ts`; both the client metadata adapter and static
-postbuild execute that validator, and tests assert parity with the JSON Schema
+`src/content/metaContract.ts`; the page metadata adapter and the Node
+checks execute that validator, and tests assert parity with the JSON Schema
 over valid and invalid fixtures. `src/content/markets/in.ts` owns India-specific
 copy templates and comparison columns; its cities and country facts come from
 `contracts/catalogs/markets.json` through the generated
@@ -260,15 +232,15 @@ Storybook writes its static build to `storybook-static/`, which is ignored.
 
 ## Analytics Setup
 
-The site has a first-party analytics layer in `src/analytics.ts` and records
+The site has a first-party analytics layer in `src/shared/analytics/analytics.ts` and records
 host-visible organizer metrics through `recordOrganizerAnalyticsEvent` in
-`src/firebase.ts`.
+`src/shared/firebase/firebase.ts`.
 
 - No tag manager loads, and the build takes no container id. The diagnostic
   events in this list stay on the local `dataLayer` bus; no tag reads it.
 - The first-party Google tag (GA4 and Google Ads) and Meta Pixel load only
   after the visitor picks "Allow analytics and marketing", only on public pages
-  of the production site, through `src/analytics/adTags.ts`. It sends
+  of the production site, through `src/shared/analytics/adTags.ts`. It sends
   `page_view`, `view_item` on public event pages, `begin_checkout` and
   `purchase` for live paid checkouts, and the host website-lead conversion
   (Meta `Lead`) for accepted host lead forms, each with an `event_id`.

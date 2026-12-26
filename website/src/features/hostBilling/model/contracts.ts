@@ -1,0 +1,14 @@
+/**
+ * The host billing callables' generated contract types (a bill row is the
+ * listOrganizerBills shape its hostOrganizerBillViews row carries), the one place this
+ * feature reaches into functions/src/shared/generated (the website import
+ * boundary scanner allowlists this file only).
+ */
+export type {GetOrganizerBillingStatusCallableResponse} from
+  "../../../../../functions/src/shared/generated/getOrganizerBillingStatusCallableResponse";
+export type {ListOrganizerBillsCallableResponse} from
+  "../../../../../functions/src/shared/generated/listOrganizerBillsCallableResponse";
+export type {ManageOrganizerBillingPlanCallablePayload} from
+  "../../../../../functions/src/shared/generated/manageOrganizerBillingPlanCallablePayload";
+export type {ManageOrganizerBillingPlanCallableResponse} from
+  "../../../../../functions/src/shared/generated/manageOrganizerBillingPlanCallableResponse";

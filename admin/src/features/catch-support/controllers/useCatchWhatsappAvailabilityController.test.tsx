@@ -4,7 +4,7 @@ import type {ReactNode} from "react";
 import {beforeEach, expect, it, vi} from "vitest";
 import {useCatchWhatsappAvailabilityController} from "./useCatchWhatsappAvailabilityController";
 const f = vi.hoisted(() => ({refresh: vi.fn(), available: false}));
-vi.mock("../api/catchWhatsappAvailability", () => ({
+vi.mock("../model/catchWhatsappAvailability", () => ({
   refreshCatchWhatsappAvailability: f.refresh,
   catchWhatsappSupportAvailable: () => f.available,
 }));

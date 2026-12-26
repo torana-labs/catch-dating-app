@@ -66,7 +66,7 @@
         "web.claim"
       ],
       "evidence": {
-        "path": "website/src/features/organizers/organizerPolicy.ts",
+        "path": "website/src/features/organizers/model/organizerPolicy.ts",
         "contains": [
           "export function organizerPolicyForListing",
           "const canRequestClaim = isPubliclyReadable",
@@ -82,7 +82,7 @@
         "web.organizerListing"
       ],
       "evidence": {
-        "path": "website/src/features/organizers/organizerPageView.ts",
+        "path": "website/src/features/organizers/model/organizerPageView.ts",
         "contains": [
           "export function organizerPageView",
           "writable: readable && record.capabilities.supply.reviewPolicy === \"after_event_end\" && record.pastMoments.length > 0"
@@ -5137,7 +5137,7 @@
       ],
       "evidence": [
         {
-          "path": "website/src/features/home/homeDiscovery.test.ts",
+          "path": "website/src/features/home/model/homeDiscovery.test.ts",
           "contains": [
             "uses the owner's defaults for a city document built before the rules",
             "shows organisers not on Catch only where the rules allow, surface by surface"
@@ -5301,7 +5301,7 @@
       ],
       "evidence": [
         {
-          "path": "website/src/features/home/ExplorePage.test.tsx",
+          "path": "website/src/features/home/ui/ExplorePage.test.tsx",
           "contains": [
             "keeps search, format and date in the URL, and clears them together",
             "searches organisers in the organisers view, which the directory redirects to"
@@ -6006,7 +6006,7 @@
       ],
       "evidence": [
         {
-          "path": "website/src/features/organizers/useOrganizerPageController.test.tsx",
+          "path": "website/src/features/organizers/controllers/useOrganizerPageController.test.tsx",
           "contains": [
             "follows a signed-in visitor through their account, and records the save",
             "follows a signed-out visitor by phone, with WhatsApp only when ticked",
@@ -6017,7 +6017,7 @@
           ]
         },
         {
-          "path": "website/src/features/organizers/organizerPageView.test.ts",
+          "path": "website/src/features/organizers/model/organizerPageView.test.ts",
           "contains": [
             "counts down to the next event and describes it wherever it is sold",
             "marks reviews verified or unverified, with the organizer's reply"
@@ -6243,7 +6243,7 @@
       ],
       "evidence": [
         {
-          "path": "website/src/features/events/eventDetailModel.test.ts",
+          "path": "website/src/features/events/model/eventDetailModel.test.ts",
           "contains": [
             "resolves public Catch and external events to canonical read-only routes",
             "shows only reviews explicitly scoped to the event id",
@@ -6251,7 +6251,7 @@
           ]
         },
         {
-          "path": "website/src/features/events/sections/EventPageSections.test.tsx",
+          "path": "website/src/features/events/ui/sections/EventPageSections.test.tsx",
           "contains": [
             "sends an imported event to its source as a booking click",
             "hands a Catch event to the guest entry",
@@ -6601,7 +6601,7 @@
       ],
       "evidence": [
         {
-          "path": "website/src/features/claims/sections/InstantClaimSection.test.tsx",
+          "path": "website/src/features/claims/ui/sections/InstantClaimSection.test.tsx",
           "contains": [
             "asks for a phone account, without a birth date, before it offers any check",
             "asks only for proof links in a review, taking name and phone from the account",
@@ -6609,7 +6609,7 @@
           ]
         },
         {
-          "path": "website/src/features/claims/useClaimRequestMutation.test.tsx",
+          "path": "website/src/features/claims/controllers/useClaimRequestMutation.test.tsx",
           "contains": [
             "submits the typed claim packet and refreshes both claim query families"
           ]
@@ -6755,7 +6755,7 @@
       "id": "web.publicSurfaceBehavior",
       "platform": "web",
       "status": "existing",
-      "path": "website/src/features/organizers/publicSurfaceBehavior.test.ts",
+      "path": "website/src/features/organizers/ui/publicSurfaceBehavior.test.ts",
       "contains": [
         "public surface behavior contract"
       ],

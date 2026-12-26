@@ -331,8 +331,7 @@ reused run ID in its summary. The proof is the queue run's `Required CI` job
 exactly that commit, with exactly one `Required CI` job, succeeded, in the
 run's current attempt. The run's own conclusion is not required, because the
 queue merges on `Required CI` while reporting lanes may still be running.
-Marketing Website reads the queue run's Marketing and capture evidence,
-validating its own source when the queue run selected neither. App builds then
+Website Release reads the queue run's Marketing and capture evidence. App builds then
 run in nightly validation, and signed store builds come from
 [Mobile releases](#mobile-releases). Without that proof for the same commit, `main`
 runs every selected lane.
@@ -810,7 +809,7 @@ Preserve these contracts when narrowing work:
 | App journeys and rendering; app platform | App source changes select visual/integration obligations | Independent Ubuntu headless journeys; macOS goldens, repeated Widgetbook rendering and native smoke remain separate required jobs | Fix the earliest behavior/render assertion; native dependency retry never retries a product assertion |
 | Generated schema freshness; backend platform | Generated schema bindings and backend package inputs select Contracts, including output-only edits | Contracts installs Functions generator dependencies and executes checked-source freshness commands | Run the named generator, inspect the diff and rerun freshness; a plan's codegen ID alone proves nothing |
 | Component/route/design source integrity; design system | Existing semantic checks and seeded dedupe probes remain blocking | Design parity retains component, route, screen, feature and preview contracts; focused similarity tests exercise reporting code | Repair the named source invariant; metadata checks do not establish live Figma or pixel parity |
-| Capture provenance and website image copies; marketing website | Website, shared React, capture-tool and capture-image inputs select capture freshness and full React validation. App inputs select neither: Marketing Website produces captures for that commit before it publishes | Pinned macOS canonical producer renders or validates exact-source captures; Linux consumers verify immutable artifact identity and import before builds; selected lane must succeed in finalization and Required CI. The merge queue skips the macOS render; there the marketing lane builds with the tracked images only when the run's own jobs prove the render was deferred, and the main push and nightly render | Repair the source or producer failure; never replace missing artifact proof with stale tracked images or restamped PNGs outside that proven queue deferral |
+| Capture provenance and website image copies; marketing website | Website, shared React, capture-tool and capture-image inputs select capture freshness and full React validation. App inputs select neither: the next website release's CI run of main renders them | Pinned macOS canonical producer renders or validates exact-source captures; Linux consumers verify immutable artifact identity and import before builds; selected lane must succeed in finalization and Required CI. The merge queue skips the macOS render; there the marketing lane builds with the tracked images only when the run's own jobs prove the render was deferred, and the main push and nightly render | Repair the source or producer failure; never replace missing artifact proof with stale tracked images or restamped PNGs outside that proven queue deferral |
 
 Whole-product widget similarity is advisory and has no product acceptance
 threshold. Request it explicitly with `check_design_parity.mjs --check --reports`
@@ -883,27 +882,14 @@ default to executing their own browser checks. No result crosses source commits
 or CI attempts, and altered commands lose the omission until their equivalence
 is verified again.
 
-On a Marketing main push, `ci.yml` owns React validation and its canonical
-native capture producer. `marketing-website.yml` waits up to 90 minutes for the
-exact source/workflow/run/attempt. It verifies executed-job timestamps against
-the attempt start and selects only the exact attempt's capture artifact by name,
-ID and digest. Rehydrated old job results cannot authorize a new attempt. The
-consumer independently verifies the artifact and its bytes again before import.
-Missing, failed, cancelled or ambiguous evidence blocks packaging.
-
-An explicitly skipped Marketing lane requires standalone React validation. If
-that same CI attempt produced captures for a native-only change, its exact bundle
-is reused; otherwise standalone validation requests the existing producer once.
-Manual validation uses the same path. Native source, fixture, package/font and
-capture helper changes trigger Marketing Website so refreshed media can reach
-its existing main release path. No source or attempt crosses this boundary.
-
-Production packaging still materializes read-only live organizer listings,
-validates production environment inputs and builds exact production bytes. It
-compares the built image and manifest bytes with the verified capture bundle
-before the existing Hosting package inventory and promotion checks. Recovery
-promotes an existing package without regeneration. A PR bundle never supplies
-production bytes. The contracts remain `ci:main-marketing-validation` and
+The website release takes its evidence from `ci.yml` alone: React validation and
+the canonical capture producer. `tool/ci/wait_main_marketing_validation.mjs`
+requires the exact source, workflow, run and attempt. It verifies executed-job
+timestamps against the attempt start and selects only that attempt's capture
+artifact by name, ID and digest. Rehydrated old job results cannot authorize a
+new attempt. The preview verifies the artifact and its bytes again before import.
+Missing, failed, cancelled or ambiguous evidence blocks the release, and a pull
+request's bundle never supplies production bytes. The contracts remain `ci:main-marketing-validation` and
 `ci:web-hosting-delivery-workflow`.
 
 
@@ -978,9 +964,9 @@ The current workflows are:
 | `.github/workflows/data-validation.yml` | Read-only Firestore data validation, nightly and manual. |
 | `.github/workflows/app-check-watch.yml` | Daily, report-only prod watch of iOS App Check: DeviceCheck or failed App Attest exchanges, or an iOS app's ALLOW verifications dropping to none, keep one issue open. See "iOS App Check provider check". |
 | `.github/workflows/booking-check.yml` | Daily, report-only prod check that phone codes and walkthrough bookings still add up; keeps one count-free issue open while a rule fires. See "Walkthrough booking check". |
-| `.github/workflows/_web-hosting-build.yml` | Builds one production Admin or Marketing Vite bundle or standalone Host Flutter web bundle, packages one lifecycle-hook-free Hosting target, and publishes workflow/run/source-bound bytes with an exact file inventory. |
+| `.github/workflows/_web-hosting-build.yml` | Builds one production Admin Vite bundle or standalone Host Flutter web bundle, packages one lifecycle-hook-free Hosting target, and publishes workflow/run/source-bound bytes with an exact file inventory. |
 | `.github/workflows/_web-hosting-promote.yml` | Downloads one Hosting artifact by immutable id, installs the pinned Firebase CLI before credentials, verifies the GitHub digest and every packaged byte, then promotes without installing source dependencies, rebuilding frontend bytes, or rematerializing organizer data. |
-| `.github/workflows/marketing-website.yml` | Validates marketing source and Storybook accessibility, calls the exact build/promote adapters on matching `main` pushes, then requires production 404 and launch-route postconditions. |
+| `.github/workflows/marketing-website.yml` | Validates the website on request and captures its Ubuntu reference pictures. Releases nothing. |
 | `.github/workflows/admin-website.yml` | Reuses the merge queue's Admin validation of the exact commit, or validates Admin source itself when the queue did not run it, then calls the exact build/promote adapters, which check live callable dependencies, for the production `admin` target. |
 | `.github/workflows/host-website.yml` | Validates the Host target, then reuses the merge queue's Flutter validation of the exact commit, or runs standalone roster tests and Host-owned Flutter analysis itself when the queue did not run it, then builds and promotes the independent production `host` target. |
 | `.github/workflows/release-readiness.yml` | Manual prod release gate. Fails first while an open issue carries `release-block:mobile` (see Main CI alert). |
@@ -1114,7 +1100,7 @@ before each website release is the first line for that.
 
 A failed sign-in step on the website also reaches Sentry, as a `SignInFailure`
 named `sign-in <send-code|verify> failed: <reason>`
-(`website/src/features/account/signInFailure.ts`). The reason is a Firebase
+(`website/src/features/account/model/signInFailure.ts`). The reason is a Firebase
 Auth code from a fixed list of ones that are ours to fix (reCAPTCHA, App Check,
 quotas, project settings, the network, Firebase itself, and its own refusal to
 send a text, `auth/error-code:-39`; a trailing dot the SDK keeps from the
@@ -1129,7 +1115,7 @@ site's other error reports.
 
 The booking itself reports the same way, as a `WalkthroughBookingFailure`
 named `booking <slots|book> failed: <problem>`
-(`website/src/features/walkthroughs/walkthroughBookingFailure.ts`). The problem
+(`website/src/features/walkthroughs/model/walkthroughBookingFailure.ts`). The problem
 is the one the page already chose from its closed list (`app_check`,
 `rate_limited`, `invalid`, `not_configured`, `offline`, `not_found`,
 `not_yours`, `failed`, and `request_changed` when the fresh request is
@@ -1181,10 +1167,9 @@ path both re-clone a version already on Hosting without a rebuild, so the
 preview job never runs:
 `firebase hosting:clone catch-dating-app-64e51@<version> catch-dating-app-64e51:live --project catch-dating-app-64e51`,
 with `<version>` from the failed promotion run's `rollback.json` artifact (see
-"Website rollback to the static Vite build", step 2). That version passed this
+"Website rollback to the previous release", step 2). That version passed this
 check only if its own preview ran it. Releases previewed before the check was
-wired, and the static Vite build, never did; a version older than #3212 also
-has the reload the check catches.
+wired never did; a version older than #3212 also has the reload the check catches.
 
 ### Apple builds run the target they name
 
@@ -1334,11 +1319,10 @@ uses only the existing Firestore read-only web identity; it cannot publish the
 live Hosting channel. The separate promotion workflow accepts only a successful
 preview, releases that preview's own source, verifies the tested image and Hosting
 bytes before OIDC, preserves the prior live version, tests an expiring production
-channel and clones that exact Hosting version to live. It shares the marketing
-Hosting lock; the legacy promoter checks actual live runtime ownership and
-skips static mutation after Next takes over. See `docs/web_surface_architecture.md`
+channel and clones that exact Hosting version to live. It holds the marketing
+Hosting lock. See `docs/web_surface_architecture.md`
 for the preview, production limits, rollback and acceptance contracts, and
-[Website rollback to the static Vite build](#website-rollback-to-the-static-vite-build)
+[Website rollback to the previous release](#website-rollback-to-the-previous-release)
 for the operator steps. `prod-mobile` is approval-free and `main`-only; it contains
 only mobile signing, Maps, App Store Connect, and Play-publisher credentials, and
 `Mobile Beta` checks the ref again before building. `prod-mobile-release` holds
@@ -1456,68 +1440,33 @@ Rollback the function through the normal source delivery path before removing
 its dedicated account grants. Removing the self-signing binding disables new
 signed uploads; previously issued upload policies can remain valid until expiry.
 
-### Read-only Marketing snapshot identity
+### The website's read-only identity
 
-Marketing production packaging reads two bounded organizer-listing JSON inputs
-from production Firestore before the Vite build. That read is intentionally
-separate from both the uncredentialed build job and the Hosting deploy identity.
-Target state: the `prod-hosting` environment must define:
+The website's Cloud Run services run as
+`github-actions-web-reader@catch-dating-app-64e51.iam.gserviceaccount.com`. Its
+only project role is `roles/datastore.viewer`; do not grant it Hosting,
+Functions, Rules, Storage, Secret Manager, or Firestore write authority. The
+preview and promotion check the account before they deploy.
 
-- `GCP_WEB_HOSTING_READONLY_WORKLOAD_IDENTITY_PROVIDER`
-- `GCP_WEB_HOSTING_READONLY_SERVICE_ACCOUNT_EMAIL`
-
-The production values are the existing provider
-`projects/574779808785/locations/global/workloadIdentityPools/github-actions/providers/catch-dating-app`
-and the dedicated service account
-`github-actions-web-reader@catch-dating-app-64e51.iam.gserviceaccount.com`.
-The service account's only project role must be `roles/datastore.viewer`; do not
-grant it Hosting, Functions, Rules, Storage, Secret Manager, or Firestore write
-authority. Its impersonation policy must be narrower than the shared provider:
-only `principalSet://iam.googleapis.com/projects/574779808785/locations/global/workloadIdentityPools/github-actions/attribute.repository_environment/1170579691:prod-hosting`
-(the immutable repository ID plus the `prod-hosting` environment) may use it.
-
-Live state verified on 2026-08-08: the dedicated service account has only
-`roles/datastore.viewer` and no user-managed keys. CAT-210 (2026-10-22) added
-the ID-based `prod-hosting` binding above and retires the earlier name-based
-subject after the organization transfer. Both GitHub
-Environment variables are present with the expected provider and service
-account values. The first main proof completed successfully in Marketing run
-`31254427583`: the environment-scoped job authenticated, materialized the two
-bounded Firestore listing inputs, removed its credentials, and handed only the
-snapshot artifact to the uncredentialed build job.
-
-Provision and reproduce that boundary with:
+To provision it again:
 
 ```sh
 gcloud iam service-accounts create github-actions-web-reader \
   --project=catch-dating-app-64e51 \
-  --display-name='GitHub Actions Web Hosting Read-Only Snapshot' \
-  --description='Read-only Firestore materialization for prod-hosting web builds'
+  --display-name='Website read-only runtime' \
+  --description='Read-only Firestore access for the website'
 
 gcloud projects add-iam-policy-binding catch-dating-app-64e51 \
   --member='serviceAccount:github-actions-web-reader@catch-dating-app-64e51.iam.gserviceaccount.com' \
   --role='roles/datastore.viewer' \
   --condition=None
-
-gcloud iam service-accounts add-iam-policy-binding \
-  github-actions-web-reader@catch-dating-app-64e51.iam.gserviceaccount.com \
-  --project=catch-dating-app-64e51 \
-  --role='roles/iam.workloadIdentityUser' \
-  --member='principalSet://iam.googleapis.com/projects/574779808785/locations/global/workloadIdentityPools/github-actions/attribute.repository_environment/1170579691:prod-hosting'
-
-gh variable set GCP_WEB_HOSTING_READONLY_WORKLOAD_IDENTITY_PROVIDER \
-  --env prod-hosting \
-  --body 'projects/574779808785/locations/global/workloadIdentityPools/github-actions/providers/catch-dating-app'
-
-gh variable set GCP_WEB_HOSTING_READONLY_SERVICE_ACCOUNT_EMAIL \
-  --env prod-hosting \
-  --body 'github-actions-web-reader@catch-dating-app-64e51.iam.gserviceaccount.com'
 ```
 
-Before merging a workflow that requires this identity, verify the service
-account's project roles, its exact impersonation principal, and both GitHub
-environment variables. A repository-wide principal is not an acceptable
-substitute for the environment-scoped attribute.
+The retired static build also signed in as this account from GitHub. Its
+workload identity binding and the `prod-hosting` variables
+`GCP_WEB_HOSTING_READONLY_WORKLOAD_IDENTITY_PROVIDER` and
+`GCP_WEB_HOSTING_READONLY_SERVICE_ACCOUNT_EMAIL` still exist, and no workflow
+uses them.
 
 ## Cloudflare edge
 
@@ -2710,8 +2659,8 @@ store-displayed sizes do not imply identical applications: the release gate
 also requires different compiled binaries and entry sets, and rejects Health
 or Razorpay native payloads in Host.
 
-Marketing and admin Hosting deploys require explicit Vite Firebase/App Check
-environment variables. The exact Hosting build job runs
+Website and Admin releases require explicit Firebase and App Check build
+variables. The website preview and the Admin build job run
 `tool/env/check_web_hosting_env.mjs` before producing the bundle, so packaging
 fails if the site would fall back to dev Firebase config, sample admin mode, or
 missing App Check. The packaged Firebase config contains one production target,
@@ -3314,49 +3263,30 @@ still receives the service's own traffic. The first visits after a rollback
 wait for a cold start until the next promotion. Shifting service traffic back
 too is a possible follow-up for the owner to decide.
 
-### Website rollback to the static Vite build
+### Website rollback to the previous release
 
-`catchdates.com` has served the Next runtime since 20 October 2026. Fix forward
-through the release train when you can. Roll back to the static Vite build only
-when the Next runtime is failing and a fix cannot be released quickly. The owner
-decides; it changes production traffic. Run it from a shell signed in to
-`firebase` and `gcloud` with production Hosting rights.
+Fix forward through the release train when you can. Roll back when the live
+release is failing and a fix cannot be released quickly. The owner decides; it
+changes production traffic. Run it from a shell signed in to `firebase` with
+production Hosting rights.
 
-1. Find the newest static version that live Hosting has served. This lists
-   only finalized versions without the `catch-website-next` catch-all; on
-   25 October 2026 it was `95ea758d07cb4ac2`, released 20 October:
-
-   ```sh
-   curl -s -H "Authorization: Bearer $(gcloud auth print-access-token)" \
-     -H "x-goog-user-project: catch-dating-app-64e51" \
-     "https://firebasehosting.googleapis.com/v1beta1/sites/catch-dating-app-64e51/channels/live/releases?pageSize=100" |
-     jq -r '[.releases[] | select(.version.status == "FINALIZED" and all(.version.config.rewrites[]?; .run.serviceId != "catch-website-next"))][0] | "\(.version.name | split("/") | last) \(.releaseTime)"'
-   ```
-
-   That version carries its own build-time organiser and event snapshot. A
-   listing withdrawn after its release date reappears on the static pages, so
-   check withdrawals since then before choosing it.
+1. Find the version that was live before the failing release: it is in the
+   `rollback.json` artifact of that release's `Next Website Promotion` run.
 2. Clone it to live:
    `firebase hosting:clone catch-dating-app-64e51@<version> catch-dating-app-64e51:live --project catch-dating-app-64e51`.
-3. Verify: `curl -sI https://catchdates.com/` has no `x-catch-release` header,
-   the page source has no `/_next/static/`, and
-   `node website/scripts/probeProduction.mjs --json` passes when run from your
-   own machine. `Website Production Observability` fails while the site is
-   rolled back, because the static site carries no release header.
+3. Verify: `curl -sI` of the site's home page shows the previous release in
+   `x-catch-release`, and `node website/scripts/probeProduction.mjs --json`
+   passes when run from your own machine.
 4. Hold the train. Add a required reviewer to the `prod` environment and
    reject `Website Release` approvals while rolled back, because a promotion
-   moves live back to Next.
-5. Refresh the static build. The `Marketing Website` promoter only skips
-   while Next owns live, so the next website-relevant merge deploys a current
-   Vite build. It needs a green package build; check the latest run first.
-6. Stop paying for the idle warm instance:
-   `gcloud run services update catch-website-next --project catch-dating-app-64e51 --region asia-south1 --min default`.
-   The next promotion sets it back to one.
+   moves live forward again. Remove that reviewer once the fix is on main.
 
-To return to Next, remove that reviewer (or approve the next `Website Release`
-train) once the fix is on main. To roll back to the previous Next release instead, clone the version in
-that promotion run's `rollback.json` artifact the same way (step 2). The warm
-instance stays with the newest Cloud Run revision, not the older pinned one.
+The warm instance stays with the newest Cloud Run revision, not the older
+pinned one, so the first visits after a rollback wait for a cold start.
+
+The static Vite build that served the site before 20 October 2026 is retired. Its
+last versions hold organizers and events as they were then, so they are not a
+rollback target.
 
 ## Exact-Artifact Promotion And Resume
 

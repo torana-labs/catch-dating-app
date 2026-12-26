@@ -59,8 +59,6 @@
     "FLIGHT_WEBHOOK_BASE_URL": {"class": "identity"},
     "FORM_DOMAIN_CNAME_TARGET": {"class": "identity"},
     "GCP_SERVICE_ACCOUNT_EMAIL": {"class": "identity"},
-    "GCP_WEB_HOSTING_READONLY_SERVICE_ACCOUNT_EMAIL": {"class": "identity"},
-    "GCP_WEB_HOSTING_READONLY_WORKLOAD_IDENTITY_PROVIDER": {"class": "identity"},
     "GCP_WORKLOAD_IDENTITY_PROVIDER": {"class": "identity"},
     "GOOGLE_PLAY_SERVICE_ACCOUNT_EMAIL": {"class": "identity"},
     "GUEST_RECEIPT_EMAIL_ENABLED": {"class": "feature-gate"},

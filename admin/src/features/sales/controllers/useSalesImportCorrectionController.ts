@@ -1,8 +1,8 @@
 import {useQueries, useQuery} from "@tanstack/react-query";
 import {useEffect, useState} from "react";
 import {listSalesImportHosts, previewSalesImportCompensation} from "../api/salesRepository";
-import type {SalesImportCompensationInput} from "../api/salesTypes";
-import type {SalesImportGroup} from "./salesImports";
+import type {SalesImportCompensationInput} from "../model/salesTypes";
+import type {SalesImportGroup} from "../model/salesImports";
 
 const hostKey = (host: SalesImportCompensationInput) => `${host.importId}|${host.organizerId}`;
 

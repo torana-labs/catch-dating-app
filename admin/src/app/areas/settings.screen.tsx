@@ -4,7 +4,7 @@ import type {AdminAreaRender} from "../adminAreaKit";
 import {paymentSettingsPath} from "./settings";
 
 const SettingsRouteScreen = lazy(() => import("../../features/settings/ui/SettingsRouteScreen").then((m) => ({default: m.SettingsRouteScreen})));
-const IntakeSettingsRouteScreen = lazy(() => import("../../features/intake/organizer/ui/IntakeSettingsRouteScreen").then((m) => ({default: m.IntakeSettingsRouteScreen})));
+const IntakeSettingsRouteScreen = lazy(() => import("../../features/intake/ui/IntakeSettingsRouteScreen").then((m) => ({default: m.IntakeSettingsRouteScreen})));
 const SalesSettingsRouteScreen = lazy(() => import("../../features/sales/ui/SalesSettingsRouteScreen").then((m) => ({default: m.SalesSettingsRouteScreen})));
 const PaymentSettingsRouteScreen = lazy(() => import("../../features/settings/ui/PaymentSettingsRouteScreen").then((m) => ({default: m.PaymentSettingsRouteScreen})));
 const SafetySettingsRouteScreen = lazy(() => import("../../features/safety/ui/SafetySettingsRouteScreen").then((m) => ({default: m.SafetySettingsRouteScreen})));

@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {sampleClaimEvidence, sampleEventReviews, sampleInboxItems, sampleInboxJourneys, sampleNow} from "../features/inbox/api/inboxSampleData";
+import {sampleClaimEvidence, sampleEventReviews, sampleInboxItems, sampleInboxJourneys, sampleNow} from "../features/inbox/model/inboxSampleData";
 import {InboxScreen, type InboxScreenModel} from "../features/inbox/ui/InboxScreen";
 
 const meta = {

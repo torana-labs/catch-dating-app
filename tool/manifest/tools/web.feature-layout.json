@@ -1,0 +1,26 @@
+{
+  "id": "web:feature-layout",
+  "category": "audit",
+  "path": "tool/web/move_web_features.mjs",
+  "impactPaths": [
+    "tool/web/move_web_features.test.mjs",
+    "website/src/features/**",
+    "admin/src/features/**"
+  ],
+  "command": "node tool/web/move_web_features.mjs",
+  "surface": "local-read",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "index",
+    "setup": [
+      "node"
+    ]
+  },
+  "description": "Every website and Admin feature keeps its files in ui, controllers, api and model, with tests beside their code. --apply moves a file and rewrites what names it.",
+  "checks": [
+    "node --check tool/web/move_web_features.mjs",
+    "node --test tool/web/move_web_features.test.mjs",
+    "node tool/web/move_web_features.mjs"
+  ],
+  "role": "gate"
+}

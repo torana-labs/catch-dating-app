@@ -1,7 +1,7 @@
 import type {ReactNode} from "react";
 import {useLocation} from "react-router";
 import {publicEventListingsContext, usePublicEventListingsController} from
-  "../features/organizers/usePublicEventListingsController";
+  "../features/organizers/controllers/usePublicEventListingsController";
 
 export function PublicEventListingsProvider({children}: {children: ReactNode}) {
   const {pathname} = useLocation();

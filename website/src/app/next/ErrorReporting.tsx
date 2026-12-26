@@ -1,7 +1,7 @@
 "use client";
 import {brand} from "@catch/brand";
 import {startErrorReporting} from "@catch/web-config/errorReporting";
-import {isPrivateEventUpdatePath} from "../../analytics/privateRoutes";
+import {isPrivateEventUpdatePath} from "../../shared/analytics/privateRoutes";
 
 // At load rather than in an effect, so errors while the page hydrates are caught.
 if (typeof window !== "undefined") startErrorReporting({

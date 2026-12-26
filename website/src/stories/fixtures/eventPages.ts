@@ -1,4 +1,4 @@
-import type {EventPageData} from "../../features/events/eventPageModel";
+import type {EventPageData} from "../../features/events/model/eventPageModel";
 
 // Event page read models for stories and tests: the fictional Salt Air Run
 // Club from the run-club-bandra demo world, set to the approved WebEventV2

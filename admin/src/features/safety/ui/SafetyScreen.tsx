@@ -26,8 +26,8 @@ import {
   type SafetyCaseKind,
   type SafetyCaseRow,
   type SafetyTone,
-} from "../controllers/safetyCases";
-import {canTakeStep, type SafetyJob} from "../controllers/safetyActionSheet";
+} from "../model/safetyCases";
+import {canTakeStep, type SafetyJob} from "../model/safetyActionSheet";
 import type {AccountKindFilter, AccountSafetyController} from
   "../controllers/useAccountSafetyController";
 import type {SafetyActionSheetController} from

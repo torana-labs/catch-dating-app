@@ -260,7 +260,7 @@ for anyone else), the guest's own `guestEventStatuses/{eventId}_{uid}` row
 (booking, roster place, website or offer payment, application and offer
 invitation) and `guestBookingFacts/{uid}` (community membership). The browser
 decides the step in the order the retired `surface: guest` read used
-(`website/src/features/events/guestEventState.ts`) and closes the entry when
+(`website/src/features/events/model/guestEventState.ts`) and closes the entry when
 the event starts or an offer invitation expires. Every command still decides.
 
 ## Cloud Functions Inventory

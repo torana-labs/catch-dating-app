@@ -1,8 +1,8 @@
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {sampleMarketingOpsBridge as bridge} from "../../../shared/api/sampleOperationalData";
-import {appScreenshotPreviewUrl} from "../assets/marketingAppScreenshotAssets";
-import {appScreenshotLibrary} from "../assets/marketingAppScreenshotLibrary";
+import {appScreenshotPreviewUrl} from "../model/marketingAppScreenshotAssets";
+import {appScreenshotLibrary} from "../model/marketingAppScreenshotLibrary";
 import {marketingLibraryPanels} from "./marketingLibraryPanels";
 
 afterEach(cleanup);

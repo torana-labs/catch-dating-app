@@ -9,7 +9,7 @@ const boundaryRules = [
   {
     id: "website-claim-route-state-owner",
     surface: "website",
-    path: "website/src/features/claims/useClaimFlowController.ts",
+    path: "website/src/features/claims/controllers/useClaimFlowController.ts",
     forbidden: [
       {
         pattern: /\bwindow\.location\b/u,
@@ -38,7 +38,7 @@ const boundaryRules = [
   {
     id: "website-claim-routing-feature-owner",
     surface: "website",
-    path: "website/src/features/organizers/routing.ts",
+    path: "website/src/features/organizers/model/routing.ts",
     forbidden: [
       {
         pattern: /\bClaimUrlState\b/u,
@@ -54,12 +54,12 @@ const boundaryRules = [
       },
     ],
     guidance:
-      "Keep organizer routing focused on organizer listing paths; claim URL parsing belongs in website/src/features/claims/claimRouting.ts.",
+      "Keep organizer routing focused on organizer listing paths; claim URL parsing belongs in website/src/features/claims/model/claimRouting.ts.",
   },
   {
     id: "website-claim-section-routing-import",
     surface: "website",
-    path: "website/src/features/claims/sections/ClaimPageSections.tsx",
+    path: "website/src/features/claims/ui/sections/ClaimPageSections.tsx",
     forbidden: [
       {
         pattern: /from\s+["'][^"']*organizers\/routing["']/u,
@@ -96,7 +96,7 @@ const requiredRules = [
   {
     id: "website-claim-routing-module",
     surface: "website",
-    path: "website/src/features/claims/claimRouting.ts",
+    path: "website/src/features/claims/model/claimRouting.ts",
     required: [
       {
         pattern: /\bexport function claimRouteStateForLocation\b/u,

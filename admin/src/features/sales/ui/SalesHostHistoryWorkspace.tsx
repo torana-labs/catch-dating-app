@@ -1,7 +1,7 @@
 import {brand} from "@catch/brand";
 import {CatchButton, CatchEmptyState, CatchStack, CatchIndexRow, CatchSection, CatchText} from "@catch/web-ui";
 import {dataMode} from "../../../shared/api/dataMode";
-import type {SalesImportedHistoryRecord} from "../api/salesHistoryTypes";
+import type {SalesImportedHistoryRecord} from "../model/salesHistoryTypes";
 import {useSalesHistoryController} from "../controllers/useSalesHistoryController";
 
 function sourceDate(record: SalesImportedHistoryRecord): string {

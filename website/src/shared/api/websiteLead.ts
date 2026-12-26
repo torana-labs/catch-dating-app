@@ -135,12 +135,12 @@ export function websiteLeadRequest(form: WebsiteLeadForm, phone: string, request
 
 /** The site's App Check token, loaded with Firebase only when a lead is sent. */
 async function siteAppCheckToken(): Promise<string | null> {
-  return (await import("../../firebase")).getWebsiteAppCheckToken();
+  return (await import("../firebase/firebase")).getWebsiteAppCheckToken();
 }
 
 /** The signed-in account's ID token, loaded with Firebase Auth only when a referral is sent. */
 async function siteReferrerIdToken(): Promise<string | null> {
-  return (await import("../../firebase")).getWebsiteReferrerIdToken();
+  return (await import("../firebase/firebase")).getWebsiteReferrerIdToken();
 }
 
 export interface WebsiteLeadSubmissionOptions {

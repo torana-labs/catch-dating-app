@@ -3,7 +3,7 @@ import type {HttpsCallableResult} from "firebase/functions";
 import {auth} from "../../../shared/api/firebase";
 import {adminAppCheck, firebaseApp} from "../../../shared/api/firebaseCore";
 import {catchWhatsappSupportAvailable, refreshCatchWhatsappAvailability} from
-  "./catchWhatsappAvailability";
+  "../model/catchWhatsappAvailability";
 import {loadAdminCallableValidators} from
   "../../../generated/validators/adminCallableValidators";
 import type {CatchInboundReview, CatchReplyCommand, CatchReplyResult} from

@@ -17,13 +17,13 @@ import {
 import {useState} from "react";
 import {
   salesColumnLabel, salesImportColumns, salesImportTemplate, unusedSalesColumns, type SalesImportColumnKey,
-} from "../controllers/salesImportColumns";
-import {salesErrorMessage, selectChoices} from "../controllers/salesLabels";
+} from "../model/salesImportColumns";
+import {salesErrorMessage, selectChoices} from "../model/salesLabels";
 import {
   salesHeldRowCount, salesImportRowProblem, salesImportSkipGroups, salesImportSkipped, type SalesImportSkipGroup,
-} from "../controllers/salesImports";
+} from "../model/salesImports";
 import {salesImportBatchSize, type SalesImportSheetController} from "../controllers/useSalesImportSheetController";
-import {salesCsvIdentityColumns} from "./salesCsv";
+import {salesCsvIdentityColumns} from "../model/salesCsv";
 
 const dispositionLabels: Record<string, string> = {created: "New host", matched: "Updates a host"};
 const identityLabels: Record<string, string> = {lead_index: "matched by phone or email", organizer_match: "matched by Instagram or site"};

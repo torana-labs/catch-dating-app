@@ -2,8 +2,8 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {MemoryRouter} from "react-router";
 import {expect, userEvent, within} from "storybook/test";
 import {listingRequestCopy as copy} from "@content/listingRequest";
-import {ListingPolicyPage} from "../features/listingRequests/ListingPolicyPage";
-import {ListingRequestPage} from "../features/listingRequests/ListingRequestPage";
+import {ListingPolicyPage} from "../features/listingRequests/ui/ListingPolicyPage";
+import {ListingRequestPage} from "../features/listingRequests/ui/ListingRequestPage";
 import type {ListingRequestSubmission} from "../shared/api/listingRequest";
 
 // The listing request form (/listings/request/) and the two draft policies.

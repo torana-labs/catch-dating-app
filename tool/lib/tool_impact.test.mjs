@@ -1034,7 +1034,7 @@ test("a change no Tools-lane path owns runs the mandatory checks, not the full m
   // #1772 (a website footer) and #1777 ran all six Tools buckets this way.
   const changedPaths = [
     "website/src/shared/site/PublicSiteChrome.tsx",
-    "website/src/features/events/EventDetailPage.tsx",
+    "website/src/features/events/ui/EventDetailPage.tsx",
   ];
   const plan = planAffectedToolChecks({changedPaths, manifest: productionManifest,
     componentGraph: productionGraph});

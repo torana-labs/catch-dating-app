@@ -118,8 +118,7 @@ Failure modes to avoid:
   feedback providers without updating `design/admin/components/`.
 - Marking an admin component preview-ready without a matching Storybook export
   and `parameters.catchComponent` declaration.
-- Moving website route behavior without updating the route contract and
-  postbuild proof.
+- Moving website route behavior without updating the route contract.
 - Migrating generated/static data into TanStack Query just to match a pattern.
 - Leaving admin navigation as hidden local state after adding route-like
   behavior.

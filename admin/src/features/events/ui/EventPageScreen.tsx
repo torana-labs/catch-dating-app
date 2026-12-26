@@ -20,7 +20,7 @@ import {
   eventPriceLabel,
   eventStatusLabel,
   type ToneText,
-} from "../controllers/eventRecordLabels";
+} from "../model/eventRecordLabels";
 import type {EventPageRecord} from "../controllers/useEventPageController";
 
 /** Overview for every event; Page edits a Catch event; Takedown removes a public imported event. */

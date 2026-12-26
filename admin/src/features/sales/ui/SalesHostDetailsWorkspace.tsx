@@ -9,8 +9,8 @@ import {
   CatchText,
 } from "@catch/web-ui";
 import {useState} from "react";
-import type {SalesAccountDetail, SalesCustomFieldDefinition} from "../api/salesTypes";
-import {selectChoices} from "../controllers/salesLabels";
+import type {SalesAccountDetail, SalesCustomFieldDefinition} from "../model/salesTypes";
+import {selectChoices} from "../model/salesLabels";
 
 export interface SalesHostDetailsModel {
   privateFields: SalesCustomFieldDefinition[];

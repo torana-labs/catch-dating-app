@@ -36,7 +36,7 @@ import {
   nextActionForDraft,
   plainWords,
   verifiedEventCandidates,
-} from "../controllers/marketingDraftHelpers";
+} from "../model/marketingDraftHelpers";
 import type {MarketingTypeFilter} from "../controllers/useMarketingOpsController";
 import {marketingPreviewPanels} from "./marketingPreviewPanels";
 import {marketingReviewPanels} from "./marketingReviewPanels";

@@ -1,5 +1,5 @@
-import type {OwnerViewBackends} from "../../features/organizers/owner/ownerViewBackends";
-import type {OwnerCapability, OwnerReview, OwnerRole, OwnerViewData} from "../../features/organizers/owner/ownerViewTypes";
+import type {OwnerViewBackends} from "../../features/organizers/model/ownerViewBackends";
+import type {OwnerCapability, OwnerReview, OwnerRole, OwnerViewData} from "../../features/organizers/model/ownerViewTypes";
 import {claimedOrganizerPage} from "./organizerPages";
 
 /** The owner view's stories read their numbers as of the organiser page fixtures' day. */

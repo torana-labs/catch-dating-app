@@ -1,6 +1,6 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {CatchRoot} from "@catch/web-ui";
-import {AppLaunchNotice} from "../features/marketing/AppLaunchNotice";
+import {AppLaunchNotice} from "../features/marketing/ui/AppLaunchNotice";
 
 const meta = {
   title: "Marketing Website/Shared/App launch notice",

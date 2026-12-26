@@ -3,8 +3,8 @@ import type {
   WalkthroughClient,
   WalkthroughManaged,
   WalkthroughSlots,
-} from "../../features/walkthroughs/walkthroughModel";
-import type {SignInClient} from "../../features/account/signInClientContext";
+} from "../../features/walkthroughs/model/walkthroughModel";
+import type {SignInClient} from "../../features/account/model/signInClientContext";
 
 type SignedInUser = Awaited<ReturnType<Awaited<ReturnType<SignInClient["beginPhoneVerification"]>>["confirm"]>>;
 

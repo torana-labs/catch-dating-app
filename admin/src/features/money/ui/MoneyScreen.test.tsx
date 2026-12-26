@@ -1,7 +1,7 @@
 import {brand} from "@catch/brand";
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {sampleManageOrganizerBills, sampleManagePaymentIssues} from "../api/moneySamples";
+import {sampleManageOrganizerBills, sampleManagePaymentIssues} from "../model/moneySamples";
 import type {BillsController} from "../controllers/useBillsController";
 import type {MoneyIssuesController} from "../controllers/useMoneyIssuesController";
 import {MoneyScreen, type MoneyView} from "./MoneyScreen";

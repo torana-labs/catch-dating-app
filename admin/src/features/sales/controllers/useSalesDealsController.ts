@@ -1,8 +1,8 @@
 import {useQuery} from "@tanstack/react-query";
 import {useMemo, useState} from "react";
 import {getCanonicalOrganizerName, getSalesAccount, listSalesAccounts, listSalesOpportunities} from "../api/salesRepository";
-import type {SalesOpportunity} from "../api/salesTypes";
-import {dealColumn, dealColumns} from "./salesLabels";
+import type {SalesOpportunity} from "../model/salesTypes";
+import {dealColumn, dealColumns} from "../model/salesLabels";
 
 const maxPages = 4;
 

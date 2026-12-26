@@ -2,7 +2,7 @@ import {act, cleanup, render, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type {User} from "firebase/auth";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {sampleManagePaymentIssues} from "../features/money/api/moneySamples";
+import {sampleManagePaymentIssues} from "../features/money/model/moneySamples";
 import {App} from "./App";
 
 const mocks = vi.hoisted(() => ({

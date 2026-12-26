@@ -5,7 +5,7 @@ import {useState} from "react";
 import type {AssistantConnectionRequest} from "../api/assistantConnectionRepository";
 import type {AssistantConnectionController} from "../controllers/useAssistantConnectionController";
 import {accessChoiceReady, accessFrom, AssistantAccessWorkspace, emptyAccessChoice} from "./AssistantAccessWorkspace";
-import {adminPermissionsLine} from "./assistantAccessCopy";
+import {adminPermissionsLine} from "../model/assistantAccessCopy";
 
 type Assistant = AssistantConnectionRequest["assistants"][number];
 

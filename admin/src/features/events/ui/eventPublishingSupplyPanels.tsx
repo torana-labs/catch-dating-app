@@ -13,7 +13,7 @@ import {formatMinorAmount} from "../../../shared/config/money";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
 import type {AdminExternalEventListRow} from "../../../shared/types/adminTypes";
 import {type ExternalEventTakedownRequest} from "../controllers/useEventPublishingController";
-import {externalEventNeedsReview, formatEventLabel} from "../controllers/eventPublishingHelpers";
+import {externalEventNeedsReview, formatEventLabel} from "../model/eventPublishingHelpers";
 
 function ExternalEventSupplyDetail({event}: {event: AdminExternalEventListRow}) {
   const needsReview = externalEventNeedsReview(event);

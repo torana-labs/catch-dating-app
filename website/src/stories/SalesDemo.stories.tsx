@@ -2,9 +2,9 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {MemoryRouter, Route, Routes} from "react-router";
 import {expect, within} from "storybook/test";
-import type {SalesDemoAuth} from "../features/salesDemo/salesDemoAuth";
-import type {SalesDemoApi, SalesDemoPreview} from "../features/salesDemo/salesDemoModel";
-import {SalesDemoPage} from "../features/salesDemo/SalesDemoPage";
+import type {SalesDemoAuth} from "../features/salesDemo/model/salesDemoAuth";
+import type {SalesDemoApi, SalesDemoPreview} from "../features/salesDemo/model/salesDemoModel";
+import {SalesDemoPage} from "../features/salesDemo/ui/SalesDemoPage";
 import {salesDemoCopy} from "../content/salesDemo";
 import {demoEventName, demoOrganizerName} from "./fixtures/demoWorld";
 

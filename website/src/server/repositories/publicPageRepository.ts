@@ -12,7 +12,7 @@ import type {
   HostListing,
   HostListingCatchEvent,
   HostListingExternalEvent,
-} from "../../features/organizers/types";
+} from "../../features/organizers/model/types";
 import {organizerPath, publicDocumentId} from "../publicReadPolicy";
 import {readPaged, type PublicDocument, type PublicReader} from "./publicReader";
 

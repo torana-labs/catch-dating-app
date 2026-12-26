@@ -28,7 +28,7 @@ jobs:
             website/scripts/next/metaTrafficCheck.mjs
             website/scripts/next/metaTrafficAlert.mjs
             tool/lib/github_issues.mjs
-            website/src/analytics/adTags.ts
+            website/src/shared/analytics/adTags.ts
             packages/brand/brand.json
           sparse-checkout-cone-mode: false
           persist-credentials: false

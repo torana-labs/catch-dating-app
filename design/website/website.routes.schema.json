@@ -18,7 +18,6 @@
         "metadataRuntime",
         "metadataContent",
         "metadataSchema",
-        "staticOutput",
         "hostingConfig"
       ],
       "additionalProperties": {"type": "string"},
@@ -29,7 +28,6 @@
         "metadataRuntime": {"type": "string"},
         "metadataContent": {"type": "string"},
         "metadataSchema": {"type": "string"},
-        "staticOutput": {"type": "string"},
         "hostingConfig": {"type": "string"}
       }
     },
@@ -58,7 +56,7 @@
           "kind",
           "pageKey",
           "source",
-          "staticOutput",
+          "renderedBy",
           "indexing",
           "sitemap",
           "review"
@@ -85,9 +83,10 @@
           "source": {"type": "string"},
           "metaKey": {"type": "string"},
           "metaFactory": {"type": "string"},
-          "staticOutput": {
+          "renderedBy": {
+            "description": "public-page: website/app/[[...path]]/page.tsx draws it from published data. private-shell: an empty page whose link or sign-in never reaches server HTML. website/src/server/routeContract.test.ts asks the site's own code about each.",
             "type": "string",
-            "enum": ["postbuild", "generated-postbuild", "spa-rewrite", "content-postbuild", "server-render"]
+            "enum": ["public-page", "private-shell"]
           },
           "httpStatus": {"type": "integer", "enum": [200, 404]},
           "indexing": {

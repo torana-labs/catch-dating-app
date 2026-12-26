@@ -88,7 +88,7 @@ test("helpers classify accounts, files, annotations and fictional names", () => 
   assert.equal(socialAccount("instagram.com", "/explore/tags/run"), null);
   assert.equal(socialAccount("graph.instagram.com", "/v26.0/me"), null);
   assert.equal(isDataFile("website/src/stories/fixtures/syntheticHostListings.json"), true);
-  assert.equal(isDataFile("website/src/features/organizers/data.ts"), false);
+  assert.equal(isDataFile("website/src/features/organizers/model/data.ts"), false);
   assert.equal(isCodeAnnotation("lib/main.dart", "Riverpod"), true);
   assert.equal(isCodeAnnotation("docs/a.md", "KestrelPoint"), false);
   assert.equal(isFictional("ShopName.Example", allowlist), true);

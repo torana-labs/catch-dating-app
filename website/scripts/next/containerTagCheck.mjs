@@ -60,7 +60,7 @@ export function releaseFacts(sourceRoot) {
   const read = file => fs.readFileSync(path.join(sourceRoot, file), "utf8");
   return {
     host: brandHosts(JSON.parse(read("packages/brand/brand.json")))[0],
-    pixel: sitePixelId(read("website/src/analytics/adTags.ts")),
+    pixel: sitePixelId(read("website/src/shared/analytics/adTags.ts")),
     label: allowMarketingLabel(read("website/src/content/marketingConsent.ts")),
   };
 }

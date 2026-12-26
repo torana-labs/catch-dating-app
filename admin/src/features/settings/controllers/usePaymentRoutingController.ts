@@ -21,7 +21,7 @@ import {
   type RoutingPurpose,
   type RoutingReplacement,
   type RoutingScope,
-} from "./paymentRoutingForm";
+} from "../model/paymentRoutingForm";
 
 export interface PaymentRoutingEditor {
   /** The policy revision this edit started from. */

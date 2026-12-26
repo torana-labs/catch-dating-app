@@ -1,10 +1,10 @@
 import {cache} from "react";
 import {websiteCities} from "../content/markets";
 import type {MarketCity} from "../content/markets/types";
-import {cityPlansFromListings} from "../features/home/cityPlansFromListings";
-import {homeCatalogFromPlans} from "../features/home/homeCatalog";
-import type {HomeCatalog, HomeCityPlans} from "../features/home/homeTypes";
-import type {HostListing} from "../features/organizers/types";
+import {cityPlansFromListings} from "../features/home/model/cityPlansFromListings";
+import {homeCatalogFromPlans} from "../features/home/model/homeCatalog";
+import type {HomeCatalog, HomeCityPlans} from "../features/home/model/homeTypes";
+import type {HostListing} from "../features/organizers/model/types";
 import {assemblePublicCatalog, publicReader} from "./publicCatalog";
 import {cityPlansAt, findCityPlans} from "./repositories/publicPageRepository";
 import {withinReadDeadline, type PublicReader} from "./repositories/publicReader";

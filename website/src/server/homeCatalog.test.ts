@@ -2,8 +2,8 @@
 import fs from "node:fs";
 import {describe, expect, it, vi} from "vitest";
 import {activeMarket} from "../content/markets";
-import {hostListings} from "../features/organizers/data";
-import type {HostListing} from "../features/organizers/types";
+import {hostListings} from "../features/organizers/model/data";
+import type {HostListing} from "../features/organizers/model/types";
 import type {PublicReader} from "./repositories/publicReader";
 
 const {assemblePublicCatalog, publicReader} = vi.hoisted(() => ({assemblePublicCatalog: vi.fn(), publicReader: vi.fn()}));

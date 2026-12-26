@@ -28,7 +28,7 @@ import {
   signupSourceLabel,
   termsLabel,
   type ToneText,
-} from "../controllers/organizerRecordLabels";
+} from "../model/organizerRecordLabels";
 
 export type OrganizerPageTab = "overview" | "page" | "events" | "sales" | "money" | "history";
 

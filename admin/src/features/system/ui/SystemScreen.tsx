@@ -21,7 +21,7 @@ import {
   type SystemHealthSource,
   type SystemHealthSourceId,
   type SystemSignal,
-} from "../controllers/systemHealth";
+} from "../model/systemHealth";
 
 const columns: CatchTableColumn<SystemActivityRow>[] = [
   {key: "who", label: "Who", kind: "title", width: "200px"},

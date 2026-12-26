@@ -238,7 +238,7 @@ const componentFamilies = [
     surfaces: ["website"],
     filePathPatterns: [
       {
-        pattern: /^website\/src\/features\/marketing\/AppDownloadCtas\.tsx$/u,
+        pattern: /^website\/src\/features\/marketing\/(?:\w+\/)*AppDownloadCtas\.tsx$/u,
         description: "legacy website AppDownloadCtas feature component",
       },
     ],

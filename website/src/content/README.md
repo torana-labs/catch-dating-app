@@ -8,7 +8,7 @@ The migration is incremental:
 
 - `meta.json` owns route metadata and static organizer-profile labels now.
 - `metaContract.ts` is the browser-safe runtime validator shared by
-  `pageMeta.ts`, the Node postbuild reader, tests, and the route gate. Do not
+  `pageMeta.ts`, the Node checks, tests, and the route gate. Do not
   replace the client validation call with a type assertion.
 - Metadata tests run the same valid/invalid fixture matrix through both Ajv
   (`meta.schema.json`) and `metaContract.ts`, preventing editor-schema and
@@ -42,7 +42,7 @@ Editing rules:
 - Change text values, not object keys, ids, tokens, or route paths.
 - Keep required template tokens such as `{name}` and `{city}` intact.
 - Use `interpolateContent` for templates. It rejects missing, extra, and
-  misspelled tokens in both client metadata and static postbuild output.
+  misspelled tokens in page metadata.
   Literal templates also enforce their exact token keys at compile time; the
   checked negative cases live in `interpolate.typecheck.ts`.
 - Keep city/currency-specific values in the active market pack rather than page

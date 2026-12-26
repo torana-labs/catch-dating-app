@@ -1,7 +1,7 @@
 import {act, cleanup, renderHook, waitFor} from "@testing-library/react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {createQueryHarness} from "../../../shared/test/queryHarness";
-import type {SalesOpportunity} from "../api/salesTypes";
+import type {SalesOpportunity} from "../model/salesTypes";
 import {useSalesHostCommercialController} from "./useSalesHostCommercialController";
 
 const repository = vi.hoisted(() => ({

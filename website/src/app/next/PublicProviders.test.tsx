@@ -1,8 +1,8 @@
 import {act, cleanup, render, screen} from "@testing-library/react";
 import {afterEach, expect, it, vi} from "vitest";
 import {PublicProviders} from "./PublicProviders";
-import {usePublicHostListings} from "../../features/organizers/usePublicEventListingsController";
-import {hostListings} from "../../features/organizers/data";
+import {usePublicHostListings} from "../../features/organizers/controllers/usePublicEventListingsController";
+import {hostListings} from "../../features/organizers/model/data";
 function Probe() {
   const {listings, phase} = usePublicHostListings();
   return <output>{phase}:{listings[0]?.reviews[0]?.comment ?? "none"}</output>;

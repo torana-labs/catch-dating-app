@@ -11,7 +11,7 @@ import {
 } from "../api/eventPublishingRepository";
 import {
   externalEventNeedsReview,
-} from "./eventPublishingHelpers";
+} from "../model/eventPublishingHelpers";
 import {
   isLaunchMarketSlug,
   launchMarketSlugs,

@@ -5,7 +5,7 @@ import {
   loadMarketingOpsBridge,
   recordMarketingReviewDecision,
 } from "../api/marketingRepository";
-import {appScreenshotLibrary} from "../assets/marketingAppScreenshotLibrary";
+import {appScreenshotLibrary} from "../model/marketingAppScreenshotLibrary";
 import {
   applyDecision,
   checklistForDecision,

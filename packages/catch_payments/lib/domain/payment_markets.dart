@@ -108,7 +108,7 @@ List<CatalogPaymentProvider> organizerProvidersForCurrency(String currency) {
 /// on a route it can prepare, so a provider listed here may have no route
 /// yet (eSewa, #2716). Mirrors the website's
 /// `organizerCheckoutProvidersForCurrency`
-/// (website/src/features/organizers/paymentMarkets.ts).
+/// (website/src/features/organizers/model/paymentMarkets.ts).
 List<CatalogPaymentProvider> organizerCheckoutProvidersForCurrency(
   String currency,
 ) => providersForCurrency(currency);

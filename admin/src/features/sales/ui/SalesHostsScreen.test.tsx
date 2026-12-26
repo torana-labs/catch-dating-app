@@ -1,6 +1,6 @@
 import {cleanup, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import {afterEach, beforeAll, expect, it, vi} from "vitest";
-import type {SalesAccountDetail, SalesContact, SalesEvidence, SalesEvidenceProposal} from "../api/salesTypes";
+import type {SalesAccountDetail, SalesContact, SalesEvidence, SalesEvidenceProposal} from "../model/salesTypes";
 import {SalesHostsScreen, type SalesHostsModel} from "./SalesHostsScreen";
 
 afterEach(cleanup);

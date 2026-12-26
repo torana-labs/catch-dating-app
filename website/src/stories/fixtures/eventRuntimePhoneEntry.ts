@@ -1,4 +1,4 @@
-import type {EventRuntimeController} from "../../features/eventRuntime/EventRuntimePage";
+import type {EventRuntimeController} from "../../features/eventRuntime/ui/EventRuntimePage";
 
 const empty = () => undefined;
 

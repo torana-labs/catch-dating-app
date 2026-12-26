@@ -101,7 +101,7 @@ Storybook stories that render query-backed website sections must wrap them in
 `website/src/main.tsx`. Do this in the story when the global preview does not
 provide the runtime wrapper.
 
-Failure modes to avoid: route metadata drifting from postbuild output, generated
+Failure modes to avoid: route metadata drifting from the route contract, generated
 organizer URLs changing without contract review, `noindex`/canonical behavior
 hydrating differently from static HTML, CI building after silently mutating
 generated listings, component review beginning before public routes have an

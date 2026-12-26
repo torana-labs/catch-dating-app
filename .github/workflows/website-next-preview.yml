@@ -148,8 +148,8 @@ jobs:
       # already on Hosting without a rebuild:
       #   firebase hosting:clone catch-dating-app-64e51@<version> catch-dating-app-64e51:live --project catch-dating-app-64e51
       # with <version> from the failed promotion run's rollback.json artifact
-      # (docs/release_operations.md, "Website rollback to the static Vite
-      # build"). That version passed this check only if its own preview ran it.
+      # (docs/release_operations.md, "Website rollback to the previous
+      # release"). That version passed this check only if its own preview ran it.
       - name: Check the walkthrough booking from a chosen time to the confirmation
         timeout-minutes: 5
         env:

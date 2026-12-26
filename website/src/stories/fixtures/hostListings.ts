@@ -1,5 +1,5 @@
 import hostListingsJson from "../../generated/hostListings.demo.json";
-import type {HostListing} from "../../features/organizers/types";
+import type {HostListing} from "../../features/organizers/model/types";
 import syntheticHostListingsJson from "./syntheticHostListings.json";
 
 // The fictional unclaimed listing stands in for a page built from public

@@ -20,7 +20,7 @@ import {
   takedownSuspendScope,
   takedownTypeLabels,
   verificationFacts,
-} from "../controllers/takedownLabels";
+} from "../model/takedownLabels";
 import {useTakedownRequestController, type TakedownRequestController} from "../controllers/useTakedownRequestController";
 
 const decided = ["actioned", "declined"] as const;

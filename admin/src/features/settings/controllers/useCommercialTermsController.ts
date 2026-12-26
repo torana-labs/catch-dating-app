@@ -26,7 +26,7 @@ import {
   type TermsDiffRow,
   type TermsDraft,
   type TermsFieldId,
-} from "./commercialTermsForm";
+} from "../model/commercialTermsForm";
 
 export interface CommercialTermsEditor {
   /** The revision this edit started from; the save names it. */

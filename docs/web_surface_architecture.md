@@ -47,9 +47,10 @@ the Consumer Flutter application.
 
 The public website is a Next.js 16 App Router render on Cloud Run. Production
 has served it since 20 October 2026, released through the train below.
-`npm run build --workspace catch-marketing` still validates and builds the Vite
-`website/dist` artifact too, which is the rollback build
-([release operations](release_operations.md#website-rollback-to-the-static-vite-build)).
+`npm run build --workspace catch-marketing` checks types and contracts, then
+builds the private page shell and the Next app. A bad release goes back to the
+previous one
+([release operations](release_operations.md#website-rollback-to-the-previous-release)).
 The consumer Flutter and admin applications are unchanged.
 
 The candidate uses Node 24 and standalone output, including traced monorepo
@@ -174,11 +175,8 @@ live. The request proxy denies indexing on preview/default/custom hosts even
 when they use the production image. `X-Catch-Release` identifies the serving
 source for automated and manual acceptance.
 
-The Next promotion and legacy Hosting promoter share `web-hosting-marketing`.
-The legacy promoter reads the live Hosting configuration under that lock and
-skips static mutation once `catch-website-next` owns it. Future Next releases
-use the preview/promotion pair; a later automatic Vite build cannot overwrite
-Next. A failed metadata read fails closed. No retry, provider activation,
+The Next promotion holds the `web-hosting-marketing` lock, and nothing else
+deploys the `marketing` site. A failed metadata read fails closed. No retry, provider activation,
 database mutation or IAM role grant is added. A failure before the clone to
 live preserves source/image/service/Hosting identities and the prior version
 for operator-reviewed recovery. After the clone, promotion checks live and,
@@ -442,7 +440,7 @@ The gate validates source enums, route ownership, tuple uniqueness, explicit
 exclusions, enabled-action witnesses, verified status, and exact proof-harness
 coverage. `apps/consumer/test/explore/public_surface_behavior_test.dart` executes every app
 row against production decision helpers, and
-`website/src/features/organizers/publicSurfaceBehavior.test.ts` executes every
+`website/src/features/organizers/ui/publicSurfaceBehavior.test.ts` executes every
 website row against the generated-listing policy and the same claim/review
 presentation adapters consumed by the rendered sections. The current contract
 contains 123 configurations across 16 surfaces, including source-aware
@@ -498,7 +496,7 @@ projection to the same golden output. Catch is not a dating product (CAT-247),
 so dating framing (the `balanced` label, the `rotations` experience, the
 `singlesMixer` activity and the Event Success scorecard) is dropped where
 events are arranged for a page: by the read models, and on the website by the
-live event listing (`website/src/features/organizers/publicDatingFraming.ts`).
+live event listing (`website/src/features/organizers/model/publicDatingFraming.ts`).
 The reader refuses a read model that carries it
 (`website/src/server/publicDatingFraming.test.ts`). Readers treat an event that
 ended after its page was built as past.
@@ -585,7 +583,7 @@ window for withdrawals, or invalidate from the backend when a listing or event
 is published or withdrawn. The second needs backend Functions delivery.
 Neither is adopted.
 
-Browser code reaches callables through `website/src/firebase.ts`, which only
+Browser code reaches callables through `website/src/shared/firebase/firebase.ts`, which only
 re-exports one service module per backend domain under
 `website/src/services/firebase/`: `auth`, `account`, `forms`, `eventRuntime`,
 `events`, `claims`, `organizers`, `eventMessaging`, `programmes`, `tryIt` and
@@ -642,12 +640,13 @@ modules import the generated callable types.
   `catch.typography` binds Flutter's `CatchKickerText`; the website and Admin
   set the same line with `CatchText`'s `label-kicker`. `catch.badge` binds
   `CatchBadge` in both. The lexicon test rejects future semantic collapse.
-- `website/` is a Vite + React + TypeScript marketing app.
+- `website/` is a Next.js + React + TypeScript marketing app. Vite builds only
+  its private page shell, its Storybook and its unit tests.
 - `website/src/app/App.tsx` uses React Router for the client route shell and
   `website/src/app/routeRegistry.ts` for runtime route patterns; the route
-  contract and postbuild output remain the public SEO source of truth.
+  contract remains the public SEO source of truth.
 - `website/src/content/meta.json` is the validated static metadata source read
-  by both `website/src/app/pageMeta.ts` and `website/scripts/postbuild.mjs`.
+  by `website/src/app/pageMeta.ts`.
 - `@catch/web-ui` (`packages/web-ui`) is the React primitive owner for both
   apps; `website/src/shared/site/**` holds website chrome composed from it and
   `admin/src/shared/ui/**` holds admin primitives awaiting their move. Feature,
@@ -723,12 +722,8 @@ modules import the generated callable types.
   panel modules below 1,200 lines through `web:admin-feature-ui-size`. Large
   workflows use lower-case module APIs so route/workspace exports remain the
   only public feature component boundary enforced by `web:admin-feature-exports`.
-- `website/public/` contains Vite public assets, including `.well-known/`, fonts,
+- `website/public/` contains the site's public assets, including `.well-known/`, fonts,
   app-sourced marketing screenshots, and the favicon.
-- `website/dist/` is the deployable marketing build.
-- `website/scripts/postbuild.mjs` writes route-specific static HTML after the
-  Vite build for `/host/`, `/claim/`, `/organizers/`, canonical organizer
-  listings, legacy organizer routes, `robots.txt`, and `sitemap.xml`.
 - `admin/` remains the separate Vite + React + TypeScript admin app.
 - `apps/consumer/build/web` is the Flutter web deploy artifact for `app.catchdates.com`; the `app` target's predeploy builds it with `./tool/flutter_with_env.sh prod --role consumer build web --release`.
 
@@ -1036,8 +1031,10 @@ node tool/run.mjs check marketing:website-routes
 
 The checker compares the route contract with `website/src/app/App.tsx`,
 `website/src/app/routeRegistry.ts`, `website/src/content/meta.json`,
-`website/src/app/pageMeta.ts`, `website/scripts/postbuild.mjs`, generated
-organizer listings, and source component paths. It also validates the metadata
+`website/src/app/pageMeta.ts`, generated organizer listings, and source
+component paths. `website/src/server/routeContract.test.ts` then asks the live
+site's own code about every registered page: which page its address opens, its
+title, its search setting, and whether the sitemap lists it. It also validates the metadata
 content contract and is wired into
 `npm --workspace catch-marketing run typecheck` and the marketing GitHub
 workflow so public-route changes cannot ship as prose-only decisions.
@@ -1049,9 +1046,9 @@ instead of creating a separate website inventory.
 
 ## Firebase Hosting Setup
 
-`firebase.json` declares three Hosting targets:
+`website/next-hosting.preview.json` holds the website's Hosting setup, which its
+release deploys to the `marketing` target. `firebase.json` declares the others:
 
-- `marketing`: builds `website/` and deploys `website/dist`.
 - `app`: deploys `apps/consumer/build/web` for the Flutter web app.
 - `admin`: builds `admin/` and deploys `admin/dist` with `X-Robots-Tag:
   noindex, nofollow`.
@@ -1078,26 +1075,11 @@ Custom-domain ownership remains:
 
 ## Marketing CI/CD
 
-`.github/workflows/marketing-website.yml` is the marketing site's scoped
-pipeline:
+CI validates the website on pull requests and in the merge queue, and `Website
+Release` previews and promotes a commit of main that CI validated.
+`.github/workflows/marketing-website.yml` runs the same validation on request and
+captures the Ubuntu reference pictures. It releases nothing.
 
-- pull requests validate generated web tokens, app-derived screenshot assets,
-  marketing screenshot design context, the Vite production build, and all
-  Storybook stories through a Playwright Chromium axe gate;
-- pushes to `main` that touch marketing-site inputs deploy only
-  `hosting:marketing` to the production Firebase project;
-- the deploy job reads canonical `organizers/{id}` documents from production
-  Firestore and materializes the production-only organizer projection in the
-  ephemeral runner checkout before Firebase invokes the normal predeploy
-  build; pull requests validate the committed build projection without
-  treating it as mutable operational state;
-- generated public routes are served as static files; only explicit host,
-  claim, and API rewrites remain, so unknown paths use `dist/404.html` with an
-  actual HTTP 404 instead of the root SPA shell;
-- the deploy job probes a unique unknown `catchdates.com` URL and fails unless
-  the response status is 404;
-- the deploy job also probes every launch-critical route for HTTP 200,
-  route-specific canonical metadata, and required public content markers;
 - `.github/workflows/website-production-observability.yml` runs
   `website/scripts/next/liveOriginCheck.mjs` every 15 minutes and can be
   dispatched manually. Cloudflare challenges GitHub's runners on catchdates.com,
@@ -1391,7 +1373,7 @@ start remain separate from anonymous preview and organizer claim approval.
 
 Source inventory on 2026-09-30 verified that website claims, forms, booking,
 offers and runtime already share the lazy Firebase Auth runtime in
-`website/src/firebase.ts`: `watchClaimAuthState` has public form/runtime aliases,
+`website/src/shared/firebase/firebase.ts`: `watchClaimAuthState` has public form/runtime aliases,
 and `beginPublicEventPhoneVerification` is the existing reCAPTCHA/OTP transport.
 Claims currently expose Google popup; forms also support email links and
 policy-specific anonymous drafts. Admin retains its Firebase app adapter,
@@ -1423,7 +1405,7 @@ the existing form policy allows; current booking quote/history still require OTP
 The public event page keeps informational listing data separate from the
 guest's account-scoped state, which it reads from listeners:
 `eventGuestEntries/{eventId}`, the guest's own `guestEventStatuses/{eventId}_{uid}`
-row and `guestBookingFacts/{uid}` (`website/src/features/events/guestEventState.ts`
+row and `guestBookingFacts/{uid}` (`website/src/features/events/model/guestEventState.ts`
 decides the step). That state covers linked attendees, native participation,
 application review, offer and public payment recovery, and runtime entry. It
 requires a current verified Auth phone but no consumer profile. Guests never

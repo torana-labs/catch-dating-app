@@ -199,7 +199,7 @@
         "home"
       ],
       "owner": "features/home",
-      "source": "website/src/features/home/HomePage.tsx",
+      "source": "website/src/features/home/ui/HomePage.tsx",
       "exportName": "HomePage",
       "css": [],
       "storybook": {
@@ -224,7 +224,7 @@
         "home"
       ],
       "owner": "features/home",
-      "source": "website/src/features/home/sections/homeSections.tsx",
+      "source": "website/src/features/home/ui/sections/homeSections.tsx",
       "exportName": "HomePageSections",
       "css": [
         "packages/web-ui/src/components/CatchHeroSection.module.css",
@@ -265,7 +265,7 @@
         "host"
       ],
       "owner": "features/host",
-      "source": "website/src/features/host/HostPage.tsx",
+      "source": "website/src/features/host/ui/HostPage.tsx",
       "exportName": "HostPage",
       "css": [
         "packages/web-ui/src/components/CatchHeroSection.module.css",
@@ -303,7 +303,7 @@
         "organizer_listing_legacy"
       ],
       "owner": "features/organizers",
-      "source": "website/src/features/organizers/HostListingPage.tsx",
+      "source": "website/src/features/organizers/ui/HostListingPage.tsx",
       "exportName": "HostListingPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -328,7 +328,7 @@
         "event_detail_canonical"
       ],
       "owner": "features/events",
-      "source": "website/src/features/events/EventDetailPage.tsx",
+      "source": "website/src/features/events/ui/EventDetailPage.tsx",
       "exportName": "EventDetailPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -359,7 +359,7 @@
         "event_detail_canonical"
       ],
       "owner": "features/events",
-      "source": "website/src/features/events/EventDetailPage.tsx",
+      "source": "website/src/features/events/ui/EventDetailPage.tsx",
       "exportName": "EventPageFrame",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -384,7 +384,7 @@
         "event_detail_canonical"
       ],
       "owner": "features/events",
-      "source": "website/src/features/events/PublicEventRegistration.tsx",
+      "source": "website/src/features/events/ui/PublicEventRegistration.tsx",
       "exportName": "PublicEventRegistration",
       "css": [
         "packages/web-ui/src/components/CatchButton.module.css",
@@ -410,8 +410,8 @@
       "routeIds": [
         "event_detail_canonical"
       ],
-      "owner": "features/events/sections",
-      "source": "website/src/features/events/sections/EventPageSections.tsx",
+      "owner": "features/events/ui/sections",
+      "source": "website/src/features/events/ui/sections/EventPageSections.tsx",
       "exportName": "EventPageMain",
       "css": [
         "packages/web-ui/src/components/CatchStack.module.css",
@@ -449,7 +449,7 @@
         "event_detail_canonical"
       ],
       "owner": "features/events",
-      "source": "website/src/features/events/EventBooking.tsx",
+      "source": "website/src/features/events/ui/EventBooking.tsx",
       "exportName": "EventBooking",
       "css": [
         "packages/web-ui/src/components/CatchStickyAside.module.css",
@@ -523,8 +523,8 @@
       "routeIds": [
         "event_detail_canonical"
       ],
-      "owner": "features/events/sections",
-      "source": "website/src/features/events/sections/EventPageSections.tsx",
+      "owner": "features/events/ui/sections",
+      "source": "website/src/features/events/ui/sections/EventPageSections.tsx",
       "exportName": "EventBookingCard",
       "css": [
         "packages/web-ui/src/components/CatchSurface.module.css",
@@ -552,7 +552,7 @@
         "organizer_listing_legacy"
       ],
       "owner": "features/reviews",
-      "source": "website/src/features/reviews/PublicPageReviewRow.tsx",
+      "source": "website/src/features/reviews/ui/PublicPageReviewRow.tsx",
       "exportName": "PublicPageReviewRow",
       "css": [
         "packages/web-ui/src/components/CatchIndexRow.module.css",
@@ -579,8 +579,8 @@
         "organizer_listing_canonical",
         "organizer_listing_legacy"
       ],
-      "owner": "features/organizers/sections",
-      "source": "website/src/features/organizers/sections/HostListingSections.tsx",
+      "owner": "features/organizers/ui/sections",
+      "source": "website/src/features/organizers/ui/sections/HostListingSections.tsx",
       "exportName": "HostListingSections",
       "css": [
         "packages/web-ui/src/components/CatchStack.module.css",
@@ -604,8 +604,8 @@
         "organizer_listing_canonical",
         "organizer_listing_legacy"
       ],
-      "owner": "features/organizers/sections",
-      "source": "website/src/features/organizers/sections/organizerPage/OrganizerIdentitySection.tsx",
+      "owner": "features/organizers/ui/sections",
+      "source": "website/src/features/organizers/ui/sections/organizerPage/OrganizerIdentitySection.tsx",
       "exportName": "OrganizerIdentitySection",
       "css": [
         "packages/web-ui/src/components/CatchProfileHeader.module.css",
@@ -634,8 +634,8 @@
         "organizer_listing_canonical",
         "organizer_listing_legacy"
       ],
-      "owner": "features/organizers/sections",
-      "source": "website/src/features/organizers/sections/organizerPage/OrganizerIdentitySection.tsx",
+      "owner": "features/organizers/ui/sections",
+      "source": "website/src/features/organizers/ui/sections/organizerPage/OrganizerIdentitySection.tsx",
       "exportName": "OrganizerFollowActions",
       "css": [
         "packages/web-ui/src/components/CatchStack.module.css",
@@ -659,8 +659,8 @@
         "organizer_listing_canonical",
         "organizer_listing_legacy"
       ],
-      "owner": "features/organizers/sections",
-      "source": "website/src/features/organizers/sections/organizerPage/OrganizerRailSections.tsx",
+      "owner": "features/organizers/ui/sections",
+      "source": "website/src/features/organizers/ui/sections/organizerPage/OrganizerRailSections.tsx",
       "exportName": "OrganizerNextUpSection",
       "css": [
         "packages/web-ui/src/components/CatchSurface.module.css",
@@ -686,8 +686,8 @@
         "organizer_listing_canonical",
         "organizer_listing_legacy"
       ],
-      "owner": "features/organizers/sections",
-      "source": "website/src/features/organizers/sections/organizerPage/OrganizerRailSections.tsx",
+      "owner": "features/organizers/ui/sections",
+      "source": "website/src/features/organizers/ui/sections/organizerPage/OrganizerRailSections.tsx",
       "exportName": "OrganizerLinksSection",
       "css": [
         "packages/web-ui/src/components/CatchIndexRow.module.css",
@@ -713,8 +713,8 @@
         "organizer_listing_canonical",
         "organizer_listing_legacy"
       ],
-      "owner": "features/organizers/sections",
-      "source": "website/src/features/organizers/sections/organizerPage/OrganizerIdentitySection.tsx",
+      "owner": "features/organizers/ui/sections",
+      "source": "website/src/features/organizers/ui/sections/organizerPage/OrganizerIdentitySection.tsx",
       "exportName": "OrganizerFollowPanels",
       "css": [
         "packages/web-ui/src/components/CatchGroundCard.module.css",
@@ -744,8 +744,8 @@
         "organizer_listing_canonical",
         "organizer_listing_legacy"
       ],
-      "owner": "features/organizers/sections",
-      "source": "website/src/features/organizers/sections/organizerPage/OrganizerEventsSections.tsx",
+      "owner": "features/organizers/ui/sections",
+      "source": "website/src/features/organizers/ui/sections/organizerPage/OrganizerEventsSections.tsx",
       "exportName": "OrganizerEventsSection",
       "css": [
         "packages/web-ui/src/components/CatchSection.module.css",
@@ -774,8 +774,8 @@
         "organizer_listing_canonical",
         "organizer_listing_legacy"
       ],
-      "owner": "features/organizers/sections",
-      "source": "website/src/features/organizers/sections/organizerPage/OrganizerEventsSections.tsx",
+      "owner": "features/organizers/ui/sections",
+      "source": "website/src/features/organizers/ui/sections/organizerPage/OrganizerEventsSections.tsx",
       "exportName": "OrganizerPhotosSection",
       "css": [
         "packages/web-ui/src/components/CatchSection.module.css",
@@ -800,8 +800,8 @@
         "organizer_listing_canonical",
         "organizer_listing_legacy"
       ],
-      "owner": "features/organizers/sections",
-      "source": "website/src/features/organizers/sections/organizerPage/OrganizerReviewsSection.tsx",
+      "owner": "features/organizers/ui/sections",
+      "source": "website/src/features/organizers/ui/sections/organizerPage/OrganizerReviewsSection.tsx",
       "exportName": "OrganizerReviewsSection",
       "css": [
         "packages/web-ui/src/components/CatchSection.module.css",
@@ -836,7 +836,7 @@
         "organizer_listing_legacy"
       ],
       "owner": "features/organizers/owner",
-      "source": "website/src/features/organizers/owner/OwnerView.tsx",
+      "source": "website/src/features/organizers/ui/owner/OwnerView.tsx",
       "exportName": "OwnerView",
       "css": [
         "packages/web-ui/src/components/CatchSurface.module.css",
@@ -864,7 +864,7 @@
         "organizer_listing_legacy"
       ],
       "owner": "features/organizers/owner",
-      "source": "website/src/features/organizers/owner/OwnerView.tsx",
+      "source": "website/src/features/organizers/ui/owner/OwnerView.tsx",
       "exportName": "OwnerSignInPrompt",
       "css": [
         "packages/web-ui/src/components/CatchStack.module.css",
@@ -889,7 +889,7 @@
         "organizer_listing_legacy"
       ],
       "owner": "features/organizers/owner",
-      "source": "website/src/features/organizers/owner/OwnerInsightsPanel.tsx",
+      "source": "website/src/features/organizers/ui/owner/OwnerInsightsPanel.tsx",
       "exportName": "OwnerInsightsPanel",
       "css": [
         "packages/web-ui/src/components/CatchSection.module.css",
@@ -920,7 +920,7 @@
         "organizer_listing_legacy"
       ],
       "owner": "features/organizers/owner",
-      "source": "website/src/features/organizers/owner/OwnerLinksPanel.tsx",
+      "source": "website/src/features/organizers/ui/owner/OwnerLinksPanel.tsx",
       "exportName": "OwnerLinksPanel",
       "css": [
         "packages/web-ui/src/components/CatchSection.module.css",
@@ -952,7 +952,7 @@
         "organizer_listing_legacy"
       ],
       "owner": "features/organizers/owner",
-      "source": "website/src/features/organizers/owner/OwnerPagePanel.tsx",
+      "source": "website/src/features/organizers/ui/owner/OwnerPagePanel.tsx",
       "exportName": "OwnerPagePanel",
       "css": [
         "packages/web-ui/src/components/CatchSection.module.css",
@@ -982,7 +982,7 @@
         "organizer_listing_legacy"
       ],
       "owner": "features/organizers/owner",
-      "source": "website/src/features/organizers/owner/OwnerAudiencePanel.tsx",
+      "source": "website/src/features/organizers/ui/owner/OwnerAudiencePanel.tsx",
       "exportName": "OwnerAudiencePanel",
       "css": [
         "packages/web-ui/src/components/CatchSection.module.css",
@@ -1014,7 +1014,7 @@
         "organizer_listing_legacy"
       ],
       "owner": "features/organizers/owner",
-      "source": "website/src/features/organizers/owner/OwnerSettingsPanel.tsx",
+      "source": "website/src/features/organizers/ui/owner/OwnerSettingsPanel.tsx",
       "exportName": "OwnerSettingsPanel",
       "css": [
         "packages/web-ui/src/components/CatchSection.module.css",
@@ -1045,8 +1045,8 @@
         "organizer_listing_canonical",
         "organizer_listing_legacy"
       ],
-      "owner": "features/organizers/sections",
-      "source": "website/src/features/organizers/sections/organizerPage/OrganizerAboutSections.tsx",
+      "owner": "features/organizers/ui/sections",
+      "source": "website/src/features/organizers/ui/sections/organizerPage/OrganizerAboutSections.tsx",
       "exportName": "OrganizerAboutSection",
       "css": [
         "packages/web-ui/src/components/CatchSection.module.css",
@@ -1073,8 +1073,8 @@
         "organizer_listing_canonical",
         "organizer_listing_legacy"
       ],
-      "owner": "features/organizers/sections",
-      "source": "website/src/features/organizers/sections/organizerPage/OrganizerAboutSections.tsx",
+      "owner": "features/organizers/ui/sections",
+      "source": "website/src/features/organizers/ui/sections/organizerPage/OrganizerAboutSections.tsx",
       "exportName": "OrganizerClaimSection",
       "css": [
         "packages/web-ui/src/components/CatchGroundCard.module.css",
@@ -1101,8 +1101,8 @@
         "organizer_listing_canonical",
         "organizer_listing_legacy"
       ],
-      "owner": "features/organizers/sections",
-      "source": "website/src/features/organizers/sections/organizerPage/OrganizerAboutSections.tsx",
+      "owner": "features/organizers/ui/sections",
+      "source": "website/src/features/organizers/ui/sections/organizerPage/OrganizerAboutSections.tsx",
       "exportName": "OrganizerCreditsSection",
       "css": [
         "packages/web-ui/src/components/CatchStack.module.css",
@@ -1128,7 +1128,7 @@
         "claim_lookup"
       ],
       "owner": "features/claims",
-      "source": "website/src/features/claims/ClaimPage.tsx",
+      "source": "website/src/features/claims/ui/ClaimPage.tsx",
       "exportName": "ClaimPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -1163,7 +1163,7 @@
         "contact"
       ],
       "owner": "features/legal",
-      "source": "website/src/features/legal/LegalPage.tsx",
+      "source": "website/src/features/legal/ui/LegalPage.tsx",
       "exportName": "LegalPage",
       "css": [
         "packages/web-ui/src/components/CatchArticleBody.module.css",
@@ -1191,7 +1191,7 @@
         "not_found"
       ],
       "owner": "features/notFound",
-      "source": "website/src/features/notFound/NotFoundPage.tsx",
+      "source": "website/src/features/notFound/ui/NotFoundPage.tsx",
       "exportName": "NotFoundPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -1265,7 +1265,7 @@
         "city_format"
       ],
       "owner": "features/playbook",
-      "source": "website/src/features/playbook/PlaybookPage.tsx",
+      "source": "website/src/features/playbook/ui/PlaybookPage.tsx",
       "exportName": "PlaybookPage",
       "css": [
         "packages/web-ui/src/components/CatchBandHeader.module.css",
@@ -1735,8 +1735,8 @@
         "claim",
         "claim_lookup"
       ],
-      "owner": "features/claims/sections",
-      "source": "website/src/features/claims/sections/ClaimPageSections.tsx",
+      "owner": "features/claims/ui/sections",
+      "source": "website/src/features/claims/ui/sections/ClaimPageSections.tsx",
       "exportName": "ClaimHeroSection",
       "css": [
         "packages/web-ui/src/components/CatchStack.module.css",
@@ -1764,8 +1764,8 @@
         "claim",
         "claim_lookup"
       ],
-      "owner": "features/claims/sections",
-      "source": "website/src/features/claims/sections/ClaimPageSections.tsx",
+      "owner": "features/claims/ui/sections",
+      "source": "website/src/features/claims/ui/sections/ClaimPageSections.tsx",
       "exportName": "ClaimUrlStateSection",
       "css": [
         "packages/web-ui/src/components/CatchStack.module.css",
@@ -1797,8 +1797,8 @@
         "claim",
         "claim_lookup"
       ],
-      "owner": "features/claims/sections",
-      "source": "website/src/features/claims/sections/ClaimPageSections.tsx",
+      "owner": "features/claims/ui/sections",
+      "source": "website/src/features/claims/ui/sections/ClaimPageSections.tsx",
       "exportName": "ClaimSearchSection",
       "css": [
         "packages/web-ui/src/components/CatchStack.module.css",
@@ -1829,8 +1829,8 @@
         "claim",
         "claim_lookup"
       ],
-      "owner": "features/claims/sections",
-      "source": "website/src/features/claims/sections/InstantClaimSection.tsx",
+      "owner": "features/claims/ui/sections",
+      "source": "website/src/features/claims/ui/sections/InstantClaimSection.tsx",
       "exportName": "InstantClaimPanel",
       "css": [
         "packages/web-ui/src/components/CatchText.module.css",
@@ -1876,8 +1876,8 @@
         "claim",
         "claim_lookup"
       ],
-      "owner": "features/claims/sections",
-      "source": "website/src/features/claims/sections/ClaimParts.tsx",
+      "owner": "features/claims/ui/sections",
+      "source": "website/src/features/claims/ui/sections/ClaimParts.tsx",
       "exportName": "ClaimHead",
       "css": [
         "packages/web-ui/src/components/CatchStack.module.css",
@@ -1898,8 +1898,8 @@
         "claim",
         "claim_lookup"
       ],
-      "owner": "features/claims/sections",
-      "source": "website/src/features/claims/sections/ClaimParts.tsx",
+      "owner": "features/claims/ui/sections",
+      "source": "website/src/features/claims/ui/sections/ClaimParts.tsx",
       "exportName": "ClaimPageCard",
       "css": [
         "packages/web-ui/src/components/CatchSurface.module.css",
@@ -1927,8 +1927,8 @@
         "claim",
         "claim_lookup"
       ],
-      "owner": "features/claims/sections",
-      "source": "website/src/features/claims/sections/ClaimParts.tsx",
+      "owner": "features/claims/ui/sections",
+      "source": "website/src/features/claims/ui/sections/ClaimParts.tsx",
       "exportName": "ClaimSteps",
       "css": [
         "packages/web-ui/src/components/CatchSection.module.css",
@@ -1950,8 +1950,8 @@
         "claim",
         "claim_lookup"
       ],
-      "owner": "features/claims/sections",
-      "source": "website/src/features/claims/sections/ClaimParts.tsx",
+      "owner": "features/claims/ui/sections",
+      "source": "website/src/features/claims/ui/sections/ClaimParts.tsx",
       "exportName": "SplitOnly",
       "css": [],
       "storybook": {
@@ -1969,8 +1969,8 @@
         "claim",
         "claim_lookup"
       ],
-      "owner": "features/claims/sections",
-      "source": "website/src/features/claims/sections/ClaimParts.tsx",
+      "owner": "features/claims/ui/sections",
+      "source": "website/src/features/claims/ui/sections/ClaimParts.tsx",
       "exportName": "UnsplitOnly",
       "css": [],
       "storybook": {
@@ -1988,8 +1988,8 @@
         "claim",
         "claim_lookup"
       ],
-      "owner": "features/claims/sections",
-      "source": "website/src/features/claims/sections/ClaimParts.tsx",
+      "owner": "features/claims/ui/sections",
+      "source": "website/src/features/claims/ui/sections/ClaimParts.tsx",
       "exportName": "ClaimGuidance",
       "css": [
         "packages/web-ui/src/components/CatchStack.module.css",
@@ -2021,7 +2021,7 @@
         "visitor_discovery"
       ],
       "owner": "features/marketing",
-      "source": "website/src/features/marketing/MarketingConsentBanner.tsx",
+      "source": "website/src/features/marketing/ui/MarketingConsentBanner.tsx",
       "exportName": "MarketingConsentBanner",
       "css": [],
       "storybook": {
@@ -2041,7 +2041,7 @@
         "event_runtime"
       ],
       "owner": "features/eventRuntime",
-      "source": "website/src/features/eventRuntime/EventRuntimePage.tsx",
+      "source": "website/src/features/eventRuntime/ui/EventRuntimePage.tsx",
       "exportName": "EventRuntimePage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2078,7 +2078,7 @@
         "event_runtime"
       ],
       "owner": "features/eventRuntime",
-      "source": "website/src/features/eventRuntime/EventRuntimePage.tsx",
+      "source": "website/src/features/eventRuntime/ui/EventRuntimePage.tsx",
       "exportName": "EventRuntimeView",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2120,7 +2120,7 @@
         "event_rehearsal"
       ],
       "owner": "features/eventRehearsal",
-      "source": "website/src/features/eventRehearsal/EventRehearsalPage.tsx",
+      "source": "website/src/features/eventRehearsal/ui/EventRehearsalPage.tsx",
       "exportName": "EventRehearsalPage",
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css",
@@ -2165,7 +2165,7 @@
         "event_rehearsal"
       ],
       "owner": "features/eventRehearsal",
-      "source": "website/src/features/eventRehearsal/EventRehearsalPage.tsx",
+      "source": "website/src/features/eventRehearsal/ui/EventRehearsalPage.tsx",
       "exportName": "EventRehearsalPreview",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2208,7 +2208,7 @@
         "event_invite"
       ],
       "owner": "features/events",
-      "source": "website/src/features/events/EventInvitePage.tsx",
+      "source": "website/src/features/events/ui/EventInvitePage.tsx",
       "exportName": "EventInvitePage",
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css",
@@ -2233,7 +2233,7 @@
         "public_form"
       ],
       "owner": "features/forms",
-      "source": "website/src/features/forms/PublicFormPage.tsx",
+      "source": "website/src/features/forms/ui/PublicFormPage.tsx",
       "exportName": "PublicFormPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2272,7 +2272,7 @@
         "public_form"
       ],
       "owner": "features/forms",
-      "source": "website/src/features/forms/PublicFormPage.tsx",
+      "source": "website/src/features/forms/ui/PublicFormPage.tsx",
       "exportName": "PublicFormView",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2313,7 +2313,7 @@
         "event_assistance"
       ],
       "owner": "features/eventAssistance",
-      "source": "website/src/features/eventAssistance/EventAssistancePage.tsx",
+      "source": "website/src/features/eventAssistance/ui/EventAssistancePage.tsx",
       "exportName": "EventAssistancePage",
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css",
@@ -2344,7 +2344,7 @@
         "event_assistance"
       ],
       "owner": "features/eventAssistance",
-      "source": "website/src/features/eventAssistance/EventAssistancePage.tsx",
+      "source": "website/src/features/eventAssistance/ui/EventAssistancePage.tsx",
       "exportName": "EventAssistanceView",
       "css": [],
       "storybook": {
@@ -2368,7 +2368,7 @@
         "household_rsvp"
       ],
       "owner": "features/householdRsvp",
-      "source": "website/src/features/householdRsvp/HouseholdRsvpPage.tsx",
+      "source": "website/src/features/householdRsvp/ui/HouseholdRsvpPage.tsx",
       "exportName": "HouseholdRsvpPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2404,7 +2404,7 @@
         "household_rsvp"
       ],
       "owner": "features/householdRsvp",
-      "source": "website/src/features/householdRsvp/HouseholdRsvpPage.tsx",
+      "source": "website/src/features/householdRsvp/ui/HouseholdRsvpPage.tsx",
       "exportName": "HouseholdRsvpView",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2442,7 +2442,7 @@
         "programme_itinerary"
       ],
       "owner": "features/programmes",
-      "source": "website/src/features/programmes/ProgrammeItineraryPage.tsx",
+      "source": "website/src/features/programmes/ui/ProgrammeItineraryPage.tsx",
       "exportName": "ProgrammeItineraryPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2478,7 +2478,7 @@
         "programme_itinerary"
       ],
       "owner": "features/programmes",
-      "source": "website/src/features/programmes/ProgrammeItineraryPage.tsx",
+      "source": "website/src/features/programmes/ui/ProgrammeItineraryPage.tsx",
       "exportName": "ProgrammeItineraryView",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2514,7 +2514,7 @@
         "programme_ids"
       ],
       "owner": "features/programmes",
-      "source": "website/src/features/programmes/ProgrammeGuestIdsPage.tsx",
+      "source": "website/src/features/programmes/ui/ProgrammeGuestIdsPage.tsx",
       "exportName": "ProgrammeGuestIdsPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2550,7 +2550,7 @@
         "programme_ids"
       ],
       "owner": "features/programmes",
-      "source": "website/src/features/programmes/ProgrammeGuestIdsPage.tsx",
+      "source": "website/src/features/programmes/ui/ProgrammeGuestIdsPage.tsx",
       "exportName": "ProgrammeGuestIdsView",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2586,7 +2586,7 @@
         "programme_hotel"
       ],
       "owner": "features/programmes",
-      "source": "website/src/features/programmes/ProgrammeHotelHandoverPage.tsx",
+      "source": "website/src/features/programmes/ui/ProgrammeHotelHandoverPage.tsx",
       "exportName": "ProgrammeHotelHandoverPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2621,7 +2621,7 @@
         "programme_hotel"
       ],
       "owner": "features/programmes",
-      "source": "website/src/features/programmes/ProgrammeHotelHandoverPage.tsx",
+      "source": "website/src/features/programmes/ui/ProgrammeHotelHandoverPage.tsx",
       "exportName": "ProgrammeHotelHandoverView",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2656,7 +2656,7 @@
         "programme_trip"
       ],
       "owner": "features/programmes",
-      "source": "website/src/features/programmes/ProgrammeDriverTripPage.tsx",
+      "source": "website/src/features/programmes/ui/ProgrammeDriverTripPage.tsx",
       "exportName": "ProgrammeDriverTripPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2690,7 +2690,7 @@
         "programme_trip"
       ],
       "owner": "features/programmes",
-      "source": "website/src/features/programmes/ProgrammeDriverTripPage.tsx",
+      "source": "website/src/features/programmes/ui/ProgrammeDriverTripPage.tsx",
       "exportName": "ProgrammeDriverTripView",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2724,7 +2724,7 @@
         "programme_runsheet"
       ],
       "owner": "features/programmes",
-      "source": "website/src/features/programmes/ProgrammeRunSheetPage.tsx",
+      "source": "website/src/features/programmes/ui/ProgrammeRunSheetPage.tsx",
       "exportName": "ProgrammeRunSheetPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2758,7 +2758,7 @@
         "programme_runsheet"
       ],
       "owner": "features/programmes",
-      "source": "website/src/features/programmes/ProgrammeRunSheetPage.tsx",
+      "source": "website/src/features/programmes/ui/ProgrammeRunSheetPage.tsx",
       "exportName": "ProgrammeRunSheetView",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2792,7 +2792,7 @@
         "programme_hampers"
       ],
       "owner": "features/programmes",
-      "source": "website/src/features/programmes/ProgrammeHampersPage.tsx",
+      "source": "website/src/features/programmes/ui/ProgrammeHampersPage.tsx",
       "exportName": "ProgrammeHampersPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2830,7 +2830,7 @@
         "programme_family"
       ],
       "owner": "features/programmes",
-      "source": "website/src/features/programmes/ProgrammeFamilyPage.tsx",
+      "source": "website/src/features/programmes/ui/ProgrammeFamilyPage.tsx",
       "exportName": "ProgrammeFamilyPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2867,7 +2867,7 @@
         "programme_hampers"
       ],
       "owner": "features/programmes",
-      "source": "website/src/features/programmes/ProgrammeHampersPage.tsx",
+      "source": "website/src/features/programmes/ui/ProgrammeHampersPage.tsx",
       "exportName": "ProgrammeHampersView",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2905,7 +2905,7 @@
         "programme_family"
       ],
       "owner": "features/programmes",
-      "source": "website/src/features/programmes/ProgrammeFamilyPage.tsx",
+      "source": "website/src/features/programmes/ui/ProgrammeFamilyPage.tsx",
       "exportName": "ProgrammeFamilyView",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2948,7 +2948,7 @@
         "programme_family"
       ],
       "owner": "features/programmes",
-      "source": "website/src/features/programmes/ProgrammeLinkFrame.tsx",
+      "source": "website/src/features/programmes/ui/ProgrammeLinkFrame.tsx",
       "exportName": "ProgrammeLinkFrame",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -2978,7 +2978,7 @@
         "programme_hotel"
       ],
       "owner": "features/programmes",
-      "source": "website/src/features/programmes/ProgrammeLinkFrame.tsx",
+      "source": "website/src/features/programmes/ui/ProgrammeLinkFrame.tsx",
       "exportName": "ProgrammePrivacyNote",
       "css": [
         "packages/web-ui/src/components/CatchSurface.module.css",
@@ -3003,7 +3003,7 @@
         "event_invite"
       ],
       "owner": "features/eventMessaging",
-      "source": "website/src/features/eventMessaging/EventSmsPreferencePanel.tsx",
+      "source": "website/src/features/eventMessaging/ui/EventSmsPreferencePanel.tsx",
       "exportName": "EventSmsPreferencePanel",
       "css": [],
       "storybook": {
@@ -3028,7 +3028,7 @@
         "event_invite"
       ],
       "owner": "features/eventMessaging",
-      "source": "website/src/features/eventMessaging/EventSmsPreferencePanel.tsx",
+      "source": "website/src/features/eventMessaging/ui/EventSmsPreferencePanel.tsx",
       "exportName": "EventSmsPreferenceCard",
       "css": [],
       "storybook": {
@@ -3053,7 +3053,7 @@
         "event_assistance"
       ],
       "owner": "features/eventMessaging",
-      "source": "website/src/features/eventMessaging/EventMessageWithdrawalPanel.tsx",
+      "source": "website/src/features/eventMessaging/ui/EventMessageWithdrawalPanel.tsx",
       "exportName": "EventMessageWithdrawalPanel",
       "css": [],
       "storybook": {
@@ -3078,7 +3078,7 @@
         "event_assistance"
       ],
       "owner": "features/eventMessaging",
-      "source": "website/src/features/eventMessaging/EventMessageWithdrawalPanel.tsx",
+      "source": "website/src/features/eventMessaging/ui/EventMessageWithdrawalPanel.tsx",
       "exportName": "EventMessageWithdrawalCard",
       "css": [],
       "storybook": {
@@ -3107,7 +3107,7 @@
         "event_invite"
       ],
       "owner": "features/eventMessaging",
-      "source": "website/src/features/eventMessaging/EventRcsPreferencesPanel.tsx",
+      "source": "website/src/features/eventMessaging/ui/EventRcsPreferencesPanel.tsx",
       "exportName": "EventRcsPreferencesPanel",
       "css": [],
       "storybook": {
@@ -3133,7 +3133,7 @@
         "event_invite"
       ],
       "owner": "features/eventMessaging",
-      "source": "website/src/features/eventMessaging/EventRcsPreferencesPanel.tsx",
+      "source": "website/src/features/eventMessaging/ui/EventRcsPreferencesPanel.tsx",
       "exportName": "EventRcsPreferencesCard",
       "css": [],
       "storybook": {
@@ -3161,7 +3161,7 @@
         "event_invite"
       ],
       "owner": "features/eventMessaging",
-      "source": "website/src/features/eventMessaging/EventWhatsappPreferencesPanel.tsx",
+      "source": "website/src/features/eventMessaging/ui/EventWhatsappPreferencesPanel.tsx",
       "exportName": "EventWhatsappPreferencesPanel",
       "css": [],
       "storybook": {
@@ -3187,7 +3187,7 @@
         "event_invite"
       ],
       "owner": "features/eventMessaging",
-      "source": "website/src/features/eventMessaging/EventWhatsappPreferencesPanel.tsx",
+      "source": "website/src/features/eventMessaging/ui/EventWhatsappPreferencesPanel.tsx",
       "exportName": "EventWhatsappPreferencesCard",
       "css": [],
       "storybook": {
@@ -3215,7 +3215,7 @@
         "event_invite"
       ],
       "owner": "features/eventMessaging",
-      "source": "website/src/features/eventMessaging/EventSenderPreferencesCard.tsx",
+      "source": "website/src/features/eventMessaging/ui/EventSenderPreferencesCard.tsx",
       "exportName": "EventSenderPreferencesCard",
       "css": [],
       "storybook": {
@@ -3241,7 +3241,7 @@
         "event_offer"
       ],
       "owner": "features/eventOffers",
-      "source": "website/src/features/eventOffers/EventOfferPage.tsx",
+      "source": "website/src/features/eventOffers/ui/EventOfferPage.tsx",
       "exportName": "EventOfferPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -3280,7 +3280,7 @@
         "event_offer"
       ],
       "owner": "features/eventOffers",
-      "source": "website/src/features/eventOffers/EventOfferPage.tsx",
+      "source": "website/src/features/eventOffers/ui/EventOfferPage.tsx",
       "exportName": "EventOfferView",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -3319,7 +3319,7 @@
         "event_detail_canonical"
       ],
       "owner": "features/events",
-      "source": "website/src/features/events/PublicPaidEventRegistration.tsx",
+      "source": "website/src/features/events/ui/PublicPaidEventRegistration.tsx",
       "exportName": "PublicPaidEventRegistration",
       "css": [],
       "storybook": {
@@ -3344,7 +3344,7 @@
         "event_detail_canonical"
       ],
       "owner": "features/events",
-      "source": "website/src/features/events/PublicPaidEventRegistration.tsx",
+      "source": "website/src/features/events/ui/PublicPaidEventRegistration.tsx",
       "exportName": "PublicPaidRegistrationView",
       "css": [],
       "storybook": {
@@ -3369,7 +3369,7 @@
         "event_booking"
       ],
       "owner": "features/events",
-      "source": "website/src/features/events/PublicBookingPage.tsx",
+      "source": "website/src/features/events/ui/PublicBookingPage.tsx",
       "exportName": "PublicBookingPage",
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css",
@@ -3405,7 +3405,7 @@
         "sales_demo"
       ],
       "owner": "features/salesDemo",
-      "source": "website/src/features/salesDemo/SalesDemoPage.tsx",
+      "source": "website/src/features/salesDemo/ui/SalesDemoPage.tsx",
       "exportName": "SalesDemoPage",
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css",
@@ -3441,7 +3441,7 @@
         "visitor_discovery"
       ],
       "owner": "features/home",
-      "source": "website/src/features/home/ExplorePage.tsx",
+      "source": "website/src/features/home/ui/ExplorePage.tsx",
       "exportName": "ExplorePage",
       "css": [],
       "storybook": {
@@ -3465,7 +3465,7 @@
         "visitor_discovery"
       ],
       "owner": "features/home",
-      "source": "website/src/features/home/sections/explorePageSections.tsx",
+      "source": "website/src/features/home/ui/sections/explorePageSections.tsx",
       "exportName": "ExplorePageSections",
       "css": [
         "packages/web-ui/src/components/CatchStack.module.css",
@@ -3494,7 +3494,7 @@
         "cities"
       ],
       "owner": "features/home",
-      "source": "website/src/features/home/CitiesPage.tsx",
+      "source": "website/src/features/home/ui/CitiesPage.tsx",
       "exportName": "CitiesPage",
       "css": [
         "packages/web-ui/src/components/CatchCardGrid.module.css",
@@ -3521,7 +3521,7 @@
         "cities"
       ],
       "owner": "features/home",
-      "source": "website/src/features/home/sections/citiesPageSections.tsx",
+      "source": "website/src/features/home/ui/sections/citiesPageSections.tsx",
       "exportName": "CitiesPageSections",
       "css": [
         "packages/web-ui/src/components/CatchStack.module.css",
@@ -3549,7 +3549,7 @@
         "new_to_city"
       ],
       "owner": "features/home",
-      "source": "website/src/features/home/sections/CityPicker.tsx",
+      "source": "website/src/features/home/ui/sections/CityPicker.tsx",
       "exportName": "CityPicker",
       "css": [
         "packages/web-ui/src/components/CatchMenu.module.css",
@@ -3578,7 +3578,7 @@
         "new_to_city"
       ],
       "owner": "features/home",
-      "source": "website/src/features/home/sections/cityChrome.tsx",
+      "source": "website/src/features/home/ui/sections/cityChrome.tsx",
       "exportName": "CitySiteChrome",
       "css": [
         "packages/web-ui/src/components/CatchTopBar.module.css",
@@ -3605,7 +3605,7 @@
         "claim"
       ],
       "owner": "features/claims",
-      "source": "website/src/features/claims/DemoContinuationWorkspace.tsx",
+      "source": "website/src/features/claims/ui/DemoContinuationWorkspace.tsx",
       "exportName": "DemoContinuationWorkspace",
       "css": [],
       "storybook": {
@@ -3631,7 +3631,7 @@
         "event_booking"
       ],
       "owner": "features/events",
-      "source": "website/src/features/events/GuestEventEntry.tsx",
+      "source": "website/src/features/events/ui/GuestEventEntry.tsx",
       "exportName": "GuestEventEntry",
       "css": [
         "packages/web-ui/src/components/CatchButton.module.css",
@@ -3660,7 +3660,7 @@
         "event_booking"
       ],
       "owner": "features/events",
-      "source": "website/src/features/events/GuestEventEntry.tsx",
+      "source": "website/src/features/events/ui/GuestEventEntry.tsx",
       "exportName": "GuestEventEntryView",
       "css": [
         "packages/web-ui/src/components/CatchButton.module.css",
@@ -3688,7 +3688,7 @@
         "weddings"
       ],
       "owner": "features/weddings",
-      "source": "website/src/features/weddings/WeddingsPage.tsx",
+      "source": "website/src/features/weddings/ui/WeddingsPage.tsx",
       "exportName": "WeddingsPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -3722,8 +3722,8 @@
       "routeIds": [
         "weddings"
       ],
-      "owner": "features/weddings/sections",
-      "source": "website/src/features/weddings/sections/weddingsBands.tsx",
+      "owner": "features/weddings/ui/sections",
+      "source": "website/src/features/weddings/ui/sections/weddingsBands.tsx",
       "exportName": "WeddingsBands",
       "css": [
         "packages/web-ui/src/components/CatchSection.module.css",
@@ -3758,7 +3758,7 @@
         "weddings_apply"
       ],
       "owner": "features/weddings",
-      "source": "website/src/features/weddings/WeddingsApplicationPage.tsx",
+      "source": "website/src/features/weddings/ui/WeddingsApplicationPage.tsx",
       "exportName": "WeddingsApplicationPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -3796,7 +3796,7 @@
         "listing_request"
       ],
       "owner": "features/listingRequests",
-      "source": "website/src/features/listingRequests/ListingRequestPage.tsx",
+      "source": "website/src/features/listingRequests/ui/ListingRequestPage.tsx",
       "exportName": "ListingRequestPage",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -3834,8 +3834,8 @@
       "routeIds": [
         "listing_request"
       ],
-      "owner": "features/listingRequests/sections",
-      "source": "website/src/features/listingRequests/sections/ListingRequestSections.tsx",
+      "owner": "features/listingRequests/ui/sections",
+      "source": "website/src/features/listingRequests/ui/sections/ListingRequestSections.tsx",
       "exportName": "ListingRequestView",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -3873,7 +3873,7 @@
         "takedown_policy"
       ],
       "owner": "features/listingRequests",
-      "source": "website/src/features/listingRequests/ListingPolicyPage.tsx",
+      "source": "website/src/features/listingRequests/ui/ListingPolicyPage.tsx",
       "exportName": "ListingPolicyPage",
       "css": [
         "packages/web-ui/src/components/CatchBanner.module.css",
@@ -3899,8 +3899,8 @@
       "routeIds": [
         "weddings_apply"
       ],
-      "owner": "features/weddings/sections",
-      "source": "website/src/features/weddings/sections/weddingsApplicationSections.tsx",
+      "owner": "features/weddings/ui/sections",
+      "source": "website/src/features/weddings/ui/sections/weddingsApplicationSections.tsx",
       "exportName": "WeddingsApplicationView",
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
@@ -3935,8 +3935,8 @@
         "weddings",
         "weddings_apply"
       ],
-      "owner": "features/weddings/sections",
-      "source": "website/src/features/weddings/sections/weddingsApplicationSections.tsx",
+      "owner": "features/weddings/ui/sections",
+      "source": "website/src/features/weddings/ui/sections/weddingsApplicationSections.tsx",
       "exportName": "StepOneCard",
       "css": [
         "packages/web-ui/src/components/CatchSurface.module.css",
@@ -4770,7 +4770,7 @@
         "account"
       ],
       "owner": "features/account",
-      "source": "website/src/features/account/AccountPage.tsx",
+      "source": "website/src/features/account/ui/AccountPage.tsx",
       "exportName": "AccountPage",
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css",
@@ -4814,7 +4814,7 @@
         "account"
       ],
       "owner": "features/account",
-      "source": "website/src/features/account/AccountPage.tsx",
+      "source": "website/src/features/account/ui/AccountPage.tsx",
       "exportName": "AccountPageView",
       "css": [
         "packages/web-ui/src/components/CatchPaneLayout.module.css",
@@ -4854,7 +4854,7 @@
         "host_billing"
       ],
       "owner": "features/hostBilling",
-      "source": "website/src/features/hostBilling/HostBillingPage.tsx",
+      "source": "website/src/features/hostBilling/ui/HostBillingPage.tsx",
       "exportName": "HostBillingPage",
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css",
@@ -4889,7 +4889,7 @@
         "app_memberships"
       ],
       "owner": "features/appMemberships",
-      "source": "website/src/features/appMemberships/AppMembershipsPage.tsx",
+      "source": "website/src/features/appMemberships/ui/AppMembershipsPage.tsx",
       "exportName": "AppMembershipsPage",
       "css": [
         "packages/web-ui/src/components/CatchCtaSection.module.css",
@@ -4910,7 +4910,7 @@
         "link_unavailable"
       ],
       "owner": "features/linkUnavailable",
-      "source": "website/src/features/linkUnavailable/LinkUnavailablePage.tsx",
+      "source": "website/src/features/linkUnavailable/ui/LinkUnavailablePage.tsx",
       "exportName": "LinkUnavailablePage",
       "css": [
         "packages/web-ui/src/components/CatchCtaSection.module.css",
@@ -4933,7 +4933,7 @@
         "host_agents"
       ],
       "owner": "features/agents",
-      "source": "website/src/features/agents/ConnectedAgentsPage.tsx",
+      "source": "website/src/features/agents/ui/ConnectedAgentsPage.tsx",
       "exportName": "ConnectedAgentsPage",
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css",
@@ -4975,7 +4975,7 @@
         "agent_connect"
       ],
       "owner": "features/agents",
-      "source": "website/src/features/agents/AgentConnectPage.tsx",
+      "source": "website/src/features/agents/ui/AgentConnectPage.tsx",
       "exportName": "AgentConnectPage",
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css",
@@ -5015,7 +5015,7 @@
         "walkthrough_manage"
       ],
       "owner": "features/walkthroughs",
-      "source": "website/src/features/walkthroughs/WalkthroughManagePage.tsx",
+      "source": "website/src/features/walkthroughs/ui/WalkthroughManagePage.tsx",
       "exportName": "WalkthroughManagePage",
       "css": [
         "packages/web-ui/src/components/CatchGroundCard.module.css",
@@ -5047,7 +5047,7 @@
         "host_billing"
       ],
       "owner": "features/hostBilling",
-      "source": "website/src/features/hostBilling/HostBillingPage.tsx",
+      "source": "website/src/features/hostBilling/ui/HostBillingPage.tsx",
       "exportName": "HostBillingView",
       "css": [
         "packages/web-ui/src/components/CatchPaneLayout.module.css",
@@ -5077,7 +5077,7 @@
         "host_agents"
       ],
       "owner": "features/agents",
-      "source": "website/src/features/agents/ConnectedAgentsPage.tsx",
+      "source": "website/src/features/agents/ui/ConnectedAgentsPage.tsx",
       "exportName": "ConnectedAgentsView",
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css",
@@ -5119,7 +5119,7 @@
         "event_review"
       ],
       "owner": "features/eventReview",
-      "source": "website/src/features/eventReview/EventReviewPage.tsx",
+      "source": "website/src/features/eventReview/ui/EventReviewPage.tsx",
       "exportName": "EventReviewPage",
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css",
@@ -5160,7 +5160,7 @@
         "event_review"
       ],
       "owner": "features/eventReview",
-      "source": "website/src/features/eventReview/EventReviewPage.tsx",
+      "source": "website/src/features/eventReview/ui/EventReviewPage.tsx",
       "exportName": "EventReviewView",
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css",
@@ -5201,7 +5201,7 @@
         "agent_connect"
       ],
       "owner": "features/agents",
-      "source": "website/src/features/agents/AgentConnectPage.tsx",
+      "source": "website/src/features/agents/ui/AgentConnectPage.tsx",
       "exportName": "AgentConnectView",
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css",
@@ -5241,7 +5241,7 @@
         "account"
       ],
       "owner": "features/account",
-      "source": "website/src/features/account/SignInSheet.tsx",
+      "source": "website/src/features/account/ui/SignInSheet.tsx",
       "exportName": "SignInSheetView",
       "css": [
         "packages/web-ui/src/components/CatchSheet.module.css",
@@ -5269,7 +5269,7 @@
         "account"
       ],
       "owner": "features/account",
-      "source": "website/src/features/account/SignInSheet.tsx",
+      "source": "website/src/features/account/ui/SignInSheet.tsx",
       "exportName": "SignInButton",
       "css": [
         "packages/web-ui/src/components/CatchButton.module.css"
@@ -5289,7 +5289,7 @@
         "account"
       ],
       "owner": "features/account",
-      "source": "website/src/features/account/TermsLine.tsx",
+      "source": "website/src/features/account/ui/TermsLine.tsx",
       "exportName": "TermsLine",
       "css": [
         "packages/web-ui/src/components/CatchLinkedText.module.css"
@@ -5309,7 +5309,7 @@
         "account"
       ],
       "owner": "features/account",
-      "source": "website/src/features/account/SiteAccountMenu.tsx",
+      "source": "website/src/features/account/ui/SiteAccountMenu.tsx",
       "exportName": "SiteAccountMenu",
       "css": [
         "packages/web-ui/src/components/CatchAccountButton.module.css",
@@ -5334,7 +5334,7 @@
         "account"
       ],
       "owner": "features/account",
-      "source": "website/src/features/account/SignInSheet.tsx",
+      "source": "website/src/features/account/ui/SignInSheet.tsx",
       "exportName": "SiteAccountProvider",
       "css": [
         "packages/web-ui/src/components/CatchButton.module.css"
@@ -5356,7 +5356,7 @@
         "organizer_listing_legacy"
       ],
       "owner": "features/account",
-      "source": "website/src/features/account/SignInSheet.tsx",
+      "source": "website/src/features/account/ui/SignInSheet.tsx",
       "exportName": "SignInPrompt",
       "css": [
         "packages/web-ui/src/components/CatchButton.module.css",
@@ -5564,7 +5564,7 @@
         "pricing"
       ],
       "owner": "features/marketing",
-      "source": "website/src/features/marketing/PricingBands.tsx",
+      "source": "website/src/features/marketing/ui/PricingBands.tsx",
       "exportName": "PricingExamplesBand",
       "css": [
         "packages/web-ui/src/components/CatchFeeExamples.module.css",
@@ -5587,7 +5587,7 @@
         "pricing"
       ],
       "owner": "features/marketing",
-      "source": "website/src/features/marketing/PricingBands.tsx",
+      "source": "website/src/features/marketing/ui/PricingBands.tsx",
       "exportName": "PricingOrganisationsBand",
       "css": [
         "packages/web-ui/src/components/CatchSplitSection.module.css"
@@ -5610,7 +5610,7 @@
         "pricing"
       ],
       "owner": "features/marketing",
-      "source": "website/src/features/marketing/PricingFeeCalculator.tsx",
+      "source": "website/src/features/marketing/ui/PricingFeeCalculator.tsx",
       "exportName": "PricingFeeCalculator",
       "css": [
         "packages/web-ui/src/components/CatchFeeCalculator.module.css",
@@ -5636,7 +5636,7 @@
         "pricing"
       ],
       "owner": "features/marketing",
-      "source": "website/src/features/marketing/PricingBands.tsx",
+      "source": "website/src/features/marketing/ui/PricingBands.tsx",
       "exportName": "PricingFeeBand",
       "css": [
         "packages/web-ui/src/components/CatchFeeSection.module.css",
@@ -5659,7 +5659,7 @@
         "pricing"
       ],
       "owner": "features/marketing",
-      "source": "website/src/features/marketing/PricingBands.tsx",
+      "source": "website/src/features/marketing/ui/PricingBands.tsx",
       "exportName": "PricingCapBand",
       "css": [
         "packages/web-ui/src/components/CatchSplitSection.module.css",
@@ -5682,7 +5682,7 @@
         "pricing"
       ],
       "owner": "features/marketing",
-      "source": "website/src/features/marketing/PricingBands.tsx",
+      "source": "website/src/features/marketing/ui/PricingBands.tsx",
       "exportName": "PricingIncludedBand",
       "css": [
         "packages/web-ui/src/components/CatchSplitSection.module.css",
@@ -5705,7 +5705,7 @@
         "city_format"
       ],
       "owner": "features/discovery",
-      "source": "website/src/features/discovery/CityFormatPage.tsx",
+      "source": "website/src/features/discovery/ui/CityFormatPage.tsx",
       "exportName": "CityFormatPage",
       "css": [
         "packages/web-ui/src/components/CatchSurface.module.css",
@@ -5742,7 +5742,7 @@
         "new_to_city"
       ],
       "owner": "features/discovery",
-      "source": "website/src/features/discovery/NewToCityPage.tsx",
+      "source": "website/src/features/discovery/ui/NewToCityPage.tsx",
       "exportName": "NewToCityPage",
       "css": [
         "packages/web-ui/src/components/CatchHeroSection.module.css",
@@ -5779,7 +5779,7 @@
         "new_to_city"
       ],
       "owner": "features/discovery",
-      "source": "website/src/features/discovery/CityAlertsCapture.tsx",
+      "source": "website/src/features/discovery/ui/CityAlertsCapture.tsx",
       "exportName": "CityAlertsCapture",
       "css": [
         "packages/web-ui/src/components/CatchCtaSection.module.css",
@@ -5805,7 +5805,7 @@
         "new_to_city"
       ],
       "owner": "features/discovery",
-      "source": "website/src/features/discovery/DiscoveryDock.tsx",
+      "source": "website/src/features/discovery/ui/DiscoveryDock.tsx",
       "exportName": "DiscoveryDock",
       "css": [
         "packages/web-ui/src/components/CatchSiteDock.module.css"
@@ -5826,7 +5826,7 @@
         "city_format"
       ],
       "owner": "features/discovery",
-      "source": "website/src/features/discovery/DiscoveryOrganisers.tsx",
+      "source": "website/src/features/discovery/ui/DiscoveryOrganisers.tsx",
       "exportName": "DiscoveryOrganisers",
       "css": [
         "packages/web-ui/src/components/CatchSurface.module.css",
@@ -5852,7 +5852,7 @@
         "tools_no_show_calculator"
       ],
       "owner": "features/marketing",
-      "source": "website/src/features/marketing/NoShowCalculator.tsx",
+      "source": "website/src/features/marketing/ui/NoShowCalculator.tsx",
       "exportName": "NoShowCalculator",
       "css": [
         "packages/web-ui/src/components/CatchBandHeader.module.css",
@@ -5879,7 +5879,7 @@
         "product_reports"
       ],
       "owner": "features/marketing",
-      "source": "website/src/features/marketing/LastEventReport.tsx",
+      "source": "website/src/features/marketing/ui/LastEventReport.tsx",
       "exportName": "LastEventReport",
       "css": [
         "packages/web-ui/src/components/CatchBandHeader.module.css",
@@ -5905,7 +5905,7 @@
         "app_notify"
       ],
       "owner": "features/marketing",
-      "source": "website/src/features/marketing/AppLaunchNotice.tsx",
+      "source": "website/src/features/marketing/ui/AppLaunchNotice.tsx",
       "exportName": "AppLaunchNotice",
       "css": [
         "packages/web-ui/src/components/CatchBandHeader.module.css",
@@ -5996,7 +5996,7 @@
         "host_run_clubs"
       ],
       "owner": "features/marketing",
-      "source": "website/src/features/marketing/AppDownloadQr.tsx",
+      "source": "website/src/features/marketing/ui/AppDownloadQr.tsx",
       "exportName": "AppDownloadQr",
       "css": [
         "packages/web-ui/src/components/CatchQrCode.module.css"
@@ -6019,7 +6019,7 @@
         "tools_event_page_from_link"
       ],
       "owner": "features/marketing",
-      "source": "website/src/features/marketing/AppLinkCapture.tsx",
+      "source": "website/src/features/marketing/ui/AppLinkCapture.tsx",
       "exportName": "AppLinkCapture",
       "css": [],
       "storybook": {
@@ -6040,7 +6040,7 @@
         "pricing"
       ],
       "owner": "features/playbook",
-      "source": "website/src/features/playbook/custom/HostCompareSection.tsx",
+      "source": "website/src/features/playbook/ui/custom/HostCompareSection.tsx",
       "exportName": "HostCompareSection",
       "css": [
         "packages/web-ui/src/components/CatchComparisonTable.module.css"

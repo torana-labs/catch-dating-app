@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {moneyNowMillis} from "../controllers/moneyLabels";
+import {moneyNowMillis} from "../model/moneyLabels";
 import {useBillsController} from "../controllers/useBillsController";
 import {useMoneyIssuesController} from "../controllers/useMoneyIssuesController";
 import {MoneyScreen, type MoneyView} from "./MoneyScreen";

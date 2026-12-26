@@ -4,9 +4,9 @@ import {
   CatchText,
 } from "@catch/web-ui";
 import {useState} from "react";
-import type {SalesHeldLead, SalesImportPreview} from "../api/salesTypes";
-import {salesErrorMessage, selectChoices} from "../controllers/salesLabels";
-import {salesImportName, salesImportRowProblem, salesListState} from "../controllers/salesImports";
+import type {SalesHeldLead, SalesImportPreview} from "../model/salesTypes";
+import {salesErrorMessage, selectChoices} from "../model/salesLabels";
+import {salesImportName, salesImportRowProblem, salesListState} from "../model/salesImports";
 import {heldLeadDetails, heldLeadTitle, type HeldLeadController, type HeldLeadField} from
   "../controllers/useSalesHeldLeadsController";
 import type {SalesSettingsController} from "../controllers/useSalesSettingsController";

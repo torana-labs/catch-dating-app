@@ -3,8 +3,8 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {CatchRoot, CatchSurface} from "@catch/web-ui";
 import {hostLandingCopy} from "@content/hostLanding";
 import {hostFeeCalculatorCopy} from "@content/pricing";
-import {PricingFeeCalculator} from "../features/marketing/PricingFeeCalculator";
-import {PricingFeeBand} from "../features/marketing/PricingBands";
+import {PricingFeeCalculator} from "../features/marketing/ui/PricingFeeCalculator";
+import {PricingFeeBand} from "../features/marketing/ui/PricingBands";
 
 const meta = {
   title: "Marketing Website/Shared/Pricing fee calculator",

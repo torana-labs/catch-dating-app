@@ -7,7 +7,7 @@ import {checkOrganizerNomenclature} from "./check_organizer_nomenclature.mjs";
 
 test("organizer nomenclature gate rejects legacy authority and generic copy", () => {
   const root = fixtureRoot();
-  write(root, "website/src/firebase.ts", "requestClubClaim");
+  write(root, "website/src/shared/firebase/firebase.ts", "requestClubClaim");
   write(root, "website/src/legacyApi.ts", `
     collection(db, "clubs");
     httpsCallable(functions, "createPublicClubReview");
@@ -69,7 +69,7 @@ test("organizer nomenclature gate passes a canonical fixture", () => {
     ["packages/catch_organizers/lib/data/organizer_posts_repository.dart", ["createOrganizerPost"]],
     ["packages/catch_profiles/lib/data/image_upload_repository.dart", ["organizers/"]],
     ["packages/platform/lib/routing/route_contract.dart", ["/host/organizer"]],
-    ["website/src/firebase.ts", [
+    ["website/src/shared/firebase/firebase.ts", [
       "requestOrganizerClaim", "createPublicOrganizerReview",
     ]],
     ["admin/src/shared/api/adminApi.ts", [

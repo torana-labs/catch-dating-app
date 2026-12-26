@@ -41,18 +41,6 @@ function sourceFirebaseConfig() {
   return {
     flutter: {platforms: {}},
     hosting: [
-      {
-        target: "marketing",
-        public: "website/dist",
-        ignore: ["firebase.json", "**/.git/**"],
-        predeploy: [
-          "node tool/env/check_web_hosting_env.mjs marketing",
-          "npm run web:marketing:build",
-        ],
-        postdeploy: ["node tool/marketing/postdeploy-with-production-access.mjs"],
-        headers: [{source: "/asset.json", headers: [{key: "Content-Type", value: "application/json"}]}],
-        rewrites: [{source: "/host/**", destination: "/host/index.html"}],
-      },
       {target: "app", public: "build/web"},
       {
         target: "host",
@@ -79,7 +67,7 @@ function sourceFirebaseConfig() {
   };
 }
 
-function makeSource(surface = "marketing") {
+function makeSource(surface = "admin") {
   const root = fs.realpathSync(
     fs.mkdtempSync(path.join(os.tmpdir(), "catch-web-delivery-")),
   );
@@ -93,7 +81,6 @@ function makeSource(surface = "marketing") {
     targets: {
       "catch-dating-app-64e51": {
         hosting: {
-          marketing: ["catch-dating-app-64e51"],
           app: ["catchdates-app"],
           host: ["catchdates-host"],
           admin: ["catchdates-admin"],
@@ -102,15 +89,14 @@ function makeSource(surface = "marketing") {
     },
     etags: {ignored: true},
   });
-  const publicDir = surface === "marketing" ? "website/dist" :
-    surface === "host" ? "apps/host/build/web" : "admin/dist";
+  const publicDir = surface === "host" ? "apps/host/build/web" : "admin/dist";
   fs.mkdirSync(path.join(root, publicDir, "assets"), {recursive: true});
   fs.writeFileSync(path.join(root, publicDir, "index.html"), `<h1>${surface}</h1>`);
   fs.writeFileSync(path.join(root, publicDir, "assets", "app.js"), "console.log('catch');\n");
   return root;
 }
 
-function prepare(root, surface = "marketing") {
+function prepare(root, surface = "admin") {
   const stageDir = path.join(root, "build", `stage-${surface}`);
   const plan = prepareWebHostingDelivery({
     sourceRoot: root,
@@ -137,10 +123,10 @@ async function writeProvenance(root, surface) {
   return manifestPath;
 }
 
-test("marketing package contains one lifecycle-hook-free target and exact byte inventory", async () => {
+test("admin package contains one lifecycle-hook-free target and exact byte inventory", async () => {
   const root = makeSource();
   const {stageDir, plan} = prepare(root);
-  const provenanceManifestPath = await writeProvenance(root, "marketing");
+  const provenanceManifestPath = await writeProvenance(root, "admin");
   const packagedConfig = JSON.parse(fs.readFileSync(path.join(stageDir, "firebase.json")));
   const packagedRc = JSON.parse(fs.readFileSync(path.join(stageDir, ".firebaserc")));
   const inventory = JSON.parse(fs.readFileSync(
@@ -148,27 +134,27 @@ test("marketing package contains one lifecycle-hook-free target and exact byte i
   ));
 
   assert.equal(plan.schema, WEB_HOSTING_DELIVERY_PLAN_SCHEMA);
-  assert.equal(plan.surface, "marketing");
-  assert.equal(plan.stage, "hosting-marketing");
+  assert.equal(plan.surface, "admin");
+  assert.equal(plan.stage, "hosting-admin");
   assert.equal(plan.siteEntryCount, 2);
   assert.ok(plan.siteBytes > 0);
   assert.equal(inventory.schema, WEB_HOSTING_DELIVERY_INVENTORY_SCHEMA);
-  assert.deepEqual(packagedConfig.hosting.map((entry) => entry.target), ["marketing"]);
+  assert.deepEqual(packagedConfig.hosting.map((entry) => entry.target), ["admin"]);
   assert.equal(packagedConfig.hosting[0].public, "site");
   assert.equal("predeploy" in packagedConfig.hosting[0], false);
   assert.equal("postdeploy" in packagedConfig.hosting[0], false);
   assert.deepEqual(packagedRc.projects, {prod: "catch-dating-app-64e51"});
   assert.deepEqual(
     packagedRc.targets["catch-dating-app-64e51"].hosting,
-    {marketing: ["catch-dating-app-64e51"]},
+    {admin: ["catchdates-admin"]},
   );
   assert.equal(fs.readFileSync(path.join(stageDir, "site/index.html"), "utf8"),
-    "<h1>marketing</h1>");
+    "<h1>admin</h1>");
 
   const verified = verifyWebHostingDelivery({
     sourceRoot: root,
     packageDir: stageDir,
-    surface: "marketing",
+    surface: "admin",
     ...binding,
     provenanceManifestPath,
   });
@@ -178,7 +164,7 @@ test("marketing package contains one lifecycle-hook-free target and exact byte i
 test("inventory uses one deterministic code-point order for mixed-case Vite output", async () => {
   const root = makeSource();
   fs.writeFileSync(
-    path.join(root, "website", "dist", "assets", "Zebra.js"),
+    path.join(root, "admin", "dist", "assets", "Zebra.js"),
     "console.log('uppercase asset');\n",
   );
   const {stageDir, plan} = prepare(root);
@@ -191,11 +177,11 @@ test("inventory uses one deterministic code-point order for mixed-case Vite outp
     .filter((entryPath) => entryPath.startsWith("site/assets/"));
 
   assert.deepEqual(assetPaths, ["site/assets/Zebra.js", "site/assets/app.js"]);
-  const provenanceManifestPath = await writeProvenance(root, "marketing");
+  const provenanceManifestPath = await writeProvenance(root, "admin");
   assert.deepEqual(verifyWebHostingDelivery({
     sourceRoot: root,
     packageDir: stageDir,
-    surface: "marketing",
+    surface: "admin",
     ...binding,
     provenanceManifestPath,
   }), plan);
@@ -251,17 +237,17 @@ test("host package preserves the noindex SPA shell and excludes build hooks", as
 
 test("bounded config rejects a duplicate or unexpected public directory", () => {
   const duplicate = sourceFirebaseConfig();
-  duplicate.hosting.push(structuredClone(duplicate.hosting[0]));
+  duplicate.hosting.push(structuredClone(duplicate.hosting.at(-1)));
   assert.throws(
-    () => createBoundedWebHostingConfig(duplicate, "marketing"),
-    /exactly one 'marketing' Hosting target/,
+    () => createBoundedWebHostingConfig(duplicate, "admin"),
+    /exactly one 'admin' Hosting target/,
   );
 
   const wrongPublic = sourceFirebaseConfig();
-  wrongPublic.hosting[0].public = "somewhere/else";
+  wrongPublic.hosting.at(-1).public = "somewhere/else";
   assert.throws(
-    () => createBoundedWebHostingConfig(wrongPublic, "marketing"),
-    /public must be 'website\/dist'/,
+    () => createBoundedWebHostingConfig(wrongPublic, "admin"),
+    /public must be 'admin\/dist'/,
   );
 });
 
@@ -277,11 +263,11 @@ test("prepare rejects the wrong production project or Hosting site", () => {
   const wrongSiteRoot = makeSource();
   const wrongSiteRcPath = path.join(wrongSiteRoot, ".firebaserc");
   const wrongSiteRc = JSON.parse(fs.readFileSync(wrongSiteRcPath, "utf8"));
-  wrongSiteRc.targets["catch-dating-app-64e51"].hosting.marketing =
-    ["another-marketing-site"];
+  wrongSiteRc.targets["catch-dating-app-64e51"].hosting.admin =
+    ["another-admin-site"];
   writeJson(wrongSiteRcPath, wrongSiteRc);
   assert.throws(() => prepare(wrongSiteRoot),
-    /bind 'marketing' exactly to Hosting site 'catch-dating-app-64e51'/u);
+    /bind 'admin' exactly to Hosting site 'catchdates-admin'/u);
 });
 
 test("verification rejects a packaged wrong production project or Hosting site", async (t) => {
@@ -289,14 +275,14 @@ test("verification rejects a packaged wrong production project or Hosting site",
     await t.test(mutation, async () => {
       const root = makeSource();
       const {stageDir} = prepare(root);
-      const provenanceManifestPath = await writeProvenance(root, "marketing");
+      const provenanceManifestPath = await writeProvenance(root, "admin");
       const rcPath = path.join(stageDir, ".firebaserc");
       const rc = JSON.parse(fs.readFileSync(rcPath, "utf8"));
       if (mutation === "project") {
         rc.projects.prod = "another-valid-project";
       } else {
-        rc.targets["catch-dating-app-64e51"].hosting.marketing =
-          ["another-marketing-site"];
+        rc.targets["catch-dating-app-64e51"].hosting.admin =
+          ["another-admin-site"];
       }
       writeJson(rcPath, rc);
       refreshInventoryEntry(stageDir, ".firebaserc");
@@ -304,7 +290,7 @@ test("verification rejects a packaged wrong production project or Hosting site",
       assert.throws(() => verifyWebHostingDelivery({
         sourceRoot: root,
         packageDir: stageDir,
-        surface: "marketing",
+        surface: "admin",
         ...binding,
         provenanceManifestPath,
       }), /exact production target projection/u);
@@ -317,7 +303,7 @@ test("verification rejects reintroduced predeploy or postdeploy hooks", async (t
     await t.test(hook, async () => {
       const root = makeSource();
       const {stageDir} = prepare(root);
-      const provenanceManifestPath = await writeProvenance(root, "marketing");
+      const provenanceManifestPath = await writeProvenance(root, "admin");
       const configPath = path.join(stageDir, "firebase.json");
       const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
       config.hosting[0][hook] = ["node attacker-controlled-hook.mjs"];
@@ -327,7 +313,7 @@ test("verification rejects reintroduced predeploy or postdeploy hooks", async (t
       assert.throws(() => verifyWebHostingDelivery({
         sourceRoot: root,
         packageDir: stageDir,
-        surface: "marketing",
+        surface: "admin",
         ...binding,
         provenanceManifestPath,
       }), /lifecycle-hook-free|must not contain (?:predeploy|postdeploy) hooks/u);
@@ -338,14 +324,14 @@ test("verification rejects reintroduced predeploy or postdeploy hooks", async (t
 test("prepare rejects symlinks and empty deployable builds", () => {
   const symlinkRoot = makeSource();
   fs.symlinkSync(
-    path.join(symlinkRoot, "website/dist/index.html"),
-    path.join(symlinkRoot, "website/dist/linked.html"),
+    path.join(symlinkRoot, "admin/dist/index.html"),
+    path.join(symlinkRoot, "admin/dist/linked.html"),
   );
   assert.throws(() => prepare(symlinkRoot), /must not be a symlink/);
 
   const emptyRoot = makeSource();
-  fs.rmSync(path.join(emptyRoot, "website/dist"), {recursive: true});
-  fs.mkdirSync(path.join(emptyRoot, "website/dist"), {recursive: true});
+  fs.rmSync(path.join(emptyRoot, "admin/dist"), {recursive: true});
+  fs.mkdirSync(path.join(emptyRoot, "admin/dist"), {recursive: true});
   assert.throws(() => prepare(emptyRoot), /must contain at least one file/);
 });
 
@@ -353,16 +339,16 @@ test("prepare requires a fresh package below the source build directory", () => 
   const root = makeSource();
   assert.throws(() => prepareWebHostingDelivery({
     sourceRoot: root,
-    surface: "marketing",
+    surface: "admin",
     ...binding,
-    stageDir: path.join(root, "website", "package"),
+    stageDir: path.join(root, "admin", "package"),
   }), /descendant of sourceRoot\/build/);
 
   const stageDir = path.join(root, "build", "existing");
   fs.mkdirSync(stageDir, {recursive: true});
   assert.throws(() => prepareWebHostingDelivery({
     sourceRoot: root,
-    surface: "marketing",
+    surface: "admin",
     ...binding,
     stageDir,
   }), /must not already exist/);
@@ -373,7 +359,7 @@ test("verification rejects added, removed, or modified site bytes", async (t) =>
     await t.test(mutation, async () => {
       const root = makeSource();
       const {stageDir} = prepare(root);
-      const provenanceManifestPath = await writeProvenance(root, "marketing");
+      const provenanceManifestPath = await writeProvenance(root, "admin");
       if (mutation === "added") {
         fs.writeFileSync(path.join(stageDir, "site", "unexpected.txt"), "unexpected");
       } else if (mutation === "removed") {
@@ -384,7 +370,7 @@ test("verification rejects added, removed, or modified site bytes", async (t) =>
       assert.throws(() => verifyWebHostingDelivery({
         sourceRoot: root,
         packageDir: stageDir,
-        surface: "marketing",
+        surface: "admin",
         ...binding,
         provenanceManifestPath,
       }), /contents do not match the delivery inventory/);
@@ -395,7 +381,7 @@ test("verification rejects added, removed, or modified site bytes", async (t) =>
 test("verification rejects run, workflow-generation, and source binding mismatches", async () => {
   const root = makeSource();
   const {stageDir} = prepare(root);
-  const provenanceManifestPath = await writeProvenance(root, "marketing");
+  const provenanceManifestPath = await writeProvenance(root, "admin");
   for (const changed of [
     {sourceSha: "b".repeat(40)},
     {sourceCiWorkflowId: "78"},
@@ -406,7 +392,7 @@ test("verification rejects run, workflow-generation, and source binding mismatch
     assert.throws(() => verifyWebHostingDelivery({
       sourceRoot: root,
       packageDir: stageDir,
-      surface: "marketing",
+      surface: "admin",
       ...binding,
       ...changed,
       provenanceManifestPath,
@@ -417,21 +403,21 @@ test("verification rejects run, workflow-generation, and source binding mismatch
 test("verification rejects provenance for another surface or artifact basename", async () => {
   const root = makeSource();
   const {stageDir} = prepare(root);
-  const artifactPath = path.join(root, "build", "web-hosting-admin.tar.gz");
+  const artifactPath = path.join(root, "build", "web-hosting-host.tar.gz");
   fs.writeFileSync(artifactPath, "wrong surface bytes");
   const wrongManifest = await createProvenanceManifest({
     artifactPath,
     sourceSha: binding.sourceSha,
     sourceCiRunId: binding.sourceCiRunId,
     sourceCiRunAttempt: binding.sourceCiRunAttempt,
-    stages: ["hosting-admin"],
+    stages: ["hosting-host"],
   });
   const provenanceManifestPath = path.join(root, "build", "wrong-provenance.json");
   writeJson(provenanceManifestPath, wrongManifest);
   assert.throws(() => verifyWebHostingDelivery({
     sourceRoot: root,
     packageDir: stageDir,
-    surface: "marketing",
+    surface: "admin",
     ...binding,
     provenanceManifestPath,
   }), /Provenance stages do not exactly match/);
@@ -440,7 +426,7 @@ test("verification rejects provenance for another surface or artifact basename",
 test("verification rejects inventory and plan shape extensions", async () => {
   const root = makeSource();
   const {stageDir} = prepare(root);
-  const provenanceManifestPath = await writeProvenance(root, "marketing");
+  const provenanceManifestPath = await writeProvenance(root, "admin");
   const planPath = path.join(stageDir, "web-delivery-plan.json");
   const plan = JSON.parse(fs.readFileSync(planPath));
   plan.unreviewedAuthority = true;
@@ -456,7 +442,7 @@ test("verification rejects inventory and plan shape extensions", async () => {
   assert.throws(() => verifyWebHostingDelivery({
     sourceRoot: root,
     packageDir: stageDir,
-    surface: "marketing",
+    surface: "admin",
     ...binding,
     provenanceManifestPath,
   }), /must contain exactly/);
