@@ -377,7 +377,6 @@ The reset command deletes only demo-owned relationship/activity docs connected
 to that user:
 
 - `eventBookings` by `uid`;
-- `scheduleLocks` by `uid`;
 - `savedEvents` by `uid`;
 - `payments` by `userId`;
 - `profileDecisions/{uid}/outgoing/*` and incoming demo profile decisions;

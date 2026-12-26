@@ -32,8 +32,7 @@ import {
   eventActivityNotificationCopy,
   setActivityNotificationInTransaction,
 } from "../shared/notifications";
-import {prepareUserEventScheduleClaimInTransaction} from
-  "./scheduleConflicts";
+import {assertUserScheduleFreeInTransaction} from "./scheduleConflicts";
 import {requireEventSeatLedger} from "../domain/events/eventSeatLedgers";
 import {prepareCatchUidSeatIdentity,
   prepareVerifiedUidGuestSeatLink, seatIdentityAliasId} from
@@ -374,14 +373,12 @@ export async function signUpUserForEvent(
         options.hasValidInvite ||
         hasHostApprovedJoinRequest(participationSnap.data()))});
 
-    const scheduleClaim = await prepareUserEventScheduleClaimInTransaction(
-      tx, db, {
-        uid: userId,
-        eventId,
-        organizerId: event.organizerId,
-        startTimeMillis: event.startTime.toMillis(),
-        endTimeMillis: configuredEvent.endTime.toMillis(),
-      });
+    await assertUserScheduleFreeInTransaction(tx, db, {
+      uid: userId,
+      eventId,
+      startTimeMillis: event.startTime.toMillis(),
+      endTimeMillis: configuredEvent.endTime.toMillis(),
+    });
 
     let seatPreparation: FirestoreSeatPreparation | null = null;
     let applySeatIdentity: (() => void) | null = null;
@@ -455,7 +452,6 @@ export async function signUpUserForEvent(
     pairSeat?.apply();
     guestLink?.apply();
     applySeatIdentity?.();
-    scheduleClaim.apply();
     updateEventBookingCounters(tx, eventRef, eventUpdate);
     const attribution = attributionForSignup({
       existingParticipation,

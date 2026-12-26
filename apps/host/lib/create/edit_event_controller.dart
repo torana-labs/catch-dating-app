@@ -108,8 +108,11 @@ class EditEventController extends _$EditEventController
   void setEnd(int hour, int minute) {
     final start = createMinutesOf(state.draft.eventLocalStartTime);
     if (start == null) return;
-    var duration = hour * 60 + minute - start;
-    if (duration <= 0) duration += 24 * 60;
+    final duration = createDurationTo(
+      startMinutes: start,
+      endMinutes: hour * 60 + minute,
+      currentDuration: state.draft.durationMinutes,
+    );
     final clamped = duration.clamp(
       BusinessRules.eventMinDurationMinutes,
       BusinessRules.eventMaxDurationMinutes,

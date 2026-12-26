@@ -61,11 +61,8 @@ import {
   eventBookingsByStatusInTransaction,
 } from "../shared/relationshipDocuments";
 import {
+  assertOrganizerScheduleFreeInTransaction,
   assertValidEventTimeRange,
-  claimOrganizerScheduleInTransaction,
-  releaseOrganizerScheduleInTransaction,
-  releaseUserEventScheduleInTransaction,
-  replaceOrganizerScheduleInTransaction,
 } from "./scheduleConflicts";
 import {
   normalizeCancelEventPayload,
@@ -413,7 +410,7 @@ export async function createEventHandler(
       );
     }
 
-    await claimOrganizerScheduleInTransaction(tx, db, {
+    await assertOrganizerScheduleFreeInTransaction(tx, db, {
       organizerId,
       eventId: eventRef.id,
       startTimeMillis: data.startTimeMillis,
@@ -629,11 +626,9 @@ export async function updateEventHandler(
     }
     const nextPolicy = patch.eventPolicy ?? event.eventPolicy ?? null;
     if (scheduleChanged) {
-      await replaceOrganizerScheduleInTransaction(tx, db, {
+      await assertOrganizerScheduleFreeInTransaction(tx, db, {
         organizerId: organizerId,
         eventId: data.eventId,
-        previousStartTimeMillis: event.startTime.toMillis(),
-        previousEndTimeMillis: requiredEventEndTime(event).toMillis(),
         startTimeMillis: fieldsStartTimeMillis(event, data.fields),
         endTimeMillis: fieldsEndTimeMillis(event, data.fields),
       });
@@ -730,14 +725,7 @@ export async function cancelEventHandler(
       requireDoc<EventDocument>(eventSnap, "EventDocument"));
     const organizerId = requireOrganizerId(event);
     const organizerRef = db.collection("organizers").doc(organizerId);
-    const [organizerSnap, participantEdges] =
-      await Promise.all([
-        tx.get(organizerRef),
-        eventBookingsByStatusInTransaction(tx, db, data.eventId, [
-          "signedUp",
-          "waitlisted",
-        ]),
-      ]);
+    const organizerSnap = await tx.get(organizerRef);
     const organizer = assertCanMutateOrganizerEntity(
       organizerSnap,
       deletedUserSnap,
@@ -765,20 +753,6 @@ export async function cancelEventHandler(
         organizerLocationMarketId: organizer.locationMarketId,
       }),
     });
-    releaseOrganizerScheduleInTransaction(tx, db, {
-      organizerId: organizerId,
-      eventId: data.eventId,
-      startTimeMillis: event.startTime.toMillis(),
-      endTimeMillis: requiredEventEndTime(event).toMillis(),
-    });
-    for (const edge of participantEdges) {
-      releaseUserEventScheduleInTransaction(tx, db, {
-        uid: edge.data.uid,
-        eventId: data.eventId,
-        startTimeMillis: event.startTime.toMillis(),
-        endTimeMillis: requiredEventEndTime(event).toMillis(),
-      });
-    }
     return {organizerId, notifyParticipants: true, event: {
       ...event,
       status: "cancelled" as const,
@@ -923,12 +897,6 @@ export async function deleteEventHandler(
       owner: {kind: "event", id: data.eventId},
     });
     deletedOrganizerId = organizerId;
-    releaseOrganizerScheduleInTransaction(tx, db, {
-      organizerId: organizerId,
-      eventId: data.eventId,
-      startTimeMillis: event.startTime.toMillis(),
-      endTimeMillis: requiredEventEndTime(event).toMillis(),
-    });
   });
 
   await cleanupRemovedEventMedia(deps, data.eventId, removedStoragePaths);

@@ -7,6 +7,7 @@ import 'package:catch_events/domain/event_public_details.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/country_markets.dart';
 
@@ -195,6 +196,24 @@ String createLocalDate(DateTime date) =>
 
 String createLocalTime(int hour, int minute) =>
     '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+
+/// The length that ends the event at [endMinutes] on the clock. An event under
+/// a day ends at the next such time after its start; a longer one keeps its
+/// days, ending at that time nearest to where it ends now.
+int createDurationTo({
+  required int startMinutes,
+  required int endMinutes,
+  required int currentDuration,
+}) {
+  const day = Duration.minutesPerDay;
+  final clock = (endMinutes - startMinutes) % day;
+  final first = clock == 0 ? day : clock;
+  if (currentDuration < day) return first;
+  const longest = BusinessRules.eventMaxDurationMinutes;
+  final days = ((currentDuration - first) / day).round();
+  final fits = (longest - first) ~/ day;
+  return first + days.clamp(0, fits) * day;
+}
 
 int? createMinutesOf(String? localTime) {
   final parts = localTime?.split(':');

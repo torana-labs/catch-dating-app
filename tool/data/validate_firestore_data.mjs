@@ -63,10 +63,8 @@ export async function main(argv, {firestore} = {}) {
   }
   try {
     const report = createReport({projectId, emulatorHost, maxDocs: args.maxDocs});
-    const collections = await loadCollections(db, args.maxDocs, {
-      includeScheduleLocks: args.checkScheduleLocks,
-    });
-    validateAll(collections, report, {checkScheduleLocks: args.checkScheduleLocks});
+    const collections = await loadCollections(db, args.maxDocs);
+    validateAll(collections, report);
     const json = `${JSON.stringify(report, null, 2)}\n`;
     // Complete the artifact before reporting failure; stdout may be a slow pipe.
     if (args.output) fs.writeFileSync(args.output, json, {mode: 0o600});
@@ -96,7 +94,6 @@ function parseArgs(argv) {
     json: false,
     output: null,
     failOnWarning: false,
-    checkScheduleLocks: false,
     help: false,
   };
 
@@ -106,7 +103,6 @@ function parseArgs(argv) {
     else if (arg === "--json") parsed.json = true;
     else if (arg === "--output") parsed.output = requireValue(argv, ++i, arg);
     else if (arg === "--fail-on-warning") parsed.failOnWarning = true;
-    else if (arg === "--check-schedule-locks") parsed.checkScheduleLocks = true;
     else if (arg === "--emulator") parsed.emulatorHost = "127.0.0.1:8080";
     else if (arg === "--emulator-host") parsed.emulatorHost = requireValue(argv, ++i, arg);
     else if (arg === "--env") parsed.env = requireValue(argv, ++i, arg);
@@ -148,14 +144,13 @@ Options:
   --emulator                     Use FIRESTORE_EMULATOR_HOST=127.0.0.1:8080.
   --emulator-host <host:port>    Use a custom Firestore emulator host.
   --max-docs <n>                 Per-collection cap, default ${DEFAULT_MAX_DOCS}.
-  --check-schedule-locks         Also verify server schedule lock documents.
   --json                         Emit machine-readable JSON.
   --output <file>                 Save complete JSON before setting failure status.
   --fail-on-warning              Exit non-zero on warnings as well as errors.
 `);
 }
 
-export async function loadCollections(firestore, maxDocs, {includeScheduleLocks = false} = {}) {
+export async function loadCollections(firestore, maxDocs) {
   const topLevel = [
     "users",
     "hostProfiles",
@@ -176,9 +171,6 @@ export async function loadCollections(firestore, maxDocs, {includeScheduleLocks 
       maxDocs
     );
   }
-  result.scheduleLocks = includeScheduleLocks ?
-    await readQuery(firestore.collection("scheduleLocks"), maxDocs) :
-    [];
   result.outgoing = await readQuery(
     firestore.collectionGroup("outgoing"),
     maxDocs
@@ -228,7 +220,7 @@ export function createReport({projectId, emulatorHost, maxDocs = DEFAULT_MAX_DOC
   };
 }
 
-export function validateAll(collections, currentReport, {checkScheduleLocks = false} = {}) {
+export function validateAll(collections, currentReport) {
   const users = byId(collections.users);
   const hostProfiles = byId(collections.hostProfiles);
   const publicProfiles = byId(collections.publicProfiles);
@@ -238,10 +230,9 @@ export function validateAll(collections, currentReport, {checkScheduleLocks = fa
   const matches = byId(collections.matches);
 
   for (const [name, docs] of Object.entries(collections)) {
-    const enabled = name !== "scheduleLocks" || checkScheduleLocks;
-    const limitReached = enabled && docs.length >= currentReport.maxDocs;
+    const limitReached = docs.length >= currentReport.maxDocs;
     currentReport.summary.collections[name] = {
-      scannedDocuments: docs.length, enabled, limitReached,
+      scannedDocuments: docs.length, limitReached,
       errors: 0, warnings: 0, documentsWithIssues: 0,
     };
     for (const doc of docs) {
@@ -305,12 +296,12 @@ export function validateAll(collections, currentReport, {checkScheduleLocks = fa
     hostProfiles,
     currentReport
   );
-  validateSchedulePolicy(collections, currentReport, {checkScheduleLocks});
+  validateSchedulePolicy(collections, currentReport);
   const collectionByPath = new Map(Object.entries(collections).flatMap(([name, docs]) =>
     docs.map((doc) => [doc.path, name])));
   for (const [name, docs] of Object.entries(collections)) {
     const paths = new Set(docs.map((doc) => doc.path));
-    // Missing-document findings (for example absent schedule locks) still
+    // Findings about a document that does not exist still
     // belong to their collection, but not to its scanned-document denominator.
     const findings = currentReport.issues.filter((found) =>
       (collectionByPath.get(found.path) ?? found.path.split("/")[0]) === name);
@@ -914,7 +905,7 @@ function publicAvatarUrl(user) {
   return primaryPhoto?.thumbnailUrl ?? primaryPhoto?.url ?? null;
 }
 
-function validateSchedulePolicy(collections, currentReport, {checkScheduleLocks}) {
+function validateSchedulePolicy(collections, currentReport) {
   const unscheduled = new Set(collections.events.filter((doc) =>
     doc.data.publicationState === "private" && !Object.hasOwn(doc.data, "endTime"))
     .map((doc) => doc.id));
@@ -929,8 +920,6 @@ function validateSchedulePolicy(collections, currentReport, {checkScheduleLocks}
     events: collections.events.filter((doc) => !unscheduled.has(doc.id)),
     participations: collections.eventBookings.filter((doc) =>
       !unscheduled.has(doc.data.eventId)),
-    scheduleLocks: collections.scheduleLocks,
-    checkLocks: checkScheduleLocks,
   });
   for (const found of issues) {
     issue(currentReport, "error", found.path, found.code, found.message);

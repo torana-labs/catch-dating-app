@@ -28,7 +28,7 @@ function doc(docPath, data) {
 function collections(overrides = {}) {
   return Object.fromEntries(["users", "hostProfiles", "publicProfiles",
     "organizers", "organizerFollows", "events", "eventBookings", "savedEvents",
-    "reviews", "matches", "onboarding_drafts", "scheduleLocks", "outgoing", "messages"]
+    "reviews", "matches", "onboarding_drafts", "outgoing", "messages"]
     .map((name) => [name, overrides[name] ?? []]));
 }
 function reportFor(overrides, maxDocs = 5000, options = {}) {
@@ -156,7 +156,6 @@ test("denominators expose capped queries and metadata includes only allowlisted 
   const report = reportFor({organizers: [organizer()], events: [doc("events/e1", data)]}, 1);
   assert.equal(report.summary.completeWithinCap, false);
   assert.equal(report.summary.collections.events.limitReached, true);
-  assert.equal(report.summary.collections.scheduleLocks.enabled, false);
   assert.deepEqual(report.documentStates["events/e1"], {collection: "events", synthetic: true,
     hasSeedMarker: true, status: "unrecognized", publicationState: "private",
     hasEndTime: false, hasMeetingLocation: false, hasSetupRevision: true});
@@ -175,7 +174,6 @@ test("collection loader stays read-only and bounded and includes canonical organ
   assert.ok(queries.some((item) => item.kind === "collection" && item.name === "organizers"));
   assert.ok(queries.some((item) => item.kind === "group" && item.name === "outgoing"));
   assert.ok(queries.every((item) => item.value === 17));
-  assert.deepEqual(result.scheduleLocks, []);
 });
 
 test("only match and legacy chat messages are checked as chat messages", async () => {
@@ -246,18 +244,6 @@ test("warning-only reports preserve exit policy and explicit file output failure
   const failure = runOffline({}, [], {blockOutput: true});
   assert.notEqual(failure.status, 0);
   assert.match(failure.stderr, /EISDIR/);
-});
-
-test("missing schedule locks reconcile into zero-document collection denominators", () => {
-  const data = {...fixture("event_doc.json"), bookedCount: 0, genderCounts: {}, cohortCounts: {}};
-  const report = reportFor({organizers: [organizer()], events: [doc("events/e1", data)]}, 5000,
-    {checkScheduleLocks: true});
-  const missing = report.issues.filter((item) => item.code === "missing-schedule-lock");
-  assert.ok(missing.length > 0);
-  assert.equal(report.summary.collections.scheduleLocks.errors, missing.length);
-  assert.equal(report.summary.collections.scheduleLocks.scannedDocuments, 0);
-  assert.equal(report.summary.collections.scheduleLocks.documentsWithIssues, 0);
-  assert.equal(report.summary.collections.scheduleLocks.enabled, true);
 });
 
 test("a complete published fixture is valid and wrong time ordering still fails", () => {
