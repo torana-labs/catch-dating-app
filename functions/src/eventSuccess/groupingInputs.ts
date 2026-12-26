@@ -36,8 +36,6 @@ export interface GroupingKind {
   optOutField: "microPodsOptedOut" | "guidedRotationsOptedOut";
   /** Whether a checked-in guest who seems to have left is skipped. */
   skipsDeparted: boolean;
-  /** Whether guests go in by check-in then id, or as the roster lists them. */
-  order: "checkedInThenId" | "roster";
 }
 
 export const GROUPS_KIND: GroupingKind = {
@@ -46,7 +44,6 @@ export const GROUPS_KIND: GroupingKind = {
   notManagerMessage: "Only an organizer manager can manage event groups.",
   optOutField: "microPodsOptedOut",
   skipsDeparted: false,
-  order: "checkedInThenId",
 };
 
 export const ROTATIONS_KIND: GroupingKind = {
@@ -55,7 +52,6 @@ export const ROTATIONS_KIND: GroupingKind = {
   notManagerMessage: "Only an organizer manager can manage event rotations.",
   optOutField: "guidedRotationsOptedOut",
   skipsDeparted: true,
-  order: "roster",
 };
 
 /** The plan fields every grouping reads before it starts. */
@@ -129,7 +125,7 @@ export async function loadGroupingContext<Plan extends GroupingPlan>(params: {
  * @param {object} params Event, kind and optional roster cap. `attributes`
  * may add gender or age band to what the engine sees; without it, the guests
  * keep only their saved activity attributes.
- * @return {Promise<object>} Guests in engine order and blocked pair keys.
+ * @return {Promise<object>} The guests and blocked pair keys.
  */
 export async function loadGroupingGuests(params: {
   db: FirebaseFirestore.Firestore;
@@ -145,11 +141,6 @@ export async function loadGroupingGuests(params: {
     loadOptedOutUids(db, eventId, kind.optOutField),
   ]);
   let entries = roster.filter((entry) => !optedOutUids.has(entry.uid));
-  if (kind.order === "checkedInThenId") {
-    entries = [...entries].sort((a, b) =>
-      statusRank(a.status) - statusRank(b.status) ||
-      a.uid.localeCompare(b.uid));
-  }
   // Once two guests are here, group only those who are.
   const attended = entries.filter((entry) => entry.status === "attended");
   if (attended.length >= 2) entries = attended;
@@ -192,11 +183,6 @@ export function planUsesModule(
 ): boolean {
   return Array.isArray(selectedModuleIds) &&
     selectedModuleIds.includes(moduleId);
-}
-
-/** Checked-in guests come before those who only signed up. */
-function statusRank(status: GroupingGuest["status"]): number {
-  return status === "attended" ? 0 : 1;
 }
 
 /** Guests who asked to be left out of this kind of grouping. */
