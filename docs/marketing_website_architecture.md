@@ -629,7 +629,7 @@ The website is already split out of the old monolithic shell:
   must not render it as a percentage or quality score.
 - `website/src/features/home/ui/HomePage.tsx` is now a thin home route shell.
   Visible Home route sections live in
-  `website/src/features/home/sections/homeSections.tsx`, with route and
+  `website/src/features/home/ui/sections/homeSections.tsx`, with route and
   section Storybook coverage registered in `design/website/components.json`.
 - The analytics consent banner is `CatchConsentBanner` from `@catch/web-ui`.
   `website/src/features/marketing/ui/MarketingConsentBanner.tsx` owns consent
