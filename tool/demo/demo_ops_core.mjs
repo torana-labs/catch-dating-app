@@ -5,8 +5,6 @@ import {createRequire} from "node:module";
 import {fileURLToPath} from "node:url";
 import {
   assertNoUserEventScheduleConflictInFirestore,
-  buildOrganizerScheduleLockDocs,
-  buildUserEventScheduleLockDocs,
 } from "../demo/demo_schedule_policy.mjs";
 import {marketForIdOrAlias} from "../lib/location_markets.mjs";
 export {
@@ -334,7 +332,7 @@ export function buildParticipationDoc({
   };
 }
 
-async function buildParticipationDocsWithLocks({
+async function buildCheckedParticipationDoc({
   db,
   admin,
   marker,
@@ -354,10 +352,7 @@ async function buildParticipationDocsWithLocks({
     genderAtSignup,
     now,
   });
-  return [
-    participation,
-    ...buildUserEventScheduleLockDocs({event, participation}),
-  ];
+  return participation;
 }
 
 export async function buildMakeEventFullPlan({
@@ -396,7 +391,7 @@ export async function buildMakeEventFullPlan({
   });
   const docs = [];
   for (const target of targets) {
-    docs.push(...await buildParticipationDocsWithLocks({
+    docs.push(await buildCheckedParticipationDoc({
       db,
       admin,
       marker,
@@ -442,7 +437,7 @@ export async function buildPromoteWaitlistPlan({
   });
   const event = {id: eventSnap.id, path: eventSnap.ref.path, data: eventSnap.data()};
   const docs = [
-    ...await buildParticipationDocsWithLocks({
+    await buildCheckedParticipationDoc({
       db,
       admin,
       marker,
@@ -670,12 +665,6 @@ export async function buildHostAccountPlan({
       },
     },
   ];
-  docs.push(...buildOrganizerScheduleLockDocs({
-    event: {
-      id: eventId,
-      data: docs.find((doc) => doc.path === `events/${eventId}`).data,
-    },
-  }));
   return {
     command: "create-host-account",
     operationId,
@@ -782,8 +771,7 @@ export async function buildCheckInEventPlan({
       path: event.path,
       data: event.data,
     },
-    ...buildOrganizerScheduleLockDocs({event}),
-    ...await buildParticipationDocsWithLocks({
+    await buildCheckedParticipationDoc({
       db,
       admin,
       marker,
@@ -1069,7 +1057,6 @@ export async function buildLaunchCleanupPlan({
     "eventBookings",
     "eventCrossPathsConsents",
     "crossPathsShowcaseEligibility",
-    "scheduleLocks",
     "savedEvents",
     "guestPayments",
     "reviews",
@@ -1214,7 +1201,6 @@ export async function buildStaleEventCleanupPlan({
 
   for (const collectionName of [
     "eventBookings",
-    "scheduleLocks",
     "savedEvents",
     "guestPayments",
     "reviews",

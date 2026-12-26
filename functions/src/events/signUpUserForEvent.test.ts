@@ -383,12 +383,6 @@ test("signUpUserForEvent writes a signup activity notification", async () => {
   assert.equal(row?.linkedUid, "runner-1");
   assert.equal(row?.source, "catchBooking");
   assert.equal(row?.booking, undefined);
-  assert.equal(
-    fake.get(`scheduleLocks/user_runner-1_${scheduleSlot(
-      "2026-05-02T01:30:00.000Z"
-    )}`)?.eventId,
-    "event-1"
-  );
 });
 
 test("ready seat ledger admits the last Catch seat once", async () => {
@@ -846,10 +840,6 @@ test("signUpUserForEvent allows adjacent user bookings", async () => {
     "signedUp"
   );
 });
-
-function scheduleSlot(iso: string): number {
-  return Math.floor(Date.parse(iso) / 60000);
-}
 
 
 test("Catch signup respects another checkout hold with zero confirmed bookings",

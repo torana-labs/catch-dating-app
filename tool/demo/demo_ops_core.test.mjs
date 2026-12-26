@@ -337,10 +337,6 @@ test("buildStaleEventCleanupPlan removes stale seeded events and their edges", a
       p1: {eventId: "demo_past"},
       p2: {eventId: "demo_future"},
     },
-    scheduleLocks: {
-      organizer_lock: {eventId: "demo_past"},
-      user_lock: {eventId: "demo_cancelled"},
-    },
     savedEvents: {
       saved: {eventId: "demo_past"},
     },
@@ -390,7 +386,6 @@ test("buildStaleEventCleanupPlan removes stale seeded events and their edges", a
 
   assert.deepEqual(plan.staleEventIds, ["demo_cancelled", "demo_past"]);
   assert.deepEqual([...plan.paths].sort(), [
-    "scheduleLocks/organizer_lock",
     "eventBookings/p1",
     "events/demo_cancelled",
     "events/demo_past",
@@ -402,7 +397,6 @@ test("buildStaleEventCleanupPlan removes stale seeded events and their edges", a
     "reviews/review",
     "savedEvents/saved",
     "profileDecisions/uid_a/outgoing/uid_b",
-    "scheduleLocks/user_lock",
   ].sort());
 });
 

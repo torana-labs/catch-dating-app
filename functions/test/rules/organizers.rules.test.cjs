@@ -427,26 +427,17 @@ describe("firestore.rules", () => {
       ), {tags: ["client-write"]}));
     });
 
-    it("keeps organizer claims and schedule locks server-only", async () => {
+    it("keeps organizer claims server-only", async () => {
       await seed(["organizerClaimRequests", "claim-1"], {
         organizerId: "organizer-1",
         requesterUid: "owner-1",
         status: "pending",
-      });
-      await seed(["scheduleLocks", "lock-1"], {
-        organizerId: "organizer-1",
-        eventId: "event-1",
       });
 
       await assertFails(getDoc(doc(
         authedDb("owner-1"),
         "organizerClaimRequests",
         "claim-1",
-      )));
-      await assertFails(getDoc(doc(
-        authedDb("owner-1"),
-        "scheduleLocks",
-        "lock-1",
       )));
     });
 

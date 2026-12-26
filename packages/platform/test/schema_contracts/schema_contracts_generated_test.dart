@@ -272,7 +272,6 @@ void main() {
       'EventSuccessAssignmentDocument',
       'EventSuccessScorecardDocument',
       'EventSafetyReportDocument',
-      'ScheduleLockDocument',
       'SavedEventDocument',
       'SwipeDocument',
       'PaymentDocument',
@@ -336,7 +335,6 @@ void main() {
       'firestore/event_success_assignments.schema.json',
       'firestore/event_success_scorecards.schema.json',
       'firestore/event_safety_reports.schema.json',
-      'firestore/schedule_locks.schema.json',
       'firestore/saved_events.schema.json',
       'firestore/payments.schema.json',
       'callables/submit_event_success_wingman_request_payload.schema.json',
@@ -458,14 +456,6 @@ void main() {
       _SchemaFixtureCase.valid(
         'EventSafetyReportDocument',
         'valid/event_safety_report_doc.json',
-      ),
-      _SchemaFixtureCase.valid(
-        'ScheduleLockDocument',
-        'valid/schedule_lock_doc.json',
-      ),
-      _SchemaFixtureCase.invalid(
-        'ScheduleLockDocument',
-        'invalid/schedule_lock_invalid_owner.json',
       ),
       _SchemaFixtureCase.valid(
         'SavedEventDocument',
