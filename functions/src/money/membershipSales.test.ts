@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import Ajv from "ajv";
 import type {CallableRequest} from "firebase-functions/v2/https";
-import {validateGetHostMembershipSalesCallableResponse} from
-  "../shared/generated/validators/getHostMembershipSalesOutput";
+import {contractFile} from "../shared/contractFixtures";
 import {FakeFirestore, type FakeData} from "../shared/testing/fakeFirestore";
 import {getHostMembershipSalesHandler, readMembershipSales} from
   "./membershipSales";
@@ -77,7 +77,11 @@ test("a payment it cannot read stops the total", async () => {
 test("only the owner may ask, and no member is named", async () => {
   const db = store([charge()]);
   const answer = await ask(db, "owner-uid");
-  assert.equal(validateGetHostMembershipSalesCallableResponse(answer), true);
+  const matches = new Ajv({strict: false})
+    .addSchema(contractFile("shared/event_common.schema.json"))
+    .compile(contractFile(
+      "callable_responses/get_host_membership_sales_response.schema.json"));
+  assert.equal(matches(answer), true);
   assert.deepEqual(Object.keys(answer.totals[0]).sort(),
     ["chargeCount", "currency", "paidMinor", "receivedMinor"]);
   await assert.rejects(ask(db, "manager-uid"), /Only the organizer's owner/u);
