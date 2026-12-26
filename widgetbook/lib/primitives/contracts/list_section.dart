@@ -111,6 +111,18 @@ Widget catchListSectionContractStates(BuildContext context) {
           ),
         ),
         (
+          'system-spaced',
+          'Separate cards: no lines, 12 px between them.',
+          CatchSection(
+            title: 'What matters most',
+            dividers: CatchSectionPlacement.spaced,
+            children: const [
+              CatchSurface(child: CatchText('Meet as many people as possible')),
+              CatchSurface(child: CatchText('Close games')),
+            ],
+          ),
+        ),
+        (
           'system-no-dividers',
           'A stat row: no lines.',
           CatchSection(

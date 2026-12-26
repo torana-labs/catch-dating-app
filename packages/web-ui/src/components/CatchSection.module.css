@@ -47,6 +47,7 @@
 
 .list { display: flex; flex-direction: column; min-width: 0; }
 .list[data-dividers="between"] > * + * { border-top: var(--catch-stroke-hairline) solid var(--catch-theme-line); }
+.list[data-dividers="spaced"] { row-gap: var(--catch-space-s3); }
 .list[data-dividers="all"] > * { border-bottom: var(--catch-stroke-hairline) solid var(--catch-theme-line); }
 
 /*

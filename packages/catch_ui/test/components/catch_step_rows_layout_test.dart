@@ -68,6 +68,67 @@ void main() {
     expect(find.text('Guest 399'), findsOneWidget);
   });
 
+  group('the room between cards', () {
+    Widget cards(CatchSectionPlacement dividers, {int? columns}) => page(
+      CatchSection(
+        title: 'What matters most',
+        dividers: dividers,
+        columns: columns,
+        children: [
+          for (var i = 0; i < 4; i++)
+            SizedBox(key: ValueKey('card-$i'), height: 60),
+        ],
+      ),
+    );
+    double gap(WidgetTester tester, int from) =>
+        tester.getTopLeft(find.byKey(ValueKey('card-${from + 1}'))).dy -
+        tester.getBottomLeft(find.byKey(ValueKey('card-$from'))).dy;
+
+    testWidgets('spaced sets every card 12 px apart, with no lines', (
+      tester,
+    ) async {
+      await tester.pumpWidget(cards(CatchSectionPlacement.spaced));
+      expect([for (var i = 0; i < 3; i++) gap(tester, i)], [12, 12, 12]);
+      expect(find.byType(CatchDivider), findsNothing);
+    });
+
+    testWidgets('none still adds no room', (tester) async {
+      await tester.pumpWidget(cards(CatchSectionPlacement.none));
+      expect([for (var i = 0; i < 3; i++) gap(tester, i)], [0, 0, 0]);
+      expect(find.byType(CatchDivider), findsNothing);
+    });
+
+    testWidgets('spaced keeps its room in columns', (tester) async {
+      await tester.pumpWidget(cards(CatchSectionPlacement.spaced, columns: 2));
+      expect(gap(tester, 0), 12);
+      expect(gap(tester, 2), 12);
+    });
+
+    testWidgets('a long spaced list keeps its room as it builds', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        page(
+          CatchSection(
+            dividers: CatchSectionPlacement.spaced,
+            children: [
+              for (var i = 0; i < 400; i++)
+                SizedBox(key: ValueKey('card-$i'), height: 60),
+            ],
+          ),
+        ),
+      );
+      expect(gap(tester, 98), 12);
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('card-150')),
+        2000,
+      );
+      // The page's overscroll stretch springs back first.
+      await tester.pumpAndSettle();
+      expect(gap(tester, 99), 12);
+    });
+  });
+
   testWidgets('a long table builds the same way', (tester) async {
     await tester.pumpWidget(
       page(

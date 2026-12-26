@@ -28,8 +28,8 @@ export interface CatchSectionProps {
   action?: CatchSectionAction;
   /** A short muted note on the right instead of an action ("3 of 4"). */
   note?: string;
-  /** between: a line between rows. all: also under the last row. none. */
-  dividers?: "between" | "all" | "none";
+  /** between: a line between rows. all: also under the last row. none. spaced: no lines, separate cards 12px apart. */
+  dividers?: "between" | "all" | "none" | "spaced";
   /** plain rows on the page, or rows inside a tile (a settings group). */
   container?: "plain" | "tile";
   /**
@@ -105,7 +105,7 @@ export function CatchSection({
       <div
         className={styles.list}
         data-columns={columns}
-        data-dividers={columns ? "none" : dividers}
+        data-dividers={columns && dividers !== "spaced" ? "none" : dividers}
         data-timeline={steps ? "" : timeline ? "rows" : undefined}
         role={steps ? "list" : undefined}
         style={perColumn ? ({"--catch-section-rows": perColumn} as CSSProperties) : undefined}
