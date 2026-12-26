@@ -80,7 +80,7 @@ final class EditEventControllerProvider
 }
 
 String _$editEventControllerHash() =>
-    r'0835a4b8979bb8b45fdfeacabf8c72ad4b496e1a';
+    r'f07eb9a56ee4dbc0dbfb5aedb557fc8f1f8c6b70';
 
 /// Editing a saved event with the create editor. The event fills the draft;
 /// what bookings lock is worked out once, when editing starts; Save checks
