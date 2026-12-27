@@ -25,6 +25,9 @@ import {
   validateSendOrganizerWhatsappReplyCallablePayload,
 } from
   "../../platform/generated/validators/sendOrganizerWhatsappReplyInput";
+import {WHATSAPP_ENDPOINT_STOPS, whatsappStopId} from
+  "../../platform/contact/organizerWhatsappStops";
+import {isUnknownWhatsappSender} from "./unknownWhatsappSender";
 import {requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
@@ -141,6 +144,10 @@ export async function persistInboundWhatsappMessage(params: {
       contactId: params.contactId,
       connectionId,
       endpointHash,
+      // No contact holds this number, so the conversation does.
+      ...(isUnknownWhatsappSender(params.contactId) ? {senderPhoneE164:
+        params.event.senderPhoneE164 ?? existing?.senderPhoneE164 ?? null} :
+        {}),
       eventIds: [...new Set([
         ...(existing?.eventIds ?? []),
         ...eventIds,
@@ -298,22 +305,44 @@ export async function sendOrganizerWhatsappReplyHandler(
         data.organizerId,
         thread.contactId
       ));
-    const [contactSnapshot, connectionSnapshot, channelSnapshot] =
-      await Promise.all([
-        tx.get(contactRef),
-        tx.get(connectionRef),
-        tx.get(channelRef),
-      ]);
+    const unknownSender = isUnknownWhatsappSender(thread.contactId);
+    const [contactSnapshot, connectionSnapshot, channelSnapshot,
+      stopSnapshot, sameNumber] = await Promise.all([
+      tx.get(contactRef),
+      tx.get(connectionRef),
+      tx.get(channelRef),
+      unknownSender ? tx.get(db.collection(WHATSAPP_ENDPOINT_STOPS)
+        .doc(whatsappStopId(data.organizerId, thread.endpointHash))) : null,
+      unknownSender ? tx.get(db.collection("organizerContactChannelStates")
+        .where("organizerId", "==", data.organizerId)
+        .where("endpointHash", "==", thread.endpointHash)) : null,
+    ]);
     const contact = contactSnapshot.data() as OrganizerContactDocument |
       undefined;
     const connection = connectionSnapshot.data() as
       OrganizerSenderConnectionDocument | undefined;
     const channel = channelSnapshot.data() as
       OrganizerContactChannelStateDocument | undefined;
-    if (!contact || contact.organizerId !== data.organizerId ||
-        contact.deletedAt !== null || contact.hiddenAt != null ||
-        contact.identityState === "merged" || !contact.phoneE164) {
-      throw new HttpsError("failed-precondition", "Customer phone is missing.");
+    let phoneE164: string | null = null;
+    if (unknownSender) {
+      phoneE164 = thread.senderPhoneE164 ?? null;
+    } else if (contact && contact.organizerId === data.organizerId &&
+        contact.deletedAt === null && contact.hiddenAt == null &&
+        contact.identityState !== "merged") {
+      phoneE164 = contact.phoneE164;
+    }
+    if (!phoneE164) {
+      throw new HttpsError("failed-precondition", unknownSender ?
+        "We don’t have this number. Answer them in WhatsApp." :
+        "Customer phone is missing.");
+    }
+    // Nobody holds this conversation, so a stop from the number counts, and
+    // so does a block on anyone who shares it.
+    if (stopSnapshot?.exists || sameNumber?.docs.some((state) =>
+      state.data().adminSuppressed === true ||
+      state.data().suppressionStatus === "optedOut")) {
+      throw new HttpsError("failed-precondition",
+        "WhatsApp messages to this number are stopped.");
     }
     if (!connection || connection.organizerId !== data.organizerId ||
         connection.status !== "active" || !connection.phoneNumberId ||
@@ -352,7 +381,7 @@ export async function sendOrganizerWhatsappReplyHandler(
       whatsapp,
       connection,
       connectionId: thread.connectionId,
-      phoneE164: contact.phoneE164,
+      phoneE164,
       contactId: thread.contactId,
     };
   });

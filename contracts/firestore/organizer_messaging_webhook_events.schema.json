@@ -58,7 +58,7 @@
     "endpointHash": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
     "senderPhoneE164": {
       "type": ["string", "null"], "pattern": "^\\+[1-9][0-9]{7,14}$",
-      "description": "The number words or an attachment came from, kept only until the message is placed with a person or an unknown sender, then null. Null on taps, statuses and unmatched events; absent on events queued before it was kept."
+      "description": "The number words or an attachment came from, kept only until the message is placed with a person or an unknown sender, then null. An unknown sender's number moves to their conversation. Null on taps, statuses and unmatched events; absent on events queued before it was kept."
     },
     "isStop": {"type": "boolean"},
     "hasReply": {"type": "boolean"},

@@ -44,9 +44,9 @@ export function hostWhatsappThreadView(threadId: string,
   }
   return {organizerId: thread.organizerId,
     ...whatsappThreadSummary(threadId, thread, contact),
-    // "Customer" would name someone this number may not belong to.
+    // There is no name to show, so the number stands in for one.
     ...(isUnknownWhatsappSender(thread.contactId) ?
-      {displayName: "Unknown number"} : {}),
+      {displayName: thread.senderPhoneE164 ?? "Unknown number"} : {}),
     expiresAtMillis: thread.expiresAt.toMillis(), version: 1};
 }
 

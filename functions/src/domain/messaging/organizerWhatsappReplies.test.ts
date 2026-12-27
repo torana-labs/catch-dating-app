@@ -14,7 +14,11 @@ import {WHATSAPP_ENDPOINT_STOPS} from
 import {organizerContactChannelStateId} from
   "../audience/contactChannelState";
 import {AudienceTestStore} from "../audience/organizerAudienceTestStore";
-import {organizerWhatsappThreadId} from "./organizerWhatsappThreads";
+import type {CallableRequest} from "firebase-functions/v2/https";
+import {organizerWhatsappThreadId, sendOrganizerWhatsappReplyHandler} from
+  "./organizerWhatsappThreads";
+import {hostWhatsappThreadView} from
+  "../../surfaces/host/hostReadModels/whatsappThreadViewStore";
 import {ingestMetaWhatsappWebhook, processOrganizerMessagingWebhookEvent} from
   "./organizerWhatsappWebhook";
 
@@ -248,6 +252,97 @@ test("a button tapped on an event message stays with the event", async () => {
   assert.equal(waiting, null);
   assert.deepEqual(threads(db), []);
 });
+
+/** The host answers the one conversation; what reached WhatsApp. */
+async function answer(db: AudienceTestStore, millis = now.toMillis()) {
+  const [thread] = threads(db);
+  const sent: {toE164: string; body: string}[] = [];
+  const deps = {firestore: () => db.asFirestore(),
+    now: () => Timestamp.fromMillis(millis),
+    checkRateLimit: async () => undefined,
+    tokenStore: {access: async () => "token"},
+    provider: () => ({sendText: async (message:
+      {toE164: string; body: string}) => {
+      sent.push({toE164: message.toE164, body: message.body});
+      return {providerMessageId: "wamid.out.1"};
+    }})} as unknown as Parameters<
+      typeof sendOrganizerWhatsappReplyHandler>[1];
+  let refused: string | null = null;
+  await sendOrganizerWhatsappReplyHandler({auth: {uid: "host-1", token: {}},
+    rawRequest: {}, data: {organizerId: "org-1", threadId: thread.threadId,
+      body: "Yes, it is.", idempotencyKey: "reply-key-1",
+      expectedLastInboundAtMillis:
+        (thread.lastInboundAt as Timestamp).toMillis()}} as unknown as
+      CallableRequest<unknown>, deps).catch((error: Error) => {
+    refused = error.message;
+  });
+  return {sent, refused};
+}
+
+const answerable = {"organizers/org-1": {name: "Sunday Table",
+  ownerUserId: "host-1", hostUserIds: ["host-1"], hostProfiles: []},
+"organizerSenderConnections/sender-1": {provider: "metaCloudApi",
+  phoneNumberId: "123456", wabaId: "700123", organizerId: "org-1",
+  channel: "whatsapp", status: "active", secretVersionResource: "secret-1"}};
+
+test("a host sees an unknown number and answers it within the day",
+  async () => {
+    const db = store(answerable);
+    await deliver(db);
+    const [thread] = threads(db);
+    assert.equal(thread.senderPhoneE164, phone);
+    assert.equal(hostWhatsappThreadView(String(thread.threadId), thread,
+      undefined, now.toMillis())?.displayName, phone);
+    assert.deepEqual(await answer(db, now.toMillis() + 25 * 60 * 60 * 1000),
+      {sent: [], refused: "The WhatsApp customer-service window is closed. " +
+        "Use an approved template instead."});
+    assert.deepEqual(await answer(db),
+      {sent: [{toE164: phone, body: "Yes, it is."}], refused: null});
+  });
+
+test("a contact's number is never copied to their conversation", async () => {
+  const db = store({"organizerContacts/asha": contact()});
+  await deliver(db);
+  assert.equal("senderPhoneE164" in threads(db)[0], false);
+});
+
+test("an unknown number that said STOP is never answered", async () => {
+  const db = store(answerable);
+  await deliver(db);
+  await deliver(db, {id: "wamid.in.2", text: {body: "Stop"}});
+  assert.deepEqual(await answer(db), {sent: [],
+    refused: "WhatsApp messages to this number are stopped."});
+});
+
+for (const [name, blocked] of [
+  ["staff blocked", {adminSuppressed: true, suppressionStatus: "none"}],
+  ["who opted out", {adminSuppressed: false, suppressionStatus: "optedOut"}],
+] as const) {
+  test(`a shared number with someone ${name} is never answered`, async () => {
+    const db = store({...answerable, "organizerContacts/asha": contact(),
+      "organizerContacts/dev": contact()});
+    await deliver(db);
+    const [thread] = threads(db);
+    Object.assign(db.docs, {"organizerContactChannelStates/dev": {
+      organizerId: "org-1", contactId: "dev", channel: "whatsapp",
+      endpointHash: thread.endpointHash, ...blocked}});
+    assert.deepEqual(await answer(db), {sent: [],
+      refused: "WhatsApp messages to this number are stopped."});
+  });
+}
+
+test("an unknown number we did not keep sends the host to WhatsApp",
+  async () => {
+    const db = store(answerable);
+    await deliver(db, {}, (event) => {
+      delete event.senderPhoneE164;
+    });
+    assert.deepEqual(await answer(db), {sent: [],
+      refused: "We don’t have this number. Answer them in WhatsApp."});
+    // Their next message brings it.
+    await deliver(db, {id: "wamid.in.2"});
+    assert.equal((await answer(db)).sent[0].toE164, phone);
+  });
 
 test("a campaign reply stays on the guest the campaign was sent to",
   async () => {
