@@ -3158,7 +3158,7 @@ of producing an image whose production stage answers 503 on every public page
 
 These gates stay. The preview and the promotion each require the source's
 own successful CI with Marketing validation and captures. The source must be
-on main and not older than the live release (`deployed/prod-website`). Both
+on main and not older than the live release (its release record, below). Both
 recheck this right before they sign in, and promotion rechecks it before
 every production step. A train's commit that a newer release has overtaken is
 refused, so live only moves forward.
@@ -3223,7 +3223,26 @@ tested version to live and runs two checks:
   hosts, so the check sends the `X-Forwarded-Host` form Hosting uses for a
   production preview channel, which gets no canonical redirect.
 
-`deployed/prod-website` moves only after both checks pass.
+**The release record.** Only after both checks pass, the promotion records the
+release as a GitHub deployment on the exact commit (task `website-release`,
+environment `prod-hosting`; `website/scripts/next/releaseRecord.mjs`). The
+train, the preview, the promotion and the rollback decision all read the newest
+successful record as the live release.
+
+The `deployed/prod-website` tag then moves too, when GitHub allows it. GitHub
+refuses a workflow token that tags a commit unless each of that commit's
+workflow files still exists, unchanged, on some branch, so a workflow edit
+merged during a release can leave the tag behind (27 Dec 2026). The promotion
+then prints a notice and still succeeds, and the tag catches up at a later
+release. Don't read the tag as the exact live commit; list the records:
+
+```sh
+gh api 'repos/{owner}/{repo}/deployments?task=website-release&environment=prod-hosting&per_page=1' --jq '.[0].sha'
+```
+
+If recording fails for another reason, the site is updated but the release is
+not on record. Later trains don't release that commit again (`already_served`);
+the next release records itself as usual.
 
 If either check fails, or the clone step fails after it started, the
 promotion decides what to do (`decideRollback` in
@@ -3235,7 +3254,7 @@ guard holds:
   it alone and reports.
 - The target is exactly the version preserved before this promotion, and the
   Cloud Run revision it pins is still tagged.
-- That revision serves the commit `deployed/prod-website` names. The tag moves
+- That revision serves the commit the release record names. The record is written
   only after a release passes its live checks, so a release that failed them
   is never a rollback target.
 - The repository variable `WEBSITE_AUTO_ROLLBACK` is `on`.

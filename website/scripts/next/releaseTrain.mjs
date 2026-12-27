@@ -10,6 +10,7 @@ import {canonicalRepository} from "../../../tool/lib/canonical_repository.mjs";
 import {ghRead} from "../../../tool/lib/gh_read_retry.mjs";
 import {currentReleaseLineage, sourceCiJobs} from "./previewRelease.mjs";
 import {sourceCiPasses} from "../../../tool/ci/required_ci_floor.mjs";
+import {firebaseOrigin} from "./liveOriginCheck.mjs";
 import {brand} from "../../../packages/brand/index.mjs";
 import {nxLanes} from "../../../tool/nx/select_lanes.mjs";
 
@@ -63,11 +64,15 @@ export function github(endpoint, {read = ghRead} = {}) {
  * newer than live whose own CI passed with website validation and captures
  * (`{sha, validation}`), or null. `websiteChanged` is whether the website
  * changed between live and main's head; `validationRuns` are the CI runs
- * a train already dispatched for the head.
+ * a train already dispatched for the head. `servedSha` is the commit the site
+ * serves, or null when it could not be read.
  */
 export function planDecision({event, eventConclusion, mainSha, lineage, candidate = null,
-  websiteChanged, validationRuns = []}) {
+  websiteChanged, validationRuns = [], servedSha = null}) {
   if (lineage.alreadyLive) return skip("already_live");
+  // The site serves main's head but its promotion never recorded it. Releasing
+  // it again changes nothing for a visitor and could repeat on every pass.
+  if (servedSha === mainSha) return skip("already_served");
   // Release the newest commit that fully passed, not main's head (owner
   // decision, 12 Nov 2026). On a busy day main's head is almost never the
   // commit whose CI just finished, so waiting for the head starves the train.
@@ -100,15 +105,16 @@ export const MAX_CANDIDATE_INSPECTIONS = 8;
  * The commits of main newer than live that a completed main CI run tested,
  * newest first: the commits worth inspecting for website validation. A commit
  * whose run a newer merge replaced while pending never ran, so it has none.
- * `commits` is main's history newest first; it stops at live.
+ * `commits` is main's history newest first; it stops at live, and at the
+ * commit the site already serves when its promotion failed to record it.
  */
-export function releaseCandidates({commits, liveSha, runs, limit = MAX_CANDIDATE_INSPECTIONS}) {
+export function releaseCandidates({commits, liveSha, servedSha = null, runs, limit = MAX_CANDIDATE_INSPECTIONS}) {
   const tested = new Set(runs.filter((run) => run.status === "completed" && ["success", "failure"].includes(run.conclusion) &&
     ["push", "workflow_dispatch", "schedule"].includes(run.event) && run.head_branch === "main")
     .map((run) => run.head_sha));
   const newer = [];
   for (const commit of commits) {
-    if (commit.sha === liveSha) break;
+    if (commit.sha === liveSha || commit.sha === servedSha) break;
     newer.push(commit.sha);
   }
   return newer.filter((sha) => tested.has(sha)).slice(0, limit);
@@ -128,6 +134,23 @@ export function websiteChangedBetween(baseSha, headSha, lanes = nxLanes) {
     return lanes({base: baseSha, head: headSha, mode: "merge_group", controlPlane: false}).includes("marketing");
   } catch {
     return true;
+  }
+}
+
+/**
+ * The commit the production Hosting site serves, read as the promotion's live
+ * check does (liveOriginCheck.mjs), or null when it does not answer: the train
+ * then plans from the release record alone.
+ */
+export async function servedCommit(fetchImpl = fetch) {
+  try {
+    const response = await fetchImpl(`${firebaseOrigin}/api/public-catalog`, {redirect: "manual",
+      headers: {"user-agent": "catch-production-probe/1"}, signal: AbortSignal.timeout(30_000)});
+    await response.body?.cancel();
+    const served = response.headers.get("x-catch-release") ?? "";
+    return response.status === 200 && /^[a-f0-9]{40}$/u.test(served) ? served : null;
+  } catch {
+    return null;
   }
 }
 
@@ -172,10 +195,11 @@ async function plan() {
   const mainSha = github(`repos/${repository}/git/ref/heads/main`).object.sha;
   const lineage = await currentReleaseLineage(repository, mainSha);
   let candidate = null;
-  if (!lineage.alreadyLive) {
+  const servedSha = lineage.alreadyLive ? null : await servedCommit();
+  if (!lineage.alreadyLive && servedSha !== mainSha) {
     const commits = github(`repos/${repository}/commits?sha=${mainSha}&per_page=100`);
     const runs = github(`repos/${repository}/actions/workflows/${CI_WORKFLOW}/runs?branch=main&status=completed&per_page=100`).workflow_runs;
-    for (const sha of releaseCandidates({commits, liveSha: lineage.liveSha, runs})) {
+    for (const sha of releaseCandidates({commits, liveSha: lineage.liveSha, servedSha, runs})) {
       let validation = null;
       try {
         validation = await waitMainMarketingValidation({repository, sourceSha: sha, maxWaitMs: 0});
@@ -190,13 +214,13 @@ async function plan() {
       }
     }
   }
-  const unvalidated = !lineage.alreadyLive && !candidate;
+  const unvalidated = !lineage.alreadyLive && servedSha !== mainSha && !candidate;
   const websiteChanged = unvalidated ? websiteChangedBetween(lineage.liveSha, mainSha) : undefined;
   const validationRuns = unvalidated ? github(`repos/${repository}/actions/workflows/${CI_WORKFLOW}/runs?branch=main&event=workflow_dispatch&head_sha=${mainSha}&per_page=100`)
     .workflow_runs.filter((run) => run.head_sha === mainSha && run.triggering_actor?.login === BOT) : [];
   const decision = planDecision({event: process.env.GITHUB_EVENT_NAME,
     eventConclusion: process.env.EVENT_CONCLUSION, mainSha, lineage, candidate,
-    websiteChanged, validationRuns});
+    websiteChanged, validationRuns, servedSha});
   output({release: String(decision.release), validate: String(decision.validate), source_sha: decision.sourceSha ?? "",
     live_sha: decision.liveSha ?? "", reason: decision.reason});
   summary(!decision.release ? `Nothing to release: ${decision.reason.replaceAll("_", " ")}.` : decision.validate ?
