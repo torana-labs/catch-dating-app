@@ -135,7 +135,7 @@ describe("host landing", {timeout: 20_000}, () => {
   it("prices a month on the shared calculator: 5% after the trial, capped at ₹10,000, with worked examples", () => {
     renderPage();
     const pricing = within(screen.getByRole("region", {name: copy.pricing.title}));
-    expect(pricing.getAllByText(copy.pricing.rate).length).toBeGreaterThan(0);
+    expect(pricing.getAllByText(hostPricingFacts.rate).length).toBeGreaterThan(0);
     for (const example of copy.pricing.examples) expect(pricing.getAllByText(example.value).length).toBeGreaterThan(0);
     expect(pricing.getAllByText("₹6,000").length).toBeGreaterThan(0);
     expect(pricing.getByText(hostFeeCalculatorCopy.trial)).toBeTruthy();

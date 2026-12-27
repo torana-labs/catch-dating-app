@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   currentStaffUid,
@@ -42,7 +43,7 @@ export function useSupplyNominatorController({onError, onNotice}: {
       await queryClient.invalidateQueries({queryKey: nominatorsKey});
       return true;
     } catch (error) {
-      onError(error instanceof Error ? error.message : String(error));
+      onError(errorText(error, "The nominator was not saved. Try again."));
       return false;
     } finally {
       endOperation(operation);

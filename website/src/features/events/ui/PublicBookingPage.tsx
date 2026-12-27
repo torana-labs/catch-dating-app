@@ -1,4 +1,4 @@
-import {CatchLoadingIndicator, CatchText} from "@catch/web-ui";
+import {CatchSkeleton, CatchText} from "@catch/web-ui";
 import {useEffect, useState} from "react";
 import {useParams, useSearchParams} from "react-router";
 import {publicCheckoutCopy as copy} from "../../../content/events";
@@ -59,7 +59,7 @@ export function PublicBookingPage({pageExists = eventPageExists, redirect = repl
         paymentId !== null ? (
           <PublicPaidEventRegistration allowNewBookings={false} eventId={eventId} initialPaymentId={paymentId}
             inviteToken={null} key={`${eventId}:${paymentId}`} />
-        ) : stayed ? <GuestEventEntry eventId={eventId} /> : <CatchLoadingIndicator label={copy.loading} />}
+        ) : stayed ? <GuestEventEntry eventId={eventId} /> : <CatchSkeleton count={3} label={copy.loading} shape="rows" />}
     </EventBookingFrame>
   );
 }

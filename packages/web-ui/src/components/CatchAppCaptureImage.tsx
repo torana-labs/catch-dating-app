@@ -1,6 +1,6 @@
 import type {ReactNode} from "react";
 import {CatchDeviceFrame, type CatchDeviceFrameKind} from "./CatchDeviceFrame";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import styles from "./CatchAppCaptureImage.module.css";
 
 /** A slight turn, as the boards set devices at an angle. */
@@ -82,7 +82,7 @@ export function CatchAppCaptureImage({
       {device ? <CatchDeviceFrame kind={device} tilt={tilt}>{image}</CatchDeviceFrame> : image}
       {hasCaption ? (
         <figcaption className={styles.caption}>
-          <CatchLegacyText as="span" variant="supporting">{caption}</CatchLegacyText>
+          <CatchText tone="secondary" variant="body-small">{caption}</CatchText>
         </figcaption>
       ) : null}
     </figure>

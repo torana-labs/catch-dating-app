@@ -2,6 +2,7 @@ import {useQuery} from "@tanstack/react-query";
 import {useEffect, useMemo, useRef, useState} from "react";
 import {forecastSalesImport, previewSalesImport} from "../api/salesRepository";
 import type {SalesImportPacket, SalesImportResult} from "../model/salesTypes";
+import {errorText} from "../../../shared/errors/errorText";
 import {parseSalesCsv, salesImportPacket, type SalesCsvMapping} from "../model/salesCsv";
 import {matchSalesImportColumns, noSalesColumns} from "../model/salesImportColumns";
 import {salesImportName, salesImportSourceId} from "../model/salesImports";
@@ -68,7 +69,7 @@ export function useSalesImportSheetController({applyImport}: {
       setRows(parsed); setFileName(file.name); setContentHash(hash); setMapping(matchSalesImportColumns(parsed[0]).mapping);
       setName((current) => current || salesImportName(file.name.replace(/\.[^.]+$/u, "")));
     } catch (cause) {
-      if (version === latestFile.current) setFileError(cause instanceof Error ? cause.message : String(cause));
+      if (version === latestFile.current) setFileError(errorText(cause, "This file could not be read. Choose it again."));
     }
   };
 
@@ -80,7 +81,7 @@ export function useSalesImportSheetController({applyImport}: {
     try {
       return {packet: salesImportPacket(rows, mapping, sourceId, contentHash, batch, {createMissing}), packetError: ""};
     } catch (cause) {
-      return {packet: null, packetError: cause instanceof Error ? cause.message : String(cause)};
+      return {packet: null, packetError: errorText(cause, "This batch could not be prepared. Check the chosen columns.")};
     }
   }, [batch, batchApplied, contentHash, createMissing, mapping, rows, sourceId]);
 
@@ -96,7 +97,7 @@ export function useSalesImportSheetController({applyImport}: {
       return {file: Array.from({length: batchCount}, (_, index) =>
         salesImportPacket(rows, mapping, "file", contentHash, index).rows).flat(), fileProblem: ""};
     } catch (cause) {
-      return {file: [], fileProblem: cause instanceof Error ? cause.message : String(cause)};
+      return {file: [], fileProblem: errorText(cause, "The file could not be prepared. Check the chosen columns.")};
     }
   }, [batchCount, contentHash, mapping, rows]);
   const forecast = useQuery({

@@ -1,5 +1,4 @@
 import type {CSSProperties} from "react";
-import {CatchLegacyText} from "./CatchLegacyText";
 import {CatchText} from "./CatchText";
 import styles from "./CatchStepList.module.css";
 
@@ -33,8 +32,8 @@ export function CatchStepList({steps, accent}: CatchStepListProps) {
           <span aria-hidden="true" className={styles.rail} />
           <span className={styles.copy}>
             <CatchText as="span" tone="primary" variant="title-row">{step.title}</CatchText>
-            {step.body != null ? <CatchLegacyText as="span" variant="supporting">{step.body}</CatchLegacyText> : null}
-            {step.tag?.trim() ? <span className={styles.tag}><CatchLegacyText as="span" color="inherit" variant="statusLabel">{step.tag}</CatchLegacyText></span> : null}
+            {step.body != null ? <CatchText tone="secondary" variant="body-small">{step.body}</CatchText> : null}
+            {step.tag?.trim() ? <span className={styles.tag}><CatchText variant="label-badge">{step.tag}</CatchText></span> : null}
           </span>
         </li>
       ))}

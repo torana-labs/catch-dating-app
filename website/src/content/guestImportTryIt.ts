@@ -51,7 +51,6 @@ export const guestImportTryItCopy = {
     column: "{header} ({shape})",
     untitled: "Column {number}",
     shapes: {
-      empty: "empty",
       "phone-like": "phone numbers",
       "email-like": "emails",
       "date-like": "dates",

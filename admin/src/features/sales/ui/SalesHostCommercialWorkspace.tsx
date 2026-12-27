@@ -34,11 +34,13 @@ import {
 import type {SalesHostCommercialController} from "../controllers/useSalesHostCommercialController";
 import {currencyExponent, homeCurrency} from "../../../shared/config/money";
 
-export type SalesHostCommercialModel = Omit<SalesHostCommercialController, "dealId"> & {dealId: string | null};
+export type SalesHostCommercialModel = Omit<SalesHostCommercialController, "dealId" | "reportLoading"> & {dealId: string | null; reportLoading?: boolean};
 interface Shared {
   model: SalesHostCommercialModel;
   record: CommercialDetail;
   evidence: SalesEvidence[];
+  /** Why there is no evidence to choose, while it loads or after it failed. */
+  evidenceProblem: ReactNode;
   hasMoreEvidence: boolean;
   moreEvidence: () => void;
   onClose: () => void;
@@ -51,11 +53,12 @@ const validDate = (value: string) => !value || isoFrom(value) !== null;
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/u;
 const LEDGER_TEXT = /^[A-Za-z0-9][A-Za-z0-9 ./_-]*$/u;
 
-function EvidenceSelect({title, value, onChanged, evidence, hasMoreEvidence, moreEvidence, helperText}: {
+function EvidenceSelect({title, value, onChanged, evidence, evidenceProblem, hasMoreEvidence, moreEvidence, helperText}: {
   title: string;
   value: string;
   onChanged: (value: string) => void;
   evidence: SalesEvidence[];
+  evidenceProblem: ReactNode;
   hasMoreEvidence: boolean;
   moreEvidence: () => void;
   helperText?: string;
@@ -69,6 +72,7 @@ function EvidenceSelect({title, value, onChanged, evidence, hasMoreEvidence, mor
         }}
         {...(helperText ? {helperText} : {})}
         onChanged={(next) => onChanged(next ?? "")} />
+      {evidenceProblem}
       {hasMoreEvidence ? <CatchButton label="Show more evidence" variant="secondary" size="sm" onPressed={moreEvidence} /> : null}
     </>
   );
@@ -105,7 +109,7 @@ function pilotDraft(pilot: CommercialDetail["pilotPlan"]) {
   };
 }
 
-function PilotSheet({model, record, evidence, hasMoreEvidence, moreEvidence, onClose}: Shared) {
+function PilotSheet({model, record, evidence, evidenceProblem, hasMoreEvidence, moreEvidence, onClose}: Shared) {
   const [draft, setDraft] = useState(() => pilotDraft(record.pilotPlan));
   const set = (patch: Partial<typeof draft>) => setDraft((current) => ({...current, ...patch}));
   const changed = (record.pilotPlan?.revision ?? 0) !== draft.revision;
@@ -136,9 +140,9 @@ function PilotSheet({model, record, evidence, hasMoreEvidence, moreEvidence, onC
       <CatchField recipe="input" title="Starts" keyboardType="datetime" value={draft.startsAt} onChanged={(startsAt) => set({startsAt})} />
       <CatchField recipe="input" title="Ends" keyboardType="datetime" value={draft.endsAt} onChanged={(endsAt) => set({endsAt})} />
       <EvidenceSelect title="Evidence the plan was reviewed" value={draft.reviewEvidence} onChanged={(reviewEvidence) => set({reviewEvidence})}
-        evidence={evidence} hasMoreEvidence={hasMoreEvidence} moreEvidence={moreEvidence} />
+        evidence={evidence} evidenceProblem={evidenceProblem} hasMoreEvidence={hasMoreEvidence} moreEvidence={moreEvidence} />
       {draft.status === "completed" ? <EvidenceSelect title="Evidence of the outcome" value={draft.outcomeEvidence}
-        onChanged={(outcomeEvidence) => set({outcomeEvidence})} evidence={evidence} hasMoreEvidence={false} moreEvidence={moreEvidence} /> : null}
+        onChanged={(outcomeEvidence) => set({outcomeEvidence})} evidence={evidence} evidenceProblem={null} hasMoreEvidence={false} moreEvidence={moreEvidence} /> : null}
     </BoundSheet>
   );
 }
@@ -160,7 +164,7 @@ function quoteDraft(record: CommercialDetail) {
   };
 }
 
-function QuoteSheet({model, record, evidence, hasMoreEvidence, moreEvidence, onClose}: Shared) {
+function QuoteSheet({model, record, evidence, evidenceProblem, hasMoreEvidence, moreEvidence, onClose}: Shared) {
   const [draft, setDraft] = useState(() => quoteDraft(record));
   const set = (patch: Partial<typeof draft>) => setDraft((current) => ({...current, ...patch}));
   const changed = (record.quote?.revision ?? 0) !== draft.revision;
@@ -187,7 +191,7 @@ function QuoteSheet({model, record, evidence, hasMoreEvidence, moreEvidence, onC
       <CatchField recipe="input" title="Exactly what's included" maxLines={3} maxLength={2000} value={draft.scope} onChanged={(scope) => set({scope})} />
       <CatchField recipe="input" title="Valid until" keyboardType="datetime" value={draft.validUntil} onChanged={(next) => set({validUntil: next})} />
       <CatchSection title="What it's based on" dividers="none" note="Choose recorded evidence about this host."
-        empty={<CatchEmptyState title="No evidence yet" message="Add evidence on Overview first." />}>
+        empty={evidenceProblem ?? <CatchEmptyState title="No evidence yet" message="Add evidence on Overview first." />}>
         {evidence.map((item) => <CatchCheckboxInput key={item.evidenceId} label={`${evidenceClaimLabels[item.claimKey]}: ${item.sourceRef}`}
           value={draft.facts.includes(item.evidenceId)}
           onChanged={(on) => set({facts: on ? [...draft.facts, item.evidenceId] : draft.facts.filter((id) => id !== item.evidenceId)})} />)}
@@ -198,7 +202,7 @@ function QuoteSheet({model, record, evidence, hasMoreEvidence, moreEvidence, onC
 }
 
 /** Approving and recording acceptance each name their own evidence for this exact saved version. */
-function QuoteDecisionSheet({model, record, evidence, hasMoreEvidence, moreEvidence, onClose}: Shared) {
+function QuoteDecisionSheet({model, record, evidence, evidenceProblem, hasMoreEvidence, moreEvidence, onClose}: Shared) {
   const quote = record.quote;
   const terms = record.quoteVersion?.terms;
   const [revision, setRevision] = useState(quote?.revision ?? 0);
@@ -221,14 +225,14 @@ function QuoteDecisionSheet({model, record, evidence, hasMoreEvidence, moreEvide
         {label: "Amount", value: `${moneyLabel(terms.amountMinor, terms.currency)}, ${billingCadenceLabels[terms.billingCadence].toLowerCase()}`},
         {label: "Includes", value: terms.scope, wide: true},
       ]} />
-      <EvidenceSelect title="Evidence for this version" value={evidenceId} onChanged={setEvidenceId} evidence={usable}
+      <EvidenceSelect title="Evidence for this version" value={evidenceId} onChanged={setEvidenceId} evidence={usable} evidenceProblem={evidenceProblem}
         hasMoreEvidence={hasMoreEvidence} moreEvidence={moreEvidence}
         helperText={approving ? "This charges nothing and confirms no payment." : "This has to be different from the approval's evidence. Payment stays unknown."} />
     </BoundSheet>
   );
 }
 
-function CollectionSheet({model, record, evidence, hasMoreEvidence, moreEvidence, onClose}: Shared) {
+function CollectionSheet({model, record, evidence, evidenceProblem, hasMoreEvidence, moreEvidence, onClose}: Shared) {
   const quote = record.quote;
   const terms = record.quoteVersion?.terms;
   const [revision, setRevision] = useState(quote?.revision ?? 0);
@@ -274,7 +278,7 @@ function CollectionSheet({model, record, evidence, hasMoreEvidence, moreEvidence
         <CatchField recipe="input" title="Period starts" keyboardType="datetime" value={periodStart} onChanged={setPeriodStart} />
         <CatchField recipe="input" title="Period ends" keyboardType="datetime" value={periodEnd} onChanged={setPeriodEnd} />
       </> : null}
-      <EvidenceSelect title="Proof of payment" value={proofId} onChanged={setProofId} evidence={eligible}
+      <EvidenceSelect title="Proof of payment" value={proofId} onChanged={setProofId} evidence={eligible} evidenceProblem={evidenceProblem}
         hasMoreEvidence={hasMoreEvidence} moreEvidence={moreEvidence} helperText="From the host or an import. A staff note alone isn't proof." />
     </BoundSheet>
   );
@@ -318,10 +322,11 @@ type Sheet = "pilot" | "quote" | "decision" | "collection" | "close";
  * One deal's pilot, quote, payment and close, under Deals on a host's page. Each decision names its own
  * evidence. Nothing here charges anyone or confirms a payment with a provider.
  */
-export function SalesHostCommercialWorkspace({model, deals, evidence, hasMoreEvidence, moreEvidence, isAdminOwner}: {
+export function SalesHostCommercialWorkspace({model, deals, evidence, evidenceProblem = null, hasMoreEvidence, moreEvidence, isAdminOwner}: {
   model: SalesHostCommercialModel;
   deals: readonly SalesOpportunity[];
   evidence: SalesEvidence[];
+  evidenceProblem?: ReactNode;
   hasMoreEvidence: boolean;
   moreEvidence: () => void;
   /** Only the owner records a payment and closes a deal as won. */
@@ -332,7 +337,7 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, hasMoreEvi
   const options = [...deals.map((deal) => ({id: deal.opportunityId, stage: deal.stage})),
     ...model.reportRows.filter((row) => !deals.some((deal) => deal.opportunityId === row.opportunityId)).map((row) => ({id: row.opportunityId, stage: row.stage}))];
   const record = model.record?.opportunity.opportunityId === model.dealId ? model.record : null;
-  const shared = record ? {model, record, evidence, hasMoreEvidence, moreEvidence, onClose: close} : null;
+  const shared = record ? {model, record, evidence, evidenceProblem, hasMoreEvidence, moreEvidence, onClose: close} : null;
   const pilot = record?.pilotPlan;
   const quote = record?.quote;
   const terms = record?.quoteVersion?.terms;
@@ -387,15 +392,16 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, hasMoreEvi
         {isAdminOwner && paid && !won ? <CatchButton label="Close as won" variant="secondary" size="sm" onPressed={() => setSheet("close")} /> : null}
         <CatchSection title="Stage history" dividers="none" note={record.historyTruncated ? "Showing the first 25 changes." : undefined}
           empty={<CatchEmptyState title="No stage changes yet" />}>
-          {record.history.map((entry) => <CatchIndexRow key={`${entry.changedAt}:${entry.toStage}`} titleVariant="bodyM"
+          {record.history.map((entry) => <CatchIndexRow key={`${entry.changedAt}:${entry.toStage}`} titleVariant="body-small"
             title={`${entry.fromStage ? stageLabel(entry.fromStage) : "New"} to ${stageLabel(entry.toStage)}`}
             subtitle={[day(entry.changedAt), entry.reason].filter(Boolean).join(" · ")} />)}
         </CatchSection>
       </> : null}
       <CatchSection title="Every deal with this host" dividers="none" note="Booked revenue stays unset until finance reconciles it."
         empty={model.reportFailed ? <CatchEmptyState title="These could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryReport} />} /> : <CatchEmptyState title="No deals yet" />}>
-        {model.reportRows.map((row) => <CatchIndexRow key={row.opportunityId} title={stageLabel(row.stage)} titleVariant="bodyM" subtitle={reportSubtitle(row)} />)}
+          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryReport} />} /> :
+          <CatchEmptyState title={model.reportLoading ? "Loading deals…" : "No deals yet"} />}>
+        {model.reportRows.map((row) => <CatchIndexRow key={row.opportunityId} title={stageLabel(row.stage)} titleVariant="body-small" subtitle={reportSubtitle(row)} />)}
       </CatchSection>
       {model.hasMoreReport ? <CatchButton label="Show more deals" variant="secondary" size="sm" onPressed={model.moreReport} /> : null}
       {shared && sheet === "pilot" ? <PilotSheet {...shared} /> : null}

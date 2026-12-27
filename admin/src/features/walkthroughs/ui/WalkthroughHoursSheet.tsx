@@ -94,7 +94,7 @@ function WalkthroughHoursSheet({hours: saved, revision: savedRevision, isSaving,
         </CatchSection>
         <CatchSection title="Days off" dividers="none">
           <CatchStack gap={12}>
-            {hours.closedDates.map((date) => <CatchIndexRow key={date} title={dateLabel(date)} titleVariant="bodyM"
+            {hours.closedDates.map((date) => <CatchIndexRow key={date} title={dateLabel(date)} titleVariant="body-small"
               trailing={<CatchButton label="Remove" semanticsLabel={`Remove ${dateLabel(date)}`} variant="secondary" size="sm"
                 onPressed={() => change({closedDates: hours.closedDates.filter((other) => other !== date)})} />} />)}
             <CatchField recipe="input" title="A day with no walkthroughs" keyboardType="date" value={closedDate} onChanged={setClosedDate} />

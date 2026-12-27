@@ -33,7 +33,6 @@
     "file": "packages/web-ui/src/components/CatchText.tsx",
     "api": "styled",
     "additionalSymbols": [
-      "CatchLegacyText",
       "CatchWordmark"
     ],
     "storybook": {
@@ -49,7 +48,7 @@
         "trailing-icon"
       ]
     },
-    "notes": "React takes the text as children, variant as the kebab-case role (display-hero … label-code, page-title, section-title, hero), and as, htmlFor, className and style, which are web-only. The responsive roles resolve through the size class. CatchLegacyText is the pre-redesign text some library components still draw with; no app can import it. CatchWordmark (CatchWordmark.tsx) is the brand drawn from the generated outline the Flutter CatchWordmark paints, at the site top bar's or footer band's size, with an optional sub-brand in coral; the top bar and the footers render it so their wordmarks cannot drift."
+    "notes": "React takes the text as children, variant as the kebab-case role (display-hero … label-code, page-title, section-title, hero), and as, htmlFor, className and style, which are web-only. The responsive roles resolve through the size class. CatchWordmark (CatchWordmark.tsx) is the brand drawn from the generated outline the Flutter CatchWordmark paints, at the site top bar's or footer band's size, with an optional sub-brand in coral; the top bar and the footers render it so their wordmarks cannot drift."
   },
   "design": {
     "figma": {
@@ -356,7 +355,7 @@
     },
     {
       "entry": "website:shared_photo_tile",
-      "reason": "A past-moment or hamper photo tile: it draws its photo through CatchHeroImage (catch.detail_media) and its figure, title and caption through CatchLegacyText (catch.text), and both of those still render on their own elsewhere. It adds the fixed tile height, the ground fallback and the figure layout, so it is neither the detail hero nor a text style. Its figure is marketing copy, not a caller-formatted metric with missing-data states (catch.metric_strip); it shows no icon (catch.icon_tile) and is not a choice target (catch.option_card); its ground is a fixed v2 palette fill for a photo-less tile, not one of the catch.surface roles that tell children what they sit on."
+      "reason": "A past-moment or hamper photo tile: it draws its photo through CatchHeroImage (catch.detail_media) and its figure, title and caption through CatchText (catch.text), and both of those still render on their own elsewhere. It adds the fixed tile height, the ground fallback and the figure layout, so it is neither the detail hero nor a text style. Its figure is marketing copy, not a caller-formatted metric with missing-data states (catch.metric_strip); it shows no icon (catch.icon_tile) and is not a choice target (catch.option_card); its ground is a fixed v2 palette fill for a photo-less tile, not one of the catch.surface roles that tell children what they sit on."
     },
     {
       "entry": "website:shared_plan_card",
@@ -372,7 +371,7 @@
     },
     {
       "entry": "website:shared_review_item",
-      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchLegacyText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.metric_strip, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
+      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.metric_strip, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
     },
     {
       "entry": "website:shared_route_trace",

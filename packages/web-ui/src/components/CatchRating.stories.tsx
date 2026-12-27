@@ -3,7 +3,7 @@ import {StoryPage} from "../stories/websiteV2Story";
 import {CatchSurface} from "./CatchSurface";
 import {CatchStack} from "./CatchStack";
 import {CatchRating} from "./CatchRating";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchRating",
@@ -29,7 +29,7 @@ export const Ratings: Story = {
               <CatchStack align="center" direction="row" key={value} gap={12}>
                 <CatchRating label={`${value} out of 5`} value={value} />
                 <CatchRating label={`${value} out of 5`} size="m" value={value} />
-                <CatchLegacyText as="span" color="ink2" variant="bodyS">{`${value} out of 5`}</CatchLegacyText>
+                <CatchText tone="secondary" variant="body-meta">{`${value} out of 5`}</CatchText>
               </CatchStack>
             ))}
           </CatchStack>
@@ -49,7 +49,7 @@ export const Rounding: Story = {
           {[4.4, 4.5, 6, -1].map((value) => (
             <CatchStack align="center" direction="row" key={value} gap={12}>
               <CatchRating label={`Rated ${value}`} value={value} />
-              <CatchLegacyText as="span" color="ink2" variant="bodyS">{`value ${value}`}</CatchLegacyText>
+              <CatchText tone="secondary" variant="body-meta">{`value ${value}`}</CatchText>
             </CatchStack>
           ))}
         </CatchStack>

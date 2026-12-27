@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   getTakedownRequest,
@@ -43,7 +44,7 @@ export function useTakedownRequestController({requestId, onError, onNotice, onCh
       await queryClient.invalidateQueries({queryKey: key});
       onChanged?.();
     },
-    onError: (error) => onError(error instanceof Error ? error.message : "That step did not save. Try again."),
+    onError: (error) => onError(errorText(error, "That step was not saved. Try again.")),
   });
 
   const caseNeeded = outcome !== null && (detail.data?.caseOutcomes ?? []).includes(outcome);
@@ -66,7 +67,10 @@ export function useTakedownRequestController({requestId, onError, onNotice, onCh
   return {
     detail: detail.data ?? null,
     loading: detail.isPending,
-    failed: detail.isError,
+    failed: detail.isError && !detail.data,
+    retry: () => {
+      void detail.refetch();
+    },
     busy: step.isPending,
     infoTemplate, setInfoTemplate,
     outcome, setOutcome,

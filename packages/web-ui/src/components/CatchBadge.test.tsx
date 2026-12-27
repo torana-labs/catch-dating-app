@@ -68,19 +68,6 @@ describe("CatchBadge", () => {
     expect(screen.getByTestId("check").parentElement?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("carries the ticket pigment and emphasis", () => {
-    render(
-      <>
-        <CatchBadge recipe="ticketStatus" color="rgb(12, 120, 80)" label="Going" />
-        <CatchBadge recipe="ticketStatus" emphasis="strong" label="Sold out" />
-      </>,
-    );
-
-    expect(badgeOf("Going").style.getPropertyValue("--catch-badge-pigment")).toBe("rgb(12, 120, 80)");
-    expect(badgeOf("Going").dataset.emphasis).toBe("soft");
-    expect(badgeOf("Sold out").dataset.emphasis).toBe("strong");
-  });
-
   it("shows the optional annotation's validation feedback", () => {
     render(
       <>

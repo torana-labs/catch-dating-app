@@ -5,8 +5,8 @@ import {
   CatchForm,
   CatchGroundCard,
   CatchIndexRow,
-  CatchLoadingIndicator,
   CatchSection,
+  CatchSkeleton,
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
@@ -188,10 +188,7 @@ function WalkthroughBooking({form, fallback}: {form: PlaybookLeadForm; fallback:
   return (
     <CatchGroundCard ground="white" outlined>
       {stage.name === "loading" ? (
-        <CatchStack align="center" direction="row" gap={12} role="status">
-          <CatchLoadingIndicator label={copy.loading} />
-          <CatchText as="p" variant="body">{copy.loading}</CatchText>
-        </CatchStack>
+        <CatchSkeleton count={3} label={copy.loading} shape="rows" />
       ) : null}
       {stage.name === "pick" ? <PickStep controller={controller} focus={focus} /> : null}
       {stage.name === "details" ? <DetailsStep controller={controller} focus={focus} /> : null}

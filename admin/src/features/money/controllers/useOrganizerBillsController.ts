@@ -1,4 +1,5 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   actOnOrganizerBills,
@@ -110,10 +111,10 @@ export function useOrganizerBillsController(organizerId: string): OrganizerBills
     trial: query.data?.trial ?? null,
     billingPlan: query.data?.billingPlan ?? null,
     billReview: query.data?.billReview ?? null,
-    loadState: query.isError ? "error" : query.data ? "ready" : "loading",
-    loadError: query.error instanceof Error ? query.error.message : null,
+    loadState: query.data ? "ready" : query.isError ? "error" : "loading",
+    loadError: query.error ? errorText(query.error, "Bills could not be loaded. Try again.") : null,
     isActing: hold.isPending,
-    actionError: hold.error instanceof Error ? hold.error.message : null,
+    actionError: hold.error ? errorText(hold.error, "The hold was not changed. Try again.") : null,
     setHold: async (action, note) => {
       const operation = beginOperation();
       if (!operation) return false;

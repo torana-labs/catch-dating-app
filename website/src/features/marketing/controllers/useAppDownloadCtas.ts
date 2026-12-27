@@ -12,8 +12,6 @@ export type DownloadApp = "guest" | "host";
 export interface AppDownloadCta {
   platform: StorePlatform;
   store: "appStore" | "googlePlay";
-  kicker: string;
-  label: string;
   /** The badge's words, its accessible name: "Download on the App Store". */
   accessibleLabel: string;
   /** The store's official badge artwork (website/public/assets/store-badges, with provenance). */

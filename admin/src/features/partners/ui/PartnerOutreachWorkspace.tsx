@@ -51,7 +51,8 @@ function OutreachBody(props: Parameters<typeof PartnerOutreachWorkspace>[0]) {
       <CatchButton label="Refresh preparation and access" onPressed={pending ? null : () => void c.refresh()} size="sm" variant="secondary" />
       {c.ticket && <CatchButton label="Retry unchanged outreach action" onPressed={pending || !prepared ? null : () => void c.retry()} size="sm" variant="secondary" />}
     </CatchStack>
-    {!prepared ? <CatchEmptyState title="Current preparation is unavailable. Refresh this lead to check access and source freshness." variant="inline" /> : <>
+    {!prepared ? <CatchEmptyState variant="inline" title={c.preparation.isFetching && !c.preparation.isError ? "Checking preparation and access…" :
+      "Current preparation is unavailable. Refresh this lead to check access and source freshness."} /> : <>
       <CatchMetaRow columns={1} entries={[{label: "Research status", value: prepared.researchStatus.replaceAll("_", " ")}]} />
       <CatchText tone="secondary" as="p" variant="body-small">Choose reviewed wording and confirm its facts before using it. Source details appear only when separately approved for partner sharing.</CatchText>
       <CatchForm onSubmit={(event) => {event.preventDefault(); if (!canGenerate) return;

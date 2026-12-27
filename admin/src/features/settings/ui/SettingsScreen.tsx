@@ -43,7 +43,7 @@ export function SettingsScreen({
                 selected={page.id === selectedPage}
                 subtitle={page.subtitle}
                 title={page.title}
-                titleVariant="sectionTitle"
+                titleVariant="title-row"
               />
             ))}
           </CatchSection>

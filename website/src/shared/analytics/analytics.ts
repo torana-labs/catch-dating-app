@@ -7,6 +7,7 @@ import {isPrivateEventUpdatePath} from "./privateRoutes.ts";
 import {startEngagementTracking} from "./engagement.ts";
 import type {JoinWaitlistHTTPRequest} from "../contracts/generated/joinWaitlistHttpRequest";
 import {brand} from "@catch/brand";
+import {randomId} from "@catch/web-config/randomId";
 
 type ConsentChoice = "accepted" | "analytics" | "essential";
 type FormVariant = "member" | "host";
@@ -551,11 +552,7 @@ export function marketingCtaClickParameters(label: string, href: string) {
 }
 
 export function createMarketingEventId(prefix: string) {
-  const random =
-    typeof crypto !== "undefined" && "randomUUID" in crypto
-      ? crypto.randomUUID()
-      : Math.random().toString(36).slice(2);
-  return `${prefix}_${Date.now()}_${random}`;
+  return `${prefix}_${Date.now()}_${randomId()}`;
 }
 
 export function waitlistAnalyticsPayload(

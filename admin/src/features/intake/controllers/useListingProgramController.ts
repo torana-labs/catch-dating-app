@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   countOrganizersWithoutFormat,
@@ -33,7 +34,7 @@ export function useListingProgramController({onError, onNotice}: {
         "Programmatic listings are running again.");
       return true;
     } catch (error) {
-      onError(error instanceof Error ? error.message : String(error));
+      onError(errorText(error, "The switch was not changed. Try again."));
       await queryClient.invalidateQueries({queryKey: programKey});
       return false;
     } finally {
@@ -46,7 +47,7 @@ export function useListingProgramController({onError, onNotice}: {
     try {
       await reporting.mutateAsync();
     } catch (error) {
-      onError(error instanceof Error ? error.message : String(error));
+      onError(errorText(error, "The count did not finish. Try again."));
     }
   }, [onError, reporting]);
 

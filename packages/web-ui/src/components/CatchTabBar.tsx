@@ -1,6 +1,6 @@
 import {Fragment, type MouseEvent, type ReactNode} from "react";
 import type {CatchIconName} from "../icons/catchIconRoles";
-import {CatchLegacyIcon} from "./CatchLegacyIcon";
+import {CatchIcon} from "./CatchIcon";
 import {useCatchViewport} from "./catchViewportContext";
 import styles from "./CatchTabBar.module.css";
 
@@ -138,7 +138,7 @@ export function CatchTabBar({
   const itemContent = (icon: CatchIconName | undefined, text: string, badge: number | undefined) => (
     <>
       <span className={styles.icon}>
-        {icon ? <CatchLegacyIcon icon={icon} size="lg" /> : null}
+        {icon ? <CatchIcon name={icon} size={24} /> : null}
         {badge ? <span className={styles.badge}>{countLabel(badge)}</span> : null}
       </span>
       <span className={styles.label}>{text}</span>
@@ -154,7 +154,7 @@ export function CatchTabBar({
         destination(
           "primary",
           <>
-            <CatchLegacyIcon icon={primaryAction.icon ?? "add"} size="control" />
+            <CatchIcon name={primaryAction.icon ?? "add"} size={20} />
             <span className={placed === "rail" ? styles.hiddenLabel : undefined}>{primaryAction.label}</span>
           </>,
           false,

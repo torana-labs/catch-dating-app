@@ -3,7 +3,7 @@ import {useState} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {CatchChoiceInput, type CatchChoiceInputVariant} from "./CatchChoiceInput";
 import {CatchStack} from "./CatchStack";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 const values = ["Morning", "Afternoon", "Evening"];
 const itemLabelBuilder = (value: string) => value;
 const noop = () => {};
@@ -15,7 +15,7 @@ export default meta;
 type Story = StoryObj<typeof CatchChoiceInput<string>>;
 function States() {
   return <CatchStack gap={16}>
-    <CatchLegacyText variant="titleS">Single, multiple, disabled and described</CatchLegacyText>
+    <CatchText as="p" tone="primary" variant="label-action">Single, multiple, disabled and described</CatchText>
     <CatchChoiceInput values={values} itemLabelBuilder={itemLabelBuilder} selected={new Set(["Morning"])} mode="single" onChanged={noop} />
     <CatchChoiceInput values={values} itemLabelBuilder={itemLabelBuilder} selected={new Set(["Morning", "Evening"])} mode="multiple" onChanged={noop} />
     <CatchChoiceInput values={values} itemLabelBuilder={itemLabelBuilder} selected={new Set(["Morning"])} mode="single" onChanged={null} />
@@ -26,7 +26,7 @@ function States() {
       selected="Morning" onChanged={noop} />)}
     <CatchChoiceInput recipe="segmented" variant="operational" selected="Morning" onChanged={noop} accent="pickleball"
       options={[{value: "Morning", label: "Morning"}, {value: "Afternoon", label: "Afternoon", enabled: false, disabledReason: "Full"}]}
-      trailing={<CatchLegacyText as="span" variant="supporting">2 sessions</CatchLegacyText>} />
+      trailing={<CatchText tone="secondary" variant="body-small">2 sessions</CatchText>} />
     <CatchChoiceInput recipe="form" label="Preferred time" copy={copy} isOptional values={values} itemLabelBuilder={itemLabelBuilder}
       selected={new Set<string>()} mode="single" onChanged={noop} />
     <CatchChoiceInput recipe="form" label={null} copy={copy} values={values} itemLabelBuilder={itemLabelBuilder}

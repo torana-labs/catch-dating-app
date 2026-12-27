@@ -60,6 +60,7 @@ export function SafetyRouteScreen({
   const reasons = useMemo(() => settings.snapshot?.settings.reasons ?? [],
     [settings.snapshot]);
   const sheet = useSafetyActionSheetController({job, reasons,
+    reasonsState: settings.loadState, retryReasons: settings.refresh,
     take: actions.take});
   const [caseKind, setCaseKind] = useState<SafetyCaseKind | "all">("all");
   const {setView, select} = actions;

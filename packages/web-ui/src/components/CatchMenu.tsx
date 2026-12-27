@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 import {catchAnchoredPlacement} from "./catchAnchoredPlacement";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import styles from "./CatchMenu.module.css";
 
 export type CatchMenuItemVariant = "action" | "choice";
@@ -151,8 +151,8 @@ function Panel<T>({id, items, label, onDone, onSelected, panelRef, place, style,
           >
             {item.icon != null ? <span aria-hidden="true" className={styles.icon}>{item.icon}</span> : null}
             <span className={styles.copy}>
-              <CatchLegacyText as="span" color="inherit" maxLines={2} variant="titleS">{item.label}</CatchLegacyText>
-              {item.sublabel?.trim() ? <>{" "}<CatchLegacyText as="span" color="ink2" maxLines={2} variant="bodyS">{item.sublabel}</CatchLegacyText></> : null}
+              <CatchText maxLines={2} variant="label-action">{item.label}</CatchText>
+              {item.sublabel?.trim() ? <>{" "}<CatchText tone="secondary" maxLines={2} variant="body-meta">{item.sublabel}</CatchText></> : null}
             </span>
             {item.selected ? <span className={styles.check}>{checkGlyph}</span> : null}
           </button>

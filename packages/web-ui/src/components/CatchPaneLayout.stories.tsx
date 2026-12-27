@@ -1,6 +1,6 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {CatchPaneLayout, type CatchPaneLayoutMode} from "./CatchPaneLayout";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import {CatchViewport} from "./CatchViewport";
 import {CatchWorkspaceHeader} from "./CatchWorkspaceHeader";
 
@@ -17,7 +17,7 @@ function Pane({title, body}: {title: string; body: string}) {
   return (
     <>
       <CatchWorkspaceHeader kicker="Inbox" title={title} />
-      <CatchLegacyText as="p" color="ink2" variant="bodyS">{body}</CatchLegacyText>
+      <CatchText as="p" tone="secondary" variant="body-meta">{body}</CatchText>
     </>
   );
 }

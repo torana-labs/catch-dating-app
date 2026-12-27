@@ -3,13 +3,13 @@ import {
   CatchButton,
   CatchField,
   CatchFormStepList,
+  type CatchFormStepListStatus,
   CatchGroundCard,
   CatchIndexRow,
-  CatchLoadingIndicator,
   CatchSection,
+  CatchSkeleton,
   CatchStack,
   CatchText,
-  type CatchFormStepListStatus,
 } from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
@@ -79,7 +79,7 @@ function SalesDemoInvitation({invitationId, api, auth}: {
   }
   if (controller.preview.isPending || !preview) {
     return <EventBookingFrame card={false} kicker={salesDemoCopy.privateWorkflowPreview} title={salesDemoCopy.loadingPrivatePreview}>
-      <Block><CatchLoadingIndicator label={salesDemoCopy.loadingPrivatePreview} /></Block>
+      <Block><CatchSkeleton count={4} label={salesDemoCopy.loadingPrivatePreview} shape="rows" /></Block>
     </EventBookingFrame>;
   }
   const ready = preview.ready ?? null;
@@ -252,7 +252,7 @@ function DemoAccessView({controller, auth, hasGrant, cta, interactiveAvailable, 
   </Module>;
   return <Module title={salesDemoCopy.tryTheSampleWorkflow}>
     <Line>{cta}</Line>
-    {!controller.authReady ? <CatchLoadingIndicator label={salesDemoCopy.checkingSignin} /> :
+    {!controller.authReady ? <CatchSkeleton count={1} label={salesDemoCopy.checkingSignin} shape="rows" /> :
       <>
       {controller.canTry ? <>
         <Line>{salesDemoCopy.signedInAs}{" "}{controller.viewer?.email ||

@@ -90,7 +90,7 @@ function Line({title, subtitle, amount, action}: {title: string; subtitle?: stri
     <CatchIndexRow
       subtitle={subtitle}
       title={title}
-      titleVariant="titleS"
+      titleVariant="label-action"
       trailing={(
         <CatchStack align="center" direction="row" gap={12}>
           <CatchText as="span" variant="label-action">{amount}</CatchText>
@@ -229,7 +229,7 @@ export function FinanceScreen({
         <CatchIndexRow
           subtitle="Admin keeps the ledger: bills, payments, credit and costs. Each month's export goes into Zoho Books, and the accountant files from there."
           title="The books live with the accountant"
-          titleVariant="titleS"
+          titleVariant="label-action"
         />
       </CatchSection>
     </CatchStack>

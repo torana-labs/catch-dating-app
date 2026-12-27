@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useEffect, useMemo, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import type {AdminEventDetails} from "../../../shared/types/adminTypes";
@@ -15,12 +16,10 @@ import {
   type EventValidationIssue,
 } from "../model/eventPublishingHelpers";
 
-function messageFromError(error: unknown, fallback: string): string {
-  return error instanceof Error && error.message ? error.message : fallback;
-}
-
 export interface EventPageEditorController {
   event: AdminEventDetails | null;
+  loadFailed: boolean;
+  retry: () => void;
   form: EventPublishingFormState | null;
   update: <K extends keyof EventPublishingFormState>(key: K, value: EventPublishingFormState[K]) => void;
   diffRows: EventDiffRow[];
@@ -57,7 +56,7 @@ export function useEventPageEditorController(
     if (detail.data) setForm(formFromEventProfile(detail.data.event));
   }, [detail.data]);
   useEffect(() => {
-    if (detail.error) onError(messageFromError(detail.error, "Unable to load this event."));
+    if (detail.error) onError(errorText(detail.error, "This event could not be loaded. Try again."));
   }, [detail.error, onError]);
 
   const diffRows = useMemo(() => diffEventProfile(event, form), [event, form]);
@@ -79,7 +78,7 @@ export function useEventPageEditorController(
       onNotice(`Saved ${result.updatedFieldCount} change${result.updatedFieldCount === 1 ? "" : "s"}.`);
       return true;
     } catch (error) {
-      onError(messageFromError(error, "Unable to save this event."));
+      onError(errorText(error, "The event was not saved. Try again."));
       return false;
     } finally {
       endOperation(operation);
@@ -110,6 +109,8 @@ export function useEventPageEditorController(
 
   return {
     event,
+    loadFailed: detail.isError && !detail.data,
+    retry: () => void detail.refetch(),
     form,
     update,
     diffRows,

@@ -1,5 +1,5 @@
 "use client";
-import {CatchLoadingIndicator, CatchPageBody, CatchStack} from "@catch/web-ui";
+import {CatchPageBody, CatchSkeleton, CatchStack} from "@catch/web-ui";
 import {Suspense, useEffect, useMemo, useState, type ComponentType, type ReactElement} from "react";
 import {BrowserRouter, Route, Routes, useLocation, useParams} from "react-router";
 import {routeRecoveryCopy} from "../../content/routeRecovery";
@@ -195,11 +195,14 @@ function ProgrammeLinkRoute({page: Page, param}: {
   return <Page credential={programmeLinkCredential(params[param])} key={location.key} />;
 }
 
-/** The page's place while its code loads: the system's busy indicator, centred. */
+/** The page's place while its code loads: its heading and rows as grey shapes. */
 function RouteLoadingState() {
   return (
     <CatchPageBody gutter>
-      <CatchStack align="center"><CatchLoadingIndicator label={routeRecoveryCopy.loading} /></CatchStack>
+      <CatchStack gap={32}>
+        <CatchSkeleton height={40} shape="box" width="min(100%, 320px)" />
+        <CatchSkeleton count={4} label={routeRecoveryCopy.loading} shape="rows" />
+      </CatchStack>
     </CatchPageBody>
   );
 }

@@ -156,7 +156,7 @@
         "required": false,
         "dartType": "double?",
         "tsType": "number | null",
-        "notes": "Equal rows only, without wrap: when an equal share of the row is narrower than this, Dart breaks the children into full lines (four become two of two) and stacks them when no even split fits; React stacks them into a column. In React a named gap counts as none when the row is measured."
+        "notes": "Equal rows only, without wrap: when an equal share of the row is narrower than this, the row breaks into full lines (four become two of two), and into a column when no even split fits."
       },
       {
         "name": "collapseBelow",

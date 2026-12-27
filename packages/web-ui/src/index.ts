@@ -139,7 +139,7 @@ export {CatchHeroShowcase} from "./components/CatchHeroShowcase";
 export type {CatchHeroShowcaseProps, CatchHeroShowcaseSticker} from "./components/CatchHeroShowcase";
 export type {CatchPlanCardProps} from "./components/CatchPlanCard";
 export {CatchOrganizerCard} from "./components/CatchOrganizerCard";
-export type {CatchOrganizerCardLegacyProps, CatchOrganizerCardProps, CatchOrganizerCardSystemProps} from "./components/CatchOrganizerCard";
+export type {CatchOrganizerCardPaperProps, CatchOrganizerCardProps, CatchOrganizerCardSystemProps} from "./components/CatchOrganizerCard";
 export {CatchButton} from "./components/CatchButton";
 export type {
   CatchButtonCommandProps,
@@ -148,7 +148,6 @@ export type {
   CatchButtonFloatingProps,
   CatchButtonMode,
   CatchButtonProps,
-  CatchButtonSelectionProps,
   CatchButtonSheetProps,
   CatchButtonSize,
   CatchButtonStatus,
@@ -163,7 +162,7 @@ export type {CatchToggleInputProps} from "./components/CatchToggleInput";
 export {CatchFilePickerButton} from "./components/CatchFilePickerButton";
 export type {CatchFilePickerButtonProps} from "./components/CatchFilePickerButton";
 export {CatchChip} from "./components/CatchChip";
-export type {CatchChipData, CatchChipEmphasis, CatchChipKind, CatchChipMode, CatchChipProps, CatchChipSize, CatchChipSystemProps} from "./components/CatchChip";
+export type {CatchChipAccent, CatchChipKind, CatchChipMode, CatchChipProps, CatchChipSize, CatchChipSystemProps} from "./components/CatchChip";
 export {CatchChoiceInput} from "./components/CatchChoiceInput";
 export {CatchSearchField} from "./components/CatchSearchField";
 export type {CatchSearchFieldCopy, CatchSearchFieldProps} from "./components/CatchSearchField";
@@ -202,7 +201,6 @@ export {CatchDialog} from "./components/CatchDialog";
 export type {CatchDialogAction, CatchDialogConfirmationProps, CatchDialogContentProps, CatchDialogProps} from "./components/CatchDialog";
 export {CatchBadge} from "./components/CatchBadge";
 export type {
-  CatchBadgeEmphasis,
   CatchBadgeProps,
   CatchBadgeRecipe,
   CatchBadgeSize,
@@ -396,7 +394,6 @@ export type {CatchGroundProviderProps} from "./components/CatchGroundProvider";
 export {useCatch} from "./components/catchRootContext";
 export type {CatchContextValue} from "./components/catchRootContext";
 export {catchBandColor} from "./components/catchBandParts";
-/** Legacy: only the event page and the free-event registration still import these three. */
 export {CatchSurface} from "./components/CatchSurface";
 export type {CatchSurfaceBandWidth, CatchSurfaceElement, CatchSurfaceProps, CatchWebBandColor, CatchWebBandPadding} from "./components/CatchSurface";
 export type {

@@ -2,6 +2,7 @@ import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchChoiceTile,
+  CatchEmptyState,
   CatchField,
   CatchStack,
   CatchIndexRow,
@@ -37,12 +38,18 @@ export function TeamSettingsWorkspace({
       <CatchStack gap={28}>
         <CatchStack gap={12}>
           <CatchText as="h2" variant="title-row">
-            {`People · ${team.members.length}`}
+            {team.loadState === "ready" ? `People · ${team.members.length}` : "People"}
           </CatchText>
           {team.loadState === "loading" ? (
             <CatchText as="p" tone="secondary" variant="body-small">
               Loading the team
             </CatchText>
+          ) : team.loadState === "error" ? (
+            <CatchEmptyState
+              actions={<CatchButton label="Try again"
+                onPressed={team.retry ?? null} size="sm" variant="secondary" />}
+              title="The team could not be loaded"
+            />
           ) : team.members.map((member) => (
             <CatchIndexRow
               key={member.targetUid}

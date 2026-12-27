@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useMemo, useRef, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import {
@@ -129,7 +130,7 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
       await refresh();
       return true;
     } catch (error) {
-      onError(error instanceof Error ? error.message : String(error));
+      onError(errorText(error, "That was not confirmed. Check the item, then try again."));
       return false;
     } finally {
       endOperation(operation);
@@ -144,6 +145,8 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
     setType: (next: InboxType | null) => { setTypeState(next); resetPaging(); },
     setCity: (next: string | null) => { setCityState(next); resetPaging(); },
     page,
+    listState: page.data ? "ready" as const : page.isError ? "error" as const : "loading" as const,
+    retryList: () => void page.refetch(),
     items,
     totals: page.data?.totals ?? null,
     oldestWaitingSince: page.data?.oldestWaitingSince ?? null,
@@ -224,6 +227,8 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
     hostQuery,
     setHostQuery,
     hostMatches: hostQuery.trim().length >= 2 ? hostSearch.data ?? [] : [],
+    hostSearchFailed: hostSearch.isError && !hostSearch.data,
+    retryHostSearch: () => void hostSearch.refetch(),
     linkEnquiry: (input: Parameters<typeof linkEnquiry>[0], name: string) => run(() => enquiryLink.mutateAsync(input),
       `Linked to ${name}. Their Sales work is open.`, true),
     /** Records that staff confirmed a walkthrough's time on WhatsApp, or cancels it. */

@@ -215,3 +215,15 @@ it("says why there are no invitations instead of loading forever", async () => {
   expect(screen.queryByText("Loading invitations…")).toBeNull();
   expect(api.listInvitations).not.toHaveBeenCalled();
 });
+
+it("tells a demo check that failed from demos being off", async () => {
+  const {api, view} = fixture();
+  vi.mocked(api.capability).mockRejectedValueOnce(new Error("Offline"));
+  view(true);
+  expect(await screen.findByText(/^Whether demos are available could not be checked/u)).toBeTruthy();
+  expect(screen.queryByText(/has not been enabled/u)).toBeNull();
+  vi.mocked(api.capability).mockResolvedValue({capability: "synthetic_forms_v1", revision: "revision-001",
+    evidenceRevision: "evidence-001", enabled: false, templateOptions: []});
+  fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+  expect(await screen.findByText(/has not been enabled/u)).toBeTruthy();
+});

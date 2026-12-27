@@ -107,7 +107,7 @@ function SalesFitQueueWorkspace({actorUid, onOpenHost}: {
         {c.lastBatch.rows.filter((row) => row.result === "needs_review").length}
         {" "}need source review. The batch covers only these ten or fewer hosts.
       </CatchText> : null}
-      {c.lastBatch?.rows.filter((row) => row.result === "needs_review").map((row) => <CatchIndexRow key={row.organizerId} titleVariant="bodyM"
+      {c.lastBatch?.rows.filter((row) => row.result === "needs_review").map((row) => <CatchIndexRow key={row.organizerId} titleVariant="body-small"
         title={row.reason || "Reviewed source needs attention."}
         trailing={<CatchButton {...small} label="Open host" onPressed={() => onOpenHost(row.organizerId)} />} />)}
     </CatchStack>

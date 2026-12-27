@@ -3,7 +3,7 @@ import {afterEach, beforeEach, expect, it, vi} from "vitest";
 import {SalesRouteScreen} from "./SalesRouteScreen";
 
 const mocks = vi.hoisted(() => ({hostName: vi.fn(), privacy: vi.fn(() => null), demo: vi.fn(() => null), fit: vi.fn(() => null),
-  funnel: vi.fn(() => null), fitQueue: vi.fn(() => null), messages: vi.fn(() => null), approvals: vi.fn(), addHost: vi.fn(() => null), deals: vi.fn(() => null)}));
+  funnel: vi.fn(() => null), fitQueue: vi.fn(() => null), messages: vi.fn(() => null), approvals: vi.fn(), proposals: vi.fn(), addHost: vi.fn(() => null), deals: vi.fn(() => null)}));
 const hostsController = {host: null};
 vi.mock("../controllers/useSalesDealsController", () => ({useSalesHostName: mocks.hostName, useSalesHostNames: vi.fn(), useSalesDealsController: () => ({})}));
 vi.mock("./SalesFunnelWorkspace", () => ({renderSalesFunnelWorkspace: mocks.funnel}));
@@ -12,7 +12,7 @@ vi.mock("./SalesAddHostWorkspace", () => ({SalesAddHostWorkspace: mocks.addHost}
 vi.mock("../controllers/useSalesHostsController", () => ({useSalesHostsController: () => hostsController}));
 vi.mock("../controllers/useSalesHostCommercialController", () => ({useSalesHostCommercialController: () => null}));
 vi.mock("../controllers/useSalesApprovalsController", () => ({useSalesApprovals: mocks.approvals, useSalesApprovalsController: () => ({})}));
-vi.mock("../controllers/useSalesProposalsController", () => ({useSalesProposals: () => ({data: {waiting: 3, proposals: []}}), useSalesProposalsController: () => ({})}));
+vi.mock("../controllers/useSalesProposalsController", () => ({useSalesProposals: mocks.proposals, useSalesProposalsController: () => ({})}));
 vi.mock("../controllers/useSalesOutreachController", () => ({useSalesOutreachController: () => ({}), useSalesOutreachStatus: () => ({})}));
 vi.mock("./SalesMessagesScreen", () => ({SalesMessagesScreen: mocks.messages}));
 vi.mock("./SalesHostsScreen", () => ({SalesHostsScreen: () => null}));
@@ -23,7 +23,8 @@ vi.mock("./SalesIntelligenceWorkspace", () => ({SalesIntelligenceWorkspace: mock
 
 afterEach(cleanup);
 beforeEach(() => { vi.clearAllMocks(); mocks.hostName.mockReturnValue({name: "Harbor", isLoading: false});
-  mocks.approvals.mockReturnValue({data: {waiting: 2}}); });
+  mocks.approvals.mockReturnValue({data: {waiting: 2}});
+  mocks.proposals.mockReturnValue({data: {waiting: 3, proposals: []}}); });
 
 const noop = vi.fn();
 const draw = (hostPage: "fit" | "privacy" | "demo" | "add" | "fit-queue", isAdminOwner = true, ownWorkOnly = false) => render(<SalesRouteScreen area="hosts" hostPage={hostPage} isAdminOwner={isAdminOwner} ownWorkOnly={ownWorkOnly}
@@ -104,4 +105,18 @@ it("counts new hosts and other messages waiting for approval on their tab, for t
   messages(true);
   expect(mocks.messages).not.toHaveBeenCalled();
   expect(screen.getByText("Only the owner and admins can open this")).toBeTruthy();
+});
+
+it("leaves the Messages count off when either list could not be loaded, rather than showing part of it", () => {
+  mocks.proposals.mockReturnValue({isError: true});
+  render(<SalesRouteScreen area="messages" hostPage="main" isAdminOwner={false} ownWorkOnly={false} uid="staff" selectedId={null} onSelect={noop}
+    onOpenHost={noop} onOpenHostPage={noop} messagesView="approve" onOpenMessages={noop} onOpenFitQueue={noop} onOpenOrganizer={noop}
+    onAddHost={noop} onError={noop} onNotice={noop} />);
+  expect(screen.getByRole("tab", {name: /^Messages$/u})).toBeTruthy();
+});
+
+it("calls a host whose name could not be read \"this host\"", () => {
+  mocks.hostName.mockReturnValue({name: null, isLoading: false});
+  draw("fit");
+  expect(mocks.fit).toHaveBeenCalledWith(expect.objectContaining({organizerName: "this host"}), undefined);
 });

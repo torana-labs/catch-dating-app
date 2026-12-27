@@ -1,3 +1,4 @@
+import {randomId} from "@catch/web-config/randomId";
 import {useMutation} from "@tanstack/react-query";
 import {useEffect, useMemo, useState} from "react";
 import {ownerViewBackends, type OwnerViewBackends} from "../model/ownerViewBackends";
@@ -24,10 +25,7 @@ export function ownerTabsFor(capabilities: readonly OwnerCapability[]): OwnerTab
 
 type Notice = {panel: OwnerTab; text: "saved" | "failed"; what: string} | null;
 
-const requestId = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`)
-  .replace(/[^A-Za-z0-9_-]/gu, "").slice(0, 100);
-
-const newLinkId = () => `link-${requestId().slice(0, 24)}`;
+const newLinkId = () => `link-${randomId().slice(0, 24)}`;
 
 /**
  * The owner view on a claimed organiser's own page (#1109). A signed-out
@@ -75,14 +73,14 @@ export function useOwnerViewController({backends = ownerViewBackends, claimed, i
   const links = linkDraft ?? data?.links ?? [];
   const editLinks = (next: OwnerLink[]) => {setLinkDraft(next); setNotice(null);};
   const linksMutation = useMutation({retry: false, gcTime: 0,
-    mutationFn: (next: OwnerLink[]) => backends.manage({organizerId, requestId: requestId(), action: "setLinks", links: next})});
+    mutationFn: (next: OwnerLink[]) => backends.manage({organizerId, requestId: randomId(), action: "setLinks", links: next})});
 
   // About and photos.
   const [aboutDraft, setAboutDraft] = useState<string | null>(null);
   const aboutMutation = useMutation({retry: false, gcTime: 0,
     mutationFn: (text: string) => backends.saveAbout(organizerId, text)});
   const photosMutation = useMutation({retry: false, gcTime: 0,
-    mutationFn: (photoIds: string[]) => backends.manage({organizerId, requestId: requestId(), action: "setPhotoOrder", photoIds})});
+    mutationFn: (photoIds: string[]) => backends.manage({organizerId, requestId: randomId(), action: "setPhotoOrder", photoIds})});
 
   // Reviews and replies: the page's own reviews, with replies sent here shown
   // at once until the page's next read carries them.
@@ -224,7 +222,7 @@ export function useOwnerViewController({backends = ownerViewBackends, claimed, i
         const whatsapp = messageWhatsapp && data?.followerMessages.whatsappAvailable === true;
         setLastDelivery(null);
         void run("audience", "message", async () => {
-          const result = await messageMutation.mutateAsync({text, requestId: requestId(), whatsapp});
+          const result = await messageMutation.mutateAsync({text, requestId: randomId(), whatsapp});
           setLastDelivery(result.followerMessages?.delivery ?? null);
         }, () => setMessageText(""));
       },

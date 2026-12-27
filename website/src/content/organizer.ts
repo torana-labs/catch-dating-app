@@ -11,17 +11,4 @@ export const organizerListingCopy = {
     suppressed: {compact: "Unavailable", label: "Listing unavailable"},
     unknown: {compact: "Unknown", label: "Status unavailable"},
   },
-  claims: {
-    runtimeUnavailable: "Claim submission needs the website Firebase/App Check config.",
-  },
-  detail: {
-    aboutTitle: (name: string) => `About ${name}`,
-    /** Public summary for a listing whose owner has not written one. */
-    sourcedSummary: (name: string, category: string, city: string) => {
-      const kind = category.charAt(0).toLowerCase() + category.slice(1);
-      // Some labels name one ("Supper club") and some the kind ("Run clubs").
-      return `${name} is listed under ${kind} in ${city}. This profile is built from public sources and hasn’t been confirmed by the organizer yet.`;
-    },
-    shareAction: "Share",
-  },
 } as const;
