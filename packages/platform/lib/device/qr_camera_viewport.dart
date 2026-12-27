@@ -45,11 +45,11 @@ class _QrCameraViewportState extends State<QrCameraViewport> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) => constraints.hasBoundedHeight
-        ? SizedBox.expand(child: _view())
-        : AspectRatio(aspectRatio: 1, child: _view()),
+        ? SizedBox.expand(child: _view(context))
+        : AspectRatio(aspectRatio: 1, child: _view(context)),
   );
 
-  Widget _view() => widget.active
+  Widget _view(BuildContext context) => widget.active
       ? MobileScanner(
           controller: _camera,
           onDetect: (capture) => dispatchQrCodes(
@@ -58,6 +58,11 @@ class _QrCameraViewportState extends State<QrCameraViewport> {
           ),
         )
       : CatchSurface(
+          // Already on a tile, the tile is the frame; another would turn it
+          // white.
+          block: CatchRootScope.groundOf(context) == CatchGround.tile
+              ? CatchSurfaceBlock.plain
+              : CatchSurfaceBlock.tile,
           padding: CatchSurfacePadding.md,
           child: Center(
             child: CatchIcon(CatchIcons.scanQr, size: CatchIconSize.lg),

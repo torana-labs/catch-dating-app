@@ -77,6 +77,20 @@ void main() {
       );
       expect(square.height, square.width);
       expect(square.width, greaterThan(290));
+      if (!active) {
+        // The tile around it is the frame, not a white block inside it.
+        expect(
+          tester
+              .widget<CatchSurface>(
+                find.descendant(
+                  of: find.byType(QrCameraViewport),
+                  matching: find.byType(CatchSurface),
+                ),
+              )
+              .block,
+          CatchSurfaceBlock.plain,
+        );
+      }
       expect(
         await sizeIn(SizedBox(width: 200, height: 360, child: viewport)),
         const Size(200, 360),
