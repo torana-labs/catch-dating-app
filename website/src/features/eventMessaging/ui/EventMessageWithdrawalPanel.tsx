@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {CatchButton, CatchGroundCard, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchGroundCard, CatchSkeleton, CatchStack, CatchText} from "@catch/web-ui";
 import type {GetEventAssistanceSmsWithdrawalCallablePayload as Credential} from "../../../shared/contracts/generated/getEventAssistanceSmsWithdrawalCallablePayload";
 import {eventMessageWithdrawalCopy} from "../../../content/eventMessaging";
 import {useEventMessageWithdrawalController, type MessageWithdrawalState, type MessageWithdrawalChannel} from "../controllers/useEventMessageWithdrawalController";
@@ -24,7 +24,7 @@ export function EventMessageWithdrawalCard({state, withdraw, refresh, channel = 
   return <CatchGroundCard as="section" ground="white" outlined>
     <CatchStack gap={12}>
       <CatchText as="h2" variant="title-row">{copy.title}</CatchText>
-      {state.kind === "loading" ? <Status message={copy.loading} /> : null}
+      {state.kind === "loading" ? <CatchSkeleton count={2} label={copy.loading} shape="rows" /> : null}
       {state.kind === "error" ? <>
         <Status error message={copy.loadFailed} />
         <CatchStack align="start"><CatchButton label={copy.refresh} onPressed={refresh} size="md" variant="secondary" /></CatchStack>

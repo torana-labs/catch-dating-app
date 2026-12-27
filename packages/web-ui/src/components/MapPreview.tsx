@@ -1,7 +1,7 @@
 "use client";
 
 import {useState} from "react";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import styles from "./MapPreview.module.css";
 
 export interface MapPreviewCoordinate {
@@ -47,7 +47,7 @@ export function MapPreview({coordinate, fallbackLabel, imageUrl, framed = false}
       ) : (
         <span className={styles.fallback}>
           {mapGlyph}
-          {label ? <CatchLegacyText as="span" color="ink2" maxLines={2} textAlign="center" variant="supporting">{label}</CatchLegacyText> : null}
+          {label ? <CatchText tone="secondary" maxLines={2} align="center" variant="body-small">{label}</CatchText> : null}
         </span>
       )}
     </span>

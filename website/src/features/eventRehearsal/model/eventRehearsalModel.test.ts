@@ -1,5 +1,4 @@
 import {describe, expect, it} from "vitest";
-import {eventRehearsalCopy} from "../../../content/eventRehearsal";
 import type {EventRehearsalGuestBootstrap} from "../../../shared/firebase/firebase";
 import {
   availableEventRehearsalGuestActions,
@@ -10,7 +9,7 @@ const bootstrap: EventRehearsalGuestBootstrap = {
   slotToken: "slot_1234567890123456_token_12345678901234567890",
   practiceBanner: "Practice",
   session: {
-    title: eventRehearsalCopy.brand,
+    title: "Practice night",
     locationName: "Studio",
     status: "running",
     activeStepIndex: 1,

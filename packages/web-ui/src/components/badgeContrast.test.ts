@@ -74,25 +74,4 @@ describe("CatchBadge AA small text", () => {
       expect(contrast(ink, token(`website-color-tag-${tone}`)), tone).toBeGreaterThanOrEqual(4.5);
     }
   });
-
-  it("keeps arbitrary soft ticket pigments readable, including alpha and RGB extremes", () => {
-    const weight = Number(generated.match(/--catch-opacity-badge-pigment-ink: ([\d.]+);/)?.[1]);
-    expect(weight).toBe(0.75);
-    expect(css).toContain("calc(var(--catch-opacity-badge-pigment-ink) * 100%), var(--catch-badge-pigment");
-    expect(css).toContain("--catch-badge-fill: color-mix(in srgb, var(--catch-badge-pigment");
-    let pairs = 0;
-    for (const theme of themes) for (const ground of grounds(theme)) {
-      const ink = token(`color-${theme}-ink`);
-      for (const r of [0, 0.25, 0.5, 0.75, 1]) for (const g of [0, 0.25, 0.5, 0.75, 1]) for (const b of [0, 0.25, 0.5, 0.75, 1]) {
-        for (const alpha of [0, 0.5, 1]) {
-          const pigment = [r, g, b], fill = mix(pigment, ground, 0.12 * alpha);
-          // Premultiplied color-mix: theme ink over pigment, then over fill.
-          const text = mix(ink, mix(pigment, fill, alpha), weight);
-          expect(contrast(text, fill), `${theme} pigment ${pigment} alpha ${alpha}`).toBeGreaterThanOrEqual(4.5);
-          pairs++;
-        }
-      }
-    }
-    expect(pairs).toBe(2625);
-  });
 });

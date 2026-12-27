@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useEffect, useMemo, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {
   createMarketingContentDraft,
   loadMarketingOpsBridge,
@@ -138,7 +139,7 @@ export function useMarketingOpsController({
   const loadBridge = useCallback(async () => {
     const result = await bridgeQuery.refetch();
     if (result.error) {
-      onError(messageFromError(result.error, "Unable to load the marketing dashboard."));
+      onError(errorText(result.error, "Marketing could not be loaded. Try again."));
       return false;
     }
     onError(null);
@@ -147,7 +148,7 @@ export function useMarketingOpsController({
 
   useEffect(() => {
     if (bridgeQuery.isError) {
-      onError(messageFromError(bridgeQuery.error, "Unable to load the marketing dashboard."));
+      onError(errorText(bridgeQuery.error, "Marketing could not be loaded. Try again."));
       return;
     }
     if (bridgeQuery.isSuccess) onError(null);
@@ -206,7 +207,7 @@ export function useMarketingOpsController({
       }
       onNotice(edits ? "Review recorded, with your edits." : "Review recorded.");
     } catch (error) {
-      onError(messageFromError(error, "Unable to record the marketing review decision."));
+      onError(errorText(error, "The decision was not saved. Try again."));
     } finally {
       endOperation(operation);
     }
@@ -295,7 +296,7 @@ export function useMarketingOpsController({
       onDraftOpen?.(response.draft.id, "source");
       onNotice(`${draftTypeLabel(draftType)} post created. Check the words, then record a review to keep them.`);
     } catch (error) {
-      onError(messageFromError(error, "Unable to create marketing draft."));
+      onError(errorText(error, "The draft was not created. Try again."));
     } finally {
       endOperation(operation);
     }
@@ -324,7 +325,7 @@ export function useMarketingOpsController({
   return {
     activeTab,
     bridge,
-    bridgeError: bridgeQuery.error ? messageFromError(bridgeQuery.error, "Marketing dashboard unavailable") : null,
+    bridgeError: bridgeQuery.error ? errorText(bridgeQuery.error, "Marketing could not be loaded. Try again.") : null,
     bridgeGeneratedAt: savedBridge?.generatedAt ?? null,
     composerStep: composerStepIndex,
     createDraft,
@@ -386,14 +387,6 @@ function without<Value>(
 
 function draftTypeLabel(draftType: MarketingContentDraftType): string {
   return draftType === "feature_explainer" ? "Feature explainer" : "Event highlights";
-}
-
-function messageFromError(error: unknown, fallback: string): string {
-  if (error && typeof error === "object" && "message" in error) {
-    const message = (error as {message?: unknown}).message;
-    if (typeof message === "string" && message.trim()) return message;
-  }
-  return fallback;
 }
 
 export type MarketingOpsController = ReturnType<typeof useMarketingOpsController>;

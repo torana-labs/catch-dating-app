@@ -19,7 +19,7 @@ import type {
   CommercialSettlementInput,
 } from "../model/salesCommercialTypes";
 import type {SalesOpportunity} from "../model/salesTypes";
-import {salesErrorMessage} from "../model/salesLabels";
+import {salesErrorMessage, salesRecordChanged} from "../model/salesLabels";
 
 type Without<T> = Omit<T, "requestId" | "organizerId" | "opportunityId">;
 export type PilotInput = Without<CommercialPilotInput>;
@@ -77,9 +77,7 @@ export function useSalesHostCommercialController({organizerId, opportunities, en
       return true;
     } catch (error) {
       onError(salesErrorMessage(error));
-      if (/aborted|revision mismatch|record changed since review/iu.test(error instanceof Error ? error.message : String(error))) {
-        void record.refetch();
-      }
+      if (salesRecordChanged(error)) void record.refetch();
       return false;
     } finally {
       endOperation(token);
@@ -90,10 +88,11 @@ export function useSalesHostCommercialController({organizerId, opportunities, en
     dealId,
     selectDeal: setChosenDealId,
     record: record.data ?? null,
-    recordFailed: record.isError,
+    recordFailed: record.isError && !record.data,
     retryRecord: () => void record.refetch(),
     reportRows: rows,
-    reportFailed: report.isError,
+    reportLoading: report.isPending,
+    reportFailed: report.isError && !report.data,
     retryReport: () => void report.refetch(),
     hasMoreReport: report.hasNextPage,
     moreReport: () => void report.fetchNextPage(),

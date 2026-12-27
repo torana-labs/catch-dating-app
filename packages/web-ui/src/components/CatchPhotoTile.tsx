@@ -1,5 +1,5 @@
 import {CatchHeroImage} from "./CatchHeroImage";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import type {Ground} from "./palette";
 import styles from "./CatchPhotoTile.module.css";
 
@@ -37,9 +37,9 @@ export function CatchPhotoTile({title, caption, figure, imageUrl, imageAlt, grou
       {photo ? <span className={styles.media}><CatchHeroImage imageUrl={imageUrl} lazy semanticLabel={imageAlt} showScrim={words} /></span> : null}
       {words ? (
         <figcaption className={styles.copy}>
-          {figure ? <><CatchLegacyText as="span" variant="displayXl">{figure}</CatchLegacyText>{" "}</> : null}
-          {title ? <CatchLegacyText as="span" variant="titleS">{title}</CatchLegacyText> : null}
-          {caption ? <>{" "}<CatchLegacyText as="span" color="ink2" variant="supporting">{caption}</CatchLegacyText></> : null}
+          {figure ? <><CatchText tone="primary" variant="page-title">{figure}</CatchText>{" "}</> : null}
+          {title ? <CatchText tone="primary" variant="label-action">{title}</CatchText> : null}
+          {caption ? <>{" "}<CatchText tone="secondary" variant="body-small">{caption}</CatchText></> : null}
         </figcaption>
       ) : null}
     </figure>

@@ -1,6 +1,7 @@
 import {
   CatchBarIndicator,
   CatchButton,
+  CatchEmptyState,
   CatchField,
   CatchStack,
   CatchIndexRow,
@@ -50,7 +51,7 @@ function tableRow(row: PersonRow): PersonTableRow {
 
 function Fact({label, value}: {label: string; value: string}) {
   return (
-    <CatchIndexRow title={label} titleVariant="supporting"
+    <CatchIndexRow title={label} titleVariant="body-small"
       trailing={<CatchText as="span" variant="label-action">{value}
       </CatchText>} />
   );
@@ -122,6 +123,10 @@ export function PeopleScreen({
               Search by name, the last digits of a phone number, or a user
               id.
             </CatchText>
+          ) : search.loadState === "error" ? (
+            <CatchEmptyState title="People could not be searched"
+              actions={<CatchButton label="Try again" onPressed={search.retry}
+                size="sm" variant="secondary" />} />
           ) : rows.length === 0 ? (
             <CatchText as="p" tone="secondary" variant="body-small">
               {search.loadState === "loading" ? "Searching" : "No one matches."}
@@ -298,7 +303,7 @@ function ActivityReport({report}: {report: PersonActivityReport}) {
         {report.coachingTipRefs.map((tip) => (
           <CatchIndexRow key={tip.id}
             subtitle={`priority ${tip.priority} · ${tip.metricIds.join(", ")}`}
-            title={tip.copyKey} titleVariant="supporting" />
+            title={tip.copyKey} titleVariant="body-small" />
         ))}
       </CatchSection>
       <CatchSection note={`${report.dataQuality.filter((row) =>
@@ -306,7 +311,7 @@ function ActivityReport({report}: {report: PersonActivityReport}) {
         {report.dataQuality.map((row) => (
           <CatchIndexRow key={row.id} status={row.state}
             statusTone={row.state === "ok" ? "success" : "warning"}
-            subtitle={row.detail} title={row.id} titleVariant="supporting" />
+            subtitle={row.detail} title={row.id} titleVariant="body-small" />
         ))}
       </CatchSection>
     </CatchStack>

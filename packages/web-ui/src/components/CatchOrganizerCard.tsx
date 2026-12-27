@@ -4,7 +4,6 @@ import {useState, type ReactNode} from "react";
 import {CatchAvatar} from "./CatchAvatar";
 import {CatchButton} from "./CatchButton";
 import type {CatchFormat} from "./catchCoreVocabulary";
-import {CatchLegacyText} from "./CatchLegacyText";
 import {CatchGroundProvider} from "./CatchGroundProvider";
 import {CatchSurface} from "./CatchSurface";
 import {CatchText} from "./CatchText";
@@ -29,7 +28,7 @@ export interface CatchOrganizerCardSystemProps {
 }
 
 /** The Website v2 paper card: monogram, name and subtitle, the next plan and a foot. */
-export interface CatchOrganizerCardLegacyProps {
+export interface CatchOrganizerCardPaperProps {
   name: string;
   /** What they run, such as "Sunday social runs". */
   subtitle: string;
@@ -55,7 +54,7 @@ export interface CatchOrganizerCardLegacyProps {
   ground?: "paper" | "white";
 }
 
-export type CatchOrganizerCardProps = CatchOrganizerCardSystemProps | CatchOrganizerCardLegacyProps;
+export type CatchOrganizerCardProps = CatchOrganizerCardSystemProps | CatchOrganizerCardPaperProps;
 
 /**
  * A Website v2 organiser card on paper: monogram, name and what they run,
@@ -92,24 +91,24 @@ function SystemOrganizerCard({name, initials, logoUrl, color = "games", meta, fo
   );
 }
 
-function PaperOrganizerCard({action, footnote, ground = "paper", href, initials, logoUrl, monogramGround, name, next, subtitle}: CatchOrganizerCardLegacyProps) {
-  const title = <CatchLegacyText as="span" color="inherit" maxLines={2} variant="titleS">{name}</CatchLegacyText>;
+function PaperOrganizerCard({action, footnote, ground = "paper", href, initials, logoUrl, monogramGround, name, next, subtitle}: CatchOrganizerCardPaperProps) {
+  const title = <CatchText maxLines={2} variant="label-action">{name}</CatchText>;
   return (
     <article className={styles.card} data-catch-theme="light" data-ground={ground}>
       <div className={styles.identity}>
         {logoUrl ? <CatchAvatar imageUrl={logoUrl} initials={initials} name={name} size={52} variant="square" /> :
           <CatchAvatar ground={monogramGround} initials={initials} name={name} recipe="monogram" size={52} />}
         <div className={styles.names}>
-          <CatchLegacyText as="h3" color="inherit" variant="titleS">
+          <CatchText as="h3" variant="label-action">
             {href ? <a className={styles.link} href={href}>{title}</a> : title}
-          </CatchLegacyText>
-          <CatchLegacyText as="p" color="ink2" variant="bodyS">{subtitle}</CatchLegacyText>
+          </CatchText>
+          <CatchText as="p" tone="secondary" variant="body-meta">{subtitle}</CatchText>
         </div>
       </div>
-      <div className={styles.next}><CatchLegacyText as="p" variant="bodyS">{next}</CatchLegacyText></div>
+      <div className={styles.next}><CatchText as="p" tone="secondary" variant="body-meta">{next}</CatchText></div>
       {footnote || action ? (
         <div className={styles.foot}>
-          {footnote ? <CatchLegacyText as="span" color="ink2" variant="supportingStrong">{footnote}</CatchLegacyText> : null}
+          {footnote ? <CatchText tone="secondary" variant="label-action">{footnote}</CatchText> : null}
           {/* The card is the action's ground, so its button keeps its outline on a white card in a tile band. */}
           <CatchGroundProvider ground="ground">{action}</CatchGroundProvider>
         </div>

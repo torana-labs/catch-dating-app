@@ -95,4 +95,13 @@ describe("useEventPageEditorController", () => {
     await waitFor(() => expect(result.current.form).not.toBeNull());
     expect(result.current.form).not.toHaveProperty("crossPathsDiscoveryEnabled");
   });
+
+  it("reports a failed load and recovers on another try", async () => {
+    vi.mocked(repository.loadEventProfile).mockRejectedValueOnce(new Error("The connection dropped."));
+    const {result} = setup();
+    await waitFor(() => expect(result.current.loadFailed).toBe(true));
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.event?.eventId).toBe(event.eventId));
+    expect(result.current.loadFailed).toBe(false);
+  });
 });

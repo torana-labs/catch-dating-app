@@ -1,5 +1,6 @@
 import {
   CatchButton,
+  CatchEmptyState,
   CatchField,
   CatchStack,
   CatchIndexRow,
@@ -68,7 +69,7 @@ function Fact({label, value, tone}: {label: string; value: string;
   return (
     <CatchIndexRow
       title={label}
-      titleVariant="supporting"
+      titleVariant="body-small"
       trailing={<CatchText as="span" tone={tone ?? "primary"}
         variant="label-action">{value}</CatchText>}
     />
@@ -122,13 +123,24 @@ export function SafetyScreen({
   const cases = safetyCaseRows(triage.rows, access.rows, nowMs);
   const counts = safetyCaseCounts(cases);
   const shown = filterSafetyCases(cases, caseKind, triage.query);
+  // The queue has two sources; a count that one of them is missing from is left out.
+  const missing = [
+    {title: "Reports and flags could not be loaded", source: triage},
+    {title: "Launch access applications could not be loaded", source: access},
+  ].filter(({source}) => source.generatedAt === null);
+  const failed = missing.filter(({source}) => source.loadFailed);
+  const countOf = (kind: SafetyCaseKind | "all") => missing.some(({source}) =>
+    kind === "all" || (source === access) === (kind === "access")) ? undefined :
+    counts[kind];
+  const actionsCount = actions.loadState === "ready" ? actions.counts.all :
+    undefined;
   const views = {
     items: [
-      {value: "open", label: "Open cases", count: counts.all},
+      {value: "open", label: "Open cases", count: countOf("all")},
       {value: "actions", label: "Account actions",
-        count: view === "actions" ? actions.counts.all : undefined},
+        count: view === "actions" ? actionsCount : undefined},
       {value: "appeals", label: "Appeals",
-        count: view === "appeals" ? actions.counts.all : undefined},
+        count: view === "appeals" ? actionsCount : undefined},
     ],
     value: view,
     onChanged: (value: string) => onViewChanged(value as SafetyView),
@@ -137,10 +149,10 @@ export function SafetyScreen({
   const casesPane = (
     <>
       <CatchWorkspaceHeader
-        count={counts.all}
+        count={countOf("all")}
         filters={{
           chips: caseChips.map((chip) => ({label: chip.label,
-            count: counts[chip.kind], selected: caseKind === chip.kind,
+            count: countOf(chip.kind), selected: caseKind === chip.kind,
             onPressed: () => onCaseKind(chip.kind)})),
           search: {placeholder: "Search cases", value: triage.query,
             onChanged: triage.setQuery},
@@ -150,11 +162,15 @@ export function SafetyScreen({
         title="Safety"
         views={views}
       />
-      {shown.length === 0 ? (
+      {failed.map(({title, source}) => (
+        <CatchIndexRow action={{label: "Try again",
+          onPressed: () => void source.refresh()}} key={title} title={title} />
+      ))}
+      {shown.length === 0 ? failed.length === 2 ? null : (
         <CatchText as="p" tone="secondary" variant="body-small">
-          {triage.isLoading || access.isLoading ? "Loading cases" :
-            triage.loadFailed || access.loadFailed ?
-              "Safety cases couldn't be loaded." : "Nothing is waiting."}
+          {missing.length > failed.length ? "Loading cases" :
+            failed.length > 0 ? "Nothing else is waiting." :
+              "Nothing is waiting."}
         </CatchText>
       ) : (
         <CatchTable
@@ -173,18 +189,24 @@ export function SafetyScreen({
   const actionsPane = (
     <>
       <CatchWorkspaceHeader
-        count={actions.counts.all}
+        count={actionsCount}
         filters={{chips: actionChips.map((chip) => ({label: chip.label,
-          count: actions.counts[chip.kind],
+          count: actions.loadState === "ready" ? actions.counts[chip.kind] :
+            undefined,
           selected: actions.kind === chip.kind,
           onPressed: () => actions.setKind(chip.kind)}))}}
         title="Safety"
         views={views}
       />
-      {actionRows.length === 0 ? (
+      {actions.loadState === "error" ? (
+        <CatchEmptyState
+          actions={<CatchButton label="Try again" onPressed={actions.refresh}
+            size="sm" variant="secondary" />}
+          title={`${view === "appeals" ? "Appeals" : "Account actions"} could not be loaded`}
+        />
+      ) : actionRows.length === 0 ? (
         <CatchText as="p" tone="secondary" variant="body-small">
           {actions.loadState === "loading" ? "Loading account actions" :
-            actions.loadState === "error" ? "Account actions couldn't be loaded." :
             view === "appeals" ? "No appeals are waiting." :
               "No account actions are in force."}
         </CatchText>
@@ -246,10 +268,19 @@ function CaseDetail({
     return (
       <>
         <CatchWorkspaceHeader kicker="Safety" title="Case" />
-        <CatchText as="p" tone="secondary" variant="body-small">
-          {triage.isDetailLoading ? "Loading the case" :
-            "This case is no longer available."}
-        </CatchText>
+        {triage.detailError && !triage.isDetailLoading ? (
+          <CatchEmptyState
+            actions={<CatchButton label="Try again"
+              onPressed={triage.refreshDetail} size="sm" variant="secondary" />}
+            message={triage.detailError}
+            title="This case could not be loaded"
+          />
+        ) : (
+          <CatchText as="p" tone="secondary" variant="body-small">
+            {triage.isDetailLoading ? "Loading the case" :
+              "This case is no longer available."}
+          </CatchText>
+        )}
       </>
     );
   }
@@ -290,7 +321,7 @@ function CaseDetail({
                 subtitle={entry.sourcePath ?? undefined}
                 title={entry.sensitive ? `${entry.label} (sensitive)` :
                   entry.label}
-                titleVariant="supporting"
+                titleVariant="body-small"
                 trailing={<CatchText tone="secondary" as="span" variant="body-small">
                   {entry.value}</CatchText>}
               />
@@ -353,7 +384,28 @@ function CaseDetail({
 function AccessDetail({access}: {access: AccessReviewController}) {
   const details = access.selectedDetails;
   const row = access.selected;
-  if (!row) return null;
+  const failedDetail = access.detailError && !access.isDetailLoading ? (
+    <CatchEmptyState
+      actions={<CatchButton label="Try again"
+        onPressed={() => void access.refreshDetail()} size="sm"
+        variant="secondary" />}
+      message={access.detailError}
+      title="This application could not be loaded"
+    />
+  ) : null;
+  if (!row) {
+    return (
+      <>
+        <CatchWorkspaceHeader kicker="Safety · launch access"
+          title="Application" />
+        {failedDetail ?? (
+          <CatchText as="p" tone="secondary" variant="body-small">
+            Loading the application
+          </CatchText>
+        )}
+      </>
+    );
+  }
   const busy = access.decisionInFlight !== null;
   return (
     <>
@@ -376,10 +428,9 @@ function AccessDetail({access}: {access: AccessReviewController}) {
                 <CatchText as="p" variant="body-small">{details.whyCatch}</CatchText>
               ) : null}
             </>
-          ) : (
+          ) : failedDetail ?? (
             <CatchText as="p" tone="secondary" variant="body-small">
-              {access.isDetailLoading ? "Loading the application" :
-                access.detailError ?? row.detail}
+              {access.isDetailLoading ? "Loading the application" : row.detail}
             </CatchText>
           )}
         </Block>

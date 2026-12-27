@@ -1,6 +1,6 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {catchActivityKinds} from "./activityArtwork";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import {EventBackdropImage} from "./EventBackdropImage";
 
 const meta = {
@@ -25,7 +25,7 @@ export const AllActivities: Story = {
       {catchActivityKinds.map((kind) => (
         <figure key={kind} style={{margin: 0}}>
           <div style={{blockSize: 112}}><EventBackdropImage activityKind={kind} /></div>
-          <CatchLegacyText as="figcaption" variant="supporting">{kind}</CatchLegacyText>
+          <figcaption><CatchText tone="secondary" variant="body-small">{kind}</CatchText></figcaption>
         </figure>
       ))}
     </div>

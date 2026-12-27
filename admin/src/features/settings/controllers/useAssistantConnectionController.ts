@@ -1,5 +1,6 @@
 import {useMutation, useQuery} from "@tanstack/react-query";
 import {useCallback, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   type AssistantAccess, decideAssistantConnection, getAssistantConnection,
@@ -35,7 +36,7 @@ export function useAssistantConnectionController({requestId, onError, redirect}:
       if (answered.redirectUrl) redirect(answered.redirectUrl);
       else setAskedOwner(answered.askedOwner);
     } catch (error) {
-      onError(error instanceof Error ? error.message : "The answer could not be saved.");
+      onError(errorText(error, "Your answer was not saved. Try again."));
     } finally {
       endOperation(token);
     }

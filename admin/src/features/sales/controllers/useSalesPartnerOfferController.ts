@@ -1,6 +1,7 @@
 import {useLayoutEffect, useRef, useState} from "react";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {offerSalesPartner, type PartnerOfferInput} from "../api/salesPartnerAssignment";
 
@@ -49,7 +50,7 @@ export function useSalesPartnerOfferController(actorUid: string, organizerId: st
         void client.invalidateQueries({queryKey: adminQueryKeys.sales.partnerAccess(organizerId)});
       }
       setError(code === "aborted" ? "Someone changed this host's partner reservation while you were offering. Close this, check who has it now, and offer again." :
-        rejected ? (failure instanceof Error ? failure.message : "The offer was rejected. Review current access.") :
+        rejected ? errorText(failure, "The offer was rejected. Review current access.") :
         "The offer was not confirmed. Retry the unchanged request before making another offer.");
       return false;
     } finally {

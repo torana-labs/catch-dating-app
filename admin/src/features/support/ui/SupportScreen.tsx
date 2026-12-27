@@ -1,6 +1,7 @@
 import {brand} from "@catch/brand";
 import {
   CatchButton,
+  CatchEmptyState,
   CatchField,
   CatchStack,
   CatchIndexRow,
@@ -100,8 +101,12 @@ export function SupportScreen({
       detail={inbox.detail ? (
         <ConversationDetail adMatching={adMatching} detail={inbox.detail}
           inbox={inbox} nowMs={nowMs} userUid={userUid} />
+      ) : inbox.detailState === "error" ? (
+        <CatchEmptyState title="This conversation could not be loaded"
+          actions={<CatchButton label="Try again" onPressed={inbox.retryDetail}
+            size="sm" variant="secondary" />} />
       ) : undefined}
-      detailOpen={detailOpen && inbox.detail !== null}
+      detailOpen={detailOpen && (inbox.detail !== null || inbox.detailState === "error")}
       main={
         <>
           <CatchWorkspaceHeader
@@ -151,7 +156,7 @@ export function SupportScreen({
 function Fact({label, value, tone}: {label: string; value: string;
   tone?: "warning"}) {
   return (
-    <CatchIndexRow title={label} titleVariant="supporting"
+    <CatchIndexRow title={label} titleVariant="body-small"
       trailing={<CatchText as="span" tone={tone ?? "primary"}
         variant="label-action">{value}</CatchText>} />
   );
@@ -230,7 +235,7 @@ function ConversationDetail({
                   .filter(Boolean).join(" · ")}
                 title={message.text}
                 titleMaxLines={6}
-                titleVariant="bodyM"
+                titleVariant="body-small"
               />
             );
           })}
@@ -251,6 +256,15 @@ function ConversationDetail({
               value={savedReply}
               values={inbox.savedReplies}
             />
+          ) : inbox.savedRepliesFailed ? (
+            <CatchStack align="center" direction="row" gap={12} wrap>
+              <CatchText as="p" tone="secondary" variant="body-small">
+                Saved replies could not be loaded.
+              </CatchText>
+              <CatchButton label="Try again" onPressed={inbox.retrySavedReplies}
+                semanticsLabel="Try loading saved replies again" size="sm"
+                variant="secondary" />
+            </CatchStack>
           ) : null}
           <CatchField
             helperText={supportReplyHelp(replyState,

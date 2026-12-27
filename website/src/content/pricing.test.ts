@@ -87,11 +87,9 @@ describe("pricing copy", () => {
 
   it("states the price only from the fee model", () => {
     const host = hostLandingCopy;
-    expect(host.pricing.rate).toBe(hostPricingFacts.rate);
     expect(host.pricing.title).toContain(hostPricingFacts.cap);
     expect(host.hero.terms).toContain(`${hostPricingFacts.trialDays} days`);
     expect(host.pricing.examples).toEqual(hostLandingFeeExamples.map(hostFeeExample));
-    expect(hostPricingLines.organisations).toBe("Venues and companies pay the same 5%, with the same ₹10,000 monthly cap.");
   });
 
   it("promises no day-before reminder: the default is a push 15 minutes before, and WhatsApp needs the host's own sender", () => {

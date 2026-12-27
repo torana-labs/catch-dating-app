@@ -52,4 +52,16 @@ describe("useAccountSafetyController", () => {
     await waitFor(() => expect(result.current.counts.all).toBe(6));
     expect(result.current.items[0].reasonLabel).toBe("Spam");
   });
+
+  it("keeps what is on screen when a refresh fails", async () => {
+    const {client, wrapper} = createQueryHarness();
+    const {result} = renderHook(() => useAccountSafetyController({onError: vi.fn(), onNotice: vi.fn()}), {wrapper});
+    await waitFor(() => expect(result.current.loadState).toBe("ready"));
+    await act(async () => {
+      await Promise.allSettled(client.getQueryCache().getAll().map((query) =>
+        query.fetch({...query.options, queryFn: () => Promise.reject(new Error("The connection dropped."))})));
+      await new Promise((done) => setTimeout(done));
+    });
+    expect(result.current.loadState).toBe("ready");
+  });
 });

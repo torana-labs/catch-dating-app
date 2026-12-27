@@ -54,8 +54,9 @@ export function useSalesDealsController({uid}: {uid: string | null}) {
   return {
     scope, setScope, search, setSearch, columns,
     counts: {team: all.filter((deal) => dealColumn(deal) !== null).length, mine: mine.filter((deal) => dealColumn(deal) !== null).length},
-    isLoading: deals.isLoading,
-    error: deals.error ?? accounts.error,
+    isLoading: deals.isPending,
+    isFailed: deals.isError && !deals.data,
+    retry: () => void deals.refetch(),
     truncated: deals.data?.truncated === true,
   };
 }

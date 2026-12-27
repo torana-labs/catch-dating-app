@@ -121,4 +121,16 @@ describe("usePaymentRoutingController", () => {
       row.purpose === "eventAdmission")?.after)
       .toBe("Host collects (organizer's Khalti or eSewa) · test");
   });
+
+  it("keeps what is on screen when a refresh fails", async () => {
+    const {client, wrapper} = createQueryHarness();
+    const {result} = renderHook(() => usePaymentRoutingController({canManage: true, onError: vi.fn(), onNotice: vi.fn()}), {wrapper});
+    await waitFor(() => expect(result.current.loadState).toBe("ready"));
+    await act(async () => {
+      await Promise.allSettled(client.getQueryCache().getAll().map((query) =>
+        query.fetch({...query.options, queryFn: () => Promise.reject(new Error("The connection dropped."))})));
+      await new Promise((done) => setTimeout(done));
+    });
+    expect(result.current.loadState).toBe("ready");
+  });
 });

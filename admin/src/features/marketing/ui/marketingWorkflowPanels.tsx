@@ -16,6 +16,7 @@ import {
   CatchIcon,
 } from "@catch/web-ui";
 import {useCallback, useEffect, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {selectOptions} from "../../../shared/ui/selectOptions";
 import {appScreenshotPreviewUrl, appScreenshotRawPreviewUrl} from "../model/marketingAppScreenshotAssets";
 import {readImageFileAsDataUrl} from "../model/marketingDraftRenderer";
@@ -61,7 +62,7 @@ function MarketingFeatureDropView({appCaptures}: {appCaptures: MarketingAppScree
         if (!cancelled) setPreviewUrls(urls);
       })
       .catch((error) => {
-        if (!cancelled) setRenderError(messageFrom(error, "Unable to render feature drop preview."));
+        if (!cancelled) setRenderError(errorText(error, "The preview could not be drawn. Try again."));
       })
       .finally(() => {
         if (!cancelled) setIsRendering(false);
@@ -95,7 +96,7 @@ function MarketingFeatureDropView({appCaptures}: {appCaptures: MarketingAppScree
       const count = await exportFeatureDropPngSlides(config, resolveFeatureImage);
       setExportResult({message: `Downloaded ${count} feature-drop PNG slides.`, failed: false});
     } catch (error) {
-      setExportResult({message: messageFrom(error, "Unable to export feature-drop slides."), failed: true});
+      setExportResult({message: errorText(error, "The slides were not downloaded. Try again."), failed: true});
     } finally {
       setIsExporting(false);
     }
@@ -307,7 +308,7 @@ function MarketingSlideImageEditor({
         fit: image?.fit ?? "cover",
       });
     } catch (error) {
-      setUploadError(messageFrom(error, "Unable to read the image file."));
+      setUploadError(errorText(error, "The image could not be read. Choose it again or try another one."));
     }
   };
 
@@ -433,10 +434,6 @@ function MarketingAudit({
       ))}
     </CatchSection>
   );
-}
-
-function messageFrom(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback;
 }
 
 export const marketingWorkflowPanels = {

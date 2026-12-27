@@ -5,7 +5,7 @@ import {CatchSurface} from "./CatchSurface";
 import {CatchButton} from "./CatchButton";
 import {CatchErrorState} from "./CatchErrorState";
 import {CatchStack} from "./CatchStack";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchErrorState",
@@ -21,7 +21,7 @@ const noop = () => undefined;
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
     <CatchStack gap={12}>
-      <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
+      <CatchText tone="secondary" variant="body-meta">{label}</CatchText>
       {children}
     </CatchStack>
   );

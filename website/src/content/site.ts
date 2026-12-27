@@ -126,9 +126,6 @@ export const publicSiteCopy = {
    */
   whatsOn: whatsOnLink,
   forHosts: forHostsLink,
-  nav: [whatsOnLink, forHostsLink],
-  /** The general pages' one primary action, the homepage's own. */
-  getApp: {label: guestAppActionLabel, href: guestAppHref},
   footerOperator: publishedLegalContent.ui.footerBody,
   /** The footer control that reopens the consent banner. */
   privacyChoices: marketingConsentPreferencesCopy.preferences,

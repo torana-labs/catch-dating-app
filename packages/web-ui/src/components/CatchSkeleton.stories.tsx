@@ -6,7 +6,7 @@ import {CatchDateTile} from "./CatchDateTile";
 import {CatchStack} from "./CatchStack";
 import {CatchIndexRow} from "./CatchIndexRow";
 import {CatchSkeleton} from "./CatchSkeleton";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchSkeleton",
@@ -20,7 +20,7 @@ type Story = StoryObj<typeof meta>;
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
     <CatchStack gap={12}>
-      <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
+      <CatchText tone="secondary" variant="body-meta">{label}</CatchText>
       {children}
     </CatchStack>
   );
@@ -33,8 +33,6 @@ function States() {
       <State label="box"><CatchSkeleton height={72} radius={14} shape="box" width={72} /></State>
       <State label="text"><CatchSkeleton shape="text" width="70%" /></State>
       <State label="text-block"><CatchSkeleton lines={3} shape="textBlock" /></State>
-      <State label="circle"><CatchSkeleton shape="circle" /></State>
-      <State label="custom"><CatchSkeleton shape="custom"><span style={{borderRadius: 999, display: "block", height: 24, width: 96}} /></CatchSkeleton></State>
       <State label="derived-content">
         <CatchSkeleton shape="content">
           <CatchIndexRow

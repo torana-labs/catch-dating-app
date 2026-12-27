@@ -1,0 +1,30 @@
+{
+  "id": "web:website-copy-keys",
+  "category": "lint",
+  "path": "tool/web/check_website_copy_keys.mjs",
+  "command": "node tool/web/check_website_copy_keys.mjs",
+  "surface": "local-read",
+  "status": "active",
+  "description": "Refuses words nobody reads: a key inside one of the website's copy objects that no page uses.",
+  "checks": [
+    "node --check tool/web/check_website_copy_keys.mjs",
+    "node --test tool/web/check_website_copy_keys.test.mjs",
+    "node tool/web/check_website_copy_keys.mjs"
+  ],
+  "impactPaths": [
+    "tool/web/check_website_copy_keys.test.mjs",
+    "website/src/**",
+    "website/app/**",
+    "website/scripts/**",
+    "website/tsconfig.json",
+    "packages/web-ui/src/**"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node",
+      "root-npm"
+    ]
+  },
+  "role": "gate"
+}

@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import {useAdminPendingOperationGuard} from
   "../../../shared/pendingOperation";
@@ -92,8 +93,7 @@ export function useDiscoverySettingsController({
       onNotice("Discovery settings saved.");
       return true;
     } catch (error) {
-      onError(error instanceof Error && error.message ? error.message :
-        "Unable to save discovery settings.");
+      onError(errorText(error, "Discovery settings were not saved. Try again."));
       return false;
     } finally {
       endOperation(operation);

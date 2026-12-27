@@ -17,7 +17,6 @@ export const listingRequestCopy = {
   stepStatus: {complete: "done", needsInformation: "to do", optional: "optional"},
   typeStep: {
     title: "What do you need?",
-    choose: "Choose one",
     continue: "Continue",
   },
   types: {

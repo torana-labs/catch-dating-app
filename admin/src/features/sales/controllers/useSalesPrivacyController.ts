@@ -1,5 +1,6 @@
 import {useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {salesPrivacyApi} from "../api/salesPrivacyRepository";
 import type {PrivacyApi, PrivacyPreview} from "../model/salesPrivacyTypes";
@@ -74,8 +75,7 @@ export function useSalesPrivacyController({actorUid, organizerId,
         pendingRef.current = null; setRetryTicket(null); setPreview(null);
         void client.invalidateQueries({queryKey: [...scope, "case"]});
         setPolicyConflict(ticket.kind === "policy" && code === "aborted");
-        setError(failure instanceof Error ? failure.message :
-          "The privacy action was rejected. Read the current case and review again.");
+        setError(errorText(failure, "The privacy action was rejected. Read the current case and review again."));
       } else {
         pendingRef.current = ticket; setRetryTicket(ticket);
         setError("The outcome is unconfirmed. Retry the same request before starting another action.");
@@ -105,8 +105,7 @@ export function useSalesPrivacyController({actorUid, organizerId,
       setPreview(result);
     } catch (failure) {
       setPreview(null);
-      setError(failure instanceof Error ? failure.message :
-        "Inventory could not be reviewed. Try again.");
+      setError(errorText(failure, "Inventory could not be reviewed. Try again."));
     } finally {setPreviewBusy(false);}
   }, [api, busy, organizerId]);
   const reviewPlan = useCallback(() => {

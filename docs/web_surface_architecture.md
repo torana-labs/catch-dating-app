@@ -12,10 +12,14 @@ Use one apex domain with separate subdomains for distinct web products:
 
 | Domain | Surface | Repo source | Firebase Hosting target |
 |---|---|---|---|
-| `catchdates.com` | Public marketing site, public host pages, SEO pages, legal/support pages, app-link files, and public lead capture | `website/` | `marketing` |
-| `www.catchdates.com` | Redirect to `catchdates.com` | Firebase custom domain redirect | `marketing` |
-| `app.catchdates.com` | Consumer app on Flutter web | `apps/consumer/build/web` | `app` |
-| `admin.catchdates.com` | Internal admin and analytics console | `admin/` | `admin` |
+| `joinoutmore.com` | Public marketing site, public host pages, SEO pages, legal/support pages, app-link files, and public lead capture | `website/` | `marketing` |
+| `www.joinoutmore.com` | Redirect to `joinoutmore.com` | Firebase custom domain redirect | `marketing` |
+| `app.joinoutmore.com` | Consumer app on Flutter web | `apps/consumer/build/web` | `app` |
+| `admin.joinoutmore.com` | Internal admin and analytics console | `admin/` | `admin` |
+| No custom domain yet: `catchdates-host.web.app` | Host app on Flutter web ([Host Web Product](#host-web-product)) | `apps/host/build/web` | `host` |
+
+`web` in `packages/brand/brand.json` owns these addresses. `catchdates.com`, the
+domain before the rebrand, redirects to `joinoutmore.com`.
 
 Keep the Flutter web app separate from the public website. The Flutter web app is
 the consumer app surface and should continue sharing mobile app code. The
@@ -23,8 +27,8 @@ marketing and admin surfaces are web-native products and should use the same
 React + TypeScript stack where practical.
 
 **Web code unification (owner decision, 2026-10-22).** The website and Admin
-stay separate deployables on separate origins. `catchdates.com` keeps
-server-rendered public pages; `admin.catchdates.com` keeps its signed-in
+stay separate deployables on separate origins. `joinoutmore.com` keeps
+server-rendered public pages; `admin.joinoutmore.com` keeps its signed-in
 single-page app with its own security headers, App Check settings and Firebase
 Auth origin, so a script injected into a public page cannot reach an operator
 session. Everything above the deployable is shared rather than duplicated:
@@ -209,7 +213,7 @@ main's Explore). Main's checkout supplies every other promotion script.
 ### Release train
 
 `Website Release` (`.github/workflows/website-release.yml`) takes main to
-catchdates.com without hand dispatches. It runs when main CI (push, nightly or
+joinoutmore.com without hand dispatches. It runs when main CI (push, nightly or
 dispatched) completes and hourly as a fallback:
 
 1. **Plan** (no credentials). It skips when main's head is already live.
@@ -598,20 +602,12 @@ modules import the generated callable types.
 - `packages/web-config/` contains shared Vite, TypeScript, and token/base CSS
   plumbing for React web surfaces.
 - `packages/web-ui/` is the pure presentational React workspace. It has no
-  Firebase, router, query, or feature dependencies. Today both apps consume its
-  structural `*Control` components through surface-owned adapters that keep
-  class names and visual variants local.
-- **Ratified target (2026-10-17, UI blueprint D9–D10).** `@catch/web-ui` ships
-  styled `Catch*` components that implement the registry contracts in
-  `design/components/catch.components.json`, under the same names and prop
-  names as Flutter (`CatchButton`, `variant`, `onPressed`). Surface
-  differences such as admin density become a prop or a scope, never a second
-  component. Surface adapters such as `AdminButton`, `StatusChip`, and
-  `AdminTextField` are deleted as each surface adopts the shared component, and
-  `*Control` exports become package internals. Blueprint Phase 7 owns the
-  migration; until it lands, the adapter split described below remains the
-  running architecture. Naming is binding in the Cross-Framework Names
-  subsection of `docs/app_architecture.md`, and parity tiers in
+  Firebase, router, query, or feature dependencies. It ships the styled
+  `Catch*` components both apps draw with, under the same names and prop names
+  as Flutter (`CatchButton`, `variant`, `onPressed`; UI blueprint D9 and D10).
+  A surface difference such as Admin's density is a prop or a scope, never a
+  second component. Naming is binding in the Cross-Framework Names subsection
+  of `docs/app_architecture.md`, and parity tiers in
   `design/components/README.md`.
 - The `web:shared-ui-adoption` gate is the generated React component
   inventory (UI blueprint Phase 7d). A TypeScript reference graph of
@@ -628,12 +624,6 @@ modules import the generated callable types.
   exports on both surfaces must name one contract. `--write` saves the
   inventory to ignored `build/react_component_inventory.json`. The gate also
   holds the shared focus contract and package CI wiring.
-- The adopted package layer now owns compatible native behavior for buttons,
-  checkboxes, text/select/textarea controls, labelled toggle groups, badges,
-  empty states, and named keyboard-scrollable data tables. Website/admin
-  adapters still own density, visual classes, domain tones, option mapping, and
-  feature composition. `ToggleGroupControl`/`ToggleButtonControl` remain the
-  reference implementation for this split.
 - Cross-stack labels deliberately separate hierarchy from status:
   `catch.typography` binds Flutter's `CatchKickerText`; the website and Admin
   set the same line with `CatchText`'s `label-kicker`. `catch.badge` binds
@@ -723,7 +713,7 @@ modules import the generated callable types.
 - `website/public/` contains the site's public assets, including `.well-known/`, fonts,
   app-sourced marketing screenshots, and the favicon.
 - `admin/` remains the separate Vite + React + TypeScript admin app.
-- `apps/consumer/build/web` is the Flutter web deploy artifact for `app.catchdates.com`; the `app` target's predeploy builds it with `./tool/flutter_with_env.sh prod --role consumer build web --release`.
+- `apps/consumer/build/web` is the Flutter web deploy artifact for `app.joinoutmore.com`; the `app` target's predeploy builds it with `./tool/flutter_with_env.sh prod --role consumer build web --release`.
 
 Design-token CSS and web font copies are generated into
 `packages/web-config/generated/` by `node tool/design_tokens.mjs`, then
@@ -849,7 +839,7 @@ through `docs/agent_skills/catch-react-surface-refactor.md`.
 
 ## Admin Console Route and Information Architecture
 
-The admin shell has one product identity, `Catch Admin`, and one plain route
+The admin shell has one product identity and one plain route
 title in the global top bar. Prototype labels such as `sample console`, route
 kickers, and decorative subtitles are not production chrome. The production
 environment badge is omitted; Development or Local is shown only when
@@ -857,29 +847,25 @@ the non-production context changes operator risk. Account identity, roles,
 local-data context, and sign-out live in the account disclosure.
 
 Operational directories and record review use URL-owned master-detail routes.
-Canonical list/workspace roots are `/overview`, `/safety`, `/access`, `/growth`,
-`/organizers`, `/inbox`, `/events`,
-`/events/external`, `/people`, `/finance`, `/system`, and `/admin-roles`.
+Each area owns its addresses in `admin/src/app/areas/`: its root, its detail
+pages and the redirects its retired addresses need. `/now` is the first page;
+its siblings are `/inbox`, `/requests`, `/support`, `/people`, `/organizers`,
+`/events`, `/safety`, `/money`, `/finance`, `/growth`, `/marketplace`,
+`/marketing`, `/city-interest`, `/walkthroughs`, `/system`, `/settings` and the
+Sales pages under `/sales/`. Read the area's file for the rest, not a list here.
 
-The Inbox owns `/inbox`; old `/intake/*` addresses and `/organizers/claims` open it.
-Marketing owns `/marketing` (default Posts), `/marketing/posts`,
-`/marketing/new`, `/marketing/events`, `/marketing/media`,
-`/marketing/activity`, and `/marketing/diagnostics`; draft composition uses
-`/marketing/drafts/{draftId}/{source|copy|compliance|export}`.
-
-URL-owned detail families are `/safety/{targetPath}`, `/access/{uid}`,
-`/organizers/{organizerId}`, `/inbox/{itemId}`, `/events/{eventId}`,
-`/events/external/{candidateId}`,
-`/growth/nominators/{nominatorUid}`, `/finance/issues/{issueId}`, and
-`/admin-roles/{uid}`. A missing direct record
+A record's own page carries its id in the address, such as `/inbox/{itemId}`,
+`/organizers/{organizerId}` or `/settings/team/{uid}`. A missing direct record
 stays unavailable; controllers must never auto-select another row to make a
 deep link appear valid.
 
 Route shells own path and search-param parsing. Feature controllers accept
 explicit selected ids and navigation callbacks, while repositories keep remote
-sources independent where partial results are useful. Overview, Growth,
-Finance, and System therefore retain successful source data when another
-query fails and expose retry at the smallest truthful source boundary.
+sources independent where partial results are useful. A page therefore keeps
+the data that loaded when another query fails, says what did not load, and
+offers a retry at the smallest truthful source boundary: a failure never reads
+as an empty list. `admin/src/shared/errors/errorText.ts` turns an error into
+words for every screen.
 
 Loaded lists must disclose their scope. A returned preview, local search result,
 or 50-row assignment register is not a complete directory. Dates and ranges
@@ -940,19 +926,6 @@ summary. Partially upgraded, contradictory, or unknown shapes fail closed.
 This reader boundary does not relax the current operations schema or permit an
 old packet to be mutated in place; producers must create a new run for a
 changed projection.
-
-For a reviewed candidate with no existing-entity match, the detail pane exposes
-a bounded organizer name, independent public slug, type, and review-note form.
-The source-evidence section reports how many candidate fields have artifact
-lineage. The retired `adminCreateOrganizerDraftFromCandidate` allocated the opaque
-document id and created only the fail-closed canonical draft; unverified member-facing
-description, locality, and listing descriptor remain blank. The Admin route
-then opens `/organizers/{organizerId}` for the separately governed publishing
-workflow, while the website URL comes from `publicPage.canonicalPath`. Intake
-reloads the callable-projected curation receipt and keeps that candidate in
-Ready. The candidate queue and detail pane scroll independently inside a
-viewport-bounded workbench so a 25-candidate market does not stretch the entire
-Admin page.
 
 ## Admin Activity Log
 
@@ -1037,10 +1010,10 @@ content contract and is wired into
 `npm --workspace catch-marketing run typecheck` and the marketing GitHub
 workflow so public-route changes cannot ship as prose-only decisions.
 
-Component-first review is the next layer, not a replacement for route review.
-When the website gets a Storybook/Widgetbook-equivalent workbench, its stories
-should attach state coverage to the route ids in `design/website/routes.json`
-instead of creating a separate website inventory.
+Component review is the next layer, not a replacement for route review. The
+website's Storybook attaches its state coverage to the route ids in
+`design/website/routes.json` (`review.stateCoverage`) instead of keeping a
+separate website inventory.
 
 ## Firebase Hosting Setup
 
@@ -1048,6 +1021,7 @@ instead of creating a separate website inventory.
 release deploys to the `marketing` target. `firebase.json` declares the others:
 
 - `app`: deploys `apps/consumer/build/web` for the Flutter web app.
+- `host`: deploys `apps/host/build/web` for the Host app on the web.
 - `admin`: builds `admin/` and deploys `admin/dist` with `X-Robots-Tag:
   noindex, nofollow`.
 
@@ -1056,20 +1030,16 @@ site:
 
 - `marketing` -> `catch-dating-app-64e51`
 - `app` -> `catchdates-app`
+- `host` -> `catchdates-host`
 - `admin` -> `catchdates-admin`
 
-The admin build is deployed at `https://catchdates-admin.web.app`. On
-2026-07-12, Cloudflare began serving the Firebase-required DNS-only CNAME for
-`admin.catchdates.com` plus its ACME TXT proof. Firebase Hosting detected the
-records and began ownership/certificate reconciliation. Do not call the custom
-domain live until Firebase reports active ownership and certificate state and a
-normal HTTPS request succeeds.
+The site names keep the old brand: Firebase cannot rename a site, and nobody
+sees them behind the custom domains:
 
-Custom-domain ownership remains:
-
-- `catchdates.com` and `www.catchdates.com` to the marketing site.
-- `app.catchdates.com` to the app site.
-- `admin.catchdates.com` to the admin site.
+- `joinoutmore.com` and `www.joinoutmore.com` to the marketing site.
+- `app.joinoutmore.com` to the app site.
+- `admin.joinoutmore.com` to the admin site, also at
+  `https://catchdates-admin.web.app`.
 
 ## Marketing CI/CD
 
@@ -1080,7 +1050,7 @@ captures the Ubuntu reference pictures. It releases nothing.
 
 - `.github/workflows/website-production-observability.yml` runs
   `website/scripts/next/liveOriginCheck.mjs` every 15 minutes and can be
-  dispatched manually. Cloudflare challenges GitHub's runners on catchdates.com,
+  dispatched manually. Cloudflare challenges GitHub's runners on joinoutmore.com,
   so the workflow reads the live release from the Firebase host and only checks
   that the edge answers
   ([release operations](release_operations.md#release-and-monitoring-checks-behind-the-edge));
@@ -1112,8 +1082,8 @@ feature folders.
 
 Implemented website behavior:
 
-- `/explore/` owns consumer discovery with generated organiser projections and
-  the live published-event feed. `/` is the short organiser-first introduction.
+- `/` is one city's page: its plans this week, how a night works and its
+  organizers. `/explore/` owns search across plans and organizers.
 - Directory filters are URL-backed for query, city, format, status, upcoming,
   rating, and sort.
 - Organizer listing pages support event-aware search results, claim pressure,
@@ -1126,13 +1096,14 @@ Implemented website behavior:
   CSV-based roster import, verified attendance, the no-download guest runtime,
   First Hello, wingman, pairing/grouping/rotations, feedback, Audience/CRM,
   consent-gated WhatsApp invitations, share attribution limits, optional live
-  modules, and selective free beta access. Catch-native booking, full profiles,
+  modules, and the free trial that starts in the Host app. Catch-native booking, full profiles,
   persistent matching/chat, universal provider sync and exact external revenue
   are not prerequisites and must not be presented as current dependencies.
 
 The public sitemap, content destinations and retired URL redirects are owned by
 `docs/marketing_website_architecture.md#public-sitemap-and-conversion-ownership`.
-The real pilot form lives at `/host/apply/`; `/host/` owns product detail.
+`/host/` owns product detail. The pilot form retired; `/host/apply/` redirects
+to `/host/#start`.
 
 Catch events reach the public pages through the server: each page reads the
 published page documents for its request, and the open page rechecks them through
@@ -1160,12 +1131,12 @@ Host Flutter app, not a future parallel dashboard. Prefer:
 
 | Domain | Surface | Stack | Permission model |
 |---|---|---|---|
-| `hosts.catchdates.com` | Authenticated standalone Host product for private workspaces, imported/manual rosters, Event Success, reviews, scoped analytics, public-event readiness, payouts, and event operations | Flutter web using the Host app root/router | Server-side Functions authorize organizer ownership or management per organizer/event |
+| `catchdates-host.web.app`, until it gets a custom domain | Authenticated standalone Host product for private workspaces, imported/manual rosters, Event Success, reviews, scoped analytics, public-event readiness, payouts, and event operations | Flutter web using the Host app root/router | Server-side Functions authorize organizer ownership or management per organizer/event |
 
-Do not put host tools under `admin.catchdates.com`. Hosts are external operators,
-not internal admins. Keep `/host/` on `catchdates.com` as the public host
-marketing/acquisition page, and use `hosts.catchdates.com` only for authenticated
-host workflows. The Host web target deploys independently from the Consumer web
+Do not put host tools under `admin.joinoutmore.com`. Hosts are external operators,
+not internal admins. Keep `/host/` on `joinoutmore.com` as the public host
+marketing/acquisition page, and use the Host app's own address only for
+authenticated host workflows. The Host web target deploys independently from the Consumer web
 target and the React marketing/admin surfaces through the dedicated `host`
 Firebase Hosting target and `.github/workflows/host-website.yml` exact-byte
 delivery path.
@@ -1322,13 +1293,13 @@ attendee identities. Web audio remains intentionally absent.
 Subdomains keep each surface independently deployable and reduce routing
 conflicts:
 
-- Flutter web can own `app.catchdates.com/**` without sharing a catch-all with
+- Flutter web can own `app.joinoutmore.com/**` without sharing a catch-all with
   the marketing site.
 - Marketing can own SEO pages, `/host/`, `.well-known/`, and public Functions
   rewrites.
 - Admin can use separate security headers, App Check settings, auth behavior,
   and release cadence.
-- A future host portal can be added without overloading either the consumer app
+- The Host app on the web releases without overloading either the consumer app
   or the internal admin console.
 
 ## Private Sales acquisition surfaces

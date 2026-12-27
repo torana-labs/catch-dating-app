@@ -4,7 +4,6 @@ import {CatchButton} from "./CatchButton";
 import type {CatchButtonStatus, CatchButtonVariant} from "./CatchButton";
 import {CatchIcon} from "./CatchIcon";
 import {CatchIconAction} from "./CatchIconAction";
-import {CatchLegacyIcon} from "./CatchLegacyIcon";
 import {CatchMenu} from "./CatchMenu";
 import {CatchWordmark} from "./CatchWordmark";
 import {useCatchViewport} from "./catchViewportContext";
@@ -130,7 +129,7 @@ export interface CatchTopBarProps {
 }
 
 function BarIconButton({action, icon}: {action: CatchTopBarAction; icon: "back" | "close"}) {
-  const content = <CatchLegacyIcon icon={icon} size="control" />;
+  const content = <CatchIcon name={icon} size={20} />;
   return action.href
     ? <a aria-label={action.label} className={styles.iconButton} href={action.href} onClick={action.onPressed ?? undefined}>{content}</a>
     : <button aria-label={action.label} className={styles.iconButton} onClick={action.onPressed ?? undefined} type="button">{content}</button>;

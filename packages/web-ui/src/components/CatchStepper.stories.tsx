@@ -6,7 +6,7 @@ import {StoryPage} from "../stories/websiteV2Story";
 import {CatchSurface} from "./CatchSurface";
 import {CatchStack} from "./CatchStack";
 import {CatchStepper} from "./CatchStepper";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchStepper",
@@ -22,7 +22,7 @@ function Places({initial = 1, max = 4, min = 1}: {initial?: number; max?: number
   const labelId = useId();
   return (
     <CatchStack align="center" direction="row" justify="between" gap={12}>
-      <CatchLegacyText as="span" id={labelId} variant="sectionTitle">Places</CatchLegacyText>
+      <CatchText id={labelId} tone="primary" variant="title-row">Places</CatchText>
       <CatchStepper
         decreaseSemanticLabel="One fewer place"
         increaseSemanticLabel="One more place"
@@ -52,15 +52,14 @@ function Distance() {
   );
 }
 
-function CallerOwned() {
+function Guests() {
   const [guests, setGuests] = useState(2);
   return (
     <CatchStepper
       decreaseSemanticLabel="Remove a guest"
       increaseSemanticLabel="Add a guest"
-      onDecrease={guests > 0 ? () => setGuests(guests - 1) : undefined}
-      onIncrease={() => setGuests(guests + 1)}
-      recipe="actions"
+      min={0}
+      onChanged={setGuests}
       value={guests}
       valueLabelBuilder={(value) => (value === 1 ? "1 guest" : `${value} guests`)}
     />
@@ -69,7 +68,7 @@ function CallerOwned() {
 
 /**
  * catch.number_stepper on the web: bounded at the minimum and maximum, a
- * decimal step with a unit, caller-owned actions with a formatted value, and
+ * decimal step with a unit, a formatted value, and
  * disabled, on light and dark.
  */
 export const Contract: Story = {
@@ -79,7 +78,7 @@ export const Contract: Story = {
         <Places />
         <Places initial={4} />
         <Distance />
-        <CallerOwned />
+        <Guests />
         <CatchStepper decreaseSemanticLabel="One fewer place" enabled={false} increaseSemanticLabel="One more place" onChanged={() => undefined} value={2} />
       </CatchStack>
     );

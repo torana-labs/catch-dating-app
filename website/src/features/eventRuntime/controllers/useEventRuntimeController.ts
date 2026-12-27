@@ -1,3 +1,4 @@
+import {randomId} from "@catch/web-config/randomId";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {type FormEvent, useCallback, useEffect, useId, useMemo, useRef, useState} from "react";
 import type {User} from "../../../shared/firebase/firebase";
@@ -845,10 +846,7 @@ export function useEventRuntimeController(
 }
 
 function newHostHelpRequestId(): string {
-  const random = typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID().replace(/-/gu, "")
-    : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
-  return `rth-${random}`.slice(0, 64);
+  return `rth-${randomId().replace(/-/gu, "")}`;
 }
 
 function answerMapForIds(

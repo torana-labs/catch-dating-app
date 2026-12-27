@@ -39,7 +39,7 @@ function ImportedHistory({actorUid, organizerId}: {actorUid: string; organizerId
       </CatchText>
       <CatchSection title="Imported source history" dividers="none"
         empty={<CatchEmptyState title={c.records.isPending ? "Loading imported history…" : "No promoted records on this page"} />}>
-        {records.map((record) => <CatchIndexRow key={record.recordId} title={record.sourceValue} titleVariant="bodyM"
+        {records.map((record) => <CatchIndexRow key={record.recordId} title={record.sourceValue} titleVariant="body-small"
           subtitle={[`${record.kind} · ${record.sourceColumn}`, sourceDate(record), record.relativeChronology.replaceAll("_", " "),
             `source ${record.sourceId}/${record.sourceRowId}`, `import ${record.importId}`, `review ${record.promotionVersion}`,
             "provider delivery unconfirmed"].join(" · ")} />)}
@@ -47,7 +47,7 @@ function ImportedHistory({actorUid, organizerId}: {actorUid: string; organizerId
       <Paging back={c.recordBack.length > 0} next={Boolean(c.records.data?.nextCursor)} onBack={c.previousRecords} onNext={c.nextRecords} what="records" />
       <CatchSection title="Reviewed source rows" dividers="none"
         empty={<CatchEmptyState title={c.rows.isPending ? "Loading source rows…" : "No reviewed source rows on this page"} />}>
-        {rows.map((row) => <CatchIndexRow key={row.rowId} title={row.disposition.replaceAll("_", " ")} titleVariant="bodyM"
+        {rows.map((row) => <CatchIndexRow key={row.rowId} title={row.disposition.replaceAll("_", " ")} titleVariant="body-small"
           subtitle={[row.reason, `source row ${row.sourceRowId}`, `import ${row.importId}`, `review ${row.promotionVersion}`].join(" · ")} />)}
       </CatchSection>
       {c.rows.isSuccess ? <CatchText tone="secondary" as="p" variant="body-small" role="status">
@@ -72,7 +72,7 @@ export function SalesHostHistoryWorkspace({actorUid, canSeeImported, finished, o
   return (
     <CatchStack gap={28}>
       <CatchSection title="Finished next steps" count={finished.length} dividers="none" empty={<CatchEmptyState title="None finished yet" />}>
-        {finished.map((task) => <CatchIndexRow key={task.taskId} title={task.title} titleVariant="bodyM" subtitle={task.subtitle} />)}
+        {finished.map((task) => <CatchIndexRow key={task.taskId} title={task.title} titleVariant="body-small" subtitle={task.subtitle} />)}
       </CatchSection>
       {!canSeeImported ? null : dataMode() === "sample" ?
         <CatchSection title="Imported source history" dividers="none">
