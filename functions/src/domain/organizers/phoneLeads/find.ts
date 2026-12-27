@@ -109,7 +109,7 @@ export function organizerPrefill(organizer: OrganizerDocument):
 async function defaultSuppressionKeys(organizerId: string,
   organizer: OrganizerDocument): Promise<string[]> {
   const module = await suppressionModule();
-  return module.suppressionKeysForIdentity({organizerIds: [organizerId],
+  return module.suppressionKeysForCheck({organizerIds: [organizerId],
     names: [organizer.name], slugs: [organizer.publicPage?.slug]});
 }
 

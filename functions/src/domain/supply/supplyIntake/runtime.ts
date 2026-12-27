@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
 import type {OrganizerReference} from "../../organizers/organizerInventory";
+import {ListingSuppressedError, type SuppressionScreen} from "../../../platform/listingSuppressions/registry";
 import type {LinkSearchPort, WebSearchPolicy} from "./linkSearch";
 
 // The packaged Operations runtime that the build copies into lib (see
@@ -106,6 +107,9 @@ interface GatheredEvidence {
   requestId: string;
   pages: Array<{receipt: IntakeCaptureReceipt}>;
   stoppedReason: string | null;
+  organizers: Array<{name?: string | null; url?: string | null; sameAs?: string[]; pageUrl: string}>;
+  events: Array<{title?: string | null; organizerName?: string | null; organizerUrl?: string | null;
+    sourceUrl?: string | null; pageUrl: string}>;
 }
 
 /** An organizer already kept, in the shape the organizer matcher reads. */
@@ -205,27 +209,30 @@ export interface IntakeRunResult {
  * Given the organizers Catch already lists, the listing carries an advisory
  * duplicate check; null skips the check.
  */
-export async function runSupplyIntake({request, pageSource, now, existingOrganizers = null, linkSearch = null}: {
+export async function runSupplyIntake({request, pageSource, now, existingOrganizers = null, linkSearch = null, screen = null}: {
   request: SupplyIntakeRequest;
   pageSource: IntakePageSource;
   now: () => Date;
   existingOrganizers?: OrganizerReference[] | null;
   /** Searches a handle when the nominated pages can't be read; null keeps search off. */
   linkSearch?: LinkSearchPort | null;
+  /** The do-not-list, checked again on what the pages say; null only where nothing is kept. */
+  screen?: SuppressionScreen | null;
 }): Promise<IntakeRunResult> {
   const runtime = await packagedIntake();
   const intake = runtime.assertSupplyIntakeRequest(request);
-  const snapshots: IntakePageSnapshot[] = [];
+  const captures: Array<{url: string; snapshot: IntakePageSnapshot}> = [];
   const recordingSource: IntakePageSource = {
     capture: async (input) => {
       const captured = await pageSource.capture(input);
-      if (captured.snapshot) snapshots.push(captured.snapshot);
+      if (captured.snapshot) captures.push({url: input.url, snapshot: captured.snapshot});
       return captured;
     },
   };
   const startedAt = now().toISOString();
   const gathered = await runtime.gatherIntakeEvidence({request: intake, pageSource: recordingSource, now: startedAt,
     linkSearch});
+  const droppedPages = screen ? dropListedEvidence(gathered, screen) : new Set<string>();
   const listing = runtime.buildIntakeListing({request: intake, gathered, now: startedAt, existingOrganizers});
   const inputSnapshot = runtime.intakeInputSnapshot({listing});
   const scratch = await fs.mkdtemp(path.join(os.tmpdir(), "catch-supply-intake-"));
@@ -254,7 +261,7 @@ export async function runSupplyIntake({request, pageSource, now, existingOrganiz
     return {
       listing,
       receipts: gathered.pages.map((page) => page.receipt),
-      snapshots,
+      snapshots: captures.filter((capture) => !droppedPages.has(capture.url)).map((capture) => capture.snapshot),
       stoppedReason: gathered.stoppedReason,
       runId: run.runId,
       listingWorkItemId: listingItem.workItemId,
@@ -265,6 +272,31 @@ export async function runSupplyIntake({request, pageSource, now, existingOrganiz
   } finally {
     await fs.rm(scratch, {recursive: true, force: true});
   }
+}
+
+/**
+ * Checks what the pages say, which their addresses may not: an organizer on
+ * the do-not-list stops the request, and an event of theirs is left out with
+ * the page it came from. Returns the pages whose copies must not be kept.
+ */
+function dropListedEvidence(gathered: GatheredEvidence, screen: SuppressionScreen): Set<string> {
+  for (const organizer of gathered.organizers) {
+    const match = screen.match({names: organizer.name, urls: [organizer.url, ...(organizer.sameAs ?? [])]});
+    if (match) throw new ListingSuppressedError(match);
+  }
+  const dropped = new Set<string>();
+  gathered.events = gathered.events.filter((event) => {
+    if (!screen.match(eventIdentity(event))) return true;
+    dropped.add(event.pageUrl);
+    return false;
+  });
+  return dropped;
+}
+
+/** Everything in an event that can name its organizer. */
+export function eventIdentity(event: {title?: string | null; organizerName?: string | null;
+  organizerUrl?: string | null; sourceUrl?: string | null}) {
+  return {names: [event.organizerName, event.title], urls: [event.organizerUrl, event.sourceUrl]};
 }
 
 // Events are collected through the end of the next full year so a listing

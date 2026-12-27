@@ -90,7 +90,7 @@ export async function createSupplyIntakeRequest(tx: Transaction, db: Firestore, 
   if ((request.origin?.kind === "try_it_import") !== (tryItImport !== null) || (tryItImport !== null && approval !== null)) {
     throw new HttpsError("invalid-argument", "Only a try-it import request carries try-it import state, and it is never approved.");
   }
-  const keys = (await suppressionModule()).suppressionKeysForIntakeRequest(request);
+  const keys = (await suppressionModule()).suppressionKeysForIntakeCheck(request);
   const suppression = await checkListingSuppression(tx, db, keys);
   if (suppression.state === "unavailable") {
     logger.error("Supply intake paused: the do-not-list registry key is unavailable.",

@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
-import {compactHandle, compactText, handleForKey, identityKeysForLink, nameForm, slugOrNull} from "./normalize.mjs";
+import {compactHandle, compactText, handleForKey, identityKeysForLink, isIdentityKeyString, nameForm, nameTokens,
+  normalizeText, slugOrNull} from "./normalize.mjs";
 
 // The do-not-list (listing suppression) registry's identity keys and their
 // keyed hashes. Functions (intake, listing approval, organizer creation) and
@@ -142,6 +143,90 @@ export function suppressionKeysForIntakeRequest(request) {
     notes: [seed.name, seed.notes],
     organizerIds: request?.target?.organizerId,
   }, {seedLinks: true});
+}
+
+// What a front door was given rarely spells an organiser exactly as its case
+// does: a city or a day is added to the name, a ticket site puts the name in
+// an event's address, a shop sits on a subdomain. The registry holds only
+// hashes, so nothing can be compared by likeness; instead a check also asks
+// about the shorter names inside what it was given. These wider keys are for
+// checks only. A case, and the search for records to remove, keep the exact
+// keys above: a wide key there would name other organisers.
+const MIN_PART_LENGTH = 8;
+const MAX_PART_WORDS = 6;
+const MAX_WORDS = 24;
+const MAX_JOINED_LENGTH = 64;
+
+/** Every run of one to six neighbouring words, as labels. */
+function labelsInWords(words) {
+  const bounded = words.slice(0, MAX_WORDS);
+  const labels = [];
+  for (let start = 0; start < bounded.length; start += 1) {
+    for (let size = 1; size <= MAX_PART_WORDS && start + size <= bounded.length; size += 1) {
+      const part = bounded.slice(start, start + size).join("");
+      if (part.length >= MIN_PART_LENGTH) labels.push(`label:${part}`);
+    }
+  }
+  return labels;
+}
+
+/** The names a joined handle may start with: "exampletrailrunnersgoa" starts with "exampletrailrunners". */
+function labelsStarting(value) {
+  const joined = compactText(value).slice(0, MAX_JOINED_LENGTH);
+  const labels = [];
+  for (let end = MIN_PART_LENGTH; end <= joined.length; end += 1) labels.push(`label:${joined.slice(0, end)}`);
+  return labels;
+}
+
+function labelsInName(value) {
+  return [...labelsInWords(normalizeText(value).split(" ").filter(Boolean)), ...labelsInWords(nameTokens(value))];
+}
+
+function widerKeysForLink(value) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    return [];
+  }
+  const parts = url.hostname.toLowerCase().replace(/^www\./u, "").split(".");
+  // The address itself is an exact key already; these are the sites above it.
+  const domains = parts.slice(1, -1).map((_, index) => `domain:${parts.slice(index + 1).join(".")}`)
+    .filter(isIdentityKeyString);
+  const segments = url.pathname.split("/").filter(Boolean).map((segment) => {
+    try {
+      return decodeURIComponent(segment);
+    } catch {
+      return segment;
+    }
+  });
+  return [...domains, ...parts.slice(0, -1).flatMap(labelsStarting),
+    ...segments.flatMap((segment) => [...labelsInName(segment), ...labelsStarting(segment)])];
+}
+
+/**
+ * The keys to ask the registry about for something a front door was given or
+ * read: the exact identity keys, plus the shorter names, start of a joined
+ * handle, names in a link's address and parent domains it contains.
+ */
+export function suppressionKeysForCheck(identity = {}, {seedLinks = true} = {}) {
+  const handles = [...list(identity.handles), ...list(identity.notes).flatMap((note) =>
+    [...note.matchAll(HANDLE_IN_TEXT)].map((match) => match[1]))];
+  const urls = [...list(identity.urls), ...list(identity.notes).flatMap((note) =>
+    [...note.matchAll(URL_IN_TEXT)].map((match) => match[0]))];
+  return [...new Set([
+    ...suppressionKeysForIdentity(identity, {seedLinks}),
+    ...list(identity.names).flatMap(labelsInName),
+    ...handles.flatMap((handle) => [...labelsInName(handle), ...labelsStarting(handle)]),
+    ...urls.flatMap(widerKeysForLink),
+  ])].filter((key) => key.length <= 2_100).sort();
+}
+
+/** The keys to ask the registry about for one Supply Intake request. */
+export function suppressionKeysForIntakeCheck(request) {
+  const seed = request?.seed ?? {};
+  return suppressionKeysForCheck({names: seed.name, urls: seed.urls, notes: [seed.name, seed.notes],
+    organizerIds: request?.target?.organizerId});
 }
 
 /** Whether a case id is the opaque TD-nnnn form the registry and the takedown workflow accept. */

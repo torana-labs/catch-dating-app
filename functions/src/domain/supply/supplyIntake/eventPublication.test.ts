@@ -31,6 +31,7 @@ import type {ExternalEventPublicationReceiptDocument} from
 import {schemaErrorMessages} from
   "../../../platform/generated/schemaValidationRuntime";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
+import {LISTING_SUPPRESSIONS, suppressionModule} from "../../../platform/listingSuppressions/registry";
 
 const validateAdminGetListingEventReviewCallableResponse =
   contractValidator<AdminGetListingEventReviewCallableResponse>(
@@ -222,6 +223,24 @@ test("approving a listing publishes its clean, attributed Luma events under the 
     [[h.requestId, h.organizerId, "hidden"]]);
   assert.deepEqual(list.rows[0].events.map((event) => [event.state, event.publishedBy]),
     results.map(() => ["published", "policy"]));
+});
+
+test("an event of an organizer on the do-not-list is not published, whoever imported it", async () => {
+  const module = await suppressionModule();
+  const secret = "test-only-listing-suppression-key-0123456789abcdef";
+  process.env.LISTING_SUPPRESSION_HMAC_KEY = secret;
+  const h = await harness({editEvent: (event) => {
+    event.organizerName = "Lantern Trail Runners Goa";
+  }});
+  h.db.write(`${LISTING_SUPPRESSIONS}/TD-0042`, {active: true, reason: "removeAndDoNotList",
+    identityHashes: module.suppressionHashes(secret, module.suppressionKeysForIdentity({names: ["Lantern Trail Runners"]}))});
+  const results = await h.approved();
+  assert.deepEqual(results?.map((entry) => [entry.outcome, entry.blockers]),
+    h.eventWorkItemIds.map(() => ["blocked", ["do_not_list"]]));
+  assert.equal(externalEvents(h.db).length, 0);
+
+  process.env.LISTING_SUPPRESSION_HMAC_KEY = "";
+  await assert.rejects(h.approved(), (error: {code?: string}) => error.code === "unavailable");
 });
 
 test("an event framed as dating waits for staff, who can publish it", async () => {

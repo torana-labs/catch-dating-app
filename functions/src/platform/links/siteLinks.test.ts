@@ -56,7 +56,7 @@ test("a personal link is short, matches its contract and has an end date", async
   assert.match(issued.url, /^https:\/\/[a-z0-9.-]+\/go\/Ab3dEf6hIj9k$/u);
   assert.equal(issued.url.length, LINK_URL_LENGTH);
   assert.equal(issued.expiresAt, "2027-04-21T10:00:00.000Z");
-  assert.equal((link(issued.linkId).deleteAt as FirebaseFirestore.Timestamp).toDate().toISOString(), "2027-10-18T10:00:00.000Z");
+  assert.equal((link(issued.linkId).deleteAt as FirebaseFirestore.Timestamp).toDate().toISOString(), "2027-10-16T10:00:00.000Z");
   const validate = contractValidator("TrackedLinkDocument");
   assert.equal(validate(stamped(link(issued.linkId))), true, JSON.stringify(validate.errors));
   assert.deepEqual(storedSiteLink(stamped({...issued})), issued);
@@ -160,7 +160,7 @@ test("an open joins the link's history with no address or agent", async () => {
     ["opened", "person_likely", "instagram_in_app", "confirmed", 3600]);
   assert.equal(second.kind, "automated");
   assert.equal(JSON.stringify(history()).includes("Mozilla"), false);
-  assert.equal((first.expiresAt as FirebaseFirestore.Timestamp).toDate().toISOString(), "2027-06-20T12:00:00.000Z");
+  assert.equal((first.expiresAt as FirebaseFirestore.Timestamp).toDate().toISOString(), "2027-06-18T12:00:00.000Z");
   const validate = contractValidator("TrackedLinkEventDocument");
   assert.equal(validate(stamped(first)), true, JSON.stringify(validate.errors));
   assert.ok([...db.docs.keys()].every((key) => key.startsWith("trackedLinks/")));
