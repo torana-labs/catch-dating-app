@@ -28,6 +28,7 @@ void main() {
           activityKind: 'pickleball',
           customActivityLabel: 'Salsa night',
           interactionModel: 'pairedRotations',
+          unitOutcome: 'rank',
           paceName: 'easy',
           routePlan: RouteEventPlan.hostedWalk.toJson(),
           itinerary: const [
@@ -73,6 +74,7 @@ void main() {
         expect(restored.activityKind, 'pickleball');
         expect(restored.customActivityLabel, 'Salsa night');
         expect(restored.interactionModel, 'pairedRotations');
+        expect(restored.unitOutcome, 'rank');
         expect(restored.paceName, 'easy');
         expect(
           RouteEventPlan.tryFromJson(restored.routePlan),

@@ -1,5 +1,8 @@
+import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
+import 'package:catch_host_app/create/widgets/create_kind_section.dart';
+import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/media/ordered_photo_grid.dart';
@@ -31,6 +34,9 @@ class CreateBasicsBody extends StatelessWidget {
     required this.onAddPhoto,
     this.onPhoto,
     this.onRetryPhotos,
+    this.onKindName,
+    this.onRunStyle,
+    this.onResult,
     this.onIncluded,
     this.onAccessibility,
     this.maxPhotos,
@@ -51,6 +57,12 @@ class CreateBasicsBody extends StatelessWidget {
 
   /// Sends the photos, or the photo change, that did not go through.
   final VoidCallback? onRetryPhotos;
+
+  /// The host's own kind of event: its name, how it runs and what it records.
+  /// Null leaves them off; a saved event keeps its format.
+  final ValueChanged<String>? onKindName;
+  final ValueChanged<EventInteractionModel>? onRunStyle;
+  final ValueChanged<EventSuccessUnitOutcome>? onResult;
   final ValueChanged<String>? onIncluded;
   final ValueChanged<String>? onAccessibility;
 
@@ -81,6 +93,8 @@ class CreateBasicsBody extends StatelessWidget {
     final moving =
         edit?.event.eventFormat.activityKind.isDistanceBased ??
         format == CreateFormat.run;
+    final ownKind =
+        edit == null && draft.activityKind == ActivityKind.openActivity.name;
     final photosBusy = state.uploadingPhotos || state.working;
     final photosOpen = state.canAddPhotos && !photosBusy;
     final onPhoto = photosOpen ? this.onPhoto : null;
@@ -187,6 +201,14 @@ class CreateBasicsBody extends StatelessWidget {
             ),
           ],
         ),
+        if (ownKind && onKindName != null)
+          CreateKindSection(
+            draft: draft,
+            enabled: state.canChange,
+            onName: onKindName!,
+            onRunStyle: onRunStyle,
+            onResult: onResult,
+          ),
         if (moving) ...[
           CatchFieldLanes.single(
             child: CatchField.input(

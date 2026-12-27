@@ -1,5 +1,6 @@
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
+import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/create/create_basics_body.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';
@@ -13,6 +14,7 @@ import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/validators.dart';
 import 'package:catch_host_app/create/widgets/create_editor_rail.dart';
 import 'package:catch_host_app/create/widgets/edit_event_policy_section.dart';
+import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -176,6 +178,58 @@ void main() {
       await _pump(tester, body(_state(draft: _trivia)));
       expect(find.byKey(CreateEventFormKeys.included), findsNothing);
     });
+
+    testWidgets(
+      'something else asks its name, how it runs and what to record',
+      (tester) async {
+        final calls = <Object>[];
+        Widget kind(EventDraft draft) => CreateBasicsBody(
+          state: _state(draft: draft),
+          onName: (_) {},
+          onFormat: (_) {},
+          onDescription: (_) {},
+          onDistance: (_) {},
+          onPace: (_) {},
+          onAddPhoto: () {},
+          onKindName: calls.add,
+          onRunStyle: calls.add,
+          onResult: calls.add,
+        );
+        const name = ValueKey('create-kind-name');
+        const places = ValueKey('create-result-rank');
+        await _pump(tester, kind(_trivia));
+        expect(find.byKey(name), findsNothing);
+
+        final open = _trivia.copyWith(
+          activityKind: 'openActivity',
+          interactionModel: 'openFormat',
+        );
+        await _pump(tester, kind(open));
+        expect(find.byKey(name), findsOneWidget);
+        // Nobody is put in groups, so there is nobody to record results for.
+        expect(find.byKey(places), findsNothing);
+        final teams = find.byKey(
+          const ValueKey('create-run-style-teamRotations'),
+        );
+        await tester.ensureVisible(teams);
+        await tester.tap(teams);
+
+        await _pump(
+          tester,
+          kind(open.copyWith(interactionModel: 'teamRotations')),
+        );
+        expect(
+          find.text(l10n.hostCreateResultNote(result: 'score')),
+          findsOneWidget,
+        );
+        await tester.ensureVisible(find.byKey(places));
+        await tester.tap(find.byKey(places));
+        expect(calls, [
+          EventInteractionModel.teamRotations,
+          EventSuccessUnitOutcome.rank,
+        ]);
+      },
+    );
 
     testWidgets('a social run adds distance and pace', (tester) async {
       await _pump(

@@ -157,8 +157,19 @@ class CreateController extends _$CreateController with CreatePolicyFields {
         activityKind: format.activityKind.name,
         interactionModel: format.activityKind.defaultInteractionModel.name,
         customActivityLabel: null,
+        unitOutcome: null,
         routePlan: null,
       ),
+    );
+  }
+
+  /// How an event of the host's own kind runs. What it records follows the
+  /// new way until the host picks again.
+  void setRunStyle(EventInteractionModel style) {
+    if (style.name == state.draft.interactionModel) return;
+    edit(
+      (draft) =>
+          draft.copyWith(interactionModel: style.name, unitOutcome: null),
     );
   }
 

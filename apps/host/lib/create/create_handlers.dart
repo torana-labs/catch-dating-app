@@ -1,6 +1,8 @@
 import 'package:catch_events/domain/event_itinerary.dart';
+import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_policy_handlers.dart';
+import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:flutter/foundation.dart';
 
 /// What the create screens do when the host acts, as callbacks the route
@@ -42,6 +44,9 @@ class CreateHandlers {
     this.onPlanVisible,
     this.onRepeat,
     this.onBookingLink,
+    this.onKindName,
+    this.onRunStyle,
+    this.onResult,
     this.onIncluded,
     this.onAccessibility,
     this.onPhoto,
@@ -91,6 +96,12 @@ class CreateHandlers {
   final ValueChanged<bool>? onPlanVisible;
   final ValueChanged<bool>? onRepeat;
   final ValueChanged<String>? onBookingLink;
+
+  /// The name of the host's own kind of event, how it runs and what it
+  /// records; null leaves them off the basics.
+  final ValueChanged<String>? onKindName;
+  final ValueChanged<EventInteractionModel>? onRunStyle;
+  final ValueChanged<EventSuccessUnitOutcome>? onResult;
 
   /// What is included and how accessible it is; null leaves them off the
   /// basics.
