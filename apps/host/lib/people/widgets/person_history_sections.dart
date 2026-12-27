@@ -19,7 +19,6 @@ String _historyDate(BuildContext context, DateTime at) =>
 /// The newest messages between the team and a person, latest first: what
 /// they wrote, what the team wrote, and the updates and group messages that
 /// included them. Three to start with, the rest on Show more.
-/// @feature person-history
 class HostPersonMessagesSection extends StatefulWidget {
   const HostPersonMessagesSection({
     super.key,
@@ -170,7 +169,6 @@ String? _deliveryLabel(AppLocalizations l10n, String status) =>
 /// The bookings, forms and imports that put a person on the list, newest
 /// first. Nothing while the history is read or could not be: the Messages
 /// section says so once for both.
-/// @feature person-history
 class HostPersonOriginsSection extends StatelessWidget {
   const HostPersonOriginsSection({super.key, required this.origins});
 
@@ -218,7 +216,6 @@ String hostPersonOriginLabel(
 /// What a person answered about WhatsApp messages, exactly as recorded: one
 /// row per purpose they were asked about, or one row when the record names no
 /// purpose. No answer reads as not on record, never as a yes or a no.
-/// @feature person-history
 class HostPersonWhatsappSection extends StatelessWidget {
   const HostPersonWhatsappSection({
     super.key,

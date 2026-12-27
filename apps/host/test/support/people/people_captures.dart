@@ -14,7 +14,9 @@ import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_host_app/people/messages_groups_controller.dart';
 import 'package:catch_host_app/people/messages_screen.dart';
 import 'package:catch_host_app/people/messages_state.dart';
+import 'package:catch_host_app/people/people_body.dart';
 import 'package:catch_host_app/people/people_controller.dart';
+import 'package:catch_host_app/people/people_desktop_body.dart';
 import 'package:catch_host_app/people/people_filter_sheet.dart';
 import 'package:catch_host_app/people/people_screen.dart';
 import 'package:catch_host_app/people/people_state.dart';
@@ -22,6 +24,7 @@ import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/person_screen.dart';
 import 'package:catch_host_app/people/person_state.dart';
+import 'package:catch_host_app/people/saved_group_body.dart';
 import 'package:catch_host_app/people/saved_group_controller.dart';
 import 'package:catch_host_app/people/saved_group_screen.dart';
 import 'package:catch_host_app/people/sends/sends_controller.dart';
@@ -45,12 +48,14 @@ const hostPeopleDesktopSize = Size(1440, 900);
 /// Every People controller answered with the fixture data. Messages shows
 /// [messages] (tonight's messages by default) for a list opened on
 /// [messagesScope] and [messagesSegment], and [organizer] replaces the
-/// signed-in organizer, for the loading and error captures.
+/// signed-in organizer, for the loading and error captures. [state] is the
+/// People list with no filter on.
 List<Override> hostPeopleCaptureOverrides({
   HostMessagesState? messages,
   HostInboxScope? messagesScope,
   HostInboxAudienceSegment messagesSegment = HostInboxAudienceSegment.booked,
   HostPeopleOrganizer? organizer,
+  HostPeopleState? state,
 }) {
   final organizerId = peopleOrganizer.id;
   return [
@@ -62,7 +67,7 @@ List<Override> hostPeopleCaptureOverrides({
     ).overrideWithValue(organizer ?? peopleOrganizerScope),
     hostPeopleControllerProvider(
       HostPeopleRequest(organizerId: organizerId),
-    ).overrideWithValue(peopleState()),
+    ).overrideWithValue(state ?? peopleState()),
     hostPersonControllerProvider(
       organizerId,
       'rk',
@@ -105,12 +110,65 @@ List<Override> hostPeopleCaptureOverrides({
 Widget hostPeopleCapture() => const HostPeopleScreen();
 
 /// The People filter sheet over nothing, with Regulars on.
-Widget hostPeopleFilterCapture() => HostPeopleFilterSheet(
-  state: peopleState(filter: HostPeopleFilter.regulars),
-  onFilter: (_) {},
-  onOpenRemoved: () {},
-  onOpenGroup: (_) {},
-  onDone: () {},
+Widget hostPeopleFilterCapture() =>
+    hostPeopleFilterSheetWith(peopleState(filter: HostPeopleFilter.regulars));
+
+/// The filter sheet with a tag and Reliable on as well.
+Widget hostPeopleFilterCombinedCapture() =>
+    hostPeopleFilterSheetWith(peopleFilteredState());
+
+Widget hostPeopleFilterSheetWith(HostPeopleState state) =>
+    HostPeopleFilterSheet(
+      state: state,
+      onFilter: (_) {},
+      onMore: (_) {},
+      onTag: (_) {},
+      onReset: () {},
+      onSaveAsGroup: () {},
+      onOpenRemoved: () {},
+      onOpenGroup: (_) {},
+      onDone: () {},
+    );
+
+/// The phone list with a tag and Reliable on besides Regulars.
+Widget hostPeopleFilteredCapture() => CatchScreen(
+  body: HostPeopleBody(
+    state: peopleFilteredState(),
+    onSearch: (_) {},
+    onFilters: () {},
+    onOpenPerson: (_) {},
+    onLoadMore: () {},
+    onRetry: () {},
+  ),
+);
+
+/// The same filters on an expanded window, before any match is found.
+Widget hostPeopleFilteredWideCapture() => CatchScreen.fixed(
+  body: HostPeopleDesktopBody(
+    state: peopleFilteredState(people: const [], canLoadMore: true),
+    person: null,
+    selectedContactId: null,
+    onSearch: (_) {},
+    onFilters: () {},
+    onSelectPerson: (_) {},
+    onMessagePerson: () {},
+    onAddTag: () {},
+    onLoadMore: () {},
+    onRetry: () {},
+    onRetryPerson: () {},
+    onRetryPersonHistory: () {},
+  ),
+);
+
+/// A group saved from the People filters.
+Widget hostFilterGroupCapture() => CatchScreen(
+  body: HostSavedGroupBody(
+    state: filterGroupState,
+    atLeast: 0,
+    onAtLeast: (_) {},
+    onOpenPerson: (_) {},
+    onRetry: () {},
+  ),
 );
 
 Widget hostPeopleDesktopCapture() =>

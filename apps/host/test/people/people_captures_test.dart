@@ -31,6 +31,24 @@ void main() {
     ('host_people_desktop', (_) => hostPeopleDesktopCapture(), desktop),
     ('host_person_wide', (_) => hostPeopleDesktopCapture(), wideTall),
     ('host_people_filter_sheet', (_) => hostPeopleFilterCapture(), phone),
+    (
+      'host_people_filter_combined',
+      (_) => hostPeopleFilterCombinedCapture(),
+      phone,
+    ),
+    (
+      'host_people_filter_large_text',
+      (_) => hostPeopleFilterCombinedCapture(),
+      largeText,
+    ),
+    ('host_people_filtered', (_) => hostPeopleFilteredCapture(), phone),
+    (
+      'host_people_filtered_wide',
+      (_) => hostPeopleFilteredWideCapture(),
+      desktop,
+    ),
+    ('host_saved_group_filters', (_) => hostFilterGroupCapture(), phone),
+    ('host_saved_group_large_text', (_) => hostFilterGroupCapture(), largeText),
     ('host_removed_people_sheet', (_) => hostRemovedPeopleCapture(), phone),
     ('host_compose_review_sheet', (_) => hostComposeReviewCapture(), phone),
     (

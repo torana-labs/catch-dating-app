@@ -220,7 +220,8 @@ final class HostSavedGroupMembersFamily extends $Family
 }
 
 /// A saved group, composed from the group read, its preview and the
-/// organizer's events (for a Went to rule's event). No [audienceId] means
+/// organizer's events (for a Went to rule's event) and tags (for a rule that
+/// names some). No [audienceId] means
 /// a new group. A hand-picked group also lists its first [memberPages]
 /// pages of people.
 
@@ -228,7 +229,8 @@ final class HostSavedGroupMembersFamily extends $Family
 final hostSavedGroupControllerProvider = HostSavedGroupControllerFamily._();
 
 /// A saved group, composed from the group read, its preview and the
-/// organizer's events (for a Went to rule's event). No [audienceId] means
+/// organizer's events (for a Went to rule's event) and tags (for a rule that
+/// names some). No [audienceId] means
 /// a new group. A hand-picked group also lists its first [memberPages]
 /// pages of people.
 
@@ -241,7 +243,8 @@ final class HostSavedGroupControllerProvider
         >
     with $Provider<HostSavedGroupState> {
   /// A saved group, composed from the group read, its preview and the
-  /// organizer's events (for a Went to rule's event). No [audienceId] means
+  /// organizer's events (for a Went to rule's event) and tags (for a rule that
+  /// names some). No [audienceId] means
   /// a new group. A hand-picked group also lists its first [memberPages]
   /// pages of people.
   HostSavedGroupControllerProvider._({
@@ -303,10 +306,11 @@ final class HostSavedGroupControllerProvider
 }
 
 String _$hostSavedGroupControllerHash() =>
-    r'03d8b3604757402b920eb19698e7a9f1464f013b';
+    r'fa01a3720a80ca0ec6f22f598856158615956a4b';
 
 /// A saved group, composed from the group read, its preview and the
-/// organizer's events (for a Went to rule's event). No [audienceId] means
+/// organizer's events (for a Went to rule's event) and tags (for a rule that
+/// names some). No [audienceId] means
 /// a new group. A hand-picked group also lists its first [memberPages]
 /// pages of people.
 
@@ -326,7 +330,8 @@ final class HostSavedGroupControllerFamily extends $Family
       );
 
   /// A saved group, composed from the group read, its preview and the
-  /// organizer's events (for a Went to rule's event). No [audienceId] means
+  /// organizer's events (for a Went to rule's event) and tags (for a rule that
+  /// names some). No [audienceId] means
   /// a new group. A hand-picked group also lists its first [memberPages]
   /// pages of people.
 

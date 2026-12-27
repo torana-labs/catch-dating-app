@@ -1,6 +1,5 @@
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 
-/// @feature guest-list-labels
 enum HostRosterInsightFilter {
   all,
   firstTime,
@@ -14,7 +13,6 @@ enum HostRosterInsightFilter {
   member,
 }
 
-/// @feature guest-list-labels
 bool hostRosterInsightMatches(
   HostRosterInsightFilter filter,
   HostEventRosterInsight? insight,
@@ -61,7 +59,6 @@ bool hostRosterInsightMatches(
 }
 
 /// The labels a guest list can be narrowed to, most useful first.
-/// @feature guest-list-labels
 const hostGuestListLabelFilters = [
   HostRosterInsightFilter.firstTime,
   HostRosterInsightFilter.member,
@@ -75,7 +72,6 @@ const hostGuestListLabelFilters = [
 ];
 
 /// The labels the door can be narrowed to: the ones its rows show.
-/// @feature guest-list-labels
 const hostDoorLabelFilters = [
   HostRosterInsightFilter.firstTime,
   HostRosterInsightFilter.member,
@@ -84,7 +80,6 @@ const hostDoorLabelFilters = [
   HostRosterInsightFilter.advocate,
 ];
 
-/// @feature guest-list-labels
 int hostRosterInsightFilterCount(
   HostRosterInsightFilter filter,
   Iterable<HostEventRosterInsight?> insights,

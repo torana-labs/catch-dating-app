@@ -71,16 +71,6 @@ HostContactsRepository _contacts(FirebaseFunctions functions) =>
       ),
     );
 
-/// Segments with tags: the one query shape the directory cannot serve.
-HostAudienceQuery _intersecting({
-  HostAudienceSort sort = HostAudienceSort.lastSeen,
-}) => HostAudienceQuery(
-  search: 'asha',
-  segments: const {HostAudienceSegment.repeatAttendee},
-  manualTagIds: {'a' * 32},
-  sort: sort,
-);
-
 void main() {
   test(
     'a query the directory cannot serve fails without calling a Function',
@@ -89,7 +79,13 @@ void main() {
       final repository = _contacts(functions);
 
       expect(
-        () => repository.watchContacts('organizer-1', query: _intersecting()),
+        // More tags than an organizer can have.
+        () => repository.watchContacts(
+          'organizer-1',
+          query: HostAudienceQuery(
+            manualTagIds: {for (var i = 0; i < 21; i++) 'tag-$i'},
+          ),
+        ),
         throwsArgumentError,
       );
       expect(functions.callables, isEmpty);

@@ -7,7 +7,6 @@ import 'package:flutter/widgets.dart';
 /// Narrows a list of guests to one label: All, then each label somebody on
 /// the list has, with how many, on one line that scrolls on a phone. The
 /// label in use stays, at zero if need be, so it can always be put back.
-/// @feature guest-list-labels
 class HostRosterLabelFilterBar extends StatelessWidget {
   const HostRosterLabelFilterBar({
     super.key,
@@ -62,7 +61,6 @@ class HostRosterLabelFilterBar extends StatelessWidget {
 }
 
 /// The words of one filter.
-/// @feature guest-list-labels
 String hostRosterFilterText(
   AppLocalizations l10n,
   HostRosterInsightFilter filter,

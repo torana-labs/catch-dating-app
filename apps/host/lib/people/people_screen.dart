@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
+import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_host_app/forms/forms_screen.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
@@ -18,7 +19,9 @@ import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_actions.dart';
 import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/person_screen.dart';
+import 'package:catch_host_app/people/saved_group_controller.dart';
 import 'package:catch_host_app/people/widgets/people_scope_body.dart';
+import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_menu.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
@@ -84,6 +87,8 @@ class HostPeopleScreen extends ConsumerStatefulWidget {
 
 class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
   HostPeopleFilter _filter = HostPeopleFilter.everyone;
+  Set<HostAudienceSegment> _more = const {};
+  Set<String> _tagIds = const {};
   String _search = '';
 
   /// An export is being prepared or shared.
@@ -144,10 +149,8 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
           final peopleBody =
               pending ??
               HostPeopleListBody(
-                organizerId: organizerId!,
+                request: _request(organizerId!),
                 expanded: expanded,
-                filter: _filter,
-                search: _search,
                 selectedContactId: _selectedContactId,
                 onFilters: () => unawaited(_openFilters(organizerId)),
                 onSearch: (value) => setState(() {
@@ -254,10 +257,12 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
     );
   }
 
-  /// What the list asks for: the chosen filter and the search.
+  /// What the list asks for: the chosen filters and the search.
   HostPeopleRequest _request(String organizerId) => HostPeopleRequest(
     organizerId: organizerId,
     filter: _filter,
+    more: _more,
+    tagIds: _tagIds,
     search: _search,
   );
 
@@ -266,37 +271,100 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
   Future<void> _openFilters(String organizerId) => showCatchBottomSheet<void>(
     context: context,
     builder: (_) => StatefulBuilder(
-      builder: (sheetContext, setSheetState) => Consumer(
-        builder: (_, sheetRef, _) => HostPeopleFilterSheet(
-          state: sheetRef.watch(
-            hostPeopleControllerProvider(_request(organizerId)),
+      builder: (sheetContext, setSheetState) {
+        void apply(VoidCallback change) {
+          if (!mounted) return;
+          setState(change);
+          setSheetState(() {});
+        }
+
+        return Consumer(
+          builder: (_, sheetRef, _) => HostPeopleFilterSheet(
+            state: sheetRef.watch(
+              hostPeopleControllerProvider(_request(organizerId)),
+            ),
+            onFilter: (filter) => apply(() => _filter = filter),
+            onMore: (segment) => apply(() => _more = _toggled(_more, segment)),
+            onTag: (tagId) => apply(() => _tagIds = _toggled(_tagIds, tagId)),
+            onReset: () => apply(() {
+              _filter = HostPeopleFilter.everyone;
+              _more = const {};
+              _tagIds = const {};
+            }),
+            onSaveAsGroup: () {
+              Navigator.of(sheetContext).pop();
+              if (!mounted) return;
+              unawaited(_saveAsGroup(organizerId));
+            },
+            onOpenGroup: (group) {
+              Navigator.of(sheetContext).pop();
+              if (!mounted) return;
+              unawaited(
+                context.pushNamed(
+                  Routes.hostSavedAudienceDetailScreen.name,
+                  pathParameters: {'audienceId': group.audienceId},
+                  queryParameters: {'organizerId': organizerId},
+                ),
+              );
+            },
+            onOpenRemoved: () {
+              Navigator.of(sheetContext).pop();
+              if (!mounted) return;
+              unawaited(showHostRemovedPeople(context, organizerId));
+            },
+            onDone: () => Navigator.of(sheetContext).pop(),
           ),
-          onFilter: (filter) {
-            if (!mounted) return;
-            setState(() => _filter = filter);
-            setSheetState(() {});
-          },
-          onOpenGroup: (group) {
-            Navigator.of(sheetContext).pop();
-            if (!mounted) return;
-            unawaited(
-              context.pushNamed(
-                Routes.hostSavedAudienceDetailScreen.name,
-                pathParameters: {'audienceId': group.audienceId},
-                queryParameters: {'organizerId': organizerId},
-              ),
-            );
-          },
-          onOpenRemoved: () {
-            Navigator.of(sheetContext).pop();
-            if (!mounted) return;
-            unawaited(showHostRemovedPeople(context, organizerId));
-          },
-          onDone: () => Navigator.of(sheetContext).pop(),
-        ),
-      ),
+        );
+      },
     ),
   );
+
+  /// Asks for a name, saves the filters in use as a group and opens its
+  /// page. The sheet stays open until the save worked, so a failure keeps
+  /// the name.
+  Future<void> _saveAsGroup(String organizerId) async {
+    final l10n = context.l10n;
+    final filters = _request(organizerId).query;
+    final requestId = newHostSavedGroupRequestId();
+    String? audienceId;
+    await showCatchBottomSheet<String>(
+      context: context,
+      builder: (_) => HostPeopleTextSheet(
+        title: l10n.hostPeopleSaveFiltersTitle,
+        fieldTitle: l10n.hostPeopleGroupName,
+        placeholder: l10n.hostPeopleGroupNamePlaceholder,
+        saveLabel: l10n.hostPeopleGroupSave,
+        maxLength: 80,
+        onSave: (name) async {
+          try {
+            final saved = await HostSavedGroupCommands.saveFiltersMutation.run(
+              ref,
+              (tx) => tx
+                  .get(hostSavedGroupCommandsProvider)
+                  .saveFilters(
+                    organizerId: organizerId,
+                    requestId: requestId,
+                    name: name,
+                    filters: filters,
+                  ),
+            );
+            audienceId = saved.audienceId;
+            return true;
+          } on Object {
+            // The mutation is watched for errors, which the list shows.
+            return false;
+          }
+        },
+      ),
+    );
+    final saved = audienceId;
+    if (saved == null || !mounted) return;
+    await context.pushNamed(
+      Routes.hostSavedAudienceDetailScreen.name,
+      pathParameters: {'audienceId': saved},
+      queryParameters: {'organizerId': organizerId},
+    );
+  }
 
   /// Exports the people this list shows (the chosen filter and the search)
   /// as a CSV through the existing contact export, and shares the file. The
@@ -348,6 +416,10 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
   }
 }
 
+/// [chosen] with [item] put in, or taken out if it was there.
+Set<T> _toggled<T>(Set<T> chosen, T item) =>
+    chosen.contains(item) ? ({...chosen}..remove(item)) : {...chosen, item};
+
 /// The People view's list: on a phone the search and the people, each
 /// opening on their own page; on an expanded window the list beside the
 /// person it selects. It watches only People's reads, so they start when
@@ -355,10 +427,8 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
 class HostPeopleListBody extends ConsumerWidget {
   const HostPeopleListBody({
     super.key,
-    required this.organizerId,
+    required this.request,
     required this.expanded,
-    required this.filter,
-    required this.search,
     required this.selectedContactId,
     required this.onFilters,
     required this.onSearch,
@@ -366,10 +436,9 @@ class HostPeopleListBody extends ConsumerWidget {
     required this.onPersonRemoved,
   });
 
-  final String organizerId;
+  /// The organizer, and the filters and search in use.
+  final HostPeopleRequest request;
   final bool expanded;
-  final HostPeopleFilter filter;
-  final String search;
   final String? selectedContactId;
 
   /// Opens the filter sheet, from the search field.
@@ -402,14 +471,11 @@ class HostPeopleListBody extends ConsumerWidget {
         HostPeopleCommands.noteMutation,
         HostAudienceController.prepareManualSendMutation,
         HostPeopleCommands.tagsMutation,
+        HostSavedGroupCommands.saveFiltersMutation,
       ],
       errorContext: AppErrorContext.organizer,
     );
-    final request = HostPeopleRequest(
-      organizerId: organizerId,
-      filter: filter,
-      search: search,
-    );
+    final organizerId = request.organizerId;
     final state = ref.watch(hostPeopleControllerProvider(request));
     void loadMore() => unawaited(
       ref.read(hostPeopleDirectoryProvider(request).notifier).loadMore(),

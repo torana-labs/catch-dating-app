@@ -5,6 +5,7 @@ import 'package:catch_audience/domain/crm/host_customer_timeline.dart';
 import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/widgets/person_history_sections.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -121,7 +122,7 @@ void main() {
       ),
     );
     expect(history.messages.map((m) => m.timelineId), ['new', 'old']);
-    // Replies are only ever read from Outmore and WhatsApp, so the server
+    // Replies are only ever read from the app and WhatsApp, so the server
     // always calls them partial; that alone is not a gap.
     expect(history.messagesPartial, isFalse);
   });
@@ -189,7 +190,10 @@ void main() {
     await _pump(tester);
     expect(_in('origin-form', 'From a form'), findsOneWidget);
     expect(_in('origin-form', 'Supper club sign-up'), findsOneWidget);
-    expect(_in('origin-booking', 'From an Outmore booking'), findsOneWidget);
+    expect(
+      _in('origin-booking', 'From an ${Brand.name} booking'),
+      findsOneWidget,
+    );
     expect(_in('origin-booking', 'Tuesday Trivia'), findsOneWidget);
   });
 

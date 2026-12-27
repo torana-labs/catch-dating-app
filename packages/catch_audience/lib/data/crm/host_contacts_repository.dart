@@ -158,7 +158,6 @@ class HostContactsRepository {
   /// The whole record of one person, history included. The page's facts have
   /// listeners; where they came from, the proof of their WhatsApp answers and
   /// their messages are kept where the app may not read, so the server does.
-  /// @feature person-history
   Future<HostAudienceContactDetail> contactRecord(
     String organizerId,
     String contactId,

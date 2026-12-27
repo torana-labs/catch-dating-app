@@ -1,4 +1,5 @@
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
+import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_audience/domain/crm/host_customer_timeline.dart';
 import 'package:catch_audience/domain/crm/host_removed_person.dart';
@@ -75,6 +76,45 @@ Widget hostPeopleFilterSheet(BuildContext context) => _phone(
       groups: _groups,
     ),
     onFilter: (_) {},
+    onOpenRemoved: () {},
+    onMore: (_) {},
+    onTag: (_) {},
+    onReset: () {},
+    onSaveAsGroup: () {},
+    onOpenGroup: (_) {},
+    onDone: () {},
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Tags and filters on together',
+  type: HostPeopleFilterSheet,
+  path: _path,
+)
+Widget hostPeopleFilterSheetCombined(BuildContext context) => _phone(
+  HostPeopleFilterSheet(
+    state: const HostPeopleState(
+      status: HostPeopleStatus.ready,
+      filter: HostPeopleFilter.regulars,
+      filters: _filters,
+      groups: _groups,
+      more: {HostAudienceSegment.reliableAttendee},
+      moreCounts: {
+        HostAudienceSegment.reliableAttendee: 212,
+        HostAudienceSegment.needsConfirmation: 9,
+        HostAudienceSegment.activeMember: 46,
+      },
+      tags: [
+        HostManualTag(tagId: 'crew', label: 'Core crew'),
+        HostManualTag(tagId: 'snacks', label: 'Brings snacks'),
+      ],
+      tagIds: {'crew'},
+    ),
+    onFilter: (_) {},
+    onMore: (_) {},
+    onTag: (_) {},
+    onReset: () {},
+    onSaveAsGroup: () {},
     onOpenRemoved: () {},
     onOpenGroup: (_) {},
     onDone: () {},

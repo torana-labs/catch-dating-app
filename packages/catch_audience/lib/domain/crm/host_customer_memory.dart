@@ -208,7 +208,6 @@ class HostCustomerWhatsappPermission {
     this.purposes = const {},
   });
 
-  /// @feature person-history
   factory HostCustomerWhatsappPermission.fromMap(Map<Object?, Object?> map) =>
       HostCustomerWhatsappPermission(
         status: crmEnumByName(
@@ -242,7 +241,6 @@ class HostCustomerWhatsappPermission {
 
   /// Whether the guest agreed to WhatsApp for any purpose. A complete newer
   /// yes for one purpose counts even after an older STOP to the sender.
-  /// @feature person-history
   HostAudiencePermissionStatus get effectiveStatus =>
       purposes.values.any(
         (decision) =>
@@ -268,7 +266,6 @@ Map<String, HostCustomerWhatsappPurposePermission> _parseWhatsappPurposes(
   };
 }
 
-/// @feature person-history
 class HostCustomerWhatsappPurposePermission {
   const HostCustomerWhatsappPurposePermission({
     required this.status,
@@ -313,7 +310,6 @@ enum HostCustomerOriginSourceKind {
 }
 
 /// Where a person came from: a form, an event or an import.
-/// @feature person-history
 class HostCustomerOrigin {
   const HostCustomerOrigin({
     required this.originId,

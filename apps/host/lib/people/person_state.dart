@@ -16,7 +16,6 @@ enum HostPersonHistoryStatus { loading, ready, error }
 /// What the server keeps about a person beyond the page's own listeners:
 /// where they came from, what they answered about WhatsApp, and the messages
 /// between them and the team. It arrives after the page.
-/// @feature person-history
 @immutable
 class HostPersonHistory {
   const HostPersonHistory({

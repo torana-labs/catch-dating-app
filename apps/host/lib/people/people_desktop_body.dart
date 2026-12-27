@@ -3,7 +3,7 @@ import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
 import 'package:catch_host_app/people/parts/people_duplicates_row.dart';
-import 'package:catch_host_app/people/people_body.dart';
+import 'package:catch_host_app/people/people_filter_labels.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_state.dart';
@@ -101,7 +101,7 @@ class HostPeopleDesktopBody extends StatelessWidget {
                     ),
               semanticLabel: l10n.hostPeopleSearchLabel,
               onChanged: onSearch,
-              filterCount: state.filter == HostPeopleFilter.everyone ? 0 : 1,
+              filterCount: state.filtersOn,
               onFilter: onFilters,
             ),
             if ((duplicates, onOpenDuplicates) case (
@@ -113,7 +113,7 @@ class HostPeopleDesktopBody extends StatelessWidget {
               state: state,
               kicker: state.search.trim().isEmpty
                   ? l10n.hostPeopleKickerPlain(
-                      filter: hostPeopleFilterLabel(l10n, state.filter),
+                      filter: hostPeopleFiltersLabel(l10n, state),
                     )
                   : hostPeopleKicker(l10n, numbers, state),
               selectedContactId: selectedContactId,

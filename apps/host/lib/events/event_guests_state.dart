@@ -8,7 +8,6 @@ enum HostEventGuestsStatus { loading, ready, error }
 
 /// Whether the guests' labels are complete, still being worked out, or could
 /// not be read.
-/// @feature guest-list-labels
 enum HostEventGuestLabels {
   ready,
   preparing,

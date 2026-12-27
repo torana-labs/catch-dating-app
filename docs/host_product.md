@@ -2754,6 +2754,11 @@ visual, release, or runtime verification.
   conversion mutations. Application review retains its independent lifecycle,
   private note and explicit conversion review. Current form/event names come from
   one bounded organizer source lookup, with retry and category fallbacks.
+- The People filter sheet combines one choice of how often people come, the
+  organizer's tags and what else is known (showing up, bringing people,
+  membership, a recorded yes to WhatsApp). Choices about the same thing mean
+  either; different things must all hold. It offers only what somebody is in,
+  and saves the filters in use as a group, by the same rule.
 - Groups distinguish automatic rules from selected people. Directory filtering
   and sorting operate on the complete bounded set. Detail puts members before
   channel reach and labels the evaluation time. The editor summarizes unsaved

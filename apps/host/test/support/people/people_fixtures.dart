@@ -124,6 +124,37 @@ HostPeopleState peopleState({
   canLoadMore: status == HostPeopleStatus.ready,
 );
 
+/// Regulars who carry either of two tags and reliably come.
+HostPeopleState peopleFilteredState({
+  List<HostAudienceContact>? people,
+  bool canLoadMore = false,
+  bool loadingMore = false,
+}) => HostPeopleState(
+  status: HostPeopleStatus.ready,
+  filter: HostPeopleFilter.regulars,
+  filters: peopleState().filters,
+  groups: peopleState().groups,
+  more: const {HostAudienceSegment.reliableAttendee},
+  moreCounts: const {
+    HostAudienceSegment.reliableAttendee: 212,
+    HostAudienceSegment.needsConfirmation: 9,
+    HostAudienceSegment.advocate: 31,
+    HostAudienceSegment.activeMember: 46,
+    HostAudienceSegment.whatsappReachable: 640,
+  },
+  tags: const [
+    HostManualTag(tagId: 'crew', label: 'Core crew'),
+    HostManualTag(tagId: 'snacks', label: 'Brings snacks'),
+    HostManualTag(tagId: 'photos', label: 'Takes photos'),
+  ],
+  tagIds: const {'crew', 'snacks'},
+  people: people ?? [peopleContacts.first],
+  matchCount: people?.length ?? 1,
+  atLeast: canLoadMore,
+  canLoadMore: canLoadMore,
+  loadingMore: loadingMore,
+);
+
 HostAudienceEventFact peopleNight(
   String id,
   String title,
@@ -642,6 +673,39 @@ final savedGroupState = HostSavedGroupState(
     ],
     evaluatedAt: DateTime(2026, 10, 27),
   ),
+);
+
+/// Regulars who carry either of two tags, one of them since removed, and
+/// reliably come: a group saved from the People list's filters.
+final filterGroupState = HostSavedGroupState(
+  status: HostSavedGroupStatus.ready,
+  audience: HostSavedAudience(
+    organizerId: savedGroupAudience.organizerId,
+    audienceId: 'crew-regulars',
+    name: 'Crew regulars',
+    status: 'active',
+    definition: const HostSavedAudienceDefinition(
+      join: HostSavedAudienceJoin.all,
+      predicates: [
+        HostSavedAudienceDirectoryFilters(
+          segments: {
+            HostAudienceSegment.regular,
+            HostAudienceSegment.reliableAttendee,
+          },
+          manualTagIds: {'crew', 'gone'},
+        ),
+      ],
+    ),
+    definitionHash: 'hash',
+    definitionVersion: 1,
+    revision: 1,
+    lastPreviewMatchCount: savedGroupAudience.lastPreviewMatchCount,
+    lastPreviewAt: savedGroupAudience.lastPreviewAt,
+    createdAt: savedGroupAudience.createdAt,
+    updatedAt: savedGroupAudience.updatedAt,
+  ),
+  preview: savedGroupState.preview,
+  tagLabels: const {'crew': 'Core crew'},
 );
 
 /// A hand-picked group of [count] people, ids p0, p1 and on.

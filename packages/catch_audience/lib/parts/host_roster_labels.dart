@@ -5,7 +5,6 @@ import 'package:catch_ui/catch_ui.dart';
 /// The labels a guest list row can carry, most useful first. Left out:
 /// first-timers, whom the row's New badge names; returning guests, whose
 /// nights the row counts; and guests known only to have paid once.
-/// @feature guest-list-labels
 const hostGuestListLabels = [
   HostRosterInsightSignal.member,
   HostRosterInsightSignal.highImpactAdvocate,
@@ -19,7 +18,6 @@ const hostGuestListLabels = [
 
 /// The labels that help greet someone who has arrived. What a guest spends
 /// and whether they tend to miss nights stay off a phone the guest can see.
-/// @feature guest-list-labels
 const hostDoorLabels = [
   HostRosterInsightSignal.member,
   HostRosterInsightSignal.highImpactAdvocate,
@@ -34,7 +32,6 @@ const hostRosterRowLabelLimit = 3;
 /// The labels of [from] a guest has, in that order and at most
 /// [hostRosterRowLabelLimit]. A guest whose history is not worked out yet
 /// can only be a member, which does not depend on it.
-/// @feature guest-list-labels
 List<HostRosterInsightSignal> hostRosterRowLabels(
   HostEventRosterInsight? insight, {
   required List<HostRosterInsightSignal> from,
@@ -50,7 +47,6 @@ List<HostRosterInsightSignal> hostRosterRowLabels(
 }
 
 /// The words of one label.
-/// @feature guest-list-labels
 String hostRosterLabelText(
   AppLocalizations l10n,
   HostRosterInsightSignal label,
@@ -78,7 +74,6 @@ String hostRosterLabelText(
 };
 
 /// A label as the badge beside a guest's name.
-/// @feature guest-list-labels
 CatchIndexRowBadge hostRosterLabelBadge(
   AppLocalizations l10n,
   HostRosterInsightSignal label,
