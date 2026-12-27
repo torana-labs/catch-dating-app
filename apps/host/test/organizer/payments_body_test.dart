@@ -495,7 +495,7 @@ void main() {
       expect(
         find.descendant(
           of: _card(stripe),
-          matching: find.text(_l10n.hostPaymentConnectionNotConnected),
+          matching: find.text(_l10n.hostOrganizerPaymentAccountNotConnected),
         ),
         findsOneWidget,
       );
@@ -602,7 +602,10 @@ void main() {
     ) async {
       final calls = await _pump(tester, us(null, error: StateError('offline')));
       expect(_card(stripe), findsNothing);
-      expect(find.text(_l10n.hostPaymentConnectionNotConnected), findsNothing);
+      expect(
+        find.text(_l10n.hostOrganizerPaymentAccountNotConnected),
+        findsNothing,
+      );
       expect(
         find.byKey(const ValueKey('payments-stripe-unreadable')),
         findsOneWidget,

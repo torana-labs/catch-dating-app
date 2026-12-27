@@ -250,7 +250,7 @@ Uri organizerMessagingBrowserUrl(Uri webApp, String organizerId) =>
     );
 
 /// The verification message's template values: a test invite token, the
-/// public site for links, no money for amounts, and "Outmore test" for the
+/// public site for links, no money for amounts, and a named test for the
 /// rest, so nobody takes the message for a real receipt or request.
 Map<String, String> organizerMessagingTestVariables(
   HostWhatsappTemplate template,
