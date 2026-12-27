@@ -6,10 +6,10 @@ import {
   CatchFlowLayout,
   CatchGroundCard,
   CatchIndexRow,
-  CatchLoadingIndicator,
   CatchPageTabBar,
   CatchRoot,
   CatchSection,
+  CatchSkeleton,
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
@@ -49,10 +49,7 @@ export function ConnectedAgentsView(props: ConnectedAgentsController) {
             options={organizers.map((item) => ({value: item.organizerId, label: organizerName(item.name)}))} /> : undefined}
           title={signedOut ? copy.signedOut.title : copy.title}
         >
-          {phase === "loading" ? <CatchStack align="center" gap={8} role="status">
-            <CatchLoadingIndicator />
-            <CatchText tone="secondary" variant="body-small">{copy.loading}</CatchText>
-          </CatchStack> : null}
+          {phase === "loading" ? <CatchSkeleton count={4} label={copy.loading} shape="rows" /> : null}
           {signedOut ? <CatchGroundCard ground="white" outlined>
             <CatchStack align="start"><SignInButton label={copy.signedOut.action} size="md" variant="primary" /></CatchStack>
           </CatchGroundCard> : null}
@@ -181,7 +178,7 @@ function Approvals({approvals, listFailed, decide, deciding, outcome}: AgentAppr
 
 function Activity({phase, entries, today, showMore, loadingMore, retry}: AgentActivityController) {
   const words = copy.activity;
-  if (phase === "loading") return <CatchText as="p" role="status" tone="secondary" variant="body-small">{words.loading}</CatchText>;
+  if (phase === "loading") return <CatchSkeleton count={3} label={words.loading} shape="rows" />;
   if (phase === "failed") return <CatchStack align="start" gap={8}>
     <CatchText as="p" role="alert" tone="danger" variant="body-small">{words.failed}</CatchText>
     <CatchButton label={copy.retry} onPressed={retry} size="sm" variant="secondary" />

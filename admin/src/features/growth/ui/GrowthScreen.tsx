@@ -1,6 +1,7 @@
 import {brand} from "@catch/brand";
 import {
   CatchBarIndicator,
+  CatchButton,
   CatchDock,
   CatchEmptyState,
   CatchStack,
@@ -159,7 +160,7 @@ function filtersFor(controller: GrowthController): {chips?: CatchWorkspaceHeader
       ["ownTerms", "On their own terms", rows.filter((row) => row.ownTerms).length],
     ];
     return {
-      chips: options.map(([value, label, count]) => ({label, count, selected: controller.bestFilter === value, onPressed: () => controller.setBestFilter(value)})),
+      chips: options.map(([value, label, count]) => ({label, count: controller.data ? count : undefined, selected: controller.bestFilter === value, onPressed: () => controller.setBestFilter(value)})),
       search: {...search, placeholder: "Search organizers"},
     };
   }
@@ -176,14 +177,14 @@ function countBy<T, K>(rows: readonly T[], key: (row: T) => K): Map<K, number> {
 function Callout({title, message}: {title: string; message: string}) {
   return (
     <CatchSection container="tile">
-      <CatchIndexRow subtitle={message} title={title} titleVariant="titleS" />
+      <CatchIndexRow subtitle={message} title={title} titleVariant="label-action" />
     </CatchSection>
   );
 }
 
 /** A statement row without an amount: what a word means here. */
 function Definition({title, subtitle}: {title: string; subtitle: string}) {
-  return <CatchIndexRow subtitle={subtitle} title={title} titleVariant="titleS" />;
+  return <CatchIndexRow subtitle={subtitle} title={title} titleVariant="label-action" />;
 }
 
 // ---------- Cohorts ----------
@@ -484,7 +485,7 @@ function NominatorInspector({controller, nominator, onSelect, onClose}: {
     />
   ) : owed > 0 ? (
     <CatchDock
-      next={credit && !credit.payable && minimum !== null ? `Under ${homeAmount(minimum)}, so it rolls over to next month` :
+      next={controller.creditsFailed ? "The smallest payout could not be checked" : credit && !credit.payable && minimum !== null ? `Under ${homeAmount(minimum)}, so it rolls over to next month` :
         "Paid on the 10th with the other partners"}
       note={{label: "Note", placeholder: "Optional", value: note, onChanged: setNote}}
       primary={{label: `Approve ${homeAmount(owed)}`, isLoading: controller.isActing,
@@ -506,6 +507,10 @@ function NominatorInspector({controller, nominator, onSelect, onClose}: {
       />
       <CatchStack gap={28}>
         <CatchMetaRow columns={2} entries={facts} />
+        {controller.creditsFailed && nominator.role !== "associate" ? (
+          <CatchEmptyState title="Credit details could not be loaded" message="The amounts here are from the growth report."
+            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retryCredits} />} />
+        ) : null}
         {waiting.length > 0 && nominator.role !== "associate" ? (
           <Callout message={`${waiting.map((organizer) => organizer.name).join(", ")} ${waiting.length === 1 ? "has" : "have"} a bill not paid yet, so that credit waits until they pay.`} title="More credit is waiting on bills" />
         ) : null}
@@ -517,7 +522,7 @@ function NominatorInspector({controller, nominator, onSelect, onClose}: {
                 key={organizer.organizerId}
                 subtitle={line.subtitle}
                 title={organizer.name}
-                titleVariant="titleS"
+                titleVariant="label-action"
                 trailing={<CatchText as="span" variant="label-action">{line.value}</CatchText>}
               />
             );

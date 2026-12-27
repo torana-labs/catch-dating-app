@@ -179,7 +179,11 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
     pageLive: organizer.publicPage?.isPublicWebsiteEnabled ?? false,
     stats: stats ?? const <OrganizerStat>[],
     statsPending: stats == null,
-    billMinor: bills?.firstOrNull?.billMinor,
+    // Message charges are priced on the website only (3.1.3(f)).
+    billMinor: switch (bills?.firstOrNull) {
+      final bill? when !bill.hasMessageCharges => bill.billMinor,
+      _ => null,
+    },
     billCurrencyCode: currency,
     accountName: _firstName(
       catchAsyncStateFromAsyncValue(ref.watch(watchUserProfileProvider)).value,

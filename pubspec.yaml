@@ -35,6 +35,7 @@ workspace:
   - packages/catch_events
   - packages/catch_formats
   - packages/catch_forms
+  - packages/catch_goldens
   - packages/catch_insights
   - packages/catch_live
   - packages/catch_messaging

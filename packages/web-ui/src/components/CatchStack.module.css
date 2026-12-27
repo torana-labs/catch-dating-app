@@ -24,17 +24,16 @@
 .stack[data-equal] > * { flex: 1 1 0; min-width: 0; }
 
 /*
- * minShare: an equal row whose children take a line each once the row is
- * narrower than --catch-stack-min-row. The basis is far below zero in a wider
- * row, so the children share it, and far above it in a narrower one, so each
- * wraps to its own line and shrinks to the row's width.
+ * minShare: an equal row that breaks into full lines when a share gets too
+ * narrow. --catch-stack-share is the share of the longest full line that fits
+ * (CatchStack works it out), and the children grow to fill their line.
  */
 .stack[data-direction="row"][data-equal][data-min-share]:not([data-wrap]) {
   display: flex;
   flex-wrap: wrap;
 }
 
-.stack[data-min-share] > * { flex-basis: calc((var(--catch-stack-min-row) - 100%) * 999); }
+.stack[data-min-share] > * { flex-basis: var(--catch-stack-share); }
 
 /*
  * columns: rows stay even. The grid steps from all children in one row to

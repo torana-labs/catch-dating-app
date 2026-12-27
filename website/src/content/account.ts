@@ -9,7 +9,6 @@ export const accountCopy = {
   "requiredBirth": "Date of birth — required for this event",
   "optionalBirth": "Date of birth (optional)",
   "code": "Verification code",
-  "continuing": "Continuing…",
   "verify": "Verify and continue",
   "continue": "Continue",
   "sendCode": "Send verification code",
@@ -26,8 +25,6 @@ export const accountCopy = {
   "accountChanged": "Your account changed. Try again to load the latest details.",
   "failed": "Could not complete your account. Please try again.",
   "followFailed": "Could not update your follow. Please try again.",
-  "following": "Following · Unfollow",
-  "follow": "Follow",
   "otherWays": "Other ways to sign in"
 } as const;
 
@@ -47,7 +44,6 @@ export const signInCopy = {
   resendIn: "Didn’t get it? Resend in {time}",
   resend: "Resend code",
   codeSent: "We sent a code to {phone}. Enter it to sign in.",
-  signedIn: "You are signed in.",
   invalidPhone: "Enter a valid mobile number.",
   invalidCode: "Enter the six-digit code.",
   incorrectCode: "That code is incorrect. Try again.",
@@ -66,7 +62,6 @@ export const signInCopy = {
     upcoming: "{count} upcoming",
     account: "Account",
     signOut: "Sign out",
-    label: "Account",
   },
   reviewPrompt: "Sign in to keep this review in your account.",
   reviewSignedIn: "This review will appear in your account.",

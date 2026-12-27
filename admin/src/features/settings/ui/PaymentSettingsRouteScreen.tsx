@@ -1,6 +1,7 @@
 import {CatchWorkspaceHeader} from "@catch/web-ui";
 import {useMutation} from "@tanstack/react-query";
 import {useEffect, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {exportMoneyLedger} from "../api/paymentSettingsRepository";
 import {useCommercialTermsController} from "../controllers/useCommercialTermsController";
 import {useFoundingPlacesController} from "../controllers/useFoundingPlacesController";
@@ -82,7 +83,7 @@ export function PaymentSettingsRouteScreen({
       URL.revokeObjectURL(url);
       onNotice(`${result.fileName} downloaded: ${result.rowCount} rows for Zoho Books.`);
     } catch (error) {
-      onError(error instanceof Error ? error.message : "The export could not be made.");
+      onError(errorText(error, "The export was not made. Try again."));
     }
   };
   return edit === "terms" ? renderTermsEditor(terms, back) :

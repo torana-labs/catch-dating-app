@@ -1,7 +1,7 @@
 import type {CSSProperties, ReactNode} from "react";
 import {CatchRoot} from "../components/CatchRoot";
 import {CatchStack} from "../components/CatchStack";
-import {CatchLegacyText} from "../components/CatchLegacyText";
+import {CatchText} from "../components/CatchText";
 import type {Ground} from "../components/palette";
 import {PageFrame} from "./referenceScreens";
 
@@ -39,9 +39,9 @@ export function StoryTile({
 }) {
   return (
     <div data-catch-theme={ground === "ink" ? "dark" : "light"} style={{...groundStyle(ground), minHeight}}>
-      {kicker ? <CatchLegacyText as="span" color="inherit" variant="supportingStrong">{kicker}</CatchLegacyText> : null}
-      <CatchLegacyText as="h3" color="inherit" variant="displayXs">{title}</CatchLegacyText>
-      {body ? <CatchLegacyText as="p" color="inherit" variant="bodyM">{body}</CatchLegacyText> : null}
+      {kicker ? <CatchText variant="label-action">{kicker}</CatchText> : null}
+      <CatchText as="h3" variant="display-sm">{title}</CatchText>
+      {body ? <CatchText as="p" variant="body-small">{body}</CatchText> : null}
     </div>
   );
 }

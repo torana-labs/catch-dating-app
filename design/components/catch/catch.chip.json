@@ -110,7 +110,7 @@
         }
       ]
     },
-    "notes": "Without a recipe the system Chip (kind filter, choice, input, link or tag; dot, colourWhenSelected, count, leadingIcon), ground-aware like the system's. The recipe prop keeps Flutter's tag, selectable, choice and removable constructors for the callers that use them, and an activity recipe the apps no longer have."
+    "notes": "Without a recipe the system Chip (kind filter, choice, input, link or tag; dot, colourWhenSelected, count, leadingIcon), ground-aware like the system's. The recipe prop keeps Flutter's tag, selectable, choice and removable constructors for the callers that use them."
   },
   "design": {
     "figma": {
@@ -136,14 +136,7 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string",
-        "notes": "Required by every constructor; on the web an optional override for the activity recipe."
-      },
-      {
-        "name": "data",
-        "type": "object",
-        "required": false,
-        "tsType": "CatchChipData",
-        "notes": "Web only: the activity recipe's label, icon and accent, deep and soft colors."
+        "notes": "Required by every constructor."
       },
       {
         "name": "selected",
@@ -168,13 +161,6 @@
         "dartType": "ValueChanged<bool>?",
         "tsType": "(value: boolean) => void",
         "notes": "Required only by CatchChip.selectable; state remains parent-owned."
-      },
-      {
-        "name": "onTap",
-        "type": "callback",
-        "required": false,
-        "tsType": "() => void",
-        "notes": "Web only: the activity recipe's optional press."
       },
       {
         "name": "onRemove",
@@ -212,18 +198,6 @@
         "required": false,
         "dartType": "Color?",
         "tsType": "string"
-      },
-      {
-        "name": "emphasis",
-        "type": "enum",
-        "required": false,
-        "default": "soft",
-        "tsType": "\"soft\" | \"solid\"",
-        "values": [
-          "soft",
-          "solid"
-        ],
-        "notes": "Web only: the activity recipe's soft or solid fill."
       },
       {
         "name": "semanticsLabel",

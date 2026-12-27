@@ -55,9 +55,9 @@ describe("CatchPlanCard", () => {
     expect(screen.getByRole("link", {name: "Tue 6:30 AM Women’s Evening Run Her Pace · Bandra Women-led Free"})).toBeTruthy();
   });
 
-  it("draws no badge when there is none, or only spaces", () => {
+  it("draws only the time as a badge-sized label when there is no badge, or only spaces", () => {
     render(<CatchPlanCard badge="  " detail="Her Pace · Bandra" href="/events/her-pace/" label="Tue 6:30 AM" posterLabel="Run club" price="Free"
       title="Women’s Evening Run" />);
-    expect(screen.getByRole("link", {name: "Tue 6:30 AM Women’s Evening Run Her Pace · Bandra Free"}).querySelector("[data-variant='label-badge']")).toBeNull();
+    expect(screen.getByRole("link", {name: "Tue 6:30 AM Women’s Evening Run Her Pace · Bandra Free"}).querySelectorAll("[data-variant='label-badge']")).toHaveLength(1);
   });
 });

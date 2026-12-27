@@ -4,13 +4,13 @@ import {
   CatchField,
   CatchForm,
   CatchFormStepList,
+  type CatchFormStepListStatus,
   CatchIndexRow,
-  CatchLoadingIndicator,
   CatchSection,
+  CatchSkeleton,
   CatchStack,
   CatchStepper,
   CatchText,
-  type CatchFormStepListStatus,
 } from "@catch/web-ui";
 import {interpolateContent as fill} from "@content/interpolate";
 import {useEffect, useId} from "react";
@@ -215,7 +215,7 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
         </CatchForm>
       ) : phase === "loading" || phase === "unavailable" ? (
         <CatchStack gap={12}>
-          {pending || !c.status.message ? <CatchLoadingIndicator label={copy.loading} /> : null}
+          {pending || !c.status.message ? <CatchSkeleton count={3} label={copy.loading} shape="rows" /> : null}
           {c.status.message ? (
             <CatchButton fullWidth label={text.retry} onPressed={pending ? null : () => void c.load()} />
           ) : null}

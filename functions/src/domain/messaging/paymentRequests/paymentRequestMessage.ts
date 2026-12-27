@@ -250,4 +250,15 @@ export const paymentRequestMessage: MessageTypeDefinition = {
         phoneE164: optedOut ? null : phone},
     };
   },
+  async billedTo({db, context}) {
+    const subject = parsePaymentRequestSubject(context.subjectId);
+    if (!subject) return null;
+    const offer = (await db.collection("organizerEventOffers")
+      .doc(subject.offerId).get()).data();
+    const organizerId: unknown = offer?.organizerId;
+    const eventId: unknown = offer?.eventId;
+    return typeof organizerId === "string" && organizerId ?
+      {organizerId, eventId: typeof eventId === "string" && eventId ?
+        eventId : null} : null;
+  },
 };

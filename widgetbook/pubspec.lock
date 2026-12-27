@@ -256,6 +256,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  catch_goldens:
+    dependency: transitive
+    description:
+      path: "../packages/catch_goldens"
+      relative: true
+    source: path
+    version: "0.1.0"
   catch_host_app:
     dependency: "direct main"
     description:

@@ -41,7 +41,7 @@ describe("CatchIndexRow parity", () => {
     expect(row).toContain("final lineGap = system ? gapH3 : gapH2;");
     expect(row).toMatch(/else\s*Text\(\s*subtitleText,\s*maxLines: largeText \? null : 2,/);
     expect(row).toContain("CatchTextStyles.supporting(context, color: t.ink2)");
-    expect(ts).toContain('color="ink2" maxLines={2} variant="supporting"');
+    expect(ts).toContain('tone="secondary" maxLines={2} variant="body-small"');
     expect(css).toContain("gap: var(--catch-space-micro2);");
     // The footer spans the row under the end; the layout places it.
     expect(row).toContain("footer: foot,");

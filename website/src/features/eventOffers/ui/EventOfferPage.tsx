@@ -5,10 +5,10 @@ import {
   CatchField,
   CatchForm,
   CatchIcon,
-  CatchLoadingIndicator,
   CatchPageBody,
   CatchPaneLayout,
   CatchRoot,
+  CatchSkeleton,
   CatchStack,
   CatchSurface,
   CatchText,
@@ -119,7 +119,7 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
     return (
       <>
         <OfferHead title={grant?.eventName ?? text.invitationTitle} />
-        <CatchLoadingIndicator label={text.loading} />
+        <CatchSkeleton count={3} label={text.loading} shape="rows" />
       </>
     );
   }

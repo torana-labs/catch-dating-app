@@ -2,8 +2,8 @@
 
 import {useState} from "react";
 import {CatchDateTile, type CatchDateTileProps} from "./CatchDateTile";
-import {CatchLegacyText} from "./CatchLegacyText";
 import {CatchText} from "./CatchText";
+import accents from "./accentText.module.css";
 import {formatAccents, type Format} from "./palette";
 import styles from "./CatchPlanCard.module.css";
 
@@ -63,7 +63,7 @@ export function CatchPlanCard({availability, badge, date, detail, format, href, 
           <img alt="" className={styles.media} decoding="async" loading="lazy" onError={() => setFailedUrl(photo)} src={photo} />
         ) : (
           <span aria-hidden="true" className={`${styles.media} ${styles.poster}`} data-ground={ground}>
-            <CatchLegacyText as="span" maxLines={2} variant="displayXs">{posterLabel}</CatchLegacyText>
+            <CatchText maxLines={2} tone="primary" variant="display-sm">{posterLabel}</CatchText>
           </span>
         )}
         <span className={styles.row}>
@@ -87,16 +87,16 @@ export function CatchPlanCard({availability, badge, date, detail, format, href, 
         <img alt="" className={styles.media} decoding="async" loading="lazy" onError={() => setFailedUrl(photo)} src={photo} />
       ) : (
         <span aria-hidden="true" className={`${styles.media} ${styles.poster}`} data-ground={ground}>
-          <CatchLegacyText as="span" maxLines={2} variant="displayXs">{posterLabel}</CatchLegacyText>
+          <CatchText maxLines={2} tone="primary" variant="display-sm">{posterLabel}</CatchText>
         </span>
       )}
       <span className={styles.body}>
-        <CatchLegacyText as="span" color={format ? formatAccents[format] : "ink2"} variant="statusLabel">{label}</CatchLegacyText>{" "}
-        <CatchLegacyText as="span" maxLines={2} variant="titleS">{title}</CatchLegacyText>{" "}
-        <CatchLegacyText as="span" color="ink2" maxLines={2} variant="bodyS">{detail}</CatchLegacyText>{tag ?? " "}
+        <CatchText className={format ? accents.accent : undefined} data-accent={format ? formatAccents[format] : undefined} tone="secondary" variant="label-badge">{label}</CatchText>{" "}
+        <CatchText maxLines={2} tone="primary" variant="label-action">{title}</CatchText>{" "}
+        <CatchText tone="secondary" maxLines={2} variant="body-meta">{detail}</CatchText>{tag ?? " "}
         <span className={styles.foot}>
-          <CatchLegacyText as="span" variant="supportingStrong">{price}</CatchLegacyText>
-          {availability ? <>{" "}<CatchLegacyText as="span" color="ink2" variant="supportingStrong">{availability}</CatchLegacyText></> : null}
+          <CatchText tone="primary" variant="label-action">{price}</CatchText>
+          {availability ? <>{" "}<CatchText tone="secondary" variant="label-action">{availability}</CatchText></> : null}
         </span>
       </span>
     </a>

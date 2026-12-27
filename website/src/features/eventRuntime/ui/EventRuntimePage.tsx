@@ -6,20 +6,20 @@ import {
   CatchField,
   CatchFloorPlan,
   CatchForm,
+  type CatchFormat,
   CatchIndexRow,
-  CatchLoadingIndicator,
+  type CatchMarkerProps,
   CatchMeter,
   CatchPageBody,
   CatchPaneLayout,
   CatchRoot,
   CatchRouteTrace,
   CatchSection,
+  CatchSkeleton,
   CatchStack,
   CatchSurface,
   CatchText,
   CatchTopBar,
-  type CatchFormat,
-  type CatchMarkerProps,
 } from "@catch/web-ui";
 import {publicSiteCopy} from "@content/site";
 import {useEffect, useState, type ReactNode} from "react";
@@ -133,7 +133,7 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
   const pending = controller.pending;
   switch (controller.stage) {
     case "loading":
-      return <CatchLoadingIndicator label={copy.brand} />;
+      return <CatchSkeleton count={4} label={copy.brand} shape="rows" />;
     case "unavailable":
       return (
         <>

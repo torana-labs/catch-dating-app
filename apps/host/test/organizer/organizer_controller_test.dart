@@ -9,14 +9,19 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/organizer/organizer_fixtures.dart';
 
 void main() {
-  ProviderContainer container({required List<String> billReads}) {
+  ProviderContainer container({
+    required List<String> billReads,
+    bool hasMessageCharges = false,
+  }) {
     final container = ProviderContainer(
       overrides: [
         authenticatedSessionProvider.overrideWithValue(const AsyncLoading()),
         watchUserProfileProvider.overrideWith((ref) => Stream.value(null)),
         hostOrganizerBillsProvider.overrideWith((ref, organizerId) {
           billReads.add(organizerId);
-          return Stream.value([organizerBill()]);
+          return Stream.value([
+            organizerBill(hasMessageCharges: hasMessageCharges),
+          ]);
         }),
       ],
     );
@@ -44,6 +49,19 @@ void main() {
     expect(state.stats, isEmpty);
     expect(state.pageLink, isNull);
     expect(reads, ['lantern-lane']);
+  });
+
+  test('a bill with message charges shows no amount in the app', () async {
+    final ref = container(billReads: [], hasMessageCharges: true);
+    final request = OrganizerTabRequest(
+      organizer: lanternLane(),
+      uid: organizerOwnerUid,
+    );
+    final sub = ref.listen(organizerTabControllerProvider(request), (_, _) {});
+    addTearDown(sub.close);
+    await ref.read(hostOrganizerBillsProvider(request.organizer.id).future);
+
+    expect(ref.read(organizerTabControllerProvider(request)).billMinor, isNull);
   });
 
   test('a host who is not the owner never reads the bills', () {

@@ -84,7 +84,7 @@ function Row({title, subtitle, value, action}: {title: string; subtitle?: string
     <CatchIndexRow
       subtitle={subtitle}
       title={title}
-      titleVariant="titleS"
+      titleVariant="label-action"
       trailing={value || action ? (
         <CatchStack align="center" direction="row" gap={12}>
           {value}
@@ -97,6 +97,17 @@ function Row({title, subtitle, value, action}: {title: string; subtitle?: string
 
 function change(onPressed: (() => void) | null, label = "Change") {
   return <CatchButton label={label} onPressed={onPressed} size="sm" variant="secondary" />;
+}
+
+/** Stands where settings would be until they load: what is missing, and a way to ask again. */
+function NotLoaded({what, read}: {what: string; read: Pick<CommercialTermsController, "loadState" | "loadError"> & {canManage?: boolean; refresh?: () => void}}) {
+  if (read.loadState !== "error") return <CatchText as="p" tone="secondary" variant="body-small">{`Loading ${what}`}</CatchText>;
+  return (
+    <Row
+      action={read.refresh && read.canManage !== false ? change(read.refresh, "Try again") : undefined}
+      title={read.loadError ?? "This could not be loaded."}
+    />
+  );
 }
 
 function percentOf(basisPoints: number): string {
@@ -156,18 +167,21 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
   const settings = money.state?.settings ?? null;
   const credit = settings?.nominatorCredit ?? null;
   const canEditTerms = terms.canManage && terms.loadState === "ready";
+  const termsMissing = !listing && terms.loadState !== "ready";
   return (
     <CatchStack gap={28}>
       <CatchSection
         container="tile"
         note={platform ? `Revision ${platform.revision}, saved ${dateTime.format(platform.updatedAtMillis)} · every change is kept` :
-          terms.loadState === "error" ? terms.loadError ?? "Terms could not load" : "Not saved yet"}
+          termsMissing ? undefined : "Not saved yet"}
         title="Platform terms"
       >
-        <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Commission on tickets" value={<Value>{value("rate")}</Value>} />
-        <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Cap per organizer" value={<Value>{platform ? `${value("cap")} a cycle` : "Not set"}</Value>} />
-        <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Free trial" value={<Value>{value("trialDays")}</Value>} />
-        <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Tools only, no ticketing" value={<Value>{platform ? `${value("toolsOnlyFee")} a cycle` : "Not set"}</Value>} />
+        {termsMissing ? <NotLoaded read={terms} what="the terms" /> : <>
+          <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Commission on tickets" value={<Value>{value("rate")}</Value>} />
+          <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Cap per organizer" value={<Value>{platform ? `${value("cap")} a cycle` : "Not set"}</Value>} />
+          <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Free trial" value={<Value>{value("trialDays")}</Value>} />
+          <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Tools only, no ticketing" value={<Value>{platform ? `${value("toolsOnlyFee")} a cycle` : "Not set"}</Value>} />
+        </>}
       </CatchSection>
       {listing ? <TermsHistory listing={listing} /> : null}
       {foundingPlaces}
@@ -195,10 +209,13 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
               value={<Value tone={mode === "Live" ? "success" : mode === "Off" ? "secondary" : "warning"}>{mode}</Value>}
             />
           );
-        }) : <CatchText as="p" tone={routing.loadState === "error" ? "danger" : "secondary"} variant="body-meta">
-          {routing.loadState === "error" ? routing.loadError ?? "Payment routing could not load." : "Loading who collects"}
-        </CatchText>}
+        }) : <NotLoaded read={routing} what="who collects" />}
       </CatchSection>
+      {settings ? null : (
+        <CatchSection container="tile" title="Partner credit, tax and invoices">
+          <NotLoaded read={money} what="payment settings" />
+        </CatchSection>
+      )}
       {credit ? (
         <CatchSection container="tile" note="decided 1 Nov" title="Partner credit">
           <Row action={change(() => onEdit("credit"))} title="Credit" subtitle={`${percentOf(credit.rateBasisPoints)} of what the organizer pays ${brand.name}`} />
@@ -254,6 +271,10 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
             );
           })}
           <OrganizerSearch onOpen={(organizerId) => onEdit("organizer-terms", organizerId)} terms={terms} />
+        </CatchSection>
+      ) : termsMissing ? (
+        <CatchSection title="Organizers on their own terms">
+          <NotLoaded read={terms} what="organizers" />
         </CatchSection>
       ) : null}
       <CatchSection title="Granted by hand">
@@ -386,9 +407,7 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
                 <CatchButton label="Enter terms by hand" onPressed={controller.startEdit} size="sm" variant="secondary" />
               </CatchStack>
             </CatchStack>
-          ) : <CatchText as="p" tone={controller.loadState === "error" ? "danger" : "secondary"} variant="body-small">
-            {controller.loadState === "error" ? controller.loadError ?? "Terms could not load." : "Loading terms"}
-          </CatchText>}
+          ) : <NotLoaded read={controller} what="terms" />}
       </>
     );
   }
@@ -480,9 +499,7 @@ function RoutingEditor({controller, onDone}: {controller: PaymentRoutingControll
   const market = controller.scope === null ? "every market" : scopeLabel(controller.scope);
   const header = <CatchWorkspaceHeader back={{label: "Back to Payments", onPressed: () => { controller.cancelEdit(); onDone(); }}} kicker={`Settings · Payments · ${controller.scope === null ? "Every market" : market}`} title="Who collects what" />;
   if (!editor) {
-    return <>{header}<CatchText as="p" tone={controller.loadState === "error" ? "danger" : "secondary"} variant="body-small">
-      {controller.loadState === "error" ? controller.loadError ?? "Payment routing could not load." : "Loading who collects"}
-    </CatchText></>;
+    return <>{header}<NotLoaded read={controller} what="who collects" /></>;
   }
   if (editor.preview) {
     const changed = editor.preview.filter((row) => row.changed);
@@ -571,7 +588,12 @@ function RoutingEditor({controller, onDone}: {controller: PaymentRoutingControll
 
 /** The nominator credit rule and the bill due day. */
 export function renderCreditEditor(controller: PaymentSettingsController, onDone: () => void) {
-  return controller.state ? <CreditEditor controller={controller} key={controller.state.revision} onDone={onDone} settings={controller.state.settings} /> : null;
+  return controller.state ? <CreditEditor controller={controller} key={controller.state.revision} onDone={onDone} settings={controller.state.settings} /> : (
+    <>
+      <CatchWorkspaceHeader back={{label: "Back to Payments", onPressed: onDone}} kicker="Settings · Payments" title="Partner credit and bills" />
+      <NotLoaded read={controller} what="payment settings" />
+    </>
+  );
 }
 
 const roleOptions: MoneySettings["nominatorCredit"]["earningRoles"] = ["partner", "guest", "organizer"];

@@ -40,13 +40,11 @@
         "box",
         "text",
         "text-block",
-        "circle",
-        "custom",
         "derived-content",
         "dark"
       ]
     },
-    "notes": "Each named constructor is shape=\"...\" on the one component, with circle and custom shapes the apps no longer have, and CatchSkeleton.content is shape=\"content\". Skeletonizer's derived paint is approximated in CSS: inside content, text and media keep their boxes and take the shimmer while the subtree is inert and hidden from assistive technology."
+    "notes": "Each named constructor is shape=\"...\" on the one component, and CatchSkeleton.content is shape=\"content\". Skeletonizer's derived paint is approximated in CSS: inside content, text and media keep their boxes and take the shimmer while the subtree is inert and hidden from assistive technology."
   },
   "design": {
     "figma": {
@@ -72,16 +70,13 @@
         "required": false,
         "default": "card",
         "dartType": "CatchSkeleton constructor",
-        "tsType": "\"card\" | \"box\" | \"text\" | \"textBlock\" | \"circle\" | \"custom\"",
+        "tsType": "\"card\" | \"box\" | \"text\" | \"textBlock\"",
         "values": [
           "card",
           "box",
           "text",
-          "textBlock",
-          "circle",
-          "custom"
-        ],
-        "notes": "circle and custom are the web's alone."
+          "textBlock"
+        ]
       },
       {
         "name": "width",

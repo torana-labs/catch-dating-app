@@ -7501,6 +7501,48 @@
       ]
     },
     {
+      "collectionGroup": "organizerMessageCharges",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "organizerId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "chargedAtMillis",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "organizerMessageCharges",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "chargedAtMillis",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "acceptedAtMillis",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "organizerMessageCharges",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "chargedAtMillis",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "amountMicros",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "hostMembershipCharges",
       "queryScope": "COLLECTION",
       "fields": [

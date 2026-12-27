@@ -15,9 +15,6 @@ export type CatchDeviceFrameKind = "phone" | "android" | "tablet";
  */
 export type CatchDeviceFrameWindowKind = "browser";
 
-/** @deprecated Use "phone" for "iphone" and "tablet" for "ipad". */
-type CatchDeviceFrameLegacyKind = "iphone" | "ipad";
-
 /** Which way a tablet is held. Phones are always portrait. */
 export type CatchDeviceFrameOrientation = "landscape" | "portrait";
 
@@ -35,7 +32,7 @@ export interface CatchDeviceFrameProps {
   bleed?: boolean;
   /** The screen, usually an app capture image; it covers the screen from the top. */
   children: ReactNode;
-  kind: CatchDeviceFrameKind | CatchDeviceFrameWindowKind | CatchDeviceFrameLegacyKind;
+  kind: CatchDeviceFrameKind | CatchDeviceFrameWindowKind;
   /** Tablets only; defaults to landscape. */
   orientation?: CatchDeviceFrameOrientation;
   /** Defaults to none. Reduced motion has no effect: the turn is still. */
@@ -54,8 +51,6 @@ const specs = {
   tablet: {screen: [1194, 834], bezelOfShortSide: 0.032, screenRadiusOfLongSide: 0.015},
 } as const;
 
-const legacyKinds: Record<CatchDeviceFrameLegacyKind, CatchDeviceFrameKind> = {iphone: "phone", ipad: "tablet"};
-
 /** Frame geometry in units of the frame width (W = 1). */
 interface CatchDeviceFrameGeometry {
   /** Frame height. */
@@ -68,10 +63,6 @@ interface CatchDeviceFrameGeometry {
   innerRadius: number;
   /** Punch-hole camera, centred horizontally. */
   camera?: {diameter: number; centreY: number};
-}
-
-function catchDeviceFrameKind(kind: Exclude<CatchDeviceFrameProps["kind"], CatchDeviceFrameWindowKind>): CatchDeviceFrameKind {
-  return kind in legacyKinds ? legacyKinds[kind as CatchDeviceFrameLegacyKind] : (kind as CatchDeviceFrameKind);
 }
 
 function catchDeviceFrameGeometry(
@@ -166,16 +157,15 @@ export function CatchDeviceFrame({address, bleed = false, children, kind, orient
       </div>
     );
   }
-  const canonical = catchDeviceFrameKind(kind);
-  const held = canonical === "tablet" ? (orientation ?? "landscape") : "portrait";
+  const held = kind === "tablet" ? (orientation ?? "landscape") : "portrait";
   return (
     <div
       className={styles.frame}
       data-bleed={bleed ? "" : undefined}
-      data-kind={canonical}
+      data-kind={kind}
       data-orientation={held}
       data-tilt={tilt}
-      style={frameVariables(catchDeviceFrameGeometry(canonical, held))}
+      style={frameVariables(catchDeviceFrameGeometry(kind, held))}
     >
       <div className={styles.screen}>{children}</div>
     </div>

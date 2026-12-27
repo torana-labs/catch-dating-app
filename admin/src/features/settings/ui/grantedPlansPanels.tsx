@@ -79,7 +79,7 @@ function Select<T extends string>({title, value, options, onChanged}: {
 }
 
 function Fact({title, value}: {title: string; value: string}) {
-  return <CatchIndexRow subtitle={value} title={title} titleVariant="titleS" />;
+  return <CatchIndexRow subtitle={value} title={title} titleVariant="label-action" />;
 }
 
 function Warning({children}: {children: string}) {
@@ -144,7 +144,7 @@ function PlansEditor({controller, onDone}: {controller: OrganizerEntitlementCont
                 key={grant.grantId}
                 subtitle={`${grantStatus(grant)} · ${count.format(grant.quantityRemaining)} of ${count.format(grant.quantityTotal)} left · ${grantWindow(grant)}`}
                 title={grant.skuLabel}
-                titleVariant="titleS"
+                titleVariant="label-action"
                 trailing={grant.revoked ? undefined : (
                   <CatchButton label="Revoke" onPressed={() => controller.setRevokeTargetGrantId(grant.grantId)} size="sm" variant="secondary" />
                 )}

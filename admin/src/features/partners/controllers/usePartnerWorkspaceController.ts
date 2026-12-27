@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {readPartnerWorkspace, writePartner} from "../api/partnerRepository";
 
@@ -65,7 +66,7 @@ export function usePartnerWorkspaceController({actorUid, isCurrentSession}: {act
         "functions/failed-precondition", "functions/aborted", "functions/already-exists"].includes(code);
       if (definitive) unresolved.current = null;
       setNeedsRetry(!definitive);
-      setError(e instanceof Error ? e.message : "Unable to save. Your edits are still here.");
+      setError(errorText(e, "Your change was not confirmed. Your edits are still here. Try again."));
       return false;
     } finally {if (start === epoch.current) mutation.reset(); endOperation(token);}
   };

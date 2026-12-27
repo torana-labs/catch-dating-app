@@ -17,7 +17,6 @@ export const continuationCopy = {
   businessPhone: "Business phone",
   proofLinks: "Public proof links",
   ownershipContext: "Ownership context for review",
-  footer: "Claim review and real event publication remain separate.",
   invalidLink: "This private setup link is invalid.",
   signInPrompt: "Sign in with the account that completed the sample.",
   accessChanged: "This setup has expired or current access changed. Use the original account or ask the inviter to review access.",

@@ -1,10 +1,6 @@
-import {brand} from "./brand.ts";
 
 export const eventRehearsalCopy = {
-  brand: brand.name,
-  brandWord: "catch",
   practiceBanner: "Practice mode · This phone controls a synthetic guest only",
-  nowKicker: "Now",
   actorBadge: (name: string, status: string) => `${name} · ${status}`,
   headMeta: (location: string, clock: string) => `${location} · Virtual time ${clock}`,
   loading: "Opening the practice room…",

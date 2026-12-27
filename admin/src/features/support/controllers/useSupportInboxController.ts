@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useRef, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import {useAdminPendingOperationGuard} from
   "../../../shared/pendingOperation";
@@ -30,12 +31,15 @@ export interface SupportInboxController {
   selectedId: string | null;
   detail: SupportDetail | null;
   savedReplies: SavedReply[];
+  savedRepliesFailed: boolean;
   loadState: "loading" | "error" | "ready";
   detailState: "idle" | "loading" | "error" | "ready";
   isSaving: boolean;
   setView: (view: SupportView) => void;
   setAudience: (audience: SupportAudience | null) => void;
   select: (conversationId: string | null) => void;
+  retryDetail: () => void;
+  retrySavedReplies: () => void;
   /** Records a reply sent another way (email, or WhatsApp while sending is off). */
   reply: (text: string, savedReplyId?: string | null) => Promise<boolean>;
   /** Sends a WhatsApp reply from Catch's number; a retry never sends twice. */
@@ -109,8 +113,7 @@ export function useSupportInboxController({
       onNotice(notice);
       return true;
     } catch (error) {
-      onError(error instanceof Error && error.message ? error.message :
-        failure);
+      onError(errorText(error, failure));
       return false;
     } finally {
       endOperation(operation);
@@ -129,7 +132,7 @@ export function useSupportInboxController({
     return run(() => messageMutation.mutateAsync({
       conversationId: current.conversationId, channel: current.channel,
       contactAddress: null, displayName: null, direction, text: trimmed,
-      savedReplyId}), notice, "Unable to save the message.");
+      savedReplyId}), notice, "The message was not saved. Try again.");
   }, [current, messageMutation, onError, run]);
 
   const send = useCallback((text: string, savedReplyId: string | null) => {
@@ -155,7 +158,7 @@ export function useSupportInboxController({
         if (isSettledRefusal(error)) pendingSend.current = null;
         throw error;
       }
-    }, "Reply sent.", "Unable to send the reply.");
+    }, "Reply sent.", "The reply was not confirmed as sent. Try again with the same words; it can't be sent twice.");
   }, [current, onError, run, sendMutation]);
 
   const update = useCallback((patch: {ownerUid?: string | null;
@@ -167,7 +170,7 @@ export function useSupportInboxController({
         current.ownerUid,
       status: patch.status ?? current.status,
       links: patch.links ?? current.links,
-    }), notice, "Unable to update the conversation.");
+    }), notice, "The conversation was not updated. Try again.");
   }, [current, run, updateMutation]);
 
   return {
@@ -178,10 +181,10 @@ export function useSupportInboxController({
     selectedId,
     detail: detail.data ?? null,
     savedReplies: (replies.data ?? []).filter((reply) => reply.active),
-    loadState: list.isPending ? "loading" : list.isError ? "error" :
-      "ready",
+    savedRepliesFailed: replies.isError && !replies.data,
+    loadState: list.isPending ? "loading" : list.data ? "ready" : "error",
     detailState: selectedId === null ? "idle" : detail.isPending ?
-      "loading" : detail.isError ? "error" : "ready",
+      "loading" : detail.data ? "ready" : "error",
     isSaving: messageMutation.isPending || updateMutation.isPending ||
       replyMutation.isPending || sendMutation.isPending,
     setView: useCallback((next: SupportView) => {
@@ -190,6 +193,8 @@ export function useSupportInboxController({
     }, []),
     setAudience,
     select: setChosenId,
+    retryDetail: () => void detail.refetch(),
+    retrySavedReplies: () => void replies.refetch(),
     reply: useCallback((text: string, savedReplyId: string | null = null) =>
       record("outbound", text, savedReplyId, "Reply recorded."), [record]),
     sendReply: useCallback((text: string, savedReplyId: string | null =
@@ -210,7 +215,7 @@ export function useSupportInboxController({
         channel: "email", contactAddress: address,
         displayName: input.displayName?.trim() || null,
         direction: "inbound", text: input.text.trim(), savedReplyId: null}),
-      "Email logged.", "Unable to log the email.");
+      "Email logged.", "The email was not logged. Try again.");
     }, [messageMutation, onError, run]),
     assign: useCallback((ownerUid: string | null) => update({ownerUid},
       ownerUid ? "Conversation assigned." : "Owner cleared."), [update]),
@@ -222,7 +227,7 @@ export function useSupportInboxController({
     saveReply: useCallback((input: SavedReplyInput) => run(
       () => replyMutation.mutateAsync({...input, title: input.title.trim(),
         body: input.body.trim()}),
-      "Saved reply kept.", "Unable to save the reply."), [replyMutation, run]),
+      "Saved reply kept.", "The saved reply was not kept. Try again."), [replyMutation, run]),
   };
 }
 

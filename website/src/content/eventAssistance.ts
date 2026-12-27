@@ -1,15 +1,14 @@
-import {brand} from "./brand.ts";
 
 export const eventAssistanceCopy = {
-  brand: `${brand.name} home`, brandWord: "catch", kicker: "Your event",
+  kicker: "Your event",
   eventKicker: "Your event · {event}",
   loadingTitle: "Getting your update", loading: "Checking the latest instructions…",
   unavailableTitle: "This update is unavailable",
   unavailableBody: "Open the latest link in your event message. It may have expired or no longer apply to you.",
   networkTitle: "We couldn’t load your update",
   networkBody: "Check your connection and try again.",
-  refresh: "Refresh update", refreshing: "Checking…", replyHeading: "Let us know",
-  sending: "Saving reply…", saved: "Response recorded", current: "Latest instructions",
+  refresh: "Refresh update", replyHeading: "Let us know",
+  saved: "Response recorded", current: "Latest instructions",
   refreshRecorded: "Refresh to check for newer instructions.",
   stale: "These instructions need a refresh before you reply.",
   uncertain: "We couldn’t confirm your reply. Refresh to check, or try the same response again.",

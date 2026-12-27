@@ -1,5 +1,6 @@
 import {useMutation} from "@tanstack/react-query";
 import {useCallback} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {describeAiFallbackTest, runAiFallbackTestCall} from "../api/aiFallbackTestRepository";
 
@@ -19,7 +20,7 @@ export function useAiFallbackTestController({onError, onNotice}: {
       if (result.ok) onNotice(describeAiFallbackTest(result));
       else onError(describeAiFallbackTest(result));
     } catch (error) {
-      onError(error instanceof Error ? error.message : String(error));
+      onError(errorText(error, "The test did not finish. Try again."));
     } finally {
       endOperation(operation);
     }

@@ -37,7 +37,7 @@ async function openSignedIn(organizers: ConnectedOrganizer[], search = "", clien
   api.list.mockResolvedValue({scopes: grantable, organizers});
   render(<QueryClientProvider client={client}><ConnectedAgentsPage /></QueryClientProvider>);
   act(() => signIn({uid: "member"} as User));
-  await waitFor(() => expect(screen.queryByText(copy.loading)).toBeNull());
+  await waitFor(() => expect(screen.queryByRole("progressbar", {name: copy.loading})).toBeNull());
 }
 const askToDisconnect = (name: string) => {
   fireEvent.click(screen.getByRole("button", {name: `Disconnect ${name}`}));

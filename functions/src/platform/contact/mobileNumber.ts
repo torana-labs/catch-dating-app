@@ -18,3 +18,13 @@ export function validMobileNumber(value: unknown): string | null {
   const parsed = parsePhoneNumberFromString(typed);
   return parsed?.isValid() ? parsed.number : null;
 }
+
+/**
+ * The country a WhatsApp number belongs to, or null when it can't be told.
+ * @param {string} digits The number as WhatsApp gives it, without the plus.
+ * @return {string | null} The ISO 3166 country code, or null.
+ */
+export function countryOfWhatsappNumber(digits: string): string | null {
+  if (!/^[1-9][0-9]{6,14}$/u.test(digits)) return null;
+  return parsePhoneNumberFromString("+" + digits)?.country ?? null;
+}

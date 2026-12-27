@@ -168,7 +168,7 @@ describe("useInboxController", () => {
     const input = {listingWorkItemId: "wi-1", contentHash: "a".repeat(64), name: "Moonmoth", publicSlug: "moonmoth",
       marketId: "in-mh-mumbai", organizerType: "community", checklist: {}, note: "Checked the Luma calendar."} as never;
     await act(async () => { expect(await result.current.approveListing(input, "req-1")).toBe(false); });
-    expect(onError).toHaveBeenLastCalledWith("network");
+    expect(onError).toHaveBeenLastCalledWith("That was not confirmed. Check the item, then try again.");
     expect(result.current.listingReview).not.toBeNull();
     await act(async () => { expect(await result.current.approveListing(input, "req-1")).toBe(true); });
     const [first, second] = repository.approveListing.mock.calls.map((call) => (call[0] as {requestId: string}).requestId);
@@ -258,5 +258,17 @@ describe("useInboxController", () => {
     });
     expect(onError).toHaveBeenLastCalledWith("This item is already done.");
     expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("tells a list and a host search that failed from empty ones", async () => {
+    repository.listInboxItems.mockRejectedValue(new Error("The connection dropped."));
+    repository.searchOrganizers.mockRejectedValue(new Error("The connection dropped."));
+    const {wrapper} = createQueryHarness();
+    const {result} = renderHook(() => useInboxController({onError: vi.fn(), onNotice: vi.fn(),
+      selectedItemId: null, onSelect: vi.fn()}), {wrapper});
+    expect(result.current.listState).toBe("loading");
+    await waitFor(() => expect(result.current.listState).toBe("error"));
+    act(() => result.current.setHostQuery("Quayside"));
+    await waitFor(() => expect(result.current.hostSearchFailed).toBe(true));
   });
 });

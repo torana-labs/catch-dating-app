@@ -3,6 +3,7 @@ import {CatchAdminEntryLayout, CatchButton, CatchField, CatchForm, CatchNotice, 
 import {lazy, Suspense, useEffect, useRef, useState} from "react";
 import {confirmPhoneSignInCode, requestPhoneSignInCode, resetPhoneSignIn,
   signInWithGoogleAdmin, signOutAdmin} from "../shared/api/firebase";
+import {errorText} from "../shared/errors/errorText";
 import {useAdminSession} from "./useAdminSession";
 import {AdminQueryProvider} from "../shared/query/queryClient";
 import {AdminPendingOperationProvider} from "../shared/pendingOperation";
@@ -42,7 +43,7 @@ function PartnerSignIn({error: sessionError}: {error: string | null}) {
     busy.current = true; setPending(true); setError(null);
     try {await action();}
     catch (e) {
-      if (mounted.current) setError(e instanceof Error ? e.message : "Unable to sign in. Try again.");
+      if (mounted.current) setError(errorText(e, "You were not signed in. Try again."));
     } finally {
       busy.current = false;
       if (mounted.current) setPending(false);

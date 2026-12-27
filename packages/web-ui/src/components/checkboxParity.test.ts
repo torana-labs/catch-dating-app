@@ -16,7 +16,7 @@ describe("CatchCheckboxInput twin contract",()=>{
     // role it had, read through CatchTextStyles in Flutter.
     expect(dart).toContain("variant: CatchTextVariant.bodySmall");expect(dart).toContain("tone: CatchTextTone.primary");
     expect(ts).toContain('variant="body-small" tone="primary"');
-    expect(dart).toContain("CatchTextStyles.bodyS(context)");expect(ts).toContain('variant="bodyS"');
+    expect(dart).toContain("CatchTextStyles.bodyS(context)");expect(ts).toContain('variant="body-meta"');
     expect(dart).not.toContain("maxLines:");expect(ts).not.toContain("maxLines=");
     expect(ts).toContain("aria-describedby=");expect(dart).toContain("checkboxSemanticLabel: semanticLabel");
   });

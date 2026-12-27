@@ -3,7 +3,6 @@ import {hydrateRoot} from "react-dom/client";
 import {renderToString} from "react-dom/server";
 import {afterEach, describe, expect, it} from "vitest";
 import {CatchIcon} from "../components/CatchIcon";
-import {CatchLegacyIcon} from "../components/CatchLegacyIcon";
 import {loadCatchIconGlyphs} from "./catchIconGlyphLoader";
 
 afterEach(cleanup);
@@ -32,7 +31,7 @@ describe("lazy icon glyphs", () => {
 
   it("draws at once when the glyph map has already loaded", async () => {
     await loadCatchIconGlyphs();
-    const svg = render(<CatchLegacyIcon icon="close" />).container.querySelector("svg")!;
+    const svg = render(<CatchIcon size={18} name="close" />).container.querySelector("svg")!;
     expect(svg.getAttribute("class")).toContain("lucide-x");
   });
 

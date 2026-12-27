@@ -5,7 +5,7 @@ import {StoryPage} from "../stories/websiteV2Story";
 import {CatchSurface} from "./CatchSurface";
 import {CatchCodeInput, type CatchCodeInputProps} from "./CatchCodeInput";
 import {CatchStack} from "./CatchStack";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchCodeInput",
@@ -21,7 +21,7 @@ const noop = () => undefined;
 function Labelled({label, ...props}: Partial<CatchCodeInputProps> & {label: string}) {
   return (
     <CatchStack gap={8}>
-      <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
+      <CatchText tone="secondary" variant="body-meta">{label}</CatchText>
       <CatchCodeInput onChanged={noop} onSubmitted={noop} semanticsLabel={label} {...props} />
     </CatchStack>
   );
@@ -57,7 +57,7 @@ function Verify() {
   return (
     <CatchStack gap={12}>
       <CatchCodeInput onChanged={noop} onSubmitted={setSubmitted} semanticsLabel="Enter the 6-digit code" />
-      <CatchLegacyText as="p" color="ink2" variant="bodyS">{submitted ? `Submitted ${submitted}` : "Not submitted"}</CatchLegacyText>
+      <CatchText as="p" tone="secondary" variant="body-meta">{submitted ? `Submitted ${submitted}` : "Not submitted"}</CatchText>
     </CatchStack>
   );
 }

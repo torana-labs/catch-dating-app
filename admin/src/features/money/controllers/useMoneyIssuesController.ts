@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useMemo, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   actOnIssue,
@@ -99,12 +100,13 @@ export function useMoneyIssuesController({view: routedView, selectedIssueId =
   };
   return {
     view, data: query.data ?? null,
-    loadState: query.isPending ? "loading" : query.isError ? "error" : "ready",
-    loadError: query.error instanceof Error ? query.error.message : null,
+    loadState: query.data ? "ready" : query.isError ? "error" : "loading",
+    loadError: query.error ? errorText(query.error, "Payment problems could not be loaded. Try again.") : null,
     kind, search, rows, selected,
     next: position >= 0 ? rows[position + 1] ?? null : null,
     isActing: action.isPending,
-    actionError: action.error instanceof Error ? action.error.message : null,
+    actionError: action.error ?
+      errorText(action.error, "That was not confirmed. Check the payment before you try again.") : null,
     lastOutcome: action.data?.outcome ?? null,
     setView, setKind, setSearch,
     select: (issueId) => {

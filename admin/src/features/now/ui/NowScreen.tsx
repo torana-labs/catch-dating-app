@@ -1,5 +1,6 @@
 import {
   CatchButton,
+  CatchEmptyState,
   CatchStack,
   CatchIndexRow,
   CatchPaneLayout,
@@ -51,6 +52,7 @@ export function NowScreen({
   onOpenRequest,
   onRefresh,
   requests = [],
+  requestsState = "ready",
 }: {
   canOpen: (destination: NowDestination) => boolean;
   dateLabel: string;
@@ -63,18 +65,23 @@ export function NowScreen({
   onRefresh: () => void;
   /** What the person's own assistants ask them to approve. */
   requests?: readonly NowRequest[];
+  requestsState?: "loading" | "error" | "ready";
 }) {
   const header = (
     <CatchWorkspaceHeader
       actions={<CatchButton label={isLoading ? "Refreshing" : "Refresh"} onPressed={isLoading ? null : onRefresh} size="sm" variant="secondary" />}
-      count={model ? model.waiting + requests.length : undefined}
+      count={model && requestsState === "ready" ? model.waiting + requests.length : undefined}
       note={dateLabel}
       title="Needs you"
     />
   );
-  const asked = requests.length > 0 ? (
+  const asked = requests.length > 0 || requestsState === "error" ? (
     <CatchStack gap={12}>
       <CatchText as="h2" variant="title-row">From your assistants</CatchText>
+      {requestsState === "error" ? (
+        <CatchEmptyState title="Your assistants' requests could not be loaded"
+          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={isLoading ? null : onRefresh} />} />
+      ) : null}
       {requests.map((request) => (
         <CatchIndexRow
           key={request.id}
@@ -91,7 +98,12 @@ export function NowScreen({
       <>
         {header}
         <CatchPaneLayout
-          main={asked && !error ? asked : <CatchText as="p" tone={error ? "danger" : "secondary"} variant="body-small">{error ?? "Loading what needs you"}</CatchText>}
+          main={(
+            <CatchStack gap={28}>
+              <CatchText as="p" tone={error ? "danger" : "secondary"} variant="body-small">{error ?? "Loading what needs you"}</CatchText>
+              {asked}
+            </CatchStack>
+          )}
           pattern="feed"
         />
       </>
@@ -112,7 +124,7 @@ export function NowScreen({
       <CatchStack gap={12}>
         <CatchText as="h2" variant="title-row">Oldest first</CatchText>
         {model.items.length === 0 ? (
-          <CatchText as="p" tone="secondary" variant="body-small">Nothing is waiting on you.</CatchText>
+          <CatchText as="p" tone="secondary" variant="body-small">{asked ? "Nothing else is waiting on you." : "Nothing is waiting on you."}</CatchText>
         ) : model.items.map((item) => (
           <CatchIndexRow
             key={item.id}

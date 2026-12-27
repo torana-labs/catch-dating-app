@@ -184,3 +184,11 @@ it("the Owner edits the template library from the saved copy", async () => {
   await waitFor(() => expect(repository.saveSalesOutreachTemplates.mock.calls[0]?.[0]).toMatchObject({
     expectedRevision: 4, templates: next}));
 });
+
+it("doesn't count 0 messages in hand when the status could not be loaded", async () => {
+  repository.getSalesOutreachStatus.mockRejectedValue(new Error("Offline"));
+  draw(false);
+  expect(await screen.findByText("Outreach status could not be loaded")).toBeTruthy();
+  expect(screen.queryByText("0")).toBeNull();
+  expect(screen.queryByText("No messages in hand")).toBeNull();
+});

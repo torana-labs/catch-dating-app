@@ -20,9 +20,8 @@ import {LINK_URL_LENGTH, issueLink, issuedLink, linkToken, personalLinkId,
  */
 
 /**
- * Whether new drafts get a tracked link. Off until the redirect is live and
- * the privacy notice covering link opens is published; turning it on is a
- * reviewed change to this line.
+ * Whether new drafts get a tracked link. Off until a message the assistant
+ * prepares shows its link before the owner approves it.
  */
 export const TRACKED_LINKS_ENABLED = false;
 /** Draft text, link included, stays within the stored text limit. */

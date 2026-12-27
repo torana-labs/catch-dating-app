@@ -24,6 +24,8 @@ const growthStoryController: GrowthController = {
   range: "12m",
   data: growthSample,
   credits: growthCredits,
+  creditsFailed: false,
+  retryCredits: noop,
   loadState: "ready",
   loadError: null,
   nominatorFilter: "all",

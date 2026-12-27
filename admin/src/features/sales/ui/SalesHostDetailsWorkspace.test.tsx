@@ -69,3 +69,9 @@ it("says when fields can't load, with a retry, and where to add the first", () =
   rerender(<SalesHostDetailsWorkspace model={model({privateFields: []})} host={host()} />);
   expect(screen.getByText("No private fields yet")).toBeTruthy();
 });
+
+it("doesn't count 0 private details when they could not be loaded", () => {
+  render(<SalesHostDetailsWorkspace model={model({privateFields: [], privateFieldsFailed: true})} host={host()} />);
+  expect(screen.getByText("Private details could not be loaded")).toBeTruthy();
+  expect(screen.queryByText("0")).toBeNull();
+});

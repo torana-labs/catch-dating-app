@@ -70,7 +70,6 @@ describe("CatchBadge parity", () => {
       return value!.trim();
     };
     expect(expand(token("--catch-badge-editorial-white", "white"))).toBe(hex("editorialWhite"));
-    expect(expand(token("--catch-badge-editorial-black", "black"))).toBe(hex("editorialBlack"));
   });
 
   it("sizes the action badge and its icons as CatchLayout and CatchIconSize", () => {
@@ -109,7 +108,7 @@ describe("CatchBadge parity", () => {
   });
 });
 
-it("shares the system's tint fills, quiet inks and pigment derivation with Flutter", () => {
+it("shares the system's tint fills and quiet inks with Flutter", () => {
   for (const [tone, fill, ink] of [
     ["success", "tintMint", "deepMint"],
     ["warning", "tintYellow", "deepYellow"],
@@ -130,7 +129,4 @@ it("shares the system's tint fills, quiet inks and pigment derivation with Flutt
   expect(badgeDart).toContain("foreground: error ? t.deepCoral : t.ink2,");
   expect(badgeDart).not.toContain("foreground: t.ink3");
   expect(badgeCss).not.toContain("--catch-badge-ink: var(--catch-theme-ink3)");
-  const weight = dartNumber(generatedDart, "badgePigmentInk");
-  expect(generatedCss).toContain(`--catch-opacity-badge-pigment-ink: ${weight};`);
-  expect(badgeCss).toContain("calc(var(--catch-opacity-badge-pigment-ink) * 100%)");
 });

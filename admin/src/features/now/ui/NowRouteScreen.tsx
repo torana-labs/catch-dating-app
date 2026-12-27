@@ -31,6 +31,7 @@ export function NowRouteScreen({
       onOpenKind={(destination) => onOpen(destination)}
       onOpenRequest={onOpenRequest}
       requests={controller.requests}
+      requestsState={controller.requestsState}
       onRefresh={() => void controller.refresh()}
     />
   );

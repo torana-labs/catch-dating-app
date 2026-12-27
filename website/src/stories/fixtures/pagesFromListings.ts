@@ -1,4 +1,3 @@
-import {eventPageCopy as copy} from "../../content/events";
 import type {EventPageData} from "../../features/events/model/eventPageModel";
 import {atReadTime, type OrganizerPageEvent, type OrganizerPageRecord} from "../../features/organizers/model/organizerPage";
 import {organizerPolicyForListing} from "../../features/organizers/model/organizerPolicy";
@@ -21,7 +20,7 @@ export function eventPageFromListing(listing: HostListing, eventId: string): Eve
   if (catchEvent) {
     // Catch is not a dating product (CAT-247): show a mixer as the read model does.
     const event: CatchItem["event"] = catchEvent.activityKind === "singlesMixer" ? {...catchEvent, activityKind: "openActivity",
-      ...(catchEvent.title === "Singles mixer" ? {title: copy.hostedEvent} : {})} : catchEvent;
+      ...(catchEvent.title === "Singles mixer" ? {title: "Hosted event"} : {})} : catchEvent;
     item = {source: "catch", eventId, path, event, booking: {kind: "catch", path,
       registrationAccess: event.registrationAccess ?? "app", spotsLeft: Math.max(0, event.capacityLimit - event.bookedCount)}};
   } else if (external) {

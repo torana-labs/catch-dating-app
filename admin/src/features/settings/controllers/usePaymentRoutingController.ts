@@ -1,6 +1,7 @@
 import {brand} from "@catch/brand";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import {
@@ -139,8 +140,7 @@ export function usePaymentRoutingController({
       } else if (isDefinitive(code) || (error instanceof Error &&
           error.name === "AdminCallableValidationError")) {
         setEditor({...editor, unconfirmed: null,
-          error: error instanceof Error ? error.message :
-            "Payment routing could not be saved."});
+          error: errorText(error, "Payment routing was not saved. Try again.")});
       } else {
         setEditor({...editor, unconfirmed: payload,
           error: `The save may not have reached ${brand.name}. Retry the same save; ` +
@@ -158,13 +158,12 @@ export function usePaymentRoutingController({
     scope,
     setScope: (next) => { if (!editor) setScopeState(next); },
     policy,
-    loadState: !canManage ? "error" : policyQuery.isPending ? "loading" :
-      policyQuery.isError ? "error" : "ready",
+    loadState: !canManage ? "error" : policy ? "ready" :
+      policyQuery.isError ? "error" : "loading",
     loadError: !canManage ?
       "Payment routing is open to Finance and Admin Owner only." :
-      policyQuery.isError ? (policyQuery.error instanceof Error ?
-        policyQuery.error.message : "Payment routing could not be loaded.") :
-        null,
+      policyQuery.error ? errorText(policyQuery.error,
+        "Payment routing could not be loaded. Try again.") : null,
     editor,
     isSaving: saveMutation.isPending,
     confirmed: editor ? confirmationsSatisfied(editor.confirmations,

@@ -4,6 +4,7 @@ import {
   CatchChoiceTile,
   CatchField,
   CatchStack,
+  CatchIndexRow,
   CatchSheet,
   CatchText,
 } from "@catch/web-ui";
@@ -79,16 +80,25 @@ export function SafetyActionSheetWorkspace({
             values={step.durations}
           />
         ) : null}
-        <CatchField<SafetyReason>
-          itemLabelBuilder={(reason) => reason.label}
-          itemValueBuilder={(reason) => reason.code}
-          onChanged={(reason) => reason && sheet.setReason(reason.code)}
-          recipe="select"
-          title="Rule broken"
-          value={sheet.reasons.find((reason) =>
-            reason.code === draft.reasonCode) ?? null}
-          values={sheet.reasons}
-        />
+        {sheet.reasonsState === "ready" ? (
+          <CatchField<SafetyReason>
+            itemLabelBuilder={(reason) => reason.label}
+            itemValueBuilder={(reason) => reason.code}
+            onChanged={(reason) => reason && sheet.setReason(reason.code)}
+            recipe="select"
+            title="Rule broken"
+            value={sheet.reasons.find((reason) =>
+              reason.code === draft.reasonCode) ?? null}
+            values={sheet.reasons}
+          />
+        ) : sheet.reasonsState === "error" ? (
+          <CatchIndexRow title="The rules could not be loaded"
+            action={{label: "Try again", onPressed: sheet.retryReasons}} />
+        ) : (
+          <CatchText as="p" tone="secondary" variant="body-small">
+            Loading the rules
+          </CatchText>
+        )}
         <CatchField
           helperText="Plain words. Never name who reported them."
           maxLength={1000}

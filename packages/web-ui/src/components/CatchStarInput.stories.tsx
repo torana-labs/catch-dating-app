@@ -5,7 +5,7 @@ import {StoryPage} from "../stories/websiteV2Story";
 import {CatchSurface} from "./CatchSurface";
 import {CatchStack} from "./CatchStack";
 import {CatchStarInput} from "./CatchStarInput";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchStarInput",
@@ -26,9 +26,9 @@ function Choice({disabled = false, initial = 0}: {disabled?: boolean; initial?: 
   const headingId = useId();
   return (
     <CatchStack gap={12}>
-      <CatchLegacyText as="span" id={headingId} variant="sectionTitle">How was it?</CatchLegacyText>
+      <CatchText id={headingId} tone="primary" variant="title-row">How was it?</CatchText>
       <CatchStarInput disabled={disabled} labelledBy={headingId} onChanged={setValue} optionLabel={optionLabel} value={value} />
-      <CatchLegacyText as="p" color="ink2" variant="bodyS">{value === 0 ? "No rating yet" : `Chosen: ${optionLabel(value)}`}</CatchLegacyText>
+      <CatchText as="p" tone="secondary" variant="body-meta">{value === 0 ? "No rating yet" : `Chosen: ${optionLabel(value)}`}</CatchText>
     </CatchStack>
   );
 }
