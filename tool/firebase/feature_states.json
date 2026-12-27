@@ -14,7 +14,8 @@
     "WEBSITE_AUTO_ROLLBACK": "A release safeguard.",
     "grantProgramStaff": "Staff invites replaced it. Kept for older installed Host apps.",
     "markEventAttendance": "The guest list's check-in replaced it. Kept for older installed Host apps.",
-    "markEventAttendeeAttendance": "The guest list's check-in replaced it. Kept for older installed Host apps."
+    "markEventAttendeeAttendance": "The guest list's check-in replaced it. Kept for older installed Host apps.",
+    "syncOrganizerWhatsappTemplates": "Opening Messages setup now reads the templates again itself. Kept for reading them again at once."
   },
   "features": [
     {
