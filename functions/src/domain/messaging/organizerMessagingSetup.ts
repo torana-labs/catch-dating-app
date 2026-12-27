@@ -45,6 +45,7 @@ import {
   whatsappAccessRemoved,
 } from "../../platform/delivery/organizerWhatsappProvider";
 import {whatsappRefusal} from "../organizers/whatsappRefusal";
+import {addStarterMessages} from "./organizerStarterMessages";
 import {assertOutboundContentAllowed} from
   "./communications/outboundContentPolicy";
 import {organizerManagers} from "../../platform/callables/policies";
@@ -163,6 +164,10 @@ export async function completeOrganizerWhatsappConnectionHandler(
     updatedAt: now,
     lastHealthSyncAt: now,
     disconnectedAt: null,
+    // What the same account already has, or had and deleted, still stands.
+    ...(previous?.wabaId === data.wabaId && previous.starterMessages && {
+      starterMessages: previous.starterMessages,
+    }),
   };
   await connectionRef.set(connection);
   if (previous?.secretVersionResource &&
@@ -243,7 +248,8 @@ async function refreshStaleConnection(
 }
 
 /**
- * Reads the account's templates from WhatsApp and stores what changed. The
+ * Reads the account's templates from WhatsApp, adds the starter messages it
+ * lacks, and stores what changed. The
  * connection's revision stays as it is, because sends in progress are bound
  * to it; only losing access moves it.
  * @param {object} params The connection, its access token and the services.
@@ -278,6 +284,15 @@ async function refreshTemplates(params: {
     throw error;
   }
   const now = deps.now();
+  const starters = await addStarterMessages({
+    provider: deps.provider(),
+    accessToken,
+    wabaId: requiredProviderId(connection.wabaId, "WhatsApp account"),
+    current,
+    recorded: connection.starterMessages ?? {},
+    lastTriedMillis: connection.starterMessagesTriedAt?.toMillis() ?? 0,
+    nowMillis: now.toMillis(),
+  });
   const stored = new Map((await templates
     .where("organizerId", "==", connection.organizerId)
     .where("connectionId", "==", connectionId)
@@ -285,7 +300,7 @@ async function refreshTemplates(params: {
     doc.id, doc.data() as OrganizerMessageTemplateDocument,
   ]));
   const batch = db.batch();
-  for (const template of current) {
+  for (const template of [...current, ...starters.added]) {
     const id = organizerMessageTemplateId(
       connectionId, template.providerTemplateId, template.language
     );
@@ -307,6 +322,8 @@ async function refreshTemplates(params: {
   }
   batch.update(connectionRef, {
     templateSyncStatus: "current", updatedAt: now, lastHealthSyncAt: now,
+    starterMessages: starters.record,
+    ...(starters.tried && {starterMessagesTriedAt: now}),
   });
   await batch.commit();
 }
@@ -619,10 +636,12 @@ function templateDocument(params: {
   template: MetaTemplateSnapshot;
   now: FirebaseFirestore.Timestamp;
 }): OrganizerMessageTemplateDocument {
+  const {bodyText, ...template} = params.template;
+  void bodyText;
   return {
     organizerId: params.organizerId,
     connectionId: params.connectionId,
-    ...params.template,
+    ...template,
     providerUpdatedAt: null,
     syncedAt: params.now,
   };

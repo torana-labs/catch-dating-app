@@ -18,7 +18,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 /// Payments and billing in two groups. Guests pay you: one connection card
-/// per provider the organizer's market offers, in catalog order, the refunds
+/// per provider the organizer can connect, best fit first, the refunds
 /// the organizer owes and makes by hand, this month's sales, and the other
 /// ways guests can pay in that country. What you pay Catch: the latest
 /// bill's status, the plan and the bills. Status only: the app shows no Catch prices and no way to pay Catch or
@@ -176,10 +176,26 @@ class OrganizerPaymentsBody extends StatelessWidget {
             ),
             variant: CatchTextVariant.labelKicker,
           ),
-          if (sales != null)
-            figures
-          else if (!state.salesFailed)
-            CatchSkeleton.content(child: figures),
+          if (sales == null && state.salesFailed)
+            CatchNotice.inline(
+              key: const ValueKey<String>('payments-sales-unreadable'),
+              body: l10n.hostSalesFailed,
+              tone: CatchNoticeTone.warning,
+              action: CatchNoticeAction(
+                label: l10n.hostOrganizerRetry,
+                onPressed: () => onAction(OrganizerPaymentsAction.retrySales),
+              ),
+            )
+          else if (sales == null)
+            CatchSkeleton.content(child: figures)
+          else if (sales.paymentCount == 0 && sales.refundedMinor == 0)
+            CatchText(
+              l10n.hostSalesEntryNone,
+              key: const ValueKey<String>('payments-sales-none'),
+              variant: CatchTextVariant.titleRow,
+            )
+          else
+            figures,
           CatchStack(
             direction: CatchStackDirection.row,
             children: [
@@ -348,22 +364,10 @@ class OrganizerPaymentsBody extends StatelessWidget {
                       _ => null,
                     },
                     HostPaymentConnectPath.onboarding => onboardingCard,
-                    // A provider the app cannot connect yet: its name and where it
-                    // stands, with no command.
-                    HostPaymentConnectPath.none => HostConnectionCard(
-                      key: ValueKey<String>('payments-${provider.name}-card'),
-                      title: l10n.hostPaymentConnectionAccountTitle(
-                        providerLabel: provider.label,
-                      ),
-                      status: HostConnectionStatus.notConnected,
-                      statusLabel: l10n.hostPaymentConnectionNotConnected,
-                      lines: [
-                        l10n.hostPaymentConnectionNotInApp(
-                          providerLabel: provider.label,
-                        ),
-                      ],
-                    ),
+                    HostPaymentConnectPath.none => null,
                   },
+                // With no provider to connect, these are how guests pay.
+                if (state.providers.isEmpty) guestMethods,
                 // Refunds that cannot be read are guests waiting on money, so the
                 // owner sees why and can retry; while loading or empty nothing shows.
                 if (state.refunds == null && state.refundsError != null)
@@ -387,7 +391,7 @@ class OrganizerPaymentsBody extends StatelessWidget {
                     ),
                 ],
                 salesTile,
-                guestMethods,
+                if (state.providers.isNotEmpty) guestMethods,
               ],
             ),
           ],
@@ -411,14 +415,14 @@ class OrganizerPaymentsBody extends StatelessWidget {
                   )
                 else if (bills == null)
                   CatchSkeleton.content(
-                    child: _BillSpotlight(
+                    child: _CurrentBillCard(
                       bill: null,
                       currencyCode: state.currencyCode,
                       now: state.now,
                     ),
                   )
                 else
-                  _BillSpotlight(
+                  _CurrentBillCard(
                     bill: state.currentBill,
                     currencyCode: state.currencyCode,
                     now: state.now,
@@ -546,12 +550,13 @@ class _PlanStatusLine extends StatelessWidget {
   }
 }
 
-/// The newest Catch bill in the courts spotlight, as status only: the period,
-/// whether it is due, overdue or settled, and the sales it was on. Catch's
+/// The newest Catch bill, as status only: the period, whether it is due,
+/// overdue or settled, and the sales it was on. Only a bill to pay takes the
+/// courts spotlight; anything else is a quiet card. Catch's
 /// charges, the cap and paying stay off the app (App Store guideline
 /// 3.1.3(f)); the bill and its invoice reach the host by email.
-class _BillSpotlight extends StatelessWidget {
-  const _BillSpotlight({
+class _CurrentBillCard extends StatelessWidget {
+  const _CurrentBillCard({
     required this.bill,
     required this.currencyCode,
     required this.now,
@@ -581,9 +586,11 @@ class _BillSpotlight extends StatelessWidget {
       HostOrganizerBillStatus.writtenOff ||
       HostOrganizerBillStatus.free => l10n.hostOrganizerBillSpotlightSettled,
     };
+    final toPay = bill?.status == HostOrganizerBillStatus.sent;
     return CatchSurface(
-      block: CatchSurfaceBlock.spotlight,
-      color: CatchSurfaceColor.courts,
+      key: const ValueKey<String>('payments-bill'),
+      block: toPay ? CatchSurfaceBlock.spotlight : CatchSurfaceBlock.tile,
+      color: toPay ? CatchSurfaceColor.courts : null,
       child: CatchStack(
         children: [
           CatchText(
@@ -597,11 +604,13 @@ class _BillSpotlight extends StatelessWidget {
           CatchText(
             status,
             key: const ValueKey<String>('payments-bill-status'),
-            variant: CatchTextVariant.displaySection,
+            variant: toPay
+                ? CatchTextVariant.displaySection
+                : CatchTextVariant.titleRow,
           ),
           CatchText(
             bill == null
-                ? l10n.hostOrganizerBillNoneBody
+                ? l10n.hostOrganizerBillNoneNote
                 : bill.status == HostOrganizerBillStatus.sent
                 ? l10n.hostOrganizerBillEmailedBody(
                     sales: money.format(

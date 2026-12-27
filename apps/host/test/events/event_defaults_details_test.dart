@@ -327,6 +327,20 @@ void main() {
     expect(saved[3].collectionPreference, isNull);
   });
 
+  testWidgets('a venue shows only when one is saved', (tester) async {
+    await _pump(tester);
+    expect(find.text('Preferred venue'), findsNothing);
+    expect(find.textContaining('venue picker'), findsNothing);
+    await _pump(
+      tester,
+      preferences: const ManagerEventSetupPreferences(
+        preferredVenueId: 'venue-1',
+      ),
+    );
+    expect(find.text('Preferred venue'), findsOneWidget);
+    expect(find.text('Clear preferred venue'), findsOneWidget);
+  });
+
   testWidgets('without a save handler the defaults are read-only', (
     tester,
   ) async {

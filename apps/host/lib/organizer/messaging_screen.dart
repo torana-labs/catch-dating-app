@@ -249,15 +249,19 @@ Uri organizerMessagingBrowserUrl(Uri webApp, String organizerId) =>
       ),
     );
 
-/// The verification message's template values: a test invite token and the
-/// public site for invite variables, "Catch test" for the rest.
+/// The verification message's template values: a test invite token, the
+/// public site for links, no money for amounts, and "Outmore test" for the
+/// rest, so nobody takes the message for a real receipt or request.
 Map<String, String> organizerMessagingTestVariables(
   HostWhatsappTemplate template,
 ) => {
   for (final variable in template.variableNames)
     variable: switch (variable) {
       'invite_token' => 'catch-test',
-      'invite_url' => AppConfig.publicSiteUrl.toString(),
+      'invite_url' ||
+      'pay_link' ||
+      'renew_link' => AppConfig.publicSiteUrl.toString(),
+      'amount' || 'refunded_total' => '0',
       _ => '${Brand.name} test',
     },
 };

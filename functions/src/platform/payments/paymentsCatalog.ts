@@ -3,17 +3,14 @@ import {paymentsCatalog} from "../generated/paymentsCatalog";
 
 /**
  * What follows from contracts/catalogs/payments.json. The catalog states
- * each fact once: a provider's countries and abilities, a format's needs,
- * an organizer type's usual formats. Everything here is derived from those,
- * so a new provider, format or organizer type is one catalog entry.
+ * each fact once: a provider's countries and abilities, a transfer method's
+ * payee, reference and QR. Everything here is derived from those, so a new
+ * provider or method is one catalog entry. Which provider to suggest first
+ * is the Host app's choice, from the same catalog
+ * (packages/catch_payments/lib/domain/payment_markets.dart).
  */
 
 export type PaymentProvider = keyof typeof paymentsCatalog.providers;
-export type PaymentFormat = keyof typeof paymentsCatalog.formats;
-export type CatalogOrganizerType = keyof typeof paymentsCatalog.organizerTypes;
-
-type Abilities = typeof paymentsCatalog.providers[PaymentProvider]["abilities"];
-type NeededAbility = keyof Abilities;
 
 const providerIds = Object.keys(paymentsCatalog.providers) as
   PaymentProvider[];
@@ -25,70 +22,6 @@ export function providersForCountry(countryIsoCode: string):
     .countries as readonly string[]).includes(countryIsoCode));
 }
 
-/**
- * How well a provider supports a format. full: every need is met with its
- * best value. limited: it works with a fallback (a membership whose members
- * pay each period, a ticket the organizer refunds by hand), listed in
- * `limits`. unsupported: some need has no acceptable value.
- */
-export interface FormatSupport {
-  level: "full" | "limited" | "unsupported";
-  limits: Array<{ability: NeededAbility; value: string}>;
-}
-
-export function formatSupport(format: PaymentFormat,
-  provider: PaymentProvider): FormatSupport {
-  const abilities: Record<string, unknown> =
-    paymentsCatalog.providers[provider].abilities;
-  const needs: Record<string, readonly string[]> =
-    paymentsCatalog.formats[format].needs;
-  let level: FormatSupport["level"] = "full";
-  const limits: FormatSupport["limits"] = [];
-  for (const [ability, values] of Object.entries(needs)) {
-    const value = String(abilities[ability]);
-    const rank = values.indexOf(value);
-    if (rank === 0) continue;
-    limits.push({ability: ability as NeededAbility, value});
-    if (rank < 0) level = "unsupported";
-    else if (level === "full") level = "limited";
-  }
-  return {level, limits};
-}
-
-/** One provider's fit for the formats an organizer type usually wants. */
-export interface ProviderFit {
-  provider: PaymentProvider;
-  full: PaymentFormat[];
-  limited: PaymentFormat[];
-  unsupported: PaymentFormat[];
-}
-
-/**
- * The country's providers, best fit first for the organizer type: most
- * formats fully supported, then most supported at all, then catalog order.
- * A recommendation to show at sign-up, never a restriction.
- * @feature payment-method-suggestions
- */
-export function recommendProviders(countryIsoCode: string,
-  organizerType: CatalogOrganizerType): ProviderFit[] {
-  const formats = paymentsCatalog.organizerTypes[organizerType] as
-    readonly PaymentFormat[];
-  return providersForCountry(countryIsoCode)
-    .map((provider): ProviderFit => {
-      const fit: ProviderFit = {provider, full: [], limited: [],
-        unsupported: []};
-      for (const format of formats) {
-        fit[formatSupport(format, provider).level].push(format);
-      }
-      return fit;
-    })
-    .map((fit, order) => ({fit, order}))
-    .sort((a, b) => b.fit.full.length - a.fit.full.length ||
-      a.fit.unsupported.length - b.fit.unsupported.length ||
-      a.order - b.order)
-    .map(({fit}) => fit);
-}
-
 export type TransferRail = keyof typeof paymentsCatalog.transferRails;
 
 const railIds = Object.keys(paymentsCatalog.transferRails) as TransferRail[];
@@ -98,26 +31,6 @@ export function transferRailsForCountry(countryIsoCode: string):
   TransferRail[] {
   return railIds.filter((id) => (paymentsCatalog.transferRails[id]
     .countries as readonly string[]).includes(countryIsoCode));
-}
-
-/**
- * Every way an organizer in a country can collect, with what each needs.
- * Payment links and cash work everywhere. This is what a country allows;
- * the organizer's settings and each event narrow it further.
- */
-export interface CountryCollectionMethods {
-  providerCheckout: PaymentProvider[];
-  paymentLink: true;
-  localTransfer: TransferRail[];
-  cash: true;
-}
-
-/** @feature payment-method-suggestions */
-export function collectionMethodsForCountry(countryIsoCode: string):
-  CountryCollectionMethods {
-  return {providerCheckout: providersForCountry(countryIsoCode),
-    paymentLink: true,
-    localTransfer: transferRailsForCountry(countryIsoCode), cash: true};
 }
 
 /**

@@ -41,4 +41,46 @@ void main() {
     );
     expect(find.byType(CatchIcon), findsOneWidget);
   });
+
+  for (final active in [true, false]) {
+    testWidgets('with the camera ${active ? 'on' : 'off'} it fills a square '
+        'surface, and the room it is given', (tester) async {
+      final viewport = QrCameraViewport(active: active, onCode: (_) {});
+      Future<Size> sizeIn(Widget child) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: CatchRoot(
+              theme: CatchThemeMode.day,
+              child: Center(child: child),
+            ),
+          ),
+        );
+        return tester.getSize(
+          active
+              ? find.byType(MobileScanner)
+              : find.descendant(
+                  of: find.byType(QrCameraViewport),
+                  matching: find.byType(CatchSurface),
+                ),
+        );
+      }
+
+      final square = await sizeIn(
+        SizedBox(
+          width: 300,
+          child: CatchSurface(
+            padding: CatchSurfacePadding.none,
+            aspect: 1,
+            child: viewport,
+          ),
+        ),
+      );
+      expect(square.height, square.width);
+      expect(square.width, greaterThan(290));
+      expect(
+        await sizeIn(SizedBox(width: 200, height: 360, child: viewport)),
+        const Size(200, 360),
+      );
+    });
+  }
 }

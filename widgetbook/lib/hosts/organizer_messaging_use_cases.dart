@@ -9,6 +9,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/support/host_preview.dart';
 import 'package:widgetbook_workspace/support/page_preview.dart';
 
 import '../preview_layout_contracts.dart';
@@ -64,11 +65,22 @@ const _template = HostWhatsappTemplate(
   buttonKinds: [],
 );
 
+const _waiting = HostWhatsappTemplate(
+  templateId: 'template-2',
+  name: 'guest_payment_receipt',
+  language: 'en',
+  category: 'UTILITY',
+  status: 'PENDING',
+  variableNames: ['first_name'],
+  hasMediaHeader: false,
+  buttonKinds: [],
+);
+
 Widget _body(OrganizerMessagingState state) => SizedBox(
   width: WidgetbookPreviewLayout.phoneChromeWidth,
   height: WidgetbookPreviewLayout.hostEditorViewportHeight,
-  child: CatchRoot(
-    child: CatchScreen(
+  child: hostPreview(
+    CatchScreen(
       body: OrganizerMessagingBody(state: state, onAction: (_) {}),
     ),
   ),
@@ -135,6 +147,20 @@ Widget messagingCardNeeded(BuildContext context) => _body(
 );
 
 @widgetbook.UseCase(
+  name: 'Waiting for Meta',
+  type: OrganizerMessagingBody,
+  path: _path,
+)
+Widget messagingApprovalWaiting(BuildContext context) => _body(
+  OrganizerMessagingState(
+    setup: _setup(
+      connection: _connection('testing', testStatus: 'notSent'),
+      templates: const [_waiting],
+    ),
+  ),
+);
+
+@widgetbook.UseCase(
   name: 'Message needed',
   type: OrganizerMessagingBody,
   path: _path,
@@ -186,9 +212,11 @@ Widget messagingNeedsReconnect(BuildContext context) => _body(
   type: OrganizerMessagingTestSheet,
   path: _path,
 )
-Widget messagingTestSheet(BuildContext context) => const SizedBox(
-  width: WidgetbookPreviewLayout.phoneChromeWidth,
-  child: OrganizerMessagingTestSheet(),
+Widget messagingTestSheet(BuildContext context) => hostPreview(
+  const SizedBox(
+    width: WidgetbookPreviewLayout.phoneChromeWidth,
+    child: OrganizerMessagingTestSheet(),
+  ),
 );
 
 @widgetbook.UseCase(
@@ -196,45 +224,46 @@ Widget messagingTestSheet(BuildContext context) => const SizedBox(
   type: HostConnectionCard,
   path: '[P1 product surfaces]/Host operations/Sections',
 )
-Widget hostConnectionCardPreview(BuildContext context) =>
-    WidgetbookScrollCatalogFrame(
-      title: 'One card for every account a host connects',
-      catalogId: 'host.connection_card',
-      children: [
-        const WidgetbookPageStateCard(
-          label: 'First read',
-          child: WidgetbookContentFrame(
-            child: HostConnectionCard.loading(title: 'Razorpay account'),
-          ),
+Widget hostConnectionCardPreview(BuildContext context) => hostPreview(
+  WidgetbookScrollCatalogFrame(
+    title: 'One card for every account a host connects',
+    catalogId: 'host.connection_card',
+    children: [
+      const WidgetbookPageStateCard(
+        label: 'First read',
+        child: WidgetbookContentFrame(
+          child: HostConnectionCard.loading(title: 'Razorpay account'),
         ),
-        for (final status in HostConnectionStatus.values)
-          WidgetbookPageStateCard(
-            label: status.name,
-            child: WidgetbookContentFrame(
-              child: HostConnectionCard(
-                title: 'Razorpay account',
-                status: status,
-                statusLabel: status.name,
-                accountDetail: 'acc_organizer_demo',
-                lines: const ['What this connection does for the host.'],
-                warnings: [
-                  if (status == HostConnectionStatus.broken)
-                    'What went wrong, in one sentence.',
-                ],
-                command: HostConnectionCommand(
-                  label: 'Connect',
-                  opensBrowser: true,
-                  running: status == HostConnectionStatus.checking,
-                  onPressed: () {},
-                ),
-                quietCommands: [
-                  HostConnectionCommand(label: 'Disconnect', onPressed: () {}),
-                ],
+      ),
+      for (final status in HostConnectionStatus.values)
+        WidgetbookPageStateCard(
+          label: status.name,
+          child: WidgetbookContentFrame(
+            child: HostConnectionCard(
+              title: 'Razorpay account',
+              status: status,
+              statusLabel: status.name,
+              accountDetail: 'acc_organizer_demo',
+              lines: const ['What this connection does for the host.'],
+              warnings: [
+                if (status == HostConnectionStatus.broken)
+                  'What went wrong, in one sentence.',
+              ],
+              command: HostConnectionCommand(
+                label: 'Connect',
+                opensBrowser: true,
+                running: status == HostConnectionStatus.checking,
+                onPressed: () {},
               ),
+              quietCommands: [
+                HostConnectionCommand(label: 'Disconnect', onPressed: () {}),
+              ],
             ),
           ),
-      ],
-    );
+        ),
+    ],
+  ),
+);
 
 @widgetbook.UseCase(
   name: 'Could not load',
@@ -251,9 +280,11 @@ Widget messagingError(BuildContext context) =>
 )
 Widget messagingScreen(BuildContext context) => ProviderScope(
   overrides: [uidProvider.overrideWithValue(const AsyncData(null))],
-  child: const SizedBox(
-    width: WidgetbookPreviewLayout.phoneChromeWidth,
-    height: WidgetbookPreviewLayout.hostEditorViewportHeight,
-    child: OrganizerMessagingScreen(organizerId: 'preview-organizer'),
+  child: hostPreview(
+    const SizedBox(
+      width: WidgetbookPreviewLayout.phoneChromeWidth,
+      height: WidgetbookPreviewLayout.hostEditorViewportHeight,
+      child: OrganizerMessagingScreen(organizerId: 'preview-organizer'),
+    ),
   ),
 );

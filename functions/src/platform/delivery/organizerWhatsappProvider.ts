@@ -53,6 +53,19 @@ export interface MetaTemplateSnapshot {
   parameterFormat?: "NAMED" | "POSITIONAL" | "UNKNOWN";
   buttonUrls?: Array<string | null>;
   contentHash?: string;
+  /** The body as WhatsApp has it. Compared when read, never stored. */
+  bodyText?: string | null;
+}
+
+/** A text-only message to add to an account, with its variables by name. */
+export interface MetaTemplateDraft {
+  name: string;
+  language: string;
+  category: "UTILITY" | "MARKETING";
+  /** The text, with {{variable_name}} where each variable goes. */
+  body: string;
+  /** One sample value per variable. WhatsApp's reviewers read them. */
+  examples: Record<string, string>;
 }
 
 export interface MetaQuickReplyPayload {
@@ -338,6 +351,45 @@ export class MetaWhatsappProvider {
       next = nextValue ? this.safePagingUrl(nextValue) : null;
     }
     return templates.slice(0, 200);
+  }
+
+  /** Adds one message to an account. WhatsApp then decides on it. */
+  async createTemplate(params: {
+    accessToken: string;
+    wabaId: string;
+    template: MetaTemplateDraft;
+  }): Promise<MetaTemplateSnapshot> {
+    const {name, language, category, body, examples} = params.template;
+    const content = {
+      name,
+      language,
+      category,
+      parameter_format: "NAMED",
+      components: [{
+        type: "BODY",
+        text: body,
+        example: {
+          body_text_named_params: Object.entries(examples).map(
+            ([variable, example]) => ({param_name: variable, example}),
+          ),
+        },
+      }],
+    };
+    const answer = await this.authorizedRequest(
+      `${params.wabaId}/message_templates`,
+      params.accessToken,
+      {method: "POST", body: content},
+    );
+    const created = parseTemplate({
+      ...content,
+      id: answer.id,
+      status: answer.status,
+      category: stringValue(answer.category) ?? category,
+    });
+    if (!created) {
+      throw new MetaProviderError("Meta returned no template id.", null, null);
+    }
+    return created;
   }
 
   async sendTemplate(params: {
@@ -648,6 +700,7 @@ function parseTemplate(
   const buttonLabels: Array<string | null> = [];
   const buttonUrls: Array<string | null> = [];
   let hasMediaHeader = false;
+  let bodyText: string | null = null;
   for (const rawComponent of arrayValue(item.components)) {
     const component = recordValue(rawComponent);
     const type = (stringValue(component.type) ?? "").toUpperCase();
@@ -679,6 +732,7 @@ function parseTemplate(
       continue;
     }
     if (type !== "HEADER" && type !== "BODY") continue;
+    if (type === "BODY") bodyText = stringValue(component.text);
     const componentName = type.toLocaleLowerCase("en") as "header" | "body";
     const names = namedParameters(component.example, componentName);
     names.forEach((variableName, position) =>
@@ -709,6 +763,7 @@ function parseTemplate(
     parameterFormat: item.parameter_format === "NAMED" ||
       item.parameter_format === "POSITIONAL" ? item.parameter_format :
       "UNKNOWN",
+    bodyText,
   };
 }
 

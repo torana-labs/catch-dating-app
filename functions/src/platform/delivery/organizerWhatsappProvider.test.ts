@@ -196,6 +196,34 @@ test("templates preserve named parameter bindings for sending", async () => {
   ]);
 });
 
+test("a new message goes to its own account with its variables by name",
+  async () => {
+    const requests: Array<{url: string; body: Record<string, unknown>}> = [];
+    const provider = new MetaWhatsappProvider(config, async (input, init) => {
+      requests.push({url: input.toString(),
+        body: JSON.parse(String(init?.body))});
+      return jsonResponse(
+        {id: "template-9", status: "PENDING", category: "UTILITY"});
+    });
+    const template = {name: "guest_receipt", language: "en",
+      category: "UTILITY" as const, body: "Hi {{first_name}}, thank you.",
+      examples: {first_name: "Asha"}};
+    const created = await provider.createTemplate(
+      {accessToken: "token", wabaId: "waba-1", template});
+    assert.equal(requests.length, 1);
+    assert.match(requests[0].url, /\/waba-1\/message_templates$/u);
+    assert.deepEqual(requests[0].body, {name: "guest_receipt",
+      language: "en", category: "UTILITY", parameter_format: "NAMED",
+      components: [{type: "BODY", text: "Hi {{first_name}}, thank you.",
+        example: {body_text_named_params: [
+          {param_name: "first_name", example: "Asha"}]}}]});
+    assert.equal(created.providerTemplateId, "template-9");
+    assert.equal(created.status, "PENDING");
+    assert.equal(created.parameterFormat, "NAMED");
+    assert.deepEqual(created.variableNames, ["first_name"]);
+    assert.equal(created.bodyText, template.body);
+  });
+
 test("dynamic URL buttons bind only the provider URL suffix", async () => {
   const requests: Array<{ url: URL; init?: RequestInit }> = [];
   const provider = new MetaWhatsappProvider(config, async (input, init) => {

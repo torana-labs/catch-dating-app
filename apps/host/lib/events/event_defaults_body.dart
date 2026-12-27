@@ -337,15 +337,13 @@ class HostEventDefaultsBody extends StatelessWidget {
                 end: CatchRowEnd.value(preferences.timezone ?? notSet),
                 onTap: onEdit,
               ),
-              CatchIndexRow(
-                title: l10n.hostEventsDefaultsVenue,
-                end: CatchRowEnd.value(
-                  preferences.preferredVenueId == null
-                      ? notSet
-                      : l10n.hostEventsDefaultsVenueSet,
+              // Only a venue already saved shows, so it can be cleared.
+              if (preferences.preferredVenueId != null)
+                CatchIndexRow(
+                  title: l10n.hostEventsDefaultsVenue,
+                  end: CatchRowEnd.value(l10n.hostEventsDefaultsVenueSet),
+                  onTap: onEdit,
                 ),
-                onTap: onEdit,
-              ),
             ],
           ),
           CatchSection(

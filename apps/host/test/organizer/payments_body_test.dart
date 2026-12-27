@@ -55,6 +55,16 @@ OrganizerPaymentsState _market(String currency, {bool connected = true}) =>
       bills: const [],
     );
 
+/// A market whose providers the app cannot connect, as Nepal was before
+/// Khalti.
+class _NoProviderState extends OrganizerPaymentsState {
+  const _NoProviderState(DateTime now)
+    : super(isOwner: true, currencyCode: 'NPR', now: now, bills: const []);
+
+  @override
+  List<CatalogPaymentProvider> get providers => const [];
+}
+
 Finder _card(CatalogPaymentProvider provider) =>
     find.byKey(ValueKey('payments-${provider.name}-card'));
 
@@ -316,50 +326,140 @@ void main() {
     );
   });
 
-  testWidgets(
-    'a Nepal organizer sees Khalti and eSewa cards with their own statuses',
-    (tester) async {
-      final built = <OrganizerKeyPaymentProvider>[];
-      await _pump(
-        tester,
-        _market('NPR', connected: false),
-        keyConnection: (provider) {
-          built.add(provider);
-          return SizedBox.shrink(key: ValueKey('key-${provider.name}'));
-        },
-      );
+  testWidgets('a Nepal organizer sees only the provider the app can connect', (
+    tester,
+  ) async {
+    final built = <OrganizerKeyPaymentProvider>[];
+    await _pump(
+      tester,
+      _market('NPR', connected: false),
+      keyConnection: (provider) {
+        built.add(provider);
+        return SizedBox(key: ValueKey('key-${provider.name}'), height: 1);
+      },
+    );
 
-      // Khalti connects by key, in its own card.
-      expect(built, [OrganizerKeyPaymentProvider.khalti]);
-      expect(find.byKey(const ValueKey('key-khalti')), findsOneWidget);
-      // eSewa has no connection path yet: status, and no command.
-      final esewa = CatalogPaymentProvider.esewa;
-      expect(_card(esewa), findsOneWidget);
-      expect(
-        find.text(
-          _l10n.hostPaymentConnectionAccountTitle(providerLabel: esewa.label),
-        ),
-        findsOneWidget,
+    // Khalti connects by key, in its own card.
+    expect(built, [OrganizerKeyPaymentProvider.khalti]);
+    // eSewa has no connection path yet, so nothing offers it.
+    expect(
+      find.textContaining(CatalogPaymentProvider.esewa.label),
+      findsNothing,
+    );
+    expect(_card(CatalogPaymentProvider.razorpay), findsNothing);
+    final transfer = find.byKey(const ValueKey('payments-row-transfer'));
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('key-khalti'))).dy,
+      lessThan(tester.getTopLeft(transfer).dy),
+    );
+    expect(find.byKey(const ValueKey('payments-row-refunds')), findsOneWidget);
+  });
+
+  testWidgets('with no provider to connect, the payment QR comes first', (
+    tester,
+  ) async {
+    await _pump(tester, _NoProviderState(organizerNow));
+    final transfer = find.byKey(const ValueKey('payments-row-transfer'));
+    expect(transfer, findsOneWidget);
+    expect(
+      tester.getTopLeft(transfer).dy,
+      lessThan(
+        tester.getTopLeft(find.byKey(const ValueKey('payments-sales'))).dy,
+      ),
+    );
+  });
+
+  group('this month’s sales', () {
+    HostSalesSummary sales({int payments = 0, int refunded = 0}) =>
+        HostSalesSummary(
+          month: HostSalesMonth.of(organizerNow),
+          paymentCount: payments,
+          placeCount: payments,
+          amountMinor: payments * 50000,
+          refundedMinor: refunded,
+          providerFeeMinor: 0,
+        );
+    OrganizerPaymentsState state({
+      HostSalesSummary? sales,
+      bool failed = false,
+    }) => OrganizerPaymentsState(
+      isOwner: true,
+      currencyCode: 'INR',
+      now: organizerNow,
+      setup: razorpaySetup(),
+      bills: const [],
+      sales: sales,
+      salesFailed: failed,
+    );
+    final net = find.byKey(const ValueKey('payments-sales-net'));
+    final none = find.byKey(const ValueKey('payments-sales-none'));
+    final failed = find.byKey(const ValueKey('payments-sales-unreadable'));
+    final loading = find.descendant(
+      of: find.byKey(const ValueKey('payments-sales')),
+      matching: find.byType(CatchSkeleton),
+    );
+
+    testWidgets('shows the amount, or says there are none', (tester) async {
+      await _pump(tester, state(sales: sales(payments: 3)));
+      expect(find.text('₹1,500'), findsOneWidget);
+      expect(none, findsNothing);
+
+      await _pump(tester, state(sales: sales()));
+      expect(find.text('No sales yet'), findsOneWidget);
+      expect(net, findsNothing);
+      expect(loading, findsNothing);
+
+      // A refund of an earlier month's sale is still money that moved.
+      await _pump(tester, state(sales: sales(refunded: 50000)));
+      expect(net, findsOneWidget);
+      expect(none, findsNothing);
+    });
+
+    testWidgets('loads only while it loads, and a failed read tries again', (
+      tester,
+    ) async {
+      await _pump(tester, state());
+      expect(loading, findsOneWidget);
+      expect(none, findsNothing);
+
+      final calls = await _pump(tester, state(failed: true));
+      expect(loading, findsNothing);
+      expect(net, findsNothing);
+      await tester.tap(
+        find.descendant(of: failed, matching: find.text('Try again')),
       );
-      expect(
-        find.descendant(
-          of: _card(esewa),
-          matching: find.text(_l10n.hostPaymentConnectionNotConnected),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: _card(esewa), matching: find.byType(CatchButton)),
-        findsNothing,
-      );
-      // No Razorpay card, and refunds keep their row.
-      expect(_card(CatalogPaymentProvider.razorpay), findsNothing);
-      expect(
-        find.byKey(const ValueKey('payments-row-refunds')),
-        findsOneWidget,
-      );
-    },
-  );
+      expect(calls.actions, [OrganizerPaymentsAction.retrySales]);
+    });
+  });
+
+  testWidgets('only a bill to pay stands out', (tester) async {
+    CatchSurface card() =>
+        tester.widget(find.byKey(const ValueKey('payments-bill')));
+    Future<void> show(List<HostOrganizerBill>? bills) => _pump(
+      tester,
+      OrganizerPaymentsState(
+        isOwner: true,
+        currencyCode: 'INR',
+        now: organizerNow,
+        setup: razorpaySetup(),
+        bills: bills,
+      ),
+    );
+    for (final due in [DateTime(2026, 11, 15), DateTime(2026, 11, 2)]) {
+      await show([organizerBill(dueAt: due)]);
+      expect(card().block, CatchSurfaceBlock.spotlight, reason: '$due');
+    }
+    for (final status in HostOrganizerBillStatus.values) {
+      if (status == HostOrganizerBillStatus.sent) continue;
+      await show([organizerBill(status: status)]);
+      expect(card().block, CatchSurfaceBlock.tile, reason: status.name);
+    }
+    await show(null);
+    expect(card().block, CatchSurfaceBlock.tile);
+    await show(const []);
+    expect(card().block, CatchSurfaceBlock.tile);
+    expect(find.textContaining('No bills yet'), findsOneWidget);
+  });
 
   group('a US organizer sees their Stripe account as Stripe reports it', () {
     const stripe = CatalogPaymentProvider.stripe;
@@ -580,16 +680,9 @@ void main() {
       HostPaymentConnectionState.ready,
     );
     final nepal = _market('NPR');
-    expect(nepal.providers, [
-      CatalogPaymentProvider.khalti,
-      CatalogPaymentProvider.esewa,
-    ]);
+    expect(nepal.providers, [CatalogPaymentProvider.khalti]);
     // A key-based card reads its own connection.
     expect(nepal.connectionOf(CatalogPaymentProvider.khalti), isNull);
-    expect(
-      nepal.connectionOf(CatalogPaymentProvider.esewa),
-      HostPaymentConnectionState.notConnected,
-    );
     expect(_market('USD').providers, [CatalogPaymentProvider.stripe]);
     // An onboarded account is null until read.
     expect(_market('USD').connectionOf(CatalogPaymentProvider.stripe), isNull);

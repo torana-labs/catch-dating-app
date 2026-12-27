@@ -141,6 +141,26 @@ class _WhatsappConnectionCard extends StatelessWidget {
         ),
         quietCommands: [?test, disconnect],
       ),
+      OrganizerMessagingStage.approvalWaiting => HostConnectionCard(
+        title: l10n.hostWhatsappFromYou,
+        status: HostConnectionStatus.checking,
+        statusLabel: l10n.hostWhatsappApprovalWaiting,
+        accountName: connection?.verifiedName,
+        accountDetail: connection?.displayPhoneNumber,
+        lines: [l10n.hostWhatsappApprovalWaitingBody],
+        command: command(
+          OrganizerMessagingAction.openManager,
+          l10n.hostWhatsappAddCard,
+          opensBrowser: true,
+        ),
+        quietCommands: [
+          command(
+            OrganizerMessagingAction.refresh,
+            l10n.hostOrganizerPaymentAccountRefresh,
+          ),
+          disconnect,
+        ],
+      ),
       OrganizerMessagingStage.messageNeeded => HostConnectionCard(
         title: l10n.hostWhatsappFromYou,
         status: HostConnectionStatus.stepLeft,

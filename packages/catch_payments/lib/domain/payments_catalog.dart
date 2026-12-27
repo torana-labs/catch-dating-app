@@ -28,7 +28,58 @@ class PaymentProviderAbilities {
   final String accountConnection;
   final bool split;
   final int minimumAmountMinor;
+
+  /// The ability a [CatalogPaymentFormat] needs, by its catalog name.
+  String? needed(String ability) => switch (ability) {
+    'refund' => refund,
+    'recurring' => recurring,
+    _ => null,
+  };
 }
+
+/// The ways organizers charge, each with the ability values it works with,
+/// best first.
+enum CatalogPaymentFormat {
+  ticket(
+    needs: {
+      'refund': ['api', 'manual'],
+    },
+  ),
+  paidForm(
+    needs: {
+      'refund': ['api', 'manual'],
+    },
+  ),
+  membership(
+    needs: {
+      'recurring': ['native', 'prepaid'],
+    },
+  ),
+  classPack(
+    needs: {
+      'refund': ['api', 'manual'],
+    },
+  );
+
+  const CatalogPaymentFormat({required this.needs});
+
+  final Map<String, List<String>> needs;
+}
+
+/// What each organizer type usually charges for, most important first. The
+/// keys are the organizer types' names.
+const catalogFormatsByOrganizerType = <String, List<CatalogPaymentFormat>>{
+  'club': [CatalogPaymentFormat.membership, CatalogPaymentFormat.ticket],
+  'community': [CatalogPaymentFormat.ticket, CatalogPaymentFormat.paidForm],
+  'individual': [CatalogPaymentFormat.classPack, CatalogPaymentFormat.ticket],
+  'eventProducer': [CatalogPaymentFormat.ticket, CatalogPaymentFormat.paidForm],
+  'venue': [
+    CatalogPaymentFormat.ticket,
+    CatalogPaymentFormat.classPack,
+    CatalogPaymentFormat.membership,
+  ],
+  'brand': [CatalogPaymentFormat.ticket, CatalogPaymentFormat.paidForm],
+};
 
 /// The payment providers in catalog order. A provider's catalog id is its
 /// `name`. Countries and currencies live in the market catalog.

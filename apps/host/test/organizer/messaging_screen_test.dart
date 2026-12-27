@@ -47,6 +47,17 @@ class _Commands extends Fake implements HostAudienceController {
   }
 }
 
+HostWhatsappTemplate _starter(String status) => HostWhatsappTemplate(
+  templateId: 'starter-$status',
+  name: 'event_payment_request',
+  language: 'en',
+  category: 'UTILITY',
+  status: status,
+  variableNames: const ['first_name', 'amount', 'pay_link'],
+  hasMediaHeader: false,
+  buttonKinds: const [],
+);
+
 Finder _button(String name) =>
     find.byKey(ValueKey<String>('organizer-messaging-$name'));
 
@@ -122,6 +133,11 @@ void main() {
     await pump(tester, () => _setup(connection: connection));
     expect(find.text('Not connected'), findsOneWidget);
     expect(find.textContaining('opens your browser'), findsOneWidget);
+    // Said before connecting, not after.
+    expect(
+      find.textContaining('add our message wording to your account'),
+      findsOneWidget,
+    );
 
     await tester.tap(_button('connect'));
     await pumpFeatureUi(tester);
@@ -251,6 +267,44 @@ void main() {
     expect(find.textContaining('still needs a payment card'), findsOneWidget);
   });
 
+  testWidgets('while Meta decides on the first message it says so and offers '
+      'no test', (tester) async {
+    await pump(
+      tester,
+      () => _setup(
+        connection: _connection(status: 'testing', testStatus: 'notSent'),
+        templates: [_starter('PENDING'), _starter('REJECTED')],
+      ),
+    );
+    expect(find.text('Waiting for Meta'), findsOneWidget);
+    expect(_button('sendTest'), findsNothing);
+    await tester.tap(find.text('Add a card at Meta'));
+    await pumpFeatureUi(tester);
+    expect(opened.single.path, contains('manage/home'));
+  });
+
+  testWidgets('a message Meta turned down leaves the host to write one', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      () => _setup(
+        connection: _connection(status: 'testing', testStatus: 'notSent'),
+        templates: [_starter('REJECTED')],
+      ),
+    );
+    expect(find.text('Waiting for Meta'), findsNothing);
+    expect(find.text('Open WhatsApp Manager'), findsOneWidget);
+    expect(_button('sendTest'), findsNothing);
+  });
+
+  test('a test receipt names no real money', () {
+    final values = organizerMessagingTestVariables(_starter('APPROVED'));
+    expect(values.keys, _starter('APPROVED').variableNames);
+    expect(values['amount'], '0');
+    expect(values['pay_link'], AppConfig.publicSiteUrl.toString());
+  });
+
   testWidgets('with no approved message it opens Meta’s message page', (
     tester,
   ) async {
@@ -276,10 +330,15 @@ void main() {
     expect(opened, hasLength(1));
   });
 
-  for (final status in [null, 'active', 'testing', 'tokenRevoked']) {
-    testWidgets('fits a 320 screen at double text: ${status ?? 'none'}', (
-      tester,
-    ) async {
+  for (final (status, waiting) in [
+    (null, false),
+    ('active', false),
+    ('testing', false),
+    ('testing', true),
+    ('tokenRevoked', false),
+  ]) {
+    testWidgets('fits a 320 screen at double text: ${status ?? 'none'}'
+        '${waiting ? ', waiting' : ''}', (tester) async {
       await pump(
         tester,
         () => _setup(
@@ -290,7 +349,7 @@ void main() {
                   testStatus: 'notSent',
                   counts: true,
                 ),
-          templates: const [_simplest],
+          templates: [if (waiting) _starter('PENDING') else _simplest],
         ),
         size: const Size(320, 640),
         textScale: 2,

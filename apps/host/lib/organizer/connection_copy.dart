@@ -17,7 +17,8 @@ extension HostConnectionCopy on AppLocalizations {
       'to reach each guest.';
   String get hostWhatsappConnectBody =>
       'Connect your own WhatsApp Business number and WhatsApp messages come '
-      'from you. Meta then bills you for them directly.';
+      'from you. We add our message wording to your account for Meta to '
+      'approve, and Meta bills you for messages directly.';
   String get hostWhatsappConnectBrowserBody =>
       'Connecting opens your browser. Come back here when you’re done.';
   String get hostWhatsappConnectAppNumberBody =>
@@ -39,6 +40,11 @@ extension HostConnectionCopy on AppLocalizations {
       'Your test didn’t arrive because Meta still needs a payment card.';
   String get hostWhatsappTestFailed =>
       'Your test didn’t arrive. Check the number, then send it again.';
+
+  String get hostWhatsappApprovalWaiting => 'Waiting for Meta';
+  String get hostWhatsappApprovalWaitingBody =>
+      'Meta is checking the message wording we added to your account. This '
+      'can take up to a day. You can add a payment card while you wait.';
 
   String get hostWhatsappMessageNeededBody =>
       'Meta has to approve a message before your number can send it. Create '
@@ -104,5 +110,9 @@ extension HostConnectionCopy on AppLocalizations {
   String get hostPaymentQrAdded => 'Added';
   String get hostPaymentQrRemove => 'Remove payment QR';
   String get hostPaymentQrRemoveBody => 'Guests stop seeing it.';
+  String get hostSalesEntryNone => 'No sales yet';
+  String get hostOrganizerBillNoneNote =>
+      'After your free trial, ${Brand.name} bills you when each billing cycle '
+      'ends, for the sales in it.';
   String get hostPaymentsOutTitle => 'What you pay ${Brand.name}';
 }

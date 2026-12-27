@@ -188,15 +188,15 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
                         );
                       },
               ),
-              CatchField.read(
-                copy: copy,
-                title: l10n.hostsEventDefaultsPreferredVenue,
-                body: preferences.preferredVenueId == null
-                    ? l10n.hostsEventDefaultsVenueUnavailable
-                    : l10n.hostsEventDefaultsVenueSaved,
-                icon: CatchIcons.location,
-              ),
-              if (preferences.preferredVenueId != null)
+              // Nothing here can choose a venue yet, so only one already saved
+              // shows, to be cleared.
+              if (preferences.preferredVenueId != null) ...[
+                CatchField.read(
+                  copy: copy,
+                  title: l10n.hostsEventDefaultsPreferredVenue,
+                  body: l10n.hostsEventDefaultsVenueSaved,
+                  icon: CatchIcons.location,
+                ),
                 CatchField.action(
                   copy: copy,
                   key: const ValueKey<String>('event-defaults-clear-venue'),
@@ -208,6 +208,7 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
                           preferences.copyWith(preferredVenueId: null),
                         ),
                 ),
+              ],
             ],
           ),
           CatchSection.fieldRows(

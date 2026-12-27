@@ -142,6 +142,12 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
       }
     }
 
+    HostSalesSummaryProvider salesProvider(String organizerId) =>
+        hostSalesSummaryProvider(
+          organizerId: organizerId,
+          month: HostSalesMonth.of(now ?? DateTime.now()),
+        );
+
     Future<void> act(
       BuildContext context,
       Organizer organizer,
@@ -152,6 +158,8 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
           retryRefunds(organizer.id);
         case OrganizerPaymentsAction.retryBills:
           ref.read(hostOrganizerReadActionsProvider).retryBills(organizer.id);
+        case OrganizerPaymentsAction.retrySales:
+          ref.invalidate(salesProvider(organizer.id));
         case OrganizerPaymentsAction.sales:
           await context.pushNamed<void>(
             Routes.hostOrganizerSalesScreen.name,
@@ -183,7 +191,7 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
       final isOwner = scope.isOwner;
       final currencyCode = currencyCodeForCityName(organizer.location);
       // Only a market with a sign-in provider reads the sign-in connection.
-      final signsIn = organizerProvidersForCurrency(currencyCode).any(
+      final signsIn = hostConnectableProviders(currencyCode).any(
         (provider) =>
             hostPaymentConnectPath(provider) == HostPaymentConnectPath.signIn,
       );
@@ -193,7 +201,7 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
             )
           : null;
       // Only a market with a hosted-onboarding provider reads that account.
-      final onboardedProvider = organizerProvidersForCurrency(
+      final onboardedProvider = hostConnectableProviders(
         currencyCode,
       ).map(hostOnboardedPaymentProvider).nonNulls.firstOrNull;
       final onboarded = isOwner && onboardedProvider != null
@@ -219,12 +227,7 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
           : null;
       final sales = isOwner
           ? catchAsyncStateFromAsyncValue(
-              ref.watch(
-                hostSalesSummaryProvider(
-                  organizerId: organizer.id,
-                  month: HostSalesMonth.of(now ?? DateTime.now()),
-                ),
-              ),
+              ref.watch(salesProvider(organizer.id)),
             )
           : null;
       final refunds = isOwner
@@ -242,6 +245,7 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
       final state = OrganizerPaymentsState(
         isOwner: isOwner,
         currencyCode: currencyCode,
+        organizerType: organizer.organizerType,
         now: now ?? DateTime.now(),
         setup: setupState?.setup,
         connectionPending: setupState?.pending ?? false,

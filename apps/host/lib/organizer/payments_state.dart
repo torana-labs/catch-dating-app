@@ -1,5 +1,6 @@
 import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/domain/host_payment_account.dart';
@@ -19,6 +20,7 @@ enum OrganizerPaymentsAction {
   /// The organizer's own transfer address, QR and payment link.
   guestMethods,
   sales,
+  retrySales,
   retryBills,
   retryRefunds,
 }
@@ -51,13 +53,13 @@ enum HostPaymentConnectPath {
   /// account again when the organizer comes back.
   onboarding,
 
-  /// The app has no way to connect it yet, so its card shows status only.
+  /// The app has no way to connect it yet, so it is not offered.
   none,
 }
 
 /// The provider-keyed table of connect paths: the one place that says how
 /// each provider of the catalog connects in the app. eSewa has no
-/// connection callable yet, so it shows status only.
+/// connection callable yet, so it is not offered.
 HostPaymentConnectPath hostPaymentConnectPath(
   CatalogPaymentProvider provider,
 ) => switch (provider) {
@@ -68,6 +70,21 @@ HostPaymentConnectPath hostPaymentConnectPath(
         : HostPaymentConnectPath.secretKey,
   CatalogPaymentProvider.stripe => HostPaymentConnectPath.onboarding,
 };
+
+/// The providers an organizer pricing in [currency] can connect in the app,
+/// best fit first for what their type usually charges for. Empty where the
+/// app connects none, so guests pay by the country's other methods.
+List<CatalogPaymentProvider> hostConnectableProviders(
+  String currency, {
+  OrganizerType? organizerType,
+}) => [
+  for (final provider in organizerProvidersForCurrency(
+    currency,
+    organizerType: organizerType?.name,
+  ))
+    if (hostPaymentConnectPath(provider) != HostPaymentConnectPath.none)
+      provider,
+];
 
 /// The host payment account [provider] is, when the app onboards it.
 HostPaymentProvider? hostOnboardedPaymentProvider(
@@ -89,6 +106,7 @@ class OrganizerPaymentsState {
     required this.isOwner,
     required this.currencyCode,
     required this.now,
+    this.organizerType,
     this.setup,
     this.connectionPending = false,
     this.connectionError,
@@ -110,6 +128,10 @@ class OrganizerPaymentsState {
   /// Only the owner sees money; everyone else sees why not.
   final bool isOwner;
   final String currencyCode;
+
+  /// What kind of organizer this is, which decides the provider to suggest
+  /// first; null keeps the catalog's order.
+  final OrganizerType? organizerType;
 
   /// The clock that decides whether a sent bill is overdue.
   final DateTime now;
@@ -172,22 +194,19 @@ class OrganizerPaymentsState {
   CatalogTransferRail? get transferRail =>
       onlyTransferRailForCurrency(currencyCode);
 
-  /// The providers the organizer's market collects through, in catalog
-  /// order; each gets its own connection card.
+  /// The providers the organizer can connect, best fit first; each gets its
+  /// own connection card.
   List<CatalogPaymentProvider> get providers =>
-      organizerProvidersForCurrency(currencyCode);
+      hostConnectableProviders(currencyCode, organizerType: organizerType);
 
   /// Where [provider]'s connection stands, keyed by provider. Null while a
   /// sign-in or onboarded connection is first read, and for a key-based
-  /// provider, whose
-  /// own card reads it. Nothing in the app starts a connection for a
-  /// provider it cannot connect, so that one reads as not connected.
+  /// provider, whose own card reads it.
   HostPaymentConnectionState? connectionOf(CatalogPaymentProvider provider) =>
       switch (hostPaymentConnectPath(provider)) {
         HostPaymentConnectPath.signIn => setup?.connectionState,
-        HostPaymentConnectPath.secretKey => null,
+        HostPaymentConnectPath.secretKey || HostPaymentConnectPath.none => null,
         HostPaymentConnectPath.onboarding => onboarded,
-        HostPaymentConnectPath.none => HostPaymentConnectionState.notConnected,
       };
 
   /// The connection that takes payments.

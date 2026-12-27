@@ -28,7 +28,11 @@ enum OrganizerMessagingStage {
   /// test that arrives proves they did.
   cardNeeded,
 
-  /// Connected, but Meta has approved no message that a test could use.
+  /// Connected, and Meta is still deciding on the first message.
+  approvalWaiting,
+
+  /// Connected, but Meta has approved no message that a test could use, and
+  /// is deciding on none.
   messageNeeded,
 
   /// A test is on its way.
@@ -89,7 +93,10 @@ class OrganizerMessagingState {
       'tokenRevoked' || 'blocked' => OrganizerMessagingStage.needsReconnect,
       _ when connection.testStatus == 'pending' =>
         OrganizerMessagingStage.checking,
-      _ when testTemplate == null => OrganizerMessagingStage.messageNeeded,
+      _ when testTemplate == null =>
+        _messageWaiting
+            ? OrganizerMessagingStage.approvalWaiting
+            : OrganizerMessagingStage.messageNeeded,
       _ => OrganizerMessagingStage.cardNeeded,
     };
   }
@@ -108,6 +115,13 @@ class OrganizerMessagingState {
     }
     return best;
   }
+
+  /// Whether a message a test could use still waits for Meta's answer.
+  bool get _messageWaiting =>
+      setup?.templates.any(
+        (template) => template.status == 'PENDING' && !template.hasMediaHeader,
+      ) ??
+      false;
 
   bool get canSendTest =>
       (setup?.providerConfigured ?? false) &&

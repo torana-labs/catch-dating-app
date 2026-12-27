@@ -5,7 +5,7 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import type {OrganizerSenderConnectionDocument} from
   "../../platform/generated/firestoreAdminTypes";
 import {
-  MetaProviderError, type MetaTemplateSnapshot,
+  MetaProviderError, type MetaTemplateDraft, type MetaTemplateSnapshot,
 } from "../../platform/delivery/organizerWhatsappProvider";
 import {FakeFirestore} from "../../platform/testing/fakeFirestore";
 import {
@@ -15,6 +15,7 @@ import {
   sendOrganizerWhatsappTestHandler,
 } from "./organizerMessagingSetup";
 import {organizerSenderConnectionId} from "./organizerCampaignModel";
+import {STARTER_MESSAGES} from "./organizerStarterMessages";
 
 const NOW = Date.parse("2026-12-27T12:00:00.000Z");
 const HOUR = 60 * 60 * 1000;
@@ -46,6 +47,13 @@ function template(id: string,
     hasMediaHeader: false, buttonKinds: [], contentHash: `hash-${id}`};
 }
 
+function starter(draft: MetaTemplateDraft,
+  status: MetaTemplateSnapshot["status"],
+  bodyText = draft.body): MetaTemplateSnapshot {
+  return {...template(`starter-${draft.name}`, status), name: draft.name,
+    variableNames: Object.keys(draft.examples), bodyText};
+}
+
 function connection(change: Partial<OrganizerSenderConnectionDocument> = {}) {
   const at = Timestamp.fromMillis(NOW - 24 * HOUR);
   return {
@@ -64,6 +72,9 @@ function connection(change: Partial<OrganizerSenderConnectionDocument> = {}) {
 function harness(params: {
   connection?: ReturnType<typeof connection>;
   templates?: () => MetaTemplateSnapshot[];
+  /** Whether the account takes a new message. By default it takes none. */
+  takes?: (name: string) => boolean;
+  now?: () => number;
   seed?: Record<string, Record<string, unknown>>;
 } = {}) {
   const db = new FakeFirestore({
@@ -73,6 +84,7 @@ function harness(params: {
     ...params.seed,
   });
   const calls: string[] = [];
+  const offered: Array<{wabaId: string; template: MetaTemplateDraft}> = [];
   const provider = {
     exchangeAuthorizationCode: async () => "token",
     verifyAndSubscribe: async (input: {phoneNumberId: string | null}) => {
@@ -85,6 +97,15 @@ function harness(params: {
       calls.push("templates");
       return params.templates?.() ?? [template("1")];
     },
+    createTemplate: async (input: {
+      wabaId: string; template: MetaTemplateDraft;
+    }) => {
+      offered.push(input);
+      if (!params.takes?.(input.template.name)) {
+        throw new MetaProviderError("refused", 100, 400);
+      }
+      return starter(input.template, "PENDING");
+    },
     sendTemplate: async () => {
       throw new MetaProviderError("refused", 190, 401);
     },
@@ -95,12 +116,12 @@ function harness(params: {
     provider: () => provider,
     tokenStore: {store: async () => secret, access: async () => "token",
       disable: async () => void calls.push("disable")},
-    now: () => Timestamp.fromMillis(NOW),
+    now: () => Timestamp.fromMillis(params.now?.() ?? NOW),
   } as unknown as Parameters<typeof getOrganizerMessagingSetupHandler>[1];
   const request = (data: Record<string, unknown>) => ({
     auth: {uid: "owner-1", token: {}}, data: {organizerId, ...data},
   }) as unknown as CallableRequest<unknown>;
-  return {db, deps, calls, request};
+  return {db, deps, calls, offered, request};
 }
 
 test("a WhatsApp Business app number connects, with its templates read",
@@ -204,4 +225,117 @@ test("disconnecting stops the number and forgets the sign-in", async () => {
   // A disconnected number is never read again.
   await getOrganizerMessagingSetupHandler(h.request({}), h.deps);
   assert.deepEqual(h.calls, ["unsubscribe", "disable"]);
+});
+
+const starterNames = ["event_payment_request", "guest_payment_receipt",
+  "guest_refund_receipt", "host_membership_renewal_reminder"];
+const states = (state: string) =>
+  Object.fromEntries(starterNames.map((name) => [name, state]));
+
+test("the starter messages are our four guest messages, with the " +
+  "organizer's number as the sender", () => {
+  assert.deepEqual(Object.fromEntries(STARTER_MESSAGES.map(
+    ({name, body}) => [name, body])), {
+    guest_payment_receipt: "Hi {{first_name}}, {{organizer_name}} received " +
+      "your payment of {{amount}} for {{item_name}}. Reference: " +
+      "{{reference}}.",
+    guest_refund_receipt: "Hi {{first_name}}, {{organizer_name}} refunded " +
+      "{{amount}} of your payment for {{item_name}} ({{refunded_total}} " +
+      "refunded in all). Your bank or card provider decides when it " +
+      "reaches your account.",
+    host_membership_renewal_reminder: "Hi {{first_name}}, it's time to " +
+      "renew your {{plan_name}} membership with {{organizer_name}} " +
+      "({{amount}}). Renewal date: {{renewal_date}}. Renew here: " +
+      "{{renew_link}}.",
+    event_payment_request: "Hi {{first_name}}, {{organizer_name}} is " +
+      "offering you a spot at {{event_name}}. To take it, pay them " +
+      "{{amount}} by {{pay_by}}: {{pay_link}}.",
+  });
+  for (const {body, examples} of STARTER_MESSAGES) {
+    assert.deepEqual([...body.matchAll(/\{\{([a-z_]+)\}\}/gu)]
+      .map(([, name]) => name).sort(), Object.keys(examples).sort());
+    assert.doesNotMatch(body, /^\{\{|\}\}$/u);
+  }
+});
+
+test("connecting adds the starter messages to that account, and they wait " +
+  "for WhatsApp", async () => {
+  const h = harness({takes: () => true});
+  const result = await completeOrganizerWhatsappConnectionHandler(h.request({
+    authorizationCode: "sample-code-00000000000001", wabaId}), h.deps);
+  assert.deepEqual(h.offered.map(({template: {name}}) => name).sort(),
+    starterNames);
+  assert.ok(h.offered.every((offer) => offer.wabaId === wabaId));
+  assert.deepEqual(result.templates.filter(({status}) => status === "PENDING")
+    .map(({name}) => name).sort(), starterNames);
+  assert.deepEqual(h.db.get(connectionPath)?.starterMessages, states("added"));
+  // What reviewers read is not kept with the message.
+  const kept = await h.db.collection("organizerMessageTemplates").get();
+  assert.ok(kept.docs.every((doc) => !("bodyText" in (doc.data() ?? {}))));
+});
+
+test("a message already there is never added again or replaced", async () => {
+  const [own, ...ours] = STARTER_MESSAGES;
+  const h = harness({takes: () => true, connection: connection(),
+    templates: () => [starter(own, "APPROVED", "Our own receipt."),
+      ...ours.map((draft) => starter(draft, "REJECTED"))]});
+  const result = await getOrganizerMessagingSetupHandler(
+    h.request({}), h.deps);
+  assert.deepEqual(h.offered, []);
+  assert.deepEqual(h.db.get(connectionPath)?.starterMessages,
+    {...states("added"), [own.name]: "kept"});
+  // One WhatsApp turned down is shown as it is, not sent in again.
+  assert.equal(result.templates.filter(({status}) =>
+    status === "REJECTED").length, 3);
+});
+
+test("the same name in another language does not stand in for ours",
+  async () => {
+    const h = harness({takes: () => true, connection: connection(),
+      templates: () => STARTER_MESSAGES.map((draft) =>
+        ({...starter(draft, "APPROVED"), language: "hi"}))});
+    await getOrganizerMessagingSetupHandler(h.request({}), h.deps);
+    assert.equal(h.offered.length, 4);
+  });
+
+test("one refused message stops no other, and is tried again an hour later",
+  async () => {
+    let now = NOW;
+    let refused = "guest_refund_receipt";
+    const taken: MetaTemplateSnapshot[] = [];
+    const h = harness({connection: connection({status: "testing"}),
+      now: () => now, templates: () => taken,
+      takes: (name) => name !== refused});
+    const read = () => getOrganizerMessagingSetupHandler(
+      h.request({}), h.deps);
+    const result = await read();
+    assert.equal(result.templates.length, 3);
+    assert.equal(result.connection?.templateSyncStatus, "current");
+    assert.deepEqual(h.db.get(connectionPath)?.starterMessages,
+      {...states("added"), [refused]: "failed"});
+    taken.push(...STARTER_MESSAGES.filter(({name}) => name !== refused)
+      .map((draft) => starter(draft, "APPROVED")));
+
+    now += 10 * 60 * 1000;
+    await read();
+    assert.equal(h.offered.length, 4);
+    const tried = refused;
+    refused = "";
+    now += HOUR;
+    await read();
+    assert.deepEqual(h.offered.slice(4).map(({template: {name}}) => name),
+      [tried]);
+    assert.deepEqual(h.db.get(connectionPath)?.starterMessages,
+      states("added"));
+  });
+
+test("a starter message the organizer deleted stays deleted, reconnecting " +
+  "included", async () => {
+  const h = harness({takes: () => true, templates: () => [],
+    connection: {...connection(), starterMessages: states("added")} as
+      ReturnType<typeof connection>});
+  await getOrganizerMessagingSetupHandler(h.request({}), h.deps);
+  await completeOrganizerWhatsappConnectionHandler(h.request({
+    authorizationCode: "sample-code-00000000000001", wabaId}), h.deps);
+  assert.deepEqual(h.offered, []);
 });

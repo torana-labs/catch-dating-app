@@ -2,9 +2,8 @@
 // Source: contracts/catalogs/payments.json
 // DO NOT EDIT DIRECTLY.
 
-/** Payment providers, the ways organizers charge, local bank-transfer rails,
- * and what each organizer type usually wants. Countries and currencies live
- * in the market catalog. */
+/** Payment providers and local bank-transfer rails. Countries and currencies
+ * live in the market catalog. */
 export const paymentsCatalog = {
   "providers": {
     "razorpay": {
@@ -77,52 +76,6 @@ export const paymentsCatalog = {
       }
     }
   },
-  "formats": {
-    "ticket": {
-      "label": "Tickets",
-      "purpose": "eventAdmission",
-      "built": true,
-      "needs": {
-        "refund": [
-          "api",
-          "manual"
-        ]
-      }
-    },
-    "paidForm": {
-      "label": "Paid forms",
-      "purpose": "formFee",
-      "built": true,
-      "needs": {
-        "refund": [
-          "api",
-          "manual"
-        ]
-      }
-    },
-    "membership": {
-      "label": "Memberships",
-      "purpose": "hostMembership",
-      "built": true,
-      "needs": {
-        "recurring": [
-          "native",
-          "prepaid"
-        ]
-      }
-    },
-    "classPack": {
-      "label": "Class packs",
-      "purpose": null,
-      "built": false,
-      "needs": {
-        "refund": [
-          "api",
-          "manual"
-        ]
-      }
-    }
-  },
   "transferRails": {
     "upi": {
       "label": "UPI",
@@ -182,32 +135,5 @@ export const paymentsCatalog = {
         "kind": "none"
       }
     }
-  },
-  "organizerTypes": {
-    "club": [
-      "membership",
-      "ticket"
-    ],
-    "community": [
-      "ticket",
-      "paidForm"
-    ],
-    "individual": [
-      "classPack",
-      "ticket"
-    ],
-    "eventProducer": [
-      "ticket",
-      "paidForm"
-    ],
-    "venue": [
-      "ticket",
-      "classPack",
-      "membership"
-    ],
-    "brand": [
-      "ticket",
-      "paidForm"
-    ]
   }
 } as const;
