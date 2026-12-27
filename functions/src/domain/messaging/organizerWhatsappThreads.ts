@@ -185,6 +185,9 @@ export async function persistInboundWhatsappMessage(params: {
   });
 }
 
+/** The most people one unknown number is checked against for a block. */
+const SHARED_NUMBER_LIMIT = 50;
+
 /** Sends a free-form reply only inside the latest inbound 24-hour window. */
 export async function sendOrganizerWhatsappReplyHandler(
   request: CallableRequest<unknown>,
@@ -315,7 +318,8 @@ export async function sendOrganizerWhatsappReplyHandler(
         .doc(whatsappStopId(data.organizerId, thread.endpointHash))) : null,
       unknownSender ? tx.get(db.collection("organizerContactChannelStates")
         .where("organizerId", "==", data.organizerId)
-        .where("endpointHash", "==", thread.endpointHash)) : null,
+        .where("endpointHash", "==", thread.endpointHash)
+        .limit(SHARED_NUMBER_LIMIT)) : null,
     ]);
     const contact = contactSnapshot.data() as OrganizerContactDocument |
       undefined;
@@ -337,10 +341,12 @@ export async function sendOrganizerWhatsappReplyHandler(
         "Customer phone is missing.");
     }
     // Nobody holds this conversation, so a stop from the number counts, and
-    // so does a block on anyone who shares it.
-    if (stopSnapshot?.exists || sameNumber?.docs.some((state) =>
-      state.data().adminSuppressed === true ||
-      state.data().suppressionStatus === "optedOut")) {
+    // so does a block on anyone who shares it. A full page could hide one.
+    if (stopSnapshot?.exists ||
+        (sameNumber?.docs.length ?? 0) >= SHARED_NUMBER_LIMIT ||
+        sameNumber?.docs.some((state) =>
+          state.data().adminSuppressed === true ||
+          state.data().suppressionStatus === "optedOut")) {
       throw new HttpsError("failed-precondition",
         "WhatsApp messages to this number are stopped.");
     }

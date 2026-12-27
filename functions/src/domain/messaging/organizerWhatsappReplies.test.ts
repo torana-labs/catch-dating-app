@@ -331,6 +331,21 @@ for (const [name, blocked] of [
   });
 }
 
+test("a number shared by more people than we read is never answered",
+  async () => {
+    const db = store(answerable);
+    await deliver(db);
+    const [thread] = threads(db);
+    for (let i = 0; i < 50; i++) {
+      Object.assign(db.docs, {[`organizerContactChannelStates/p${i}`]: {
+        organizerId: "org-1", contactId: `p${i}`, channel: "whatsapp",
+        endpointHash: thread.endpointHash, adminSuppressed: false,
+        suppressionStatus: "none"}});
+    }
+    assert.deepEqual(await answer(db), {sent: [],
+      refused: "WhatsApp messages to this number are stopped."});
+  });
+
 test("an unknown number we did not keep sends the host to WhatsApp",
   async () => {
     const db = store(answerable);
