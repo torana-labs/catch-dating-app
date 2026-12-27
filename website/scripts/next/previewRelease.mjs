@@ -9,6 +9,7 @@ import {sourceCiPasses} from "../../../tool/ci/required_ci_floor.mjs";
 import {canonicalRepository} from "../../../tool/lib/canonical_repository.mjs";
 import {ghRead} from "../../../tool/lib/gh_read_retry.mjs";
 import {brand} from "../../../packages/brand/index.mjs";
+import {releasedCommit} from "./releaseRecord.mjs";
 
 export const preview = Object.freeze({
   project: "catch-dating-app-64e51", region: "asia-south1",
@@ -88,9 +89,9 @@ export function assertSuccessfulSourceRun({run, sourceSha, repository, jobs}) {
 // A website release never needs to be the head of main: merges keep landing
 // while a release is previewed, approved and promoted. It needs to be on main,
 // validated for its exact source, and not older than what is live, so live
-// only ever moves forward. The tag records the last promoted commit; before
-// the first tagged release, the live runtime's own release header answers.
-export const LIVE_RELEASE_TAG = "deployed/prod-website";
+// only ever moves forward. The release record names the last promoted commit
+// (releaseRecord.mjs); before the first recorded release, the live runtime's
+// own release header answers.
 const FORWARD = new Set(["ahead", "identical"]);
 
 export function assertReleaseLineage({sourceSha, sourceToMain, liveSha, liveToSource}) {
@@ -101,13 +102,8 @@ export function assertReleaseLineage({sourceSha, sourceToMain, liveSha, liveToSo
 }
 
 export async function liveReleaseSha(repository, {request = github, fetchLive = fetch} = {}) {
-  const tagged = request(`repos/${repository}/git/matching-refs/tags/${LIVE_RELEASE_TAG}`)
-    .filter((ref) => ref.ref === `refs/tags/${LIVE_RELEASE_TAG}`);
-  assert.ok(tagged.length <= 1, "Ambiguous live release tag");
-  if (tagged.length === 1) {
-    assert.equal(tagged[0].object?.type, "commit", "The live release tag must point at a commit");
-    return tagged[0].object.sha;
-  }
+  const released = releasedCommit(repository, request);
+  if (released !== null) return released;
   const response = await fetchLive(`${brand.web.origin}/?release-probe=${Date.now()}`,
     {method: "HEAD", redirect: "manual", headers: {"cache-control": "no-cache"}});
   const header = response.headers.get("x-catch-release");

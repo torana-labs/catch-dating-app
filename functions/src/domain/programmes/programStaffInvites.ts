@@ -172,6 +172,8 @@ export async function inviteProgramStaffHandler(
     const document: ProgramStaffInviteDocument = {
       organizerId: bundle.program.organizerId,
       programId: data.programId,
+      programTitle: bundle.program.title,
+      organizerName: bundle.organizer.name,
       phoneE164: phone.value!,
       displayName,
       duties,

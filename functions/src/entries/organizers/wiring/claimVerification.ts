@@ -13,7 +13,10 @@ import {
 import {recordOwner, signedIn} from "../../../platform/callables/policies";
 import {validateGetOrganizerClaimVerificationOptionsCallablePayload} from
   "../../../platform/generated/validators/getOrganizerClaimVerificationOptionsInput";
-import {callable} from "../../../platform/callables/callable";
+import {listingSuppressionHmacKey} from
+  "../../../platform/listingSuppressions/registry";
+import {callable, callableWithSecrets} from
+  "../../../platform/callables/callable";
 import {validateStartOrganizerClaimVerificationCallablePayload} from
   "../../../platform/generated/validators/startOrganizerClaimVerificationInput";
 import {validateConfirmOrganizerClaimVerificationCallablePayload} from
@@ -45,10 +48,11 @@ export const startOrganizerClaimVerification = callable({
   handler: (request) => startOrganizerClaimVerificationHandler(request,
     claimVerificationDeps),
 });
-export const confirmOrganizerClaimVerification = callable({
-  name: "confirmOrganizerClaimVerification",
-  policy: recordOwner,
-  input: validateConfirmOrganizerClaimVerificationCallablePayload,
-  handler: (request) => confirmOrganizerClaimVerificationHandler(request,
-    claimVerificationDeps),
-});
+export const confirmOrganizerClaimVerification = callableWithSecrets(
+  [listingSuppressionHmacKey], {}, {
+    name: "confirmOrganizerClaimVerification",
+    policy: recordOwner,
+    input: validateConfirmOrganizerClaimVerificationCallablePayload,
+    handler: (request) => confirmOrganizerClaimVerificationHandler(request,
+      claimVerificationDeps),
+  });

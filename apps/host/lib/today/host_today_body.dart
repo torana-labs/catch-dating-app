@@ -2,11 +2,13 @@ import 'package:catch_bookings/domain/host_request.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/parts/host_event_poster.dart';
 import 'package:catch_events/parts/host_event_week_row.dart';
+import 'package:catch_host_app/programs/staff/widgets/staff_invites_section.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_insights/parts/host_attention_row.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_programmes/domain/program_staff_invite.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -14,7 +16,7 @@ import 'package:flutter/widgets.dart';
 /// Today in board order: tonight's poster and its actions, Needs you, This
 /// week and Last 30 days in one column; on expanded windows a feed with the
 /// poster, actions and week on the left and Needs you and the stats on the
-/// right.
+/// right. Program staff invites waiting for this person lead Needs you.
 ///
 /// Needs you is one list: what the host's own agents ask them to approve, the
 /// attention items, then the coming events
@@ -34,6 +36,8 @@ class HostTodayBody extends StatelessWidget {
     required this.onOpenInsights,
     required this.onRetry,
     this.onAddName,
+    this.invites = const [],
+    this.onJoinInvite,
   });
 
   final HostTodayState state;
@@ -58,6 +62,10 @@ class HostTodayBody extends StatelessWidget {
   /// Set while the account has no host profile: Needs you then leads with a
   /// row asking for the name the team sees, which this opens.
   final VoidCallback? onAddName;
+
+  /// Program staff invites waiting for the signed-in person.
+  final List<ProgramStaffInvite> invites;
+  final ValueChanged<ProgramStaffInvite>? onJoinInvite;
 
   @override
   Widget build(BuildContext context) {
@@ -228,6 +236,13 @@ class HostTodayBody extends StatelessWidget {
       ],
     );
 
+    final invitesSection = invites.isEmpty
+        ? null
+        : StaffInvitesSection(
+            invites: invites,
+            onJoin: (invite) => onJoinInvite?.call(invite),
+          );
+
     if (CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded) {
       return CatchPageBody(
         child: CatchPaneLayout(
@@ -239,7 +254,7 @@ class HostTodayBody extends StatelessWidget {
             ),
             CatchStack(
               gap: CatchStackGap.g28,
-              children: [needsYouSection, statsSection],
+              children: [?invitesSection, needsYouSection, statsSection],
             ),
           ],
         ),
@@ -251,6 +266,7 @@ class HostTodayBody extends StatelessWidget {
         children: [
           ?poster,
           actions,
+          ?invitesSection,
           needsYouSection,
           weekSection,
           statsSection,

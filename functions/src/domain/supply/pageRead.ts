@@ -55,7 +55,7 @@ export type LinkSuppressionCheck = (urls: string[]) => Promise<"clear" | "suppre
 /** The registry check for links read outside a Supply Intake request. */
 export function registryLinkSuppression(deps: {db: () => FirebaseFirestore.Firestore; now: () => Date}): LinkSuppressionCheck {
   return async (urls) => {
-    const keys = (await suppressionModule()).suppressionKeysForIntakeRequest({seed: {name: null, urls, notes: null}});
+    const keys = (await suppressionModule()).suppressionKeysForIntakeCheck({seed: {name: null, urls, notes: null}});
     const db = deps.db();
     return db.runTransaction(async (tx) => {
       const check = await checkListingSuppression(tx, db, keys);

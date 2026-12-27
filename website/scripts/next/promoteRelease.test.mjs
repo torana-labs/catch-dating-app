@@ -2,10 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
 import {spawnSync} from "node:child_process";
-import {assertPromotionInvocation, previewSourceSha, selectPreviewArtifact, productionHostingConfig, assertPreviewRuntime, assertProductionTarget, production,
-  releaseTagUpdate} from "./promoteRelease.mjs";
+import {assertPromotionInvocation, previewSourceSha, selectPreviewArtifact, productionHostingConfig, assertPreviewRuntime, assertProductionTarget, production} from "./promoteRelease.mjs";
 import {liveVersionName, usesNextRuntime} from "./hostingState.mjs";
-import {LIVE_RELEASE_TAG, preview} from "./previewRelease.mjs";
+import {preview} from "./previewRelease.mjs";
 import {CANONICAL_REPOSITORY_ID} from "../../../tool/lib/canonical_repository.mjs";
 // The preview ran on main's head at dispatch, which had moved past its source.
 const sourceSha = "a".repeat(40), previewHead = "f".repeat(40), repository = "suvratgarg/catch-dating-app";
@@ -154,12 +153,8 @@ test("promotion releases the preview's own source and moves the live tag only fo
   const liveCheck = workflow.indexOf("liveOriginCheck.mjs --release");
   assert.ok(liveCheck > 0 && liveCheck < workflow.indexOf("promoteRelease.mjs record"),
     "the tag moves only after the live checks pass");
-  const live = "c".repeat(40);
-  assert.deepEqual(releaseTagUpdate({existing: null, sourceSha, lineage: {sourceSha, liveSha: live}}),
-    {method: "POST", endpoint: "git/refs", fields: {ref: `refs/tags/${LIVE_RELEASE_TAG}`, sha: sourceSha}});
-  assert.deepEqual(releaseTagUpdate({existing: live, sourceSha, lineage: {sourceSha, liveSha: live}}),
-    {method: "PATCH", endpoint: `git/refs/tags/${LIVE_RELEASE_TAG}`, fields: {sha: sourceSha, force: true}});
-  assert.throws(() => releaseTagUpdate({existing: "d".repeat(40), sourceSha, lineage: {sourceSha, liveSha: live}}),
-    /moved during promotion/u);
-  assert.throws(() => releaseTagUpdate({existing: live, sourceSha, lineage: {sourceSha: "e".repeat(40), liveSha: live}}));
+  // The record comes first and must succeed; the tag may be refused by GitHub.
+  const record = fs.readFileSync(new URL("./promoteRelease.mjs", import.meta.url), "utf8").split("async function record()")[1];
+  assert.ok(record.indexOf("recordRelease({") > 0 && record.indexOf("recordRelease({") < record.indexOf("moveReleaseTag("));
+  assert.match(workflow, /\n {6}contents: write\n(?: {6}#.*\n)* {6}deployments: write\n/u);
 });

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import type {Firestore} from "firebase-admin/firestore";
@@ -7,8 +8,11 @@ import type {OperationRun, OperationWorkItem} from "../../../platform/operations
 import type {ProjectionImportWriter} from "../../../platform/operations/projectionImporter";
 import {FakeFirestore} from "../../../platform/operations/testFirestore";
 import {acceptedPageFetchDecision, acceptPageFetch, notFoundTransport} from "./testPageFetch";
-import {processSupplyIntakeRequest, supplyIntakeCollections, SUPPLY_INTAKE_MAX_ATTEMPTS} from "./worker";
+import {packagedIntake, runSupplyIntake, type IntakePageSource, type SupplyIntakeRequest} from "./runtime";
+import {processSupplyIntakeRequest, screenedPageSource, supplyIntakeCollections, SUPPLY_INTAKE_MAX_ATTEMPTS} from
+  "./worker";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
+import {LISTING_SUPPRESSIONS, openSuppressionScreen, plainReader, suppressionModule, type SuppressionIdentity} from "../../../platform/listingSuppressions/registry";
 
 const validateSupplyIntakeRequestsDocument =
   contractValidator("SupplyIntakeRequestsDocument");
@@ -229,4 +233,92 @@ test("an unreadable discovery token leaves Instagram unread instead of failing t
   const stored = db.read(`${supplyIntakeCollections.requests}/nom-moonmoth-1`) as unknown as Stored;
   assert.equal(outcome, "completed", JSON.stringify(stored.failure));
   assert.notEqual(stored.result.captureReceipts[0]?.adapterId, "instagram_business_discovery");
+});
+
+const SUPPRESSION_SECRET = "test-only-listing-suppression-key-0123456789abcdef";
+const PAGES = path.resolve(__dirname, "../../../../../operations/src/workflows/supply-intake/fixtures/pages");
+const calendarPage = async () => ({status: 200, location: null, contentType: "text/html",
+  body: fs.readFileSync(path.join(PAGES, "luma-organizer.html"))});
+
+/** Puts one organizer on the do-not-list, with the key the checks read. */
+async function suppress(db: FakeFirestore, identity: SuppressionIdentity, key: string = SUPPRESSION_SECRET) {
+  const module = await suppressionModule();
+  process.env.LISTING_SUPPRESSION_HMAC_KEY = key;
+  db.write(`${LISTING_SUPPRESSIONS}/TD-0042`, {active: true, reason: "removeAndDoNotList", blockedIntakeCount: 0,
+    identityHashes: module.suppressionHashes(SUPPRESSION_SECRET, module.suppressionKeysForIdentity(identity))});
+}
+const refusals = (db: FakeFirestore) => db.read(`${LISTING_SUPPRESSIONS}/TD-0042`)?.blockedIntakeCount;
+
+test("a link on the do-not-list is never requested, and an unrelated one still is", async () => {
+  // The request was queued before the organizer was listed.
+  const listed = setup();
+  await suppress(listed.db, {urls: ["https://luma.com/moonmoth"]});
+  await processSupplyIntakeRequest(listed.deps, "nom-moonmoth-1");
+  assert.deepEqual(listed.requested, [], "not even robots.txt");
+  assert.deepEqual([listed.snapshots.length, listed.writer.items.size, refusals(listed.db)], [0, 0, 1]);
+
+  const other = setup();
+  await suppress(other.db, {names: ["Harbour Swim Collective"]});
+  assert.equal(await processSupplyIntakeRequest(other.deps, "nom-moonmoth-1"), "completed");
+  assert.ok(other.requested.length > 0);
+});
+
+test("a page that turns out to be a listed organizer's leaves nothing behind", async () => {
+  // Neither the nomination nor the address names them; the page does.
+  const {db, writer, snapshots, requested, deps} = setup({}, {transport: calendarPage as never});
+  await suppress(db, {names: ["ByteBanyan"]});
+  assert.equal(await processSupplyIntakeRequest(deps, "nom-moonmoth-1"), "failed");
+  assert.ok(requested.length > 0, "the page was read");
+  assert.deepEqual([snapshots.length, writer.items.size, writer.runs.size], [0, 0, 0]);
+  const stored = db.read(`${supplyIntakeCollections.requests}/nom-moonmoth-1`) as unknown as Stored;
+  assert.equal(stored.failure.code, "LISTING_SUPPRESSED");
+  assert.doesNotMatch(JSON.stringify(stored.failure), /bytebanyan/iu);
+  assert.equal(validateSupplyIntakeRequestsDocument(stored), true);
+  assert.equal(refusals(db), 1);
+});
+
+test("nothing is read while a case is active and the key is missing", async () => {
+  const {db, requested, deps} = setup();
+  await suppress(db, {names: ["Harbour Swim Collective"]}, "");
+  assert.equal(await processSupplyIntakeRequest(deps, "nom-moonmoth-1"), "retry");
+  assert.deepEqual(requested, []);
+});
+
+test("a link found while reading is checked before it is requested, and again where it leads", async () => {
+  const {db, deps} = setup();
+  await suppress(db, {names: ["Lantern Trail Runners"], domains: ["lantern-trail.example"]});
+  const screen = await openSuppressionScreen(plainReader, deps.db);
+  const asked: string[] = [];
+  const inner: IntakePageSource = {capture: async ({url}) => {
+    asked.push(url);
+    return {snapshot: {contentHash: "hash"}, receipt: {finalUrl: url.includes("short") ?
+      "https://shop.lantern-trail.example/tee" : url, outcome: "fetched", networkRequestsConsumed: 2} as never};
+  }};
+  const unread: IntakePageSource = {capture: async () => ({snapshot: null, receipt: {outcome: "not_captured"} as never})};
+  const read = (url: string) => screenedPageSource(inner, screen, unread).capture({runKey: "run", url});
+  const event = "https://www.district.in/events/lantern-trail-runners-sunday-5k-tickets";
+  assert.deepEqual([(await read(event)).receipt.outcome, asked], ["not_captured", []]);
+  const redirected = await read("https://short.example/a1");
+  assert.deepEqual([redirected.snapshot, redirected.receipt.finalUrl, redirected.receipt.networkRequestsConsumed],
+    [null, null, 2], "the page is dropped, the spent request still counts");
+  assert.ok((await read("https://harbour-swim.example/")).snapshot);
+});
+
+test("a listed organizer's event on someone else's page is left out with the page's copy", async () => {
+  const {db, deps} = setup();
+  const runtime = await packagedIntake();
+  const page = "https://luma.com/bytebanyan";
+  const pageSource = new runtime.StaticPageSource({pages: {[page]: fs.readFileSync(path.join(PAGES, "luma-organizer.html"),
+    "utf8")}, policy: await runtime.loadSupplyAcquisitionPolicy(), clock: deps.now});
+  const run = (screen: Awaited<ReturnType<typeof openSuppressionScreen>> | null) => runSupplyIntake({
+    request: request({seed: {name: "Moonmoth", urls: [page], notes: null, categories: ["social"]}}) as
+      unknown as SupplyIntakeRequest, pageSource, now: deps.now, screen});
+  const before = await run(null);
+  assert.ok(before.listing.events.length > 0 && before.snapshots.length === 1);
+  const title = String((before.listing.events[0] as {title: string}).title);
+  await suppress(db, {names: [title]});
+  const after = await run(await openSuppressionScreen(plainReader, deps.db));
+  assert.equal(after.listing.events.length, before.listing.events.length - 1);
+  assert.equal(after.snapshots.length, 0);
+  assert.equal(JSON.stringify(after.projection).includes(title), false);
 });

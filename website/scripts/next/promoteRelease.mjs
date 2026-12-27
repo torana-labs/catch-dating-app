@@ -3,7 +3,8 @@ import {createHash} from "node:crypto";
 import fs from "node:fs";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
-import {LIVE_RELEASE_TAG, preview, assertSuccessfulSourceRun, currentReleaseLineage, sourceCiJobs, unpackPreview} from "./previewRelease.mjs";
+import {preview, assertSuccessfulSourceRun, currentReleaseLineage, sourceCiJobs, unpackPreview} from "./previewRelease.mjs";
+import {LIVE_RELEASE_TAG, recordRelease, releaseTagUpdate, taggedRelease, tagRefused} from "./releaseRecord.mjs";
 import {waitMainMarketingValidation} from "../../../tool/ci/wait_main_marketing_validation.mjs";
 import {CANONICAL_REPOSITORY_ID, canonicalRepository} from "../../../tool/lib/canonical_repository.mjs";
 
@@ -135,25 +136,31 @@ async function recheck() {
   const binding = await authorize();
   assert.deepEqual(binding, JSON.parse(fs.readFileSync(`${directory}/authorization.json`, "utf8")));
 }
-/** Moves deployed/prod-website forward to the promoted commit, never back. */
-export function releaseTagUpdate({existing, sourceSha, lineage}) {
-  assert.equal(lineage.sourceSha, sourceSha);
-  if (existing === null) return {method: "POST", endpoint: "git/refs", fields: {ref: `refs/tags/${LIVE_RELEASE_TAG}`, sha: sourceSha}};
-  assert.equal(lineage.liveSha, existing, "The live release tag moved during promotion");
-  return {method: "PATCH", endpoint: `git/refs/tags/${LIVE_RELEASE_TAG}`, fields: {sha: sourceSha, force: true}};
+/** Moves deployed/prod-website forward to the promoted commit when GitHub allows it. */
+function moveReleaseTag(repository, sourceSha) {
+  const existing = taggedRelease(repository, github);
+  const existingToSource = existing === null ? null : github(`repos/${repository}/compare/${existing}...${sourceSha}`).status;
+  const update = releaseTagUpdate({existing, sourceSha, existingToSource});
+  if (update === null) return console.log(`${LIVE_RELEASE_TAG} stays at ${existing}`);
+  const fields = Object.entries(update.fields).flatMap(([key, value]) =>
+    typeof value === "boolean" ? ["-F", `${key}=${value}`] : ["-f", `${key}=${value}`]);
+  const result = spawnSync("gh", ["api", "-X", update.method, `repos/${repository}/${update.endpoint}`, ...fields], {encoding: "utf8"});
+  if (result.status !== 0 && tagRefused(result.stderr)) {
+    return console.log(`::notice::GitHub refused to move ${LIVE_RELEASE_TAG} to ${sourceSha}: a workflow file changed on main since. ` +
+      "The release record names this release; the tag catches up at a later one.");
+  }
+  assert.equal(result.status, 0, result.stderr || "gh api failed");
+  console.log(`${LIVE_RELEASE_TAG} -> ${sourceSha}`);
 }
 async function record() {
   const binding = await authorize();
   assert.deepEqual(binding, JSON.parse(fs.readFileSync(`${directory}/authorization.json`, "utf8")));
   const repository = canonicalRepository();
-  const lineage = await currentReleaseLineage(repository, binding.sourceSha);
-  const existing = github(`repos/${repository}/git/matching-refs/tags/${LIVE_RELEASE_TAG}`)
-    .find((ref) => ref.ref === `refs/tags/${LIVE_RELEASE_TAG}`)?.object?.sha ?? null;
-  const update = releaseTagUpdate({existing, sourceSha: binding.sourceSha, lineage});
-  const fields = Object.entries(update.fields).flatMap(([key, value]) =>
-    typeof value === "boolean" ? ["-F", `${key}=${value}`] : ["-f", `${key}=${value}`]);
-  command("gh", ["api", "-X", update.method, `repos/${repository}/${update.endpoint}`, ...fields]);
-  console.log(`${LIVE_RELEASE_TAG} -> ${binding.sourceSha}`);
+  const id = recordRelease({repository, sourceSha: binding.sourceSha,
+    runUrl: `${process.env.GITHUB_SERVER_URL}/${repository}/actions/runs/${process.env.GITHUB_RUN_ID}`,
+    write: (endpoint, body) => JSON.parse(command("gh", ["api", "-X", "POST", endpoint, "--input", "-"], {input: JSON.stringify(body)}))});
+  console.log(`Release record ${id} -> ${binding.sourceSha}`);
+  moveReleaseTag(repository, binding.sourceSha);
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === "prepare") await prepare();

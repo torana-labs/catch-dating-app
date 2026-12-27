@@ -3,10 +3,14 @@
   "path": "programStaffInvites/{inviteId}",
   "rulesMatch": "/programStaffInvites/{inviteId}",
   "typescriptInterface": "ProgramStaffInviteDocument",
-  "rulesTestFile": "functions/test/rules/program_operations.rules.test.cjs",
+  "rulesTestFile": "functions/test/rules/program_staff_invites.rules.test.cjs",
+  "rulesTestNames": [
+    "lets only the invited number read its own pending invite",
+    "lets administrators list a programme's pending invites, and denies writes"
+  ],
   "owner": "program staff invite callables",
   "writerContext": "programmes",
-  "read": "server only",
+  "read": "while pending: get and list by the account whose verified phone is phoneE164 (a query naming phoneE164 and status), and by accounts holding the programme administration duty and the owner (a query naming programId and status); never by a deleted account",
   "write": "server only",
   "migrationNotes": [
     "Single-use, phone-bound invite redeemable only by a signed-in account whose verified phone matches phoneE164.",

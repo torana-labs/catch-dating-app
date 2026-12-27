@@ -28,7 +28,6 @@ describe("firestore.rules", () => {
       "organizerPrograms",
       "programGuests",
       "programHouseholds",
-      "programStaffInvites",
       "programPickupPoints",
       "programHotels",
       "programAlerts",
