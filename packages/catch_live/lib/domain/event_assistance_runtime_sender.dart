@@ -55,13 +55,25 @@ final class AssistanceRuntimeSenderChoice {
       ),
     );
   }
-
-  Map<String, Object?> reviewJson() => {
-    'routeId': route.name,
-    'senderId': senderId,
-    'reviewHash': reviewHash,
-  };
 }
+
+/// The senders the server uses, in its order: for each channel the one already
+/// [saved] while it works, else the first ready one. [choices] come in the
+/// server's order.
+List<AssistanceRuntimeSenderChoice> platformRuntimeSenders(
+  List<AssistanceRuntimeSenderChoice> choices, {
+  List<AssistanceRuntimeRoute> saved = const [],
+}) => [
+  for (final route in platformMessageRoutes)
+    if (choices.where((c) => c.route == route && c.canSelect).toList()
+        case final ready when ready.isNotEmpty)
+      ready.firstWhere(
+        (c) => saved.any(
+          (kept) => kept.route == route && kept.senderId == c.senderId,
+        ),
+        orElse: () => ready.first,
+      ),
+];
 
 /// A page per channel plus any saved selections outside those pages.
 final class AssistanceRuntimeSenderSetup {

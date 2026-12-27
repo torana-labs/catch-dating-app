@@ -26,31 +26,25 @@ class EventAssistanceRuntimeSection extends StatefulWidget {
     required this.reviewIdentity,
     required this.view,
     required this.choices,
-    required this.moreRoutes,
     required this.phase,
-    required this.canChooseSenders,
+    required this.sendersKnown,
     required this.onConfigure,
     required this.onPause,
-    required this.onMore,
     required this.onRetry,
     required this.onReload,
     required this.onDone,
-    this.loadingRoute,
     this.submitted,
     this.error,
   });
   final Object reviewIdentity;
   final AssistanceRuntimeView view;
   final List<AssistanceRuntimeSenderChoice> choices;
-  final Set<AssistanceMessageRoute> moreRoutes;
-  final AssistanceMessageRoute? loadingRoute;
   final EventAssistanceRuntimePhase phase;
-  final bool canChooseSenders;
+  final bool sendersKnown;
   final AssistanceRuntimeCommand? submitted;
   final Object? error;
   final ValueChanged<AssistanceRuntimeDraft> onConfigure;
   final VoidCallback onPause, onRetry, onReload, onDone;
-  final ValueChanged<AssistanceMessageRoute> onMore;
   @override
   State<EventAssistanceRuntimeSection> createState() =>
       _EventAssistanceRuntimeSectionState();
@@ -64,7 +58,7 @@ class _EventAssistanceRuntimeSectionState
   bool _customizing = false;
   bool get _editable => widget.phase == EventAssistanceRuntimePhase.ready;
   bool get _canConfigure =>
-      _editable && widget.canChooseSenders && widget.view.canConfigure;
+      _editable && widget.sendersKnown && widget.view.canConfigure;
   @override
   void didUpdateWidget(covariant EventAssistanceRuntimeSection oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -111,7 +105,6 @@ class _EventAssistanceRuntimeSectionState
         : switch (widget.submitted) {
             AssistanceRuntimeConfigure(:final configuration) =>
               AssistanceRuntimeDraft(
-                routes: configuration.routes,
                 expiresAt: configuration.expiresAt,
                 responseDeadline: configuration.responseDeadline,
                 deliveryPolicy: configuration.deliveryPolicy,
@@ -121,11 +114,21 @@ class _EventAssistanceRuntimeSectionState
             _ => _draft,
           };
     final issue = value.issueFor(widget.view, widget.choices);
-    final order = [
-      l.eventAssistanceRuntimeFirst,
-      l.eventAssistanceRuntimeSecond,
-      l.eventAssistanceRuntimeThird,
-    ];
+    final savedRoutes = widget.view.runtime?.configuration?.routes;
+    final routes = switch (widget.submitted) {
+      _ when saved => savedRoutes ?? const <AssistanceRuntimeRoute>[],
+      AssistanceRuntimeConfigure(:final configuration) => configuration.routes,
+      _ => [
+        for (final sender in platformRuntimeSenders(
+          widget.choices,
+          saved: savedRoutes ?? const [],
+        ))
+          AssistanceRuntimeRoute(
+            route: sender.route,
+            senderId: sender.senderId,
+          ),
+      ],
+    };
     return CatchStack(
       gap: CatchStackGap.g16,
       children: [
@@ -156,29 +159,10 @@ class _EventAssistanceRuntimeSectionState
                 ? l.eventAssistanceRuntimePauseSaved
                 : l.eventAssistanceRuntimeSaved,
           ),
-        if (_editable)
-          EventAssistanceRuntimeChannelsSection(
-            draft: value,
-            choices: widget.choices,
-            moreRoutes: widget.moreRoutes,
-            loadingRoute: widget.loadingRoute,
-            enabled: _canConfigure,
-            onChanged: _change,
-            onMore: widget.onMore,
-          ),
-        if (!_editable && value.routes.isNotEmpty)
-          CatchSection(
-            children: [
-              for (final entry in value.routes.indexed)
-                CatchIndexRow(
-                  title: order[entry.$1],
-                  subtitle: _senderSummary(entry.$2),
-                  density: CatchIndexRowSize.compact,
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-            ],
-          ),
+        EventAssistanceRuntimeChannelsSection(
+          routes: routes,
+          choices: widget.choices,
+        ),
         CatchStack(
           gap: CatchStackGap.g4,
           children: [
@@ -240,9 +224,7 @@ class _EventAssistanceRuntimeSectionState
             ],
           ),
         if (widget.phase == EventAssistanceRuntimePhase.refreshRequired ||
-            _editable &&
-                !widget.canChooseSenders &&
-                widget.loadingRoute == null)
+            _editable && !widget.sendersKnown)
           CatchStack(
             gap: CatchStackGap.g8,
             children: [
@@ -290,15 +272,5 @@ class _EventAssistanceRuntimeSectionState
         ),
       ],
     );
-  }
-
-  String _senderSummary(AssistanceRuntimeRoute route) {
-    final choice = widget.choices
-        .where((c) => c.route == route.route && c.senderId == route.senderId)
-        .firstOrNull;
-    final l = context.l10n;
-    return choice == null
-        ? '${runtimeRouteLabel(l, route.route)} · ${l.eventAssistanceRuntimeSenderMissing}'
-        : runtimeSenderLabel(l, choice);
   }
 }

@@ -7,7 +7,15 @@ enum AssistanceMessageRoute {
   catchEventRcs,
 }
 
-/// Ordered selection is explicit; it does not establish consent or readiness.
+/// The order the server tries event-day channels in. Hosts see it; they never
+/// set it.
+const platformMessageRoutes = [
+  AssistanceMessageRoute.organizerEventWhatsapp,
+  AssistanceMessageRoute.catchEventRcs,
+  AssistanceMessageRoute.catchEventSms,
+];
+
+/// One sender the server uses; it does not establish consent or readiness.
 final class AssistanceRuntimeRoute {
   AssistanceRuntimeRoute({required this.route, required this.senderId}) {
     assistanceId(senderId);
@@ -162,6 +170,18 @@ final class AssistanceRuntimeConfiguration {
                 .toList(growable: false),
     );
   }
+
+  /// What a manager asks for: everything but the senders, which the server
+  /// picks.
+  Map<String, Object?> toRequestJson() {
+    final json = toJson();
+    return {
+      ...json,
+      'options': {...json['options']! as Map<String, Object?>}
+        ..remove('routes'),
+    };
+  }
+
   Map<String, Object?> toJson() => {
     'options': {
       'routes': routes.map((route) => route.toJson()).toList(growable: false),

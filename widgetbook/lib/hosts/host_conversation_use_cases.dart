@@ -49,75 +49,81 @@ final _person = HostInboxPerson(
   whatsappThreads: const [],
 );
 
-final _ready = HostConversationState(
-  status: HostConversationStatus.ready,
-  person: _person,
-  scope: const HostInboxScope.event('tonight'),
-  eventTitle: 'Tuesday Trivia Night',
-  routes: const [
-    HostConversationRoute(
-      key: 'catch:catch-1',
-      channel: HostConversationChannel.catchApp,
-      sourceId: 'catch-1',
-      available: true,
-    ),
-    HostConversationRoute(
-      key: 'whatsapp:wa-1',
-      channel: HostConversationChannel.whatsapp,
-      sourceId: 'wa-1',
-      available: false,
-    ),
-  ],
-  partial: true,
-  older: const [HostConversationOlder(conversationId: 'catch-1')],
-  messages: [
-    HostConversationMessage(
-      id: 'catch:catch-1/1',
-      text: 'Hi! Is there parking near the venue?',
-      mine: false,
-      channel: HostConversationChannel.catchApp,
-      sentAt: _sent,
-    ),
-    HostConversationMessage(
-      id: 'whatsapp:wa-1/1',
-      text: 'Yes, the lot behind the building is free after 7.',
-      mine: true,
-      channel: HostConversationChannel.whatsapp,
-      sentAt: _sent.add(const Duration(minutes: 3)),
-    ),
-    HostConversationMessage(
-      id: 'catch:catch-1/2',
-      text: 'Can I bring my sister? She is visiting till Sunday.',
-      mine: false,
-      channel: HostConversationChannel.catchApp,
-      sentAt: _sent.add(const Duration(minutes: 9)),
-    ),
-    HostConversationMessage.received(
-      HostContactMessage(
-        messageId: 'eventUpdate:1',
-        kind: HostContactMessageKind.eventUpdate,
-        channel: HostContactMessageChannel.app,
-        name: 'Tuesday Trivia Night',
-        text: 'Doors open at 7:30.',
-        recipientCount: 28,
-        delivery: HostContactMessageDelivery.sent,
-        sentAt: _sent.add(const Duration(minutes: 20)),
-      ),
-    ),
-    HostConversationMessage.received(
-      HostContactMessage(
-        messageId: 'automatic:1',
-        kind: HostContactMessageKind.automatic,
-        channel: HostContactMessageChannel.whatsapp,
-        name: 'Day before',
-        text: null,
-        recipientCount: null,
-        delivery: HostContactMessageDelivery.failed,
-        sentAt: _sent.add(const Duration(minutes: 32)),
-      ),
-    ),
-  ],
-);
+final _ready = _conversation();
+
+/// Neither thread can take a reply.
+final _closed = _conversation(appOpen: false);
+
+HostConversationState _conversation({bool appOpen = true}) =>
+    HostConversationState(
+      status: HostConversationStatus.ready,
+      person: _person,
+      scope: const HostInboxScope.event('tonight'),
+      eventTitle: 'Tuesday Trivia Night',
+      routes: [
+        HostConversationRoute(
+          key: 'catch:catch-1',
+          channel: HostConversationChannel.catchApp,
+          sourceId: 'catch-1',
+          available: appOpen,
+        ),
+        const HostConversationRoute(
+          key: 'whatsapp:wa-1',
+          channel: HostConversationChannel.whatsapp,
+          sourceId: 'wa-1',
+          available: false,
+        ),
+      ],
+      partial: true,
+      older: const [HostConversationOlder(conversationId: 'catch-1')],
+      messages: [
+        HostConversationMessage(
+          id: 'catch:catch-1/1',
+          text: 'Hi! Is there parking near the venue?',
+          mine: false,
+          channel: HostConversationChannel.catchApp,
+          sentAt: _sent,
+        ),
+        HostConversationMessage(
+          id: 'whatsapp:wa-1/1',
+          text: 'Yes, the lot behind the building is free after 7.',
+          mine: true,
+          channel: HostConversationChannel.whatsapp,
+          sentAt: _sent.add(const Duration(minutes: 3)),
+        ),
+        HostConversationMessage(
+          id: 'catch:catch-1/2',
+          text: 'Can I bring my sister? She is visiting till Sunday.',
+          mine: false,
+          channel: HostConversationChannel.catchApp,
+          sentAt: _sent.add(const Duration(minutes: 9)),
+        ),
+        HostConversationMessage.received(
+          HostContactMessage(
+            messageId: 'eventUpdate:1',
+            kind: HostContactMessageKind.eventUpdate,
+            channel: HostContactMessageChannel.app,
+            name: 'Tuesday Trivia Night',
+            text: 'Doors open at 7:30.',
+            recipientCount: 28,
+            delivery: HostContactMessageDelivery.sent,
+            sentAt: _sent.add(const Duration(minutes: 20)),
+          ),
+        ),
+        HostConversationMessage.received(
+          HostContactMessage(
+            messageId: 'automatic:1',
+            kind: HostContactMessageKind.automatic,
+            channel: HostContactMessageChannel.whatsapp,
+            name: 'Day before',
+            text: null,
+            recipientCount: null,
+            delivery: HostContactMessageDelivery.failed,
+            sentAt: _sent.add(const Duration(minutes: 32)),
+          ),
+        ),
+      ],
+    );
 
 Widget _phone(Widget child) => SizedBox(
   width: WidgetbookPreviewLayout.phoneChromeWidth,
@@ -127,7 +133,6 @@ Widget _phone(Widget child) => SizedBox(
 
 Widget _body(
   HostConversationState state, {
-  String? route,
   HostConversationPresentation presentation =
       HostConversationPresentation.screen,
 }) => _phone(
@@ -137,9 +142,8 @@ Widget _body(
       composer: TextEditingController(),
       scroll: CatchMessageListController(),
       presentation: presentation,
-      selectedRoute: route,
+      replyRoute: state.replyRoute,
       onBack: () {},
-      onSelectRoute: (_) {},
       onSend: (_) {},
       onSendPhoto: () {},
       onLoadOlder: (_) {},
@@ -153,19 +157,15 @@ Widget _body(
   type: HostConversationBody,
   path: _path,
 )
-Widget conversationReady(BuildContext context) =>
-    _body(_ready, route: 'catch:catch-1');
+Widget conversationReady(BuildContext context) => _body(_ready);
 
 @widgetbook.UseCase(
   name: 'Beside Messages, route closed',
   type: HostConversationBody,
   path: _path,
 )
-Widget conversationPane(BuildContext context) => _body(
-  _ready,
-  route: 'whatsapp:wa-1',
-  presentation: HostConversationPresentation.pane,
-);
+Widget conversationPane(BuildContext context) =>
+    _body(_closed, presentation: HostConversationPresentation.pane);
 
 @widgetbook.UseCase(
   name: 'Programme conversations unavailable',
@@ -201,9 +201,8 @@ Widget conversationThread(BuildContext context) => _phone(
       state: _ready,
       composer: TextEditingController(),
       scroll: CatchMessageListController(),
-      selectedRoute: null,
+      replyRoute: _ready.replyRoute,
       sending: HostConversationSending.idle,
-      onSelectRoute: (_) {},
       onSend: (_) {},
       onSendPhoto: () {},
       onLoadOlder: (_) {},

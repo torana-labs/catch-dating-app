@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_provider.dart';
 import 'package:catch_live/data/event_assistance_runtime_repository.dart';
-import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
 import 'package:catch_live/domain/event_assistance_runtime_sender.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -10,40 +9,26 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_runtime_senders.g.dart';
 
-/// A directory belongs to one reviewed event and account, including its pages.
+/// The senders of one reviewed event and account, in the server's order.
 final class AssistanceRuntimeSenderDirectory {
   AssistanceRuntimeSenderDirectory._(
     this.review, {
     required List<AssistanceRuntimeSenderChoice> choices,
-    required Map<AssistanceMessageRoute, String> cursors,
-    required this.serverTime,
-    this.loadingRoute,
-    this.loadingFirstPage = false,
+    this.loading = false,
     this.error,
     this.needsRefresh = false,
-  }) : choices = List.unmodifiable(choices),
-       cursors = Map.unmodifiable(cursors);
+  }) : choices = List.unmodifiable(choices);
   final AssistanceRuntimeSession review;
   final List<AssistanceRuntimeSenderChoice> choices;
-  final Map<AssistanceMessageRoute, String> cursors;
 
-  /// The server time of the last sender page; the review's own time until
-  /// the first page arrives.
-  final int serverTime;
-  final AssistanceMessageRoute? loadingRoute;
-
-  /// The listened automation carries no sender choices: the first page of
-  /// every route is being read from the sender picker callable.
-  final bool loadingFirstPage;
+  /// The listened automation carries no senders: they are being read from
+  /// their own callable.
+  final bool loading;
   final Object? error;
   final bool needsRefresh;
   bool _current = true;
   bool get isCurrent =>
-      _current &&
-      review.isCurrent &&
-      !needsRefresh &&
-      !loadingFirstPage &&
-      loadingRoute == null;
+      _current && review.isCurrent && !needsRefresh && !loading;
 
   List<AssistanceRuntimeSenderChoice> requireReview(
     AssistanceRuntimeSession expected,
@@ -69,14 +54,12 @@ class EventAssistanceRuntimeSenders extends _$EventAssistanceRuntimeSenders {
         identical(pageState.value, review) &&
         review.isCurrent;
     final setup = review.view.senderSetup;
-    final firstPage = current && setup == null;
+    final load = current && setup == null;
     _active?._current = false;
     final directory = _active = AssistanceRuntimeSenderDirectory._(
       review,
       choices: current ? setup?.choices ?? [] : [],
-      cursors: current ? setup?.nextCursors ?? {} : {},
-      serverTime: review.view.serverTime,
-      loadingFirstPage: firstPage,
+      loading: load,
       needsRefresh: !current,
       error: pageState.error,
     );
@@ -84,10 +67,10 @@ class EventAssistanceRuntimeSenders extends _$EventAssistanceRuntimeSenders {
       _epoch++;
       _active?._current = false;
     });
-    if (firstPage) {
+    if (load) {
       final epoch = _epoch;
       // State cannot change while it is being built.
-      scheduleMicrotask(() => unawaited(_load(epoch, const {})));
+      scheduleMicrotask(() => unawaited(_load(epoch)));
     }
     return directory;
   }
@@ -98,38 +81,13 @@ class EventAssistanceRuntimeSenders extends _$EventAssistanceRuntimeSenders {
     state = next;
   }
 
-  Future<void> loadMore(AssistanceMessageRoute route) async {
-    final before = state;
-    final cursor = before.cursors[route];
-    if (!before.isCurrent || cursor == null) return;
-    requireRuntimeReviewAccount(ref, review.account);
-    final epoch = _epoch;
-    _publish(
-      AssistanceRuntimeSenderDirectory._(
-        review,
-        choices: before.choices,
-        cursors: before.cursors,
-        serverTime: before.serverTime,
-        loadingRoute: route,
-      ),
-    );
-    await _load(epoch, {route: cursor});
-  }
-
-  /// Reads one page after [after]: the first page of every route when it is
-  /// empty, otherwise the next page of its one route.
-  Future<void> _load(
-    int epoch,
-    Map<AssistanceMessageRoute, String> after,
-  ) async {
+  Future<void> _load(int epoch) async {
     if (!ref.mounted || epoch != _epoch) return;
-    final before = state;
-    final route = after.keys.singleOrNull;
     try {
       requireRuntimeReviewAccount(ref, review.account);
       final page = await ref
           .read(eventAssistanceRuntimeCommandsProvider)
-          .fetchSenderPage(review.view.scope, cursors: after);
+          .fetchSenderPage(review.view.scope, cursors: const {});
       if (!ref.mounted || epoch != _epoch) return;
       requireRuntimeReviewAccount(ref, review.account);
       final base = review.view;
@@ -141,56 +99,20 @@ class EventAssistanceRuntimeSenders extends _$EventAssistanceRuntimeSenders {
           page.revision != base.revision ||
           page.sourceHash != base.sourceHash ||
           page.eventEnd != base.eventEnd ||
-          route != null && page.serverTime < before.serverTime ||
           page.senderSetup == null) {
         throw const ValidationException('Event settings changed. Reload them.');
       }
-      final setup = page.senderSetup!;
-      setup.requireAdvancing(after);
-      final merged = {
-        for (final choice in before.choices)
-          (choice.route, choice.senderId): choice,
-      };
-      // A next page's other channels are first pages. Do not rewind them.
-      for (final choice in setup.choices.where(
-        (c) => route == null || c.route == route,
-      )) {
-        if (choice.scope != base.scope) {
-          throw const FormatException('Sender belongs to another event.');
-        }
-        final key = (choice.route, choice.senderId);
-        final old = merged[key];
-        if (old != null &&
-            (old.reviewHash != choice.reviewHash ||
-                old.displayName != choice.displayName ||
-                old.displayAddress != choice.displayAddress ||
-                old.availability != choice.availability)) {
-          throw const ValidationException('Sender setup changed. Reload it.');
-        }
-        merged[key] = choice;
+      final choices = page.senderSetup!.choices;
+      if (choices.any((choice) => choice.scope != base.scope)) {
+        throw const FormatException('Sender belongs to another event.');
       }
-      final cursors = route == null
-          ? {...setup.nextCursors}
-          : ({...before.cursors}..remove(route));
-      if (route != null) {
-        if (setup.nextCursors[route] case final next?) cursors[route] = next;
-      }
-      _publish(
-        AssistanceRuntimeSenderDirectory._(
-          review,
-          choices: merged.values.toList(),
-          cursors: cursors,
-          serverTime: page.serverTime,
-        ),
-      );
+      _publish(AssistanceRuntimeSenderDirectory._(review, choices: choices));
     } catch (error) {
       if (!ref.mounted || epoch != _epoch) return;
       _publish(
         AssistanceRuntimeSenderDirectory._(
           review,
           choices: [],
-          cursors: {},
-          serverTime: before.serverTime,
           needsRefresh: true,
           error: error,
         ),

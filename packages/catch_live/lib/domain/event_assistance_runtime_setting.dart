@@ -14,7 +14,7 @@ final class AssistanceRuntimeConfigure extends AssistanceRuntimeCommand {
   @override
   Map<String, Object?> toJson() => {
     'kind': 'configure',
-    'configuration': configuration.toJson(),
+    'configuration': configuration.toRequestJson(),
   };
 }
 
@@ -211,7 +211,7 @@ final class AssistanceRuntimeView {
     if (revision == 9007199254740991) {
       throw StateError('Automation revision exhausted.');
     }
-    List<AssistanceRuntimeSenderChoice>? senderReviews;
+    List<AssistanceRuntimeSenderChoice>? senders;
     if (command case AssistanceRuntimeConfigure(:final configuration)) {
       if (!canConfigure ||
           configuration.expiresAt <= serverTime ||
@@ -220,7 +220,7 @@ final class AssistanceRuntimeView {
       }
       final available = reviewedSenders ?? senderSetup?.choices;
       if (available != null) {
-        senderReviews = [
+        senders = [
           for (final route in configuration.routes)
             available.singleWhere(
               (choice) =>
@@ -232,7 +232,7 @@ final class AssistanceRuntimeView {
         ];
       }
     }
-    return AssistanceRuntimeChange._(this, requestId, command, senderReviews);
+    return AssistanceRuntimeChange._(this, requestId, command, senders);
   }
 }
 
@@ -242,23 +242,19 @@ final class AssistanceRuntimeChange {
     this.snapshot,
     this.requestId,
     this.command,
-    List<AssistanceRuntimeSenderChoice>? senderReviews,
-  ) : senderReviews = senderReviews == null
-          ? null
-          : List.unmodifiable(senderReviews);
+    List<AssistanceRuntimeSenderChoice>? senders,
+  ) : senders = senders == null ? null : List.unmodifiable(senders);
   final AssistanceRuntimeView snapshot;
   final String requestId;
   final AssistanceRuntimeCommand command;
-  final List<AssistanceRuntimeSenderChoice>? senderReviews;
+
+  /// The senders shown when the manager saved; the server picks its own.
+  final List<AssistanceRuntimeSenderChoice>? senders;
   Map<String, Object?> toJson() => {
     'context': snapshot.scope.context,
     'requestId': requestId,
     'expectedRevision': snapshot.revision,
     'expectedSourceHash': snapshot.sourceHash,
-    'command': {
-      ...command.toJson(),
-      if (senderReviews != null)
-        'senderReviews': senderReviews!.map((s) => s.reviewJson()).toList(),
-    },
+    'command': command.toJson(),
   };
 }

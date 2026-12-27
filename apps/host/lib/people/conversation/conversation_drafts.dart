@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 /// Workspace-owned drafts survive pane rebuilds and keep retries on one operation.
 class HostReplyDrafts extends ChangeNotifier {
   final Map<String, _Draft> _drafts = {};
-  final Map<String, String> _selectedRoutes = {};
   int _sequence = 0;
   bool _disposed = false;
 
@@ -12,15 +11,7 @@ class HostReplyDrafts extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _drafts.clear();
-    _selectedRoutes.clear();
     super.dispose();
-  }
-
-  String? selectedRoute(String context) => _selectedRoutes[context];
-  void selectRoute(String context, String route) {
-    if (_disposed) return;
-    _selectedRoutes[context] = route;
-    notifyListeners();
   }
 
   String text(String key) => _drafts[key]?.text ?? '';
@@ -33,12 +24,25 @@ class HostReplyDrafts extends ChangeNotifier {
     notifyListeners();
   }
 
-  String? begin(String key, String body) {
+  /// The route a reply that is sending, or failed and is unchanged, went to.
+  /// It may have arrived, so trying again must not send it another way.
+  String? routeInUse(String key) {
+    final draft = _drafts[key];
+    if (draft == null || draft.operationId == null) return null;
+    return draft.sending || draft.text.trim() == draft.operationBody
+        ? draft.route
+        : null;
+  }
+
+  String? begin(String key, String body, {required String route}) {
     if (_disposed) return null;
     final draft = _drafts.putIfAbsent(key, _Draft.new);
     if (draft.sending) return null;
-    if (draft.operationBody != body || draft.operationId == null) {
+    if (draft.operationBody != body ||
+        draft.route != route ||
+        draft.operationId == null) {
       draft.operationBody = body;
+      draft.route = route;
       draft.operationId =
           'reply-${DateTime.now().microsecondsSinceEpoch}-${_sequence++}';
     }
@@ -63,7 +67,6 @@ class HostReplyDrafts extends ChangeNotifier {
   void clear() {
     if (_disposed) return;
     _drafts.clear();
-    _selectedRoutes.clear();
     notifyListeners();
   }
 }
@@ -72,5 +75,6 @@ class _Draft {
   String text = '';
   String? operationId;
   String? operationBody;
+  String? route;
   bool sending = false;
 }
