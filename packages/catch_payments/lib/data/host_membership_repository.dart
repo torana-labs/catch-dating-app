@@ -51,7 +51,7 @@ class HostMembershipRepository {
   /// The member's booked member-price uses with one organizer whose event
   /// starts after [startingAfterMillis], earliest first and at most [limit].
   /// The server's cap reader runs the same query in
-  /// `functions/src/hostMemberships/entitlementReader.ts`.
+  /// `functions/src/domain/payments/hostMemberships/entitlementReader.ts`.
   Stream<List<HostMembershipBenefitUse>> watchUpcomingBenefitUses({
     required String uid,
     required String organizerId,

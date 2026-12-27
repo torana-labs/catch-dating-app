@@ -13,8 +13,8 @@ import {
   type FirestoreEvent,
 } from "firebase-functions/v2/firestore";
 import type {DispatchDeadLetterDocument} from
-  "../../shared/generated/firestoreAdminTypes";
-import {isProgramEvent} from "../../shared/programEvents";
+  "../generated/firestoreAdminTypes";
+import {isProgramEvent} from "../records/programEvents";
 
 /**
  * One Firestore trigger per source collection (issue #2451).
@@ -38,7 +38,7 @@ import {isProgramEvent} from "../../shared/programEvents";
  * trigger.
  *
  * Each context exports its specs with `defineProjections`. A generated
- * registry per source (`functions/src/<area>/dispatch/<source>.generated.ts`,
+ * registry per source (`functions/src/entries/<area>/dispatch/<source>.generated.ts`,
  * written by tool/architecture/generate_dispatch_registries.mjs from
  * functions/dispatch-sources.json) imports them and calls `dispatchTrigger`.
  * That generated file is the one module the Functions context check lets

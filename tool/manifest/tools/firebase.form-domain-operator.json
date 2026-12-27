@@ -14,8 +14,8 @@
   ],
   "impactPaths": [
     "tool/firebase/form_domain_operator.test.mjs",
-    "functions/src/customDomains/domainRegistry.ts",
-    "functions/src/customDomains/domainPolicy.ts",
+    "functions/src/domain/organizers/customDomains/domainRegistry.ts",
+    "functions/src/domain/organizers/customDomains/domainPolicy.ts",
     ".github/workflows/_backend-deploy.yml"
   ],
   "ciRequirements": {

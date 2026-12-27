@@ -10,7 +10,7 @@ import type {
  * manageOrganizerBillingPlan callable (prices and the tools-only purchase),
  * and from the hostOrganizerBillViews
  * listener (bills, each the listOrganizerBills row shape). The
- * types come from the generated contracts in functions/src/shared/generated,
+ * types come from the generated contracts in functions/src/platform/generated,
  * so a contract change fails the website typecheck. Parsing stays defensive:
  * a reply is read field by field (keyed by the contract) so an older or
  * newer server degrades to "unavailable" instead of breaking.

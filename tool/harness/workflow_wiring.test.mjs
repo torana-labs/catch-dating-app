@@ -1857,7 +1857,7 @@ test("backend integration runs strict execution inside both emulators with a bou
   assert.ok(listed.includes("test/rules/organizers.rules.test.cjs"));
   // Rules specs are one file per collection so shards balance and selection can narrow.
   assert.equal(listed.includes("test/firestore.rules.test.cjs"), false);
-  assert.ok(listed.includes("lib/chats/eventChatAccess.emulator.test.js"));
+  assert.ok(listed.includes("lib/domain/messaging/chats/eventChatAccess.emulator.test.js"));
 });
 
 test("only pull requests narrow the strict emulator list", () => {

@@ -231,8 +231,8 @@ function repositorySources(repoRoot) {
     .filter((file) => file.includes(`${path.sep}data${path.sep}`))
     .filter((file) => path.basename(file).includes("repository"))
     .filter((file) => !file.endsWith(".g.dart")) : [];
-  const backend = ["customDomains", "programs", "transport"].flatMap((directory) => {
-    const root = path.join(repoRoot, "functions/src", directory);
+  const backend = ["organizers/customDomains", "programmes"].flatMap((directory) => {
+    const root = path.join(repoRoot, "functions/src/domain", directory);
     return fs.existsSync(root) ? walk(root).filter((file) =>
       file.endsWith(".ts") && !file.endsWith(".test.ts")) : [];
   });

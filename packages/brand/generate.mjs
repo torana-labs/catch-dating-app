@@ -130,7 +130,7 @@ ${fields.join("\n")}
 
 export function outputs(record = brand) {
   return [
-    {path: "functions/src/shared/generated/brand.ts", content: renderFunctionsModule(record)},
+    {path: "functions/src/platform/generated/brand.ts", content: renderFunctionsModule(record)},
     {path: "website/src/content/brand.ts", content: renderWebsiteModule(record)},
     {path: "packages/kernel/lib/brand.dart", content: renderDartModule(record)},
   ];

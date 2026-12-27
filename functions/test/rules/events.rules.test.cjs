@@ -175,7 +175,7 @@ describe("firestore.rules", () => {
     it("the copy a guest reads carries no gender counts and no hidden price or counts", async () => {
       // The rules test builds the copy with the Functions projection the
       // events trigger runs, so what anonymous readers get is the real thing.
-      const {projectPublicEvent} = require("../../lib/events/publicEventProjection");
+      const {projectPublicEvent} = require("../../lib/domain/events/publicEventProjection");
       const anonymous = testEnv.unauthenticatedContext().firestore();
       await seed(["organizers", "club-1"], organizer());
       const canonical = event({genderCounts: {man: 3, woman: 1},

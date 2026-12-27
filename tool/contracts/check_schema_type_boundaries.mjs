@@ -14,11 +14,11 @@ const repoRoot = path.resolve(toolDir, "../..");
 const overlayPath = path.join(toolDir, "firestore_ts_overlay.json");
 const legacyFirestoreFacadePath = path.join(
   repoRoot,
-  "functions/src/shared/firestore.ts"
+  "functions/src/platform/firestore.ts"
 );
 const firestoreAdminTypesPath = path.join(
   repoRoot,
-  "functions/src/shared/generated/firestoreAdminTypes.ts"
+  "functions/src/platform/generated/firestoreAdminTypes.ts"
 );
 
 function main() {
@@ -33,15 +33,15 @@ function main() {
 
   if (fs.existsSync(legacyFirestoreFacadePath)) {
     errors.push(
-      "functions/src/shared/firestore.ts should not exist; import " +
+      "functions/src/platform/firestore.ts should not exist; import " +
         "schema-derived Admin SDK types from " +
-        "functions/src/shared/generated/firestoreAdminTypes.ts."
+        "functions/src/platform/generated/firestoreAdminTypes.ts."
     );
   }
 
   if (!fs.existsSync(firestoreAdminTypesPath)) {
     errors.push(
-      "functions/src/shared/generated/firestoreAdminTypes.ts is missing."
+      "functions/src/platform/generated/firestoreAdminTypes.ts is missing."
     );
   } else {
     const source = fs.readFileSync(firestoreAdminTypesPath, "utf8");
@@ -59,8 +59,8 @@ function main() {
 
   if (hasLegacyFirestoreImports()) {
     errors.push(
-      "Functions code still imports ../shared/firestore; use " +
-        "../shared/generated/firestoreAdminTypes instead."
+      "Functions code still imports platform/firestore; use " +
+        "platform/generated/firestoreAdminTypes instead."
     );
   }
 
@@ -87,11 +87,11 @@ function hasLegacyFirestoreImports() {
   for (const filePath of walk(srcRoot)) {
     if (!filePath.endsWith(".ts")) continue;
     const relativePath = path.relative(repoRoot, filePath);
-    if (relativePath === "functions/src/shared/generated/firestoreAdminTypes.ts") {
+    if (relativePath === "functions/src/platform/generated/firestoreAdminTypes.ts") {
       continue;
     }
     const source = fs.readFileSync(filePath, "utf8");
-    if (source.includes("../shared/firestore")) return true;
+    if (/["'](?:\.\.?\/)+(?:platform\/)?firestore["']/u.test(source)) return true;
   }
   return false;
 }

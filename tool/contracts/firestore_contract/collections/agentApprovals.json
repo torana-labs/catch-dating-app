@@ -33,7 +33,7 @@
       "adminListAssistantConnections",
       "adminUpdateAssistantConnection",
       "functions/src/platform/agentAccess/approvals.ts",
-      "functions/src/admin/agentDoor/connect.ts"
+      "functions/src/surfaces/admin/agentDoor/connect.ts"
     ]
   }
 }

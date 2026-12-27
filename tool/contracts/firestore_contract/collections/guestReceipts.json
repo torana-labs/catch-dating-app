@@ -5,7 +5,7 @@
   "typescriptInterface": "GuestReceiptDocument",
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
-  "owner": "functions/src/messaging/guestReceipts, a projection on guestPayments: one receipt when a payment becomes paid and one each time its refunded total grows",
+  "owner": "functions/src/domain/messaging/guestReceipts, a projection on guestPayments: one receipt when a payment becomes paid and one each time its refunded total grows",
   "writerContext": "messaging",
   "read": "server only",
   "write": "server only; created once, never changed",
@@ -22,7 +22,7 @@
     "readers": [
       "deliverGuestReceipt",
       "retryTransactionalMessages",
-      "functions/src/messaging/guestReceipts/guestReceiptMessage.ts"
+      "functions/src/domain/messaging/guestReceipts/guestReceiptMessage.ts"
     ]
   }
 }

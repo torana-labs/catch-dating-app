@@ -33,7 +33,7 @@
       "decideEventJoinRequest",
       "sendCrossPathsInvitation",
       "functions/src/domain/events/eventCohortCounts.ts",
-      "functions/src/events/eventDiscoveryProjection.ts"
+      "functions/src/domain/events/eventDiscoveryProjection.ts"
     ]
   }
 }

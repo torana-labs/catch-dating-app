@@ -4,10 +4,10 @@ import {
   validateOrganizerDirectoryDocument,
   validateOrganizerPublicPageDocument,
 } from "../../../../tool/contracts/generated/schema_contract_validators.mjs";
-import type {CityPlansDocument} from "../../../../functions/src/shared/generated/cityPlansDocument";
-import type {EventPublicPageDocument} from "../../../../functions/src/shared/generated/eventPublicPageDocument";
-import type {OrganizerDirectoryDocument} from "../../../../functions/src/shared/generated/organizerDirectoryDocument";
-import type {OrganizerPublicPageDocument} from "../../../../functions/src/shared/generated/organizerPublicPageDocument";
+import type {CityPlansDocument} from "../../../../functions/src/platform/generated/cityPlansDocument";
+import type {EventPublicPageDocument} from "../../../../functions/src/platform/generated/eventPublicPageDocument";
+import type {OrganizerDirectoryDocument} from "../../../../functions/src/platform/generated/organizerDirectoryDocument";
+import type {OrganizerPublicPageDocument} from "../../../../functions/src/platform/generated/organizerPublicPageDocument";
 import type {
   HostListing,
   HostListingCatchEvent,
@@ -18,7 +18,7 @@ import {readPaged, type PublicDocument, type PublicReader} from "./publicReader"
 
 /**
  * Functions maintain one read-model document per public organizer and event
- * page (functions/src/publicPages) and decide publication and suppression
+ * page (functions/src/surfaces/website/publicPages) and decide publication and suppression
  * there, so a page view reads one document and the catalog reads one per
  * organizer. A page whose document does not exist reads nothing else here.
  */
@@ -92,7 +92,7 @@ export async function findEventPage(db: PublicReader, eventId: string): Promise<
     (data as EventPublicPageDocument).item.eventId === eventId ? data as EventPublicPageDocument : null;
 }
 
-/** A city's plans read model (functions/src/cityPlans), or null when it has none. */
+/** A city's plans read model (functions/src/surfaces/website/cityPlans), or null when it has none. */
 export async function findCityPlans(db: PublicReader, citySlug: string): Promise<CityPlansDocument | null> {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(citySlug)) return null;
   const snapshot = await db.collection("cityPlans").doc(citySlug).get();
@@ -103,7 +103,7 @@ export async function findCityPlans(db: PublicReader, citySlug: string): Promise
 
 /**
  * Every public organizer in these cities, in brief: one document per city
- * (functions/src/cityPlans). A city whose list is missing or invalid fails the
+ * (functions/src/surfaces/website/cityPlans). A city whose list is missing or invalid fails the
  * read, because a search that quietly leaves out a city tells an organizer
  * their page does not exist. A path or an event two organizers claim is
  * withheld, as its page is.

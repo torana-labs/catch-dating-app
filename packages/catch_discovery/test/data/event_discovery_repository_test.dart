@@ -476,6 +476,6 @@ Future<void> _seedDiscoverableEvent(
 }
 
 /// The cell the server writes on a listed event (`eventDiscoveryGeoCell` in
-/// `functions/src/events/eventDiscoveryProjection.ts`).
+/// `functions/src/domain/events/eventDiscoveryProjection.ts`).
 String _serverGeoCell({required double latitude, required double longitude}) =>
     '${(latitude / 0.08).floor()}:${(longitude / 0.08).floor()}';

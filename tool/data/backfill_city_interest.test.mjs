@@ -47,7 +47,7 @@ test("the plan counts each person once per city and reports what did not match",
 });
 
 test("marker ids match the ones joinWaitlist writes", () => {
-  // functions/src/cityInterest/adminGetCityInterest.test.ts pins the same value.
+  // functions/src/domain/sales/cityInterest/adminGetCityInterest.test.ts pins the same value.
   assert.equal(cityInterestMarkerId("+919812345678", "in-mh-pune"),
     "5d81404e28394b8451e0782a3a91844097a55ade4e04ed8d14e5f90bd2814b00");
 });

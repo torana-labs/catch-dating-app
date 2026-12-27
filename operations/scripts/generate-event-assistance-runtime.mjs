@@ -11,7 +11,7 @@ const policies = [
   ["messagingPolicy.ts", "messaging.mjs"],
 ];
 for (const [sourceName, outputName] of policies) {
-  const policySource = "functions/src/eventSuccess/operations/" + sourceName;
+  const policySource = "functions/src/domain/live/eventSuccess/operations/" + sourceName;
   const policyCode = fs.readFileSync(path.join(repoRoot, policySource), "utf8");
   const parsedPolicy = ts.createSourceFile(
     policySource, policyCode, ts.ScriptTarget.ES2022, true

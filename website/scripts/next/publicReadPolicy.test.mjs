@@ -4,7 +4,7 @@ import {publicDocumentId, organizerPath} from "../../src/server/publicReadPolicy
 import {publicJsonLd} from "../../src/shared/next/publicJsonLd.ts";
 
 // Publication itself is decided where the page read models are built
-// (functions/src/publicPages/projections.test.ts).
+// (functions/src/surfaces/website/publicPages/projections.test.ts).
 test("IDs and canonical paths cannot escape the bounded collection and route", () => {
   for (const id of ["../secret", "a/b", "%2f", "", null, "a?token=x", "x".repeat(181)]) {
     assert.equal(publicDocumentId(id), false);

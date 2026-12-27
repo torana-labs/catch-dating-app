@@ -2,7 +2,7 @@ import type {
   OrganizerCampaignDocument,
   OrganizerCampaignRecipientDocument,
   ProgramGuestDocument,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 
 /*
  * What campaigns need from programmes to message a programme's guests:

@@ -106,7 +106,7 @@ function fakeSdkCli(t, cli, data) {
     import {registerHooks} from 'node:module';
     registerHooks({resolve(specifier, context, nextResolve) {
       if (specifier === 'firebase-admin') return {shortCircuit: true, url: ${JSON.stringify(pathToFileURL(adminPath).href)}};
-      if (specifier === './lib/shared/profileProjection.js') return {shortCircuit: true, url: ${JSON.stringify(pathToFileURL(projectionPath).href)}};
+      if (specifier === './lib/platform/profiles/profileProjection.js') return {shortCircuit: true, url: ${JSON.stringify(pathToFileURL(projectionPath).href)}};
       return nextResolve(specifier, context);
     }});
   `);

@@ -8,9 +8,9 @@ status: active
 
 The wedding assistant answers a guest's WhatsApp message to the wedding's
 number from that household's own itinerary, and passes everything else to
-the planner. Code: `functions/src/programs/assistant/`. The WhatsApp
+the planner. Code: `functions/src/domain/programmes/assistant/`. The WhatsApp
 threads, messages, settings document and reply service it uses belong to
-the programme WhatsApp inbox (`functions/src/programs/programWhatsapp/`).
+the programme WhatsApp inbox (`functions/src/domain/programmes/programWhatsapp/`).
 
 ## How a message is handled
 
@@ -181,7 +181,7 @@ access token.
 
 ### The try-it AI fallback shares this federation
 
-The try-it import AI fallback (#2062, `functions/src/commands/aiFallback/`)
+The try-it import AI fallback (#2062, `functions/src/platform/commands/aiFallback/`)
 calls Anthropic with the same federation params and the same token source.
 It has no params of its own. Its callables (the try-it import commands) set
 no `serviceAccount`, so they run as the default Functions runtime identity,

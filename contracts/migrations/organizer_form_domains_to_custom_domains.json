@@ -25,9 +25,9 @@
     }
   ],
   "knownConsumers": [
-    "functions/src/customDomains/domainRegistry.ts",
-    "functions/src/customDomains/formDomainHttp.ts",
-    "functions/src/customDomains/legacyFormDomainMigration.ts",
+    "functions/src/domain/organizers/customDomains/domainRegistry.ts",
+    "functions/src/domain/organizers/customDomains/formDomainHttp.ts",
+    "functions/src/domain/organizers/customDomains/legacyFormDomainMigration.ts",
     "tool/firebase/form_domain_operator.mjs",
     "tool/data/migrate_form_domains_to_custom_domains.mjs"
   ],

@@ -21,7 +21,7 @@ export interface HomeDiscovery {
 }
 
 /**
- * The owner's defaults (DEFAULT_DISCOVERY_SETTINGS in functions/src/discovery/
+ * The owner's defaults (DEFAULT_DISCOVERY_SETTINGS in functions/src/domain/discovery/
  * discoveryPolicy.ts), for a city document built before the rules existed or
  * a city built from the public catalog: organisers not on Catch yet appear
  * nowhere guests browse, the band needs one organiser, and it offers no claim.

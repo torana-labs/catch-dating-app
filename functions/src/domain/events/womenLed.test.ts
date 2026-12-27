@@ -11,23 +11,23 @@ import {
   organizerWomenLed,
   womenLedLocked,
 } from "./womenLed";
-import {contractFixture} from "../../shared/contractFixtures";
+import {contractFixture} from "../../platform/testing/contractFixtures";
 import {validateOrganizerDocument} from
-  "../../shared/generated/validators/organizerDocument";
+  "../../platform/generated/validators/organizerDocument";
 import {validateEventDocument} from
-  "../../shared/generated/validators/eventDocument";
+  "../../platform/generated/validators/eventDocument";
 import {validatePublicOrganizerDocument} from
-  "../../shared/generated/validators/publicOrganizerDocument";
+  "../../platform/generated/validators/publicOrganizerDocument";
 import {validateUpdateOrganizerCallablePayload} from
-  "../../shared/generated/validators/updateOrganizerInput";
+  "../../platform/generated/validators/updateOrganizerInput";
 import {validateUpdateEventCallablePayload} from
-  "../../shared/generated/validators/updateEventInput";
+  "../../platform/generated/validators/updateEventInput";
 import {validateAdminUpdateOrganizerDetailsCallablePayload} from
-  "../../shared/generated/validators/adminUpdateOrganizerDetailsInput";
+  "../../platform/generated/validators/adminUpdateOrganizerDetailsInput";
 import {validateAdminUpdateEventDetailsCallablePayload} from
-  "../../shared/generated/validators/adminUpdateEventDetailsInput";
+  "../../platform/generated/validators/adminUpdateEventDetailsInput";
 import {validateExploreSearchCallablePayload} from
-  "../../shared/generated/validators/exploreSearchInput";
+  "../../platform/generated/validators/exploreSearchInput";
 
 const now = Timestamp.fromMillis(Date.parse("2026-11-16T10:00:00.000Z"));
 const owner = {uid: "host-1", role: "owner" as const};

@@ -1,11 +1,11 @@
-import type {ConfirmOrganizerClaimVerificationCallablePayload} from "../../../../functions/src/shared/generated/confirmOrganizerClaimVerificationCallablePayload";
-import type {ConfirmOrganizerClaimVerificationCallableResponse} from "../../../../functions/src/shared/generated/confirmOrganizerClaimVerificationCallableResponse";
-import type {GetOrganizerClaimVerificationOptionsCallablePayload} from "../../../../functions/src/shared/generated/getOrganizerClaimVerificationOptionsCallablePayload";
-import type {OrganizerClaimVerificationOptionsCallableResponse} from "../../../../functions/src/shared/generated/organizerClaimVerificationOptionsCallableResponse";
-import type {RequestOrganizerClaimCallablePayload} from "../../../../functions/src/shared/generated/requestOrganizerClaimCallablePayload";
-import type {RequestOrganizerClaimCallableResponse} from "../../../../functions/src/shared/generated/requestOrganizerClaimCallableResponse";
-import type {StartOrganizerClaimVerificationCallablePayload} from "../../../../functions/src/shared/generated/startOrganizerClaimVerificationCallablePayload";
-import type {StartOrganizerClaimVerificationCallableResponse} from "../../../../functions/src/shared/generated/startOrganizerClaimVerificationCallableResponse";
+import type {ConfirmOrganizerClaimVerificationCallablePayload} from "../../../../functions/src/platform/generated/confirmOrganizerClaimVerificationCallablePayload";
+import type {ConfirmOrganizerClaimVerificationCallableResponse} from "../../../../functions/src/platform/generated/confirmOrganizerClaimVerificationCallableResponse";
+import type {GetOrganizerClaimVerificationOptionsCallablePayload} from "../../../../functions/src/platform/generated/getOrganizerClaimVerificationOptionsCallablePayload";
+import type {OrganizerClaimVerificationOptionsCallableResponse} from "../../../../functions/src/platform/generated/organizerClaimVerificationOptionsCallableResponse";
+import type {RequestOrganizerClaimCallablePayload} from "../../../../functions/src/platform/generated/requestOrganizerClaimCallablePayload";
+import type {RequestOrganizerClaimCallableResponse} from "../../../../functions/src/platform/generated/requestOrganizerClaimCallableResponse";
+import type {StartOrganizerClaimVerificationCallablePayload} from "../../../../functions/src/platform/generated/startOrganizerClaimVerificationCallablePayload";
+import type {StartOrganizerClaimVerificationCallableResponse} from "../../../../functions/src/platform/generated/startOrganizerClaimVerificationCallableResponse";
 import {claimFirebaseConfigured} from "./firebaseConfig";
 import {getFirebaseRuntime, invokeWebsiteCallable} from "./runtime";
 

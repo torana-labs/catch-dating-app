@@ -12,7 +12,7 @@ import {isMainModule} from "../../packages/command-client/src/argv.mjs";
 
 // Writes the organizer agent door's tool list from contracts/commands/
 // catalog.json, so nobody writes MCP tools by hand. Functions can't read the
-// catalog at run time, so the door (functions/src/commands/agentDoor) reads
+// catalog at run time, so the door (functions/src/surfaces/website/commands/agentDoor) reads
 // this generated copy: every command that lists the agent surface, with its
 // scope, effect and input schema, every read, and every scope the consent
 // screen shows.
@@ -29,7 +29,7 @@ import {isMainModule} from "../../packages/command-client/src/argv.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const defaultRepoRoot = path.resolve(scriptDirectory, "..", "..");
-export const OUTPUT_PATH = "functions/src/shared/generated/agentCommandTools.ts";
+export const OUTPUT_PATH = "functions/src/platform/generated/agentCommandTools.ts";
 const GENERATOR = "operations/scripts/generate-agent-tools.mjs";
 const EVENT_ID_DESCRIPTION =
   "The event, which must belong to the organizer this agent is connected to.";

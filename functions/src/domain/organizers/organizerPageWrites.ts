@@ -1,8 +1,8 @@
 import type {
   OrganizerClaimRequestDocument,
   OrganizerDocument,
-} from "../../shared/generated/firestoreAdminTypes";
-import {organizerRelationshipId} from "../../shared/relationshipDocuments";
+} from "../../platform/generated/firestoreAdminTypes";
+import {organizerRelationshipId} from "../../platform/access/relationshipDocuments";
 import {organizerRouteReservationId} from "./organizerPublishingGuards";
 
 /**

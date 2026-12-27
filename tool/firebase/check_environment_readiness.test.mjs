@@ -1522,8 +1522,8 @@ function validateConsumerExclusions(facts, manifest) {
 function validateFlightConsumerWitnesses(facts, manifest) {
   const reader = manifest.directReaders.find(r => r.id === 'functions.reference.flight');
   if (!reader) throw new Error('Flight reader contract missing');
-  const refresh = 'functions/src/transport/programFlightRefresh.ts';
-  const retention = 'functions/src/programs/programRetention.ts';
+  const refresh = 'functions/src/domain/programmes/transport/programFlightRefresh.ts';
+  const retention = 'functions/src/domain/programmes/programRetention.ts';
   const witnesses = [
     ['refreshProgramFlightStatuses', refresh, [
       ['refreshProgramFlightStatuses', 'loadFlightProviderConfig'],
@@ -1579,7 +1579,7 @@ test("authored source witnesses catch omitted flight retention and unrelated dir
   assert.throws(() => validateConsumerExclusions(facts, unrelated), /Unrelated direct-reader/u);
   const moduleOnly = structuredClone(manifest); moduleOnly.directReaders[0].consumers.push("archiveProgram");
   assert.throws(() => validateFlightConsumerWitnesses(facts, moduleOnly), /Flight consumer contract/u);
-  const changed = new Map(sources), source = "functions/src/programs/programRetention.ts";
+  const changed = new Map(sources), source = "functions/src/domain/programmes/programRetention.ts";
   changed.set(source, sources.get(source).replace("await deps.loadFlightApiKey()", "await deps.unrelatedOperation()"));
   assert.throws(() => validateFlightConsumerWitnesses(sourceConsumerFacts(ts, changed), manifest), /Review changed flight runtime edge/u);
 });

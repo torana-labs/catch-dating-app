@@ -1,5 +1,5 @@
 import type {MoneyIssueResolutionDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 
 /** How staff closed a payment, refund, review or bill issue. */
 export const issueResolutionsCollection = "moneyIssueResolutions";

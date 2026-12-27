@@ -35,7 +35,7 @@ Read this before changing:
 |---|---|
 | Persisted document, callable, and public HTTP schemas plus fixtures and catalogs | `contracts/` |
 | Storage path contracts (upload paths, content-type, size limits, owner) | `contracts/storage/` |
-| Generated TypeScript interfaces, Ajv validators, and Admin SDK Timestamp types | `functions/src/shared/generated/` |
+| Generated TypeScript interfaces, Ajv validators, and Admin SDK Timestamp types | `functions/src/platform/generated/` |
 | Generated website and Admin browser contract types | `website/src/shared/contracts/generated/` and `admin/src/generated/contracts/` |
 | Generated Dart callable DTOs, field constraints, and catalogs | `packages/platform/lib/schema_contracts/generated/` |
 | Dart test access to full schemas (read from `contracts/`, never generated) | `packages/catch_test_support/lib/contract_schemas.dart` |
@@ -75,7 +75,7 @@ Never edit a copy. Edit the catalog, then run
 
 | Copy | Consumer |
 |---|---|
-| `functions/src/shared/generated/marketCatalog.ts` | `functions/src/locations/marketConfig.ts` |
+| `functions/src/platform/generated/marketCatalog.ts` | `functions/src/platform/locations/marketConfig.ts` |
 | `packages/kernel/lib/market_catalog.dart` | `city_catalog.dart` and `country_markets.dart`, the apps' offline fallback |
 | `admin/src/shared/config/generated/marketCatalog.ts` | Admin launch markets (live cities), every city with its lifecycle, and the countries; `marketCityFor` and `marketLabel` in `launchMarkets.ts` resolve any market key |
 | The launch-market block in `firestore.rules` | `isDefaultCity` |
@@ -512,7 +512,7 @@ Managers read practical requests through `hostEventCaseViews/{caseId}`
 (`contracts/firestore/host_event_case_views.schema.json`), one server-only view
 per live case owned by the event lead, written ahead of time by triggers on
 `eventAssistanceCases`, `eventAttendees`, `events` and `organizers`
-(`functions/src/hostReadModels/eventCaseViewStore.ts`). Each evaluation runs in
+(`functions/src/surfaces/host/hostReadModels/eventCaseViewStore.ts`). Each evaluation runs in
 one transaction that rereads the case, its organizer, its event and its attendee
 row and writes only a changed view; a safety-owned, rehearsal or deleted case has
 no view, and a source that fails validation records `sourceCoverage:
@@ -606,7 +606,7 @@ Managers read rows through `hostEventDeliveryViews/{messageId}`
 view per live message, written ahead of time by triggers on
 `eventAssistanceMessages`, `eventAssistanceGuests`, `eventAttendees`, `events`,
 `operationWorkItems`, `operationRuns` and `organizers`
-(`functions/src/hostReadModels/eventDeliveryViewStore.ts`). Each evaluation
+(`functions/src/surfaces/host/hostReadModels/eventDeliveryViewStore.ts`). Each evaluation
 rereads the message, organizer, event, attendee, guest and, for automatic
 delivery, its run and work item in one transaction and evaluates the row at the
 transaction's time. Time enters the row only through manual handoff:
@@ -819,7 +819,7 @@ manager of the row's organizer may `get` and `list` it under rules
 authority the server uses); every client write is denied.
 
 The evaluator writes the queue ahead of time. `reconcileOrganizerAttention`
-(`functions/src/hostReadModels/attentionStore.ts`) re-evaluates one organizer in
+(`functions/src/surfaces/host/hostReadModels/attentionStore.ts`) re-evaluates one organizer in
 one transaction: it re-reads the organizer and every declared authoritative
 source, the open rows and the desired rows, derives the desired open set,
 writes only changed rows, resolves stale ones, and records the schedule. A
@@ -1293,7 +1293,7 @@ was introduced.
 ### Live Console Movement Views
 
 The live console's movement reads are manager projections written ahead of
-time by the movement view evaluator (`hostReadModels/movementViewTriggers.ts`)
+time by the movement view evaluator (`surfaces/host/hostReadModels/movementViewTriggers.ts`)
 and read through Firestore listeners under `isHostSummaryManager` of the
 document's `organizerId`. Only an organizer's managers use these reads: the
 group-lead role exists for the commands, which check its duty per group, so
@@ -1350,7 +1350,7 @@ Backfill per organizer over events that have not ended:
 
 The live console's guest and settings reads follow the same rules as the
 movement views: manager projections written ahead of time, here by the guest
-view evaluator (`hostReadModels/guestViewTriggers.ts`), read through Firestore
+view evaluator (`surfaces/host/hostReadModels/guestViewTriggers.ts`), read through Firestore
 listeners under `isHostSummaryManager` of the document's `organizerId`, by id
 only. The replaced callables refused no archived or inactive organizer, so
 neither do the views. Only managers read them, so the actor-specific parts of
@@ -1761,7 +1761,7 @@ clock, positive phase durations, or particle field.
 The generator emits typed Dart into
 `packages/platform/lib/schema_contracts/generated/event_success_moment_presentations.g.dart`
 and TypeScript into
-`functions/src/shared/generated/eventSuccessMomentPresentations.ts`. Both
+`functions/src/platform/generated/eventSuccessMomentPresentations.ts`. Both
 outputs implement `fnv1a32-utf8-fields-v1` over event id, moment kind, reveal
 round, and server anchor, with an unambiguous byte separator. Both resolve the
 same anticipation, climax, settle, and completion boundaries. Live reveal uses
@@ -2019,11 +2019,11 @@ server-anchored reveal state; it does not define a second ceremony or cursor.
 Functions code has two generated TS projections for Firestore documents. Both
 come from JSON Schema; the boundary is the timestamp representation:
 
-- **`functions/src/shared/generated/*.ts` — JSON Schema-derived.** Timestamps
+- **`functions/src/platform/generated/*.ts` — JSON Schema-derived.** Timestamps
   appear as serialized `{_seconds: number, _nanoseconds: number}` objects.
   Use for callable payload validation, fixtures, demo seed data, and any code
   that reads or writes the persisted JSON shape directly.
-- **`functions/src/shared/generated/firestoreAdminTypes.ts` — Admin SDK
+- **`functions/src/platform/generated/firestoreAdminTypes.ts` — Admin SDK
   projection.** Timestamps appear as `FirebaseFirestore.Timestamp` instances.
   Use when Functions code interacts with Admin SDK methods that return live
   Timestamp objects, for example `doc.data()` after a Firestore read.
@@ -2039,7 +2039,7 @@ projection has the expected fields for every collection with a
 November 2026 Firestore consolidation). A command that must not run twice
 (a callable a client may retry, a trigger or webhook the platform may
 redeliver) reads its receipt in the same transaction as its write, through
-`functions/src/shared/commandReceipts.ts`. An exact retry returns the stored
+`functions/src/platform/records/commandReceipts.ts`. An exact retry returns the stored
 result; a different request that reuses the id is rejected by the command.
 Everything else about a receipt is the shared module's job:
 
@@ -2157,7 +2157,7 @@ live state is still rejected. Old documents stay.
 
 ### Organizer Agent Door Records
 
-The organizer agent door (`functions/src/commands/agentDoor/README.md`) keeps
+The organizer agent door (`functions/src/surfaces/website/commands/agentDoor/README.md`) keeps
 its records in eight server-only collections. Rules deny every client
 read and write, and every collection but `agentAppBlocks` has a Firestore TTL
 policy on `expiresAt`.
@@ -2896,7 +2896,7 @@ door records.
 
 Ordinary event code treats these events as absent. Any query over `events`
 filters on `publicationState` or passes its rows through
-`withoutProgramEvents` (`functions/src/shared/programEvents.ts`). The shared
+`withoutProgramEvents` (`functions/src/platform/records/programEvents.ts`). The shared
 organizer checks answer `not-found` for them, and the `events` dispatcher
 skips them for every projection that does not set `includeProgramEvents`.
 Clients never read these documents directly.
@@ -2914,7 +2914,7 @@ private events.
 
 Everyone else reads `publicEvents/{eventId}`
 ([schema](../contracts/firestore/public_events.schema.json)), which
-`reconcilePublicEvent` (`functions/src/events/publicEventProjection.ts`)
+`reconcilePublicEvent` (`functions/src/domain/events/publicEventProjection.ts`)
 rewrites from the `eventGuestEntries` projection of `dispatchEvents` on every
 event write. It copies an allowlist of event fields under the same names, so the
 apps decode it with the same `Event` model, and applies the host's settings on
@@ -3009,7 +3009,7 @@ Offer preview and commit recheck these facts rather than trusting a picker row.
 ### Functions Runtime Schema Modules
 
 The schema generator emits independent runtime modules under
-`functions/src/shared/generated/schemas/`, `validators/`, and `catalogs/`.
+`functions/src/platform/generated/schemas/`, `validators/`, and `catalogs/`.
 Callable module names use `Input` and `Output` suffixes; exported schema,
 validator and TypeScript type names retain their contract-owned identities.
 Each validator imports its own schema and the small shared
@@ -3025,7 +3025,7 @@ name and regenerate; the Functions build fails on an undeclared module, the
 generator fails on an unknown name, and `tool/contracts/schema_modules.test.mjs`
 fails on a declared name that no runtime source (Functions, Functions
 scripts, the website, or Admin shared contracts) imports. Tests reach every other contract
-through `functions/src/shared/contractTestValidators.ts`, which compiles
+through `functions/src/platform/testing/contractTestValidators.ts`, which compiles
 validators at test time from the canonical bundles in
 `tool/contracts/generated/schema_contract_registry.mjs` with the same Ajv
 options.
@@ -3438,7 +3438,7 @@ Current Stay in touch picks and the retired swipe deck's decisions share
 `profileDecisions/{uid}/outgoing/{targetId}`. A decision is deck-era when it
 is a pass, has any reaction field or a comment, or was created before
 2026-11-12T12:50:04Z, when the deck was retired. The rule lives in
-`functions/src/matching/deckEraDecision.ts`. Only a like that matches none of
+`functions/src/domain/connections/matching/deckEraDecision.ts`. Only a like that matches none of
 these is a current pick, and only current picks have any effect:
 
 - `onSwipeCreated` opens a `match` chat only when both people's decisions are
@@ -3463,7 +3463,7 @@ are interested in: their sexual orientation. Organiser managers read
 booking was counted under (`cohortAtSignup`) and the cohort a live waitlist
 offer reserves (`cohortAtOffer`) live in the server-only
 `eventBookingPrivateFacts/{eventId}_{uid}`, written by
-`functions/src/shared/bookingPrivateFacts.ts` beside the booking or offer in
+`functions/src/platform/profiles/bookingPrivateFacts.ts` beside the booking or offer in
 the same transaction and deleted at account deletion. The event's totals
 by cohort (`cohortCounts`, `waitlistedCohortCounts`,
 `crossPathsPairHeldCohortCounts`) can point to one guest on a small event, so
@@ -3486,7 +3486,7 @@ What an organiser may read about a guest beyond the card (name, first photo,
 city) depends on the event's admission format, declared in
 `contracts/catalogs/admission_visibility.json` (#2493, FIX-19). Today only a
 gender-balanced format (`balancedSingles`, `fixedCohortCaps`) adds a field:
-the guest's gender. `functions/src/shared/admissionVisibility.ts` writes it to
+the guest's gender. `functions/src/domain/bookings/admissionVisibility.ts` writes it to
 `eventGuestDisclosures/{eventId}__{uid}` in the transaction of the booking,
 waitlist or request, and deletes it when the guest cancels, leaves the
 waitlist or deletes their account. The event's organiser managers may get one
@@ -3840,7 +3840,7 @@ India time, a slot length, a lead time, a horizon of at most 28 days and closed
 dates. While no calendar is saved, slots come from a built-in default (owner
 decision): Monday to Friday, 10:00 to 18:00 IST, 30-minute slots (the last
 starts at 17:30), a 2-hour lead time and a 14-day horizon
-(`DEFAULT_AVAILABILITY` in `functions/src/walkthroughs/calendar.ts`). A saved
+(`DEFAULT_AVAILABILITY` in `functions/src/domain/sales/walkthroughs/calendar.ts`). A saved
 calendar replaces it, including one that closes booking; staff save one through
 `adminSetWalkthroughAvailability` with `expectedRevision` 0, and
 `adminListWalkthroughBookings` reports the calendar in use with `calendar.source`
@@ -3921,7 +3921,7 @@ the same way from the same trigger and recorded as `welcomeWhatsapp`, while
 and `venue` leads whose consent is `leadFollowUp` with version
 `playbook-lead-whatsapp-v2` (the form's "We reply on WhatsApp."). A Meta
 lead-form lead with a phone gets it only when its `metaLead.formId` is listed
-in `META_LEAD_FORM_WHATSAPP_CONSENT` (`waitlist/hostLeadTemplates.ts`: forms
+in `META_LEAD_FORM_WHATSAPP_CONSENT` (`domain/sales/waitlist/hostLeadTemplates.ts`: forms
 whose disclaimer before Submit says "We'll reply on WhatsApp / At the phone
 number you gave.", from "Catch Host | Organisers | v3", consent version
 `meta-leadform-whatsapp-v1`; earlier forms said it only after Submit) and while `CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED` is also on;
@@ -4825,7 +4825,7 @@ and writes the admin audit log. Only the most recent exact command replays.
 An override must still merge into valid terms with the current defaults. Both
 collections deny all client access.
 
-`functions/src/commercialTerms/resolver.ts` is the single resolver. It merges
+`functions/src/domain/payments/commercialTerms/resolver.ts` is the single resolver. It merges
 the two layers for one purpose and freezes a `CommercialTermsSnapshot`
 (including both revisions, the money flow, the merchant of record and the
 resolution time) onto the new payment or charge. Ticket and form payments carry
@@ -4862,7 +4862,7 @@ does not bump `revision`, so an owner change never races a host signing up.
 A host takes a place at the moment its organizer gains an owner: created by
 its owner through `createOrganizer`, or a listing claim approved or verified.
 That is when a host starts on Catch, before it can run an event; the trial
-itself still starts at the first event (`functions/src/money/hostTrial.ts`).
+itself still starts at the first event (`functions/src/domain/payments/money/hostTrial.ts`).
 `onFoundingHostOrganizerWritten` runs on that transition, and
 `reconcileFoundingHostPlacesDaily` repeats it for organizers whose growth facts
 record `claimedAt` in the last three days, in case the trigger failed. Both
@@ -4974,7 +4974,7 @@ so such answers stay in `grants` without entering `granted`. The first form
 copy named no purpose and is recorded as a marketing answer that never
 reverses a marketing withdrawal. No document, or no key, means no consent.
 Every send gate reads it through `contactPermissionAllows` and
-`contactPermissionStatus` in `functions/src/shared/contactPermissions.ts`.
+`contactPermissionStatus` in `functions/src/platform/contact/contactPermissions.ts`.
 `contactPermissionReceipts/{receiptId}` is the one append-only receipt log.
 Neither sender's permission can authorize the other. A newer withdrawal wins
 over a delayed submission/capture, while replayed finalization is idempotent.
@@ -5400,7 +5400,7 @@ A member's savings live on the membership, not in a scan of their bookings.
 the sum of `savingsInPaise` and the count of that membership's
 `hostMembershipBenefitUses` that are not `released`. Both are server-only and
 optional (absent reads as 0). `onHostMembershipBenefitUseWritten`
-(`functions/src/hostMemberships/savingsSummary.ts`) applies each use write's
+(`functions/src/domain/payments/hostMemberships/savingsSummary.ts`) applies each use write's
 before/after difference, subtracting from the old membership and adding to the
 new one when a use moves, in one transaction with its `commandReceipts`
 dedupe receipt (retention `trigger`), so a redelivery changes nothing.
@@ -5545,7 +5545,7 @@ account's authority over one scope: the document security rules `get()` by id
 to decide access. Authority is never a projection: `createOrganizerProgram`,
 `grantProgramStaff`, `revokeProgramStaff` and `claimProgramStaffInvite` write
 it in the same transaction as the programme or grant
-(`functions/src/programs/programAuthorityWrites.ts` over
+(`functions/src/domain/programmes/programAuthorityWrites.ts` over
 `functions/src/domain/access/programAccessGrants.ts`), so a grant or revocation
 is in force the moment its command commits and no trigger stands between a
 command and the rules. Step 1 writes programme scopes
@@ -6043,7 +6043,7 @@ rules, transaction integration and combined feature acceptance remain gates.
 ### Try-It AI Fallback
 
 The try-it import commands (#2062) share one model fallback for links and
-files their own parsers cannot read, in `functions/src/commands/aiFallback`.
+files their own parsers cannot read, in `functions/src/platform/commands/aiFallback`.
 It is off: `AI_FALLBACK_POLICY` in `policy.ts` must name the owner's
 decision and the published privacy-policy line (`privacyNoticeRef`) before
 it can be enabled, and an enabled policy missing either throws
@@ -6080,7 +6080,7 @@ optional: absent means false. `form.import-from-link` answers the same two
 fields when the fallback read a form page its parser could not (another form
 builder, any other public page, or a Google Form without its page data):
 the model sees the page's title and visible text only, fills the same
-`ImportedForm` draft (`functions/src/formImport/aiForm.ts`, built through the
+`ImportedForm` draft (`functions/src/domain/forms/formImport/aiForm.ts`, built through the
 Google reader's limits and flags), never writes answer-based logic (a page
 that says some questions depend on answers gets `branching_review`), and
 every question key it read is in `reviewFields`.
@@ -6088,7 +6088,7 @@ every question key it read is in `reviewFields`.
 when their page adapters found nothing (or the link is a public platform
 with no adapter yet, `link.reason` `ai_fallback`): the model sees the title
 and visible text of the page snapshot Supply Intake already stored for the
-request, after its do-not-list check (`functions/src/commands/aiPage.ts`).
+request, after its do-not-list check (`functions/src/surfaces/website/commands/aiPage.ts`).
 An event read lists the page's events in its local date and time, with the
 name, date, time and venue in `reviewFields`; an organizer read fills only
 the name and description, and never adds events, links or identities.
@@ -6497,7 +6497,7 @@ from 2 to 500, server-only through `match /config/{docId}`. The owner sets it
 in the Firebase console, optionally with `reason`, `updatedAt` and
 `updatedBy`. A missing document reads as **10**. A malformed one also reads as
 10, because a privacy floor fails closed;
-`functions/src/analytics/guestDataVisibility.ts` parses it. Any future screen
+`functions/src/domain/insights/analytics/guestDataVisibility.ts` parses it. Any future screen
 that shows event-level dating counts to an organiser reads the same setting.
 
 Clients cannot read or write snapshots. The callable validates a cached
@@ -6515,7 +6515,7 @@ documents: an operations work item is review state and evidence, not an event,
 organizer, or authorization to publish one.
 
 The canonical record family is run, work item, action receipt, decision, lease,
-publication plan, rule proposal, and rule evaluation. `functions/src/operations/`
+publication plan, rule proposal, and rule evaluation. `functions/src/platform/operations/`
 owns semantic validation, optimistic revisions, reducers, and Firestore
 repositories. All corresponding Firestore collections are server-only.
 
@@ -6910,7 +6910,7 @@ and the host billing website for that organizer
 (`/host/billing/?organizerId={organizerId}`); the push carries no link.
 
 Operator alerts. The same settings document can turn on staff emails about new
-support conversations and leads (`functions/src/hostAlerts`). Its optional
+support conversations and leads (`functions/src/surfaces/host/hostAlerts`). Its optional
 `operatorAlerts` field is `{enabled, recipients, from, hourlyCap}`:
 `recipients` is one to five staff addresses sharing one email, `from` an
 address on the verified sender domain (for example
@@ -6952,7 +6952,7 @@ whose legacy `hostUserId` is when no owner is recorded (the owner rule of every
 billing callable), archived ones included. The `listMyOwnedOrganizers` callable
 that served this is retired.
 
-The free trial is computed, never stored (`functions/src/money/hostTrial.ts`).
+The free trial is computed, never stored (`functions/src/domain/payments/money/hostTrial.ts`).
 It starts at the organizer's first event, the start of the first non-cancelled
 event with a booking in `organizerGrowthFacts`, or at the first paid booking
 when no event is recorded, and lasts the effective terms' `trial.days` (90
@@ -6997,7 +6997,7 @@ gets one billing cycle of Catch fees free once the referred host has paid its
 first bill. Waiting for that payment keeps fake referrals from earning
 anything. No cash is paid, so the referring host's nominator credit for that
 organizer is not earned either. `organizerReferrals/{referredOrganizerId}` is
-server-only (`functions/src/money/organizerReferrals.ts`).
+server-only (`functions/src/domain/payments/money/organizerReferrals.ts`).
 
 Attribution reuses the website referral lead and adds no client trust. The
 lead intake records `lead.referralCredit` naming the signed-in referrer
@@ -7060,7 +7060,7 @@ revisions; there is no separate referral list yet.
 Issue #2958. When a guest payment becomes paid, or its refunded total grows,
 the platform sends the guest a receipt on the organizer's behalf by email,
 WhatsApp or both. It goes through the messaging bridge
-(`functions/src/messaging/transactional`), which sends transactional messages
+(`functions/src/domain/messaging/transactional`), which sends transactional messages
 from the platform's own senders. A message is a message type (what it says)
 to one recipient. Each lane (email, WhatsApp) is its own `deliveryMessages`
 row with `source: transactionalMessage`, and that lane's one route:
@@ -7114,7 +7114,7 @@ Every lane is off until `GUEST_RECEIPT_EMAIL_ENABLED` or
 `GUEST_RECEIPT_WHATSAPP_ENABLED` is on for the environment. WhatsApp also
 needs `CATCH_WHATSAPP_REPLIES_ENABLED`, the number's ids and Meta's approval
 of the `guest_payment_receipt` and `guest_refund_receipt` templates
-(`functions/src/catchMessaging/catchTemplates.ts`).
+(`functions/src/domain/messaging/catchMessaging/catchTemplates.ts`).
 
 ## Payment Requests
 
@@ -7162,7 +7162,7 @@ range:
   `discoveryManualApprovalRequired`;
 - `discoveryMinAge`, `discoveryMaxAge`.
 
-`functions/src/events/eventDiscoveryProjection.ts` owns the write-time
+`functions/src/domain/events/eventDiscoveryProjection.ts` owns the write-time
 projection. Event create/update/cancel, paid signup, and signup cancellation
 must refresh these fields whenever event capacity, policy, status, activity, or
 location inputs change. `discoveryOpenCohorts` gives Firestore a coarse
@@ -7307,7 +7307,7 @@ definitions in `contracts/shared/public_page_common.schema.json`.
   the organizer card, two reviews and three more upcoming events. Both keep
   today's listing projection (`listing`, without events) so the current pages
   render unchanged until CAT-251 and CAT-252.
-- `functions/src/publicPages` builds both from the organizer, its published
+- `functions/src/surfaces/website/publicPages` builds both from the organizer, its published
   events, its public imported events and its reviews, with a port of the
   website reader's publication and suppression rules and projectors.
   `contracts/fixtures/public_pages` holds the shared parity inputs and the
@@ -7316,7 +7316,7 @@ definitions in `contracts/shared/public_page_common.schema.json`.
   published as both a Catch and an imported event has no event page.
 - Owner links (CAT-254) live in the callable-owned `organizers/{id}.ownerLinks`
   list, which only `adminUpdateOrganizerDetails` writes, after
-  `functions/src/organizers/organizerLinks.ts` checks each address (https,
+  `functions/src/domain/organizers/organizerLinks.ts` checks each address (https,
   no credentials or port, a public dotted host, no link shorteners, at most
   2048 characters) and the operator-wording rule. The page carries the links
   still live at build time, pinned first; readers also hide a link once its
@@ -7342,7 +7342,7 @@ definitions in `contracts/shared/public_page_common.schema.json`.
   are server-only.
 - A draft has no record. `manageOrganizerOwnerPage` with `action: "preview"`
   returns the page, and one event's page with `eventId`, as publishing now
-  would build them (`functions/src/publicPages/pagePreview.ts`), to the
+  would build them (`functions/src/surfaces/website/publicPages/pagePreview.ts`), to the
   organizer's owner and managers only. It runs the same builder and contracts
   over the documents publishing would leave behind and stores nothing, so what
   publishing could not build comes back null.
@@ -7369,7 +7369,7 @@ not appear where guests browse; organisers on Catch are `claimed` or
   organisers a city needs before the homepage shows its band;
   `homeClaimAction` shows the claim-your-page button on the guest homepage.
 - A missing document, or a missing or malformed field, reads as the defaults
-  in `functions/src/discovery/discoveryPolicy.ts`: on Catch yes, not on Catch
+  in `functions/src/domain/discovery/discoveryPolicy.ts`: on Catch yes, not on Catch
   no, on every surface; minimum 1; no claim button. Any other claim state
   reads as not on Catch.
 - The rules only hide. A per-organiser switch can never make an organiser
@@ -7388,7 +7388,7 @@ starting in the next 14 days, how many there are of each homepage format
 organisers in the city and whether the city is `live` or `launchingSoon`
 (CAT-260). Its contract is `contracts/firestore/city_plans.schema.json`.
 
-- Every launched and planned market in `functions/src/locations/marketConfig.ts`
+- Every launched and planned market in `functions/src/platform/locations/marketConfig.ts`
   has a document. A launched city is built only from its
   `organizerPublicPage` documents; the only rule it adds is Settings →
   Discovery, which can only hide.
@@ -7438,7 +7438,7 @@ organisers in the city and whether the city is `live` or `launchingSoon`
   timestamp and `updatedBy`), and save; the hourly rebuild applies it within 60
   minutes, sooner for a city whose organiser page changes. Any other shape is
   read as on, so a malformed switch fails closed. Clients cannot read it
-  (`match /config/{docId}`); `functions/src/cityPlans/indexingOverride.ts`
+  (`match /config/{docId}`); `functions/src/surfaces/website/cityPlans/indexingOverride.ts`
   owns the shape. The 13 formats and their explicit activity-kind and
   keyword tables are in `functions/src/domain/discovery/discoveryFormats.ts`. Plans
   and organisers carry the `discoveryFormats` they count toward and their
@@ -7452,7 +7452,7 @@ organisers in the city and whether the city is `live` or `launchingSoon`
 brief, so the claim search and the sitemap don't read every organizer's whole
 page. Its contract is `contracts/firestore/organizer_directory.schema.json`.
 
-- `functions/src/cityPlans` writes it with the city's `cityPlans` document, from
+- `functions/src/surfaces/website/cityPlans` writes it with the city's `cityPlans` document, from
   the same `organizerPublicPage` documents and in the same transaction, so a
   page write reaches both within seconds. The hourly rebuild creates every
   city's document; there is no backfill script.
@@ -8262,7 +8262,7 @@ existing Sales account, and an approved claim completes the open
 approval opened.
 
 Sales follows the organizer through three `dispatchOrganizers` projections
-(`functions/src/admin/sales/organizerSync.ts`), each re-reading its sources so
+(`functions/src/domain/sales/organizerSync.ts`), each re-reading its sources so
 a rerun writes nothing new:
 
 - The account's `name`, `city`, `market` and `searchTokens` are a copy of the
@@ -8440,7 +8440,7 @@ employee-approved outreach draft; partner drafts keep their own copy flow.
   goes to the reviewed contact's endpoint (`person`), and only to a caller who
   may read endpoints.
 - Agents reach the queue through the Sales assistant API
-  (`functions/src/salesAssistant`) as their own client accounts. A lease
+  (`functions/src/domain/sales/salesAssistant`) as their own client accounts. A lease
   records `holderClientId`, so one client can't confirm another's message.
 - `assistantDelegations` say which hosts a client covers. `hostScope: "all"`,
   with `organizerIds` empty, covers every Sales host, later ones included.
@@ -8503,7 +8503,7 @@ employee-approved outreach draft; partner drafts keep their own copy flow.
 `sales.activities.log` records a message sent outside the queue
 (`outreach_sent_manual`) or a `reply`. A sent message has the same effects as
 `sales.outreach.confirm`, through the same routine
-(`functions/src/admin/sales/sentMessages.ts`) and in one transaction with its
+(`functions/src/domain/sales/sentMessages.ts`) and in one transaction with its
 activity.
 - `newConversationDate` is the local day a logged message opened a
   conversation. It takes one of that day's places. Logging is never refused
@@ -8525,7 +8525,7 @@ activity.
 - All of these fields are optional, and activities written before them have none.
 
 Outreach messages can carry a [site link](#site-links). They are off until
-`TRACKED_LINKS_ENABLED` (`functions/src/admin/sales/outreachLinks.ts`) is
+`TRACKED_LINKS_ENABLED` (`functions/src/domain/sales/outreachLinks.ts`) is
 switched on.
 - When on, a recorded employee draft gets one link, stored beside its text as
   `trackedLink`; the text itself stays the approved clauses. Wording that
@@ -8760,7 +8760,7 @@ apex-redirect definitions live in `contracts/shared/custom_domain_common.schema.
   active and null otherwise; pages built before it omit it and readers treat
   absence as null.
 
-`functions/src/customDomains/` owns the rules the schema cannot express.
+`functions/src/domain/organizers/customDomains/` owns the rules the schema cannot express.
 `domainPolicy.ts` computes the registrable domain from the Public Suffix List
 (the pinned `tldts` package, never a label count, so `club.co.in` is an apex),
 rejects hosts under a private suffix such as a hosting provider's, non-ICANN
@@ -9038,8 +9038,8 @@ live IAM, tenant configuration or every authorized principal:
 
 | Path | Relevant behavior and limit |
 |---|---|
-| `functions/src/admin/adminUserRoles.ts` | Writes Auth custom claims, then projects `adminRoleAssignments` separately. The projection does not fence Auth changes inside a readiness transaction. |
-| `functions/src/safety/accountDeletion.ts` | Writes the recipient `deletedUsers` tombstone before Auth deletion. Readiness reads that guard; direct Auth deletion bypasses this application path. |
+| `functions/src/surfaces/admin/adminUserRoles.ts` | Writes Auth custom claims, then projects `adminRoleAssignments` separately. The projection does not fence Auth changes inside a readiness transaction. |
+| `functions/src/domain/safety/accountDeletion.ts` | Writes the recipient `deletedUsers` tombstone before Auth deletion. Readiness reads that guard; direct Auth deletion bypasses this application path. |
 | `tool/demo/cross_paths_demo_core.mjs` | Privileged fixture tooling can clear/reassign phone numbers, create users and alter test-phone configuration. It has scoped guards including an explicitly pinned production path, not a readiness lock. |
 | `tool/firebase/probe_chat_storage_rules.mjs` | Mints and exchanges a custom token for a selected user after its own data preflight; it does not establish a readiness authority fence. |
 | `packages/catch_account/lib/data/auth_repository.dart`, `admin/src/shared/api/firebase.ts`, `website/src/shared/firebase/firebase.ts` | Establish phone/email-link sessions, Google Admin sessions and sign out. These source flows do not fence backend role, identity or session mutations. |

@@ -32,7 +32,7 @@ test("social URLs naming an unlisted account fail in any tracked file", () => {
 });
 
 test("fictional accounts, reserved domains, templates and platform routes pass", () => {
-  assert.deepEqual(scan("functions/src/organizers/links.test.ts", [
+  assert.deepEqual(scan("functions/src/domain/supply/instantDrafts/links.test.ts", [
     'const a = "https://www.instagram.com/moonmoth.example/";',
     'const b = "https://lu.ma/lanternlanesocial";',
     'const c = "https://instagram.com/brindle.fixture";',
@@ -51,7 +51,7 @@ test("@handles are checked in fixture, story, test, design and doc files only", 
   assert.deepEqual(scan("docs/plans/launch.md", text), ["social-handle:1"]);
   assert.deepEqual(scan("design/source_packs/website-v2/boards/WebOrgV2.dc.html", text), ["social-handle:1"]);
   assert.deepEqual(scan("admin/src/shared/api/sampleData.ts", text), ["social-handle:1"]);
-  assert.deepEqual(scan("functions/src/organizers/mutateOrganizer.ts", text), []);
+  assert.deepEqual(scan("functions/src/domain/organizers/mutateOrganizer.ts", text), []);
 });
 
 test("code annotations, at-rules, e-mail addresses and npm scopes are not handles", () => {

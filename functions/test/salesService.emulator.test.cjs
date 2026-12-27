@@ -1,5 +1,5 @@
 const {getEmulatorFirestore} =
-  require("../lib/shared/testing/emulatorFirestore");
+  require("../lib/platform/testing/emulatorFirestore");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -10,7 +10,7 @@ const emulatorEnabled = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
 const test = (name, fn) => nodeTest(name, {skip: !emulatorEnabled}, fn);
 const admin = require("firebase-admin");
 const {executeSalesAction: write, executeSalesRead: read} =
-  require("../lib/admin/sales/service");
+  require("../lib/domain/sales/service");
 
 let app;
 let db;
@@ -244,7 +244,7 @@ test("actual persisted service writes satisfy their private schemas", async () =
 });
 
 test("private demo uses real atomic start limits and only synthetic records", async () => {
-  const demo = require("../lib/salesDemo/service");
+  const demo = require("../lib/domain/sales/salesDemo/service");
   const authTime = Date.parse("2026-09-28T10:00:00.000Z") / 1000;
   const owner = {uid: "demo-owner", token: {auth_time: authTime}};
   const viewer = {uid: "demo-viewer", token: {auth_time: authTime,
@@ -337,7 +337,7 @@ test("private demo uses real atomic start limits and only synthetic records", as
 
 
 test("reviewed source history and privacy cleanup use real atomic receipts", async (t) => {
-  const privacy = require("../lib/admin/salesPrivacy/service");
+  const privacy = require("../lib/domain/sales/salesPrivacy/service");
   const owner = {uid: "privacy-owner", roles: ["adminOwner"]};
   const organizerId = "privacy-history-emulator";
   const canonical = {name: "Synthetic Privacy Host", appVisibility: "hidden"};

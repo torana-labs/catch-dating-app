@@ -1788,8 +1788,7 @@ service cloud.firestore {
         || isHostSummaryManager(resource.data.organizerId);
       allow list, write: if false;
     }
-    // One event's attendance report exactly as getEventAttendanceReport
-    // returns it, for Host close-out. Only the organizer's current managers
+    // One event's attendance report, for Host close-out. Only the organizer's current managers
     // read it, by id; no-shows are recorded through recordEventNoShow.
     match /hostEventAttendanceReports/{eventId} {
       allow get: if (resource == null && isAuthed())

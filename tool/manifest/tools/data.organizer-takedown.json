@@ -24,7 +24,7 @@
     "tool/data/lib/organizer_takedown/inventory.mjs",
     "tool/data/lib/organizer_takedown/plan.mjs",
     "tool/data/lib/organizer_takedown/suppression.mjs",
-    "functions/src/listingSuppressions/registry.ts",
+    "functions/src/platform/listingSuppressions/registry.ts",
     "tool/data/fixtures/organizer_takedown/fakes.mjs",
     "tool/data/fixtures/organizer_takedown/world.mjs",
     "operations/src/workflows/supply-intake/organizer-matching/suppression.mjs",

@@ -1,6 +1,6 @@
 /**
  * What each city-by-format page calls its format, keyed by the cityPlans
- * read model's discovery format (functions/src/cityPlans/discoveryFormats.ts).
+ * read model's discovery format (functions/src/domain/discovery/discoveryFormats.ts).
  * The backend owns which formats exist and their URL segments; this module
  * owns only their words. `organiser` and `plan` are the nouns the page counts
  * in ("14 clubs", "23 runs"); `lead` opens the page.

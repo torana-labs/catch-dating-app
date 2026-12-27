@@ -19,7 +19,7 @@
   ],
   "impactPaths": [
     "tool/data/migrate_form_domains_to_custom_domains.test.mjs",
-    "functions/src/customDomains/legacyFormDomainMigration.ts",
+    "functions/src/domain/organizers/customDomains/legacyFormDomainMigration.ts",
     "contracts/migrations/organizer_form_domains_to_custom_domains.json"
   ],
   "runbook": "docs/release_operations.md#folding-the-retired-organizerformdomains-registry"

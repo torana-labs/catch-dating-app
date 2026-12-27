@@ -29,7 +29,7 @@ async function main(argv = process.argv.slice(2)) {
   process.env.GCLOUD_PROJECT = projectId;
   admin.initializeApp({projectId});
   const {backfillPublicEvents} =
-    require("../lib/events/publicEventProjection");
+    require("../lib/domain/events/publicEventProjection");
   const apply = args.get("--apply") === true;
   const counts = await backfillPublicEvents(
     {firestore: () => admin.firestore()}, apply);

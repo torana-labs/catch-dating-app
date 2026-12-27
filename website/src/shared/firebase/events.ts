@@ -1,14 +1,14 @@
-import type {ManageEventApprovalNotificationsCallablePayload} from "../../../../functions/src/shared/generated/manageEventApprovalNotificationsCallablePayload";
-import type {ManageEventApprovalNotificationsCallableResponse} from "../../../../functions/src/shared/generated/manageEventApprovalNotificationsCallableResponse";
-import type {ManageEventOfferCheckoutCallablePayload} from "../../../../functions/src/shared/generated/manageEventOfferCheckoutCallablePayload";
-import type {ManageEventOfferCheckoutCallableResponse} from "../../../../functions/src/shared/generated/manageEventOfferCheckoutCallableResponse";
-import type {ManagePublicEventCheckoutCallablePayload} from "../../../../functions/src/shared/generated/managePublicEventCheckoutCallablePayload";
-import type {ManagePublicEventCheckoutCallableResponse} from "../../../../functions/src/shared/generated/managePublicEventCheckoutCallableResponse";
-import type {RecordEventInviteLinkOpenCallablePayload} from "../../../../functions/src/shared/generated/recordEventInviteLinkOpenCallablePayload";
-import type {RegisterPublicEventCallablePayload} from "../../../../functions/src/shared/generated/registerPublicEventCallablePayload";
-import type {RegisterPublicEventCallableResponse} from "../../../../functions/src/shared/generated/registerPublicEventCallableResponse";
-import type {ResolveEventInviteLandingCallablePayload} from "../../../../functions/src/shared/generated/resolveEventInviteLandingCallablePayload";
-import type {ResolveEventInviteLandingCallableResponse} from "../../../../functions/src/shared/generated/resolveEventInviteLandingCallableResponse";
+import type {ManageEventApprovalNotificationsCallablePayload} from "../../../../functions/src/platform/generated/manageEventApprovalNotificationsCallablePayload";
+import type {ManageEventApprovalNotificationsCallableResponse} from "../../../../functions/src/platform/generated/manageEventApprovalNotificationsCallableResponse";
+import type {ManageEventOfferCheckoutCallablePayload} from "../../../../functions/src/platform/generated/manageEventOfferCheckoutCallablePayload";
+import type {ManageEventOfferCheckoutCallableResponse} from "../../../../functions/src/platform/generated/manageEventOfferCheckoutCallableResponse";
+import type {ManagePublicEventCheckoutCallablePayload} from "../../../../functions/src/platform/generated/managePublicEventCheckoutCallablePayload";
+import type {ManagePublicEventCheckoutCallableResponse} from "../../../../functions/src/platform/generated/managePublicEventCheckoutCallableResponse";
+import type {RecordEventInviteLinkOpenCallablePayload} from "../../../../functions/src/platform/generated/recordEventInviteLinkOpenCallablePayload";
+import type {RegisterPublicEventCallablePayload} from "../../../../functions/src/platform/generated/registerPublicEventCallablePayload";
+import type {RegisterPublicEventCallableResponse} from "../../../../functions/src/platform/generated/registerPublicEventCallableResponse";
+import type {ResolveEventInviteLandingCallablePayload} from "../../../../functions/src/platform/generated/resolveEventInviteLandingCallablePayload";
+import type {ResolveEventInviteLandingCallableResponse} from "../../../../functions/src/platform/generated/resolveEventInviteLandingCallableResponse";
 import {eventRuntimeFirebaseConfigured, publicEventRegistrationFirebaseConfigured, publicFormsFirebaseConfigured} from "./firebaseConfig";
 import {getFirebaseRuntime, invokeWebsiteCallable} from "./runtime";
 

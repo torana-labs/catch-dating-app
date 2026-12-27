@@ -1,6 +1,6 @@
 import type {DirectoryOrganizer, HostListing} from "../../features/organizers/model/types";
 
-/** A demo listing as the claim search lists it. The real entry is built by functions/src/cityPlans. */
+/** A demo listing as the claim search lists it. The real entry is built by functions/src/surfaces/website/cityPlans. */
 export function directoryOrganizerOf(
   listing: HostListing, claimStatus: DirectoryOrganizer["claimStatus"] = "open"
 ): DirectoryOrganizer {

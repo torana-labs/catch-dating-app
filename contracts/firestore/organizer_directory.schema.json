@@ -9,7 +9,7 @@
   "x-firestore-path": "organizerDirectory/{citySlug}",
   "x-document-id-field": "citySlug",
   "x-catch-ownership": "trigger-owned",
-  "x-owner": "functions/src/cityPlans: the organizer page trigger and the hourly rebuild. No client reads or writes.",
+  "x-owner": "functions/src/surfaces/website/cityPlans: the organizer page trigger and the hourly rebuild. No client reads or writes.",
   "required": [
     "schemaVersion",
     "citySlug",

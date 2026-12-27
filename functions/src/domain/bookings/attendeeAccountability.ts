@@ -7,7 +7,7 @@
 
 import {HttpsError} from "firebase-functions/v2/https";
 import type {EventAttendeeDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 
 /** A stored or serialized check-in time. */
 export type CheckInTimestamp = FirebaseFirestore.Timestamp |

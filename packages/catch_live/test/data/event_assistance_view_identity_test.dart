@@ -5,7 +5,7 @@ import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  // functions/src/hostReadModels/movementViewTriggers.test.ts pins these.
+  // functions/src/surfaces/host/hostReadModels/movementViewTriggers.test.ts pins these.
   final whole = EventAssistanceGroupScope(
     organizerId: 'org-1',
     eventId: 'event-1',

@@ -70,7 +70,7 @@
         "test/**/*.cjs",
         "scripts/**/*.{cjs,mjs}!",
         // Compiled to exercise negative compile-time contracts.
-        "src/eventSuccess/operations/contracts.typecheck.ts"
+        "src/domain/live/eventSuccess/operations/contracts.typecheck.ts"
       ],
       "project": [
         "src/**/*.ts!",
@@ -100,7 +100,7 @@
     "design/**",
     "tool/contracts/generated/**",
     // Generated from tool/contracts/business_rules.json, with the app's copy.
-    "functions/src/shared/businessRules.ts"
+    "functions/src/platform/businessRules.ts"
   ],
   "ignoreIssues": {
     // Loads firebase-admin, google-auth-library and compiled functions/lib
@@ -108,7 +108,7 @@
     "tool/firebase/form_domain_operator.mjs": ["unlisted", "unresolved"],
     "tool/data/migrate_form_domains_to_custom_domains.mjs": ["unlisted", "unresolved"],
     // Waits for the last callable policies (issue #2532): assertSuvbotWrite has no caller.
-    "functions/src/demoOps/suvbot.ts": ["exports"],
+    "functions/src/surfaces/ops/demoOps/suvbot.ts": ["exports"],
     // The screen walk drives Admin's own Vite and the root Playwright install.
     "functions/test/screens/*.cjs": ["unlisted"],
     // The Tools lane installs Playwright through its "playwright" setup step.

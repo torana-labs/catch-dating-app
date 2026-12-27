@@ -160,7 +160,7 @@ this source foundation. Core allocation must work without photos.
 |---|---|
 | Unified Moments engine (6 callables, sweep, travel-leg trigger, send journal, staff-attention projection) | **built + deployed** |
 | Organizer Moments Flutter surface (list/editor/lifecycle/run, event scope) | **built** (#443); program-scope Moments route wired in review (#454) |
-| Campaign `recipientSource: programSelection` | **built** — upsert validates/normalizes it (programId required, savedAudienceId null) and the dispatcher materializes program recipients via `programRsvp/programSelection.ts` |
+| Campaign `recipientSource: programSelection` | **built** — upsert validates/normalizes it (programId required, savedAudienceId null) and the dispatcher materializes program recipients via `domain/programmes/programRsvp/programSelection.ts` |
 | `organizerFormAutomations` → `triggered` moments migration | **missing** — decision 9 approved; form automations still own pipeline |
 | WhatsApp program templates | **runbook, not code** — `program_function_starting`, `program_get_ready`, `program_transport_ready`, `program_rsvp_deadline_reminder` each need an approved Meta template per sender connection |
 

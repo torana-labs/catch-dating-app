@@ -101,7 +101,7 @@ export function compare(found, allowlist) {
       const limit = allowed[file] ?? 0;
       if (count > limit) {
         errors.push(`${file}: ${count} line(s) hard-code the brand (${id}); ${limit} allowed. ` +
-          "Read the value from @catch/brand, functions/src/shared/generated/brand.ts or a {{brand.*}} token.");
+          "Read the value from @catch/brand, functions/src/platform/generated/brand.ts or a {{brand.*}} token.");
       }
     }
     for (const [file, limit] of Object.entries(allowed)) {

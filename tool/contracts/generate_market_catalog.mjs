@@ -37,7 +37,7 @@ const allowlistPath = path.join(toolDir, "market_list_allowlist.json");
 const generator = "tool/contracts/generate_market_catalog.mjs";
 
 export const outputPaths = Object.freeze({
-  functions: "functions/src/shared/generated/marketCatalog.ts",
+  functions: "functions/src/platform/generated/marketCatalog.ts",
   dart: "packages/kernel/lib/market_catalog.dart",
   admin: "admin/src/shared/config/generated/marketCatalog.ts",
   website: "website/src/content/markets/generated/catalog.ts",
@@ -74,7 +74,7 @@ export function renderFunctionsModule(catalog) {
     country.isoCode === catalog.defaultCountryIsoCode);
   return `${tsHeader}
 /* eslint-disable max-len */
-import type {CanonicalMarket} from "../../locations/marketConfig";
+import type {CanonicalMarket} from "../locations/marketConfig";
 
 export const marketCatalogConfigCitiesVersion = ${catalog.configCitiesVersion};
 

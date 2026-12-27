@@ -3,11 +3,11 @@ import type {
   EventInviteLinkDocument,
   EventInviteLinkSecretDocument,
   EventDocument,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 import {eventDestination} from "../../platform/links/destinations";
 import {isLinkToken, linkToken, storedSiteLink, type LinkRequest,
   type SiteLink} from "../../platform/links/siteLinks";
-import {BRAND} from "../../shared/generated/brand";
+import {BRAND} from "../../platform/generated/brand";
 
 /**
  * An invite link is two records with one id.

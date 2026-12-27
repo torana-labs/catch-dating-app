@@ -8,7 +8,7 @@
   "x-firestore-collection": "hostOperatorAlertWindows",
   "x-firestore-path": "hostOperatorAlerts/{scopeId}/windows/{windowId}",
   "x-document-id-field": "windowId",
-  "x-owner": "Operator alert triggers (functions/src/hostAlerts)",
+  "x-owner": "Operator alert triggers (functions/src/surfaces/host/hostAlerts)",
   "required": [
     "schemaVersion",
     "windowId",

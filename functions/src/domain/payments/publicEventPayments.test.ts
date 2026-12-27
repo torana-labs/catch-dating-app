@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {CHECKOUT_HOLD_MILLIS} from "./checkoutHold";
-import {publicFixture, now} from "../../events/publicRegistration/testFixture";
+import {publicFixture, now} from "../bookings/publicRegistration/testFixture";
 import {
   openPublicEventPayment,
   PUBLIC_PAYMENT_COLLECTION,

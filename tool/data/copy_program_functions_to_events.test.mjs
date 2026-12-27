@@ -3,8 +3,8 @@ import test from "node:test";
 import {createFunctionsRequire} from "../lib/repo_paths.mjs";
 import {applyPlan, buildPlan} from "./copy_program_functions_to_events.mjs";
 
-const {FakeFirestore} = createFunctionsRequire()("./lib/shared/testing/programFirestore.js");
-const {programFunctionOf} = createFunctionsRequire()("./lib/shared/programEvents.js");
+const {FakeFirestore} = createFunctionsRequire()("./lib/platform/testing/programFirestore.js");
+const {programFunctionOf} = createFunctionsRequire()("./lib/platform/records/programEvents.js");
 const {Timestamp} = createFunctionsRequire()("firebase-admin/firestore");
 
 const at = (millis) => Timestamp.fromMillis(millis);

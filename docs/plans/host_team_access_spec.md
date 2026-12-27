@@ -93,7 +93,7 @@ callables:
 
 The website owner view maps owner to `owner` and manager to `editor`. It
 reserves an `analyst` role that no team command grants yet
-(`functions/src/organizerInsights/ownerAccess.ts`).
+(`functions/src/domain/insights/organizerInsights/ownerAccess.ts`).
 
 Event and programme staff are narrower grants. They live in `eventStaffGrants`
 and `programStaffGrants`, which are mirrored to `accessGrants`, and they never
@@ -101,7 +101,7 @@ make someone an organiser manager.
 
 ### How a team member is added
 
-`addOrganizerManager` (`functions/src/organizers/manageOrganizerTeam.ts`):
+`addOrganizerManager` (`functions/src/domain/organizers/manageOrganizerTeam.ts`):
 
 - Only the owner can call it.
 - It takes a uid or a phone number. For a phone number, it searches
@@ -121,10 +121,10 @@ make someone an organiser manager.
 The other two staff paths work differently:
 
 - `grantEventStaff` finds the account through Firebase Auth by phone
-  (`functions/src/events/eventStaff.ts:249`). The person must have signed in
+  (`functions/src/domain/events/eventStaff.ts:249`). The person must have signed in
   once. The grant is active at once.
 - `inviteProgramStaff` and `claimProgramStaffInvite`
-  (`functions/src/programs/programStaffInvites.ts`) are the only pending
+  (`functions/src/domain/programmes/programStaffInvites.ts`) are the only pending
   invites keyed by phone. Each invite stores `phoneE164`, expires, and can be
   revoked. It is claimed by invite id, and the caller's token phone must
   match. This is the pattern to reuse.
@@ -288,7 +288,7 @@ works whatever Catch's messaging setup is.
 - Catch's number already sends approved templates in production. The
   `host_app_link`, `host_lead_welcome` and `host_walkthrough_booked`
   templates go out through `catchTemplateSender`
-  (`functions/src/catchMessaging/catchSender.ts`) with
+  (`functions/src/domain/messaging/catchMessaging/catchSender.ts`) with
   `CATCH_WHATSAPP_REPLIES_ENABLED` on.
 - The existing pattern does the rest:
   - it claims one attempt before calling WhatsApp;
@@ -300,7 +300,7 @@ works whatever Catch's messaging setup is.
   behind a new `CATCH_WHATSAPP_TEAM_INVITE_ENABLED` gate (default off). The
   gate needs `CATCH_WHATSAPP_REPLIES_ENABLED` too.
 - **The template to get approved.** It is a new entry in
-  `functions/src/catchMessaging/catchTemplates.ts`, approved in Meta Business
+  `functions/src/domain/messaging/catchMessaging/catchTemplates.ts`, approved in Meta Business
   Manager on Catch's WhatsApp account before the gate is turned on:
   - Name `host_team_invite`, language `en`, category Utility.
   - Body: "{{1}} added you to their team on {Host app name}. Sign in to
@@ -338,7 +338,7 @@ works whatever Catch's messaging setup is.
 
 **3. SMS (second, later).** No SMS sender is live:
 
-- `GupshupSmsProvider` (`functions/src/eventSuccess/operations/`) is a
+- `GupshupSmsProvider` (`functions/src/domain/live/eventSuccess/operations/`) is a
   dormant adapter. Its account, DLT approvals and delivery reports are
   unconfirmed (`docs/event_success.md`).
 - Before any SMS can go to an Indian number, Catch needs four things:
@@ -365,7 +365,7 @@ the reason is visible later.
 - An expiry sweep in an existing scheduled function: pending invites past
   `expiresAt` become expired, and their number is scrubbed.
 - Account deletion: add an `accessInvites` entry to
-  `functions/src/safety/accountDeletionErasure.json`, and scrub invites
+  `functions/src/domain/safety/accountDeletionErasure.json`, and scrub invites
   addressed to the deleted number.
 - Organiser archive and try-it workspace expiry revoke the organiser's
   pending invites.

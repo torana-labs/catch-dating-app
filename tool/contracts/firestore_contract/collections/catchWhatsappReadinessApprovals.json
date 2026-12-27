@@ -4,7 +4,7 @@
   "rulesMatch": "/catchWhatsappReadinessApprovals/{approvalId}",
   "typescriptInterface": "CatchWhatsappReadinessApprovalDocument",
   "dartModel": null,
-  "rulesTestFile": "functions/src/catchMessaging/whatsappReadinessFirestore.emulator.test.ts",
+  "rulesTestFile": "functions/src/domain/messaging/catchMessaging/whatsappReadinessFirestore.emulator.test.ts",
   "rulesTestNames": [
     "readiness control documents deny every SDK client including staff"
   ],

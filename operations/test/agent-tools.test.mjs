@@ -40,5 +40,5 @@ test("the agent tool list holds exactly the catalog's agent commands, and never 
 
 test("the committed tool list is current", async () => {
   assert.deepEqual(await writeAgentTools({check: true}),
-    {ok: true, path: "functions/src/shared/generated/agentCommandTools.ts"});
+    {ok: true, path: "functions/src/platform/generated/agentCommandTools.ts"});
 });

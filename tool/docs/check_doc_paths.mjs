@@ -15,9 +15,14 @@ const historical = [
   "docs/audits/", "docs/plans/", "docs/design_parity/", "docs/store/catch_host/review_notes.md", "design/source_packs/", "packages/phosphor_flutter/",
 ];
 const topFolders = "apps|packages|functions|website|admin|tool|contracts|design|docs|test|lib|widgetbook|integration_test|\\.github";
+// The source folders the servers are split into. Documents name a server file
+// from them: the backend's anywhere, another server's from inside its package.
+const serverFolders = "domain|entries|platform|surfaces";
 const pathPattern = new RegExp(
-  "`((?:" + topFolders + ")/[\\w@/.\\-]+\\.(?:dart|tsx?|mjs|cjs|js|json|ya?ml|sh|py|md|css|swift|kt|arb|rules))`", "g",
+  "`((?:" + topFolders + "|" + serverFolders + ")/[\\w@/.\\-]+\\.(?:dart|tsx?|mjs|cjs|js|json|ya?ml|sh|py|md|css|swift|kt|arb|rules))`", "g",
 );
+const isServerName = new RegExp(`^(?:${serverFolders})/`);
+const enclosingFolders = (file) => file.split("/").slice(0, -1).map((_, depth, all) => all.slice(0, depth + 1).join("/"));
 const saysGone = /\b(retired|deleted|superseded)\b/i;
 
 export function isMaintained(file) {
@@ -34,10 +39,7 @@ export function missingPaths(file, text, exists) {
   lines.forEach((line, index) => {
     for (const [, named] of line.matchAll(pathPattern)) {
       const candidates = [named, path.posix.join(path.posix.dirname(file), named)];
-      // A server document names files from the source folder it sits in.
-      if (file.startsWith("functions/") || file.startsWith("docs/backend_operation_catalog")) {
-        candidates.push(`functions/src/${named}`);
-      }
+      if (isServerName.test(named)) candidates.push(...["functions/src", ...enclosingFolders(file)].map((folder) => `${folder}/${named}`));
       if (candidates.some(exists)) continue;
       let start = index;
       let end = index;

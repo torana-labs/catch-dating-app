@@ -119,7 +119,7 @@ test("canonical rules command runs the strict list, which selects readiness exac
   assert.equal(packageJson.scripts["test:rules"],
     "npm run build && node scripts/run-tests.cjs --require-emulators");
   const {listedStrictTests} = require(runner);
-  const selected = "lib/catchMessaging/whatsappReadinessFirestore.emulator.test.js";
+  const selected = "lib/domain/messaging/catchMessaging/whatsappReadinessFirestore.emulator.test.js";
   function assertSelected(listed) {
     assert.equal(listed.filter(file => file === selected).length,
       1, "readiness must run exactly once in the canonical strict rules lane");
@@ -393,7 +393,7 @@ test("emulator inventory excludes comments, strings and offline environment cont
     "const data = {skip: !process.env.FIRESTORE_EMULATOR_HOST};",
   ]) assert.equal(emulatorGuardedTest(source), false, source);
   for (const name of ["emulatorFirestore", "emulatorFirestoreTransactionRetry"]) {
-    const file = path.resolve(__dirname, `../src/shared/testing/${name}.test.ts`);
+    const file = path.resolve(__dirname, `../src/platform/testing/${name}.test.ts`);
     assert.equal(emulatorGuardedTest(fs.readFileSync(file, "utf8"), file), false);
   }
 });

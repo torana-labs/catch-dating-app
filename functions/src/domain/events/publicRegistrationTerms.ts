@@ -1,9 +1,9 @@
-import {currencyFor} from "../../locations/marketConfig";
-import {isCatchCheckoutCurrency} from "../../platform/paymentRoutes";
+import {currencyFor} from "../../platform/locations/marketConfig";
+import {isCatchCheckoutCurrency} from "../../platform/payments/paymentRoutes";
 import {HttpsError} from "firebase-functions/v2/https";
-import type {EventDocument} from "../../shared/generated/firestoreAdminTypes";
-import {requireEventPolicyTerms} from "../../events/configuredEvent";
-import {eventPolicyFromEvent} from "../../events/eventPolicy";
+import type {EventDocument} from "../../platform/generated/firestoreAdminTypes";
+import {requireEventPolicyTerms} from "./configuredEvent";
+import {eventPolicyFromEvent} from "./eventPolicy";
 import {assertUnpartitionedInventory} from "./admissionEligibility";
 
 export type RegistrationMode = "closed" | "free" | "paid";

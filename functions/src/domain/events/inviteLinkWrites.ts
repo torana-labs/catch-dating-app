@@ -1,6 +1,6 @@
 import * as admin from "firebase-admin";
 import type {OrganizerCampaignDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 import type {SiteLink} from "../../platform/links/siteLinks";
 import {inviteLinkRecords, type InviteLinkRecords} from "./inviteLinkStore";
 

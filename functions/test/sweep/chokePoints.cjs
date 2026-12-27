@@ -133,7 +133,7 @@ function install(seen) {
 
 /** Notes the contract behind each payload check. Call before Functions load. */
 function watchPayloadChecks(seen, libRoot) {
-  const runtime = require(`${libRoot}/shared/generated/schemaValidationRuntime.js`);
+  const runtime = require(`${libRoot}/platform/generated/schemaValidationRuntime.js`);
   const lazy = runtime.lazyValidator;
   runtime.lazyValidator = (schema) => {
     const validate = lazy(schema);
@@ -175,7 +175,7 @@ function watchPayloadChecks(seen, libRoot) {
  * on that one counter take seconds and say nothing about the Function itself.
  */
 function watchRateLimits(seen, libRoot) {
-  const limits = require(`${libRoot}/shared/rateLimit.js`);
+  const limits = require(`${libRoot}/platform/callables/rateLimit.js`);
   const check = limits.checkRateLimit;
   limits.checkRateLimit = async (...args) => seen.skipRateLimit ? undefined : await check(...args);
 }

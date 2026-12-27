@@ -11,7 +11,7 @@
   "owner": "Website city plans read model (CAT-260)",
   "writerContext": "website",
   "read": "server only; the website server reads one document per city with the Admin SDK",
-  "write": "server only; rebuilt from organizer page read models (and published organizers in cities that have not launched) by functions/src/cityPlans, under the owner's Settings → Discovery rules",
+  "write": "server only; rebuilt from organizer page read models (and published organizers in cities that have not launched) by functions/src/surfaces/website/cityPlans, under the owner's Settings → Discovery rules",
   "exportedFunctions": [
     "onCityPlansOrganizerPageWritten",
     "onDiscoverySettingsWritten",

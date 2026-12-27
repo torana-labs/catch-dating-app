@@ -1,5 +1,5 @@
 import type {OrganizerMessagingWebhookEventDocument as QueuedEvent} from
-  "../../shared/generated/organizerMessagingWebhookEventDocument";
+  "../generated/organizerMessagingWebhookEventDocument";
 import type {ConfirmedDeliveryState} from "./confirmedDeliveryState";
 
 type StatusEvidence = Pick<QueuedEvent, "deliveryStatus" |

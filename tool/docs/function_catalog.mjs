@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The Cloud Functions inventory of docs/backend_operation_catalog.md lives as
-// one table per functions/src area under docs/backend_operation_catalog/functions/,
+// one table per functions/src/entries area under docs/backend_operation_catalog/functions/,
 // so changes to different areas never edit the same file. This prints the
 // combined table (never committed) and, with --check, validates each file.
 
@@ -33,7 +33,7 @@ function cells(row) {
 /** Problems in one area file; an empty list means it is valid. */
 export function fragmentProblems(name, source) {
   const problems = [];
-  if (!areaName.test(name)) problems.push(`${name}: name the file after its functions/src area, e.g. chats.md`);
+  if (!areaName.test(name)) problems.push(`${name}: name the file after its functions/src/entries area, e.g. chats.md`);
   if (!source.endsWith("\n") || source.endsWith("\n\n")) problems.push(`${name}: end the file with exactly one newline`);
   const lines = source.replace(/\n$/u, "").split("\n");
   if (lines[0] !== header[0] || lines[1] !== header[1]) {
@@ -57,7 +57,7 @@ export function fragmentProblems(name, source) {
 export function exportAreas(root = repoRoot) {
   const {functionExports} = createRequire(import.meta.url)(path.join(root, "functions/scripts/functionExports.cjs"));
   return new Map(functionExports({root: path.join(root, "functions")})
-    .map(({name, module}) => [name, module.split("/")[0]]));
+    .map(({name, area}) => [name, area]));
 }
 
 /** The area a row belongs to: its first exported name, or the one area a wildcard family matches. */

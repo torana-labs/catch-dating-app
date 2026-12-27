@@ -1,13 +1,13 @@
-import type {CreatePublicOrganizerReviewCallablePayload} from "../../../../functions/src/shared/generated/createPublicOrganizerReviewCallablePayload";
-import type {CreatePublicOrganizerReviewCallableResponse} from "../../../../functions/src/shared/generated/createPublicOrganizerReviewCallableResponse";
-import type {ManageOrganizerOwnerPageCallablePayload} from "../../../../functions/src/shared/generated/manageOrganizerOwnerPageCallablePayload";
-import type {ManageOrganizerOwnerPageCallableResponse} from "../../../../functions/src/shared/generated/manageOrganizerOwnerPageCallableResponse";
-import type {OrganizerTrackingSettingsCallableResponse} from "../../../../functions/src/shared/generated/organizerTrackingSettingsCallableResponse";
-import type {RecordOrganizerAnalyticsEventCallablePayload} from "../../../../functions/src/shared/generated/recordOrganizerAnalyticsEventCallablePayload";
-import type {RecordOrganizerAnalyticsEventCallableResponse} from "../../../../functions/src/shared/generated/recordOrganizerAnalyticsEventCallableResponse";
-import type {SetOrganizerTrackingSettingsCallablePayload} from "../../../../functions/src/shared/generated/setOrganizerTrackingSettingsCallablePayload";
-import type {SetReviewResponseCallablePayload} from "../../../../functions/src/shared/generated/setReviewResponseCallablePayload";
-import type {UpdateOrganizerCallablePayload} from "../../../../functions/src/shared/generated/updateOrganizerCallablePayload";
+import type {CreatePublicOrganizerReviewCallablePayload} from "../../../../functions/src/platform/generated/createPublicOrganizerReviewCallablePayload";
+import type {CreatePublicOrganizerReviewCallableResponse} from "../../../../functions/src/platform/generated/createPublicOrganizerReviewCallableResponse";
+import type {ManageOrganizerOwnerPageCallablePayload} from "../../../../functions/src/platform/generated/manageOrganizerOwnerPageCallablePayload";
+import type {ManageOrganizerOwnerPageCallableResponse} from "../../../../functions/src/platform/generated/manageOrganizerOwnerPageCallableResponse";
+import type {OrganizerTrackingSettingsCallableResponse} from "../../../../functions/src/platform/generated/organizerTrackingSettingsCallableResponse";
+import type {RecordOrganizerAnalyticsEventCallablePayload} from "../../../../functions/src/platform/generated/recordOrganizerAnalyticsEventCallablePayload";
+import type {RecordOrganizerAnalyticsEventCallableResponse} from "../../../../functions/src/platform/generated/recordOrganizerAnalyticsEventCallableResponse";
+import type {SetOrganizerTrackingSettingsCallablePayload} from "../../../../functions/src/platform/generated/setOrganizerTrackingSettingsCallablePayload";
+import type {SetReviewResponseCallablePayload} from "../../../../functions/src/platform/generated/setReviewResponseCallablePayload";
+import type {UpdateOrganizerCallablePayload} from "../../../../functions/src/platform/generated/updateOrganizerCallablePayload";
 import {claimFirebaseConfigured, publicAnalyticsFirebaseConfigured, publicReviewsFirebaseConfigured} from "./firebaseConfig";
 import {getFirebaseRuntime, invokeWebsiteCallable} from "./runtime";
 

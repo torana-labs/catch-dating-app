@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
-import {FakeFirestore} from "../../shared/testing/fakeFirestore";
+import {FakeFirestore} from "../../platform/testing/fakeFirestore";
 import type {EventAttendeeDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 import {
   checkInTimestampIdentity,
   prepareAttendeeAccountabilityResolution,

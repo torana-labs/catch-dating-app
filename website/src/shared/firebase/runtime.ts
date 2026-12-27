@@ -88,7 +88,7 @@ export async function getWebsiteAppCheckToken(): Promise<string | null> {
 /**
  * The signed-in website account's Firebase ID token, for the one website lead
  * that credits its sender: a host referral, which the lead intake reads as
- * `Authorization: Bearer` (functions/src/waitlist/websiteLead.ts). Firebase
+ * `Authorization: Bearer` (functions/src/domain/sales/waitlist/websiteLead.ts). Firebase
  * Auth loads on the first call, not with the page, and the call waits for the
  * saved sign-in to be restored. Null when no one is signed in, the account is
  * anonymous (the intake would not credit it), this build has no Firebase

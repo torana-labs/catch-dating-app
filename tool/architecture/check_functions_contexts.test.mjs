@@ -70,7 +70,7 @@ test("places target roots, the longest legacy path, and the entry point", () => 
   // Area entries the entry point stars are entry files too, one folder deep only.
   assert.deepEqual(placeFunctionsPath("functions/src/operations/functions.ts", map), {layer: "entry"});
   assert.notDeepEqual(placeFunctionsPath("functions/src/operations/nested/functions.ts", map), {layer: "entry"});
-  assert.deepEqual(placeFunctionsPath("functions/src/platform/adminAuth.ts", map),
+  assert.deepEqual(placeFunctionsPath("functions/src/platform/access/adminAuth.ts", map),
     {layer: "platform"});
   assert.deepEqual(placeFunctionsPath("functions/src/domain/supply/approval.ts", map),
     {layer: "domain", context: "supply", target: true});
@@ -126,7 +126,7 @@ test("passes downward imports", () => {
   const result = check({
     "functions/src/index.ts": "export {a} from \"./admin/a\";\n",
     "functions/src/shared/rateLimit.ts": "",
-    "functions/src/platform/adminAuth.ts": "import \"../shared/rateLimit\";\n",
+    "functions/src/platform/access/adminAuth.ts": "import \"../shared/rateLimit\";\n",
     "functions/src/events/policy.ts": "import \"../platform/adminAuth\";\n",
     "functions/src/events/eventAttendees.ts": "import \"./policy\";\n",
     "functions/src/admin/a.ts": "import \"../events/eventAttendees\";\nimport \"./b\";\n",

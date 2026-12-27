@@ -2,7 +2,7 @@ import 'package:catch_platform/cryptography/content_hash.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  // Computed with `operationContentHash` in functions/src/operations/
+  // Computed with `operationContentHash` in functions/src/platform/operations/
   // durableActions.ts; the two derivations must stay equal.
   test('matches the Functions operationContentHash', () {
     expect(

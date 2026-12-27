@@ -24,32 +24,32 @@ const manualQueueOwners = new Set([
   "apps/host/lib/people/sends/sends_sheets_body.dart",
 ]);
 // Contact consent (issue #2460) is read through
-// functions/src/shared/contactPermissions.ts and written only by
+// functions/src/platform/contact/contactPermissions.ts and written only by
 // functions/src/domain/profiles/contactPermissions.ts; account deletion erases it.
 const permissionCollectionReviewers = new Set([
-  "functions/src/shared/contactPermissions.ts",
+  "functions/src/platform/contact/contactPermissions.ts",
   "functions/src/domain/profiles/contactPermissions.ts",
-  "functions/src/safety/accountDeletion.ts",
+  "functions/src/domain/safety/accountDeletion.ts",
 ]);
 
 const collectionWriteOwners = new Map([
   ["organizerContacts", {
     operations: ["create", "set"],
     owners: new Set([
-      "functions/src/organizers/organizerAudienceProjection.ts",
-      "functions/src/organizers/organizerContacts.ts",
+      "functions/src/domain/audience/organizerAudienceProjection.ts",
+      "functions/src/domain/audience/organizerContacts.ts",
     ]),
   }],
   ["organizerSavedAudiences", {
     operations: ["create", "set", "update", "delete"],
     owners: new Set([
-      "functions/src/organizers/organizerSavedAudiences.ts",
+      "functions/src/domain/audience/organizerSavedAudiences.ts",
     ]),
   }],
   ["organizerManualSendTasks", {
     operations: ["create", "set", "update", "delete"],
     owners: new Set([
-      "functions/src/organizers/organizerManualSendTasks.ts",
+      "functions/src/domain/messaging/organizerManualSendTasks.ts",
     ]),
   }],
 ]);
@@ -76,7 +76,7 @@ export function scanHostCrmBoundaries({root = fromRepo()} = {}) {
     ".ts"
   ).filter((file) =>
     !file.endsWith(".test.ts") &&
-    !normalizePath(file).includes("/shared/generated/")
+    !normalizePath(file).includes("/platform/generated/")
   );
 
   for (const file of presentationFiles) {
@@ -170,7 +170,7 @@ export function scanBackendFile({relativePath, source}) {
       relativePath,
       source,
       permissionIndex,
-      "Contact permission access goes through functions/src/shared/contactPermissions.ts (an explicit reviewed owner)."
+      "Contact permission access goes through functions/src/platform/contact/contactPermissions.ts (an explicit reviewed owner)."
     ));
   }
   for (const [collectionName, boundary] of collectionWriteOwners) {
@@ -191,8 +191,8 @@ export function scanBackendFile({relativePath, source}) {
 
   if (relativePath.endsWith("/organizerFormAutomations.ts")) {
     for (const pattern of [
-      /from\s+["']\.\/organizerCampaignDispatcher["']/u,
-      /from\s+["']\.\.\/events\/sendEventBroadcast["']/u,
+      /from\s+["'][^"']*\/organizerCampaignDispatcher["']/u,
+      /from\s+["'][^"']*\/sendEventBroadcast["']/u,
       /\bdispatchOrganizerCampaign\s*\(/u,
       /\bsendEventBroadcastHandler\s*\(/u,
       /\bsendOrganizerWhatsappMessage\s*\(/u,
@@ -412,19 +412,19 @@ function scanAudienceWorkspacePresentation(root) {
 function scanFormProvenanceContract(root) {
   const required = [
     {
-      path: "functions/src/organizers/organizerContacts.ts",
+      path: "functions/src/domain/audience/organizerContacts.ts",
       anchors: [
         "origin: OrganizerContactCreationOrigin;",
         "formResponseOrganizerContactOrigin({",
       ],
     },
     {
-      path: "functions/src/organizers/organizerFormConversions.ts",
+      path: "functions/src/domain/forms/organizerFormConversions.ts",
       anchors: [],
       validate: protectedFormContactProvenance,
     },
     {
-      path: "functions/src/shared/organizerContactOrigins.ts",
+      path: "functions/src/platform/contact/organizerContactOrigins.ts",
       anchors: [
         "formResponseOrganizerContactOrigin",
         'sourceEntityKind: "hostFormResponse"',

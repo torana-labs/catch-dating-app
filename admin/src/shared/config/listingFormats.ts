@@ -37,7 +37,7 @@ export function listingFormatLabel(format: ListingFormat): string {
 
 /**
  * The formats a listing's Supply Intake categories carry: a nomination sends
- * them as snake_case categories (functions/src/admin/listingProgram/formats.ts).
+ * them as snake_case categories (functions/src/domain/supply/listingProgram/formats.ts).
  */
 const categoryFormats: Readonly<Record<string, ListingFormat>> = {
   run_clubs: "runClubs", racket_sports: "racketSports", pickleball: "pickleball", padel: "padel", tennis: "tennis",

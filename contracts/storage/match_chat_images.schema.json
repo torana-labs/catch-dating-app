@@ -18,7 +18,7 @@
   "x-storage-known-consumers": [
     "packages/catch_pages/lib/chat/chat_screen.dart",
     "packages/catch_messaging/lib/data/chat_repository.dart",
-    "functions/src/safety/moderateChatMessage.ts"
+    "functions/src/domain/connections/matching/onMessageCreated.ts"
   ],
   "properties": {
     "matchId": {

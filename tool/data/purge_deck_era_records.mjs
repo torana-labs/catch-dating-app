@@ -13,7 +13,7 @@ import {
  * One-off purge of the retired swipe deck's stored likes, passes and like
  * comments, and of everything derived from them (owner decision, Nov 2026).
  *
- * The deck-era rule lives in functions/src/matching/deckEraDecision.ts and is
+ * The deck-era rule lives in functions/src/domain/connections/matching/deckEraDecision.ts and is
  * loaded from the Functions build, so this tool and the live matching code
  * classify decisions identically. A decision is deck-era when it is a pass,
  * carries any reaction field or a comment, or was created before
@@ -122,10 +122,10 @@ export async function main(argv = process.argv.slice(2), {
 
 export function loadClassifier() {
   try {
-    return requireFromFunctions("./lib/matching/deckEraDecision.js");
+    return requireFromFunctions("./lib/domain/connections/matching/deckEraDecision.js");
   } catch (error) {
     throw new Error(
-      "Could not load functions/lib/matching/deckEraDecision.js. " +
+      "Could not load functions/lib/domain/connections/matching/deckEraDecision.js. " +
       "Run `npm --prefix functions run build` before this purge tool. " +
       `Original error: ${error.message}`
     );
@@ -509,7 +509,7 @@ One-off purge of the retired swipe deck's likes, passes and like comments,
 the chats that exist only because of them, and their derived signal facts.
 Dry run by default. Build Functions first
 (npm --prefix functions run build): the deck-era rule is loaded from
-functions/lib/matching/deckEraDecision.js.
+functions/lib/domain/connections/matching/deckEraDecision.js.
 
 Options:
   --env <dev|prod>  Resolve the project id from .firebaserc.

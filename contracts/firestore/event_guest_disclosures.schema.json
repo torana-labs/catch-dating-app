@@ -8,7 +8,7 @@
   "x-firestore-collection": "eventGuestDisclosures",
   "x-firestore-path": "eventGuestDisclosures/{disclosureId}",
   "x-document-id-field": "disclosureId",
-  "x-owner": "functions/src/shared/admissionVisibility.ts, in the booking, waitlist and request transactions",
+  "x-owner": "functions/src/domain/bookings/admissionVisibility.ts, in the booking, waitlist and request transactions",
   "required": [
     "eventId",
     "organizerId",

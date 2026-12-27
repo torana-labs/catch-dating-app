@@ -20,26 +20,26 @@ function functionsFixture(t, files) {
 }
 
 const manifest = JSON.stringify({modules: [
-  "src/shared/generated/schemaPaths.ts",
-  "src/shared/generated/validators/eventDocument.ts",
+  "src/platform/generated/schemaPaths.ts",
+  "src/platform/generated/validators/eventDocument.ts",
 ]});
 
 test("a clone that never generated reports the missing manifest", (t) => {
-  const dir = functionsFixture(t, {"src/shared/generated/brand.ts": ""});
+  const dir = functionsFixture(t, {"src/platform/generated/brand.ts": ""});
   assert.deepEqual(missingGeneratedModules(dir), [MANIFEST]);
 });
 
 test("lists each manifest module that is absent", (t) => {
   const dir = functionsFixture(t, {[MANIFEST]: manifest,
-    "src/shared/generated/schemaPaths.ts": ""});
+    "src/platform/generated/schemaPaths.ts": ""});
   assert.deepEqual(missingGeneratedModules(dir),
-    ["src/shared/generated/validators/eventDocument.ts"]);
+    ["src/platform/generated/validators/eventDocument.ts"]);
 });
 
 test("passes when every generated module is present", (t) => {
   const dir = functionsFixture(t, {[MANIFEST]: manifest,
-    "src/shared/generated/schemaPaths.ts": "",
-    "src/shared/generated/validators/eventDocument.ts": ""});
+    "src/platform/generated/schemaPaths.ts": "",
+    "src/platform/generated/validators/eventDocument.ts": ""});
   assert.deepEqual(missingGeneratedModules(dir), []);
 });
 

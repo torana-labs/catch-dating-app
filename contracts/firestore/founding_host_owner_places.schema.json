@@ -7,7 +7,7 @@
   "additionalProperties": false,
   "x-firestore-collection": "foundingHostOwnerPlaces",
   "x-firestore-path": "foundingHostOwnerPlaces/{ownerPlaceId}",
-  "x-owner": "the founding place grant (functions/src/foundingHosts)",
+  "x-owner": "the founding place grant (functions/src/domain/payments/foundingHosts)",
   "required": ["schemaVersion", "ownerUserId", "marketId", "organizerId", "placeNumber", "grantedAtMillis"],
   "properties": {
     "schemaVersion": {"const": 1, "x-catch-ownership": "trigger-owned"},

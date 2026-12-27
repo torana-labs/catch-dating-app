@@ -74,7 +74,7 @@ export const mumbaiPlansFixture: HomeCityPlans = {
 };
 
 const empty = (citySlug: string, cityLabel: string, marketStatus: HomeCityPlans["marketStatus"]): HomeCityPlans => ({
-  // A launched city is open however few plans it has (functions/src/cityPlans).
+  // A launched city is open however few plans it has (functions/src/surfaces/website/cityPlans).
   citySlug, cityLabel, marketStatus, status: marketStatus === "launched" ? "live" : "launchingSoon", ...window,
   planCount: 0, formatCounts: counts([]), plans: [], organizers: [],
 });

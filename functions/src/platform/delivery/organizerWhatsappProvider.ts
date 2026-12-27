@@ -1,13 +1,13 @@
-import {fromOutside} from "../../shared/outsideService";
+import {fromOutside} from "../callables/outsideService";
 import {SecretManagerServiceClient} from "@google-cloud/secret-manager";
 import * as admin from "firebase-admin";
-import {SecretVersionReferenceGuard} from "../../shared/secretVersionReference";
+import {SecretVersionReferenceGuard} from "../services/secretVersionReference";
 import {HttpsError} from "firebase-functions/v2/https";
 import {defineString} from "firebase-functions/params";
-import {operationContentHash} from "../../operations/durableActions";
+import {operationContentHash} from "../operations/durableActions";
 import type {OrganizerMessageTemplateDocument} from
-  "../../shared/generated/firestoreAdminTypes";
-import {BRAND_ORIGIN_PATTERN} from "../../shared/generated/brand";
+  "../generated/firestoreAdminTypes";
+import {BRAND_ORIGIN_PATTERN} from "../generated/brand";
 
 /** Meta Graph API version every provider call is pinned to. */
 export const metaWhatsappGraphVersion = defineString(
