@@ -197,7 +197,16 @@ class _HostProgramMessageScreenState
     );
     final loaded = messages.value;
     final ready = program.status == HostProgramStatus.ready && loaded != null;
-    final draft = ready ? _draft ??= _initial(program, loaded) : null;
+    // Only a new message starts from nothing: an id this program does not have
+    // would otherwise be saved over another message.
+    final missing =
+        ready &&
+        _draft == null &&
+        widget.momentId != null &&
+        !loaded.messages.any((message) => message.momentId == widget.momentId);
+    final draft = ready && !missing
+        ? _draft ??= _initial(program, loaded)
+        : null;
     final senderRead = catchAsyncStateFromAsyncValue(
       ref.watch(programMessageSenderProvider(widget.programId)),
     );
@@ -237,7 +246,16 @@ class _HostProgramMessageScreenState
                       : null,
                 ),
               ),
-        body: draft == null
+        body: missing
+            ? CatchPageBody.screen(
+                child: CatchErrorState(
+                  key: const ValueKey<String>('host-programme-message-missing'),
+                  title: l10n.hostProgramMessageMissingTitle,
+                  message: l10n.hostProgramMessageMissingBody,
+                  actions: const [CatchErrorBackButton()],
+                ),
+              )
+            : draft == null
             ? HostProgramStateBody(
                 status: messages.error != null
                     ? HostProgramStatus.error

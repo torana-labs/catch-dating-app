@@ -108,7 +108,7 @@ final class MyProgramStaffInvitesProvider
 }
 
 String _$myProgramStaffInvitesHash() =>
-    r'51154ba6c997b150029e2af684c615537ca955a4';
+    r'a967186a902805e5c10021ed5c6abbb227bf6684';
 
 /// The program's pending invites, live, for its administrators.
 

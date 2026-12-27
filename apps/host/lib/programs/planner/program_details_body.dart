@@ -104,25 +104,6 @@ class HostProgramDetailsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final copy = catchFieldCopy(l10n);
-    CatchStepperField minutes(
-      String id,
-      String title,
-      int value, {
-      required int min,
-      required int max,
-      required ValueChanged<int> onChanged,
-    }) => CatchStepperField(
-      key: ValueKey<String>('host-programme-details-$id'),
-      copy: copy,
-      title: title,
-      contractExemption: 'Minutes of a transportSettings timing.',
-      value: value,
-      min: min,
-      max: max,
-      decreaseSemanticLabel: l10n.hostProgramTimingFewer,
-      increaseSemanticLabel: l10n.hostProgramTimingMore,
-      onChanged: onChanged,
-    );
     final timing = draft.timing;
     return CatchPageBody.screen(
       children: [
@@ -199,79 +180,81 @@ class HostProgramDetailsBody extends StatelessWidget {
             ),
           ],
         ),
-        if (timing != null) ...[
-          CatchSection(
-            title: l10n.hostProgramTimingLanding,
-            dividers: CatchSectionPlacement.none,
-            children: [
-              CatchFieldLanes.paired(
-                values: [
-                  '${timing.domesticExit}',
-                  '${timing.internationalExit}',
-                ],
-                children: [
-                  minutes(
-                    'domestic',
-                    l10n.hostProgramTimingDomestic,
-                    timing.domesticExit,
-                    min: 0,
-                    max: 120,
-                    onChanged: (value) => onChanged(
-                      draft.copyWith(
-                        timing: timing.copyWith(domesticExit: value),
+        if (timing != null)
+          for (final (title, fields) in [
+            (
+              l10n.hostProgramTimingLanding,
+              [
+                (
+                  id: 'domestic',
+                  title: l10n.hostProgramTimingDomestic,
+                  value: timing.domesticExit,
+                  min: 0,
+                  max: 120,
+                  change: (int value) => timing.copyWith(domesticExit: value),
+                ),
+                (
+                  id: 'international',
+                  title: l10n.hostProgramTimingInternational,
+                  value: timing.internationalExit,
+                  min: 0,
+                  max: 240,
+                  change: (int value) =>
+                      timing.copyWith(internationalExit: value),
+                ),
+              ],
+            ),
+            (
+              l10n.hostProgramTimingCars,
+              [
+                (
+                  id: 'wait',
+                  title: l10n.hostProgramTimingWait,
+                  value: timing.readyWait,
+                  min: 1,
+                  max: 60,
+                  change: (int value) => timing.copyWith(readyWait: value),
+                ),
+                (
+                  id: 'window',
+                  title: l10n.hostProgramTimingWindow,
+                  value: timing.groupWindow,
+                  min: 5,
+                  max: 120,
+                  change: (int value) => timing.copyWith(groupWindow: value),
+                ),
+              ],
+            ),
+          ])
+            CatchSection(
+              title: title,
+              dividers: CatchSectionPlacement.none,
+              children: [
+                CatchFieldLanes.paired(
+                  values: [for (final field in fields) '${field.value}'],
+                  children: [
+                    for (final field in fields)
+                      CatchStepperField(
+                        key: ValueKey<String>(
+                          'host-programme-details-${field.id}',
+                        ),
+                        copy: copy,
+                        title: field.title,
+                        contractExemption:
+                            'Minutes of a transportSettings timing.',
+                        value: field.value,
+                        min: field.min,
+                        max: field.max,
+                        decreaseSemanticLabel: l10n.hostProgramTimingFewer,
+                        increaseSemanticLabel: l10n.hostProgramTimingMore,
+                        onChanged: (value) => onChanged(
+                          draft.copyWith(timing: field.change(value)),
+                        ),
                       ),
-                    ),
-                  ),
-                  minutes(
-                    'international',
-                    l10n.hostProgramTimingInternational,
-                    timing.internationalExit,
-                    min: 0,
-                    max: 240,
-                    onChanged: (value) => onChanged(
-                      draft.copyWith(
-                        timing: timing.copyWith(internationalExit: value),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          CatchSection(
-            title: l10n.hostProgramTimingCars,
-            dividers: CatchSectionPlacement.none,
-            children: [
-              CatchFieldLanes.paired(
-                values: ['${timing.readyWait}', '${timing.groupWindow}'],
-                children: [
-                  minutes(
-                    'wait',
-                    l10n.hostProgramTimingWait,
-                    timing.readyWait,
-                    min: 1,
-                    max: 60,
-                    onChanged: (value) => onChanged(
-                      draft.copyWith(timing: timing.copyWith(readyWait: value)),
-                    ),
-                  ),
-                  minutes(
-                    'window',
-                    l10n.hostProgramTimingWindow,
-                    timing.groupWindow,
-                    min: 5,
-                    max: 120,
-                    onChanged: (value) => onChanged(
-                      draft.copyWith(
-                        timing: timing.copyWith(groupWindow: value),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ],
+                  ],
+                ),
+              ],
+            ),
       ],
     );
   }

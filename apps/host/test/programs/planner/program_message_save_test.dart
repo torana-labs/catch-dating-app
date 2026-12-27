@@ -35,11 +35,14 @@ class _Refusing extends HostProgramPlannerCommands {
   }
 }
 
-Future<List<String>> _saveTwice(WidgetTester tester, {String? momentId}) async {
+Future<void> _pump(
+  WidgetTester tester,
+  List<String> saved, {
+  String? momentId,
+}) async {
   tester.view.physicalSize = const Size(390, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final saved = <String>[];
   await tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
@@ -62,6 +65,11 @@ Future<List<String>> _saveTwice(WidgetTester tester, {String? momentId}) async {
     ),
   );
   await pumpFeatureUi(tester);
+}
+
+Future<List<String>> _saveTwice(WidgetTester tester, {String? momentId}) async {
+  final saved = <String>[];
+  await _pump(tester, saved, momentId: momentId);
   for (var tries = 0; tries < 2; tries++) {
     await tester.tap(find.text('Approve and schedule'));
     await pumpFeatureUi(tester);
@@ -75,9 +83,18 @@ void main() {
   });
 
   testWidgets('an existing message keeps its own id', (tester) async {
-    expect(await _saveTwice(tester, momentId: 'existing'), [
-      'existing',
-      'existing',
+    expect(await _saveTwice(tester, momentId: 'sangeet-reminder'), [
+      'sangeet-reminder',
+      'sangeet-reminder',
     ]);
+  });
+
+  testWidgets('a message this program does not have cannot be saved', (
+    tester,
+  ) async {
+    await _pump(tester, <String>[], momentId: 'elsewhere');
+    expect(find.text('Message not found'), findsOneWidget);
+    expect(find.text('Approve and schedule'), findsNothing);
+    expect(find.text('Save draft'), findsNothing);
   });
 }

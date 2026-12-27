@@ -87,7 +87,8 @@ export async function upsertProgramWhatsappCannedReplyHandler(
       return current;
     }
     if ((current?.revision ?? 0) !== data.expectedRevision) {
-      throw new HttpsError("aborted", "Someone else changed this reply.",
+      throw new HttpsError("aborted", "Someone else changed this reply. " +
+        "Close it, then open it and try again.",
         {reason: "staleRevision", revision: current?.revision ?? 0});
     }
     if (!current) {

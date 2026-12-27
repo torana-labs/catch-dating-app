@@ -376,6 +376,8 @@ void main() {
 
       await _pumpTeam(tester, invites: null);
       expect(find.text('Couldn’t check for invites'), findsOneWidget);
+      // How many people and invites there are is not known then.
+      expect(find.text('—'), findsNWidgets(2));
     });
 
     testWidgets('someone who has not joined shows as invited', (tester) async {

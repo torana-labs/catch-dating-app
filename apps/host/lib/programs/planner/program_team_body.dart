@@ -68,6 +68,9 @@ class HostProgramTeamBody extends StatelessWidget {
     }
     final members = team.staff.members;
     final invites = team.invites ?? const <ProgramStaffInvite>[];
+    // Counts that include the invites are unknown when those can't be read.
+    String withInvites(int count) =>
+        team.invites == null ? '—' : '${count + invites.length}';
     final active = members
         .where((m) => m.status == ProgramStaffStatus.active)
         .length;
@@ -97,7 +100,7 @@ class HostProgramTeamBody extends StatelessWidget {
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramTeamPeople,
-              value: '${members.length + invites.length}',
+              value: withInvites(members.length),
             ),
             CatchMetricTile.stat(
               label: l10n.hostProgramTeamJoined,
@@ -105,7 +108,7 @@ class HostProgramTeamBody extends StatelessWidget {
             ),
             CatchMetricTile.stat(
               label: l10n.hostProgramTeamWaiting,
-              value: '${waiting + invites.length}',
+              value: withInvites(waiting),
             ),
           ],
         ),

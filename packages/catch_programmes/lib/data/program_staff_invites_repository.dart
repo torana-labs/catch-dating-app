@@ -3,6 +3,7 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/streams/clocked_listener.dart';
 import 'package:catch_programmes/data/program_access_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -104,10 +105,12 @@ ProgramStaffInvitesRepository programStaffInvitesRepository(Ref ref) =>
 @riverpod
 Stream<List<ProgramStaffInvite>> myProgramStaffInvites(Ref ref) =>
     ref.watchSignedIn('load your invites', (uid) {
-      final user = ref.watch(authStateChangesProvider);
-      if (user case AsyncError(:final error, :final stackTrace)) {
-        return Stream.error(error, stackTrace);
-      }
+      final user = catchAsyncStateFromAsyncValue(
+        ref.watch(authStateChangesProvider),
+      );
+      if (user.error case final error?) return Stream.error(error);
+      // Until the account is known this stays loading, never "no invites".
+      if (!user.hasData) return const Stream.empty();
       final phone = user.value?.phoneNumber?.trim();
       return phone == null || phone.isEmpty
           ? Stream.value(const [])
