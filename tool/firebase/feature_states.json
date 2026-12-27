@@ -166,14 +166,22 @@
       "id": "tracked-links",
       "title": "Outreach links show who opened them",
       "for": "staff",
-      "state": "off",
-      "why": "Links stay off until the owner approves.",
-      "next": "Finish the log exclusions and publish the privacy line, then the owner says yes and the constant flips.",
-      "waitingOn": "owner",
-      "review": "2027-01-15",
+      "state": "on",
       "gates": [
         "constant:functions/src/domain/sales/outreachLinks.ts#TRACKED_LINKS_ENABLED"
       ]
+    },
+    {
+      "id": "form-site-links",
+      "title": "Links to a form in our messages show who opened them",
+      "for": "staff",
+      "state": "unfinished",
+      "why": "The link can be made, but no message uses it yet. A form that knows who answers is refused until deleting a person also clears what its links leave behind.",
+      "next": "Clear those records when a person is deleted, then let messages link to a form.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "functions/src/platform/links/destinations.ts"
     },
     {
       "id": "invite-site-links",

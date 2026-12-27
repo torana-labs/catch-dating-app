@@ -8628,10 +8628,11 @@ Function follows it, uncached and noindex. Hosting sends `/go/**` to it.
   an offer uses the organizer's own payment page (`reusablePage`), the guest
   goes straight there and we can't see it opened.
 - Both collections are closed to every client. They hold no IP address, user
-  agent string or cookie; the platform's own request log still records each
-  request. TTL deletes an open 180 days after it happened, a personal link 180
-  days after it stops recording, and an anonymous link in the month at least
-  400 days after its last use.
+  agent string or cookie, and the platform's request log leaves `/go/**` out.
+  The privacy notice promises that an open is gone within 180 days. TTL can
+  delete up to about a day late, so an open expires 178 days after it happened
+  and a personal link 178 days after it stops recording. An anonymous link
+  expires in the month at least 400 days after its last use.
 
 ### Event invitation links
 
