@@ -110,16 +110,12 @@ module.exports = [
     },
   },
   {
-    // Messages leave only through src/platform/messaging. A file listed here
-    // still sends by itself because another change is editing it; the rule
-    // fails once a listed file stops, so the list can only shrink to nothing.
+    // Messages leave only through src/platform/messaging. No file is excused.
     files: ["src/**/*.ts"],
     ignores: ["src/**/*.test.ts", "src/platform/push/notifications.ts"],
     plugins: {catch: {rules: {"no-direct-message-send": require("./scripts/lint/no-direct-message-send.cjs")}}},
     rules: {
-      "catch/no-direct-message-send": ["error", {
-        "src/domain/messaging/organizerMessagingSetup.ts": "Waits for the host connections change.",
-      }],
+      "catch/no-direct-message-send": "error",
     },
   },
 ];

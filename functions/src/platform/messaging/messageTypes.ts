@@ -64,6 +64,9 @@ const rules = {
   // An answer to someone who wrote, on the channel they wrote on.
   conversationReply: {purpose: "service", setting: null,
     legs: [["whatsapp"]], off: [], devices: "newest"},
+  // A host's own check that their number can send.
+  senderTest: {purpose: "service", setting: null,
+    legs: [["whatsapp"]], off: [], devices: "newest"},
   // About a place at an event, for someone who may not have the app.
   applicationApproved: {purpose: "service", setting: null,
     legs: [["whatsapp", "sms"], ["email"]], off: [], devices: "newest"},

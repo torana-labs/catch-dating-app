@@ -43,31 +43,32 @@ class _QrCameraViewportState extends State<QrCameraViewport> {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => constraints.hasBoundedHeight
-        ? SizedBox.expand(child: _view(context))
-        : AspectRatio(aspectRatio: 1, child: _view(context)),
-  );
-
-  Widget _view(BuildContext context) => widget.active
-      ? MobileScanner(
-          controller: _camera,
-          onDetect: (capture) => dispatchQrCodes(
-            capture.barcodes.map((barcode) => barcode.rawValue),
-            widget.onCode,
-          ),
-        )
-      : CatchSurface(
-          // Already on a tile, the tile is the frame; another would turn it
-          // white.
-          block: CatchRootScope.groundOf(context) == CatchGround.tile
-              ? CatchSurfaceBlock.plain
-              : CatchSurfaceBlock.tile,
-          padding: CatchSurfacePadding.md,
-          child: Center(
-            child: CatchIcon(CatchIcons.scanQr, size: CatchIconSize.lg),
-          ),
-        );
+  Widget build(BuildContext context) {
+    final view = widget.active
+        ? MobileScanner(
+            controller: _camera,
+            onDetect: (capture) => dispatchQrCodes(
+              capture.barcodes.map((barcode) => barcode.rawValue),
+              widget.onCode,
+            ),
+          )
+        : CatchSurface(
+            // Already on a tile, the tile is the frame; another would turn it
+            // white.
+            block: CatchRootScope.groundOf(context) == CatchGround.tile
+                ? CatchSurfaceBlock.plain
+                : CatchSurfaceBlock.tile,
+            padding: CatchSurfacePadding.md,
+            child: Center(
+              child: CatchIcon(CatchIcons.scanQr, size: CatchIconSize.lg),
+            ),
+          );
+    return LayoutBuilder(
+      builder: (context, constraints) => constraints.hasBoundedHeight
+          ? SizedBox.expand(child: view)
+          : AspectRatio(aspectRatio: 1, child: view),
+    );
+  }
 }
 
 /// Hands each non-null value to [onCode], in order. [QrCameraViewport] calls it

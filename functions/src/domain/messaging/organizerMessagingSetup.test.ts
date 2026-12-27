@@ -200,6 +200,18 @@ test("a test refused for a lost sign-in asks to reconnect", async () => {
   assert.equal(h.db.get(connectionPath)?.status, "tokenRevoked");
 });
 
+test("a stopped WhatsApp sends no test and leaves the number as it is",
+  async () => {
+    const h = harness({connection: connection({status: "testing"}), seed: {
+      "messagingStops/platform": {channels: ["whatsapp"]},
+      "organizerMessageTemplates/template-1": {organizerId, connectionId,
+        ...template("1")}}});
+    await assert.rejects(sendOrganizerWhatsappTestHandler(h.request({
+      connectionId, templateId: "template-1", toE164: "+919000000061",
+      templateVariables: {}}), h.deps), {code: "unavailable"});
+    assert.equal(h.db.get(connectionPath)?.status, "testing");
+  });
+
 test("the setup counts this number's messages by delivery report",
   async () => {
     const report = (id: string, deliveryStatus: string, from = connectionId) =>

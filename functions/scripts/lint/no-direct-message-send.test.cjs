@@ -72,7 +72,9 @@ after(() => fs.rmSync(root, {recursive: true, force: true}));
 async function lint(pattern, waiting = {}) {
   const eslint = new ESLint({cwd: root, overrideConfigFile: true, overrideConfig: [{
     files: ["src/**/*.ts"],
-    languageOptions: {parser, parserOptions: {project: ["tsconfig.json"], tsconfigRootDir: root}},
+    languageOptions: {parser, parserOptions: {project: ["tsconfig.json"], tsconfigRootDir: root,
+      // On CI the parser expects to read each file once; these tests read some twice.
+      disallowAutomaticSingleRunInference: true}},
     plugins: {catch: {rules: {"no-direct-message-send": rule}}},
     rules: {"catch/no-direct-message-send": ["error", waiting]},
   }]});

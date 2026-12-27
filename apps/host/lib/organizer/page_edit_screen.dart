@@ -10,7 +10,6 @@ import 'package:catch_host_app/organizer/page_proof_sheet.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_page_proof_repository.dart';
-import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -71,16 +70,10 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
       errorContext: AppErrorContext.organizer,
     );
 
-    // What was saved is on the guest page now, so the preview reads it again.
-    ref.listen(
-      hostOrganizerScopeProvider(organizerId: widget.initialOrganizerId),
-      (previous, next) {
-        final was = previous?.scope?.organizer;
-        final saved = next.scope?.organizer;
-        if (was != null && saved != null && was != saved) {
-          ref.invalidate(organizerPagePreviewProvider(saved.id));
-        }
-      },
+    ref.watch(
+      organizerPagePreviewRefreshProvider(
+        organizerId: widget.initialOrganizerId,
+      ),
     );
 
     final Widget body;

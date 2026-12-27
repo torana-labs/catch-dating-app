@@ -38,20 +38,18 @@ class OrganizerMessagingBody extends StatelessWidget {
         else if (stage == null)
           HostConnectionCard.loading(title: l10n.hostWhatsappFromOutmore)
         else
-          _WhatsappConnectionCard(
-            stage: stage,
-            state: state,
-            onAction: onAction,
-          ),
-        if (counts != null && counts.sent > 0) _MessageCountsTile(counts),
+          OrganizerWhatsappCard(stage: stage, state: state, onAction: onAction),
+        if (counts != null && counts.sent > 0)
+          OrganizerMessageCountsTile(counts),
       ],
     );
   }
 }
 
 /// The WhatsApp connection in the card every connection uses.
-class _WhatsappConnectionCard extends StatelessWidget {
-  const _WhatsappConnectionCard({
+class OrganizerWhatsappCard extends StatelessWidget {
+  const OrganizerWhatsappCard({
+    super.key,
     required this.stage,
     required this.state,
     required this.onAction,
@@ -222,8 +220,8 @@ class _WhatsappConnectionCard extends StatelessWidget {
 }
 
 /// What the organizer's own number sent over the last 30 days.
-class _MessageCountsTile extends StatelessWidget {
-  const _MessageCountsTile(this.counts);
+class OrganizerMessageCountsTile extends StatelessWidget {
+  const OrganizerMessageCountsTile(this.counts, {super.key});
 
   final HostWhatsappMessageCounts counts;
 

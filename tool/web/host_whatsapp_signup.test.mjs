@@ -5,9 +5,12 @@ import vm from 'node:vm';
 
 // The Host web app's own copy of Meta's Embedded Signup call.
 const page = readFileSync(new URL('../../apps/host/web/index.html', import.meta.url), 'utf8');
-const script = [...page.matchAll(/<script>([\s\S]*?)<\/script>/gu)]
-  .map(([, body]) => body)
-  .find((body) => body.includes('catchStartWhatsappEmbeddedSignup'));
+const signup = page.indexOf('catchStartWhatsappEmbeddedSignup');
+assert.notEqual(signup, -1, 'the page defines the signup call');
+const script = page.slice(
+  page.lastIndexOf('<script>', signup) + '<script>'.length,
+  page.indexOf('</script>', signup),
+);
 
 /** Runs the signup, with [messages] arriving from Meta before it closes. */
 async function signUp(messages, { code = 'sample-code', origin = 'https://www.facebook.com' } = {}) {

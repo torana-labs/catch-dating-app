@@ -288,3 +288,32 @@ Widget messagingScreen(BuildContext context) => ProviderScope(
     ),
   ),
 );
+
+@widgetbook.UseCase(
+  name: 'Number connected',
+  type: OrganizerWhatsappCard,
+  path: _path,
+)
+Widget whatsappCardConnected(BuildContext context) => hostPreview(
+  OrganizerWhatsappCard(
+    stage: OrganizerMessagingStage.connected,
+    state: OrganizerMessagingState(
+      setup: _setup(
+        connection: _connection('active'),
+        templates: const [_template],
+      ),
+    ),
+    onAction: (_) {},
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Last 30 days',
+  type: OrganizerMessageCountsTile,
+  path: _path,
+)
+Widget messageCountsTile(BuildContext context) => hostPreview(
+  const OrganizerMessageCountsTile(
+    HostWhatsappMessageCounts(sent: 286, delivered: 279, read: 251),
+  ),
+);

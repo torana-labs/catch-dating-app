@@ -414,14 +414,14 @@ class OrganizerPaymentsBody extends StatelessWidget {
                   )
                 else if (bills == null)
                   CatchSkeleton.content(
-                    child: _CurrentBillCard(
+                    child: OrganizerBillCard(
                       bill: null,
                       currencyCode: state.currencyCode,
                       now: state.now,
                     ),
                   )
                 else
-                  _CurrentBillCard(
+                  OrganizerBillCard(
                     bill: state.currentBill,
                     currencyCode: state.currencyCode,
                     now: state.now,
@@ -554,8 +554,9 @@ class _PlanStatusLine extends StatelessWidget {
 /// courts spotlight; anything else is a quiet card. Catch's
 /// charges, the cap and paying stay off the app (App Store guideline
 /// 3.1.3(f)); the bill and its invoice reach the host by email.
-class _CurrentBillCard extends StatelessWidget {
-  const _CurrentBillCard({
+class OrganizerBillCard extends StatelessWidget {
+  const OrganizerBillCard({
+    super.key,
     required this.bill,
     required this.currencyCode,
     required this.now,

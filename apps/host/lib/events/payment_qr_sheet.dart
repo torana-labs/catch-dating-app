@@ -64,6 +64,7 @@ class _HostPaymentQrSheetState extends ConsumerState<HostPaymentQrSheet> {
       _problem = null;
     });
     try {
+      // provider-graph: ownership-widget-async-callback:_HostPaymentQrSheetState._choosePicture:await:choose watch CAT156 -- The picker is paymentQrPictureProvider's own function, chosen by build; the sheet only holds the local reading flag and shows why a picture was refused.
       final (:chosen, :text) = await choose();
       if (!mounted) return;
       if (text != null) {

@@ -110,20 +110,6 @@ class HostConnectionCard extends StatelessWidget {
     };
     CatchButtonStatus statusOf(HostConnectionCommand command) =>
         command.running ? CatchButtonStatus.loading : CatchButtonStatus.idle;
-    CatchButton button(
-      HostConnectionCommand command,
-      CatchButtonVariant variant,
-    ) => CatchButton(
-      key: keyOf(command),
-      label: command.label,
-      variant: variant,
-      size: CatchButtonSize.md,
-      trailing: command.opensBrowser
-          ? CatchIcon(CatchIcons.openExternal)
-          : null,
-      status: statusOf(command),
-      onPressed: command.running ? null : command.onPressed,
-    );
     return CatchSurface(
       child: CatchStack(
         children: [
@@ -173,11 +159,18 @@ class HostConnectionCard extends StatelessWidget {
               wrap: true,
               children: [
                 if (command != null)
-                  button(
-                    command,
-                    mainCommand
+                  CatchButton(
+                    key: keyOf(command),
+                    label: command.label,
+                    variant: mainCommand
                         ? CatchButtonVariant.primary
                         : CatchButtonVariant.secondary,
+                    size: CatchButtonSize.md,
+                    trailing: command.opensBrowser
+                        ? CatchIcon(CatchIcons.openExternal)
+                        : null,
+                    status: statusOf(command),
+                    onPressed: command.running ? null : command.onPressed,
                   ),
                 for (final quiet in quietCommands)
                   // Without the inset of a filled button, so its words line up

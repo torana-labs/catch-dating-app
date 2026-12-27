@@ -44,6 +44,7 @@ import {
   metaWhatsappGraphVersion,
   whatsappAccessRemoved,
 } from "../../platform/delivery/organizerWhatsappProvider";
+import {openChannel} from "../../platform/messaging/openChannel";
 import {whatsappRefusal} from "../organizers/whatsappRefusal";
 import {addStarterMessages} from "./organizerStarterMessages";
 import {assertOutboundContentAllowed} from
@@ -388,8 +389,13 @@ export async function sendOrganizerWhatsappTestHandler(
     );
   }
   assertExactTemplateVariables(template.variableNames, data.templateVariables);
+  const whatsapp = await openChannel(db, "senderTest", "whatsapp");
+  if (!whatsapp) {
+    throw new HttpsError("unavailable", "WhatsApp messages are paused right " +
+      "now. Your test wasn’t sent. Try again later.");
+  }
   const accessToken = await requireConnectionToken(connection, deps);
-  const result = await deps.provider().sendTemplate({
+  const result = await whatsapp.sendTemplate(deps.provider(), {
     accessToken,
     phoneNumberId: requiredProviderId(
       connection.phoneNumberId, "sender phone number"
