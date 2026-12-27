@@ -113,13 +113,18 @@ class DoorScanResultSheet extends StatelessWidget {
               value: '${guest.partySize}',
               mode: CatchMetricTileMode.plain,
             ),
-          CatchMetricTile.stat(
-            label: l10n.doorScanFirstNight,
-            value: guest.firstTime
-                ? l10n.doorGuestNew
-                : l10n.doorScanNights(count: (guest.priorNights ?? 0) + 1),
-            mode: CatchMetricTileMode.plain,
-          ),
+          if (guest.firstTime)
+            CatchMetricTile.stat(
+              label: l10n.doorScanFirstNight,
+              value: l10n.doorGuestNew,
+              mode: CatchMetricTileMode.plain,
+            )
+          else if (guest.priorNights case final nights? when nights > 0)
+            CatchMetricTile.stat(
+              label: l10n.doorScanNightsBefore(count: nights),
+              value: '$nights',
+              mode: CatchMetricTileMode.plain,
+            ),
         ],
       ),
     );

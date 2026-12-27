@@ -7,6 +7,7 @@ import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/events/guest_safety_commands_controller.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/host_event_manage_controller.dart';
+import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -44,6 +45,7 @@ class HostEventGuestsSection extends ConsumerStatefulWidget {
 class _HostEventGuestsSectionState
     extends ConsumerState<HostEventGuestsSection> {
   HostEventGuestList _list = HostEventGuestList.booked;
+  HostRosterInsightFilter _label = HostRosterInsightFilter.all;
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +116,8 @@ class _HostEventGuestsSectionState
       pending: pending,
       downloading: downloading,
       onList: (list) => setState(() => _list = list),
+      label: _label,
+      onLabel: (label) => setState(() => _label = label),
       onLetIn: _letIn,
       onOffer: _offer,
       offeringAll: ref.watch(offerAllMutation).isPending,

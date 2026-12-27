@@ -1,3 +1,4 @@
+import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience_definition.dart';
 import 'package:flutter/foundation.dart';
@@ -11,6 +12,13 @@ enum HostSavedGroupStatus { loading, ready, error }
 /// merged into another, removed or hidden.
 typedef HostSavedGroupMember = ({String contactId, String? displayName});
 
+/// One filter rule of a group: the segments and the tags it asks for. Any
+/// one tag is enough; segments combine as [HostAudienceFilterGroup] says.
+typedef HostSavedGroupFilterRule = ({
+  Set<HostAudienceSegment> segments,
+  Set<String> tagIds,
+});
+
 /// A saved group and who it holds now.
 @immutable
 class HostSavedGroupState {
@@ -20,6 +28,7 @@ class HostSavedGroupState {
     this.preview,
     this.previewFailed = false,
     this.eventTitle,
+    this.tagLabels,
     this.members,
     this.membersFailed = false,
     this.moreMembers = false,
@@ -56,6 +65,9 @@ class HostSavedGroupState {
 
   /// The event a Went to rule names, when the events read has it.
   final String? eventTitle;
+
+  /// The organizer's tags by id; null until read, or when no rule names one.
+  final Map<String, String>? tagLabels;
   final Object? error;
 
   HostSavedAudienceDefinition? get definition => audience?.definition;
@@ -96,6 +108,26 @@ class HostSavedGroupState {
     return null;
   }
 
+  /// The rules made of filters and tags, as the People list's filters save
+  /// them.
+  List<HostSavedGroupFilterRule> get filterRules => [
+    for (final rule in definition?.predicates ?? const [])
+      ...switch (rule) {
+        HostSavedAudienceDirectoryFilters(
+          :final segments,
+          :final manualTagIds,
+        ) =>
+          [(segments: segments, tagIds: manualTagIds)],
+        HostSavedAudienceComputedSegment(:final segment) => [
+          (segments: {segment}, tagIds: const <String>{}),
+        ],
+        HostSavedAudienceManualTag(:final manualTagId) => [
+          (segments: const <HostAudienceSegment>{}, tagIds: {manualTagId}),
+        ],
+        _ => const <HostSavedGroupFilterRule>[],
+      },
+  ];
+
   /// Rules this screen shows no row for; Save keeps them as they are.
   int get otherRules => (definition?.predicates ?? const []).where((rule) {
     return switch (rule) {
@@ -103,6 +135,9 @@ class HostSavedGroupState {
         operator: HostSavedAudienceAttendanceOperator.atLeast,
       ) ||
       HostSavedAudienceLastSeenWithinDays() ||
+      HostSavedAudienceDirectoryFilters() ||
+      HostSavedAudienceComputedSegment() ||
+      HostSavedAudienceManualTag() ||
       HostSavedAudienceAttendedEvent() => false,
       _ => true,
     };

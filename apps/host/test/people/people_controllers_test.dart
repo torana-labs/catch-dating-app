@@ -12,6 +12,7 @@ import 'package:catch_audience/domain/crm/host_customer_revenue.dart';
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience_definition.dart';
+import 'package:catch_audience/domain/crm/host_saved_audience_filter_options.dart';
 import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
@@ -79,6 +80,7 @@ class _Contacts extends Fake implements HostContactsRepository {
             'regular': 84,
             'new_to_organizer': 148,
             'lapsed_regular': 37,
+            'reliable_attendee': 212,
           },
         }),
       );
@@ -193,6 +195,7 @@ HostWhatsappThreadSummary _whatsapp(
 ProviderContainer _personContainer({
   required Stream<Organizer?> Function() organizer,
   List<HostCustomerRevenueAmount>? amounts,
+  Future<HostAudienceContactDetail> Function()? record,
 }) {
   final detail = peopleDetail();
   return ProviderContainer.test(
@@ -239,6 +242,10 @@ ProviderContainer _personContainer({
       hostContactNotesProvider(_org, 'rk').overrideWith(
         (ref) => Stream.value((notes: detail.notes, truncated: false)),
       ),
+      hostContactRecordProvider(
+        _org,
+        'rk',
+      ).overrideWith((ref) => (record ?? () async => detail)()),
       watchOrganizerProvider(_org).overrideWith((ref) => organizer()),
     ],
     retry: (_, _) => null,
@@ -323,6 +330,74 @@ void main() {
     container.listen(hostPeopleControllerProvider(request), (_, _) {});
     await _settle(container);
     expect(contacts.queries.single.segment, HostAudienceSegment.lapsedRegular);
+  });
+
+  test('tags and other filters reach the directory, with the organizer’s '
+      'tags and counts to choose from', () async {
+    final contacts = _Contacts();
+    final container = ProviderContainer.test(
+      overrides: [
+        hostContactsRepositoryProvider.overrideWithValue(contacts),
+        hostAllSavedAudienceSummariesProvider(_org).overrideWith(
+          (ref) => Stream.value(
+            const HostSavedAudienceSummaryPage(audiences: [], nextCursor: null),
+          ),
+        ),
+        hostSavedAudienceFilterOptionsStreamProvider(_org).overrideWith(
+          (ref) => Stream.value(
+            const HostSavedAudienceFilterOptions(
+              forms: [],
+              questions: [],
+              events: [],
+              tags: [HostManualTag(tagId: 'crew', label: 'Core crew')],
+            ),
+          ),
+        ),
+      ],
+    );
+    const request = HostPeopleRequest(
+      organizerId: _org,
+      filter: HostPeopleFilter.regulars,
+      more: {HostAudienceSegment.reliableAttendee},
+      tagIds: {'crew'},
+    );
+    container.listen(hostPeopleControllerProvider(request), (_, _) {});
+    await _settle(container);
+    expect(contacts.queries.single.allSegments, {
+      HostAudienceSegment.regular,
+      HostAudienceSegment.reliableAttendee,
+    });
+    expect(contacts.queries.single.allTagIds, {'crew'});
+    final state = container.read(hostPeopleControllerProvider(request));
+    expect(state.tags.single.label, 'Core crew');
+    expect(state.tagIds, {'crew'});
+    expect(state.more, {HostAudienceSegment.reliableAttendee});
+    expect(state.moreCounts[HostAudienceSegment.reliableAttendee], 212);
+    // The directory keeps no count for a mix: what is read is the floor.
+    expect(state.atLeast, isTrue);
+  });
+
+  test('tags that cannot be read leave the list as it is', () async {
+    final container = ProviderContainer.test(
+      overrides: [
+        hostContactsRepositoryProvider.overrideWithValue(_Contacts()),
+        hostAllSavedAudienceSummariesProvider(_org).overrideWith(
+          (ref) => Stream.value(
+            const HostSavedAudienceSummaryPage(audiences: [], nextCursor: null),
+          ),
+        ),
+        hostSavedAudienceFilterOptionsStreamProvider(
+          _org,
+        ).overrideWith((ref) => Stream.error(StateError('offline'))),
+      ],
+    );
+    const request = HostPeopleRequest(organizerId: _org);
+    container.listen(hostPeopleControllerProvider(request), (_, _) {});
+    await _settle(container);
+    final state = container.read(hostPeopleControllerProvider(request));
+    expect(state.status, HostPeopleStatus.ready);
+    expect(state.tags, isEmpty);
+    expect(state.people, isNotEmpty);
   });
 
   test('a next page that fails keeps the people and is told', () async {
@@ -437,6 +512,41 @@ void main() {
     expect(state.status, HostPersonStatus.ready);
     expect(state.marketCurrency, organizerMarketCurrency(null));
     expect(state.spent, (currency: defaultCurrencyCode, amountMinor: 349400));
+  });
+
+  test('a person’s history arrives after the page, fails on its own and is '
+      'read again on retry', () async {
+    var reads = 0;
+    final slow = Completer<HostAudienceContactDetail>();
+    final container = _personContainer(
+      organizer: () => Stream.value(null),
+      record: () {
+        reads++;
+        return reads == 1 ? slow.future : Future.value(peopleDetail());
+      },
+    );
+    var state = await _readPerson(container);
+    expect(state.status, HostPersonStatus.ready);
+    expect(state.history.status, HostPersonHistoryStatus.loading);
+    // Until then the row's own answer stands.
+    expect(
+      state.whatsappPermission?.status,
+      HostAudiencePermissionStatus.optedIn,
+    );
+
+    slow.completeError(StateError('no history'));
+    await _settle(container);
+    state = container.read(hostPersonControllerProvider(_org, 'rk'));
+    expect(state.status, HostPersonStatus.ready);
+    expect(state.history.status, HostPersonHistoryStatus.error);
+
+    container
+        .read(hostPersonReadActionsProvider)
+        .retryHostPersonHistory(_org, 'rk');
+    await _settle(container);
+    state = container.read(hostPersonControllerProvider(_org, 'rk'));
+    expect(state.history.status, HostPersonHistoryStatus.ready);
+    expect(reads, 2);
   });
 
   test('a person whose detail view is missing shows the error', () async {

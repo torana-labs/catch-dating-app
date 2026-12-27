@@ -90,6 +90,33 @@ void main() {
     expect(find.text('places'), findsNothing);
   });
 
+  testWidgets('someone who has come before is counted as in the lists, and '
+      'an unknown history says nothing', (tester) async {
+    Future<void> scan(int? nights) => _pump(
+      tester,
+      DoorScanScreen(
+        eventId: 'tonight',
+        checkedIn: 20,
+        expected: 26,
+        camera: const SizedBox.expand(),
+        onClose: () {},
+        result: HostDoorGuest(
+          attendeeId: 'as',
+          name: 'Aanya Sharma',
+          status: HostDoorGuestStatus.checkedIn,
+          priorNights: nights,
+        ),
+      ),
+    );
+    await scan(10);
+    expect(find.text('10'), findsOneWidget);
+    expect(find.text('nights with you'), findsOneWidget);
+    expect(find.text('first night'), findsNothing);
+
+    await scan(null);
+    expect(find.textContaining('night'), findsNothing);
+  });
+
   testWidgets('a ticket that holds several places says how many', (
     tester,
   ) async {

@@ -1104,33 +1104,32 @@ availability.
 
 ### Customer record presentation
 
-Customer Details is an organizer-scoped record, with the person's name in the
-identity app bar and four peer views: Overview, Details, Notes, and History.
-Ordinary information uses full-width row sections with one shared readable
-gutter. Empty, loading and populated sections keep the same geometry; neither
-an empty state nor an individual fact creates a card.
+A person's page is an organizer-scoped record on one scrolling page, or the
+pane beside the People list on a wide window. Empty, loading and populated
+sections keep the same geometry.
 
-- Overview shows attendance once, including expected, cancelled, no-show and
-  imported counts, followed by currency-separated recorded spend, recent event
-  activity and a private-note preview. The existing attendance rate is attended
-  divided by expected noncancelled participation, including future events; it
-  is not a score of reliability. Missing spend is not zero lifetime spend.
-- Details owns contact methods and editing, channel availability and the
-  organizer's personal-WhatsApp pause, form responses, applications and their
-  dated permitted answers, then record sources. Responses load on entering
-  Details; an unloaded or failed history must never become an empty-submission
-  claim. Contact editability does not establish verified identity.
-- Notes owns organizer tags and author-stamped notes. Unavailable notes are
-  distinct from no notes. Editing these facts cannot alter participant consent.
-- History loads independently and filters dated event, form and recorded
-  messaging activity. A personal WhatsApp launch does not prove a send or reply.
-  Merge history retains its explicit, reversible action.
+- The page opens from listeners: who they are, Message, nights, spend and
+  missed nights, then the team's tags and notes, the calls it logged and the
+  nights themselves. The newest note shows first and Show older notes opens
+  the ones before it. Missing spend is not zero lifetime spend.
+- Messages, where they came from and the proof of their WhatsApp answers are
+  kept where the app may not read, so `getOrganizerContactDetail` returns them
+  once each time the page opens. They arrive after the page; a failure is said
+  once, with a retry, and leaves the rest of the page as it was.
+- Messages lists what the person and the team wrote and the updates and group
+  messages that included them, newest first. A message by hand reads as sent
+  only when a teammate marked it so; one nobody opened is left out. When part
+  of the history could not be read, the section says some may be missing.
+- WhatsApp permission shows each recorded answer with its form and date. No
+  answer reads "Not on record", never as a yes or a no, and an answer without
+  its proof says so. A pause by the team is a separate line: it does not
+  change what the person answered.
+- Merge history retains its explicit, reversible action. Editing notes or tags
+  cannot alter a person's permission.
 
-Messaging stays in the identity bar when a server-returned route is available;
-removal remains in the action menu. Profile attributes outside this DTO remain
+Removal remains in the action menu. Profile attributes outside this DTO remain
 private; submitted application answers are dated snapshots, not inferred
-current customer profile fields. These rules and behavior tests take precedence
-over old golden images; new captures provide visual review evidence.
+current customer profile fields.
 
 ### Contact identity and resolution
 
@@ -2755,6 +2754,11 @@ visual, release, or runtime verification.
   conversion mutations. Application review retains its independent lifecycle,
   private note and explicit conversion review. Current form/event names come from
   one bounded organizer source lookup, with retry and category fallbacks.
+- The People filter sheet combines one choice of how often people come, the
+  organizer's tags and what else is known (showing up, bringing people,
+  membership, a recorded yes to WhatsApp). Choices about the same thing mean
+  either; different things must all hold. It offers only what somebody is in,
+  and saves the filters in use as a group, by the same rule.
 - Groups distinguish automatic rules from selected people. Directory filtering
   and sorting operate on the complete bounded set. Detail puts members before
   channel reach and labels the evaluation time. The editor summarizes unsaved

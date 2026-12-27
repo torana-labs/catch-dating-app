@@ -19,7 +19,9 @@
         "hostAudienceScreen",
         "hostInboxScreen",
         "hostOrganizerPaymentsScreen",
-        "hostEventRehearsalStartScreen"
+        "hostEventRehearsalStartScreen",
+        "hostAddCustomerScreen",
+        "hostOrganizerScreen"
       ],
       "targetRoot": "apps/host/lib/today",
       "migrationStatus": "verticalSlice",
@@ -30,12 +32,13 @@
         "Listen to the server-evaluated attention rows and their evaluation schedule under manager rules, compute coverage from the generated policy catalog, and merge device-local attendance retry or conflict work.",
         "Order work by urgency, consequence, deadline, and stable identity without inferring mandatory tasks from missing optional data.",
         "Own typed handoffs to the door, messages, the live console, Events, Event Manage, Audience Responses, Inbox, Payouts, organizer insights and event creation.",
-        "Keep incomplete attention sources visible so the screen cannot claim a false all-clear."
+        "Keep incomplete attention sources visible so the screen cannot claim a false all-clear.",
+        "Offer a new host the setup steps the server says are not done (first person, a finished practice event, the public page for its owner), each opening the screen that does it, until they are done or hidden on this device."
       ],
       "doesNotOwn": [
         "The durable event inventory, history pagination, event creation internals, or event-management mutations.",
         "CRM segmentation, form authoring, messaging workflows, organizer settings, payout onboarding behavior, or rehearsal runtime internals.",
-        "A generic notification feed or speculative reminders derived from null setup fields, unread messages, aggregate counts, or zero staff grants."
+        "A generic notification feed, a setup step whose read is missing or failed, or speculative reminders derived from null setup fields, unread messages, aggregate counts, or zero staff grants."
       ],
       "currentRoots": [
         "apps/host/lib/today"
@@ -102,6 +105,8 @@
         "packages/catch_insights/test/domain/host_attention_item_test.dart",
         "apps/host/test/today/host_today_controller_test.dart",
         "apps/host/test/today/host_today_body_test.dart",
+        "apps/host/test/today/host_today_setup_controller_test.dart",
+        "apps/host/test/today/host_today_setup_screen_test.dart",
         "packages/catch_insights/test/parts/host_today_parts_test.dart"
       ]
     },
@@ -383,7 +388,7 @@
             "sourcePaths": [
               "functions/src/domain/audience/organizerSavedAudiences.ts",
               "functions/src/platform/contact/contactPermissions.ts",
-              "apps/host/lib/people/host_customers_screen_state.dart",
+              "apps/host/lib/people/people_state.dart",
               "apps/host/lib/people/people_screen.dart",
               "tool/architecture/check_host_crm_boundaries.mjs"
             ],
@@ -609,7 +614,7 @@
         }
       ],
       "testFiles": [
-        "apps/host/test/people/host_customers_screen_state_test.dart",
+        "apps/host/test/people/people_tags_and_filters_test.dart",
         "apps/host/test/people/duplicates/duplicates_controller_test.dart",
         "apps/host/test/people/duplicates/duplicates_body_test.dart",
         "apps/host/test/people/duplicates/duplicates_flow_test.dart",

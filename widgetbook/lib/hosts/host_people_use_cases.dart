@@ -1,11 +1,17 @@
+import 'package:catch_audience/domain/crm/host_audience_contact.dart';
+import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
+import 'package:catch_audience/domain/crm/host_customer_timeline.dart';
 import 'package:catch_audience/domain/crm/host_removed_person.dart';
+import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
 import 'package:catch_events/domain/event_update_review.dart';
 import 'package:catch_host_app/people/parts/people_call_row.dart';
 import 'package:catch_host_app/people/people_body.dart';
 import 'package:catch_host_app/people/people_filter_sheet.dart';
 import 'package:catch_host_app/people/people_state.dart';
+import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/widgets/compose_review_sheet.dart';
+import 'package:catch_host_app/people/widgets/person_history_section.dart';
 import 'package:catch_host_app/people/widgets/removed_people_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -70,6 +76,45 @@ Widget hostPeopleFilterSheet(BuildContext context) => _phone(
       groups: _groups,
     ),
     onFilter: (_) {},
+    onOpenRemoved: () {},
+    onMore: (_) {},
+    onTag: (_) {},
+    onReset: () {},
+    onSaveAsGroup: () {},
+    onOpenGroup: (_) {},
+    onDone: () {},
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Tags and filters on together',
+  type: HostPeopleFilterSheet,
+  path: _path,
+)
+Widget hostPeopleFilterSheetCombined(BuildContext context) => _phone(
+  HostPeopleFilterSheet(
+    state: const HostPeopleState(
+      status: HostPeopleStatus.ready,
+      filter: HostPeopleFilter.regulars,
+      filters: _filters,
+      groups: _groups,
+      more: {HostAudienceSegment.reliableAttendee},
+      moreCounts: {
+        HostAudienceSegment.reliableAttendee: 212,
+        HostAudienceSegment.needsConfirmation: 9,
+        HostAudienceSegment.activeMember: 46,
+      },
+      tags: [
+        HostManualTag(tagId: 'crew', label: 'Core crew'),
+        HostManualTag(tagId: 'snacks', label: 'Brings snacks'),
+      ],
+      tagIds: {'crew'},
+    ),
+    onFilter: (_) {},
+    onMore: (_) {},
+    onTag: (_) {},
+    onReset: () {},
+    onSaveAsGroup: () {},
     onOpenRemoved: () {},
     onOpenGroup: (_) {},
     onDone: () {},
@@ -140,6 +185,107 @@ Widget hostComposeReviewSheet(BuildContext context) => _phone(
       lines: ['Text: Doors open at 7:45, fifteen minutes later than planned.'],
       recipientCount: 74,
       partial: false,
+    ),
+  ),
+);
+
+final _messages = [
+  HostCustomerReplyTimelineEntry(
+    timelineId: 'reply',
+    occurredAt: DateTime(2026, 10, 27, 18, 2),
+    transport: HostCustomerReplyTransport.catchChat,
+    direction: HostWhatsappMessageDirection.inbound,
+    bodyPreview: 'Running 20 late, save me a seat!',
+    threadId: 'thread',
+  ),
+  HostCustomerSendTimelineEntry(
+    timelineId: 'update',
+    occurredAt: DateTime(2026, 10, 19, 11),
+    sendKind: HostCustomerTimelineSendKind.announcement,
+    name: 'Tuesday Trivia',
+    status: 'available',
+    deliveryMode: HostCustomerTimelineDeliveryMode.inCatch,
+    observation: HostCustomerTimelineObservation.catchActivity,
+    referenceId: 'update',
+  ),
+];
+
+@widgetbook.UseCase(
+  name: 'Their message and an update',
+  type: HostPersonMessagesSection,
+  path: _path,
+)
+Widget hostPersonMessages(BuildContext context) => _phone(
+  HostPersonMessagesSection(
+    history: HostPersonHistory(
+      status: HostPersonHistoryStatus.ready,
+      messages: _messages,
+    ),
+    onRetry: () {},
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Could not be read',
+  type: HostPersonMessagesSection,
+  path: _path,
+)
+Widget hostPersonMessagesError(BuildContext context) => _phone(
+  HostPersonMessagesSection(
+    history: const HostPersonHistory(status: HostPersonHistoryStatus.error),
+    onRetry: () {},
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'A form and a booking',
+  type: HostPersonOriginsSection,
+  path: _path,
+)
+Widget hostPersonOrigins(BuildContext context) => _phone(
+  HostPersonOriginsSection(
+    origins: [
+      HostCustomerOrigin(
+        originId: 'form',
+        sourceKind: HostCustomerOriginSourceKind.hostForm,
+        sourceEntityKind: 'hostFormResponse',
+        formId: 'supper',
+        formTitle: 'Supper club sign-up',
+        eventId: null,
+        eventTitle: null,
+        observedAt: DateTime(2026, 9, 14),
+      ),
+      HostCustomerOrigin(
+        originId: 'booking',
+        sourceKind: HostCustomerOriginSourceKind.catchBooking,
+        sourceEntityKind: 'eventAttendee',
+        formId: null,
+        formTitle: null,
+        eventId: 'trivia',
+        eventTitle: 'Tuesday Trivia',
+        observedAt: DateTime(2026, 3, 3),
+      ),
+    ],
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Nothing on record, stopped by the team',
+  type: HostPersonWhatsappSection,
+  path: _path,
+)
+Widget hostPersonWhatsapp(BuildContext context) => _phone(
+  const HostPersonWhatsappSection(
+    paused: true,
+    permission: HostCustomerWhatsappPermission(
+      status: HostAudiencePermissionStatus.unknown,
+      evidenceStatus: HostCustomerPermissionEvidenceStatus.unavailable,
+      receiptId: null,
+      source: null,
+      sourceFormId: null,
+      sourceFormTitle: null,
+      decisionAt: null,
+      identityStrength: null,
     ),
   ),
 );

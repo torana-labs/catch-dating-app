@@ -3305,6 +3305,16 @@ export const recordOrganizerContactOutreach = callableWithLimits(
   },
 );
 
+export const getOrganizerContactDetail = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "getOrganizerContactDetail",
+    policy: organizerManagers,
+    input: validateGetOrganizerContactDetailCallablePayload,
+    handler: (request) => getOrganizerContactDetailHandler(request),
+  },
+);
+
 export const exportOrganizerContacts = callableWithLimits(
   {timeoutSeconds: 120, maxInstances: 10},
   {

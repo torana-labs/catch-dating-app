@@ -80,6 +80,13 @@ void main() {
           manualTagIds: {'a' * 32},
         ),
       ),
+      isTrue,
+    );
+    // More tags than one query takes, and than an organizer can have.
+    expect(
+      HostContactSummaryReads.supports(
+        HostAudienceQuery(manualTagIds: {for (var i = 0; i < 21; i++) '$i'}),
+      ),
       isFalse,
     );
   });

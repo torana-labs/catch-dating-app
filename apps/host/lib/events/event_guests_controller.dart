@@ -62,9 +62,10 @@ HostEventGuestsState hostEventGuestsController(
   if (event == null || attendees == null) {
     return const HostEventGuestsState.loading();
   }
-  final insights = catchAsyncStateFromAsyncValue(
+  final insightsValue = catchAsyncStateFromAsyncValue(
     ref.watch(hostEventRosterInsightsProvider(request.eventId)),
-  ).value;
+  );
+  final insights = insightsValue.value;
   final insightById = insights?.byAttendeeId ?? const {};
   final participationByUid = <String, EventParticipation>{
     for (final participation
@@ -146,6 +147,7 @@ HostEventGuestsState hostEventGuestsController(
       HostEventGuestList.cancelled: where({EventAttendeeStatus.cancelled}),
     },
     firstTime: insights?.firstTimeCount,
+    labels: HostEventGuestLabels.of(insights, failed: insightsValue.hasError),
   );
 }
 

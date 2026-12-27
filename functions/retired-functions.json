@@ -40,7 +40,6 @@
   "getInstantDraft",
   "getOrganizerApplicationDetail",
   "getOrganizerBillingStatus",
-  "getOrganizerContactDetail",
   "getOrganizerCrmSummary",
   "getOrganizerEventSetupDefaults",
   "getOrganizerFormAnalytics",
