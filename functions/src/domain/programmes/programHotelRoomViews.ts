@@ -136,7 +136,7 @@ export function programHotelRoomView(programId: string, hotelId: string,
         maxOccupantsPerRoom: row.maxOccupantsPerRoom ?? 1,
         heldForGroupIds: [...row.heldForGroupIds],
         startsAtMillis: row.startsAtMillis!,
-        endsAtMillis: row.endsAtMillis!};
+        endsAtMillis: row.endsAtMillis!, revision: doc.revision};
     }).sort((a, b) => a.label.localeCompare(b.label) ||
       a.roomBlockId.localeCompare(b.roomBlockId)),
     stays: sources.stays.map(({id, doc}) => ({stayId: id,

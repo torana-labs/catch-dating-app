@@ -482,6 +482,35 @@ test("checked-in status cannot be downgraded to bypass allocation locks",
   });
 
 
+test("a block that no longer fits its guests is refused with the reason",
+  async () => {
+    const db = new FakeFirestore({...seed(),
+      "programRoomBlocks/blk-general": block("blk-general",
+        {maxOccupantsPerRoom: 2}),
+      "programStays/stay-1": stay("stay-1", {guestId: "g-1",
+        roomBlockId: "blk-general", roomOccupancyId: "room-a"}),
+      "programStays/stay-3": stay("stay-3", {guestId: "g-3",
+        roomBlockId: "blk-general", roomOccupancyId: "room-a"}),
+      "programStays/stay-4": stay("stay-4", {guestId: "g-4",
+        roomBlockId: "blk-general", roomOccupancyId: "room-b"}),
+    });
+    const change = {roomBlockId: "blk-general", expectedRevision: 1,
+      totalRooms: 2, maxOccupantsPerRoom: 2};
+    const day = 86_400_000;
+    for (const [patch, reason] of [
+      [{totalRooms: 1}, /^Guests already have more rooms than that\./],
+      [{maxOccupantsPerRoom: 1}, /already have more people than that\./],
+      [{startsAtMillis: WINDOW_START + day}, /stay outside these nights\./],
+      [{endsAtMillis: WINDOW_START}, /at least one night after check-in\./],
+    ] as const) {
+      await assert.rejects(upsertBlock(db, "manager-1",
+        {...change, ...patch}), (err: unknown) => precondition(err) &&
+          reason.test((err as Error).message));
+    }
+    await upsertBlock(db, "manager-1", change);
+    assert.equal(db.getDoc("programRoomBlocks/blk-general")!.assignedCount, 2);
+  });
+
 test("desk updates preserve planner bindings until an allocation moves",
   async () => {
     const db = new FakeFirestore(seed());

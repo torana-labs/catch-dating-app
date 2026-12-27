@@ -5,6 +5,7 @@ import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_reports_controller.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_trips_body.dart';
+import 'package:catch_host_app/programs/planner/program_web_link.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_trip_sheet.dart';
 import 'package:catch_host_app/programs/program_trip_actions_controller.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -12,6 +13,7 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -102,6 +104,19 @@ class _HostProgramTripsScreenState
       builder: (_) => HostProgramTripSheet(trip: trip),
     );
     if (decision == null || !mounted) return;
+    if (decision.share) {
+      await shareHostProgramWebLink(
+        context,
+        programId: widget.programId,
+        kind: ProgramWebLinkKind.driverTrip,
+        subjectId: trip.tripId,
+        subject: context.l10n.hostProgramTripsShareSubject(
+          destination: trip.destinationLabel,
+        ),
+        failed: context.l10n.hostProgramLinkFailed,
+      );
+      return;
+    }
     final actions = ref.read(programTripActionsProvider.notifier);
     final logger = ref.read(errorLoggerProvider);
     final container = ProviderScope.containerOf(context, listen: false);

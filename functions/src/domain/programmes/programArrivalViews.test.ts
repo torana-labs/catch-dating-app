@@ -35,6 +35,14 @@ test("an arrivals row is the callable's row, keyed for rules, no contacts",
     assert.deepEqual(row.partyGuestIds, ["guest-1"]);
     assert.equal(row.claimedByUid, null);
     assert.equal(row.curbSource, "scheduledLanding");
+    assert.equal(row.scheduledArrivalAtMillis,
+      (inbound() as unknown as {scheduledArrivalAt: Timestamp})
+        .scheduledArrivalAt.toMillis());
+    assert.equal(programArrivalView("leg-1",
+      inbound({scheduledArrivalAt: null}), settings, context)!
+      .scheduledArrivalAtMillis, null);
+    assert.equal(programArrivalView("leg-1", inbound({international: true}),
+      settings, context)!.international, true);
     assert.equal(JSON.stringify(row).includes("9999900001"), false);
   });
 
