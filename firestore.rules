@@ -3925,7 +3925,7 @@ service cloud.firestore {
     match /eventSuccessAssignmentDrafts/{assignmentDraftId} {
       allow get, list: if isAuthed()
         && resource.data.eventId is string
-        && resource.data.moduleId == 'guided_rotations'
+        && resource.data.moduleId in ['guided_rotations', 'micro_pods']
         && isOrganizerHostForEvent(resource.data.eventId);
       allow write: if false;
     }

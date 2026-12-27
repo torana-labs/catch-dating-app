@@ -35,9 +35,7 @@
     },
     "moduleId": {
       "type": "string",
-      "enum": [
-        "guided_rotations"
-      ],
+      "enum": ["guided_rotations", "micro_pods"],
       "x-catch-ownership": "callable-owned"
     },
     "roundIndex": {

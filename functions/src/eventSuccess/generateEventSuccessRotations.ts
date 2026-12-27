@@ -30,17 +30,11 @@ import {requireScheduledEvent,
   type ScheduledEventDocument} from "../events/configuredEvent";
 import {
   assignmentPairKey,
-  AssignmentRotationPolicy,
   OptimizedPair,
   runAssignmentEngine,
-  type AssignmentAttributeObjectiveConfig,
   type AssignmentHistoryInput,
 } from "./assignmentOptimizer";
-import type {PlannerArrivalGroupPolicy} from "./assignmentPlanner";
-import {
-  AssignmentConstraintConfig,
-  normalizeAssignmentConstraints,
-} from "./assignmentConstraints";
+import {normalizeAssignmentConstraints} from "./assignmentConstraints";
 import {
   AssignmentTopology,
   EventSuccessResourceLabelId,
@@ -58,7 +52,6 @@ import {
   scoreQuestionnaireObjectivePair,
 } from "./compatibilityPolicy";
 import {
-  EventSuccessAssignmentAlgorithm,
   EventSuccessCompatibilityPolicy,
   EventSuccessMatchingObjective,
   eventSuccessPrimitivesFor,
@@ -73,18 +66,17 @@ import type {EventRunSettings} from
   "../domain/formats/eventRunSettings";
 import {ROTATIONS_KIND, loadGroupingContext, loadGroupingGuests,
   planUsesModule, type GroupingGuest} from "./groupingInputs";
-import {loadAuthorizedAssignmentFeatures,
-  recheckAssignmentFeatureSnapshots} from "./assignmentFeatureConsent";
-import type {AssignmentFeatureRule,
-  EventAssignmentFeatureSnapshot} from "./assignmentFeatureScoring";
-import {buildAssignmentFeatureAudit,
-  type AssignmentFeatureAudit} from "./assignmentFeatureAudit";
+import {groupingAssignmentId, groupingEngineInputs, loadGroupingFeatures,
+  rotationFairness, stampFeatureAudit, type GroupingEngineInputs,
+  type MatchingPlan, type RotationFairness} from "./groupingPlan";
+import {saveGroupingDraft} from "./groupingWrites";
+import {integerOr, nonNegativeInteger,
+  staleLiveGuideError} from "./liveRevision";
+import type {AssignmentFeatureAudit} from "./assignmentFeatureAudit";
 import {
   applyEventSuccessSpatialLayout,
-  assignmentConstraintsForSpatialPlan,
   deriveEventSuccessUnitProximity,
   loadSelectedEventSuccessLayout,
-  persistentSpatialPlanFields,
 } from "./spatialLayout";
 import {buildEventSuccessSequenceSchedule} from "./sequenceScheduler";
 import {eventManagers} from "../platform/callables/policies";
@@ -100,14 +92,11 @@ interface EventSuccessRotationsDeps {
   nowMillis?: () => number;
 }
 
-interface EventSuccessPlanDocument {
+interface EventSuccessPlanDocument extends MatchingPlan {
   eventId?: string;
   organizerId?: string;
   selectedModuleIds?: unknown;
   runSettings?: EventRunSettings;
-  assignmentFeatureRules?: AssignmentFeatureRule[];
-  assignmentFeatureRevision?: number;
-  assignmentFeatureConfigHash?: string;
   compatibilityAffectsRanking?: unknown;
   liveControlRevision?: unknown;
   assignmentDraftRevision?: unknown;
@@ -176,11 +165,7 @@ type AssignmentWhyCode =
   "sit_out" |
   "pair_slot";
 
-interface RotationFairnessSummary {
-  assignedRoundCount: number;
-  sitOutRoundCount: number;
-  uniquePeerCount: number;
-  repeatPeerCount: number;
+interface CourtTimeFairness extends RotationFairness {
   /** Minutes on court (or in a pair), for the court-time tally. */
   assignedMinutes: number;
   /** Minutes sitting out. */
@@ -235,7 +220,7 @@ interface GeneratedAssignment {
   confirmedLayoutUnitId?: string | null;
   whySummary?: string;
   whyCodes?: AssignmentWhyCode[];
-  rotationFairness?: RotationFairnessSummary;
+  rotationFairness?: CourtTimeFairness;
   rotationSlots: GeneratedRotationSlot[];
   sitOutSlots?: GeneratedSitOutSlot[];
   source: string;
@@ -304,52 +289,29 @@ export async function prepareEventSuccessRotationDraft(
     plan,
     rotationIntervalMinutes,
     questionnaireMode,
-    constraints,
-    rotationPolicy,
     structureInputs,
   } =
     await loadRotationEventContext(db, input.eventId, input.managerUid);
   const liveControlRevision = nonNegativeInteger(plan.liveControlRevision);
   if (liveControlRevision !== input.expectedRevision) {
-    throw staleLiveControlError();
+    throw staleLiveGuideError();
   }
-  const featureRules = plan.assignmentFeatureRules ?? [];
-  const primitives = eventSuccessPrimitivesFor(event.eventFormat);
   const {participants, blockedPairs} =
     await loadEligibleRotationParticipants(
       db,
       input.eventId,
       questionnaireMode !== "icebreaker",
       deps.nowMillis?.() ?? Date.now(),
-      featureRules.length ? 1000 : undefined,
+      plan.assignmentFeatureRules?.length ? 1000 : undefined,
       {inputs: structureInputs, atMillis: event.startTime.toMillis()}
     );
-  const featureSnapshots = await loadAuthorizedAssignmentFeatures({db,
-    eventId: input.eventId,
-    organizerId: event.organizerId,
-    eligibleUids: participants.map((person) => person.uid),
-    rules: featureRules});
-  const topology = {
-    ...resolveAssignmentTopology(plan, participants.length, {
-      defaultUnitKind: "pairs",
-      defaultUnitSize: 2,
-    }),
-    rotationIntervalMinutes,
-    rotationsEnabled: true,
-  };
-  if (featureRules.length && topology.topology === "sequence") {
-    throw new HttpsError("failed-precondition",
-      "Structured matching is unavailable for sequence assignments.");
-  }
-  const assignmentResolution = eventSuccessVariableResolutionFor({
-    assignmentAlgorithm: primitives.assignmentAlgorithm,
-    compatibilityPolicy: primitives.compatibilityPolicy,
-    matchingObjective: primitives.matchingObjective,
-    topology: topology.topology ?? "set",
+  const topology =
+    rotationsTopology(plan, participants.length, rotationIntervalMinutes);
+  const features = await loadGroupingFeatures({
+    db, eventId: input.eventId, organizerId: event.organizerId, plan,
+    guests: participants, topology,
   });
-  if (assignmentResolution.status === "unsupported") {
-    throw new HttpsError("failed-precondition", assignmentResolution.reason);
-  }
+  requireSupportedRotations(event, topology);
   const layout = await loadSelectedEventSuccessLayout(
     db,
     event.organizerId,
@@ -362,25 +324,16 @@ export async function prepareEventSuccessRotationDraft(
     deps.nowMillis?.() ?? Date.now()
   );
   const rounds = buildRotationRounds({
+    ...groupingEngineInputs({
+      event, plan, structure: structureInputs, guests: participants,
+      blockedPairs, topology, features,
+    }),
     history,
-    participants,
-    blockedPairs,
     eventStartMillis: event.startTime.toMillis(),
     eventEndMillis: event.endTime.toMillis(),
     rotationIntervalMinutes,
     questionnaireMode,
-    assignmentAlgorithm: primitives.assignmentAlgorithm,
-    compatibilityPolicy: primitives.compatibilityPolicy,
-    matchingObjective: primitives.matchingObjective,
-    constraints,
-    rotationPolicy,
-    attributeObjectives: structureInputs.attributeObjectives,
-    arrivalGroupPolicy: structureInputs.arrivalGroupPolicy,
-    topology,
     layout,
-    softFeatures: {eventId: input.eventId,
-      organizerId: event.organizerId,
-      rules: featureRules, snapshots: featureSnapshots},
   });
   const publishedRoundIndex = integerOr(
     plan.publishedRotationRoundIndex,
@@ -407,29 +360,16 @@ export async function prepareEventSuccessRotationDraft(
     plan,
     targetRoundIndex
   );
-  if (featureRules.length) {
-    const audit = buildAssignmentFeatureAudit({eventId: input.eventId,
-      organizerId: event.organizerId,
-      configHash: plan.assignmentFeatureConfigHash ?? "",
-      snapshots: featureSnapshots});
-    for (const assignment of assignments.values()) {
-      assignment.assignmentFeatureAudit = audit;
-    }
-  }
-  await writeAssignmentDrafts({
+  stampFeatureAudit(assignments, features);
+  await saveGroupingDraft({
     db,
     eventId: input.eventId,
-    expectedRevision: input.expectedRevision,
-    expectedPublishedRoundIndex: publishedRoundIndex,
-    targetRoundIndex,
+    kind: ROTATIONS_KIND,
     assignments,
+    features,
+    expectedRevision: input.expectedRevision,
+    round: {published: publishedRoundIndex, target: targetRoundIndex},
     now: deps.serverTimestamp(),
-    featureGuard: featureRules.length ? {
-      organizerId: event.organizerId,
-      rules: featureRules, snapshots: featureSnapshots,
-      revision: plan.assignmentFeatureRevision ?? 0,
-      configHash: plan.assignmentFeatureConfigHash ?? "",
-    } : undefined,
   });
 
   return {
@@ -471,7 +411,7 @@ export async function overrideEventSuccessRotationsHandler(
     await loadRotationEventContext(db, payload.eventId, uid);
   const liveControlRevision = nonNegativeInteger(plan.liveControlRevision);
   if (liveControlRevision !== payload.expectedRevision) {
-    throw staleLiveControlError();
+    throw staleLiveGuideError();
   }
   const {participants, blockedPairs} =
     await loadEligibleRotationParticipants(
@@ -480,24 +420,9 @@ export async function overrideEventSuccessRotationsHandler(
       false,
       deps.nowMillis?.() ?? Date.now()
     );
-  const primitives = eventSuccessPrimitivesFor(event.eventFormat);
-  const topology = {
-    ...resolveAssignmentTopology(plan, participants.length, {
-      defaultUnitKind: "pairs",
-      defaultUnitSize: 2,
-    }),
-    rotationIntervalMinutes,
-    rotationsEnabled: true,
-  };
-  const assignmentResolution = eventSuccessVariableResolutionFor({
-    assignmentAlgorithm: primitives.assignmentAlgorithm,
-    compatibilityPolicy: primitives.compatibilityPolicy,
-    matchingObjective: primitives.matchingObjective,
-    topology: topology.topology ?? "set",
-  });
-  if (assignmentResolution.status === "unsupported") {
-    throw new HttpsError("failed-precondition", assignmentResolution.reason);
-  }
+  const topology =
+    rotationsTopology(plan, participants.length, rotationIntervalMinutes);
+  requireSupportedRotations(event, topology);
   const layout = await loadSelectedEventSuccessLayout(
     db,
     event.organizerId,
@@ -549,13 +474,13 @@ export async function overrideEventSuccessRotationsHandler(
     plan,
     targetRoundIndex
   );
-  await writeAssignmentDrafts({
+  await saveGroupingDraft({
     db,
     eventId: payload.eventId,
-    expectedRevision: payload.expectedRevision,
-    expectedPublishedRoundIndex: publishedRoundIndex,
-    targetRoundIndex,
+    kind: ROTATIONS_KIND,
     assignments,
+    expectedRevision: payload.expectedRevision,
+    round: {published: publishedRoundIndex, target: targetRoundIndex},
     now: deps.serverTimestamp(),
   });
 
@@ -571,6 +496,40 @@ export const overrideEventSuccessRotations = callable({
   input: validateOverrideEventSuccessRotationsCallablePayload,
   handler: (request) => overrideEventSuccessRotationsHandler(request),
 });
+
+/** Pairs always rotate, whatever unit the plan names. */
+function rotationsTopology(
+  plan: EventSuccessPlanDocument,
+  guestCount: number,
+  rotationIntervalMinutes: number
+): AssignmentTopology {
+  return {
+    ...resolveAssignmentTopology(plan, guestCount, {
+      defaultUnitKind: "pairs",
+      defaultUnitSize: 2,
+    }),
+    rotationIntervalMinutes,
+    rotationsEnabled: true,
+  };
+}
+
+/** Refuses a format that cannot be played in this arrangement. */
+function requireSupportedRotations(
+  event: ScheduledEventDocument,
+  topology: AssignmentTopology
+): void {
+  const {assignmentAlgorithm, compatibilityPolicy, matchingObjective} =
+    eventSuccessPrimitivesFor(event.eventFormat);
+  const resolution = eventSuccessVariableResolutionFor({
+    assignmentAlgorithm,
+    compatibilityPolicy,
+    matchingObjective,
+    topology: topology.topology ?? "set",
+  });
+  if (resolution.status === "unsupported") {
+    throw new HttpsError("failed-precondition", resolution.reason);
+  }
+}
 
 /**
  * Loads and authorizes the event-success guided rotation context.
@@ -588,8 +547,6 @@ async function loadRotationEventContext(
   plan: EventSuccessPlanDocument;
   rotationIntervalMinutes: number;
   questionnaireMode: QuestionnaireScoringMode;
-  constraints: AssignmentConstraintConfig;
-  rotationPolicy: AssignmentRotationPolicy;
   structureInputs: StructureConfigEngineInputs;
 }> {
   const context = await loadGroupingContext<EventSuccessPlanDocument>({
@@ -612,11 +569,6 @@ async function loadRotationEventContext(
       ) && plan.compatibilityAffectsRanking === true ?
         "light" :
         "icebreaker",
-    constraints: assignmentConstraintsForSpatialPlan(
-      structureInputs.constraints,
-      plan
-    ),
-    rotationPolicy: structureInputs.rotationPolicy,
     structureInputs,
   };
 }
@@ -761,37 +713,17 @@ function sequencePairCompatibility(params: {
 
 /**
  * Builds scored, non-repeating rotation rounds.
- * @param {object} params Rotation inputs.
- * @param {Array<object>} params.participants Participants.
- * @param {object} params.blockedPairs Blocked pair keys.
- * @param {number} params.eventStartMillis Event start time in millis.
- * @param {number} params.eventEndMillis Event end time in millis.
- * @param {number} params.rotationIntervalMinutes Round length in minutes.
- * @param {QuestionnaireScoringMode} params.questionnaireMode Answer weighting.
- * @param {EventSuccessAssignmentAlgorithm} params.assignmentAlgorithm Format.
- * @param {EventSuccessCompatibilityPolicy} params.compatibilityPolicy Scoring.
+ * @param {object} params The engine request, plus the event's timing.
  * @return {RotationRound[]} Pairings by round.
  */
-function buildRotationRounds(params: {
-  participants: RotationParticipant[];
-  blockedPairs: Set<string>;
+function buildRotationRounds(params: GroupingEngineInputs<
+  RotationParticipant
+> & {
   eventStartMillis: number;
   eventEndMillis: number;
   rotationIntervalMinutes: number;
   questionnaireMode: QuestionnaireScoringMode;
-  assignmentAlgorithm: EventSuccessAssignmentAlgorithm;
-  compatibilityPolicy: EventSuccessCompatibilityPolicy;
-  matchingObjective: EventSuccessMatchingObjective;
-  constraints?: AssignmentConstraintConfig;
-  rotationPolicy?: AssignmentRotationPolicy;
-  /** Saved cover controls; see the plain-pair note below. */
-  attributeObjectives?: AssignmentAttributeObjectiveConfig[];
-  arrivalGroupPolicy?: PlannerArrivalGroupPolicy;
-  topology: AssignmentTopology;
   layout: OrganizerEventSuccessLayoutDocument | null;
-  softFeatures?: {eventId: string; organizerId: string;
-    rules: AssignmentFeatureRule[];
-    snapshots: EventAssignmentFeatureSnapshot[]};
   /** Prior meetings (e.g. this organiser's recent events) to avoid. */
   history?: AssignmentHistoryInput;
 }): RotationRound[] {
@@ -1200,16 +1132,17 @@ function buildAssignments(params: {
       slot.peerUid,
       ...(slot.opponentUids ?? []),
     ]))].sort();
-    const fairness = rotationFairnessSummary(
-      slots,
-      sitOutSlots,
-      params.rotationIntervalMinutes
-    );
+    const fairness: CourtTimeFairness = {
+      ...rotationFairness(
+        slots.map((slot) => [slot.peerUid]), sitOutSlots.length),
+      assignedMinutes: slots.length * params.rotationIntervalMinutes,
+      benchMinutes: sitOutSlots.length * params.rotationIntervalMinutes,
+    };
     const breakLabel = sitOutSlots.length === 0 ?
       "" :
       ` · ${sitOutSlots.length} ` +
         `break${sitOutSlots.length === 1 ? "" : "s"}`;
-    const docId = assignmentId(params.eventId, uid);
+    const docId = groupingAssignmentId(ROTATIONS_KIND, params.eventId, uid);
     assignments.set(docId, {
       eventId: params.eventId,
       organizerId: params.organizerId,
@@ -1227,10 +1160,10 @@ function buildAssignments(params: {
         `${peerUids.length} unique ${peerUids.length === 1 ?
           "person" :
           "people"}.`,
-      whyCodes: uniqueWhyCodes([
+      whyCodes: [...new Set([
         ...slots.flatMap((slot) => slot.whyCodes ?? []),
         ...sitOutSlots.flatMap((slot) => slot.whyCodes),
-      ]),
+      ])],
       rotationFairness: fairness,
       rotationSlots: slots,
       ...(sitOutSlots.length > 0 ? {sitOutSlots} : {}),
@@ -1315,35 +1248,7 @@ function rotationWhyCodes(params: {
       break;
     }
   }
-  return uniqueWhyCodes(codes);
-}
-
-/**
- * Builds fairness metadata from rotation slots and sit-outs.
- * @param {GeneratedRotationSlot[]} slots Assigned rotation slots.
- * @param {GeneratedSitOutSlot[]} sitOutSlots Sit-out slots.
- * @return {RotationFairnessSummary} Fairness counts.
- */
-function rotationFairnessSummary(
-  slots: GeneratedRotationSlot[],
-  sitOutSlots: GeneratedSitOutSlot[],
-  rotationIntervalMinutes: number
-): RotationFairnessSummary {
-  const peerCounts = new Map<string, number>();
-  for (const slot of slots) {
-    peerCounts.set(slot.peerUid, (peerCounts.get(slot.peerUid) ?? 0) + 1);
-  }
-  return {
-    assignedRoundCount: slots.length,
-    sitOutRoundCount: sitOutSlots.length,
-    uniquePeerCount: peerCounts.size,
-    repeatPeerCount: [...peerCounts.values()].reduce(
-      (sum, count) => sum + Math.max(0, count - 1),
-      0
-    ),
-    assignedMinutes: slots.length * rotationIntervalMinutes,
-    benchMinutes: sitOutSlots.length * rotationIntervalMinutes,
-  };
+  return [...new Set(codes)];
 }
 
 /**
@@ -1382,154 +1287,3 @@ function doublesSlotFields(
   };
 }
 
-/**
- * Deduplicates reason codes while preserving first-seen order.
- * @param {AssignmentWhyCode[]} codes Raw reason codes.
- * @return {AssignmentWhyCode[]} Unique codes.
- */
-function uniqueWhyCodes(codes: AssignmentWhyCode[]): AssignmentWhyCode[] {
-  return [...new Set(codes)];
-}
-
-/**
- * Replaces stale guided rotation assignment docs for this event.
- * @param {FirebaseFirestore.Firestore} db Firestore instance.
- * @param {string} eventId Event id.
- * @param {Map<string, GeneratedAssignment>} assignments New assignments.
- */
-async function writeAssignmentDrafts(params: {
-  db: FirebaseFirestore.Firestore;
-  eventId: string;
-  expectedRevision: number;
-  expectedPublishedRoundIndex: number;
-  targetRoundIndex: number;
-  assignments: Map<string, GeneratedAssignment>;
-  now: FirebaseFirestore.FieldValue;
-  featureGuard?: {organizerId: string; rules: AssignmentFeatureRule[];
-    snapshots: EventAssignmentFeatureSnapshot[];
-    revision: number; configHash: string};
-}): Promise<{revision: number; assignmentRevision: number}> {
-  const planRef = params.db.collection("eventSuccessPlans").doc(params.eventId);
-  const draftQuery = params.db.collection("eventSuccessAssignmentDrafts")
-    .where("eventId", "==", params.eventId)
-    .where("moduleId", "==", ROTATIONS_KIND.moduleId);
-  if (params.featureGuard &&
-      (params.assignments.size > 400 ||
-        !params.featureGuard.configHash)) {
-    throw new HttpsError("failed-precondition",
-      "Structured matching exceeds the supported draft size.");
-  }
-  return params.db.runTransaction(async (transaction) => {
-    const [planSnap, existingSnap] = await Promise.all([
-      transaction.get(planRef),
-      transaction.get(params.featureGuard ? draftQuery.limit(401) :
-        draftQuery),
-    ]);
-    const staleDrafts = existingSnap.docs.filter((doc) =>
-      !params.assignments.has(doc.id));
-    if (params.featureGuard &&
-        (existingSnap.size > 400 ||
-          staleDrafts.length + params.assignments.size > 400)) {
-      throw new HttpsError("failed-precondition",
-        "Structured matching exceeds the supported draft size.");
-    }
-    if (!planSnap.exists) {
-      throw new HttpsError("failed-precondition",
-        "Event-success setup has not been saved.");
-    }
-    const plan = planSnap.data() as EventSuccessPlanDocument;
-    if (params.featureGuard) {
-      if (!params.featureGuard.configHash ||
-          plan.assignmentFeatureRevision !==
-            params.featureGuard.revision ||
-          plan.assignmentFeatureConfigHash !==
-            params.featureGuard.configHash) {
-        throw new HttpsError("aborted", "Assignment feature setup changed.");
-      }
-      await recheckAssignmentFeatureSnapshots({tx: transaction,
-        db: params.db, eventId: params.eventId,
-        organizerId: params.featureGuard.organizerId,
-        rules: params.featureGuard.rules,
-        snapshots: params.featureGuard.snapshots});
-    }
-    const currentRevision = nonNegativeInteger(plan.liveControlRevision);
-    const publishedRoundIndex = integerOr(
-      plan.publishedRotationRoundIndex,
-      -1
-    );
-    if (
-      currentRevision !== params.expectedRevision ||
-      publishedRoundIndex !== params.expectedPublishedRoundIndex
-    ) {
-      throw staleLiveControlError();
-    }
-    const revision = nextLiveControlRevision(currentRevision);
-    const assignmentRevision = nextLiveControlRevision(
-      nonNegativeInteger(plan.assignmentDraftRevision)
-    );
-    for (const doc of params.featureGuard ? staleDrafts : existingSnap.docs) {
-      transaction.delete(doc.ref);
-    }
-    for (const [docId, assignment] of params.assignments.entries()) {
-      transaction.set(
-        params.db.collection("eventSuccessAssignmentDrafts").doc(docId),
-        {
-          eventId: params.eventId,
-          organizerId: assignment.organizerId,
-          uid: assignment.uid,
-          moduleId: ROTATIONS_KIND.moduleId,
-          roundIndex: params.targetRoundIndex,
-          baseAssignmentRevision: assignmentRevision,
-          assignment,
-          ...(params.featureGuard ? {assignmentFeatureGuard: {
-            revision: params.featureGuard.revision,
-            configHash: params.featureGuard.configHash,
-            snapshots: params.featureGuard.snapshots.filter((snapshot) =>
-              snapshot.uid === assignment.uid),
-          }} : {}),
-          createdAt: params.now,
-          updatedAt: params.now,
-        }
-      );
-    }
-    transaction.update(planRef, {
-      ...persistentSpatialPlanFields(plan),
-      liveControlRevision: revision,
-      assignmentDraftRevision: assignmentRevision,
-      updatedAt: params.now,
-    });
-    return {revision, assignmentRevision};
-  });
-}
-
-/**
- * Returns the deterministic guided-rotation assignment document id.
- * @param {string} eventId Event id.
- * @param {string} uid User id.
- * @return {string} Assignment document id.
- */
-function assignmentId(eventId: string, uid: string): string {
-  return `${eventId}_${ROTATIONS_KIND.moduleId}_${uid}`;
-}
-
-function staleLiveControlError(): HttpsError {
-  return new HttpsError("aborted",
-    "The live event guide changed on another device. Refresh and retry.");
-}
-
-function nextLiveControlRevision(current: number): number {
-  if (current >= 2147483647) {
-    throw new HttpsError("resource-exhausted",
-      "The live-control revision limit has been reached.");
-  }
-  return current + 1;
-}
-
-function nonNegativeInteger(value: unknown): number {
-  return Number.isInteger(value) && (value as number) >= 0 ?
-    value as number : 0;
-}
-
-function integerOr(value: unknown, fallback: number): number {
-  return Number.isInteger(value) ? value as number : fallback;
-}

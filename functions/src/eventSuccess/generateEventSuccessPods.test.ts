@@ -5,6 +5,7 @@ import {
   generateEventSuccessPodsHandler,
   overrideEventSuccessGroupsHandler,
 } from "./generateEventSuccessPods";
+import {publishEventSuccessRotationRoundHandler} from "./liveControl";
 import {isHttpsError} from "../shared/testUtils";
 import {assignmentFeatureConsentId} from
   "./assignmentFeatureConsent";
@@ -89,6 +90,9 @@ class FakeTransaction {
   }
   set(ref: FakeDocRef, data: FakeData) {
     this.firestore.set(ref.path, data);
+  }
+  update(ref: FakeDocRef, data: FakeData) {
+    this.firestore.merge(ref.path, data);
   }
   delete(ref: FakeDocRef) {
     this.firestore.delete(ref.path);
@@ -993,6 +997,158 @@ test("uses the same group engine for pair-sized units", async () => {
   assert.equal(assignment?.displayTitle, "Pair A");
   assert.match(String(assignment?.displaySubtitle), /in this pair/);
 });
+
+const DRAFT = "eventSuccessAssignmentDrafts/event-1_micro_pods_";
+const SHOWN = "eventSuccessAssignments/event-1_micro_pods_";
+
+/** An event at revision 5 whose guests can see an older set of groups. */
+function draftHarness() {
+  const {firestore, deps} = harness({
+    "eventBookings/event-1_runner-1": participation("runner-1"),
+    "eventBookings/event-1_runner-2": participation("runner-2"),
+    "eventBookings/event-1_runner-3": participation("runner-3"),
+    "eventSuccessPlans/event-1": {
+      eventId: "event-1",
+      organizerId: "club-1",
+      selectedModuleIds: ["micro_pods", "guided_rotations"],
+      liveControlRevision: 5,
+      assignmentDraftRevision: 2,
+      publishedRotationRoundIndex: 1,
+      status: "setup",
+    },
+    "eventSuccessAssignments/event-1_micro_pods_left-early": {
+      eventId: "event-1", moduleId: "micro_pods", uid: "left-early",
+    },
+    "eventSuccessAssignmentDrafts/event-1_guided_rotations_runner-1": {
+      eventId: "event-1", moduleId: "guided_rotations", uid: "runner-1",
+      roundIndex: 2, baseAssignmentRevision: 2,
+    },
+  });
+  return {
+    firestore,
+    plan: () => firestore.get("eventSuccessPlans/event-1"),
+    make: (expectedRevision?: number) => generateEventSuccessPodsHandler(
+      callableRequestWithData("host-1", {eventId: "event-1",
+        ...(expectedRevision === undefined ? {} : {expectedRevision})}),
+      deps),
+    adjust: (expectedRevision: number, groups: string[][]) =>
+      overrideEventSuccessGroupsHandler(callableRequestWithData("host-1", {
+        eventId: "event-1", expectedRevision, rounds: [{roundIndex: 0,
+          groups: groups.map((participantUids, index) =>
+            ({label: `Pod ${index + 1}`, participantUids}))}],
+      }), deps),
+    publish: (expectedRevision: number, more: FakeData = {}) =>
+      publishEventSuccessRotationRoundHandler(callableRequestWithData(
+        "host-1", {eventId: "event-1", moduleId: "micro_pods",
+          roundIndex: 0, confirmed: true, expectedRevision, ...more}),
+      {...deps, nowMillis: () => 0}),
+  };
+}
+
+test("a host can check a draft of the groups before guests see it",
+  async () => {
+    const {firestore, make, publish, plan} = draftHarness();
+
+    await make(5);
+    assert.equal(firestore.get(`${SHOWN}runner-1`), undefined);
+    assert.ok(firestore.get(`${SHOWN}left-early`));
+    const draft = firestore.get(`${DRAFT}runner-1`);
+    assert.equal(draft?.moduleId, "micro_pods");
+    assert.equal(draft?.roundIndex, 0);
+    assert.equal(plan()?.liveControlRevision, 6);
+
+    const result = await publish(6);
+    assert.deepEqual(result,
+      {assignmentCount: 3, replayed: false, revision: 7});
+    assert.deepEqual(firestore.get(`${SHOWN}runner-1`)?.peerUids,
+      ["runner-2", "runner-3"]);
+    assert.equal(firestore.get(`${SHOWN}left-early`), undefined);
+    assert.equal(firestore.get(`${DRAFT}runner-1`), undefined);
+  });
+
+test("drafting and publishing groups leaves the pair rounds alone",
+  async () => {
+    const {firestore, make, publish, plan} = draftHarness();
+    const pairDraft = () => firestore.get(
+      "eventSuccessAssignmentDrafts/event-1_guided_rotations_runner-1");
+    const before = pairDraft();
+
+    await make(5);
+    await publish(6);
+
+    assert.deepEqual(pairDraft(), before);
+    assert.equal(plan()?.assignmentDraftRevision, 2);
+    assert.equal(plan()?.publishedRotationRoundIndex, 1);
+    assert.equal(plan()?.status, "setup");
+  });
+
+test("a host can move guests in the draft before publishing", async () => {
+  const {firestore, make, adjust, publish} = draftHarness();
+  await make(5);
+  await adjust(6, [["runner-1", "runner-3"]]);
+  assert.equal(firestore.get(`${DRAFT}runner-2`), undefined);
+
+  await publish(7);
+  assert.deepEqual(
+    firestore.get(`${SHOWN}runner-1`)?.peerUids, ["runner-3"]);
+  assert.equal(firestore.get(`${SHOWN}runner-1`)?.source,
+    "host_override_v1");
+  assert.equal(firestore.get(`${SHOWN}runner-2`), undefined);
+});
+
+test("older Host apps still show groups at once", async () => {
+  const {firestore, make, plan} = draftHarness();
+  await make();
+  assert.ok(firestore.get(`${SHOWN}runner-1`));
+  assert.equal(firestore.get(`${DRAFT}runner-1`), undefined);
+  assert.equal(plan()?.liveControlRevision, 5);
+});
+
+test("groups are not published twice, unconfirmed or from an old screen",
+  async () => {
+    const {make, publish} = draftHarness();
+    await assert.rejects(publish(5), (error) => {
+      isHttpsError(error, "failed-precondition", "no draft to show");
+      return true;
+    });
+    await assert.rejects(make(4), (error) => {
+      isHttpsError(error, "aborted", "changed on another device");
+      return true;
+    });
+    await make(5);
+    await assert.rejects(publish(5), (error) => {
+      isHttpsError(error, "aborted", "changed on another device");
+      return true;
+    });
+    await assert.rejects(publish(6, {confirmed: false}), (error) => {
+      isHttpsError(error, "failed-precondition", "confirmation");
+      return true;
+    });
+    await assert.rejects(publish(6, {roundIndex: 1}), (error) => {
+      isHttpsError(error, "invalid-argument", "round 0");
+      return true;
+    });
+    await publish(6);
+    await assert.rejects(publish(7), (error) => {
+      isHttpsError(error, "failed-precondition", "no draft to show");
+      return true;
+    });
+  });
+
+test("groups are left alone when not every saved record can be read",
+  async () => {
+    const {firestore, make} = draftHarness();
+    for (let index = 0; index <= 2000; index++) {
+      firestore.set(`${SHOWN}old-${index}`, {
+        eventId: "event-1", moduleId: "micro_pods", uid: `old-${index}`,
+      });
+    }
+    await assert.rejects(make(), (error) => {
+      isHttpsError(error, "failed-precondition", "too many saved groups");
+      return true;
+    });
+    assert.ok(firestore.get(`${SHOWN}left-early`));
+  });
 
 function callableRequest(uid: string): CallableRequest<unknown> {
   return {

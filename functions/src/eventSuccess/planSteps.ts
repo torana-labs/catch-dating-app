@@ -11,7 +11,8 @@ import {validateSaveEventPlanStepCallableResponse} from
 import {requireAuth} from "../shared/auth";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
-import {nextRevision, requireEventManager} from "./liveControl";
+import {requireEventManager} from "./liveControl";
+import {nextRevision, nonNegativeInteger} from "./liveRevision";
 import {
   liveCommandReceiptRef,
   liveCommandRequestHash,
@@ -192,7 +193,7 @@ export async function saveEventPlanStepHandler(
       throw new HttpsError("failed-precondition",
         "The live event guide is already complete.");
     }
-    const revision = nonNegativeInt(plan.liveControlRevision);
+    const revision = nonNegativeInteger(plan.liveControlRevision);
     if (revision !== payload.expectedLiveControlRevision) {
       throw new HttpsError("aborted",
         "The plan changed on another device. Refresh and retry.",
@@ -210,7 +211,7 @@ export async function saveEventPlanStepHandler(
     };
     if (plan.status === "live" && before.length > 0) {
       update.activeStepIndex = activeStepIndexAfterEdit(before, after,
-        nonNegativeInt(plan.activeStepIndex));
+        nonNegativeInteger(plan.activeStepIndex));
     }
     transaction.update(planRef, update);
     writeLiveCommandReceipt(transaction, receiptRef, {
@@ -249,9 +250,4 @@ function requireUniqueIds(steps: PlanStep[]): void {
     throw new HttpsError("invalid-argument",
       "Every step in the plan needs its own id.");
   }
-}
-
-function nonNegativeInt(value: unknown): number {
-  return Number.isInteger(value) && (value as number) >= 0 ?
-    value as number : 0;
 }

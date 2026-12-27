@@ -1161,6 +1161,7 @@
   "EventJoinRequestDecisionCallablePayload",
   "OverrideEventSuccessRotationsCallablePayload",
   "PrepareEventSuccessRotationDraftCallablePayload",
+  "PrepareEventSuccessGroupsCallablePayload",
   "PublishEventSuccessRotationRoundCallablePayload",
   "EventSuccessLiveActionCallablePayload",
   "SetEventSuccessAccountabilityResolutionCallablePayload",

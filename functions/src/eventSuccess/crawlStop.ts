@@ -12,7 +12,8 @@ import {requireAuth} from "../shared/auth";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {sendEventBroadcastHandler} from "../events/sendEventBroadcast";
-import {nextRevision, requireEventManager} from "./liveControl";
+import {requireEventManager} from "./liveControl";
+import {nextRevision} from "./liveRevision";
 import {
   liveCommandReceiptRef,
   liveCommandRequestHash,

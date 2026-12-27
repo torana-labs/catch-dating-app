@@ -3,8 +3,9 @@ import {onDocumentUpdated} from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
 import {prepareEventSuccessRotationDraft} from
   "./generateEventSuccessRotations";
+import {ROTATIONS_KIND, planUsesModule} from "./groupingInputs";
+import {integerOr, nonNegativeInteger} from "./liveRevision";
 
-const GUIDED_ROTATIONS_MODULE_ID = "guided_rotations";
 const DEFAULT_PREPARATION_ATTEMPTS = 3;
 
 /**
@@ -34,7 +35,7 @@ export const onEventSuccessPlanLiveControlUpdated = onDocumentUpdated(
       if (
         current === undefined ||
         current.status === "complete" ||
-        !moduleSelected(current.selectedModuleIds)
+        !planUsesModule(current.selectedModuleIds, ROTATIONS_KIND.moduleId)
       ) {
         return;
       }
@@ -68,24 +69,12 @@ function shouldPrepareNextRound(
   before: FirebaseFirestore.DocumentData,
   after: FirebaseFirestore.DocumentData
 ): boolean {
-  if (after.status === "complete" || !moduleSelected(after.selectedModuleIds)) {
+  if (after.status === "complete" ||
+      !planUsesModule(after.selectedModuleIds, ROTATIONS_KIND.moduleId)) {
     return false;
   }
   return (
     before.status !== "live" && after.status === "live"
   ) || integerOr(before.publishedRotationRoundIndex, -1) !==
     integerOr(after.publishedRotationRoundIndex, -1);
-}
-
-function moduleSelected(value: unknown): boolean {
-  return Array.isArray(value) && value.includes(GUIDED_ROTATIONS_MODULE_ID);
-}
-
-function nonNegativeInteger(value: unknown): number {
-  return Number.isInteger(value) && (value as number) >= 0 ?
-    value as number : 0;
-}
-
-function integerOr(value: unknown, fallback: number): number {
-  return Number.isInteger(value) ? value as number : fallback;
 }
