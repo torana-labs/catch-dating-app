@@ -2,6 +2,8 @@ import 'package:catch_bookings/domain/host_request.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/parts/host_event_poster.dart';
 import 'package:catch_events/parts/host_event_week_row.dart';
+import 'package:catch_host_app/today/host_today_setup_controller.dart';
+import 'package:catch_host_app/today/host_today_setup_section.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
@@ -11,10 +13,10 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Today in board order: tonight's poster and its actions, Needs you, This
-/// week and Last 30 days in one column; on expanded windows a feed with the
-/// poster, actions and week on the left and Needs you and the stats on the
-/// right.
+/// Today in board order: tonight's poster and its actions, Needs you, what a
+/// new host has left to set up, This week and Last 30 days in one column; on
+/// expanded windows a feed with the poster, actions and week on the left and
+/// Needs you, the setup and the stats on the right.
 ///
 /// Needs you is one list: what the host's own agents ask them to approve, the
 /// attention items, then the coming events
@@ -34,6 +36,9 @@ class HostTodayBody extends StatelessWidget {
     required this.onOpenInsights,
     required this.onRetry,
     this.onAddName,
+    this.setupSteps = const <HostTodaySetupStep>[],
+    this.onSetupStep,
+    this.onHideSetup,
   });
 
   final HostTodayState state;
@@ -58,6 +63,12 @@ class HostTodayBody extends StatelessWidget {
   /// Set while the account has no host profile: Needs you then leads with a
   /// row asking for the name the team sees, which this opens.
   final VoidCallback? onAddName;
+
+  /// What is left to set up. Shown with both callbacks set, and never while
+  /// an event is live.
+  final List<HostTodaySetupStep> setupSteps;
+  final ValueChanged<HostTodaySetupStep>? onSetupStep;
+  final VoidCallback? onHideSetup;
 
   @override
   Widget build(BuildContext context) {
@@ -189,6 +200,12 @@ class HostTodayBody extends StatelessWidget {
           ),
       ],
     );
+    final setupSection = switch ((onSetupStep, onHideSetup)) {
+      (final open?, final hide?)
+          when setupSteps.isNotEmpty && !(tonight?.isLive ?? false) =>
+        HostTodaySetupSection(steps: setupSteps, onOpen: open, onHide: hide),
+      _ => null,
+    };
     final weekSection = CatchSection(
       title: l10n.hostTodayThisWeekTitle,
       action: CatchSectionAction(
@@ -239,7 +256,7 @@ class HostTodayBody extends StatelessWidget {
             ),
             CatchStack(
               gap: CatchStackGap.g28,
-              children: [needsYouSection, statsSection],
+              children: [needsYouSection, ?setupSection, statsSection],
             ),
           ],
         ),
@@ -252,6 +269,7 @@ class HostTodayBody extends StatelessWidget {
           ?poster,
           actions,
           needsYouSection,
+          ?setupSection,
           weekSection,
           statsSection,
         ],

@@ -12,8 +12,10 @@ import 'package:catch_host_app/organizer/settings_screen.dart';
 import 'package:catch_host_app/today/host_today_body.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
 import 'package:catch_host_app/today/host_today_requests_sheet.dart';
+import 'package:catch_host_app/today/host_today_setup_controller.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
+import 'package:catch_insights/domain/host_today_preference.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/agent_connections_repository.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';
@@ -122,6 +124,11 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
       ref,
       mutations: [HostProfileController.saveProfileMutation],
       errorContext: AppErrorContext.profile,
+    );
+    listenToCatchMutationErrors(
+      context,
+      ref,
+      mutations: [HostTodaySetupController.hideMutation],
     );
     final uidValue = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final uid = uidValue.value;
@@ -273,6 +280,11 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
                   .read(hostTodayReadActionsProvider)
                   .retryHostTodayReads(request),
               onAddName: askName ? () => unawaited(_addName()) : null,
+              setupSteps: ref.watch(
+                hostTodaySetupProvider(organizer: organizer, accountId: uid),
+              ),
+              onSetupStep: (step) => _openSetupStep(organizer, step),
+              onHideSetup: () => unawaited(_hideSetup(organizer, uid)),
             );
     }
 
@@ -297,6 +309,45 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         (tx) => tx
             .get(hostProfileControllerProvider.notifier)
             .saveDraft(draft, hasProfile: false),
+      );
+    } on Object {
+      // The mutation listener shows the error.
+    }
+  }
+
+  void _openSetupStep(Organizer organizer, HostTodaySetupStep step) {
+    switch (step) {
+      case HostTodaySetupStep.people:
+        context.pushNamed(
+          Routes.hostAddCustomerScreen.name,
+          queryParameters: {'organizerId': organizer.id},
+        );
+      case HostTodaySetupStep.practice:
+        context.pushNamed(
+          Routes.hostEventRehearsalStartScreen.name,
+          pathParameters: {'organizerId': organizer.id},
+          queryParameters: const {'source': 'custom'},
+        );
+      case HostTodaySetupStep.page:
+        context.goNamed(
+          Routes.hostOrganizerScreen.name,
+          queryParameters: {'organizerId': organizer.id, 'tab': 'page'},
+        );
+    }
+  }
+
+  Future<void> _hideSetup(Organizer organizer, String uid) async {
+    try {
+      await HostTodaySetupController.hideMutation.run(
+        ref,
+        (tx) => tx
+            .get(hostTodaySetupControllerProvider.notifier)
+            .hide(
+              HostTodayPreferenceScope(
+                accountId: uid,
+                organizerId: organizer.id,
+              ),
+            ),
       );
     } on Object {
       // The mutation listener shows the error.

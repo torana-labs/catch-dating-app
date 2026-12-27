@@ -83,10 +83,7 @@ class LocalHostTodayPreferenceRepository
   );
 }
 
-/// The part of Today a host chose to work on first, or that they skipped the
-/// question.
-/// @internal Waiting for the owner: should Today show a new host setup steps
-/// again?
+/// Whether a host wants Today's setup steps, kept on this device.
 @riverpod
 HostTodayPreferenceRepository hostTodayPreferenceRepository(Ref ref) =>
     LocalHostTodayPreferenceRepository();
