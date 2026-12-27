@@ -48,6 +48,23 @@ void main() {
     expect(find.text('Running'), findsNothing);
     expect(find.text('Last bits'), findsOneWidget);
   });
+
+  testWidgets('the preview says which answers form groups, as guests see it', (
+    tester,
+  ) async {
+    await _pump(tester, _definition());
+    expect(find.text('Used to form groups'), findsNothing);
+    expect(find.text('Don’t use my answers to form groups'), findsNothing);
+
+    await _pump(tester, _definition(groups: true));
+    expect(find.text('Used to form groups'), findsOneWidget);
+    expect(find.text('Don’t use my answers to form groups'), findsOneWidget);
+    // The question about the person asks by itself, and starts at no.
+    final own = find.byKey(const ValueKey('host-form-preview-groups-distance'));
+    expect(own, findsOneWidget);
+    expect(find.text('Use this answer to form groups'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 Future<void> _pump(WidgetTester tester, HostFormDefinition definition) async {
@@ -110,72 +127,76 @@ Map<String, Object?> _section(
   'questions': questions,
 };
 
-HostFormDefinition _definition({bool routeToLast = false}) =>
-    HostFormDefinition.fromMap({
-      'schemaVersion': 1,
-      'title': 'Saturday Social application',
-      'description': 'Tell us a little about yourself.',
-      'purpose': 'application',
-      'identityPolicy': 'phoneVerified',
-      'sections': [
-        _section('about', 'About you', [
-          _question('name', 'shortText', 'Full name'),
-          _question(
-            'pace',
-            'singleChoice',
-            'How do you like to move?',
-            options: [
-              {'optionId': 'pace_run', 'value': 'run', 'label': 'Run'},
-              {'optionId': 'pace_walk', 'value': 'walk', 'label': 'Walk'},
-            ],
-          ),
-        ]),
-        _section('running', 'Running', [
-          _question('distance', 'number', 'Usual distance'),
-        ]),
-        _section('last', 'Last bits', [
-          _question('notes', 'longText', 'Anything else?'),
-        ]),
-      ],
-      'logicRules': [
-        if (routeToLast)
+HostFormDefinition _definition({
+  bool routeToLast = false,
+  bool groups = false,
+}) => HostFormDefinition.fromMap({
+  'schemaVersion': 1,
+  'title': 'Saturday Social application',
+  'description': 'Tell us a little about yourself.',
+  'purpose': 'application',
+  'identityPolicy': 'phoneVerified',
+  'sections': [
+    _section('about', 'About you', [
+      _question('name', 'shortText', 'Full name'),
+      _question(
+        'pace',
+        'singleChoice',
+        'How do you like to move?',
+        options: [
+          {'optionId': 'pace_run', 'value': 'run', 'label': 'Run'},
+          {'optionId': 'pace_walk', 'value': 'walk', 'label': 'Walk'},
+        ],
+      )..addAll({if (groups) 'usedForGrouping': true}),
+    ]),
+    _section('running', 'Running', [
+      _question('distance', 'number', 'Usual distance')..addAll({
+        if (groups) ...{'usedForGrouping': true, 'privacyClass': 'sensitive'},
+      }),
+    ]),
+    _section('last', 'Last bits', [
+      _question('notes', 'longText', 'Anything else?'),
+    ]),
+  ],
+  'logicRules': [
+    if (routeToLast)
+      {
+        'ruleId': 'rule_1',
+        'conditionMode': 'all',
+        'conditions': [
           {
-            'ruleId': 'rule_1',
-            'conditionMode': 'all',
-            'conditions': [
-              {
-                'questionId': 'pace',
-                'operator': 'equals',
-                'expectedValues': ['walk'],
-              },
-            ],
-            'action': 'routeToSection',
-            'targetQuestionId': null,
-            'targetSectionId': 'last',
+            'questionId': 'pace',
+            'operator': 'equals',
+            'expectedValues': ['walk'],
           },
-      ],
-      'appearance': const {
-        'preset': 'minimal',
-        'logoAssetId': null,
-        'coverAssetId': null,
-        'activityKind': null,
+        ],
+        'action': 'routeToSection',
+        'targetQuestionId': null,
+        'targetSectionId': 'last',
       },
-      'availability': const {
-        'opensAt': null,
-        'closesAt': null,
-        'responseLimit': null,
-        'closedMessage': null,
-      },
-      'consent': const {
-        'consentCopy': 'I consent.',
-        'consentVersion': 'v1',
-        'retentionCopy': 'Retained for this form purpose.',
-      },
-      'completion': const {
-        'title': 'Thanks',
-        'message': null,
-        'actionKind': 'none',
-        'actionLabel': null,
-        'actionUrl': null,
-      },
-    });
+  ],
+  'appearance': const {
+    'preset': 'minimal',
+    'logoAssetId': null,
+    'coverAssetId': null,
+    'activityKind': null,
+  },
+  'availability': const {
+    'opensAt': null,
+    'closesAt': null,
+    'responseLimit': null,
+    'closedMessage': null,
+  },
+  'consent': const {
+    'consentCopy': 'I consent.',
+    'consentVersion': 'v1',
+    'retentionCopy': 'Retained for this form purpose.',
+  },
+  'completion': const {
+    'title': 'Thanks',
+    'message': null,
+    'actionKind': 'none',
+    'actionLabel': null,
+    'actionUrl': null,
+  },
+});

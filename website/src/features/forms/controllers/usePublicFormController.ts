@@ -28,6 +28,8 @@ import {useGuardedRequest} from "../../../shared/pendingRequest";
 import {usePublicFormPayment} from "./usePublicFormPayment";
 import {readFormStorage, writeFormStorage, removeFormStorage} from "../api/publicFormStorage";
 import {
+  groupingNeedsOwnYes,
+  shapesGroups,
   validatePublicFormAnswers,
   visiblePublicFormSections,
   type PublicFormAnswer,
@@ -64,6 +66,9 @@ function uncheckedMessagingFor(form: PublicOrganizerForm): MessagingChoices {
   return uncheckedMessaging;
 }
 
+type GroupingChoices = NonNullable<PublicOrganizerFormDraft["groupingChoices"]>;
+const untouchedGrouping: GroupingChoices = {optedOut: false, allowedQuestionIds: []};
+
 export interface PublicFormUploadState {
   status: "uploading" | "ready" | "error";
   label: string;
@@ -92,6 +97,7 @@ export function usePublicFormController(publicFormId: string) {
   const [reuseSelectedIds, setReuseSelectedIds] = useState<string[]>([]);
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [messagingChoices, setMessagingChoices] = useState<MessagingChoices>(uncheckedMessaging);
+  const [groupingChoices, setGroupingChoices] = useState<GroupingChoices>(untouchedGrouping);
   const [sectionIndex, setSectionIndex] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<FormStatus>({message: "", tone: ""});
@@ -115,6 +121,7 @@ export function usePublicFormController(publicFormId: string) {
   const answersRef = useRef<PublicFormAnswers>({});
   const consentRef = useRef(false);
   const messagingRef = useRef<MessagingChoices>(uncheckedMessaging);
+  const groupingRef = useRef<GroupingChoices>(untouchedGrouping);
   const authGenerationRef = useRef(0);
   const draftStartRequestIdRef = useRef<string | null>(null);
   const reuseOperationRef = useRef(0);
@@ -347,6 +354,8 @@ export function usePublicFormController(publicFormId: string) {
         messagingRef.current = started.messagingChoices ??
           uncheckedMessagingFor(nextForm);
         setMessagingChoices(messagingRef.current);
+        groupingRef.current = started.groupingChoices ?? groupingRef.current;
+        setGroupingChoices(groupingRef.current);
         if (Object.keys(localAnswers).length > 0 ||
             mergedConsent !== started.consentAccepted) {
           setDirtyRevision((value) => value + 1);
@@ -390,6 +399,7 @@ export function usePublicFormController(publicFormId: string) {
     answersRef.current = {};
     consentRef.current = false;
     messagingRef.current = uncheckedMessaging;
+    groupingRef.current = untouchedGrouping;
     recoveringPaymentRef.current = false;
     setRecoveringPayment(false);
     setForm(null);
@@ -397,6 +407,7 @@ export function usePublicFormController(publicFormId: string) {
     setAnswers({});
     setConsentAccepted(false);
     setMessagingChoices(uncheckedMessaging);
+    setGroupingChoices(untouchedGrouping);
     setErrors({});
     setSectionIndex(0);
     setUploads({});
@@ -431,6 +442,8 @@ export function usePublicFormController(publicFormId: string) {
             setConsentAccepted(false);
             messagingRef.current = uncheckedMessaging;
             setMessagingChoices(uncheckedMessaging);
+            groupingRef.current = untouchedGrouping;
+            setGroupingChoices(untouchedGrouping);
           }
           resetPaymentSession();
           draftRef.current = null;
@@ -510,6 +523,11 @@ export function usePublicFormController(publicFormId: string) {
       const savedAnswers = {...answersRef.current};
       const savedConsent = consentRef.current;
       const savedMessaging = {...messagingRef.current};
+      const savedGrouping = groupingRef.current;
+      // Sent only by a form that shows the line, so its absence means the
+      // guest was never told.
+      const tellsGrouping = current.form.definition.sections.some((section) =>
+        section.questions.some(shapesGroups));
       try {
         const saved = await saveOrganizerFormResponseDraft({
           draftId: current.draftId,
@@ -518,6 +536,7 @@ export function usePublicFormController(publicFormId: string) {
           answers: savedAnswers,
           consentAccepted: savedConsent,
           ...(current.form.messagingOffer ? {messagingChoices: savedMessaging} : {}),
+          ...(tellsGrouping ? {groupingChoices: savedGrouping} : {}),
         });
         if (generation !== authGenerationRef.current ||
             draftRef.current?.draftId !== current.draftId) return;
@@ -525,7 +544,8 @@ export function usePublicFormController(publicFormId: string) {
           expiresAtMillis: saved.expiresAtMillis,
           answers: savedAnswers,
           consentAccepted: savedConsent,
-          messagingChoices: savedMessaging};
+          messagingChoices: savedMessaging,
+          ...(tellsGrouping ? {groupingChoices: savedGrouping} : {})};
         draftRef.current = updated;
         setDraft(updated);
         setSaveState("saved");
@@ -593,6 +613,23 @@ export function usePublicFormController(publicFormId: string) {
     messagingRef.current = choices;
     setMessagingChoices(choices);
     setDirtyRevision((current) => current + 1);
+  }
+
+  function saveGrouping(choices: GroupingChoices) {
+    groupingRef.current = choices;
+    setGroupingChoices(choices);
+    setDirtyRevision((current) => current + 1);
+  }
+
+  function updateGroupingOptOut(optedOut: boolean) {
+    saveGrouping({...groupingRef.current, optedOut});
+  }
+
+  function updateGroupingAllowed(question: PublicFormQuestion, allowed: boolean) {
+    if (!shapesGroups(question) || !groupingNeedsOwnYes(question)) return;
+    const others = groupingRef.current.allowedQuestionIds.filter((id) => id !== question.questionId);
+    saveGrouping({...groupingRef.current,
+      allowedQuestionIds: allowed ? [...others, question.questionId] : others});
   }
 
   async function sendPhoneCode() {
@@ -982,6 +1019,9 @@ export function usePublicFormController(publicFormId: string) {
     code,
     consentAccepted,
     messagingChoices,
+    groupingChoices,
+    updateGroupingOptOut,
+    updateGroupingAllowed,
     messagingEndpointAvailable: form !== null &&
       hasMessagingEndpoint(form, answers, userRef.current?.phoneNumber ?? null),
     embed,

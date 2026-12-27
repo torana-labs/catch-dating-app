@@ -56,6 +56,11 @@ export function buildEventSuccessSequenceSchedule<
   concurrentUnits: number;
   blockedPairKeys?: Set<string>;
   priorityPairKeys?: Set<string>;
+  /**
+   * How well two people fit the organizer's rules; higher meets sooner. It
+   * decides between pairs who have waited equally, never who sits out.
+   */
+  pairScore?: (a: T, b: T) => number;
   exclusionMinutesByUid?: ReadonlyMap<string, number>;
   exclusionIntervalMinutes: number;
   resourceUnitIds?: string[];
@@ -87,6 +92,8 @@ export function buildEventSuccessSequenceSchedule<
     blockedPairKeys,
     maxPairMeetings
   );
+  const scoreByPairKey = new Map(params.pairScore === undefined ? [] :
+    remaining.map(({key, a, b}) => [key, params.pairScore!(a, b)]));
   const exclusionMinutesByUid = new Map(
     participants.map((participant) => [
       participant.uid,
@@ -124,6 +131,7 @@ export function buildEventSuccessSequenceSchedule<
           assignedRoundCountByUid,
           degrees,
           priorityPairKeys,
+          scoreByPairKey,
         })
       )[0];
       selected.push(next);
@@ -262,6 +270,7 @@ function comparePairTickets<T extends SequenceParticipant>(params: {
   assignedRoundCountByUid: ReadonlyMap<string, number>;
   degrees: ReadonlyMap<string, number>;
   priorityPairKeys: ReadonlySet<string>;
+  scoreByPairKey: ReadonlyMap<string, number>;
 }): number {
   const aMaximumExclusion = pairMaximum(
     params.a,
@@ -294,6 +303,8 @@ function comparePairTickets<T extends SequenceParticipant>(params: {
     aAssignedLoad - bAssignedLoad ||
     Number(params.priorityPairKeys.has(params.b.key)) -
       Number(params.priorityPairKeys.has(params.a.key)) ||
+    (params.scoreByPairKey.get(params.b.key) ?? 0) -
+      (params.scoreByPairKey.get(params.a.key) ?? 0) ||
     aDegreeLoad - bDegreeLoad ||
     params.a.meetingIndex - params.b.meetingIndex ||
     params.a.ticketKey.localeCompare(params.b.ticketKey);
