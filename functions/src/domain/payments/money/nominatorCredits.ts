@@ -20,6 +20,7 @@ import {validateAdminManageNominatorCreditsCallableResponse} from
 import {validateNominatorCreditDocument} from
   "../../../platform/generated/validators/nominatorCreditDocument";
 import {
+  billOwnTotalMinor,
   billPaidBeforeGst,
   monthsBetween,
   type MoneySettings,
@@ -110,11 +111,16 @@ export async function prepareNominatorCredit(db: Db, tx: Tx,
         .doc(bill.organizerId)),
     ]);
   if (existing.exists) return () => null;
-  const months = [bill.month, ...paidBills.docs.map((doc) =>
-    String(doc.data().month))].sort();
+  // The first month is the first Catch earned something: a bill of message
+  // charges alone does not start the clock.
+  const months = [bill, ...paidBills.docs.map((doc) =>
+    doc.data() as OrganizerBillDocument)]
+    .filter((paid) => paid.messages ? billOwnTotalMinor(paid) > 0 : true)
+    .map((paid) => paid.month).sort();
   const credit = creditForPaidBill({bill,
     facts: facts.data() as OrganizerGrowthFactsDocument | undefined,
-    firstPaidMonth: months[0], rule: settings.nominatorCredit, nowMillis,
+    firstPaidMonth: months[0] ?? bill.month,
+    rule: settings.nominatorCredit, nowMillis,
     hostReferrerUid: referral.exists ?
       String(referral.data()?.referrerUid ?? "") || null : null});
   return () => {

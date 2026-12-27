@@ -313,6 +313,14 @@ async function main() {
       "event_success_playbook_shapes.g.dart",
     renderDartEventSuccessPlaybookShapes(eventSuccessPlaybookShapeCatalog)
   );
+  const whatsappMessageRateCatalog = readContractJson(
+    "catalogs/whatsapp_message_rates.json"
+  );
+  assertWhatsappMessageRateCatalog(whatsappMessageRateCatalog);
+  addTextOutput(
+    "functions/src/platform/generated/whatsappMessageRates.ts",
+    renderTsWhatsappMessageRates(whatsappMessageRateCatalog)
+  );
   const profilePhotoPolicy = readContractJson(
     "catalogs/profile_photo_policy.json"
   );
@@ -1786,6 +1794,73 @@ function assertEventSuccessPlaybookShapeCatalog(catalog) {
         "playbook's run of show.");
     }
   }
+}
+
+const WHATSAPP_CHARGE_CATEGORIES = ["marketing", "utility", "service"];
+
+/**
+ * A price list that could charge a wrong or missing amount never builds:
+ * versions are dated, newest first and never share a date, and every market
+ * has a whole price in millionths of a rupee for every category.
+ */
+export function assertWhatsappMessageRateCatalog(catalog) {
+  const fail = (message) => {
+    throw new Error(`whatsapp_message_rates.json: ${message}`);
+  };
+  if (catalog?.schemaVersion !== 1 ||
+      catalog?.kind !== "whatsappMessageRates" ||
+      catalog?.currency !== "INR" || !Array.isArray(catalog.versions) ||
+      catalog.versions.length === 0) {
+    fail("invalid catalog identity.");
+  }
+  const day = /^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/u;
+  let newer = null;
+  for (const version of catalog.versions) {
+    if (!day.test(version.effectiveFrom ?? "") ||
+        !day.test(version.readOn ?? "") ||
+        version.version !== version.effectiveFrom) {
+      fail(`${version.version} needs its effectiveFrom date as its name and ` +
+        "the date it was read.");
+    }
+    if (newer !== null && version.effectiveFrom >= newer) {
+      fail("versions must be newest first, one for each date.");
+    }
+    newer = version.effectiveFrom;
+    const markets = Object.entries(version.markets ?? {});
+    if (!version.markets?.IN) fail(`${version.version} has no price for IN.`);
+    for (const [market, rates] of markets) {
+      if (!/^[A-Z]{2,5}$/u.test(market) ||
+          Object.keys(rates).sort().join() !==
+            [...WHATSAPP_CHARGE_CATEGORIES].sort().join() ||
+          Object.values(rates).some((rate) =>
+            !Number.isSafeInteger(rate) || rate <= 0)) {
+        fail(`${version.version} ${market} needs a price for each of ` +
+          `${WHATSAPP_CHARGE_CATEGORIES.join(", ")}.`);
+      }
+    }
+  }
+}
+
+function renderTsWhatsappMessageRates(catalog) {
+  const versions = catalog.versions.map(({version, effectiveFrom, markets}) =>
+    ({version, effectiveFrom, markets}));
+  return `${tsGeneratedHeader()}// Source: contracts/catalogs/whatsapp_message_rates.json.
+
+export type WhatsappChargeCategory = ${WHATSAPP_CHARGE_CATEGORIES
+    .map((value) => JSON.stringify(value)).join(" | ")};
+
+/** Prices from one date, India time, in millionths of a rupee a message. */
+export interface WhatsappMessageRateVersion {
+  readonly version: string;
+  readonly effectiveFrom: string;
+  readonly markets: Readonly<Record<string,
+    Readonly<Record<WhatsappChargeCategory, number>>>>;
+}
+
+/** Every price list WhatsApp has announced, newest first. */
+export const whatsappMessageRateVersions:
+  readonly WhatsappMessageRateVersion[] = ${JSON.stringify(versions, null, 2)};
+`;
 }
 
 function renderTsEventSuccessPlaybookShapes(catalog) {

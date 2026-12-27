@@ -38,6 +38,20 @@ describe("Finance", () => {
     expect(screen.getByText("₹60,800 of it ads")).toBeTruthy();
   });
 
+  it("uses recorded message charges as the WhatsApp cost, and shows what bills passed on apart", () => {
+    const month = sampleFinanceMonth({month: "2026-10"});
+    const recorded = {...month, messages: {billedMinor: 41_300}, costs: {...month.costs, whatsappIsEstimate: false,
+      whatsappMessages: 3_600, lines: [{category: "whatsapp" as const, amountMinor: 41_400,
+        source: "recorded" as const, note: "3600 messages"}]}};
+    render(<FinanceScreen controller={controller({data: recorded})} latestMonth="2026-10" onExport={vi.fn()} onOpenBills={vi.fn()} />);
+    expect(screen.getByText("3,600 messages · recorded message by message until the invoice is entered")).toBeTruthy();
+    expect(screen.getByText("Message charges passed on")).toBeTruthy();
+    expect(screen.getByText("₹413")).toBeTruthy();
+    // The invoice total starts empty: a recorded sum is not an entry to correct.
+    fireEvent.click(screen.getByRole("button", {name: "Change"}));
+    expect((within(screen.getByRole("dialog")).getByRole("textbox", {name: /Amount/u}) as HTMLInputElement).value).toBe("");
+  });
+
   it("enters a cost by hand in rupees", () => {
     const value = controller();
     render(<FinanceScreen controller={value} latestMonth="2026-10" onExport={vi.fn()} onOpenBills={vi.fn()} />);

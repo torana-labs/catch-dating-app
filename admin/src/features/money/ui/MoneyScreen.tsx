@@ -541,6 +541,14 @@ function MoneyBillInspector({
               trailing={<Amount empty={!bill.refundCredit?.appliedMinor} minor={-(bill.refundCredit?.appliedMinor ?? 0)} />}
             />
           ) : null}
+          {bill.messages ? (
+            <CatchIndexRow
+              titleVariant="label-action"
+              subtitle={`${bill.messages.count.toLocaleString("en-IN")} delivered from ${brand.name}'s number, at what WhatsApp charged. Outside the cap and the free month`}
+              title="WhatsApp messages"
+              trailing={<Amount minor={bill.messages.amountMinor} />}
+            />
+          ) : null}
           <CatchIndexRow
             titleVariant="label-action"
             subtitle={gst.registered ? `GST at ${percent(gst.rateBasisPoints)}` :

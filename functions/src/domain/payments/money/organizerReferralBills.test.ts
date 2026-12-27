@@ -151,6 +151,40 @@ test("the referrer's next cycle bill is free, and the one after is billed",
       stored.reward.appliedAtMillis], ["applied", free.billId, at]);
   });
 
+function messageCharges(atMillis: number, amountMicros: number):
+  Record<string, FakeData> {
+  return {[`organizerMessageCharges/m${++paymentCount}`]: {
+    organizerId: "referrer-org", eventId: null, outcome: "priced",
+    category: "utility", amountMicros, chargedAtMillis: atMillis}};
+}
+
+test("a free month does not cover message charges", async () => {
+  const db = seed({
+    "organizerReferrals/referred": referralDoc("earned") as unknown as FakeData,
+    ...payment("referrer-org", referrerTrialEnd + dayMillis, 1_000_000),
+    ...messageCharges(referrerTrialEnd + dayMillis, 150_000_000),
+  });
+  await generateCycleBills(deps(db, referrerTrialEnd + cycle + dayMillis),
+    null);
+  const [bill] = bills(db, "referrer-org");
+  assert.equal(validateOrganizerBillDocument(bill), true);
+  assert.deepEqual([bill.referralReward?.waivedMinor, bill.totalMinor,
+    bill.status], [50_000, 15_000, "toSend"]);
+});
+
+test("a reward is kept when message charges are all that is billed",
+  async () => {
+    const db = seed({
+      "organizerReferrals/referred": referralDoc("earned") as
+        unknown as FakeData,
+      ...messageCharges(referrerTrialEnd + dayMillis, 150_000_000),
+    });
+    await generateCycleBills(deps(db, referrerTrialEnd + cycle + dayMillis),
+      null);
+    assert.equal(bills(db, "referrer-org")[0].totalMinor, 15_000);
+    assert.equal(referral(db).reward.status, "earned");
+  });
+
 test("a cycle with nothing to bill leaves the reward for a later cycle",
   async () => {
     const db = seed({

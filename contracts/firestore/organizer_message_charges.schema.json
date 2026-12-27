@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/organizer_message_charges.schema.json",
+  "title": "OrganizerMessageChargeDocument",
+  "description": "What one WhatsApp message sent from Catch's own number for an organizer cost. Made when the message bridge's send is accepted, and settled once from WhatsApp's own delivery reports, whichever arrives first: WhatsApp says whether it charged and in which category, and the price is contracts/catalogs/whatsapp_message_rates.json for the recipient's country on the day it was delivered. A settled charge never changes. Messages from an organizer's own WhatsApp number are not here: Meta bills the organizer for those. Holds no phone number, name or provider message id. Server-only; the organizer's owner reads totals through getOrganizerMessageCharges.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-firestore-collection": "organizerMessageCharges",
+  "x-firestore-path": "organizerMessageCharges/{chargeId}",
+  "x-document-id-field": "chargeId",
+  "x-owner": "Functions message charges (message bridge send, WhatsApp status receipts, daily billing run)",
+  "required": [
+    "schemaVersion",
+    "chargeId",
+    "organizerId",
+    "eventId",
+    "messageType",
+    "deliveryMessageId",
+    "acceptedAtMillis",
+    "country",
+    "pricing",
+    "deliveredAtMillis",
+    "outcome",
+    "unpricedReason",
+    "category",
+    "amountMicros",
+    "rateVersion",
+    "chargedAtMillis",
+    "updatedAtMillis"
+  ],
+  "definitions": {
+    "millis": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "nullableMillis": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "micros": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "Millionths of a rupee: one message in India costs a fraction of a paisa more than a whole number."
+    },
+    "category": {
+      "description": "WhatsApp's category for the message. marketing: invitations. utility: updates about something the guest did. service: replies to a guest. other: a category Catch has no price for.",
+      "enum": [
+        "marketing",
+        "utility",
+        "service",
+        "other"
+      ]
+    }
+  },
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "chargeId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "A hash of the sender and WhatsApp's id for the message, which is not kept because it encodes the recipient's number."
+    },
+    "organizerId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "eventId": {
+      "anyOf": [
+        {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The event the message was about; null for one about none, such as a membership renewal."
+    },
+    "messageType": {
+      "type": "string",
+      "pattern": "^[a-z][A-Za-z0-9]{0,79}$"
+    },
+    "deliveryMessageId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The deliveryMessages record of the send, which a repair reads the delivery reports through."
+    },
+    "acceptedAtMillis": {
+      "$ref": "#/definitions/millis"
+    },
+    "country": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z]{2}$",
+      "description": "The recipient's country, from the number in the delivery report; null until one arrives."
+    },
+    "pricing": {
+      "anyOf": [
+        {
+          "$ref": "catch_whatsapp_webhook_events.schema.json#/properties/pricing"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "deliveredAtMillis": {
+      "$ref": "#/definitions/nullableMillis"
+    },
+    "outcome": {
+      "description": "waiting: not delivered, or WhatsApp has not said what it charged. priced: charged. free: WhatsApp did not charge. unpriced: WhatsApp charged and Catch has no price for it, so the organizer is not charged.",
+      "enum": [
+        "waiting",
+        "priced",
+        "free",
+        "unpriced"
+      ]
+    },
+    "unpricedReason": {
+      "enum": [
+        "category",
+        "market",
+        "date",
+        null
+      ]
+    },
+    "category": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/category"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "amountMicros": {
+      "$ref": "#/definitions/micros"
+    },
+    "rateVersion": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "chargedAtMillis": {
+      "$ref": "#/definitions/nullableMillis",
+      "description": "When Catch settled it, on Catch's clock: what bills and date ranges go by. Null while waiting."
+    },
+    "updatedAtMillis": {
+      "$ref": "#/definitions/millis"
+    }
+  }
+}

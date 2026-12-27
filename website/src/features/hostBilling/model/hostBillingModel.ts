@@ -46,6 +46,8 @@ export interface Bill {
   refundCreditMinor?: RawRefundCredit["appliedMinor"];
   /** Refund credit left over, carried to the next bill. */
   refundCreditCarriedMinor?: RawRefundCredit["carriedForwardMinor"];
+  /** WhatsApp message charges in the total, before GST. */
+  messagesMinor?: NonNullable<RawBill["messages"]>["amountMinor"];
   invoiceNumber: RawBill["invoiceNumber"];
   dueAtMillis: RawBill["dueAtMillis"];
   /** Only for an unpaid bill, and only an https URL. */
@@ -132,6 +134,7 @@ export function parseBills(value: unknown): Bill[] {
       gstMinor: minor(record<RawBill["gst"]>(raw.gst)?.amountMinor), totalMinor: minor(raw.totalMinor),
       refundCreditMinor: minor(record<RawRefundCredit>(raw.refundCredit)?.appliedMinor),
       refundCreditCarriedMinor: minor(record<RawRefundCredit>(raw.refundCredit)?.carriedForwardMinor),
+      messagesMinor: minor(record<NonNullable<RawBill["messages"]>>(raw.messages)?.amountMinor),
       invoiceNumber: typeof raw.invoiceNumber === "string" ? raw.invoiceNumber : null,
       dueAtMillis: millis(raw.dueAtMillis), paymentUrl: status === "sent" ? httpsUrl(raw.paymentUrl) : null,
       paidAtMillis: millis(raw.paidAtMillis)}];
