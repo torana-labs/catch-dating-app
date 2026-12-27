@@ -171,10 +171,14 @@ export function personalLinkId(purpose: LinkPurpose, messageKey: string):
   return sha256("personal-link", purpose, messageKey);
 }
 
+/** The address a token has, whether or not its link was issued yet. */
+export function linkUrl(token: string): string {
+  return `${BRAND.web.origin}${LINK_PATH_PREFIX}${token}`;
+}
+
 function siteLink(linkId: string, token: string,
   expiresAt: string | null): SiteLink {
-  return {linkId, url: `${BRAND.web.origin}${LINK_PATH_PREFIX}${token}`,
-    expiresAt} as SiteLink;
+  return {linkId, url: linkUrl(token), expiresAt} as SiteLink;
 }
 
 /** The longest text a link adds, for senders with a length limit. */
@@ -294,6 +298,12 @@ export async function issuedLink(db: FirebaseFirestore.Firestore,
     StoredLink | undefined;
   return link ? siteLink(linkId, link.token,
     link.audience === "anonymous" ? null : link.expiresAt) : null;
+}
+
+/** Deletes a link whose message never went out, so its token can be reused. */
+export function withdrawUnsentLink(tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore, linkId: string): void {
+  tx.delete(db.collection(LINKS).doc(linkId));
 }
 
 /**

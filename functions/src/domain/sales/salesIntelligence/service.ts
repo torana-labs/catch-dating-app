@@ -5,7 +5,7 @@ import {foundingPlacesOpen} from "../foundingOffer";
 import {TRACKED_LINKS_ENABLED, draftTrackedLink, issueOutreachLink, linkMatches,
   messageForReceipt, messageFromReceipt, outreachLinkNotice,
   trackedOutreachMessage} from "../outreachLinks";
-import {readLinkOpens} from "../../../platform/links/siteLinks";
+import {linkMessageKey, personalLinkId, readLinkOpens, withdrawUnsentLink} from "../../../platform/links/siteLinks";
 import {salesError} from "../errors";
 import {outreachWording, outreachWordingHash, sameHandle} from
   "../outreachApprovals";
@@ -32,6 +32,11 @@ export interface IntelligenceDeps {
   authorize: (principal: SalesPrincipal, owner: boolean) => Promise<void>;
   /** Overrides TRACKED_LINKS_ENABLED; tests only. */
   trackedLinks?: boolean;
+  /**
+   * The token of the link the Owner already read with these words, or null
+   * when they read them without one. Left out, a new draft gets its own link.
+   */
+  readLinkToken?: string | null;
 }
 export const POLICY_REF = "salesIntelligencePolicies/current";
 const MAX_EVIDENCE = 50;
@@ -1019,15 +1024,38 @@ export async function recordOperationsDraft(deps: IntelligenceDeps,
       }
       return persistOperationsDraft(tx, deps.db, principal.uid, now,
         sourceRequest, frozenBundle, frozenSourceHash, draft, undefined,
-        deps.trackedLinks ?? TRACKED_LINKS_ENABLED);
+        deps.readLinkToken === null ? false :
+          deps.trackedLinks ?? TRACKED_LINKS_ENABLED,
+        deps.readLinkToken ?? undefined);
     });
+}
+
+/**
+ * An approval that stopped halfway, repeated after the host changed, makes a
+ * second draft of the same message. The link the Owner read moves to it, but
+ * never away from a draft that was approved. Returns the link to withdraw once
+ * the transaction's reads are done.
+ */
+async function earlierReadLink(tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore, token: string, draftId: string):
+  Promise<string | null> {
+  const earlier = await linkMessageKey(db, token, ["salesOutreach"]);
+  if (!earlier || earlier === draftId) return null;
+  const draft = (await tx.get(
+    db.collection("salesOutreachDrafts").doc(earlier))).data();
+  if (draft?.status === "approved") {
+    throw salesError("failed-precondition", "already_queued",
+      "This message was already approved and is ready to send.",
+      "Check it under Sales, then Messages, before sending another.");
+  }
+  return personalLinkId("salesOutreach", earlier);
 }
 
 async function persistOperationsDraft(tx: FirebaseFirestore.Transaction,
   db: FirebaseFirestore.Firestore, actorUid: string, now: string,
   sourceRequest: DraftRequest, frozenBundle: Record<string, unknown>,
   frozenSourceHash: string, draft: RenderedDraft, participantScope?: PartnerDraftScope,
-  trackedLinks = false) {
+  trackedLinks = false, readLinkToken?: string) {
   const ref = db.collection("salesOutreachDrafts").doc(draft.draftId);
   const prior = await tx.get(ref);
   if (prior.exists) {
@@ -1038,10 +1066,14 @@ async function persistOperationsDraft(tx: FirebaseFirestore.Transaction,
   // Partner drafts keep their own copy flow and get no tracked link yet.
   const linkNotice = trackedLinks && !participantScope ?
     outreachLinkNotice(draft.text) : null;
+  const earlierLink = readLinkToken && trackedLinks ?
+    await earlierReadLink(tx, db, readLinkToken, draft.draftId) : null;
   const trackedLink = trackedLinks && !participantScope && !linkNotice ?
     await issueOutreachLink(tx, db, {
       draftId: draft.draftId, organizerId: sourceRequest.organizerId,
-      channel: sourceRequest.channel}, now) : null;
+      channel: sourceRequest.channel}, now,
+    readLinkToken ? () => readLinkToken : undefined) : null;
+  if (earlierLink) withdrawUnsentLink(tx, db, earlierLink);
   const stored = {schemaVersion: 1, classification: "sales_private",
     draftId: draft.draftId, organizerId: sourceRequest.organizerId,
     contactId: sourceRequest.contactId,
