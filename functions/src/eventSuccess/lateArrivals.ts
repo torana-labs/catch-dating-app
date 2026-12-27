@@ -18,6 +18,10 @@ import {
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {loadEventSuccessRosterParticipant} from "./eventSuccessRoster";
+import {ROTATIONS_KIND} from "./groupingInputs";
+import {groupingRecords} from "./groupingWrites";
+import {integerOr, nextRevision, nonNegativeInteger,
+  staleLiveGuideError} from "./liveRevision";
 import {
   deriveEventSuccessPresenceState,
   eventSuccessPresencePolicy,
@@ -318,9 +322,8 @@ export async function resolveEventSuccessLateArrivalHandler(
     );
   }
   const planRef = db.collection("eventSuccessPlans").doc(payload.eventId);
-  const draftQuery = db.collection("eventSuccessAssignmentDrafts")
-    .where("eventId", "==", payload.eventId)
-    .limit(200);
+  const draftQuery = groupingRecords(db, "eventSuccessAssignmentDrafts",
+    payload.eventId, ROTATIONS_KIND).limit(200);
   const presenceQuery = db.collection("eventSuccessPresence")
     .where("eventId", "==", payload.eventId)
     .limit(200);
@@ -377,10 +380,7 @@ export async function resolveEventSuccessLateArrivalHandler(
     }
     const currentRevision = nonNegativeInteger(plan.liveControlRevision);
     if (currentRevision !== payload.expectedRevision) {
-      throw new HttpsError(
-        "aborted",
-        "The live event guide changed on another device. Refresh and retry."
-      );
+      throw staleLiveGuideError();
     }
     const assignmentDraftRevision = nonNegativeInteger(
       plan.assignmentDraftRevision
@@ -785,16 +785,6 @@ function positiveIntegerOrNull(value: unknown): number | null {
     value as number : null;
 }
 
-function nextRevision(current: number): number {
-  if (current >= 2147483647) {
-    throw new HttpsError(
-      "resource-exhausted",
-      "The live-control revision limit has been reached."
-    );
-  }
-  return current + 1;
-}
-
 function timestampMillis(value: unknown): number | null {
   if (
     value !== null &&
@@ -837,13 +827,4 @@ function isString(value: unknown): value is string {
 function recordValue(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === "object" && !Array.isArray(value) ?
     value as Record<string, unknown> : null;
-}
-
-function nonNegativeInteger(value: unknown): number {
-  return Number.isInteger(value) && (value as number) >= 0 ?
-    value as number : 0;
-}
-
-function integerOr(value: unknown, fallback: number): number {
-  return Number.isInteger(value) ? value as number : fallback;
 }

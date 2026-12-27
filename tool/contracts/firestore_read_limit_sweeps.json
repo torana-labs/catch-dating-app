@@ -156,12 +156,6 @@
       "reason": "A block list must be complete, or a blocked pair could meet; reads the blocks of the users involved."
     },
     {
-      "path": "functions/src/eventSuccess/generateEventSuccessPods.ts",
-      "function": "writeAssignments",
-      "collection": "eventSuccessAssignments",
-      "reason": "Event Success reads every eventSuccessAssignments row of one event (or module), bounded by its capacity; the computation needs the whole set."
-    },
-    {
       "path": "functions/src/eventSuccess/generateEventSuccessRotations.ts",
       "function": "fetchCompatibilityAnswerIdsByUid",
       "collection": "eventSuccessCompatibilityResponses",
@@ -190,12 +184,6 @@
       "function": "loadModuleAssignments",
       "collection": "eventSuccessAssignments",
       "reason": "Event Success reads every eventSuccessAssignments row of one event (or module), bounded by its capacity; the computation needs the whole set."
-    },
-    {
-      "path": "functions/src/eventSuccess/liveControl.ts",
-      "function": "publishEventSuccessRotationRoundHandler",
-      "collection": "eventSuccessAssignmentDrafts",
-      "reason": "Event Success reads every eventSuccessAssignmentDrafts row of one event (or module), bounded by its capacity; the computation needs the whole set."
     },
     {
       "path": "functions/src/eventSuccess/organizerMeetingHistory.ts",

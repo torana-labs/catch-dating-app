@@ -36,6 +36,8 @@ export interface GroupingKind {
   optOutField: "microPodsOptedOut" | "guidedRotationsOptedOut";
   /** Whether a checked-in guest who seems to have left is skipped. */
   skipsDeparted: boolean;
+  /** Whether guests see one round at a time, or the whole plan together. */
+  shownByRound: boolean;
 }
 
 export const GROUPS_KIND: GroupingKind = {
@@ -44,6 +46,7 @@ export const GROUPS_KIND: GroupingKind = {
   notManagerMessage: "Only an organizer manager can manage event groups.",
   optOutField: "microPodsOptedOut",
   skipsDeparted: false,
+  shownByRound: false,
 };
 
 export const ROTATIONS_KIND: GroupingKind = {
@@ -52,6 +55,7 @@ export const ROTATIONS_KIND: GroupingKind = {
   notManagerMessage: "Only an organizer manager can manage event rotations.",
   optOutField: "guidedRotationsOptedOut",
   skipsDeparted: true,
+  shownByRound: true,
 };
 
 /** The plan fields every grouping reads before it starts. */

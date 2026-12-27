@@ -143,6 +143,15 @@ test("late insertion patches only an unpublished draft", async () => {
     publishedRoundIndex: 0,
     peerUids: ["published-peer"],
   };
+  const tableDraft = {
+    eventId: "event-1",
+    organizerId: "club-1",
+    moduleId: "micro_pods",
+    uid: "guest-1",
+    roundIndex: 1,
+    baseAssignmentRevision: 4,
+    assignment: {uid: "guest-1", moduleId: "micro_pods", peerUids: []},
+  };
   for (const [path, data] of Object.entries({
     "events/event-1": {
       organizerId: "club-1",
@@ -170,6 +179,7 @@ test("late insertion patches only an unpublished draft", async () => {
     },
     "eventSuccessAssignments/event-1_guided_rotations_guest-1":
       publishedAssignment,
+    "eventSuccessAssignmentDrafts/event-1_micro_pods_guest-1": tableDraft,
     "eventSuccessAssignmentDrafts/event-1_guided_rotations_guest-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -230,6 +240,13 @@ test("late insertion patches only an unpublished draft", async () => {
     "eventSuccessAssignmentDrafts/event-1_guided_rotations_late-1"
   )?.assignmentFeatureGuard, {revision: 1, configHash: "hash-1",
     snapshots: []});
+  assert.deepEqual(
+    firestore.docs.get(
+      "eventSuccessAssignmentDrafts/event-1_micro_pods_guest-1"
+    ),
+    tableDraft,
+    "a table draft is not a pair a latecomer can join"
+  );
   assert.equal(
     firestore.docs.get("eventSuccessLateArrivals/event-1_late-1")?.status,
     "insertedIntoOpenPair"
