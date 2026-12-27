@@ -399,7 +399,8 @@ class ProgramSetupRepository {
 
   /// Changes the details of [guest] that differ from it, and no others: an
   /// answer already given stays, and an emptied phone, email or household is
-  /// cleared.
+  /// cleared. It names no revision, because every answer moves the guest's
+  /// on, and one given meanwhile must not refuse a new phone number.
   Future<ProgramMutationResult> updateGuest({
     required String programId,
     required ProgramGuestRow guest,
@@ -413,8 +414,7 @@ class ProgramSetupRepository {
     payload: {
       'programId': programId,
       'guestId': guest.guestId,
-      'expectedRevision': guest.revision,
-      'displayName': displayName,
+      if (displayName != guest.displayName) 'displayName': displayName,
       if (phoneE164 != guest.phoneE164) 'phoneE164': phoneE164,
       if (email != guest.email) 'email': email,
       if (householdId != guest.householdId) 'householdId': householdId,

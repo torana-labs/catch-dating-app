@@ -78,8 +78,8 @@ List<HostProgramAnswer> hostProgramAnswers(
     ),
 ];
 
-/// Opens [guest]'s details and saves what changed with `upsertProgramGuest`,
-/// fenced by the guest's revision. The server also updates the household
+/// Opens [guest]'s details and saves only what changed with
+/// `upsertProgramGuest`, so an answer given meanwhile stays. The server also updates the household
 /// they are the contact of, so its link never goes to an old number.
 Future<void> editHostProgramGuest(
   BuildContext context, {

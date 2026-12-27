@@ -137,6 +137,9 @@ export async function upsertProgramGuestHandler(
     if (existing && existing.organizerId !== access.program.organizerId) {
       throw new HttpsError("aborted", "Guest ownership changed.");
     }
+    if (!existing && data.displayName === undefined) {
+      throw new HttpsError("invalid-argument", "A new guest needs a name.");
+    }
     const now = deps.now();
     const nextGroupIds = data.groupIds === undefined ?
       [...(existing?.groupIds ?? [])] : [...new Set(data.groupIds)].sort();
@@ -164,7 +167,8 @@ export async function upsertProgramGuestHandler(
     const revision = nextRevision(existing?.revision, now);
     const fields = planWorkspaceFieldWrite({context,
       previous: {...previous, ...pointers}, supplied: {
-        displayName: data.displayName,
+        ...(data.displayName === undefined ? {} :
+          {displayName: data.displayName}),
         ...(data.phoneE164 === undefined ? {} : {phoneE164: data.phoneE164}),
         ...(data.email === undefined ? {} : {email: data.email}),
       }, choices, source: {sourceKind: "manualEntry", sourceId: ref.id,

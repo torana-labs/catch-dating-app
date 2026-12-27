@@ -354,7 +354,7 @@
 "upsertOrganizerEventVenue": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "upsertOrganizerSavedAudience": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "upsertProgramFunction": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
-"upsertProgramGuest": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
+"upsertProgramGuest": {"person":"owner","reaches":"ok","payload":"with guestId","steps":[]},
 "upsertProgramGuestGroup": {"person":"owner","reaches":"ok","payload":"everything","steps":[]},
 "upsertProgramHamper": {"person":"owner","reaches":"ok","payload":"with programId","steps":[]},
 "upsertProgramHotel": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},

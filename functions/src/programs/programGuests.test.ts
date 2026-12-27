@@ -123,6 +123,31 @@ test("a contact's new number reaches their household in the same save",
     assertHouseholdContracts(db);
   });
 
+test("an edit keeps what it leaves out, whatever changed meanwhile",
+  async () => {
+    const db = new FakeFirestore(seed());
+    const before = db.getDoc("programGuests/guest-1")!;
+    // An answer arrives while a host has the guest's details open.
+    db.setDoc("programGuests/guest-1", {...before, rsvpStatus: "attending",
+      invitationStatus: "responded", revision: Number(before.revision) + 1});
+    await guestEdit(db, {displayName: undefined, expectedRevision: undefined,
+      phoneE164: "+919922222222"});
+    const after = db.getDoc("programGuests/guest-1")!;
+    assert.equal(after.displayName, before.displayName);
+    assert.equal(after.householdId, before.householdId);
+    assert.equal(after.phoneE164, "+919922222222");
+    assert.equal(after.rsvpStatus, "attending");
+    assert.equal(after.invitationStatus, "responded");
+  });
+
+test("a new guest needs a name", async () => {
+  const db = new FakeFirestore(seed());
+  await assert.rejects(upsertProgramGuestHandler(request({
+    programId: "program-1"}, "manager-1"), deps(db)),
+  {code: "invalid-argument"});
+  assert.equal(db.transactionCommits, 0);
+});
+
 test("a rename keeps a contact who was typed by name", async () => {
   const db = new FakeFirestore(seed());
   await householdEdit(db, {label: "Renamed", primaryContactName: undefined});
