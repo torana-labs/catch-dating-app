@@ -372,7 +372,7 @@ void main() {
       ]);
       expect(state.sides.map((side) => side.courtIndex), [1, 1]);
       final saved = state.outcomes({state.sides.first.id: 11});
-      expect(saved.map((entry) => (entry.unitId, entry.score)), [
+      expect(saved.map((entry) => (entry.unitId, entry.toJson()['score'])), [
         ('player_a', 11),
         ('player_b', 11),
         ('player_c', 0),
@@ -400,9 +400,107 @@ void main() {
       expect(
         state
             .outcomes({state.sides.last.id: 9})
-            .map((entry) => (entry.unitId, entry.score)),
+            .map((entry) => (entry.unitId, entry.toJson()['score'])),
         [('player_a', 0), ('player_b', 9)],
       );
+    });
+
+    test('places are always one full order, and partners take their own', () {
+      final state = hostLiveScoresState(
+        outcome: EventSuccessUnitOutcome.rank,
+        plan: plan.copyWith(publishedRotationRoundIndex: 0),
+        standings: null,
+        assignments: const [],
+        attendees: guests,
+        rotationAssignments: [
+          player('a', [
+            slot(0, 'b', opponents: ['c', 'd']),
+          ]),
+          player('b', [
+            slot(0, 'a', opponents: ['c', 'd']),
+          ]),
+          player('c', [
+            slot(0, 'd', opponents: ['a', 'b']),
+          ]),
+          player('d', [
+            slot(0, 'c', opponents: ['a', 'b']),
+          ]),
+        ],
+      );
+      expect(state.sides.map((side) => side.label), [
+        'Asha',
+        'Bela',
+        'Chirag',
+        'Dev',
+      ]);
+      // Moving Chirag up to first sends Asha to the place Chirag left.
+      final entered = state.enter(const {}, 'player_c', 1);
+      expect(state.outcomes(entered).map((entry) => entry.toJson()['rank']), [
+        3,
+        2,
+        1,
+        4,
+      ]);
+      expect(state.preview(entered).map((entry) => entry.unitLabel), [
+        'Chirag',
+        'Bela',
+        'Asha',
+        'Dev',
+      ]);
+      expect(state.outcomes(const {}).map((entry) => entry.toJson()['rank']), [
+        1,
+        2,
+        3,
+        4,
+      ]);
+    });
+
+    test('a finish is recorded per group and never sets a leader', () {
+      final board = EventSuccessStandings.fromCompletionRounds({
+        'id': liveEvent.id,
+        'eventId': liveEvent.id,
+        'organizerId': liveEvent.organizerId,
+        'unitOutcome': 'completion',
+        'revision': 2,
+        'rounds': [
+          {
+            'roundIndex': 0,
+            'entries': [
+              {'unitId': 'easy', 'unitLabel': 'Easy pace', 'completed': false},
+              {'unitId': 'fast', 'unitLabel': 'Fast pace', 'completed': true},
+            ],
+          },
+        ],
+        'createdAt': liveDoors,
+        'updatedAt': liveDoors,
+      });
+      final state = hostLiveScoresState(
+        outcome: EventSuccessUnitOutcome.completion,
+        plan: plan,
+        standings: board,
+        assignments: const [],
+        attendees: const [],
+      );
+      expect(state.roundIndex, 1);
+      expect(state.standingsRevision, 2);
+      expect(
+        state
+            .outcomes(state.enter(const {}, 'easy', 1))
+            .map((entry) => (entry.unitLabel, entry.toJson()['completed'])),
+        [('Fast pace', false), ('Easy pace', true)],
+      );
+      final live = hostLiveState(
+        event: buildEvent(
+          eventFormat: EventFormatSnapshot.fromActivityKind(
+            ActivityKind.socialRun,
+          ),
+        ),
+        plan: plan,
+        standings: board,
+      );
+      expect(live.scores, isTrue);
+      expect(live.scoredRounds, 1);
+      expect(live.leader, isNull);
     });
 
     test('a round not sent to phones has nothing to enter', () {

@@ -164,3 +164,14 @@ test("setup answers count beside the channels, never in them", () => {
   assert.equal(growth.channels.find((row) =>
     row.channel === "came_to_us")?.listed, 3);
 });
+
+test("a bill of message charges alone is not a paying organizer", () => {
+  const [, paid] = input.bills;
+  const messages = {fromMillis: 0, toMillis: 1, count: 9, amountMinor: 500,
+    gstMinor: 0, totalMinor: 500, byCategory: []};
+  const alone = {...paid, totalMinor: 500, paidMinor: 500, messages};
+  assert.equal(buildGrowth({...input, bills: [alone]}).summary.paying, 0);
+  const both = {...paid, totalMinor: 10_500, paidMinor: 10_500, messages};
+  assert.equal(buildGrowth({...input, bills: [both]}).channels.find((row) =>
+    row.channel === "partner")?.earnedMinor, 10_000);
+});

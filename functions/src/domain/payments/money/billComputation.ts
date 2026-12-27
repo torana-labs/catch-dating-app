@@ -2,6 +2,7 @@ import type {CommercialTerms, CommercialTermsSnapshot} from
   "../commercialTerms/terms";
 import type {MoneySettingsDocument, OrganizerBillDocument} from
   "../../../platform/generated/firestoreAdminTypes";
+import type {MessageWindow} from "./messageChargeTotals";
 
 /**
  * Pure rules for organizer bills: India-time calendar months, financial
@@ -259,9 +260,7 @@ export function computeBill(input: BillInput): BillFigures {
   const amountMinor = grossAmountMinor - (refundCredit?.appliedMinor ?? 0);
   const rate = input.gstRegistered ? input.gstRateBasisPoints : 0;
   const exclusive = terms.commission.taxTreatment === "exclusive";
-  const gstMinor = !rate ? 0 : exclusive ?
-    Math.round(amountMinor * rate / 10_000) :
-    amountMinor - Math.round(amountMinor * 10_000 / (10_000 + rate));
+  const gstMinor = gstOn(amountMinor, rate, exclusive);
   return {
     sales: {paymentCount: billed.length, eventCount: events.size, grossMinor,
       refundedMinor, baseMinor, providerFeeMinor, providerTaxMinor,
@@ -283,14 +282,84 @@ export function computeBill(input: BillInput): BillFigures {
 }
 
 /**
- * What the organizer paid Catch before GST, the base for nominator credit.
- * Whether GST was added on top or included, the total less its GST is the
- * part before GST; a part payment counts in proportion.
+ * GST on an amount: on top of it, or the part of it that is GST.
+ * @param {number} amountMinor The amount.
+ * @param {number} rateBasisPoints The rate; 0 while not registered.
+ * @param {boolean} exclusive Whether GST comes on top.
+ * @return {number} GST in minor units.
+ */
+function gstOn(amountMinor: number, rateBasisPoints: number,
+  exclusive: boolean): number {
+  return !rateBasisPoints ? 0 : exclusive ?
+    Math.round(amountMinor * rateBasisPoints / 10_000) :
+    amountMinor - Math.round(amountMinor * 10_000 /
+      (10_000 + rateBasisPoints));
+}
+
+/** Message charges alone are billed only from this much (100 rupees). */
+export const messagesAloneMinimumMinor = 10_000;
+
+/**
+ * A bill's figures with its message charges on top. They are what WhatsApp
+ * charged, so nothing that lowers Catch's own fee touches them: not the
+ * cap, the refund credit, the free trial or a host referral reward.
+ * @param {BillFigures} figures The bill without them.
+ * @param {MessageWindow|null} window The charges, or null when none.
+ * @param {CommercialTerms} terms The organizer's terms, for the tax side.
+ * @return {object} The figures and the bill's message line.
+ */
+export function billWithMessages(figures: BillFigures,
+  window: MessageWindow | null, terms: Pick<CommercialTerms, "commission">):
+  BillFigures & Pick<OrganizerBillDocument, "messages"> {
+  if (!window) return {...figures, messages: null};
+  const exclusive = terms.commission.taxTreatment === "exclusive";
+  const gstMinor = gstOn(window.amountMinor, figures.gst.rateBasisPoints,
+    exclusive);
+  const totalMinor = window.amountMinor + (exclusive ? gstMinor : 0);
+  return {...figures,
+    gst: {...figures.gst, amountMinor: figures.gst.amountMinor + gstMinor},
+    totalMinor: figures.totalMinor + totalMinor,
+    messages: {fromMillis: window.fromMillis, toMillis: window.toMillis,
+      count: window.count, amountMinor: window.amountMinor, gstMinor,
+      totalMinor, byCategory: window.byCategory}};
+}
+
+type BillTotals = Pick<OrganizerBillDocument, "totalMinor" | "messages">;
+
+/**
+ * What a bill charges for Catch itself: its total without the message
+ * charges it passes on, which are not Catch's income.
+ * @param {BillTotals} bill A bill.
+ * @return {number} Minor units, GST included.
+ */
+export function billOwnTotalMinor(bill: BillTotals): number {
+  return bill.totalMinor - (bill.messages?.totalMinor ?? 0);
+}
+
+/** The GST on that part of the bill. */
+export function billOwnGstMinor(bill: Pick<OrganizerBillDocument, "gst" |
+  "messages">): number {
+  return bill.gst.amountMinor - (bill.messages?.gstMinor ?? 0);
+}
+
+/** What was paid toward that part; a part payment counts in proportion. */
+export function billOwnPaidMinor(bill: BillTotals &
+  Pick<OrganizerBillDocument, "paidMinor">): number {
+  const paid = bill.paidMinor ?? 0;
+  if (!bill.messages || bill.totalMinor <= 0) return paid;
+  return Math.floor(billOwnTotalMinor(bill) * paid / bill.totalMinor);
+}
+
+/**
+ * What the organizer paid Catch before GST, the base for nominator credit:
+ * never the message charges the bill passes on. Whether GST was added on top
+ * or included, the total less its GST is the part before GST; a part payment
+ * counts in proportion.
  * @param {OrganizerBillDocument} bill A paid bill.
  * @return {number} Minor units.
  */
 export function billPaidBeforeGst(bill: OrganizerBillDocument): number {
-  const beforeGst = bill.totalMinor - bill.gst.amountMinor;
+  const beforeGst = billOwnTotalMinor(bill) - billOwnGstMinor(bill);
   const paid = bill.paidMinor ?? bill.totalMinor;
   if (bill.totalMinor <= 0) return 0;
   return Math.floor(beforeGst * Math.min(paid, bill.totalMinor) /

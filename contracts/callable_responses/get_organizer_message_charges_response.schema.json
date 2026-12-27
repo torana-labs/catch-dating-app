@@ -1,0 +1,218 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/get_organizer_message_charges_response.schema.json",
+  "title": "GetOrganizerMessageChargesCallableResponse",
+  "description": "What an organizer's WhatsApp messages from Catch's number cost over a range, by kind, event and day, at what WhatsApp charged. Goes by when Catch settled each charge, as bills do, so a past cycle here matches its bill. Never a guest's name or number.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "organizerId",
+    "period",
+    "fromMillis",
+    "toMillis",
+    "billing",
+    "currency",
+    "count",
+    "freeCount",
+    "unpricedCount",
+    "amountMinor",
+    "byKind",
+    "byEvent",
+    "otherEvents",
+    "byDay"
+  ],
+  "definitions": {
+    "minor": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000000000
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "nullableMillis": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 9007199254740991
+    }
+  },
+  "properties": {
+    "organizerId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "period": {
+      "enum": [
+        "current",
+        "last",
+        "dates"
+      ]
+    },
+    "fromMillis": {
+      "$ref": "#/definitions/nullableMillis",
+      "description": "Null when the period has no range yet: no message, or no earlier cycle."
+    },
+    "toMillis": {
+      "$ref": "#/definitions/nullableMillis",
+      "description": "Exclusive."
+    },
+    "billing": {
+      "description": "next: goes on the next bill. billed: on that cycle's bill. null: the range is the owner's own dates, or there is none.",
+      "enum": [
+        "next",
+        "billed",
+        null
+      ]
+    },
+    "currency": {
+      "const": "INR"
+    },
+    "count": {
+      "$ref": "#/definitions/count",
+      "description": "Messages delivered, free and unpriced ones included."
+    },
+    "freeCount": {
+      "$ref": "#/definitions/count"
+    },
+    "unpricedCount": {
+      "$ref": "#/definitions/count",
+      "description": "Messages Catch had no price for and does not charge."
+    },
+    "amountMinor": {
+      "$ref": "#/definitions/minor",
+      "description": "Rounded down once over the whole range."
+    },
+    "byKind": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "count",
+          "chargedCount",
+          "rateMicros",
+          "amountMinor"
+        ],
+        "properties": {
+          "category": {
+            "$ref": "../firestore/organizer_message_charges.schema.json#/definitions/category"
+          },
+          "count": {
+            "$ref": "#/definitions/count"
+          },
+          "chargedCount": {
+            "$ref": "#/definitions/count"
+          },
+          "rateMicros": {
+            "description": "The price of each charged message, in millionths of a rupee, when they all cost the same; else null.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "amountMinor": {
+            "$ref": "#/definitions/minor"
+          }
+        }
+      }
+    },
+    "byEvent": {
+      "type": "array",
+      "maxItems": 50,
+      "description": "The events with the highest charges, highest first.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "eventId",
+          "name",
+          "count",
+          "amountMinor"
+        ],
+        "properties": {
+          "eventId": {
+            "anyOf": [
+              {
+                "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for messages about no event."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "description": "Null for messages about no event, and for an event that is gone."
+          },
+          "count": {
+            "$ref": "#/definitions/count"
+          },
+          "amountMinor": {
+            "$ref": "#/definitions/minor"
+          }
+        }
+      }
+    },
+    "otherEvents": {
+      "description": "Events past the first 50 together, or null.",
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "count",
+            "amountMinor"
+          ],
+          "properties": {
+            "count": {
+              "$ref": "#/definitions/count"
+            },
+            "amountMinor": {
+              "$ref": "#/definitions/minor"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "byDay": {
+      "type": "array",
+      "maxItems": 366,
+      "description": "India-time days with a message, oldest first; the newest 366 when there are more.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "day",
+          "count",
+          "amountMinor"
+        ],
+        "properties": {
+          "day": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "count": {
+            "$ref": "#/definitions/count"
+          },
+          "amountMinor": {
+            "$ref": "#/definitions/minor"
+          }
+        }
+      }
+    }
+  }
+}

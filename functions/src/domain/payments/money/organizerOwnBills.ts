@@ -67,6 +67,10 @@ export function ownBillView(bill: Bill): Result["bills"][number] | null {
     refundCredit: bill.refundCredit ? {
       appliedMinor: bill.refundCredit.appliedMinor,
       carriedForwardMinor: bill.refundCredit.carriedForwardMinor} : null,
+    messages: bill.messages ? {
+      fromMillis: bill.messages.fromMillis, toMillis: bill.messages.toMillis,
+      count: bill.messages.count,
+      amountMinor: bill.messages.amountMinor} : null,
     invoiceNumber: bill.invoiceNumber,
     dueAtMillis: bill.dueAtMillis,
     paymentUrl: status === "sent" ? bill.razorpayInvoice?.url ??

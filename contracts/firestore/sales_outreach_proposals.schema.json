@@ -254,6 +254,14 @@
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
     },
+    "linkToken": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z0-9]{12}$",
+      "description": "The tracked link the Owner reads under the words, chosen when the message is prepared. The approved draft must carry the same one. Null or absent means the message goes out without a link."
+    },
     "materialHash": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"

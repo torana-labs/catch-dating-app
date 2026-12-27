@@ -962,6 +962,10 @@
         "functions/src/domain/safety/accountDeletionEventData.ts"
       ]
     },
+    "organizerMessageCharges": {
+      "handling": "notPersonal",
+      "reason": "What a WhatsApp message to a guest cost an organizer: ids, a country, a price and times. No uid, name, phone number or provider message id."
+    },
     "organizerMomentViews": {
       "handling": "kept",
       "reason": "Names the host team member who authored, changed or ran an organiser's shared business record; kept as its authorship history. A deleted host's personal Host projections are removed by removeOrganizerHostIdentity."

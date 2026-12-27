@@ -802,7 +802,10 @@
     "AdminListAssistantRequestsCallablePayload",
     "AdminListAssistantActivityCallablePayload",
     "AdminDecideAssistantRequestCallablePayload",
-    "GetHostMembershipSalesCallablePayload"
+    "GetHostMembershipSalesCallablePayload",
+    "GetOrganizerMessageChargesCallablePayload",
+    "GetOrganizerMessageChargesCallableResponse",
+    "OrganizerMessageChargeDocument"
   ],
   "types": [
     "ActOnEventChatMessageCallableResponse",

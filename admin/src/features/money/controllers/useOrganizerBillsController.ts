@@ -62,11 +62,12 @@ function organizerBillMinor(bill: Bill): number {
   }
 }
 
+/** Message charges on a bill are passed on at cost, so they are not earned. */
 export function organizerMoneySummary(bills: readonly Bill[]): OrganizerMoneySummary {
   return bills.reduce<OrganizerMoneySummary>((total, bill) => ({
     salesMinor: total.salesMinor + organizerSalesMinor(bill),
     paymentCount: total.paymentCount + bill.sales.paymentCount,
-    earnedMinor: total.earnedMinor + (bill.status === "paid" ? bill.totalMinor : 0),
+    earnedMinor: total.earnedMinor + (bill.status === "paid" ? bill.totalMinor - (bill.messages?.totalMinor ?? 0) : 0),
   }), {salesMinor: 0, paymentCount: 0, earnedMinor: 0});
 }
 

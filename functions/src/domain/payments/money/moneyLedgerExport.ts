@@ -15,11 +15,11 @@ import {validateAdminExportMoneyLedgerCallablePayload} from
   "../../../platform/generated/validators/adminExportMoneyLedgerInput";
 import {validateAdminExportMoneyLedgerCallableResponse} from
   "../../../platform/generated/validators/adminExportMoneyLedgerOutput";
-import {monthWindow} from "./billComputation";
+import {billOwnTotalMinor, monthWindow} from "./billComputation";
 import {moneyRoles} from "./moneySettings";
 import {nominatorCreditsCollection} from "./nominatorCredits";
 import {organizerBillsCollection} from "./organizerBills";
-import {listMonthCosts} from "./platformCosts";
+import {listMonthCosts, recordedWhatsappCost} from "./platformCosts";
 import {
   callableWithLimits,
   type CallableContext,
@@ -81,6 +81,19 @@ export function ledgerCsv(rows: LedgerRow[]): string {
     .map((fields) => fields.map(csvField).join(",")).join("\n") + "\n";
 }
 
+/** What an invoice was for; message charges are passed on, not earned. */
+function invoiceDescription(bill: OrganizerBillDocument): string {
+  const messages = bill.messages?.totalMinor ?
+    `WhatsApp message charges of ${homeAmount(bill.messages.totalMinor)}` :
+    null;
+  if (messages && billOwnTotalMinor(bill) === 0) {
+    return `${messages} for ${bill.month}`;
+  }
+  return `Commission for ${bill.month}` +
+    (bill.commission.capped ? " (capped)" : "") +
+    (messages ? `, plus ${messages}` : "");
+}
+
 /**
  * The ledger rows for one month.
  * @param {FirebaseFirestore.Firestore} db Firestore.
@@ -107,8 +120,7 @@ export async function monthLedgerRows(db: FirebaseFirestore.Firestore,
     if (!bill.invoiceNumber || bill.sentAtMillis === null) continue;
     rows.push({date: istDate(bill.sentAtMillis), type: "Invoice",
       reference: bill.invoiceNumber, party: bill.organizerName,
-      description: `Commission for ${bill.month}` +
-        (bill.commission.capped ? " (capped)" : ""),
+      description: invoiceDescription(bill),
       amountMinor: bill.totalMinor, gstMinor: bill.gst.amountMinor,
       status: bill.status});
   }
@@ -136,6 +148,13 @@ export async function monthLedgerRows(db: FirebaseFirestore.Firestore,
     rows.push({date: lastDay, type: "Cost", reference: cost.costId,
       party: cost.category, description: cost.note ?? cost.category,
       amountMinor: cost.amountMinor, gstMinor: 0, status: cost.source});
+  }
+  const recorded = recordedWhatsappCost(costs);
+  if (recorded) {
+    rows.push({date: lastDay, type: "Cost", reference: `${month}_whatsapp`,
+      party: "whatsapp", description: `Recorded: ${
+        recorded.messageCount} messages, no invoice entered`,
+      amountMinor: recorded.amountMinor, gstMinor: 0, status: "recorded"});
   }
   if (costs.whatsapp.usesEstimate && costs.whatsapp.estimateMinor > 0) {
     rows.push({date: lastDay, type: "Cost", reference: `${month}_whatsapp`,

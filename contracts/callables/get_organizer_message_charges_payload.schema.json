@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/get_organizer_message_charges_payload.schema.json",
+  "title": "GetOrganizerMessageChargesCallablePayload",
+  "description": "Asks what an organizer's WhatsApp messages from Catch's number cost: since its last bill (current), on its last cycle's bill (last), or between two instants (dates). Only the organizer's owner may ask.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "organizerId",
+    "period"
+  ],
+  "properties": {
+    "organizerId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "period": {
+      "enum": [
+        "current",
+        "last",
+        "dates"
+      ]
+    },
+    "fromMillis": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "dates only."
+    },
+    "toMillis": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "dates only, exclusive."
+    }
+  },
+  "if": {
+    "properties": {
+      "period": {
+        "const": "dates"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "fromMillis",
+      "toMillis"
+    ]
+  },
+  "else": {
+    "not": {
+      "anyOf": [
+        {
+          "required": [
+            "fromMillis"
+          ]
+        },
+        {
+          "required": [
+            "toMillis"
+          ]
+        }
+      ]
+    }
+  }
+}

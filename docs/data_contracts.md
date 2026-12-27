@@ -6881,6 +6881,35 @@ and earlier) get no automatic credit. `listOrganizerBills` returns
 the bill email show the amounts, and the native Host app shows only that a
 credit applies.
 
+WhatsApp messages sent from the platform's own number are charged at what
+WhatsApp charges, with nothing added, whatever the plan and during the free
+trial (owner, 27 Dec 2026). `organizerMessageCharges/{chargeId}` holds one
+message's charge: the organizer, the event if there is one, the message type,
+the recipient's country, WhatsApp's own pricing and the amount in millionths of
+a rupee. Its id is a hash of the sending number's id and WhatsApp's message id,
+and it names no guest. The messaging bridge creates it when WhatsApp accepts a
+send; the delivery report (`catchWhatsappWebhookEvents.pricing`) prices it once
+the message is delivered. Whichever is saved second finds the other, a settled
+charge never changes, and a daily run prices sends of the last 30 days whose
+report was missed. Prices come from
+`contracts/catalogs/whatsapp_message_rates.json`, by the India-time day of
+delivery. A message WhatsApp gave free is `free`; one whose country, category
+or date has no price is `unpriced`, logged and never charged. When WhatsApp's
+prices change, add a dated version to the catalog before they take effect.
+
+A cycle bill's `messages` line holds the charges settled
+(`chargedAtMillis`) from the end of the last billed window
+(`organizerBillingCycles.messagesBilledThroughMillis`) to the cycle's close, so
+the first bill includes the trial's. It is rounded down once and added to
+`totalMinor` with its own GST, outside the cap, the refund credit, a referral's
+free month and nominator credit. A recomputed bill keeps the line it was made
+with. A bill prepaid by the tools-only purchase leaves the messages for the
+next bill, and so does a cycle with nothing else due and less than ₹100 of
+them. They are not Catch's income: Finance shows them apart, and uses recorded
+charges as the month's WhatsApp cost until an invoice is entered. The owner
+reads them through `getOrganizerMessageCharges` on the host billing website; the
+native Host app shows no amount for a bill that has them.
+
 `organizerBillingPlans/{organizerId}` is the organizer's plan: ticketing (the
 default) or tools-only. Tools-only is bought only on the host billing website
 through `manageOrganizerBillingPlan`, as a Razorpay payment link on Catch's
@@ -8413,6 +8442,9 @@ words, prepared in one call (`outreach.propose`).
   handle, add and review the person, qualify the host, approve the wording, open
   the deal, draft, approve the draft. Each keeps its own checks. `approving`
   marks one that stopped partway; repeating it finishes and doubles nothing.
+- `linkToken` picks the message's tracked link when it is prepared, so the Owner
+  reads the link under the words. Approving issues that link and no other; it
+  opens nothing before then. Without a token the message goes out with no link.
 - A newer proposal for the host marks the waiting one `replaced`. An edit
   changes the opening line only and never approves. `reviewReason` says why one
   was sent back.
@@ -8599,10 +8631,11 @@ Function follows it, uncached and noindex. Hosting sends `/go/**` to it.
   an offer uses the organizer's own payment page (`reusablePage`), the guest
   goes straight there and we can't see it opened.
 - Both collections are closed to every client. They hold no IP address, user
-  agent string or cookie; the platform's own request log still records each
-  request. TTL deletes an open 180 days after it happened, a personal link 180
-  days after it stops recording, and an anonymous link in the month at least
-  400 days after its last use.
+  agent string or cookie, and the platform's request log leaves `/go/**` out.
+  The privacy notice promises that an open is gone within 180 days. TTL can
+  delete up to about a day late, so an open expires 178 days after it happened
+  and a personal link 178 days after it stops recording. An anonymous link
+  expires in the month at least 400 days after its last use.
 
 ### Event invitation links
 

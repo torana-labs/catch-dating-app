@@ -1260,6 +1260,12 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // What an organizer's WhatsApp messages cost: written and read only by
+    // Functions; the owner reads totals through getOrganizerMessageCharges.
+    match /organizerMessageCharges/{chargeId} {
+      allow read, write: if false;
+    }
+
     match /organizerBillNotices/{noticeId} {
       allow read, write: if false;
     }
@@ -3976,6 +3982,9 @@ service cloud.firestore {
     }
 
     match /eventSuccessUnitOutcomes/{eventId} {
+      // Results not saved yet read as missing to the host team.
+      allow get: if isAuthed() && resource == null
+        && isOrganizerHostForEvent(eventId);
       allow get: if isAuthed()
         && resource.data.eventId == eventId
         && isOrganizerHostForEvent(eventId);

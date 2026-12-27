@@ -3378,6 +3378,21 @@ the rotation round with the same index, once that round is sent to phones.
 Someone sitting out has no entry for the round and keeps their total. Account
 deletion keeps the points and removes the name and the account from them.
 
+#### Finishing places and who finished
+
+The same view, Save command and record also take places and finishes. The
+event's `unitOutcome` picks the input, never its activity kind: `score` takes
+points, `rank` takes one full order with no ties, and `completion` takes a
+finished or not finished switch per group. Moving a row to another place swaps
+it with the row that held that place. In court games places and finishes belong
+to one player, so partners get separate rows. The app calls the view Results
+for places and finishes.
+
+Places reach guests through the existing reveal gate. Finishes write no
+standings: Host reads them from `eventSuccessUnitOutcomes/{eventId}`, counts
+the rounds each group finished, and never shows them to guests or offers a
+reveal.
+
 #### Every published event has a plan
 
 The first publish creates the event's plan from its saved format and turns the

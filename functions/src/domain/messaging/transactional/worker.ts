@@ -38,6 +38,7 @@ import {
   type EmailSettings,
   type Submission,
 } from "./channels";
+import {chargeAcceptedSends} from "../messageCharges/chargeAcceptedSends";
 import {messageTypes} from "./messageTypes";
 import type {LoadAccountContact, RenderedMessage} from "./registry";
 
@@ -107,9 +108,36 @@ export class TransactionalMessageWorker {
       outcome = {status: "retry", reason: "workerError",
         dueAt: this.deps.now() + 5 * RETRY_MS};
     }
+    if (snap.data()?.intent?.lane === "whatsapp") {
+      outcome = await this.charge(messageId, outcome,
+        Number(snap.data()?.intent?.expiresAt) || 0);
+    }
     await this.schedule(messageId, outcome.status === "retry" ?
       outcome.dueAt ?? this.deps.now() + RETRY_MS : null);
     return outcome;
+  }
+
+  /**
+   * Notes who pays for the message once WhatsApp has accepted it. A failure
+   * only asks the sweep to look again: an accepted send is never repeated,
+   * so looking again can note the charge and nothing else. After the
+   * message's lifetime it looks once a day.
+   */
+  private async charge(messageId: string, outcome: Outcome,
+    expiresAt: number): Promise<Outcome> {
+    const now = this.deps.now();
+    try {
+      await chargeAcceptedSends(this.db, messageId, (input) =>
+        messageTypes[input.context.messageType].billedTo(input), now);
+      return outcome;
+    } catch (error) {
+      logger.error("A message charge was not noted; it will be retried.",
+        {messageId,
+          error: error instanceof Error ? error.message : String(error)});
+      return outcome.status === "retry" ? outcome :
+        {status: "retry", reason: "chargeNotNoted",
+          dueAt: now + (now < expiresAt ? 5 : 24 * 60) * RETRY_MS};
+    }
   }
 
   /** Every message the sweep is due to look at, a page at a time. */

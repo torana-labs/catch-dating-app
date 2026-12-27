@@ -3227,7 +3227,8 @@ tested version to live and runs two checks:
 release as a GitHub deployment on the exact commit (task `website-release`,
 environment `prod-hosting`; `website/scripts/next/releaseRecord.mjs`). The
 train, the preview, the promotion and the rollback decision all read the newest
-successful record as the live release.
+delivered record as the live release. A record counts as delivered when any of
+its statuses is a success: GitHub marks it inactive during the next release.
 
 The `deployed/prod-website` tag then moves too, when GitHub allows it. GitHub
 refuses a workflow token that tags a commit unless each of that commit's

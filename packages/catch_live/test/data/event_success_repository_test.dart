@@ -10,6 +10,7 @@ import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/events_test_helpers.dart'
     show buildEvent, buildPublicProfile, buildUser;
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -216,6 +217,50 @@ void main() {
         ]);
       },
     );
+
+    test('reads who finished from the saved rounds', () async {
+      expect(await repository.watchCompletionForEvent('event-1').first, isNull);
+      Map<String, Object> entry(String id, {required bool completed}) => {
+        'unitId': id,
+        'unitLabel': 'Group $id',
+        'completed': completed,
+      };
+      await firestore.collection('eventSuccessUnitOutcomes').doc('event-1').set(
+        {
+          'eventId': 'event-1',
+          'organizerId': 'organizer-1',
+          'unitOutcome': 'completion',
+          'revision': 3,
+          'rounds': [
+            {
+              'roundIndex': 0,
+              'entries': [
+                entry('a', completed: false),
+                entry('b', completed: true),
+              ],
+            },
+            {
+              'roundIndex': 1,
+              'entries': [
+                entry('a', completed: true),
+                entry('b', completed: true),
+              ],
+            },
+          ],
+          'createdAt': Timestamp.fromDate(DateTime(2027)),
+          'updatedAt': Timestamp.fromDate(DateTime(2027)),
+        },
+      );
+
+      final board = await repository.watchCompletionForEvent('event-1').first;
+
+      expect(board?.revision, 3);
+      expect(board?.latestRoundIndex, 1);
+      expect(board?.entries.map((entry) => (entry.unitId, entry.value)), [
+        ('b', 2),
+        ('a', 1),
+      ]);
+    });
 
     test('watches standings and records a typed outcome round', () async {
       final now = DateTime.utc(2026, 8, 13, 12);

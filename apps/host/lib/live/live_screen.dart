@@ -225,13 +225,21 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
                 if (view == HostLiveView.now && expanded)
                   CatchScreenView<HostLiveView>.fixed(
                     value: view,
-                    label: hostLiveViewLabel(l10n, view),
+                    label: hostLiveViewLabel(
+                      l10n,
+                      view,
+                      outcome: state.outcome,
+                    ),
                     body: now,
                   )
                 else
                   CatchScreenView<HostLiveView>(
                     value: view,
-                    label: hostLiveViewLabel(l10n, view),
+                    label: hostLiveViewLabel(
+                      l10n,
+                      view,
+                      outcome: state.outcome,
+                    ),
                     body: switch (view) {
                       HostLiveView.now => now,
                       HostLiveView.scores => HostLiveScoresSection(

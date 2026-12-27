@@ -62,6 +62,19 @@
             {"type": "null"}
           ]
         },
+        "messages": {
+          "description": "WhatsApp messages sent from Catch's number, at what WhatsApp charged: part of totalMinor. Null or absent when there are none. The native Host app shows no amount for them.",
+          "anyOf": [
+            {"type": "object", "additionalProperties": false, "required": ["fromMillis", "toMillis", "count", "amountMinor"],
+              "properties": {
+                "fromMillis": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+                "toMillis": {"type": "integer", "minimum": 0, "maximum": 9007199254740991, "description": "Exclusive."},
+                "count": {"type": "integer", "minimum": 1},
+                "amountMinor": {"$ref": "#/definitions/minor", "description": "Before GST."}
+              }},
+            {"type": "null"}
+          ]
+        },
         "invoiceNumber": {"type": ["string", "null"], "maxLength": 40},
         "dueAtMillis": {"$ref": "#/definitions/nullableMillis"},
         "paymentUrl": {"type": ["string", "null"], "pattern": "^https://", "maxLength": 300, "description": "The Razorpay payment link, only while the bill is unpaid."},

@@ -155,7 +155,8 @@ export function billPeriodName(bill: Bill): string {
 export function billSummary(bill: Bill): string {
   const events = `${bill.sales.eventCount} ${bill.sales.eventCount === 1 ? "event" : "events"}`;
   return [billPeriodName(bill), events, bill.plan?.kind === "toolsOnly" ? "tools only" : null,
-    bill.commission.capped ? "capped" : null, bill.refundCredit?.appliedMinor ? "refund credit" : null]
+    bill.commission.capped ? "capped" : null, bill.refundCredit?.appliedMinor ? "refund credit" : null,
+    bill.messages ? "messages" : null]
     .filter(Boolean).join(" · ");
 }
 
