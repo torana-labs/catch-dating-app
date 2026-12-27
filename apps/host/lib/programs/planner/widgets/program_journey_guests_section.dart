@@ -7,8 +7,8 @@ import 'package:flutter/widgets.dart';
 /// Picks who arrives together, by name, with a search once the list is long.
 /// Rows stay where they are while someone picks; clearing the search brings
 /// everyone picked so far to the top.
-class HostProgramJourneyGuests extends StatefulWidget {
-  const HostProgramJourneyGuests({
+class HostProgramJourneyGuestsSection extends StatefulWidget {
+  const HostProgramJourneyGuestsSection({
     super.key,
     required this.guests,
     required this.picked,
@@ -20,11 +20,12 @@ class HostProgramJourneyGuests extends StatefulWidget {
   final void Function(String guestId, bool picked) onChanged;
 
   @override
-  State<HostProgramJourneyGuests> createState() =>
-      _HostProgramJourneyGuestsState();
+  State<HostProgramJourneyGuestsSection> createState() =>
+      _HostProgramJourneyGuestsSectionState();
 }
 
-class _HostProgramJourneyGuestsState extends State<HostProgramJourneyGuests> {
+class _HostProgramJourneyGuestsSectionState
+    extends State<HostProgramJourneyGuestsSection> {
   static const _shown = 8;
   String _query = '';
   Set<String> _onTop = const {};

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_host_app/programs/planner/widgets/program_journey_guests.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_journey_guests_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -235,7 +235,7 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
       child: CatchStack(
         children: [
           if (journey == null)
-            HostProgramJourneyGuests(
+            HostProgramJourneyGuestsSection(
               guests: widget.guests,
               picked: _guestIds,
               onChanged: (guestId, picked) => setState(
