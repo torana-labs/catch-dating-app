@@ -7189,6 +7189,18 @@ Backend event create/update normalization derives this relationship rather than
 trusting a client-supplied cancellation value. Version 1 remains readable for
 legacy event documents.
 
+### Message stop
+
+`messagingStops/platform` lists the channels staff have stopped (`app`,
+`whatsapp`, `rcs`, `sms`, `email`), for every message we send, programs
+included. Admin Settings → Messages writes it through
+`adminUpdateMessagingStops` (owner and Admin, audited); clients never read it.
+Every sender opens its channel through `platform/messaging/openChannel.ts`,
+which reads the stop at most ten seconds old. No document means nothing is
+stopped; one that cannot be read stops everything. Work with its own record
+(campaigns, automations, approvals, programs, event-day messages, bills and
+receipts) waits and can still expire; app notifications are skipped.
+
 ## Event Discovery Projection
 
 Explore queries `events` directly through callable-owned projection fields

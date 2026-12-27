@@ -115,6 +115,7 @@ const SERVER_ONLY = [
   "programStays",
   "publicRouteReservations",
   "rateLimits",
+  "messagingStops",
   "safetySettings",
   "seedEvents",
   "supplyNominators",

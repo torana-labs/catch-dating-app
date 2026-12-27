@@ -40,6 +40,12 @@ import type {AdminDecideSafetyAppealCallablePayload} from
   "../../generated/contracts/adminDecideSafetyAppealCallablePayload";
 import type {AdminDecideSafetyAppealCallableResponse} from
   "../../generated/contracts/adminDecideSafetyAppealCallableResponse";
+import type {AdminGetMessagingStopsCallablePayload} from
+  "../../generated/contracts/adminGetMessagingStopsCallablePayload";
+import type {AdminGetMessagingStopsCallableResponse} from
+  "../../generated/contracts/adminGetMessagingStopsCallableResponse";
+import type {AdminUpdateMessagingStopsCallablePayload} from
+  "../../generated/contracts/adminUpdateMessagingStopsCallablePayload";
 import type {AdminGetSafetySettingsCallablePayload} from
   "../../generated/contracts/adminGetSafetySettingsCallablePayload";
 import type {AdminGetSafetySettingsCallableResponse} from
@@ -2470,6 +2476,34 @@ export async function updateSafetySettings(
     AdminUpdateSafetySettingsCallablePayload,
     AdminGetSafetySettingsCallableResponse
   >(functions, "adminUpdateSafetySettings");
+  return (await callable(payload)).data;
+}
+
+// Settings → Messages: the stop for each channel.
+
+export async function getMessagingStops():
+  Promise<AdminGetMessagingStopsCallableResponse> {
+  if (dataMode() === "sample") {
+    return (await import("./sampleMessagingStops")).sampleGetMessagingStops();
+  }
+  const callable = httpsCallable<
+    AdminGetMessagingStopsCallablePayload,
+    AdminGetMessagingStopsCallableResponse
+  >(functions, "adminGetMessagingStops");
+  return (await callable({})).data;
+}
+
+export async function updateMessagingStops(
+  payload: AdminUpdateMessagingStopsCallablePayload
+): Promise<AdminGetMessagingStopsCallableResponse> {
+  if (dataMode() === "sample") {
+    return (await import("./sampleMessagingStops"))
+      .sampleUpdateMessagingStops(payload.channels);
+  }
+  const callable = httpsCallable<
+    AdminUpdateMessagingStopsCallablePayload,
+    AdminGetMessagingStopsCallableResponse
+  >(functions, "adminUpdateMessagingStops");
   return (await callable(payload)).data;
 }
 
