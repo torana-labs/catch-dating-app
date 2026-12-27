@@ -31,6 +31,7 @@ class HostPeopleDesktopBody extends StatelessWidget {
     required this.onLoadMore,
     required this.onRetry,
     required this.onRetryPerson,
+    required this.onRetryPersonHistory,
     this.messaging = false,
     this.undoing = false,
     this.personMenu,
@@ -55,6 +56,9 @@ class HostPeopleDesktopBody extends StatelessWidget {
   final VoidCallback onLoadMore;
   final VoidCallback onRetry;
   final VoidCallback onRetryPerson;
+
+  /// Reads the selected person's messages and sources again.
+  final VoidCallback onRetryPersonHistory;
   final bool messaging;
 
   /// A merge into the selected person is being undone.
@@ -141,6 +145,7 @@ class HostPeopleDesktopBody extends StatelessWidget {
                 onMessage: onMessagePerson,
                 onAddTag: onAddTag,
                 onRetry: onRetryPerson,
+                onRetryHistory: onRetryPersonHistory,
               ),
       ),
     );

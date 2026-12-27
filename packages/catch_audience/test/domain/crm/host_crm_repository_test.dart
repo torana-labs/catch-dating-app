@@ -664,6 +664,21 @@ void main() {
     );
   });
 
+  test('a person’s record is read by organizer and contact', () async {
+    final functions = _TestFirebaseFunctions();
+    (functions.httpsCallable('getOrganizerContactDetail') as _TestHttpsCallable)
+            .resultData =
+        crmContactDetailData();
+    final record = await _contacts(
+      functions,
+    ).contactRecord('organizer-1', 'contact-1');
+
+    expect(functions.callables['getOrganizerContactDetail']!.calls, [
+      {'organizerId': 'organizer-1', 'contactId': 'contact-1'},
+    ]);
+    expect(record.origins, hasLength(1));
+  });
+
   test('parses contact detail without exposing private runtime answers', () {
     final data = crmContactDetailData();
     final detail = HostAudienceContactDetail.fromCallableData(data);

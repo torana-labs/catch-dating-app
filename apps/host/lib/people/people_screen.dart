@@ -502,6 +502,12 @@ class HostPeopleListBody extends ConsumerWidget {
             .read(hostPersonReadActionsProvider)
             .refreshHostPerson(organizerId, selectedId);
       },
+      onRetryPersonHistory: () {
+        if (selectedId == null) return;
+        ref
+            .read(hostPersonReadActionsProvider)
+            .retryHostPersonHistory(organizerId, selectedId);
+      },
       onUndoMerge: (merge) => unawaited(
         confirmUndoHostMerge(context, organizerId: organizerId, merge: merge),
       ),

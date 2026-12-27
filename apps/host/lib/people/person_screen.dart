@@ -124,6 +124,9 @@ class HostPersonScreen extends ConsumerWidget {
               if (detail == null) return;
               unawaited(addHostPersonTag(context, detail));
             },
+            onRetryHistory: () => ref
+                .read(hostPersonReadActionsProvider)
+                .retryHostPersonHistory(organizerId, contactId),
             onRetry: () => ref
                 .read(hostPersonReadActionsProvider)
                 .refreshHostPerson(organizerId, contactId),

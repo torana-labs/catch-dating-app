@@ -280,6 +280,23 @@ Widget hostPersonCallsCapture() => CatchScreen(
     ),
     onMessage: () {},
     onAddTag: () {},
+    onRetryHistory: () {},
     onRetry: () {},
+  ),
+);
+
+/// A person with older notes and WhatsApp stopped by the team.
+Widget hostPersonNotesCapture() => CatchScreen(
+  body: CatchPageBody(
+    child: HostPersonBody(
+      state: personState(
+        detail: peopleDetail(notes: personNotes(3), whatsappPaused: true),
+      ),
+      onEditNote: (_) {},
+      onMessage: () {},
+      onAddTag: () {},
+      onRetryHistory: () {},
+      onRetry: () {},
+    ),
   ),
 );

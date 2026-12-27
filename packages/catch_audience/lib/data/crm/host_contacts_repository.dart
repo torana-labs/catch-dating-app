@@ -155,6 +155,21 @@ class HostContactsRepository {
     parse: HostContactMessages.fromCallableData,
   );
 
+  /// The whole record of one person, history included. The page's facts have
+  /// listeners; where they came from, the proof of their WhatsApp answers and
+  /// their messages are kept where the app may not read, so the server does.
+  /// @feature person-history
+  Future<HostAudienceContactDetail> contactRecord(
+    String organizerId,
+    String contactId,
+  ) => callHostCrm(
+    _functions,
+    name: 'getOrganizerContactDetail',
+    payload: {'organizerId': organizerId, 'contactId': contactId},
+    action: 'read a person’s history',
+    parse: HostAudienceContactDetail.fromCallableData,
+  );
+
   Future<HostCreatedCustomer> createContact({
     required String organizerId,
     required String displayName,
@@ -478,7 +493,7 @@ Stream<HostContactDetailFacts> hostContactDetailFacts(
     .watch(hostContactsRepositoryProvider)
     .watchContactFacts(organizerId, contactId);
 
-/// The team's newest note on one person, as a listener.
+/// The team's newest notes on one person, as a listener.
 @riverpod
 Stream<HostContactNotes> hostContactNotes(
   Ref ref,
@@ -497,6 +512,17 @@ Stream<HostContactCalls> hostContactCalls(
 ) => ref
     .watch(hostContactsRepositoryProvider)
     .watchContactCalls(organizerId, contactId);
+
+/// One person's whole record with its history, read each time their page
+/// opens.
+@riverpod
+Future<HostAudienceContactDetail> hostContactRecord(
+  Ref ref,
+  String organizerId,
+  String contactId,
+) => ref
+    .watch(hostContactsRepositoryProvider)
+    .contactRecord(organizerId, contactId);
 
 /// The people removed from People, read when their list opens.
 @riverpod

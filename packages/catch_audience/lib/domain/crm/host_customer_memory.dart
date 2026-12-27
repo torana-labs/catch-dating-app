@@ -242,7 +242,7 @@ class HostCustomerWhatsappPermission {
 
   /// Whether the guest agreed to WhatsApp for any purpose. A complete newer
   /// yes for one purpose counts even after an older STOP to the sender.
-  /// @internal Waiting for the owner: should a person's page say if they agreed to WhatsApp?
+  /// @feature person-history
   HostAudiencePermissionStatus get effectiveStatus =>
       purposes.values.any(
         (decision) =>

@@ -193,6 +193,7 @@ HostWhatsappThreadSummary _whatsapp(
 ProviderContainer _personContainer({
   required Stream<Organizer?> Function() organizer,
   List<HostCustomerRevenueAmount>? amounts,
+  Future<HostAudienceContactDetail> Function()? record,
 }) {
   final detail = peopleDetail();
   return ProviderContainer.test(
@@ -239,6 +240,10 @@ ProviderContainer _personContainer({
       hostContactNotesProvider(_org, 'rk').overrideWith(
         (ref) => Stream.value((notes: detail.notes, truncated: false)),
       ),
+      hostContactRecordProvider(
+        _org,
+        'rk',
+      ).overrideWith((ref) => (record ?? () async => detail)()),
       watchOrganizerProvider(_org).overrideWith((ref) => organizer()),
     ],
     retry: (_, _) => null,
@@ -437,6 +442,41 @@ void main() {
     expect(state.status, HostPersonStatus.ready);
     expect(state.marketCurrency, organizerMarketCurrency(null));
     expect(state.spent, (currency: defaultCurrencyCode, amountMinor: 349400));
+  });
+
+  test('a person’s history arrives after the page, fails on its own and is '
+      'read again on retry', () async {
+    var reads = 0;
+    final slow = Completer<HostAudienceContactDetail>();
+    final container = _personContainer(
+      organizer: () => Stream.value(null),
+      record: () {
+        reads++;
+        return reads == 1 ? slow.future : Future.value(peopleDetail());
+      },
+    );
+    var state = await _readPerson(container);
+    expect(state.status, HostPersonStatus.ready);
+    expect(state.history.status, HostPersonHistoryStatus.loading);
+    // Until then the row's own answer stands.
+    expect(
+      state.whatsappPermission?.status,
+      HostAudiencePermissionStatus.optedIn,
+    );
+
+    slow.completeError(StateError('no history'));
+    await _settle(container);
+    state = container.read(hostPersonControllerProvider(_org, 'rk'));
+    expect(state.status, HostPersonStatus.ready);
+    expect(state.history.status, HostPersonHistoryStatus.error);
+
+    container
+        .read(hostPersonReadActionsProvider)
+        .retryHostPersonHistory(_org, 'rk');
+    await _settle(container);
+    state = container.read(hostPersonControllerProvider(_org, 'rk'));
+    expect(state.history.status, HostPersonHistoryStatus.ready);
+    expect(reads, 2);
   });
 
   test('a person whose detail view is missing shows the error', () async {

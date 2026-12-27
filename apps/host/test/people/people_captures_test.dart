@@ -18,9 +18,18 @@ void main() {
     id: 'people-desktop',
     size: hostPeopleDesktopSize,
   );
+  // The whole person page, which is longer than a phone's screen, at the
+  // usual text size and at the largest an iPhone offers.
+  const tall = CaptureDevice(id: 'people-tall', size: Size(390, 2100));
+  const largeText = CaptureDevice(
+    id: 'people-large-text',
+    size: Size(390, 4600),
+  );
+  const wideTall = CaptureDevice(id: 'people-wide', size: Size(1440, 1900));
   final captures = <(String, WidgetBuilder, CaptureDevice)>[
     ('host_people_phone', (_) => hostPeopleCapture(), phone),
     ('host_people_desktop', (_) => hostPeopleDesktopCapture(), desktop),
+    ('host_person_wide', (_) => hostPeopleDesktopCapture(), wideTall),
     ('host_people_filter_sheet', (_) => hostPeopleFilterCapture(), phone),
     ('host_removed_people_sheet', (_) => hostRemovedPeopleCapture(), phone),
     ('host_compose_review_sheet', (_) => hostComposeReviewCapture(), phone),
@@ -30,7 +39,9 @@ void main() {
       phone,
     ),
     ('host_person_calls', (_) => hostPersonCallsCapture(), phone),
-    ('host_person_phone', (_) => hostPersonCapture(), phone),
+    ('host_person_phone', (_) => hostPersonCapture(), tall),
+    ('host_person_large_text', (_) => hostPersonCapture(), largeText),
+    ('host_person_notes', (_) => hostPersonNotesCapture(), tall),
     ('host_messages_phone', (_) => hostMessagesCapture(), phone),
     ('host_compose_phone', (_) => hostComposeCapture(), phone),
     ('host_automations_phone', (_) => hostAutomationsCapture(), phone),
@@ -48,6 +59,7 @@ void main() {
         builder: builder,
         outputDirectory: output,
         device: device,
+        textScale: device == largeText ? 3.1 : 1,
         themes: const [CaptureTheme.light],
         providerOverrides: hostPeopleCaptureOverrides(),
       );

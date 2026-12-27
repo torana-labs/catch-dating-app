@@ -2,6 +2,7 @@ import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_audience/domain/crm/host_customer_revenue.dart';
+import 'package:catch_audience/domain/crm/host_customer_timeline.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:flutter/foundation.dart';
 
@@ -9,9 +10,64 @@ import 'package:flutter/foundation.dart';
 /// the record.
 enum HostPersonStatus { loading, ready, error }
 
+/// Where a person's history is: still reading, read, or unable to read.
+enum HostPersonHistoryStatus { loading, ready, error }
+
+/// What the server keeps about a person beyond the page's own listeners:
+/// where they came from, what they answered about WhatsApp, and the messages
+/// between them and the team. It arrives after the page.
+/// @feature person-history
+@immutable
+class HostPersonHistory {
+  const HostPersonHistory({
+    required this.status,
+    this.origins = const <HostCustomerOrigin>[],
+    this.permission,
+    this.messages = const <HostCustomerTimelineEntry>[],
+    this.messagesPartial = false,
+  });
+
+  const HostPersonHistory.loading()
+    : this(status: HostPersonHistoryStatus.loading);
+
+  /// The history of a whole contact record. Messages are the typed ones and
+  /// the sends that left the team, newest first; a message by hand that
+  /// nobody opened was never a message.
+  factory HostPersonHistory.fromRecord(HostAudienceContactDetail record) {
+    final messages = [
+      for (final entry in record.timeline)
+        if (entry is HostCustomerReplyTimelineEntry ||
+            (entry is HostCustomerSendTimelineEntry &&
+                entry.observation != HostCustomerTimelineObservation.notSent))
+          entry,
+    ]..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+    const unavailable = HostCustomerTimelineCoverageValue.unavailable;
+    return HostPersonHistory(
+      status: HostPersonHistoryStatus.ready,
+      origins: record.origins,
+      permission: record.whatsappPermission,
+      messages: List.unmodifiable(messages),
+      messagesPartial:
+          record.timelineCoverage.sends !=
+              HostCustomerTimelineCoverageValue.exact ||
+          record.timelineCoverage.replies == unavailable,
+    );
+  }
+
+  final HostPersonHistoryStatus status;
+  final List<HostCustomerOrigin> origins;
+
+  /// Null until the record is read; the page's own row has the plain answer.
+  final HostCustomerWhatsappPermission? permission;
+  final List<HostCustomerTimelineEntry> messages;
+
+  /// Part of the messages could not be read, or there are more on record.
+  final bool messagesPartial;
+}
+
 /// One person as the People pages show them: their facts, what they spent,
-/// their nights with the organizer, the team's tags and latest note, and the
-/// calls it logged.
+/// their nights with the organizer, the team's tags and notes, the calls it
+/// logged, and their [history].
 @immutable
 class HostPersonState {
   const HostPersonState({
@@ -21,6 +77,7 @@ class HostPersonState {
     this.marketCurrency = defaultCurrencyCode,
     this.calls = const <HostCustomerOutreach>[],
     this.callsFailed = false,
+    this.history = const HostPersonHistory.loading(),
   });
 
   const HostPersonState.loading() : this(status: HostPersonStatus.loading);
@@ -38,6 +95,14 @@ class HostPersonState {
 
   /// The calls could not be read; the rest of the page stands.
   final bool callsFailed;
+
+  /// Where they came from, their WhatsApp answers and their messages.
+  final HostPersonHistory history;
+
+  /// What they answered about WhatsApp: the record with its dates and form
+  /// once read, else the plain answer on their directory row.
+  HostCustomerWhatsappPermission? get whatsappPermission =>
+      history.permission ?? detail?.whatsappPermission;
 
   String get name => detail?.displayName ?? '';
 

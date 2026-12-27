@@ -3,6 +3,7 @@ import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/people/parts/people_call_row.dart';
 import 'package:catch_host_app/people/parts/people_night_row.dart';
 import 'package:catch_host_app/people/person_state.dart';
+import 'package:catch_host_app/people/widgets/person_history_sections.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -12,11 +13,12 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 /// One person, in board order. On a phone, stacked: the avatar, their name
-/// and line, Message, their stats, Notes and tags, the calls logged with
-/// them and their nights. As the detail pane beside the People list: the
-/// pane header with Message, the avatar beside the name, the stats in one
-/// row, then their nights, Notes and tags and calls. Records merged into the
-/// person follow, each with Undo merge.
+/// and line, Message, their stats, Notes and tags, their messages, the calls
+/// logged with them, what they answered about WhatsApp, where they came from
+/// and their nights. As the detail pane beside the People list: the pane
+/// header with Message, the avatar beside the name, the stats in one row,
+/// then their nights and the rest in the phone's order. Records merged into
+/// the person follow, each with Undo merge.
 class HostPersonBody extends StatelessWidget {
   const HostPersonBody({
     super.key,
@@ -24,6 +26,7 @@ class HostPersonBody extends StatelessWidget {
     required this.onMessage,
     required this.onAddTag,
     required this.onRetry,
+    required this.onRetryHistory,
     this.pane = false,
     this.messaging = false,
     this.menu,
@@ -37,6 +40,9 @@ class HostPersonBody extends StatelessWidget {
   final VoidCallback onAddTag;
   final VoidCallback onRetry;
 
+  /// Reads their messages and where they came from again after a failure.
+  final VoidCallback onRetryHistory;
+
   /// Drawn as the detail pane beside the People list.
   final bool pane;
 
@@ -47,7 +53,7 @@ class HostPersonBody extends StatelessWidget {
   /// has them in its top bar.
   final Widget? menu;
 
-  /// Change the note shown; null shows it without Edit note.
+  /// Change a note; null shows them without Edit note.
   final ValueChanged<HostCustomerNote>? onEditNote;
 
   /// Undo one merge into the person; null hides the merged records.
@@ -113,6 +119,21 @@ class HostPersonBody extends StatelessWidget {
                 ),
             ],
           );
+    final history = state.history;
+    final messages = HostPersonMessagesSection(
+      history: history,
+      onRetry: onRetryHistory,
+    );
+    final permission = state.whatsappPermission;
+    final whatsapp = permission == null
+        ? null
+        : HostPersonWhatsappSection(
+            permission: permission,
+            paused: state.detail?.whatsappAdminSuppressed ?? false,
+          );
+    final origins = history.status == HostPersonHistoryStatus.ready
+        ? HostPersonOriginsSection(origins: history.origins)
+        : null;
     final undo = onUndoMerge;
     final merged = undo == null || state.merges.isEmpty
         ? null
@@ -181,7 +202,15 @@ class HostPersonBody extends StatelessWidget {
           stats,
           CatchStack(
             gap: CatchStackGap.g32,
-            children: [nights, notes, ?calls, ?merged],
+            children: [
+              nights,
+              notes,
+              messages,
+              ?calls,
+              ?whatsapp,
+              ?origins,
+              ?merged,
+            ],
           ),
         ],
       );
@@ -209,7 +238,10 @@ class HostPersonBody extends StatelessWidget {
         message,
         stats,
         notes,
+        messages,
         ?calls,
+        ?whatsapp,
+        ?origins,
         nights,
         ?merged,
       ],
@@ -291,8 +323,9 @@ class _HostPersonStats extends StatelessWidget {
   }
 }
 
-/// The team's tags as chips with Add a tag, and the latest note in a tile.
-class _HostPersonNotes extends StatelessWidget {
+/// The team's tags as chips with Add a tag, the latest note in a tile, and
+/// the notes before it behind one button.
+class _HostPersonNotes extends StatefulWidget {
   const _HostPersonNotes({
     required this.state,
     required this.pane,
@@ -306,15 +339,22 @@ class _HostPersonNotes extends StatelessWidget {
   final ValueChanged<HostCustomerNote>? onEditNote;
 
   @override
+  State<_HostPersonNotes> createState() => _HostPersonNotesState();
+}
+
+class _HostPersonNotesState extends State<_HostPersonNotes> {
+  bool _older = false;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final detail = state.detail;
+    final detail = widget.state.detail;
     final tags = detail?.manualTags ?? const [];
-    final note = detail?.notes.firstOrNull;
-    final edit = onEditNote;
+    final notes = detail?.notes ?? const <HostCustomerNote>[];
+    final shown = _older ? notes : notes.take(1);
     return CatchSection(
       title: l10n.hostPeopleNotesTitle,
-      note: pane ? null : l10n.hostPeopleNotesNote,
+      note: widget.pane ? null : l10n.hostPeopleNotesNote,
       dividers: CatchSectionPlacement.none,
       children: [
         CatchStack(
@@ -333,46 +373,92 @@ class _HostPersonNotes extends StatelessWidget {
               label: l10n.hostPeopleAddTag,
               size: CatchChipSize.sm,
               leading: CatchIcon(CatchIcons.add, size: CatchIconSize.xs),
-              onPressed: onAddTag,
+              onPressed: widget.onAddTag,
             ),
           ],
         ),
-        if (note != null)
-          CatchSurface(
-            child: CatchStack(
-              gap: CatchStackGap.g4,
-              align: CatchStackAlign.start,
-              children: [
-                CatchText(note.body),
-                CatchText(
-                  note.wasEdited
-                      ? context.l10n.hostPeopleNoteEdited(
-                          date: AppTimeFormatters.weekdayDayMonth(
-                            note.updatedAt,
-                          ),
-                        )
-                      : AppTimeFormatters.weekdayDayMonth(note.updatedAt),
-                  variant: CatchTextVariant.bodyMeta,
-                  tone: CatchTextTone.secondary,
-                ),
-                if (edit != null)
-                  CatchButton(
-                    key: const ValueKey<String>('host-person-edit-note'),
-                    label: context.l10n.hostPeopleEditNote,
-                    variant: CatchButtonVariant.secondary,
-                    size: CatchButtonSize.sm,
-                    onPressed: () => edit(note),
-                  ),
-              ],
-            ),
+        for (final (index, note) in shown.indexed)
+          _HostPersonNoteTile(
+            note: note,
+            newest: index == 0,
+            onEdit: widget.onEditNote,
           ),
-        if (pane)
+        if (!_older && notes.length > 1)
+          CatchStack(
+            direction: CatchStackDirection.row,
+            children: [
+              CatchButton(
+                key: const ValueKey<String>('host-person-older-notes'),
+                label: l10n.hostPeopleOlderNotes(count: notes.length - 1),
+                variant: CatchButtonVariant.secondary,
+                size: CatchButtonSize.sm,
+                onPressed: () => setState(() => _older = true),
+              ),
+            ],
+          ),
+        if (_older && (detail?.notesTruncated ?? false))
+          CatchText(
+            l10n.hostPeopleNotesLimit(count: notes.length),
+            variant: CatchTextVariant.bodyMeta,
+            tone: CatchTextTone.secondary,
+          ),
+        if (widget.pane)
           CatchText(
             l10n.hostPeopleNotesNote,
             variant: CatchTextVariant.bodyMeta,
             tone: CatchTextTone.secondary,
           ),
       ],
+    );
+  }
+}
+
+/// One of the team's notes, with its date and Edit note.
+class _HostPersonNoteTile extends StatelessWidget {
+  const _HostPersonNoteTile({
+    required this.note,
+    required this.newest,
+    required this.onEdit,
+  });
+
+  final HostCustomerNote note;
+  final bool newest;
+  final ValueChanged<HostCustomerNote>? onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final edit = onEdit;
+    return CatchSurface(
+      key: ValueKey<String>('host-person-note-${note.noteId}'),
+      child: CatchStack(
+        gap: CatchStackGap.g4,
+        align: CatchStackAlign.start,
+        children: [
+          CatchText(note.body),
+          CatchText(
+            note.wasEdited
+                ? l10n.hostPeopleNoteEdited(
+                    date: AppTimeFormatters.weekdayDayMonth(note.updatedAt),
+                  )
+                : AppTimeFormatters.weekdayDayMonth(note.updatedAt),
+            variant: CatchTextVariant.bodyMeta,
+            tone: CatchTextTone.secondary,
+          ),
+          if (edit != null)
+            CatchButton(
+              key: ValueKey<String>(
+                newest
+                    ? 'host-person-edit-note'
+                    : 'host-person-edit-note-${note.noteId}',
+              ),
+              label: l10n.hostPeopleEditNote,
+              variant: CatchButtonVariant.secondary,
+              size: CatchButtonSize.sm,
+              onPressed: () => edit(note),
+            ),
+        ],
+      ),
     );
   }
 }
