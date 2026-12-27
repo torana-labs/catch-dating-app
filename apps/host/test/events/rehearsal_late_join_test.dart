@@ -52,7 +52,7 @@ void main() {
         draft.rules.unanswered,
         LateJoinUnansweredRule.keepUnknownUntilCutoff,
       );
-      expect(draft.routes, contains(AssistanceMessageRoute.catchEventSms));
+      expect(draft.routes, platformMessageRoutes);
       expect(draft.setting, isA<AssistanceTemplateEnabled>());
     });
 

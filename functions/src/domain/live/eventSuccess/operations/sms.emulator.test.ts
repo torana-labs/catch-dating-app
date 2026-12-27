@@ -532,7 +532,10 @@ test("transport refuses an expired permit, changed phone or changed body",
         reservation.record.attempts[0].attemptId,
         h.store.prepare(h.link.linkId, h.sender));
       assert.ok(claimed.kind === "claimed");
-      const input = {permit: claimed.permit, config: claimed.resource.config,
+      const channel = await h.store.openChannel();
+      assert.ok(channel);
+      const input = {channel, permit: claimed.permit,
+        config: claimed.resource.config,
         credentials: h.credentials, phoneE164: h.permission.phoneE164,
         reportToken: claimed.resource.reportToken,
         rendered: claimed.resource.rendered};

@@ -1,22 +1,18 @@
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import type {
-  UserProfileDocument,
   ChatMessageDocument,
   MatchDocument,
   PublicProfileDocument,
   OrganizerDocument,
   HostProfileDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
-import {
-  allowsPushPreference,
-  sendFcmNotification,
-  notificationProfileAvatar,
-} from "../../../platform/push/notifications";
-import {
-  ConversationPushRole,
-  resolveConversationPushTokens,
-} from "../../../platform/push/conversationPushTargets";
+import {notificationProfileAvatar} from
+  "../../../platform/push/notifications";
+import type {ConversationPushRole} from
+  "../../../platform/push/conversationPushTargets";
+import {sendMessage, type SendToDevice} from
+  "../../../platform/messaging/sendMessage";
 import {
   classifyCommandReceipt,
   commandReceiptRef,
@@ -40,8 +36,7 @@ export interface MessageCreatedEvent {
 export interface MessageCreatedDeps {
   firestore: () => FirebaseFirestore.Firestore;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
-  sendNotification: typeof sendFcmNotification;
-  resolvePushTokens?: typeof resolveConversationPushTokens;
+  sendNotification?: SendToDevice;
   /** Reports the message to insights, which owns the signal facts. */
   recordChatSignal: (db: FirebaseFirestore.Firestore, message: {
     matchId: string;
@@ -58,7 +53,6 @@ export const messageCreatedPlatformDeps:
 Omit<MessageCreatedDeps, "recordChatSignal" | "refreshScorecard"> = {
   firestore: () => admin.firestore(),
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
-  sendNotification: sendFcmNotification,
 };
 
 type TimestampLike = {seconds: number; nanoseconds: number};
@@ -241,33 +235,23 @@ export async function onMessageCreatedHandler(
     });
   }
 
-  const recipientUserDoc = await db.collection("users").doc(recipientId).get();
-  const recipientUser = recipientUserDoc.data() as
-    | UserProfileDocument
-    | undefined;
-  // A Host-only account need not have a Consumer guest-profile document.
-  const pushEnabled = pushContext.role === "host" ?
-    recipientUser?.prefsMessages !== false :
-    allowsPushPreference(recipientUser, "messages");
-  if (!pushEnabled) return;
-  const resolveTokens = deps.resolvePushTokens ?? resolveConversationPushTokens;
-  const tokens = await resolveTokens(db, recipientId, pushContext.role);
-
-  logger.info("Sending message notification", {matchId, recipientId});
-
-  await Promise.allSettled(tokens.map((token) => deps.sendNotification({
-    token,
-    title: notificationTitle,
-    body: notificationBody,
-    type: "message",
-    matchId,
-    messageId,
-    notificationId: `message_${matchId}_${messageId}`,
-    recipientUid: recipientId!,
-    appRole: pushContext.role,
-    actorName: notificationTitle,
-    actorAvatarUrl,
-  })));
+  await sendMessage(db, {
+    type: "chatMessage",
+    uid: recipientId,
+    app: pushContext.role,
+    content: {
+      title: notificationTitle,
+      body: notificationBody,
+      type: "message",
+      matchId,
+      messageId,
+      notificationId: `message_${matchId}_${messageId}`,
+      recipientUid: recipientId,
+      appRole: pushContext.role,
+      actorName: notificationTitle,
+      actorAvatarUrl,
+    },
+  }, deps.sendNotification);
 }
 
 /**

@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/new_event_news.schema.json",
+  "title": "NewEventNewsDocument",
+  "description": "Server-only: the news of one new event that some followers have yet to get, because it is night where they live. Kept under the event's id and deleted once nobody is waiting, or once the event starts, is canceled or is no longer public.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-firestore-collection": "newEventNews",
+  "x-firestore-path": "newEventNews/{eventId}",
+  "x-document-id-field": "id",
+  "x-owner": "createEvent callable and dispatchPendingOrganizerFollowerUpdates scheduler",
+  "required": ["organizerId", "authorUid", "createdAt", "dueAt"],
+  "properties": {
+    "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId", "x-catch-ownership": "server-only"},
+    "authorUid": {"$ref": "../shared/event_common.schema.json#/definitions/documentId", "description": "The host who created the event. They get no news of it, and neither does anyone with a block between them.", "x-catch-ownership": "server-only"},
+    "createdAt": {"$ref": "../shared/event_common.schema.json#/definitions/timestamp", "description": "When the event was created. Anyone who followed later isn't told.", "x-catch-ownership": "server-only"},
+    "dueAt": {"$ref": "../shared/event_common.schema.json#/definitions/timestamp", "description": "When the scheduler takes it up: the first morning a follower waits for, or, while a run is under way, when that run counts as interrupted.", "x-catch-ownership": "server-only"}
+  }
+}

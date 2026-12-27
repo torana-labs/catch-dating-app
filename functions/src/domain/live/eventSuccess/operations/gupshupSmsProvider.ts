@@ -7,6 +7,7 @@ export {parseSmsCredentials, type SmsCredentials} from
 import {SecretVersionReferenceGuard} from "../../../../platform/services/secretVersionReference";
 import {SecretManagerServiceClient} from "@google-cloud/secret-manager";
 import {operationContentHash} from "../../../../platform/operations/durableActions";
+import type {OpenChannel} from "../../../../platform/messaging/openChannel";
 import type {LiveDispatchPermit} from "./messageOutbox";
 import type {RenderedSms, SmsConfig} from "./smsProtocol";
 import {parseSmsConfig, smsEndpointId} from "./smsProtocol";
@@ -60,6 +61,7 @@ export class GupshupSmsProvider {
   ) {}
 
   async send(input: {
+    channel: OpenChannel<"sms">;
     permit: LiveDispatchPermit;
     config: SmsConfig;
     credentials: SmsCredentials;
@@ -146,7 +148,8 @@ export class GupshupSmsProvider {
     ) {
       return {kind: "withheld", reason: "permitExpired"};
     }
-    return new GupshupSmsTransport(this.fetchImpl, this.clock).submit(
+    return input.channel.submit(
+      new GupshupSmsTransport(this.fetchImpl, this.clock),
       form,
       phoneE164,
       deadline,

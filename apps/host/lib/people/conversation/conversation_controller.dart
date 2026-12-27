@@ -354,15 +354,6 @@ HostConversationState _composeConversation(
       partial = true;
       continue;
     }
-    routes.add(
-      HostConversationRoute(
-        key: 'catch:${source.matchId}',
-        channel: HostConversationChannel.catchApp,
-        sourceId: source.matchId,
-        available: !match.isBlocked && !match.isClosed,
-        date: person.catchThreads.length == 1 ? null : source.timestamp,
-      ),
-    );
     sharedScope |= source.eventIds.length > 1;
     final live = catchAsyncStateFromAsyncValue(
       ref.watch(watchConversationMessagesProvider(source.matchId)),
@@ -387,6 +378,19 @@ HostConversationState _composeConversation(
           (a, b) => (a.sentAt ?? _unsent).compareTo(b.sentAt ?? _unsent),
         );
     catchMessages[source.matchId] = values;
+    routes.add(
+      HostConversationRoute(
+        key: 'catch:${source.matchId}',
+        channel: HostConversationChannel.catchApp,
+        sourceId: source.matchId,
+        available: !match.isBlocked && !match.isClosed,
+        lastInboundAt: values
+            .where((message) => message.senderId != uid)
+            .lastOrNull
+            ?.sentAt,
+        date: person.catchThreads.length == 1 ? null : source.timestamp,
+      ),
+    );
     if (values.lastOrNull?.id case final id?) latest[source.matchId] = id;
     for (final message in values) {
       messages.add(
@@ -424,6 +428,7 @@ HostConversationState _composeConversation(
         channel: HostConversationChannel.whatsapp,
         sourceId: source.threadId,
         available: open,
+        lastInboundAt: detail.lastInboundAt,
         date: person.whatsappThreads.length == 1 ? null : source.lastMessageAt,
       ),
     );

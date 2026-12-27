@@ -25,10 +25,10 @@ import 'package:material_ui/material_ui.dart';
 enum HostConversationAction { share, report, block }
 
 /// One person's conversation with the organizer, Catch and WhatsApp
-/// together, with a reply on one chosen route.
+/// together. A reply goes where the person last wrote.
 ///
 /// It watches [hostConversationControllerProvider], keeps the drafts in
-/// the [drafts] Messages owns (by person, scope and route, for the
+/// the [drafts] Messages owns (by person and scope, for the
 /// signed-in account),
 /// marks each Catch conversation read while its newest message is in view,
 /// and sends with the shared chat controller (Catch text and photos) or
@@ -60,7 +60,6 @@ class _HostConversationScreenState
     extends ConsumerState<HostConversationScreen> {
   final _composer = TextEditingController();
   final _scroll = CatchMessageListController();
-  String? _route;
   bool _sendingPhoto = false;
   bool _acting = false;
   bool _atLatest = true;
@@ -70,11 +69,10 @@ class _HostConversationScreenState
   DateTime? _windowClose;
   HostReplyDrafts? _drafts;
 
-  /// Drafts are kept per person and scope, then per route.
-  String _draftContext(HostConversationState state) =>
+  /// Drafts are kept per person and scope, so one never depends on where the
+  /// reply will go.
+  String _draftKey(HostConversationState state) =>
       '${state.person?.key}/${state.scope?.eventId ?? state.scope?.programId ?? 'general'}';
-  String _draftKey(HostConversationState state, String route) =>
-      '${_draftContext(state)}/$route';
 
   @override
   void initState() {
@@ -89,8 +87,7 @@ class _HostConversationScreenState
     if (oldWidget.request != widget.request) {
       _saveDraft();
       // The next build reattaches the drafts for the new conversation.
-      _openContext = null;
-      _route = null;
+      _openKey = null;
       _drafts?.removeListener(_syncDraft);
       _drafts = null;
       _markedLatest.clear();
@@ -109,12 +106,9 @@ class _HostConversationScreenState
     super.dispose();
   }
 
-  /// The draft context of the conversation last built, kept so the
+  /// The draft key of the conversation last built, kept so the
   /// listeners and dispose never read providers.
-  String? _openContext;
-
-  String? _openKey(String route) =>
-      _openContext == null ? null : '$_openContext/$route';
+  String? _openKey;
 
   void _trackLatest() {
     final atLatest = _scroll.atNewest.value;
@@ -122,18 +116,14 @@ class _HostConversationScreenState
   }
 
   void _saveDraft() {
-    final drafts = _drafts;
-    final route = _route;
-    if (drafts == null || route == null) return;
-    final key = _openKey(route);
-    if (key != null) drafts.setText(key, _composer.text);
+    final key = _openKey;
+    if (key != null) _drafts?.setText(key, _composer.text);
   }
 
   void _syncDraft() {
     final drafts = _drafts;
-    final route = _route;
     if (!mounted || drafts == null) return;
-    final key = route == null ? null : _openKey(route);
+    final key = _openKey;
     final text = key == null ? '' : drafts.text(key);
     if (_composer.text != text) _composer.text = text;
     setState(() {});
@@ -143,26 +133,15 @@ class _HostConversationScreenState
     if (identical(drafts, _drafts)) return;
     _drafts?.removeListener(_syncDraft);
     _drafts = drafts..addListener(_syncDraft);
-    _route = drafts.selectedRoute(_draftContext(state));
-    _composer.text = _route == null
-        ? ''
-        : drafts.text(_draftKey(state, _route!));
+    _composer.text = drafts.text(_draftKey(state));
   }
 
-  bool _sending(HostConversationState state) {
-    final route = _route;
-    return route != null &&
-        (_drafts?.sending(_draftKey(state, route)) ?? false);
-  }
+  bool _sending(HostConversationState state) =>
+      _drafts?.sending(_draftKey(state)) ?? false;
 
-  void _selectRoute(HostConversationState state, HostConversationRoute route) {
-    if (_sending(state) || _sendingPhoto || route.key == _route) return;
-    _saveDraft();
-    setState(() {
-      _route = route.key;
-      _composer.text = _drafts?.text(_draftKey(state, route.key)) ?? '';
-    });
-    _drafts?.selectRoute(_draftContext(state), route.key);
+  HostConversationRoute? _replyRoute(HostConversationState state) {
+    final inUse = state.route(_drafts?.routeInUse(_draftKey(state)));
+    return inUse != null && inUse.available ? inUse : state.replyRoute;
   }
 
   @override
@@ -171,7 +150,7 @@ class _HostConversationScreenState
     final state = ref.watch(hostConversationControllerProvider(widget.request));
     final drafts = widget.drafts;
     if (state.status == HostConversationStatus.ready) {
-      _openContext = _draftContext(state);
+      _openKey = _draftKey(state);
       _attachDrafts(drafts, state);
       _markVisibleRead(state);
       _scheduleWindowClose(state.nextWindowClose);
@@ -222,10 +201,9 @@ class _HostConversationScreenState
       composer: _composer,
       scroll: _scroll,
       presentation: widget.presentation,
-      selectedRoute: _route,
+      replyRoute: _replyRoute(state),
       sending: sending,
       onBack: widget.onBack,
-      onSelectRoute: (route) => _selectRoute(state, route),
       onSend: (text) => unawaited(_send(state, text)),
       onSendPhoto: () => unawaited(_sendPhoto(state)),
       onLoadOlder: (conversationId) => unawaited(
@@ -317,21 +295,20 @@ class _HostConversationScreenState
   }
 
   Future<void> _send(HostConversationState state, String text) async {
-    final route = state.route(_route);
+    final route = _replyRoute(state);
     final drafts = _drafts;
     final uid = catchAsyncStateFromAsyncValue(ref.read(uidProvider)).value;
     final person = state.person;
     final body = text.trim();
     if (route == null ||
-        !route.available ||
         drafts == null ||
         uid == null ||
         person == null ||
         body.isEmpty) {
       return;
     }
-    final key = _draftKey(state, route.key);
-    final operation = drafts.begin(key, body);
+    final key = _draftKey(state);
+    final operation = drafts.begin(key, body, route: route.key);
     if (operation == null) return;
     var succeeded = false;
     try {
@@ -348,7 +325,7 @@ class _HostConversationScreenState
         case HostConversationChannel.whatsapp:
           final thread = state.whatsappThreads[route.key];
           if (thread == null) {
-            throw StateError('Selected route is unavailable.');
+            throw StateError('The WhatsApp thread is unavailable.');
           }
           await ref
               .read(hostConversationCommandsProvider)
@@ -363,7 +340,7 @@ class _HostConversationScreenState
     } on Object catch (error) {
       if (mounted) {
         // The composer cleared on send; the draft comes back to retry.
-        if (_route == route.key && _composer.text.trim().isEmpty) {
+        if (_openKey == key && _composer.text.trim().isEmpty) {
           _composer.text = body;
         }
         showCatchNoticeError(
@@ -378,14 +355,9 @@ class _HostConversationScreenState
   }
 
   Future<void> _sendPhoto(HostConversationState state) async {
-    final route = state.route(_route);
+    final route = state.photoRoute;
     final uid = catchAsyncStateFromAsyncValue(ref.read(uidProvider)).value;
-    if (_sendingPhoto ||
-        _sending(state) ||
-        route == null ||
-        !route.available ||
-        route.channel != HostConversationChannel.catchApp ||
-        uid == null) {
+    if (_sendingPhoto || _sending(state) || route == null || uid == null) {
       return;
     }
     setState(() => _sendingPhoto = true);

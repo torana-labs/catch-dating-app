@@ -101,7 +101,7 @@
       "uniqueItems": true,
       "contains": {"const": "app"},
       "items": {"type": "string", "enum": ["app", "whatsapp"]},
-      "description": "sendFollowerMessage only: absent means [\"app\"]; whatsapp also sends it on WhatsApp through createOrganizerPost. It is the same message and uses the same monthly send."
+      "description": "Accepted from older pages with sendFollowerMessage and ignored: the message module decides how a message reaches each follower."
     }
   }
 }

@@ -33,13 +33,12 @@ import {
 } from "../../platform/access/relationshipDocuments";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {
-  allowsPushPreference,
   activityNotificationId,
   eventActivityNotificationCopy,
-  sendFcmNotification,
   setActivityNotificationInTransaction,
 } from "../../platform/push/notifications";
-import {readConsumerPushToken} from "../../platform/push/consumerPushToken";
+import {sendMessage, type Message, type SendToDevice} from
+  "../../platform/messaging/sendMessage";
 import {deleteEventGuestDisclosure} from "./admissionVisibility";
 import {readBookingCohort, writeBookingCohort} from
   "../../platform/profiles/bookingPrivateFacts";
@@ -86,14 +85,6 @@ import {readEventWithCohortCounts} from
 import {recordOwner} from "../../platform/callables/policies";
 import {callableWithSecrets} from "../../platform/callables/callable";
 
-interface PromotionPush {
-  token: string;
-  title: string;
-  body: string;
-  eventId: string;
-  organizerId: string;
-}
-
 interface CancelEventSignUpDeps {
   firestore: () => FirebaseFirestore.Firestore;
   checkRateLimit: typeof checkRateLimit;
@@ -103,7 +94,7 @@ interface CancelEventSignUpDeps {
     Promise<void>;
   authorizeRazorpayRefund: (payment: PaymentDocument) =>
     Promise<LegacyRazorpayRefundAuthorization>;
-  sendNotification: (push: PromotionPush) => Promise<void>;
+  sendNotification?: SendToDevice;
 }
 
 const defaultDeps: CancelEventSignUpDeps = {
@@ -117,16 +108,6 @@ const defaultDeps: CancelEventSignUpDeps = {
       provider: new NativeCancellationRefundProvider()}),
   authorizeRazorpayRefund: async (payment) =>
     new NativeCancellationRefundProvider().authorizeRazorpayRefund(payment),
-  sendNotification: async (push) => {
-    await sendFcmNotification({
-      token: push.token,
-      title: push.title,
-      body: push.body,
-      type: "waitlistPromotion",
-      eventId: push.eventId,
-      organizerId: push.organizerId,
-    });
-  },
 };
 
 /** Safety cancellations reuse the guest's own path without its rate limit. */
@@ -173,7 +154,7 @@ export async function cancelEventSignUpHandler(
     .doc(eventParticipationId(eventId, userId));
 
   const committed = await db.runTransaction(async (tx) => {
-    const promotionPushes: PromotionPush[] = [];
+    let promotion: Message | null = null;
     let refundPaymentId: string | null = null;
     const [
       eventSnap,
@@ -244,7 +225,7 @@ export async function cancelEventSignUpHandler(
       refundPaymentId = participation?.status === "cancelled" &&
         payment?.cancellationRefund?.state === "pending" ?
         paymentDoc.id : null;
-      return {cancelled: false, promotionPushes, refundPaymentId};
+      return {cancelled: false, promotion, refundPaymentId};
     }
     const scheduledEvent = requireEventTimeRange(event);
 
@@ -329,8 +310,8 @@ export async function cancelEventSignUpHandler(
         FirebaseFirestore.DocumentReference | null = null;
     let promotedOfferPatch: Record<string, unknown> | null = null;
     let promotedNotification:
-        {uid: string; token?: string; title: string; body: string} | null =
-        null;
+        {uid: string; settings: UserProfileDocument; title: string;
+          body: string} | null = null;
     let promotedUid: string | null = null;
     let promotedCohort: string | null = null;
 
@@ -463,9 +444,7 @@ export async function cancelEventSignUpHandler(
       );
       promotedNotification = {
         uid: waitlistUserId,
-        token: allowsPushPreference(waitlistUser, "eventStatusUpdates") ?
-          await readConsumerPushToken(db, waitlistUserId, tx) ?? undefined :
-          undefined,
+        settings: waitlistUser,
         title: notificationCopy.title,
         body: notificationCopy.body,
       };
@@ -578,35 +557,26 @@ export async function cancelEventSignUpHandler(
         eventId,
         organizerId: event.organizerId,
       });
-      if (promotedNotification.token) {
-        promotionPushes.push({
-          token: promotedNotification.token,
+      promotion = {
+        type: "waitlistPlace",
+        uid: promotedNotification.uid,
+        person: {settings: promotedNotification.settings},
+        content: {
           title: promotedNotification.title,
           body: promotedNotification.body,
+          type: "waitlistPromotion",
           eventId,
           organizerId: event.organizerId,
-        });
-      }
+        },
+      };
     }
-    return {cancelled: true, promotionPushes, refundPaymentId};
+    return {cancelled: true, promotion, refundPaymentId};
   });
 
-  for (const promotionPush of committed.promotionPushes) {
-    try {
-      await deps.sendNotification(promotionPush);
-    } catch (notificationError) {
-      // The cancellation and waitlist promotion are already committed. Push
-      // delivery is best-effort and must not prevent the independent refund
-      // side effect below from running.
-      logger.error("Failed to send waitlist promotion notification", {
-        eventId,
-        organizerId: promotionPush.organizerId,
-        error: notificationError,
-        reasonMessage: notificationError instanceof Error ?
-          notificationError.message :
-          String(notificationError),
-      });
-    }
+  // The cancellation and promotion are saved. A failed message is returned,
+  // not thrown, so the refund below always runs.
+  if (committed.promotion) {
+    await sendMessage(db, committed.promotion, deps.sendNotification);
   }
 
   if (committed.refundPaymentId) {

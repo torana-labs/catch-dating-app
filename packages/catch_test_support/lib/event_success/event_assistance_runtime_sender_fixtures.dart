@@ -28,9 +28,11 @@ AssistanceRuntimeView readFixture(Map<Object?, Object?> f) =>
       f['initial'],
       expectedScope: fixtureScope(f),
     ).view;
-AssistanceRuntimeConfiguration fixtureConfiguration(Map<Object?, Object?> f) =>
-    AssistanceRuntimeConfiguration.fromJson(
-      assistanceObject(
-        assistanceObject(f['input'])['command'],
-      )['configuration'],
-    );
+
+/// What the manager asked for, as the server saved it with its own senders.
+AssistanceRuntimeConfiguration fixtureConfiguration(Map<Object?, Object?> f) {
+  final view = assistanceObject(assistanceObject(f['applied'])['view']);
+  return AssistanceRuntimeConfiguration.fromJson(
+    assistanceObject(view['runtime'])['configuration'],
+  );
+}

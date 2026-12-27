@@ -36,7 +36,6 @@ export type ActivityNotificationType =
   | "eventCancelled"
   | "eventUpdated"
   | "organizerUpdate"
-  | "organizerUpdate"
   | "formResponse"
   | "crossPathsInvitation"
   | "crossPathsInvitationAccepted"
@@ -70,6 +69,7 @@ export type NotificationPreference =
   | "eventReminders"
   | "eventStatusUpdates"
   | "organizerUpdates"
+  | "weeklyRoundup"
   | "crossPathsInvitations";
 
 export interface NotificationPreferenceDocument {
@@ -78,6 +78,7 @@ export interface NotificationPreferenceDocument {
   prefsEventReminders?: boolean;
   prefsRunStatusUpdates?: boolean;
   prefsOrganizerUpdates?: boolean;
+  prefsWeeklyDigest?: boolean;
   prefsCrossPathsInvitations?: boolean;
 }
 
@@ -107,6 +108,9 @@ export function allowsPushPreference(
     return user.prefsRunStatusUpdates !== false;
   case "organizerUpdates":
     return user.prefsOrganizerUpdates !== false;
+  // These two need an explicit yes.
+  case "weeklyRoundup":
+    return user.prefsWeeklyDigest === true;
   case "crossPathsInvitations":
     return user.prefsCrossPathsInvitations === true;
   }
@@ -124,15 +128,6 @@ export function notificationProfileAvatar(
     candidate.moderation == null || candidate.moderation.status === "approved"
   );
   return photo?.thumbnailUrl || photo?.url || undefined;
-}
-
-/**
- * Sends a single FCM notification with the shared APNs / Android sound config.
- * @param {FcmParams} params The notification parameters.
- * @return {Promise<void>}
- */
-export async function sendFcmNotification(params: FcmParams): Promise<void> {
-  await admin.messaging().send(buildFcmMessage(params));
 }
 
 /**

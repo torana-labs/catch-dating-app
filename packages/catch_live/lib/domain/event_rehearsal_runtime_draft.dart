@@ -9,22 +9,14 @@ import 'package:catch_live/domain/event_rehearsal_settings_change.dart';
 /// Incomplete local choices; only an explicit reviewed save enrolls practice guests.
 final class RehearsalRuntimeDraft {
   RehearsalRuntimeDraft({
-    required List<AssistanceMessageRoute> routes,
     required this.responseDeadline,
     required this.deliveryPolicy,
     required List<RehearsalDeliveryOutcome> outcomes,
     this.laterChoices,
-  }) : routes = List.unmodifiable(routes),
-       outcomes = List.unmodifiable(outcomes);
+  }) : outcomes = List.unmodifiable(outcomes);
   factory RehearsalRuntimeDraft.fromConfiguration(
     RehearsalRuntimeConfiguration? value,
   ) => RehearsalRuntimeDraft(
-    routes:
-        value?.routes ??
-        const [
-          AssistanceMessageRoute.organizerEventWhatsapp,
-          AssistanceMessageRoute.catchEventSms,
-        ],
     responseDeadline: value?.responseDeadline,
     deliveryPolicy:
         value?.deliveryPolicy ??
@@ -40,48 +32,29 @@ final class RehearsalRuntimeDraft {
         ],
     laterChoices: value?.laterChoices,
   );
-  final List<AssistanceMessageRoute> routes;
+
+  /// The practice tries the live order, whatever was saved before.
+  List<AssistanceMessageRoute> get routes => platformMessageRoutes;
   final int? responseDeadline;
   final AssistanceDeliveryPolicy deliveryPolicy;
   final List<RehearsalDeliveryOutcome> outcomes;
   final List<AssistanceLaterJoiningChoice>? laterChoices;
 
   RehearsalRuntimeDraft copy({
-    List<AssistanceMessageRoute>? routes,
     AssistanceDeliveryPolicy? deliveryPolicy,
     List<RehearsalDeliveryOutcome>? outcomes,
   }) => RehearsalRuntimeDraft(
-    routes: routes ?? this.routes,
     responseDeadline: responseDeadline,
     deliveryPolicy: deliveryPolicy ?? this.deliveryPolicy,
     outcomes: outcomes ?? this.outcomes,
     laterChoices: laterChoices,
   );
   RehearsalRuntimeDraft withDeadline(int? at) => RehearsalRuntimeDraft(
-    routes: routes,
     responseDeadline: at,
     deliveryPolicy: deliveryPolicy,
     outcomes: outcomes,
     laterChoices: laterChoices,
   );
-  RehearsalRuntimeDraft withRoute(int index, AssistanceMessageRoute? route) {
-    final values = [...routes];
-    if (index < 0 ||
-        index > values.length ||
-        index > 2 ||
-        values.indexed.any((v) => v.$1 != index && v.$2 == route)) {
-      return this;
-    }
-    if (route == null) {
-      if (index < values.length) values.removeAt(index);
-    } else if (index == values.length) {
-      values.add(route);
-    } else {
-      values[index] = route;
-    }
-    return copy(routes: values);
-  }
-
   RehearsalRuntimeConfiguration configuration() =>
       RehearsalRuntimeConfiguration(
         routes: routes,

@@ -28,6 +28,7 @@ import {loadIdentity, type LoadIdentity} from "./source";
 import {prepareBudget} from "./budget";
 import {
   ApprovalNotificationTransports,
+  openApprovalChannels,
   type PrepareTransport,
 } from "./transports";
 import {APPROVAL_SITE_LINKS_ENABLED, approvalMessageUrl} from
@@ -57,6 +58,7 @@ export class ApprovalNotificationWorker {
     private readonly siteLinks: boolean = APPROVAL_SITE_LINKS_ENABLED,
   ) {}
   async dispatch(messageId: string): Promise<Execution> {
+    const channels = await openApprovalChannels(this.db);
     let snapshot: Snapshot | null = null;
     const outbox: Outbox = new FirestoreDeliveryOutbox(
       this.db,
@@ -86,15 +88,23 @@ export class ApprovalNotificationWorker {
         return {
           ...result.facts,
           routes: result.facts.routes.map((route) =>
-            route.routeId === "approvalSms" && !failedWhatsapp ?
+            !channels[route.routeId as Binding["routeId"]] ?
               {
                 ...route,
                 state: {
                   kind: "blocked" as const,
-                  reason: "whatsappFailureRequired",
+                  reason: "channelUnavailable",
                 },
               } :
-              route,
+              route.routeId === "approvalSms" && !failedWhatsapp ?
+                {
+                  ...route,
+                  state: {
+                    kind: "blocked" as const,
+                    reason: "whatsappFailureRequired",
+                  },
+                } :
+                route,
           ),
         };
       },
@@ -161,7 +171,7 @@ export class ApprovalNotificationWorker {
     }
     const route = attempt.binding.routeId;
     const frozen = snapshotHash(source);
-    const transport = await this.prepare(route, source);
+    const transport = await this.prepare(route, source, channels);
     const url = await approvalMessageUrl(this.db, messageId,
       reserved.record.intent, this.siteLinks, new Date(this.now()));
     const claim = await outbox.claimLiveDispatch<{

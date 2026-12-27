@@ -74,6 +74,16 @@ void main() {
     });
   });
 
+  group('exploreRouteFromMessageData', () {
+    tearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
+
+    test('the weekly round-up opens Explore in the guest app only', () {
+      expect(routeFromMessageData({'type': 'weeklyRoundup'}), '/organizers');
+      AppConfig.configureEntrypointRole(AppRole.host);
+      expect(routeFromMessageData({'type': 'weeklyRoundup'}), isNull);
+    });
+  });
+
   group('hostOrganizerPaymentsRouteFromMessageData', () {
     tearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
 

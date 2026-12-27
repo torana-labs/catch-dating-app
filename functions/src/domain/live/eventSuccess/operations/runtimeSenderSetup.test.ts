@@ -37,17 +37,30 @@ async function platformSenders(h: Harness) {
 }
 function request(h: Harness, view: Awaited<ReturnType<
   EventAssistanceRuntimeConfigStore["get"]>>["view"]) {
-  const choices = view.senderSetup!.choices.filter((c) =>
-    c.availability === "eligible");
+  const {responseDeadline, deliveryPolicy} = h.options;
   return {context: h.context, requestId: randomUUID(),
     expectedRevision: view.revision, expectedSourceHash: view.sourceHash,
     command: {kind: "configure" as const,
-      senderReviews: choices.map(({routeId, senderId, reviewHash}) =>
-        ({routeId, senderId, reviewHash})),
-      configuration: {options: {...h.options,
-        routes: choices.map(({routeId, senderId}) => ({routeId, senderId}))},
-      expiresAt: start + 3_600_000, maxEvaluations: 100}}};
+      configuration: {options: {responseDeadline, deliveryPolicy},
+        expiresAt: start + 3_600_000, maxEvaluations: 100}}};
 }
+/** What an installed Host app sends: its own senders, in its own order. */
+function olderRequest(h: Harness, view: Awaited<ReturnType<
+  EventAssistanceRuntimeConfigStore["get"]>>["view"],
+routeIds: readonly string[]) {
+  const input = request(h, view);
+  const choices = routeIds.map((routeId) => view.senderSetup!.choices
+    .find((c) => c.routeId === routeId)!);
+  return {...input, command: {...input.command,
+    senderReviews: choices.map(({routeId, senderId, reviewHash}) =>
+      ({routeId, senderId, reviewHash})),
+    configuration: {...input.command.configuration, options: {
+      ...input.command.configuration.options,
+      routes: choices.map(({routeId, senderId}) => ({routeId, senderId}))}}}};
+}
+const savedRoutes = (response: Awaited<ReturnType<
+  EventAssistanceRuntimeConfigStore["set"]>>) =>
+  response.view.runtime!.configuration!.options.routes.map((r) => r.routeId);
 
 test("sender review is named, manager-only and read-only", async () => {
   const h = await setup();
@@ -62,7 +75,8 @@ test("sender review is named, manager-only and read-only", async () => {
   assert.equal(choices.length, 3);
   assert.ok(choices.every((c) => c.availability === "eligible"));
   assert.deepEqual(choices.map((c) => c.displayName),
-    [BRAND.name, "Fixture organizer", `${BRAND.name} event updates`]);
+    ["Fixture organizer", `${BRAND.name} event updates`, BRAND.name],
+    "in the order the message module tries them");
   assert.deepEqual(choices.map((c) => Object.keys(c).sort()),
     choices.map(() => ["availability", "displayAddress", "displayName",
       "reviewHash", "routeId", "senderId"]));
@@ -94,33 +108,64 @@ test("filtered pages advance and retain saved senders", async () => {
   assert.equal(second.revision, first.revision);
 });
 
-test("configure rejects foreign or stale sender reviews", async () => {
+test("the server picks the senders and their order", async () => {
   const h = await setup();
-  await platformSenders(h);
+  const {rcs, sms} = await platformSenders(h);
   const store = new EventAssistanceRuntimeConfigStore(h.db, () => h.clock.now);
   const initial = (await store.get("host-1", {context: h.context})).view;
   const input = request(h, initial);
-  const original = await h.read(h.senderPath);
-  await h.write(h.senderPath, {...original, verifiedName: "Changed organizer"});
-  const before = h.fake.entries();
-  await assert.rejects(store.set("host-1", input), {code: "aborted"});
-  assert.deepEqual(h.fake.entries(), before);
-  await h.write(h.senderPath, original!);
-  await assert.rejects(store.set("host-1", {...input, command: {
-    ...input.command, senderReviews: input.command.senderReviews.slice(1),
-  }}), {code: "invalid-argument"});
-  await h.write(h.senderPath, {...original, organizerId: "other"});
-  await assert.rejects(store.set("host-1", input),
-    {code: "failed-precondition"});
-  await h.write(h.senderPath, original!);
   const saved = await store.set("host-1", input);
-  assert.equal(saved.view.status, "configured");
+  assert.equal(saved.outcome, "applied");
+  assert.deepEqual(saved.view.runtime!.configuration!.options.routes, [
+    h.options.routes[0],
+    {routeId: "catchEventRcs", senderId: rcs.senderId},
+    {routeId: "catchEventSms", senderId: sms.senderId}]);
+
+  // A sender that stopped working drops out at the next save.
+  const original = await h.read(h.senderPath);
   await h.write(h.senderPath, {...original, status: "disconnected"});
   assert.equal((await store.set("host-1", input)).outcome, "replayed");
+  const next = await store.set("host-1", {...input, requestId: randomUUID(),
+    expectedRevision: saved.view.revision});
+  assert.deepEqual(savedRoutes(next), ["catchEventRcs", "catchEventSms"]);
+
+  // Another organizer's sender is never one of them.
+  await h.write(h.senderPath, {...original, organizerId: "other"});
+  await h.write("eventAssistanceRcsSenders/" + rcs.senderId,
+    {...rcs, quote: {...rcs.quote, validUntil: start}});
+  await h.write("eventAssistanceSmsSenders/" + sms.senderId,
+    {...sms, status: "disabled"});
+  const before = h.fake.entries();
+  await assert.rejects(store.set("host-1", {...input,
+    requestId: randomUUID(), expectedRevision: next.view.revision}),
+  {code: "failed-precondition"});
+  assert.deepEqual(h.fake.entries(), before);
   const paused = await store.set("host-1", {...input,
-    requestId: randomUUID(), expectedRevision: saved.view.revision,
+    requestId: randomUUID(), expectedRevision: next.view.revision,
     command: {kind: "pause"}});
   assert.equal(paused.view.status, "paused");
+});
+
+test("an older app's own order is accepted and ignored", async () => {
+  const platformOrder = ["organizerEventWhatsapp", "catchEventRcs",
+    "catchEventSms"];
+  for (const [sent, outcome] of [
+    [["catchEventSms", "organizerEventWhatsapp"], "replayed"],
+    [["catchEventSms"], "replayed"],
+    // It compares an "applied" answer with what it sent.
+    [platformOrder, "applied"],
+  ] as const) {
+    const h = await setup();
+    await platformSenders(h);
+    const store = new EventAssistanceRuntimeConfigStore(h.db,
+      () => h.clock.now);
+    const initial = (await store.get("host-1", {context: h.context})).view;
+    const saved = await store.set("host-1", olderRequest(h, initial, sent));
+    assert.deepEqual(savedRoutes(saved), platformOrder);
+    assert.equal(saved.outcome, outcome);
+    assert.equal(saved.operationRevision, initial.revision + 1);
+    assert.equal(saved.view.revision, initial.revision + 1);
+  }
 });
 
 test("sender limits identify approval, template or connection", async () => {
@@ -136,7 +181,7 @@ test("sender limits identify approval, template or connection", async () => {
   const store = new EventAssistanceRuntimeConfigStore(h.db, () => h.clock.now);
   const view = (await store.get("host-1", {context: h.context})).view;
   assert.deepEqual(view.senderSetup!.choices.map((c) => c.availability),
-    ["joiningTemplateMissing", "setupRequired", "approvalExpired"]);
+    ["setupRequired", "approvalExpired", "joiningTemplateMissing"]);
   const template = await h.read(h.templatePath);
   await h.write(h.senderPath,
     {...await h.read(h.senderPath), status: "active"});

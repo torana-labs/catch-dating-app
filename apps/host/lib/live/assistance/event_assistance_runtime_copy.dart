@@ -26,10 +26,7 @@ String runtimeIssueLabel(
   AssistanceRuntimeDraftIssue issue,
 ) => switch (issue) {
   AssistanceRuntimeDraftIssue.eventClosed => l.eventAssistanceRuntimeClosed,
-  AssistanceRuntimeDraftIssue.noChannels =>
-    l.eventAssistanceRuntimeIssueChannels,
-  AssistanceRuntimeDraftIssue.senderUnavailable =>
-    l.eventAssistanceRuntimeSenderMissing,
+  AssistanceRuntimeDraftIssue.noSender => l.eventAssistanceRuntimeNeedsSetup,
   AssistanceRuntimeDraftIssue.expiry => l.eventAssistanceRuntimeIssueExpiry,
   AssistanceRuntimeDraftIssue.deadline => l.eventAssistanceRuntimeIssueDeadline,
 };
@@ -50,3 +47,10 @@ String runtimeSenderLabel(
   AssistanceRuntimeSenderChoice sender,
 ) =>
     '${runtimeRouteLabel(l, sender.route)} · ${sender.displayName}${sender.displayAddress == null ? '' : ' · ${sender.displayAddress}'}';
+
+/// A place in the order the server tries senders in.
+String runtimeOrderLabel(AppLocalizations l, int index) => [
+  l.eventAssistanceRuntimeFirst,
+  l.eventAssistanceRuntimeSecond,
+  l.eventAssistanceRuntimeThird,
+][index];

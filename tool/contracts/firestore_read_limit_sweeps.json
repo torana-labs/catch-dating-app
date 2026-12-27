@@ -211,12 +211,6 @@
       "reason": "Fans out to every signed-up or waitlisted guest of one event, bounded by its capacity."
     },
     {
-      "path": "functions/src/domain/events/mutateEvent.ts",
-      "function": "notifyOrganizerMembersForNewEvent",
-      "collection": "organizerFollows",
-      "reason": "Debt: fans out to every active follower of one organizer; page it before follower counts grow."
-    },
-    {
       "path": "functions/src/domain/events/scheduleConflicts.ts",
       "function": "assertOrganizerScheduleFreeInTransaction",
       "collection": "events",

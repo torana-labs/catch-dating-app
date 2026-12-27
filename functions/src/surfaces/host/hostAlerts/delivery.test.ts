@@ -81,6 +81,13 @@ test("switched off: nothing is written or sent",
     assert.equal(f.sent.length, 0);
   });
 
+test("a stopped channel sends no alert email", async () => {
+  const f = fixture({...Object.fromEntries([intent(1)]),
+    "messagingStops/platform": {channels: ["email"]}});
+  await alertOnSalesIntent(f.deps, leadId(1));
+  assert.equal(f.sent.length, 0);
+});
+
 test("one email per lead to every recipient, however often it is retried",
   async () => {
     const f = fixture(Object.fromEntries([intent(1)]));

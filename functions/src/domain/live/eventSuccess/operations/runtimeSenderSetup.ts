@@ -16,6 +16,8 @@ import type {EventMessageRouteSelection, MessagePurpose} from
 import type {RuntimeConfiguration, RuntimeContext} from
   "./runtimeConfigRecords";
 import {BRAND} from "../../../../platform/generated/brand";
+import {messageRules, usesChannel, type ChannelOf} from
+  "../../../../platform/messaging/messageTypes";
 
 type Setup = NonNullable<Response["view"]["senderSetup"]>;
 export type RuntimeSenderChoice = Setup["choices"][number];
@@ -28,8 +30,16 @@ export type MessageSenderChoice =
   Omit<RuntimeSenderChoice, "availability"> & {
     availability: MessageSenderAvailability;
   };
-const routes: readonly Route[] = ["catchEventSms", "organizerEventWhatsapp",
-  "catchEventRcs"];
+const routeOf: Record<ChannelOf<"eventDayNotice">, Route> = {
+  whatsapp: "organizerEventWhatsapp",
+  rcs: "catchEventRcs",
+  sms: "catchEventSms",
+};
+/** The order the message module tries event-day channels in. */
+export const eventDayRoutes: readonly Route[] =
+  messageRules.eventDayNotice.legs.flat()
+    .filter((channel) => usesChannel("eventDayNotice", channel))
+    .map((channel) => routeOf[channel as keyof typeof routeOf]);
 const collections: Record<Route, string> = {
   catchEventSms: smsCollections.senders,
   organizerEventWhatsapp: "organizerSenderConnections",
@@ -37,18 +47,17 @@ const collections: Record<Route, string> = {
 };
 const pageSize = 20;
 
-/** Bounded manager discovery with safe display metadata only. */
+/**
+ * Bounded manager discovery with safe display metadata only. Senders come in
+ * the order the message module tries them, so apps can show it as it is.
+ */
 export async function readRuntimeSenderSetup(db: Firestore, tx: Transaction,
   context: RuntimeContext, now: number, cursors: RuntimeSenderCursors = {},
   saved: RuntimeConfiguration["options"]["routes"] = []): Promise<Setup> {
   const choices: RuntimeSenderChoice[] = [];
   const nextCursors: RuntimeSenderCursors = {};
-  for (const route of routes) {
-    let query = db.collection(collections[route])
-      .orderBy(FieldPath.documentId());
-    if (route === "organizerEventWhatsapp") {
-      query = query.where("organizerId", "==", context.organizerId);
-    }
+  for (const route of eventDayRoutes) {
+    let query = senderQuery(db, context, route);
     if (cursors[route]) query = query.startAfter(cursors[route]);
     const page = await tx.get(query.limit(pageSize + 1));
     const scanned = page.docs.slice(0, pageSize);
@@ -71,6 +80,43 @@ export async function readRuntimeSenderSetup(db: Firestore, tx: Transaction,
     if (choice) choices.push(choice);
   }
   return {choices, nextCursors};
+}
+
+/**
+ * The senders an event message uses, in the module's order: for each channel
+ * the one already saved while it still works, else the first that is ready.
+ * Hosts never pick these.
+ */
+export async function platformSenders(db: Firestore, tx: Transaction,
+  context: RuntimeContext, purpose: MessagePurpose, now: number,
+  saved: readonly EventMessageRouteSelection[] = []):
+  Promise<MessageSenderChoice[]> {
+  const senders: MessageSenderChoice[] = [];
+  for (const route of eventDayRoutes) {
+    const kept = saved.find((selection) => selection.routeId === route);
+    const choice = kept ? await readMessageSenderChoice(db, tx, context, kept,
+      purpose, now) : null;
+    if (choice?.availability === "eligible") {
+      senders.push(choice);
+      continue;
+    }
+    for (const doc of (await tx.get(senderQuery(db, context, route)
+      .limit(pageSize))).docs) {
+      const found = await projectSender(db, tx, context, route, doc.id,
+        doc.data(), purpose, now);
+      if (found?.availability !== "eligible") continue;
+      senders.push(found);
+      break;
+    }
+  }
+  return senders;
+}
+
+function senderQuery(db: Firestore, context: RuntimeContext, route: Route) {
+  const query = db.collection(collections[route])
+    .orderBy(FieldPath.documentId());
+  return route === "organizerEventWhatsapp" ?
+    query.where("organizerId", "==", context.organizerId) : query;
 }
 
 /** Configure-time review validates current selections from any page. */

@@ -14,8 +14,8 @@ import {programDeliveryAdapter, programDeliveryMessageId,
   parseProgramDeliveryRecord, type MessageRecord} from "./programDelivery";
 import {ProgramDeliveryWorker} from "./programDeliveryWorker";
 import {programActivityDescriptor} from "./programActivityChannel";
-import type {ProgramActivityOutcome, ProgramActivityRequest,
-  ProgramFcmSender} from "../messaging/programMomentSends";
+import type {ProgramActivityOutcome, ProgramActivityRequest} from "../messaging/programMomentSends";
+import type {HandPush} from "../../platform/messaging/openChannel";
 import {projectProgramActivityJournal} from
   "../messaging/programActivityJournal";
 
@@ -79,7 +79,7 @@ function committedOutcome(record: MessageRecord):
 }
 
 export async function deliverProgramActivity(params: ProgramActivityRequest & {
-  db: Firestore; now: () => number; send: ProgramFcmSender;
+  db: Firestore; now: () => number; send?: HandPush;
 }): Promise<ProgramActivityOutcome> {
   const {db, now, send} = params;
   const intent = programActivityIntent(params);

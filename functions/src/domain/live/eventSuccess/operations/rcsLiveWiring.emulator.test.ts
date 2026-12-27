@@ -37,6 +37,13 @@ async function fixture(db?: Firestore) {
     expectedRevision: settingsView.ownRevision,
     expectedSourceHash: settingsView.sourceHash,
     preference: {kind: "configured", template}});
+  const smsSender = "eventAssistanceSmsSenders/sms-" +
+    h.rcsConfig.senderId.slice("rcs-".length);
+  // Only RCS is ready, so it is the sender the server picks.
+  await h.write(h.senderPath,
+    {...await h.read(h.senderPath), status: "testing"});
+  await h.write(smsSender,
+    {...await h.read(smsSender), status: "paused"});
   const runtime = new EventAssistanceRuntimeConfigStore(h.db,
     () => h.clock.now);
   const view = (await runtime.get("host-1", {context: h.context})).view;

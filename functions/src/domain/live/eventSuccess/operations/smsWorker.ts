@@ -5,6 +5,7 @@ import {
   GupshupSmsProvider, SmsCredentials, SmsCredentialStore,
   SmsSubmissionOutcome, parseSmsCredentials,
 } from "./gupshupSmsProvider";
+import type {OpenChannel} from "../../../../platform/messaging/openChannel";
 import type {PermitResult} from "./messageOutbox";
 import type {PreparedMessageChannel, ChannelDispatchResult} from
   "./messageChannel";
@@ -51,8 +52,9 @@ export class EventSmsWorker {
   /** All slow secret I/O finishes before the shared route reservation. */
   async prepareChannel(linkId: string):
     Promise<PreparedMessageChannel<SmsSubmissionOutcome>> {
-    const config = await this.store.sender();
-    if (!config || config.status !== "ready") {
+    const [channel, config] = await Promise.all([
+      this.store.openChannel(), this.store.sender()]);
+    if (!channel || !config || config.status !== "ready") {
       return {kind: "unavailable", reason: "senderUnavailable"};
     }
     if (!await this.store.spendingAvailable(linkId, config, this.clock())) {
@@ -75,13 +77,13 @@ export class EventSmsWorker {
         this.store.readFacts(tx, intent, linkId, now, config),
       dispatchReserved: (outbox, messageId, attemptId) =>
         this.dispatchReserved(outbox, messageId, attemptId, linkId, config,
-          credentials)};
+          credentials, channel)};
   }
 
   private async dispatchReserved(outbox: FirestoreMessageOutbox,
     messageId: string, attemptId: string, linkId: string,
-    config: SmsConfig, credentials: SmsCredentials):
-    Promise<ChannelDispatchResult<SmsSubmissionOutcome>> {
+    config: SmsConfig, credentials: SmsCredentials,
+    channel: OpenChannel<"sms">): Promise<ChannelDispatchResult<SmsSubmissionOutcome>> {
     const record = await outbox.get(messageId);
     const reserved = record?.attempts.find((a) => a.attemptId === attemptId);
     if (!reserved || reserved.mode !== "live" ||
@@ -97,7 +99,7 @@ export class EventSmsWorker {
     }
     const attempt = claim.permit.attempt;
     const material = claim.resource;
-    const outcome = await this.provider.send({permit: claim.permit,
+    const outcome = await this.provider.send({channel, permit: claim.permit,
       config: material.config, credentials,
       reportToken: material.reportToken,
       phoneE164: material.permission.phoneE164, rendered: material.rendered});

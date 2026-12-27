@@ -5,6 +5,7 @@ import {CallableRequest} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {createHash} from "crypto";
 import {cancelEventSignUpHandler} from "./cancelEventSignUp";
+import type {FcmParams} from "../../platform/push/notifications";
 import type {PaymentDocument} from
   "../../platform/generated/firestoreAdminTypes";
 import type {LegacyRazorpayRefundAuthorization} from
@@ -410,6 +411,7 @@ test("cancelEventSignUpHandler promotes free waitlist users", async () => {
     token: "token-2",
     title: "You're in",
     body: "A spot opened for your 5 km event from Carter Road.",
+    type: "waitlistPromotion",
     eventId: "event-1",
     organizerId: "club-1",
   }]);
@@ -710,13 +712,7 @@ function harness(
   const firestore = new FakeFirestore(
     withEventSeatLedgers(withSeatIdentities(initialDocs)));
   const refunds: Array<{paymentId: string; amountInPaise: number}> = [];
-  const notifications: Array<{
-    token: string;
-    title: string;
-    body: string;
-    eventId: string;
-    organizerId: string;
-  }> = [];
+  const notifications: FcmParams[] = [];
   return {
     firestore,
     refunds,
@@ -757,13 +753,7 @@ function harness(
             throw new Error("No pending provider result in this fixture.");
           },
         }}),
-      sendNotification: async (push: {
-        token: string;
-        title: string;
-        body: string;
-        eventId: string;
-        organizerId: string;
-      }) => {
+      sendNotification: async (push: FcmParams) => {
         notifications.push(push);
         if (options.sendNotificationError) {
           throw options.sendNotificationError;
