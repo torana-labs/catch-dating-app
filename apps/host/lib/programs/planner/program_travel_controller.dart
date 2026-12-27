@@ -3,7 +3,6 @@ import 'package:catch_host_app/programs/planner/program_travel_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
-import 'package:catch_programmes/domain/program_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'program_travel_controller.g.dart';
@@ -31,10 +30,8 @@ HostProgramTravelState hostProgramTravelController(Ref ref, String programId) {
     roster: roster.value,
     plan: plan.value,
     trips: trips.value,
-    vendors: [
-      for (final vendor in vendors.value ?? const <ProgramVendorOption>[])
-        if (vendor.active) vendor,
-    ],
+    vendors: vendors.value?.where((vendor) => vendor.active).toList(),
+    vendorsError: vendors.hasData ? null : vendors.error,
     planError: plan.hasData ? null : plan.error,
     error: roster.error,
   );

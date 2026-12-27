@@ -16,7 +16,8 @@ class HostProgramTravelState {
     this.roster,
     this.plan,
     this.trips,
-    this.vendors = const [],
+    this.vendors,
+    this.vendorsError,
     this.planError,
     this.error,
   });
@@ -28,8 +29,12 @@ class HostProgramTravelState {
   final ProgramTransportPlan? plan;
   final ProgramTripList? trips;
 
-  /// The car companies on this program.
-  final List<ProgramVendorOption> vendors;
+  /// The car companies on this program; null while they load or when that
+  /// failed.
+  final List<ProgramVendorOption>? vendors;
+
+  /// Why the car companies could not be read; [vendors] is null then.
+  final Object? vendorsError;
 
   /// Why the suggested cars could not be worked out; [plan] is null then.
   final Object? planError;

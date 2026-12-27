@@ -212,9 +212,20 @@ class HostProgramTravelBody extends StatelessWidget {
             label: l10n.hostProgramAdd,
             onPressed: () => onLink(HostProgramTravelLink.addVendor),
           ),
-          empty: l10n.hostProgramTravelVendorsEmpty,
+          // No car companies is an answer only once they are read.
+          empty: state.vendors == null
+              ? null
+              : l10n.hostProgramTravelVendorsEmpty,
           children: [
-            for (final vendor in state.vendors)
+            if (state.vendorsError case final error?)
+              CatchLocalizedErrorBanner(
+                error,
+                key: const ValueKey<String>('host-programme-vendors-error'),
+                onRetry: onRetry,
+              )
+            else if (state.vendors == null)
+              const CatchLoadingIndicator(),
+            for (final vendor in state.vendors ?? const <ProgramVendorOption>[])
               CatchIndexRow(
                 key: ValueKey<String>(
                   'host-programme-vendor-${vendor.vendorId}',

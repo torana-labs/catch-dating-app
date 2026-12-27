@@ -200,6 +200,7 @@ void main() {
         state: HostProgramTravelState(
           program: plannerTravel.program,
           roster: plannerTravel.roster,
+          vendors: const [],
           planError: offline,
         ),
         onLink: (_) {},
@@ -215,6 +216,35 @@ void main() {
     await tester.ensureVisible(key('host-programme-cars-error'));
     await retry(tester, 'host-programme-cars-error');
     expect(retried, 1);
+  });
+
+  testWidgets('Travel: car companies that did not load are not none', (
+    tester,
+  ) async {
+    var retried = 0;
+    await pumpOrganizerBody(
+      tester,
+      HostProgramTravelBody(
+        state: HostProgramTravelState(
+          program: plannerTravel.program,
+          roster: plannerTravel.roster,
+          plan: plannerTravel.plan,
+          vendorsError: offline,
+        ),
+        onLink: (_) {},
+        onOpenPickup: (_) {},
+        onOpenHotel: (_) {},
+        onOpenArrival: (_) {},
+        onOpenDay: (_) {},
+        onOpenVendor: (_) {},
+        onOpenDesk: () {},
+        onRetry: () => retried++,
+      ),
+    );
+    await tester.ensureVisible(key('host-programme-vendors-error'));
+    await retry(tester, 'host-programme-vendors-error');
+    expect(retried, 1);
+    expect(find.text('No car companies yet.'), findsNothing);
   });
 
   testWidgets('Setup: a failed search for your page is not "none found"', (
