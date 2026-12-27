@@ -99,5 +99,5 @@ test("wording that already links to the site, or is too long, gets no link", () 
   assert.equal(outreachLinkNotice(`Our friends at not${domain}pany say hi.`), null);
   assert.equal(outreachLinkNotice("Hello there."), null);
   assert.equal(outreachLinkNotice("x".repeat(2460)), "too_long");
-  assert.equal(TRACKED_LINKS_ENABLED, true, "new drafts get a link");
+  assert.equal(TRACKED_LINKS_ENABLED, false, "links stay off until the redirect and notice are live");
 });

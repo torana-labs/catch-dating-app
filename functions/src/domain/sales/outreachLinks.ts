@@ -20,10 +20,10 @@ import {LINK_URL_LENGTH, issueLink, issuedLink, linkToken, personalLinkId,
  */
 
 /**
- * Whether new drafts get a tracked link. On since the privacy notice covers
- * link opens; turning it off stops new links and leaves sent ones working.
+ * Whether new drafts get a tracked link. Off until a message the assistant
+ * prepares shows its link before the owner approves it.
  */
-export const TRACKED_LINKS_ENABLED = true;
+export const TRACKED_LINKS_ENABLED = false;
 /** Draft text, link included, stays within the stored text limit. */
 const MAX_SEND_TEXT = 2500;
 
