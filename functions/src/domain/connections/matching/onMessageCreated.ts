@@ -9,8 +9,8 @@ import type {
 } from "../../../platform/generated/firestoreAdminTypes";
 import {notificationProfileAvatar} from
   "../../../platform/push/notifications";
-import type {ConversationPushRole} from
-  "../../../platform/push/conversationPushTargets";
+import type {PushAppRole} from
+  "../../../platform/push/consumerPushToken";
 import {sendMessage, type SendToDevice} from
   "../../../platform/messaging/sendMessage";
 import {
@@ -113,7 +113,7 @@ export async function onMessageCreatedHandler(
   let notificationBody = buildMessageBody(displayMessage);
   let scorecardEventIds: string[] = [];
   let isDatingConversation = false;
-  const pushContext: {role: ConversationPushRole; allowed: boolean} = {
+  const pushContext: {role: PushAppRole; allowed: boolean} = {
     role: "consumer", allowed: true,
   };
   let actorAvatarUrl: string | undefined;

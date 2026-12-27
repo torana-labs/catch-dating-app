@@ -870,12 +870,6 @@
       "reason": "A block list must be complete, or a blocked pair could meet; reads the blocks of the users involved."
     },
     {
-      "path": "functions/src/platform/push/conversationPushTargets.ts",
-      "function": "resolveConversationPushTokens",
-      "collection": "pushInstallations",
-      "reason": "A push goes to every device of one user."
-    },
-    {
       "path": "functions/src/platform/access/relationshipDocuments.ts",
       "function": "waitlistedEventParticipationsInTransaction",
       "collection": "eventBookings",
