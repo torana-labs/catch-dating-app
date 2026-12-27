@@ -10,7 +10,6 @@ import {
 } from "../../programRsvp/programSelection";
 import type {
   OrganizerProgramDocument,
-  ProgramFunctionDocument,
   ProgramFunctionGuestDocument,
   ProgramGuestDocument,
   ProgramHouseholdDocument,
@@ -19,6 +18,7 @@ import {readProgramGuestFields} from
   "../../workspaces/workspaceFieldAuthority";
 import type {ProgramAudienceRecipient, ReadProgramAudience} from
   "../messaging/programAudience";
+import {programFunctionOf} from "../../shared/programEvents";
 
 /** A guest's phone as the organizer may see it. */
 export async function readProgramGuestPhone(params: {
@@ -53,7 +53,7 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
   const [programSnap, functionsSnap, guestsSnap, rowsSnap,
     householdsSnap] = await Promise.all([
     params.tx ? params.tx.get(programRef) : programRef.get(),
-    getQuery(params.db.collection("programFunctions")
+    getQuery(params.db.collection("events")
       .where("programId", "==", programId)),
     getQuery(params.db.collection("programGuests")
       .where("programId", "==", programId)),
@@ -69,8 +69,8 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
   }
   const functions = new Map<string, FunctionLike>();
   for (const doc of functionsSnap.docs) {
-    const fn = doc.data() as ProgramFunctionDocument;
-    if (fn.programId !== programId ||
+    const fn = programFunctionOf(doc.data());
+    if (fn?.programId !== programId ||
         fn.organizerId !== params.organizerId) {
       throw new HttpsError("failed-precondition",
         "Program audience ownership needs reconciliation.");

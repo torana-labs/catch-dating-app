@@ -37,7 +37,6 @@ import {normalizeRosterPhone} from "../platform/rosterIdentity";
 import {eventStaffDisplayName, resolveStaffAuthUser} from
   "../events/eventStaff";
 import type {
-  ProgramFunctionDocument,
   ProgramHotelDocument,
   ProgramPickupPointDocument,
   ProgramStaffGrantDocument,
@@ -74,6 +73,8 @@ import {
 } from "./programStaffPolicy";
 import {programManagers, programTeam} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
+import {programFunctionOf, type ProgramFunction} from
+  "../shared/programEvents";
 
 interface ProgramStaffDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -223,17 +224,17 @@ async function loadWorkFunctions(params: {
   organizerId: string;
   scope: Set<string> | null;
   cap: number;
-}): Promise<Array<{id: string; doc: ProgramFunctionDocument}>> {
-  const collection = params.db.collection("programFunctions");
+}): Promise<Array<{id: string; doc: ProgramFunction}>> {
+  const collection = params.db.collection("events");
   const docs = params.scope === null ? (await collection
     .where("programId", "==", params.programId)
     .where("organizerId", "==", params.organizerId)
     .limit(params.cap + 1).get()).docs :
     await Promise.all([...params.scope].sort().map((id) =>
       collection.doc(id).get()));
-  const resources: Array<{id: string; doc: ProgramFunctionDocument}> = [];
+  const resources: Array<{id: string; doc: ProgramFunction}> = [];
   for (const snap of docs) {
-    const doc = snap.data() as ProgramFunctionDocument | undefined;
+    const doc = programFunctionOf(snap.data());
     if (doc && doc.programId === params.programId &&
         doc.organizerId === params.organizerId) {
       resources.push({id: snap.id, doc});

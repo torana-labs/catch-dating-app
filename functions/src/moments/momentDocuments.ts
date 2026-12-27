@@ -23,6 +23,8 @@ import {
   guestTravelLeadMinutes,
   type TravelEstimateContext,
 } from "./momentTravel";
+import {PROGRAM_FUNCTION_LIMIT, programFunctionOf} from
+  "../shared/programEvents";
 
 /**
  * Document <-> domain boundary for the moments collections. Documents are
@@ -203,7 +205,7 @@ function readRunAutomation(raw: unknown): RunRecord["automation"] {
 
 /**
  * Assembles the AnchorFacts a moment plans/fires against. Program scopes
- * read organizerPrograms + programFunctions + programTravelLegs; event
+ * read organizerPrograms + its events + programTravelLegs; event
  * scopes read the events doc; organizer scopes synthesize a minimal scope
  * row from the organizers doc (companion moments have no anchors — the
  * fields exist only so fire-time dispositions and timezone defaults can
@@ -264,8 +266,9 @@ export async function loadAnchorFacts(
   if (startsAt === null) return null;
   const capabilities = Array.isArray(pdata.capabilities) ?
     pdata.capabilities : [];
-  const functions = await db.collection("programFunctions")
-    .where("programId", "==", scope.programId).get();
+  const functions = await db.collection("events")
+    .where("programId", "==", scope.programId)
+    .limit(PROGRAM_FUNCTION_LIMIT).get();
   const legs = await db.collection("programTravelLegs")
     .where("programId", "==", scope.programId).get();
   return {
@@ -279,15 +282,15 @@ export async function loadAnchorFacts(
       timeZone: readString(pdata.timezone) ?? undefined,
       organizerId: readString(pdata.organizerId),
     },
-    functions: Object.fromEntries(functions.docs.map((doc) => {
-      const fn = doc.data() as Record<string, unknown>;
-      return [doc.id, {
+    functions: Object.fromEntries(functions.docs.flatMap((doc) => {
+      const fn = programFunctionOf(doc.data());
+      return fn ? [[doc.id, {
         startsAtMillis: readTimestamp(fn.startsAt) ?? 0,
         endsAtMillis: readTimestamp(fn.endsAt) ?? 0,
-        revision: readInt(fn.revision, 0),
+        revision: fn.revision,
         cancelled: fn.status === "cancelled",
         venueLocation: readGeoPoint(fn.venueLocation),
-      }];
+      }]] : [];
     })),
     travelLegs: Object.fromEntries(legs.docs.map((doc) => {
       const leg = doc.data() as Record<string, unknown>;

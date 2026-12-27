@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/program_door_functions.schema.json",
   "title": "ProgramDoorFunctionDocument",
-  "description": "Server-maintained door header of one programme function: exactly the function fields getProgramFunctionDoorView returned (name, invitation mode, check-in flag, status, times, venue, venue notes, dress code, instructions and the two rollup counts). Written by a trigger on programFunctions. Readable only by accounts whose function check-in or function lead duty covers the function, and by the programme owner. Never contact details, never identity, permission or mutation authority.",
+  "description": "Server-maintained door header of one programme function: exactly the function fields getProgramFunctionDoorView returned (name, invitation mode, check-in flag, status, times, venue, venue notes, dress code, instructions and the two rollup counts). Written by the events dispatcher from the function's program event. Readable only by accounts whose function check-in or function lead duty covers the function, and by the programme owner. Never contact details, never identity, permission or mutation authority.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "programDoorFunctions",

@@ -37,6 +37,12 @@ import {hostAssignmentEventProjections} from
   "../../hostWork/hostAssignmentViewTriggers";
 import {organizerNextEventProjections} from
   "../../organizers/syncOrganizerNextEvent";
+import {organizerProgramFunctionProjections} from
+  "../../programs/organizerProgramViewTriggers";
+import {programDoorFunctionProjections} from
+  "../../programs/programDoorViewTriggers";
+import {programFunctionViewProjections} from
+  "../../programs/programWorkViewTriggers";
 import {publicPageEventProjections} from
   "../../publicPages/triggers";
 
@@ -61,5 +67,8 @@ export const dispatchEvents = dispatchTrigger(
     hostEventSummaryProjections,
     hostAssignmentEventProjections,
     organizerNextEventProjections,
+    organizerProgramFunctionProjections,
+    programDoorFunctionProjections,
+    programFunctionViewProjections,
     publicPageEventProjections,
   ]);

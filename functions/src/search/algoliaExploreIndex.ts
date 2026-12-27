@@ -15,6 +15,7 @@ import {
   eventsIndexName,
   normalizeSearchMarketId,
 } from "./exploreSearch";
+import {isProgramEvent} from "../shared/programEvents";
 
 export const algoliaWriteApiKey = defineSecret("ALGOLIA_WRITE_API_KEY");
 
@@ -545,6 +546,8 @@ export const syncAlgoliaEventIndex = onDocumentWritten(
   },
   async (event) => {
     const eventDoc = event.data?.after.data() as EventDocument | undefined;
+    // A program's event is never listed, so there is nothing to remove.
+    if (isProgramEvent(eventDoc ?? event.data?.before.data())) return;
     await syncOrDropAlgolia(
       "syncAlgoliaEventIndex", event.params.eventId, event.time,
       () => syncAlgoliaEventIndexHandler(event.params.eventId, eventDoc)

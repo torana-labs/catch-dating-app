@@ -36,6 +36,7 @@ import {validateGetProgramVendorRunSheetCallablePayload} from
   "../shared/generated/validators/getProgramVendorRunSheetInput";
 import {linkHolder, programTeam} from "../platform/callables/policies";
 import {callableWithSecrets} from "../platform/callables/callable";
+import {programFunctionOf} from "../shared/programEvents";
 
 /* firestore-index: transportTrips (
   programId:ASCENDING,
@@ -344,7 +345,7 @@ export async function getProgramVendorRunSheetHandler(
   }
   const organizerId = program.organizerId;
   const [functionSnap, tripSnap, pickupSnap, hotelSnap] = await Promise.all([
-    db.collection("programFunctions")
+    db.collection("events")
       .where("programId", "==", link.programId).limit(50).get(),
     db.collection("transportTrips")
       .where("programId", "==", link.programId)
@@ -369,12 +370,11 @@ export async function getProgramVendorRunSheetHandler(
     programTitle: String(program.title ?? ""),
     timezone: String(program.timezone ?? "UTC"),
     functions: functionSnap.docs.flatMap((doc) => {
-      const fn = doc.data() as Record<string, unknown>;
-      if (fn.organizerId !== organizerId || fn.status === "cancelled") {
+      const fn = programFunctionOf(doc.data());
+      if (!fn || fn.organizerId !== organizerId || fn.status === "cancelled") {
         return [];
       }
-      return [{functionId: doc.id, name: String(fn.name ?? ""),
-        venueName: String(fn.venueName ?? ""),
+      return [{functionId: doc.id, name: fn.name, venueName: fn.venueName,
         startsAtMillis: staffTimestampMillis(fn.startsAt),
         endsAtMillis: staffTimestampMillis(fn.endsAt)}];
     }).sort((a, b) => a.startsAtMillis - b.startsAtMillis),

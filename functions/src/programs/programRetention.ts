@@ -49,6 +49,8 @@ import {
 } from "../shared/generated/validators/unarchiveProgramInput";
 import {programManagers} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
+import {programFunctionOf, programFunctionUpdate} from
+  "../shared/programEvents";
 
 /** Approved policy (owner, 23 Nov 2026): archive grants a 60-day grace
  *  window before the identity scrub runs; unarchive is only possible inside
@@ -239,7 +241,7 @@ const retentionCollections = [
   "programStaffGrants",
   "programHotels",
   "programRoomBlocks",
-  "programFunctions",
+  "events",
   "transportTrips",
   "workspaceFieldAssertions",
   "workspaceFieldDecisions",
@@ -397,8 +399,11 @@ function retentionScrub(
     return {...marker, receptionContact: null, notes: null};
   case "programRoomBlocks":
     return {...marker, label: `Block ${shortId(docId)}`, notes: null};
-  case "programFunctions":
-    return {...marker, venueNotes: null};
+  case "events": {
+    const fn = programFunctionOf(data);
+    return programFunctionUpdate({venueNotes: null, anonymizedAt: now},
+      nextRevision(fn?.revision ?? 0, now), now);
+  }
   case "transportTrips":
     return {...marker, notes: null};
   default:
@@ -529,7 +534,8 @@ export async function anonymizeProgram(
             throw new HttpsError("failed-precondition",
               "Lodging retention scope needs reconciliation.");
           }
-          if (data.anonymizedAt) continue; // Idempotent re-entry.
+          // Idempotent re-entry.
+          if (data.anonymizedAt || data.programDetails?.anonymizedAt) continue;
           if (collection === "programTravelLegs") {
             const leg = data as ProgramTravelLegDocument;
             if (leg.flightAlertSubscriptionId) {

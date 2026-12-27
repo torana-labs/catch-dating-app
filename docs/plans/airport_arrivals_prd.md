@@ -493,10 +493,11 @@ staff shifts; airport pickup can happen before any function starts. Its master
 invitation status, room check-in and reception attendance are not one status.
 
 `organizerPrograms` is the private engagement root, not a new public listing.
-`programFunctions` contains the private schedule and venue; function-level
-invitation membership is a planned separate relation. It does **not** create public `events`.
-If a later function needs existing Event Success or commerce, add a reviewed
-private-event/public-projection boundary and an explicit `eventId` bridge.
+Each function is an `events` document with `publicationState: "program"`, which
+holds its private schedule and venue; `programFunctionGuests` holds who is
+invited to it. A program event is never public: it has no listing, tickets or
+bookings, and ordinary event code treats it as absent.
+[Program Events](../data_contracts.md#program-events) owns the contract.
 Do not create a dummy public wedding event merely to satisfy current CRM or Form
 APIs. Do not relax existing Event required-location or booking invariants.
 
@@ -743,7 +744,7 @@ inside one Firestore document or add arbitrary logistics maps to `events`.
 | Collection | Canonical fact and important fields | Writer / read audience |
 |---|---|---|
 | `organizerPrograms` | organizer, kind, private title, timezone, dates, lifecycle, enabled capabilities, revision | Program commands / managers and safe assigned-staff summary |
-| `programFunctions` | program, private name, start/end, venue, dress-code/instructions, optional reviewed future Event bridge | Program commands / authorized program participants through projection |
+| `events` with `publicationState: "program"` | program, private name, start/end, venue, dress-code/instructions, invitation mode, door counts | Program commands / authorized program participants through projection |
 | `programGuests` | name, household, optional contactId, invitation/RSVP state, provenance and revision | Guest/import/RSVP commands / scoped projections |
 | `programHouseholds` | primary contact, bounded delegate authority, invitation delivery preference | Guest commands / coordinator; respondent only its own authorized household |
 | `programFunctionGuests` | unique function/guest membership, invitation and attendance states | Function RSVP/attendance commands, never flight updates |
@@ -1246,7 +1247,7 @@ this architecture work.
 | A5: offline hardening | Durable journal, scoped snapshot cache, conflict recovery and shift procedure | Restart during write, disk/full/parse fault, lost ack, revoked grant on reconnect, two offline devices, cross-account isolation; never silently drop accepted local observations |
 | A6: wedding intake and outreach | Program target in Forms, household RSVP, program-bound Audience/Inbox | Foreign guest token denied; revised response provenance; one household contact can respond only for assigned people; audience preview and send cannot cross program; consent/suppression respected |
 | A7: accommodation and commercial closeout | Room blocks/allocations, vendor tariff snapshots, corrections and recon export | No double room allocation for overlapping stays; per-trip vs vehicle-day math; unpriced/voided trips; immutable rate history; export redaction |
-| A8: expansion | Return-airport leg, deeper function/Event bridge, optional driver channel | Separate privacy and release review; return flight deadline planning is not simply arrival grouping reversed |
+| A8: expansion | Return-airport leg, more event tools for functions, optional driver channel | Separate privacy and release review; return flight deadline planning is not simply arrival grouping reversed |
 
 The first integrated pilot uses A1–A3 with manual estimates; production flight
 claims require A4 and unreliable-connectivity claims require A5. A wedding CRM/

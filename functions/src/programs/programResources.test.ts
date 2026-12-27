@@ -5,7 +5,14 @@ import {FakeFirestore} from "../shared/testing/programFirestore";
 import {upsertProgramFunctionHandler,
   upsertProgramHotelHandler, upsertProgramPickupPointHandler,
   upsertTransportVendorHandler} from "./programResources";
-import {createOrganizerProgramHandler} from "./programs";
+import {createOrganizerProgramHandler, updateOrganizerProgramHandler} from
+  "./programs";
+import {contractValidator} from "../shared/contractTestValidators";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
+import {programFunctionOf} from "../shared/programEvents";
+
+const validateEventDocument = contractValidator("EventDocument");
 
 const scopes = [
   {label: "hotel", path: "programHotels/hotel-1",
@@ -14,21 +21,25 @@ const scopes = [
   {label: "pickup", path: "programPickupPoints/pp-t3",
     handler: upsertProgramPickupPointHandler,
     input: {pickupPointId: "pp-t3", kind: "airport", label: "New pickup"}},
-  {label: "function", path: "programFunctions/function-1",
+  {label: "function", path: "events/function-1",
     handler: upsertProgramFunctionHandler,
     input: {functionId: "function-1", name: "Ceremony", venueName: "Venue",
       startsAtMillis: now.toMillis(), endsAtMillis: now.toMillis() + 60_000}},
 ];
 function resourceSeed() {
-  return {...baseSeed(), "programFunctions/function-1": {
+  return {...baseSeed(), "events/function-1": functionEvent({
     programId: "program-1", organizerId: "org-1", name: "Old function",
     venueName: "Venue", venueNotes: null, status: "scheduled",
     startsAt: now, endsAt: now, createdAt: now, updatedAt: now, revision: 1,
-  }};
+  })};
 }
 const revokeManager = (db: FakeFirestore) => {
   db.updateDoc("organizers/org-1", {ownerUserId: "other",
     hostUserId: "other", hostUserIds: ["other"], hostProfiles: []});
+};
+const revisionOf = (db: FakeFirestore, path: string) => {
+  const doc = db.getDoc(path)!;
+  return programFunctionOf(doc)?.revision ?? doc.revision;
 };
 const code = (expected: string) => (error: unknown) =>
   (error as {code?: string}).code === expected;
@@ -43,7 +54,7 @@ for (const scope of scopes) {
     const result = await update(db);
     assert.ok(result.revision > 1);
     assert.equal(db.getDoc(scope.path)!.organizerId, "org-1");
-    assert.equal(db.getDoc(scope.path)!.revision, result.revision);
+    assert.equal(revisionOf(db, scope.path), result.revision);
   });
 
   test(`${scope.label} fails after creator account deletion`, async () => {
@@ -66,7 +77,7 @@ for (const scope of scopes) {
       };
       await assert.rejects(update(db), code("not-found"));
       assert.equal(db.getDoc(scope.path)!.organizerId, "foreign");
-      assert.equal(db.getDoc(scope.path)!.revision, 1);
+      assert.equal(revisionOf(db, scope.path), 1);
     });
 
   test(`${scope.label} with an expected revision cannot recreate a missing row`,
@@ -93,7 +104,7 @@ for (const scope of scopes) {
       };
       await assert.rejects(update(db, {}, "dispatcher-1"),
         code("permission-denied"));
-      assert.equal(db.getDoc(scope.path)!.revision, 1);
+      assert.equal(revisionOf(db, scope.path), 1);
     });
 }
 
@@ -160,18 +171,18 @@ test("program creation cannot commit after organizer management is revoked",
   });
 
 test("saving a function keeps the details its form doesn't edit", async () => {
-  const seed = resourceSeed();
   const kept = {dressCode: "Festive", instructions: "Dinner at eight.",
     invitationMode: "selectedGuests", checkInEnabled: true, expectedCount: 180,
     venueLocation: {name: "Lakeside Lawn", latitude: 24.5, longitude: 73.7}};
-  Object.assign(seed["programFunctions/function-1"], kept);
-  const db = new FakeFirestore(seed);
+  const db = new FakeFirestore({...resourceSeed(),
+    "events/function-1": functionEvent({...kept, startsAt: now, endsAt: now,
+      createdAt: now, updatedAt: now})});
   await upsertProgramFunctionHandler(request({programId: "program-1",
     ...scopes[2].input}, "manager-1"), deps(db));
-  const saved = db.getDoc("programFunctions/function-1")!;
+  const saved = programFunctionOf(db.getDoc("events/function-1"))!;
   assert.equal(saved.name, "Ceremony");
   for (const [field, value] of Object.entries(kept)) {
-    assert.deepEqual(saved[field], value, field);
+    assert.deepEqual(saved[field as keyof typeof saved], value, field);
   }
 });
 
@@ -186,14 +197,14 @@ test("a function's form saves its details, and nulls clear them", async () => {
   const first = await save({venueLocation: pin, dressCode: "Festive",
     instructions: "Use gate 2.", checkInEnabled: false},
   1);
-  const saved = db.getDoc("programFunctions/function-1")!;
+  const saved = programFunctionOf(db.getDoc("events/function-1"))!;
   assert.deepEqual(saved.venueLocation, pin);
   assert.equal(saved.dressCode, "Festive");
   assert.equal(saved.instructions, "Use gate 2.");
   assert.equal(saved.checkInEnabled, false);
   await save({venueLocation: null, dressCode: null, instructions: null,
     checkInEnabled: true}, first.revision);
-  const cleared = db.getDoc("programFunctions/function-1")!;
+  const cleared = programFunctionOf(db.getDoc("events/function-1"))!;
   assert.equal(cleared.venueLocation, null);
   assert.equal(cleared.dressCode, null);
   assert.equal(cleared.instructions, null);
@@ -207,7 +218,7 @@ test("a new function checks guests in at the door", async () => {
   const {entityId} = await upsertProgramFunctionHandler(request(
     {programId: "program-1", ...input}, "manager-1"), deps(db));
   assert.equal(
-    db.getDoc(`programFunctions/${entityId}`)!.checkInEnabled, true);
+    programFunctionOf(db.getDoc(`events/${entityId}`))!.checkInEnabled, true);
 });
 
 test("a function id the server didn't make is refused", async () => {
@@ -215,5 +226,58 @@ test("a function id the server didn't make is refused", async () => {
   await assert.rejects(upsertProgramFunctionHandler(request({
     programId: "program-1", ...scopes[2].input, functionId: "my-own-id",
   }, "manager-1"), deps(db)), code("not-found"));
-  assert.equal(db.getDoc("programFunctions/my-own-id"), undefined);
+  assert.equal(db.getDoc("events/my-own-id"), undefined);
 });
+
+test("a function is stored as a program event the event contract accepts",
+  async () => {
+    const db = new FakeFirestore(resourceSeed());
+    const pin = {name: "Lakeside Lawn", address: "12 Lake Road",
+      latitude: 24.5, longitude: 73.7};
+    const save = (status: string) => upsertProgramFunctionHandler(request({
+      programId: "program-1", ...scopes[2].input, venueLocation: pin, status,
+    }, "manager-1"), deps(db));
+    for (const [status, stored, completed] of [
+      ["scheduled", "active", false], ["completed", "active", true],
+      ["cancelled", "cancelled", false], ["scheduled", "active", false],
+    ] as const) {
+      await save(status);
+      const event = db.getDoc("events/function-1")!;
+      assert.equal(validateEventDocument(event), true, status);
+      assert.equal(event.publicationState, "program");
+      assert.equal(event.status, stored);
+      assert.equal(event.cancelledAt === null, status !== "cancelled");
+      assert.equal((event.programDetails as {completed: boolean}).completed,
+        completed);
+      assert.equal(programFunctionOf(event)!.status, status);
+    }
+    const event = db.getDoc("events/function-1")!;
+    assert.equal(event.setupRevision, 5);
+    assert.equal(event.eventTimezone, "Asia/Kolkata");
+  });
+
+test("an ordinary event can't be edited as a program's function", async () => {
+  const ordinary = {organizerId: "org-1", name: "Quiz night",
+    publicationState: "published"};
+  const db = new FakeFirestore({...resourceSeed(),
+    "events/quiz": ordinary});
+  await assert.rejects(upsertProgramFunctionHandler(request({
+    programId: "program-1", ...scopes[2].input, functionId: "quiz",
+  }, "manager-1"), deps(db)), code("not-found"));
+  assert.deepEqual(db.getDoc("events/quiz"), ordinary);
+});
+
+test("moving a program's time zone moves its functions' local start",
+  async () => {
+    const db = new FakeFirestore(resourceSeed());
+    const before = db.getDoc("events/function-1")!;
+    await updateOrganizerProgramHandler(request({programId: "program-1",
+      expectedRevision: db.getDoc("organizerPrograms/program-1")!.revision,
+      timezone: "Asia/Dubai"}, "manager-1"), deps(db));
+    const after = db.getDoc("events/function-1")!;
+    assert.equal(after.eventTimezone, "Asia/Dubai");
+    assert.notEqual(after.eventLocalStartTime, before.eventLocalStartTime);
+    assert.deepEqual(after.startTime, before.startTime);
+    assert.equal(programFunctionOf(after)!.revision,
+      programFunctionOf(before)!.revision);
+  });

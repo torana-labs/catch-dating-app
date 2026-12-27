@@ -8,6 +8,8 @@ import {baseSeed, now} from "../shared/testing/programFixtures";
 import {FakeFirestore} from "../shared/testing/programFirestore";
 import {dedupeDuties, grantDuties, validateDutyStations} from
   "./programStaffPolicy";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const expiry = now.toMillis() + 3600_000;
 const assignment = (pickup: string[], hotel: string[], end = expiry):
@@ -187,12 +189,12 @@ for (const transactional of [false, true]) {
   test(`function scope validates ownership ${phase}`,
     async () => {
       const store = new FakeFirestore({
-        "programFunctions/owned": {
-          programId: "program-1", organizerId: "org-1"},
-        "programFunctions/foreign-program": {
-          programId: "program-2", organizerId: "org-1"},
-        "programFunctions/foreign-organizer": {
-          programId: "program-1", organizerId: "org-2"},
+        "events/owned": functionEvent({
+          programId: "program-1", organizerId: "org-1"}),
+        "events/foreign-program": functionEvent({
+          programId: "program-2", organizerId: "org-1"}),
+        "events/foreign-organizer": functionEvent({
+          programId: "program-1", organizerId: "org-2"}),
       });
       const db = store as unknown as FirebaseFirestore.Firestore;
       const validate = (functionIds: string[]) => {

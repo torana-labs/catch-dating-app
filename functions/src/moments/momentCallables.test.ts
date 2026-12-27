@@ -14,6 +14,8 @@ import {
 import {MOMENTS_COLLECTION} from "./momentDocuments";
 import {reconcileOrganizerMomentView} from "./organizerMomentViews";
 import {programMomentSends} from "../domain/programmes/momentSends";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const ts = (millis: number) => admin.firestore.Timestamp.fromMillis(millis);
 const NOW = 1_000_000;
@@ -69,9 +71,9 @@ test("upsert creates a draft stored under its scope", async () => {
 
 test("a planner anchor is stored, kept on revise and listed", async () => {
   const db = new FakeFirestore({
-    "programFunctions/sangeet": {functionId: "sangeet", programId: "prog"},
-    "programFunctions/elsewhere": {functionId: "elsewhere",
-      programId: "other"},
+    "events/sangeet": functionEvent({functionId: "sangeet", programId: "prog"}),
+    "events/elsewhere": functionEvent({functionId: "elsewhere",
+      programId: "other"}),
   });
   const {deps} = makeDeps(db);
   await assert.rejects(upsertOrganizerMomentHandler(deps, {
@@ -187,10 +189,10 @@ test("arming replans inline; pausing supersedes without a sweep",
       status: "active", capabilities: ["messaging"],
       createdBy: "mgr", createdAt: ts(0), updatedAt: ts(0), revision: 3,
     });
-    db.setDoc("programFunctions/sangeet", {
+    db.setDoc("events/sangeet", functionEvent({
       programId: "prog", organizerId: "org-1", status: "scheduled",
       startsAt: ts(2_000_000), endsAt: ts(2_400_000), revision: 7,
-    });
+    }));
     const {deps} = makeDeps(db);
     const created = await upsertOrganizerMomentHandler(deps, {
       actorUid: "mgr", payload: {...validPayload},

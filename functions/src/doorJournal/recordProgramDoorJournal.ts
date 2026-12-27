@@ -17,7 +17,6 @@ import {
 } from "../shared/programAuthority";
 import type {
   ProgramDoorJournalDocument,
-  ProgramFunctionDocument,
   ProgramFunctionGuestDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import type {RecordProgramDoorJournalCallablePayload} from
@@ -36,6 +35,8 @@ import {
 } from "./journalPlan";
 import {programTeam} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
+import {programFunctionOf} from "../shared/programEvents";
+import {updateProgramEvent} from "../domain/events/programEventWrites";
 
 interface DoorJournalDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -100,7 +101,7 @@ export async function recordProgramDoorJournalHandler(
     RecordProgramDoorJournalCallableResponse;
   type Result = Response["results"][number];
   return db.runTransaction(async (tx) => {
-    const functionRef = db.collection("programFunctions")
+    const functionRef = db.collection("events")
       .doc(data.functionId);
     const guestIds = [...new Set(
       data.operations.map((op) => op.guestId))];
@@ -133,10 +134,10 @@ export async function recordProgramDoorJournalHandler(
           .where("functionId", "==", data.functionId)
           .where("attendanceStatus", "==", "checkedIn")),
       ]);
-    if (!functionSnap.exists) {
+    const fn = programFunctionOf(functionSnap.data());
+    if (!fn) {
       throw new HttpsError("not-found", "Function not found.");
     }
-    const fn = functionSnap.data() as ProgramFunctionDocument;
     if (fn.programId !== data.programId) {
       throw new HttpsError("not-found",
         "Function not found in this program.");
@@ -221,7 +222,7 @@ export async function recordProgramDoorJournalHandler(
       const existing: JournalExisting = {
         guest: listed ?
           {...states.get(op.guestId)!, lastJournalId: null} : null,
-        checkInEnabled: fn.checkInEnabled ?? true,
+        checkInEnabled: fn.checkInEnabled,
         journalIds: existingJournalIds,
       };
       let plan;
@@ -345,11 +346,8 @@ export async function recordProgramDoorJournalHandler(
     let revision = fn.revision;
     if (appended > 0) {
       revision = nextRevision(fn.revision, now);
-      tx.update(functionRef, {
-        checkedInCount: checkedInHeads,
-        updatedAt: now,
-        revision,
-      });
+      updateProgramEvent(tx, db, data.functionId,
+        {patch: {checkedInCount: checkedInHeads}, revision, now});
     }
     return {
       entityId: data.functionId,

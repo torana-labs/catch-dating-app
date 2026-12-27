@@ -2713,10 +2713,6 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    match /programFunctions/{functionId} {
-      allow read, write: if false;
-    }
-
     // Relationship acquisition and membership authority are server-owned.
     match /programLodgingProposals/{proposalId} {
       allow read, write: if false;

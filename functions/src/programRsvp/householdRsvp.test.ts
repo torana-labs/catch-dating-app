@@ -12,6 +12,9 @@ import {
   submitProgramHouseholdRsvpHandler,
 } from "./householdRsvp";
 import {mintHouseholdToken} from "./rsvpLinkTokens";
+import {programFunctionOf} from "../shared/programEvents";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const SECRET = "test-household-secret";
 const FUTURE = now.toMillis() + 86_400_000;
@@ -19,7 +22,7 @@ const FUTURE = now.toMillis() + 86_400_000;
 const deps = (db: FakeFirestore) => baseDeps(db,
   {householdTokenSecret: () => SECRET});
 
-const fn = (id: string, patch: FakeData = {}): FakeData => ({
+const fn = (id: string, patch: FakeData = {}): FakeData => functionEvent({
   programId: "program-1",
   organizerId: "org-1",
   name: id,
@@ -73,14 +76,14 @@ const seed = (): Record<string, FakeData> => ({
     endsAt: admin.firestore.Timestamp.fromMillis(1_800_900_000_000),
     createdBy: "manager-1", createdAt: now, updatedAt: now, revision: 1,
   },
-  "programFunctions/fn-sangeet": fn("fn-sangeet"),
-  "programFunctions/fn-mehndi": fn("fn-mehndi",
+  "events/fn-sangeet": fn("fn-sangeet"),
+  "events/fn-mehndi": fn("fn-mehndi",
     {invitationMode: "selectedGuests",
       startsAt: admin.firestore.Timestamp.fromMillis(
         1_800_700_000_000),
       endsAt: admin.firestore.Timestamp.fromMillis(
         1_800_703_000_000)}),
-  "programFunctions/fn-cancelled": fn("fn-cancelled",
+  "events/fn-cancelled": fn("fn-cancelled",
     {status: "cancelled"}),
   "programGuests/g-1": guest("g-1", "hh-1"),
   "programGuests/g-2": guest("g-2", "hh-1"),
@@ -209,7 +212,8 @@ test("submit lands member responses, rollups and explicit consent",
       db.getDoc("programFunctionGuests/fn-mehndi_g-2")!.rsvpStatus,
       "declined");
     // Function counters and guest rollups derived.
-    assert.equal(db.getDoc("programFunctions/fn-sangeet")!.expectedCount,
+    const fn = programFunctionOf(db.getDoc("events/fn-sangeet"))!;
+    assert.equal(fn.expectedCount,
       2);
     assert.equal(db.getDoc("programGuests/g-1")!.rsvpStatus, "attending");
     assert.equal(db.getDoc("programGuests/g-2")!.rsvpStatus, "declined");

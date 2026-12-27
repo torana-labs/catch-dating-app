@@ -228,7 +228,31 @@ function records({now, optional, timestamp}) {
       built.push({path: `users/${uid}`, contract: profile.contract, plain: written(data), data});
     }
   }
+  // One collection, two kinds of record: a program's function is an event too.
+  const events = recordContracts().find(({collection}) => collection === "events");
+  built.push(programFunction(events, {now, optional, timestamp}));
   return {built, refused};
+}
+
+/** The program's function, from the contracts' own example of one. */
+function programFunction(contract, {now, optional, timestamp}) {
+  const plain = JSON.parse(fs.readFileSync(path.join(ROOT, "contracts/fixtures/valid/event_program_doc.json"), "utf8"));
+  const seconds = Math.floor(now.getTime() / 1000);
+  Object.assign(plain, {organizerId: idFor("organizerId"), programId: idFor("programId"),
+    startTime: {_seconds: seconds + 7 * 86_400, _nanoseconds: 0}, endTime: {_seconds: seconds + 7 * 86_400 + 14_400, _nanoseconds: 0}});
+  // Calls say they last saw revision 1, as every other sample record is.
+  plain.programDetails.revision = 1;
+  if (optional === "none") {
+    for (const part of [plain.programDetails, plain]) {
+      for (const [key, value] of Object.entries(part)) {
+        delete part[key];
+        if (failures(contract.schema, plain).length) part[key] = value;
+      }
+    }
+  }
+  const [wrong] = failures(contract.schema, plain);
+  if (wrong) throw new Error(`The sample function: ${wrong.instancePath} ${wrong.message}`);
+  return {path: `events/${idFor("functionId")}`, contract, plain, data: hydrate(plain, timestamp)};
 }
 
 /** Turns the contracts' written form of a time into a Firestore time. */

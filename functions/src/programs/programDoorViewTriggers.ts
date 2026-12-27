@@ -12,6 +12,7 @@ import {
   reconcileProgramDoorRow,
 } from "./programDoorViews";
 import {defineProjections} from "../platform/dispatch/runtime";
+import {isProgramEvent, programFunctionOf} from "../shared/programEvents";
 
 const options = {retry: true};
 const fanoutLimit = 600;
@@ -26,7 +27,7 @@ const programIdOf = (before: Data, after: Data): string | null => {
 /** The programme's function ids, a bounded set. */
 async function functionIds(db: FirebaseFirestore.Firestore,
   programId: string): Promise<string[]> {
-  const snap = await db.collection("programFunctions")
+  const snap = await db.collection("events")
     .where("programId", "==", programId).limit(60).get();
   return snap.docs.map((doc) => doc.id);
 }
@@ -39,16 +40,12 @@ async function reconcileGuestRows(db: FirebaseFirestore.Firestore,
 }
 
 /** A function's header, and its whole roster when the list itself moved. */
-export const onProgramDoorFunctionChanged = onDocumentWritten({
-  ...options, document: "programFunctions/{functionId}",
-}, async (event) => {
-  const db = admin.firestore();
-  const functionId = event.params.functionId;
-  const before = event.data?.before.data();
-  const after = event.data?.after.data();
+async function reconcileDoorFunction(db: FirebaseFirestore.Firestore,
+  functionId: string, beforeData: Data, afterData: Data): Promise<void> {
+  const before = programFunctionOf(beforeData);
+  const after = programFunctionOf(afterData);
   await reconcileProgramDoorFunction(db, functionId);
-  const mode = (data: Data) => data?.invitationMode ?? "allGuests";
-  if (before && after && mode(before) === mode(after) &&
+  if (before && after && before.invitationMode === after.invitationMode &&
       before.programId === after.programId) return;
   const programId = programIdOf(before, after);
   if (!programId) return;
@@ -62,7 +59,15 @@ export const onProgramDoorFunctionChanged = onDocumentWritten({
   for (const guestId of guestIds) {
     await reconcileProgramDoorRow(db, functionId, guestId);
   }
-});
+}
+
+export const programDoorFunctionProjections = defineProjections("events", [{
+  id: "programDoorFunctionChanged", kind: "projection",
+  includeProgramEvents: true,
+  when: ({before, after}) => isProgramEvent(after ?? before),
+  run: (change, ctx) => reconcileDoorFunction(ctx.db, change.documentId,
+    change.before, change.after),
+}]);
 
 /** One guest's attendance, RSVP or response note at one function. */
 export const onProgramDoorJoinChanged = onDocumentWritten({

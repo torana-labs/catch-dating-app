@@ -10,10 +10,13 @@ import {deps as walkInDeps, now, request} from
   "../shared/testing/programFixtures";
 import {createProgramWalkInHandler} from "./doorView";
 import {programDoorPaymentSpec} from "./recordProgramDoorPayment";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const future = now.toMillis() + 86_400_000;
 
-const fn = (patch: FakeData = {}): FakeData => ({programId: "program-1",
+const fn = (patch: FakeData = {}): FakeData => functionEvent({
+  programId: "program-1",
   organizerId: "org-1", name: "Dinner", checkInEnabled: true,
   checkedInCount: 0, status: "scheduled", createdAt: now, updatedAt: now,
   revision: 1, ...patch});
@@ -34,8 +37,8 @@ function store(overrides: Record<string, FakeData> = {}): FakeFirestore {
       title: "Wedding", timezone: "Asia/Kolkata", status: "active",
       capabilities: [], createdBy: "manager-1", createdAt: now,
       updatedAt: now, revision: 1},
-    "programFunctions/fn-dinner": fn(),
-    "programFunctions/fn-brunch": fn({name: "Brunch"}),
+    "events/fn-dinner": fn(),
+    "events/fn-brunch": fn({name: "Brunch"}),
     "programFunctionGuests/fn-dinner_g-1": {programId: "program-1",
       organizerId: "org-1", functionId: "fn-dinner", guestId: "g-1",
       attendanceStatus: "checkedIn", partySize: 1, revision: 1},
@@ -106,7 +109,7 @@ test("other functions, other duties and unlisted guests are refused",
 
 test("a cancelled function still takes money already handed over",
   async () => {
-    const db = store({"programFunctions/fn-dinner":
+    const db = store({"events/fn-dinner":
       fn({status: "cancelled"})});
     await run(db, cash);
     assert.equal(payments(db).length, 1);
