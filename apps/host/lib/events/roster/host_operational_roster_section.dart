@@ -2,12 +2,10 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/data/host_provider_repository.dart';
 import 'package:catch_audience/data/host_roster_file_parser.dart';
 import 'package:catch_audience/data/host_roster_intake_draft_journal.dart';
 import 'package:catch_audience/data/host_roster_intake_repository.dart';
-import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 import 'package:catch_audience/domain/guest_list_import_preview.dart';
 import 'package:catch_audience/domain/host_roster_import.dart';
 import 'package:catch_bookings/data/event_attendee_repository.dart';
@@ -21,7 +19,6 @@ import 'package:catch_host_app/events/roster/host_guest_list_columns_sheet.dart'
 import 'package:catch_host_app/events/roster/host_luma_connection_sheet.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
 import 'package:catch_host_app/events/roster/host_roster_import_copy.dart';
-import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_host_app/events/roster/host_roster_intake_review_sheet.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -206,15 +203,12 @@ class HostGuestIntakeSettingsField extends StatelessWidget {
 enum _HostOperationalRosterView { guestIntake, roster }
 
 class HostOperationalRosterSection extends ConsumerStatefulWidget {
-  /// The guest list with its labels and filters.
-  /// @feature guest-list-labels
   const HostOperationalRosterSection({
     super.key,
     required this.eventId,
     required this.organizerId,
     this.allowAttendanceChanges = true,
     this.allowRuntimeClaimReview = true,
-    this.showAudienceInsights = true,
     this.allowManualGuest = false,
     this.suggestedRevenueAmountMinor,
     this.revenueCurrency = defaultCurrencyCode,
@@ -230,14 +224,12 @@ class HostOperationalRosterSection extends ConsumerStatefulWidget {
   }) : _view = _HostOperationalRosterView.guestIntake,
        allowAttendanceChanges = false,
        allowRuntimeClaimReview = false,
-       showAudienceInsights = false,
        allowManualGuest = false;
 
   final String eventId;
   final String organizerId;
   final bool allowAttendanceChanges;
   final bool allowRuntimeClaimReview;
-  final bool showAudienceInsights;
   final bool allowManualGuest;
   final ExternalBookingProvider? bookingProvider;
   final int? suggestedRevenueAmountMinor;
@@ -265,7 +257,6 @@ class _HostOperationalRosterSectionState
   Object? _mutationError;
   String? _savedRosterIntakeSessionId;
   HostAttendanceOutboxSummary? _attendanceOutbox;
-  HostRosterInsightFilter _insightFilter = HostRosterInsightFilter.all;
 
   @override
   void initState() {
@@ -353,9 +344,6 @@ class _HostOperationalRosterSectionState
       watchEventAttendeesProvider(widget.eventId),
     );
     final attendeesState = catchAsyncStateFromAsyncValue(attendeesAsync);
-    final insightsAsync = widget.showAudienceInsights
-        ? ref.watch(hostEventRosterInsightsProvider(widget.eventId))
-        : null;
     final claimsAsync = widget.allowRuntimeClaimReview
         ? ref.watch(watchPendingEventRuntimeClaimsProvider(widget.eventId))
         : const AsyncData<List<EventRuntimeClaimRequest>>([]);
@@ -443,98 +431,46 @@ class _HostOperationalRosterSectionState
                   message: context.l10n.hostsOperationalRosterEmptyMessage,
                 );
               }
-              final insights = switch (insightsAsync == null
-                  ? null
-                  : catchAsyncStateFromAsyncValue(insightsAsync).value) {
-                final HostEventRosterInsights value
-                    when value.sourceCoverage !=
-                            HostRosterInsightCoverage.missing &&
-                        value.sourceCoverage !=
-                            HostRosterInsightCoverage.invalidSource =>
-                  value,
-                _ => null,
-              };
-              final insightByAttendeeId = insights?.byAttendeeId ?? const {};
-              final effectiveFilter = insights == null
-                  ? HostRosterInsightFilter.all
-                  : _insightFilter;
-              final filteredAttendees = attendees
-                  .where(
-                    (attendee) => hostRosterInsightMatches(
-                      effectiveFilter,
-                      insightByAttendeeId[attendee.id],
-                    ),
-                  )
-                  .toList(growable: false);
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (widget.showAudienceInsights) ...[
-                    HostRosterInsightRail(
-                      insightsAsync: insightsAsync!,
-                      attendeeCount: attendees.length,
-                      selected: _insightFilter,
-                      onSelected: (filter) =>
-                          setState(() => _insightFilter = filter),
-                      onRetry: () => ref.invalidate(
-                        hostEventRosterInsightsProvider(widget.eventId),
-                      ),
-                    ),
-                    gapH12,
-                  ],
-                  if (filteredAttendees.isEmpty)
-                    CatchEmptyState(
-                      variant: CatchEmptyStateVariant.inline,
-                      icon: CatchIcons.noResults,
-                      title: context
-                          .l10n
-                          .hostsOperationalRosterInsightsFilterEmptyTitle,
-                      message: context
-                          .l10n
-                          .hostsOperationalRosterInsightsFilterEmptyMessage,
-                    )
-                  else
-                    CatchSection.containedRows(
-                      children: [
-                        for (final attendee in filteredAttendees)
-                          CatchField.read(
-                            key: ValueKey(attendee.id),
-                            content: _attendeeLayout(
-                              context,
-                              attendee,
-                              insightByAttendeeId[attendee.id],
-                            ),
-                            secondaryAction: widget.allowAttendanceChanges
-                                ? CatchFieldSecondaryAction.button(
-                                    label: attendee.isCheckedIn
-                                        ? context
-                                              .l10n
-                                              .hostsOperationalRosterUndoCheckIn
-                                        : context
-                                              .l10n
-                                              .hostsOperationalRosterCheckIn,
-                                    loading:
-                                        _pendingAttendanceId == attendee.id ||
-                                        _attendanceOutbox?.forAttendee(
-                                              attendee.id,
-                                            ) !=
-                                            null,
-                                    onActivate:
-                                        _pendingAttendanceId == attendee.id ||
-                                            _attendanceOutbox?.forAttendee(
-                                                  attendee.id,
-                                                ) !=
-                                                null
-                                        ? null
-                                        : () => unawaited(
-                                            _toggleAttendance(attendee),
-                                          ),
-                                  )
-                                : null,
-                          ),
-                      ],
-                    ),
+                  CatchSection.containedRows(
+                    children: [
+                      for (final attendee in attendees)
+                        CatchField.read(
+                          key: ValueKey(attendee.id),
+                          content: _attendeeLayout(context, attendee),
+                          secondaryAction: widget.allowAttendanceChanges
+                              ? CatchFieldSecondaryAction.button(
+                                  label: attendee.isCheckedIn
+                                      ? context
+                                            .l10n
+                                            .hostsOperationalRosterUndoCheckIn
+                                      : context
+                                            .l10n
+                                            .hostsOperationalRosterCheckIn,
+                                  loading:
+                                      _pendingAttendanceId == attendee.id ||
+                                      _attendanceOutbox?.forAttendee(
+                                            attendee.id,
+                                          ) !=
+                                          null,
+                                  onActivate:
+                                      _pendingAttendanceId == attendee.id ||
+                                          _attendanceOutbox?.forAttendee(
+                                                attendee.id,
+                                              ) !=
+                                              null
+                                      ? null
+                                      : () => unawaited(
+                                          _toggleAttendance(attendee),
+                                        ),
+                                )
+                              : null,
+                        ),
+                    ],
+                  ),
                 ],
               );
             },
@@ -546,144 +482,10 @@ class _HostOperationalRosterSectionState
   }
 }
 
-/// @feature guest-list-labels
-class HostRosterInsightRail extends StatelessWidget {
-  const HostRosterInsightRail({
-    super.key,
-    required this.insightsAsync,
-    required this.attendeeCount,
-    required this.selected,
-    required this.onSelected,
-    required this.onRetry,
-  });
-
-  final AsyncValue<HostEventRosterInsights> insightsAsync;
-  final int attendeeCount;
-  final HostRosterInsightFilter selected;
-  final ValueChanged<HostRosterInsightFilter> onSelected;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) =>
-      switch (insightsAsync) {
-        // An unwritten or unevaluated view shows as unavailable.
-        AsyncData(:final value)
-            when value.sourceCoverage == HostRosterInsightCoverage.missing ||
-                value.sourceCoverage ==
-                    HostRosterInsightCoverage.invalidSource =>
-          AsyncError<HostEventRosterInsights>(
-            StateError('Roster labels are ${value.sourceCoverage.name}.'),
-            StackTrace.empty,
-          ),
-        final insights => insights,
-      }.when(
-        loading: () => CatchText(
-          context.l10n.hostsOperationalRosterInsightsLoading,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-        error: (_, _) => Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: CatchSpacing.s2,
-          runSpacing: CatchSpacing.s2,
-          children: [
-            CatchText(
-              context.l10n.hostsOperationalRosterInsightsUnavailable,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-            CatchButton(
-              label: context.l10n.hostsOperationalRosterInsightsRetry,
-              onPressed: onRetry,
-              size: CatchButtonSize.md,
-              variant: CatchButtonVariant.quiet,
-            ),
-          ],
-        ),
-        data: (insights) {
-          final filters = <HostRosterInsightFilter>[
-            HostRosterInsightFilter.all,
-            for (final filter in HostRosterInsightFilter.values.skip(1))
-              if (hostRosterInsightFilterCount(filter, insights.rows) > 0 ||
-                  filter == selected)
-                filter,
-          ];
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CatchText(
-                context.l10n.hostsOperationalRosterInsightsCaption,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-              gapH8,
-              Wrap(
-                spacing: CatchSpacing.s2,
-                runSpacing: CatchSpacing.s2,
-                children: [
-                  for (final filter in filters)
-                    CatchChip.selectable(
-                      label: _insightFilterLabel(
-                        context,
-                        filter,
-                        filter == HostRosterInsightFilter.all
-                            ? attendeeCount
-                            : hostRosterInsightFilterCount(
-                                filter,
-                                insights.rows,
-                              ),
-                      ),
-                      selected: selected == filter,
-                      onChanged: (_) => onSelected(filter),
-                      contractExemption:
-                          'Manager-only, callable-owned roster insight filter; '
-                          'selection is ephemeral and is never persisted.',
-                    ),
-                ],
-              ),
-              if (insights.spendCoverage ==
-                  HostRosterSpendCoverage.catchPaymentsOnly) ...[
-                gapH8,
-                CatchText(
-                  context.l10n.hostsOperationalRosterInsightsSpendFootnote,
-                  variant: CatchTextVariant.bodyMeta,
-                  tone: CatchTextTone.secondary,
-                ),
-              ],
-              if (insights.sourceCoverage ==
-                  HostRosterInsightCoverage.partial) ...[
-                gapH8,
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: CatchSpacing.s2,
-                  runSpacing: CatchSpacing.s2,
-                  children: [
-                    CatchText(
-                      context.l10n.hostsOperationalRosterInsightsPreparing,
-                      variant: CatchTextVariant.bodyMeta,
-                      tone: CatchTextTone.secondary,
-                    ),
-                    CatchButton(
-                      label: context.l10n.hostsOperationalRosterInsightsRetry,
-                      onPressed: onRetry,
-                      size: CatchButtonSize.md,
-                      variant: CatchButtonVariant.quiet,
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          );
-        },
-      );
-}
-
 CatchPersonLayout _attendeeLayout(
   BuildContext context,
   EventAttendee attendee,
-  HostEventRosterInsight? insight,
 ) {
-  final signals = _displayInsightSignals(insight);
   return CatchPersonLayout(
     name: attendee.displayName,
     supportingText: _attendeeMeta(context, attendee),
@@ -697,11 +499,6 @@ CatchPersonLayout _attendeeLayout(
             ? CatchBadgeTone.success
             : CatchBadgeTone.neutral,
       ),
-      for (final signal in signals)
-        CatchRowBadge(
-          label: _insightSignalLabel(context, signal),
-          tone: _insightSignalTone(signal),
-        ),
     ],
   );
 }

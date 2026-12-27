@@ -2,14 +2,12 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_audience/data/host_provider_repository.dart';
-import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/host_attendance_outbox.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart';
-import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
@@ -121,47 +119,6 @@ void main() {
     expect(listens, 1);
   });
 
-  testWidgets('roster labels the server has not prepared show unavailable', (
-    tester,
-  ) async {
-    for (final coverage in [
-      HostRosterInsightCoverage.missing,
-      HostRosterInsightCoverage.invalidSource,
-    ]) {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: _app(
-            HostRosterInsightRail(
-              insightsAsync: AsyncData(
-                coverage == HostRosterInsightCoverage.missing
-                    ? const HostEventRosterInsights.missing(_eventId)
-                    : HostEventRosterInsights(
-                        eventId: _eventId,
-                        organizerId: _organizerId,
-                        cutoffAt: DateTime(2026, 9),
-                        sourceCoverage: coverage,
-                        spendCoverage:
-                            HostRosterSpendCoverage.catchPaymentsOnly,
-                        rows: const [],
-                        computedAt: DateTime(2026, 9),
-                      ),
-              ),
-              attendeeCount: 3,
-              selected: HostRosterInsightFilter.all,
-              onSelected: (_) {},
-              onRetry: () {},
-            ),
-          ),
-        ),
-      );
-      await pumpFeatureUi(tester);
-      expect(
-        find.text('Customer labels are unavailable. Check-in still works.'),
-        findsOneWidget,
-      );
-    }
-  });
-
   testWidgets(
     'the roster listener delivers check-ins once the outbox flushes',
     (tester) async {
@@ -189,7 +146,6 @@ void main() {
               eventId: _eventId,
               organizerId: _organizerId,
               allowRuntimeClaimReview: false,
-              showAudienceInsights: false,
             ),
           ),
         ),

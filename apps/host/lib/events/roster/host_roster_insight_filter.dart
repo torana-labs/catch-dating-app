@@ -60,10 +60,34 @@ bool hostRosterInsightMatches(
   };
 }
 
+/// The labels a guest list can be narrowed to, most useful first.
+/// @feature guest-list-labels
+const hostGuestListLabelFilters = [
+  HostRosterInsightFilter.firstTime,
+  HostRosterInsightFilter.member,
+  HostRosterInsightFilter.regular,
+  HostRosterInsightFilter.needsConfirmation,
+  HostRosterInsightFilter.reEngaging,
+  HostRosterInsightFilter.topCatchSpender,
+  HostRosterInsightFilter.advocate,
+  HostRosterInsightFilter.reliable,
+  HostRosterInsightFilter.returning,
+];
+
+/// The labels the door can be narrowed to: the ones its rows show.
+/// @feature guest-list-labels
+const hostDoorLabelFilters = [
+  HostRosterInsightFilter.firstTime,
+  HostRosterInsightFilter.member,
+  HostRosterInsightFilter.regular,
+  HostRosterInsightFilter.reEngaging,
+  HostRosterInsightFilter.advocate,
+];
+
 /// @feature guest-list-labels
 int hostRosterInsightFilterCount(
   HostRosterInsightFilter filter,
-  Iterable<HostEventRosterInsight> insights,
+  Iterable<HostEventRosterInsight?> insights,
 ) => insights
     .where((insight) => hostRosterInsightMatches(filter, insight))
     .length;

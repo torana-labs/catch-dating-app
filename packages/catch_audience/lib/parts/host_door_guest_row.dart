@@ -1,3 +1,5 @@
+import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
+import 'package:catch_audience/parts/host_roster_labels.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -20,6 +22,7 @@ class HostDoorGuest {
     this.userId,
     this.firstTime = false,
     this.priorNights,
+    this.insight,
     this.paidMinor,
     this.paidCurrency,
     this.partySize = 1,
@@ -44,6 +47,13 @@ class HostDoorGuest {
 
   /// Earlier nights with the organizer, from the roster labels.
   final int? priorNights;
+
+  /// The guest's labels; null for staff, who may not read them.
+  final HostEventRosterInsight? insight;
+
+  /// The labels the door shows for this guest.
+  List<HostRosterInsightSignal> get labels =>
+      hostRosterRowLabels(insight, from: hostDoorLabels);
 
   /// What the guest paid, in minor units of [paidCurrency].
   final int? paidMinor;
@@ -87,8 +97,8 @@ class HostDoorGuest {
 }
 
 /// A door guest as a system row: the avatar (marked once in), the name with
-/// "New" for a first-timer, the line for the guest's status and the one
-/// action that status takes. It draws nothing of its own.
+/// "New" for a first-timer or their first label, the line for the guest's
+/// status and the one action that status takes. It draws nothing of its own.
 class HostDoorGuestRow extends StatelessWidget {
   const HostDoorGuestRow({
     super.key,
@@ -129,7 +139,10 @@ class HostDoorGuestRow extends StatelessWidget {
       ),
       badge: guest.firstTime
           ? CatchIndexRowBadge(label: l10n.doorGuestNew, format: format)
-          : null,
+          : switch (guest.labels.firstOrNull) {
+              final label? => hostRosterLabelBadge(l10n, label),
+              null => null,
+            },
       end: onAction == null
           ? onTap == null
                 ? const CatchRowEnd.none()
@@ -163,6 +176,10 @@ String hostDoorGuestMeta(BuildContext context, HostDoorGuest guest) {
           ),
           _ => null,
         };
+  final labels = [
+    for (final label in guest.labels.skip(guest.firstTime ? 0 : 1))
+      hostRosterLabelText(l10n, label),
+  ];
   final paid = switch (guest.paidMinor) {
     final amount? when amount > 0 => l10n.doorGuestPaid(
       amount: formatMinorCurrency(
@@ -177,7 +194,7 @@ String hostDoorGuestMeta(BuildContext context, HostDoorGuest guest) {
       : null;
   final parts = <String>[
     ...switch (guest.status) {
-      HostDoorGuestStatus.arriving => [?places, ?paid, ?history],
+      HostDoorGuestStatus.arriving => [?places, ?paid, ?history, ...labels],
       HostDoorGuestStatus.checkedIn => [
         ?places,
         switch (guest.checkedInAt) {
@@ -188,6 +205,7 @@ String hostDoorGuestMeta(BuildContext context, HostDoorGuest guest) {
       HostDoorGuestStatus.asked => [
         if (guest.askedAt case final at?) l10n.doorGuestAskedAt(time: time(at)),
         ?history,
+        ...labels,
       ],
       HostDoorGuestStatus.waitlist => [
         if (guest.offered)

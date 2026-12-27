@@ -1,6 +1,8 @@
 import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_host_app/door/door_state.dart';
+import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
+import 'package:catch_host_app/events/roster/host_roster_label_filter_bar.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -30,6 +32,7 @@ class DoorBody extends StatelessWidget {
     required this.onScan,
     required this.onRetrySync,
     required this.onDiscardRefused,
+    this.onLabel,
     this.onRetryReads,
     this.onGuestPayment,
     this.claims,
@@ -40,6 +43,9 @@ class DoorBody extends StatelessWidget {
   final DoorState state;
   final ValueChanged<DoorFilter> onFilter;
   final ValueChanged<String> onSearch;
+
+  /// Narrows the list to one label; null hides the labels' filter.
+  final ValueChanged<HostRosterInsightFilter>? onLabel;
   final ValueChanged<HostDoorGuest> onGuestAction;
   final VoidCallback onScan;
 
@@ -175,6 +181,16 @@ class DoorBody extends StatelessWidget {
           ),
       ],
     );
+    final onLabel = this.onLabel;
+    // A search looks past the label, so the labels step aside for it.
+    final labels = onLabel == null || state.query.trim().isNotEmpty
+        ? null
+        : HostRosterLabelFilterBar(
+            insights: state.listed.map((guest) => guest.insight),
+            filters: hostDoorLabelFilters,
+            selected: state.label,
+            onSelected: onLabel,
+          );
     final refused = state.needsReview == 0
         ? null
         : CatchStack(
@@ -219,7 +235,11 @@ class DoorBody extends StatelessWidget {
         ? requests
         : const CatchAsyncState<void>.data(null);
     final guests = CatchSection(
-      empty: requestsShown.hasData ? l10n.doorEmpty : null,
+      empty: !requestsShown.hasData
+          ? null
+          : labels != null && state.label != HostRosterInsightFilter.all
+          ? l10n.hostsOperationalRosterInsightsFilterEmptyTitle
+          : l10n.doorEmpty,
       children: [
         if (requestsShown.isLoading) const CatchLoadingIndicator(),
         if (requestsShown.error case final error?)
@@ -270,6 +290,7 @@ class DoorBody extends StatelessWidget {
             ?refused,
             ?claims,
             filters,
+            if (labels?.hasLabels ?? false) ?labels,
             ?paymentHint,
             guests,
           ],
@@ -303,6 +324,7 @@ class DoorBody extends StatelessWidget {
                   ?refused,
                   ?claims,
                   filters,
+                  if (labels?.hasLabels ?? false) ?labels,
                   ?paymentHint,
                   guests,
                 ],
