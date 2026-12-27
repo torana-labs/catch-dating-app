@@ -1,6 +1,5 @@
 import type {ReactNode} from "react";
 import {CatchIcon} from "./CatchIcon";
-import {CatchLegacyText} from "./CatchLegacyText";
 import {CatchText} from "./CatchText";
 import styles from "./CatchAccordion.module.css";
 
@@ -53,13 +52,13 @@ export function CatchAccordion({items, exclusive, multiple, defaultOpen = [], na
         return (
           <details className={styles.item} key={key} name={single ? name : undefined} open={open || undefined}>
             <summary className={styles.question}>
-              {size ? <span>{title}</span> : <CatchLegacyText as="span" variant="titleL">{title as string}</CatchLegacyText>}
+              {size ? <span>{title}</span> : <CatchText tone="primary" variant="title-top-bar">{title as string}</CatchText>}
               {size ? <span className={styles.chevron}><CatchIcon name="expand" size={size === "sm" ? 16 : 20} /></span> : <span aria-hidden="true" className={styles.sign} />}
             </summary>
             <div className={styles.answer}>
               {typeof body !== "string" ? body : size
                 ? <CatchText as="p" tone="secondary" variant="body">{body}</CatchText>
-                : <CatchLegacyText as="p" color="ink2" variant="bodyL">{body}</CatchLegacyText>}
+                : <CatchText as="p" tone="secondary" variant="body-input">{body}</CatchText>}
             </div>
           </details>
         );

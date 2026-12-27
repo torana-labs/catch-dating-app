@@ -1,12 +1,56 @@
 import 'dart:io';
 
+import 'package:catch_goldens/catch_golden_file_comparator.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as image;
 
-import 'support/catch_golden_file_comparator.dart';
-
 void main() {
+  test(
+    'rejects a small dense change that the whole-picture share lets through',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'catch-golden-comparator-blocks-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      await File(
+        '${directory.path}/baseline.png',
+      ).writeAsBytes(_page(const []));
+      final comparator = CatchGoldenFileComparator(
+        directory.uri.resolve('comparator_test.dart'),
+      );
+      Future<bool> compare(Uint8List picture) =>
+          comparator.compare(picture, Uri.parse('baseline.png'));
+
+      // The noise of a text edge: a few pixels in every block along a line.
+      expect(
+        await compare(_page([for (var x = 0; x < 240; x += 3) (x, 5, 255)])),
+        isTrue,
+      );
+      // Eight pixels in one block, 0.014% of the picture: a moved dot.
+      await expectLater(
+        compare(_page([for (var x = 0; x < 8; x += 1) (x, 5, 255)])),
+        throwsA(
+          isA<FlutterError>().having(
+            (error) => error.message,
+            'message',
+            contains('8 pixels in one block > 6'),
+          ),
+        ),
+      );
+      // Faint pixels never fill a block, but a tinted band is still 5% of it.
+      await expectLater(
+        compare(
+          _page([
+            for (var x = 0; x < 240; x += 1)
+              for (var y = 0; y < 12; y += 1) (x, y, 12),
+          ]),
+        ),
+        throwsA(isA<FlutterError>()),
+      );
+    },
+  );
+
   test(
     'allows hosted-macOS raster noise but rejects larger visual drift',
     () async {
@@ -136,6 +180,16 @@ Uint8List _pngWithChangedPixels(int count) {
   image.fill(canvas, color: image.ColorRgba8(0, 0, 0, 255));
   for (var index = 0; index < count; index += 1) {
     canvas.setPixel(index, 0, image.ColorRgba8(255, 255, 255, 255));
+  }
+  return Uint8List.fromList(image.encodePng(canvas));
+}
+
+/// A 240 by 240 black page with each (x, y) painted the given gray.
+Uint8List _page(List<(int, int, int)> marks) {
+  final canvas = image.Image(width: 240, height: 240);
+  image.fill(canvas, color: image.ColorRgba8(0, 0, 0, 255));
+  for (final (x, y, gray) in marks) {
+    canvas.setPixel(x, y, image.ColorRgba8(gray, gray, gray, 255));
   }
   return Uint8List.fromList(image.encodePng(canvas));
 }

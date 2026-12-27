@@ -26,7 +26,7 @@ describe("MapPreview parity", () => {
     expect(surface).toContain("md(CatchSpacing.s4),");
     expect(css).toContain("padding: var(--catch-space-s4);");
     expect(preview).toMatch(/maxLines: 2,\s*align: TextAlign\.center,\s*variant: CatchTextVariant\.bodySmall,\s*tone: CatchTextTone\.secondary,/);
-    expect(ts).toContain('color="ink2" maxLines={2} textAlign="center" variant="supporting"');
+    expect(ts).toContain('tone="secondary" maxLines={2} align="center" variant="body-small"');
   });
 
   it("shows the map only for a coordinate and names it by the fallback label", () => {

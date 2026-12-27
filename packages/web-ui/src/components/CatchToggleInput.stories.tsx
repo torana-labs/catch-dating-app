@@ -3,7 +3,7 @@ import {useState} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {CatchToggleInput} from "./CatchToggleInput";
 import {CatchStack} from "./CatchStack";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import {CatchPageBody} from "./CatchPageBody";
 const noop = () => {};
 const meta = {title: "Web UI/CatchToggleInput", component: CatchToggleInput,
@@ -13,7 +13,7 @@ type Story = StoryObj<typeof CatchToggleInput>;
 function States() {
   return <CatchPageBody constrainToContentWidth><CatchStack gap={16}>
     {(["toggle", "field"] as const).map((recipe) => <CatchStack key={recipe} gap={8}>
-      <CatchLegacyText variant="bodyM">{`${recipe} settings controls`}</CatchLegacyText>
+      <CatchText as="p" tone="primary" variant="body-small">{`${recipe} settings controls`}</CatchText>
       <CatchStack direction="row" gap={8} wrap>
         <CatchToggleInput recipe={recipe} value={false} onChanged={noop} semanticLabel={`${recipe} setting off`} />
         <CatchToggleInput recipe={recipe} value onChanged={noop} semanticLabel={`${recipe} setting on`} />

@@ -15,7 +15,7 @@ import type {SafetySettingsController} from
 function Row({title, value, subtitle}: {title: string; value: string;
   subtitle?: string}) {
   return (
-    <CatchIndexRow subtitle={subtitle} title={title} titleVariant="supporting"
+    <CatchIndexRow subtitle={subtitle} title={title} titleVariant="body-small"
       trailing={<CatchText as="span" variant="label-action">{value}
       </CatchText>} />
   );
@@ -52,6 +52,10 @@ export function SafetySettingsWorkspace({
           {settings.loadState === "error" ? "Safety settings didn't load." :
             "Loading safety settings"}
         </CatchText>
+        {settings.loadState === "error" ? (
+          <CatchButton label="Try again" onPressed={settings.refresh}
+            size="sm" variant="secondary" />
+        ) : null}
       </>
     );
   }

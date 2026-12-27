@@ -521,35 +521,35 @@ function MoneyBillInspector({
         <CatchMetaRow columns={2} entries={facts} />
         <CatchSection note={bill.invoiceNumber ?? "No invoice number until sent"} title="The bill">
           <CatchIndexRow
-            titleVariant="titleS"
+            titleVariant="label-action"
             subtitle={`${sales.paymentCount} payments across ${sales.eventCount} ${sales.eventCount === 1 ? "event" : "events"}` +
               (sales.refundedMinor > 0 ? `, after ${billAmount(sales.refundedMinor)} refunded` : "")}
             title="Ticket sales"
             trailing={<Amount minor={netSales} />}
           />
           <CatchIndexRow
-            titleVariant="titleS"
+            titleVariant="label-action"
             subtitle={commissionNotes}
             title={`Commission at ${percent(commission.rateBasisPoints)}`}
             trailing={<Amount minor={commission.amountMinor} />}
           />
           {credit ? (
             <CatchIndexRow
-              titleVariant="titleS"
+              titleVariant="label-action"
               subtitle={credit.subtitle}
               title={credit.title}
               trailing={<Amount empty={!bill.refundCredit?.appliedMinor} minor={-(bill.refundCredit?.appliedMinor ?? 0)} />}
             />
           ) : null}
           <CatchIndexRow
-            titleVariant="titleS"
+            titleVariant="label-action"
             subtitle={gst.registered ? `GST at ${percent(gst.rateBasisPoints)}` :
               gstRegistered ? `None: this bill was made before ${brand.name} registered` : `None: ${brand.name} is not GST-registered yet`}
             title="GST"
             trailing={<Amount empty={gst.amountMinor === 0} minor={gst.amountMinor} />}
           />
           <CatchIndexRow
-            titleVariant="titleS"
+            titleVariant="label-action"
             subtitle={bill.status === "paid" ? `Paid ${bill.paidVia === "paymentLink" ? "by payment link" : "and marked by hand"}` :
               bill.status === "free" ? bill.refundCredit?.appliedMinor ? "Refund credit covers this bill" :
                 "Every sale fell in the free month" :
@@ -561,13 +561,13 @@ function MoneyBillInspector({
         </CatchSection>
         <CatchSection note="for their records" title="Their costs">
           <CatchIndexRow
-            titleVariant="titleS"
+            titleVariant="label-action"
             subtitle={`Including ${billAmount(sales.providerTaxMinor)} tax. Taken by their payment provider from their account; ${brand.name} never sees this money`}
             title="Payment fees"
             trailing={<Amount minor={sales.providerFeeMinor} />}
           />
           <CatchIndexRow
-            titleVariant="titleS"
+            titleVariant="label-action"
             subtitle={`In ${billPeriod(bill)}; already off ticket sales`}
             title="Refunds"
             trailing={<Amount empty={sales.refundedMinor === 0} minor={sales.refundedMinor} />}

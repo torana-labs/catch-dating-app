@@ -37,7 +37,7 @@ function organizerRow(name: string, onOpen: () => void) {
       <CatchIndexRow
         onTap={onOpen}
         title={name}
-        titleVariant="bodyM"
+        titleVariant="body-small"
         trailing={<CatchText as="span" tone="primary" variant="label-action">Open</CatchText>}
       />
     </CatchSection>
@@ -61,9 +61,9 @@ function catchOverview(record: Extract<EventPageRecord, {source: "catch"}>, onOp
   ];
   const bookings = (
     <CatchSection title="Bookings">
-      <CatchIndexRow title="Booked" titleVariant="bodyM" trailing={<CatchText as="span" variant="label-action">{eventBookedLabel(event)}</CatchText>} />
-      <CatchIndexRow title="Waitlist" titleVariant="bodyM" trailing={<CatchText as="span" variant="label-action">{String(event.waitlistedCount)}</CatchText>} />
-      <CatchIndexRow title="Checked in" titleVariant="bodyM" trailing={<CatchText as="span" variant="label-action">{String(event.checkedInCount)}</CatchText>} />
+      <CatchIndexRow title="Booked" titleVariant="body-small" trailing={<CatchText as="span" variant="label-action">{eventBookedLabel(event)}</CatchText>} />
+      <CatchIndexRow title="Waitlist" titleVariant="body-small" trailing={<CatchText as="span" variant="label-action">{String(event.waitlistedCount)}</CatchText>} />
+      <CatchIndexRow title="Checked in" titleVariant="body-small" trailing={<CatchText as="span" variant="label-action">{String(event.checkedInCount)}</CatchText>} />
     </CatchSection>
   );
   return {main: <CatchStack gap={32}><CatchMetaRow entries={facts} />{bookings}</CatchStack>,
@@ -93,18 +93,18 @@ function importedOverview(record: Extract<EventPageRecord, {source: "imported"}>
       <CatchIndexRow
         subtitle={event.importPolicyAcknowledged ? "The import policy was acknowledged" : "Not acknowledged yet"}
         title="Import policy"
-        titleVariant="bodyM"
+        titleVariant="body-small"
       />
       <CatchIndexRow
         subtitle={event.ownerSafeCopyReviewed ? "Reviewed" : "Not reviewed yet"}
         title="Copy the organizer would sign off"
-        titleVariant="bodyM"
+        titleVariant="body-small"
       />
       <CatchIndexRow
         subtitle={event.duplicateCandidateCount === 0 ? "None found" :
           `${event.duplicateCandidateCount} other listings of the same event`}
         title="Duplicates"
-        titleVariant="bodyM"
+        titleVariant="body-small"
       />
     </CatchSection>
   );

@@ -3,6 +3,7 @@
 import {Children, isValidElement, type CSSProperties, type HTMLAttributes, type ReactNode} from "react";
 import {
   catchSizeClasses,
+  type CatchSizeClass,
   type CatchStackAlign,
   type CatchStackDirection,
   type CatchStackGap,
@@ -37,9 +38,9 @@ export interface CatchStackProps extends HTMLAttributes<HTMLElement> {
   equal?: boolean;
   /**
    * Equal rows only, without `wrap`: when an equal share of the row would be
-   * narrower than this many pixels, the children stack into a column instead
-   * (two buttons side by side until their labels stop fitting). A named gap
-   * counts as none when the row is measured.
+   * narrower than this many pixels, the row breaks into full lines, as
+   * Flutter's does: four figures become two lines of two, and a pair of
+   * buttons parts.
    */
   minShare?: number | null;
   /** Rows only: stack into a column below this size class (a two-column web section on a phone). */
@@ -92,6 +93,32 @@ export type CatchStackPlacement = "start" | "end";
 // Children.toArray drops empty children and gives each element a stable key.
 const keyOf = (child: ReactNode, index: number) =>
   isValidElement(child) && child.key !== null ? child.key : index;
+
+/** A gap in pixels at a size class; `section` and `profile` are narrower on compact. */
+function gapPixels(gap: CatchStackGap | CatchWebStackGap, sizeClass: CatchSizeClass): number {
+  if (gap === "section") return sizeClass === "compact" ? 28 : 40;
+  if (gap === "profile") return sizeClass === "compact" ? 44 : 56;
+  return gap;
+}
+
+/**
+ * The width each child of a `minShare` row starts from, as CSS: an equal share
+ * of the most children that fit on a line and leave every line full, or the
+ * whole row when only one fits. Each line length has a term that is its share
+ * where the row is wide enough and the whole row where it is not, so the
+ * smallest term is the longest line that fits. The half pixel keeps rounding
+ * from pushing the last child of a line onto the next; the children grow to
+ * fill it.
+ */
+function shareBasis(count: number, minShare: number, gap: number): string {
+  const terms = ["100%"];
+  for (let perLine = count; perLine > 1; perLine -= 1) {
+    if (count % perLine !== 0) continue;
+    const gaps = gap * (perLine - 1);
+    terms.push(`max((100% - ${gaps}px) / ${perLine} - 0.5px, (${minShare * perLine + gaps}px - 100%) * 9999)`);
+  }
+  return `min(${terms.join(", ")})`;
+}
 
 /**
  * catch.stack: lays children out in a column or a row with a token gap. Use
@@ -150,18 +177,15 @@ export function CatchStack({
     resolvedAlign = align === "center" || align === "end" ? align : undefined;
     resolvedRail = undefined;
   }
-  // The narrowest row that still gives every child its share: below it the
-  // children take a line each.
-  const count = Children.count(children);
-  const minRow = resolvedDirection === "row" && resolvedEqual && !wrap && minShare != null && count > 0
-    ? minShare * count + (typeof gap === "number" ? gap : 0) * (count - 1)
+  const share = resolvedDirection === "row" && resolvedEqual && !wrap && minShare != null
+    ? shareBasis(Children.toArray(children).length, minShare, gapPixels(gap, sizeClass))
     : undefined;
   return (
     <Element
       {...rest}
       className={className ? `${styles.stack} ${className}` : styles.stack}
-      data-min-share={minRow === undefined ? undefined : ""}
-      style={minRow === undefined ? style : {...style, "--catch-stack-min-row": `${minRow}px`} as CSSProperties}
+      data-min-share={share === undefined ? undefined : ""}
+      style={share === undefined ? style : {...style, "--catch-stack-share": share} as CSSProperties}
       data-align={resolvedAlign}
       data-direction={resolvedDirection}
       data-divider-above={dividerAbove ? "" : undefined}

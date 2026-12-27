@@ -5,7 +5,7 @@ import {StoryBadge, StoryMonogram, StoryPage} from "../stories/websiteV2Story";
 import {CatchSurface} from "./CatchSurface";
 import {CatchStack} from "./CatchStack";
 import {CatchReviewItem, type CatchReviewItemProps} from "./CatchReviewItem";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import type {Ground} from "./palette";
 
 const meta = {
@@ -74,7 +74,7 @@ const neha: CatchReviewItemProps = {
 };
 
 const unclaimedNote = (
-  <CatchLegacyText as="p" color="ink2" variant="bodyS">Driftwood Bay Runners hasn't claimed this page, so they can't reply yet.</CatchLegacyText>
+  <CatchText as="p" tone="secondary" variant="body-meta">Driftwood Bay Runners hasn't claimed this page, so they can't reply yet.</CatchText>
 );
 
 /** The organiser page's list: verified with a reply, unverified, and the owner's Reply action. */

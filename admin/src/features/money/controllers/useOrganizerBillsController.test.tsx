@@ -1,7 +1,7 @@
 import {readFileSync} from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {renderHook, waitFor} from "@testing-library/react";
+import {act, renderHook, waitFor} from "@testing-library/react";
 import {describe, expect, it} from "vitest";
 import {createQueryHarness} from "../../../shared/test/queryHarness";
 import type {Bill} from "../api/moneyRepository";
@@ -43,6 +43,18 @@ describe("useOrganizerBillsController", () => {
     expect(result.current.bills).toEqual([]);
     expect(result.current.latest).toBeNull();
     expect(result.current.summary).toEqual({salesMinor: 0, paymentCount: 0, earnedMinor: 0});
+  });
+
+  it("keeps what is on screen when a refresh fails", async () => {
+    const {client, wrapper} = createQueryHarness();
+    const {result} = renderHook(() => useOrganizerBillsController("mumbai-padel-social"), {wrapper});
+    await waitFor(() => expect(result.current.loadState).toBe("ready"));
+    await act(async () => {
+      await Promise.allSettled(client.getQueryCache().getAll().map((query) =>
+        query.fetch({...query.options, queryFn: () => Promise.reject(new Error("The connection dropped."))})));
+      await new Promise((done) => setTimeout(done));
+    });
+    expect(result.current.loadState).toBe("ready");
   });
 });
 

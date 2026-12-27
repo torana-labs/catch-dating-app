@@ -4,14 +4,14 @@ import {
   CatchButton,
   CatchIcon,
   CatchIndexRow,
-  CatchLoadingIndicator,
   CatchNotice,
+  type CatchNoticeTone,
   CatchRouteTrace,
   CatchSection,
+  CatchSkeleton,
   CatchStack,
   CatchSurface,
   CatchText,
-  type CatchNoticeTone,
 } from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {useParams} from "react-router";
@@ -41,7 +41,7 @@ function EventRehearsalGuest({publicRehearsalId}: {publicRehearsalId: string}) {
     return (
       <RehearsalShell banner={eventRehearsalCopy.practiceBanner} kicker={eventRehearsalCopy.liveKicker}
         title={eventRehearsalCopy.loadingTitle}>
-        <CatchSurface block="tile"><CatchLoadingIndicator label={eventRehearsalCopy.loading} /></CatchSurface>
+        <CatchSkeleton count={4} label={eventRehearsalCopy.loading} shape="rows" />
       </RehearsalShell>
     );
   }

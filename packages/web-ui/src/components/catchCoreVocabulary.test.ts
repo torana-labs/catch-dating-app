@@ -23,8 +23,8 @@ const cssFiles = ["CatchRoot", "CatchGroundProvider", "CatchSurface", "CatchText
 const componentProperties = new Set(["--catch-surface-fill", "--catch-accent", "--catch-accent-ink", "--catch-accent-ink-secondary", "--catch-gutter", "--catch-section-gap",
   // Set inline by CatchText on a display-giant text figure: its length.
   "--catch-text-giant-chars",
-  // Set inline by CatchStack on an equal row with minShare: the narrowest row that still fits.
-  "--catch-stack-min-row",
+  // Set inline by CatchStack on an equal row with minShare: the share of the longest full line that fits.
+  "--catch-stack-share",
   // How many columns a CatchStack with `columns` shows at its width.
   "--catch-stack-columns"]);
 

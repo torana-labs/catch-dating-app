@@ -4,7 +4,7 @@ import {StoryCta, StoryGlyph, StoryPage} from "../stories/websiteV2Story";
 import {CatchSurface} from "./CatchSurface";
 import {CatchEmptyState} from "./CatchEmptyState";
 import {CatchStack} from "./CatchStack";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchEmptyState",
@@ -18,7 +18,7 @@ type Story = StoryObj<typeof meta>;
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
     <CatchStack gap={12}>
-      <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
+      <CatchText tone="secondary" variant="body-meta">{label}</CatchText>
       {children}
     </CatchStack>
   );

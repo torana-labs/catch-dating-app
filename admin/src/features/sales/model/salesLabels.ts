@@ -1,4 +1,5 @@
 import {brand} from "@catch/brand";
+import {errorText} from "../../../shared/errors/errorText";
 import type {
   SalesLifecycleStage,
   SalesContact,
@@ -135,12 +136,13 @@ export const contactReviewLabels: Record<SalesContact["relationship"]["contactab
   suppressed: {text: "Don't contact", tone: "danger"},
 };
 
-export function salesErrorMessage(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
-  if (/aborted|revision mismatch|record changed since review/iu.test(message)) {
-    return "Someone updated this record. Compare the latest details before saving again. Your edits are still here.";
-  }
-  return message || "The change could not be saved. Your edits are still here.";
+/** Whether someone else saved first. The server may say so only in its words, down to a bare "aborted". */
+export const salesRecordChanged = (error: unknown) =>
+  /aborted|revision mismatch|record changed since review/iu.test(error instanceof Error ? error.message : String(error));
+
+export function salesErrorMessage(error: unknown, fallback = "The change was not confirmed. Your edits are still here. Try again."): string {
+  return salesRecordChanged(error) ? "Someone updated this record. Compare the latest details before saving again. Your edits are still here." :
+    errorText(error, fallback);
 }
 
 /** A select's values and labels, from a list of both. */

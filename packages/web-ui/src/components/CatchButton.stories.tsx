@@ -5,7 +5,6 @@ import {expect, userEvent, within} from "storybook/test";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
 import {CatchButton, type CatchButtonSize, type CatchButtonVariant} from "./CatchButton";
-import {CatchLegacyText} from "./CatchLegacyText";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
@@ -80,7 +79,6 @@ function Recipes() {
         <CatchButton label="Save changes" onPressed={noop} recipe="sheet" role="commit" />
       </CatchStack>
       <CatchStack direction="row" gap={12} wrap>
-        <CatchButton label="Sunday Social Run, 6:30 AM, Carter Road jetty" onPressed={noop} recipe="selection" tooltip="Sunday Social Run, 6:30 AM, Carter Road jetty" />
         <CatchButton label="Share" leading={<Share />} onPressed={noop} recipe="command" />
       </CatchStack>
       <CatchStack direction="row" gap={12} wrap>
@@ -105,7 +103,7 @@ function Recipes() {
 /**
  * catch.button on the web, drawn to D20: every variant at each size; leading
  * and trailing glyphs, a link, an accent, disabled, loading, static and
- * rounded; then the sheet, selection, command, floating (label, icon, value,
+ * rounded; then the sheet, command, floating (label, icon, value,
  * count, semantic label) and text (tones, disabled, custom colour and
  * padding) recipes. Light and dark. Pressed, hovered and focused are pointer
  * and keyboard states (Interaction); large text and reduced motion follow the
@@ -126,7 +124,7 @@ function Counter() {
     <CatchStack gap={12}>
       <CatchButton label="Follow" onPressed={() => setCount((value) => value + 1)} />
       <CatchButton label="Following" onPressed={() => setCount((value) => value + 1)} status="loading" />
-      <CatchLegacyText as="p" variant="bodyM">{`Pressed ${count} times`}</CatchLegacyText>
+      <CatchText as="p" tone="primary" variant="body-small">{`Pressed ${count} times`}</CatchText>
     </CatchStack>
   );
 }

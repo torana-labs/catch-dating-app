@@ -9,6 +9,7 @@ import {
   type CatchNoticeTone,
   CatchPaneLayout,
   CatchSection,
+  CatchSkeleton,
   CatchStack,
   CatchSurface,
   CatchText,
@@ -106,7 +107,7 @@ function renderPhase(controller: Controller, listing: DirectoryOrganizer) {
   case "account":
     return renderAccountForm(controller.account, {askBirthDate: false, sendCodeLabel: flow.signIn.sendCode});
   case "loading":
-    return <CatchText role="status" tone="secondary" variant="body-small">{copy.loadingOptions}</CatchText>;
+    return <CatchSkeleton count={2} label={copy.loadingOptions} shape="rows" />;
   case "choose":
     return renderChoose(controller);
   case "code":

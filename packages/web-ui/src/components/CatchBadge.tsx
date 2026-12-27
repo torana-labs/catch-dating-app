@@ -1,4 +1,4 @@
-import type {CSSProperties, ReactNode} from "react";
+import type {ReactNode} from "react";
 import styles from "./CatchBadge.module.css";
 
 /** Flutter `CatchBadgeTone`. */
@@ -15,9 +15,6 @@ export type CatchWebBadgeTone = (typeof catchWebBadgeTones)[number];
 /** Flutter `CatchBadgeSize`. */
 export type CatchBadgeSize = "sm" | "md" | "action";
 
-/** Flutter `CatchBadgeEmphasis`, for the ticket-status recipe. */
-export type CatchBadgeEmphasis = "soft" | "strong";
-
 /**
  * Flutter `CatchBadge`'s named constructors; `standard` is the default
  * constructor. Each fixes its own treatment, as in Flutter.
@@ -26,13 +23,10 @@ export type CatchBadgeRecipe =
   | "standard"
   | "functional"
   | "solid"
-  | "solidStatus"
   | "live"
   | "onDark"
-  | "onDarkStatus"
   | "privacy"
   | "status"
-  | "ticketStatus"
   | "optional";
 
 export interface CatchBadgeProps {
@@ -41,29 +35,21 @@ export interface CatchBadgeProps {
   recipe?: CatchBadgeRecipe;
   /** standard, functional and status recipes; a web tone is the website's alone. */
   tone?: CatchBadgeTone | CatchWebBadgeTone;
-  /** standard, functional, solid, solidStatus and live recipes. */
+  /** standard, functional, solid and live recipes. */
   size?: CatchBadgeSize;
   /** A leading glyph; decorative, so the label carries the meaning. */
   icon?: ReactNode;
-  /** ticketStatus: a soft pigment or the strong dark pill. */
-  emphasis?: CatchBadgeEmphasis;
-  /** ticketStatus: the pigment, a CSS colour such as an activity colour. */
-  color?: string;
   /** optional: shows the field's validation feedback. */
   hasError?: boolean;
 }
 
-const functionalRecipes = new Set<CatchBadgeRecipe>([
-  "functional", "solidStatus", "live", "onDarkStatus", "privacy", "ticketStatus",
-]);
+const functionalRecipes = new Set<CatchBadgeRecipe>(["functional", "live", "privacy"]);
 
 // The size each constructor fixes or defaults to in Flutter.
 const fixedSize: Partial<Record<CatchBadgeRecipe, CatchBadgeSize>> = {
   onDark: "md",
-  onDarkStatus: "md",
   privacy: "sm",
   status: "sm",
-  ticketStatus: "sm",
   optional: "sm",
 };
 const defaultSize: Partial<Record<CatchBadgeRecipe, CatchBadgeSize>> = {solid: "md"};
@@ -74,8 +60,6 @@ const defaultSize: Partial<Record<CatchBadgeRecipe, CatchBadgeSize>> = {solid: "
  * ends with an ellipsis.
  */
 export function CatchBadge({
-  color,
-  emphasis = "soft",
   hasError = false,
   icon,
   label,
@@ -89,18 +73,13 @@ export function CatchBadge({
     : recipe === "standard" || recipe === "functional" || recipe === "status"
       ? tone ?? "neutral"
       : "neutral";
-  const style = recipe === "ticketStatus" && color
-    ? ({"--catch-badge-pigment": color} as CSSProperties)
-    : undefined;
   return (
     <span
       className={styles.badge}
-      data-emphasis={recipe === "ticketStatus" ? emphasis : undefined}
       data-functional={functionalRecipes.has(recipe) || undefined}
       data-recipe={recipe}
       data-size={resolvedSize}
       data-tone={resolvedTone}
-      style={style}
     >
       {recipe === "live" ? <span aria-hidden="true" className={styles.dot} /> : null}
       {icon && recipe !== "live" ? <span aria-hidden="true" className={styles.icon}>{icon}</span> : null}

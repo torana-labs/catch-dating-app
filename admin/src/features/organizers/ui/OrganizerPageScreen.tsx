@@ -80,7 +80,7 @@ function SalesRow({overview, onOpenSales}: {overview: OrganizerOverview; onOpenS
         overview.nextAction ?? "No follow-up planned"}
       title={owner ? `${owner} owns it` : "No one in Sales owns it"}
       titleMaxLines={2}
-      titleVariant="bodyM"
+      titleVariant="body-small"
       trailing={<CatchText as="span" tone="primary" variant="label-action">Open in Sales</CatchText>}
     />
   );
@@ -120,7 +120,7 @@ function upcoming(overview: OrganizerOverview, links: OrganizerPageLinks) {
           onTap={() => links.onOpenEvent(event.source, event.eventId)}
           subtitle={eventWhenLabel(event.startTime)}
           title={event.title}
-          titleVariant="bodyM"
+          titleVariant="body-small"
         />
       ))}
     </CatchSection>
@@ -211,7 +211,7 @@ function tabBody(tab: OrganizerPageTab, overview: OrganizerOverview, links: Orga
                 onTap={() => links.onOpenClaim(overview.pendingClaim!.requestId)}
                 subtitle={overview.pendingClaim.requesterRole ?? undefined}
                 title={`${overview.pendingClaim.requesterName ?? "Someone"} asked to claim it`}
-                titleVariant="bodyM"
+                titleVariant="body-small"
                 trailing={<CatchText as="span" tone="primary" variant="label-action">Review</CatchText>}
               />
             </CatchSection>

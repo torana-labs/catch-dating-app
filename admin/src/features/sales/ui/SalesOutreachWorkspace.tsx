@@ -211,7 +211,7 @@ export function SalesOutreachWorkspace({controller}: {controller: SalesOutreachC
   const {status, items, held} = controller;
   return (
     <>
-      <CatchSection title="In hand" count={items.length} dividers="none"
+      <CatchSection title="In hand" {...(status.data ? {count: items.length} : {})} dividers="none"
         action={{label: "Send the next messages", onPressed: () => { if (!controller.isSaving) void controller.takeNext(); }}}>
         {status.isError ? <CatchEmptyState title="Outreach status could not be loaded"
           actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void status.refetch()} />} /> : null}
@@ -239,13 +239,13 @@ export function SalesOutreachPolicyWorkspace({controller}: {controller: SalesOut
           actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void status.refetch()} />} /> : null}
         {status.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading outreach rules…</CatchText> : null}
         {status.data ? <CatchStack gap={12}>
-          <CatchIndexRow title="Daily outreach limits" titleVariant="bodyM"
+          <CatchIndexRow title="Daily outreach limits" titleVariant="body-small"
             subtitle={policy ? `${policy.startingDailyCap} a day, +${policy.weeklyIncrease} a week, up to ${policy.maximumDailyCap}` : "Not set"}
             onTap={() => setSheet("limits")} />
-          <CatchIndexRow title="Qualification policy" titleVariant="bodyM"
+          <CatchIndexRow title="Qualification policy" titleVariant="body-small"
             subtitle={qualification ? `${qualification.policyId ?? "unnamed"} ${qualification.version ?? ""}` : "Not set"}
             onTap={() => setSheet("qualification")} />
-          <CatchIndexRow title="Message templates" titleVariant="bodyM"
+          <CatchIndexRow title="Message templates" titleVariant="body-small"
             subtitle={templates ? `${templates.items.length} templates` : "Not set"}
             onTap={() => setSheet("templates")} />
         </CatchStack> : null}

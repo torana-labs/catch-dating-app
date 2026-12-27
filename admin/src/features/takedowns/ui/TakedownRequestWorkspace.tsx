@@ -30,7 +30,7 @@ function requestFacts(request: TakedownRequest, now: number): CatchMetaEntry[] {
   const deadline = activeDeadline(request);
   const due = deadlineLabel(deadline.due, now);
   const target = request.target.kind === "url" ? request.target.path ?? "" :
-    `${request.target.kind === "organizer" ? "Organiser" : "Event"} · ${request.target.id ?? ""}`;
+    `${request.target.kind === "organizer" ? "Organizer" : "Event"} · ${request.target.id ?? ""}`;
   return [
     {label: "Request", value: takedownTypeLabels[request.requestType]},
     {label: "Where it is", value: takedownStatusLabels[request.status]},
@@ -96,7 +96,7 @@ function Steps({controller, request}: {controller: TakedownRequestController; re
           <CatchField<TakedownOutcome> hintText="Choose the outcome" itemLabelBuilder={(outcome) => takedownOutcomeLabels[outcome]}
             onChanged={controller.setOutcome} recipe="select" title="Action it" value={controller.outcome} values={detail.allowedOutcomes} />
           {controller.caseNeeded ? (
-            <CatchField errorText={controller.caseIdError} helperText="The case id the organiser takedown tool ran under."
+            <CatchField errorText={controller.caseIdError} helperText="The case id the organizer takedown tool ran under."
               inputHint="TD-0001" onChanged={controller.setCaseId} recipe="input" title="Takedown case id" value={controller.caseId} />
           ) : null}
           <CatchButton status={controller.busy ? "loading" : "idle"} label="Action it" onPressed={controller.action} />
@@ -138,9 +138,10 @@ export function TakedownRequestWorkspace({requestId, onError, onNotice, onChange
   now?: number;
 }) {
   const controller = useTakedownRequestController({requestId, onError, onNotice, onChanged});
-  if (controller.failed) return <CatchEmptyState message="Try again in a moment." title="This request could not be loaded" />;
+  if (controller.failed) return <CatchEmptyState title="This request could not be loaded"
+    actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} />;
   const request = controller.detail?.request;
-  if (!request) return null;
+  if (!request) return <CatchText as="p" tone="secondary" variant="body-small">Loading the request</CatchText>;
   return (
     <>
       <CatchMetaRow columns={2} entries={requestFacts(request, now)} />

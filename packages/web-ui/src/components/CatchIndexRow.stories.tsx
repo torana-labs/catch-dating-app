@@ -6,7 +6,6 @@ import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryBadge, StoryCta, StoryPage} from "../stories/websiteV2Story";
 import {CatchDateTile, type CatchDateTileProps} from "./CatchDateTile";
 import {CatchIndexRow} from "./CatchIndexRow";
-import {CatchLegacyText} from "./CatchLegacyText";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
@@ -27,7 +26,7 @@ const noop = () => undefined;
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
     <CatchStack gap={12}>
-      <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
+      <CatchText tone="secondary" variant="body-meta">{label}</CatchText>
       {children}
     </CatchStack>
   );
@@ -42,11 +41,11 @@ function States() {
     <CatchStack gap={28}>
       <State label="default"><CatchIndexRow onTap={noop} title="Dinner" /></State>
       <State label="selected, leading and trailing">
-        <CatchIndexRow leading={<Dot />} onTap={noop} selected title="Social run" trailing={<CatchLegacyText as="span" variant="bodyS">12</CatchLegacyText>} />
+        <CatchIndexRow leading={<Dot />} onTap={noop} selected title="Social run" trailing={<CatchText tone="secondary" variant="body-meta">12</CatchText>} />
       </State>
       <State label="stacked: subtitle and footer, as a link">
         <CatchIndexRow
-          footer={<><StoryBadge label={`On ${brand.name}`} tone="catch" /><CatchLegacyText as="span" variant="supportingStrong">₹500</CatchLegacyText></>}
+          footer={<><StoryBadge label={`On ${brand.name}`} tone="catch" /><CatchText tone="primary" variant="label-action">₹500</CatchText></>}
           href="#long-run"
           leading={<CatchDateTile dateTime="2026-11-02" day="2" ground="pink" month="Nov" weekday="Sun" />}
           subtitle="6:30 AM · Carter Road jetty"
@@ -108,8 +107,8 @@ function EventRows() {
       footer={
         <>
           <StoryBadge label={source === "catch" ? `On ${brand.name}` : "Luma"} tone={source} />
-          <CatchLegacyText as="span" variant="supportingStrong">{price}</CatchLegacyText>
-          <CatchLegacyText as="span" color="ink2" variant="bodyS">{note}</CatchLegacyText>
+          <CatchText tone="primary" variant="label-action">{price}</CatchText>
+          <CatchText tone="secondary" variant="body-meta">{note}</CatchText>
         </>
       }
       href="#event"

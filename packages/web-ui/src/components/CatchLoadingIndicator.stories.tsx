@@ -4,7 +4,7 @@ import {StoryPage} from "../stories/websiteV2Story";
 import {CatchSurface} from "./CatchSurface";
 import {CatchStack} from "./CatchStack";
 import {CatchLoadingIndicator} from "./CatchLoadingIndicator";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchLoadingIndicator",
@@ -18,7 +18,7 @@ function State({children, label}: {children: ReactNode; label: string}) {
   return (
     <CatchStack align="center" gap={8}>
       {children}
-      <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
+      <CatchText tone="secondary" variant="body-meta">{label}</CatchText>
     </CatchStack>
   );
 }
