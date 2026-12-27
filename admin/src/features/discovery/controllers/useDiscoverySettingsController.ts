@@ -81,7 +81,7 @@ export function useDiscoverySettingsController({
       return false;
     }
     if (!validHomeOrganizersMinimum(update.homeOrganizersMinimum)) {
-      onError("Choose a number of organisers from 1 to 24.");
+      onError("Choose a number of organizers from 1 to 24.");
       return false;
     }
     const operation = beginOperation();
