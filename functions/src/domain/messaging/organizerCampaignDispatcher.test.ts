@@ -160,3 +160,32 @@ test("a drained campaign claimed mid-settle keeps the new claim",
 function timestampOf(value: unknown): number {
   return (value as admin.firestore.Timestamp).toMillis();
 }
+
+test("a campaign at night waits for each person's morning", async () => {
+  const night = Date.parse("2026-12-10T22:30:00+05:30");
+  const db = new FakeFirestore({
+    "organizerCampaigns/night": {...blockedCampaign(night),
+      status: "scheduled", scheduledAt: stamp(night)},
+    "organizerCampaignRecipients/night-r1": recipient("night", "pending",
+      {endpointE164: "+919812345678"}),
+  });
+  const clock = {millis: night};
+  await dispatchDueOrganizerCampaigns(schedulerDeps(db, clock));
+  const held = campaign(db, "night");
+  assert.equal(held.status, "scheduled", "the host sees it is still to come");
+  const resumesAt = timestampOf(held.scheduledAt);
+  assert.ok(resumesAt >= Date.parse("2026-12-11T08:00:00+05:30") &&
+    resumesAt <= Date.parse("2026-12-11T08:15:00+05:30"));
+  assert.equal(db.getDoc("organizerCampaignRecipients/night-r1")!.status,
+    "pending");
+
+  clock.millis = night + PASS_MILLIS;
+  await dispatchDueOrganizerCampaigns(schedulerDeps(db, clock));
+  assert.equal(campaign(db, "night").revision, held.revision,
+    "nothing runs again before morning");
+
+  clock.millis = resumesAt;
+  await dispatchDueOrganizerCampaigns(schedulerDeps(db, clock));
+  assert.notEqual(campaign(db, "night").status, "scheduled",
+    "in the morning it is sent like any other");
+});

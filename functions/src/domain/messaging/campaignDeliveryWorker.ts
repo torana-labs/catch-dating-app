@@ -66,6 +66,11 @@ export function campaignRouteId(
     "organizerFollowerWhatsapp" : "organizerWhatsappCampaign";
 }
 
+/** The kind of message a campaign's route sends. */
+export const campaignMessageType = (route: CampaignRouteId | undefined) =>
+  route === "organizerFollowerWhatsapp" ? "followerUpdate" as const :
+    "organizerCampaign" as const;
+
 /** Claim-time submission evidence for webhook status correlation. */
 export const CAMPAIGN_WHATSAPP_DISPATCHES = WHATSAPP_DISPATCHES;
 
@@ -1049,8 +1054,7 @@ export class CampaignDeliveryWorker {
     // Nothing is reserved while the channel is stopped, so the message is
     // still there to send once the stop is lifted.
     const channel = await openChannel(this.db,
-      intent.permittedRoutes[0] === "organizerFollowerWhatsapp" ?
-        "followerUpdate" : "organizerCampaign", "whatsapp");
+      campaignMessageType(intent.permittedRoutes[0]), "whatsapp");
     if (!channel) return {kind: "withheld", reason: "resourceUnavailable"};
     // The suppression verdict computed inside the reserve transaction is
     // captured here so the recipient mirror records the exact reason.

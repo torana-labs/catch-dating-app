@@ -1,3 +1,8 @@
+import {parsePhoneNumberFromString} from "libphonenumber-js/mobile";
+import {canonicalMarkets, marketForIdOrAlias} from
+  "../locations/marketConfig";
+import {messageRules, type MessageType} from "./messageTypes";
+
 /**
  * When a message that can wait is held, and how many one person gets in a
  * day. An event, program or organizer document may set its own timezone,
@@ -82,6 +87,31 @@ export function quietHoursEnd(quiet: QuietHours | null, timeZone: string,
     if (!isQuiet(at)) return at;
   }
   return now + DAY_MILLIS;
+}
+
+/**
+ * When a kind of message may go to a person, or null for now. Their city
+ * says what time it is for them, then their phone's country; where a country
+ * has several time zones it must be morning in all of them.
+ * @param {MessageType} type The kind of message.
+ * @param {object} person Their home city, and their number if one is used.
+ * @param {number} now The moment.
+ * @return {number | null} The morning to wait for.
+ */
+export function quietUntil(type: MessageType,
+  person: {city?: string | null; phoneE164?: string | null}, now: number):
+  number | null {
+  if (!messageRules[type].waitsAtNight) return null;
+  const city = marketForIdOrAlias(person.city);
+  const country = city || !person.phoneE164 ? undefined :
+    parsePhoneNumberFromString(person.phoneE164)?.country;
+  const zones = city ? [city.timeZone] : canonicalMarkets
+    .filter((market) => market.countryIsoCode === country)
+    .map((market) => market.timeZone);
+  const ends = [...new Set(zones.length > 0 ? zones :
+    [DEFAULT_LIMITS.timeZone])].map((zone) =>
+    quietHoursEnd(DEFAULT_LIMITS.quietHours, zone, now) ?? 0);
+  return Math.max(...ends) || null;
 }
 
 /** The minute of the day at a place. */

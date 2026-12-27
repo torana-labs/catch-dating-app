@@ -416,15 +416,12 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
   Future<void> _followerUpdate(Organizer organizer, int remainingQuota) async {
     if (_busy || remainingQuota <= 0) return;
     final organizerId = organizer.id;
-    final whatsappAvailable = await _followerWhatsappAvailable(organizerId);
-    if (!mounted || organizerId != _organizerId) return;
     final posted = await showHostFollowerUpdateSheet(
       context: context,
       remainingQuota: remainingQuota,
       weeklyQuota: OrganizerPostsRepository.weeklyQuota,
       requestIdFactory: HostOrganizerPostController.generateRequestId,
-      whatsappAvailable: whatsappAvailable,
-      onSubmitPost: ({required requestId, required text, required whatsapp}) =>
+      onSubmitPost: ({required requestId, required text}) =>
           // The post controller owns the send; the sheet holds the pending flag
           // and the request id.
           ref
@@ -433,33 +430,11 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                 organizerId: organizerId,
                 requestId: requestId,
                 text: text,
-                whatsapp: whatsapp,
               )
               .then((response) => response.whatsapp?.queuedCount),
     );
     if (!mounted || !posted) return;
     _sent();
-  }
-
-  /// The WhatsApp switch needs an active number holding an approved
-  /// organizer_follower_update template with one body variable; the server
-  /// re-checks both. A setup read that fails leaves the switch off.
-  Future<bool> _followerWhatsappAvailable(String organizerId) async {
-    try {
-      final setup = await ref.read(
-        hostMessagingSetupProvider(organizerId).future,
-      );
-      return setup.connection?.isActive == true &&
-          setup.templates.any(
-            (template) =>
-                template.name == 'organizer_follower_update' &&
-                template.isApproved &&
-                !template.hasMediaHeader &&
-                template.variableNames.length == 1,
-          );
-    } on Object {
-      return false;
-    }
   }
 
   Future<void> _openTask(HostManualSendTask task) => showHostManualSendSheet(

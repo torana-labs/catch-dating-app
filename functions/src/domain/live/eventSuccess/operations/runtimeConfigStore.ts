@@ -17,13 +17,12 @@ import {validateEventAssistanceRuntimeConfigCallableResponse} from
 import type {EventAssistanceRuntimeConfigCallableResponse as Response} from
   "../../../../platform/generated/eventAssistanceRuntimeConfigCallableResponse";
 import {invalidSource} from "./groupProgressSource";
-import {readRuntimeSenderChoice, readRuntimeSenderSetup} from
-  "./runtimeSenderSetup";
+import {platformSenders, readRuntimeSenderSetup} from "./runtimeSenderSetup";
 import {prepareRosterWorkEnqueue, runtimeRosterInput} from
   "./rosterWorkEnqueue";
-import {RuntimeContext, RUNTIME_CONFIGS, RUNTIME_CONFIG_RECEIPT_COMMAND,
+import {RuntimeConfiguration, RuntimeContext, RUNTIME_CONFIGS, RUNTIME_CONFIG_RECEIPT_COMMAND,
   parseRuntimeConfig, runtimeConfigId, runtimeConfigSource,
-  runtimeConfigStatus, validRuntimeConfiguration} from "./runtimeConfigRecords";
+  runtimeConfigStatus, validRuntimeOptions} from "./runtimeConfigRecords";
 import {assistanceReceiptRef, isDigest, isMillis, isRevision,
   replayAssistanceReceipt, writeAssistanceReceipt} from "./assistanceReceipts";
 
@@ -54,7 +53,7 @@ export class EventAssistanceRuntimeConfigStore {
   async set(actorUid: string, input: unknown): Promise<Response> {
     if (!validateSetEventAssistanceRuntimeConfigCallablePayload(input) ||
         input.command.kind === "configure" &&
-        !validRuntimeConfiguration(input.command.configuration)) {
+        !validRuntimeOptions(input.command.configuration)) {
       throw new HttpsError("invalid-argument", "Invalid automation setup.");
     }
     const requestHash = operationContentHash([actorUid, input]);
@@ -79,41 +78,37 @@ export class EventAssistanceRuntimeConfigStore {
       }
       if (input.expectedRevision !== (state.record?.revision ?? 0) ||
           input.expectedSourceHash !== state.source.hash) throw conflict();
-      const configuration = input.command.kind === "configure" ?
-        input.command.configuration : state.record?.configuration ?? null;
-      if (input.command.kind === "configure" &&
-          (state.source.closed || configuration!.expiresAt <= now ||
-            configuration!.expiresAt > state.source.eventEnd ||
-            now >= state.source.eventEnd)) {
+      const command = input.command;
+      const saved = state.record?.configuration ?? null;
+      if (command.kind === "configure" && (state.source.closed ||
+          command.configuration.expiresAt <= now ||
+          command.configuration.expiresAt > state.source.eventEnd ||
+          now >= state.source.eventEnd)) {
         throw new HttpsError("failed-precondition",
           "Automation must end within the current open event.");
       }
-      const requireSenders = async (at: number) => {
-        if (input.command.kind !== "configure") return;
-        const routes = input.command.configuration.options.routes;
-        const reviews = input.command.senderReviews;
-        if (reviews && (reviews.length !== routes.length ||
-            new Set(reviews.map((r) => r.routeId)).size !== reviews.length)) {
-          throw new HttpsError("invalid-argument",
-            "Review each selected sender.");
+      // The message module picks the senders and their order. The published
+      // messages and each retry are checked against what is saved here. The
+      // senders an older app sends are accepted and ignored.
+      const configured = async (at: number): Promise<RuntimeConfiguration> => {
+        if (command.kind !== "configure") throw invalidSource();
+        const senders = await platformSenders(this.db, tx, input.context,
+          "joiningUpdate", at, saved?.options.routes);
+        const [first, ...rest] = senders.map(({routeId, senderId}) =>
+          ({routeId, senderId}));
+        if (!first) {
+          throw new HttpsError("failed-precondition",
+            "No event message sender is ready yet.");
         }
-        for (const route of routes) {
-          const choice = await readRuntimeSenderChoice(this.db, tx,
-            input.context, route, at);
-          if (!choice || choice.availability !== "eligible") {
-            throw new HttpsError("failed-precondition",
-              "A selected event message sender needs setup.");
-          }
-          if (reviews && !reviews.some((r) => r.routeId === route.routeId &&
-              r.senderId === route.senderId &&
-              r.reviewHash === choice.reviewHash)) throw conflict();
-        }
+        return {...command.configuration, options: {
+          ...command.configuration.options, routes: [first, ...rest]}};
       };
-      await requireSenders(now);
+      const configuration = command.kind === "configure" ?
+        await configured(now) : saved;
       const record = parseRuntimeConfig({schemaVersion: 1,
         runtimeId: runtimeConfigId(input.context), context: input.context,
         workflowKind: "lateJoin", revision: (state.record?.revision ?? 0) + 1,
-        status: input.command.kind === "configure" ? "enabled" : "paused",
+        status: command.kind === "configure" ? "enabled" : "paused",
         configuration, sourceHash: state.source.hash,
         sourceGeneration: state.source.generation, updatedBy: actorUid,
         createdAt: state.record?.createdAt ?? now, updatedAt: now},
@@ -122,14 +117,23 @@ export class EventAssistanceRuntimeConfigStore {
         sourceGeneration: state.source.generation, revision: record.revision,
         createdAt: now};
       if (!validReceipt(savedReceipt)) throw invalidSource();
-      const result = response("applied", {...state, record}, record.revision);
-      const roster = input.command.kind === "configure" ?
+      // An app that sent its own order expects it back from "applied". Older
+      // ones take "replayed" as saved, and show what the server holds.
+      const sameOrder = command.kind !== "configure" ||
+        !command.configuration.options.routes ||
+        operationContentHash(command.configuration) ===
+          operationContentHash(configuration);
+      const result = response(sameOrder ? "applied" : "replayed",
+        {...state, record}, record.revision);
+      const roster = command.kind === "configure" ?
         await prepareRosterWorkEnqueue(this.db, tx, runtimeRosterInput(record),
           now) : null;
       const committedAt = this.clock();
       if (committedAt < now || (roster &&
           committedAt >= record.configuration!.expiresAt)) throw conflict();
-      if (committedAt !== now) await requireSenders(committedAt);
+      if (committedAt !== now && command.kind === "configure" &&
+          operationContentHash(await configured(committedAt)) !==
+            operationContentHash(configuration)) throw conflict();
       tx.set(this.db.collection(RUNTIME_CONFIGS).doc(record.runtimeId), record);
       writeAssistanceReceipt(tx, receiptRef, {
         command: RUNTIME_CONFIG_RECEIPT_COMMAND, requestHash, nowMillis: now,

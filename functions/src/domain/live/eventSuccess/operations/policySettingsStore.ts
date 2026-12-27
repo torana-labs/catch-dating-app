@@ -23,7 +23,7 @@ import {
 } from "./policySettings";
 import {parseSetting, resolveSetting, readSettingState} from
   "./policySettingsReader";
-import {readMessageSenderChoice} from "./runtimeSenderSetup";
+import {platformSenders} from "./runtimeSenderSetup";
 import {assistanceReceiptRef, isMillis, isRevision, replayAssistanceReceipt,
   writeAssistanceReceipt} from "./assistanceReceipts";
 
@@ -83,15 +83,18 @@ export class EventAssistanceSettingsStore {
         throw new HttpsError("failed-precondition",
           "Choose joining destinations from the current event setup.");
       }
-      if (input.preference.kind === "configured") {
-        await requireOperationalNoticeSenders(this.db, tx, input.context,
-          input.preference.template, now);
-      }
+      const saved = state.own?.preference;
+      const settled = async (at: number): Promise<Setting["preference"]> =>
+        input.preference.kind !== "configured" ? input.preference :
+          {...input.preference, template: await withPlatformSenders(this.db,
+            tx, input.context, input.preference.template, at,
+            saved?.kind === "configured" ? saved.template : null)};
+      const preference = await settled(now);
       const own: Setting = {schemaVersion: 1, settingId: settingId(input),
         context: input.context, groupId: input.groupId,
         workflowKind: input.workflowKind,
         revision: (state.own?.revision ?? 0) + 1,
-        preference: input.preference, sourceHash: state.source.hash,
+        preference, sourceHash: state.source.hash,
         updatedBy: actorUid, createdAt: state.own?.createdAt ?? now,
         updatedAt: now};
       parseSetting(own, input, now);
@@ -103,10 +106,9 @@ export class EventAssistanceSettingsStore {
       if (!Number.isSafeInteger(committedAt) || committedAt < now) {
         throw conflict();
       }
-      if (input.preference.kind === "configured" && committedAt !== now) {
-        await requireOperationalNoticeSenders(this.db, tx, input.context,
-          input.preference.template, committedAt);
-      }
+      if (committedAt !== now &&
+          operationContentHash(await settled(committedAt)) !==
+            operationContentHash(preference)) throw conflict();
       tx.set(this.db.collection(SETTINGS).doc(own.settingId), own);
       writeAssistanceReceipt(tx, receiptRef, {command: SETTING_RECEIPT_COMMAND,
         requestHash, nowMillis: now, result: savedReceipt});
@@ -132,27 +134,33 @@ export class EventAssistanceSettingsStore {
   }
 }
 
-async function requireOperationalNoticeSenders(db: Firestore, tx: Transaction,
-  context: SettingScope["context"], template: Template, now: number) {
+/**
+ * A notice with the message module's senders in its order; what the caller
+ * sent for them is ignored.
+ */
+async function withPlatformSenders(db: Firestore, tx: Transaction,
+  context: SettingScope["context"], template: Template, now: number,
+  saved: Template | null): Promise<Template> {
   if (template.setting.kind !== "enabled" ||
       template.setting.authority !== "executeWithinPolicy" ||
       template.kind !== "planChangeCommunication" &&
-        template.kind !== "postEventFollowUp") return;
-  const routes = template.config.delivery.routes;
-  if (new Set(routes.map((route) => route.routeId)).size !== routes.length) {
-    throw new HttpsError("invalid-argument",
-      "Choose at most one sender for each message route.");
+        template.kind !== "postEventFollowUp") return template;
+  const kept = saved?.kind === template.kind ?
+    saved.config.delivery.routes : [];
+  const [first, ...rest] = (await platformSenders(db, tx, context,
+    template.kind === "planChangeCommunication" ? "planChanged" : "followUp",
+    now, kept)).map(({routeId, senderId}) => ({routeId, senderId}));
+  if (!first) {
+    throw new HttpsError("failed-precondition",
+      "No event message sender is ready yet.");
   }
-  const purpose = template.kind === "planChangeCommunication" ?
-    "planChanged" : "followUp";
-  for (const route of routes) {
-    const choice = await readMessageSenderChoice(db, tx, context, route,
-      purpose, now);
-    if (!choice || choice.availability !== "eligible") {
-      throw new HttpsError("failed-precondition",
-        "A selected event message sender needs setup.");
-    }
-  }
+  const routes: typeof template.config.delivery.routes = [first, ...rest];
+  // The two kinds are copied apart so each keeps its own type.
+  return template.kind === "planChangeCommunication" ?
+    {...template, config: {...template.config,
+      delivery: {...template.config.delivery, routes}}} :
+    {...template, config: {...template.config,
+      delivery: {...template.config.delivery, routes}}};
 }
 
 type State = {

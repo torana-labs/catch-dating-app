@@ -1,4 +1,5 @@
 import type {NotificationPreference} from "../push/notifications";
+import type {Channel} from "./channels";
 import type {ChannelRule} from "./chooser";
 
 export interface MessageRule extends ChannelRule {
@@ -6,6 +7,8 @@ export interface MessageRule extends ChannelRule {
   readonly setting: NotificationPreference | null;
   /** Conversations ring every signed-in device; the rest ring the newest. */
   readonly devices: "newest" | "every";
+  /** Whether it waits for morning where the person lives; see quietUntil. */
+  readonly waitsAtNight?: true;
 }
 
 /** The other ways to say something a guest must know once the app can't. */
@@ -32,7 +35,8 @@ const rules = {
     legs: [["app"]], off: [], devices: "newest"},
   // From an organizer the person follows.
   organizerNews: {purpose: "update", setting: "organizerUpdates",
-    legs: [["app"]], off: [], devices: "newest"},
+    legs: [["app", "whatsapp"]], off: ["whatsapp"], devices: "newest",
+    waitsAtNight: true},
   // What is on in someone's city, on Thursday evening, if they asked for it.
   weeklyRoundup: {purpose: "update", setting: "weeklyRoundup",
     legs: [["app"]], off: [], devices: "newest"},
@@ -52,11 +56,11 @@ const rules = {
     legs: [["whatsapp"]], off: [], devices: "newest"},
   // From an organizer's own WhatsApp number, to people who agreed to it.
   organizerCampaign: {purpose: "marketing", setting: null,
-    legs: [["whatsapp"]], off: [], devices: "newest"},
+    legs: [["whatsapp"]], off: [], devices: "newest", waitsAtNight: true},
   organizerAutomation: {purpose: "marketing", setting: null,
     legs: [["whatsapp"]], off: [], devices: "newest"},
   followerUpdate: {purpose: "update", setting: null,
-    legs: [["whatsapp"]], off: [], devices: "newest"},
+    legs: [["whatsapp"]], off: [], devices: "newest", waitsAtNight: true},
   // An answer to someone who wrote, on the channel they wrote on.
   conversationReply: {purpose: "service", setting: null,
     legs: [["whatsapp"]], off: [], devices: "newest"},
@@ -86,6 +90,13 @@ export type ChannelOf<T extends MessageType> =
   (typeof rules)[T]["legs"][number][number];
 
 export const messageRules: Readonly<Record<MessageType, MessageRule>> = rules;
+
+/** Whether a kind of message may use a channel: it lists it, switched on. */
+export function usesChannel(type: MessageType, channel: Channel): boolean {
+  const rule = messageRules[type];
+  return !rule.off.includes(channel) &&
+    rule.legs.some((leg) => leg.includes(channel));
+}
 
 const settingTypes: Readonly<Record<NotificationPreference, MessageType>> = {
   matches: "newMatch",

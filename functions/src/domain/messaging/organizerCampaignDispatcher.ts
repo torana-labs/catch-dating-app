@@ -36,6 +36,8 @@ import {
 import {
   CampaignDeliveryWorker,
   campaignMessageIdFor,
+  campaignMessageType,
+  campaignRouteId,
   markRecipientFailed,
 } from "./campaignDeliveryWorker";
 import {assertOutboundContentAllowed} from
@@ -48,6 +50,7 @@ import {
   metaWhatsappGraphVersion,
 } from "../../platform/delivery/organizerWhatsappProvider";
 import type {ReadProgramGuestPhone} from "./programAudience";
+import {quietUntil} from "../../platform/messaging/quietHours";
 
 const campaignLeaseMillis = 3 * 60 * 1000;
 const dispatchPageSize = 100;
@@ -208,7 +211,17 @@ export async function dispatchCampaign(params: {
     .orderBy(admin.firestore.FieldPath.documentId())
     .limit(dispatchPageSize)
     .get();
+  // At night a person keeps their pending row until their own morning.
+  let heldUntil: number | null = null;
   for (const recipientDoc of recipients.docs) {
+    const until = quietUntil(
+      campaignMessageType(campaignRouteId(campaign)),
+      {phoneE164: (recipientDoc.data() as OrganizerCampaignRecipientDocument)
+        .endpointE164}, params.deps.now().toMillis());
+    if (until !== null) {
+      heldUntil = Math.min(until, heldUntil ?? until);
+      continue;
+    }
     await enqueueAndDispatch(worker, campaign,
       params.campaignId, recipientDoc.id)
       .catch((error) => {
@@ -264,6 +277,7 @@ export async function dispatchCampaign(params: {
     params.campaignId,
     (current) => current.leaseOwner === leaseOwner,
     params.deps.now(),
+    heldUntil,
   );
 }
 
@@ -280,8 +294,9 @@ async function enqueueAndDispatch(
 }
 
 /**
- * Settle a campaign from its recipient rows: `blocked` while any row is still
- * pending or sending, otherwise terminal. `owns` re-checks, inside the
+ * Settle a campaign from its recipient rows: `scheduled` for the morning when
+ * some wait for it, `blocked` while any row is still pending or sending,
+ * otherwise terminal. `owns` re-checks, inside the
  * transaction, that the caller still controls the campaign.
  */
 async function finishDispatch(
@@ -289,6 +304,7 @@ async function finishDispatch(
   campaignId: string,
   owns: (campaign: OrganizerCampaignDocument) => boolean,
   now: FirebaseFirestore.Timestamp,
+  heldUntil: number | null = null,
 ): Promise<void> {
   const [pending, failed] = await Promise.all([
     db
@@ -310,10 +326,13 @@ async function finishDispatch(
     const campaign = snap.data() as OrganizerCampaignDocument | undefined;
     if (!campaign || !owns(campaign)) return;
     const remaining = pending.data().count;
+    const held = remaining > 0 && heldUntil !== null;
     tx.update(campaignRef, {
+      ...(held ? {scheduledAt:
+        admin.firestore.Timestamp.fromMillis(heldUntil)} : {}),
       status:
         remaining > 0 ?
-          "blocked" :
+          held ? "scheduled" : "blocked" :
           failed.data().count > 0 ?
             "partiallyFailed" :
             "completed",

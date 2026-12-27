@@ -7,6 +7,7 @@ import {chooseDevices} from "../../platform/messaging/sendMessage";
 import {
   buildOrganizerFollowerDelivery,
   dispatchOrganizerPostDelivery,
+  dispatchPendingOrganizerFollowerUpdatesHandler,
   organizerFollowerReceiptId,
   OrganizerPostDeliveryDeps,
   organizerPostId,
@@ -262,7 +263,10 @@ function deliveryHarness(options: {
   activityResult?: "created" | "existing" | "recipient-deleted";
   blockedUids?: Set<string>;
   pageSize?: number;
+  noApp?: string;
+  clock?: {millis: number};
 } = {}) {
+  const clock = options.clock ?? {millis: nowMillis};
   const docs: Record<string, FakeData> = {
     "organizerPostDeliveryOperations/post-1": operation(),
     "organizers/organizer-1": {name: "Sunday Social"},
@@ -294,7 +298,8 @@ function deliveryHarness(options: {
     },
     "users/user-1": {prefsOrganizerUpdates: true},
     "users/user-2": {prefsOrganizerUpdates: true},
-    ...guestInstallation("user-1", "token-1"),
+    ...options.noApp === "user-1" ? {} :
+      guestInstallation("user-1", "token-1"),
     ...guestInstallation("user-2", "token-2"),
   };
   const firestore = new FakeFirestore(docs);
@@ -303,7 +308,7 @@ function deliveryHarness(options: {
   let invocation = 0;
   const deps: OrganizerPostDeliveryDeps = {
     firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
-    now: () => new FakeTimestamp(nowMillis) as unknown as
+    now: () => new FakeTimestamp(clock.millis) as unknown as
       FirebaseFirestore.Timestamp,
     invocationId: () => `invocation-${invocation++}`,
     documentIdField: () => "__name__" as unknown as
@@ -697,37 +702,70 @@ function followerWhatsappDocs(): Record<string, FakeData> {
   };
 }
 
-test("a WhatsApp follower update needs the approved follower template",
-  async () => {
-    const organizer = {name: "Sunday Social", hostUserId: "host-1",
-      ownerUserId: "host-1", hostUserIds: ["host-1"], hostProfiles: []};
-    const make = (docs: Record<string, FakeData>) => {
-      const firestore = new FakeFirestore({"organizers/organizer-1": organizer,
-        ...docs});
-      return {firestore, deps: {
-        firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
-        now: () => new Date(nowMillis),
-        timestampFromMillis: (millis: number) => new FakeTimestamp(millis) as
-          unknown as FirebaseFirestore.Timestamp,
-        serverTimestamp: () => new FakeTimestamp(nowMillis) as unknown as
-          FirebaseFirestore.FieldValue,
-        checkRateLimit: async () => undefined,
-        dispatchDelivery: async () => null,
-      }};
-    };
-    const payload = {organizerId: "organizer-1", requestId: "request-wa",
-      text: "New Sunday run.", channels: ["app", "whatsapp"]};
-    const missing = make({});
-    await assert.rejects(createOrganizerPostHandler(
-      callableRequest("host-1", payload), missing.deps),
-    (error) => error instanceof HttpsError &&
-      error.code === "failed-precondition");
-    assert.equal(missing.firestore.query("organizers/organizer-1/posts", [])
-      .length, 0);
+function postHarness(docs: Record<string, FakeData> = {}) {
+  const firestore = new FakeFirestore({"organizers/organizer-1": {
+    name: "Sunday Social", hostUserId: "host-1", ownerUserId: "host-1",
+    hostUserIds: ["host-1"], hostProfiles: []}, ...docs});
+  return {firestore, deps: {
+    firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
+    now: () => new Date(nowMillis),
+    timestampFromMillis: (millis: number) => new FakeTimestamp(millis) as
+      unknown as FirebaseFirestore.Timestamp,
+    serverTimestamp: () => new FakeTimestamp(nowMillis) as unknown as
+      FirebaseFirestore.FieldValue,
+    checkRateLimit: async () => undefined,
+    dispatchDelivery: async () => null,
+  }};
+}
 
-    const ready = make(followerWhatsappDocs());
+test("the host can't pick WhatsApp, and an older app that does still posts",
+  async () => {
+    const h = postHarness(followerWhatsappDocs());
+    const payload = {organizerId: "organizer-1", requestId: "request-wa",
+      text: "New Sunday run."};
+    const chosen = await createOrganizerPostHandler(callableRequest("host-1",
+      {...payload, channels: ["app", "whatsapp"]}), h.deps);
+    assert.deepEqual(chosen.channels, ["app"]);
+    assert.equal(chosen.whatsapp, null);
+    assert.equal(h.firestore.query("organizerCampaigns", []).length, 0);
+    // The same update without the choice is the same request.
+    const plain = await createOrganizerPostHandler(
+      callableRequest("host-1", payload), h.deps);
+    assert.equal(plain.idempotentReplay, true);
+  });
+
+test("a post made when hosts could pick WhatsApp is still recognised",
+  async () => {
+    const h = postHarness();
+    const payload = {organizerId: "organizer-1", requestId: "request-old",
+      text: "New Sunday run."};
+    const {postId} = await createOrganizerPostHandler(
+      callableRequest("host-1", payload), h.deps);
+    h.firestore.update(`organizerPostDeliveryOperations/${postId}`, {
+      payloadHash: organizerPostPayloadHash({organizerId: "organizer-1",
+        authorUid: "host-1", text: payload.text,
+        channels: ["app", "whatsapp"]})});
+    for (const channels of [undefined, ["app", "whatsapp"]]) {
+      const replay = await createOrganizerPostHandler(callableRequest("host-1",
+        {...payload, ...(channels ? {channels} : {})}), h.deps);
+      assert.equal(replay.idempotentReplay, true);
+    }
+    await assert.rejects(createOrganizerPostHandler(callableRequest("host-1",
+      {...payload, text: "Another text."}), h.deps), {code: "already-exists"});
+  });
+
+test("once WhatsApp is on, it joins only when the organizer's number is ready",
+  async () => {
+    const payload = {organizerId: "organizer-1", requestId: "request-wa",
+      text: "New Sunday run."};
+    const missing = postHarness();
+    const app = await createOrganizerPostHandler(
+      callableRequest("host-1", payload), {...missing.deps, whatsappOn: true});
+    assert.deepEqual(app.channels, ["app"]);
+
+    const ready = postHarness(followerWhatsappDocs());
     const result = await createOrganizerPostHandler(
-      callableRequest("host-1", payload), ready.deps);
+      callableRequest("host-1", payload), {...ready.deps, whatsappOn: true});
     assert.deepEqual(result.channels, ["app", "whatsapp"]);
     assert.equal(result.whatsapp?.status, "collecting");
     assert.equal(result.remainingWeeklyQuota, 2);
@@ -741,7 +779,8 @@ test("a WhatsApp follower update needs the approved follower template",
 
 test("follower pages freeze consented followers into the WhatsApp campaign",
   async () => {
-    const h = deliveryHarness();
+    // The app isn't on user-1's phone, so nothing there can ring.
+    const h = deliveryHarness({noApp: "user-1"});
     for (const [path, value] of Object.entries(followerWhatsappDocs())) {
       h.firestore.create(path, value);
     }
@@ -763,8 +802,9 @@ test("follower pages freeze consented followers into the WhatsApp campaign",
     };
     const result = await dispatchOrganizerPostDelivery("post-1", h.deps);
     assert.equal(result?.deliveryStatus, "completed");
-    // user-2's verified phone is not the one they consented with; the
-    // author is never a recipient.
+    // The app rang user-2, so WhatsApp doesn't repeat it; the author is never
+    // a recipient.
+    assert.deepEqual(h.pushes.map((push) => push.token), ["token-2"]);
     assert.deepEqual(result?.whatsapp, {status: "sending", queuedCount: 1,
       skippedCount: 2, sentCount: 0, deliveredCount: 0, failedCount: 0});
     const campaign = h.firestore.get("organizerCampaigns/ofwa_post-1")!;
@@ -782,3 +822,87 @@ test("follower pages freeze consented followers into the WhatsApp campaign",
     assert.equal(h.firestore.query("organizerCampaignRecipients", []).length,
       1);
   });
+
+test("an update posted at night rings each follower in their own morning",
+  async () => {
+    // 22:30 in Mumbai is noon in New York.
+    const clock = {millis: Date.parse("2026-12-10T22:30:00+05:30")};
+    for (const pageSize of [100, 1]) {
+      const h = deliveryHarness({clock, pageSize});
+      clock.millis = Date.parse("2026-12-10T22:30:00+05:30");
+      h.firestore.update("users/user-1", {city: "in-mh-mumbai"});
+      h.firestore.update("users/user-2", {city: "us-ny-new-york"});
+      const rung = () => h.pushes.map((push) => push.token);
+      const pass = () => dispatchPendingOrganizerFollowerUpdatesHandler(h.deps);
+
+      const first = await dispatchOrganizerPostDelivery("post-1", h.deps);
+      assert.equal(first?.deliveryStatus, "pending");
+      await pass();
+      assert.deepEqual(rung(), ["token-2"], "user-1 is asleep");
+
+      clock.millis = Date.parse("2026-12-11T07:30:00+05:30");
+      await pass();
+      assert.deepEqual(rung(), ["token-2"], "still quiet hours");
+      assert.equal(await dispatchOrganizerPostDelivery("post-1", h.deps), null,
+        "a retry of the request doesn't wake them either");
+
+      clock.millis = Date.parse("2026-12-11T08:15:00+05:30");
+      await pass();
+      await pass();
+      assert.deepEqual(rung(), ["token-2", "token-1"]);
+      const done = h.firestore.get("organizerPostDeliveryOperations/post-1")!;
+      assert.deepEqual([done.status, done.recipientCount,
+        done.pushAcceptedCount, done.heldUntil], ["completed", 3, 2, null]);
+    }
+  });
+
+test("a follower whose phone wouldn't ring hears at once, even at night",
+  async () => {
+    const h = deliveryHarness({clock:
+      {millis: Date.parse("2026-12-10T22:30:00+05:30")}});
+    h.firestore.update("organizerFollows/organizer-1_user-1",
+      {pushNotificationsEnabled: false});
+    h.firestore.update("organizerFollows/organizer-1_user-2",
+      {pushNotificationsEnabled: false});
+    const result = await dispatchOrganizerPostDelivery("post-1", h.deps);
+    assert.equal(result?.deliveryStatus, "completed");
+    assert.equal(h.pushes.length, 0);
+    assert.deepEqual(h.activities, ["user-1", "user-2"]);
+  });
+
+test("WhatsApp never repeats an update the app may have shown", async () => {
+  const update = {organizerId: "organizer-1", status: "approved",
+    recipientSource: {kind: "organizerFollowers"},
+    templateVariables: {update_text: "Meet by the east gate."},
+    audienceCounts: {total: 0, reachable: 0}, deliveryCounts: {pending: 0}};
+  const cases: Array<[string, (h: ReturnType<typeof deliveryHarness>) => void,
+    number]> = [
+      ["the push failed", (h) => {
+        h.deps.sendNotification = async () => {
+          throw new Error("timeout");
+        };
+      }, 0],
+      ["organizer updates are off", (h) => h.firestore.update("users/user-1",
+        {prefsOrganizerUpdates: false}), 0],
+      ["this organizer's bell is off", (h) => h.firestore.update(
+        "organizerFollows/organizer-1_user-1",
+        {pushNotificationsEnabled: false}), 1],
+    ];
+  for (const [name, change, queued] of cases) {
+    const h = deliveryHarness();
+    for (const [path, value] of Object.entries(followerWhatsappDocs())) {
+      h.firestore.create(path, value);
+    }
+    h.firestore.create("organizerCampaigns/ofwa_post-1", update);
+    h.firestore.update("organizerPostDeliveryOperations/post-1", {
+      whatsapp: {campaignId: "ofwa_post-1", status: "collecting",
+        queuedCount: 0, skippedCount: 0, sentCount: 0, deliveredCount: 0,
+        readCount: 0, failedCount: 0, suppressedCount: 0, syncedAt: null}});
+    h.deps.whatsappPage = {verifiedPhones: async () =>
+      new Map([["user-1", "+919812345678"]]),
+    hasBlockingRelationship: async () => false};
+    change(h);
+    const result = await dispatchOrganizerPostDelivery("post-1", h.deps);
+    assert.equal(result?.whatsapp?.queuedCount, queued, name);
+  }
+});

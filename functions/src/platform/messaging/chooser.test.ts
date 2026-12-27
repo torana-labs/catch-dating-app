@@ -92,7 +92,8 @@ test("agreed channels stay off until someone switches them on", () => {
     .map(([type, rule]) => [type, [...rule.off]]));
   const beyondTheApp = ["whatsapp", "rcs", "sms", "email"];
   assert.deepEqual(off, {eventCancelled: beyondTheApp,
-    eventChanged: beyondTheApp, eventReminder: ["whatsapp"]});
+    eventChanged: beyondTheApp, organizerNews: ["whatsapp"],
+    eventReminder: ["whatsapp"]});
   for (const type of Object.keys(off) as (keyof typeof messageRules)[]) {
     assert.deepEqual(chooseChannels(messageRules[type], given()).legs,
       [["app"]], type);

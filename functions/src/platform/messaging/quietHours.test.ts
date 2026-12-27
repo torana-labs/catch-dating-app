@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {inQuietHours, localDay, localMinute, quietHoursEnd,
-  reachedDailyLimit, sendingLimits} from "./quietHours";
+  quietUntil, reachedDailyLimit, sendingLimits} from "./quietHours";
 
 const IST = "Asia/Kolkata";
 const night = {startMinute: 21 * 60, endMinute: 8 * 60};
@@ -57,4 +57,30 @@ test("a daily limit of zero means no limit", () => {
   assert.equal(reachedDailyLimit(4, 3), false);
   assert.equal(reachedDailyLimit(4, 4), true);
   assert.equal(reachedDailyLimit(0, 99), false);
+});
+
+test("news and campaigns wait for morning where the person is", () => {
+  const night = Date.parse("2026-12-10T22:30:00+05:30");
+  const hour = (at: number | null, zone: string) =>
+    at === null ? null : Math.floor(localMinute(at, zone) / 60);
+  const wait = (person: Parameters<typeof quietUntil>[1], at = night) =>
+    quietUntil("organizerNews", person, at);
+  assert.equal(hour(wait({city: "in-mh-mumbai"}), IST), 8);
+  assert.equal(wait({city: "us-ny-new-york"}), null, "it is noon there");
+  assert.equal(hour(wait({}), IST), 8, "no city: the home time zone");
+  // The city wins over the number, and a number's country stands in for it.
+  assert.equal(wait({city: "us-ny-new-york", phoneE164: "+919812345678"}), null);
+  assert.equal(hour(quietUntil("organizerCampaign",
+    {phoneE164: "+919812345678"}, night), IST), 8);
+  assert.equal(quietUntil("organizerCampaign",
+    {phoneE164: "+919812345678"}, Date.parse("2026-12-10T12:00:00+05:30")),
+  null);
+});
+
+test("what a person must know never waits", () => {
+  const night = Date.parse("2026-12-10T22:30:00+05:30");
+  for (const type of ["eventCancelled", "eventChanged", "chatMessage",
+    "conversationReply", "staffTask", "eventDayNotice"] as const) {
+    assert.equal(quietUntil(type, {city: "in-mh-mumbai"}, night), null, type);
+  }
 });

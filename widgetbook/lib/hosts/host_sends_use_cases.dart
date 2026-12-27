@@ -195,18 +195,13 @@ Widget sendsTaskSheet(BuildContext context) => _phone(
 Widget sendsReplanSheet(BuildContext context) =>
     _phone(HostManualSendReplanSheet(tasks: [_task], results: const {}));
 
-@widgetbook.UseCase(
-  name: 'WhatsApp unavailable',
-  type: HostFollowerUpdateSheet,
-  path: _path,
-)
+@widgetbook.UseCase(name: 'Compose', type: HostFollowerUpdateSheet, path: _path)
 Widget sendsFollowerSheet(BuildContext context) => _phone(
   HostFollowerUpdateSheet(
     remainingQuota: 2,
     weeklyQuota: 3,
     requestIdFactory: () => 'preview',
-    onSubmit: ({required requestId, required text, required whatsapp}) async =>
-        null,
+    onSubmit: ({required requestId, required text}) async => null,
   ),
 );
 
