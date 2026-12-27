@@ -6,6 +6,7 @@ import {formMessagingOffer, formMessagingChoices,
   prepareFormCommunicationIntent, normalizeFormMessagingDecision,
   prepareFormMessagingGrants} from
   "./organizerFormMessagingConsent";
+import {normalizeFormGroupingChoices} from "./formGroupingUse";
 import {createHash} from "crypto";
 import {prepareFormProfileProposal} from "./organizerFormProfileProposals";
 import {requireFreeFormSubmission} from "./organizerFormCapabilities";
@@ -378,6 +379,8 @@ export async function beginOrganizerFormResponseHandler(
     consentAccepted: draft.consentAccepted,
     ...(draft.messagingDecision ?
       {messagingChoices: formMessagingChoices(draft.messagingDecision)} : {}),
+    ...(draft.groupingChoices ?
+      {groupingChoices: draft.groupingChoices} : {}),
     identityKind: draft.identityKind,
     expiresAtMillis: draft.expiresAt.toMillis(),
   };
@@ -434,8 +437,13 @@ export async function saveOrganizerFormResponseDraftHandler(
         /^\+[1-9]\d{6,14}$/u.test(request.auth.token.phone_number),
       now,
     });
+    const groupingChoices = normalizeFormGroupingChoices({
+      choices: data.groupingChoices, previous: current.groupingChoices,
+      definition: version.definition,
+    });
     const updated: OrganizerFormResponseDraftDocument = {
       ...current,
+      ...(groupingChoices ? {groupingChoices} : {}),
       ...(messagingDecision ? {messagingDecision} : {}),
       revision: current.revision + 1,
       answers: data.answers,
@@ -844,6 +852,8 @@ export async function persistOrganizerFormSubmission(params: {
     identity,
     withdrawalTokenHash,
     answers: submittedAnswers,
+    ...(draft.groupingChoices ?
+      {groupingChoices: draft.groupingChoices} : {}),
     answerSnapshots: answerSnapshots(version.definition, submittedAnswers),
     consentVersion: draft.consentVersion,
     sourceLinkId: draft.sourceLinkId,

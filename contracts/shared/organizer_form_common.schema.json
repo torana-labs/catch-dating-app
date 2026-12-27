@@ -132,6 +132,10 @@
           "enum": ["organizerOnly", "catchProfile", "organizerCard"]
         },
         "answerAudience": {"$ref": "#/definitions/answerAudience"},
+        "usedForGrouping": {
+          "description": "The answer may shape who the guest is grouped with at an event, and the form says so beside the question. Omitted means no.",
+          "type": "boolean"
+        },
         "prefillPolicy": {
           "type": "string",
           "enum": ["never", "participantReviewRequired"]

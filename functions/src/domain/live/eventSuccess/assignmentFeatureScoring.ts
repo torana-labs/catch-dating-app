@@ -45,8 +45,20 @@ export type NormalizedFeatureValue =
   {kind: "category"; value: string} |
   {kind: "set"; values: ReadonlySet<string>};
 
+/** What scoring needs to know about a rule, wherever its values come from. */
+export type ScoredRule = Pick<AssignmentFeatureRule,
+  "featureId" | "kind" | "mode" | "weight" | "optionIds">;
+
+/** One fact about each guest the organizer already holds, such as a tag. */
+export interface GroupingFactValues {
+  ruleId: string;
+  mode: AssignmentFeatureMode;
+  weight: number;
+  valuesByUid: ReadonlyMap<string, string>;
+}
+
 export interface AssignmentFeatureScoringContext {
-  rules: AssignmentFeatureRule[];
+  rules: ScoredRule[];
   valuesByUid: Map<string, Map<string, NormalizedFeatureValue>>;
   eligiblePoolByFeature: Map<string, NormalizedFeatureValue[]>;
   missingValueCount: number;
@@ -63,6 +75,7 @@ export function buildAssignmentFeatureScoringContext(params: {
   eligibleUids: string[];
   rules: AssignmentFeatureRule[];
   snapshots: EventAssignmentFeatureSnapshot[];
+  facts?: GroupingFactValues[];
 }): AssignmentFeatureScoringContext {
   const rules = validateAssignmentFeatureRules(params.rules);
   const eligible = new Set(params.eligibleUids);
@@ -96,7 +109,27 @@ export function buildAssignmentFeatureScoringContext(params: {
     }
     eligiblePoolByFeature.set(rule.featureId, pool);
   }
-  return {rules, valuesByUid, eligiblePoolByFeature, missingValueCount};
+  const factRules = (params.facts ?? []).map((fact): ScoredRule => {
+    const pool: NormalizedFeatureValue[] = [];
+    for (const uid of eligible) {
+      const found = fact.valuesByUid.get(uid);
+      if (found === undefined) {
+        missingValueCount++;
+        continue;
+      }
+      const value: NormalizedFeatureValue = {kind: "category", value: found};
+      const byFeature = valuesByUid.get(uid) ?? new Map();
+      byFeature.set(fact.ruleId, value);
+      valuesByUid.set(uid, byFeature);
+      pool.push(value);
+    }
+    eligiblePoolByFeature.set(fact.ruleId, pool);
+    return {featureId: fact.ruleId, kind: "category", mode: fact.mode,
+      weight: fact.weight, optionIds: [...new Set(pool.flatMap((value) =>
+        value.kind === "category" ? [value.value] : []))].sort()};
+  });
+  return {rules: [...rules, ...factRules], valuesByUid,
+    eligiblePoolByFeature, missingValueCount};
 }
 
 export function assignmentFeaturePairAdjustment(
@@ -109,21 +142,6 @@ export function assignmentFeaturePairAdjustment(
     assignmentFeaturePairScore(rule,
       context.valuesByUid.get(uidA)?.get(rule.featureId) ?? null,
       context.valuesByUid.get(uidB)?.get(rule.featureId) ?? null), 0);
-}
-
-export function assignmentFeatureGroupBalanceCost(
-  context: AssignmentFeatureScoringContext | undefined,
-  uids: string[]
-): number {
-  if (!context) return 0;
-  return context.rules.reduce((sum, rule) => {
-    if (rule.mode !== "balanceAcrossGroups") return sum;
-    const group = uids.map((uid) =>
-      context.valuesByUid.get(uid)?.get(rule.featureId))
-      .filter((value): value is NormalizedFeatureValue => value !== undefined);
-    return sum + assignmentFeatureBalanceCost(rule, group,
-      context.eligiblePoolByFeature.get(rule.featureId) ?? []);
-  }, 0);
 }
 
 /** Invalid configuration fails closed before any assignment is generated. */
@@ -232,7 +250,7 @@ export function normalizeAssignmentFeature(
 
 /** Neutral zero when either person withheld this feature. */
 export function assignmentFeaturePairScore(
-  rule: AssignmentFeatureRule,
+  rule: ScoredRule,
   a: NormalizedFeatureValue | null,
   b: NormalizedFeatureValue | null
 ): number {
@@ -252,41 +270,6 @@ export function assignmentFeaturePairScore(
   } else return 0;
   return rule.weight * (rule.mode === "preferSimilar" ?
     similarity : 1 - similarity);
-}
-
-/** Penalizes a group's departure from the present eligible pool proportion. */
-export function assignmentFeatureBalanceCost(
-  rule: AssignmentFeatureRule,
-  group: NormalizedFeatureValue[],
-  eligiblePool: NormalizedFeatureValue[]
-): number {
-  if (rule.mode !== "balanceAcrossGroups" || !group.length ||
-      !eligiblePool.length) return 0;
-  const categoryDistance = (values: NormalizedFeatureValue[],
-    optionId: string): number => values.filter((value) =>
-    value.kind === "category" && value.value === optionId).length /
-      values.length;
-  if (rule.kind === "category") {
-    return rule.weight * (rule.optionIds ?? []).reduce((cost, id) =>
-      cost + Math.abs(categoryDistance(group, id) -
-        categoryDistance(eligiblePool, id)), 0) / 2;
-  }
-  if (rule.kind === "number" || rule.kind === "ordinal") {
-    const mean = (values: NormalizedFeatureValue[]) =>
-      values.reduce((sum, value) => sum +
-        (value.kind === "scalar" ? value.value : 0), 0) / values.length;
-    return rule.weight * Math.abs(mean(group) - mean(eligiblePool));
-  }
-  if (rule.kind === "set") {
-    return rule.weight * (rule.optionIds ?? []).reduce((cost, id) => {
-      const proportion = (values: NormalizedFeatureValue[]) =>
-        values.filter((value) => value.kind === "set" &&
-          value.values.has(id)).length / values.length;
-      return cost + Math.abs(proportion(group) -
-        proportion(eligiblePool));
-    }, 0) / (rule.optionIds?.length ?? 1);
-  }
-  return 0;
 }
 
 function nonempty(value: unknown): value is string {
