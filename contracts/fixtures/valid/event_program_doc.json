@@ -12,6 +12,7 @@
     "dressCode": "Festive",
     "instructions": "Dinner opens at eight.",
     "expectedCount": 180,
+    "checkedInCount": 42,
     "anonymizedAt": null,
     "revision": 1778889600000
   },

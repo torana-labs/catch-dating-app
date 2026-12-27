@@ -2,13 +2,14 @@ import {isDeepStrictEqual} from "node:util";
 import * as logger from "firebase-functions/logger";
 import type {
   OrganizerProgramDocument,
-  ProgramFunctionDocument,
   ProgramHotelDocument,
   ProgramPickupPointDocument,
   ProgramResourceViewDocument,
   ProgramWorkSummaryDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {staffTimestampMillis} from "../shared/eventOperatorAuthority";
+import {programFunctionOf, type ProgramFunction} from
+  "../shared/programEvents";
 
 export const programWorkSummariesCollection = "programWorkSummaries";
 export const programResourceViewsCollection = "programResourceViews";
@@ -18,7 +19,7 @@ export type ProgramResourceKind = ProgramResourceViewDocument["kind"];
 const sourceCollections: Record<ProgramResourceKind, string> = {
   pickupPoint: "programPickupPoints",
   hotel: "programHotels",
-  function: "programFunctions",
+  function: "events",
 };
 
 /** programResourceViews document id. */
@@ -56,12 +57,13 @@ const emptyResource = {pickupKind: null, iataCode: null, terminal: null,
  * instructions and dress code stay in the source.
  * @param {ProgramResourceKind} kind The kind of resource.
  * @param {string} resourceId The source document id.
- * @param {FirebaseFirestore.DocumentData|undefined} data The source data.
+ * @param {FirebaseFirestore.DocumentData|undefined} source The source data.
  * @return {ProgramResourceViewDocument|null} The view, or null.
  */
 export function programResourceView(kind: ProgramResourceKind,
-  resourceId: string, data: FirebaseFirestore.DocumentData | undefined):
+  resourceId: string, source: FirebaseFirestore.DocumentData | undefined):
   ProgramResourceViewDocument | null {
+  const data = kind === "function" ? programFunctionOf(source) : source;
   if (!data || typeof data.programId !== "string" || !data.programId ||
       typeof data.organizerId !== "string" || !data.organizerId) return null;
   const base = {programId: data.programId, organizerId: data.organizerId,
@@ -76,11 +78,11 @@ export function programResourceView(kind: ProgramResourceKind,
     const hotel = data as ProgramHotelDocument;
     return {...base, active: hotel.active === true, label: hotel.name};
   }
-  const fn = data as ProgramFunctionDocument;
+  const fn = data as ProgramFunction;
   return {...base, active: true, label: fn.name, venueName: fn.venueName,
     startsAtMillis: staffTimestampMillis(fn.startsAt),
     endsAtMillis: staffTimestampMillis(fn.endsAt),
-    checkInEnabled: fn.checkInEnabled ?? true, status: fn.status,
+    checkInEnabled: fn.checkInEnabled, status: fn.status,
     expectedCount: fn.expectedCount ?? 0,
     checkedInCount: fn.checkedInCount ?? 0};
 }

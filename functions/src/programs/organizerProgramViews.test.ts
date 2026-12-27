@@ -5,11 +5,13 @@ import {FakeFirestore} from "../shared/testing/programFirestore";
 import {baseSeed} from "../shared/testing/programFixtures";
 import {contractValidator} from "../shared/contractTestValidators";
 import {reconcileOrganizerProgramView} from "./organizerProgramViews";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const validate = contractValidator("OrganizerProgramViewDocument");
 const at = (millis: number) => Timestamp.fromMillis(millis);
 
-const fn = (overrides: Record<string, unknown> = {}) => ({
+const fn = (overrides: Record<string, unknown> = {}) => functionEvent({
   programId: "program-1", organizerId: "org-1", name: "Sangeet",
   startsAt: at(1_800_100_000_000), endsAt: at(1_800_110_000_000),
   venueName: "The Lawns", status: "scheduled", checkInEnabled: true,
@@ -24,8 +26,8 @@ test("the setup view is the callable's programme with no secrets", async () => {
       whatsappSenderConnectionId: "conn-secret",
       branding: {color: "rani", coverImagePath: null,
         creditLine: "Planned by A"}},
-    "programFunctions/sangeet": fn(),
-    "programFunctions/other": fn({programId: "program-2", name: "Not ours"})});
+    "events/sangeet": fn(),
+    "events/other": fn({programId: "program-2", name: "Not ours"})});
   const db = store as unknown as FirebaseFirestore.Firestore;
   await reconcileOrganizerProgramView(db, "program-1");
   const view = store.getDoc("organizerProgramViews/program-1")!;
@@ -55,7 +57,7 @@ test("the setup view is the callable's programme with no secrets", async () => {
 
 test("reconcile writes on change only and follows the sources", async () => {
   const store = new FakeFirestore({...baseSeed(),
-    "programFunctions/sangeet": fn()});
+    "events/sangeet": fn()});
   const db = store as unknown as FirebaseFirestore.Firestore;
   await reconcileOrganizerProgramView(db, "program-1");
   let writes = 0;
@@ -67,8 +69,8 @@ test("reconcile writes on change only and follows the sources", async () => {
   await reconcileOrganizerProgramView(db, "program-1");
   assert.equal(writes, 0, "a no-op writes nothing");
 
-  store.updateDoc("programFunctions/sangeet", {name: "Sangeet night",
-    revision: 5});
+  store.updateDoc("events/sangeet", {"name": "Sangeet night",
+    "programDetails.revision": 5});
   await reconcileOrganizerProgramView(db, "program-1");
   assert.equal((store.getDoc("organizerProgramViews/program-1")!
     .functions as {name: string}[])[0].name, "Sangeet night");

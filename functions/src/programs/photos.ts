@@ -40,6 +40,7 @@ import {validateProgramPhotoDocument} from
   "../shared/generated/validators/programPhotoDocument";
 import {programTeam} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
+import {programFunctionOf} from "../shared/programEvents";
 // Programme photos (#1582 item 8): function albums in private Storage,
 // shown to the planner's team through short-lived signed URLs.
 
@@ -83,7 +84,7 @@ export async function upsertProgramPhotoHandler(
     requirePhotoAccess(access);
     requireProgramMutable(access.program);
     const functionRef = data.functionId ?
-      db.collection("programFunctions").doc(data.functionId) : null;
+      db.collection("events").doc(data.functionId) : null;
     const [currentSnap, functionSnap] = await Promise.all([
       tx.get(ref), functionRef ? tx.get(functionRef) : Promise.resolve(null),
     ]);
@@ -99,7 +100,7 @@ export async function upsertProgramPhotoHandler(
       throw new HttpsError("aborted", "Someone else changed this photo.",
         {reason: "staleRevision", revision: current?.revision ?? 0});
     }
-    const fn = functionSnap?.data() as Record<string, unknown> | undefined;
+    const fn = programFunctionOf(functionSnap?.data());
     if (functionSnap && (!fn || fn.programId !== data.programId ||
         fn.organizerId !== access.program.organizerId)) {
       throw new HttpsError("not-found", "Function not found.");

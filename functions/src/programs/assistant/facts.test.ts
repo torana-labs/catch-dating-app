@@ -7,6 +7,8 @@ import {baseSeed, now} from "../../shared/testing/programFixtures";
 import {buildFactPack, renderFactPack} from "./facts";
 import {factInput} from "./assistantFixture";
 import {FactSourceError, loadFactPackInput} from "./factsSource";
+import {functionEvent} from
+  "../../shared/testing/programFunctionFixture";
 
 test("the fact pack holds the household's own itinerary, stay, travel and RSVP", () => {
   const pack = buildFactPack(factInput());
@@ -74,14 +76,14 @@ function seed(): Record<string, FakeData> {
       createdAt: now, updatedAt: now, revision: 1},
     "programGuests/guest-1": {...base["programGuests/guest-1"], householdId: "hh-1",
       displayName: "Asha Sharma"},
-    "programFunctions/fn-1": {programId: "program-1", organizerId: "org-1",
+    "events/fn-1": functionEvent({programId: "program-1", organizerId: "org-1",
       name: "Mehendi", startsAt: ts("2026-12-12T06:00:00Z"),
       endsAt: ts("2026-12-12T09:00:00Z"), venueName: "Garden", status: "scheduled",
-      dressCode: "Green", createdAt: now, updatedAt: now, revision: 1},
-    "programFunctions/fn-other-org": {programId: "program-1", organizerId: "org-2",
+      dressCode: "Green", createdAt: now, updatedAt: now, revision: 1}),
+    "events/fn-other-org": functionEvent({programId: "program-1", organizerId: "org-2",
       name: "Wrong organiser", startsAt: ts("2026-12-12T06:00:00Z"),
       endsAt: ts("2026-12-12T09:00:00Z"), venueName: "X", status: "scheduled",
-      createdAt: now, updatedAt: now, revision: 1},
+      createdAt: now, updatedAt: now, revision: 1}),
     "programStays/stay-1": {programId: "program-1", organizerId: "org-1",
       guestId: "guest-1", hotelId: "hotel-1", roomLabel: "412", startsAt: null,
       endsAt: null, status: "confirmed", notes: "VIP, internal", source: "planner"},

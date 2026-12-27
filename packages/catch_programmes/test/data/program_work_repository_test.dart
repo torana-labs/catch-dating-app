@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_programmes/data/program_read_snapshots.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -106,6 +107,50 @@ void main() {
       expect(await store.load('account', 'work:p1'), isNull);
     },
   );
+
+  test('a changed room block is fenced, and an emptied type clears', () async {
+    functions.respond = (_) async => {
+      'entityId': 'block',
+      'revision': 4,
+      'alreadyApplied': false,
+    };
+    await repository.upsertRoomBlock(
+      programId: 'p1',
+      hotelId: 'hotel',
+      block: ProgramRoomBlock(
+        roomBlockId: 'block',
+        label: 'Garden wing',
+        roomType: 'Deluxe',
+        totalRooms: 4,
+        assignedCount: 2,
+        remainingRooms: 2,
+        heldForGroupIds: const [],
+        startsAt: DateTime(2030),
+        endsAt: DateTime(2030, 1, 3),
+        revision: 3,
+      ),
+      label: 'Garden wing',
+      roomType: null,
+      totalRooms: 6,
+      maxOccupantsPerRoom: 2,
+      startsAt: DateTime(2030),
+      endsAt: DateTime(2030, 1, 3),
+      heldForGroupIds: const ['family'],
+    );
+    expect(functions.lastPayload, {
+      'programId': 'p1',
+      'hotelId': 'hotel',
+      'roomBlockId': 'block',
+      'expectedRevision': 3,
+      'label': 'Garden wing',
+      'roomType': null,
+      'totalRooms': 6,
+      'heldForGroupIds': ['family'],
+      'startsAtMillis': DateTime(2030).millisecondsSinceEpoch,
+      'endsAtMillis': DateTime(2030, 1, 3).millisecondsSinceEpoch,
+      'maxOccupantsPerRoom': 2,
+    });
+  });
 
   test('uncached plan read is fenced by concurrent revocation', () async {
     final response = Completer<Object?>();

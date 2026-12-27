@@ -5,13 +5,13 @@ import type {
   ProgramDoorJournalDocument,
   ProgramDoorJournalViewDocument,
   ProgramDoorRowDocument,
-  ProgramFunctionDocument,
   ProgramFunctionGuestDocument,
   ProgramGuestDocument,
   ProgramHouseholdDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {staffTimestampMillis} from "../shared/eventOperatorAuthority";
 import {programStaffGrantId} from "../shared/programAuthority";
+import {programFunctionOf} from "../shared/programEvents";
 
 export const programDoorFunctionsCollection = "programDoorFunctions";
 export const programDoorRowsCollection = "programDoorRows";
@@ -33,16 +33,15 @@ export function programDoorRowId(functionId: string,
 export function programDoorFunction(functionId: string,
   data: FirebaseFirestore.DocumentData | undefined):
   ProgramDoorFunctionDocument | null {
-  if (!data || typeof data.programId !== "string" || !data.programId ||
-      typeof data.organizerId !== "string" || !data.organizerId) return null;
-  const fn = data as ProgramFunctionDocument;
+  const fn = programFunctionOf(data);
+  if (!fn) return null;
   return {programId: fn.programId, organizerId: fn.organizerId, functionId,
-    name: fn.name, invitationMode: fn.invitationMode ?? "allGuests",
-    checkInEnabled: fn.checkInEnabled ?? true, status: fn.status,
+    name: fn.name, invitationMode: fn.invitationMode,
+    checkInEnabled: fn.checkInEnabled, status: fn.status,
     startsAtMillis: staffTimestampMillis(fn.startsAt),
     endsAtMillis: staffTimestampMillis(fn.endsAt),
-    venueName: fn.venueName ?? null, venueNotes: fn.venueNotes ?? null,
-    dressCode: fn.dressCode ?? null, instructions: fn.instructions ?? null,
+    venueName: fn.venueName, venueNotes: fn.venueNotes,
+    dressCode: fn.dressCode, instructions: fn.instructions,
     expectedCount: fn.expectedCount ?? 0,
     checkedInCount: fn.checkedInCount ?? 0, version: 1};
 }
@@ -127,7 +126,7 @@ async function householdLabelOf(db: FirebaseFirestore.Firestore,
 export async function readProgramDoorRow(db: FirebaseFirestore.Firestore,
   tx: FirebaseFirestore.Transaction, functionId: string, guestId: string):
   Promise<ProgramDoorRowDocument | null> {
-  const fn = await tx.get(db.collection("programFunctions").doc(functionId));
+  const fn = await tx.get(db.collection("events").doc(functionId));
   const join = await tx.get(db.collection("programFunctionGuests")
     .doc(`${functionId}_${guestId}`));
   const guest = await tx.get(db.collection("programGuests").doc(guestId));
@@ -141,7 +140,7 @@ export async function readProgramDoorRow(db: FirebaseFirestore.Firestore,
 export async function readProgramDoorFunction(
   db: FirebaseFirestore.Firestore, tx: FirebaseFirestore.Transaction,
   functionId: string): Promise<ProgramDoorFunctionDocument | null> {
-  const fn = await tx.get(db.collection("programFunctions").doc(functionId));
+  const fn = await tx.get(db.collection("events").doc(functionId));
   return programDoorFunction(functionId, fn.data());
 }
 

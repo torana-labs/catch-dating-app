@@ -31,7 +31,7 @@
     "name": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 140
+      "maxLength": 120
     },
     "startsAtMillis": {
       "type": "integer",

@@ -8,6 +8,8 @@ import {
   resolveProgramAlertHandler,
   travelAlerts,
 } from "./programLiveBoard";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const HOUR = 3_600_000;
 const FUTURE = now.toMillis() + 86_400_000;
@@ -39,12 +41,12 @@ const seed = (): Record<string, FakeData> => ({
     grant("lead-1", "functionLead", "Lead One"),
   "programStaffGrants/program-1__greeter-1":
     grant("greeter-1", "airportGreeter", "Greeter"),
-  "programFunctions/sangeet": {
+  "events/sangeet": functionEvent({
     programId: "program-1", organizerId: "org-1", name: "Sangeet",
     venueName: "Durbar hall", status: "active",
     startsAt: at(now.toMillis() - HOUR), endsAt: at(now.toMillis() + HOUR),
     expectedCount: 266, checkedInCount: 184,
-  },
+  }),
   "programTravelLegs/leg-1": {
     programId: "program-1", organizerId: "org-1", kind: "inbound",
     flightNumber: "AI 471", flightStatus: "diverted", readiness: "expected",

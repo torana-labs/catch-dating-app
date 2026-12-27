@@ -21,10 +21,8 @@ export {
 } from "./programStaff";
 export {
   onProgramPickupPointViewChanged,
-  onProgramFunctionViewChanged,
 } from "./programWorkViewTriggers";
 export {
-  onProgramDoorFunctionChanged,
   onProgramDoorJoinChanged,
   onProgramDoorJournalChanged,
 } from "./programDoorViewTriggers";
@@ -42,7 +40,6 @@ export {
   onProgramHotelInboundPartyChanged,
 } from "./programTripViewTriggers";
 export {
-  onOrganizerProgramFunctionChanged,
   onOrganizerProgramPickupPointChanged,
 } from "./organizerProgramViewTriggers";
 export {onOrganizerProgramGuestCountChanged,

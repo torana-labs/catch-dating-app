@@ -5,6 +5,8 @@ import {baseSeed, deps, request, now} from "../shared/testing/programFixtures";
 import {FakeFirestore, type FakeData} from
   "../shared/testing/programFirestore";
 import {getProgramStakeholderCountsHandler} from "./stakeholderCountsView";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const DAY = 86_400_000;
 
@@ -29,26 +31,27 @@ const grant = (uid: string, duty: string,
   revision: 1,
 });
 
-const fn = (id: string, patch: Record<string, unknown> = {}): FakeData => ({
-  programId: "program-1",
-  organizerId: "org-1",
-  name: `Function ${id}`,
-  status: "scheduled",
-  invitationMode: "allGuests",
-  checkInEnabled: true,
-  startsAt: admin.firestore.Timestamp.fromMillis(1_800_100_000_000),
-  endsAt: admin.firestore.Timestamp.fromMillis(1_800_110_000_000),
-  venueName: null,
-  venueNotes: null,
-  dressCode: null,
-  instructions: null,
-  expectedCount: 0,
-  checkedInCount: 0,
-  createdAt: now,
-  updatedAt: now,
-  revision: 1,
-  ...patch,
-});
+const fn = (id: string, patch: Record<string, unknown> = {}): FakeData =>
+  functionEvent({
+    programId: "program-1",
+    organizerId: "org-1",
+    name: `Function ${id}`,
+    status: "scheduled",
+    invitationMode: "allGuests",
+    checkInEnabled: true,
+    startsAt: admin.firestore.Timestamp.fromMillis(1_800_100_000_000),
+    endsAt: admin.firestore.Timestamp.fromMillis(1_800_110_000_000),
+    venueName: null,
+    venueNotes: null,
+    dressCode: null,
+    instructions: null,
+    expectedCount: 0,
+    checkedInCount: 0,
+    createdAt: now,
+    updatedAt: now,
+    revision: 1,
+    ...patch,
+  });
 
 const joinRow = (functionId: string, guestId: string,
   patch: Record<string, unknown> = {}): FakeData => ({
@@ -79,8 +82,8 @@ const seed = () => ({
     deliveryPreference: "none",
     createdAt: now, updatedAt: now, revision: 1,
   },
-  "programFunctions/fn-1": fn("fn-1"),
-  "programFunctions/fn-2": fn("fn-2",
+  "events/fn-1": fn("fn-1"),
+  "events/fn-2": fn("fn-2",
     {invitationMode: "selectedGuests"}),
   "programFunctionGuests/fn-2_guest-1": joinRow("fn-2", "guest-1",
     {rsvpStatus: "attending", partySize: 2}),

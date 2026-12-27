@@ -6,9 +6,8 @@ import 'package:catch_host_app/programs/planner/program_id_tracker_body.dart';
 import 'package:catch_host_app/programs/planner/program_planner_commands_controller.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/planner/program_web_link.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/app_config.dart';
-import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -84,43 +83,15 @@ class _HostProgramIdTrackerScreenState
     }
   }
 
-  Future<void> _sendToHotel(String hotelId, String hotelName) async {
-    final l10n = context.l10n;
-    final box = context.findRenderObject() as RenderBox?;
-    final origin = box == null
-        ? null
-        : box.localToGlobal(Offset.zero) & box.size;
-    try {
-      final link = await ref
-          .read(hostProgramPlannerCommandsProvider.notifier)
-          .issueWebLink(
-            programId: widget.programId,
-            kind: ProgramWebLinkKind.hotelHandover,
-            subjectId: hotelId,
-          );
-      final url = AppConfig.publicSiteUrl.resolve(
-        '/hotel/${Uri.encodeComponent(link.token)}',
+  Future<void> _sendToHotel(String hotelId, String hotelName) =>
+      shareHostProgramWebLink(
+        context,
+        programId: widget.programId,
+        kind: ProgramWebLinkKind.hotelHandover,
+        subjectId: hotelId,
+        subject: context.l10n.hostProgramIdsLinkSubject(hotel: hotelName),
+        failed: context.l10n.hostProgramIdsSendFailed,
       );
-      // A share sheet for a screen that is gone helps nobody; the link stays
-      // issued and the next send shares it again.
-      if (!mounted) return;
-      await ref
-          .read(externalShareControllerProvider)
-          .shareText(
-            text: url.toString(),
-            subject: l10n.hostProgramIdsLinkSubject(hotel: hotelName),
-            origin: origin,
-          );
-    } on Object {
-      if (mounted) {
-        showCatchNotice(
-          context,
-          l10n.hostProgramIdsSendFailed,
-          tone: CatchNoticeTone.danger,
-        );
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) {

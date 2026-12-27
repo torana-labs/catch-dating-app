@@ -233,7 +233,6 @@ export const fixtureSchemaCases = Object.freeze([
     "submitProgramHouseholdRsvpCallablePayloadSchema"],
   ["valid/record_program_function_rsvp_payload.json",
     "recordProgramFunctionRsvpCallablePayloadSchema"],
-  ["valid/program_function_doc.json", "programFunctionDocumentSchema"],
   ["valid/program_door_journal_doc.json", "programDoorJournalDocumentSchema"],
   ["valid/program_function_guest_doc.json", "programFunctionGuestDocumentSchema"],
   ["valid/program_guest_doc.json", "programGuestDocumentSchema"],

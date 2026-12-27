@@ -2122,9 +2122,9 @@ export const MIGRATIONS = [
           programResourceViewRow(db, "hotel", id),
       },
       {
-        source: "programFunctions",
+        source: "events",
         target: "programResourceViews",
-        skipReason: "no programme or organizer, or not a valid id",
+        skipReason: "not a program's event, or not a valid id",
         targetId: (id, data) => validId(id) && validId(data.programId) ?
           `${data.programId}__function__${id}` : null,
         transform: (data, id, db) =>
@@ -2146,10 +2146,10 @@ export const MIGRATIONS = [
       "never changed. Build Functions first.",
     steps: [
       {
-        source: "programFunctions",
+        source: "events",
         target: "programDoorFunctions",
-        skipReason: "no programme or organizer, or already viewed",
-        targetId: (id) => validId(id) ? id : null,
+        skipReason: "not a program's event, or already viewed",
+        targetId: (id, data) => validId(id) && validId(data.programId) ? id : null,
         transform: (data, id, db) => newView(db, "programDoorFunctions", id,
           (tx) => functionsProgramDoorLive().door
             .readProgramDoorFunction(db, tx, id)),
@@ -2160,7 +2160,7 @@ export const MIGRATIONS = [
         skipReason: "no programme, no function lists the guest, or already viewed",
         expand: async (data, id, db) => {
           if (!validId(id) || !validId(data.programId)) return [];
-          const functions = await db.collection("programFunctions")
+          const functions = await db.collection("events")
             .where("programId", "==", data.programId).limit(60).get();
           const entries = [];
           for (const fn of functions.docs) {

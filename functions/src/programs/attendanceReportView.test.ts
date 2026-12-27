@@ -5,6 +5,8 @@ import {baseSeed, deps, request, now} from "../shared/testing/programFixtures";
 import {FakeFirestore, type FakeData} from
   "../shared/testing/programFirestore";
 import {getProgramAttendanceReportHandler} from "./attendanceReportView";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const DAY = 86_400_000;
 
@@ -28,7 +30,7 @@ const grant = (uid: string, duty: string): FakeData => ({
   revision: 1,
 });
 
-const fn = (id: string, startsAtMillis: number): FakeData => ({
+const fn = (id: string, startsAtMillis: number): FakeData => functionEvent({
   programId: "program-1",
   organizerId: "org-1",
   name: `Function ${id}`,
@@ -70,8 +72,8 @@ const joinRow = (functionId: string, guestId: string,
 
 const seed = () => ({
   ...baseSeed(),
-  "programFunctions/fn-early": fn("fn-early", 1_800_100_000_000),
-  "programFunctions/fn-late": fn("fn-late", 1_800_200_000_000),
+  "events/fn-early": fn("fn-early", 1_800_100_000_000),
+  "events/fn-late": fn("fn-late", 1_800_200_000_000),
   "programFunctionGuests/fn-early_guest-1": joinRow("fn-early", "guest-1",
     {rsvpStatus: "attending", partySize: 2,
       attendanceStatus: "checkedIn"}),

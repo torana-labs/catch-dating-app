@@ -7,10 +7,6 @@
   createdBy:ASCENDING,
   startsAt:DESCENDING
 ) */
-/* firestore-index: programFunctions (
-  organizerId:ASCENDING,
-  programId:ASCENDING
-) */
 /* firestore-index: programTravelLegs (
   programId:ASCENDING,
   kind:ASCENDING
@@ -42,7 +38,6 @@ import {stageCoManagerViews, stageProgramAuthority} from
 import {replanProgramMoments} from "../moments/momentRunner";
 import type {
   OrganizerProgramDocument,
-  ProgramFunctionDocument,
   ProgramHotelDocument,
   ProgramPickupPointDocument,
 } from "../shared/generated/firestoreAdminTypes";
@@ -70,6 +65,9 @@ import {
 import {organizerManagers, programManagers, programTeam} from
   "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
+import {
+  PROGRAM_FUNCTION_LIMIT, programEventLocalStart, programFunctionOf,
+} from "../shared/programEvents";
 
 interface ProgramDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -352,6 +350,20 @@ export async function updateOrganizerProgramHandler(
       }
       update.whatsappSenderConnectionId = data.whatsappSenderConnectionId;
     }
+    const timezone = data.timezone;
+    if (timezone !== undefined && timezone !== program.timezone) {
+      // Its functions are events, and each keeps its own local start.
+      const events = await tx.get(db.collection("events")
+        .where("programId", "==", data.programId)
+        .limit(PROGRAM_FUNCTION_LIMIT));
+      for (const doc of events.docs) {
+        const fn = programFunctionOf(doc.data());
+        if (fn) {
+          tx.update(doc.ref, {...programEventLocalStart(fn.startsAt, timezone),
+            updatedAt: now});
+        }
+      }
+    }
     committedRevision = update.revision as number;
     tx.update(ref, update);
   });
@@ -401,7 +413,7 @@ export async function getOrganizerProgramHandler(
     const read = (query: FirebaseFirestore.Query) => tx.get(query);
     const [functionsSnap, pickupsSnap, hotelsSnap, guestsSnap,
       householdsSnap, legsSnap, staffSnap] = await Promise.all([
-      read(db.collection("programFunctions")
+      read(db.collection("events")
         .where("programId", "==", data.programId).limit(40)),
       read(db.collection("programPickupPoints")
         .where("programId", "==", data.programId).limit(32)),
@@ -441,24 +453,24 @@ export async function getOrganizerProgramHandler(
         revision: program.revision,
         ...(program.branding ? {branding: {...program.branding}} : {}),
       },
-      functions: functionsSnap.docs.map((doc) => {
-        const fn = doc.data() as ProgramFunctionDocument;
-        return {
+      functions: functionsSnap.docs.flatMap((doc) => {
+        const fn = programFunctionOf(doc.data());
+        return fn ? [{
           functionId: doc.id,
           name: fn.name,
           startsAtMillis: fn.startsAt.toMillis(),
           endsAtMillis: fn.endsAt.toMillis(),
           venueName: fn.venueName,
-          venueLocation: fn.venueLocation ?? null,
+          venueLocation: fn.venueLocation,
           status: fn.status,
-          invitationMode: fn.invitationMode ?? "allGuests",
-          checkInEnabled: fn.checkInEnabled ?? true,
-          dressCode: fn.dressCode ?? null,
-          instructions: fn.instructions ?? null,
-          expectedCount: fn.expectedCount ?? null,
-          checkedInCount: fn.checkedInCount ?? null,
+          invitationMode: fn.invitationMode,
+          checkInEnabled: fn.checkInEnabled,
+          dressCode: fn.dressCode,
+          instructions: fn.instructions,
+          expectedCount: fn.expectedCount,
+          checkedInCount: fn.checkedInCount,
           revision: fn.revision,
-        };
+        }] : [];
       }),
       pickupPoints: pickupsSnap.docs.map((doc) => {
         const point = doc.data() as ProgramPickupPointDocument;

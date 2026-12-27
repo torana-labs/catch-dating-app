@@ -23,8 +23,8 @@ import {
   requireProgramDuty,
 } from "../shared/programAuthority";
 import type {
+  EventDocument,
   OrganizerProgramDocument,
-  ProgramFunctionDocument,
   ProgramHotelDocument,
   ProgramPickupPointDocument,
   TransportVendorDocument,
@@ -53,6 +53,8 @@ import {
 } from "../shared/generated/validators/upsertTransportVendorInput";
 import {organizerManagers, programTeam} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
+import {programFunctionEvent, programFunctionOf, type ProgramFunction} from
+  "../shared/programEvents";
 
 interface ResourceDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -84,11 +86,11 @@ export async function upsertProgramFunctionHandler(
       "invalid-argument", "Function end must be after its start.");
   }
   const ref = data.functionId ?
-    db.collection("programFunctions").doc(data.functionId) :
-    db.collection("programFunctions").doc();
+    db.collection("events").doc(data.functionId) :
+    db.collection("events").doc();
   const revision = await runUpsert(db, ref, data.expectedRevision,
-    data.programId, actorUid, deps, (existing, now, organizerId) => {
-      const doc = existing as ProgramFunctionDocument | undefined;
+    data.programId, actorUid, deps, (existing, now, program) => {
+      const doc = programFunctionOf(existing);
       // Only a server-made id may name a function: an id that isn't stored
       // here belongs to a deleted function or to something else.
       if (data.functionId && !doc) {
@@ -96,10 +98,13 @@ export async function upsertProgramFunctionHandler(
       }
       // Keep what the form doesn't send, and what it never edits: the
       // invitation mode and the counts.
-      const document: ProgramFunctionDocument = {
-        ...doc,
+      const fn: ProgramFunction = {
+        invitationMode: doc?.invitationMode ?? "allGuests",
+        expectedCount: doc?.expectedCount ?? null,
+        checkedInCount: doc?.checkedInCount ?? null,
+        anonymizedAt: doc?.anonymizedAt ?? null,
         programId: data.programId,
-        organizerId,
+        organizerId: program.organizerId,
         name: data.name,
         startsAt:
           admin.firestore.Timestamp.fromMillis(data.startsAtMillis),
@@ -119,8 +124,9 @@ export async function upsertProgramFunctionHandler(
         updatedAt: now,
         revision: nextRevision(doc?.revision, now),
       };
-      return document;
-    });
+      return {document: programFunctionEvent(fn, program.timezone,
+        existing as EventDocument | undefined), revision: fn.revision};
+    }, (existing) => programFunctionOf(existing)?.revision);
   // Function times/status move every anchored occurrence — replan the
   // program's armed moments inline. Bounded; the sweep converges the rest.
   try {
@@ -154,7 +160,7 @@ export async function upsertProgramPickupPointHandler(
     db.collection("programPickupPoints").doc(data.pickupPointId) :
     db.collection("programPickupPoints").doc();
   const revision = await runUpsert(db, ref, data.expectedRevision,
-    data.programId, actorUid, deps, (existing, now, organizerId) => {
+    data.programId, actorUid, deps, (existing, now, {organizerId}) => {
       const doc = existing as ProgramPickupPointDocument | undefined;
       const document: ProgramPickupPointDocument = {
         programId: data.programId,
@@ -178,7 +184,7 @@ export async function upsertProgramPickupPointHandler(
         updatedAt: now,
         revision: nextRevision(doc?.revision, now),
       };
-      return document;
+      return {document, revision: document.revision};
     });
   return {entityId: ref.id, revision, alreadyApplied: false};
 }
@@ -198,7 +204,7 @@ export async function upsertProgramHotelHandler(
     db.collection("programHotels").doc(data.hotelId) :
     db.collection("programHotels").doc();
   const revision = await runUpsert(db, ref, data.expectedRevision,
-    data.programId, actorUid, deps, (existing, now, organizerId) => {
+    data.programId, actorUid, deps, (existing, now, {organizerId}) => {
       const doc = existing as ProgramHotelDocument | undefined;
       const document: ProgramHotelDocument = {
         programId: data.programId,
@@ -217,7 +223,7 @@ export async function upsertProgramHotelHandler(
         updatedAt: now,
         revision: nextRevision(doc?.revision, now),
       };
-      return document;
+      return {document, revision: document.revision};
     });
   return {entityId: ref.id, revision, alreadyApplied: false};
 }
@@ -299,9 +305,11 @@ async function runUpsert(
   programId: string,
   actorUid: string,
   deps: ResourceDeps,
-  build: (existing: unknown,
-    now: FirebaseFirestore.Timestamp, organizerId: string) =>
-    {revision: number; programId: string; organizerId: string}
+  build: (existing: FirebaseFirestore.DocumentData | undefined,
+    now: FirebaseFirestore.Timestamp, program: OrganizerProgramDocument) =>
+    {document: {programId?: string; organizerId: string}; revision: number},
+  revisionOf = (existing: FirebaseFirestore.DocumentData | undefined):
+    number | undefined => existing?.revision
 ): Promise<number> {
   return db.runTransaction(async (tx) => {
     const access = await requireProgramAccess({
@@ -319,10 +327,10 @@ async function runUpsert(
     if (!snap.exists && expectedRevision !== undefined) {
       throw new HttpsError("failed-precondition", "Record does not exist yet.");
     }
-    assertRevision(existing?.revision ?? 0, expectedRevision);
-    const document = build(existing, deps.now(), organizerId);
+    assertRevision(revisionOf(existing) ?? 0, expectedRevision);
+    const {document, revision} = build(existing, deps.now(), access.program);
     tx.set(ref, document);
-    return document.revision;
+    return revision;
   });
 }
 

@@ -328,12 +328,6 @@
     {
       "path": "functions/src/moments/momentDocuments.ts",
       "function": "loadAnchorFacts",
-      "collection": "programFunctions",
-      "reason": "Resolves a moment from every programFunctions row of one programme, bounded by its guest list."
-    },
-    {
-      "path": "functions/src/moments/momentDocuments.ts",
-      "function": "loadAnchorFacts",
       "collection": "programTravelLegs",
       "reason": "Resolves a moment from every programTravelLegs row of one programme, bounded by its guest list."
     },
@@ -498,23 +492,10 @@
       "reason": "RSVP reads every programFunctionGuests row of one programme, bounded by its guest list."
     },
     {
-      "path": "functions/src/programRsvp/householdRsvp.ts",
-      "function": "loadHouseholdBundle",
-      "collection": "programFunctions",
-      "count": 2,
-      "reason": "RSVP reads every programFunctions row of one programme, bounded by its guest list."
-    },
-    {
       "path": "functions/src/programRsvp/programRsvpCallables.ts",
       "function": "applyProgramFunctionInvitationsHandler",
       "collection": "programGuests",
       "reason": "RSVP reads every programGuests row of one programme, bounded by its guest list."
-    },
-    {
-      "path": "functions/src/programRsvp/programRsvpCallables.ts",
-      "function": "readProgramFunctions",
-      "collection": "programFunctions",
-      "reason": "RSVP reads every programFunctions row of one programme, bounded by its guest list."
     },
     {
       "path": "functions/src/programs/programGuestGroups.ts",

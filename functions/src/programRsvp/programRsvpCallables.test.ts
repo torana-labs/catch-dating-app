@@ -8,10 +8,16 @@ import {
   applyProgramFunctionInvitationsHandler,
   recordProgramFunctionRsvpHandler,
 } from "./programRsvpCallables";
+import {programFunctionOf} from "../shared/programEvents";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
+
+const sangeet = (db: FakeFirestore) =>
+  programFunctionOf(db.getDoc("events/fn-sangeet"))!;
 
 const FUTURE = now.toMillis() + 86_400_000;
 
-const fn = (id: string, patch: FakeData = {}): FakeData => ({
+const fn = (id: string, patch: FakeData = {}): FakeData => functionEvent({
   programId: "program-1",
   organizerId: "org-1",
   name: id,
@@ -89,8 +95,8 @@ const seed = (): Record<string, FakeData> => ({
     endsAt: admin.firestore.Timestamp.fromMillis(1_800_900_000_000),
     createdBy: "manager-1", createdAt: now, updatedAt: now, revision: 1,
   },
-  "programFunctions/fn-sangeet": fn("fn-sangeet"),
-  "programFunctions/fn-mehndi": fn("fn-mehndi"),
+  "events/fn-sangeet": fn("fn-sangeet"),
+  "events/fn-mehndi": fn("fn-mehndi"),
   "programGuests/g-1": guest("g-1"),
   "programGuests/g-2": guest("g-2"),
   "programGuests/g-3": guest("g-3", {invitationStatus: "notInvited"}),
@@ -128,13 +134,13 @@ test("selectedGuests apply creates invited rows and revokes drops",
     assert.deepEqual(
       {c: first.createdCount, r: first.revokedCount, k: first.keptCount},
       {c: 2, r: 0, k: 0});
-    assert.equal(db.getDoc("programFunctions/fn-sangeet")!.invitationMode,
+    assert.equal(sangeet(db).invitationMode,
       "selectedGuests");
     assert.equal(row(db, "fn-sangeet_g-1")!.invited, true);
     assert.equal(row(db, "fn-sangeet_g-1")!.rsvpStatus, "pending");
     // Unknown program guests are ignored, never planned.
     assert.equal(row(db, "fn-sangeet_ghost"), undefined);
-    const fnRevision = db.getDoc("programFunctions/fn-sangeet")!.revision;
+    const fnRevision = sangeet(db).revision;
     const second = await applyInvites(db, "manager-1",
       {selectedGuestIds: ["g-2"], expectedRevision: fnRevision});
     assert.deepEqual(
@@ -156,7 +162,7 @@ test("opening a function to all guests writes no rows and drops nobody",
         recordedByUid: "staff-1",
         createdAt: now, updatedAt: now, revision: 1,
       },
-      "programFunctions/fn-sangeet": fn("fn-sangeet",
+      "events/fn-sangeet": fn("fn-sangeet",
         {expectedCount: 2}),
     });
     const out = await applyInvites(db, "manager-1",
@@ -165,7 +171,7 @@ test("opening a function to all guests writes no rows and drops nobody",
     assert.deepEqual({c: out.createdCount, r: out.revokedCount},
       {c: 0, r: 0});
     assert.equal(row(db, "fn-sangeet_g-3")!.invited, true);
-    assert.equal(db.getDoc("programFunctions/fn-sangeet")!.expectedCount, 2);
+    assert.equal(sangeet(db).expectedCount, 2);
   });
 
 const denied = (err: unknown) =>
@@ -180,7 +186,7 @@ test("invitation apply needs coordinator duty and a live function",
       applyInvites(db, "staff-3", {selectedGuestIds: ["g-1"]}), denied);
     await assert.rejects(
       applyInvites(db, "staff-1", {selectedGuestIds: ["g-1"]}), denied);
-    db.updateDoc("programFunctions/fn-mehndi", {status: "cancelled"});
+    db.updateDoc("events/fn-mehndi", {status: "cancelled"});
     await assert.rejects(
       applyInvites(db, "manager-1", {functionId: "fn-mehndi"}),
       precondition);
@@ -198,7 +204,7 @@ test("staff record RSVP derives guest rollup and function counters",
     assert.equal(doc.attendanceStatus, "expected");
     assert.equal(doc.responseSource, "staff");
     assert.equal(doc.recordedByUid, "staff-1");
-    assert.equal(db.getDoc("programFunctions/fn-sangeet")!.expectedCount, 4);
+    assert.equal(sangeet(db).expectedCount, 4);
     assert.equal(db.getDoc("programGuests/g-1")!.rsvpStatus, "attending");
     assert.equal(db.getDoc("programGuests/g-1")!.invitationStatus,
       "responded");
@@ -207,7 +213,7 @@ test("staff record RSVP derives guest rollup and function counters",
 test("selectedGuests function rejects uninvited unless overridden",
   async () => {
     const db = new FakeFirestore({...seed(),
-      "programFunctions/fn-sangeet": fn("fn-sangeet",
+      "events/fn-sangeet": fn("fn-sangeet",
         {invitationMode: "selectedGuests"}),
     });
     await assert.rejects(recordRsvp(db, "staff-1"),
@@ -229,7 +235,7 @@ test("re-response preserves attendance state; rollup spans functions",
         recordedByUid: "staff-1",
         createdAt: now, updatedAt: now, revision: 1,
       },
-      "programFunctions/fn-sangeet": fn("fn-sangeet",
+      "events/fn-sangeet": fn("fn-sangeet",
         {expectedCount: 2, checkedInCount: 2}),
     });
     await recordRsvp(db, "staff-1", {rsvpStatus: "declined"});
@@ -237,10 +243,10 @@ test("re-response preserves attendance state; rollup spans functions",
     assert.equal(doc.rsvpStatus, "declined");
     // Door state survives a re-response; expected count drains.
     assert.equal(doc.attendanceStatus, "checkedIn");
-    assert.equal(db.getDoc("programFunctions/fn-sangeet")!.expectedCount, 0);
+    assert.equal(sangeet(db).expectedCount, 0);
     // checkedIn rows still count toward checkedInCount (they arrived).
     assert.equal(
-      db.getDoc("programFunctions/fn-sangeet")!.checkedInCount, 2);
+      sangeet(db).checkedInCount, 2);
     assert.equal(db.getDoc("programGuests/g-1")!.rsvpStatus, "declined");
   });
 

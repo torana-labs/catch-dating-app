@@ -2655,12 +2655,13 @@ nothing needed a backfill.
 
 ### Progressive Event Setup Contracts
 
-Every event document has one shape in one of two states. `publicationState`
-says whether it is `private` (still being set up by its managers) or
-`published`, and `setupRevision` (at least 1) counts every setup change in
-either state; both are required on every event, with the basics (`name`,
-`eventCityId`, `eventMarketId`, `eventLocalDate`, `eventLocalStartTime`,
-`eventTimezone`, `setupDefaults`). The schema's private branch still requires
+Every event document has one shape in one of three states. `publicationState`
+says whether it is `private` (still being set up by its managers),
+`published`, or `program` (a function of a program, described below).
+`setupRevision` (at least 1) counts every setup change; both are required on
+every event, with the basics (`name`, `eventLocalDate`, `eventLocalStartTime`,
+`eventTimezone`). Private and published events also require `eventCityId`,
+`eventMarketId` and `setupDefaults`. The schema's private branch still requires
 closed public registration, and its published branch the rich fields.
 `createPrivateEventSetup` creates a private event at revision 1. `createEvent`
 creates a published event at revision 1 and derives its basics through the
@@ -2883,6 +2884,23 @@ The required role-scoped Remote Config build minimum must use the actual
 released build numbers. It is not a privacy barrier: old clients can start
 offline or use bundled nonblocking defaults when the fetch fails. Restrictive
 rules must be live and tested before either private-setup gate is enabled.
+
+### Program Events
+
+A `program` event is one function of a program, such as a Sangeet or a welcome
+dinner. It carries `programId` and `programDetails` (invitations, door
+check-in, dress code, instructions, expected count); no other event may. It
+never has a listing, tickets, a series, a city or booking counts, and the
+schema refuses them. The program keeps the guest list, households, staff and
+door records.
+
+Ordinary event code treats these events as absent. Any query over `events`
+filters on `publicationState` or passes its rows through
+`withoutProgramEvents` (`functions/src/shared/programEvents.ts`). The shared
+organizer checks answer `not-found` for them, and the `events` dispatcher
+skips them for every projection that does not set `includeProgramEvents`.
+Clients never read these documents directly.
+
 ### Public event copy (#1666)
 
 `events/{eventId}` is read only by the organizer's hosts, owner and active
@@ -5445,14 +5463,17 @@ admitting a declined request.
 
 ### Private Program Functions And Guests
 
+A program's functions are its `program` events ([Program Events](#program-events));
+the function id everywhere below is the event's id.
+
 `programFunctionGuests/{functionGuestId}` is the per-function invitation,
 RSVP, and door-attendance join record under `organizerPrograms/{programId}`;
 the document id is the deterministic `${functionId}_${guestId}` join key so
 invites and reviewed responses upsert idempotently. Per-function truth lives
 only here: `programGuests.rsvpStatus` is a server-maintained rollup (any
 attending -> attending, else strongest other response) and writers never set
-it directly, and `programFunctions.expectedCount`/`checkedInCount` roll up
-`partySize` over attending and checked-in rows. `programFunctions` may carry
+it directly, and the function's `programDetails.expectedCount`/`checkedInCount`
+roll up `partySize` over attending and checked-in rows. `programDetails` may carry
 `dressCode`, `instructions`, `venueLocation`, `invitationMode`
 (`allGuests` treats every invited program guest as implicitly invited,
 `selectedGuests` reads only rows marked `invited`), and `checkInEnabled`.
@@ -5462,7 +5483,7 @@ log: `recordProgramDoorJournal` hashes each operation's scope, function,
 guest, action, timestamp, and actor into the document id so device retries
 and offline outbox replays collapse onto one entry. Every appended fact
 also updates the `programFunctionGuests` row and recomputes
-`programFunctions.checkedInCount` inside the same transaction; rejected
+the function's checked-in count inside the same transaction; rejected
 operations report per-operation reasons (`alreadyCheckedIn`,
 `notCheckedIn`, `functionCheckInDisabled`, `duplicateJournalId`,
 `invalidTransition`) without blocking the batch's valid writes.
@@ -5616,7 +5637,7 @@ Commands re-check authority from the source documents.
 `programWorkSummaries/{programId}` and `programResourceViews/{programId}__{kind}__{resourceId}`
 (#1339) are the work shell's programme header and its pickup point, hotel and
 function labels, kept by triggers on `organizerPrograms`, `programPickupPoints`,
-`programHotels` and `programFunctions` and created for existing sources by the
+`programHotels` and program `events` and created for existing sources by the
 `program-work-views` copy-forward migration. Each holds exactly the fields
 `getProgramWorkAccess` returns and nothing else the source holds: no sender
 connection, entitlement or branding, no hotel reception contact or notes, no
@@ -5631,7 +5652,7 @@ photo albums are named for staff whose duties reach no function. With the access
 callable, which stays deployed for older builds.
 `programDoorFunctions/{functionId}`, `programDoorRows/{functionId}__{guestId}`
 and `programDoorJournalViews/{journalId}` (#1339) are the door of one function,
-kept by triggers on `programFunctions`, `programFunctionGuests`,
+kept by triggers on program `events`, `programFunctionGuests`,
 `programGuests`, `programHouseholds`, `programDoorJournal` and
 `programStaffGrants`, and created for existing sources by the
 `program-door-views` copy-forward migration. The header holds exactly the
@@ -5798,7 +5819,7 @@ descending), with `programPhotos` (`programId`, `createdAtMillis` descending) an
 `firestore.indexes.json`.
 
 `organizerProgramViews/{programId}` is the planner's setup view of one
-programme, kept by triggers on `organizerPrograms`, `programFunctions`,
+programme, kept by triggers on `organizerPrograms`, program `events`,
 `programPickupPoints` and `programHotels`, and created for existing programmes
 by the `organizer-program-views` copy-forward migration: the programme object
 `getOrganizerProgram` returned, its creator, the function count and the

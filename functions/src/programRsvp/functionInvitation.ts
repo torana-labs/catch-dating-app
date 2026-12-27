@@ -1,7 +1,7 @@
 // Pure decision layer for per-function invitations inside private
-// programs. Field names mirror the programFunctionGuests and
-// programFunctions contracts; callers translate these shapes to and
-// from Firestore documents.
+// programs. Field names mirror the programFunctionGuests contract and
+// ProgramFunction (shared/programEvents); callers translate these shapes to
+// and from Firestore documents.
 
 export type ProgramInvitationStatus =
   "notInvited" | "invited" | "delivered" | "responded";

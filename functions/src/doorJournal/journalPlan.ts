@@ -5,8 +5,8 @@
 // module. Field names mirror the W0 program contracts —
 // programFunctionGuests.attendanceStatus ("expected"|"checkedIn"|
 // "noShow"), programFunctionGuests.partySize (1..20, null reads as 1),
-// and programFunctions.checkInEnabled / expectedCount / checkedInCount
-// — without importing generated contract code.
+// and ProgramFunction.checkInEnabled / expectedCount / checkedInCount
+// (shared/programEvents) — without importing generated contract code.
 import {createHash} from "node:crypto";
 
 // Document ids in this codebase are bounded well under this ceiling.
@@ -75,7 +75,7 @@ export interface JournalExisting {
   // {attendanceStatus: "expected", partySize: <doc>, lastJournalId:
   // null} for listed guests that have no journal entries yet.
   guest: GuestJournalState | null;
-  // programFunctions.checkInEnabled for the target function.
+  // ProgramFunction.checkInEnabled for the target function.
   checkInEnabled: boolean;
   // Journal ids already appended in this scope; a request that hashes
   // to a known id is a retry and rejects as a duplicate.

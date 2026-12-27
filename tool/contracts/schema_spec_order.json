@@ -671,7 +671,6 @@
   "EventSeatVerifiedPhoneDocument",
   "EventStaffGrantDocument",
   "OrganizerProgramDocument",
-  "ProgramFunctionDocument",
   "ProgramFunctionGuestDocument",
   "ProgramDoorJournalDocument",
   "ProgramGuestDocument",

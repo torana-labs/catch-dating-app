@@ -8,11 +8,17 @@ import {FakeFirestore, type FakeData} from
 import {journalIdFor} from "./journalPlan";
 import {recordProgramDoorJournalHandler} from
   "./recordProgramDoorJournal";
+import {programFunctionOf} from "../shared/programEvents";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
+
+const sangeet = (db: FakeFirestore) =>
+  programFunctionOf(db.getDoc("events/fn-sangeet"))!;
 
 const FUTURE = now.toMillis() + 86_400_000;
 const T0 = now.toMillis() + 1_000;
 
-const fn = (id: string, patch: FakeData = {}): FakeData => ({
+const fn = (id: string, patch: FakeData = {}): FakeData => functionEvent({
   programId: "program-1",
   organizerId: "org-1",
   name: id,
@@ -110,8 +116,8 @@ const seed = (): Record<string, FakeData> => ({
     endsAt: admin.firestore.Timestamp.fromMillis(1_800_900_000_000),
     createdBy: "manager-1", createdAt: now, updatedAt: now, revision: 1,
   },
-  "programFunctions/fn-sangeet": fn("fn-sangeet"),
-  "programFunctions/fn-mehndi": fn("fn-mehndi"),
+  "events/fn-sangeet": fn("fn-sangeet"),
+  "events/fn-mehndi": fn("fn-mehndi"),
   "programGuests/g-1": guest("g-1"),
   "programGuests/g-2": guest("g-2"),
   "programGuests/g-3": guest("g-3"),
@@ -187,8 +193,8 @@ test("check-in requires auth and door authority", async () => {
 
 test("missing, foreign-program, and cancelled functions reject", async () => {
   const db = new FakeFirestore({...seed(),
-    "programFunctions/fn-other": fn("fn-other", {programId: "program-2"}),
-    "programFunctions/fn-cancelled": fn("fn-cancelled",
+    "events/fn-other": fn("fn-other", {programId: "program-2"}),
+    "events/fn-cancelled": fn("fn-cancelled",
       {status: "cancelled"}),
   });
   await assert.rejects(record(db, "manager-1",
@@ -217,7 +223,7 @@ test("checkIn appends journal, updates row and function headcount",
     const rowDoc = db.getDoc("programFunctionGuests/fn-sangeet_g-1")!;
     assert.equal(rowDoc.attendanceStatus, "checkedIn");
     // partySize null reads as one head.
-    assert.equal(db.getDoc("programFunctions/fn-sangeet")!.checkedInCount, 1);
+    assert.equal(sangeet(db).checkedInCount, 1);
   });
 
 test("transition rules reject per operation, not the batch", async () => {
@@ -225,7 +231,7 @@ test("transition rules reject per operation, not the batch", async () => {
     "programFunctionGuests/fn-sangeet_g-2":
       join("fn-sangeet", "g-2", {attendanceStatus: "checkedIn",
         partySize: 3}),
-    "programFunctions/fn-sangeet": fn("fn-sangeet", {checkedInCount: 3}),
+    "events/fn-sangeet": fn("fn-sangeet", {checkedInCount: 3}),
   });
   const out = await record(db, "door-1", {operations: [
     op("g-1", "checkIn", {occurredAtMillis: T0}),
@@ -247,7 +253,7 @@ test("transition rules reject per operation, not the batch", async () => {
   assert.equal(out.appendedCount, 2);
   assert.equal(out.rejectedCount, 3);
   // g-1 checked in then undone inside one batch; g-2 stayed at 3 heads.
-  assert.equal(db.getDoc("programFunctions/fn-sangeet")!.checkedInCount, 3);
+  assert.equal(sangeet(db).checkedInCount, 3);
   assert.equal(db.getDoc("programFunctionGuests/fn-sangeet_g-1")!
     .attendanceStatus, "expected");
 });
@@ -255,13 +261,13 @@ test("transition rules reject per operation, not the batch", async () => {
 test("disabled check-in rejects checkIn but other actions still apply",
   async () => {
     const db = new FakeFirestore({...seed(),
-      "programFunctions/fn-sangeet": fn("fn-sangeet",
+      "events/fn-sangeet": fn("fn-sangeet",
         {checkInEnabled: false}),
       "programFunctionGuests/fn-sangeet_g-2":
         join("fn-sangeet", "g-2", {attendanceStatus: "checkedIn",
           partySize: 2}),
     });
-    db.updateDoc("programFunctions/fn-sangeet", {checkedInCount: 2});
+    db.updateDoc("events/fn-sangeet", {"programDetails.checkedInCount": 2});
     const out = await record(db, "door-1", {operations: [
       op("g-1", "checkIn"),
       op("g-2", "undoCheckIn", {occurredAtMillis: T0 + 1}),
@@ -274,7 +280,7 @@ test("disabled check-in rejects checkIn but other actions still apply",
     ]);
     assert.equal(db.getDoc("programFunctionGuests/fn-sangeet_g-1")!
       .attendanceStatus, "noShow");
-    assert.equal(db.getDoc("programFunctions/fn-sangeet")!.checkedInCount, 0);
+    assert.equal(sangeet(db).checkedInCount, 0);
   });
 
 test("no-show guest may still check in late", async () => {
@@ -286,7 +292,7 @@ test("no-show guest may still check in late", async () => {
   assert.equal(out.results[0].outcome, "appended");
   assert.equal(db.getDoc("programFunctionGuests/fn-sangeet_g-1")!
     .attendanceStatus, "checkedIn");
-  assert.equal(db.getDoc("programFunctions/fn-sangeet")!.checkedInCount, 1);
+  assert.equal(sangeet(db).checkedInCount, 1);
 });
 
 test("markNoShow rejects checked-in and unlisted guests", async () => {
@@ -323,7 +329,7 @@ test("walkInCreate needs a programGuests record and sizes heads",
     assert.equal(rowDoc.invited, false);
     assert.equal(rowDoc.attendanceStatus, "checkedIn");
     assert.equal(rowDoc.partySize, 3);
-    assert.equal(db.getDoc("programFunctions/fn-sangeet")!.checkedInCount, 3);
+    assert.equal(sangeet(db).checkedInCount, 3);
     assert.equal(db.getDoc("programFunctionGuests/fn-sangeet_ghost"),
       undefined);
   });
@@ -336,7 +342,7 @@ test("partySizeAdjust rides only on expected or checked-in guests",
           partySize: 1}),
       "programFunctionGuests/fn-sangeet_g-3":
         join("fn-sangeet", "g-3", {attendanceStatus: "noShow"}),
-      "programFunctions/fn-sangeet": fn("fn-sangeet", {checkedInCount: 1}),
+      "events/fn-sangeet": fn("fn-sangeet", {checkedInCount: 1}),
     });
     const out = await record(db, "door-1", {operations: [
       // Checked-in resize: heads move 1 -> 4.
@@ -363,11 +369,11 @@ test("partySizeAdjust rides only on expected or checked-in guests",
       .partySize, 4);
     assert.equal(db.getDoc("programFunctionGuests/fn-sangeet_g-1")!
       .partySize, 2);
-    assert.equal(db.getDoc("programFunctions/fn-sangeet")!.checkedInCount, 4);
+    assert.equal(sangeet(db).checkedInCount, 4);
     // A size set before the guest arrived counts when they check in.
     await record(db, "door-1", {operations: [
       op("g-1", "checkIn", {occurredAtMillis: T0 + 5})]});
-    assert.equal(db.getDoc("programFunctions/fn-sangeet")!.checkedInCount, 6);
+    assert.equal(sangeet(db).checkedInCount, 6);
   });
 
 test("replayed batch collapses to duplicates with alreadyApplied",
@@ -393,7 +399,7 @@ test("replayed batch collapses to duplicates with alreadyApplied",
     assert.equal([...db.docs.keys()]
       .filter((k) => k.startsWith("programDoorJournal/")).length,
     journalSize);
-    assert.equal(db.getDoc("programFunctions/fn-sangeet")!.checkedInCount, 2);
+    assert.equal(sangeet(db).checkedInCount, 2);
   });
 
 test("identical ops inside one batch dedupe by journal id", async () => {
@@ -405,14 +411,14 @@ test("identical ops inside one batch dedupe by journal id", async () => {
   assert.deepEqual(out.results.map((r) => r.outcome),
     ["appended", "duplicate"]);
   assert.equal(out.results[1].reason, "duplicateJournalId");
-  assert.equal(db.getDoc("programFunctions/fn-sangeet")!.checkedInCount, 1);
+  assert.equal(sangeet(db).checkedInCount, 1);
 });
 
 test("transaction retry re-plans against fresh state", async () => {
   const db = new FakeFirestore({...seed(),
     "programFunctionGuests/fn-sangeet_g-1":
       join("fn-sangeet", "g-1", {attendanceStatus: "checkedIn"}),
-    "programFunctions/fn-sangeet": fn("fn-sangeet", {checkedInCount: 2}),
+    "events/fn-sangeet": fn("fn-sangeet", {checkedInCount: 2}),
   });
   let flipped = false;
   db.beforeCommit = async () => {
@@ -421,7 +427,7 @@ test("transaction retry re-plans against fresh state", async () => {
     // Simulate another device checking g-1 out mid-transaction.
     db.updateDoc("programFunctionGuests/fn-sangeet_g-1",
       {attendanceStatus: "expected"});
-    db.updateDoc("programFunctions/fn-sangeet", {checkedInCount: 0});
+    db.updateDoc("events/fn-sangeet", {"programDetails.checkedInCount": 0});
   };
   const out = await record(db, "door-1", {operations: [
     op("g-1", "checkIn", {occurredAtMillis: T0}),
@@ -431,7 +437,7 @@ test("transaction retry re-plans against fresh state", async () => {
   assert.equal(out.results[0].outcome, "appended");
   assert.equal(db.getDoc("programFunctionGuests/fn-sangeet_g-1")!
     .attendanceStatus, "checkedIn");
-  assert.equal(db.getDoc("programFunctions/fn-sangeet")!.checkedInCount, 1);
+  assert.equal(sangeet(db).checkedInCount, 1);
 });
 
 test("empty-ish responses still validate the payload first", async () => {

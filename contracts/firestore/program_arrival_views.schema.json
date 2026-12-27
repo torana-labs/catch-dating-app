@@ -127,6 +127,20 @@
         "unknown"
       ]
     },
+    "scheduledArrivalAtMillis": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "When the journey is due to land, as the guest or planner gave it; null when nobody has. Absent on rows written before it was added."
+    },
+    "international": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether the flight comes from another country, which allows longer to reach the curb; null when nobody has said. Absent on rows written before it was added."
+    },
     "curbAtMillis": {
       "type": [
         "integer",

@@ -19,6 +19,8 @@ import type {MomentDefinition} from "./momentModel";
 import {validateOrganizerMomentRunDocument} from
   "../shared/generated/validators/organizerMomentRunDocument";
 import {programMomentSends} from "../domain/programmes/momentSends";
+import {functionEvent} from
+  "../shared/testing/programFunctionFixture";
 
 const ts = (millis: number) => admin.firestore.Timestamp.fromMillis(millis);
 
@@ -30,10 +32,10 @@ function seedProgram(db: FakeFirestore): void {
     status: "active", capabilities: ["messaging"],
     createdBy: "mgr", createdAt: ts(0), updatedAt: ts(0), revision: 3,
   });
-  db.setDoc("programFunctions/sangeet", {
+  db.setDoc("events/sangeet", functionEvent({
     programId: "prog", organizerId: "org-1", status: "scheduled",
     startsAt: ts(2_000_000), endsAt: ts(2_400_000), revision: 7,
-  });
+  }));
   db.setDoc("programGuests/g1", {
     programId: "prog", organizerId: "org-1", displayName: "Raj",
     householdId: "hh1", phoneE164: "+910001",
@@ -164,8 +166,9 @@ test("moved function supersedes the planned run", async () => {
   const {deps} = makeDeps(db, 0);
   await runMomentSweep(deps);
   // Move sangeet 60m later; replan supersedes and re-plans.
-  db.updateDoc("programFunctions/sangeet",
-    {startsAt: ts(5_600_000), endsAt: ts(6_000_000), revision: 8});
+  db.updateDoc("events/sangeet",
+    {"startTime": ts(5_600_000), "endTime": ts(6_000_000),
+      "programDetails.revision": 8});
   const summary = await runMomentSweep({...deps,
     nowMillis: () => 0});
   assert.equal(summary.runsSuperseded, 1);
@@ -269,11 +272,11 @@ function seedTravelProgram(db: FakeFirestore): void {
     status: "active", capabilities: ["messaging"],
     createdBy: "mgr", createdAt: ts(0), updatedAt: ts(0), revision: 3,
   });
-  db.setDoc("programFunctions/sangeet", {
+  db.setDoc("events/sangeet", functionEvent({
     programId: "prog", organizerId: "org-1", status: "scheduled",
     startsAt: ts(10_000_000), endsAt: ts(12_000_000), revision: 7,
     venueLocation: {name: "Lawn", latitude: 0, longitude: 0},
-  });
+  }));
   db.setDoc("programHotels/hotelFar", {
     programId: "prog", organizerId: "org-1", name: "Far",
     latitude: 10, longitude: 10, active: true, revision: 1,
