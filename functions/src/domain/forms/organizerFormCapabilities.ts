@@ -5,6 +5,7 @@ import {personFieldCatalog} from
   "../../platform/generated/catalogs/personFieldCatalog";
 import {HttpsError} from "firebase-functions/v2/https";
 import {BRAND} from "../../platform/generated/brand";
+import {canUseForGrouping} from "./formGroupingUse";
 import {formAnswerDestination} from "../profiles/formProfileProposals";
 
 type Definition = Pick<OrganizerFormDraftDocument["definition"],
@@ -79,10 +80,13 @@ export function validateFormCapabilities(definition: Definition,
       "Publish either legacy messaging copy or separately scoped " +
       "purpose choices.");
   }
-  if ((preparesProfile || asksWhatsapp || definition.payment) &&
-      definition.identityPolicy !== "phoneVerified") {
+  const shapesGroups = questions.some((question) =>
+    question.usedForGrouping === true);
+  if ((preparesProfile || asksWhatsapp || definition.payment ||
+        shapesGroups) && definition.identityPolicy !== "phoneVerified") {
     add("verifiedPhoneRequired", "identityPolicy",
-      "Use phone verification for payments, profiles or WhatsApp consent.");
+      "Use phone verification for payments, profiles, WhatsApp consent or " +
+      "answers used to form groups.");
   }
   if (definition.payment) {
     const payment = definition.payment;
@@ -106,6 +110,10 @@ export function validateFormCapabilities(definition: Definition,
       const path = `sections.${sectionIndex}.questions.${questionIndex}`;
       const destination = formAnswerDestination(question);
       const audience = question.answerAudience;
+      if (question.usedForGrouping === true && !canUseForGrouping(question)) {
+        add("groupingKindUnsupported", `${path}.usedForGrouping`,
+          "Only choice and number answers can be used to form groups.");
+      }
       if (audience?.mode === "organizerOnly" &&
           audience.eventProfileSlot !== null) {
         add("privateAudienceSlot", `${path}.answerAudience`,

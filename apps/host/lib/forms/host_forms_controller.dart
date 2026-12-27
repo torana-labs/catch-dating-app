@@ -267,6 +267,7 @@ class HostFormEditorController extends _$HostFormEditorController
     HostFormPresentation? hostPresentation,
     HostFormAnswerDestination? answerDestination,
     bool? eventProfileAudience,
+    bool? usedForGrouping,
     HostFormQuestionValidation? validation,
   }) => _mutate((definition) {
     final currentSection = definition.sections[sectionIndex];
@@ -283,6 +284,7 @@ class HostFormEditorController extends _$HostFormEditorController
       hostPresentation: hostPresentation,
       answerDestination: answerDestination,
       eventProfileAudience: eventProfileAudience,
+      usedForGrouping: usedForGrouping,
       validation: validation,
     );
     final section = currentSection.replaceQuestion(questionIndex, question);

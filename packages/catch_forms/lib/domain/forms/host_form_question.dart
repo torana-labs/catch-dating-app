@@ -114,6 +114,25 @@ class HostFormQuestion {
       formDefinitionDeepStringMap(_json['answerAudience'])['mode'] ==
       'eventMembersWithConsent';
 
+  /// Whether an answer of this type and class can shape event groups. The
+  /// server refuses to publish any other question with [usedForGrouping].
+  bool get canUseForGrouping =>
+      const {
+        HostFormQuestionKind.singleChoice,
+        HostFormQuestionKind.multiChoice,
+        HostFormQuestionKind.number,
+      }.contains(kind) &&
+      privacyClass != HostFormPrivacyClass.contact;
+
+  /// The form tells guests beside the question that groups may use it.
+  bool get usedForGrouping => _json['usedForGrouping'] == true;
+
+  /// An answer about the person, such as gender or age, is used only after
+  /// the guest says yes to it by itself.
+  bool get groupingNeedsOwnYes =>
+      canonicalFieldId != null ||
+      privacyClass != HostFormPrivacyClass.organizerCustom;
+
   bool get canPrepareOrganizerCard =>
       kind != HostFormQuestionKind.acknowledgement &&
       kind != HostFormQuestionKind.signature;
@@ -196,6 +215,7 @@ class HostFormQuestion {
     HostFormPresentation? hostPresentation,
     HostFormAnswerDestination? answerDestination,
     bool? eventProfileAudience,
+    bool? usedForGrouping,
     HostFormQuestionValidation? validation,
   }) {
     final next = toJson();
@@ -284,6 +304,13 @@ class HostFormQuestion {
         'mode': 'eventMembersWithConsent',
         'eventProfileSlot': 'customRow',
       };
+    }
+    // A change that makes the answer unusable takes the promise with it.
+    if (usedForGrouping == false ||
+        !HostFormQuestion.fromMap(next).canUseForGrouping) {
+      next.remove('usedForGrouping');
+    } else if (usedForGrouping == true) {
+      next['usedForGrouping'] = true;
     }
     return HostFormQuestion.fromMap(next);
   }

@@ -18,6 +18,7 @@
     "identity": {"$ref": "../shared/organizer_form_operations_common.schema.json#/definitions/responseIdentitySnapshot"},
     "withdrawalTokenHash": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
     "answers": {"$ref": "../shared/organizer_form_response_common.schema.json#/definitions/answerMap"},
+    "groupingChoices": {"$ref": "../shared/organizer_form_response_common.schema.json#/definitions/groupingChoices"},
     "answerSnapshots": {
       "type": "array",
       "maxItems": 4000,
