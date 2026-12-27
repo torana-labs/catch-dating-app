@@ -3704,9 +3704,9 @@ write. Current managers
 get the view by id and list one contact's notes under rules; a view not
 written yet reads as missing, which the page shows as an error to retry, never
 a callable fallback. The person page lists the active merges with Undo
-merge (`unmergeOrganizerContacts`). Permission evidence, provenance, sends and
-the timeline are not read models: the person page does not show them, and
-`getOrganizerContactDetail` stays deployed for older Host builds. The
+merge (`unmergeOrganizerContacts`). Messages, sources, older notes and WhatsApp
+answers are not read models: the person page asks `getOrganizerContactDetail`
+for them and shows its own error with retry when that fails. The
 `host-contact-detail-views` copy-forward migration writes views for contacts
 shown before the triggers.
 
