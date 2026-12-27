@@ -287,3 +287,21 @@ List<EventItineraryItem> createSequenced(List<EventItineraryItem> steps) {
       }(),
   ];
 }
+
+/// Another format starts plain; the one already chosen keeps its own
+/// activity, name and route.
+EventDraft createDraftWithFormat(EventDraft draft, CreateFormat format) =>
+    draft.copyWith(
+      activityKind: format.activityKind.name,
+      interactionModel: format.activityKind.defaultInteractionModel.name,
+      customActivityLabel: null,
+      unitOutcome: null,
+      routePlan: null,
+    );
+
+/// How an event of the host's own kind runs. What it records follows the
+/// new way until the host picks again.
+EventDraft createDraftWithRunStyle(
+  EventDraft draft,
+  EventInteractionModel style,
+) => draft.copyWith(interactionModel: style.name, unitOutcome: null);
