@@ -6,6 +6,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/events/access/host_group_duty_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_staff_copy.dart';
+import 'package:catch_host_app/live/formats/formats_moving_night.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_assistance_group_staff_repository.dart';
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
@@ -26,8 +27,8 @@ import 'package:material_ui/material_ui.dart';
 final hostGroupDutyMutation = Mutation<void>();
 
 /// Who looks after a group at this event, on the event's access screen. It
-/// appears for an event that moves between places or has pace groups; each
-/// person sees only their own group (`StaffGroupsScreen`).
+/// appears for a night that moves ([hostMovingNightView]); each person sees
+/// only their own group (`StaffGroupsScreen`).
 class HostGroupDutySection extends ConsumerStatefulWidget {
   const HostGroupDutySection({
     super.key,
@@ -50,7 +51,9 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
   @override
   Widget build(BuildContext context) {
     final event = ref.watch(watchEventProvider(eventId)).value;
-    if (event == null || !_moves(event)) return const SizedBox.shrink();
+    if (event == null || hostMovingNightView(event) == null) {
+      return const SizedBox.shrink();
+    }
     final l10n = context.l10n;
     final staff = eventGroupStaffProvider(
       organizerId: organizerId,
@@ -83,23 +86,21 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
               loadingBuilder: (_) => const CatchLoadingIndicator(),
               builder: (context, duties) => duties.isEmpty
                   ? const SizedBox.shrink()
-                  : CatchSection.containedRows(
+                  : CatchSection(
                       children: [
                         for (final duty in duties)
-                          CatchField.content(
+                          CatchIndexRow(
                             key: ValueKey(
                               'group-duty.${duty.uid}.${duty.groupId}',
                             ),
-                            copy: catchFieldCopy(l10n),
                             title: duty.displayName,
-                            bodyMaxLines: 4,
-                            body:
+                            subtitle:
                                 '${_label(l10n, groups, duty.groupId)} · '
-                                '${assistanceGroupDutyLabel(l10n, duty.duty)}\n'
-                                '${_ends(l10n, duty, now)}',
-                            actions: CatchButton(
+                                '${assistanceGroupDutyLabel(l10n, duty.duty)}',
+                            body: _ends(l10n, duty, now),
+                            onTap: null,
+                            end: CatchRowEnd.action(
                               label: l10n.hostEventRehearsalStaffRemove,
-                              variant: CatchButtonVariant.quiet,
                               onPressed: saving.isPending
                                   ? null
                                   : () => unawaited(
@@ -133,6 +134,7 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
                 label: l10n.hostGroupDutiesAdd,
                 leading: CatchIcon(CatchIcons.addPerson),
                 variant: CatchButtonVariant.secondary,
+                fullWidth: true,
                 status: saving.isPending
                     ? CatchButtonStatus.loading
                     : CatchButtonStatus.idle,
@@ -220,10 +222,6 @@ bool _paced(Event event) =>
     event.eventFormat.routePlan?.groupStrategy ==
         RouteGroupStrategy.paceGroups &&
     (event.eventFormat.routePlan?.paceGroups.isNotEmpty ?? false);
-
-bool _moves(Event event) =>
-    event.eventFormat.routePlan != null ||
-    event.itinerary.any((stop) => stop.location != null);
 
 List<({String id, String label})> _groups(AppLocalizations l10n, Event event) =>
     _paced(event)

@@ -33,6 +33,7 @@ class EventGroupDutyBoardSection extends StatelessWidget {
     final checkpoint = group.checkpoint;
     final sweeps = group.guests.any((guest) => guest.visit != null);
     return CatchStack(
+      gap: CatchStackGap.g24,
       children: [
         CatchSection(
           title: label,
@@ -90,6 +91,7 @@ class EventGroupDutyBoardSection extends StatelessWidget {
         ),
         if (sweeps)
           EventAssistanceSweepSection(
+            inGroup: true,
             guests: [
               for (final guest in group.guests)
                 if (guest.visit case final visit?)
