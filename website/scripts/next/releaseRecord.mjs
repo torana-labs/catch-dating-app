@@ -19,7 +19,12 @@ export const RELEASE_TASK = "website-release";
 const BOT = "github-actions[bot]", RECORDS_READ = 30;
 const releaseSha = /^[a-f0-9]{40}$/u;
 
-/** The newest successful release record's commit, or null when there is none. */
+/**
+ * The newest delivered release record's commit, or null when there is none. Any
+ * success status counts: GitHub marks a record inactive once a later job's own
+ * deployment succeeds in the same environment, which every preview and
+ * promotion does (record 8882759234, 27 Dec 2026).
+ */
 export function recordedRelease(repository, request) {
   const records = request(`repos/${repository}/deployments?task=${RELEASE_TASK}&environment=${RELEASE_ENVIRONMENT}&per_page=${RECORDS_READ}`);
   assert.ok(Array.isArray(records), "Malformed release records");
@@ -27,9 +32,9 @@ export function recordedRelease(repository, request) {
     record.creator?.login === BOT).sort((left, right) => right.id - left.id);
   for (const record of ours) {
     assert.ok(Number.isSafeInteger(record.id) && releaseSha.test(record.sha ?? ""), "Malformed release record");
-    // Newest first. A record without a success is a release that never finished recording.
-    const [status] = request(`repos/${repository}/deployments/${record.id}/statuses?per_page=1`);
-    if (status?.state === "success") return record.sha;
+    // Newest first. A record that never succeeded is a release that never finished recording.
+    const statuses = request(`repos/${repository}/deployments/${record.id}/statuses?per_page=100`);
+    if (statuses.some((status) => status.state === "success")) return record.sha;
   }
   return null;
 }

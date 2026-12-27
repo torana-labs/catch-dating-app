@@ -266,11 +266,12 @@ both and the train passed without releasing (run 41092948800).
 
 Trains queue (`cancel-in-progress: false`), so a newer merge never resets an
 approval; the newest pending train waits behind it. After the live checks pass,
-promotion moves the `deployed/prod-website` tag forward to the released commit
-(never backwards), so "what is live" has the same answer as the backend's
-`deployed/<environment>` tags. Before the first tagged release, the live
-runtime's `X-Catch-Release` header is the live commit. Both workflows can still
-be dispatched by hand for recovery, with the same checks.
+promotion records the release as a GitHub deployment on the released commit, as
+backend deploys do. That record answers "what is live". The
+`deployed/prod-website` tag moves forward too when GitHub allows it, so it can
+lag ([release operations](release_operations.md), "Post-deploy checks and
+automatic rollback"). Both workflows can still be dispatched by hand for
+recovery, with the same checks.
 
 ### Public contact configuration
 
