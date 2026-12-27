@@ -12,7 +12,9 @@ import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
+import 'package:catch_programmes/data/program_staff_invites_repository.dart';
 import 'package:catch_programmes/domain/host_work_assignment.dart';
+import 'package:catch_programmes/domain/program_staff_invite.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/today/host_today_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -22,6 +24,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/programs/staff_invite_fixtures.dart';
 
 void main() {
   testWidgets('an account that runs nothing lands on "How will you host?"', (
@@ -69,6 +73,20 @@ void main() {
     expect(harness.location(), Routes.hostTodayScreen.path);
     expect(find.text('Create organizer'), findsWidgets);
   });
+
+  testWidgets('Today without an organizer still offers a waiting invite', (
+    tester,
+  ) async {
+    await _pump(tester, alreadyRouted: true, invites: [staffInvite()]);
+
+    await tester.tap(find.text('Join'));
+    await pumpFeatureUi(tester);
+
+    expect(
+      find.text('job ${staffInvite().programId} invite-1'),
+      findsOneWidget,
+    );
+  });
 }
 
 class _Harness {
@@ -85,6 +103,7 @@ Future<_Harness> _pump(
   HostWorkShellEntry? work = HostWorkShellEntry.none,
   bool alreadyRouted = false,
   bool freshAccount = false,
+  List<ProgramStaffInvite> invites = const [],
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(390, 1400);
@@ -97,6 +116,7 @@ Future<_Harness> _pump(
         name: Routes.hostTodayScreen.name,
         builder: (_, _) => HostTodayScreen(now: todayNow),
       ),
+      staffInviteJobRoute(),
       for (final (route, label) in [
         (Routes.hostStartScreen, 'start'),
         (Routes.hostWorkScreen, 'work'),
@@ -117,6 +137,9 @@ Future<_Harness> _pump(
         'host-1',
       ).overrideWithValue(const AsyncData(<Organizer>[])),
       watchUserProfileProvider.overrideWith((ref) => Stream.value(null)),
+      myProgramStaffInvitesProvider.overrideWith(
+        (ref) => Stream.value(invites),
+      ),
       if (freshAccount)
         // The real duties query, over a Firestore with no rows for the
         // account, and the real organizer choice with an empty device store.

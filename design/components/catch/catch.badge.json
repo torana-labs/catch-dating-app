@@ -57,7 +57,6 @@
         "live",
         "on-dark",
         "privacy",
-        "ticket-status",
         "optional-field",
         "icon",
         "dark",
@@ -82,7 +81,7 @@
         }
       ]
     },
-    "notes": "React implements every CatchBadge named constructor as recipe (standard is the default constructor), and keeps solidStatus, onDarkStatus and ticketStatus, which the apps no longer have. Flutter's colour overrides (accentColor, backgroundColor, foregroundColor, borderColor) have no React prop: the library takes no styling escape hatches. Functional recipes uppercase the copy with CSS, so the DOM keeps the authored text."
+    "notes": "React implements every CatchBadge named constructor as recipe (standard is the default constructor). Flutter's colour overrides (accentColor, backgroundColor, foregroundColor, borderColor) have no React prop: the library takes no styling escape hatches. Functional recipes uppercase the copy with CSS, so the DOM keeps the authored text."
   },
   "design": {
     "figma": {
@@ -222,14 +221,7 @@
           "solid",
           "outline"
         ],
-        "notes": "The default constructor: soft is the pale tint, solid the tone at full strength, ink for neutral, outline no fill under a dashed ink3 edge (no reply yet). The web's ticketStatus recipe keeps its own soft and strong."
-      },
-      {
-        "name": "color",
-        "type": "color",
-        "required": false,
-        "tsType": "string",
-        "notes": "Web only: the ticketStatus recipe's pigment, a CSS color."
+        "notes": "The default constructor: soft is the pale tint, solid the tone at full strength, ink for neutral, outline no fill under a dashed ink3 edge (no reply yet)."
       },
       {
         "name": "hasError",

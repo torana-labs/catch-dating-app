@@ -2,6 +2,7 @@ import {formatMinorAmount, HOME_CURRENCY} from "../../../platform/locations/mark
 import type Razorpay from "razorpay";
 import type {OrganizerBillDocument} from
   "../../../platform/generated/firestoreAdminTypes";
+import {billOwnTotalMinor} from "./billComputation";
 import {billLinkReference} from "./billPaymentLinks";
 import {BRAND} from "../../../platform/generated/brand";
 
@@ -32,10 +33,15 @@ export function invoiceLineName(bill: OrganizerBillDocument): string {
     `${BRAND.name} tools-only plan` :
     `${BRAND.name} ticketing commission`;
   if ((bill.periodKind ?? "calendarMonth") === "cycle") {
-    // The one line carries the total, so it says when a credit came off.
+    // The one line carries the total, so it says when a credit came off and
+    // when message charges are in it.
     const credit = bill.refundCredit?.appliedMinor ? ", less refund credit" :
       "";
-    return `${plan}, billing cycle ${bill.cycleNumber ?? ""}`.trim() + credit;
+    const cycle = `billing cycle ${bill.cycleNumber ?? ""}`.trim();
+    if (!bill.messages?.totalMinor) return `${plan}, ${cycle}${credit}`;
+    return billOwnTotalMinor(bill) > 0 ?
+      `${plan}, ${cycle}${credit}, plus WhatsApp message charges` :
+      `${BRAND.name} WhatsApp message charges, ${cycle}`;
   }
   return `${plan}, ${bill.month}`;
 }

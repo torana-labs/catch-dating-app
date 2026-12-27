@@ -1,7 +1,20 @@
 import assert from "node:assert/strict";
 import {isDeepStrictEqual} from "node:util";
+import {Timestamp} from "firebase-admin/firestore";
 
 type FakeData = Record<string, unknown>;
+
+/** A copy that keeps Timestamps what they are, as Firestore does. */
+function cloneData<T>(value: T): T {
+  if (value === null || typeof value !== "object" ||
+      value instanceof Timestamp) return value;
+  if (Array.isArray(value)) return value.map(cloneData) as T;
+  if (Object.getPrototypeOf(value) !== Object.prototype) {
+    return structuredClone(value);
+  }
+  return Object.fromEntries(Object.entries(value).map(([key, item]) =>
+    [key, cloneData(item)])) as T;
+}
 
 /** A document's update time, as stale-event guards compare it. */
 export interface FakeUpdateTime {
@@ -22,7 +35,7 @@ class FakeSnapshot {
   }
 
   data(): FakeData | undefined {
-    return this.value === undefined ? undefined : structuredClone(this.value);
+    return this.value === undefined ? undefined : cloneData(this.value);
   }
 }
 
@@ -278,11 +291,11 @@ class FakeTransaction {
         this.writes.has(reference.path)) {
       throw new Error("already exists");
     }
-    this.writes.set(reference.path, structuredClone(value as FakeData));
+    this.writes.set(reference.path, cloneData(value as FakeData));
   }
 
   set(reference: FakeDocReference, value: unknown): void {
-    this.writes.set(reference.path, structuredClone(value as FakeData));
+    this.writes.set(reference.path, cloneData(value as FakeData));
   }
 
   delete(reference: FakeDocReference): void {
@@ -296,7 +309,7 @@ class FakeTransaction {
     const before = pending === DELETED ? undefined : pending ??
       this.firestore.read(reference.path);
     if (!before) throw new Error("document does not exist");
-    this.writes.set(reference.path, {...before, ...structuredClone(patch)});
+    this.writes.set(reference.path, {...before, ...cloneData(patch)});
   }
 
   commit(): void {
@@ -338,11 +351,11 @@ export class FakeFirestore {
 
   read(path: string): FakeData | undefined {
     const value = this.docs.get(path);
-    return value === undefined ? undefined : structuredClone(value);
+    return value === undefined ? undefined : cloneData(value);
   }
 
   write(path: string, value: FakeData): void {
-    this.docs.set(path, structuredClone(value));
+    this.docs.set(path, cloneData(value));
     // Every write moves the document's update time forward.
     this.clock += 1;
     this.updateTimes.set(path, {seconds: this.clock, nanoseconds: 0});
@@ -360,7 +373,7 @@ export class FakeFirestore {
 
   entries(): Array<[string, FakeData]> {
     return [...this.docs.entries()].map(([path, value]) =>
-      [path, structuredClone(value)]);
+      [path, cloneData(value)]);
   }
 
   autoId(): string {

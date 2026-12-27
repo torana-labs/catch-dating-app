@@ -1,4 +1,4 @@
-import {CatchButton, CatchLoadingIndicator, CatchStack} from "@catch/web-ui";
+import {CatchButton, CatchSkeleton, CatchStack} from "@catch/web-ui";
 import {useEffect, useState} from "react";
 import {useParams} from "react-router";
 import {eventInviteCopy as copy} from "../../../content/eventInvite";
@@ -106,7 +106,7 @@ export function EventInvitePage({resolve = resolveEventInviteLanding, redirect =
   }
   return (
     <EventBookingFrame kicker={copy.kicker} title={copy.title}>
-      <CatchLoadingIndicator label={copy.loading} />
+      <CatchSkeleton count={3} label={copy.loading} shape="rows" />
     </EventBookingFrame>
   );
 }

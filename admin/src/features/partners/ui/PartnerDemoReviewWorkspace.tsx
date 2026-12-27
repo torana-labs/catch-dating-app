@@ -28,7 +28,8 @@ function ReviewBody(props: Parameters<typeof PartnerDemoReviewWorkspace>[0]) {
       <CatchButton label="Refresh private previews" onPressed={operationPending || c.busy ? null : () => void c.refresh()} size="sm" variant="secondary" />
       {c.ticket && <CatchButton label="Retry unchanged preview proposal" onPressed={operationPending || c.busy || !c.data ? null : () => void c.retry()} size="sm" variant="secondary" />}
     </CatchStack>
-    {!c.data || !c.data.rows.length ? <CatchEmptyState title="No current preview has been separately shared with you." variant="inline" /> : null}
+    {c.data?.rows.length ? null : <CatchEmptyState variant="inline" title={c.data ? "No current preview has been separately shared with you." :
+      c.query.isError ? "Private previews could not be loaded. Refresh them to try again." : "Checking for shared previews…"} />}
   </CatchStack></CatchSection>}
     {retained?.rows.map((row) => <PreviewEditor key={`${row.blueprintId}:${row.previewHash}:${row.proposalRevision}`} row={row}
       visible={visible && !!c.data} disabled={operationPending || c.busy || !!c.ticket} propose={c.propose} />)}

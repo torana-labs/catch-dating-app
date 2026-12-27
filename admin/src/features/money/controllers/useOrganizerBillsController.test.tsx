@@ -1,7 +1,7 @@
 import {readFileSync} from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {renderHook, waitFor} from "@testing-library/react";
+import {act, renderHook, waitFor} from "@testing-library/react";
 import {describe, expect, it} from "vitest";
 import {createQueryHarness} from "../../../shared/test/queryHarness";
 import type {Bill} from "../api/moneyRepository";
@@ -44,6 +44,18 @@ describe("useOrganizerBillsController", () => {
     expect(result.current.latest).toBeNull();
     expect(result.current.summary).toEqual({salesMinor: 0, paymentCount: 0, earnedMinor: 0});
   });
+
+  it("keeps what is on screen when a refresh fails", async () => {
+    const {client, wrapper} = createQueryHarness();
+    const {result} = renderHook(() => useOrganizerBillsController("mumbai-padel-social"), {wrapper});
+    await waitFor(() => expect(result.current.loadState).toBe("ready"));
+    await act(async () => {
+      await Promise.allSettled(client.getQueryCache().getAll().map((query) =>
+        query.fetch({...query.options, queryFn: () => Promise.reject(new Error("The connection dropped."))})));
+      await new Promise((done) => setTimeout(done));
+    });
+    expect(result.current.loadState).toBe("ready");
+  });
 });
 
 describe("organizer money figures", () => {
@@ -51,6 +63,9 @@ describe("organizer money figures", () => {
     const paid = bills.filter((bill) => bill.status === "paid");
     const summary = organizerMoneySummary(bills);
     expect(summary.earnedMinor).toBe(paid.reduce((sum, bill) => sum + bill.totalMinor, 0));
+    const [bill] = paid;
+    expect(organizerMoneySummary([{...bill!, messages: {fromMillis: 0, toMillis: 1, count: 9, amountMinor: 100,
+      gstMinor: 18, totalMinor: 118, byCategory: []}}]).earnedMinor).toBe(bill!.totalMinor - 118);
     expect(summary.salesMinor).toBe(bills.reduce((sum, bill) =>
       sum + bill.sales.grossMinor - bill.sales.refundedMinor, 0));
   });

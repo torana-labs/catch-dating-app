@@ -66,7 +66,6 @@ extension ProgramWhatsappRepositoryApi on ProgramWorkRepository {
   );
 
   /// Adds, changes or archives a saved reply.
-  /// @feature wedding-setup-forms
   Future<int> upsertCannedReply({
     required String programId,
     required String cannedReplyId,

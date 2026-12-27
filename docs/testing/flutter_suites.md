@@ -28,7 +28,8 @@ reaches it; `no_root_test_imports_test.dart` keeps that tree from importing
 root `test/` files. It keeps its own copies of the pump, tooltip and font
 helpers in `test/support` and `test/goldens/support`: depending on
 `catch_test_support` would make every package part of what its suite waits
-for. A component test that needs more than those sits in
+for. The golden comparator is the exception: `packages/catch_goldens` depends on no
+Catch package, so both share it. A component test that needs more than those sits in
 `packages/platform/test/catch_ui`. Each test shard uploads its
 own LCOV; nightly and unverified main runs merge them into a feature-level
 Markdown coverage report. The iOS simulator builds in

@@ -65,6 +65,22 @@ void main() {
     expect(bill.billMinor, 600000);
   });
 
+  test('a bill says it has message charges, and none from an older server', () {
+    expect(HostOrganizerBill.fromJson(_bill()).hasMessageCharges, isFalse);
+    expect(
+      HostOrganizerBill.fromJson({
+        ..._bill(),
+        'messages': {
+          'fromMillis': 0,
+          'toMillis': 1,
+          'count': 9,
+          'amountMinor': 103,
+        },
+      }).hasMessageCharges,
+      isTrue,
+    );
+  });
+
   test('only a sent bill past its due date is overdue', () {
     final dueAt = DateTime.fromMillisecondsSinceEpoch(1763164800000);
     final after = dueAt.add(const Duration(days: 1));

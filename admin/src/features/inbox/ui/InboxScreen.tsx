@@ -118,15 +118,20 @@ function InboxQueue({controller, selectedItemId, onSelect}: {
           {controller.hasNextPage ? <CatchButton label="Older" variant="secondary" size="sm" onPressed={controller.nextPage} /> : null}
         </>}
       />
-      <CatchTable
-        columns={columns}
-        rows={rows}
-        label="Inbox"
-        rowKey="key"
-        selectedKey={selectedItemId}
-        onRowPressed={(row) => onSelect(row.key)}
-        density="compact"
-      />
+      {controller.listState === "error" ? (
+        <CatchEmptyState title="The inbox could not be loaded"
+          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retryList} />} />
+      ) : controller.listState === "loading" ? <CatchText as="p" tone="secondary" variant="body-small">Loading the inbox</CatchText> : (
+        <CatchTable
+          columns={columns}
+          rows={rows}
+          label="Inbox"
+          rowKey="key"
+          selectedKey={selectedItemId}
+          onRowPressed={(row) => onSelect(row.key)}
+          density="compact"
+        />
+      )}
     </>
   );
 }
@@ -181,7 +186,7 @@ function ClaimChecks({evidence}: {evidence: ClaimEvidence}) {
         </CatchStack>
       ) : null}
       <CatchSection title="Checks" dividers="none">
-        {claimChecks(evidence).map((check) => <CatchIndexRow key={check.title} title={check.title} titleVariant="bodyM" subtitle={check.detail}
+        {claimChecks(evidence).map((check) => <CatchIndexRow key={check.title} title={check.title} titleVariant="body-small" subtitle={check.detail}
           trailing={<CatchBadge recipe="status" tone={check.passed ? "success" : "warning"} label={check.passed ? "Fine" : "Check this"} />} />)}
       </CatchSection>
     </>
@@ -250,7 +255,8 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
     dock = <CatchDock recipe="pane" primary={{label: "Back in the inbox", isLoading: busy, onPressed: () => void controller.updateItem({
       itemId: item.itemId, action: "reopen", assigneeUid: null, snoozedUntil: null, note: null}, "It's back in the inbox.")}} />;
   } else if (canWork) {
-    const next = controller.nextItem ? `Then ${controller.nextItem.title}` : "Then the inbox is clear";
+    const next = controller.nextItem ? `Then ${controller.nextItem.title}` :
+      controller.totals ? "Then the inbox is clear" : "Then back to the inbox";
     if (item.type === "claim" && canDecideClaim) {
       dock = <CatchDock recipe="pane"
         primary={{label: "Approve claim", isLoading: busy, onPressed: evidence && !approvalIssue && noteText ? () => void controller.decideClaim({
@@ -295,6 +301,8 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
           inputHint="Quayside Supper Club" />
         {controller.hostMatches.map((match) => <CatchIndexRow key={match.organizerId} title={match.name}
           subtitle={match.city ?? undefined} selected={match.organizerId === hostId} onTap={() => setHostId(match.organizerId)} />)}
+        {controller.hostSearchFailed ? <CatchEmptyState title="Organizers could not be searched"
+          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retryHostSearch} />} /> : null}
       </CatchSection>;
       dock = <CatchDock recipe="pane"
         primary={{label: chosen ? `Link to ${chosen.name}` : "Pick the host first", isLoading: busy,
@@ -363,7 +371,7 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
       {canWork && item.sourceKind === "salesInboundIntent" && (item.type === "lead" || item.type === "enquiry") ? (
         <CatchStack gap={12}>
           <CatchSection title="WhatsApp follow-up" dividers="none">
-            <CatchIndexRow titleVariant="bodyM" titleMaxLines={4}
+            <CatchIndexRow titleVariant="body-small" titleMaxLines={4}
               title={`Sends the approved follow-up template from ${brand.name}'s WhatsApp number: hi by first name, sorry we missed you, would a 15-minute walkthrough help.`}
               subtitle="Only once they haven't written for 24 hours, and at most once a week to a number. It shows in their Support thread." />
           </CatchSection>
@@ -446,20 +454,20 @@ function strongDuplicates(review: ListingReview) {
 function DuplicateCheck({review}: {review: ListingReview}) {
   const check = review.duplicateCheck;
   if (!check) {
-    return <CatchIndexRow title="Not compared with listed organizers" subtitle="Search Organizers before approving." titleVariant="bodyM" />;
+    return <CatchIndexRow title="Not compared with listed organizers" subtitle="Search Organizers before approving." titleVariant="body-small" />;
   }
   const scope = `${check.organizersCompared} published organizer${check.organizersCompared === 1 ? "" : "s"}` +
     (check.citySlug ? ` in ${check.citySlug}` : " across every city");
   const truncated = check.truncated ? " Only the first ones were compared, so search Organizers too." : "";
   if (!review.listing.gaps.includes(possibleDuplicateGap) || check.candidates.length === 0) {
-    return <CatchIndexRow title="No likely duplicate" subtitle={`Compared with ${scope}: none looks like the same organizer.${truncated}`} titleVariant="bodyM" />;
+    return <CatchIndexRow title="No likely duplicate" subtitle={`Compared with ${scope}: none looks like the same organizer.${truncated}`} titleVariant="body-small" />;
   }
   return (
     <CatchSection title="Possible duplicate organizer" note={`Compared with ${scope}`} dividers="none">
-      <CatchIndexRow title={`${brand.name} may already list this organizer`} titleVariant="bodyM"
+      <CatchIndexRow title={`${brand.name} may already list this organizer`} titleVariant="body-small"
         subtitle={`Open each match. If one is this organizer, close this listing and update that one instead.${truncated}`}
         trailing={<CatchBadge recipe="status" tone="warning" label="Check" />} />
-      {check.candidates.map((candidate) => <CatchIndexRow key={candidate.organizerId} titleVariant="bodyM"
+      {check.candidates.map((candidate) => <CatchIndexRow key={candidate.organizerId} titleVariant="body-small"
         title={candidate.name ?? candidate.organizerId}
         href={`/organizers/${encodeURIComponent(candidate.organizerId)}`}
         subtitle={`${bandLabels[candidate.band] ?? candidate.band} · score ${candidate.score.toFixed(2)} · ${candidate.rationale}`} />)}
@@ -525,7 +533,7 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
             ...(!review.market.open ? [{label: "Market", value: `Nominated for ${review.market.label ?? review.market.slug}, which ${brand.name} has not opened. Choose an open market or wait.`,
               tone: "warning" as const, wide: true}] : []),
           ]} />
-          {review.listing.links.map((link) => <CatchIndexRow key={link.url} title={link.platform} titleVariant="bodyM" subtitle={link.url} href={link.url} />)}
+          {review.listing.links.map((link) => <CatchIndexRow key={link.url} title={link.platform} titleVariant="body-small" subtitle={link.url} href={link.url} />)}
         </CatchSection>
         <DuplicateCheck review={review} />
         {canApprove ? (
@@ -632,13 +640,13 @@ function EventPublishSheet({controller, intakeRequestId, review, onClose}: {
             {label: "Where", value: [event.venue, event.address].filter(Boolean).join(", ") || "Not stated"},
             {label: "Price", value: event.priceLabel ?? "Not stated"},
           ]} />
-          <CatchIndexRow title={`Open on ${eventPlatformLabel(event.platform)}`} titleVariant="bodyM" subtitle={event.sourceUrl} href={event.sourceUrl} />
-          <CatchIndexRow title={`Open ${organizer.name ?? "the organizer"}`} titleVariant="bodyM"
+          <CatchIndexRow title={`Open on ${eventPlatformLabel(event.platform)}`} titleVariant="body-small" subtitle={event.sourceUrl} href={event.sourceUrl} />
+          <CatchIndexRow title={`Open ${organizer.name ?? "the organizer"}`} titleVariant="body-small"
             href={`/organizers/${encodeURIComponent(organizer.organizerId)}`} />
         </CatchSection>
         {reasons.length ? (
           <CatchSection title={blocked ? "Why it cannot publish" : "Left for you to check"} dividers="none">
-            {reasons.map((reason) => <CatchIndexRow key={reason} title={reason} titleVariant="bodyM" />)}
+            {reasons.map((reason) => <CatchIndexRow key={reason} title={reason} titleVariant="body-small" />)}
           </CatchSection>
         ) : null}
         {blocked ? null : (

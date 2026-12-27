@@ -4,10 +4,9 @@ import type {ReactNode} from "react";
 import type {CatchIconName} from "../icons/catchIconRoles";
 import {CatchBadge, type CatchBadgeTone} from "./CatchBadge";
 import {CatchButton} from "./CatchButton";
-import type {CatchFormat} from "./catchCoreVocabulary";
+import type {CatchFormat, CatchTextVariant} from "./catchCoreVocabulary";
 import {useCatch} from "./catchRootContext";
 import {CatchIcon} from "./CatchIcon";
-import {CatchLegacyText, type CatchLegacyTextVariant} from "./CatchLegacyText";
 import {CatchMarker, type CatchMarkerProps} from "./CatchMarker";
 import {CatchMeter} from "./CatchMeter";
 import {CatchText} from "./CatchText";
@@ -79,8 +78,8 @@ export interface CatchIndexRowProps {
   selected?: boolean;
   /** Replaces the name read from the row's content. */
   semanticLabel?: string;
-  /** Flutter's titleStyle, as a text role; the browse row only. */
-  titleVariant?: CatchLegacyTextVariant;
+  /** Flutter's titleStyle, as a CatchText role; the browse row only. */
+  titleVariant?: CatchTextVariant;
   titleMaxLines?: number;
 }
 
@@ -143,7 +142,7 @@ export function CatchIndexRow({
   // caller's titleVariant still wins.
   const titleNode = system || titleVariant === undefined
     ? <span className={styles.title}>{title}</span>
-    : <CatchLegacyText as="span" color="ink" maxLines={titleMaxLines} variant={titleVariant}>{title}</CatchLegacyText>;
+    : <CatchText tone="primary" maxLines={titleMaxLines} variant={titleVariant}>{title}</CatchText>;
   const content = (
     <>
       {timeText || main != null ? (
@@ -159,7 +158,7 @@ export function CatchIndexRow({
         ) : titleNode}
         {subtitleText ? (system
           ? <span className={styles.subtitle}>{subtitleText}</span>
-          : <CatchLegacyText as="span" color="ink2" maxLines={2} variant="supporting">{subtitleText}</CatchLegacyText>) : null}
+          : <CatchText tone="secondary" maxLines={2} variant="body-small">{subtitleText}</CatchText>) : null}
         {text != null ? <span className={styles.text}>{text}</span> : null}
         {meta != null ? <span className={styles.meta}>{meta}</span> : null}
         {progress ? <CatchMeter label={progress.label} max={progress.max ?? 100} thickness={6} value={progress.value} /> : null}

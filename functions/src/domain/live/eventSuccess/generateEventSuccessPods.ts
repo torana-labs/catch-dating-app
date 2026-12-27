@@ -44,7 +44,9 @@ import type {EventRunSettings} from
   "../../formats/eventRunSettings";
 import {GROUPS_KIND, loadGroupingContext, loadGroupingGuests,
   type GroupingGuest} from "./groupingInputs";
-import {groupingAssignmentId, groupingEngineInputs, loadGroupingFeatures,
+import type {GroupingRuleResult} from "./groupingResults";
+import {describeGroupingResults, groupingAssignmentId,
+  groupingEngineInputs, loadGroupingFeatures,
   rotationFairness, stampFeatureAudit, type GroupingEngineInputs,
   type GroupingFeatures, type MatchingPlan,
   type RotationFairness} from "./groupingPlan";
@@ -188,7 +190,12 @@ const defaultDeps: EventSuccessPodsDeps = {
 export async function generateEventSuccessPodsHandler(
   request: CallableRequest<unknown>,
   deps: EventSuccessPodsDeps = defaultDeps
-): Promise<{assignmentCount: number; podCount: number}> {
+): Promise<{
+  assignmentCount: number;
+  podCount: number;
+  /** How each rule turned out; absent when the event has no rules. */
+  ruleResults?: GroupingRuleResult[];
+}> {
   const uid = requireAuth(request);
   const {eventId, expectedRevision} =
     validateCallableWithAjv<PrepareEventSuccessGroupsCallablePayload>(
@@ -230,6 +237,8 @@ export async function generateEventSuccessPodsHandler(
   const topology = groupsTopology(plan, guests);
   const features = await loadGroupingFeatures({
     db, eventId, organizerId: event.organizerId, plan, guests, topology,
+    structure,
+    eventStartMillis: optionalTimestampMillis(event.startTime) ?? Date.now(),
   });
   const timing = topology.rotationsEnabled ? eventTimingFor(event) : undefined;
   const builtPods = buildPods({
@@ -265,6 +274,13 @@ export async function generateEventSuccessPodsHandler(
   return {
     assignmentCount: assignments.size,
     podCount: builtPods.podCount,
+    ...await describeGroupingResults({
+      db, features, guests,
+      groups: [...builtPods.groups,
+        ...builtPods.groupRounds.flatMap((round) => round.groups)]
+        .map((group) => group.participants.map(({uid}) => uid)),
+      noun: {one: "group", many: "groups"},
+    }),
   };
 }
 

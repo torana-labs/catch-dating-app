@@ -1,5 +1,5 @@
 import {errorText} from "../../../shared/errors/errorText";
-import {CatchButton, CatchField, CatchFlowLayout, CatchForm, CatchGroundCard, CatchLoadingIndicator, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchField, CatchFlowLayout, CatchForm, CatchGroundCard, CatchSkeleton, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {continuationCopy} from "../../../content/salesDemoContinuation";
 import {hostAppHandoffProps} from "../../../content/hostAppHandoff";
@@ -34,11 +34,9 @@ function Step({children, title}: {children: ReactNode; title: string}) {
   </CatchGroundCard>;
 }
 
-/** The busy indicator beside what the page is checking. */
+/** Grey shapes where the step goes while the page checks something. */
 function Checking({label}: {label: string}) {
-  return <CatchStack align="center" direction="row" gap={12}>
-    <CatchLoadingIndicator /><CatchText role="status" tone="secondary" variant="body">{label}</CatchText>
-  </CatchStack>;
+  return <CatchSkeleton count={2} label={label} shape="rows" />;
 }
 
 /** A failure line. */

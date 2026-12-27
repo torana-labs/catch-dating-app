@@ -7,6 +7,7 @@ import {
   generatedMarketCountries,
 } from "../../../shared/config/generated/marketCatalog";
 import {marketCityFor, marketLabel} from "../../../shared/config/launchMarkets";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   loadFoundingOffers,
@@ -112,7 +113,7 @@ export function useFoundingPlacesController({canManage, onNotice}: {
   return {
     canManage,
     loadState: query.isPending ? "loading" : query.data ? "ready" : "error",
-    loadError: query.error instanceof Error ? query.error.message : null,
+    loadError: query.error ? errorText(query.error, "Founding places could not be loaded. Try again.") : null,
     offers,
     trialDays: query.data?.trialDays ?? null,
     unopenedCities: generatedMarketCities
@@ -223,7 +224,6 @@ const refusals = new Set(["aborted", "invalid-argument", "permission-denied",
 function saveErrorMessage(error: unknown, code: string | null): string {
   const unsent = error instanceof Error &&
     error.name === "AdminCallableValidationError";
-  return error instanceof Error && error.message &&
-    (unsent || (code !== null && refusals.has(code))) ? error.message :
-    `${brand.name} did not confirm the change. Try again; it can't be applied twice.`;
+  const unconfirmed = `${brand.name} did not confirm the change. Try again; it can't be applied twice.`;
+  return unsent || (code !== null && refusals.has(code)) ? errorText(error, unconfirmed) : unconfirmed;
 }

@@ -16,6 +16,7 @@ export interface PeopleSearchController {
   loadState: "idle" | "loading" | "error" | "ready";
   setDraft: (value: string) => void;
   search: () => void;
+  retry: () => void;
   select: (uid: string | null) => void;
 }
 
@@ -58,9 +59,10 @@ export function usePeopleSearchController(): PeopleSearchController {
     rows,
     selected: rows.find((row) => row.uid === selectedUid) ?? rows[0] ?? null,
     loadState: !submitted ? "idle" : query.isPending ? "loading" :
-      query.isError ? "error" : "ready",
+      query.data ? "ready" : "error",
     setDraft,
     search,
+    retry: () => void query.refetch(),
     select: setSelectedUid,
   };
 }

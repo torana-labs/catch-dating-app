@@ -30,7 +30,7 @@ function amountRow(title: string, amount: string, subtitle?: string) {
       key={title}
       subtitle={subtitle}
       title={title}
-      titleVariant="bodyM"
+      titleVariant="body-small"
       trailing={<CatchText as="span" variant="label-action">{amount}</CatchText>}
     />
   );
@@ -116,9 +116,10 @@ export function OrganizerBillsWorkspace({
               key={bill.billId}
               onTap={() => onOpenBill(bill.billId)}
               subtitle={`${billAmount(organizerSalesMinor(bill))} in ticket sales${bill.commission.capped ? " · capped" : ""}` +
-                (bill.refundCredit?.appliedMinor ? ` · ${billAmount(bill.refundCredit.appliedMinor)} refund credit` : "")}
+                (bill.refundCredit?.appliedMinor ? ` · ${billAmount(bill.refundCredit.appliedMinor)} refund credit` : "") +
+                (bill.messages ? ` · ${billAmount(bill.messages.amountMinor)} for messages` : "")}
               title={`${billPeriodName(bill)}: ${bill.status === "free" ? "free" : billAmount(bill.totalMinor)}`}
-              titleVariant="bodyM"
+              titleVariant="body-small"
               trailing={(
                 <CatchText as="span" tone={state.tone ?? "primary"} variant="label-action">
                   {state.text}

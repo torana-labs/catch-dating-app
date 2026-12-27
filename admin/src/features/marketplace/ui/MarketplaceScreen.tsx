@@ -217,7 +217,7 @@ function MarketplaceAside({data, onOpenOrganizer}: {data: Marketplace; onOpenOrg
             subtitle={`No event in ${Math.round(organizer.daysSinceLastEvent / 7)} weeks · used to run ${Math.round(organizer.eventsPerMonthBefore)} a month` +
               (organizer.salesOwnerName ? ` · ${organizer.salesOwnerName} looks after them` : "")}
             title={organizer.name}
-            titleVariant="titleS"
+            titleVariant="label-action"
             trailing={<CatchButton label="Open" onPressed={() => onOpenOrganizer(organizer.organizerId)} size="sm" variant="secondary" />}
           />
         ))}

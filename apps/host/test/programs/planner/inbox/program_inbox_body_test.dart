@@ -60,6 +60,7 @@ void main() {
           handledBy = by;
           state = next;
         },
+        onSavedReplies: () {},
         onCanned: (reply) => canned = reply,
         onSend: (text) => sent = text,
         onRetry: () {},
@@ -142,6 +143,7 @@ void main() {
         onCloseThread: () {},
         onOpenHousehold: (_) {},
         onHandling: (_, _, _) {},
+        onSavedReplies: () {},
         onCanned: (_) {},
         onSend: (_) {},
         onRetry: () {},
@@ -194,6 +196,7 @@ void main() {
         onCloseThread: () {},
         onOpenHousehold: (_) {},
         onHandling: (_, _, _) {},
+        onSavedReplies: () {},
         onCanned: (_) {},
         onSend: (_) {},
         onRetry: () {},

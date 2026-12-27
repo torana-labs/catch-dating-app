@@ -4,7 +4,7 @@ import {StoryPage} from "../stories/websiteV2Story";
 import {CatchSurface} from "./CatchSurface";
 import {CatchStack} from "./CatchStack";
 import {CatchQrCode} from "./CatchQrCode";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchQrCode",
@@ -18,7 +18,7 @@ type Story = StoryObj<typeof meta>;
 // catchComponent names the website registry's T4 entry (design/website/components.json).
 const storyRoutes = ["home", "organizer_listing_canonical"];
 
-const caption = (text: string) => <CatchLegacyText as="span" color="ink2" variant="bodyS">{text}</CatchLegacyText>;
+const caption = (text: string) => <CatchText tone="secondary" variant="body-meta">{text}</CatchText>;
 
 /** The three sizes, and a long and a non-Latin value, which grow the code's version. */
 export const Sizes: Story = {
@@ -69,7 +69,7 @@ export const Reference: Story = {
       render={() => (
         <CatchStack align="center" gap={8}>
           <CatchQrCode label="QR code for the Outmore app" size="l" value="https://joinoutmore.com/app" />
-          <CatchLegacyText as="span" variant="supportingStrong">Scan to get the app</CatchLegacyText>
+          <CatchText tone="primary" variant="label-action">Scan to get the app</CatchText>
         </CatchStack>
       )}
     />

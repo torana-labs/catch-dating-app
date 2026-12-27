@@ -303,3 +303,26 @@ describe("a lead's reply deadline", () => {
     expect(screen.getByText(/1 reply overdue/u)).toBeTruthy();
   });
 });
+
+describe("an inbox that did not load", () => {
+  afterEach(cleanup);
+
+  it("says so with a way to try again, and draws no empty list", () => {
+    const inbox = {...model(), items: [], totals: null, detail: null, listState: "error", retryList: vi.fn()} as unknown as InboxScreenModel;
+    render(<InboxScreen canFillIn={false} canSettleWalkthroughs model={inbox} onSelect={vi.fn()} selectedItemId={null} uid="uid-1" />);
+    expect(screen.getByText("The inbox could not be loaded")).toBeTruthy();
+    expect(screen.queryByRole("table", {name: "Inbox"})).toBeNull();
+    fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    expect(inbox.retryList).toHaveBeenCalled();
+  });
+
+  it("says a failed host search failed", () => {
+    const enquiry = {...stuck, itemId: "enquiry-1", type: "enquiry", sourceKind: "salesInboundIntent", sourceId: "1"};
+    const inbox = {...model(), items: [enquiry], detail: {item: enquiry, journey: [], canWork: true, canDecideClaim: false},
+      hostQuery: "Quayside", hostSearchFailed: true, retryHostSearch: vi.fn()} as unknown as InboxScreenModel;
+    render(<InboxScreen canFillIn={false} canSettleWalkthroughs model={inbox} onSelect={vi.fn()} selectedItemId={enquiry.itemId} uid="uid-1" />);
+    expect(screen.getByText("Organizers could not be searched")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    expect(inbox.retryHostSearch).toHaveBeenCalled();
+  });
+});

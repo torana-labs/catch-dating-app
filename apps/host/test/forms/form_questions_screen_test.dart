@@ -45,11 +45,13 @@ class _Editor extends Fake implements HostFormEditorController {
     HostFormPresentation? hostPresentation,
     HostFormAnswerDestination? answerDestination,
     bool? eventProfileAudience,
+    bool? usedForGrouping,
     HostFormQuestionValidation? validation,
   }) => updates.add({
     'at': (sectionIndex, questionIndex),
     'helpText': ?helpText,
     'kind': ?kind,
+    'usedForGrouping': ?usedForGrouping,
     'validation': ?validation,
   });
 
@@ -231,6 +233,23 @@ void main() {
         editor.updates.map((update) => update['helpText']).whereType<String>(),
         contains('Count yourself in'),
       );
+    });
+
+    testWidgets('a question that can shape groups has a switch for it', (
+      tester,
+    ) async {
+      final editor = await _pumpSheet(tester, section: 0, question: 1);
+      final groups = find.byKey(
+        const ValueKey('host-form-question-groups-teams'),
+      );
+      await ensureCentered(tester, groups);
+      await tester.tap(groups);
+      await pumpFeatureUi(tester);
+      expect(editor.updates.map((update) => update['usedForGrouping']), [true]);
+
+      // A file can't put anyone in a group, so it isn't offered.
+      await _pumpSheet(tester, section: 1, question: 0);
+      expect(find.text('Use to form groups'), findsNothing);
     });
 
     testWidgets('a file question limits files, size and types', (tester) async {

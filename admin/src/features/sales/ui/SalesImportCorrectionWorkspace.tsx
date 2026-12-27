@@ -44,7 +44,7 @@ export function SalesImportCorrectionWorkspace({applyCorrection, group, isSaving
           inputMode={isSaving ? "inactive" : "editable"} onChanged={(value) => c.setSelected(value ?? "")}
           {...selectChoices(c.hosts.map((host) => ({value: c.hostKey(host), label: host.name})))} /> : null}
         {c.plan.isFetching && !plan ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Planning the correction…</CatchText> : null}
-        {c.plan.isError ? <CatchEmptyState title="The correction could not be planned" message={salesErrorMessage(c.plan.error)}
+        {c.plan.isError ? <CatchEmptyState title="The correction could not be planned" message={salesErrorMessage(c.plan.error, "Nothing was changed. Try again.")}
           actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void c.plan.refetch()} />} /> : null}
         {plan?.alreadyCompensated ? <CatchText tone="secondary" as="p" variant="body-small" role="status">
           This host is already corrected. Refresh their Sales record to see where it stands.</CatchText> : null}
@@ -55,7 +55,7 @@ export function SalesImportCorrectionWorkspace({applyCorrection, group, isSaving
           Only the cohorts this import added will be removed: {plan.cohortIdsRemoved.join(", ")}. Later work on the host
           remains.</CatchText> : null}
         {plan?.blockers.length ? <CatchSection title="Can't be corrected" count={plan.blockers.length}>
-          {plan.blockers.map((blocker) => <CatchIndexRow key={blocker} title={salesCorrectionBlocker(blocker)} titleVariant="bodyM" />)}
+          {plan.blockers.map((blocker) => <CatchIndexRow key={blocker} title={salesCorrectionBlocker(blocker)} titleVariant="body-small" />)}
         </CatchSection> : null}
         {c.canApply ? <>
           <CatchField recipe="input" title="Reason for correction" maxLines={2} value={c.reason} onChanged={c.setReason}

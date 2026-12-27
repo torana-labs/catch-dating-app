@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callable_responses/admin_get_finance_month_response.schema.json",
   "title": "AdminGetFinanceMonthCallableResponse",
-  "description": "One month of Finance from organizer bills (ticket sales paid into organizers' own accounts and Catch's commission), costs and nominator credit paid. leftOverMinor is earned less costs, before salaries.",
+  "description": "One month of Finance from organizer bills (ticket sales paid into organizers' own accounts and Catch's commission), costs and nominator credit paid. leftOverMinor is earned plus message charges billed, less costs, before salaries.",
   "type": "object",
   "additionalProperties": false,
   "required": ["month", "sales", "earned", "costs", "notCatch", "leftOverMinor", "series"],
@@ -34,6 +34,12 @@
         "writtenOffMinor": {"$ref": "#/definitions/minor"}
       }
     },
+    "messages": {
+      "description": "WhatsApp message charges on the month's bills, before GST: passed on at cost, so not in earned, and added to leftOverMinor against the WhatsApp cost.",
+      "type": "object", "additionalProperties": false,
+      "required": ["billedMinor"],
+      "properties": {"billedMinor": {"$ref": "#/definitions/minor"}}
+    },
     "costs": {
       "type": "object", "additionalProperties": false,
       "required": ["lines", "nominatorCreditPaidMinor", "totalMinor", "whatsappIsEstimate", "whatsappMessages"],
@@ -46,7 +52,7 @@
             "properties": {
               "category": {"$ref": "../firestore/platform_costs.schema.json#/definitions/category"},
               "amountMinor": {"$ref": "#/definitions/minor"},
-              "source": {"enum": ["manual", "meta_api", "google_ads_api", "estimate"]},
+              "source": {"enum": ["manual", "meta_api", "google_ads_api", "estimate", "recorded"]},
               "note": {"type": ["string", "null"], "maxLength": 500}
             }
           }

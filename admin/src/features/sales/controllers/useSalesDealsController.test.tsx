@@ -32,6 +32,18 @@ describe("useSalesDealsController", () => {
     act(() => result.current.setSearch("quayside"));
     expect(result.current.columns.flatMap((column) => column.cards).map((card) => card.name)).toEqual(["Quayside Supper Club"]);
   });
+
+  it("tells failed deals from none, and names a deal by its id when only the names failed", async () => {
+    repository.listSalesOpportunities.mockRejectedValueOnce(new Error("Offline"));
+    repository.listSalesAccounts.mockRejectedValue(new Error("Offline"));
+    const {wrapper} = createQueryHarness();
+    const {result} = renderHook(() => useSalesDealsController({uid: "riya"}), {wrapper});
+    expect(result.current).toMatchObject({isLoading: true, isFailed: false});
+    await waitFor(() => expect(result.current).toMatchObject({isLoading: false, isFailed: true}));
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.isFailed).toBe(false));
+    expect(result.current.columns[0]?.cards.map((card) => card.name)).toEqual(["org-a"]);
+  });
 });
 
 describe("useSalesHostName", () => {

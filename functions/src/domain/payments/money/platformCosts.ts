@@ -1,5 +1,6 @@
 import {HOME_CURRENCY} from "../../../platform/locations/marketConfig";
 import * as admin from "firebase-admin";
+import {AggregateField} from "firebase-admin/firestore";
 import {HttpsError, type CallableRequest} from
   "firebase-functions/v2/https";
 import {setAdminAuditLogInTransaction} from "../../../platform/access/adminAudit";
@@ -17,6 +18,8 @@ import {validateAdminManagePlatformCostsCallableResponse} from
 import {validatePlatformCostDocument} from
   "../../../platform/generated/validators/platformCostDocument";
 import {monthWindow} from "./billComputation";
+import {organizerMessageChargesCollection} from "./messageCharges";
+import {chargesMinor} from "./messageChargeTotals";
 import {moneyRoles} from "./moneySettings";
 import {
   callableWithLimits,
@@ -61,23 +64,62 @@ export async function whatsappMonth(db: Db, month: string):
 }
 
 /**
- * A month's costs with the WhatsApp estimate standing in until an invoice
- * total is entered.
+ * What WhatsApp charged for the messages the platform's own number sent and
+ * recorded in one month (organizerMessageCharges).
+ * @param {Db} db Firestore.
+ * @param {string} month YYYY-MM.
+ * @return {Promise<object>} Amount in minor units and message count.
+ */
+async function recordedMessages(db: Db, month: string):
+  Promise<{recordedMinor: number; recordedCount: number}> {
+  const {startMillis, endMillis} = monthWindow(month);
+  /* firestore-index: organizerMessageCharges (
+    chargedAtMillis:ASCENDING, amountMicros:ASCENDING) */
+  const totals = (await db.collection(organizerMessageChargesCollection)
+    .where("chargedAtMillis", ">=", startMillis)
+    .where("chargedAtMillis", "<", endMillis)
+    .aggregate({count: AggregateField.count(),
+      micros: AggregateField.sum("amountMicros")}).get()).data();
+  return {recordedMinor: chargesMinor(totals.micros),
+    recordedCount: totals.count};
+}
+
+/**
+ * The WhatsApp cost from recorded charges, or null when the month has an
+ * invoice entered or no charge recorded.
+ * @param {Result} costs The month's costs.
+ * @return {object|null} Amount and message count.
+ */
+export function recordedWhatsappCost(costs: Pick<Result, "costs" |
+  "whatsapp">): {amountMinor: number; messageCount: number} | null {
+  const {recordedMinor = 0, recordedCount = 0} = costs.whatsapp;
+  return recordedCount > 0 &&
+    !costs.costs.some((cost) => cost.category === "whatsapp") ?
+    {amountMinor: recordedMinor, messageCount: recordedCount} : null;
+}
+
+/**
+ * A month's costs. For WhatsApp, the invoice total once it is entered; until
+ * then what was recorded message by message, or an estimate for a month with
+ * none recorded.
  * @param {Db} db Firestore.
  * @param {string} month YYYY-MM.
  * @return {Promise<Result>} The month's costs.
  */
 export async function listMonthCosts(db: Db, month: string): Promise<Result> {
-  const [snap, whatsapp] = await Promise.all([
+  const [snap, estimated, recorded] = await Promise.all([
     db.collection(platformCostsCollection).where("month", "==", month)
       .limit(20).get(),
-    whatsappMonth(db, month)]);
+    whatsappMonth(db, month), recordedMessages(db, month)]);
   const costs = snap.docs.map((doc) => doc.data() as PlatformCostDocument)
     .sort((a, b) => a.category.localeCompare(b.category));
-  const usesEstimate = !costs.some((cost) => cost.category === "whatsapp");
+  const usesEstimate = recorded.recordedCount === 0 &&
+    !costs.some((cost) => cost.category === "whatsapp");
+  const whatsapp = {...estimated, ...recorded, usesEstimate};
   const totalMinor = costs.reduce((sum, cost) => sum + cost.amountMinor, 0) +
-    (usesEstimate ? whatsapp.estimateMinor : 0);
-  return {month, costs, whatsapp: {...whatsapp, usesEstimate}, totalMinor,
+    (usesEstimate ? whatsapp.estimateMinor : 0) +
+    (recordedWhatsappCost({costs, whatsapp})?.amountMinor ?? 0);
+  return {month, costs, whatsapp, totalMinor,
     adSpend: {metaConnected: costs.some((cost) => cost.source === "meta_api"),
       googleConnected: costs.some((cost) =>
         cost.source === "google_ads_api")}};

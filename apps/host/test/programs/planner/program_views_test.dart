@@ -7,7 +7,6 @@ import 'package:catch_host_app/programs/planner/program_travel_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -64,7 +63,7 @@ void main() {
         overrides: [
           ...plannerCaptureOverrides(),
           hostProgramTeamControllerProvider(plannerProgramId).overrideWithValue(
-            HostProgramReport<ProgramStaffList>(program: plannerState),
+            HostProgramReport<HostProgramTeam>(program: plannerState),
           ),
         ],
         child: MaterialApp.router(

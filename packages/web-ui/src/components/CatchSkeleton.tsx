@@ -9,9 +9,7 @@ export type CatchSkeletonProps =
   | {shape: "box"; width?: Extent; height: number; radius?: number}
   | {shape: "text"; width?: Extent}
   | {shape: "textBlock"; lines?: number}
-  | {shape: "circle"; size?: number}
   | {shape: "rows"; count?: number; label: string}
-  | {shape: "custom"; children: ReactNode}
   | {shape: "content"; children: ReactNode; enabled?: boolean};
 
 /** Title widths that repeat down the list, so it reads as rows of text. */
@@ -29,9 +27,6 @@ export function CatchSkeleton(props: CatchSkeletonProps) {
   if (props.shape === "content") {
     const enabled = props.enabled ?? true;
     return enabled ? <div aria-hidden="true" className={styles.content} {...inertProps(true)}>{props.children}</div> : <>{props.children}</>;
-  }
-  if (props.shape === "custom") {
-    return <span aria-hidden="true" className={styles.custom} {...inertProps(true)}>{props.children}</span>;
   }
   if (props.shape === "rows") {
     return (
@@ -54,9 +49,8 @@ export function CatchSkeleton(props: CatchSkeletonProps) {
     );
   }
   const style: CSSProperties =
-    props.shape === "circle" ? {height: props.size, width: props.size}
-      : props.shape === "box" ? {borderRadius: props.radius, height: props.height, width: extent(props.width)}
-        : props.shape === "card" ? {height: props.height, width: extent(props.width)}
-          : {width: extent(props.width)};
+    props.shape === "box" ? {borderRadius: props.radius, height: props.height, width: extent(props.width)}
+      : props.shape === "card" ? {height: props.height, width: extent(props.width)}
+        : {width: extent(props.width)};
   return <span aria-hidden="true" className={styles.shade} data-shape={props.shape} style={style} />;
 }

@@ -276,6 +276,23 @@ test("the prepaid cycle is paid at the fee it was bought at, even after the " +
   assert.equal(second.status, "toSend");
 });
 
+test("a prepaid bill is already paid, so its messages go on the next one",
+  async () => {
+    const {db, links, deps, call} = setup();
+    await call("buyToolsOnly", 0);
+    links.pay("plink_tools1");
+    await markToolsOnlyPaidFromLink(deps, "plink_tools1", "catch-test");
+    db.setDoc("organizerMessageCharges/one", {organizerId: "org",
+      eventId: null, outcome: "priced", category: "utility",
+      amountMicros: 1_150_000, chargedAtMillis: trialEnd + 1});
+    await generateCycleBills({db: deps.db,
+      now: () => trialEnd + 2 * cycle + 1}, null);
+    const [first, second] = bills(db);
+    assert.deepEqual([first.status, first.totalMinor, first.messages ?? null],
+      ["paid", 500_000, null]);
+    assert.deepEqual([second.messages?.count, second.totalMinor], [1, 500_115]);
+  });
+
 test("a new purchase waits until the last tools-only window is billed",
   async () => {
     const {links, deps, call, setNow} = setup();

@@ -3,6 +3,7 @@ import {CatchButton, CatchField, CatchStack, CatchMetaRow, CatchText} from "@cat
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import type {ReactNode} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
+import {errorText} from "../../../shared/errors/errorText";
 import {selectChoices} from "../model/salesLabels";
 import type {ApprovedClause, DraftFacts, DraftSourceRequest} from
   "../model/salesIntelligenceTypes";
@@ -139,7 +140,7 @@ function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
       if (mounted.current && read === factsRead.current) setFacts(bundle);
     } catch (failure) {
       if (mounted.current && read === factsRead.current) {
-        setRefusal(failure instanceof Error && failure.message ? failure.message : "The facts could not be read. Try again.");
+        setRefusal(errorText(failure, "The facts could not be read. Try again."));
       }
     } finally {
       if (mounted.current && read === factsRead.current) setChecking(false);

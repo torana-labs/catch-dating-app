@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useMemo, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {getSalesAccount, listSalesTasks, recordSalesActivity, upsertSalesTask} from "../api/salesRepository";
 import type {SalesTask} from "../model/salesTypes";
@@ -64,7 +65,7 @@ export function useSalesTodayController({ownerUid, onError, onNotice, selectedTa
       await queryClient.invalidateQueries({queryKey: ["sales"]});
       return true;
     } catch (error) {
-      onError(error instanceof Error ? error.message : String(error));
+      onError(errorText(error, "The change was not confirmed. Check this task, then try again."));
       return false;
     } finally {
       endOperation(operation);
@@ -73,7 +74,8 @@ export function useSalesTodayController({ownerUid, onError, onNotice, selectedTa
 
   return {
     scope, setScope, kind, setKind, tasks, rows, counts,
-    loadState: tasks.isPending ? "loading" as const : tasks.isError ? "error" as const : "ready" as const,
+    loadState: tasks.data ? "ready" as const : tasks.isError ? "error" as const : "loading" as const,
+    retry: () => void tasks.refetch(),
     selected, account, nextTask,
     position: index >= 0 ? {index: index + 1, of: rows.length} : null,
     /** Records what happened on the host and completes the task. */

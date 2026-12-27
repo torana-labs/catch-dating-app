@@ -197,6 +197,23 @@ export function refundCreditLines(bill: Bill): string[] {
 }
 
 /**
+ * What the bill says about WhatsApp messages and a referral's free month.
+ * @param {Bill} bill The bill.
+ * @return {string[]} Lines, none for a bill with neither.
+ */
+export function messageChargeLines(bill: Bill): string[] {
+  const {messages, referralReward} = bill;
+  return [
+    ...(referralReward ? ["This cycle's plan is free, for referring " +
+      "another host"] : []),
+    ...(messages ? [`WhatsApp messages from ${BRAND.name}'s number: ` +
+      `${money(messages.amountMinor)} for ` +
+      `${messages.count.toLocaleString("en-US")} delivered, what WhatsApp ` +
+      "charged"] : []),
+  ];
+}
+
+/**
  * The email for a notice: plain text with the invoice's own page.
  * @param {object} input Bill, notice kind, sender and recipient.
  * @return {TransactionalEmail} The email.
@@ -228,6 +245,7 @@ export function billNoticeEmail(input: {bill: Bill; notice: Notice;
     `Amount: ${money(bill.totalMinor)}`,
     plan,
     ...refundCreditLines(bill),
+    ...messageChargeLines(bill),
     bill.gst.registered ? `Includes GST of ${money(bill.gst.amountMinor)}` :
       `No GST is charged: ${BRAND.name} is not GST registered.`,
     ...(due ? [`Due: ${due}`] : []),

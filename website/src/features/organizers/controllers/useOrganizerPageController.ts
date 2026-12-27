@@ -1,3 +1,4 @@
+import {randomId} from "@catch/web-config/randomId";
 import {errorText} from "../../../shared/errors/errorText";
 import {useMutation} from "@tanstack/react-query";
 import {useEffect, useEffectEvent, useId, useMemo, useRef, useState} from "react";
@@ -74,9 +75,6 @@ export const organizerPageBackends: OrganizerPageBackends = {
   } : null,
 };
 
-const newRequestId = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`)
-  .replace(/[^A-Za-z0-9_-]/gu, "").slice(0, 100);
-
 /**
  * Who is looking. The owner view (CAT-257) adds "owner"; until then every
  * visitor, signed in or not, sees the public page.
@@ -113,7 +111,7 @@ export function useOrganizerPageController({backends = organizerPageBackends, li
   const [code, setCode] = useState("");
   const [whatsappUpdates, setWhatsappUpdates] = useState(false);
   const challenge = useRef<PhoneCodeChallenge | null>(null);
-  const followRequestId = useRef(newRequestId());
+  const followRequestId = useRef(randomId());
   useEffect(() => () => {challenge.current?.clear(); challenge.current = null;}, []);
   const phoneMutation = useMutation({retry: false, gcTime: 0, mutationFn: (step: () => Promise<void>) => step()});
 
@@ -141,7 +139,7 @@ export function useOrganizerPageController({backends = organizerPageBackends, li
   useEffect(() => {
     setAccountFollowRequested(false); setFollowError(""); setFollowStep(null); setPhone(""); setCode("");
     setWhatsappUpdates(false); challenge.current?.clear(); challenge.current = null;
-    followRequestId.current = newRequestId();
+    followRequestId.current = randomId();
     setShareOpen(false); setCopyState("idle");
     setReviewOpen(false); setReviewStars(0); setReviewText(""); setReviewName(""); setReviewError(""); setReviewDone(null);
   }, [listing.id]);
@@ -207,7 +205,7 @@ export function useOrganizerPageController({backends = organizerPageBackends, li
         challenge.current.clear(); challenge.current = null;
         await phoneFollow.follow({organizerId: listing.id, requestId: followRequestId.current, whatsappUpdates});
       });
-      followRequestId.current = newRequestId();
+      followRequestId.current = randomId();
       setFollowStep("done");
       trackOrganizerAnalytics(listing, "organizerSave", "organizer_page");
     } catch (error) {setFollowError(errorText(error, copy.followSheet.failed));}

@@ -9,7 +9,7 @@ import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
 import {CatchStepper} from "./CatchStepper";
 import {CatchStickyAside} from "./CatchStickyAside";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchStickyAside",
@@ -28,13 +28,13 @@ function BookingCard() {
   const [places, setPlaces] = useState(1);
   return (
     <CatchStack gap={12}>
-      <CatchLegacyText as="p" variant="displayS">₹299</CatchLegacyText>
-      <CatchLegacyText as="p" variant="supportingStrong">Sun 23 Nov · 5:45 to 8:30 AM</CatchLegacyText>
-      <CatchLegacyText as="p" color="ink2" variant="bodyS">13 of 40 spots left</CatchLegacyText>
+      <CatchText as="p" tone="primary" variant="display-section">₹299</CatchText>
+      <CatchText as="p" tone="primary" variant="label-action">Sun 23 Nov · 5:45 to 8:30 AM</CatchText>
+      <CatchText as="p" tone="secondary" variant="body-meta">13 of 40 spots left</CatchText>
       <CatchStepper decreaseSemanticLabel="One fewer place" increaseSemanticLabel="One more place" max={4} min={1}
         onChanged={setPlaces} value={places} />
       <CatchButton fullWidth label={`Book ${places} ${places === 1 ? "place" : "places"} · ₹${299 * places}`} onPressed={noop} />
-      <CatchLegacyText as="p" color="ink2" variant="bodyS">Free cancellation up to 24 hours before.</CatchLegacyText>
+      <CatchText as="p" tone="secondary" variant="body-meta">Free cancellation up to 24 hours before.</CatchText>
     </CatchStack>
   );
 }
@@ -42,8 +42,8 @@ function BookingCard() {
 function Summary() {
   return (
     <CatchStack gap={12}>
-      <CatchLegacyText as="span" variant="sectionTitle">₹299</CatchLegacyText>
-      <CatchLegacyText as="span" color="ink2" variant="bodyS">13 spots left</CatchLegacyText>
+      <CatchText tone="primary" variant="title-row">₹299</CatchText>
+      <CatchText tone="secondary" variant="body-meta">13 spots left</CatchText>
     </CatchStack>
   );
 }

@@ -105,7 +105,7 @@ describe("host billing model", () => {
     expect(parseBills(reply)).toEqual([{billId: "o_c2026-11-09", month: "2026-12", periodKind: "cycle",
       periodStartMillis: start, periodEndMillis: start + 30 * day, toolsOnly: true, status: "sent",
       salesMinor: 90_000, commissionMinor: 0, capped: false, gstMinor: 0, totalMinor: 500_000,
-      refundCreditMinor: 0, refundCreditCarriedMinor: 0, invoiceNumber: "2026-27/040", dueAtMillis: start + 45 * day, paymentUrl: "https://rzp.io/i/tools",
+      refundCreditMinor: 0, refundCreditCarriedMinor: 0, messagesMinor: 0, invoiceNumber: "2026-27/040", dueAtMillis: start + 45 * day, paymentUrl: "https://rzp.io/i/tools",
       paidAtMillis: null}]);
     const plan: ManageOrganizerBillingPlanCallableResponse = {organizerId: "o", revision: 4, paymentUrl: null,
       amountDueMinor: null, prices: null,

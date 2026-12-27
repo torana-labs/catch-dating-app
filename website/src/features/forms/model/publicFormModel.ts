@@ -113,6 +113,20 @@ export function validatePublicFormAnswers(
   return errors;
 }
 
+/** Whether the form tells the guest this answer may shape event groups. */
+export function shapesGroups(question: PublicFormQuestion): boolean {
+  return question.usedForGrouping === true;
+}
+
+/**
+ * An answer about the person, such as gender or age, is used only after its
+ * own yes. The server keeps the same rule (domain/forms/formGroupingUse.ts)
+ * and refuses a yes to any other question.
+ */
+export function groupingNeedsOwnYes(question: PublicFormQuestion): boolean {
+  return question.canonicalFieldId !== null || question.privacyClass !== "organizerCustom";
+}
+
 export function answerSummary(
   question: PublicFormQuestion,
   answer: PublicFormAnswer | undefined,

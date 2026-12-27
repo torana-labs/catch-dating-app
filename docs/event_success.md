@@ -3393,9 +3393,7 @@ plan takes the format's defaults from
 Host app reads.
 
 `functions/scripts/backfill-event-plans.cjs` gives a plan to upcoming events
-published before that. With `--repair-since` it also writes again the plans one
-release made without the saved guide, court order or tables, and only those
-nobody has touched.
+published before that.
 
 #### Route-based event plan contract
 
@@ -3572,9 +3570,30 @@ values, with `preferSimilar`, `preferDifferent`, or
 shows saved mappings and aggregate current-roster usable/missing coverage,
 and does not show another person's answer. Coverage is a planning estimate;
 the eligible runtime pool can differ. Host configuration never grants answer
-use. Unsupported adjacency/table engines and invalid mappings fail before
-save or generation; old events without feature rules retain their old solver
+use. One-on-one rounds take only the similar and different modes and refuse
+the others with the reason; other unsupported engines and invalid mappings fail
+before save or generation; old events without feature rules retain their old solver
 result.
+
+A form question marked `usedForGrouping` tells the guest so beside the question,
+and that line is the permission: a submitted answer may then be used for groups
+without a separate grant. The guest can opt out of all of it on the form, and a
+sensitive question (a profile field or anything not `organizerCustom`) counts
+only with its own tick. Their choices are saved as `groupingChoices` on the
+response. No `groupingChoices` means the guest was never told, so that answer
+still needs the separate grant below. A saved grant or withdrawal always wins
+over the form, and a refusal outlives the rule being removed and added again.
+`functions/src/domain/forms/formGroupingUse.ts` decides what a form permits.
+
+Saved run settings hold every grouping rule in one shape: a fact, a mode, a
+strength. The fact can be a form answer, an activity or profile attribute, one
+of the organizer's contact tags, or whether the guest has been to one of the
+organizer's earlier events (`functions/src/domain/live/eventSuccess/groupingFacts.ts`).
+Groups made by any scored rule are planned as a whole by the shape planner.
+One-on-one rounds use a rule to choose between pairs who have waited equally,
+never to decide who sits out. Both generators return `ruleResults`: one sentence
+per rule with how many groups met it and how many people had no usable answer.
+It holds counts only and never says who opted out.
 
 The event-detail matching sheet lets a verified respondent review only their
 own eligible answer and separately allow or withdraw its use for this event.

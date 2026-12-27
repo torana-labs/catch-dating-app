@@ -30,7 +30,7 @@ describe("useSalesAddHostController", () => {
     const onNotice = vi.fn();
     const {result} = renderHook(() => useSalesAddHostController({canAddExisting: false, onError, onNotice}), {wrapper: createQueryHarness().wrapper});
     await act(async () => { expect(await result.current.nominate(details)).toBe(false); });
-    expect(onError).toHaveBeenLastCalledWith("offline");
+    expect(onError).toHaveBeenLastCalledWith("The change was not confirmed. Your edits are still here. Try again.");
     await act(async () => { expect(await result.current.nominate(details)).toBe(true); });
     const [first, second] = repository.nominateSalesOrganizer.mock.calls.map(([input]) => input);
     expect(second.requestId).toBe(first.requestId);

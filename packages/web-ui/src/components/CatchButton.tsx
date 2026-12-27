@@ -74,14 +74,6 @@ export interface CatchButtonSheetProps extends CatchButtonAction {
   status?: CatchButtonStatus;
 }
 
-/** Web only: a bounded current-value trigger with a tooltip. */
-export interface CatchButtonSelectionProps extends CatchButtonAction, CatchButtonColours {
-  leading?: ReactNode;
-  recipe: "selection";
-  semanticsLabel?: string;
-  tooltip?: string;
-}
-
 /** `CatchButton.command`: an unboxed toolbar command. */
 export interface CatchButtonCommandProps extends CatchButtonAction {
   leading?: ReactNode;
@@ -120,7 +112,6 @@ export interface CatchButtonTextProps extends CatchButtonAction {
 export type CatchButtonProps =
   | CatchButtonDefaultProps
   | CatchButtonSheetProps
-  | CatchButtonSelectionProps
   | CatchButtonCommandProps
   | CatchButtonFloatingProps
   | CatchButtonTextProps;
@@ -150,7 +141,6 @@ export function CatchButton(props: CatchButtonProps) {
   let leading: ReactNode;
   let trailing: ReactNode;
   let ariaLabel: string | undefined;
-  let title: string | undefined;
   let style: CSSProperties | undefined;
   switch (props.recipe) {
     case undefined:
@@ -167,14 +157,6 @@ export function CatchButton(props: CatchButtonProps) {
       variant = props.role === "commit" ? "primary" : "secondary";
       fullWidth = true;
       leading = props.leading;
-      break;
-    case "selection":
-      variant = "secondary";
-      size = "md";
-      leading = props.leading;
-      ariaLabel = props.semanticsLabel;
-      title = props.tooltip ?? props.label;
-      style = colourOverrides(props);
       break;
     case "command":
       ({leading, trailing} = props);
@@ -222,7 +204,6 @@ export function CatchButton(props: CatchButtonProps) {
     "data-tone": props.recipe === "text" ? props.tone ?? "primary" : undefined,
     "data-variant": variant,
     style,
-    title,
   };
 
   if (!interactive) return <span {...shared} data-static="">{content}</span>;

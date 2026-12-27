@@ -16,7 +16,9 @@
       "properties": {
         "estimateMinor": {"type": "integer", "minimum": 0},
         "messageCount": {"type": "integer", "minimum": 0},
-        "usesEstimate": {"type": "boolean"}
+        "usesEstimate": {"type": "boolean"},
+        "recordedMinor": {"type": "integer", "minimum": 0, "description": "What WhatsApp charged for the month's recorded messages (organizerMessageCharges). Used until an invoice is entered, instead of the estimate, once any message is recorded."},
+        "recordedCount": {"type": "integer", "minimum": 0}
       }
     },
     "totalMinor": {"type": "integer", "minimum": 0},

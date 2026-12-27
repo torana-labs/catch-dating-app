@@ -541,6 +541,48 @@ describe("question-aware review and reuse displays", () => {
     await screen.findByRole("heading", {name: publicFormsCopy.reviewTitle});
   }
 
+  it("saves the guest's grouping choices only when the form tells them", async () => {
+    await load();
+    fireEvent.change(screen.getByRole("combobox", {name: "Home city"}),
+      {target: {value: "in-mh-mumbai"}});
+    fireEvent.click(screen.getByRole("radio", {name: "Relaxed"}));
+    fireEvent.click(screen.getByRole("button", {name: "Walks"}));
+    fireEvent.change(screen.getByRole("textbox", {name: "Your note"}), {target: {value: "Note"}});
+    await review();
+    expect(formApi.saveOrganizerFormResponseDraft.mock.lastCall![0])
+      .not.toHaveProperty("groupingChoices");
+    cleanup();
+    formApi.beginOrganizerFormResponse.mockClear();
+    const telling = structuredClone(displayForm) as unknown as {
+      definition: {sections: Array<{questions: PublicFormQuestion[]}>}};
+    for (const question of telling.definition.sections.flatMap((section) => section.questions)) {
+      if (question.questionId !== "pace") continue;
+      Object.assign(question, {usedForGrouping: true, canonicalFieldId: null,
+        privacyClass: "organizerCustom"});
+    }
+    formApi.getPublicOrganizerForm.mockResolvedValue(telling);
+    formApi.beginOrganizerFormResponse.mockResolvedValue({
+      draftId: "draft-1", draftToken: null, revision: 1, form: telling,
+      answers: {}, consentAccepted: false, expiresAtMillis: 100000,
+    });
+    await load();
+    expect(screen.getAllByText("Used to form groups")).toHaveLength(1);
+    fireEvent.change(screen.getByRole("combobox", {name: "Home city"}),
+      {target: {value: "in-mh-mumbai"}});
+    fireEvent.click(screen.getByRole("radio", {name: "Relaxed"}));
+    fireEvent.click(screen.getByRole("button", {name: "Walks"}));
+    fireEvent.change(screen.getByRole("textbox", {name: "Your note"}), {target: {value: "Note"}});
+    await review();
+    expect(formApi.saveOrganizerFormResponseDraft).toHaveBeenLastCalledWith(
+      expect.objectContaining({groupingChoices: {optedOut: false, allowedQuestionIds: []}}));
+    fireEvent.click(screen.getByRole("checkbox", {name: "Don’t use my answers to form groups"}));
+    fireEvent.click(screen.getByRole("checkbox", {name: "Share my answers"}));
+    fireEvent.click(screen.getByRole("button", {name: publicFormsCopy.submit}));
+    await screen.findByRole("heading", {name: "Received"});
+    expect(formApi.saveOrganizerFormResponseDraft).toHaveBeenLastCalledWith(
+      expect.objectContaining({groupingChoices: {optedOut: true, allowedQuestionIds: []}}));
+  });
+
   it("says when a question takes several answers", async () => {
     await load();
     const hint = screen.getByText("Choose all that apply");

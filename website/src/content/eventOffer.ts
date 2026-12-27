@@ -23,7 +23,6 @@ export const eventOfferCopy = {
   "verifyAnother": "Verify another number",
   "help": "Get help",
   "confirmed": "Confirmed",
-  "admission": "Event admission",
   "refund": "Refund",
   "testMode": "Test payment — no real money will be collected.",
   "checkingPayment": "Checking payment",

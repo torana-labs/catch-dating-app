@@ -3,6 +3,7 @@ import {useState} from "react";
 import {
   listWalkthroughs, saveWalkthroughHours, updateWalkthrough, type WalkthroughBooking, type WalkthroughHours,
 } from "../../../shared/api/walkthroughsApi";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import {addDays, indiaDate} from "../model/walkthroughHours";
@@ -11,11 +12,6 @@ export type WalkthroughsView = "upcoming" | "past";
 
 /** The longest range the server reads at once. Hosts book at most 28 days ahead. */
 const rangeDays = 60;
-
-function messageOf(error: unknown): string {
-  const message = typeof error === "object" && error !== null ? (error as {message?: unknown}).message : null;
-  return typeof message === "string" && message ? message : "Nothing was saved. Try again.";
-}
 
 const refusalCode = (error: unknown) => (error as {code?: unknown} | null)?.code;
 
@@ -53,7 +49,7 @@ export function useWalkthroughsController({selectedId, onSelect, onError, onNoti
       return null;
     } catch (error) {
       return refusalCode(error) === "functions/aborted" ?
-        "Someone else changed the hours. Close this and open it again to start from theirs." : messageOf(error);
+        "Someone else changed the hours. Close this and open it again to start from theirs." : errorText(error, "Nothing was saved. Try again.");
     } finally {
       endOperation(operation);
       refresh();

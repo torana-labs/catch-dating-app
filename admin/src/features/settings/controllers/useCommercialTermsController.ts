@@ -8,6 +8,7 @@ import {
   ownerDecisionCommercialTerms,
   ownerDecisionCommercialTermsReason,
 } from "../../../shared/domain/commercialTermsDecision";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import {
@@ -227,7 +228,7 @@ export function useCommercialTermsController({
           "Your draft is kept; review it against the latest revision.");
       } else if (isDefinitive(code) || isRequestValidationError(error)) {
         updateEditor((current) => ({...current, unconfirmed: null}));
-        onError(messageFromError(error, "These terms could not be saved."));
+        onError(errorText(error, "These terms were not saved. Try again."));
       } else {
         updateEditor((current) => ({...current, unconfirmed: payload}));
         onError(`The save may not have reached ${brand.name}. Retry the same save; ` +
@@ -255,12 +256,12 @@ export function useCommercialTermsController({
     organizerId,
     canManage,
     listing,
-    loadState: !canManage ? "error" : listingQuery.isPending ? "loading" :
-      listingQuery.isError ? "error" : "ready",
+    loadState: !canManage ? "error" : listing ? "ready" :
+      listingQuery.isError ? "error" : "loading",
     loadError: !canManage ?
       "Commercial terms are open to Finance and Admin Owner only." :
-      listingQuery.isError ? messageFromError(listingQuery.error,
-        "Commercial terms could not be loaded.") : null,
+      listingQuery.isError ? errorText(listingQuery.error,
+        "Commercial terms could not be loaded. Try again.") : null,
     editor,
     isSaving: saveMutation.isPending,
     searchText,
@@ -317,8 +318,4 @@ function isDefinitive(code: string | null): boolean {
 function isRequestValidationError(error: unknown): boolean {
   return error instanceof Error &&
     error.name === "AdminCallableValidationError";
-}
-
-function messageFromError(error: unknown, fallback: string): string {
-  return error instanceof Error && error.message ? error.message : fallback;
 }

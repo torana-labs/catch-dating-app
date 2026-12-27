@@ -93,4 +93,28 @@ describe("Settings → Payments", () => {
     expect(screen.getByText("First saved")).toBeTruthy();
     expect(screen.getByText("Nothing changed")).toBeTruthy();
   });
+
+  it("says what did not load in every section, never Not set", () => {
+    const failed = {loadState: "error" as const, loadError: "The connection dropped."};
+    const value = {...money(), ...failed, state: null, refresh: vi.fn()};
+    const noTerms = {...terms, ...failed, refresh: vi.fn()};
+    const noRouting = {...routing, ...failed, refresh: vi.fn()};
+    render(<>{renderPaymentsOverview({terms: noTerms, routing: noRouting, money: value, isExporting: false,
+      lastMonthLabel: "October", onEdit: vi.fn(), onExport: vi.fn()})}</>);
+    expect(screen.getAllByText("The connection dropped.")).toHaveLength(4);
+    expect(screen.queryByText("Not set")).toBeNull();
+    expect(screen.queryByText("Not saved yet")).toBeNull();
+    expect(screen.getByText("Partner credit, tax and invoices")).toBeTruthy();
+    expect(screen.getByText("Organizers on their own terms")).toBeTruthy();
+    screen.getAllByRole("button", {name: "Try again"}).forEach((button) => fireEvent.click(button));
+    expect(noTerms.refresh).toHaveBeenCalledTimes(2);
+    expect(noRouting.refresh).toHaveBeenCalledTimes(1);
+    expect(value.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("says the credit editor's settings did not load", () => {
+    render(<>{renderCreditEditor({...money(), state: null, loadState: "error", loadError: "The connection dropped.", refresh: vi.fn()}, vi.fn())}</>);
+    expect(screen.getByText("The connection dropped.")).toBeTruthy();
+    expect(screen.getByRole("button", {name: "Try again"})).toBeTruthy();
+  });
 });

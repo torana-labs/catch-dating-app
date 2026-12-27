@@ -37,12 +37,11 @@
         "disabled",
         "custom-step",
         "custom-format",
-        "explicit-actions",
         "keyboard-focused",
         "dark"
       ]
     },
-    "notes": "recipe=\"actions\" hands each direction to the caller; the apps no longer have it. A pointer press steps and then repeats on Flutter's cadence (400ms, 110ms, then 55ms after ten repeats) while held; a keyboard click steps once. labelledBy is web-only: it names the stepper as a group from visible text such as the board's \"Places\"."
+    "notes": "A pointer press steps and then repeats on Flutter's cadence (400ms, 110ms, then 55ms after ten repeats) while held; a keyboard click steps once. labelledBy is web-only: it names the stepper as a group from visible text such as the board's \"Places\"."
   },
   "design": {
     "figma": {
@@ -133,20 +132,6 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string"
-      },
-      {
-        "name": "onDecrease",
-        "type": "callback",
-        "required": false,
-        "tsType": "() => void",
-        "notes": "Web only: the actions recipe's own decrement."
-      },
-      {
-        "name": "onIncrease",
-        "type": "callback",
-        "required": false,
-        "tsType": "() => void",
-        "notes": "Web only: the actions recipe's own increment."
       }
     ],
     "states": [

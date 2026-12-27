@@ -42,13 +42,10 @@ function Badges() {
         <CatchBadge size="md" label="Medium" icon={<CheckGlyph />} />
         <CatchBadge size="action" label="Action" />
         <CatchBadge recipe="solid" label="Solid" />
-        <CatchBadge recipe="solidStatus" label="Solid status" />
         <CatchBadge recipe="live" label="Live" />
         <CatchBadge recipe="privacy" label="Private" icon={<CheckGlyph />} />
       </CatchStack>
       <CatchStack gap={8} direction="row" wrap>
-        <CatchBadge recipe="ticketStatus" color="rgb(214 92 52)" label="Going" />
-        <CatchBadge recipe="ticketStatus" emphasis="strong" label="Sold out" />
         <CatchBadge recipe="optional" label="Optional" />
         <CatchBadge recipe="optional" hasError label="Optional" />
       </CatchStack>
@@ -56,7 +53,6 @@ function Badges() {
       <div style={{background: "#16140f", padding: 12, borderRadius: 8}}>
         <CatchStack gap={8} direction="row" wrap>
           <CatchBadge recipe="onDark" label="On dark" />
-          <CatchBadge recipe="onDarkStatus" label="On dark status" />
         </CatchStack>
       </div>
     </CatchStack>
@@ -87,7 +83,7 @@ export const Contract: Story = {
 };
 
 // Canvas resolves browser colour syntax, including color-mix and translucent
-// pigments. Composite every ancestor: a transparent privacy badge must be
+// fills. Composite every ancestor: a transparent privacy badge must be
 // checked against its actual themed ground, never an assumed white surface.
 async function checkContrast({canvasElement}: {canvasElement: HTMLElement}) {
   const canvas = document.createElement("canvas");
@@ -115,10 +111,7 @@ async function checkContrast({canvasElement}: {canvasElement: HTMLElement}) {
   }
 }
 
-const activityPigments = ["social-run", "running", "walking", "pickleball", "padel", "tennis", "badminton", "cycling", "spin-class", "yoga", "strength-training", "dinner", "pub-quiz", "bar-crawl", "singles-mixer", "open-activity"];
-const edgePigments = ["#000000", "#ffffff", "#ff0000", "#00ff00", "#0000ff", "#ffff00", "#ff00ff", "#00ffff", "#d65c3480", "transparent"];
-
-/** Every affected recipe on paper, surface, raised and page grounds. */
+/** Every recipe on paper, surface, raised and page grounds. */
 export const ContrastMatrix: Story = {
   parameters: {a11y: {test: "error"}},
   play: checkContrast,
@@ -128,10 +121,6 @@ export const ContrastMatrix: Story = {
         <div key={`${theme}-${ground}`} data-catch-theme={theme} style={{background: ground === "paper" ? "var(--catch-palette-paper)" : `var(--catch-theme-${ground})`}}>
           <CatchPageBody constrainToContentWidth>
             <Badges />
-            <CatchStack gap={8} direction="row" wrap>
-              {[...activityPigments.map((name) => `var(--catch-activity-${name}-accent)`), ...edgePigments].map((pigment, index) =>
-                <CatchBadge key={pigment} recipe="ticketStatus" color={pigment} label={`Pigment ${index + 1}`} />)}
-            </CatchStack>
           </CatchPageBody>
         </div>))}
   </>,

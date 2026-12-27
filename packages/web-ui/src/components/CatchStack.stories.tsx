@@ -90,6 +90,28 @@ export const Contract: Story = {
   ),
 };
 
+/** minShare breaks an equal row into full lines: four figures to one line, two lines of two, then a line each; three never leave one alone. */
+export const MinShare: Story = {
+  render: () => (
+    <CatchRoot size="expanded" theme="day">
+      <CatchSurface block="plain" padding="lg">
+        <CatchStack gap={24}>
+          {[480, 300, 160].map((width) => (
+            <State key={width} label={`${width} wide`}>
+              <div style={{maxWidth: "100%", width}}>
+                <CatchStack gap={12}>
+                  <CatchStack direction="row" equal gap={8} minShare={96}><Tile>Guests</Tile><Tile>Tables</Tile><Tile>Rooms</Tile><Tile>Trips</Tile></CatchStack>
+                  <CatchStack direction="row" equal gap={8} minShare={104}><Tile>Coming</Tile><Tile>Maybe</Tile><Tile>Away</Tile></CatchStack>
+                </CatchStack>
+              </div>
+            </State>
+          ))}
+        </CatchStack>
+      </CatchSurface>
+    </CatchRoot>
+  ),
+};
+
 /** gap="section" is 28 on compact and 40 wider. */
 export const SectionGap: Story = {
   render: () => (

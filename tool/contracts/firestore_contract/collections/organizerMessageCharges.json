@@ -1,0 +1,32 @@
+{
+  "id": "organizerMessageCharges",
+  "path": "organizerMessageCharges/{chargeId}",
+  "rulesMatch": "/organizerMessageCharges/{chargeId}",
+  "typescriptInterface": "OrganizerMessageChargeDocument",
+  "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
+  "owner": "Functions message charges (message bridge send, WhatsApp status receipts, daily billing run)",
+  "writerContext": "payments",
+  "read": "server only",
+  "write": "server only",
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "One WhatsApp message's cost is a billing record that outlives the delivery it came from. The delivery report it is priced from (catchWhatsappWebhookEvents) is deleted after 30 days and names no organizer, the send (deliveryMessages) is an outbox record that no payments code reads or queries by organizer, and organizerBills keeps one line for a whole cycle, so none of them can answer what an organizer's messages cost on given dates.",
+    "readers": [
+      "getOrganizerMessageCharges",
+      "generateOrganizerCycleBillsDaily",
+      "adminGetFinanceMonth"
+    ]
+  },
+  "dartModel": null,
+  "rulesTestNames": [
+    "denies every client read and write on organizerMessageCharges"
+  ],
+  "exportedFunctions": [
+    "retryTransactionalMessages",
+    "deliverGuestReceipt",
+    "sendEventOfferPaymentRequest",
+    "onCatchWhatsappWebhookEventCreated"
+  ],
+  "migrationNotes": [
+    "New collection (owner decision 27 Dec 2026). No backfill: every WhatsApp lane of the messaging bridge was off when it shipped, so no message from the platform's number had been sent for an organizer."
+  ]
+}

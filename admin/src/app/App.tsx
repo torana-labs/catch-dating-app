@@ -25,6 +25,7 @@ import {
   useLocation,
   useNavigate,
 } from "react-router";
+import {errorText} from "../shared/errors/errorText";
 import {AdminRouteError} from "./AdminRouteError";
 import {AdminPageLoadingState} from "./AdminLoadingState";
 import {
@@ -204,11 +205,7 @@ function AdminRouteApp() {
       setPhoneCode("");
       setPhoneSignInStage("code");
     } catch (phoneSignInError) {
-      setAuthError(
-        phoneSignInError instanceof Error ?
-          phoneSignInError.message :
-          "Unable to send the phone verification code."
-      );
+      setAuthError(errorText(phoneSignInError, "The code was not sent. Check the phone number and try again."));
     } finally {
       setIsAuthActionPending(false);
     }
@@ -240,11 +237,7 @@ function AdminRouteApp() {
       setPhoneNumber("");
       setPhoneSignInStage("phone");
     } catch (phoneSignInError) {
-      setAuthError(
-        phoneSignInError instanceof Error ?
-          phoneSignInError.message :
-          "Unable to verify the phone code."
-      );
+      setAuthError(errorText(phoneSignInError, "That code was not accepted. Check it, or ask for a new one."));
     } finally {
       setIsAuthActionPending(false);
     }
@@ -269,11 +262,7 @@ function AdminRouteApp() {
       setNotice(null);
       setError(null);
     } catch (signOutError) {
-      setAuthError(
-        signOutError instanceof Error ?
-          signOutError.message :
-          "Unable to sign out."
-      );
+      setAuthError(errorText(signOutError, "You were not signed out. Try again."));
     } finally {
       setIsAuthActionPending(false);
     }

@@ -35,6 +35,7 @@ import {validateCommercialTermsDocument} from
   "../../../platform/generated/validators/commercialTermsDocument";
 import {validateOrganizerReferralDocument} from
   "../../../platform/generated/validators/organizerReferralDocument";
+import {billOwnTotalMinor} from "./billComputation";
 import {dayMillis, trialAnchorsFromFacts, trialWindow} from "./hostTrial";
 import {ownedOrganizersPage} from "./ownedOrganizers";
 
@@ -490,7 +491,9 @@ export async function prepareReferralReward(db: Db, tx: Tx, bill: Bill,
   const referral = (await tx.get(ref)).data() as OrganizerReferral | undefined;
   return () => {
     if (!referral || referral.reward.status !== "pending" ||
-        bill.status !== "paid" || !(bill.paidMinor ?? bill.totalMinor)) {
+        bill.status !== "paid" || !(bill.paidMinor ?? bill.totalMinor) ||
+        // Message charges alone are not a payment to Catch.
+        billOwnTotalMinor(bill) <= 0) {
       return null;
     }
     const next: OrganizerReferral = {...referral, reward: {...referral.reward,

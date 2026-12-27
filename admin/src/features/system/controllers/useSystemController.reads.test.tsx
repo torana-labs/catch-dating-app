@@ -1,9 +1,10 @@
-import {act, renderHook, waitFor} from "@testing-library/react";
-import {beforeEach, describe, expect, it, vi} from "vitest";
+import {act, cleanup, render as draw, renderHook, screen, waitFor} from "@testing-library/react";
+import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {sampleHostAnalytics, sampleOverview} from "../../../shared/api/sampleData";
 import {sampleEventIntakeBridge, sampleMarketingOpsBridge} from "../../../shared/api/sampleOperationalData";
 import {createQueryHarness} from "../../../shared/test/queryHarness";
 import type {AdminActionExecutionRecord} from "../../../shared/types/adminTypes";
+import {SystemRouteScreen} from "../ui/SystemRouteScreen";
 import {useSystemController} from "./useSystemController";
 
 const loaders = vi.hoisted(() => ({
@@ -27,6 +28,7 @@ function record(overrides: Partial<AdminActionExecutionRecord>): AdminActionExec
 }
 
 describe("useSystemController reads", () => {
+  afterEach(cleanup);
   beforeEach(() => {
     loaders.loadSystemActivity.mockReset().mockResolvedValue({schemaVersion: 1, generatedAt: "2026-11-01T08:00:00.000Z", rows: [], nextCursor: null});
     loaders.loadSystemHealth.mockReset().mockResolvedValue(sampleOverview);
@@ -97,5 +99,18 @@ describe("useSystemController reads", () => {
     await waitFor(() => expect(result.current.rows.map((row) => row.key)).toEqual(["e1", "e2"]));
     expect(result.current.hasMore).toBe(false);
     expect(loaders.loadSystemActivity).toHaveBeenLastCalledWith({limit: 100, cursor: "c1"});
+  });
+
+  it("counts no activity only when it loaded", async () => {
+    const {wrapper: Wrapper} = createQueryHarness();
+    const screenOf = () => draw(<Wrapper><SystemRouteScreen canOpenPath={() => true} canReadHostAnalytics isSessionReady mode="live" onOpenPath={vi.fn()} /></Wrapper>);
+    loaders.loadSystemActivity.mockRejectedValueOnce(new Error("activity failed"));
+    screenOf();
+    await screen.findByText("Unable to load activity.");
+    expect(screen.queryByRole("button", {name: /Problems.*0/u})).toBeNull();
+    expect(screen.queryByText("No activity matches.")).toBeNull();
+    act(() => screen.getByRole("button", {name: "Refresh"}).click());
+    await screen.findByText("No activity matches.");
+    expect(screen.getByRole("button", {name: /Problems.*0/u})).toBeTruthy();
   });
 });

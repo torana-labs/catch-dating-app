@@ -96,6 +96,7 @@ const SERVER_ONLY = [
   "organizerIntakeCurationDecisions",
   "organizerIntakeFieldCorrections",
   "organizerIntakeReviewDecisions",
+  "organizerMessageCharges",
   "organizerMessageTemplates",
   "organizerMessagingWebhookEvents",
   "organizerMomentRuns",

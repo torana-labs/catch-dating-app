@@ -50,6 +50,8 @@ dependencies:
   material_ui: ^1.14.0
   catch_formats:
     path: ../catch_formats
+  catch_goldens:
+    path: ../catch_goldens
   catch_kernel:
     path: ../kernel
   catch_l10n:

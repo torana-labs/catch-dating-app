@@ -8,7 +8,7 @@ import {CatchButton} from "./CatchButton";
 import {CatchStack} from "./CatchStack";
 import {CatchNotice, type CatchNoticeData, type CatchNoticeFloatingProps, type CatchNoticeInlineProps} from "./CatchNotice";
 import {CatchNoticeRegion} from "./CatchNoticeRegion";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchNotice",
@@ -25,7 +25,7 @@ const noop = () => undefined;
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
     <CatchStack gap={12}>
-      <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
+      <CatchText tone="secondary" variant="body-meta">{label}</CatchText>
       {children}
     </CatchStack>
   );
@@ -110,7 +110,7 @@ export const Region: Story = {
   render: () => (
     <StoryPage>
       <CatchSurface aria-label="Page" as="section" block="band" padding="page">
-        <CatchLegacyText as="p" variant="bodyM">The region sits fixed above the bottom edge and safe area.</CatchLegacyText>
+        <CatchText as="p" tone="primary" variant="body-small">The region sits fixed above the bottom edge and safe area.</CatchText>
       </CatchSurface>
       <CatchNoticeRegion label="Notifications">
         <CatchNotice dismissLabel="Dismiss" notice={{id: "copied", title: "Link copied"}} onDismiss={noop} />

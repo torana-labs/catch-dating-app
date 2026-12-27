@@ -2,6 +2,13 @@
 import type {Firestore} from "firebase-admin/firestore";
 import {logger} from "firebase-functions";
 import type {InstagramDiscoveryConfig} from "./instagramDiscovery";
+import {
+  blockedIntakePatch,
+  ListingSuppressedError,
+  openSuppressionScreen,
+  plainReader,
+  type SuppressionScreen,
+} from "../../../platform/listingSuppressions/registry";
 import {importShadowProjection, type ProjectionImportWriter} from "../../../platform/operations/projectionImporter";
 import {linkSearchFor, serpApiKeyVersion, type LinkSearchPort} from "./linkSearch";
 import {loadOrganizerInventory, type OrganizerInventory} from "./organizerInventory";
@@ -81,16 +88,22 @@ export async function processSupplyIntakeRequest(deps: SupplyIntakeWorkerDeps, r
     // Read before any page fetch is reserved, so a failed read costs no budget.
     const inventory = await loadOrganizerInventory(deps.db, request, runtime.organizerReferenceFromDocument);
     const linkSearch = await (deps.linkSearch ?? ((current) => defaultLinkSearch(deps, current)))(policy);
-    const {source, settle} = await pageSourceFor(deps, policy, pageAllowanceFor(request));
+    // Checked when it was queued, and again now: a case may have opened since.
+    const screen = await openSuppressionScreen(plainReader, deps.db);
+    const listed = screen.match({names: request.seed.name, urls: request.seed.urls,
+      notes: [request.seed.name, request.seed.notes], organizerIds: request.target?.organizerId});
+    if (listed) throw new ListingSuppressedError(listed);
+    const {source, settle} = await pageSourceFor(deps, policy, pageAllowanceFor(request), screen);
     const discovery = await instagramDiscovery(deps);
     // Instagram profiles go to Business Discovery; every other URL to the
     // page source.
-    const pageSource = discovery ? new runtime.InstagramDiscoveryPageSource({inner: source, policy, ...discovery,
-      clock: deps.now, ...(deps.discoveryTransport ? {transport: deps.discoveryTransport} : {})}) : source;
+    const pageSource = discovery ? screenedPageSource(new runtime.InstagramDiscoveryPageSource({inner: source, policy,
+      ...discovery, clock: deps.now, ...(deps.discoveryTransport ? {transport: deps.discoveryTransport} : {})}), screen,
+    unreadPages(runtime, policy, deps.now)) : source;
     let result;
     try {
       result = await runSupplyIntake({request, pageSource, now: deps.now,
-        existingOrganizers: inventory?.organizers ?? null, linkSearch});
+        existingOrganizers: inventory?.organizers ?? null, linkSearch, screen});
     } finally {
       await settle();
     }
@@ -123,20 +136,25 @@ export async function processSupplyIntakeRequest(deps: SupplyIntakeWorkerDeps, r
     return "completed";
   } catch (error) {
     const terminal = attempts >= SUPPLY_INTAKE_MAX_ATTEMPTS || CONTRACT_ERRORS.has(errorCode(error));
+    const suppressed = error instanceof ListingSuppressedError ? error.match : null;
     await deps.db.runTransaction(async (tx) => {
+      // The case counts every refusal, so it is read again beside the write.
+      const current = suppressed ? await tx.get(suppressed.ref) : null;
+      const refused = suppressed && current?.exists ? {...suppressed, data: current.data() ?? {}} : null;
       tx.update(ref, {
         status: terminal ? "failed" : "queued",
         leaseUntil: null,
         failure: {code: errorCode(error), message: boundedMessage(error), at: deps.now().toISOString(), attempts},
         updatedAt: deps.now().toISOString(),
       });
+      if (refused) tx.update(refused.ref, blockedIntakePatch(refused, deps.now()));
     });
     return terminal ? "failed" : "retry";
   }
 }
 
 const CONTRACT_ERRORS = new Set(["INVALID_INTAKE_REQUEST", "INVALID_ACQUISITION_POLICY",
-  "ACQUISITION_POLICY_DECISION_REQUIRED"]);
+  "ACQUISITION_POLICY_DECISION_REQUIRED", "LISTING_SUPPRESSED"]);
 
 /** Which monthly page allowance a request reads from. */
 export type PageAllowance = "shared" | "web_instant_draft";
@@ -162,15 +180,17 @@ export function pageUsageDocId(monthKey: string, allowance: PageAllowance): stri
  * be accepted or the request fails closed. Otherwise a source that captures
  * nothing, so the listing still forms from the nomination and records every
  * seed as a gap for research. Claim verification reads Luma pages through the
- * same gate and the shared monthly allowance.
+ * same gate and the shared monthly allowance. No link on the do-not-list is
+ * ever requested, wherever it was found.
  */
 export async function pageSourceFor(deps: Pick<SupplyIntakeWorkerDeps, "db" | "now" | "transport">,
-  policy: AcquisitionPolicy, allowance: PageAllowance = "shared"):
+  policy: AcquisitionPolicy, allowance: PageAllowance = "shared", opened: SuppressionScreen | null = null):
   Promise<{source: IntakePageSource; settle: () => Promise<void>}> {
   const runtime = await packagedIntake();
   if (!policy.pageFetch.enabled) {
     return {source: new runtime.StaticPageSource({pages: {}, policy, clock: deps.now}), settle: async () => {}};
   }
+  const screen = opened ?? await openSuppressionScreen(plainReader, deps.db);
   const decision = await deps.db.collection(supplyIntakeCollections.decisions).doc(String(policy.pageFetch.decisionId)).get();
   const monthKey = deps.now().toISOString().slice(0, 7);
   const usageRef = deps.db.collection(supplyIntakeCollections.usage).doc(pageUsageDocId(monthKey, allowance));
@@ -194,7 +214,7 @@ export async function pageSourceFor(deps: Pick<SupplyIntakeWorkerDeps, "db" | "n
   const port = new runtime.GuardedPageFetchPort({policy, policyDecision: decision.data(), budgets, clock: deps.now,
     ...(deps.transport ? {transport: deps.transport} : {})});
   return {
-    source: port,
+    source: screenedPageSource(port, screen, unreadPages(runtime, policy, deps.now)),
     settle: async () => {
       const consumed = budgets.intake.snapshot().consumed.networkRequests - (cap - reserved);
       const unused = reserved - consumed;
@@ -207,6 +227,30 @@ export async function pageSourceFor(deps: Pick<SupplyIntakeWorkerDeps, "db" | "n
       });
     },
   };
+}
+
+/** A source that reads nothing; its receipt says the page was not captured. */
+function unreadPages(runtime: Awaited<ReturnType<typeof packagedIntake>>, policy: AcquisitionPolicy,
+  clock: () => Date): IntakePageSource {
+  return new runtime.StaticPageSource({pages: {}, policy, clock});
+}
+
+/**
+ * Leaves out every page the do-not-list names: a listed link is not
+ * requested, and a page that turned out to be a listed one after a redirect
+ * is dropped unread.
+ */
+export function screenedPageSource(inner: IntakePageSource, screen: SuppressionScreen,
+  unread: IntakePageSource): IntakePageSource {
+  return {capture: async (input) => {
+    if (screen.match({urls: [input.url]})) return unread.capture(input);
+    const captured = await inner.capture(input);
+    const landed = captured.receipt.finalUrl;
+    if (!landed || landed === input.url || !screen.match({urls: [landed]})) return captured;
+    // The request was made, so its receipt keeps the count but not the page.
+    return {snapshot: null, receipt: {...captured.receipt, finalUrl: null, outcome: "not_captured",
+      snapshotHash: null, snapshotBytes: 0}};
+  }};
 }
 
 /** SerpApi, when the policy, the owner's decision and this environment's pinned key all allow it. */

@@ -1,5 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
-import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/programmes.dart';
 import 'package:flutter/foundation.dart';
 
 /// One program read beside the program itself.
@@ -22,6 +22,13 @@ class HostProgramReport<T> {
   String functionName(String functionId) =>
       program.function(functionId)?.name ?? functionId;
 }
+
+/// Everyone on the team, and everyone invited who hasn't joined yet; [invites]
+/// is null when that list could not be read.
+typedef HostProgramTeam = ({
+  ProgramStaffList staff,
+  List<ProgramStaffInvite>? invites,
+});
 
 /// The counts-only view a family viewer reads.
 @immutable
