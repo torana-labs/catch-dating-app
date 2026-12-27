@@ -202,6 +202,7 @@ class NotificationRow extends StatelessWidget {
   ActivityNotificationType.message => (CatchIcons.chat, CatchIndexRowTone.info),
   ActivityNotificationType.eventReminder ||
   ActivityNotificationType.organizerUpdate ||
+  ActivityNotificationType.weeklyRoundup ||
   // Never listed (see ActivityNotification.isVisibleInActivity).
   ActivityNotificationType.formResponse ||
   ActivityNotificationType.unknown => (

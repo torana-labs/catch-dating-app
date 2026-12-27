@@ -12,6 +12,9 @@ String? notificationRoute(ActivityNotification notification) {
       invitationId,
     );
   }
+  if (notification.type == ActivityNotificationType.weeklyRoundup) {
+    return Routes.exploreScreen.path;
+  }
   final organizerId = notification.organizerId;
   if (notification.eventId case final eventId? when organizerId != null) {
     return Routes.eventDetailScreen.path

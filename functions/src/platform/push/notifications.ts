@@ -36,8 +36,8 @@ export type ActivityNotificationType =
   | "eventCancelled"
   | "eventUpdated"
   | "organizerUpdate"
-  | "organizerUpdate"
   | "formResponse"
+  | "weeklyRoundup"
   | "crossPathsInvitation"
   | "crossPathsInvitationAccepted"
   | "crossPathsInvitationDeclined"
@@ -70,6 +70,7 @@ export type NotificationPreference =
   | "eventReminders"
   | "eventStatusUpdates"
   | "organizerUpdates"
+  | "weeklyRoundup"
   | "crossPathsInvitations";
 
 export interface NotificationPreferenceDocument {
@@ -78,6 +79,7 @@ export interface NotificationPreferenceDocument {
   prefsEventReminders?: boolean;
   prefsRunStatusUpdates?: boolean;
   prefsOrganizerUpdates?: boolean;
+  prefsWeeklyDigest?: boolean;
   prefsCrossPathsInvitations?: boolean;
 }
 
@@ -107,6 +109,9 @@ export function allowsPushPreference(
     return user.prefsRunStatusUpdates !== false;
   case "organizerUpdates":
     return user.prefsOrganizerUpdates !== false;
+  // These two need an explicit yes.
+  case "weeklyRoundup":
+    return user.prefsWeeklyDigest === true;
   case "crossPathsInvitations":
     return user.prefsCrossPathsInvitations === true;
   }

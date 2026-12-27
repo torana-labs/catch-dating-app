@@ -81,7 +81,8 @@ test("a stop that can't be read never lets a message through", async () => {
 
 test("a setting names the kind of message it turns off", () => {
   for (const setting of ["matches", "messages", "eventReminders",
-    "eventStatusUpdates", "organizerUpdates", "crossPathsInvitations"]) {
+    "eventStatusUpdates", "organizerUpdates", "weeklyRoundup",
+    "crossPathsInvitations"]) {
     const type = messageTypeForSetting(setting);
     assert.ok(type);
     assert.equal(messageRules[type].setting, setting);

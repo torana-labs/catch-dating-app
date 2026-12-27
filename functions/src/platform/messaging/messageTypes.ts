@@ -33,6 +33,9 @@ const rules = {
   // From an organizer the person follows.
   organizerNews: {purpose: "update", setting: "organizerUpdates",
     legs: [["app"]], off: [], devices: "newest"},
+  // What is on in someone's city, on Thursday evening, if they asked for it.
+  weeklyRoundup: {purpose: "update", setting: "weeklyRoundup",
+    legs: [["app"]], off: [], devices: "newest"},
   // Between people.
   newMatch: {purpose: "update", setting: "matches",
     legs: [["app"]], off: [], devices: "every"},
@@ -90,6 +93,7 @@ const settingTypes: Readonly<Record<NotificationPreference, MessageType>> = {
   eventReminders: "eventReminder",
   eventStatusUpdates: "eventAnnouncement",
   organizerUpdates: "organizerNews",
+  weeklyRoundup: "weeklyRoundup",
   crossPathsInvitations: "crossPathsInvitation",
 };
 

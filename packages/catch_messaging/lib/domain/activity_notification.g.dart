@@ -59,6 +59,7 @@ const _$ActivityNotificationTypeEnumMap = {
   ActivityNotificationType.eventCancelled: 'eventCancelled',
   ActivityNotificationType.eventUpdated: 'eventUpdated',
   ActivityNotificationType.organizerUpdate: 'organizerUpdate',
+  ActivityNotificationType.weeklyRoundup: 'weeklyRoundup',
   ActivityNotificationType.crossPathsInvitation: 'crossPathsInvitation',
   ActivityNotificationType.crossPathsInvitationAccepted:
       'crossPathsInvitationAccepted',
