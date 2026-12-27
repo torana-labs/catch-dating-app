@@ -4,8 +4,6 @@ import {requireAuth} from "../shared/auth";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {moderateText} from "../moderation/textFilter";
 import {assertAccountMayMessage} from "../safety/accountStanding";
-import {dispatchEventChatNotificationCandidates} from
-  "./eventChatNotificationPolicy";
 import {eventChatMembershipId, requireEventChatMember,
   readEventChatAccount, requireEventChatActor} from "./eventChatAccess";
 import {chatHash, chatIdentityReader, emptyReactionCounts, eventChatReactionId,
@@ -63,7 +61,7 @@ export async function sendEventChatMessageHandler(
   const kind = data.kind ?? "text";
   const payloadHash = chatHash(kind === "text" ?
     [text, data.replyToMessageId] : [text, data.replyToMessageId, kind]);
-  const result = await db.runTransaction(async (tx) => {
+  return db.runTransaction(async (tx) => {
     await assertAccountMayMessage(tx, db, uid, deps.now().toMillis());
     const access = await requireEventChatMember(db, tx, data.eventId, uid,
       deps.now().toMillis());
@@ -115,16 +113,6 @@ export async function sendEventChatMessageHandler(
     }
     return {messageId: messageRef.id, sequence, replayed: false};
   });
-  if (!result.replayed) {
-    try {
-      await (deps.notificationDispatch ??
-        dispatchEventChatNotificationCandidates)({eventId: data.eventId,
-        messageId: result.messageId});
-    } catch {
-      // Optional notification delivery cannot undo a committed room message.
-    }
-  }
-  return result;
 }
 
 export async function setEventChatReactionHandler(

@@ -1,5 +1,5 @@
 import {brand} from "@catch/brand";
-import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchStack, CatchIndexRow, CatchMetaRow, CatchSection, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchSkeleton, CatchStack, CatchIndexRow, CatchMetaRow, CatchSection, CatchText} from "@catch/web-ui";
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {dataMode} from "../../../shared/api/dataMode";
 import {selectChoices} from "../model/salesLabels";
@@ -409,7 +409,7 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
         meta={row.linkOpens ? `Tracked link: ${salesLinkOpensText(row.linkOpens)}` : row.link === null ? "No tracked link" : undefined}
         trailing={<CatchButton {...small} label="Open draft" onPressed={locked ? null : () => {
           c.setSelectedDraftId(row.draftId); setCopyStatus("");
-        }} />} />) : c.drafts.isError ? null : c.drafts.isPending ? <CatchEmptyState title="Loading saved drafts…" announce="polite" /> :
+        }} />} />) : c.drafts.isError ? null : c.drafts.isPending ? <CatchSkeleton count={2} label="Loading saved drafts" shape="rows" /> :
         <CatchEmptyState title="No drafts have been prepared for this host." />}
       {c.draft.isError ? <QueryProblem message="This draft is no longer current." retry={() => void c.draft.refetch()} /> : null}
       {selected ? <>

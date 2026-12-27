@@ -1,5 +1,6 @@
 import 'package:catch_account/account.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -20,7 +21,12 @@ class OrganizerFollowController extends _$OrganizerFollowController {
 
   Future<void> join(String organizerId) async {
     requireSignedInUid(ref, action: 'follow an organizer');
+    final analytics = ref.read(appAnalyticsProvider);
     await ref.read(organizersRepositoryProvider).joinOrganizer(organizerId);
+    analytics.logEvent(
+      AnalyticsEvents.organizerFollowed,
+      parameters: {AnalyticsParameters.organizerId: organizerId},
+    );
   }
 
   Future<void> leave(String organizerId) async {

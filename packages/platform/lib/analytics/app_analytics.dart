@@ -336,11 +336,16 @@ abstract final class AnalyticsEvents {
   static const onboardingStarted = 'onboarding_started';
   static const onboardingCompleted = 'onboarding_completed';
 
-  /// @feature app-funnel
-  static const organizerViewed = 'club_viewed';
+  // The steps from finding an event to having a place at it.
+  static const organizerViewed = 'organizer_viewed';
+  static const organizerFollowed = 'organizer_followed';
+  static const eventViewed = 'event_viewed';
+  static const phoneVerified = 'phone_verified';
+  static const profileCompleted = 'profile_completed';
+  static const eventBookingStarted = 'event_booking_started';
+  static const eventBooked = 'event_booked';
+  static const eventBookingFailed = 'event_booking_failed';
 
-  /// @feature app-funnel
-  static const organizerJoined = 'club_joined';
   static const exploreEventOpened = 'explore_event_opened';
   static const crossPathsImpression = 'cross_paths_impression';
   static const crossPathsProfileOpened = 'cross_paths_profile_open';
@@ -359,23 +364,6 @@ abstract final class AnalyticsEvents {
   static const catchWindowOpen = 'catch_window_open';
   static const organizerPostCreated = 'club_post_created';
 
-  /// @feature app-funnel
-  static const eventViewed = 'event_viewed';
-
-  /// @feature app-funnel
-  static const eventBookingStarted = 'event_booking_started';
-
-  /// @feature app-funnel
-  static const eventBooked = 'event_booked';
-
-  /// @feature app-funnel
-  static const eventBookingFailed = 'event_booking_failed';
-
-  /// @feature app-funnel
-  static const phoneVerified = 'phone_verified';
-
-  /// @feature app-funnel
-  static const profileCompleted = 'profile_completed';
   static const hostOrganizerCreated = 'host_club_created';
   static const hostEventCreated = 'host_event_created';
   static const hostEventPublished = 'host_event_published';

@@ -1,11 +1,11 @@
 import {
   CatchButton,
-  CatchLoadingIndicator,
   CatchMetaRow,
   CatchNotice,
   CatchPageTabBar,
   CatchPaneLayout,
   CatchSection,
+  CatchSkeleton,
   CatchStack,
   CatchWorkspaceHeader,
 } from "@catch/web-ui";
@@ -90,7 +90,7 @@ export function MarketingOpsWorkspace({controller}: {controller: MarketingOpsCon
         main={(
           <>
             <CatchWorkspaceHeader title="Marketing" />
-            {isLoading ? <CatchLoadingIndicator label="Loading marketing dashboard" /> : (
+            {isLoading ? <CatchSkeleton label="Loading marketing dashboard" shape="rows" /> : (
               <CatchNotice
                 action={{label: "Retry dashboard read", onPressed: () => void loadBridge()}}
                 body="Try reading it again."
@@ -213,7 +213,7 @@ function MarketingView({bridge, controller}: {
           title="This draft is no longer here"
           tone="warning"
         />
-      ) : <CatchLoadingIndicator label="Loading draft" />;
+      ) : <CatchSkeleton label="Loading draft" shape="rows" />;
     case "events":
       return (
         <marketingLibraryPanels.MarketingEventLibrary

@@ -5,6 +5,7 @@ import {organizerPageCopy as copy, unclaimedListingCopy as unclaimed} from "../.
 import {organizerPageHeadings as headings} from "../../../shared/pages/generated/publicPageLayout";
 import {publicPageReview, type PublicPageReview} from "../../reviews/ui/PublicPageReviewRow";
 import type {OrganizerPageEvent, OrganizerPageRecord} from "./organizerPage";
+import {linkedVideoOf, type LinkedVideo} from "./linkedVideo";
 
 /** `claimed` is the organizer's own page; `generated` is built from public pages before a claim. */
 export type OrganizerPageKind = "claimed" | "generated";
@@ -48,6 +49,13 @@ export interface OrganizerLinkView {
   icon: CatchIconName;
   /** Owner links count as link clicks against their id (CAT-254). */
   analytics: {eventName: "contactClick" | "outboundClick"; source: string} | {eventName: "linkClick"; source: string; linkId: string};
+}
+
+/** The first of their links that opens one video, played on the page. */
+export interface OrganizerVideoView extends LinkedVideo {
+  link: OrganizerLinkView;
+  /** Their cover, until someone presses play. */
+  stillUrl: string | null;
 }
 
 export interface OrganizerPhotoView {
@@ -104,6 +112,8 @@ export interface OrganizerPageView {
   upcoming: OrganizerEventView[];
   /** The links they chose, pinned first; until they choose any, the public pages the listing came from. */
   links: OrganizerLinkView[];
+  /** Drawn above the links, which then leave it out. */
+  video: OrganizerVideoView | null;
   photos: OrganizerPhotoView[];
   reviews: {
     readable: boolean;
@@ -167,6 +177,11 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
   const claimPending = record.claim.state === "claimPending";
   const claimHref = record.claim.claimable && record.claim.state === "unclaimed" ? claimHrefOf(record) : null;
 
+  const links = linksOf(record, readAt);
+  // A listing nobody has claimed only links out.
+  const videoLink = generated ? undefined : links.find((link) => linkedVideoOf(link.href));
+  const video = videoLink && linkedVideoOf(videoLink.href);
+
   return {
     kind,
     organizerId: record.organizerId,
@@ -194,7 +209,8 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
     nextUp: upcoming[0] ? nextUpView(upcoming[0], record.upcomingEvents[0], readAt) : null,
     moreDates: upcoming.slice(1),
     upcoming,
-    links: linksOf(record, readAt),
+    links: links.filter((link) => link !== videoLink),
+    video: videoLink && video ? {...video, link: videoLink, stillUrl: hostCover ?? eventCover} : null,
     photos: generated ? [] : photosOf(record, hostCover ?? eventCover),
     reviews: {
       readable,

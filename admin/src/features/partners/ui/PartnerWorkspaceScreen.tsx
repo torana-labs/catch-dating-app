@@ -1,7 +1,7 @@
 import {brand} from "@catch/brand";
 import {
-  CatchButton, CatchEmptyState, CatchField, CatchForm, CatchIndexRow, CatchLoadingIndicator, CatchNotice, CatchPaneLayout,
-  CatchSection, CatchStack, CatchText, CatchViewport, CatchWorkspaceHeader,
+  CatchButton, CatchEmptyState, CatchField, CatchForm, CatchIndexRow, CatchNotice, CatchPaneLayout,
+  CatchSection, CatchSkeleton, CatchStack, CatchText, CatchViewport, CatchWorkspaceHeader,
 } from "@catch/web-ui";
 import {useCallback, useState} from "react";
 import {selectOptions} from "../../../shared/ui/selectOptions";
@@ -45,7 +45,7 @@ export function PartnerWorkspaceScreen({actorUid, isCurrentSession, onSignOut}: 
     {c.error && <CatchNotice body={c.error} recipe="inline" tone="danger" />}
     {c.needsRetry && <CatchStack direction="row"><CatchButton label="Retry interrupted save" onPressed={pending || c.workspace.isFetching ? null : () => void c.retry()} size="sm" variant="secondary" /></CatchStack>}
     {c.notice && <CatchNotice body={c.notice} recipe="inline" tone="success" />}
-    {c.workspace.isLoading && <CatchLoadingIndicator label="Checking your workspace" />}
+    {c.workspace.isLoading && <CatchSkeleton label="Checking your workspace" shape="rows" />}
     {membershipRequired ? <CatchSection dividers="none" title="Accept a bounded referral role"><CatchStack gap={12}>
       <CatchText tone="secondary" as="p" variant="body-small">You can nominate organizers and review leads assigned to you. You are a prospective collaborator.
         This role does not make you a {brand.name} employee or grant organizer control. Marketing access is granted separately.</CatchText>

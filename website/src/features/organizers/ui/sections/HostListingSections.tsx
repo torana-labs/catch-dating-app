@@ -29,7 +29,7 @@ export function HostListingSections({controller, owner, ownerFooter}: {
     // Drawn inside the heading, which puts it across from who they are.
     follow: null,
     nextUp: <OrganizerNextUpSection controller={controller} />,
-    links: view.links.length ? <OrganizerLinksSection controller={controller} /> : null,
+    links: view.links.length || view.video ? <OrganizerLinksSection controller={controller} /> : null,
     moreDates: view.moreDates.length ? <OrganizerEventsSection controller={controller} /> : null,
     photos: view.photos.length ? <OrganizerPhotosSection photos={view.photos} /> : null,
     reviews: view.reviews.items.length || controller.review ? <OrganizerReviewsSection controller={controller} /> : null,

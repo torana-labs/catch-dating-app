@@ -69,7 +69,7 @@ export const ownerViewCopy = {
     save: "Save links",
     saved: "Links saved.",
     failed: "Your links did not save. Check each address and try again.",
-    empty: "Add the links your bio used to carry: tickets, your WhatsApp community, a form.",
+    empty: "Add the links your bio used to carry: tickets, your WhatsApp community, a video, a form.",
     clicks: (clicks: number) => `${number(clicks)} ${plural(clicks, "click", "clicks")} in 30 days`,
     labelField: "Title",
     subtitleField: "Line under the title",
@@ -85,6 +85,7 @@ export const ownerViewCopy = {
     pinnedStatus: "Pinned",
     endsStatus: (day: string) => `Until ${day}`,
     endedStatus: "Ended",
+    playsStatus: "Plays on your page",
   },
   page: {
     aboutTitle: "About",

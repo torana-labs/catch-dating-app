@@ -2338,3 +2338,21 @@ test("createEventHandler keeps dinner phone-light by default", async () => {
     false
   );
 });
+
+test("moving a published event to a venue in another city moves its city",
+  async () => {
+    const h = harness({
+      "organizers/club-1": organizer(),
+      "events/event-1": event(),
+    });
+    await updateEventHandler(request("host-1", {
+      eventId: "event-1", expectedSetupRevision: 1,
+      fields: {meetingLocation: {name: "Courtyard", latitude: 22.72,
+        longitude: 75.86}},
+    }), h.deps);
+    const moved = h.firestore.get("events/event-1");
+    assert.equal(moved?.eventCityId, "in-mp-indore");
+    assert.equal(moved?.eventMarketId, "in-mp-indore");
+    assert.equal(moved?.discoveryMarketId, "in-mp-indore");
+  }
+);

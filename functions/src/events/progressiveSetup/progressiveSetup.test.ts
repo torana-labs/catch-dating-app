@@ -219,6 +219,28 @@ test("uncommitted basics edits preserve venue and shift configured duration",
       setupRevision: 2, replayed: true});
   });
 
+test("basics edit keeps the city its mapped venue placed the event in",
+  async () => {
+    const h = setup();
+    const created = await createPrivateEventSetup({actorUid: "host1",
+      command: {organizerId: "org1", requestId: "venue-city-create", basics},
+      deps: h.deps});
+    const path = `events/${created.eventId}`;
+    h.store.seed(path, {...h.store.read(path)!, eventCityId: "in-mp-indore",
+      eventMarketId: "in-mp-indore", meetingPoint: "Courtyard",
+      meetingLocation: {name: "Courtyard", latitude: 22.72,
+        longitude: 75.86}});
+    // The app resends the organizer's own city with every basics edit.
+    await updatePrivateEventBasics({actorUid: "host1", command: {
+      organizerId: "org1", eventId: created.eventId,
+      requestId: "venue-city-update", expectedSetupRevision: 1,
+      basics: {...basics, name: "Renamed night"}}, deps: h.deps});
+    const updated = h.store.read(path)!;
+    assert.equal(updated.name, "Renamed night");
+    assert.equal(updated.eventCityId, "in-mp-indore");
+    assert.equal(updated.eventMarketId, "in-mp-indore");
+  });
+
 test("basics edit preserves venue city and existing plan dependencies",
   async () => {
     for (const patch of [{meetingPoint: "Existing venue"},

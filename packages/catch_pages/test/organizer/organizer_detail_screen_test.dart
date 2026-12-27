@@ -12,11 +12,13 @@ import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_share_card.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
+import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_test_support/analytics_test_helpers.dart';
 import 'package:catch_test_support/dashboard_test_helpers.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
@@ -180,6 +182,21 @@ Future<void> _pumpRouted(
 }
 
 void main() {
+  testWidgets('a guest opening the page is recorded once', (tester) async {
+    final analytics = RecordingAnalyticsReporter();
+    final overrides = [
+      appAnalyticsProvider.overrideWithValue(analytics.guestAnalytics),
+      ..._overrides(organizerId: 'club-1', viewModel: AsyncData(_viewModel())),
+    ];
+    await _pumpScreen(tester, overrides: overrides);
+    await _pumpScreen(tester, overrides: overrides);
+    expect(analytics.events, [
+      const AnalyticsEventCall(AnalyticsEvents.organizerViewed, {
+        AnalyticsParameters.organizerId: 'club-1',
+      }),
+    ]);
+  });
+
   testWidgets('shows the initial organiser while live data loads', (
     tester,
   ) async {

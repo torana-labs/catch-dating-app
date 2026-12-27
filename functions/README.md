@@ -479,16 +479,14 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `upsertProgramPhoto` | `src/programs/photos.ts` | Adds or changes a programme photo. |
 | `upsertProgramWhatsappCannedReply` | `src/programs/programWhatsapp/callables.ts` | Adds or changes a saved WhatsApp reply with one text per language. |
 
-Event chat notification candidates are checked after a new message commits, but
-dispatch is disabled by default. The seam uses current admission, membership,
-room, block, mute, account, push preference, and installation checks with the
-shared notification helpers. It atomically creates a deterministic hidden
-`message` Activity receipt before sending a generic `eventChatMessage` payload
-to an injected synthetic sink. The client derives the room route from a
-validated event ID. There is no live provider or durable delivery queue, and
-sink failure after receipt creation is at-most-once and may lose that push.
-Fan-out fails closed above 100 candidate members. Private member answers never
-enter previews.
+A new event chat message alerts the people it is for: an announcement reaches
+everyone in the chat, a reply reaches the person it answers, and any other
+message alerts each person at most once an hour per chat. The trigger rechecks
+admission, membership, room, block, mute, account, push preference and
+installations, and skips a message more than 15 minutes old or a chat above
+1,000 members. It creates a deterministic hidden `message` Activity receipt
+before the push, so a retry never alerts twice. The alert names the event and
+never the sender or the text.
 
 ### Firestore-triggered
 
@@ -515,6 +513,7 @@ enter previews.
 | `onTakedownRequestWrittenSyncInbox` | `src/admin/inbox/triggers.ts` | `takedownRequests` onWrite — projects the listing request's `takedown` task (`src/takedownRequests/inbox.ts`): acknowledge, verify and decide, or decide the appeal, with the next deadline |
 | `onSwipeCreated` | `src/matching/` | `profileDecisions/{id}/outgoing/{id}` onCreate — mutual-like → match |
 | `onMatchCreated` | `src/matching/` | `matches/{id}` onCreate — FCM push to both users |
+| `onEventChatMessageCreated` | `src/chats/eventChatAlerts.ts` | `eventChatMessages/{messageId}` onCreate — alerts the event chat members the message is for |
 | `onMessageCreated` | `src/matching/` | `matches/{id}/messages/{id}` onCreate — unread conversation flag + FCM |
 | `onEventSuccessFeedbackWritten` | `src/marketplace/` | Event-success feedback write — recomputes scorecard inputs |
 | `onEventSuccessConversationGraphWritten` | `src/eventSuccess/conversationGraph.ts` | Aggregates attendee-private conversation outcomes into anonymous Host scorecard counts |

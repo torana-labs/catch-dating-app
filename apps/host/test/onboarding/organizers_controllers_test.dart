@@ -13,6 +13,7 @@ import 'package:catch_organizers/domain/organizer_signup_source.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_pages/organizer/organizer_host_contact_controller.dart';
+import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -21,6 +22,7 @@ import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_test_support/analytics_test_helpers.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,8 +49,10 @@ void main() {
   group('OrganizerFollowController', () {
     test('join requires sign-in and forwards the club id', () async {
       final fakeRepository = FakeOrganizersRepository();
+      final analytics = RecordingAnalyticsReporter();
       final container = ProviderContainer(
         overrides: [
+          appAnalyticsProvider.overrideWithValue(analytics.guestAnalytics),
           organizersRepositoryProvider.overrideWith((ref) => fakeRepository),
           uidProvider.overrideWith((ref) => Stream.value('runner-7')),
         ],
@@ -66,6 +70,11 @@ void main() {
           .join('club-7');
 
       expect(fakeRepository.joinedOrganizerId, 'club-7');
+      expect(analytics.events, [
+        const AnalyticsEventCall(AnalyticsEvents.organizerFollowed, {
+          AnalyticsParameters.organizerId: 'club-7',
+        }),
+      ]);
     });
 
     test('join throws when there is no signed-in user', () async {

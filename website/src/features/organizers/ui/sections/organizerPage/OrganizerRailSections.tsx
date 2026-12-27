@@ -5,6 +5,7 @@ import {
   CatchStack,
   CatchSurface,
   CatchText,
+  CatchVideoEmbed,
 } from "@catch/web-ui";
 import {organizerPageCopy as copy} from "../../../../../content/organizerPage";
 import {organizerPageHeadings as headings} from "../../../../../shared/pages/generated/publicPageLayout";
@@ -39,16 +40,21 @@ export function OrganizerNextUpSection({controller}: {controller: OrganizerPageC
   );
 }
 
-/** Where else to find them: the links they chose, pinned first, a row each. */
+/** Where else to find them: the links they chose, pinned first, a row each, under the first one that is a video. */
 export function OrganizerLinksSection({controller}: {controller: OrganizerPageController}) {
+  const {links, name, video} = controller.view;
   return (
-    <CatchStack aria-label={copy.linksLabel} as="nav" gap={0}>
-      <CatchSection>
-        {controller.view.links.map((link) => (
+    <CatchStack aria-label={copy.linksLabel} as="nav" gap={14}>
+      {video ? (
+        <CatchVideoEmbed caption={video.link.subtitle} embedSrc={video.embedSrc} onPlay={() => controller.openLink(video.link)}
+          source={video.host} still={video.stillUrl ? {src: video.stillUrl, alt: name} : undefined} title={video.link.title} />
+      ) : null}
+      {links.length ? <CatchSection>
+        {links.map((link) => (
           <CatchIndexRow density="regular" href={link.href} icon={link.icon} key={link.key} onTap={() => controller.openLink(link)}
             subtitle={link.subtitle} title={link.title} wrap />
         ))}
-      </CatchSection>
+      </CatchSection> : null}
     </CatchStack>
   );
 }

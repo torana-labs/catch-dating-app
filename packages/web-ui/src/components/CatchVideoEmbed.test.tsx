@@ -1,5 +1,5 @@
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
-import {afterEach, describe, expect, it} from "vitest";
+import {afterEach, describe, expect, it, vi} from "vitest";
 import {CatchVideoEmbed} from "./CatchVideoEmbed";
 
 afterEach(cleanup);
@@ -32,6 +32,14 @@ describe("CatchVideoEmbed", () => {
     expect(player.getAttribute("src")).toBe(props.embedSrc);
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getByText(props.title)).toBeTruthy();
+  });
+
+  it("counts a play, and needs no still", () => {
+    const onPlay = vi.fn();
+    render(<CatchVideoEmbed {...props} onPlay={onPlay} still={undefined} />);
+    expect(screen.queryByRole("img")).toBeNull();
+    fireEvent.click(screen.getByRole("button"));
+    expect(onPlay).toHaveBeenCalledOnce();
   });
 
   it("takes a play label and leaves out what it is not given", () => {

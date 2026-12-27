@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_pages/sign_in/auth_input.dart';
+import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
@@ -187,6 +188,7 @@ class AuthController extends _$AuthController {
                 return;
               }
               _debugLog('AuthController.sendOtp: verificationCompleted (auto)');
+              final analytics = ref.read(appAnalyticsProvider);
               try {
                 await withBackendErrorContext(
                   () => ref
@@ -198,6 +200,7 @@ class AuthController extends _$AuthController {
                     resource: 'phone_auth',
                   ),
                 );
+                analytics.logEvent(AnalyticsEvents.phoneVerified);
                 if (!completer.isCompleted) completer.complete();
               } catch (e, st) {
                 if (!completer.isCompleted) completer.completeError(e, st);
@@ -242,9 +245,11 @@ class AuthController extends _$AuthController {
     }
 
     final smsCode = AuthInput.normalizeOtpCode(code);
+    final analytics = ref.read(appAnalyticsProvider);
     await ref
         .read(authRepositoryProvider)
         .signInWithOtp(verificationId: verificationId, smsCode: smsCode);
+    analytics.logEvent(AnalyticsEvents.phoneVerified);
   }
 
   void _abandonOtpAttempt() {

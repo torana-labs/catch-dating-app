@@ -430,6 +430,7 @@ export {CatchIconAction} from "./components/CatchIconAction";
 export type {CatchIconActionProps, CatchIconActionShape, CatchIconActionSize, CatchIconActionVariant} from "./components/CatchIconAction";
 export {CatchMetricTile} from "./components/CatchMetricTile";
 export type {CatchMetricTileLayout, CatchMetricTileProps, CatchMetricTileTone} from "./components/CatchMetricTile";
+export {CatchVideoEmbed} from "./components/CatchVideoEmbed";
 export type {CatchVideoEmbedProps, CatchVideoEmbedStill} from "./components/CatchVideoEmbed";
 export type {CatchNoteCardAction, CatchNoteCardPhoto, CatchNoteCardProps} from "./components/CatchNoteCard";
 export {
