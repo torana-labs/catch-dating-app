@@ -4260,8 +4260,12 @@ reported configured only when `META_WHATSAPP_ENABLED=true` and the real Meta
 app/config credentials are present. Webhook receipts are signature-verified,
 deduplicated and monotonic;
 STOP updates the same organizer-scoped preference/suppression boundary without
-creating analytics content. For one unambiguously resolved organizer contact,
-the bounded inbound body is also copied into
+creating analytics content. The sender's number stays on the queued event only
+until the message is placed: with the campaign's guest, else with the one
+person in the organizer's people who has that number, else with a stand-in id
+for an unknown sender (`unknown_…`). A photo, voice note, video or file is
+recorded as one line that names it, never fetched or stored. For a placed
+message, the bounded inbound body is also copied into
 `organizerWhatsappMessages/{messageId}` and summarized by
 `organizerWhatsappThreads/{threadId}`. Both carry a rolling 12-month
 `expiresAt`; the queue copy expires after 30 days. The thread stays
