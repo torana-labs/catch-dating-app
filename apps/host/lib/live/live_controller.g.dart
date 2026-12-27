@@ -80,7 +80,7 @@ final class HostLiveControllerProvider
 }
 
 String _$hostLiveControllerHash() =>
-    r'f8c65a5d3910294acfa6c62b32472bcf62ba2060';
+    r'7734af4a6dffe78b43554163cd588c21ee91100e';
 
 /// The live console, composed from listeners only: the plan, the roster,
 /// presence and late arrivals, open help requests, deliveries waiting on the
@@ -186,7 +186,7 @@ final class HostLiveScoresControllerProvider
 }
 
 String _$hostLiveScoresControllerHash() =>
-    r'e9c2e851885686047b6e06cf21fcf4c44ff08db6';
+    r'7e618a4ea1a2823c8c74c3c0f5b1161c2ebee3eb';
 
 /// The scores screen, composed from the plan, the scoreboard, the teams and
 /// the checked-in guests (whose arrival groups are teams too). Where partners

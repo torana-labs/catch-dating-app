@@ -1,4 +1,4 @@
-import 'package:catch_formats/domain/event_success_models.dart';
+import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_live/domain/event_assistance_case.dart';
@@ -133,6 +133,6 @@ HostLiveState liveState({
       [HostLiveHelpNeed(liveHelpRequest()), HostLiveArrivalNeed(liveArrival)],
   standings: liveStandings,
   scoredRounds: 1,
-  scores: true,
+  outcome: EventSuccessUnitOutcome.score,
   units: units,
 );

@@ -1,4 +1,4 @@
-import 'package:catch_formats/domain/event_success_models.dart';
+import 'package:catch_formats/formats.dart';
 import 'package:catch_live/domain/event_assistance_case.dart';
 import 'package:catch_live/domain/event_assistance_delivery.dart';
 import 'package:catch_live/domain/event_success_presence.dart';
@@ -103,7 +103,7 @@ class HostLiveState {
     this.needsError,
     this.standings = const <EventSuccessStandingEntry>[],
     this.scoredRounds = 0,
-    this.scores = false,
+    this.outcome = EventSuccessUnitOutcome.none,
     this.units = const <HostLiveUnit>[],
     this.presenceRevision = 0,
     this.formatView,
@@ -148,8 +148,12 @@ class HostLiveState {
   final List<EventSuccessStandingEntry> standings;
   final int scoredRounds;
 
-  /// The format keeps score, so Scores is one of the views.
-  final bool scores;
+  /// The format records points, places or who finished, so entering them is
+  /// one of the views.
+  bool get scores => outcome != EventSuccessUnitOutcome.none;
+
+  /// What the format records each round.
+  final EventSuccessUnitOutcome outcome;
 
   /// The teams or tables and who sits at each, for the room view.
   final List<HostLiveUnit> units;

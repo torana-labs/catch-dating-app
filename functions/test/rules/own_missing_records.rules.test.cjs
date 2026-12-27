@@ -75,7 +75,9 @@ describe("firestore.rules", () => {
       });
     }
 
-    for (const collection of ["eventPrivateAccess", "eventSuccessStandings"]) {
+    for (const collection of [
+      "eventPrivateAccess", "eventSuccessStandings", "eventSuccessUnitOutcomes",
+    ]) {
       it(`reads a missing ${collection} row as missing to the event's host only`,
         async () => {
           await seed(["organizers", "club-1"], organizer());

@@ -2,13 +2,14 @@
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import {createAdminAuditLogInTransaction} from "../../../platform/access/adminAudit";
+import {linkUrl, newLinkToken} from "../../../platform/links/siteLinks";
 import {normalizeInstagram, personKeys} from "../contactEndpoints";
 import {salesError} from "../errors";
 import {foundingPlacesOpen} from "../foundingOffer";
 import {hostHolds} from "../hostDirectory";
 import {OUTREACH_TEMPLATES, readTemplates, templateWords, type OutreachSuppressionCheck} from "../outreach";
 import {sameHandle} from "../outreachApprovals";
-import {draftTrackedLink} from "../outreachLinks";
+import {TRACKED_LINKS_ENABLED, draftTrackedLink, outreachLinkNotice} from "../outreachLinks";
 import {assertSalesMaterialPrivacyOpen, filterSalesPrivacyRows} from "../privacyBoundary";
 import {matchingHold, readQualificationPolicy, unmetRule} from "../qualificationPolicy";
 import {salesRelationshipId, type EvidenceInput} from "../records";
@@ -93,8 +94,11 @@ export interface OutreachProposal {
   revision: number;
   status: "pending" | "approving" | "approved" | "rejected" | "replaced";
   content: ProposalContent;
+  /** The words, without the link. */
   text: string;
   contentHash: string;
+  /** The link the Owner reads under the words; it only changes with them. */
+  linkToken?: string | null;
   materialHash: string;
   createdAt: string;
   createdBy: string;
@@ -118,6 +122,8 @@ export interface ProposalDeps {
   authorize: (tx: FirebaseFirestore.Transaction) => Promise<void>;
   /** Null where the do-not-contact key isn't bound; the queue checks again. */
   suppression: OutreachSuppressionCheck | null;
+  /** Overrides TRACKED_LINKS_ENABLED; tests only. */
+  trackedLinks?: boolean;
 }
 
 /** What an approval needs beyond the intelligence services. */
@@ -447,6 +453,7 @@ export async function proposeOutreach(deps: ProposalDeps, principal: SalesPrinci
     }
     const proposal: OutreachProposal = {schemaVersion: 1, classification: "sales_private", proposalId: ref.id,
       organizerId, revision: 1, status: "pending", content, text: found.words, contentHash: contentHashOf(found.words),
+      linkToken: (deps.trackedLinks ?? TRACKED_LINKS_ENABLED) && !outreachLinkNotice(found.words) ? newLinkToken() : null,
       materialHash, createdAt: now, createdBy: principal.uid, clientId: principal.clientId ?? null,
       delegationId: principal.delegationId ?? null, reviewedAt: null, reviewerUid: null, reviewReason: null,
       draftId: null};
@@ -458,8 +465,12 @@ export async function proposeOutreach(deps: ProposalDeps, principal: SalesPrinci
   });
 }
 
+/** The whole message as the Owner reads it and as it goes out. */
+const readMessage = ({text: words, linkToken}: OutreachProposal): string =>
+  linkToken ? `${words}\n\n${linkUrl(linkToken)}` : words;
+
 const waitingAnswer = (proposal: OutreachProposal, warnings: ProposalProblem[]) => ({
-  status: "waiting", proposalId: proposal.proposalId, text: proposal.text, problems: [], warnings,
+  status: "waiting", proposalId: proposal.proposalId, text: readMessage(proposal), problems: [], warnings,
   next: "The Owner reads it in Admin, at Sales → Messages. drafting.drafts shows what they decided."});
 
 /** What became of the proposals, for whoever prepared them. */
@@ -474,7 +485,7 @@ export async function proposalOutcomes(db: FirebaseFirestore.Firestore, covers: 
     proposalId: row.proposalId, organizerId: row.organizerId, status: row.status, reason: row.reviewReason,
     draftId: row.draftId, createdAt: row.createdAt, reviewedAt: row.reviewedAt,
     // Approved words leave only through outreach.next, under the daily limit.
-    text: row.status === "approved" ? null : row.text}));
+    text: row.status === "approved" ? null : readMessage(row)}));
 }
 
 /** The proposals waiting for a decision, oldest first, each as it would go out. */
@@ -510,7 +521,7 @@ async function proposalCard(deps: Pick<ProposalReviewDeps, "db" | "now" | "suppr
     recipient: found.handle, addsHandle: !found.organizer.instagramHandle && !!found.handle,
     replacesHandle: found.replaces,
     person: {name: found.person.name, role: found.person.role, isNew: !found.person.contactId},
-    observation: content.observation, text: proposal.text, contentHash: proposal.contentHash,
+    observation: content.observation, text: readMessage(proposal), contentHash: proposal.contentHash,
     evidence: [
       ...content.evidence.map((row, index) => shown(row, content.evidenceIndexes.includes(index), false)),
       ...content.evidenceIds.flatMap((evidenceId) => {
@@ -547,7 +558,8 @@ export async function reviewOutreachProposal(deps: ProposalReviewDeps, principal
       const content = {...proposal.content, observation};
       const {words} = await assess(tx, deps, proposal.organizerId, content, proposal);
       if (!words) return fail("failed-precondition", templateChanged().message);
-      return {status: "pending", content, text: words, contentHash: contentHashOf(words)};
+      return {status: "pending", content, text: words, contentHash: contentHashOf(words),
+        linkToken: outreachLinkNotice(words) ? null : proposal.linkToken ?? null};
     });
   }
   case "approve":
@@ -660,7 +672,9 @@ async function runApproval(deps: ProposalReviewDeps, principal: SalesPrincipal, 
   const support = [...content.evidenceIndexes.map((index) => evidenceIds[index]), ...content.evidenceIds];
   const clauses = await approveWording(deps, principal, proposal, support);
   const opportunityId = await openDeal(deps, principal, proposal, account);
-  const generated = await generateSalesOutreachDraft(deps, principal, {
+  const linkToken = proposal.linkToken ?? null;
+  const generated = await generateSalesOutreachDraft({...deps, readLinkToken: linkToken,
+    trackedLinks: linkToken !== null}, principal, {
     // A host that changed since an earlier attempt needs its own draft.
     requestId: request(`draft-${hash([proposal.contentHash, account.revision]).slice(0, 12)}`),
     sourceRequest: {organizerId, contactId, opportunityId, observationIds: [clauses.observation],
@@ -675,9 +689,12 @@ async function runApproval(deps: ProposalReviewDeps, principal: SalesPrincipal, 
     return fail("aborted", "The prepared words differ from the ones you read. Nothing was approved.");
   }
   const stored = (await db.collection("salesOutreachDrafts").doc(draftId).get()).data();
-  // A tracked link adds words the Owner hasn't read, so that draft waits for
-  // its own approval. A repeated approval finds its draft already approved.
-  if (stored?.status === "pending_review" && !draftTrackedLink(stored)) {
+  // One approval covers the words and the link under them, and nothing else.
+  if ((draftTrackedLink(stored)?.url ?? null) !== (linkToken && linkUrl(linkToken))) {
+    return fail("aborted", "The prepared link differs from the one you read. Nothing was approved.");
+  }
+  // A repeated approval finds its draft already approved.
+  if (stored?.status === "pending_review") {
     await reviewOutreachDraft(deps, principal, {requestId: request("approve"), draftId,
       expectedContentHash: contentHash, factualValidity: "verified", tone: "approved",
       channelReadiness: "manual_copy_only", recipient: found.handle});
