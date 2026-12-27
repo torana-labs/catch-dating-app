@@ -196,7 +196,6 @@
         }
       ],
       "additionalDataContracts": [
-        "contracts/callable_responses/organizer_program_list_response.schema.json",
         "contracts/callables/create_organizer_program_payload.schema.json",
         "contracts/callables/list_organizer_programs_payload.schema.json",
         "contracts/firestore/organizers.schema.json",
@@ -572,7 +571,6 @@
         "contracts/callables/export_organizer_contacts_payload.schema.json",
         "contracts/callables/get_organizer_contact_detail_payload.schema.json",
         "contracts/callables/list_organizer_contacts_payload.schema.json",
-        "contracts/callables/list_organizer_contact_merge_candidates_payload.schema.json",
         "contracts/callables/mutate_organizer_contact_payload.schema.json",
         "contracts/callables/create_organizer_contact_note_payload.schema.json",
         "contracts/callables/mutate_organizer_contact_note_payload.schema.json",
@@ -580,7 +578,6 @@
         "contracts/callables/review_organizer_contact_merge_candidate_payload.schema.json",
         "contracts/callables/merge_organizer_contacts_payload.schema.json",
         "contracts/callables/unmerge_organizer_contacts_payload.schema.json",
-        "contracts/callables/list_organizer_saved_audiences_payload.schema.json",
         "contracts/callables/upsert_organizer_saved_audience_payload.schema.json",
         "contracts/callables/preview_organizer_saved_audience_payload.schema.json",
         "contracts/callables/archive_organizer_saved_audience_payload.schema.json",
@@ -722,7 +719,6 @@
         "contracts/callables/send_event_broadcast_payload.schema.json",
         "contracts/callables/send_organizer_whatsapp_reply_payload.schema.json",
         "contracts/callables/upsert_organizer_campaign_payload.schema.json",
-        "contracts/callables/list_organizer_manual_send_tasks_payload.schema.json",
         "contracts/callables/open_organizer_manual_send_task_payload.schema.json",
         "contracts/callables/mark_organizer_manual_send_task_payload.schema.json",
         "contracts/callables/replan_organizer_manual_send_tasks_payload.schema.json",

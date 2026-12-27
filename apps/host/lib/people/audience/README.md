@@ -213,9 +213,7 @@ Typed handoffs:
 - `contracts/callables/create_organizer_contact_payload.schema.json`
 - `contracts/callables/export_organizer_contacts_payload.schema.json`
 - `contracts/callables/get_organizer_contact_detail_payload.schema.json`
-- `contracts/callables/list_organizer_contact_merge_candidates_payload.schema.json`
 - `contracts/callables/list_organizer_contacts_payload.schema.json`
-- `contracts/callables/list_organizer_saved_audiences_payload.schema.json`
 - `contracts/callables/merge_organizer_contacts_payload.schema.json`
 - `contracts/callables/mutate_organizer_contact_note_payload.schema.json`
 - `contracts/callables/mutate_organizer_contact_payload.schema.json`
