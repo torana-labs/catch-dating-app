@@ -14,6 +14,7 @@ import {
   readProgramGuestFields,
   type ScopedProgramGuest,
 } from "../workspaces/workspaceFieldAuthority";
+import {householdContactGuestId} from "./programHouseholdMembership";
 
 export const programGuestDirectoryViewsCollection =
   "programGuestDirectoryViews";
@@ -122,8 +123,8 @@ export async function readGuestDirectoryRow(db: FirebaseFirestore.Firestore,
 }
 
 /**
- * One household's directory row: its label, members and revision, never its
- * primary contact.
+ * One household's directory row: its label, members, which of them its link
+ * goes to, and revision. The contact's own name, phone and email stay out.
  * @param {string} householdId The household document id.
  * @param {Data} data The household document.
  * @return {ProgramGuestDirectoryViewDocument|null} The row.
@@ -132,9 +133,11 @@ export function householdDirectoryRow(householdId: string, data: Data):
   ProgramGuestDirectoryViewDocument | null {
   if (!data || !isId(data.programId) || !isId(data.organizerId)) return null;
   const household = data as ProgramHouseholdDocument;
+  const contactGuestId = householdContactGuestId(household);
   return {...base("household", householdId, data), household: {
     label: household.label,
     memberGuestIds: [...(household.memberGuestIds ?? [])],
+    ...(contactGuestId ? {contactGuestId} : {}),
     revision: household.revision,
   }};
 }

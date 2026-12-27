@@ -220,6 +220,10 @@
             "$ref": "../shared/event_common.schema.json#/definitions/documentId"
           }
         },
+        "contactGuestId": {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+          "description": "The member the household's link goes to; left out when the contact is not one of its members."
+        },
         "revision": {
           "type": "integer",
           "minimum": 1,

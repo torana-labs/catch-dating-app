@@ -1,7 +1,7 @@
 import {planManualMembership} from "../workspaces/programMembershipPersistence";
 import * as admin from "firebase-admin";
-import {householdMemberIds, planHouseholdMembership} from
-  "./programHouseholdMembership";
+import {householdContactGuestId, householdMemberIds, planHouseholdMembership}
+  from "./programHouseholdMembership";
 import {applyGroupMembershipWrites, readProgramGuestGroups} from
   "./programGuestGroups";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
@@ -66,6 +66,40 @@ const defaultDeps: ProgramGuestDeps = {
 
 const guestCallableLimits = {timeoutSeconds: 60, maxInstances: 20};
 
+/** Plans a household's contact details, with the evidence for each one. */
+async function planHouseholdContact(params: {
+  db: FirebaseFirestore.Firestore;
+  tx: FirebaseFirestore.Transaction;
+  programId: string;
+  organizerId: string;
+  householdId: string;
+  existing: ScopedProgramHousehold | undefined;
+  supplied: Parameters<typeof planWorkspaceFieldWrite>[0]["supplied"];
+  choices?: WorkspaceFieldSelections;
+  actorUid: string;
+  now: FirebaseFirestore.Timestamp;
+}) {
+  const {db, tx, programId, organizerId, householdId, existing, now} = params;
+  const context = programGuestFieldContext(programId, organizerId, householdId,
+    existing ?? {programId, organizerId});
+  context.relationshipRef.kind = "programHousehold";
+  const previous = {displayName: existing?.primaryContactName ?? null,
+    phoneE164: existing?.primaryPhoneE164 ?? null,
+    email: existing?.primaryEmail ?? null,
+    fieldSelections: existing?.fieldSelections,
+    fieldConflicts: existing?.fieldConflicts};
+  const pointers = existing ? permittedFieldPointers(previous,
+    await readProgramHouseholdFields({db, tx, programId, organizerId,
+      householdId, household: existing})) : {};
+  const choices = await readWorkspaceFieldChoices({db, tx,
+    choices: params.choices});
+  return planWorkspaceFieldWrite({context,
+    previous: {...previous, ...pointers}, supplied: params.supplied, choices,
+    source: {sourceKind: "manualEntry", sourceId: householdId,
+      sourceVersion: nextRevision(existing?.revision, now),
+      actorUid: params.actorUid, observedAtMillis: now.toMillis()}});
+}
+
 export async function upsertProgramGuestHandler(
   request: CallableRequest<unknown>,
   deps: ProgramGuestDeps = defaultDeps
@@ -103,6 +137,9 @@ export async function upsertProgramGuestHandler(
     if (existing && existing.organizerId !== access.program.organizerId) {
       throw new HttpsError("aborted", "Guest ownership changed.");
     }
+    if (!existing && data.displayName === undefined) {
+      throw new HttpsError("invalid-argument", "A new guest needs a name.");
+    }
     const now = deps.now();
     const nextGroupIds = data.groupIds === undefined ?
       [...(existing?.groupIds ?? [])] : [...new Set(data.groupIds)].sort();
@@ -130,7 +167,8 @@ export async function upsertProgramGuestHandler(
     const revision = nextRevision(existing?.revision, now);
     const fields = planWorkspaceFieldWrite({context,
       previous: {...previous, ...pointers}, supplied: {
-        displayName: data.displayName,
+        ...(data.displayName === undefined ? {} :
+          {displayName: data.displayName}),
         ...(data.phoneE164 === undefined ? {} : {phoneE164: data.phoneE164}),
         ...(data.email === undefined ? {} : {email: data.email}),
       }, choices, source: {sourceKind: "manualEntry", sourceId: ref.id,
@@ -173,6 +211,21 @@ export async function upsertProgramGuestHandler(
       access.program.organizerId, households, [{guestId: ref.id,
         previousHouseholdId: existing?.householdId ?? null,
         nextHouseholdId: document.householdId}]);
+    // The household keeps a copy of its contact's details, so its link and
+    // messages must follow when that member's details change.
+    const home = document.householdId === (existing?.householdId ?? null) &&
+      document.householdId ? households.get(document.householdId) : undefined;
+    const contact = home && document.householdId &&
+      householdContactGuestId(home) === ref.id &&
+      (home.primaryContactName !== document.displayName ||
+        home.primaryPhoneE164 !== document.phoneE164 ||
+        home.primaryEmail !== document.email) ?
+      {id: document.householdId, household: home,
+        fields: await planHouseholdContact({db, tx, programId: data.programId,
+          organizerId: access.program.organizerId,
+          householdId: document.householdId, existing: home, actorUid, now,
+          supplied: {displayName: document.displayName,
+            phoneE164: document.phoneE164, email: document.email}})} : null;
     const expiry = programProjectionExpiresAt(access,
       dutyAssignments(access, "programCoordinator").filter((d) =>
         d.expiresAtMillis > deps.now().toMillis()));
@@ -186,11 +239,23 @@ export async function upsertProgramGuestHandler(
     }
     applyGroupMembershipWrites(db, tx, groups, existing?.groupIds ?? [],
       document.groupIds, now);
-    for (const assertion of fields.assertions) {
+    if (contact) {
+      tx.update(db.collection("programHouseholds").doc(contact.id), {
+        primaryContactName: contact.fields.values.displayName,
+        primaryPhoneE164: contact.fields.values.phoneE164,
+        primaryEmail: contact.fields.values.email,
+        fieldSelections: contact.fields.fieldSelections,
+        fieldConflicts: contact.fields.fieldConflicts,
+        updatedAt: now,
+        revision: nextRevision(contact.household.revision, now)});
+    }
+    for (const assertion of [...fields.assertions,
+      ...contact?.fields.assertions ?? []]) {
       tx.create(db.collection("workspaceFieldAssertions").doc(assertion.id),
         assertion.data);
     }
-    for (const decision of fields.decisions) {
+    for (const decision of [...fields.decisions,
+      ...contact?.fields.decisions ?? []]) {
       tx.create(db.collection("workspaceFieldDecisions").doc(decision.id),
         decision.data);
     }
@@ -257,40 +322,53 @@ export async function upsertProgramHouseholdHandler(
       }
       guests.set(guestSnap.id, guest);
     }
+    // A member chosen as the contact brings their own details. A contact who
+    // left the household is dropped, and only their typed name stays.
+    const contactGuestId = data.primaryContactGuestId ??
+      (data.primaryContactGuestId === undefined &&
+        data.primaryContactName === undefined &&
+        existing?.primaryContactGuestId &&
+        selected.has(existing.primaryContactGuestId) ?
+        existing.primaryContactGuestId : null);
+    if (contactGuestId && !selected.has(contactGuestId)) {
+      throw new HttpsError("invalid-argument",
+        "The household's contact must be one of its members.");
+    }
+    if (!existing && !contactGuestId && !data.primaryContactName) {
+      throw new HttpsError("invalid-argument",
+        "A new household needs a contact.");
+    }
+    const contact = data.primaryContactGuestId ?
+      (await readProgramGuestFields({db, tx, programId: data.programId,
+        organizerId: access.program.organizerId,
+        guestId: data.primaryContactGuestId,
+        guest: guests.get(data.primaryContactGuestId) as ScopedProgramGuest,
+        includeAlternatives: false})).values : null;
+    if (contact && !contact.displayName) {
+      throw new HttpsError("failed-precondition",
+        "This guest's name is not available.");
+    }
     const households = await readHouseholds(db, tx,
       [...guests.values()].map((guest) => guest.householdId)
         .filter((id) => id !== ref.id));
     const now = deps.now();
-    const context = programGuestFieldContext(data.programId,
-      access.program.organizerId, ref.id, existing ?? {
-        programId: data.programId, organizerId: access.program.organizerId});
-    context.relationshipRef.kind = "programHousehold";
-    const previous = {displayName: existing?.primaryContactName ?? null,
-      phoneE164: existing?.primaryPhoneE164 ?? null,
-      email: existing?.primaryEmail ?? null,
-      fieldSelections: existing?.fieldSelections,
-      fieldConflicts: existing?.fieldConflicts};
-    const pointers = existing ? permittedFieldPointers(previous,
-      await readProgramHouseholdFields({db, tx, programId: data.programId,
-        organizerId: access.program.organizerId, householdId: ref.id,
-        household: existing})) : {};
-    const choices = await readWorkspaceFieldChoices({db, tx,
-      choices: data.fieldChoices});
-    const fields = planWorkspaceFieldWrite({context,
-      previous: {...previous, ...pointers}, supplied: {
-        displayName: data.primaryContactName,
+    const fields = await planHouseholdContact({db, tx,
+      programId: data.programId, organizerId: access.program.organizerId,
+      householdId: ref.id, existing, choices: data.fieldChoices, actorUid, now,
+      supplied: contact ?? {
+        ...(data.primaryContactName === undefined ? {} :
+          {displayName: data.primaryContactName}),
         ...(data.primaryPhoneE164 === undefined ? {} :
           {phoneE164: data.primaryPhoneE164}),
         ...(data.primaryEmail === undefined ? {} : {email: data.primaryEmail}),
-      }, choices, source: {sourceKind: "manualEntry", sourceId: ref.id,
-        sourceVersion: nextRevision(existing?.revision, now), actorUid,
-        observedAtMillis: now.toMillis()}});
+      }});
     const document: ScopedProgramHousehold = {
       ...existing,
       programId: data.programId,
       organizerId: access.program.organizerId,
       label: data.label,
       primaryContactName: fields.values.displayName,
+      primaryContactGuestId: contactGuestId,
       primaryPhoneE164: fields.values.phoneE164,
       primaryEmail: fields.values.email,
       fieldSelections: fields.fieldSelections,
@@ -382,6 +460,7 @@ export async function listProgramHouseholdsHandler(
           householdId: doc.id,
           label: household.label,
           memberGuestIds: household.memberGuestIds,
+          contactGuestId: householdContactGuestId(household),
           revision: household.revision,
         };
       }),
@@ -409,7 +488,7 @@ function normalizePayload(value: unknown): unknown {
   const input = value as Record<string, unknown>;
   const trimmed = {...input};
   for (const key of ["programId", "guestId", "householdId", "displayName",
-    "label", "primaryContactName", "cursor"]) {
+    "label", "primaryContactName", "primaryContactGuestId", "cursor"]) {
     if (typeof trimmed[key] === "string") {
       trimmed[key] = (trimmed[key] as string).trim();
     }

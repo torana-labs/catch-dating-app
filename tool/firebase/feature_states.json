@@ -431,10 +431,10 @@
     },
     {
       "id": "wedding-setup-forms",
-      "title": "Set up rooms, households, guest travel and saved replies",
+      "title": "Set up rooms, guest travel and saved replies",
       "for": "planners",
       "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
+      "why": "The server side exists, but no screen uses it. Households have their screen.",
       "next": "Add the forms.",
       "waitingOn": "engineering",
       "review": "2027-02-28",

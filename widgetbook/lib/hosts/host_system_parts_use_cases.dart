@@ -195,7 +195,7 @@ Widget hostProgramSpotlightHeaderUseCase(BuildContext context) =>
     CatchStack(children: [HostProgramSpotlightHeader(state: _programState)]);
 
 @widgetbook.UseCase(
-  name: 'All guests and no reply',
+  name: 'People, households and no reply',
   type: HostProgramGuestFilterTabBar,
   path: _programsPath,
 )
@@ -203,6 +203,8 @@ Widget hostProgramGuestFilterTabBarUseCase(BuildContext context) => CatchStack(
   children: [
     HostProgramGuestFilterTabBar(
       state: _programState,
+      layout: HostProgramGuestLayout.people,
+      onLayout: (_) {},
       filter: HostProgramGuestFilter.all,
       onFilter: (_) {},
     ),

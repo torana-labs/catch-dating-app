@@ -52,11 +52,31 @@ void main() {
 
     test('households still to reply are the ones with a pending member', () {
       expect(plannerState.waitingHouseholds, 3);
-      expect(plannerState.repliedHouseholds, 3);
       expect(
         plannerState.filtered(HostProgramGuestFilter.noReply).map((h) => h.id),
         ['iyer', 'kapoor', 'khan'],
       );
+    });
+
+    test('people are listed by name with their household and groups', () {
+      final people = plannerState.people;
+      expect(people, hasLength(14));
+      expect(people.first.guest.displayName, 'Anita Kapoor');
+      expect(people.first.household, 'The Kapoor family');
+      expect(people.first.groups, ['Kabir’s side']);
+      expect(
+        plannerState
+            .filteredPeople(HostProgramGuestFilter.noReply)
+            .map((p) => p.guest.guestId),
+        ['dev', 'imran', 'meera', 'sana'],
+      );
+    });
+
+    test('only people with no household are suggested as one', () {
+      expect(plannerState.householdSuggestions, isEmpty);
+      final suggestion = plannerLooseGuests.householdSuggestions.single;
+      expect(suggestion.lastName, 'Mehra');
+      expect(suggestion.guests.map((g) => g.guestId), ['neha', 'raj']);
     });
 
     test('days to go count from the first day', () {

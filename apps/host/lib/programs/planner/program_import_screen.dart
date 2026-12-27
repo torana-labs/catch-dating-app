@@ -10,9 +10,16 @@ import 'package:catch_host_app/programs/planner/program_import_differences_contr
 import 'package:catch_host_app/programs/planner/widgets/program_guest_difference_sheet.dart';
 import 'package:catch_host_app/programs/program_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_programmes/data/program_snapshot_reader.dart';
+import 'package:catch_programmes/data/program_work_repository.dart';
+import 'package:catch_programmes/domain/phone_import_access.dart';
 import 'package:catch_programmes/domain/program_guest_difference.dart';
+import 'package:catch_programmes/domain/program_guest_lines.dart';
 import 'package:catch_programmes/domain/program_manifest_mapper.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -21,12 +28,16 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Adding the guest list (RbHostProgramImport): pick a CSV or XLSX, map
-/// its columns, check it, then add it.
+/// Adding guests (RbHostProgramImport), the one place for it: type or paste
+/// names, choose phone contacts, or pick a CSV or XLSX. Adding never sends
+/// a guest anything.
 ///
-/// Check runs `importProgramManifest` in preview mode and Add in commit
-/// mode, each with its own operation id (the receipt hash includes the
-/// mode), then refreshes the program and its guest list. Guests an earlier
+/// Typed names are checked and added in one tap; a line that needs a change
+/// says so and nothing is added until it has one. Phone contacts open their
+/// own review. A file maps its columns, is checked, then added. Check runs
+/// `importProgramManifest` in preview mode and Add in commit mode, each with
+/// its own operation id (the receipt hash includes the mode), then refreshes
+/// the program and its guest list. Guests an earlier
 /// list described differently wait here for someone to say which is right.
 class HostProgramImportScreen extends ConsumerStatefulWidget {
   const HostProgramImportScreen({super.key, required this.programId});
@@ -46,6 +57,10 @@ class _HostProgramImportScreenState
   ProgramManifestImportResult? _committed;
   Object? _error;
   bool _pending = false;
+  final _names = TextEditingController();
+
+  /// Typed lines the server would not add; cleared by the next change.
+  List<ProgramGuestLine> _refused = const [];
 
   /// The party-blocked journey whose Detach awaits confirmation.
   ProgramManifestPartyJourney? _confirming;
@@ -63,6 +78,34 @@ class _HostProgramImportScreenState
           if (entry.value != null) entry.key: entry.value!,
       },
     );
+  }
+
+  @override
+  void dispose() {
+    _names.dispose();
+    super.dispose();
+  }
+
+  /// Checks the typed guests, then adds them when every line can be added.
+  /// The server has the last word: the list may have changed meanwhile.
+  Future<void> _addTyped(List<ProgramGuestLine> lines) async {
+    final rows = [for (final line in lines) line.toManifestRow()];
+    await _run('preview', rows: rows);
+    final checked = _preview;
+    if (!mounted || checked == null) return;
+    if (checked.rowErrors.isNotEmpty) {
+      setState(() {
+        _preview = null;
+        _refused = [
+          for (final issue in checked.rowErrors)
+            if (issue.index < lines.length) lines[issue.index],
+        ];
+      });
+      return;
+    }
+    await _run('commit', rows: rows);
+    // A failed add starts again from the check.
+    if (mounted && _committed == null) setState(() => _preview = null);
   }
 
   Future<void> _pick() async {
@@ -90,9 +133,9 @@ class _HostProgramImportScreenState
     }
   }
 
-  Future<void> _run(String mode) async {
-    final mapped = _mapped;
-    if (mapped.rows.isEmpty) return;
+  Future<void> _run(String mode, {List<Map<String, Object?>>? rows}) async {
+    final manifest = rows ?? _mapped.rows;
+    if (manifest.isEmpty) return;
     final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
       _pending = true;
@@ -107,7 +150,7 @@ class _HostProgramImportScreenState
             mode: mode,
             clientOperationId:
                 'manifest_${mode}_${DateTime.now().microsecondsSinceEpoch}',
-            rows: mapped.rows,
+            rows: manifest,
           );
       if (mode == 'commit') {
         refreshHostProgramIn(container, widget.programId);
@@ -195,14 +238,67 @@ class _HostProgramImportScreenState
     }
   }
 
+  /// Choose phone contacts, for a manager of a live wedding whose access
+  /// was just read; a failed read offers another try.
+  HostProgramContactsEntry? _contacts(OrganizerProgramSettings? program) {
+    if (program == null ||
+        program.kind != ProgramKind.wedding ||
+        program.status == ProgramStatus.archived) {
+      return null;
+    }
+    final provider = programWorkEntryProvider(widget.programId, null);
+    final access = ref.watch(provider);
+    if (hostProgramCanImportPhoneContacts(
+      access,
+      program,
+      ref.watch(appClockProvider).now(),
+    )) {
+      return HostProgramContactsEntry.open(
+        () => context.pushNamed(
+          Routes.hostWorkPhoneImportScreen.name,
+          pathParameters: {'programId': widget.programId},
+        ),
+      );
+    }
+    return switch (access) {
+      AsyncValue(isLoading: false, :final error?)
+          when error is! PermissionException &&
+              error is! SignInRequiredException &&
+              error is! DocumentNotFoundException =>
+        HostProgramContactsEntry.failed(
+          appErrorMessage(
+            error,
+            l10n: context.l10n,
+            context: AppErrorContext.event,
+          ),
+          onRetry: () => ref.invalidate(provider),
+        ),
+      _ => null,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final title = ref
-        .watch(hostProgramControllerProvider(widget.programId))
-        .program
-        ?.title;
+    final state = ref.watch(hostProgramControllerProvider(widget.programId));
     final mapped = _mapped;
+    final typing = _table == null && _committed == null;
+    final typed = HostProgramTypedGuests(
+      controller: _names,
+      enabled: !_pending,
+      lines: typing
+          ? readProgramGuestLines(
+              _names.text,
+              existingNames: [
+                for (final guest
+                    in state.guests?.guests ?? const <ProgramGuestRow>[])
+                  guest.displayName,
+              ],
+            )
+          : const [],
+      serverIssues: _refused,
+      onChanged: (_) => setState(() => _refused = const []),
+    );
     final preview = _preview;
     final committed = _committed;
     final error = _error;
@@ -233,14 +329,24 @@ class _HostProgramImportScreenState
             label: l10n.hostProgramCreateClose,
             close: true,
           ),
-          kicker: title,
-          title: l10n.hostProgramImportTitle,
+          kicker: state.program?.title,
+          title: l10n.hostProgramAddGuests,
         ),
         dock: CatchDock(
           primary: committed != null
               ? CatchDockAction(
                   label: l10n.hostProgramImportBack,
                   onPressed: close,
+                )
+              : _table == null
+              ? CatchDockAction(
+                  label: typed.ready
+                      ? l10n.hostProgramImportAdd(count: typed.lines.length)
+                      : l10n.hostProgramAddGuests,
+                  loading: _pending,
+                  onPressed: _pending || !typed.ready
+                      ? null
+                      : () => unawaited(_addTyped(typed.lines)),
                 )
               : preview == null
               ? CatchDockAction(
@@ -267,13 +373,16 @@ class _HostProgramImportScreenState
         body: HostProgramImportBody(
           table: _table,
           mapping: _mapping,
-          preview: preview,
+          // Typed guests are checked and added in one go.
+          preview: _table == null ? null : preview,
           committed: committed,
           issues: mapped.rowIssues,
           differences: ref.watch(
             hostProgramImportDifferencesProvider(widget.programId),
           ),
           onSettle: (guest) => unawaited(_settle(guest)),
+          typed: typed,
+          contacts: _contacts(state.program),
           error: error == null
               ? null
               : appErrorMessage(
@@ -302,4 +411,23 @@ class _HostProgramImportScreenState
       ),
     );
   }
+}
+
+/// Whether a fresh, uncached work-access read lets this manager import
+/// phone contacts into [program]: the read must be settled (not loading or
+/// refreshing), name the same program and organizer, and pass
+/// [canImportWeddingPhoneContacts]. Staff use their own Work route.
+bool hostProgramCanImportPhoneContacts(
+  AsyncValue<ProgramReadView<ProgramWorkAccess>> read,
+  OrganizerProgramSettings program,
+  DateTime now,
+) {
+  if (read.isLoading || read.hasError || !read.hasValue) return false;
+  final view = read.requireValue;
+  final access = view.value;
+  return view.snapshotAt == null &&
+      access.programId == program.programId &&
+      access.organizerId == program.organizerId &&
+      access.isManager &&
+      canImportWeddingPhoneContacts(access, now);
 }

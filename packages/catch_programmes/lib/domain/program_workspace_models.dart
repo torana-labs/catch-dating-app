@@ -413,6 +413,7 @@ class ProgramHouseholdRow {
     required this.label,
     required this.memberGuestIds,
     required this.revision,
+    this.contactGuestId,
   });
 
   factory ProgramHouseholdRow.fromMap(Map<Object?, Object?> map) =>
@@ -420,12 +421,17 @@ class ProgramHouseholdRow {
         householdId: requiredString(map, 'householdId'),
         label: requiredString(map, 'label'),
         memberGuestIds: stringList(map['memberGuestIds']),
+        contactGuestId: map['contactGuestId'] as String?,
         revision: requiredInt(map, 'revision'),
       );
 
   final String householdId;
   final String label;
   final List<String> memberGuestIds;
+
+  /// The member the household's link goes to; null when the contact was
+  /// typed by name, or has not been read.
+  final String? contactGuestId;
   final int revision;
 }
 

@@ -78,6 +78,103 @@ test("profile edits preserve membership without advancing household revision",
     assert.deepEqual(db.getDoc("programHouseholds/first"), before);
   });
 
+test("a member chosen as the contact brings their own details", async () => {
+  const db = new FakeFirestore(seed());
+  await householdEdit(db, {memberGuestIds: ["guest-1", "guest-2"],
+    primaryContactName: undefined, primaryContactGuestId: "guest-2"});
+  const guest = db.getDoc("programGuests/guest-2")!;
+  const saved = db.getDoc("programHouseholds/first")!;
+  assert.equal(saved.primaryContactGuestId, "guest-2");
+  assert.equal(saved.primaryContactName, guest.displayName);
+  assert.equal(saved.primaryPhoneE164, guest.phoneE164 ?? null);
+  assert.equal(saved.primaryEmail, guest.email ?? null);
+  assertHouseholdContracts(db);
+
+  // A rename says nothing about the contact, so it stays.
+  await householdEdit(db, {label: "Renamed", primaryContactName: undefined,
+    memberGuestIds: ["guest-1", "guest-2"],
+    expectedRevision: saved.revision});
+  const renamed = db.getDoc("programHouseholds/first")!;
+  assert.equal(renamed.label, "Renamed");
+  assert.equal(renamed.primaryContactGuestId, "guest-2");
+  assert.equal(renamed.primaryContactName, guest.displayName);
+
+  // Once they leave, the household no longer names them as its contact.
+  await householdEdit(db, {primaryContactName: undefined,
+    memberGuestIds: ["guest-1"], expectedRevision: renamed.revision});
+  assert.equal(db.getDoc("programHouseholds/first")!.primaryContactGuestId,
+    null);
+  assertHouseholdContracts(db);
+});
+
+test("a contact's new number reaches their household in the same save",
+  async () => {
+    const db = new FakeFirestore(seed());
+    await householdEdit(db, {primaryContactName: undefined,
+      primaryContactGuestId: "guest-1"});
+    const before = db.getDoc("programHouseholds/first")!;
+    const guest = db.getDoc("programGuests/guest-1")!;
+    await guestEdit(db, {phoneE164: "+919911111111",
+      expectedRevision: guest.revision});
+    const after = db.getDoc("programHouseholds/first")!;
+    assert.equal(after.primaryPhoneE164, "+919911111111");
+    assert.equal(after.primaryContactGuestId, "guest-1");
+    assert.ok(Number(after.revision) > Number(before.revision));
+    assertHouseholdContracts(db);
+  });
+
+test("an edit keeps what it leaves out, whatever changed meanwhile",
+  async () => {
+    const db = new FakeFirestore(seed());
+    const before = db.getDoc("programGuests/guest-1")!;
+    // An answer arrives while a host has the guest's details open.
+    db.setDoc("programGuests/guest-1", {...before, rsvpStatus: "attending",
+      invitationStatus: "responded", revision: Number(before.revision) + 1});
+    await guestEdit(db, {displayName: undefined, expectedRevision: undefined,
+      phoneE164: "+919922222222"});
+    const after = db.getDoc("programGuests/guest-1")!;
+    assert.equal(after.displayName, before.displayName);
+    assert.equal(after.householdId, before.householdId);
+    assert.equal(after.phoneE164, "+919922222222");
+    assert.equal(after.rsvpStatus, "attending");
+    assert.equal(after.invitationStatus, "responded");
+  });
+
+test("a new guest needs a name", async () => {
+  const db = new FakeFirestore(seed());
+  await assert.rejects(upsertProgramGuestHandler(request({
+    programId: "program-1"}, "manager-1"), deps(db)),
+  {code: "invalid-argument"});
+  assert.equal(db.transactionCommits, 0);
+});
+
+test("a rename keeps a contact who was typed by name", async () => {
+  const db = new FakeFirestore(seed());
+  await householdEdit(db, {label: "Renamed", primaryContactName: undefined});
+  const saved = db.getDoc("programHouseholds/first")!;
+  assert.equal(saved.primaryContactName, "Household contact");
+  assert.equal(saved.primaryPhoneE164, "+919900000000");
+  assert.equal(saved.primaryContactGuestId, null);
+});
+
+test("a contact is a member, and a new household has one", async () => {
+  const db = new FakeFirestore(seed());
+  await assert.rejects(householdEdit(db, {primaryContactGuestId: "guest-2"}),
+    {code: "invalid-argument"});
+  await assert.rejects(upsertProgramHouseholdHandler(request({
+    programId: "program-1", label: "New family",
+    memberGuestIds: ["guest-1"]}, "manager-1"), deps(db)),
+  {code: "invalid-argument"});
+  assert.equal(db.transactionCommits, 0);
+  const created = await upsertProgramHouseholdHandler(request({
+    programId: "program-1", label: "New family",
+    primaryContactGuestId: "guest-1", memberGuestIds: ["guest-1"],
+  }, "manager-1"), deps(db));
+  assert.equal(db.getDoc(`programHouseholds/${created.entityId}`)!
+    .primaryContactGuestId, "guest-1");
+  assert.deepEqual(members(db, "first"), []);
+});
+
 test("household replacement detaches removed guests and moves new members",
   async () => {
     const db = new FakeFirestore(seed());

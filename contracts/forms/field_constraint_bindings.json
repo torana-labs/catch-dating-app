@@ -523,6 +523,9 @@
       "dimension",
       "label"
     ],
+    "upsertProgramHouseholdCallablePayload": [
+      "label"
+    ],
     "upsertProgramStayCallablePayload": [
       "roomLabel"
     ]

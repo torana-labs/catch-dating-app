@@ -22,6 +22,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// The guest list for program staff on the work shell (Guests on their
 /// jobs): every household with its members and their answer for each
@@ -159,12 +160,14 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
           onRetry: _retry,
           sharingHouseholdId: _sharing,
           onShareLink: (household) => unawaited(_shareLink(household)),
-          onEditGuest: (guest, household) => unawaited(
-            editHostProgramAnswers(
+          onEditGuest: (guest) => unawaited(
+            openHostProgramGuest(
               context,
               programId: programId,
               guest: guest,
-              household: household,
+              canManage: state.canManage,
+              households: state.allHouseholds,
+              groups: state.groups ?? const <ProgramGuestGroupRow>[],
               answers: [
                 for (final function in state.functions)
                   HostProgramAnswer(
@@ -175,13 +178,9 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
               ],
             ),
           ),
-          onAddGuest: () => unawaited(
-            addHostProgramGuest(
-              context,
-              programId: programId,
-              households: state.allHouseholds,
-              groups: state.groups ?? const <ProgramGuestGroupRow>[],
-            ),
+          onAddGuests: () => context.pushNamed(
+            Routes.hostWorkImportScreen.name,
+            pathParameters: {'programId': programId},
           ),
           onEditGroup: (group) => unawaited(
             editHostProgramGroup(

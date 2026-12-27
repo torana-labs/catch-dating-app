@@ -9,7 +9,7 @@ import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The guest list for staff in board order: Add guest for a coordinator,
+/// The guest list for staff in board order: Add guests for a coordinator,
 /// each household with its members and their answer for every function
 /// (tap a guest to change them) and Share RSVP link, the guests with no
 /// household, and the guest groups (editable for a coordinator).
@@ -20,7 +20,7 @@ class StaffGuestsBody extends StatelessWidget {
     required this.onRetry,
     required this.onEditGuest,
     required this.onShareLink,
-    required this.onAddGuest,
+    required this.onAddGuests,
     required this.onEditGroup,
     this.sharingHouseholdId,
   });
@@ -28,10 +28,10 @@ class StaffGuestsBody extends StatelessWidget {
   final StaffGuestsState state;
   final VoidCallback onRetry;
 
-  /// Opens a guest's answers.
-  final void Function(ProgramGuestRow guest, String? household) onEditGuest;
+  /// Opens a guest's answers, and their details for a coordinator.
+  final ValueChanged<ProgramGuestRow> onEditGuest;
   final ValueChanged<ProgramHouseholdRow> onShareLink;
-  final VoidCallback onAddGuest;
+  final VoidCallback onAddGuests;
 
   /// Opens a group, or a new group for null.
   final ValueChanged<ProgramGuestGroupRow?> onEditGroup;
@@ -73,17 +73,19 @@ class StaffGuestsBody extends StatelessWidget {
         if (state.canManage)
           CatchButton(
             key: const ValueKey<String>('staff-guests-add'),
-            label: l10n.programsGuestsAddGuest,
+            label: l10n.hostProgramAddGuests,
             variant: CatchButtonVariant.secondary,
             leading: CatchIcon(CatchIcons.addPerson),
             fullWidth: true,
-            onPressed: onAddGuest,
+            onPressed: onAddGuests,
           ),
         if (empty)
           CatchEmptyState(
             icon: CatchIcons.people,
             title: l10n.programsGuestsEmptyTitle,
-            message: l10n.programsGuestsEmptyMessage,
+            message: state.canManage
+                ? l10n.hostProgramGuestsEmptyMessage
+                : null,
           ),
         for (final entry in [
           for (final household in state.households)
@@ -117,7 +119,7 @@ class StaffGuestsBody extends StatelessWidget {
                         programReplyBadge(l10n, state.reply(guest, function)),
                     ],
                   ),
-                  onTap: () => onEditGuest(guest, entry.$1?.label),
+                  onTap: () => onEditGuest(guest),
                   end: const CatchRowEnd.opens(),
                 ),
             ],
