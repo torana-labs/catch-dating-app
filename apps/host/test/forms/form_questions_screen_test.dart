@@ -45,11 +45,13 @@ class _Editor extends Fake implements HostFormEditorController {
     HostFormPresentation? hostPresentation,
     HostFormAnswerDestination? answerDestination,
     bool? eventProfileAudience,
+    bool? usedForGrouping,
     HostFormQuestionValidation? validation,
   }) => updates.add({
     'at': (sectionIndex, questionIndex),
     'helpText': ?helpText,
     'kind': ?kind,
+    'usedForGrouping': ?usedForGrouping,
     'validation': ?validation,
   });
 

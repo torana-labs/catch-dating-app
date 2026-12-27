@@ -39,10 +39,13 @@ function fixture() {
   const open = () => getPublicOrganizerFormHandler(request(publicData), deps);
   const begin = () => beginOrganizerFormResponseHandler(request({
     ...publicData, requestId: "begin-event-form-response"}), deps);
-  const save = () => saveOrganizerFormResponseDraftHandler(request({
-    draftId: "draft", draftToken: null, expectedRevision: 1,
-    answers: {name: "Sara Demo"}, consentAccepted: true}), deps);
-  const submit = () => submitOrganizerFormResponseHandler(base.request, deps);
+  const save = (change: object = {}) =>
+    saveOrganizerFormResponseDraftHandler(request({
+      draftId: "draft", draftToken: null, expectedRevision: 1,
+      answers: {name: "Sara Demo"}, consentAccepted: true, ...change}), deps);
+  const submit = (change: object = {}) =>
+    submitOrganizerFormResponseHandler(request({
+      ...base.request.data as object, ...change}), deps);
   return {base, store, open, begin, save, submit};
 }
 
@@ -102,6 +105,29 @@ test("immutable version target wins over an edited reusable form draft",
     assert.equal((await h.open()).availabilityStatus, "closed");
     await assert.rejects(h.submit(), {code: "failed-precondition"});
   });
+
+test("a guest's grouping choices reach the submitted response", async () => {
+  const h = fixture();
+  h.base.version.definition.sections[0].questions[0].required = false;
+  h.base.version.definition.sections[0].questions.push({
+    ...h.base.version.definition.sections[0].questions[0],
+    questionId: "college", key: "college", kind: "singleChoice",
+    canonicalFieldId: null, usedForGrouping: true, options: [
+      {optionId: "north", label: "North", value: "north"},
+      {optionId: "south", label: "South", value: "south"}],
+  });
+  const choices = {optedOut: true, allowedQuestionIds: []};
+  await h.save({answers: {name: "Sara Demo", college: "north"},
+    groupingChoices: choices});
+  // An older page that sends no choices leaves the guest's own in place.
+  await h.save({expectedRevision: 2,
+    answers: {name: "Sara Demo", college: "south"}});
+  await h.submit({expectedRevision: 3});
+  const response = Object.entries(h.store.docs).find(([path]) =>
+    path.startsWith("organizerFormResponses/"))![1];
+  assert.deepEqual(response.groupingChoices, choices);
+  assert.equal((response.answers as {college: string}).college, "south");
+});
 
 test("reusable intake remains open without an event and submits normally",
   async () => {

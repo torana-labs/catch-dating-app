@@ -358,6 +358,7 @@ export function frozenFormContentHash(draft: Draft, version: Version): string {
     .sort(([left], [right]) => left.localeCompare(right)),
   consentAccepted: draft.consentAccepted,
   consentVersion: draft.consentVersion,
+  ...(draft.groupingChoices ? {groupingChoices: draft.groupingChoices} : {}),
   ...(draft.messagingDecision ?
     {messagingDecision: draft.messagingDecision} : {})}));
 }

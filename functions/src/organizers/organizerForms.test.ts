@@ -54,6 +54,25 @@ test("the free submission endpoint cannot bypass a published fee", () => {
   }}), /Complete the form payment/u);
 });
 
+test("only comparable answers on a verified form can shape groups", () => {
+  const codes = (change: object, identityPolicy = "phoneVerified") => {
+    const value = definition();
+    value.identityPolicy = identityPolicy as Definition["identityPolicy"];
+    Object.assign(value.sections[0].questions[0], {
+      kind: "singleChoice", canonicalFieldId: null,
+      privacyClass: "organizerCustom", usedForGrouping: true, options: [
+        {optionId: "north", label: "North", value: "north"},
+        {optionId: "south", label: "South", value: "south"}], ...change});
+    return validateOrganizerFormDefinition(value).map((issue) => issue.code);
+  };
+  assert.deepEqual(codes({}), []);
+  assert.ok(codes({}, "anonymous").includes("verifiedPhoneRequired"));
+  assert.ok(codes({kind: "shortText", options: []})
+    .includes("groupingKindUnsupported"));
+  assert.ok(codes({privacyClass: "contact"})
+    .includes("groupingKindUnsupported"));
+});
+
 test("new consent, profile and payment features require phone verification",
   () => {
     const mutations: Array<(value: Definition) => void> = [
