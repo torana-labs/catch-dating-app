@@ -37,7 +37,6 @@ export type ActivityNotificationType =
   | "eventUpdated"
   | "organizerUpdate"
   | "formResponse"
-  | "weeklyRoundup"
   | "crossPathsInvitation"
   | "crossPathsInvitationAccepted"
   | "crossPathsInvitationDeclined"

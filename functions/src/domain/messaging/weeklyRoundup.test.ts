@@ -75,11 +75,12 @@ test("only people who turned it on, in that city, hear once a week",
     assert.deepEqual(rung.map((push) => push.token).sort(),
       ["guest-1-phone", "guest-2-phone", "guest-3-phone"]);
     assert.equal(rung[0].type, "weeklyRoundup");
-    assert.equal(db.getDoc(
-      "notifications/guest-1/items/weeklyRoundup_2026-12-31")?.title,
-    "5 plans in Mumbai this week");
-    assert.equal(db.getDoc(
-      "notifications/never-asked/items/weeklyRoundup_2026-12-31"), undefined);
+    const entry = (uid: string) => db.getDoc(`notifications/${uid}/items/` +
+      "organizerUpdate_weeklyRoundup_2026-12-31");
+    assert.equal(entry("guest-1")?.title, "5 plans in Mumbai this week");
+    assert.equal(entry("guest-1")?.type, "organizerUpdate",
+      "an installed app that doesn't know a type can't open Activity at all");
+    assert.equal(entry("never-asked"), undefined);
     // A retried run finds everyone already told.
     assert.equal(await run(THURSDAY + 60_000), 0);
     assert.equal(rung.length, 3);

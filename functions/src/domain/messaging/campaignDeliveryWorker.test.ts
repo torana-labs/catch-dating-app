@@ -34,6 +34,7 @@ import {
 import {organizerContactChannelStateId} from
   "../audience/contactChannelState";
 import {readProgramGuestPhone} from "../programmes/campaignAudience";
+import {dispatchDueOrganizerCampaigns} from "./organizerCampaignDispatcher";
 
 const NOW_MS = 1_800_000_000_000;
 const NOW = admin.firestore.Timestamp.fromMillis(NOW_MS);
@@ -307,6 +308,45 @@ test("a proven-unsent request past its permit redispatches once",
     assert.equal(sends, 2);
   },
 );
+
+test("a row tried again at night waits for the morning", async () => {
+  const at = (time: string) => Date.parse(`2027-01-${time}:00+05:30`);
+  const db = new FakeFirestore(seedCrm());
+  let clock = at("15T20:55");
+  let sends = 0;
+  const provider = {
+    sendTemplate: async () => {
+      sends += 1;
+      if (sends === 1) {
+        clock += 10 * 60 * 1000;
+        throw new MetaProviderError("not sent", 131000, 500,
+          "requestNotSent");
+      }
+      return {providerMessageId: "wamid-morning"};
+    },
+  };
+  await enqueueAndDispatch(db, provider, () => clock);
+  assert.equal(recipientOf(db).status, "sending");
+  db.updateDoc("organizerCampaigns/camp-1",
+    {leaseOwner: "interrupted", leaseExpiresAt: NOW});
+  const pass = () => dispatchDueOrganizerCampaigns({
+    firestore: () => db as unknown as Firestore,
+    checkRateLimit: async () => undefined,
+    tokenStore: {accessBound: async () => "test-token"} as never,
+    readProgramGuestPhone,
+    provider: () => provider as never,
+    now: () => admin.firestore.Timestamp.fromMillis(clock),
+  });
+  clock = at("15T22:30");
+  await pass();
+  assert.equal(sends, 1, "nobody is woken");
+  assert.equal(campaignOf(db).status, "scheduled");
+
+  clock = at("16T08:20");
+  await pass();
+  assert.equal(sends, 2);
+  assert.equal(recipientOf(db).providerMessageId, "wamid-morning");
+});
 
 /** Fabricate the signed-ingress pair for one status callback. */
 function queuePair(db: FakeFirestore,

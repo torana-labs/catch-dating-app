@@ -107,7 +107,10 @@ export async function sendWeeklyRoundups(deps: RoundupDeps,
 async function sendToCity(deps: RoundupDeps, city: City, day: string,
   copy: {title: string; body: string}): Promise<number> {
   const db = deps.db();
-  const id = activityNotificationId("weeklyRoundup", day);
+  // Its Activity entry has a type every installed app can read: an unknown one
+  // fails the whole list in apps from before 18 December 2026.
+  const type = "organizerUpdate";
+  const id = activityNotificationId(type, `weeklyRoundup_${day}`);
   let sent = 0;
   let after: string | null = null;
   for (;;) {
@@ -122,7 +125,7 @@ async function sendToCity(deps: RoundupDeps, city: City, day: string,
       const told = await Promise.all(people.slice(i, i + AT_ONCE)
         .map(async (person) => {
           const made = await createActivityForActiveUserIfAbsent(db, {
-            id, uid: person.id, type: "weeklyRoundup", ...copy,
+            id, uid: person.id, type, ...copy,
             createdAt: admin.firestore.Timestamp.fromMillis(deps.now())});
           if (made !== "created") return false;
           const outcome = await sendMessage(db, {type: "weeklyRoundup",

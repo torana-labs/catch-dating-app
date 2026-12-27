@@ -16,9 +16,6 @@ enum ActivityNotificationType {
   eventCancelled,
   eventUpdated,
   organizerUpdate,
-
-  /// What is on in the guest's city this week, for those who asked for it.
-  weeklyRoundup,
   crossPathsInvitation,
   crossPathsInvitationAccepted,
   crossPathsInvitationDeclined,

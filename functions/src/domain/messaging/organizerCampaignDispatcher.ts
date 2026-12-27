@@ -213,13 +213,14 @@ export async function dispatchCampaign(params: {
     .get();
   // At night a person keeps their pending row until their own morning.
   let heldUntil: number | null = null;
+  const asleep = (recipient: OrganizerCampaignRecipientDocument) => {
+    const until = quietUntil(campaignMessageType(campaignRouteId(campaign)),
+      {phoneE164: recipient.endpointE164}, params.deps.now().toMillis());
+    if (until !== null) heldUntil = Math.min(until, heldUntil ?? until);
+    return until !== null;
+  };
   for (const recipientDoc of recipients.docs) {
-    const until = quietUntil(
-      campaignMessageType(campaignRouteId(campaign)),
-      {phoneE164: (recipientDoc.data() as OrganizerCampaignRecipientDocument)
-        .endpointE164}, params.deps.now().toMillis());
-    if (until !== null) {
-      heldUntil = Math.min(until, heldUntil ?? until);
+    if (asleep(recipientDoc.data() as OrganizerCampaignRecipientDocument)) {
       continue;
     }
     await enqueueAndDispatch(worker, campaign,
@@ -263,6 +264,11 @@ export async function dispatchCampaign(params: {
         recipientDoc.id, null, "unknown", params.deps.now().toMillis());
       continue;
     }
+    // A row WhatsApp may already have is only checked on. Any other may go
+    // out again, and that would ring.
+    const last = record.attempts.at(-1)?.state.kind;
+    if (!["unknown", "accepted", "delivered", "read"].includes(last ?? "") &&
+        asleep(recipient)) continue;
     await worker.dispatch(messageId).catch((error) =>
       logger.error("Organizer campaign recovery dispatch failed", {
         organizerId: params.organizerId,

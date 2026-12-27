@@ -50,9 +50,9 @@ void main() {
 
   test('the weekly round-up opens Explore', () {
     final roundup = ActivityNotification(
-      id: 'weeklyRoundup_2026-12-31',
+      id: 'organizerUpdate_weeklyRoundup_2026-12-31',
       uid: 'guest-1',
-      type: ActivityNotificationType.weeklyRoundup,
+      type: ActivityNotificationType.organizerUpdate,
       title: '9 plans in Mumbai this week',
       body: '4 runs, 3 dinners and 2 more. Open Explore to pick one.',
       createdAt: DateTime.utc(2026, 12, 31),
