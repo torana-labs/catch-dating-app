@@ -37,7 +37,7 @@ const messageCount = (count: number): string =>
 export function MessageChargesSection(props: MessageChargesController) {
   const {period, dates, state, charges} = props;
   return (
-    <CatchSection container="tile" dividers="none" title={copy.title}>
+    <CatchSection dividers="none" title={copy.title}>
       <CatchStack gap={16}>
         <CatchPageTabBar label={copy.periodLabel} onChanged={(value) => props.selectPeriod(value as ChargePeriod)}
           options={chargePeriods.map((value) => ({value, label: copy.periods[value]}))} selected={period} size="sm" />
@@ -76,7 +76,7 @@ function Charges({charges}: {charges: MessageCharges}) {
           fill(copy.range, {from: dayLabel(fromMillis), to: dayLabel(toMillis - 1)}) : null,
         billing ? copy.billing[billing] : null].filter(Boolean).join(" · ")} />
       <CatchBarIndicator bars={chargeBars(charges)} label={copy.chart} recipe="chart" />
-      <CatchSection dividers="between">
+      <CatchSection container="tile" dividers="between">
         {charges.byKind.map((row) => <CatchIndexRow density="regular" key={row.category}
           meta={[row.chargedCount > 0 ? row.rateMicros === null ?
             fill(copy.rates, {count: number(row.chargedCount)}) :
@@ -86,7 +86,7 @@ function Charges({charges}: {charges: MessageCharges}) {
           subtitle={copy.kinds[row.category].body} title={copy.kinds[row.category].title}
           value={rupees(row.amountMinor)} wrap />)}
       </CatchSection>
-      <CatchSection dividers="between" title={copy.byEvent}>
+      <CatchSection container="tile" dividers="between" kicker={copy.byEvent}>
         {charges.byEvent.map((row) => <CatchIndexRow density="regular" key={row.eventId ?? ""}
           subtitle={messageCount(row.count)} value={rupees(row.amountMinor)} wrap
           title={row.eventId === null ? copy.noEvent : row.name ?? copy.unnamedEvent} />)}

@@ -81,14 +81,18 @@ export function HostBillingView(props: HostBillingController) {
   );
 }
 
-/** The trial, the plan, the bills and the message charges: each a block of the wide frame's two columns. */
+/** What the organizer pays for, beside what it owes: the wide frame's two columns, one under the other on a phone. */
 function BillingSections(props: HostBillingController) {
   return (
     <>
-      {props.trial ? <TrialSection trial={props.trial} /> : null}
-      {props.planView ? <PlanSection {...props} view={props.planView} /> : null}
-      <BillsSection {...props} />
-      <MessageChargesSection {...props.messages} />
+      <CatchStack gap={28}>
+        {props.trial ? <TrialSection trial={props.trial} /> : null}
+        {props.planView ? <PlanSection {...props} view={props.planView} /> : null}
+      </CatchStack>
+      <CatchStack gap={28}>
+        <BillsSection {...props} />
+        <MessageChargesSection {...props.messages} />
+      </CatchStack>
     </>
   );
 }
@@ -136,27 +140,29 @@ function PlanSection(props: HostBillingController & {view: PlanView}) {
           toolsOnlyActive ? copy.plan.current : undefined;
   const fee = prices ? rupees(view.amountDueMinor ?? prices.toolsOnlyFeeMinor) : "";
   return (
-    <CatchSection container="tile" dividers="between" title={copy.plan.title}>
+    <CatchSection container="tile" dividers="between" title={copy.plan.title}
+      footer={<CatchStack align="start" gap={12}>
+        {prices ? <CatchText as="p" tone="secondary" variant="body-small">
+          {prices.gstRegistered ? copy.plan.gstOn : copy.plan.gstOff}
+        </CatchText> : null}
+        {actions.canBuy ? <>
+          <CatchText as="p" tone="secondary" variant="body-small">{fill(copy.plan.buyBody, {amount: fee})}</CatchText>
+          <CatchButton label={copy.plan.buy} onPressed={acting ? undefined : props.buyToolsOnly} size="md" variant="secondary" />
+        </> : null}
+        {actions.canPay && view.paymentUrl ? <CatchButton label={fill(copy.plan.pay, {amount: fee})}
+          onPressed={() => props.openPayment(view.paymentUrl!)} size="md" variant="primary" /> : null}
+        {actions.canCancel ? <CatchButton label={plan.status === "pendingPayment" ? copy.plan.cancelPending : copy.plan.cancel}
+          onPressed={acting ? undefined : props.cancelToolsOnly} size="md" variant="secondary" /> : null}
+        {acting ? <CatchText as="p" role="status" tone="secondary" variant="body-small">{copy.plan.working}</CatchText> : null}
+        {props.actionError ? <CatchText as="p" role="alert" tone="danger" variant="body-small">
+          {props.actionError === "changed" ? copy.plan.changed : copy.plan.actionFailed}
+        </CatchText> : null}
+      </CatchStack>}>
       <CatchIndexRow density="regular" title={copy.plan.ticketing} subtitle={ticketingBody}
         status={!toolsOnlyActive && plan.status !== "pendingPayment" ? copy.plan.current : undefined}
         statusTone="secondary" wrap />
       <CatchIndexRow density="regular" title={copy.plan.toolsOnly} subtitle={toolsBody}
         status={toolsStatus} statusTone={plan.status === "pendingPayment" ? "warning" : "secondary"} wrap />
-      {prices ? <CatchText as="p" tone="secondary" variant="body-small">
-        {prices.gstRegistered ? copy.plan.gstOn : copy.plan.gstOff}
-      </CatchText> : null}
-      {actions.canBuy ? <CatchStack gap={8}>
-        <CatchText as="p" tone="secondary" variant="body-small">{fill(copy.plan.buyBody, {amount: fee})}</CatchText>
-        <CatchButton label={copy.plan.buy} onPressed={acting ? undefined : props.buyToolsOnly} size="md" variant="primary" />
-      </CatchStack> : null}
-      {actions.canPay && view.paymentUrl ? <CatchButton label={fill(copy.plan.pay, {amount: fee})}
-        onPressed={() => props.openPayment(view.paymentUrl!)} size="md" variant="primary" /> : null}
-      {actions.canCancel ? <CatchButton label={plan.status === "pendingPayment" ? copy.plan.cancelPending : copy.plan.cancel}
-        onPressed={acting ? undefined : props.cancelToolsOnly} size="md" variant="secondary" /> : null}
-      {acting ? <CatchText as="p" role="status" tone="secondary" variant="body-small">{copy.plan.working}</CatchText> : null}
-      {props.actionError ? <CatchText as="p" role="alert" tone="danger" variant="body-small">
-        {props.actionError === "changed" ? copy.plan.changed : copy.plan.actionFailed}
-      </CatchText> : null}
     </CatchSection>
   );
 }
@@ -195,13 +201,15 @@ function BillsSection(props: HostBillingController) {
         return (
           <CatchIndexRow
             action={bill.paymentUrl ? {label: fill(copy.bills.pay, {amount: rupees(bill.totalMinor)}),
-              onPressed: () => props.openPayment(bill.paymentUrl!)} : undefined}
+              onPressed: () => props.openPayment(bill.paymentUrl!), variant: "primary"} : undefined}
             density="regular"
             key={bill.billId}
-            status={status.text}
+            meta={bill.paymentUrl ? <CatchText tone={status.tone} variant="body-small">{status.text}</CatchText> : undefined}
+            status={bill.paymentUrl ? undefined : status.text}
             statusTone={status.tone}
             subtitle={details}
-            title={bill.status === "free" ? billPeriod(bill) : `${billPeriod(bill)} · ${rupees(bill.totalMinor)}`}
+            title={bill.status === "free" || bill.paymentUrl ? billPeriod(bill) :
+              `${billPeriod(bill)} · ${rupees(bill.totalMinor)}`}
             wrap
           />
         );
