@@ -465,25 +465,17 @@
       "id": "wedding-transport-notice",
       "title": "Tell only the right guests their transport is leaving",
       "for": "planners",
-      "state": "unfinished",
-      "why": "The server can send it to the guests of the function a departure serves. The app can only send a message tied to a flight to every household.",
-      "next": "Offer it in the planned messages, with the departure's own guests picked.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
-      "code": "functions/src/domain/messaging/moments/momentTemplates.ts"
+      "code": "packages/catch_programmes/lib/domain/program_message_models.dart"
     },
     {
       "id": "wedding-late-arrival-alert",
       "title": "Tell check-in staff a guest arrived late",
       "for": "planners",
-      "state": "unfinished",
-      "why": "A planner can build this alert by hand, but its form starts blank.",
-      "next": "Offer it as a ready-made choice that starts with the check-in staff and the warning level.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
-      "code": "functions/src/domain/messaging/moments/momentTemplates.ts"
+      "code": "apps/host/lib/programs/planner/program_alert_screen.dart"
     },
     {
       "id": "event-chat-alerts",
@@ -954,11 +946,7 @@
       "id": "round-places",
       "title": "Enter finishing places or completion for a round",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "The live page enters scores only; the server also takes places and completion.",
-      "next": "Decide whether any event format needs places or completion.",
-      "waitingOn": "owner",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
       "code": "packages/catch_live/lib/domain/event_success_standings.dart"
     },
