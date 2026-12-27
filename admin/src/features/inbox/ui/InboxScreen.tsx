@@ -362,7 +362,8 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
       />
       <CatchMetaRow entries={evidence ? [...facts(item).filter((entry) => entry.label !== "About"), ...claimFacts(evidence)] : facts(item)} columns={2} />
       {evidence ? <ClaimChecks evidence={evidence} /> : null}
-      {item.type === "claim" && controller.claimEvidenceFailed ? <CatchEmptyState title="Their evidence could not be loaded" message="Try again before deciding." /> : null}
+      {item.type === "claim" && controller.claimEvidenceFailed ? <CatchEmptyState title="Their evidence could not be loaded" message="Read it before deciding."
+        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retryClaimEvidence} />} /> : null}
       {picker}
       {item.type === "takedown" ? (
         <Fragment key={item.sourceId}>{controller.takedownPanel?.({requestId: item.sourceId, onChanged: controller.refreshItem ?? noReport}) ?? null}</Fragment>
@@ -381,7 +382,8 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
           </CatchStack>
         </CatchStack>
       ) : null}
-      {controller.listingReviewFailed || controller.eventReviewFailed ? <CatchEmptyState title="The review could not be opened" message="It may have been decided already. Try again." /> : null}
+      {controller.listingReviewFailed || controller.eventReviewFailed ? <CatchEmptyState title="The review could not be opened"
+        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.listingReviewFailed ? controller.retryListingReview : controller.retryEventReview} />} /> : null}
       {dock}
       {controller.listingReview && controller.listingReview.review.requestId === item.sourceId ? (
         <ListingApprovalSheet key={item.sourceId} controller={controller} requestId={item.sourceId} review={controller.listingReview.review}
@@ -686,6 +688,8 @@ export type InboxScreenModel = Omit<InboxController, "detail" | "page" | "refres
   takedownPanel?: (input: {requestId: string; onChanged: () => void}) => ReactNode;
   detail: InboxItemDetail | null;
   detailError: boolean;
+  /** The server's own reason, when it gave one. */
+  detailErrorText: string | null;
 };
 
 /**
@@ -714,7 +718,8 @@ export function InboxScreen({model, selectedItemId, onSelect, uid, canFillIn, ca
         <InboxInspector controller={model} detail={detail} uid={uid} onClose={() => onSelect(null)} canFillIn={canFillIn}
           canSettleWalkthroughs={canSettleWalkthroughs} /> :
         model.detailError ?
-          <CatchEmptyState title="This item could not be opened" message="It may have been decided already. Pick another." /> :
+          <CatchEmptyState title="This item could not be opened" message={model.detailErrorText ?? undefined}
+            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryDetail} />} /> :
           null}
     />
   );

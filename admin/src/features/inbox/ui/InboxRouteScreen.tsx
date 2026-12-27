@@ -1,4 +1,5 @@
 import type {ReactNode} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useInboxController} from "../controllers/useInboxController";
 import {InboxScreen} from "./InboxScreen";
 
@@ -17,7 +18,8 @@ export function InboxRouteScreen({selectedItemId, onSelect, uid, onError, onNoti
   const controller = useInboxController({onError, onNotice, selectedItemId, onSelect});
   return (
     <InboxScreen
-      model={{...controller, detail: controller.detail.data ?? null, detailError: controller.detail.isError, takedownPanel}}
+      model={{...controller, detail: controller.detail.data ?? null, detailError: controller.detail.isError,
+        detailErrorText: errorText(controller.detail.error, "") || null, takedownPanel}}
       canFillIn={canFillIn}
       canSettleWalkthroughs={canSettleWalkthroughs}
       onSelect={onSelect}

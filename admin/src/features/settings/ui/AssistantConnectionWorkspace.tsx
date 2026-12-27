@@ -2,6 +2,7 @@ import {
   CatchButton, CatchEmptyState, CatchIndexRow, CatchSection, CatchStack, CatchText,
 } from "@catch/web-ui";
 import {useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import type {AssistantConnectionRequest} from "../api/assistantConnectionRepository";
 import type {AssistantConnectionController} from "../controllers/useAssistantConnectionController";
 import {accessChoiceReady, accessFrom, AssistantAccessWorkspace, emptyAccessChoice} from "./AssistantAccessWorkspace";
@@ -102,8 +103,9 @@ export function AssistantConnectionWorkspace({controller, mcpUrl, requestId, rol
   }
   if (request.isPending) return <CatchText as="p" variant="body-small" tone="secondary">Loading the connection request…</CatchText>;
   if (request.isError || !request.data) {
-    return <CatchEmptyState title="This connection request can't be answered"
-      message="It has expired or was already answered. Start the connection again from the assistant app." />;
+    return <CatchEmptyState title="This connection request could not be opened"
+      message={[errorText(request.error, ""), "If trying again doesn't help, start the connection again from the assistant app."].filter(Boolean).join(" ")}
+      actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void request.refetch()} />} />;
   }
   return <ConnectionRequest controller={controller} data={request.data} roles={roles} />;
 }

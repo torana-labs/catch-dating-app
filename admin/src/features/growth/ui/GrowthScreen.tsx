@@ -102,9 +102,9 @@ export function GrowthScreen({
   if (!data) {
     return (
       <CatchPaneLayout
-        main={<>{header}<CatchText as="p" tone={controller.loadState === "error" ? "danger" : "secondary"} variant="body-small">
-          {controller.loadState === "error" ? controller.loadError ?? "Growth could not load." : "Loading growth"}
-        </CatchText></>}
+        main={<>{header}{controller.loadState === "error" ? <CatchEmptyState title="Growth could not be loaded" message={controller.loadError ?? undefined}
+          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} /> :
+          <CatchText as="p" tone="secondary" variant="body-small">Loading growth</CatchText>}</>}
         pattern="feed"
       />
     );
