@@ -132,7 +132,9 @@ void main() {
 
 `matchCatchGolden` pumps inside the real `AppTheme`, renders **light + dark**, pins
 devicePixelRatio to 1.0 on a fixed surface, and leaves font/layout failures
-visible. Avoid `Image.network` in goldens (it loads nothing in tests) — use
+visible. It first empties the engine's store of measured text, which would
+otherwise move some text by a pixel depending on which tests ran before; so a
+case run alone draws the same picture as the full run. Avoid `Image.network` in goldens (it loads nothing in tests) — use
 activity art or inject a fake image.
 
 ## How fonts work (the tricky part)
