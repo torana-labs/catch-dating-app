@@ -1,4 +1,6 @@
 import {createHash} from "crypto";
+import {openChannel, WHATSAPP_PAUSED} from
+  "../../platform/messaging/openChannel";
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
@@ -198,6 +200,7 @@ export async function sendOrganizerWhatsappReplyHandler(
     maxRequests: 30, windowMs: 60 * 1000,
   });
   await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  const whatsapp = await openChannel(db, "conversationReply", "whatsapp");
   const now = deps.now();
   const messageId = organizerWhatsappMessageId(
     data.organizerId,
@@ -262,6 +265,7 @@ export async function sendOrganizerWhatsappReplyHandler(
           "This WhatsApp reply is already being delivered."
       );
     }
+    if (!whatsapp) throw new HttpsError("unavailable", WHATSAPP_PAUSED);
     const thread = threadSnapshot.data() as
       OrganizerWhatsappThreadDocument | undefined;
     if (!thread || thread.organizerId !== data.organizerId ||
@@ -345,6 +349,7 @@ export async function sendOrganizerWhatsappReplyHandler(
     tx.create(operationRef, replyOperation);
     return {
       kind: "reserved" as const,
+      whatsapp,
       connection,
       connectionId: thread.connectionId,
       phoneE164: contact.phoneE164,
@@ -368,7 +373,7 @@ export async function sendOrganizerWhatsappReplyHandler(
   }
   let sent: {providerMessageId: string};
   try {
-    sent = await deps.provider().sendText({
+    sent = await reservation.whatsapp.sendText(deps.provider(), {
       accessToken,
       phoneNumberId: reservation.connection.phoneNumberId!,
       toE164: reservation.phoneE164,

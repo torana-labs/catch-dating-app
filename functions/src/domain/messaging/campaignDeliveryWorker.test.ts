@@ -187,6 +187,28 @@ test("dispatch commits claim evidence atomically and mirrors the accept",
   },
 );
 
+test("a stopped channel holds a campaign without using up an attempt",
+  async () => {
+    const db = new FakeFirestore({...seedCrm(),
+      "messagingStops/platform": {channels: ["whatsapp"]}});
+    let calls = 0;
+    const {mid, result} = await enqueueAndDispatch(db,
+      {sendTemplate: async () => {
+        calls++;
+        return {providerMessageId: "wamid-1"};
+      }});
+    assert.deepEqual(result,
+      {kind: "withheld", reason: "resourceUnavailable"});
+    assert.equal(calls, 0);
+    assert.deepEqual(recordOf(db).attempts, []);
+    // Once the stop is lifted, another server sends the same message.
+    const later = new FakeFirestore(Object.fromEntries(
+      [...db.docs].filter(([path]) => !path.startsWith("messagingStops/"))));
+    const sent = await worker(later, {sendTemplate: async () =>
+      ({providerMessageId: "wamid-2"})}).dispatch(mid);
+    assert.equal(sent.kind, "submitted");
+  });
+
 test("an opted-out preference suppresses at claim time with the reason",
   async () => {
     const db = new FakeFirestore(seedCrm());

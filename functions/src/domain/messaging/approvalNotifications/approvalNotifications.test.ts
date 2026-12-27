@@ -326,6 +326,19 @@ for (const kind of ["accepted", "unknown"] as const) {
     });
 }
 
+test("a stopped channel sends nothing and doesn't unlock SMS; email goes",
+  async () => {
+    const h = await fixture();
+    await h.optIn();
+    h.db.write("messagingStops/platform", {channels: ["whatsapp"]});
+    const [phoneId, emailId] = await h.enqueue();
+    await h.worker.dispatch(phoneId);
+    h.tick();
+    await h.worker.dispatch(phoneId);
+    await h.worker.dispatch(emailId);
+    assert.deepEqual(h.sent, ["approvalEmail"]);
+  });
+
 test("only confirmed technical WhatsApp failure unlocks SMS after backoff",
   async () => {
     const h = await fixture();

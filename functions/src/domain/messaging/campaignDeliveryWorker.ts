@@ -1,6 +1,8 @@
 import {
   WHATSAPP_DISPATCHES, prepareWhatsappDispatch,
 } from "../../platform/delivery/whatsappDispatches";
+import {openChannel, type OpenChannel} from
+  "../../platform/messaging/openChannel";
 import {inviteAddressToken} from "../events/inviteLinkStore";
 import * as admin from "firebase-admin";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
@@ -544,7 +546,7 @@ interface PreparedWhatsappSender {
 async function dispatchCampaignWhatsapp(
   db: Firestore, outbox: CampaignDeliveryOutbox,
   messageId: string, attemptId: string, intent: MessageIntent,
-  sender: PreparedWhatsappSender,
+  sender: PreparedWhatsappSender, channel: OpenChannel<"whatsapp">,
   provider: Pick<MetaWhatsappProvider, "sendTemplate">,
   readProgramGuestPhone: ReadProgramGuestPhone,
   clock: () => number
@@ -679,7 +681,7 @@ async function dispatchCampaignWhatsapp(
   const attempt = claim.permit.attempt as LiveAttempt;
   let providerMessageId: string;
   try {
-    ({providerMessageId} = await provider.sendTemplate({
+    ({providerMessageId} = await channel.sendTemplate(provider, {
       accessToken: sender.accessToken,
       phoneNumberId: sender.connection.phoneNumberId!,
       toE164: claim.resource.e164,
@@ -1044,6 +1046,12 @@ export class CampaignDeliveryWorker {
         this.clock());
       return {kind: "terminal", reason};
     }
+    // Nothing is reserved while the channel is stopped, so the message is
+    // still there to send once the stop is lifted.
+    const channel = await openChannel(this.db,
+      intent.permittedRoutes[0] === "organizerFollowerWhatsapp" ?
+        "followerUpdate" : "organizerCampaign", "whatsapp");
+    if (!channel) return {kind: "withheld", reason: "resourceUnavailable"};
     // The suppression verdict computed inside the reserve transaction is
     // captured here so the recipient mirror records the exact reason.
     let lastSuppression: ExclusionReason | null = null;
@@ -1176,7 +1184,7 @@ export class CampaignDeliveryWorker {
     }
     return dispatchCampaignWhatsapp(this.db, reserving, messageId,
       attempt.attemptId, intent,
-      {connection, template, accessToken}, this.provider,
+      {connection, template, accessToken}, channel, this.provider,
       this.readProgramGuestPhone, this.clock);
   }
 }

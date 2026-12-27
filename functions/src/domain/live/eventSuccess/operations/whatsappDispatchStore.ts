@@ -1,4 +1,5 @@
 import type {Firestore, Transaction} from "firebase-admin/firestore";
+import {openChannel} from "../../../../platform/messaging/openChannel";
 import type {OrganizerSenderConnectionDocument as Connection} from
   "../../../../platform/generated/organizerSenderConnectionDocument";
 import {validateOrganizerSenderConnectionDocument} from
@@ -58,6 +59,11 @@ export class WhatsappDispatchStore {
     private readonly keys: GuestLinkSigningKeys,
     private readonly clock: () => number = Date.now) {
     requireDocumentId(senderId);
+  }
+
+  /** The channel, unless staff have stopped it. */
+  openChannel() {
+    return openChannel(this.db, "eventDayNotice", "whatsapp");
   }
 
   async sender(): Promise<WhatsappSenderConfig | null> {
