@@ -729,6 +729,10 @@
       "handling": "kept",
       "reason": "Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."
     },
+    "newEventNews": {
+      "handling": "kept",
+      "reason": "Names the host who created the event, so that they and anyone they have a block with are left out of its news. Holds no guest data, and is deleted by the time the event starts."
+    },
     "nominatorCredits": {
       "handling": "kept",
       "reason": "Credit earned by a nominator from a paid organiser bill. Financial record kept for payments and fraud (deletedUsers.retainedFor); the uid ties the ledger entry to the account that paid, earned or was charged."

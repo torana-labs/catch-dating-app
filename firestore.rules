@@ -3234,6 +3234,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Followers who hear about a new event in the morning. Server-only.
+    match /newEventNews/{eventId} {
+      allow read, write: if false;
+    }
+
     match /eventBroadcasts/{broadcastId} {
       allow read, write: if false;
     }
