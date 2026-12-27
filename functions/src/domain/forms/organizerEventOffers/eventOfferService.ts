@@ -449,6 +449,9 @@ export async function prepareEventOfferHandoff(params: {
     offerId: string; responseId: string; actorUid: string;
     expectedOfferGeneration: number; expectedOfferRevision: number}) =>
     Promise<string>;
+  /** Whether the organizer's own transfer address takes this money. */
+  hasTransferAddress?: (organizerId: string, currency: string) =>
+    Promise<boolean>;
 }): Promise<PreparedOfferHandoff> {
   const {organizerId, eventId, contactId, actor,
     expectedOfferRevision, expectedGeneration} = params;
@@ -511,7 +514,13 @@ export async function prepareEventOfferHandoff(params: {
   const {reviewed, sourceResponseId, collectionMethod} = prepared;
   const recipientFlow = collectionMethod === "providerCheckout" ||
     reviewed.payment.expectedAmountMinor === 0;
-  if (!recipientFlow || !params.issueInvitation) {
+  // A transfer offer reads whole without a link. The link adds the
+  // organizer's address and QR, so it is left out when there is none.
+  const currency = reviewed.payment.currency;
+  const transferFlow = !recipientFlow && collectionMethod === "localTransfer" &&
+    currency !== null &&
+    await params.hasTransferAddress?.(organizerId, currency) === true;
+  if (!recipientFlow && !transferFlow || !params.issueInvitation) {
     return prepareOfferHandoff(reviewed);
   }
   // Validate communication/template eligibility before creating a grant. This
@@ -519,11 +528,23 @@ export async function prepareEventOfferHandoff(params: {
   // current manager, offer revision, source and phone in its own transaction.
   const candidate = prepareOfferHandoff({...reviewed,
     recipientCheckoutUrl: `${BRAND.web.origin}/offer#${"A".repeat(43)}`});
-  if (candidate.kind === "blocked") return candidate;
-  const recipientCheckoutUrl = await params.issueInvitation({organizerId,
-    eventId, offerId: reviewed.offer.offerId, responseId: sourceResponseId,
-    actorUid: actor.uid, expectedOfferGeneration: expectedGeneration,
-    expectedOfferRevision});
+  if (candidate.kind === "blocked") {
+    return transferFlow ? prepareOfferHandoff(reviewed) : candidate;
+  }
+  let recipientCheckoutUrl: string;
+  try {
+    recipientCheckoutUrl = await params.issueInvitation({organizerId,
+      eventId, offerId: reviewed.offer.offerId, responseId: sourceResponseId,
+      actorUid: actor.uid, expectedOfferGeneration: expectedGeneration,
+      expectedOfferRevision});
+  } catch (error) {
+    // Some offers cannot carry a private link. The instructions still work.
+    if (transferFlow &&
+        (error as {code?: unknown}).code === "failed-precondition") {
+      return prepareOfferHandoff(reviewed);
+    }
+    throw error;
+  }
   return prepareOfferHandoff({...reviewed, recipientCheckoutUrl});
 }
 

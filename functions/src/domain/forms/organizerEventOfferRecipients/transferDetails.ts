@@ -72,3 +72,10 @@ function addressOn(rail: string | null, payee: string, currency: string):
   return isTransferPayee(known, payee) && countries.some((country) =>
     currencyForCountry(country) === currency) ? {rail: known, payee} : null;
 }
+
+/** Whether guests can pay the organizer's own address in this currency. */
+export async function organizerHasTransferAddress(
+  db: FirebaseFirestore.Firestore, organizerId: string, currency: string,
+): Promise<boolean> {
+  return await organizerAddress(db, organizerId, currency) !== null;
+}

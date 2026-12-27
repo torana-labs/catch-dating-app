@@ -3313,6 +3313,34 @@
       "notes": "An organiser's offer to an approved guest, on the event page's booking card (CAT-252): phone OTP, then server-confirmed admission and payment recovery. The offer link is a private credential whose event is known only after verification, so the offer keeps its own private, unstored page; a confirmed place goes on to the event."
     },
     {
+      "id": "transfer_payment_panel",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_offer"
+      ],
+      "owner": "features/eventOffers",
+      "source": "website/src/features/eventOffers/ui/TransferPaymentPanel.tsx",
+      "exportName": "TransferPaymentPanel",
+      "css": [
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchQrCode.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/TransferPaymentPanel.stories.tsx",
+        "exportName": "Contract",
+        "states": [
+          "address",
+          "own-qr",
+          "instructions"
+        ]
+      },
+      "notes": "Where a guest pays the organizer directly from a private offer: the address, a QR and what happens next. Shown only after the guest verifies their phone."
+    },
+    {
       "id": "public_paid_registration",
       "kind": "supporting-component",
       "routeIds": [
@@ -4303,14 +4331,16 @@
         "packages/web-ui/src/components/CatchVideoEmbed.module.css"
       ],
       "storybook": {
-        "status": "planned",
+        "status": "ready",
+        "story": "packages/web-ui/src/components/CatchVideoEmbed.stories.tsx",
+        "exportName": "Contract",
         "states": [
           "still",
           "phone-size",
           "playing"
         ]
       },
-      "notes": "One YouTube or Vimeo video as a still with a play button, its source and running time on the frame and its title under it. Pressing play swaps the still for the player in place; nothing loads from the video host before then. The organizer page plays the first of a claimed organizer's links that is one video. The library's stories (packages/web-ui/src/components/CatchVideoEmbed.stories.tsx) have no reference pictures yet, so coverage stays planned."
+      "notes": "One YouTube or Vimeo video as a still with a play button, its source and running time on the frame and its title under it. Pressing play swaps the still for the player in place; nothing loads from the video host before then. The organizer page plays the first of a claimed organizer's links that is one video."
     },
     {
       "id": "shared_qr_code",
