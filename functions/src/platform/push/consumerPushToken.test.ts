@@ -23,7 +23,7 @@ test("rows without a timestamp still resolve", () => {
   assert.equal(newestPushToken([{appRole: "consumer", token: "t"}]), "t");
 });
 
-test("reader scans a bounded installations query, in a transaction too",
+test("reader scans a bounded installations query",
   async () => {
     const reads: string[] = [];
     const query = {
@@ -39,11 +39,7 @@ test("reader scans a bounded installations query, in a transaction too",
       return query;
     }})} as unknown as FirebaseFirestore.Firestore;
     assert.equal(await readPushToken(db, "u1", "host"), "h");
-    const tx = {get: async (q: typeof query) => {
-      reads.push("tx");
-      return q.get();
-    }} as unknown as FirebaseFirestore.Transaction;
-    assert.equal(await readPushToken(db, "u1", "consumer", tx), null);
-    assert.deepEqual(reads, ["limit:20", "get:users/u1/pushInstallations",
-      "limit:20", "tx", "get:users/u1/pushInstallations"]);
+    assert.equal(await readPushToken(db, "u1", "consumer"), null);
+    assert.deepEqual(reads, ["limit:100", "get:users/u1/pushInstallations",
+      "limit:100", "get:users/u1/pushInstallations"]);
   });

@@ -51,13 +51,12 @@ import type {UpdateEventCallablePayload} from
   "../../platform/generated/updateEventCallablePayload";
 import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
 import {
-  allowsPushPreference,
   activityNotificationId,
   eventActivityNotificationCopy,
-  sendFcmNotification,
   setActivityNotification,
 } from "../../platform/push/notifications";
-import {readConsumerPushToken} from "../../platform/push/consumerPushToken";
+import {sendMessage, type SendToDevice} from
+  "../../platform/messaging/sendMessage";
 import {
   eventBookingsByStatusInTransaction,
 } from "../../platform/access/relationshipDocuments";
@@ -138,7 +137,7 @@ export interface EventMutationDeps extends EventMutationSteps {
   timestampFromMillis: (millis: number) => FirebaseFirestore.Timestamp;
   nowTimestamp?: () => FirebaseFirestore.Timestamp;
   serverTimestamp?: () => FirebaseFirestore.FieldValue;
-  sendNotification?: typeof sendFcmNotification;
+  sendNotification?: SendToDevice;
   checkRateLimit?: typeof defaultCheckRateLimit;
   /** Organizers: refreshes the profile's next event. */
   refreshOrganizerNextEvent?: (
@@ -225,13 +224,12 @@ type OrganizerFollowNotificationDocument = {
 
 export const eventMutationPlatformDeps: Required<Omit<EventMutationDeps,
   keyof EventMutationSteps | "refreshOrganizerNextEvent" |
-  "prepareCancellationRefunds">> = {
+  "prepareCancellationRefunds" | "sendNotification">> = {
     firestore: () => admin.firestore(),
     timestampFromMillis: (millis) =>
       admin.firestore.Timestamp.fromMillis(millis),
     nowTimestamp: () => admin.firestore.Timestamp.now(),
     serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
-    sendNotification: sendFcmNotification,
     checkRateLimit: defaultCheckRateLimit,
     runtimePublicId: newPublicRuntimeId,
     deleteStoragePaths: deleteMediaStoragePaths,
@@ -1793,19 +1791,19 @@ async function notifyOrganizerMembersForNewEvent(params: {
         eventId: params.eventId,
         organizerId: params.organizerId,
       });
-      const token = membership.pushNotificationsEnabled === true &&
-        allowsPushPreference(user, "organizerUpdates") ?
-        await readConsumerPushToken(params.db, uid) : null;
-      if (token) {
-        await params.deps.sendNotification?.({
-          token,
+      await sendMessage(params.db, {
+        type: "organizerNews",
+        uid,
+        person: {settings: user},
+        muted: membership.pushNotificationsEnabled !== true,
+        content: {
           title: copy.title,
           body: copy.body,
           type: "organizerUpdate",
           eventId: params.eventId,
           organizerId: params.organizerId,
-        });
-      }
+        },
+      }, params.deps.sendNotification);
     }));
   } catch (error) {
     logger.error("Failed to fan out new-event notifications", {
@@ -1874,18 +1872,19 @@ async function notifyEventParticipants(params: {
         eventId: params.eventId,
         organizerId: params.event.organizerId,
       });
-      const token = allowsPushPreference(user, "eventStatusUpdates") ?
-        await readConsumerPushToken(params.db, uid) : null;
-      if (token) {
-        await params.deps.sendNotification?.({
-          token,
+      await sendMessage(params.db, {
+        type: params.type === "eventCancelled" ? "eventCancelled" :
+          "eventChanged",
+        uid,
+        person: {settings: user},
+        content: {
           title: copy.title,
           body: copy.body,
           type: params.type,
           eventId: params.eventId,
           organizerId: params.event.organizerId,
-        });
-      }
+        },
+      }, params.deps.sendNotification);
     }));
   } catch (error) {
     logger.error("Failed to fan out event participant notifications", {

@@ -9,7 +9,7 @@
 export type PushAppRole = "consumer" | "host";
 
 /** Installations scanned per user; devices beyond this are ignored. */
-export const PUSH_INSTALLATION_SCAN_LIMIT = 20;
+export const PUSH_INSTALLATION_SCAN_LIMIT = 100;
 
 type InstallationRow = Readonly<Record<string, unknown>>;
 
@@ -62,31 +62,13 @@ export function pushInstallationsQuery(
  * @param {FirebaseFirestore.Firestore} db Firestore.
  * @param {string} uid User id.
  * @param {PushAppRole} role App whose devices count.
- * @param {FirebaseFirestore.Transaction} tx Optional transaction to read in.
  * @return {Promise<string | null>} Token, or null.
  */
 export async function readPushToken(
   db: FirebaseFirestore.Firestore,
   uid: string,
-  role: PushAppRole,
-  tx?: FirebaseFirestore.Transaction
+  role: PushAppRole
 ): Promise<string | null> {
-  const query = pushInstallationsQuery(db, uid);
-  const snapshot = tx ? await tx.get(query) : await query.get();
+  const snapshot = await pushInstallationsQuery(db, uid).get();
   return newestPushToken(snapshot.docs.map((row) => row.data()), role);
-}
-
-/**
- * Reads the newest Guest-app token for a user.
- * @param {FirebaseFirestore.Firestore} db Firestore.
- * @param {string} uid User id.
- * @param {FirebaseFirestore.Transaction} tx Optional transaction to read in.
- * @return {Promise<string | null>} Token, or null.
- */
-export function readConsumerPushToken(
-  db: FirebaseFirestore.Firestore,
-  uid: string,
-  tx?: FirebaseFirestore.Transaction
-): Promise<string | null> {
-  return readPushToken(db, uid, "consumer", tx);
 }

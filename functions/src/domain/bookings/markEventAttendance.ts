@@ -33,12 +33,11 @@ import {
   requireEventOrganizer,
 } from "../../platform/access/eventOrganizers";
 import {
-  allowsPushPreference,
   eventCompanionReadyNotificationCopy,
   NotificationPreferenceDocument,
-  sendFcmNotification,
 } from "../../platform/push/notifications";
-import {readConsumerPushToken} from "../../platform/push/consumerPushToken";
+import {sendMessage, type SendToDevice} from
+  "../../platform/messaging/sendMessage";
 import {updateEventBookingCounters} from "../events/eventDocumentWrites";
 import type {MovedBooking} from "./bookingAttendance";
 
@@ -61,7 +60,7 @@ export interface MarkEventAttendanceDeps {
     organizerId: string;
     uid: string;
   }) => Promise<void>;
-  sendNotification: typeof sendFcmNotification;
+  sendNotification?: SendToDevice;
 }
 
 interface EventSuccessPlanLike {
@@ -78,7 +77,6 @@ export const markEventAttendancePlatformDeps: Omit<MarkEventAttendanceDeps,
     now: () => new Date(),
     increment: (value) => admin.firestore.FieldValue.increment(value),
     checkRateLimit,
-    sendNotification: sendFcmNotification,
   };
 
 /**
@@ -280,19 +278,17 @@ async function notifyCompanionReadyBestEffort(params: {
     }
 
     const user = userSnap.data() as NotificationPreferenceDocument | undefined;
-    if (!allowsPushPreference(user, "eventStatusUpdates")) return;
-    const token = await readConsumerPushToken(params.db, params.userId);
-    if (!token) return;
-
-    const copy = eventCompanionReadyNotificationCopy(params.event);
-    await params.deps.sendNotification({
-      token,
-      title: copy.title,
-      body: copy.body,
-      type: "eventCompanionReady",
-      eventId: params.eventId,
-      organizerId: params.event.organizerId,
-    });
+    await sendMessage(params.db, {
+      type: "companionReady",
+      uid: params.userId,
+      person: {settings: user},
+      content: {
+        ...eventCompanionReadyNotificationCopy(params.event),
+        type: "eventCompanionReady",
+        eventId: params.eventId,
+        organizerId: params.event.organizerId,
+      },
+    }, params.deps.sendNotification);
   } catch (error) {
     logger.error("Failed to send companion-ready notification", {
       eventId: params.eventId,

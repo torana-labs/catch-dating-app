@@ -6,13 +6,11 @@ import type {
   UserProfileDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import {
-  allowsPushPreference,
   activityNotificationId,
-  sendFcmNotification,
   setActivityNotification,
   notificationProfileAvatar,
 } from "../../../platform/push/notifications";
-import {resolveConversationPushTokens} from "../../../platform/push/conversationPushTargets";
+import {sendMessage, type SendToDevice} from "../../../platform/messaging/sendMessage";
 import {demoMetadataFromSources} from "../../../platform/records/demoMetadata";
 import {withEventReceipt} from "../../../platform/records/eventReceipts";
 
@@ -26,8 +24,7 @@ export interface MatchCreatedEvent {
 export interface MatchCreatedDeps {
   firestore: () => FirebaseFirestore.Firestore;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
-  sendNotification: typeof sendFcmNotification;
-  resolvePushTokens?: typeof resolveConversationPushTokens;
+  sendNotification?: SendToDevice;
   /** Reports the new match to insights, which owns the signal facts. */
   recordMatchSignal: (db: FirebaseFirestore.Firestore, matchId: string,
     match: MatchDocument) => Promise<void>;
@@ -37,7 +34,6 @@ export const matchCreatedPlatformDeps:
 Omit<MatchCreatedDeps, "recordMatchSignal"> = {
   firestore: () => admin.firestore(),
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
-  sendNotification: sendFcmNotification,
 };
 
 /**
@@ -105,34 +101,9 @@ export async function onMatchCreatedHandler(
     }),
   ]);
 
-  const resolveTokens = deps.resolvePushTokens ?? resolveConversationPushTokens;
-  const recipients = [
-    {
-      uid: user1Id,
-      user: user1,
-      actor: profile2,
-      enabled: allowsPushPreference(user1, "matches"),
-      body: `You and ${profile2Name} picked each other. Say hi!`,
-    },
-    {
-      uid: user2Id,
-      user: user2,
-      actor: profile1,
-      enabled: allowsPushPreference(user2, "matches"),
-      body: `You and ${profile1Name} picked each other. Say hi!`,
-    },
-  ];
-  const pushTargets = (await Promise.all(recipients.map(async (recipient) => {
-    if (!recipient.enabled) return [];
-    const tokens = await resolveTokens(db, recipient.uid, "consumer");
-    return tokens.map((token) => ({...recipient, token}));
-  }))).flat();
-
-  if (pushTargets.length === 0) return;
-
-  // Guard the push behind an event receipt: this trigger is at-least-once, and
-  // the activity notifications above are idempotent (deterministic id), but a
-  // redelivery would otherwise re-send the match push.
+  // Guard the pushes behind an event receipt: this trigger is at-least-once,
+  // and the activity notifications above are idempotent (deterministic id),
+  // but a redelivery would otherwise send them again.
   await withEventReceipt(
     db,
     {
@@ -140,27 +111,26 @@ export async function onMatchCreatedHandler(
       handler: "onMatchCreated",
     },
     async () => {
-      logger.info("Sending match notifications", {
-        matchId,
-        tokenCount: pushTargets.length,
-      });
-
-      await Promise.allSettled(
-        pushTargets.map((target) =>
-          deps.sendNotification({
-            token: target.token,
-            title: "You picked each other",
-            body: target.body,
-            type: "match",
-            matchId,
-            notificationId: activityNotificationId("match", matchId),
-            recipientUid: target.uid,
-            appRole: "consumer",
-            actorName: target.actor?.name,
-            actorAvatarUrl: notificationProfileAvatar(target.actor),
-          })
-        )
-      );
+      const recipients = [
+        {uid: user1Id, user: user1, actor: profile2, name: profile2Name},
+        {uid: user2Id, user: user2, actor: profile1, name: profile1Name},
+      ];
+      await Promise.all(recipients.map((recipient) => sendMessage(db, {
+        type: "newMatch",
+        uid: recipient.uid,
+        person: {settings: recipient.user},
+        content: {
+          title: "You picked each other",
+          body: `You and ${recipient.name} picked each other. Say hi!`,
+          type: "match",
+          matchId,
+          notificationId: activityNotificationId("match", matchId),
+          recipientUid: recipient.uid,
+          appRole: "consumer",
+          actorName: recipient.actor?.name,
+          actorAvatarUrl: notificationProfileAvatar(recipient.actor),
+        },
+      }, deps.sendNotification)));
     }
   );
 }

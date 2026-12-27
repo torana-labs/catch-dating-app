@@ -3,6 +3,7 @@ import test from "node:test";
 import {guestInstallation} from "../../platform/testing/pushInstallationFixture";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {FcmParams} from "../../platform/push/notifications";
+import {chooseDevices} from "../../platform/messaging/sendMessage";
 import {
   buildOrganizerFollowerDelivery,
   dispatchOrganizerPostDelivery,
@@ -333,7 +334,6 @@ const delivery = (overrides: Partial<Parameters<
   uid: "follower-1",
   followPushNotificationsEnabled: true,
   user: {prefsOrganizerUpdates: true},
-  pushToken: "token-1",
   organizerId: "organizer-1",
   authorUid: "host-1",
   organizerName: "Sunday Social",
@@ -361,17 +361,21 @@ test("follower updates build the durable Organizer Activity route", () => {
     actorUid: "host-1",
     actorName: "Sunday Social",
   });
-  assert.equal(result.push, null);
+  assert.equal(result.message.content.postId, "post-1");
 });
 
 test("follower push needs both follow-level and user-level permission", () => {
-  assert.equal(delivery().push?.token, "token-1");
-  assert.equal(delivery({followPushNotificationsEnabled: false}).push, null);
-  assert.equal(
-    delivery({user: {prefsOrganizerUpdates: false}}).push,
-    null,
-  );
-  assert.equal(delivery({pushToken: null}).push, null);
+  const devices = [{appRole: "consumer", token: "token-1",
+    updatedAt: new FakeTimestamp(nowMillis)}];
+  const reason = (overrides: Parameters<typeof delivery>[0], phones = devices) => {
+    const {type, muted, person} = delivery(overrides).message;
+    return chooseDevices({type, muted, settings: person?.settings,
+      devices: phones}).reason;
+  };
+  assert.equal(reason({}), null);
+  assert.equal(reason({followPushNotificationsEnabled: false}), "setting");
+  assert.equal(reason({user: {prefsOrganizerUpdates: false}}), "setting");
+  assert.equal(reason({}, []), "unreachable");
 });
 
 test("post and receipt ids are deterministic and content-bound", () => {

@@ -13,13 +13,11 @@ import {
   activityNotificationId,
   ActiveUserActivityCreationResult,
   ActivityNotificationParams,
-  allowsPushPreference,
   createActivityForActiveUserIfAbsent,
-  FcmParams,
   NotificationPreferenceDocument,
-  sendFcmNotification,
 } from "../../platform/push/notifications";
-import {readConsumerPushToken} from "../../platform/push/consumerPushToken";
+import {messageReachesApp, sendMessage, type Message, type SendToDevice}
+  from "../../platform/messaging/sendMessage";
 import {hasBlockingRelationship} from "../safety/blocking";
 import {isEventPubliclyAccessible} from "../events/eventPublicationAccess";
 import type {CreateOrganizerPostCallableResponse} from
@@ -43,7 +41,7 @@ type OrganizerFollowerUser = NotificationPreferenceDocument;
 
 export interface OrganizerFollowerDelivery {
   activity: Omit<ActivityNotificationParams, "createdAt">;
-  push: FcmParams | null;
+  message: Message;
 }
 
 type ActivityStatus = OrganizerPostDeliveryRecipientDocument["activityStatus"];
@@ -69,7 +67,7 @@ export interface OrganizerPostDeliveryDeps {
     db: FirebaseFirestore.Firestore,
     params: ActivityNotificationParams
   ) => Promise<ActiveUserActivityCreationResult>;
-  sendNotification: (params: FcmParams) => Promise<void>;
+  sendNotification?: SendToDevice;
   hasBlockingRelationship: typeof hasBlockingRelationship;
   pageSize: number;
   /** The WhatsApp leg's reads, used only when the update includes it. */
@@ -89,7 +87,6 @@ export const defaultOrganizerPostDeliveryDeps: OrganizerPostDeliveryDeps = {
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   increment: (value) => admin.firestore.FieldValue.increment(value),
   createActivityNotification: createActivityForActiveUserIfAbsent,
-  sendNotification: sendFcmNotification,
   hasBlockingRelationship,
   pageSize,
   whatsappPage: {verifiedPhones: verifiedPhonesFromAuth,
@@ -145,12 +142,11 @@ export function organizerFollowerReceiptId(
     .digest("hex");
 }
 
-/** Builds the durable Activity route and its independently gated push. */
+/** Builds the lasting Activity entry and the message that announces it. */
 export function buildOrganizerFollowerDelivery(params: {
   uid: string;
   followPushNotificationsEnabled?: boolean;
   user: OrganizerFollowerUser;
-  pushToken: string | null;
   organizerId: string;
   authorUid: string;
   organizerName: string;
@@ -171,21 +167,22 @@ export function buildOrganizerFollowerDelivery(params: {
     actorUid: params.authorUid,
     actorName: params.organizerName,
   };
-  const token = params.pushToken;
-  const canPush = params.followPushNotificationsEnabled === true &&
-    typeof token === "string" && token.length > 0 &&
-    allowsPushPreference(params.user, "organizerUpdates");
   return {
     activity,
-    push: canPush && token ? {
-      token,
-      title,
-      body: params.text,
-      type: "organizerUpdate",
-      eventId: params.eventId,
-      organizerId: params.organizerId,
-      postId: params.postId,
-    } : null,
+    message: {
+      type: "organizerNews",
+      uid: params.uid,
+      person: {settings: params.user},
+      muted: params.followPushNotificationsEnabled !== true,
+      content: {
+        title,
+        body: params.text,
+        type: "organizerUpdate",
+        eventId: params.eventId,
+        organizerId: params.organizerId,
+        postId: params.postId,
+      },
+    },
   };
 }
 
@@ -414,9 +411,8 @@ async function deliverRecipient(params: {
     });
     return;
   }
-  const [userSnap, pushToken, blocked] = await Promise.all([
+  const [userSnap, blocked] = await Promise.all([
     params.db.collection("users").doc(params.follow.uid).get(),
-    readConsumerPushToken(params.db, params.follow.uid),
     params.deps.hasBlockingRelationship(
       params.db,
       params.operation.authorUid,
@@ -437,7 +433,6 @@ async function deliverRecipient(params: {
     uid: params.follow.uid,
     followPushNotificationsEnabled: params.follow.pushNotificationsEnabled,
     user: userSnap.data() as OrganizerFollowerUser,
-    pushToken,
     organizerId: params.operation.organizerId,
     authorUid: params.operation.authorUid,
     organizerName: params.organizer.name,
@@ -461,15 +456,15 @@ async function deliverRecipient(params: {
   }
   let pushStatus: PushStatus = "ineligible";
   let errorCode: string | null = null;
-  if (delivery.push && activityResult === "created") {
-    try {
-      await params.deps.sendNotification(delivery.push);
-      pushStatus = "accepted";
-    } catch (error) {
-      pushStatus = "failed";
-      errorCode = deliveryErrorCode(error);
+  if (activityResult === "created") {
+    const outcome = await sendMessage(
+      params.db, delivery.message, params.deps.sendNotification);
+    if (outcome.status !== "notSent") pushStatus = outcome.status;
+    if (outcome.status === "failed") {
+      errorCode = deliveryErrorCode(outcome.error);
     }
-  } else if (delivery.push && activityResult === "existing") {
+  } else if (activityResult === "existing" &&
+      await messageReachesApp(params.db, delivery.message)) {
     pushStatus = "unknown";
     errorCode = "push-outcome-unknown-after-retry";
   }
