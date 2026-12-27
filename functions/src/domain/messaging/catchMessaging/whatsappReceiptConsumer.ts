@@ -13,6 +13,7 @@ import type {NominationSteps} from "../nominations";
 import type {Firestore} from "firebase-admin/firestore";
 import {runAssistanceTransaction as transact} from
   "../../../platform/records/transactionCallback";
+import {chargeFromReceipt} from "../messageCharges/deliveryReports";
 import {catchEndpointHash, safeMillis} from "./whatsappReply";
 import type {CatchReplyOperation} from "./whatsappReply";
 import {CATCH_REPLY_OPERATIONS, readCatchOperation} from "./whatsappReplyStore";
@@ -66,6 +67,7 @@ export async function processCatchWhatsappReceipt(db: Firestore,
     }
     return "unchanged";
   }
+  await chargeFromReceipt(db, event, nowMillis);
   const candidates = await db.collection(CATCH_REPLY_OPERATIONS)
     .where("wabaId", "==", event.wabaId)
     .where("phoneNumberId", "==", event.phoneNumberId)

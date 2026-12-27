@@ -11,7 +11,8 @@ export const WEBHOOK_RETENTION_MILLIS = 30 * 24 * 60 * 60 * 1000;
 export type CatchWebhookEvent = Pick<CatchWhatsappWebhookEventDocument,
   "schema" | "eventId" | "wabaId" | "phoneNumberId" | "payloadHash" |
   "eventKind" | "messageId" | "providerTimestampSeconds" | "participantId" |
-  "messageType" | "text" | "textTruncated" | "deliveryStatus" | "errorCodes">;
+  "messageType" | "text" | "textTruncated" | "deliveryStatus" | "errorCodes" |
+  "pricing">;
 /** Credentials activate the receiver; any missing value keeps it inert. */
 export interface CatchWebhookConfig {
   wabaId: string;
@@ -100,6 +101,25 @@ function hash(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }
 
+/**
+ * What WhatsApp said it charges for a message, or null. It never refuses a
+ * webhook: a status whose pricing can't be read is still a status.
+ */
+function pricingOf(value: unknown):
+  NonNullable<CatchWebhookEvent["pricing"]> | null {
+  if (typeof value !== "object" || value === null) return null;
+  const {billable, category, type} = value as Record<string, unknown>;
+  const word = (item: unknown): item is string =>
+    typeof item === "string" && /^[a-z_]{1,60}$/u.test(item);
+  const kind = word(type) ? type : null;
+  // "regular" is WhatsApp's word for a message it charges for; every other
+  // kind is free. It says so even when it leaves billable out.
+  const charged = typeof billable === "boolean" ? billable :
+    kind === null ? null : kind === "regular";
+  return charged === null || !word(category) ? null :
+    {billable: charged, category, type: kind};
+}
+
 export function parseCatchWhatsappWebhook(rawBody: Buffer,
   config: Pick<CatchWebhookConfig, "wabaId" | "phoneNumberId">
 ): CatchWebhookEvent[] {
@@ -162,13 +182,15 @@ export function parseCatchWhatsappWebhook(rawBody: Buffer,
           return code;
         });
         if (errorCodes.length > 10) throw new Error("Too many errors.");
+        const pricing = pricingOf(status.pricing);
         events.push({...base, eventId: "cwhe_" + hash(JSON.stringify([
           config.wabaId, config.phoneNumberId, "status", messageId,
           deliveryStatus, providerTimestampSeconds,
           [...errorCodes].sort((a, b) => a - b)])),
         eventKind: "status", messageId, providerTimestampSeconds,
         participantId: identity(status.recipient_id), messageType: null,
-        text: null, textTruncated: false, deliveryStatus, errorCodes});
+        text: null, textTruncated: false, deliveryStatus, errorCodes,
+        ...(pricing ? {pricing} : {})});
       }
       if (events.length > MAX_WEBHOOK_EVENTS) {
         throw new Error("Too many webhook events.");

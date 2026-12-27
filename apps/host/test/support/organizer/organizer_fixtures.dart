@@ -61,6 +61,7 @@ HostOrganizerBill organizerBill({
   String? paymentUrl = 'https://rzp.io/i/bill',
   int refundCreditAppliedMinor = 0,
   int refundCreditCarriedMinor = 0,
+  bool hasMessageCharges = false,
 }) => HostOrganizerBill(
   billId: id,
   month: month ?? DateTime(2026, 10),
@@ -84,6 +85,7 @@ HostOrganizerBill organizerBill({
   paidMinor: null,
   refundCreditAppliedMinor: refundCreditAppliedMinor,
   refundCreditCarriedMinor: refundCreditCarriedMinor,
+  hasMessageCharges: hasMessageCharges,
 );
 
 HostFormPaymentSetup razorpaySetup({

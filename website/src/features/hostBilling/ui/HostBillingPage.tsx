@@ -28,6 +28,7 @@ import {
   type TrialStatus,
 } from "../model/hostBillingModel";
 import {useHostBillingController, type HostBillingController} from "../controllers/useHostBillingController";
+import {MessageChargesSection} from "./MessageChargesSection";
 
 
 export function HostBillingPage() {
@@ -39,8 +40,8 @@ export function HostBillingPage() {
  * the web, the only place Catch's prices, paying bills and choosing the
  * tools-only plan appear (the native Host app shows status only). It is the
  * kit's flow: signed out, its head asks for the owner's sign-in; signed in,
- * a wide frame names the organiser and sets the trial, the plan and the
- * bills side by side. The page is private and out of search.
+ * a wide frame names the organiser and sets the trial, the plan, the bills
+ * and the message charges side by side. The page is private and out of search.
  */
 export function HostBillingView(props: HostBillingController) {
   const {phase} = props;
@@ -80,13 +81,14 @@ export function HostBillingView(props: HostBillingController) {
   );
 }
 
-/** The trial, the plan and the bills: each a block of the wide frame's two columns. */
+/** The trial, the plan, the bills and the message charges: each a block of the wide frame's two columns. */
 function BillingSections(props: HostBillingController) {
   return (
     <>
       {props.trial ? <TrialSection trial={props.trial} /> : null}
       {props.planView ? <PlanSection {...props} view={props.planView} /> : null}
       <BillsSection {...props} />
+      <MessageChargesSection {...props.messages} />
     </>
   );
 }
@@ -188,6 +190,7 @@ function BillsSection(props: HostBillingController) {
             fill(copy.bills.refundCreditCarried, {credit: rupees(bill.refundCreditCarriedMinor)}) : null,
           bill.invoiceNumber ? fill(copy.bills.invoice, {number: bill.invoiceNumber}) : null,
           bill.gstMinor > 0 ? fill(copy.bills.gst, {gst: rupees(bill.gstMinor)}) : null,
+          bill.messagesMinor ? fill(copy.bills.messages, {amount: rupees(bill.messagesMinor)}) : null,
         ].filter(Boolean).join(" · ");
         return (
           <CatchIndexRow

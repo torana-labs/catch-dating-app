@@ -6,7 +6,13 @@ import type {
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {AdminGetGrowthCallableResponse as Growth} from
   "../../../platform/generated/adminGetGrowthCallableResponse";
-import {monthOf, monthWindow, monthsBetween} from "../money/billComputation";
+import {
+  billOwnPaidMinor,
+  billOwnTotalMinor,
+  monthOf,
+  monthWindow,
+  monthsBetween,
+} from "../money/billComputation";
 import {BRAND} from "../../../platform/generated/brand";
 
 /**
@@ -85,8 +91,9 @@ const millis = (value: {toMillis(): number} | null | undefined) =>
   value ? value.toMillis() : null;
 const sales = (bill: OrganizerBillDocument) =>
   Math.max(0, bill.sales.grossMinor - bill.sales.refundedMinor);
+// Message charges passed on at cost are not what an organizer pays Catch.
 const billed = (bill: OrganizerBillDocument) =>
-  bill.totalMinor > 0 && (bill.status === "sent" || bill.status === "paid");
+  billOwnTotalMinor(bill) > 0 && (bill.status === "sent" || bill.status === "paid");
 
 /**
  * The day an organizer joined a cohort: when it was listed, or when its
@@ -210,7 +217,7 @@ export function buildGrowth(input: GrowthInput): Growth {
     const earnedMinor = group.reduce((sum, facts) => sum +
       (billsByOrganizer.get(facts.organizerId) ?? [])
         .filter((bill) => billed(bill) && bill.month >= startMonth)
-        .reduce((billSum, bill) => billSum + bill.totalMinor, 0), 0);
+        .reduce((billSum, bill) => billSum + billOwnTotalMinor(bill), 0), 0);
     const credit = group.reduce((sum, facts) =>
       sum + (creditsByOrganizer.get(facts.organizerId) ?? 0), 0);
     const costKind: Growth["channels"][number]["costKind"] =
@@ -292,7 +299,7 @@ export function buildGrowth(input: GrowthInput): Growth {
       paying: group.filter((facts) => paying(facts.organizerId)).length,
       paidToCatchMinor: group.reduce((total, facts) => total +
         (billsByOrganizer.get(facts.organizerId) ?? [])
-          .reduce((billSum, bill) => billSum + (bill.paidMinor ?? 0), 0), 0),
+          .reduce((billSum, bill) => billSum + billOwnPaidMinor(bill), 0), 0),
       creditOwedMinor: sum("owed"), creditApprovedMinor: sum("approved"),
       creditPaidMinor: sum("paid"),
       firstNominatedAtMillis: Math.min(...group.map((facts) =>
@@ -316,12 +323,13 @@ export function buildGrowth(input: GrowthInput): Growth {
       marketId: factsById.get(organizerId)?.marketId ?? null,
       salesMinor: recentSales,
       earnedMinor: recent.filter(billed).reduce((sum, bill) =>
-        sum + bill.totalMinor, 0),
+        sum + billOwnTotalMinor(bill), 0),
       events: recent.reduce((sum, bill) => sum + bill.sales.eventCount, 0),
       trendPercent: priorSales > 0 ?
         Math.round((recentSales - priorSales) * 100 / priorSales) : null,
       channel: factsById.get(organizerId)?.channel ?? "imported",
-      payingSinceMonth: list.find((bill) => bill.status === "paid")?.month ??
+      payingSinceMonth: list.find((bill) => bill.status === "paid" &&
+        billed(bill))?.month ??
         null,
       inTrial: latest.status === "free", ownTerms: latest.terms.ownTerms};
   }).filter((row) => row.salesMinor > 0 || row.earnedMinor > 0)

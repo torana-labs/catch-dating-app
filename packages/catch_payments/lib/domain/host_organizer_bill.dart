@@ -51,6 +51,7 @@ class HostOrganizerBill {
     required this.paidMinor,
     this.refundCreditAppliedMinor = 0,
     this.refundCreditCarriedMinor = 0,
+    this.hasMessageCharges = false,
   });
 
   factory HostOrganizerBill.fromJson(Map<String, Object?> json) {
@@ -90,6 +91,7 @@ class HostOrganizerBill {
       refundCreditAppliedMinor: refundCredit['appliedMinor'] as int? ?? 0,
       refundCreditCarriedMinor:
           refundCredit['carriedForwardMinor'] as int? ?? 0,
+      hasMessageCharges: json['messages'] != null,
     );
   }
 
@@ -133,6 +135,10 @@ class HostOrganizerBill {
 
   /// Refund credit left over, carried to the next bill.
   final int refundCreditCarriedMinor;
+
+  /// The bill includes WhatsApp message charges. They are shown only on the
+  /// website, so the app shows no amount for such a bill (3.1.3(f)).
+  final bool hasMessageCharges;
 
   /// A refund credit came off this bill or carries on from it.
   bool get hasRefundCredit =>
