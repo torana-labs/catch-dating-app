@@ -1,8 +1,11 @@
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/door/door_screen.dart';
 import 'package:catch_host_app/door/door_state.dart';
+import 'package:catch_host_app/programs/staff/staff_groups_screen.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -22,16 +25,47 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// grant allows, and the door says who they are and when the grant ends. A
 /// cancelled event shows that instead of its guests. It writes nothing
 /// itself; the door commands do, and the server checks each again.
+///
+/// Someone who looks after a group gets [StaffGroupsScreen] instead, with a
+/// way to the door ([door]) when their grant also opens it.
 class StaffEventScreen extends ConsumerWidget {
-  const StaffEventScreen({super.key, required this.eventId});
+  const StaffEventScreen({super.key, required this.eventId, this.door = false});
 
   final String eventId;
+
+  /// Opens the door even for someone who has groups.
+  final bool door;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final access = catchAsyncStateFromAsyncValue(
       ref.watch(hostEventOperatorAccessProvider(eventId)),
     );
+    final cancelled = access.value?.eventStatus == 'cancelled';
+    final manager = access.value?.actorRole == HostEventOperatorRole.manager;
+    var checkingDuties = false;
+    if (!door && !cancelled && !manager) {
+      final uid = ref.watch(uidProvider).value;
+      final own = uid == null
+          ? null
+          : catchAsyncStateFromAsyncValue(
+              ref.watch(
+                hostOwnEventStaffGrantProvider(eventId: eventId, uid: uid),
+              ),
+            );
+      final grant = own?.value;
+      // Group staff cannot read a private event, so its refusal can arrive
+      // before their grant does; wait for the grant before showing it.
+      checkingDuties = access.error != null && (own?.isLoading ?? false);
+      if (grant != null &&
+          grant.hasGroupDutyAt(ref.watch(appClockProvider).now())) {
+        return StaffGroupsScreen(
+          organizerId: grant.organizerId,
+          eventId: eventId,
+          hasDoor: access.hasData,
+        );
+      }
+    }
     if (access.value case final value? when value.eventStatus != 'cancelled') {
       return DoorScreen(eventId: eventId, access: doorAccessFor(value));
     }
@@ -43,15 +77,16 @@ class StaffEventScreen extends ConsumerWidget {
         icon: CatchIcons.eventUnavailable,
         actions: const [CatchErrorBackButton()],
       ),
-      CatchAsyncState(:final error?) => CatchLocalizedErrorState(
-        error,
-        context: AppErrorContext.event,
-        // Retry the listeners access is built from, not the composition.
-        onRetry: () => ref
-          ..invalidate(hostOperatorEventProvider(eventId))
-          ..invalidate(hostOperatorOrganizerManagerIdsProvider)
-          ..invalidate(hostOwnEventStaffGrantProvider),
-      ),
+      CatchAsyncState(:final error?) when !checkingDuties =>
+        CatchLocalizedErrorState(
+          error,
+          context: AppErrorContext.event,
+          // Retry the listeners access is built from, not the composition.
+          onRetry: () => ref
+            ..invalidate(hostOperatorEventProvider(eventId))
+            ..invalidate(hostOperatorOrganizerManagerIdsProvider)
+            ..invalidate(hostOwnEventStaffGrantProvider),
+        ),
       _ => const CatchLoadingIndicator(),
     };
     return CatchRoot(

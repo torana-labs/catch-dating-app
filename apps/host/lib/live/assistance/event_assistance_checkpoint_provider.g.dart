@@ -72,7 +72,7 @@ final class EventAssistanceCheckpointProvider
 }
 
 String _$eventAssistanceCheckpointHash() =>
-    r'2b8ff4abb1d12ba2607a55f66d1167fc88e4835e';
+    r'e95892ac66aac438ec5687ca675964e3982becc1';
 
 /// The route consumes this outer provider; old-account data is never rendered.
 
@@ -217,7 +217,7 @@ final class EventAssistanceCheckpointForAccountProvider
 }
 
 String _$eventAssistanceCheckpointForAccountHash() =>
-    r'a522de3a7d871cf9cc831227a88eb6b1ccd9bbe0';
+    r'aef7608775b87a37a42eb5e86002c1e5d2e7dcd0';
 
 /// The checkpoint view for one sign-in period. It is a Firestore listener:
 /// no cache tags or lifetime, and writes never invalidate it. Each delivery

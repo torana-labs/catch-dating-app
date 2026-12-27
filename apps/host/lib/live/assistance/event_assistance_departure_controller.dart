@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:catch_host_app/live/assistance/event_assistance_departure_provider.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_group_duty_reads.dart';
 import 'package:catch_live/data/event_assistance_departure_repository.dart';
 import 'package:catch_live/domain/event_assistance_departure.dart';
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
@@ -74,6 +75,7 @@ class EventAssistanceDepartureController
         .confirm(action.change);
     requireDepartureAccount(ref, action.session.account);
     action.change.requireResult(result);
+    refreshGroupDuty(ref, action.session.view.scope);
     // The group's view is a listener; the trigger delivers this departure.
     return result;
   }

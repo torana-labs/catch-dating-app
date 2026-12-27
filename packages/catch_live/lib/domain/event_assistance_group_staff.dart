@@ -64,3 +64,55 @@ final class AssistanceGroupStaffDuty {
     );
   }
 }
+
+/// One person's duty for one group, from their staff grant. A revoked grant
+/// has none; one past [expiresAt] has ended.
+final class EventGroupStaffDuty {
+  const EventGroupStaffDuty({
+    required this.uid,
+    required this.displayName,
+    required this.groupId,
+    required this.duty,
+    required this.expiresAt,
+  });
+
+  static List<EventGroupStaffDuty> fromGrant(Map<String, Object?> grant) {
+    final duties = grant['groupDuties'];
+    if (grant['status'] != 'active' || duties is! List<Object?>) {
+      return const [];
+    }
+    return [
+      for (final raw in duties)
+        if (assistanceObject(raw) case final duty)
+          EventGroupStaffDuty(
+            uid: assistanceText(grant['uid'], 180),
+            displayName: assistanceText(grant['displayName']),
+            groupId: assistanceId(duty['groupId']),
+            duty: assistanceEnum(AssistanceGroupDuty.values, duty['duty']),
+            expiresAt: assistanceInteger(duty['expiresAtMillis']),
+          ),
+    ];
+  }
+
+  final String uid, displayName, groupId;
+  final AssistanceGroupDuty duty;
+  final int expiresAt;
+}
+
+/// The duties the server accepts for a group: only a pace group has pacers.
+List<AssistanceGroupDuty> assistanceGroupDutiesFor({required bool paceGroup}) =>
+    [
+      for (final duty in AssistanceGroupDuty.values)
+        if (paceGroup || duty != AssistanceGroupDuty.pacer) duty,
+    ];
+
+/// When a duty can be given and when it ends: an hour after the event, for
+/// the closing sweep. The server lets a duty end at most 14 days ahead.
+final class AssistanceGroupDutyWindow {
+  const AssistanceGroupDutyWindow(this._eventEnd);
+  final DateTime _eventEnd;
+
+  DateTime get endsAt => _eventEnd.add(const Duration(hours: 1));
+  DateTime get opensAt => endsAt.subtract(const Duration(days: 14));
+  bool closedAt(DateTime now) => !endsAt.isAfter(now);
+}

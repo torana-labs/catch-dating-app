@@ -70,7 +70,7 @@ final class EventAssistanceAccountabilityControllerProvider
 }
 
 String _$eventAssistanceAccountabilityControllerHash() =>
-    r'0ff37ee3d897dfa22c9833e4e2f5f39b42fc4fe8';
+    r'44909bb7631fc5a05f5d98947dc9f626443496e7';
 
 /// One guest owns one pending visit result across groups, checkpoints and sheet closure.
 

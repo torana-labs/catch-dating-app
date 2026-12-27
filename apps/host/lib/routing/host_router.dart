@@ -548,8 +548,10 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     parent: Routes.hostWorkScreen,
     path: Routes.hostWorkEventScreen.path,
     name: Routes.hostWorkEventScreen.name,
-    builder: (context, state) =>
-        StaffEventScreen(eventId: state.pathParameters['eventId']!),
+    builder: (context, state) => StaffEventScreen(
+      eventId: state.pathParameters['eventId']!,
+      door: state.uri.queryParameters['view'] == 'door',
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.today,
