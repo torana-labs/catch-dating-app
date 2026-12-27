@@ -13,6 +13,7 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_sect
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_room_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_section.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_steps_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_sweep_section.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_guest_link_section.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_setup_section.dart';
@@ -136,6 +137,8 @@ List<Widget> hostRehearsalPracticeTools(
     // Only a manager moves seats on the night.
     if (role == null && rehearsalHasRoom(rehearsal))
       EventRehearsalRoomSection(rehearsal: rehearsal),
+    // Guest list checks, missing details and group changes are the host's.
+    if (role == null) EventRehearsalStepsSection(rehearsal: rehearsal),
     EventRehearsalHelpSection(sessionId: session.id, practiceOperatorId: role),
     EventRehearsalDeliverySection(
       sessionId: session.id,

@@ -13,7 +13,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_rehearsal_runtime_operation_controller.g.dart';
 
-enum RehearsalRuntimeOperationKind { reveal, outcomes }
+enum RehearsalRuntimeOperationKind { reveal, outcomes, step }
 
 enum RehearsalRuntimeOperationPhase {
   ready,
@@ -199,6 +199,28 @@ class EventRehearsalRuntimeOperationController
     }
   }
 
+  /// Runs one practice step: a guest list check, a request for missing details
+  /// or a group change. An unconfirmed step must be retried first.
+  Future<EventRehearsalBootstrap> applyStep({
+    required EventRehearsalBootstrap snapshot,
+    required RehearsalOperationChange Function(String clientActionId) change,
+  }) {
+    try {
+      final account = _requireCurrent(snapshot);
+      if (_inFlight != null || _pending != null || !state.canSubmit) {
+        throw const ValidationException(
+          'Review the pending practice operation before continuing.',
+        );
+      }
+      return _submit(account, _PendingStep(change(_newId('practice-step'))));
+    } catch (error, stackTrace) {
+      return Future.error(error, stackTrace);
+    }
+  }
+
+  /// An id for a decision the host makes in a practice step.
+  String newDecisionId() => _newId('practice-decision');
+
   Future<EventRehearsalBootstrap> retry() {
     final account = _account;
     final pending = _pending;
@@ -371,6 +393,19 @@ final class _PendingRevealOperation extends _PendingRuntimeOperation {
       change.decision == decision &&
       this.expectedRound == expectedRound &&
       this.countdownSeconds == countdownSeconds;
+
+  @override
+  Future<EventRehearsalBootstrap> apply(EventRehearsalRepository repository) =>
+      repository.applyOperation(change);
+}
+
+final class _PendingStep extends _PendingRuntimeOperation {
+  _PendingStep(this.change);
+
+  final RehearsalOperationChange change;
+
+  @override
+  RehearsalRuntimeOperationKind get kind => RehearsalRuntimeOperationKind.step;
 
   @override
   Future<EventRehearsalBootstrap> apply(EventRehearsalRepository repository) =>
