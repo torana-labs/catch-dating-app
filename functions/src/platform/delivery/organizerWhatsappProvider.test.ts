@@ -6,6 +6,7 @@ import {
   MetaProviderError,
   OrganizerTokenStore,
   MetaTemplateSnapshot,
+  whatsappAccessRemoved,
 } from "./organizerWhatsappProvider";
 import {BRAND} from "../generated/brand";
 
@@ -51,6 +52,81 @@ test("sender verification rejects a phone outside selected WABA", async () => {
     }),
     /does not belong/,
   );
+});
+
+/** Meta's answers for one account, and every call made to it. */
+function accountProvider(phones: Array<Record<string, unknown>>,
+  register: () => Response = () => jsonResponse({success: true})) {
+  const calls: Array<{method: string; path: string; body: unknown}> = [];
+  const provider = new MetaWhatsappProvider(config, async (input, init) => {
+    const path = new URL(input.toString()).pathname.replace("/v23.0/", "");
+    calls.push({method: init?.method ?? "GET", path,
+      body: init?.body ? JSON.parse(String(init.body)) : null});
+    if (path === "waba-1") return jsonResponse({id: "waba-1"});
+    if (path === "waba-1/phone_numbers") return jsonResponse({data: phones});
+    if (path === "waba-1/subscribed_apps") return jsonResponse({success: true});
+    if (path.endsWith("/register")) return register();
+    return jsonResponse({id: path, display_phone_number: "+91 90000 00061",
+      verified_name: "Lantern Walks"});
+  });
+  const verify = (phoneNumberId: string | null) => provider.verifyAndSubscribe({
+    accessToken: "token", wabaId: "waba-1", phoneNumberId});
+  const registered = () => calls.filter(({path}) => path.endsWith("/register"));
+  return {verify, registered};
+}
+
+test("a number new to WhatsApp is registered so it can send", async () => {
+  const account = accountProvider([
+    {id: "phone-1", is_on_biz_app: false, platform_type: "NOT_APPLICABLE"}]);
+  assert.equal((await account.verify("phone-1")).id, "phone-1");
+  const [call] = account.registered();
+  assert.equal(call.path, "phone-1/register");
+  assert.equal(call.method, "POST");
+  const {messaging_product: product, pin} = call.body as
+    {messaging_product: string; pin: string};
+  assert.equal(product, "whatsapp");
+  assert.match(pin, /^[0-9]{6}$/);
+});
+
+test("a number already registered is not registered again", async () => {
+  const account = accountProvider([
+    {id: "phone-1", is_on_biz_app: false, platform_type: "CLOUD_API"}]);
+  await account.verify("phone-1");
+  assert.equal(account.registered().length, 0);
+});
+
+test("a number in the WhatsApp Business app is found and stays in the app",
+  async () => {
+    const account = accountProvider([
+      {id: "phone-1", is_on_biz_app: false, platform_type: "CLOUD_API"},
+      {id: "phone-2", is_on_biz_app: true, platform_type: "NOT_APPLICABLE"},
+    ]);
+    const phone = await account.verify(null);
+    assert.equal(phone.id, "phone-2");
+    assert.equal(phone.verifiedName, "Lantern Walks");
+    assert.equal(account.registered().length, 0);
+  });
+
+test("an account without one clear number asks the organizer", async () => {
+  await assert.rejects(accountProvider([]).verify(null), /no phone number/);
+  await assert.rejects(accountProvider([{id: "phone-1"}, {id: "phone-2"}])
+    .verify(null), /more than one phone number/);
+});
+
+test("a number with its own two-step PIN says how to go on", async () => {
+  const account = accountProvider([{id: "phone-1"}], () => new Response(
+    JSON.stringify({error: {code: 133005}}), {status: 400}));
+  await assert.rejects(account.verify("phone-1"), /two-step PIN/);
+});
+
+test("only a withdrawn or expired sign-in counts as removed access", () => {
+  const refused = (code: number | null, status: number | null) =>
+    whatsappAccessRemoved(new MetaProviderError("refused", code, status));
+  for (const [code, status] of [[190, 400], [10, 403], [200, 403],
+    [null, 401]] as const) assert.equal(refused(code, status), true);
+  for (const [code, status] of [[130429, 429], [131042, 400], [null, 500],
+    [null, null]] as const) assert.equal(refused(code, status), false);
+  assert.equal(whatsappAccessRemoved(new Error("ours")), false);
 });
 
 test("templates preserve named parameter bindings for sending", async () => {

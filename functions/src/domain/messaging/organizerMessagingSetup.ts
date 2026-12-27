@@ -42,6 +42,7 @@ import {
   OrganizerTokenStore,
   metaTemplateFromDocument,
   metaWhatsappGraphVersion,
+  whatsappAccessRemoved,
 } from "../../platform/delivery/organizerWhatsappProvider";
 import {whatsappRefusal} from "../organizers/whatsappRefusal";
 import {assertOutboundContentAllowed} from
@@ -114,14 +115,14 @@ export async function completeOrganizerWhatsappConnectionHandler(
   const phone = await provider.verifyAndSubscribe({
     accessToken,
     wabaId: data.wabaId,
-    phoneNumberId: data.phoneNumberId,
+    phoneNumberId: data.phoneNumberId ?? null,
     businessId: data.businessId,
   }).catch((error: unknown) => {
     throw whatsappRefusal(error, "WhatsApp didn’t let us use this number. " +
       "Check that you manage it in WhatsApp Business, then connect again.");
   });
   const connectionId = organizerSenderConnectionId(
-    data.organizerId, data.phoneNumberId
+    data.organizerId, phone.id
   );
   const secretVersionResource = await deps.tokenStore.store({
     organizerId: data.organizerId,
@@ -143,7 +144,7 @@ export async function completeOrganizerWhatsappConnectionHandler(
     provider: "metaCloudApi",
     status: "testing",
     wabaId: data.wabaId,
-    phoneNumberId: data.phoneNumberId,
+    phoneNumberId: phone.id,
     businessId: phone.businessId,
     displayPhoneNumber: phone.displayPhoneNumber,
     verifiedName: phone.verifiedName,
@@ -155,6 +156,7 @@ export async function completeOrganizerWhatsappConnectionHandler(
     testStatus: "notSent",
     testProviderMessageId: null,
     testRecipientHash: null,
+    testFailure: null,
     connectedByUid: actorUid,
     revision: (previous?.revision ?? 0) + 1,
     createdAt: previous?.createdAt ?? now,
@@ -168,6 +170,11 @@ export async function completeOrganizerWhatsappConnectionHandler(
     await deps.tokenStore.disable(previous.secretVersionResource)
       .catch(() => undefined);
   }
+  await refreshTemplates({db, deps, connectionId, connection, accessToken})
+    .catch((error: unknown) => {
+      logger.warn("A new WhatsApp number's templates were not read yet.",
+        {connectionId, error});
+    });
   return getSetupResponse(db, data.organizerId, connectionId);
 }
 
@@ -180,8 +187,131 @@ export async function getOrganizerMessagingSetupHandler(
     {maxRequests: 30, windowMs: 60 * 1000}, deps
   );
   void actorUid;
+  await refreshStaleConnection(db, data.organizerId,
+    data.connectionId ?? null, deps);
   return getSetupResponse(db, data.organizerId, data.connectionId ?? null);
 }
+
+const MINUTE_MS = 60 * 1000;
+
+/**
+ * How long a connection's last read of WhatsApp stands. A number still being
+ * set up is read often, so an approval shows soon after WhatsApp gives it.
+ * @param {OrganizerSenderConnectionDocument} connection The connection.
+ * @return {number} Milliseconds.
+ */
+function refreshAfterMillis(
+  connection: OrganizerSenderConnectionDocument
+): number {
+  if (connection.templateSyncStatus === "failed") return 10 * MINUTE_MS;
+  if (connection.templateSyncStatus !== "current") return 0;
+  return connection.status === "active" ? 6 * 60 * MINUTE_MS : MINUTE_MS;
+}
+
+/**
+ * Keeps an organizer's templates current, and notices access WhatsApp took
+ * away, whenever the setup is read. A failure never fails the read.
+ * @param {FirebaseFirestore.Firestore} db Firestore.
+ * @param {string} organizerId The organizer.
+ * @param {string|null} requestedConnectionId One connection, or the latest.
+ * @param {OrganizerMessagingSetupDeps} deps Outside services.
+ * @return {Promise<void>} Settles when the refresh is over.
+ */
+async function refreshStaleConnection(
+  db: FirebaseFirestore.Firestore,
+  organizerId: string,
+  requestedConnectionId: string | null,
+  deps: OrganizerMessagingSetupDeps
+): Promise<void> {
+  if (!providerReady()) return;
+  const found = await readConnection(db, organizerId, requestedConnectionId);
+  if (!found || !found.connection.secretVersionResource ||
+      ["disconnected", "tokenRevoked"].includes(found.connection.status)) {
+    return;
+  }
+  const {connectionId, connection} = found;
+  const lastRead = connection.lastHealthSyncAt?.toMillis() ?? 0;
+  if (deps.now().toMillis() - lastRead < refreshAfterMillis(connection)) {
+    return;
+  }
+  try {
+    const accessToken = await requireConnectionToken(connection, deps);
+    await refreshTemplates({db, deps, connectionId, connection, accessToken});
+  } catch (error) {
+    logger.warn("A WhatsApp number was not refreshed.", {connectionId, error});
+  }
+}
+
+/**
+ * Reads the account's templates from WhatsApp and stores what changed. The
+ * connection's revision stays as it is, because sends in progress are bound
+ * to it; only losing access moves it.
+ * @param {object} params The connection, its access token and the services.
+ * @return {Promise<void>} Rejects with what WhatsApp answered.
+ */
+async function refreshTemplates(params: {
+  db: FirebaseFirestore.Firestore;
+  deps: OrganizerMessagingSetupDeps;
+  connectionId: string;
+  connection: OrganizerSenderConnectionDocument;
+  accessToken: string;
+}): Promise<void> {
+  const {db, deps, connectionId, connection, accessToken} = params;
+  const connectionRef = db.collection("organizerSenderConnections")
+    .doc(connectionId);
+  const templates = db.collection("organizerMessageTemplates");
+  let current: MetaTemplateSnapshot[];
+  try {
+    current = await deps.provider().listTemplates({
+      accessToken,
+      wabaId: requiredProviderId(connection.wabaId, "WhatsApp account"),
+    });
+  } catch (error) {
+    const now = deps.now();
+    await connectionRef.update({
+      templateSyncStatus: "failed", updatedAt: now, lastHealthSyncAt: now,
+      ...(whatsappAccessRemoved(error) && {
+        status: "tokenRevoked",
+        revision: admin.firestore.FieldValue.increment(1),
+      }),
+    });
+    throw error;
+  }
+  const now = deps.now();
+  const stored = new Map((await templates
+    .where("organizerId", "==", connection.organizerId)
+    .where("connectionId", "==", connectionId)
+    .limit(TEMPLATE_LIMIT).get()).docs.map((doc) => [
+    doc.id, doc.data() as OrganizerMessageTemplateDocument,
+  ]));
+  const batch = db.batch();
+  for (const template of current) {
+    const id = organizerMessageTemplateId(
+      connectionId, template.providerTemplateId, template.language
+    );
+    const before = stored.get(id);
+    stored.delete(id);
+    if (before && before.status === template.status &&
+        before.contentHash === template.contentHash) continue;
+    batch.set(templates.doc(id), templateDocument({
+      organizerId: connection.organizerId, connectionId, template, now,
+    }));
+  }
+  // A full page may leave templates out, so only a short one proves a
+  // template is gone.
+  if (current.length < TEMPLATE_LIMIT) {
+    for (const [id, template] of stored) {
+      if (template.status === "DELETED") continue;
+      batch.update(templates.doc(id), {status: "DELETED", syncedAt: now});
+    }
+  }
+  batch.update(connectionRef, {
+    templateSyncStatus: "current", updatedAt: now, lastHealthSyncAt: now,
+  });
+  await batch.commit();
+}
+
+const TEMPLATE_LIMIT = 200;
 
 export async function syncOrganizerWhatsappTemplatesHandler(
   request: CallableRequest<unknown>,
@@ -196,34 +326,11 @@ export async function syncOrganizerWhatsappTemplatesHandler(
     db, data.organizerId, data.connectionId ?? null
   );
   const accessToken = await requireConnectionToken(connection, deps);
-  const templates = await deps.provider().listTemplates({
-    accessToken,
-    wabaId: requiredProviderId(connection.wabaId, "WhatsApp account"),
-  }).catch((error: unknown) => {
-    throw whatsappRefusal(error, "WhatsApp didn’t share your templates. " +
-      "Reconnect your number, then try again.");
-  });
-  const now = deps.now();
-  const writer = db.bulkWriter();
-  const saves = templates.map((template) =>
-    writer.set(db.collection("organizerMessageTemplates").doc(
-      organizerMessageTemplateId(
-        connectionId, template.providerTemplateId, template.language
-      )
-    ), templateDocument({
-      organizerId: data.organizerId,
-      connectionId,
-      template,
-      now,
-    })));
-  // Closing resolves even when a save failed, so wait for the saves too.
-  await Promise.all([...saves, writer.close()]);
-  await db.collection("organizerSenderConnections").doc(connectionId).update({
-    templateSyncStatus: "current",
-    updatedAt: now,
-    lastHealthSyncAt: now,
-    revision: admin.firestore.FieldValue.increment(1),
-  });
+  await refreshTemplates({db, deps, connectionId, connection, accessToken})
+    .catch((error: unknown) => {
+      throw whatsappRefusal(error, "WhatsApp didn’t share your templates. " +
+        "Reconnect your number, then try again.");
+    });
   return getSetupResponse(db, data.organizerId, connectionId);
 }
 
@@ -273,7 +380,14 @@ export async function sendOrganizerWhatsappTestHandler(
     toE164: data.toE164,
     template: metaTemplateFromDocument(template),
     variables: data.templateVariables,
-  }).catch((error: unknown) => {
+  }).catch(async (error: unknown) => {
+    if (whatsappAccessRemoved(error)) {
+      await db.collection("organizerSenderConnections")
+        .doc(data.connectionId).update({
+          status: "tokenRevoked", updatedAt: deps.now(),
+          revision: admin.firestore.FieldValue.increment(1),
+        });
+    }
     throw whatsappRefusal(error, "WhatsApp didn’t send this test. " +
       "Check that the number is on WhatsApp, then try again.");
   });
@@ -284,6 +398,7 @@ export async function sendOrganizerWhatsappTestHandler(
       testStatus: "pending",
       testProviderMessageId: result.providerMessageId,
       testRecipientHash: hashEndpoint(data.toE164),
+      testFailure: null,
       updatedAt: deps.now(),
       revision: admin.firestore.FieldValue.increment(1),
     });
@@ -349,14 +464,16 @@ async function authorizeAction(
   return {actorUid, data, db};
 }
 
+interface FoundConnection {
+  connectionId: string;
+  connection: OrganizerSenderConnectionDocument;
+}
+
 async function requireConnection(
   db: FirebaseFirestore.Firestore,
   organizerId: string,
   requestedConnectionId: string | null
-): Promise<{
-  connectionId: string;
-  connection: OrganizerSenderConnectionDocument;
-}> {
+): Promise<FoundConnection> {
   const snapshot = requestedConnectionId ?
     await db.collection("organizerSenderConnections")
       .doc(requestedConnectionId).get() :
@@ -388,34 +505,67 @@ async function requireConnectionToken(
   return deps.tokenStore.access(connection.secretVersionResource);
 }
 
+/**
+ * The connection asked for, or the organizer's most recent one.
+ * @param {FirebaseFirestore.Firestore} db Firestore.
+ * @param {string} organizerId The organizer.
+ * @param {string|null} requestedConnectionId One connection, or the latest.
+ * @return {Promise<FoundConnection|null>} Null when there is none of theirs.
+ */
+async function readConnection(
+  db: FirebaseFirestore.Firestore,
+  organizerId: string,
+  requestedConnectionId: string | null
+): Promise<FoundConnection | null> {
+  const connections = db.collection("organizerSenderConnections");
+  const doc = requestedConnectionId ?
+    await connections.doc(requestedConnectionId).get() :
+    (await connections
+      .where("organizerId", "==", organizerId)
+      .where("channel", "==", "whatsapp")
+      .orderBy("updatedAt", "desc")
+      .limit(1).get()).docs[0];
+  const connection = doc?.data() as
+    OrganizerSenderConnectionDocument | undefined;
+  return doc && connection?.organizerId === organizerId ?
+    {connectionId: doc.id, connection} : null;
+}
+
+/**
+ * Messages that went out from this number in the last 30 days, by the
+ * delivery reports WhatsApp sent us, which we keep for 30 days.
+ * @param {FirebaseFirestore.Firestore} db Firestore.
+ * @param {string} connectionId The connection.
+ * @return {Promise<object>} Sent, delivered and read.
+ */
+async function recentMessageCounts(
+  db: FirebaseFirestore.Firestore,
+  connectionId: string
+): Promise<{sent: number; delivered: number; read: number}> {
+  const count = async (status: "sent" | "delivered" | "read") =>
+    (await db.collection("organizerMessagingWebhookEvents")
+      .where("connectionId", "==", connectionId)
+      .where("deliveryStatus", "==", status)
+      .count().get()).data().count;
+  const [sent, delivered, read] = await Promise.all([
+    count("sent"), count("delivered"), count("read"),
+  ]);
+  return {sent, delivered, read};
+}
+
 async function getSetupResponse(
   db: FirebaseFirestore.Firestore,
   organizerId: string,
   requestedConnectionId: string | null
 ): Promise<OrganizerMessagingSetupCallableResponse> {
-  let connectionId = requestedConnectionId;
-  let connection: OrganizerSenderConnectionDocument | null = null;
-  if (connectionId) {
-    const snap = await db.collection("organizerSenderConnections")
-      .doc(connectionId).get();
-    const value = snap.data() as OrganizerSenderConnectionDocument | undefined;
-    if (value?.organizerId === organizerId) connection = value;
-  } else {
-    const snap = await db.collection("organizerSenderConnections")
-      .where("organizerId", "==", organizerId)
-      .where("channel", "==", "whatsapp")
-      .orderBy("updatedAt", "desc")
-      .limit(1).get();
-    if (!snap.empty) {
-      connectionId = snap.docs[0].id;
-      connection = snap.docs[0].data() as OrganizerSenderConnectionDocument;
-    }
-  }
+  const found = await readConnection(db, organizerId, requestedConnectionId);
+  const connectionId = found?.connectionId ?? null;
+  const connection = found?.connection ?? null;
   const templates = !connectionId ? [] :
     (await db.collection("organizerMessageTemplates")
       .where("organizerId", "==", organizerId)
       .where("connectionId", "==", connectionId)
-      .limit(200).get()).docs.map((doc) => ({
+      .limit(TEMPLATE_LIMIT).get()).docs.map((doc) => ({
       templateId: doc.id,
       ...templateResponse(doc.data() as OrganizerMessageTemplateDocument),
     }));
@@ -442,6 +592,9 @@ async function getSetupResponse(
       templateSyncStatus: connection.templateSyncStatus,
       webhookStatus: connection.webhookStatus,
       testStatus: connection.testStatus,
+      testFailure: connection.testFailure ?? null,
+      messageCounts: connection.status === "disconnected" ? null :
+        await recentMessageCounts(db, connectionId),
       revision: connection.revision,
     } : null,
     templates,
@@ -475,10 +628,14 @@ function templateDocument(params: {
   };
 }
 
+function providerReady(): boolean {
+  return metaProviderEnabled() && configured(metaWhatsappAppId.value()) &&
+    configured(metaWhatsappConfigId.value()) &&
+    configured(metaWhatsappAppSecret.value());
+}
+
 function assertProviderConfigured(): void {
-  if (!metaProviderEnabled() || !configured(metaWhatsappAppId.value()) ||
-      !configured(metaWhatsappConfigId.value()) ||
-      !configured(metaWhatsappAppSecret.value())) {
+  if (!providerReady()) {
     throw new HttpsError(
       "failed-precondition", "WhatsApp provider setup is not configured."
     );

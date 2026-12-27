@@ -325,6 +325,9 @@ export async function processOrganizerMessagingWebhookEvent(params: {
   }
 }
 
+/** WhatsApp's account has no payment method, or its payment is overdue. */
+const PAYMENT_NEEDED_CODE = 131042;
+
 async function processStatus(
   db: FirebaseFirestore.Firestore,
   event: OrganizerMessagingWebhookEventDocument,
@@ -342,6 +345,9 @@ async function processStatus(
     await connectionRef.update({
       testStatus: delivered ? "delivered" :
         event.deliveryStatus === "failed" ? "failed" : "pending",
+      testFailure: event.deliveryStatus !== "failed" ? null :
+        event.providerErrorCode === PAYMENT_NEEDED_CODE ?
+          "paymentNeeded" : "other",
       status: delivered ? "active" :
         event.deliveryStatus === "failed" ? "degraded" : connection.status,
       updatedAt: now,

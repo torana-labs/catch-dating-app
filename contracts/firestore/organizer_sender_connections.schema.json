@@ -28,6 +28,7 @@
     "testStatus": {"type": "string", "enum": ["notSent", "pending", "delivered", "failed"]},
     "testProviderMessageId": {"type": ["string", "null"], "minLength": 1, "maxLength": 240},
     "testRecipientHash": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "testFailure": {"type": ["string", "null"], "enum": [null, "paymentNeeded", "other"], "description": "Why the last test message was not delivered. paymentNeeded: Meta has no payment method for the account. Absent on connections made before it."},
     "connectedByUid": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
     "revision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
     "createdAt": {"$ref": "../shared/event_common.schema.json#/definitions/timestamp"},
