@@ -59,7 +59,7 @@ test("the target can never be the release that just failed", () => {
   // The candidate is what live serves after the clone; a snapshot equal to it
   // means live never moved, so there is nothing to undo.
   assert.notEqual(decideRollback({...healthy, snapshotVersion: healthy.candidateVersion}).action, "rollback");
-  // A preserved revision serving any commit other than deployed/prod-website is refused.
+  // A preserved revision serving any commit other than the recorded release is refused.
   assert.equal(decideRollback({...healthy, target: {...healthy.target, servedSha: failedSha}}).action, "report");
 });
 
@@ -179,7 +179,7 @@ test("promotion checks live after the clone and records the release only when th
   assert.doesNotMatch(checks, /\n        if:/u);
   assert.match(checks, /liveOriginCheck\.mjs --release "\$RELEASE_SHA" --attempts 18/u);
   assert.match(checks, /rollbackDecision\.mjs pages "\$RELEASE_SHA" build\/next-promote\/production-hosting\.json/u);
-  // record keeps its implicit success(), so a failed check never moves deployed/prod-website.
+  // record keeps its implicit success(), so a failed check never records the release.
   assert.doesNotMatch(step("Record the released commit"), /\n        if:/u);
   // A record that fails after the checks passed must not reach the decision.
   for (const name of ["Decide whether to roll back", "Report the failed release"]) {

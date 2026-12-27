@@ -14,6 +14,8 @@ on:
 permissions:
   actions: read
   contents: read
+  # The last released commit is a deployment record (releaseRecord.mjs).
+  deployments: read
 
 concurrency:
   group: website-next-preview
@@ -187,6 +189,7 @@ jobs:
     permissions:
       actions: read
       contents: read
+      deployments: read
       id-token: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
