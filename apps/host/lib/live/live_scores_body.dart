@@ -81,12 +81,16 @@ class HostLiveScoresBody extends StatelessWidget {
           children: [
             CatchEmptyState(
               icon: CatchIcons.people,
-              title: state.courtSides == null
+              title: state.courtSides != null
+                  ? l10n.hostFormatsCourtsEmptyTitle
+                  : state.outcome == EventSuccessUnitOutcome.score
                   ? l10n.hostLiveScoresTitle
-                  : l10n.hostFormatsCourtsEmptyTitle,
-              message: state.courtSides == null
-                  ? l10n.hostLiveScoresNone
-                  : l10n.hostFormatsCourtsEmptyBody,
+                  : l10n.hostLiveViewResults,
+              message: state.courtSides != null
+                  ? l10n.hostFormatsCourtsEmptyBody
+                  : state.outcome == EventSuccessUnitOutcome.completion
+                  ? l10n.hostLiveResultsNone
+                  : l10n.hostLiveScoresNone,
             ),
           ],
         ),

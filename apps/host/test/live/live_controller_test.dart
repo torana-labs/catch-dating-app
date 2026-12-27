@@ -414,30 +414,44 @@ void main() {
         attendees: guests,
         rotationAssignments: [
           player('a', [
-            slot(0, 'b', opponents: ['c']),
+            slot(0, 'b', opponents: ['c', 'd']),
           ]),
           player('b', [
-            slot(0, 'a', opponents: ['c']),
+            slot(0, 'a', opponents: ['c', 'd']),
+          ]),
+          player('c', [
+            slot(0, 'd', opponents: ['a', 'b']),
+          ]),
+          player('d', [
+            slot(0, 'c', opponents: ['a', 'b']),
           ]),
         ],
       );
-      expect(state.sides.map((side) => side.label), ['Asha', 'Bela', 'Chirag']);
+      expect(state.sides.map((side) => side.label), [
+        'Asha',
+        'Bela',
+        'Chirag',
+        'Dev',
+      ]);
       // Moving Chirag up to first sends Asha to the place Chirag left.
       final entered = state.enter(const {}, 'player_c', 1);
       expect(state.outcomes(entered).map((entry) => entry.toJson()['rank']), [
         3,
         2,
         1,
+        4,
       ]);
       expect(state.preview(entered).map((entry) => entry.unitLabel), [
         'Chirag',
         'Bela',
         'Asha',
+        'Dev',
       ]);
       expect(state.outcomes(const {}).map((entry) => entry.toJson()['rank']), [
         1,
         2,
         3,
+        4,
       ]);
     });
 

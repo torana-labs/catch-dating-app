@@ -1,3 +1,4 @@
+import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/live/live_night_alerts_state.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -36,12 +37,18 @@ List<HostLiveView> hostLiveViews(
 }
 
 /// A view's name in the switcher.
-String hostLiveViewLabel(AppLocalizations l10n, HostLiveView view) =>
-    switch (view) {
-      HostLiveView.now => l10n.hostLiveViewNow,
-      HostLiveView.scores => l10n.hostLiveViewScores,
-      HostLiveView.room => l10n.hostLiveViewRoom,
-    };
+String hostLiveViewLabel(
+  AppLocalizations l10n,
+  HostLiveView view, {
+  required EventSuccessUnitOutcome outcome,
+}) => switch (view) {
+  HostLiveView.now => l10n.hostLiveViewNow,
+  HostLiveView.scores =>
+    outcome == EventSuccessUnitOutcome.score
+        ? l10n.hostLiveViewScores
+        : l10n.hostLiveViewResults,
+  HostLiveView.room => l10n.hostLiveViewRoom,
+};
 
 /// The format's own board's name: Courts, Teams, Stops or Pods.
 String hostLiveFormatViewLabel(
@@ -274,20 +281,29 @@ class HostLiveBody extends StatelessWidget {
     if (expanded) {
       final scores = state.scores
           ? CatchSection(
-              title: state.scoredRounds == 0
-                  ? l10n.hostLiveScoresTitle
-                  : l10n.hostLiveScoresAfter(round: state.scoredRounds),
+              title: switch ((
+                state.outcome == EventSuccessUnitOutcome.score,
+                state.scoredRounds,
+              )) {
+                (true, 0) => l10n.hostLiveScoresTitle,
+                (true, final round) => l10n.hostLiveScoresAfter(round: round),
+                (false, 0) => l10n.hostLiveViewResults,
+                (false, final round) => l10n.hostLiveResultsAfter(round: round),
+              },
               action: CatchSectionAction(
                 label: l10n.hostLiveScoresEnter(round: state.scoredRounds + 1),
                 onPressed: onEnterScores,
               ),
               columns: 2,
-              empty: l10n.hostLiveScoresNone,
+              empty: state.outcome == EventSuccessUnitOutcome.completion
+                  ? l10n.hostLiveResultsNone
+                  : l10n.hostLiveScoresNone,
               children: [
                 for (final entry in state.standings)
                   LiveScoreRow(
                     key: ValueKey<String>('host-live-score-${entry.unitId}'),
                     entry: entry,
+                    total: state.outcome != EventSuccessUnitOutcome.rank,
                   ),
               ],
             )
