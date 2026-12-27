@@ -171,4 +171,8 @@ class HostWhatsappThreadDetail {
   /// so a conversation opened by thread id can place the thread before its
   /// inbox page has loaded. Null when the detail was built without one.
   final HostWhatsappThreadSummary? summary;
+
+  /// The number belongs to nobody in the organizer's people, or to several
+  /// of them, so the server put a stand-in where the contact goes.
+  bool get isUnknownSender => contactId.startsWith('unknown_');
 }

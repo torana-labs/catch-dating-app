@@ -25,6 +25,13 @@ part 'host_whatsapp_repository.g.dart';
 /// conversation callable did.
 const hostWhatsappThreadMessageLimit = 200;
 
+/// Why a reply to an unknown number was not sent, in words for the host.
+// copy:allow-inline(Shown only until the server can answer an unknown number)
+const hostWhatsappUnknownNumber = ValidationException(
+  'We can’t reply to this number yet. Answer them in WhatsApp.',
+  code: 'whatsapp-unknown-number',
+);
+
 class HostWhatsappRepository {
   const HostWhatsappRepository(
     this._functions, {
@@ -174,19 +181,24 @@ class HostWhatsappRepository {
     required HostWhatsappThreadDetail thread,
     required String body,
     required String idempotencyKey,
-  }) => callHostCrm<Object?>(
-    _functions,
-    name: 'sendOrganizerWhatsappReply',
-    payload: SendOrganizerWhatsappReplyCallableRequest(
-      organizerId: organizerId,
-      threadId: thread.threadId,
-      body: body,
-      expectedLastInboundAtMillis: thread.lastInboundAt.millisecondsSinceEpoch,
-      idempotencyKey: idempotencyKey,
-    ).toJson(),
-    action: 'reply in organizer WhatsApp conversation',
-    parse: (value) => value,
-  );
+  }) async {
+    // The server sends only to a contact's number, and here there is none.
+    if (thread.isUnknownSender) throw hostWhatsappUnknownNumber;
+    await callHostCrm<Object?>(
+      _functions,
+      name: 'sendOrganizerWhatsappReply',
+      payload: SendOrganizerWhatsappReplyCallableRequest(
+        organizerId: organizerId,
+        threadId: thread.threadId,
+        body: body,
+        expectedLastInboundAtMillis:
+            thread.lastInboundAt.millisecondsSinceEpoch,
+        idempotencyKey: idempotencyKey,
+      ).toJson(),
+      action: 'reply in organizer WhatsApp conversation',
+      parse: (value) => value,
+    );
+  }
 
   Future<HostMessagingSetup> completeWhatsappConnection(
     String organizerId,
