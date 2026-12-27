@@ -2,6 +2,7 @@ import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -265,4 +266,57 @@ class PageEditUpload {
   final ImageUploadJobState job;
 
   bool get failed => job.canRetry;
+}
+
+/// The guest [page] as it would read once [draft] is saved.
+///
+/// It changes only what a save changes there, by the rules the server builds
+/// the page with. A page can carry words of its own from the public listing
+/// it began as, such as its summary or what it is called; those stay, since
+/// the organizer's fields do not reach guests while they are set.
+OrganizerPage pageEditPreview(
+  OrganizerPage page, {
+  required Organizer organizer,
+  required PageEditDraft draft,
+  required String Function(String marketId) cityLabel,
+  required String Function(OrganizerType type) typeLabel,
+}) {
+  final was = PageEditDraft.of(organizer);
+  final name = draft.name.trim();
+  final cityChanged = draft.city != was.city;
+  final city = cityChanged ? cityLabel(draft.city) : page.city;
+  final area = draft.area.trim();
+  final handle = draft.instagram.trim().replaceFirst('@', '').toLowerCase();
+  final ownDescription = page.description.trim() == was.about.trim();
+  final ownCategory =
+      organizer.publicCategoryLabel == null &&
+      page.category == typeLabel(was.type);
+  return page.withWords(
+    name: name.isEmpty ? page.name : name,
+    description: ownDescription ? draft.about.trim() : page.description,
+    city: city,
+    area: !cityChanged && area == was.area.trim()
+        ? page.area
+        // The city stands alone when the area only repeats it.
+        : area.isEmpty || area.toLowerCase() == city.toLowerCase()
+        ? null
+        : area,
+    category: ownCategory ? typeLabel(draft.type) : page.category,
+    // An unclaimed page never shows a handle.
+    instagramHandle: draft.instagram == was.instagram || !page.isClaimed
+        ? page.instagramHandle
+        : RegExp(r'^[a-z0-9._]{1,30}$').hasMatch(handle)
+        ? handle
+        : null,
+  );
+}
+
+/// [organizer] with the phone and email as typed, which the page shows beside
+/// its record.
+Organizer pageEditPreviewOrganizer(Organizer organizer, PageEditDraft draft) {
+  String? typed(String value) => value.trim().isEmpty ? null : value.trim();
+  return organizer.copyWith(
+    phoneNumber: typed(draft.phone),
+    email: typed(draft.email),
+  );
 }
