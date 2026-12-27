@@ -30,6 +30,7 @@ import 'package:catch_programmes/data/program_staff_invites_repository.dart';
 import 'package:catch_programmes/data/program_staff_views_repository.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
+import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_whatsapp_models.dart';
 import 'package:flutter/widgets.dart';
@@ -65,7 +66,7 @@ ProgramCreateController plannerCreateController() => ProgramCreateController(
 );
 
 /// Every planner controller answered with the fixture data.
-List<Override> plannerCaptureOverrides() => [
+List<Override> plannerCaptureOverrides({ProgramPlannedMessages? messages}) => [
   appClockProvider.overrideWithValue(AppClock.custom(() => plannerNow)),
   uidProvider.overrideWith((ref) => Stream.value('meher')),
   hostProgramControllerProvider(
@@ -83,7 +84,7 @@ List<Override> plannerCaptureOverrides() => [
   ).overrideWithValue(plannerTripsReport),
   programPlannedMessagesProvider(
     plannerProgramId,
-  ).overrideWith((ref) => Stream.value(plannerMessages)),
+  ).overrideWith((ref) => Stream.value(messages ?? plannerMessages)),
   programMessageSenderProvider(
     plannerProgramId,
   ).overrideWith((ref) async => 'wa-meher'),

@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_phone.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:flutter/foundation.dart';
 
 /// Which setup page: a hotel, a pickup point or a car vendor.
@@ -16,6 +17,7 @@ class HostProgramSetupDraft {
   const HostProgramSetupDraft({
     this.name = '',
     this.address = '',
+    this.pin,
     this.contact = '',
     this.phone = '',
     this.pickupKind = HostProgramPickupKind.airport,
@@ -27,6 +29,9 @@ class HostProgramSetupDraft {
 
   final String name;
   final String address;
+
+  /// Where a hotel is on the map.
+  final ProgramVenuePin? pin;
   final String contact;
   final String phone;
   final HostProgramPickupKind pickupKind;
@@ -44,9 +49,15 @@ class HostProgramSetupDraft {
   bool get ready =>
       name.trim().isNotEmpty && codeReady && programPhoneReady(phone);
 
+  /// Whether [kind] can be saved: a hotel also needs its address.
+  bool readyFor(HostProgramSetupKind kind) =>
+      ready &&
+      (kind != HostProgramSetupKind.hotel || address.trim().isNotEmpty);
+
   HostProgramSetupDraft copyWith({
     String? name,
     String? address,
+    ProgramVenuePin? pin,
     String? contact,
     String? phone,
     HostProgramPickupKind? pickupKind,
@@ -57,6 +68,7 @@ class HostProgramSetupDraft {
   }) => HostProgramSetupDraft(
     name: name ?? this.name,
     address: address ?? this.address,
+    pin: pin ?? this.pin,
     contact: contact ?? this.contact,
     phone: phone ?? this.phone,
     pickupKind: pickupKind ?? this.pickupKind,

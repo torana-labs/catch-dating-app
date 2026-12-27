@@ -168,6 +168,8 @@ class ProgramHotel {
     required this.hotelId,
     required this.name,
     this.address,
+    this.latitude,
+    this.longitude,
     this.receptionContact,
     this.active,
     this.revision,
@@ -177,6 +179,8 @@ class ProgramHotel {
     hotelId: requiredString(map, 'hotelId'),
     name: requiredString(map, 'name'),
     address: map['address'] as String?,
+    latitude: (map['latitude'] as num?)?.toDouble(),
+    longitude: (map['longitude'] as num?)?.toDouble(),
     receptionContact: map['receptionContact'] as String?,
     active: map['active'] as bool?,
     revision: map['revision'] as int?,
@@ -185,6 +189,10 @@ class ProgramHotel {
   final String hotelId;
   final String name;
   final String? address;
+
+  /// Where it is on the map; null until the planner picks the place.
+  final double? latitude;
+  final double? longitude;
   final String? receptionContact;
   final bool? active;
   final int? revision;
