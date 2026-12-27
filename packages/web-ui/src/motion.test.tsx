@@ -51,17 +51,24 @@ describe("LottieAnimationControl", () => {
     expect(lottieMocks.destroy).toHaveBeenCalledTimes(1);
   });
 
-  it("uses a stable frame when reduced motion is requested", async () => {
-    render(
+  it("holds one still frame while progress advances for reduced motion", async () => {
+    const at = (progress: number) => (
       <CatchContext.Provider value={{...catchContextDefaults, reducedMotion: true}}>
-        <LottieAnimationControl progress={0.9} reducedMotionProgress={0.4} source={pulse} />
+        <LottieAnimationControl progress={progress} reducedMotionProgress={0.4} source={pulse} />
       </CatchContext.Provider>
     );
+    const {rerender} = render(at(0.1));
 
     await waitFor(() => expect(lottieMocks.loadAnimation).toHaveBeenCalledTimes(1));
     expect(lottieMocks.loadAnimation).toHaveBeenCalledWith(expect.objectContaining({
       autoplay: false,
     }));
     expect(lottieMocks.goToAndStop).toHaveBeenLastCalledWith(48, true);
+
+    const seeks = lottieMocks.goToAndStop.mock.calls.length;
+    rerender(at(0.5));
+    rerender(at(0.9));
+    expect(lottieMocks.goToAndStop).toHaveBeenCalledTimes(seeks);
+    expect(lottieMocks.loadAnimation).toHaveBeenCalledTimes(1);
   });
 });
