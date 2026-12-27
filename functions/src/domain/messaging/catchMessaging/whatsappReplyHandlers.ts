@@ -14,15 +14,14 @@ import {validateAdminSendCatchWhatsappReplyCallableResponse} from
   "../../../platform/generated/validators/adminSendCatchWhatsappReplyOutput";
 import type {AdminSendCatchWhatsappReplyCallableResponse} from
   "../../../platform/generated/adminSendCatchWhatsappReplyCallableResponse";
-import {catchReplyTemplateSender, catchTextSender} from "./catchSender";
+import {catchReplyTemplateSender, catchReplyTextSender} from "./catchSender";
 import {isHostLeadFollowUp, sendHostLeadFollowUp} from "./hostLeadFollowUp";
 import {defaultSupportInboxDeps, SUPPORT_ROLES} from
   "../supportInbox/conversations";
-import type {CatchTextSender} from "./autoReply";
+import {openChannel} from "../../../platform/messaging/openChannel";
 import {
   isSupportConversationReply,
   sendSupportConversationReply,
-  type SupportConversationReplyConfig,
 } from "./supportConversationReply";
 import {
   authorizeCatchReply,
@@ -179,24 +178,6 @@ const evidence = defineString("CATCH_WHATSAPP_REPLY_EVIDENCE_SHA256", {
 // Support conversation replies share the trial's switch, account ids and
 // pinned sender credential, but not its one-recipient scope: any WhatsApp
 // conversation inside its 24-hour window, by the support roles.
-let cachedSupportSender: {version: string;
-  sender: Promise<CatchTextSender | null>} | null = null;
-function supportSender(
-  config: SupportConversationReplyConfig
-): Promise<CatchTextSender | null> {
-  const version = credential.value().trim();
-  if (cachedSupportSender?.version !== version) {
-    const sender = catchTextSender({credentialVersion: version,
-      graphVersion: graph.value().trim(), wabaId: config.wabaId,
-      phoneNumberId: config.phoneNumberId}).catch((error: unknown) => {
-      cachedSupportSender = null;
-      throw error;
-    });
-    cachedSupportSender = {version, sender};
-  }
-  return cachedSupportSender.sender;
-}
-
 const handlers = createCatchReplyHandlers({
   config: () => ({
     enabled: enabled.value(),
@@ -220,7 +201,7 @@ const handlers = createCatchReplyHandlers({
     db: getFirestore,
     now: Date.now,
     rateLimit: checkRateLimit,
-    sender: supportSender,
+    sender: catchReplyTextSender,
     serverTimestamp: () => FieldValue.serverTimestamp(),
   }),
   leadFollowUp: (request) => sendHostLeadFollowUp(request, {
@@ -229,7 +210,7 @@ const handlers = createCatchReplyHandlers({
     db: getFirestore,
     now: Date.now,
     rateLimit: checkRateLimit,
-    sender: catchReplyTemplateSender,
+    sender: catchReplyTemplateSender("hostLeadReply"),
     findUidByPhone: defaultSupportInboxDeps.findUidByPhone,
     serverTimestamp: () => FieldValue.serverTimestamp(),
   }),
@@ -265,6 +246,8 @@ const handlers = createCatchReplyHandlers({
   },
   prepare: (config) =>
     prepareCatchReplyProvider(config, {
+      open: () => openChannel(getFirestore(), "conversationReply",
+        "whatsapp"),
       now: Date.now,
       fetch: (...args) => fetch(...args),
       readCredential: async (version) => {

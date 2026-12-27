@@ -78,6 +78,19 @@ const rules = {
     legs: [["app"]], off: [], devices: "every"},
   paymentsDisconnected: {purpose: "billing", setting: null,
     legs: [["app"]], off: [], devices: "every"},
+  organizerBill: {purpose: "billing", setting: null,
+    legs: [["app"], ["email"]], off: [], devices: "every"},
+  // From our own number and address. Money goes out on both.
+  guestPaymentReceipt: {purpose: "billing", setting: null,
+    legs: [["whatsapp"], ["email"]], off: ["whatsapp"], devices: "newest"},
+  paymentRequest: {purpose: "billing", setting: null,
+    legs: [["whatsapp"], ["email"]], off: ["whatsapp"], devices: "newest"},
+  hostMembershipRenewalReminder: {purpose: "billing", setting: null,
+    legs: [["whatsapp"], ["email"]], off: ["whatsapp", "email"],
+    devices: "newest"},
+  // To a host who asked to hear from us.
+  hostLeadReply: {purpose: "service", setting: null,
+    legs: [["whatsapp"]], off: [], devices: "newest"},
   // To us.
   operatorAlert: {purpose: "service", setting: null,
     legs: [["email"]], off: [], devices: "newest"},

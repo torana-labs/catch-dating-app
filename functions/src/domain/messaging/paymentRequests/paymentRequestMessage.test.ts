@@ -90,11 +90,11 @@ function harness(patches: Record<string, Row> = {}) {
   const worker = new TransactionalMessageWorker(db as unknown as Firestore, {
     config: () => config, now: () => at, account: async () => null,
     channels: {
-      email: async () => ({submit: async (message) => {
+      email: async () => async (message) => {
         emails.push(message);
         return {kind: "accepted", providerMessageId: "email-1"} as
           EmailSubmission;
-      }}),
+      },
       whatsapp: async () => async (to, template, variables) => {
         whatsapps.push({to, template, variables});
         return "wamid-1";

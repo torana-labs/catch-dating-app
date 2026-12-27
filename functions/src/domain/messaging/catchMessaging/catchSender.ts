@@ -1,8 +1,15 @@
 import {SecretManagerServiceClient} from "@google-cloud/secret-manager";
 import {getApp} from "firebase-admin/app";
+import {getFirestore, type Firestore} from "firebase-admin/firestore";
+import {HttpsError} from "firebase-functions/v2/https";
 import {defineString} from "firebase-functions/params";
 import {MetaWhatsappProvider} from
   "../../../platform/delivery/organizerWhatsappProvider";
+import {BRAND} from "../../../platform/generated/brand";
+import {openChannel, type OpenChannel, WHATSAPP_PAUSED} from
+  "../../../platform/messaging/openChannel";
+import {stoppedChannels} from "../../../platform/messaging/stop";
+import type {MessageType as TransactionalType} from "../transactional/model";
 import type {CatchTextSender} from "./autoReply";
 import {CATCH_TEMPLATES, type CatchTemplateName} from "./catchTemplates";
 import {
@@ -17,36 +24,42 @@ const SEND_TIMEOUT_MS = 10_000;
 export const autoReplyCredentialVersion = defineString(
   "CATCH_WHATSAPP_AUTOREPLY_CREDENTIAL_VERSION", {default: ""});
 
-/**
- * A text sender for Catch's own WhatsApp number, from a pinned version of
- * the Catch sender token. Null when this environment names no credential
- * version, so routing still works and replies are skipped.
- */
-export async function catchTextSender(config: {
+/** One credential version of the platform's own number. */
+export interface CatchSenderConfig {
   credentialVersion: string;
   graphVersion: string;
   wabaId: string;
   phoneNumberId: string;
-}, deps: {
+}
+
+/** Replaced by tests. */
+export interface CatchSenderDeps {
   readSecret?: (version: string) => Promise<string>;
   fetch?: typeof fetch;
   now?: () => number;
-} = {}): Promise<CatchTextSender | null> {
-  const version = config.credentialVersion.trim();
-  if (!version) return null;
-  if (!isCatchSenderCredentialVersion(version) ||
-      !/^v[1-9][0-9]*\.[0-9]+$/u.test(config.graphVersion)) {
-    throw new Error("Catch auto-reply credential is misconfigured.");
-  }
-  const raw = await (deps.readSecret ?? readPinnedSecret)(version);
-  const accessToken = parseCatchSenderCredential(raw, config);
-  const now = deps.now ?? Date.now;
-  const provider = new MetaWhatsappProvider({appId: "", appSecret: "",
-    configId: "", graphVersion: config.graphVersion},
-  deps.fetch ?? ((...args) => fetch(...args)), now);
-  return async (toE164, body) => (await provider.sendText({accessToken,
-    phoneNumberId: config.phoneNumberId, toE164, body,
-    deadline: now() + SEND_TIMEOUT_MS})).providerMessageId;
+  open?: (type: CatchMessageType) => Promise<OpenChannel<"whatsapp"> | null>;
+}
+
+/** The kinds of message that go out from our own number. */
+export type CatchMessageType = "conversationReply" | "hostLeadReply" |
+  TransactionalType;
+
+interface Account {provider: MetaWhatsappProvider; accessToken: string}
+const accounts = new Map<string, Promise<Account>>();
+
+/**
+ * A text sender for the platform's own WhatsApp number, from a pinned version
+ * of its sender token. Null when this environment names no credential version
+ * or WhatsApp is stopped, so routing still works and replies are skipped.
+ * Ask for one per message, before claiming it: a stop holds from the next.
+ */
+export async function catchTextSender(config: CatchSenderConfig,
+  deps: CatchSenderDeps = {}): Promise<CatchTextSender | null> {
+  const open = await openSender("conversationReply", config, deps);
+  return open && (async (toE164, body) => (await open.channel.sendText(
+    open.provider, {accessToken: open.accessToken,
+      phoneNumberId: config.phoneNumberId, toE164, body,
+      deadline: open.now() + SEND_TIMEOUT_MS})).providerMessageId);
 }
 
 /** One approved-template send to one WhatsApp number; returns its id. */
@@ -55,38 +68,60 @@ export type CatchTemplateSender = (toE164: string,
   Promise<string>;
 
 /**
- * A template sender for Catch's own number, from the same pinned sender
- * token as catchTextSender. Null when no credential version is named.
- * @param {object} config Credential version, Graph version and the number.
- * @param {object} deps Secret reader, transport and clock, for tests.
- * @return {Promise<CatchTemplateSender | null>} The sender.
+ * A template sender for the platform's own number: catchTextSender's rules,
+ * for one kind of message.
  */
-export async function catchTemplateSender(config: {
-  credentialVersion: string;
-  graphVersion: string;
-  wabaId: string;
-  phoneNumberId: string;
-}, deps: {
-  readSecret?: (version: string) => Promise<string>;
-  fetch?: typeof fetch;
-  now?: () => number;
-} = {}): Promise<CatchTemplateSender | null> {
+export async function catchTemplateSender(type: CatchMessageType,
+  config: CatchSenderConfig, deps: CatchSenderDeps = {}):
+  Promise<CatchTemplateSender | null> {
+  const open = await openSender(type, config, deps);
+  return open && (async (toE164, template, variables) =>
+    (await open.channel.sendTemplate(open.provider, {
+      accessToken: open.accessToken, phoneNumberId: config.phoneNumberId,
+      toE164, template: CATCH_TEMPLATES[template].snapshot, variables,
+      deadline: open.now() + SEND_TIMEOUT_MS})).providerMessageId);
+}
+
+async function openSender(type: CatchMessageType, config: CatchSenderConfig,
+  deps: CatchSenderDeps) {
   const version = config.credentialVersion.trim();
   if (!version) return null;
   if (!isCatchSenderCredentialVersion(version) ||
       !/^v[1-9][0-9]*\.[0-9]+$/u.test(config.graphVersion)) {
-    throw new Error("Catch template credential is misconfigured.");
+    throw new Error("Catch sender credential is misconfigured.");
   }
-  const raw = await (deps.readSecret ?? readPinnedSecret)(version);
-  const accessToken = parseCatchSenderCredential(raw, config);
+  const channel = await (deps.open ??
+    ((kind) => openChannel(getFirestore(), kind, "whatsapp")))(type);
+  if (!channel) return null;
   const now = deps.now ?? Date.now;
-  const provider = new MetaWhatsappProvider({appId: "", appSecret: "",
-    configId: "", graphVersion: config.graphVersion},
-  deps.fetch ?? ((...args) => fetch(...args)), now);
-  return async (toE164, template, variables) => (await provider.sendTemplate({
-    accessToken, phoneNumberId: config.phoneNumberId, toE164,
-    template: CATCH_TEMPLATES[template].snapshot, variables,
-    deadline: now() + SEND_TIMEOUT_MS})).providerMessageId;
+  // Only the real credential is kept, one per version per server.
+  const account = deps.readSecret ?
+    await readAccount(version, config, deps.readSecret, deps.fetch, now) :
+    await sharedAccount(version, config);
+  return {channel, now, ...account};
+}
+
+function sharedAccount(version: string, config: CatchSenderConfig):
+  Promise<Account> {
+  const key = JSON.stringify([version, config.graphVersion, config.wabaId,
+    config.phoneNumberId]);
+  const held = accounts.get(key);
+  if (held) return held;
+  const account = readAccount(version, config, readPinnedSecret);
+  accounts.set(key, account);
+  account.catch(() => accounts.delete(key));
+  return account;
+}
+
+async function readAccount(version: string, config: CatchSenderConfig,
+  readSecret: (version: string) => Promise<string>,
+  send: typeof fetch = (...args) => fetch(...args),
+  now: () => number = Date.now): Promise<Account> {
+  const accessToken = parseCatchSenderCredential(await readSecret(version),
+    config);
+  return {accessToken, provider: new MetaWhatsappProvider({appId: "",
+    appSecret: "", configId: "", graphVersion: config.graphVersion}, send,
+  now)};
 }
 
 const replyCredential = defineString(
@@ -94,33 +129,28 @@ const replyCredential = defineString(
 const replyGraph = defineString("CATCH_WHATSAPP_REPLY_GRAPH_VERSION",
   {default: ""});
 
-// Template sends use the Support reply sender's pinned token and Graph
-// version; one sender per credential version per instance.
-let cachedReplyTemplateSender: {key: string;
-  sender: Promise<CatchTemplateSender | null>} | null = null;
+type Scope = Pick<CatchSenderConfig, "wabaId" | "phoneNumberId">;
+const replyConfig = ({wabaId, phoneNumberId}: Scope): CatchSenderConfig =>
+  ({credentialVersion: replyCredential.value().trim(),
+    graphVersion: replyGraph.value().trim(), wabaId, phoneNumberId});
 
-/**
- * Catch's template sender from the reply credential, cached per version.
- * @param {object} scope Catch's WhatsApp account and number.
- * @return {Promise<CatchTemplateSender | null>} The sender, or null.
- */
-export function catchReplyTemplateSender(
-  scope: {wabaId: string; phoneNumberId: string}
-): Promise<CatchTemplateSender | null> {
-  const version = replyCredential.value().trim();
-  const graphVersion = replyGraph.value().trim();
-  const key = JSON.stringify([version, graphVersion, scope.wabaId,
-    scope.phoneNumberId]);
-  if (cachedReplyTemplateSender?.key !== key) {
-    const sender = catchTemplateSender({credentialVersion: version,
-      graphVersion, wabaId: scope.wabaId,
-      phoneNumberId: scope.phoneNumberId}).catch((error: unknown) => {
-      cachedReplyTemplateSender = null;
-      throw error;
-    });
-    cachedReplyTemplateSender = {key, sender};
-  }
-  return cachedReplyTemplateSender.sender;
+/** What a staff member sees when our number has no sender for them. */
+export async function noCatchSender(db: Firestore): Promise<HttpsError> {
+  return new HttpsError("unavailable",
+    (await stoppedChannels(db)).has("whatsapp") ? WHATSAPP_PAUSED :
+      `${BRAND.name}'s WhatsApp sender isn't set up in this environment.`);
+}
+
+/** Our number's template sender for one kind, from the reply credential. */
+export function catchReplyTemplateSender(type: CatchMessageType):
+  (scope: Scope) => Promise<CatchTemplateSender | null> {
+  return (scope) => catchTemplateSender(type, replyConfig(scope));
+}
+
+/** Our number's text sender, from the reply credential. */
+export function catchReplyTextSender(scope: Scope):
+  Promise<CatchTextSender | null> {
+  return catchTextSender(replyConfig(scope));
 }
 
 async function readPinnedSecret(version: string): Promise<string> {

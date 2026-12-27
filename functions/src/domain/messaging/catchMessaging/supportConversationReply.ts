@@ -30,6 +30,7 @@ import {
   endSupportWhatsappReply,
 } from "../supportInbox/whatsappReplies";
 import type {CatchTextSender} from "./autoReply";
+import {noCatchSender} from "./catchSender";
 import {CATCH_ENDPOINT_STOPS, CATCH_RECEIPTS} from "./whatsappEndpointStops";
 import {catchEndpointHash, catchReplyHash, catchStopId} from
   "./whatsappReply";
@@ -195,10 +196,7 @@ export async function sendSupportConversationReply(
   } catch {
     send = null;
   }
-  if (!send) {
-    throw new HttpsError("unavailable",
-      `${BRAND.name}'s WhatsApp sender isn't set up in this environment.`);
-  }
+  if (!send) throw await noCatchSender(db);
 
   let claimed: Awaited<ReturnType<typeof claimSupportWhatsappReply>>;
   try {

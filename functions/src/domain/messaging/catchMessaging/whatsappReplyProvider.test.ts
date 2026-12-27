@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {prepareCatchReplyProvider} from "./whatsappReplyProvider";
+import {FakeFirestore} from "../../../platform/testing/programFirestore";
+import {openChannel} from "../../../platform/messaging/openChannel";
 import type {CatchReplyConfig} from "./whatsappReply";
+
+const open = (seed = {}) => () => openChannel(
+  new FakeFirestore(seed) as unknown as FirebaseFirestore.Firestore,
+  "conversationReply", "whatsapp");
 
 const config: CatchReplyConfig = {enabled: true, atomicStopIngressReady: true,
   wabaId: "123", phoneNumberId: "456", actorUid: "agent",
@@ -16,6 +22,7 @@ test("Catch adapter uses a bound envelope and only the exact text transport",
   async () => {
     const requests: RequestInit[] = [];
     const prepared = await prepareCatchReplyProvider(config, {
+      open: open(),
       readCredential: async (version) => {
         assert.equal(version, config.credentialVersionResource);
         return JSON.stringify(envelope);
@@ -45,7 +52,7 @@ test("Catch adapter uses a bound envelope and only the exact text transport",
 test("disabled, foreign and unpinned credentials fail before dispatch",
   async () => {
     let reads = 0;
-    const deps = {readCredential: async () => {
+    const deps = {open: open(), readCredential: async () => {
       reads++; return JSON.stringify(envelope);
     }, now: () => 1000, fetch: async () => {
       assert.fail("Unexpected provider call");
@@ -74,7 +81,7 @@ test("disabled, foreign and unpinned credentials fail before dispatch",
 test("deadline is checked immediately before transport; no automatic retry",
   async () => {
     let calls = 0;
-    const deps = {readCredential: async () => JSON.stringify(envelope),
+    const deps = {open: open(), readCredential: async () => JSON.stringify(envelope),
       now: () => 2000, fetch: async () => {
         calls++; throw new Error("private upstream detail");
       }};
@@ -85,4 +92,13 @@ test("deadline is checked immediately before transport; no automatic retry",
     await assert.rejects(uncertain.send("Requested help", 3000));
     await assert.rejects(uncertain.send("Requested help", 3000));
     assert.equal(calls, 1);
+  });
+
+test("while staff have stopped WhatsApp nothing is read or claimed",
+  async () => {
+    await assert.rejects(prepareCatchReplyProvider(config, {
+      open: open({"messagingStops/platform": {channels: ["whatsapp"]}}),
+      readCredential: async () => assert.fail("Unexpected credential read"),
+      now: () => 1000, fetch: async () => assert.fail("Unexpected send"),
+    }), /stopped/u);
   });

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type * as admin from "firebase-admin";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import type {EmailSubmission, TransactionalEmail} from
   "../../../platform/email/emailProvider";
@@ -8,6 +7,7 @@ import type {
   OrganizerBillDocument,
   OrganizerBillNoticeDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
+import type {FcmParams} from "../../../platform/push/notifications";
 import {BRAND} from "../../../platform/generated/brand";
 import {FakeFirestore, type FakeData} from "../../../platform/testing/programFirestore";
 import type {BillInvoiceClient} from "./billInvoices";
@@ -62,11 +62,13 @@ const settings = {schemaVersion: 1, updatedAtMillis: 1, email: {
 function harness(seed: Record<string, FakeData> = {}) {
   const db = new FakeFirestore({
     "organizers/org": {name: "Lantern Lane", ownerUserId: "owner"},
+    "users/owner/pushInstallations/phone": {token: "token-a",
+      appRole: "host"},
     "billingNoticeSettings/platform": settings,
     ...seed,
   });
   const sent: TransactionalEmail[] = [];
-  const pushes: admin.messaging.Message[] = [];
+  const pushes: FcmParams[] = [];
   let reply: EmailSubmission = {kind: "accepted", providerMessageId: "re_1"};
   let now = end + 60_000;
   const deps: NoticeDeps = {
@@ -74,11 +76,10 @@ function harness(seed: Record<string, FakeData> = {}) {
     now: () => now,
     verifiedEmail: async (uid) => uid === "owner" ? "owner@example.com" :
       null,
-    hostTokens: async () => ["token-a"],
-    sendPush: async (message) => {
+    sendToDevice: async (message) => {
       pushes.push(message);
     },
-    emailSender: async () => ({submit: async (message) => {
+    emailProvider: async () => ({submit: async (message) => {
       sent.push(message);
       return reply;
     }}),
@@ -122,15 +123,15 @@ test("an issued bill is emailed to the owner's verified address and pushed " +
   // The email also links the host billing website for this organizer.
   assert.ok(sent[0].text.includes(
     `${BRAND.web.origin}/host/billing/?organizerId=org`));
-  const push = pushes[0] as admin.messaging.TokenMessage;
+  const push = pushes[0];
   // The push stays store-safe: no web link, no amount.
   assert.doesNotMatch(JSON.stringify(push), /https?:|host\/billing|₹/u);
-  assert.equal(push.notification?.title, `${BRAND.name} bill issued`);
-  assert.equal(push.notification?.body,
+  assert.equal(push.title, `${BRAND.name} bill issued`);
+  assert.equal(push.body,
     `Your ${BRAND.name} bill for 9 Nov – 8 Dec 2026 has been issued.`);
   assert.ok(!/₹|https?:/u.test(JSON.stringify(push)));
-  assert.equal(push.data?.appRole, "host");
-  assert.equal(push.data?.type, "organizerBillIssued");
+  assert.equal(push.appRole, "host");
+  assert.equal(push.type, "organizerBillIssued");
   // Delivering again sends nothing more.
   await deliverBillNotice(deps, "org_c2026-11-09_issued");
   assert.equal(sent.length, 1);
@@ -182,7 +183,7 @@ test("a send that throws is retried, not lost", async () => {
   const {db, deps, sent, setNow} = harness({
     "organizerBills/org_c2026-11-09": sentBill as unknown as FakeData});
   let throws = true;
-  const flaky: NoticeDeps = {...deps, emailSender: async () => ({
+  const flaky: NoticeDeps = {...deps, emailProvider: async () => ({
     submit: async (message) => {
       if (throws) throw new Error("socket hang up");
       sent.push(message);
@@ -324,3 +325,25 @@ test("sending a bill issues a Razorpay invoice, queues the notice, and the " +
   assert.equal(await markBillPaidFromInvoice(deps, "inv_abc", "catch-test"),
     false);
 });
+
+test("while staff have stopped email the bill waits without using a try",
+  async () => {
+    const {db, deps, sent, setNow} = harness({
+      "messagingStops/platform": {channels: ["email"]},
+      "organizerBills/org_c2026-11-09": sentBill as unknown as FakeData});
+    await enqueueBillNotice(deps, sentBill, "issued");
+    const id = "org_c2026-11-09_issued";
+    const held = await deliverBillNotice(deps, id);
+    assert.deepEqual([held?.email.state, held?.email.attempts],
+      ["deferred", 0]);
+    assert.equal(held?.push.state, "sent");
+    assert.equal(sent.length, 0);
+
+    // Staff allow email again; another server picks it up an hour later.
+    await db.doc("messagingStops/platform").set({channels: []});
+    const next = {...deps, db: () => Object.create(deps.db())};
+    setNow(end + 60_000 + 60 * 60_000);
+    assert.equal(await retryDeferredBillNotices(next), 1);
+    assert.equal(notice(db, id).email.state, "accepted");
+    assert.equal(sent.length, 1);
+  });

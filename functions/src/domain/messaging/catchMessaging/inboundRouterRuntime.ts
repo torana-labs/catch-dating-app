@@ -7,7 +7,7 @@ import {autoReplyCredentialVersion, catchTextSender} from "./catchSender";
 import type {CatchInboundRouterDeps} from "./inboundRouter";
 
 // Production wiring for the inbound router: the owner's switches, the
-// configured Catch sender, and one sender per function instance.
+// configured Catch sender.
 
 // Separate from the receipt gate: routing needs receipts, and it also needs
 // the owner to switch message nominations on.
@@ -16,20 +16,12 @@ export const messageNominationsEnabled = defineBoolean(
 
 export interface CatchSenderScope {wabaId: string; phoneNumberId: string}
 
-let cachedSender: ReturnType<typeof catchTextSender> | null = null;
-
 function autoReplySender(scope: CatchSenderScope) {
-  return () => {
-    cachedSender ??= catchTextSender({
-      credentialVersion: autoReplyCredentialVersion.value(),
-      graphVersion: process.env.META_WHATSAPP_GRAPH_VERSION?.trim() || "v23.0",
-      ...scope,
-    }).catch((error: unknown) => {
-      cachedSender = null;
-      throw error;
-    });
-    return cachedSender;
-  };
+  return () => catchTextSender({
+    credentialVersion: autoReplyCredentialVersion.value(),
+    graphVersion: process.env.META_WHATSAPP_GRAPH_VERSION?.trim() || "v23.0",
+    ...scope,
+  });
 }
 
 export function inboundRouterDeps(db: Firestore,

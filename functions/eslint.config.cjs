@@ -118,10 +118,6 @@ module.exports = [
     plugins: {catch: {rules: {"no-direct-message-send": require("./scripts/lint/no-direct-message-send.cjs")}}},
     rules: {
       "catch/no-direct-message-send": ["error", {
-        "src/domain/messaging/transactional/channels.ts": "Waits for the message charges change.",
-        "src/domain/messaging/catchMessaging/catchSender.ts": "Waits for the message charges change.",
-        "src/domain/messaging/catchMessaging/whatsappReplyProvider.ts": "Waits for the message charges change.",
-        "src/domain/payments/money/billNotices.ts": "Waits for the message charges change.",
         "src/domain/messaging/organizerMessagingSetup.ts": "Waits for the host connections change.",
       }],
     },
