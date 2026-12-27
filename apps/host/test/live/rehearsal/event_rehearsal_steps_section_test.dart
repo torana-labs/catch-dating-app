@@ -7,6 +7,7 @@ import 'package:catch_live/domain/event_rehearsal_operation_change.dart';
 import 'package:catch_live/domain/event_rehearsal_operations.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_steps_fixtures.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +37,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpFeatureUi(tester);
     return repository;
   }
 
@@ -44,7 +45,7 @@ void main() {
     final target = find.byKey(ValueKey<String>(key));
     await tester.ensureVisible(target);
     await tester.tap(target);
-    await tester.pumpAndSettle();
+    await pumpFeatureUi(tester);
   }
 
   testWidgets('each step sends the rehearsal its own command', (tester) async {
@@ -79,7 +80,7 @@ void main() {
     expect(find.byKey(const ValueKey('rehearsal-step-failed')), findsOneWidget);
     repository.offline = false;
     await tester.tap(find.text('Try again'));
-    await tester.pumpAndSettle();
+    await pumpFeatureUi(tester);
     expect(repository.changes, hasLength(2));
     expect(repository.changes.last, same(repository.changes.first));
     expect(find.byKey(const ValueKey('rehearsal-step-failed')), findsNothing);

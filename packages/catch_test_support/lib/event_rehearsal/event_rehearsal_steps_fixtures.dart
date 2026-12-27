@@ -1,6 +1,6 @@
 import 'package:catch_live/domain/event_rehearsal.dart';
 
-import 'event_rehearsal_assistance_fixtures.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_assistance_fixtures.dart';
 
 /// Six made-up guests at two tables: one with a detail missing, a guest list
 /// still to check, and one suggested group change waiting to be published.
