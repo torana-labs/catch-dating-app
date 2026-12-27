@@ -173,6 +173,28 @@ it("lists every organizer the signed-in owner owns, without ?organizerId=", asyn
   await waitFor(() => expect(api.bills).toHaveBeenCalledWith("harbor", expect.any(Function), expect.any(Function)));
 });
 
+it("message charges are asked for by period, and a failure leaves the rest of billing", async () => {
+  const charges = {organizerId: "lantern", count: 3, amountMinor: 34, byKind: [], byEvent: [], byDay: []};
+  answer({getOrganizerMessageCharges: charges});
+  const {result} = renderHook(() => useHostBillingController(), {wrapper});
+  act(() => signIn({uid: "owner"} as User));
+  await waitFor(() => expect(result.current.messages.state).toBe("ready"));
+  expect(api.call).toHaveBeenCalledWith("getOrganizerMessageCharges", {organizerId: "lantern", period: "current"});
+  const asked = () => api.call.mock.calls.filter(([name]) => name === "getOrganizerMessageCharges");
+  act(() => result.current.messages.selectPeriod("dates"));
+  await waitFor(() => expect(asked()).toHaveLength(2));
+  act(() => result.current.messages.setDates({from: "2026-12-20", to: "2026-12-01"}));
+  expect(result.current.messages.state).toBe("invalidDates");
+  expect(asked()).toHaveLength(2);
+  answer({getOrganizerMessageCharges: new Error("offline")});
+  act(() => result.current.messages.selectPeriod("last"));
+  await waitFor(() => expect(result.current.messages.state).toBe("failed"));
+  expect(result.current.phase).toBe("ready");
+  answer({getOrganizerMessageCharges: charges});
+  act(() => result.current.messages.retry());
+  await waitFor(() => expect(result.current.messages.charges?.amountMinor).toBe(34));
+});
+
 it("a bill email's ?organizerId= preselects that organizer", async () => {
   vi.stubGlobal("location", {...window.location, assign, search: "?organizerId=harbor"});
   answer();

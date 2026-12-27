@@ -63,6 +63,9 @@ describe("organizer money figures", () => {
     const paid = bills.filter((bill) => bill.status === "paid");
     const summary = organizerMoneySummary(bills);
     expect(summary.earnedMinor).toBe(paid.reduce((sum, bill) => sum + bill.totalMinor, 0));
+    const [bill] = paid;
+    expect(organizerMoneySummary([{...bill!, messages: {fromMillis: 0, toMillis: 1, count: 9, amountMinor: 100,
+      gstMinor: 18, totalMinor: 118, byCategory: []}}]).earnedMinor).toBe(bill!.totalMinor - 118);
     expect(summary.salesMinor).toBe(bills.reduce((sum, bill) =>
       sum + bill.sales.grossMinor - bill.sales.refundedMinor, 0));
   });

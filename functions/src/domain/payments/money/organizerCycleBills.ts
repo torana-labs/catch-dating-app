@@ -24,7 +24,10 @@ import {
   type CycleWindow,
 } from "./billCycles";
 import {
+  billOwnTotalMinor,
+  billWithMessages,
   computeBill,
+  messagesAloneMinimumMinor,
   monthOf,
   type BillablePayment,
   type RefundCreditSource,
@@ -33,6 +36,8 @@ import {refundCreditSources, refundCreditWindowStart} from
   "./billRefundCredits";
 import {billablePaymentsByOrganizer} from "./billSources";
 import {dayMillis, trialAnchorsFromFacts, trialWindow} from "./hostTrial";
+import {messageWindow, readSettledCharges, type MessageWindow,
+  type SettledCharge} from "./messageChargeTotals";
 import {readMoneySettings} from "./moneySettings";
 import {prepareNominatorCredit} from "./nominatorCredits";
 import {
@@ -51,7 +56,8 @@ import {billingPlanForCycle, planOfBill, type BillingPlan} from
  * Rolling cycle bills (#1126): once a day, every organizer whose free trial
  * has ended gets a bill for each billing cycle that has closed, in arrears.
  * A cycle with nothing to bill advances the organizer's cycle pointer without
- * a bill.
+ * a bill. WhatsApp messages sent from the platform's number go on the bill at
+ * what they cost, whatever the plan or trial (owner, 27 Dec 2026).
  *
  * Staff review (owner, 9 Nov 2026): until staff have sent two of a host's
  * cycle bills, every new cycle bill waits for staff to review and send it.
@@ -278,6 +284,12 @@ export function cycleBill(input: {
    */
   referralReward?: Pick<OrganizerReferral, "referredOrganizerId" |
     "referredOrganizerName"> | null;
+  /**
+   * For a new bill: message charges waiting to be billed. When they are all
+   * that is due and come to too little, they wait for the next bill. A
+   * recomputed bill keeps the ones it was made with.
+   */
+  messages?: MessageWindow | null;
 }): Bill | null {
   const {work, cycle, current, nowMillis} = input;
   const figures = computeBill({
@@ -291,25 +303,31 @@ export function cycleBill(input: {
     gstRegistered: input.gstRegistered,
     gstRateBasisPoints: input.gstRateBasisPoints,
     credit: input.credit});
+  // A host referral reward waives everything the cycle would bill, except
+  // the message charges, which WhatsApp charged for.
+  const reward = input.referralReward && figures.totalMinor > 0 ? {
+    referredOrganizerId: input.referralReward.referredOrganizerId,
+    waivedMinor: figures.totalMinor} : null;
+  const waiting = input.messages ?? null;
+  const messages = current ? current.messages ?? null :
+    waiting && ((figures.totalMinor > 0 && !reward) ||
+      waiting.amountMinor >= messagesAloneMinimumMinor) ? waiting : null;
   // A cycle with nothing to bill makes no bill; one that refund credit
   // brought to zero does, so the credit it used is recorded.
   // One whose withholding went over the cap does too, to record what Catch
   // owes back.
-  if (!current && figures.totalMinor === 0 && !figures.refundCredit?.
-    appliedMinor && figures.commission.trialWaivedMinor === 0 &&
+  if (!current && !messages && figures.totalMinor === 0 &&
+    !figures.refundCredit?.appliedMinor && figures.commission.trialWaivedMinor === 0 &&
     !figures.commission.overCapWithheldMinor) return null;
   const id = cycleBillId(work.organizerId, cycle.startMillis);
-  // A host referral reward waives everything the cycle would bill.
-  const reward = input.referralReward && figures.totalMinor > 0 ? {
-    referredOrganizerId: input.referralReward.referredOrganizerId,
-    waivedMinor: figures.totalMinor} : null;
   if (reward) {
     figures.commission = {...figures.commission, amountMinor: 0};
     figures.gst = {...figures.gst, amountMinor: 0};
     figures.totalMinor = 0;
     figures.refundCredit = null;
   }
-  const status = figures.totalMinor > 0 ? "toSend" as const : "free" as const;
+  const billed = billWithMessages(figures, messages, work.terms);
+  const status = billed.totalMinor > 0 ? "toSend" as const : "free" as const;
   // A recomputed bill keeps how it is sent; one that was free, and now has
   // something to bill, waits for staff.
   const autoSendAtMillis = status !== "toSend" ? null : current ?
@@ -319,13 +337,13 @@ export function cycleBill(input: {
     organizerId: work.organizerId, organizerName: "",
     month: monthOf(cycle.endMillis - 1), periodStartMillis: cycle.startMillis,
     periodEndMillis: cycle.endMillis, revision: 0, status: "toSend",
-    ...figures, terms: {platformRevision: 0, organizerRevision: 0,
+    ...billed, terms: {platformRevision: 0, organizerRevision: 0,
       ownTerms: false},
     invoiceNumber: null, dueAtMillis: null, paymentLink: null,
     sentAtMillis: null, reminders: [], paidAtMillis: null, paidMinor: null,
     paidVia: null, writtenOffAtMillis: null, history: [],
     generatedAtMillis: nowMillis, updatedAtMillis: nowMillis};
-  return checkedBill({...base, ...figures,
+  return checkedBill({...base, ...billed,
     organizerName: input.organizerName.slice(0, 160),
     periodKind: "cycle", cycleNumber: cycle.cycleNumber,
     countFromMillis: cycle.countFromMillis,
@@ -341,6 +359,32 @@ export function cycleBill(input: {
         referralRewardNote(input.referralReward) : null}]
       .slice(-historyLimit),
     generatedAtMillis: nowMillis, updatedAtMillis: nowMillis});
+}
+
+/**
+ * A charge is stamped just before it is saved. Charges this recent wait for
+ * the next bill, so one still being saved can never fall between two bills.
+ */
+const chargeSettleMarginMillis = 10 * 60 * 1000;
+const billChargeReadLimit = {read: 500_000, pageSize: 1000};
+
+/**
+ * Message charges not on a bill yet. The rest of the bill does not depend on
+ * them: when they cannot be read, the bill is made without them and they
+ * wait for the next one.
+ */
+async function chargesToBill(db: Db, item: OrganizerWork, nowMillis: number):
+  Promise<SettledCharge[]> {
+  try {
+    return await readSettledCharges(db, {organizerId: item.organizerId,
+      fromMillis: item.pointer.messagesBilledThroughMillis ?? 0,
+      toMillis: nowMillis}, billChargeReadLimit);
+  } catch (error) {
+    logger.error("Message charges were left for the next bill.", {
+      organizerId: item.organizerId,
+      error: error instanceof Error ? error.message : String(error)});
+    return [];
+  }
 }
 
 /**
@@ -373,6 +417,7 @@ export async function generateCycleBills(deps: CycleBillDeps,
   const {settings} = await readMoneySettings(db);
   let written = 0;
   for (const item of work) {
+    const charges = await chargesToBill(db, item, now);
     const organizerSnap = await db.collection("organizers")
       .doc(item.organizerId).get();
     const organizerName = String(organizerSnap.data()?.name ??
@@ -404,7 +449,12 @@ export async function generateCycleBills(deps: CycleBillDeps,
         const usesPrepaid = prepaid !== null &&
           storedPlan?.prepaidBillId === null;
         const payments = byOrganizer.get(item.organizerId) ?? [];
-        const billInput = {work: item, cycle, payments, plan,
+        // A prepaid bill is already paid, so its message charges wait.
+        const messagesThrough = Math.min(cycle.endMillis,
+          now - chargeSettleMarginMillis);
+        const messages = usesPrepaid ? null : messageWindow(charges,
+          pointer.messagesBilledThroughMillis ?? 0, messagesThrough);
+        const billInput = {work: item, cycle, payments, plan, messages,
           organizerName, gstRegistered: settings.gstRegistered,
           gstRateBasisPoints: settings.gstRateBasisPoints, current: undefined,
           nowMillis: now, actorUid,
@@ -417,8 +467,10 @@ export async function generateCycleBills(deps: CycleBillDeps,
             terms: item.terms, nowMillis: now})});
         // A host referral reward makes the next bill with something to
         // bill free (never a prepaid one), oldest reward first. The bill is
-        // made without refund credit, so the credit waits for the next.
-        const reward = bill?.status === "toSend" && !usesPrepaid ?
+        // made without refund credit, so the credit waits for the next. One
+        // with only message charges has nothing the reward can take off.
+        const reward = bill?.status === "toSend" && !usesPrepaid &&
+          billOwnTotalMinor(bill) > 0 ?
           nextEarnedReward(referralsSnap.docs.map((doc) =>
             doc.data() as OrganizerReferral)) : null;
         if (reward) {
@@ -455,6 +507,8 @@ export async function generateCycleBills(deps: CycleBillDeps,
           nextCycleNumber: cycle.cycleNumber + 1,
           nextCycleStartMillis: cycle.endMillis,
           lastBillId: bill ? bill.billId : pointer.lastBillId,
+          ...(bill?.messages ?
+            {messagesBilledThroughMillis: bill.messages.toMillis} : {}),
           updatedAtMillis: now}));
         return bill !== null;
       });

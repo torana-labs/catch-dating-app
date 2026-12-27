@@ -111,7 +111,7 @@
         "amountMinor": {"$ref": "#/definitions/minor"}
       }
     },
-    "totalMinor": {"$ref": "#/definitions/minor", "description": "What the organizer owes: the commission (or tools-only fee) less refundCredit.appliedMinor, plus GST on the rest."},
+    "totalMinor": {"$ref": "#/definitions/minor", "description": "What the organizer owes: the commission (or tools-only fee) less refundCredit.appliedMinor, plus GST on the rest, plus messages.totalMinor."},
     "refundCredit": {
       "description": "Cycle bills only: commission Catch owes back because refunds were recorded after earlier cycle bills of this organizer were sent or paid (owner, 9 Nov 2026). Each earlier ticketing bill is recomputed with today's refunds, its own frozen rates, trial and per-cycle cap; what the refunds take off its commission, less what other bills already took, is the credit. It comes off this bill before GST, never below zero, and what is left carries forward to the next bill. Tools-only cycles bill a flat fee and owe no credit. Null or absent when nothing is owed.",
       "anyOf": [
@@ -137,14 +137,40 @@
         {"type": "null"}
       ]
     },
+    "messages": {
+      "description": "Cycle bills only: WhatsApp messages sent to this organizer's guests from Catch's own number, at what WhatsApp charged and nothing added (owner, 27 Dec 2026). Charges priced from fromMillis up to toMillis on Catch's clock, so the first bill includes those made during the free trial. Outside the cap and the refund credit, never waived by the trial or a referral reward, and not Catch's income. Kept as it was made when the bill is recomputed. A tools-only cycle that was prepaid, and a cycle where these would be all that is due and come to under 100 rupees, leave them for the next bill. Null or absent when none are on the bill.",
+      "anyOf": [
+        {"type": "object", "additionalProperties": false,
+          "required": ["fromMillis", "toMillis", "count", "amountMinor", "gstMinor", "totalMinor", "byCategory"],
+          "properties": {
+            "fromMillis": {"$ref": "#/definitions/millis"},
+            "toMillis": {"$ref": "#/definitions/millis", "description": "Exclusive."},
+            "count": {"type": "integer", "minimum": 1, "description": "Messages delivered, those WhatsApp did not charge for included."},
+            "amountMinor": {"$ref": "#/definitions/minor", "description": "The charges added up and rounded down once."},
+            "gstMinor": {"$ref": "#/definitions/minor", "description": "The part of gst.amountMinor on these charges."},
+            "totalMinor": {"$ref": "#/definitions/minor", "description": "The part of the bill's totalMinor that is these charges, their GST included."},
+            "byCategory": {"type": "array", "maxItems": 4, "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["category", "count", "chargedCount", "amountMicros"],
+              "properties": {
+                "category": {"$ref": "organizer_message_charges.schema.json#/definitions/category"},
+                "count": {"type": "integer", "minimum": 1},
+                "chargedCount": {"type": "integer", "minimum": 0},
+                "amountMicros": {"$ref": "organizer_message_charges.schema.json#/definitions/micros"}
+              }
+            }}
+          }},
+        {"type": "null"}
+      ]
+    },
     "referralReward": {
-      "description": "Cycle bills only: the free month a host earns by referring another host (owner, 19 Nov 2026). Set when the bill is made for the referrer's next cycle that has something to bill after the referred host paid its first bill (organizerReferrals/{referredOrganizerId}.reward). The bill is free: its commission, GST and total are zero, waivedMinor is what it would have billed before refund credit, and refund credit owed carries forward untouched. A recomputed bill keeps the reward while it still has something to waive; one left with nothing to bill gives the reward back to wait for a later cycle. Null or absent on every other bill.",
+      "description": "Cycle bills only: the free month a host earns by referring another host (owner, 19 Nov 2026). Set when the bill is made for the referrer's next cycle that has something to bill after the referred host paid its first bill (organizerReferrals/{referredOrganizerId}.reward). The bill is free apart from message charges: its commission and the GST on it are zero, waivedMinor is what it would have billed before refund credit, and refund credit owed carries forward untouched. A recomputed bill keeps the reward while it still has something to waive; one left with nothing to bill gives the reward back to wait for a later cycle. Null or absent on every other bill.",
       "anyOf": [
         {"type": "object", "additionalProperties": false,
           "required": ["referredOrganizerId", "waivedMinor"],
           "properties": {
             "referredOrganizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId", "description": "The referred organizer whose first paid bill earned the reward: its organizerReferrals document id."},
-            "waivedMinor": {"type": "integer", "minimum": 1, "maximum": 9007199254740991, "description": "What this cycle would have billed, GST included, before refund credit."}
+            "waivedMinor": {"type": "integer", "minimum": 1, "maximum": 9007199254740991, "description": "What this cycle would have billed, GST included, before refund credit and without message charges."}
           }},
         {"type": "null"}
       ]

@@ -18,8 +18,17 @@ test("the last release is the newest record that succeeded, whatever order GitHu
   assert.equal(recordedRelease(repository, github({records, states: {1: ["success"], 2: ["success"], 3: ["success"]}})), sha("3"));
   // A promotion that stopped between the record and its success released nothing on record.
   assert.equal(recordedRelease(repository, github({records, states: {1: ["success"], 2: ["success"]}})), sha("2"));
-  assert.equal(recordedRelease(repository, github({records, states: {1: ["success"], 2: ["inactive", "success"]}})), sha("1"));
+  assert.equal(recordedRelease(repository, github({records, states: {1: ["success"], 2: ["inactive"], 3: ["failure"]}})), sha("1"));
   assert.equal(recordedRelease(repository, github({})), null);
+});
+
+// GitHub adds the inactive status itself, during the next release's preview. The
+// record must still name the live release then, above all when the tag was refused.
+test("a record GitHub later marked inactive still names the last release", () => {
+  const records = [record(2, "2"), record(1, "1")];
+  const states = {1: ["inactive", "success"], 2: ["inactive", "success"]};
+  assert.equal(recordedRelease(repository, github({records, states})), sha("2"));
+  assert.equal(releasedCommit(repository, github({records, states, tag: sha("1")})), sha("2"), "never the older tag");
 });
 
 test("only this workflow's own release records count", () => {
