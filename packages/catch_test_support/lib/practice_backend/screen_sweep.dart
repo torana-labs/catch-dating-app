@@ -35,6 +35,16 @@ const _notClaims = {
   'No payment — guests just accept the offer.',
 };
 
+/// The one label that shows when the backend answered: `hostProgramShareUpdated`
+/// on a program's counts page. The backend's clock is real and runs in its own
+/// process, so a minute can pass between two looks. A missing or odd time does
+/// not match, and still counts as a change.
+final _countedAt = RegExp(r'^Counted at \d{1,2}:\d{2}(?:\s[AP]M)?\.');
+
+Set<String> _withoutCountedAt(Set<String> lines) => {
+  for (final line in lines) line.replaceFirst(_countedAt, 'Counted.'),
+};
+
 final _fromRequest = RegExp(
   r'error=(?:\[(?:cloud_firestore|firebase_functions)/'
   // Reads left open when someone signs out.
@@ -271,6 +281,7 @@ class ScreenSweep {
     Set<String> usual,
     Future<void> Function() pump,
   ) async {
+    final before = _withoutCountedAt(usual);
     doing = 'failing $name';
     backend.failing = name;
     await _watched(() async {
@@ -280,21 +291,21 @@ class ScreenSweep {
       while ((thrown = tester.takeException()) != null) {
         note('crashed: ${'$thrown'.split('\n').first}');
       }
-      final shown = texts;
+      final shown = _withoutCountedAt(texts);
       final claims = shown
-          .difference({...usual, ..._notClaims})
+          .difference({...before, ..._notClaims})
           .where(_claimsNothing.hasMatch);
       if (_loading) {
         note('still loading after the load failed');
       } else if (claims.isNotEmpty) {
         note('claims after the load failed: ${claims.take(3).join(' / ')}');
       } else if (!shown.any(_saysFailed.hasMatch)) {
-        final gone = usual.difference(shown).take(4).join(' / ');
-        final instead = shown.difference(usual).take(4).join(' / ');
+        final gone = before.difference(shown).take(4).join(' / ');
+        final instead = shown.difference(before).take(4).join(' / ');
         // A screen that looks the same did not need it: the read belongs to a
         // page underneath, or the app has another place to find it.
         final unnamed = shown
-            .difference(usual)
+            .difference(before)
             .every((line) => line.startsWith('Organizer'));
         if (gone.isNotEmpty && !(instead.isNotEmpty && unnamed) ||
             instead.isNotEmpty && !unnamed) {
