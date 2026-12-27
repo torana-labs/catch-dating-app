@@ -204,7 +204,9 @@ export async function createOrganizerProgramHandler(
       endsAt: admin.firestore.Timestamp.fromMillis(data.endsAtMillis),
       rsvpDeadlineAt: data.rsvpDeadlineAtMillis == null ? null :
         admin.firestore.Timestamp.fromMillis(data.rsvpDeadlineAtMillis),
-      status: "draft",
+      // Nothing in a program is public and the planner approves each message,
+      // so there is no draft step: messages, cars and arrivals need "active".
+      status: "active",
       capabilities: data.capabilities,
       transportSettings: settings,
       createdBy: actorUid,

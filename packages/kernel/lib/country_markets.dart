@@ -68,14 +68,6 @@ CountryMarket marketForIsoCode(String? isoCode) {
   return defaultCountryMarket;
 }
 
-CountryMarket marketForDialCode(String? dialCode) {
-  final normalized = dialCode?.trim();
-  for (final market in supportedCountryMarkets) {
-    if (market.dialCode == normalized) return market;
-  }
-  return defaultCountryMarket;
-}
-
 CurrencyDefinition currencyDefinitionForCode(String? currencyCode) {
   final normalized = currencyCode?.trim().toUpperCase();
   for (final currency in supportedCurrencyDefinitions) {
@@ -102,9 +94,6 @@ String moneyFormatLocale(String locale, String? currencyCode) =>
 /// minor unit rather than an assumed hundredth.
 double currencyMajorUnits(int amountMinorUnits, String? currencyCode) =>
     amountMinorUnits / currencyDefinitionForCode(currencyCode).minorUnitFactor;
-
-String countryIsoForDialCode(String? dialCode) =>
-    marketForDialCode(dialCode).isoCode;
 
 String formatMinorCurrency(
   int amountMinorUnits, {

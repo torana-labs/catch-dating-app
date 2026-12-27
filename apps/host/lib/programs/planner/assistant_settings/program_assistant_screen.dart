@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:catch_host_app/programs/planner/assistant_settings/program_assistant_body.dart';
+import 'package:catch_host_app/programs/planner/inbox/program_saved_reply_commands.dart';
 import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -129,6 +130,9 @@ class _HostProgramAssistantScreenState
           preview: _preview,
           previewing: _previewing,
           onTry: (text) => unawaited(_try(text)),
+          onSavedReplies: () => unawaited(
+            manageHostProgramSavedReplies(context, programId: widget.programId),
+          ),
           onChange: (change) {
             if (settings != null) unawaited(_change(settings, change));
           },

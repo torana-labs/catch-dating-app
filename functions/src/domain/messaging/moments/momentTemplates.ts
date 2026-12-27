@@ -23,12 +23,6 @@ export interface FunctionTemplateInput {
   cancelled?: boolean;
 }
 
-/** Program-level descriptor for program-anchored moments. */
-export interface ProgramTemplateInput {
-  programId: string;
-  name?: string;
-}
-
 /** A scheduled transport departure (travel party) a moment can target. */
 export interface DepartureTemplateInput {
   programId: string;
@@ -73,31 +67,12 @@ export interface MessageTemplateOptions {
   armedBy?: MomentApproval;
 }
 
-/** Options for guest-message moments anchored on a function start. */
-export interface FunctionGuestMessageOptions extends MessageTemplateOptions {
-  /** Minutes relative to the anchor; negative fires before it. */
-  offsetMinutes?: number;
-  /** RSVP states counted as attending; defaults to ["attending"]. */
-  rsvp?: ReadonlyArray<"attending" | "maybe">;
-  /** Dedupe recipients by household; defaults to true. */
-  householdDedupe?: boolean;
-  /** Distance-aware lead: each guest's send moves earlier by their
-   *  hotel→venue travel estimate. Defaults to false. */
-  travelTimeLead?: boolean;
-}
-
 /** Options for the transport departure notice. */
 export interface TransportReadyOptions extends MessageTemplateOptions {
   /** Minutes relative to departure; defaults to 0. */
   offsetMinutes?: number;
   /** Audience override; defaults derive from the served function. */
   audience?: MomentAudience;
-}
-
-/** Options for the RSVP deadline chase. */
-export interface RsvpChaseOptions extends MessageTemplateOptions {
-  /** Minutes relative to the deadline; defaults to -24h. */
-  offsetMinutes?: number;
 }
 
 /** Options for the staffAttention alert factories. */
@@ -116,82 +91,8 @@ export interface StaffAlertOptions {
   armedBy?: MomentApproval;
 }
 
-type GuestRsvp =
-  Extract<MomentAudience, {kind: "functionGuests"}>["rsvp"];
-
-/** Reminds guests before a function starts. @feature wedding-shortcuts */
-export function functionStartReminder(
-  fn: FunctionTemplateInput,
-  opts: FunctionGuestMessageOptions,
-): MomentDefinition | null {
-  if (fn.cancelled) return null;
-  requireId(fn.programId, "programId");
-  requireId(fn.functionId, "functionId");
-  requireId(opts.connectionId, "connectionId");
-  const offsetMinutes = opts.offsetMinutes ?? -15;
-  requireOffset(offsetMinutes);
-  const display = fn.name ?? fn.functionId;
-  return {
-    momentId: `${fn.programId}_${fn.functionId}_function_start_reminder`,
-    scope: {kind: "program", programId: fn.programId},
-    name: opts.name ?? `${display} starts soon`,
-    initiation: {
-      kind: "anchored",
-      anchorKind: "functionStart",
-      anchorId: fn.functionId,
-      offsetMinutes,
-    },
-    audience: functionGuestAudience(fn.functionId, opts),
-    action: {
-      kind: "sendTemplate",
-      connectionId: opts.connectionId,
-      templateId: opts.templateId ?? "program_function_starting",
-      variables: {...functionVariables(fn), ...opts.variables},
-    },
-    sense: "audience",
-    ...lifecycle(opts.armedBy),
-    origin: "organizer",
-    revision: 1,
-  };
-}
-
-/** Tells guests what to wear to a function. @feature wedding-shortcuts */
-export function dressReminder(
-  fn: FunctionTemplateInput,
-  opts: FunctionGuestMessageOptions,
-): MomentDefinition | null {
-  if (fn.cancelled) return null;
-  requireId(fn.programId, "programId");
-  requireId(fn.functionId, "functionId");
-  requireId(opts.connectionId, "connectionId");
-  const offsetMinutes = opts.offsetMinutes ?? -60;
-  requireOffset(offsetMinutes);
-  const display = fn.name ?? fn.functionId;
-  return {
-    momentId: `${fn.programId}_${fn.functionId}_dress_reminder`,
-    scope: {kind: "program", programId: fn.programId},
-    name: opts.name ?? `Get ready for ${display}`,
-    initiation: {
-      kind: "anchored",
-      anchorKind: "functionStart",
-      anchorId: fn.functionId,
-      offsetMinutes,
-    },
-    audience: functionGuestAudience(fn.functionId, opts),
-    action: {
-      kind: "sendTemplate",
-      connectionId: opts.connectionId,
-      templateId: opts.templateId ?? "program_get_ready",
-      variables: {...functionVariables(fn), ...opts.variables},
-    },
-    sense: "audience",
-    ...lifecycle(opts.armedBy),
-    origin: "organizer",
-    revision: 1,
-  };
-}
-
-/** Tells a travel party its transport is leaving. @feature wedding-shortcuts */
+/** Tells a travel party its transport is leaving.
+ *  @feature wedding-transport-notice */
 export function transportReadyNotice(
   departure: DepartureTemplateInput,
   opts: TransportReadyOptions,
@@ -209,7 +110,7 @@ export function transportReadyNotice(
   const audience: MomentAudience = opts.audience ??
     (departure.functionId === undefined ?
       {kind: "households", rsvpPendingOnly: false} :
-      functionGuestAudience(departure.functionId, {}));
+      functionGuestAudience(departure.functionId));
   return {
     momentId:
       `${departure.programId}_${departure.legId}_transport_ready`,
@@ -235,41 +136,8 @@ export function transportReadyNotice(
   };
 }
 
-/** Asks guests who have not replied to do so. @feature wedding-shortcuts */
-export function rsvpDeadlineChase(
-  program: ProgramTemplateInput,
-  opts: RsvpChaseOptions,
-): MomentDefinition {
-  requireId(program.programId, "programId");
-  requireId(opts.connectionId, "connectionId");
-  const offsetMinutes = opts.offsetMinutes ?? -24 * 60;
-  requireOffset(offsetMinutes);
-  const display = program.name ?? "Program";
-  return {
-    momentId: `${program.programId}_rsvp_deadline_chase`,
-    scope: {kind: "program", programId: program.programId},
-    name: opts.name ?? `${display} RSVP deadline reminder`,
-    initiation: {
-      kind: "anchored",
-      anchorKind: "rsvpDeadline",
-      anchorId: null,
-      offsetMinutes,
-    },
-    audience: {kind: "households", rsvpPendingOnly: true},
-    action: {
-      kind: "sendTemplate",
-      connectionId: opts.connectionId,
-      templateId: opts.templateId ?? "program_rsvp_deadline_reminder",
-      variables: {...programVariables(program), ...opts.variables},
-    },
-    sense: "audience",
-    ...lifecycle(opts.armedBy),
-    origin: "organizer",
-    revision: 1,
-  };
-}
-
-/** Alerts check-in staff to a late arrival. @feature wedding-shortcuts */
+/** Alerts check-in staff to a late arrival.
+ *  @feature wedding-late-arrival-alert */
 export function lateArrivalGateAlert(
   fn: FunctionTemplateInput,
   opts: StaffAlertOptions = {},
@@ -308,7 +176,7 @@ export function lateArrivalGateAlert(
   };
 }
 
-/** Alerts dispatchers to a disrupted flight. @feature wedding-shortcuts */
+/** Alerts dispatchers to a disrupted flight. @feature flight-tracking */
 export function flightDisruptionAlert(
   leg: LegTemplateInput,
   opts: StaffAlertOptions = {},
@@ -348,36 +216,14 @@ export function flightDisruptionAlert(
   };
 }
 
-function functionGuestAudience(
-  functionId: string,
-  opts: {rsvp?: GuestRsvp; householdDedupe?: boolean; travelTimeLead?: boolean},
-): MomentAudience {
+function functionGuestAudience(functionId: string): MomentAudience {
   return {
     kind: "functionGuests",
     functionId,
-    rsvp: opts.rsvp ?? ["attending"],
-    householdDedupe: opts.householdDedupe ?? true,
-    travelTimeLead: opts.travelTimeLead ?? false,
+    rsvp: ["attending"],
+    householdDedupe: true,
+    travelTimeLead: false,
   };
-}
-
-function functionVariables(
-  fn: FunctionTemplateInput,
-): Record<string, string> {
-  const variables: Record<string, string> = {
-    programId: fn.programId,
-    functionId: fn.functionId,
-  };
-  if (fn.name !== undefined) variables.functionName = fn.name;
-  return variables;
-}
-
-function programVariables(
-  program: ProgramTemplateInput,
-): Record<string, string> {
-  const variables: Record<string, string> = {programId: program.programId};
-  if (program.name !== undefined) variables.programName = program.name;
-  return variables;
 }
 
 function departureVariables(

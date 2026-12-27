@@ -18,7 +18,7 @@ const {PEOPLE, PHONES, idFor} = require("../sweep/world.cjs");
 
 const PARAMETERS = ["organizerId", "eventId", "formId", "programId", "contactId", "responseId", "sessionId", "applicationId",
   "pickupPointId", "hotelId", "audienceId", "functionId", "matchId", "invitationId",
-  "householdId", "guestId", "threadId", "momentId", "vendorId"];
+  "householdId", "guestId", "threadId", "momentId", "programMomentId", "vendorId"];
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
 
 async function openServer({shard, person}) {

@@ -14,6 +14,7 @@ import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
 import 'package:catch_programmes/data/program_lodging_providers.dart';
 import 'package:catch_programmes/data/program_room_views_repository.dart';
+import 'package:catch_programmes/data/program_staff_invites_repository.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_lodging_hotel_board.dart';
@@ -47,6 +48,7 @@ List<Override> hostStaffCaptureOverrides({
     staffProgramId,
   ).overrideWithValue(AsyncData(ProgramOperationsState(outbox: outbox))),
   hostWorkAssignmentsProvider.overrideWithValue(AsyncData(staffAssignments())),
+  myProgramStaffInvitesProvider.overrideWithValue(const AsyncData([])),
   programWorkEntryProvider(
     staffProgramId,
     null,

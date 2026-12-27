@@ -18,7 +18,9 @@ class HostProgramMessagesBody extends StatelessWidget {
     required this.functions,
     required this.onOpen,
     required this.onPlan,
+    required this.onReadyMade,
     required this.onRetry,
+    required this.now,
   });
 
   final HostProgramStatus status;
@@ -26,7 +28,13 @@ class HostProgramMessagesBody extends StatelessWidget {
   final List<OrganizerFunctionDetail> functions;
   final ValueChanged<ProgramPlannedMessage> onOpen;
   final VoidCallback? onPlan;
+
+  /// Opens a ready-made message to check, filled in but not saved.
+  final ValueChanged<ProgramReadyMessage> onReadyMade;
   final VoidCallback onRetry;
+
+  /// Functions that have started get no suggestions.
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
@@ -35,8 +43,8 @@ class HostProgramMessagesBody extends StatelessWidget {
     if (status != HostProgramStatus.ready || loaded == null) {
       return HostProgramStateBody(status: status, onRetry: onRetry);
     }
+    final ready = programReadyMessages(loaded, functions, now);
     return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
       children: [
         CatchText(l10n.hostProgramMessagesIntro, tone: CatchTextTone.secondary),
         CatchSection(
@@ -63,6 +71,32 @@ class HostProgramMessagesBody extends StatelessWidget {
           fullWidth: true,
           onPressed: onPlan,
         ),
+        if (onPlan != null && ready.isNotEmpty)
+          CatchSection(
+            key: const ValueKey<String>('host-programme-messages-ready'),
+            title: l10n.hostProgramMessagesReady,
+            note: l10n.hostProgramMessagesReadyNote,
+            children: [
+              for (final message in ready)
+                CatchIndexRow(
+                  title: message.function == null
+                      ? l10n.hostProgramMessageNameReply
+                      : hostProgramMessageName(
+                          l10n,
+                          message.template,
+                          message.function,
+                        ),
+                  subtitle: message.function == null
+                      ? l10n.hostProgramMessagePickDate
+                      : hostProgramMessageOffsetLabel(
+                          l10n,
+                          message.template.leadMinutes,
+                        ),
+                  end: const CatchRowEnd.opens(),
+                  onTap: () => onReadyMade(message),
+                ),
+            ],
+          ),
       ],
     );
   }
@@ -166,4 +200,37 @@ String hostProgramMessageTie(
   ),
   ProgramMessageAnchorKind.flight => l10n.hostProgramMessageTiedFlight,
   ProgramMessageAnchorKind.date => l10n.hostProgramMessageTieDate,
+};
+
+/// What a planned message is called until the planner names it: after its
+/// function when it is tied to one, so two reminders can be told apart.
+String hostProgramMessageName(
+  AppLocalizations l10n,
+  ProgramMessageTemplate template,
+  OrganizerFunctionDetail? function,
+) => switch (template) {
+  ProgramMessageTemplate.functionStarting when function != null =>
+    l10n.hostProgramMessageNameStarting(name: function.name),
+  ProgramMessageTemplate.getReady when function != null =>
+    l10n.hostProgramMessageNameReady(name: function.name),
+  _ => hostProgramMessageTemplateLabel(l10n, template),
+};
+
+String hostProgramMessageOffsetLabel(AppLocalizations l10n, int offset) =>
+    switch (offset) {
+      -1440 => l10n.hostProgramMessageDayBefore,
+      -120 => l10n.hostProgramMessageTwoHours,
+      -30 => l10n.hostProgramMessageHalfHour,
+      _ => l10n.hostProgramMessageWhenStarts,
+    };
+
+String hostProgramMessageTemplateLabel(
+  AppLocalizations l10n,
+  ProgramMessageTemplate template,
+) => switch (template) {
+  ProgramMessageTemplate.functionStarting =>
+    l10n.hostProgramMessageTemplateStarting,
+  ProgramMessageTemplate.getReady => l10n.hostProgramMessageTemplateReady,
+  ProgramMessageTemplate.transportReady => l10n.hostProgramMessageTemplateCar,
+  ProgramMessageTemplate.rsvpReminder => l10n.hostProgramMessageTemplateReply,
 };

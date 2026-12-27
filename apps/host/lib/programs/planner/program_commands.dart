@@ -4,15 +4,17 @@ import 'package:catch_host_app/events/location_picker_screen.dart'
     show LocationPickerResult, LocationPickerScreen;
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_function_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_pending_invite_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_starter_schedule_sheet.dart';
 import 'package:catch_host_app/programs/program_workspace_controller.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/programmes.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,64 +51,89 @@ Future<bool> runHostProgramCommand(
   return true;
 }
 
-/// Says a staff invite was sent and offers to cancel it. The invite stops
-/// working once canceled; one accepted or canceled meanwhile stays as it is,
-/// and the notice says so. After a failure the offer comes back.
-void showHostProgramInvited(
+/// Opens the phone's share sheet with how [name]'s invite is used: the app,
+/// the number to sign in with and the program. The invite is already saved,
+/// so a share that fails only asks to try again from the team.
+Future<void> shareHostProgramInvite(
+  BuildContext context, {
+  required String programTitle,
+  required String phone,
+}) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final logger = container.read(errorLoggerProvider);
+  final l10n = context.l10n;
+  final box = context.findRenderObject() as RenderBox?;
+  final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+  try {
+    await container
+        .read(externalShareControllerProvider)
+        .shareText(
+          text: l10n.hostProgramTeamInviteShareText(
+            program: programTitle,
+            number: phone,
+            link: AppConfig.hostAppUrl.toString(),
+          ),
+          subject: programTitle,
+          origin: origin,
+        );
+  } on Object catch (error, stackTrace) {
+    logger.logError(error, stackTrace, reason: 'share a staff invite');
+    if (context.mounted) {
+      showCatchNotice(
+        context,
+        l10n.hostProgramTeamInviteShareFailed,
+        tone: CatchNoticeTone.danger,
+      );
+    }
+  }
+}
+
+/// Opens one pending invite and does what the planner picks: share it again,
+/// or cancel it so it can no longer be used. Someone who joined meanwhile
+/// stays on the team, and the notice says so.
+Future<void> openHostProgramInvite(
   BuildContext context, {
   required String programId,
-  required String inviteId,
-  required String name,
-}) {
-  final container = ProviderScope.containerOf(context, listen: false);
-  final offer = 'programme.invite.$inviteId';
-  var canceling = false;
-  Future<void> cancel() async {
-    if (canceling || !context.mounted) return;
-    canceling = true;
-    // Notices wait their turn: the offer goes so what happened shows now.
-    container
-        .read(catchNoticeControllerProvider.notifier)
-        .dismissByDedupeKey(offer);
-    var changed = true;
-    final ok = await runHostProgramCommand(
-      context,
-      programId: programId,
-      reason: 'cancel a programme staff invite',
-      run: (controller) async {
-        final result = await controller.cancelStaffInvite(
-          programId: programId,
-          inviteId: inviteId,
-        );
-        changed = !result.alreadyApplied;
-        return result;
-      },
-    );
-    if (!context.mounted) return;
-    if (!ok) {
-      showHostProgramInvited(
+  required String programTitle,
+  required ProgramStaffInvite invite,
+}) async {
+  final action = await showCatchBottomSheet<HostProgramPendingInviteAction>(
+    context: context,
+    builder: (_) => HostProgramPendingInviteSheet(invite: invite),
+  );
+  if (!context.mounted) return;
+  switch (action) {
+    case null:
+      return;
+    case HostProgramPendingInviteAction.share:
+      return shareHostProgramInvite(
+        context,
+        programTitle: programTitle,
+        phone: invite.phone,
+      );
+    case HostProgramPendingInviteAction.cancel:
+      var changed = true;
+      final ok = await runHostProgramCommand(
         context,
         programId: programId,
-        inviteId: inviteId,
-        name: name,
+        reason: 'cancel a programme staff invite',
+        run: (controller) async {
+          final result = await controller.cancelStaffInvite(
+            programId: programId,
+            inviteId: invite.id,
+          );
+          changed = !result.alreadyApplied;
+          return result;
+        },
       );
-      return;
-    }
-    showCatchNotice(
-      context,
-      changed
-          ? context.l10n.hostProgramTeamInviteCanceled(name: name)
-          : context.l10n.hostProgramTeamInviteUsed(name: name),
-    );
+      if (!ok || !context.mounted) return;
+      showCatchNotice(
+        context,
+        changed
+            ? context.l10n.hostProgramTeamInviteCanceled(name: invite.name)
+            : context.l10n.hostProgramTeamInviteUsed(name: invite.name),
+      );
   }
-
-  showCatchNotice(
-    context,
-    context.l10n.hostProgramTeamInvited(name: name),
-    dedupeKey: offer,
-    actionLabel: context.l10n.hostProgramTeamInviteCancel,
-    onAction: () => unawaited(cancel()),
-  );
 }
 
 /// Opens the function sheet and saves what it returns through

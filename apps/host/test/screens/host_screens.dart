@@ -54,7 +54,7 @@ String _page(HostProgramPage page) {
     HostProgramPage.hotel => ':hotelId',
     HostProgramPage.pickup => ':pickupPointId',
     HostProgramPage.vendor || HostProgramPage.reconcile => ':vendorId',
-    HostProgramPage.message => ':momentId',
+    HostProgramPage.message => ':programMomentId',
     HostProgramPage.idTracker => ':guestId',
     HostProgramPage.inbox => ':threadId',
     _ => null,

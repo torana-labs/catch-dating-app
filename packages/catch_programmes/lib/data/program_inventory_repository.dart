@@ -37,11 +37,12 @@ class ProgramInventoryRepository {
           startsAt,
           timezone,
         ).millisecondsSinceEpoch,
-        endsAtMillis: programCalendarDateInstant(
+        endsAtMillis: programLastDayEnd(
           endsAt,
           timezone,
         ).millisecondsSinceEpoch,
-        capabilities: const ['arrivalsTransport'],
+        // The server skips a planned message when its program has no messaging.
+        capabilities: const ['arrivalsTransport', 'messaging'],
       ).toJson(),
       action: 'create your program',
       parse: ProgramMutationResult.fromCallableData,

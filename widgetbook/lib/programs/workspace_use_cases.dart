@@ -5,7 +5,11 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_group_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_guest_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_household_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_saved_replies_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_saved_reply_sheet.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -260,6 +264,106 @@ Widget hostProgramHouseholdSheetStates(BuildContext context) {
             ),
           ),
         ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Phone with its country code',
+  type: ProgramPhoneField,
+  path: '[P1 product surfaces]/Program guests',
+)
+Widget programPhoneFieldStates(BuildContext context) =>
+    WidgetbookPageCatalogFrame(
+      title: 'ProgramPhoneField',
+      contractId: 'component.host.programme.guests',
+      children: [
+        WidgetbookPageStateCard(
+          label: 'India first',
+          child: _DialogFrame(
+            child: ProgramPhoneField(title: 'Phone', onChanged: (_) {}),
+          ),
+        ),
+      ],
+    );
+
+const _savedReply = ProgramCannedReply(
+  cannedReplyId: 'parking',
+  label: 'Parking',
+  variants: [
+    ProgramCannedReplyVariant(
+      language: ProgramAssistantLanguage.en,
+      text: 'Park at the north gate. A buggy brings you to the lawn.',
+    ),
+  ],
+  sortOrder: 0,
+  archived: false,
+  revision: 1,
+);
+
+@widgetbook.UseCase(
+  name: 'Saved, none yet and not loaded',
+  type: HostProgramSavedRepliesSheet,
+  path: '[P1 product surfaces]/Program guests',
+)
+Widget hostProgramSavedRepliesSheetStates(BuildContext context) =>
+    WidgetbookPageCatalogFrame(
+      title: 'HostProgramSavedRepliesSheet',
+      contractId: 'component.host.programme.guests',
+      children: [
+        for (final (label, replies, error) in [
+          ('one saved', const [_savedReply], null),
+          ('none yet', const <ProgramCannedReply>[], null),
+          ('not loaded', null, StateError('offline')),
+        ])
+          WidgetbookPageStateCard(
+            label: label,
+            child: _DialogFrame(
+              child: HostProgramSavedRepliesSheet(
+                replies: replies,
+                error: error,
+                onOpen: (_) {},
+                onNew: (_) {},
+                onRetry: () {},
+              ),
+            ),
+          ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'New and existing saved reply',
+  type: HostProgramSavedReplySheet,
+  path: '[P1 product surfaces]/Program guests',
+)
+Widget hostProgramSavedReplySheetStates(BuildContext context) {
+  Future<void> save({
+    required String label,
+    required List<ProgramCannedReplyVariant> variants,
+    required bool archived,
+    required int attempt,
+  }) async {}
+  return WidgetbookPageCatalogFrame(
+    title: 'HostProgramSavedReplySheet',
+    contractId: 'component.host.programme.guests',
+    children: [
+      WidgetbookPageStateCard(
+        label: 'new',
+        child: _DialogFrame(
+          child: HostProgramSavedReplySheet(isNew: true, onSave: save),
+        ),
+      ),
+      WidgetbookPageStateCard(
+        label: 'existing',
+        child: _DialogFrame(
+          child: HostProgramSavedReplySheet(
+            isNew: false,
+            label: _savedReply.label,
+            variants: _savedReply.variants,
+            onSave: save,
+          ),
+        ),
+      ),
     ],
   );
 }
