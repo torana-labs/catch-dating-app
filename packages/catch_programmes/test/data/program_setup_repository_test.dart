@@ -35,6 +35,43 @@ void main() {
     });
   });
 
+  test(
+    'updateGuest sends only what changed, and clears what was emptied',
+    () async {
+      final functions = _Functions()
+        ..response = {
+          'entityId': 'guest',
+          'revision': 9,
+          'alreadyApplied': false,
+        };
+      await ProgramSetupRepository(functions).updateGuest(
+        programId: 'program',
+        guest: const ProgramGuestRow(
+          guestId: 'guest',
+          displayName: 'Neha Mehra',
+          phoneE164: '+919876500001',
+          email: 'neha@example.com',
+          householdId: 'mehra',
+          groupIds: ['side', 'friends'],
+          invitationStatus: 'notInvited',
+          rsvpStatus: 'pending',
+          revision: 8,
+        ),
+        displayName: 'Neha Mehra',
+        phoneE164: '+919876500002',
+        email: null,
+        householdId: 'mehra',
+        groupIds: ['friends', 'side'],
+      );
+      expect(functions.payload, {
+        'programId': 'program',
+        'guestId': 'guest',
+        'phoneE164': '+919876500002',
+        'email': null,
+      });
+    },
+  );
+
   group('guest pickers', () {
     test(
       'listGuestGroups returns every group, empty ones too, in server order',

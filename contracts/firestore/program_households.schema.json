@@ -48,6 +48,17 @@
     }
    ]
   },
+  "primaryContactGuestId": {
+   "anyOf": [
+    {
+     "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "The member the household's link and messages go to. Null or absent when the contact was typed by name; the primary name, phone and email are then the only record of them."
+  },
   "primaryPhoneE164": {
    "type": [
     "string",

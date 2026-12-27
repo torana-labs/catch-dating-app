@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_guest_commands.dart';
 import 'package:catch_host_app/programs/planner/program_household_body.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_answers_sheet.dart';
+import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/program_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
@@ -11,7 +11,9 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -24,8 +26,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Send their link again mints the household RSVP token with
 /// `issueProgramHouseholdRsvpLink` and hands the link to the share sheet;
 /// Call opens the phone. Tapping a member opens their answers for every
-/// function, and each change is recorded with `recordProgramFunctionRsvp`
-/// (an uninvited function takes an answer too).
+/// function, with their details one tap further. Edit household changes its
+/// name, who is in it and who gets the link.
 class HostProgramHouseholdScreen extends ConsumerStatefulWidget {
   const HostProgramHouseholdScreen({
     super.key,
@@ -52,6 +54,8 @@ class _HostProgramHouseholdScreenState
     final household = state.guests == null
         ? null
         : state.household(widget.householdId);
+    // Kept read so a member's details can offer every group.
+    ref.watch(programGuestGroupListProvider(widget.programId));
     final archived = state.program?.status == ProgramStatus.archived;
     return CatchRoot(
       format: programFormat(state.program),
@@ -81,25 +85,39 @@ class _HostProgramHouseholdScreenState
           onEditMember: household == null || archived
               ? null
               : (member) => unawaited(
-                  editHostProgramAnswers(
+                  openHostProgramGuest(
                     context,
                     programId: widget.programId,
                     guest: member,
-                    household: household.label,
-                    answers: [
-                      for (final function in state.functions)
-                        HostProgramAnswer(
-                          functionId: function.functionId,
-                          name: function.name,
-                          reply: state.reply(member, function),
-                        ),
-                    ],
+                    answers: hostProgramAnswers(state, member),
+                    households: state.guests!.households,
+                    groups: _groups(state),
+                  ),
+                ),
+          onEdit: household == null || archived
+              ? null
+              : () => unawaited(
+                  editHostProgramHousehold(
+                    context,
+                    programId: widget.programId,
+                    page: state.guests!,
+                    household: state.guests!.households
+                        .where((row) => row.householdId == household.id)
+                        .firstOrNull,
                   ),
                 ),
         ),
       ),
     );
   }
+
+  /// Every group, or the ones guests are in until the full list is read.
+  List<ProgramGuestGroupRow> _groups(HostProgramState state) =>
+      catchAsyncStateFromAsyncValue(
+        ref.read(programGuestGroupListProvider(widget.programId)),
+      ).value ??
+      state.guests?.groups ??
+      const [];
 
   Future<void> _sendLink(String label) async {
     final subject = context.l10n.hostProgramHouseholdLinkSubject(

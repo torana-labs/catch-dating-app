@@ -12,14 +12,11 @@ import 'package:catch_host_app/programs/planner/program_team_body.dart';
 import 'package:catch_host_app/programs/planner/program_team_controller.dart';
 import 'package:catch_host_app/programs/planner/program_travel_body.dart';
 import 'package:catch_host_app/programs/planner/program_travel_controller.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_answers_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_invite_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_share.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -27,9 +24,6 @@ import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
-import 'package:catch_programmes/data/program_snapshot_reader.dart';
-import 'package:catch_programmes/data/program_work_repository.dart';
-import 'package:catch_programmes/domain/phone_import_access.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -79,6 +73,14 @@ class HostProgramScreen extends ConsumerStatefulWidget {
 class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
   late HostProgramGuestFilter _filter = widget.filter;
 
+  /// The schedule's "households haven't replied" opens on households.
+  late HostProgramGuestLayout _layout = _layoutFor(widget.filter);
+
+  static HostProgramGuestLayout _layoutFor(HostProgramGuestFilter filter) =>
+      filter == HostProgramGuestFilter.noReply
+      ? HostProgramGuestLayout.households
+      : HostProgramGuestLayout.people;
+
   /// Guests reads its lists and work access only once it has been shown:
   /// selected, or built by the view screen as a swipe brings it in.
   late bool _guestsShown = widget.view == HostProgramView.guests;
@@ -94,19 +96,11 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
     if (widget.filter != oldWidget.filter &&
         widget.filter != HostProgramGuestFilter.all) {
       _filter = widget.filter;
+      _layout = _layoutFor(widget.filter);
     }
   }
 
-  bool _wedding(OrganizerProgramSettings? program) =>
-      program != null &&
-      program.kind == ProgramKind.wedding &&
-      program.status != ProgramStatus.archived;
-
   HostProgramGuestsReads _watchGuests(HostProgramState state) {
-    final program = state.program;
-    final access = _wedding(program)
-        ? ref.watch(programWorkEntryProvider(_programId, null))
-        : null;
     final page = state.guests;
     return HostProgramGuestsReads(
       // The guest list names only the groups its guests are in, so on its own
@@ -122,25 +116,6 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
           ).value ??
           page?.households ??
           const <ProgramHouseholdRow>[],
-      phoneImport:
-          access != null &&
-          hostProgramCanImportPhoneContacts(
-            access,
-            program!,
-            ref.watch(appClockProvider).now(),
-          ),
-      phoneImportFailure: switch (access) {
-        AsyncValue(isLoading: false, :final error?)
-            when error is! PermissionException &&
-                error is! SignInRequiredException &&
-                error is! DocumentNotFoundException =>
-          appErrorMessage(
-            error,
-            l10n: context.l10n,
-            context: AppErrorContext.event,
-          ),
-        _ => null,
-      },
     );
   }
 
@@ -148,8 +123,6 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
     HostProgramState state,
     HostProgramGuestsReads reads,
   ) {
-    void retryAccess() =>
-        ref.invalidate(programWorkEntryProvider(_programId, null));
     return HostProgramGuestsActions(
       onOpenHousehold: (household) => openHostProgramPage(
         context,
@@ -157,29 +130,15 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
         HostProgramPage.household,
         id: household.id,
       ),
-      onImport: () => context.pushNamed(
+      onAddGuests: () => context.pushNamed(
         Routes.hostProgramImportScreen.name,
         pathParameters: {'programId': _programId},
       ),
-      onImportContacts: () => context.pushNamed(
-        Routes.hostWorkPhoneImportScreen.name,
-        pathParameters: {'programId': _programId},
-      ),
-      onRetryAccess: retryAccess,
       onRetry: () {
         ref
             .read(hostProgramReadActionsProvider)
             .refresh(hostProgramReads(_programId));
-        if (_wedding(state.program)) retryAccess();
       },
-      onAddGuest: () => unawaited(
-        addHostProgramGuest(
-          context,
-          programId: _programId,
-          households: reads.households,
-          groups: reads.groups ?? const <ProgramGuestGroupRow>[],
-        ),
-      ),
       onEditGroup: (group) => unawaited(
         editHostProgramGroup(
           context,
@@ -188,21 +147,28 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
           group: group,
         ),
       ),
-      onEditGuest: (guest) => unawaited(
-        editHostProgramAnswers(
+      onOpenGuest: (guest) => unawaited(
+        openHostProgramGuest(
           context,
           programId: _programId,
           guest: guest,
-          answers: [
-            for (final function in state.functions)
-              HostProgramAnswer(
-                functionId: function.functionId,
-                name: function.name,
-                reply: state.reply(guest, function),
-              ),
-          ],
+          answers: hostProgramAnswers(state, guest),
+          households: reads.households,
+          groups: reads.groups ?? const <ProgramGuestGroupRow>[],
         ),
       ),
+      onNewHousehold: (suggestion) {
+        final page = state.guests;
+        if (page == null) return;
+        unawaited(
+          editHostProgramHousehold(
+            context,
+            programId: _programId,
+            page: page,
+            suggestion: suggestion,
+          ),
+        );
+      },
       onShareWithFamily: () =>
           unawaited(_shareWithFamily(state.program?.title)),
     );
@@ -321,8 +287,6 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
           final guestItems = guestHeader
               ? HostProgramGuestsViewBody.headerMenuItems(
                   context,
-                  state: state,
-                  reads: guestReads,
                   actions: guestActions!,
                 )
               : const <CatchMenuItem<Object>>[];
@@ -392,6 +356,7 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                 button: expanded && guestReads != null
                     ? HostProgramGuestsViewBody.headerButton(
                         context,
+                        state: state,
                         actions: guestActions!,
                       )
                     : null,
@@ -412,6 +377,8 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                         state: state,
                         reads: guestReads,
                         actions: guestActions!,
+                        layout: _layout,
+                        onLayout: (layout) => setState(() => _layout = layout),
                         filter: _filter,
                         onFilter: (filter) => setState(() => _filter = filter),
                       ),
@@ -646,23 +613,4 @@ class _HostProgramTeamViewBodyState
           .refresh(hostProgramTeamReads(programId)),
     );
   }
-}
-
-/// Whether a fresh, uncached work-access read lets this manager import
-/// phone contacts into [program]: the read must be settled (not loading or
-/// refreshing), name the same program and organizer, and pass
-/// [canImportWeddingPhoneContacts]. Staff use their own Work route.
-bool hostProgramCanImportPhoneContacts(
-  AsyncValue<ProgramReadView<ProgramWorkAccess>> read,
-  OrganizerProgramSettings program,
-  DateTime now,
-) {
-  if (read.isLoading || read.hasError || !read.hasValue) return false;
-  final view = read.requireValue;
-  final access = view.value;
-  return view.snapshotAt == null &&
-      access.programId == program.programId &&
-      access.organizerId == program.organizerId &&
-      access.isManager &&
-      canImportWeddingPhoneContacts(access, now);
 }

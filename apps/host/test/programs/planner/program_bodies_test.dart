@@ -133,17 +133,20 @@ void main() {
       tester,
       HostProgramGuestsBody(
         state: plannerState,
+        layout: HostProgramGuestLayout.households,
+        onLayout: (_) {},
         filter: HostProgramGuestFilter.noReply,
         onFilter: (value) => filter = value,
-        onImport: () {},
         onOpenHousehold: (value) => household = value.id,
         onRetry: () {},
       ),
     );
-    expect(find.text('6 households'), findsOneWidget);
+    expect(find.text('6 households · 4 still to reply'), findsOneWidget);
     expect(find.text('The Kapoor family'), findsOneWidget);
     expect(find.text('The Mehra family'), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('host-programme-filter-all')));
+    await tester.tap(
+      find.byKey(const ValueKey('host-programme-filter-noReply')),
+    );
     expect(filter, HostProgramGuestFilter.all);
     await tester.tap(find.text('The Kapoor family'));
     expect(household, 'kapoor');
@@ -154,6 +157,8 @@ void main() {
       tester,
       HostProgramGuestsDesktopBody(
         state: plannerState,
+        layout: HostProgramGuestLayout.households,
+        onLayout: (_) {},
         filter: HostProgramGuestFilter.all,
         onFilter: (_) {},
         onOpenHousehold: (_) {},
@@ -207,20 +212,77 @@ void main() {
     expect(edited, 'kamla');
   });
 
-  testWidgets('the guest list adds a guest and opens a group', (tester) async {
+  testWidgets('people come first, each with their household and replies', (
+    tester,
+  ) async {
+    HostProgramGuestLayout? layout;
+    String? opened;
+    await pumpPlannerBody(
+      tester,
+      HostProgramGuestsBody(
+        state: plannerState,
+        layout: HostProgramGuestLayout.people,
+        onLayout: (value) => layout = value,
+        filter: HostProgramGuestFilter.noReply,
+        onFilter: (_) {},
+        onOpenHousehold: (_) {},
+        onRetry: () {},
+        onOpenGuest: (guest) => opened = guest.guestId,
+      ),
+    );
+    // Dev has not answered for one function; the rest of his family has.
+    final dev = find.byKey(const ValueKey('host-programme-guest-dev'));
+    expect(dev, findsOneWidget);
+    expect(find.text('The Kapoor family · Kabir’s side'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('host-programme-guest-anita')),
+      findsNothing,
+    );
+    await tester.tap(dev);
+    expect(opened, 'dev');
+    await tester.tap(
+      find.byKey(const ValueKey('host-program-guests-households')),
+    );
+    expect(layout, HostProgramGuestLayout.households);
+  });
+
+  testWidgets('a wide window lists people too', (tester) async {
+    String? opened;
+    await pumpPlannerBody(
+      tester,
+      HostProgramGuestsDesktopBody(
+        state: plannerState,
+        layout: HostProgramGuestLayout.people,
+        onLayout: (_) {},
+        filter: HostProgramGuestFilter.all,
+        onFilter: (_) {},
+        onOpenHousehold: (_) {},
+        onRetry: () {},
+        onOpenGuest: (guest) => opened = guest.guestId,
+      ),
+      size: plannerDesktop,
+    );
+    final kamla = find.byKey(const ValueKey('host-programme-guest-kamla'));
+    await tester.ensureVisible(kamla);
+    await tester.tap(find.text('Kamla Mehra'));
+    expect(opened, 'kamla');
+  });
+
+  testWidgets('one button adds guests, and a group opens', (tester) async {
     var added = 0;
     String? opened = 'none';
     await pumpPlannerBody(
       tester,
       HostProgramGuestsBody(
         state: plannerState,
+        layout: HostProgramGuestLayout.people,
+        onLayout: (_) {},
         filter: HostProgramGuestFilter.all,
         onFilter: (_) {},
-        onImport: () {},
         onOpenHousehold: (_) {},
         onRetry: () {},
         groups: plannerGuests.groups,
-        onAddGuest: () => added++,
+        onAddGuests: () => added++,
         onEditGroup: (group) => opened = group?.groupId,
       ),
     );
@@ -231,29 +293,44 @@ void main() {
     await tester.ensureVisible(row);
     await tester.tap(row);
     expect(opened, group.groupId);
+    await tester.ensureVisible(find.text('New group'));
     await tester.tap(find.text('New group'));
     expect(opened, isNull);
   });
 
-  testWidgets('the guest list offers phone contacts when allowed', (
+  testWidgets('people who share a last name are offered as a household', (
     tester,
   ) async {
-    var opened = 0;
+    HostProgramHouseholdSuggestion? suggested;
+    var asked = 0;
     await pumpPlannerBody(
       tester,
       HostProgramGuestsBody(
-        state: plannerState,
+        state: plannerLooseGuests,
+        layout: HostProgramGuestLayout.households,
+        onLayout: (_) {},
         filter: HostProgramGuestFilter.all,
         onFilter: (_) {},
-        onImport: () {},
         onOpenHousehold: (_) {},
         onRetry: () {},
-        onPhoneImport: () => opened++,
+        onNewHousehold: (value) {
+          asked++;
+          suggested = value;
+        },
       ),
     );
-    expect(find.text('Import phone contacts'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('program-guests-phone-import')));
-    expect(opened, 1);
+    expect(find.text('Mehra family'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey('host-program-suggestion-neha')),
+    );
+    expect(suggested?.lastName, 'Mehra');
+    expect(
+      [for (final guest in suggested!.guests) guest.guestId],
+      ['neha', 'raj'],
+    );
+    await tester.tap(find.text('New household'));
+    expect(asked, 2);
+    expect(suggested, isNull);
   });
 
   testWidgets('travel shows what needs the planner', (tester) async {

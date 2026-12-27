@@ -31,6 +31,7 @@ const NAMED = {
   PublicEventPaymentDocument: () => PAYMENT_ID,
   programResourceViews: ({programId, kind, resourceId}) => `${programId}__${kind}__${resourceId}`,
   programHotelRoomViews: ({programId, hotelId}) => `${programId}__${hotelId}`,
+  programGuestDirectoryViews: ({kind, sourceId}) => `${kind}__${sourceId}`,
   // An imported event never shares an id with one of ours.
   externalEvents: (plain, id) => id.replace(/^event/u, "outer"),
   hostEventMembershipViews: ({eventId, organizerId, attendeeId}) => {
@@ -50,9 +51,11 @@ const NAMED = {
     createHash("sha256").update(JSON.stringify([eventId, uid])).digest("hex"),
 };
 
-/** The one published version and response of the form, by every name they go under. */
+/** Records that others mention under more than one name: the form's published version and response, a room block, a guest. */
 const SAME = {versionId: ["activeVersionId", "formVersionId", "latestVersionId", "publishedVersionId"],
-  responseId: ["latestResponseId", "sourceResponseId", "submittedResponseId"], roomBlockId: ["suggestedRoomBlockId"]};
+  responseId: ["latestResponseId", "sourceResponseId", "submittedResponseId"], roomBlockId: ["suggestedRoomBlockId"],
+  // A household's members, and who gets its link, are guests on the list.
+  guestId: ["memberGuestId", "contactGuestId", "primaryContactGuestId"]};
 const RENAMED = new Map(Object.entries(SAME).flatMap(([name, others]) => others.map((other) => [world.idFor(other), world.idFor(name)])));
 const oneName = (value) => Array.isArray(value) ? value.map(oneName) : value && typeof value === "object" ?
   Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, oneName(entry)])) : RENAMED.get(value) ?? value;
@@ -124,6 +127,9 @@ const FACTS = {
   matches: () => ({user1Id: world.PEOPLE.owner, user2Id: world.PEOPLE.guest, participantIds: [world.PEOPLE.owner, world.PEOPLE.guest]}),
   messages: () => ({senderId: world.PEOPLE.guest}),
   programResourceViews: (now, {kind, resourceId}) => ({resourceId: resourceId === world.idFor("resourceId") ? world.idFor(`${kind}Id`) : resourceId}),
+  // A row of the guest list is one guest, household or group, and has only that.
+  programGuestDirectoryViews: (now, {kind, guest, household, group}) => ({sourceId: world.idFor(`${kind}Id`),
+    guest: kind === "guest" ? guest : null, household: kind === "household" ? household : null, group: kind === "group" ? group : null}),
   eventRehearsalHostViews: (now, {sessionId, view}) => ({view: {...view, session: {...view.session, id: sessionId}}}),
   // One person has one place in an event: the guest's is registered.
   eventAttendees: (now, {linkedUid}) => linkedUid === world.PEOPLE.guest ? {status: "registered"} : {},
@@ -132,6 +138,9 @@ const FACTS = {
     ...(publicPage && {publicPage: {...publicPage, slug: "sample-organizer"}}),
     claim: {...claim, state: "claimed"},
     ownership: {...ownership, state: "claimed"}}),
+  // Where a guest's details came from is recorded once every guest is here, below.
+  programGuests: () => ({fieldSelections: undefined, fieldConflicts: undefined, membershipSelections: undefined,
+    membershipSuggestions: undefined}),
   programRoomBlocks: (now, {startsAt}) => ({totalRooms: 40, endsAt: nights(startsAt)}),
   programStays: (now, {startsAt}) => ({endsAt: nights(startsAt)}),
   // Its cover is in its own folder.
@@ -304,6 +313,22 @@ function records(options) {
     inventory: staying.map((stay, at) => ({id: unit(at).room, contractId: world.idFor("roomBlockId"), physicalRoomId: unit(at).room,
       provisional: null, availability: [{arrival: day(block.startsAt), departure: day(block.endsAt)}]})),
     labels: staying.map((stay, at) => ({inventoryId: unit(at).room, roomLabel: unit(at).label}))});
+  }
+  // A guest is listed only while each detail has a record of where it came from: here, someone typed it.
+  const {planWorkspaceFieldWrite, programGuestFieldContext} = require("../../lib/workspaces/workspaceFieldAuthority.js");
+  for (const guest of [...placed.values()].filter(({contract}) => contract.collection === "programGuests")) {
+    const {plain} = guest;
+    const guestId = guest.path.split("/")[1];
+    const {displayName, phoneE164 = null, email = null} = plain;
+    const typed = planWorkspaceFieldWrite({context: programGuestFieldContext(plain.programId, plain.organizerId, guestId, plain),
+      previous: {displayName: null, phoneE164: null, email: null}, supplied: {displayName, phoneE164, email},
+      source: {sourceKind: "manualEntry", sourceId: guestId, sourceVersion: plain.revision, actorUid: world.PEOPLE.owner,
+        observedAtMillis: now.getTime()}});
+    for (const {id, data} of typed.assertions) {
+      place({path: `workspaceFieldAssertions/${id}`, contract: contractOf("workspaceFieldAssertions"), plain: data});
+    }
+    const known = {...plain, fieldSelections: typed.fieldSelections};
+    placed.set(guest.path, {...guest, plain: known, data: world.hydrate(known, timestamp)});
   }
   // The dashboard links each claim to the inbox item it is decided from.
   for (const path of [...placed.keys()]) {

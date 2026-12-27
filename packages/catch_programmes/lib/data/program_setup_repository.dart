@@ -9,6 +9,7 @@ import 'package:catch_programmes/domain/organizer_program_views.dart';
 import 'package:catch_programmes/domain/program_guest_difference.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'program_setup_repository.g.dart';
@@ -274,18 +275,17 @@ class ProgramSetupRepository {
     parse: ProgramMutationResult.fromCallableData,
   );
 
-  /// Adds or changes a household.
-  /// @feature wedding-setup-forms
+  /// Adds or changes a household. [contactGuestId] names the member its
+  /// link goes to; leaving it out keeps an existing household's contact. A
+  /// member of another household moves here, and one left out of
+  /// [memberGuestIds] stays on the guest list with no household.
   Future<ProgramMutationResult> upsertHousehold({
     required String programId,
     required String label,
-    required String primaryContactName,
     required List<String> memberGuestIds,
+    String? contactGuestId,
     String? householdId,
     int? expectedRevision,
-    String? primaryPhoneE164,
-    String? primaryEmail,
-    String? deliveryPreference,
   }) => _call(
     name: 'upsertProgramHousehold',
     payload: UpsertProgramHouseholdCallableRequest(
@@ -293,11 +293,8 @@ class ProgramSetupRepository {
       householdId: householdId,
       expectedRevision: expectedRevision,
       label: label,
-      primaryContactName: primaryContactName,
-      primaryPhoneE164: primaryPhoneE164,
-      primaryEmail: primaryEmail,
+      primaryContactGuestId: contactGuestId,
       memberGuestIds: memberGuestIds,
-      deliveryPreference: deliveryPreference,
     ).toJson(),
     action: 'save the household',
     parse: ProgramMutationResult.fromCallableData,
@@ -400,31 +397,30 @@ class ProgramSetupRepository {
     parse: ProgramManifestImportResult.fromCallableData,
   );
 
-  Future<ProgramMutationResult> upsertGuest({
+  /// Changes the details of [guest] that differ from it, and no others: an
+  /// answer already given stays, and an emptied phone, email or household is
+  /// cleared. It names no revision, because every answer moves the guest's
+  /// on, and one given meanwhile must not refuse a new phone number.
+  Future<ProgramMutationResult> updateGuest({
     required String programId,
+    required ProgramGuestRow guest,
     required String displayName,
-    String? guestId,
-    int? expectedRevision,
-    String? householdId,
-    List<String>? groupIds,
-    String? phoneE164,
-    String? email,
-    String? externalReference,
-    String rsvpStatus = 'pending',
+    required String? phoneE164,
+    required String? email,
+    required String? householdId,
+    required List<String> groupIds,
   }) => _call(
     name: 'upsertProgramGuest',
-    payload: UpsertProgramGuestCallableRequest(
-      programId: programId,
-      guestId: guestId,
-      expectedRevision: expectedRevision,
-      displayName: displayName,
-      householdId: householdId,
-      groupIds: groupIds,
-      phoneE164: phoneE164,
-      email: email,
-      externalReference: externalReference,
-      rsvpStatus: rsvpStatus,
-    ).toJson(),
+    payload: {
+      'programId': programId,
+      'guestId': guest.guestId,
+      if (displayName != guest.displayName) 'displayName': displayName,
+      if (phoneE164 != guest.phoneE164) 'phoneE164': phoneE164,
+      if (email != guest.email) 'email': email,
+      if (householdId != guest.householdId) 'householdId': householdId,
+      if (!setEquals(groupIds.toSet(), guest.groupIds.toSet()))
+        'groupIds': groupIds,
+    },
     action: 'save the guest',
     parse: ProgramMutationResult.fromCallableData,
   );

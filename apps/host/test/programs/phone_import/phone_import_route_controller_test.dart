@@ -3,6 +3,7 @@ import 'package:catch_host_app/programs/phone_import/phone_import_review_screen.
 import 'package:catch_host_app/programs/phone_import/phone_import_route_controller.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_route_state.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_screen.dart';
+import 'package:catch_host_app/programs/planner/program_import_screen.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_screen.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -269,6 +270,12 @@ class _Fixture {
           ),
         ),
         GoRoute(
+          path: Routes.hostProgramImportScreen.path,
+          name: Routes.hostProgramImportScreen.name,
+          builder: (_, _) =>
+              const HostProgramImportScreen(programId: _programId),
+        ),
+        GoRoute(
           path: Routes.hostWorkPhoneImportScreen.path,
           name: Routes.hostWorkPhoneImportScreen.name,
           builder: (_, _) => const PhoneImportScreen(programId: _programId),
@@ -286,6 +293,8 @@ class _Fixture {
         ),
       ),
     );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey('host-programme-guests-add')));
     await pumpFeatureUi(tester);
   }
 

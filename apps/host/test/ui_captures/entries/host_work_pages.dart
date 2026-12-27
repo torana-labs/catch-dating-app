@@ -23,6 +23,8 @@ import 'package:catch_host_app/programs/planner/program_reports_controller.dart'
 import 'package:catch_host_app/programs/planner/program_reports_state.dart';
 import 'package:catch_host_app/programs/planner/program_share_screen.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_guest_difference_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_guest_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_household_sheet.dart';
 import 'package:catch_host_app/programs/program_hotel_rooms_screen.dart';
 import 'package:catch_host_app/programs/staff/staff_event_screen.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_screen.dart';
@@ -43,6 +45,7 @@ import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -336,7 +339,7 @@ final _differingGuests = [
 ];
 
 Future<void> _pickFile(WidgetTester tester) async {
-  await tester.tap(find.text('Pick a file'));
+  await tester.tap(find.byKey(const ValueKey('host-programme-import-file')));
   await pumpFeatureUi(tester);
 }
 
@@ -687,6 +690,49 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
     providerOverrides: _fileImport(),
     builder: (context) =>
         const HostProgramImportScreen(programId: plannerProgramId),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_program_import_typed',
+    routeIds: const <String>['hostWorkImportScreen', 'hostProgramImportScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _fileImport(),
+    drive: (tester) async {
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('host-program-guest-names')),
+          matching: find.byType(EditableText),
+        ),
+        'Asha Mehra\nKabir Rao, +919876500001\nTara Rao, 98765 00002',
+      );
+      await pumpFeatureUi(tester);
+    },
+    builder: (context) =>
+        const HostProgramImportScreen(programId: plannerProgramId),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_program_guest_sheet',
+    routeIds: const <String>['hostProgramGuestsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _staff(),
+    builder: (context) => HostProgramGuestSheet(
+      guest: plannerGuests.guests.first,
+      households: plannerGuests.households,
+      groups: plannerGuests.groups,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_program_household_sheet',
+    routeIds: const <String>['hostProgramGuestsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _staff(),
+    builder: (context) => HostProgramHouseholdSheet(
+      guests: plannerGuests.guests,
+      households: plannerGuests.households,
+      household: plannerGuests.households.first,
+    ),
   ),
   ScreenCaptureEntry(
     id: 'host_program_import_differences',

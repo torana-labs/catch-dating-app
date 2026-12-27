@@ -147,5 +147,12 @@ test("household and group rows carry labels, members and revisions only",
     assert.deepEqual(grp.group, {label: "Bride's side", dimension: "side",
       sortOrder: 2, memberCount: 1, revision: 5});
     assert.equal(householdDirectoryRow("x", undefined), null);
+    // The row names which member gets the link, never how to reach them.
+    const source = fake.getDoc("programHouseholds/house-1")!;
+    const named = (id: string) => householdDirectoryRow("house-1",
+      {...source, primaryContactGuestId: id})!;
+    assert.equal(named("guest-1").household?.contactGuestId, "guest-1");
+    assert.ok(validateRow(named("guest-1")));
+    assert.equal(named("guest-left").household?.contactGuestId, undefined);
     assert.equal(groupDirectoryRow("x", {label: "No programme"}), null);
   });

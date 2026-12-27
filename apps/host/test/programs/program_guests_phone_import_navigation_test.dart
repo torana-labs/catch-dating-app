@@ -6,6 +6,7 @@ import 'package:catch_host_app/programs/phone_import/phone_import_review_screen.
 import 'package:catch_host_app/programs/phone_import/phone_import_route_controller.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_route_state.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_screen.dart';
+import 'package:catch_host_app/programs/planner/program_import_screen.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_screen.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
@@ -26,6 +27,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _entryKey = ValueKey('program-guests-phone-import');
+final _names = find.byKey(const ValueKey('host-program-guest-names'));
 
 OrganizerProgramDetail _detail({
   String kind = 'wedding',
@@ -155,6 +157,13 @@ class _Fixture {
         ),
       ),
       GoRoute(
+        path: Routes.hostProgramImportScreen.path,
+        name: Routes.hostProgramImportScreen.name,
+        builder: (_, state) => HostProgramImportScreen(
+          programId: state.pathParameters['programId']!,
+        ),
+      ),
+      GoRoute(
         path: Routes.hostWorkPhoneImportScreen.path,
         name: Routes.hostWorkPhoneImportScreen.name,
         builder: (_, state) =>
@@ -168,7 +177,8 @@ class _Fixture {
     child: Router.withConfig(config: router),
   );
 
-  Future<void> mount(WidgetTester tester) async {
+  /// Mounts Guests, then its Add guests page unless [openAdd] is false.
+  Future<void> mount(WidgetTester tester, {bool openAdd = true}) async {
     addTearDown(router.dispose);
     addTearDown(container.dispose);
     await tester.pumpWidget(
@@ -183,22 +193,33 @@ class _Fixture {
       ),
     );
     await pumpFeatureUi(tester);
+    if (!openAdd) return;
+    unawaited(
+      router.pushNamed(
+        Routes.hostProgramImportScreen.name,
+        pathParameters: {'programId': 'p-1'},
+      ),
+    );
+    await pumpFeatureUi(tester);
   }
 }
 
 void main() {
-  testWidgets('manager Guests opens the existing guarded phone-import route', (
+  testWidgets('Add guests opens the existing guarded phone-import route', (
     tester,
   ) async {
     final f = _Fixture();
-    await f.mount(tester);
-    expect(find.text('Import phone contacts'), findsOneWidget);
-    expect(find.byKey(_entryKey).hitTestable(), findsOneWidget);
-    expect(find.text('Import a list'), findsOneWidget);
+    await f.mount(tester, openAdd: false);
+    // One way in: the ways to add guests are all on the next page.
+    expect(find.byKey(_entryKey), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('host-programme-guests-add')));
+    await pumpFeatureUi(tester);
+    expect(_names, findsOneWidget);
     expect(
-      tester.getTopLeft(find.byKey(_entryKey)).dy,
-      greaterThan(tester.getTopLeft(find.text('Import a list')).dy),
+      find.byKey(const ValueKey('host-programme-import-file')),
+      findsOneWidget,
     );
+    expect(find.byKey(_entryKey).hitTestable(), findsOneWidget);
     await tester.tap(find.byKey(_entryKey));
     await pumpFeatureUi(tester);
     expect(f.router.state.uri.path, '/host/work/p-1/phone-import');
@@ -224,8 +245,7 @@ void main() {
       final f = _Fixture()..readAccess = () async => entry.value;
       await f.mount(tester);
       expect(find.byKey(_entryKey), findsNothing);
-      expect(find.text('Import phone contacts'), findsNothing);
-      expect(find.text('Import a list'), findsOneWidget);
+      expect(_names, findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -260,13 +280,13 @@ void main() {
     refresh.completeError(const PermissionException('Synthetic revocation'));
     await pumpFeatureUi(tester);
     expect(find.byKey(_entryKey), findsNothing);
-    expect(find.text('Import a list'), findsOneWidget);
+    expect(_names, findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets(
-    'transient access failure has scoped retry and preserves Guests',
+    'transient access failure has scoped retry and keeps the other ways',
     (tester) async {
       final f = _Fixture()
         ..readAccess = () async => throw const NetworkException(
@@ -275,7 +295,7 @@ void main() {
         );
       await f.mount(tester);
       expect(find.byKey(_entryKey), findsNothing);
-      expect(find.text('Import a list'), findsOneWidget);
+      expect(_names, findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
       f.readAccess = () async => _view();
       final retry = find.byKey(
@@ -312,7 +332,6 @@ void main() {
             builder: (_) => f.captureBody,
             drive: (tester) async {
               expect(find.byKey(_entryKey).hitTestable(), findsOneWidget);
-              expect(find.text('Import phone contacts'), findsOneWidget);
               expect(tester.takeException(), isNull);
             },
           );
