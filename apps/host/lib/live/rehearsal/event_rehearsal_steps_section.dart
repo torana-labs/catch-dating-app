@@ -112,6 +112,7 @@ class _EventRehearsalStepsSectionState
                   CatchButton(
                     key: const ValueKey<String>('rehearsal-list-confirm'),
                     label: l10n.hostPracticeListConfirm,
+                    fullWidth: true,
                     variant: CatchButtonVariant.secondary,
                     onPressed: open
                         ? () => _apply(
@@ -163,7 +164,8 @@ class _EventRehearsalStepsSectionState
                           label: l10n.hostPracticeDetailsAsk(
                             name: actor.displayName,
                           ),
-                          variant: CatchButtonVariant.quiet,
+                          variant: CatchButtonVariant.secondary,
+                          fullWidth: true,
                           onPressed: open && deadline != null
                               ? () => _apply(
                                   (id) => RehearsalRequiredDataChange(
@@ -252,6 +254,7 @@ class _EventRehearsalStepsSectionState
                   CatchButton(
                     key: const ValueKey<String>('rehearsal-suggest-change'),
                     label: l10n.hostPracticeGroupsSuggest,
+                    fullWidth: true,
                     variant: CatchButtonVariant.secondary,
                     onPressed: open && target != null
                         ? () => unawaited(_suggest(moving, target))
@@ -278,6 +281,7 @@ class _EventRehearsalStepsSectionState
                           'rehearsal-publish-${proposal.id}',
                         ),
                         label: l10n.hostPracticeGroupsPublish,
+                        fullWidth: true,
                         onPressed: open
                             ? () => _apply(
                                 (id) => RehearsalAllocationChange(
