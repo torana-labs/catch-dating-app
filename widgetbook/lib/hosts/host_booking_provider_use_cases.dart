@@ -126,42 +126,6 @@ Widget hostLumaEventChoiceSheetStates(BuildContext context) =>
     );
 
 @widgetbook.UseCase(
-  name: 'Pending and review states',
-  type: HostAttendanceOutboxNotice,
-  path: '[P1 product surfaces]/Host/Roster',
-)
-Widget hostAttendanceOutboxNoticeStates(BuildContext context) =>
-    WidgetbookScrollCatalogFrame(
-      title: 'HostAttendanceOutboxNotice',
-      catalogId: 'host.attendance_outbox_notice',
-      children: [
-        for (final status in HostAttendanceOutboxStatus.values)
-          WidgetbookPageStateCard(
-            label: status == HostAttendanceOutboxStatus.pending
-                ? 'Waiting to sync'
-                : 'Needs review',
-            child: WidgetbookContentFrame(
-              child: HostAttendanceOutboxNotice(
-                summary: HostAttendanceOutboxSummary([
-                  HostAttendanceOutboxEntry(
-                    eventId: 'preview-event',
-                    attendeeId: 'preview-attendee',
-                    desiredCheckedIn: true,
-                    expectedRevision: 1,
-                    clientOperationId: 'preview-operation',
-                    createdAt: DateTime(2026, 7, 14, 20),
-                    status: status,
-                  ),
-                ]),
-                onRetry: _noop,
-                onDiscardConflicts: _noop,
-              ),
-            ),
-          ),
-      ],
-    );
-
-@widgetbook.UseCase(
   name: 'Forwarding channels',
   type: HostRosterHandoffSheet,
   path: '[P1 product surfaces]/Host/Roster',
@@ -274,24 +238,6 @@ Widget hostGuestIntakeFieldState(BuildContext context) => _RosterScope(
     ),
   ),
 );
-
-@widgetbook.UseCase(
-  name: 'Live roster with claims and insights',
-  type: HostOperationalRosterSection,
-  path: '[P1 product surfaces]/Host/Roster',
-)
-Widget hostOperationalRosterSectionState(BuildContext context) =>
-    const _RosterScope(
-      child: WidgetbookContentFrame(
-        child: SingleChildScrollView(
-          child: HostOperationalRosterSection(
-            eventId: _previewEventId,
-            organizerId: _previewOrganizerId,
-            allowManualGuest: true,
-          ),
-        ),
-      ),
-    );
 
 @widgetbook.UseCase(
   name: 'Pending claim review',

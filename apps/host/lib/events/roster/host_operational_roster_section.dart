@@ -8,10 +8,7 @@ import 'package:catch_audience/data/host_roster_intake_draft_journal.dart';
 import 'package:catch_audience/data/host_roster_intake_repository.dart';
 import 'package:catch_audience/domain/guest_list_import_preview.dart';
 import 'package:catch_audience/domain/host_roster_import.dart';
-import 'package:catch_bookings/data/event_attendee_repository.dart';
-import 'package:catch_bookings/data/host_attendance_outbox.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_events/data/event_runtime_claim_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_runtime_claim_request.dart';
 import 'package:catch_host_app/events/roster/host_booking_provider_section.dart';
@@ -23,13 +20,10 @@ import 'package:catch_host_app/events/roster/host_roster_intake_review_sheet.dar
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/clipboard.dart';
-import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -37,7 +31,6 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-part 'host_attendance_outbox_notice.dart';
 part 'host_manual_attendee_sheet.dart';
 part 'host_operational_roster_actions.dart';
 part 'host_operational_roster_support.dart';
@@ -200,41 +193,22 @@ class HostGuestIntakeSettingsField extends StatelessWidget {
   }
 }
 
-enum _HostOperationalRosterView { guestIntake, roster }
-
+/// The working half of [HostGuestIntakeField]: it runs the imports, the
+/// connected provider and the hand-off the field shows.
 class HostOperationalRosterSection extends ConsumerStatefulWidget {
-  const HostOperationalRosterSection({
-    super.key,
-    required this.eventId,
-    required this.organizerId,
-    this.allowAttendanceChanges = true,
-    this.allowRuntimeClaimReview = true,
-    this.allowManualGuest = false,
-    this.suggestedRevenueAmountMinor,
-    this.revenueCurrency = defaultCurrencyCode,
-  }) : _view = _HostOperationalRosterView.roster,
-       bookingProvider = null;
-
   const HostOperationalRosterSection._guestIntake({
     required this.eventId,
     required this.organizerId,
     required this.bookingProvider,
     required this.suggestedRevenueAmountMinor,
     required this.revenueCurrency,
-  }) : _view = _HostOperationalRosterView.guestIntake,
-       allowAttendanceChanges = false,
-       allowRuntimeClaimReview = false,
-       allowManualGuest = false;
+  });
 
   final String eventId;
   final String organizerId;
-  final bool allowAttendanceChanges;
-  final bool allowRuntimeClaimReview;
-  final bool allowManualGuest;
   final ExternalBookingProvider? bookingProvider;
   final int? suggestedRevenueAmountMinor;
   final String revenueCurrency;
-  final _HostOperationalRosterView _view;
 
   @override
   ConsumerState<HostOperationalRosterSection> createState() =>
@@ -249,39 +223,22 @@ class _HostOperationalRosterSectionState
   var _importGeneration = 0;
   final _rosterIntakeScopeRevision = ValueNotifier<int>(0);
   var _creatingHandoff = false;
-  String? _pendingAttendanceId;
-  String? _pendingClaimUid;
   var _providerSetupRequested = false;
   var _providerMutationPending = false;
   String? _providerSyncOperationId;
   Object? _mutationError;
   String? _savedRosterIntakeSessionId;
-  HostAttendanceOutboxSummary? _attendanceOutbox;
 
   @override
   void initState() {
     super.initState();
-    if (widget._view == _HostOperationalRosterView.roster) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(_loadAttendanceOutbox());
-      });
-      ref.listenManual(appConnectivityProvider, (previous, next) {
-        final results = next.asData?.value;
-        if (results != null && !connectivityResultsAreOffline(results)) {
-          unawaited(_flushAttendanceOutbox());
-        }
-      });
-    } else {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(_loadRosterIntakeDraft());
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_loadRosterIntakeDraft());
+    });
     ref.listenManual(uidProvider, (previous, next) {
       if (previous?.asData?.value == next.asData?.value) return;
       _invalidateRosterIntakeScope();
-      if (mounted && widget._view == _HostOperationalRosterView.guestIntake) {
-        unawaited(_loadRosterIntakeDraft());
-      }
+      if (mounted) unawaited(_loadRosterIntakeDraft());
     });
   }
 
@@ -300,8 +257,7 @@ class _HostOperationalRosterSectionState
   void didUpdateWidget(covariant HostOperationalRosterSection oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.eventId != widget.eventId ||
-        oldWidget.organizerId != widget.organizerId ||
-        oldWidget._view != widget._view) {
+        oldWidget.organizerId != widget.organizerId) {
       _invalidateRosterIntakeScope();
       unawaited(_loadRosterIntakeDraft());
     }
@@ -315,192 +271,30 @@ class _HostOperationalRosterSectionState
 
   @override
   Widget build(BuildContext context) {
-    if (widget._view == _HostOperationalRosterView.guestIntake) {
-      return HostGuestIntakeSettingsField(
-        importing: _importing,
-        creatingHandoff: _creatingHandoff,
-        providerMutationPending: _providerMutationPending,
-        showsProviderSource: _showsProviderSource,
-        providerSetup: _watchProviderSetup(),
-        bookingProvider: widget.bookingProvider,
-        mutationError: _mutationError,
-        onOpenChanged: (open) {
-          if (open) unawaited(_loadRosterIntakeDraft());
-          if (open && _showsProviderSource) _openProviderSetup();
-        },
-        onImport: () => unawaited(_pickRoster()),
-        onResume: _savedRosterIntakeSessionId == null
-            ? null
-            : () => unawaited(_resumeRosterIntake()),
-        onAddGuest: () => unawaited(_showManualGuest()),
-        onForward: () => unawaited(_showRosterHandoff()),
-        onRetryProvider: _retryProviderSetup,
-        onConnect: () => unawaited(_connectLuma()),
-        onSync: () => unawaited(_syncProvider()),
-        onDisconnect: () => unawaited(_disconnectProvider()),
-      );
-    }
-    final attendeesAsync = ref.watch(
-      watchEventAttendeesProvider(widget.eventId),
+    return HostGuestIntakeSettingsField(
+      importing: _importing,
+      creatingHandoff: _creatingHandoff,
+      providerMutationPending: _providerMutationPending,
+      showsProviderSource: _showsProviderSource,
+      providerSetup: _watchProviderSetup(),
+      bookingProvider: widget.bookingProvider,
+      mutationError: _mutationError,
+      onOpenChanged: (open) {
+        if (open) unawaited(_loadRosterIntakeDraft());
+        if (open && _showsProviderSource) _openProviderSetup();
+      },
+      onImport: () => unawaited(_pickRoster()),
+      onResume: _savedRosterIntakeSessionId == null
+          ? null
+          : () => unawaited(_resumeRosterIntake()),
+      onAddGuest: () => unawaited(_showManualGuest()),
+      onForward: () => unawaited(_showRosterHandoff()),
+      onRetryProvider: _retryProviderSetup,
+      onConnect: () => unawaited(_connectLuma()),
+      onSync: () => unawaited(_syncProvider()),
+      onDisconnect: () => unawaited(_disconnectProvider()),
     );
-    final attendeesState = catchAsyncStateFromAsyncValue(attendeesAsync);
-    final claimsAsync = widget.allowRuntimeClaimReview
-        ? ref.watch(watchPendingEventRuntimeClaimsProvider(widget.eventId))
-        : const AsyncData<List<EventRuntimeClaimRequest>>([]);
-    final rosterSection = CatchSection.contained(
-      title: context.l10n.hostsOperationalRosterTitle,
-      subtitle: context.l10n.hostsOperationalRosterSubtitle,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (widget.allowManualGuest) ...[
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: CatchButton(
-                label: context.l10n.hostsOperationalRosterAddWalkIn,
-                onPressed: _importing
-                    ? null
-                    : () => unawaited(_showManualGuest()),
-                status: (_importing)
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                variant: CatchButtonVariant.secondary,
-                leading: CatchIcon(CatchIcons.addPerson),
-              ),
-            ),
-            gapH12,
-          ],
-          if (_mutationError case final error?) ...[
-            CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-            gapH12,
-          ],
-          if (_attendanceOutbox case final outbox?
-              when outbox.entries.isNotEmpty) ...[
-            HostAttendanceOutboxNotice(
-              summary: outbox,
-              onRetry: () => unawaited(_flushAttendanceOutbox()),
-              onDiscardConflicts: () => unawaited(_clearAttendanceConflicts()),
-            ),
-            gapH12,
-          ],
-          CatchAsyncBoundary<List<EventRuntimeClaimRequest>>(
-            value: claimsAsync,
-            onRetry: () => ref.invalidate(
-              watchPendingEventRuntimeClaimsProvider(widget.eventId),
-            ),
-            loadingBuilder: (_) => const SizedBox.shrink(),
-            errorBuilder: (_, error, _, onBoundaryRetry) =>
-                CatchLocalizedErrorBanner(
-                  error,
-                  context: AppErrorContext.event,
-                  onRetry: onBoundaryRetry,
-                ),
-            builder: (context, claims) {
-              if (claims.isEmpty) return const SizedBox.shrink();
-              return Padding(
-                padding: CatchInsets.sectionItemBottomGap,
-                child: HostRuntimeClaimList(
-                  claims: claims,
-                  attendees: attendeesState.value ?? const [],
-                  pendingUid: _pendingClaimUid,
-                  onApprove: (claim, attendeeId) => unawaited(
-                    _reviewClaim(
-                      claim,
-                      EventRuntimeClaimDecision.approve,
-                      attendeeId: attendeeId,
-                    ),
-                  ),
-                  onReject: (claim) => unawaited(
-                    _reviewClaim(claim, EventRuntimeClaimDecision.reject),
-                  ),
-                ),
-              );
-            },
-          ),
-          CatchAsyncBoundary<List<EventAttendee>>(
-            value: attendeesAsync,
-            errorContext: AppErrorContext.event,
-            onRetry: () =>
-                ref.invalidate(watchEventAttendeesProvider(widget.eventId)),
-            builder: (context, attendees) {
-              if (attendees.isEmpty) {
-                return CatchEmptyState(
-                  variant: CatchEmptyStateVariant.inline,
-                  icon: CatchIcons.people,
-                  title: context.l10n.hostsOperationalRosterEmptyTitle,
-                  message: context.l10n.hostsOperationalRosterEmptyMessage,
-                );
-              }
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  CatchSection.containedRows(
-                    children: [
-                      for (final attendee in attendees)
-                        CatchField.read(
-                          key: ValueKey(attendee.id),
-                          content: _attendeeLayout(context, attendee),
-                          secondaryAction: widget.allowAttendanceChanges
-                              ? CatchFieldSecondaryAction.button(
-                                  label: attendee.isCheckedIn
-                                      ? context
-                                            .l10n
-                                            .hostsOperationalRosterUndoCheckIn
-                                      : context
-                                            .l10n
-                                            .hostsOperationalRosterCheckIn,
-                                  loading:
-                                      _pendingAttendanceId == attendee.id ||
-                                      _attendanceOutbox?.forAttendee(
-                                            attendee.id,
-                                          ) !=
-                                          null,
-                                  onActivate:
-                                      _pendingAttendanceId == attendee.id ||
-                                          _attendanceOutbox?.forAttendee(
-                                                attendee.id,
-                                              ) !=
-                                              null
-                                      ? null
-                                      : () => unawaited(
-                                          _toggleAttendance(attendee),
-                                        ),
-                                )
-                              : null,
-                        ),
-                    ],
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-    );
-    return rosterSection;
   }
-}
-
-CatchPersonLayout _attendeeLayout(
-  BuildContext context,
-  EventAttendee attendee,
-) {
-  return CatchPersonLayout(
-    name: attendee.displayName,
-    supportingText: _attendeeMeta(context, attendee),
-    context: attendee.hasEventIdentity
-        ? context.l10n.hostsOperationalRosterIdentityLinked
-        : null,
-    badges: [
-      CatchRowBadge(
-        label: _statusCopy(context, attendee.status),
-        tone: attendee.isCheckedIn
-            ? CatchBadgeTone.success
-            : CatchBadgeTone.neutral,
-      ),
-    ],
-  );
 }
 
 class HostRuntimeClaimList extends StatelessWidget {
