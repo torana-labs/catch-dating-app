@@ -3,6 +3,7 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A guest's details as the sheet leaves them: what `upsertProgramGuest`
@@ -22,11 +23,19 @@ class HostProgramGuestDraft {
   final List<String> groupIds;
   final String? phoneE164;
   final String? email;
+
+  /// Whether anything here differs from [guest].
+  bool changes(ProgramGuestRow guest) =>
+      displayName != guest.displayName ||
+      phoneE164 != guest.phoneE164 ||
+      email != guest.email ||
+      householdId != guest.householdId ||
+      !setEquals(groupIds.toSet(), guest.groupIds.toSet());
 }
 
 /// Changing a guest: their name, phone and email, then the household and
-/// groups they belong to. Only the name is needed. Save returns a [HostProgramGuestDraft]; nothing is
-/// written here.
+/// groups they belong to. Only the name is needed. Save returns a
+/// [HostProgramGuestDraft]; nothing is written here.
 class HostProgramGuestSheet extends StatefulWidget {
   const HostProgramGuestSheet({
     super.key,

@@ -251,6 +251,12 @@ void main() {
     await pumpFeatureUi(tester);
     final save = find.byKey(const ValueKey('host-programme-guest-save'));
     VoidCallback? onSave() => tester.widget<CatchButton>(save).onPressed;
+    // Saving with nothing changed closes the sheet and writes nothing.
+    await _tap(tester, 'host-programme-guest-save');
+    expect(save, findsNothing);
+    expect(repository.guests, isEmpty);
+    await tester.tap(find.text('Asha Mehra'));
+    await pumpFeatureUi(tester);
     await _enter(tester, 'host-programme-guest-name', '');
     await pumpFeatureUi(tester);
     expect(onSave(), isNull);

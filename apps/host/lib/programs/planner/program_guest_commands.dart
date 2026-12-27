@@ -98,7 +98,7 @@ Future<void> editHostProgramGuest(
       groups: groups,
     ),
   );
-  if (draft == null || !context.mounted) return;
+  if (draft == null || !draft.changes(guest) || !context.mounted) return;
   final saved = await runHostProgramCommand(
     context,
     programId: programId,
