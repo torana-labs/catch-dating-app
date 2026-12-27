@@ -217,7 +217,7 @@ test("an Instagram profile is read through Business Discovery when the environme
     [["instagram_business_discovery", "fetched"]]);
   assert.equal(discoveryCalls.length, 1);
   // instagram.com itself is never fetched.
-  assert.deepEqual(requested.filter((url) => url.includes("instagram.com")), []);
+  assert.deepEqual(requested.filter((url) => /(?:^|\.)instagram\.com$/u.test(new URL(url).hostname)), []);
 });
 
 test("an unreadable discovery token leaves Instagram unread instead of failing the request", async () => {

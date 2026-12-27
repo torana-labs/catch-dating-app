@@ -32,10 +32,12 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 export const alwaysRead = [".gitignore", "nx.json", ".github/workflows/ci.yml", "tool/ci/toolchain.env", "package.json",
   "package-lock.json", "pubspec.yaml", "pubspec.lock"];
 
-let makeRe = null;
-const globRegExp = (pattern) => {
-  makeRe ??= createRequire(path.join(repoRoot, "package.json"))("minimatch").makeRe;
-  return makeRe(pattern, {dot: true});
+let Minimatch = null;
+/** Tests one repository path against [pattern] the way Nx reads its input globs. */
+export const globMatcher = (pattern) => {
+  Minimatch ??= createRequire(path.join(repoRoot, "package.json"))("minimatch").Minimatch;
+  const glob = new Minimatch(pattern, {dot: true});
+  return {test: (file) => glob.match(file)};
 };
 
 /**
@@ -93,7 +95,7 @@ export function taskInputScopes({graph, nxJson, targets, laneOf}) {
       const lane = laneOf(`${project}:${target}`, node.data.tags ?? []);
       if (!lane) continue;
       const scopes = [...expand(project, definition.inputs ?? ["default", "^default"], new Map(), new Set()).values()]
-        .map((scope) => ({include: scope.include.map(globRegExp), exclude: scope.exclude.map(globRegExp)}));
+        .map((scope) => ({include: scope.include.map(globMatcher), exclude: scope.exclude.map(globMatcher)}));
       byLane.set(lane, [...(byLane.get(lane) ?? []), ...scopes]);
     }
   }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {isMaintained, missingPaths} from "./check_doc_paths.mjs";
 
-const files = new Set(["functions/src/domain/sales/errors.ts", "operations/src/platform/network/fetcher.mjs", "packages/kernel/lib/clock.dart", "widgetbook/lib/main.dart"]);
+const files = new Set(["functions/src/domain/sales/errors.ts", "website/src/platform/fetcher.mjs", "packages/kernel/lib/clock.dart", "widgetbook/lib/main.dart"]);
 const missing = (file, text) => missingPaths(file, text, (it) => files.has(it)).map(({line, named}) => `${line} ${named}`);
 
 test("a path nobody can find is reported with its line", () => {
@@ -12,7 +12,9 @@ test("a path nobody can find is reported with its line", () => {
 test("a path may be written from the document's own folder or a server's source folder", () => {
   assert.deepEqual(missing("widgetbook/README.md", "`lib/main.dart`"), []);
   assert.deepEqual(missing("functions/src/domain/programmes/README.md", "`domain/sales/errors.ts`"), []);
-  assert.deepEqual(missing("docs/a.md", "`domain/sales/errors.ts`, `platform/network/fetcher.mjs`"), []);
+  assert.deepEqual(missing("docs/a.md", "`domain/sales/errors.ts`"), []);
+  assert.deepEqual(missing("website/src/tools/README.md", "`platform/fetcher.mjs`"), []);
+  assert.deepEqual(missing("docs/a.md", "`platform/fetcher.mjs`"), ["1 platform/fetcher.mjs"]);
   assert.deepEqual(missing("docs/a.md", "`domain/sales/gone.ts`"), ["1 domain/sales/gone.ts"]);
 });
 

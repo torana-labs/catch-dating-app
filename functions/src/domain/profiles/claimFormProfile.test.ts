@@ -205,9 +205,9 @@ test("LinkedIn requires explicit review and goes only to private intake",
       reviewedLinkedinUrl: linkedin}), h.deps);
     const intake = h.store.records.get("participantIntakeProfiles/person")!;
     assert.equal(intake.revision, 1);
-    assert.equal(JSON.stringify(intake).includes(linkedin), true);
+    assert.equal(JSON.stringify(intake).includes("sara-demo"), true);
     assert.equal(JSON.stringify(h.store.records.get("users/person"))
-      .includes(linkedin), false);
+      .includes("sara-demo"), false);
   });
 
 test("stale review cannot overwrite newer private intake", async () => {

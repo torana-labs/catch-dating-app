@@ -201,7 +201,7 @@ pages only when `acquisition_policy.json` enables `pageFetch`, cites an
 accepted `on_demand_page_fetch_policy` decision, and freezes positive
 per-intake and monthly request ceilings. That channel is separate from the
 recurring crawl provider and its `recurring_event_crawl_policy`. The fetcher
-(`platform/network/page-fetcher.mjs`) connects only to public addresses: every
+(`operations/src/platform/network/page-fetcher.mjs`) connects only to public addresses: every
 DNS answer is checked at connect time, so a name cannot pass the check and
 then rebind to a private address. It refuses credentials in URLs and
 non-standard ports, revalidates every redirect (three at most), honours
