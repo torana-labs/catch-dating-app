@@ -15,7 +15,9 @@ export interface FinanceMonthController {
   month: string;
   data: FinanceMonth | null;
   loadState: "loading" | "error" | "ready";
+  /** The server's own reason, when it gave one. */
   loadError: string | null;
+  retry: () => void;
   isSaving: boolean;
   isExporting: boolean;
   actionError: string | null;
@@ -49,7 +51,8 @@ export function useFinanceMonthController({initialMonth}: {
   return {
     month, data: query.data ?? null,
     loadState: query.data ? "ready" : query.isError ? "error" : "loading",
-    loadError: query.error ? errorText(query.error, "This month could not be loaded. Try again.") : null,
+    loadError: query.error ? errorText(query.error, "") || null : null,
+    retry: () => void query.refetch(),
     isSaving: save.isPending, isExporting: ledger.isPending,
     actionError: save.error ? errorText(save.error, "The cost was not saved. Try again.") :
       ledger.error ? errorText(ledger.error, "The export was not made. Try again.") : null,

@@ -2,6 +2,7 @@ import {brand} from "@catch/brand";
 import {
   CatchBarIndicator,
   CatchButton,
+  CatchEmptyState,
   CatchStack,
   CatchIndexRow,
   CatchMetaRow,
@@ -53,7 +54,8 @@ export function OrganizerBillsWorkspace({
     return <CatchText as="p" tone="secondary" variant="body-small">Loading bills</CatchText>;
   }
   if (controller.loadState === "error") {
-    return <CatchText as="p" tone="danger" variant="body-small">{controller.loadError ?? "Bills could not load."}</CatchText>;
+    return <CatchEmptyState title="Bills could not be loaded" message={controller.loadError ?? undefined}
+      actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} />;
   }
   const trial = trialLabel(controller.trial);
   const plan = billingPlanLabel(controller.billingPlan, nowMillis);

@@ -14,14 +14,14 @@ const month = sampleManageOrganizerBills({action: "list", month: "2026-10", orga
 const open = sampleManagePaymentIssues({action: "list", view: "open", issueId: null, note: null}, now);
 
 function billsController(organizerId: string, overrides: Partial<BillsController> = {}): BillsController {
-  return {month: "2026-10", data: month, loadState: "ready", loadError: null, filter: "all", search: "",
+  return {month: "2026-10", data: month, loadState: "ready", loadError: null, retry: () => undefined, filter: "all", search: "",
     rows: month.bills, selected: month.bills.find((bill) => bill.organizerId === organizerId) ?? null,
     isActing: false, actionError: null, setFilter: vi.fn(), setSearch: vi.fn(), select: vi.fn(),
     act: vi.fn(async () => true), generate: vi.fn(async () => true), ...overrides};
 }
 
 function issuesController(issueIndex: number, overrides: Partial<MoneyIssuesController> = {}): MoneyIssuesController {
-  return {view: "open", data: open, loadState: "ready", loadError: null, kind: "all", search: "",
+  return {view: "open", data: open, loadState: "ready", loadError: null, retry: () => undefined, kind: "all", search: "",
     rows: open.issues, selected: open.issues[issueIndex] ?? null, next: open.issues[issueIndex + 1] ?? null,
     isActing: false, actionError: null, lastOutcome: null, setView: vi.fn(), setKind: vi.fn(),
     setSearch: vi.fn(), select: vi.fn(), confirmBooking: vi.fn(async () => true),
@@ -49,6 +49,16 @@ function renderMoney(view: MoneyView, bills: BillsController, issues: MoneyIssue
 }
 
 describe("Money", () => {
+  it.each([["bills", "Bills could not be loaded"], ["issues", "Payment issues could not be loaded"]] as const)(
+    "offers Try again when %s fail to load", (view, title) => {
+      const retry = vi.fn();
+      const failed = {data: null, loadState: "error" as const, rows: [], selected: null, retry};
+      renderMoney(view, billsController("", failed), issuesController(0, failed));
+      expect(screen.getByText(title)).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+      expect(retry).toHaveBeenCalledOnce();
+    });
+
   it("states a sent bill line by line and reminds with the note", () => {
     const bills = billsController("sample-lantern");
     renderMoney("bills", bills, issuesController(0));
