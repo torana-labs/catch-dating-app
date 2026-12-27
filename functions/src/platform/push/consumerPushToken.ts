@@ -54,20 +54,3 @@ export function pushInstallationsQuery(
   return db.collection(`users/${uid}/pushInstallations`)
     .limit(PUSH_INSTALLATION_SCAN_LIMIT);
 }
-
-/**
- * Reads the newest token for one app.
- * @param {FirebaseFirestore.Firestore} db Firestore.
- * @param {string} uid User id.
- * @param {PushAppRole} role App whose devices count.
- * @return {Promise<string | null>} Token, or null.
- */
-export async function readPushToken(
-  db: FirebaseFirestore.Firestore,
-  uid: string,
-  role: PushAppRole
-): Promise<string | null> {
-  const snapshot = await pushInstallationsQuery(db, uid).get();
-  return pushTokensNewestFirst(
-    snapshot.docs.map((row) => row.data()), role)[0] ?? null;
-}

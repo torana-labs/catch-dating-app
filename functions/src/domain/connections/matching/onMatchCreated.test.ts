@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type {sendFcmNotification} from "../../../platform/push/notifications";
+import type {FcmParams} from "../../../platform/push/notifications";
 import {FakeFirestore} from "../../../platform/testing/fakeFirestore";
 import {guestInstallation} from
   "../../../platform/testing/pushInstallationFixture";
 import {onMatchCreatedHandler} from "./onMatchCreated";
 
-type Notification = Parameters<typeof sendFcmNotification>[0];
+type Notification = FcmParams;
 
 function event() {
   return {

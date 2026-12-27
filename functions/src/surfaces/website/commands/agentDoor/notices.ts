@@ -1,9 +1,8 @@
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
-import {resolveConversationPushTokens} from
-  "../../../../platform/push/conversationPushTargets";
+import type {MessageType} from "../../../../platform/messaging/messageTypes";
+import {sendMessage} from "../../../../platform/messaging/sendMessage";
 import {notificationCopy} from "../../../../platform/push/notificationCopy";
-import {buildFcmMessage} from "../../../../platform/push/notifications";
 import type {OrganizerDocument} from
   "../../../../platform/generated/firestoreAdminTypes";
 import {organizerOwnerUserId} from "../../../../platform/access/organizerHosts";
@@ -21,20 +20,14 @@ export interface AgentNotices {
     people: number}): Promise<void>;
 }
 
-const DEVICES = 20;
-
 async function push(recipient: () => Promise<string | null>,
-  organizerId: string, type: string,
+  organizerId: string, type: MessageType,
   copy: {title: string; body: string}): Promise<void> {
   try {
     const uid = await recipient();
     if (!uid) return;
-    const tokens = await resolveConversationPushTokens(admin.firestore(), uid,
-      "host");
-    await Promise.all(tokens.slice(0, DEVICES).map((token) =>
-      admin.messaging().send(buildFcmMessage({token, title: copy.title,
-        body: copy.body, type, organizerId, recipientUid: uid,
-        appRole: "host"}))));
+    await sendMessage(admin.firestore(), {type, uid, app: "host", content: {
+      ...copy, type, organizerId, recipientUid: uid, appRole: "host"}});
   } catch (error) {
     logger.warn("An agent notice was not pushed.", {type,
       error: error instanceof Error ? error.message : String(error)});

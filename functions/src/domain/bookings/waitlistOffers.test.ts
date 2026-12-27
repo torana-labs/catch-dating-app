@@ -23,6 +23,10 @@ class FakeDocRef {
     return this.path.split("/").at(-1) ?? "";
   }
 
+  async get() {
+    return new FakeSnapshot(this.firestore, this.path);
+  }
+
   collection(collectionPath: string) {
     return new FakeCollectionRef(
       this.firestore,

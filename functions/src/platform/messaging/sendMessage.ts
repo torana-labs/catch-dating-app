@@ -1,15 +1,16 @@
 import {logger} from "firebase-functions";
 import {pushInstallationsQuery, pushTokensNewestFirst, type PushAppRole}
   from "../push/consumerPushToken";
-import {allowsPushPreference, sendFcmNotification, type FcmParams,
+import {allowsPushPreference, type FcmParams,
   type NotificationPreferenceDocument} from "../push/notifications";
 import {channelsForPhone} from "./channels";
 import {chooseChannels, type SkipReason} from "./chooser";
 import {messageRules, type MessageRule, type MessageType} from
   "./messageTypes";
+import {openChannel} from "./openChannel";
 
 /** Hands one push to one device. Only tests replace it. */
-export type SendToDevice = (push: FcmParams) => Promise<void>;
+export type SendToDevice = (push: FcmParams) => Promise<unknown>;
 
 type Device = Readonly<Record<string, unknown>>;
 type Person = NotificationPreferenceDocument | undefined;
@@ -50,7 +51,7 @@ const DEAD_DEVICE = "messaging/registration-token-not-registered";
 export async function sendMessage(
   db: FirebaseFirestore.Firestore,
   message: Message,
-  sendToDevice: SendToDevice = sendFcmNotification,
+  sendToDevice?: SendToDevice,
 ): Promise<Outcome> {
   try {
     const chosen = await readDevices(db, message);
@@ -69,7 +70,9 @@ export async function messageReachesApp(
   db: FirebaseFirestore.Firestore,
   message: Omit<Message, "content">,
 ): Promise<boolean> {
-  return (await readDevices(db, message)).reason === null;
+  const [app, chosen] = await Promise.all([
+    openChannel(db, message.type, "app"), readDevices(db, message)]);
+  return app !== null && chosen.reason === null;
 }
 
 async function readDevices(db: FirebaseFirestore.Firestore,
@@ -122,36 +125,52 @@ export async function sendToDevices(
   db: FirebaseFirestore.Firestore,
   message: Pick<Message, "type" | "uid" | "content">,
   tokens: readonly string[],
-  sendToDevice: SendToDevice = sendFcmNotification,
+  sendToDevice?: SendToDevice,
 ): Promise<Outcome> {
-  const ring = async (token: string): Promise<{error: unknown} | null> => {
-    try {
-      await sendToDevice({...message.content, token});
-      return null;
-    } catch (error) {
-      if (errorCode(error) === DEAD_DEVICE) {
-        await forgetDevice(db, message.uid, token);
-      }
-      return {error};
-    }
-  };
-  const failures: {error: unknown}[] = [];
-  if (messageRules[message.type].devices === "every") {
-    for (const failure of await Promise.all(tokens.map(ring))) {
-      if (!failure) return {status: "accepted"};
-      failures.push(failure);
-    }
-  } else {
-    for (const token of tokens) {
-      const failure = await ring(token);
-      if (!failure) return {status: "accepted"};
-      failures.push(failure);
-      if (errorCode(failure.error) !== DEAD_DEVICE) break;
-    }
+  const app = await openChannel(db, message.type, "app");
+  if (!app) {
+    return {status: "notSent", reason: "paused"};
   }
-  const error = failures.at(-1)?.error;
+  const hand = sendToDevice ?? ((push) => app.ring(app.encode(push)));
+  const ring = (inTurn: readonly string[]) =>
+    ringNewest(db, message.uid, inTurn,
+      (token) => hand({...message.content, token}));
+  // Each entry is rung on its own, so all of them finish before this returns.
+  const rings = await Promise.allSettled(
+    messageRules[message.type].devices === "every" ?
+      tokens.map((token) => ring([token])) : [ring(tokens)]);
+  if (rings.some((result) => result.status === "fulfilled")) {
+    return {status: "accepted"};
+  }
+  const error = rings.find((result) => result.status === "rejected")?.reason;
   logFailure(message, error);
   return {status: "failed", error};
+}
+
+/**
+ * Rings the newest device, and the next only when Google says that one is
+ * gone. For a sender that keeps its own record; everyone else uses
+ * sendMessage. Throws when no device certainly rang.
+ * @param {FirebaseFirestore.Firestore} db Firestore.
+ * @param {string} uid The person.
+ * @param {readonly string[]} tokens Their devices, newest first.
+ * @param {Function} ring Rings one device.
+ * @return {Promise<T>} What the device that rang returned.
+ */
+export async function ringNewest<T>(db: FirebaseFirestore.Firestore,
+  uid: string, tokens: readonly string[], ring: (token: string) => Promise<T>):
+  Promise<T> {
+  let last: unknown = new Error("No device to ring.");
+  for (const token of tokens) {
+    try {
+      return await ring(token);
+    } catch (error) {
+      last = error;
+      if (errorCode(error) !== DEAD_DEVICE) break;
+      await forgetDevice(db, uid, token);
+    }
+  }
+  throw last;
 }
 
 function settingOff(rule: MessageRule, settings: Person, app: PushAppRole) {

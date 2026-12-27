@@ -12,9 +12,10 @@ const gone = () => Object.assign(new Error("gone"),
   {code: "messaging/registration-token-not-registered"});
 
 function world(options: {user?: Record<string, unknown> | null;
-  devices?: Record<string, unknown>[]; fails?: Record<string, Error>} = {}) {
+  devices?: Record<string, unknown>[]; fails?: Record<string, Error>;
+  stopped?: unknown} = {}) {
   const {user = {}, devices = [guestPhone, guestTablet, hostPhone],
-    fails = {}} = options;
+    fails = {}, stopped} = options;
   const pushes: FcmParams[] = [];
   const removed: string[] = [];
   let userReads = 0;
@@ -26,8 +27,10 @@ function world(options: {user?: Record<string, unknown> | null;
     {doc: () => ({get: async () => {
       userReads++;
       return {data: () => user ?? undefined};
-    }})} :
-    {limit: () => ({get: async () => ({docs: rows})})},
+    }})} : path === "messagingStops" ?
+      {doc: () => ({get: async () =>
+        ({exists: stopped !== undefined, data: () => stopped})})} :
+      {limit: () => ({get: async () => ({docs: rows})})},
   } as unknown as FirebaseFirestore.Firestore;
   const send = (message: Partial<Message> = {}) => sendMessage(db, {
     type: "eventChanged", uid: "guest-1",
@@ -112,4 +115,15 @@ test("a caller in a transaction gets the same answer without sending", () => {
     settings: {}}), {tokens: ["phone", "tablet"], reason: null});
   assert.deepEqual(chooseDevices({type: "eventChatMessage", devices,
     settings: {prefsMessages: false}}), {tokens: [], reason: "setting"});
+});
+
+test("nothing rings while staff have stopped the app", async () => {
+  // A stop we can't read counts as one.
+  for (const stopped of [{channels: ["app"]}, {channels: "app"}]) {
+    const {send, pushes} = world({stopped});
+    assert.deepEqual(await send(), {status: "notSent", reason: "paused"});
+    assert.deepEqual(pushes, []);
+  }
+  const {send} = world({stopped: {channels: ["whatsapp", "sms"]}});
+  assert.deepEqual(await send(), {status: "accepted"});
 });

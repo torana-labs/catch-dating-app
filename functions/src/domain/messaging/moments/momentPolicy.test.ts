@@ -3,7 +3,6 @@ import test from "node:test";
 import {eventFeedbackPrompt, eventStartReminder} from "./momentTemplates";
 import {
   evaluateRecipientPolicy,
-  inQuietHours,
   isTimeCriticalMoment,
   rollupPolicy,
   type PolicyInput,
@@ -22,10 +21,6 @@ const base: PolicyInput = {
 
 test("quiet hours wrap midnight and defer rather than suppress", () => {
   const quiet = {startMinute: 1260, endMinute: 480};
-  assert.ok(inQuietHours(quiet, 1400));
-  assert.ok(inQuietHours(quiet, 100));
-  assert.ok(!inQuietHours(quiet, 720));
-  assert.ok(!inQuietHours({startMinute: 600, endMinute: 600}, 600));
   assert.deepEqual(
     evaluateRecipientPolicy({...base, quietHours: quiet,
       localMinuteOfDay: 100}),

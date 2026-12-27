@@ -1,7 +1,6 @@
 import {DELIVERY_MESSAGES} from "../../platform/delivery/deliveryMessages";
 import * as admin from "firebase-admin";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
-import type {Message} from "firebase-admin/messaging";
 import {operationContentHash} from "../../platform/operations/durableActions";
 import {runDeliveryTransaction, type DeliveryPermit} from
   "../../platform/delivery/firestoreDeliveryOutbox";
@@ -10,11 +9,10 @@ import {momentFromDocument, programMomentStaffDeadline,
 import {isTravelOccurrence} from "../messaging/moments/momentConditions";
 import type {MomentDefinition} from "../messaging/moments/momentModel";
 import {programStaffGrantId} from "../../platform/access/programAuthority";
-import {pushInstallationsQuery, pushTokensNewestFirst} from
+import {pushInstallationsQuery} from
   "../../platform/push/consumerPushToken";
-import {activityNotificationId, allowsPushPreference, buildFcmMessage,
-  setActivityNotificationInTransaction,
-  type ActivityNotificationType, type NotificationPreference} from
+import {activityNotificationId, setActivityNotificationInTransaction,
+  type ActivityNotificationType} from
   "../../platform/push/notifications";
 import {activityNotificationDocumentSchema} from
   "../../platform/generated/schemas/activityNotificationDocument";
@@ -26,10 +24,14 @@ import {parseProgramDeliveryRecord, type DeliveryAttempt,
   type ProgramDeliveryFacts, type ProviderBinding} from "./programDelivery";
 import type {PreparedProgramChannel, ProgramDeliveryOutbox,
   ProgramChannelDispatchResult} from "./programDeliveryWorker";
-import type {ProgramFcmSender} from "../messaging/programMomentSends";
+import {messageTypeForSetting} from "../../platform/messaging/messageTypes";
+import type {OpenChannel} from "../../platform/messaging/openChannel";
+import {chooseDevices, ringNewest} from
+  "../../platform/messaging/sendMessage";
 import {programFunctionOf} from "../../platform/records/programEvents";
 
 type Descriptor = NonNullable<MessageIntent["activity"]>;
+type EncodedPush = ReturnType<OpenChannel<"app">["encode"]>;
 const FACT_WINDOW_MS = 120_000;
 
 export function programActivityDescriptor(moment: MomentDefinition):
@@ -74,12 +76,13 @@ function notificationId(intent: MessageIntent): string {
 
 interface ActivityFacts {
   facts: ProgramDeliveryFacts;
-  token: string | null;
+  /** The devices to ring, newest first. */
+  tokens: readonly string[];
 }
 
 async function readActivityFacts(tx: Transaction, db: Firestore,
   intent: MessageIntent, now: number): Promise<ActivityFacts> {
-  const stop = (reason: string): ActivityFacts => ({token: null,
+  const stop = (reason: string): ActivityFacts => ({tokens: [],
     facts: {gate: {kind: "stop", reason}, routes: []}});
   if (!intent.activity || intent.recipient.kind !== "staff") {
     return stop("recipientWithdrawn");
@@ -136,13 +139,13 @@ async function readActivityFacts(tx: Transaction, db: Firestore,
   if (deadline === null || deleted.exists || user?.deleted === true) {
     return stop("permissionRevoked");
   }
-  const allowed = intent.activity.actionKind === "staffAttention" ||
-    allowsPushPreference(user,
-      intent.activity.preferenceKey as NotificationPreference) === true;
+  const type = intent.activity.actionKind === "staffAttention" ? "staffTask" :
+    messageTypeForSetting(intent.activity.preferenceKey);
   // Staff activity is a Host-app notification.
-  const hostToken = pushTokensNewestFirst(installations.docs.map((row) =>
-    row.data()), "host")[0] ?? null;
-  const token = allowed ? hostToken : null;
+  const {tokens, reason} = type ? chooseDevices({type, app: "host",
+    settings: user, devices: installations.docs.map((row) => row.data())}) :
+    {tokens: [], reason: "setting"};
+  const token = tokens[0] ?? null;
   const validUntil = Math.min(now + FACT_WINDOW_MS, deadline, intent.expiresAt);
   const binding: ProviderBinding = {
     routeId: "catchProgramActivity", transport: "catchApp",
@@ -150,10 +153,10 @@ async function readActivityFacts(tx: Transaction, db: Firestore,
     senderId: "catch-program-activity", bindingRevision: 1,
     recipientEndpointId: (token ? "fcm:" : "activity:") +
       operationContentHash(token ?? uid), fallbackOwner: "catch",
-    ...(!token ? {pushSuppressionReason: hostToken ?
+    ...(!token ? {pushSuppressionReason: reason === "setting" ?
       "preferenceOff" as const : "noEndpoint" as const} : {}),
   };
-  return {token, facts: {gate: {kind: "allow", checkedAt: now, validUntil,
+  return {tokens, facts: {gate: {kind: "allow", checkedAt: now, validUntil,
     instructionRevision: moment.revision}, routes: [{
     routeId: "catchProgramActivity", state: {kind: "eligible",
       checkedAt: now, validUntil,
@@ -166,7 +169,7 @@ async function readActivityFacts(tx: Transaction, db: Firestore,
 
 /** No credential/provider I/O while preparing or reading claim authority. */
 export function prepareProgramActivityChannel(db: Firestore,
-  intent: MessageIntent, send: ProgramFcmSender,
+  intent: MessageIntent, app: OpenChannel<"app">,
   clock: () => number): PreparedProgramChannel {
   if (!intent.activity) {
     return {kind: "unavailable", reason: "senderUnavailable"};
@@ -175,58 +178,63 @@ export function prepareProgramActivityChannel(db: Firestore,
     readFacts: async (tx, current, now) =>
       (await readActivityFacts(tx, db, current, now)).facts,
     dispatchReserved: (outbox, messageId, attemptId) =>
-      dispatchActivity(db, intent, outbox, messageId, attemptId, send, clock)};
+      dispatchActivity(db, intent, outbox, messageId, attemptId, app, clock)};
 }
 
 async function dispatchActivity(db: Firestore, intent: MessageIntent,
   outbox: ProgramDeliveryOutbox, messageId: string, attemptId: string,
-  send: ProgramFcmSender, clock: () => number):
+  app: OpenChannel<"app">, clock: () => number):
   Promise<ProgramChannelDispatchResult> {
   const uid = intent.recipient.recipientKey;
   const id = notificationId(intent);
   const activityRef = db.collection("notifications").doc(uid)
     .collection("items").doc(id);
-  const claim = await outbox.claimLiveDispatch<{message: Message | null}>(
-    messageId, attemptId, async (tx, record, attempt, now) => {
-      const current = await readActivityFacts(tx, db, intent, now);
-      const existing = await tx.get(activityRef);
-      const binding = current.facts.routes[0]?.state;
-      if (current.facts.gate.kind !== "allow" ||
+  const claim = await outbox.claimLiveDispatch<{
+    pushes: ReadonlyMap<string, EncodedPush>}>(
+      messageId, attemptId, async (tx, record, attempt, now) => {
+        const current = await readActivityFacts(tx, db, intent, now);
+        const existing = await tx.get(activityRef);
+        const binding = current.facts.routes[0]?.state;
+        if (current.facts.gate.kind !== "allow" ||
           binding?.kind !== "eligible" ||
           binding.candidate.mode !== "live" ||
           operationContentHash(binding.candidate.binding) !==
             operationContentHash(attempt.binding)) return {kind: "withheld"};
-      // Encoding and fallible preparation precede the unknown claim.
-      const message = current.token ? buildFcmMessage({token: current.token,
-        title: intent.title, body: intent.body,
-        type: intent.activity!.actionKind === "push" ?
-          intent.activity!.notificationType : "organizerUpdate",
-        notificationId: id, recipientUid: uid, appRole: "host"}) : null;
-      return {kind: "ready", value: {message},
-        validUntil: current.facts.gate.validUntil,
-        commit: () => {
-          if (!existing.exists) {
-            setActivityNotificationInTransaction(tx, db, {
-              id, uid, type: activityType(intent), title: intent.title,
-              body: intent.body, createdAt: admin.firestore.Timestamp
-                .fromMillis(record.intent.createdAt),
-            });
-          }
-        }};
-    });
+        // Encoding and fallible preparation precede the unknown claim.
+        const pushes = new Map(current.tokens.map((token) => [token,
+          app.encode({token, title: intent.title, body: intent.body,
+            type: intent.activity!.actionKind === "push" ?
+            intent.activity!.notificationType : "organizerUpdate",
+            notificationId: id, recipientUid: uid, appRole: "host"})]));
+        return {kind: "ready", value: {pushes},
+          validUntil: current.facts.gate.validUntil,
+          commit: () => {
+            if (!existing.exists) {
+              setActivityNotificationInTransaction(tx, db, {
+                id, uid, type: activityType(intent), title: intent.title,
+                body: intent.body, createdAt: admin.firestore.Timestamp
+                  .fromMillis(record.intent.createdAt),
+              });
+            }
+          }};
+      });
   if (claim.kind === "withheld") {
     return {kind: "withheld", reason: claim.reason};
   }
-  if (clock() >= claim.permit.validUntil && claim.resource.message !== null) {
+  const {pushes} = claim.resource;
+  if (clock() >= claim.permit.validUntil && pushes.size > 0) {
     await outbox.recordExpiredBeforeSend(claim.permit);
     return {kind: "withheld", reason: "permitExpired"};
   }
   let providerMessageId: string;
-  if (claim.resource.message) {
+  if (pushes.size > 0) {
     let unknown = false;
     providerMessageId = "";
     try {
-      providerMessageId = await send(claim.resource.message);
+      // The attempt names the newest device. If Google says that one is gone,
+      // the next rings under the same attempt.
+      providerMessageId = await ringNewest(db, uid, [...pushes.keys()],
+        (token) => app.ring(pushes.get(token)!));
       unknown = typeof providerMessageId !== "string" || !providerMessageId;
     } catch {
       // SDK retries make a final error insufficient proof of a safe resend.
@@ -245,9 +253,9 @@ async function dispatchActivity(db: Firestore, intent: MessageIntent,
   await outbox.recordReceipt(messageId, {attemptId, ...attempt.binding,
     providerEventId: "program-activity:" + operationContentHash([
       attemptId, providerMessageId]), receivedAt: at,
-    state: {kind: claim.resource.message ? "accepted" : "delivered",
+    state: {kind: pushes.size > 0 ? "accepted" : "delivered",
       at, providerMessageId}});
-  return claim.resource.message ?
+  return pushes.size > 0 ?
     {kind: "submitted", outcome: {kind: "accepted", providerMessageId}} :
     {kind: "submitted", outcome: {kind: "activityRecorded",
       reason: attempt.binding.routeId === "catchProgramActivity" ?

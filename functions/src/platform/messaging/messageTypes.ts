@@ -42,8 +42,62 @@ const rules = {
     legs: [["app"]], off: [], devices: "every"},
   crossPathsInvitation: {purpose: "update", setting: "crossPathsInvitations",
     legs: [["app"]], off: [], devices: "newest"},
+  // Timed by the organizer's moments, and held until morning at night.
+  eventReminder: {purpose: "reminder", setting: "eventReminders",
+    legs: [["app", "whatsapp"]], off: ["whatsapp"], devices: "newest"},
+  programReminder: {purpose: "service", setting: null,
+    legs: [["whatsapp"]], off: [], devices: "newest"},
+  // From an organizer's own WhatsApp number, to people who agreed to it.
+  organizerCampaign: {purpose: "marketing", setting: null,
+    legs: [["whatsapp"]], off: [], devices: "newest"},
+  organizerAutomation: {purpose: "marketing", setting: null,
+    legs: [["whatsapp"]], off: [], devices: "newest"},
+  followerUpdate: {purpose: "update", setting: null,
+    legs: [["whatsapp"]], off: [], devices: "newest"},
+  // An answer to someone who wrote, on the channel they wrote on.
+  conversationReply: {purpose: "service", setting: null,
+    legs: [["whatsapp"]], off: [], devices: "newest"},
+  // About a place at an event, for someone who may not have the app.
+  applicationApproved: {purpose: "service", setting: null,
+    legs: [["whatsapp", "sms"], ["email"]], off: [], devices: "newest"},
+  eventDayNotice: {purpose: "service", setting: null,
+    legs: [["whatsapp", "rcs", "sms"]], off: [], devices: "newest"},
+  // To the organizer's own people.
+  staffTask: {purpose: "service", setting: null,
+    legs: [["app"]], off: [], devices: "newest"},
+  agentApprovalAsked: {purpose: "service", setting: null,
+    legs: [["app"]], off: [], devices: "every"},
+  agentUnusualReading: {purpose: "security", setting: null,
+    legs: [["app"]], off: [], devices: "every"},
+  paymentsDisconnected: {purpose: "billing", setting: null,
+    legs: [["app"]], off: [], devices: "every"},
+  // To us.
+  operatorAlert: {purpose: "service", setting: null,
+    legs: [["email"]], off: [], devices: "newest"},
 } as const satisfies Record<string, MessageRule>;
 
 export type MessageType = keyof typeof rules;
 
+/** The channels a kind of message lists. */
+export type ChannelOf<T extends MessageType> =
+  (typeof rules)[T]["legs"][number][number];
+
 export const messageRules: Readonly<Record<MessageType, MessageRule>> = rules;
+
+const settingTypes: Readonly<Record<NotificationPreference, MessageType>> = {
+  matches: "newMatch",
+  messages: "chatMessage",
+  eventReminders: "eventReminder",
+  eventStatusUpdates: "eventAnnouncement",
+  organizerUpdates: "organizerNews",
+  crossPathsInvitations: "crossPathsInvitation",
+};
+
+/**
+ * The kind of message an app setting governs, for a moment that names only
+ * the setting; null for a setting we don't have.
+ */
+export function messageTypeForSetting(setting: string): MessageType | null {
+  return Object.hasOwn(settingTypes, setting) ?
+    settingTypes[setting as NotificationPreference] : null;
+}

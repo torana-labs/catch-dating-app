@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as admin from "firebase-admin";
-import {pushTokensNewestFirst, readPushToken} from "./consumerPushToken";
+import {pushInstallationsQuery, pushTokensNewestFirst} from "./consumerPushToken";
 
 const at = (millis: number) => admin.firestore.Timestamp.fromMillis(millis);
 
@@ -40,8 +40,8 @@ test("reader scans a bounded installations query",
       query.path = path;
       return query;
     }})} as unknown as FirebaseFirestore.Firestore;
-    assert.equal(await readPushToken(db, "u1", "host"), "h");
-    assert.equal(await readPushToken(db, "u1", "consumer"), null);
-    assert.deepEqual(reads, ["limit:100", "get:users/u1/pushInstallations",
-      "limit:100", "get:users/u1/pushInstallations"]);
+    const rows = (await pushInstallationsQuery(db, "u1").get()).docs;
+    assert.deepEqual(
+      pushTokensNewestFirst(rows.map((row) => row.data()), "host"), ["h"]);
+    assert.deepEqual(reads, ["limit:100", "get:users/u1/pushInstallations"]);
   });

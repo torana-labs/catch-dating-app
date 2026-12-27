@@ -32,7 +32,7 @@ export interface ChoiceInput {
 }
 
 export type SkipReason = "country" | "switchedOff" | "setting" | "stopped" |
-  "noPermission" | "unreachable" | "whatsappReaches";
+  "noPermission" | "unreachable" | "whatsappReaches" | "paused";
 
 export interface Choice {
   readonly legs: readonly (readonly Channel[])[];

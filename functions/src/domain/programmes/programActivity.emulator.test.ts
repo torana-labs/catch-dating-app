@@ -10,6 +10,7 @@ import {momentToDocument} from "../messaging/moments/momentDocuments";
 import {dispatchMomentRun, ingestTravelLegEvent} from
   "../messaging/moments/momentRunner";
 import {buildMomentRunnerDeps} from "../messaging/moments/momentWiring";
+import {buildFcmMessage} from "../../platform/push/notifications";
 import {travelOccurrenceId, type TravelLegEvent} from
   "../messaging/moments/momentConditions";
 import {FirestoreDeliveryOutbox} from "../../platform/delivery/firestoreDeliveryOutbox";
@@ -181,8 +182,8 @@ test("Firestore rechecks revocation after a real reservation",
     const h = await fixture();
     try {
       const intent = programActivityIntent(h.request);
-      const channel = prepareProgramActivityChannel(h.db, intent, h.send,
-        () => h.clock.now);
+      const channel = prepareProgramActivityChannel(h.db, intent,
+        {encode: buildFcmMessage, ring: h.send}, () => h.clock.now);
       assert.equal(channel.kind, "ready");
       if (channel.kind !== "ready") throw new Error("Expected channel");
       const outbox = new FirestoreDeliveryOutbox(h.db, programDeliveryAdapter,
@@ -358,8 +359,8 @@ test("Firestore enforces three definitely-unsent attempts and no fourth",
     const h = await fixture();
     try {
       const intent = programActivityIntent(h.request);
-      const channel = prepareProgramActivityChannel(h.db, intent, h.send,
-        () => h.clock.now);
+      const channel = prepareProgramActivityChannel(h.db, intent,
+        {encode: buildFcmMessage, ring: h.send}, () => h.clock.now);
       if (channel.kind !== "ready") throw new Error("Expected channel");
       const outbox = new FirestoreDeliveryOutbox(h.db, programDeliveryAdapter,
         channel.readFacts, () => h.clock.now);
@@ -390,8 +391,8 @@ test("Firestore deferral cannot renew the original six-hour send window",
     const h = await fixture();
     try {
       const intent = programActivityIntent(h.request);
-      const channel = prepareProgramActivityChannel(h.db, intent, h.send,
-        () => h.clock.now);
+      const channel = prepareProgramActivityChannel(h.db, intent,
+        {encode: buildFcmMessage, ring: h.send}, () => h.clock.now);
       if (channel.kind !== "ready") throw new Error("Expected channel");
       const outbox = new FirestoreDeliveryOutbox(h.db, programDeliveryAdapter,
         channel.readFacts, () => h.clock.now);

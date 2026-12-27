@@ -127,15 +127,6 @@ export function notificationProfileAvatar(
 }
 
 /**
- * Sends a single FCM notification with the shared APNs / Android sound config.
- * @param {FcmParams} params The notification parameters.
- * @return {Promise<void>}
- */
-export async function sendFcmNotification(params: FcmParams): Promise<void> {
-  await admin.messaging().send(buildFcmMessage(params));
-}
-
-/**
  * Canonical wire encoder; injectable delivery tests inspect the actual payload.
  * @param {FcmParams} params Caller-owned identity, copy and destination data.
  * @return {admin.messaging.Message} FCM message.

@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type {sendFcmNotification} from "../../../platform/push/notifications";
+import type {FcmParams} from "../../../platform/push/notifications";
 import {guestInstallation} from
   "../../../platform/testing/pushInstallationFixture";
 import {onMessageCreatedHandler} from "./onMessageCreated";
 import {buildChatSignalFacts} from "../../insights/marketplace/signalBuilders";
 
 type FakeData = Record<string, unknown>;
-type Notification = Parameters<typeof sendFcmNotification>[0];
+type Notification = FcmParams;
 
 class FakeDocRef {
   constructor(readonly firestore: FakeFirestore, readonly path: string) {}

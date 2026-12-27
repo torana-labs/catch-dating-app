@@ -85,9 +85,17 @@ test("STOP, the country and an off channel each win on their own", () => {
   }
 });
 
-test("only the app is switched on today, whoever the person is", () => {
-  for (const [type, rule] of Object.entries(messageRules)) {
-    assert.deepEqual(chooseChannels(rule, given()).legs, [["app"]], type);
+test("agreed channels stay off until someone switches them on", () => {
+  // Emptying one of these starts new, paid messages to real people.
+  const off = Object.fromEntries(Object.entries(messageRules)
+    .filter(([, rule]) => rule.off.length > 0)
+    .map(([type, rule]) => [type, [...rule.off]]));
+  const beyondTheApp = ["whatsapp", "rcs", "sms", "email"];
+  assert.deepEqual(off, {eventCancelled: beyondTheApp,
+    eventChanged: beyondTheApp, eventReminder: ["whatsapp"]});
+  for (const type of Object.keys(off) as (keyof typeof messageRules)[]) {
+    assert.deepEqual(chooseChannels(messageRules[type], given()).legs,
+      [["app"]], type);
   }
 });
 

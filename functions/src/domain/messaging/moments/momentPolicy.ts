@@ -6,6 +6,8 @@
  * same rules cover phone-record guests and signed-in app users.
  */
 
+import {inQuietHours, reachedDailyLimit, type QuietHours} from
+  "../../../platform/messaging/quietHours";
 import type {MomentDefinition} from "./momentModel";
 
 /**
@@ -53,14 +55,6 @@ export interface ConsentFacts {
   endpointSuppressed?: boolean;
 }
 
-export interface QuietHours {
-  /** Local minute-of-day when sends pause (e.g. 21:00 = 1260). */
-  startMinute: number;
-  /** Local minute-of-day when sends resume (e.g. 08:00 = 480). May wrap
-   *  past midnight — the paused span is [start, end) in local time. */
-  endMinute: number;
-}
-
 export interface PolicyInput {
   endpoint: RecipientEndpoint;
   consent: ConsentFacts;
@@ -95,19 +89,6 @@ export type PolicyDecision = {
   reason: SuppressionReason;
 };
 
-export function inQuietHours(
-  quietHours: QuietHours,
-  localMinuteOfDay: number,
-): boolean {
-  const {startMinute, endMinute} = quietHours;
-  if (startMinute === endMinute) return false;
-  if (startMinute < endMinute) {
-    return localMinuteOfDay >= startMinute && localMinuteOfDay < endMinute;
-  }
-  // Wraps midnight: e.g. 21:00–08:00 pauses [1260, 1440) and [0, 480).
-  return localMinuteOfDay >= startMinute || localMinuteOfDay < endMinute;
-}
-
 export function evaluateRecipientPolicy(input: PolicyInput): PolicyDecision {
   const {endpoint, consent} = input;
   if (endpoint.kind === "uid") {
@@ -138,7 +119,7 @@ export function evaluateRecipientPolicy(input: PolicyInput): PolicyDecision {
     }
   }
   if (input.timeCritical) return {kind: "send"};
-  if (input.dailyCap > 0 && input.sentTodayForEndpoint >= input.dailyCap) {
+  if (reachedDailyLimit(input.dailyCap, input.sentTodayForEndpoint)) {
     return {kind: "suppress", reason: "dailyCap"};
   }
   if (input.quietHours !== null &&
