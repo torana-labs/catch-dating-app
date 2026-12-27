@@ -536,14 +536,11 @@ class ProgramSetupRepository {
     parse: ProgramMutationResult.fromCallableData,
   );
 
-  /// Adds or changes a guest's travel leg.
-  /// @feature wedding-setup-forms
+  /// Adds a guest's travel leg.
   Future<ProgramMutationResult> upsertTravelLeg({
     required String programId,
     required String guestId,
     required String kind,
-    String? legId,
-    int? expectedRevision,
     String? flightNumber,
     String? carrierCode,
     String? originIata,
@@ -561,8 +558,6 @@ class ProgramSetupRepository {
     name: 'upsertProgramTravelLeg',
     payload: UpsertProgramTravelLegCallableRequest(
       programId: programId,
-      legId: legId,
-      expectedRevision: expectedRevision,
       guestId: guestId,
       kind: kind,
       flightNumber: flightNumber,
@@ -580,6 +575,67 @@ class ProgramSetupRepository {
       dedicatedVehicle: dedicatedVehicle,
     ).toJson(),
     action: 'save the travel leg',
+    parse: ProgramMutationResult.fromCallableData,
+  );
+
+  /// Changes the details of the inbound [journey] that differ from it, and no
+  /// others; an emptied flight, time or pickup point is cleared. It names no
+  /// revision, because flight updates and greeters move the journey's on, and
+  /// one of theirs must not refuse a new flight number.
+  Future<ProgramMutationResult> updateArrival({
+    required String programId,
+    required ArrivalsRosterRow journey,
+    required String? flightNumber,
+    required DateTime? scheduledArrivalAt,
+    required bool international,
+    required String? pickupPointId,
+    required String? destinationHotelId,
+    required String? destinationLabel,
+    required int passengers,
+    required int luggageUnits,
+  }) => _call(
+    name: 'upsertProgramTravelLeg',
+    payload: {
+      'programId': programId,
+      'legId': journey.legId,
+      'guestId': journey.guestId,
+      'kind': 'inbound',
+      if (flightNumber != journey.flightNumber) 'flightNumber': flightNumber,
+      if (scheduledArrivalAt != journey.scheduledArrivalAt)
+        'scheduledArrivalAtMillis': scheduledArrivalAt?.millisecondsSinceEpoch,
+      if (international != (journey.international ?? false))
+        'international': international,
+      if (pickupPointId != journey.pickupPointId)
+        'pickupPointId': pickupPointId,
+      if (destinationHotelId != journey.destinationHotelId ||
+          (destinationHotelId == null &&
+              destinationLabel != journey.destinationLabel)) ...{
+        'destinationHotelId': destinationHotelId,
+        'destinationLabel': destinationLabel,
+      },
+      'passengers': passengers,
+      'luggageUnits': luggageUnits,
+      'requiredCapabilities': [
+        for (final capability in journey.requiredCapabilities) capability.name,
+      ],
+      'dedicatedVehicle': journey.dedicatedVehicle,
+    },
+    action: 'save the travel leg',
+    parse: ProgramMutationResult.fromCallableData,
+  );
+
+  /// Keeps the journeys [legIds] in one car.
+  Future<ProgramMutationResult> rideTogether({
+    required String programId,
+    required List<String> legIds,
+  }) => _call(
+    name: 'upsertProgramTravelParty',
+    payload: UpsertProgramTravelPartyCallableRequest(
+      programId: programId,
+      dedicatedVehicle: false,
+      legIds: legIds,
+    ).toJson(),
+    action: 'keep the guests in one car',
     parse: ProgramMutationResult.fromCallableData,
   );
 

@@ -284,34 +284,35 @@ class ProgramWorkRepository {
 
   /// Coordinator-only room-block inventory write; the server refuses to
   /// shrink a block below its live occupancy.
-  /// @feature wedding-setup-forms
   Future<ProgramMutationResult> upsertRoomBlock({
     required String programId,
     required String hotelId,
     required String label,
     required int totalRooms,
     required List<String> heldForGroupIds,
-    String? roomBlockId,
-    int? expectedRevision,
-    String? roomType,
-    DateTime? startsAt,
-    DateTime? endsAt,
-    String? notes,
+    required int maxOccupantsPerRoom,
+    required DateTime startsAt,
+    required DateTime endsAt,
+    required String? roomType,
+    ProgramRoomBlock? block,
   }) => _call(
     name: 'upsertProgramRoomBlock',
-    payload: UpsertProgramRoomBlockCallableRequest(
-      programId: programId,
-      hotelId: hotelId,
-      roomBlockId: roomBlockId,
-      expectedRevision: expectedRevision,
-      label: label,
-      roomType: roomType,
-      totalRooms: totalRooms,
-      heldForGroupIds: heldForGroupIds,
-      startsAtMillis: startsAt?.millisecondsSinceEpoch,
-      endsAtMillis: endsAt?.millisecondsSinceEpoch,
-      notes: notes,
-    ).toJson(),
+    payload: {
+      ...UpsertProgramRoomBlockCallableRequest(
+        programId: programId,
+        hotelId: hotelId,
+        roomBlockId: block?.roomBlockId,
+        expectedRevision: block?.revision,
+        label: label,
+        totalRooms: totalRooms,
+        heldForGroupIds: heldForGroupIds,
+        startsAtMillis: startsAt.millisecondsSinceEpoch,
+        endsAtMillis: endsAt.millisecondsSinceEpoch,
+        maxOccupantsPerRoom: maxOccupantsPerRoom,
+      ).toJson(),
+      // Null clears it; leaving it out would keep the old one.
+      'roomType': roomType,
+    },
     action: 'update the room block',
     parse: ProgramMutationResult.fromCallableData,
   );

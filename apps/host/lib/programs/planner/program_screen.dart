@@ -5,21 +5,19 @@ import 'package:catch_host_app/programs/planner/program_commands.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_guest_commands.dart';
 import 'package:catch_host_app/programs/planner/program_guests_view_body.dart';
-import 'package:catch_host_app/programs/planner/program_planner_commands_controller.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_team_body.dart';
 import 'package:catch_host_app/programs/planner/program_team_controller.dart';
 import 'package:catch_host_app/programs/planner/program_travel_body.dart';
+import 'package:catch_host_app/programs/planner/program_travel_commands.dart';
 import 'package:catch_host_app/programs/planner/program_travel_controller.dart';
+import 'package:catch_host_app/programs/planner/program_web_link.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_invite_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/app_clock.dart';
-import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
@@ -174,43 +172,14 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
     );
   }
 
-  Future<void> _shareWithFamily(String? title) async {
-    final l10n = context.l10n;
-    final box = context.findRenderObject() as RenderBox?;
-    final origin = box == null
-        ? null
-        : box.localToGlobal(Offset.zero) & box.size;
-    try {
-      final link = await ref
-          .read(hostProgramPlannerCommandsProvider.notifier)
-          .issueWebLink(
-            programId: _programId,
-            kind: ProgramWebLinkKind.family,
-            subjectId: _programId,
-          );
-      final url = AppConfig.publicSiteUrl.resolve(
-        '/family/${Uri.encodeComponent(link.token)}',
-      );
-      // A share sheet for a screen that is gone helps nobody; the link stays
-      // issued and the next send shares it again.
-      if (!mounted) return;
-      await ref
-          .read(externalShareControllerProvider)
-          .shareText(
-            text: url.toString(),
-            subject: l10n.hostProgramFamilyLinkSubject(program: title ?? ''),
-            origin: origin,
-          );
-    } on Object {
-      if (mounted) {
-        showCatchNotice(
-          context,
-          l10n.hostProgramFamilySendFailed,
-          tone: CatchNoticeTone.danger,
-        );
-      }
-    }
-  }
+  Future<void> _shareWithFamily(String? title) => shareHostProgramWebLink(
+    context,
+    programId: _programId,
+    kind: ProgramWebLinkKind.family,
+    subjectId: _programId,
+    subject: context.l10n.hostProgramFamilyLinkSubject(program: title ?? ''),
+    failed: context.l10n.hostProgramFamilySendFailed,
+  );
 
   Future<void> _invite(DateTime endsAt) async {
     final invite = await showCatchBottomSheet<HostProgramInvite>(
@@ -492,7 +461,8 @@ class _HostProgramScheduleViewBodyState
 /// The program's Travel view (RbProgTravel), composed from the arrivals
 /// roster, the transport plan and the trips.
 ///
-/// It reads only; its rows open the pickup point, hotel and vendor setup
+/// Arrivals are added and changed in a sheet, and a car company is sent its
+/// run sheet; the other rows open the pickup point, hotel and vendor setup
 /// pages, Rooms, the trip ledger and the live airport desk.
 class HostProgramTravelViewBody extends ConsumerWidget {
   const HostProgramTravelViewBody({super.key, required this.programId});
@@ -514,6 +484,9 @@ class HostProgramTravelViewBody extends ConsumerWidget {
         HostProgramTravelLink.rooms => context.pushNamed(
           Routes.hostProgramLodgingScreen.name,
           pathParameters: path,
+        ),
+        HostProgramTravelLink.addArrival => unawaited(
+          addHostProgramArrivals(context, programId: programId, state: state),
         ),
         HostProgramTravelLink.addPickup => openHostProgramPage(
           context,
@@ -542,6 +515,30 @@ class HostProgramTravelViewBody extends ConsumerWidget {
         programId,
         HostProgramPage.hotel,
         id: hotel.hotelId,
+      ),
+      onOpenArrival: (journey) => unawaited(
+        editHostProgramArrival(
+          context,
+          programId: programId,
+          state: state,
+          journey: journey,
+        ),
+      ),
+      onOpenDay: (day) => unawaited(
+        openHostProgramArrivalDay(
+          context,
+          programId: programId,
+          state: state,
+          day: day,
+        ),
+      ),
+      onOpenVendor: (vendor) => unawaited(
+        openHostProgramVendor(
+          context,
+          programId: programId,
+          program: state.program.program?.title ?? '',
+          vendor: vendor,
+        ),
       ),
       onOpenDesk: pickup == null
           ? null

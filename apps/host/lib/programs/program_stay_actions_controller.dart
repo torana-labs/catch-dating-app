@@ -35,6 +35,33 @@ class ProgramStayActions extends _$ProgramStayActions {
         status: status,
       );
 
+  /// Adds rooms held at a hotel, or changes [block].
+  Future<ProgramMutationResult> saveRoomBlock({
+    required String programId,
+    required String hotelId,
+    required ProgramRoomBlock? block,
+    required String label,
+    required String roomType,
+    required int totalRooms,
+    required int maxOccupantsPerRoom,
+    required DateTime startsAt,
+    required DateTime endsAt,
+    required List<String> heldForGroupIds,
+  }) => ref
+      .read(programWorkRepositoryProvider)
+      .upsertRoomBlock(
+        programId: programId,
+        hotelId: hotelId,
+        block: block,
+        label: label,
+        roomType: roomType.isEmpty ? null : roomType,
+        totalRooms: totalRooms,
+        maxOccupantsPerRoom: maxOccupantsPerRoom,
+        startsAt: startsAt,
+        endsAt: endsAt,
+        heldForGroupIds: heldForGroupIds,
+      );
+
   Future<ProgramMutationResult> markStay({
     required String programId,
     required String guestId,

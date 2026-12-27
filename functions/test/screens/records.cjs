@@ -314,6 +314,17 @@ function records(options) {
       provisional: null, availability: [{arrival: day(block.startsAt), departure: day(block.endsAt)}]})),
     labels: staying.map((stay, at) => ({inventoryId: unit(at).room, roomLabel: unit(at).label}))});
   }
+  // The hotel's page shows the rooms as they are held, so a save sends back what is there.
+  if (block && rooms) {
+    const page = placed.get(rooms.path);
+    const total = block.totalRooms;
+    place({...page, plain: {...page.plain, roomBlocks: page.plain.roomBlocks.map((row) =>
+      (row.roomBlockId !== world.idFor("roomBlockId") ? row : {...row, label: block.label, roomType: block.roomType,
+        totalRooms: total, assignedCount: staying.length, remainingRooms: total - staying.length,
+        maxOccupantsPerRoom: block.maxOccupantsPerRoom ?? 1, heldForGroupIds: block.heldForGroupIds,
+        startsAtMillis: block.startsAt._seconds * 1000, endsAtMillis: block.endsAt._seconds * 1000,
+        revision: block.revision}))}});
+  }
   // A guest is listed only while each detail has a record of where it came from: here, someone typed it.
   const {planWorkspaceFieldWrite, programGuestFieldContext} = require("../../lib/workspaces/workspaceFieldAuthority.js");
   for (const guest of [...placed.values()].filter(({contract}) => contract.collection === "programGuests")) {

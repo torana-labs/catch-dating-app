@@ -13,6 +13,8 @@ class ProgramRoomBlock {
     required this.heldForGroupIds,
     required this.startsAt,
     required this.endsAt,
+    this.maxOccupantsPerRoom = 1,
+    this.revision,
   });
 
   factory ProgramRoomBlock.fromMap(Map<Object?, Object?> map) {
@@ -26,6 +28,10 @@ class ProgramRoomBlock {
       heldForGroupIds: stringList(map['heldForGroupIds']),
       startsAt: requiredDateTime(map, 'startsAtMillis'),
       endsAt: requiredDateTime(map, 'endsAtMillis'),
+      maxOccupantsPerRoom: map['maxOccupantsPerRoom'] is int
+          ? requiredInt(map, 'maxOccupantsPerRoom')
+          : 1,
+      revision: map['revision'] is int ? requiredInt(map, 'revision') : null,
     );
   }
 
@@ -38,6 +44,10 @@ class ProgramRoomBlock {
   final List<String> heldForGroupIds;
   final DateTime startsAt;
   final DateTime endsAt;
+  final int maxOccupantsPerRoom;
+
+  /// What an edit names; null on a board written before it carried one.
+  final int? revision;
 }
 
 /// One guest's stay at the hotel — block binding, room label, lifecycle.

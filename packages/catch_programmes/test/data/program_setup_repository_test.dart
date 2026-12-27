@@ -72,6 +72,105 @@ void main() {
     },
   );
 
+  group('how guests arrive', () {
+    final journey = ArrivalsRosterRow(
+      legId: 'leg',
+      guestId: 'guest',
+      partyId: null,
+      guestDisplayName: 'Neha Mehra',
+      partyLabel: null,
+      partyGuestIds: const [],
+      passengers: 2,
+      luggageUnits: 1,
+      flightNumber: '6E2134',
+      originIata: null,
+      arrivalTerminal: null,
+      flightStatus: TravelLegFlightStatus.scheduled,
+      curbAt: DateTime(2030, 1, 2, 10),
+      curbSource: CurbSource.scheduledLanding,
+      unavailableReason: null,
+      readiness: TravelLegReadiness.expected,
+      claimedByDisplay: null,
+      claimedByMe: false,
+      destinationHotelId: 'hotel',
+      destinationLabel: 'Lakeview',
+      requiredCapabilities: const {},
+      dedicatedVehicle: true,
+      revision: 4,
+      pickupPointId: 'airport',
+      scheduledArrivalAt: DateTime(2030, 1, 2, 9),
+    );
+    final functions = _Functions()
+      ..response = {'entityId': 'leg', 'revision': 5, 'alreadyApplied': false};
+
+    test('a change sends the new landing time and keeps the rest', () async {
+      await ProgramSetupRepository(functions).updateArrival(
+        programId: 'program',
+        journey: journey,
+        flightNumber: '6E2134',
+        scheduledArrivalAt: DateTime(2030, 1, 2, 11),
+        international: false,
+        pickupPointId: 'airport',
+        destinationHotelId: 'hotel',
+        destinationLabel: null,
+        passengers: 2,
+        luggageUnits: 1,
+      );
+      expect(functions.payload, {
+        'programId': 'program',
+        'legId': 'leg',
+        'guestId': 'guest',
+        'kind': 'inbound',
+        'scheduledArrivalAtMillis': DateTime(
+          2030,
+          1,
+          2,
+          11,
+        ).millisecondsSinceEpoch,
+        'passengers': 2,
+        'luggageUnits': 1,
+        'requiredCapabilities': <String>[],
+        'dedicatedVehicle': true,
+      });
+    });
+
+    test('an address replaces the hotel', () async {
+      await ProgramSetupRepository(functions).updateArrival(
+        programId: 'program',
+        journey: journey,
+        flightNumber: null,
+        scheduledArrivalAt: journey.scheduledArrivalAt,
+        international: false,
+        pickupPointId: null,
+        destinationHotelId: null,
+        destinationLabel: 'Family home',
+        passengers: 2,
+        luggageUnits: 1,
+      );
+      expect(
+        functions.payload,
+        allOf(
+          containsPair('flightNumber', null),
+          containsPair('pickupPointId', null),
+          containsPair('destinationHotelId', null),
+          containsPair('destinationLabel', 'Family home'),
+        ),
+      );
+    });
+
+    test('guests in one car are saved as one party', () async {
+      await ProgramSetupRepository(
+        functions,
+      ).rideTogether(programId: 'program', legIds: ['one', 'two']);
+      expect(functions.calls.toSet(), contains('upsertProgramTravelParty'));
+      expect(functions.payload, {
+        'programId': 'program',
+        'dedicatedVehicle': false,
+        'legIds': ['one', 'two'],
+      });
+    });
+  });
+
   group('guest pickers', () {
     test(
       'listGuestGroups returns every group, empty ones too, in server order',

@@ -385,7 +385,7 @@ export async function upsertProgramRoomBlockHandler(
       updatedAt: now,
       revision: nextRevision(existing?.revision, now),
     };
-    assertOccupancy(liveStays, [blockRow(ref.id, document)],
+    assertBlockFitsStays(liveStays, blockRow(ref.id, document),
       access.program.timezone);
     committedRevision = document.revision;
     tx.set(ref, document);
@@ -431,6 +431,30 @@ function blockRow(id: string, block: ProgramRoomBlockDocument): RoomBlockRow {
     startsAtMillis: staffTimestampMillis(block.startsAt),
     endsAtMillis: staffTimestampMillis(block.endsAt),
   };
+}
+
+/**
+ * Refuses a block change that leaves out guests already placed in it, in
+ * words the planner reads (the apps show a refusal written as a sentence).
+ */
+function assertBlockFitsStays(stays: StayRow[], block: RoomBlockRow,
+  timezone: string): void {
+  const violations = validateRoomOccupancy(stays, [block], timezone);
+  if (violations.length === 0) return;
+  let message = "These rooms do not fit the guests already placed in them.";
+  if (violations.includes("invalidDates")) {
+    message = "Check-out has to be at least one night after check-in.";
+  } else if (violations.includes("outsideBlockDates")) {
+    message = "Some guests here stay outside these nights. " +
+      "Change their rooms first, or keep the nights.";
+  } else if (violations.includes("blockCapacity")) {
+    message = "Guests already have more rooms than that. " +
+      "Move some of them first, or hold more rooms.";
+  } else if (violations.includes("roomCapacity")) {
+    message = "Some of these rooms already have more people than that. " +
+      "Move someone first, or allow more people per room.";
+  }
+  throw new HttpsError("failed-precondition", message, {violations});
 }
 
 function assertOccupancy(stays: StayRow[], blocks: RoomBlockRow[],

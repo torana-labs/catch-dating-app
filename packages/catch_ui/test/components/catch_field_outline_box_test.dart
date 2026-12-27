@@ -10,6 +10,23 @@ import '../support/tooltip_finder.dart';
 const _boxKey = ValueKey<String>('catch-field-input-box');
 
 void main() {
+  testWidgets('an example in the box is lighter than a value', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        CatchField.input(
+          copy: _copy,
+          title: 'Flight number',
+          inputHint: '6E 2134',
+        ),
+      ),
+    );
+    final hint = find.text('6E 2134');
+    expect(
+      tester.widget<Text>(hint).style?.color,
+      CatchTokens.of(tester.element(hint)).ink2,
+    );
+  });
+
   testWidgets('an empty input draws its label above a bordered box', (
     tester,
   ) async {

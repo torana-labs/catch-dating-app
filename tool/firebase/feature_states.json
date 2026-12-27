@@ -431,18 +431,16 @@
     },
     {
       "id": "wedding-setup-forms",
-      "title": "Set up rooms, guest travel and saved replies",
+      "title": "Set up saved replies and travel timing",
       "for": "planners",
       "state": "unfinished",
-      "why": "The server side exists, but no screen uses it. Households have their screen.",
+      "why": "The server side exists, but no screen uses it. Households, guest travel and rooms have their screens.",
       "next": "Add the forms.",
       "waitingOn": "engineering",
       "review": "2027-02-28",
       "issue": 2243,
-      "gates": [
-        "callable:upsertProgramTravelParty"
-      ],
-      "code": "packages/catch_programmes/lib/data/program_setup_repository.dart"
+      "gates": [],
+      "code": "packages/catch_programmes/lib/data/program_whatsapp_repository.dart"
     },
     {
       "id": "wedding-starter-schedule",
