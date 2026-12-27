@@ -23,6 +23,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// (golden, change, allowed) is appended to [reportPath]. CI uses this
 /// because the app is still changing visually on purpose; render errors and
 /// every non-golden expectation still fail.
+///
+/// @public the picture tests of the kit, the apps and the gallery compare with it.
 class CatchGoldenFileComparator extends LocalFileComparator {
   CatchGoldenFileComparator(
     super.testFile, {
