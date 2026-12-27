@@ -90,7 +90,8 @@ export const paymentsCatalog = {
       "reference": {
         "label": "UPI reference (UTR)",
         "pattern": "^[0-9]{12}$",
-        "hint": "The 12-digit reference in the guest's UPI app."
+        "hint": "The 12-digit reference in the guest's UPI app.",
+        "guestHint": "12-digit UPI reference (UTR) from your UPI app"
       },
       "qr": {
         "kind": "generated",
@@ -110,7 +111,8 @@ export const paymentsCatalog = {
       "reference": {
         "label": "Transaction ID",
         "pattern": "^[A-Za-z0-9-]{4,40}$",
-        "hint": "The transaction ID in the guest's banking or wallet app."
+        "hint": "The transaction ID in the guest's banking or wallet app.",
+        "guestHint": "transaction ID from your bank or wallet app"
       },
       "qr": {
         "kind": "uploaded"
@@ -129,7 +131,8 @@ export const paymentsCatalog = {
       "reference": {
         "label": "Payment reference",
         "pattern": null,
-        "hint": "The reference shown in the guest's banking app."
+        "hint": "The reference shown in the guest's banking app.",
+        "guestHint": "payment reference from your banking app"
       },
       "qr": {
         "kind": "none"

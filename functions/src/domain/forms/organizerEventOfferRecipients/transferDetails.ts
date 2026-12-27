@@ -41,7 +41,9 @@ export async function readTransferDetails(params: {
     payeeName: organizerName,
     qrText: transferQrPayload(rail, {payee, payeeName: organizerName,
       amountMinor, currency, note: params.eventName}),
-    reference: {label: entry.reference.label, hint: entry.reference.hint},
+    // The catalog's other hint tells a host where the guest finds it.
+    reference: {label: entry.reference.label,
+      hint: entry.reference.guestHint},
     instructions,
   };
 }

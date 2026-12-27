@@ -28,6 +28,8 @@ test("a UPI ID comes with a QR for the offer's exact amount", async () => {
   assert.equal(details?.instructions, "Add your name.");
   assert.match(details?.qrText ?? "", /^upi:\/\/pay\?pa=lanternlane%40okbank/u);
   assert.match(details?.qrText ?? "", /am=850\.00&cu=INR/u);
+  assert.deepEqual(details?.reference, {label: "UPI reference (UTR)",
+    hint: "12-digit UPI reference (UTR) from your UPI app"});
 });
 
 test("the organizer's own QR is shown again and never as text", async () => {
@@ -35,6 +37,16 @@ test("the organizer's own QR is shown again and never as text", async () => {
     {currency: "NPR"});
   assert.equal(details?.payee, null);
   assert.equal(details?.qrText, ownQr);
+});
+
+test("guests are told what to send in words written to them", () => {
+  const panel = (hint: string) => `Then send your host the ${hint}.`;
+  assert.deepEqual(Object.values(paymentsCatalog.transferRails)
+    .map(({reference}) => panel(reference.guestHint)), [
+    "Then send your host the 12-digit UPI reference (UTR) from your UPI app.",
+    "Then send your host the transaction ID from your bank or wallet app.",
+    "Then send your host the payment reference from your banking app.",
+  ]);
 });
 
 test("a method off, unknown or for other money leaves the instructions",

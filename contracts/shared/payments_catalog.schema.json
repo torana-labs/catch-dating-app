@@ -59,11 +59,12 @@
         "reference": {
           "description": "The reference a guest sends after paying. The pattern is a soft check: screens warn on a mismatch, and the server accepts any reference the payment record allows, because apps show different identifiers.",
           "type": "object", "additionalProperties": false,
-          "required": ["label", "pattern", "hint"],
+          "required": ["label", "pattern", "hint", "guestHint"],
           "properties": {
             "label": {"type": "string", "minLength": 1, "maxLength": 40},
             "pattern": {"type": ["string", "null"], "minLength": 1},
-            "hint": {"type": "string", "minLength": 1, "maxLength": 120}
+            "hint": {"type": "string", "minLength": 1, "maxLength": 120, "description": "Tells the host where the guest finds it."},
+            "guestHint": {"type": "string", "minLength": 1, "maxLength": 120, "description": "What the guest sends, written to them, to follow \"send your host the\"."}
           }
         },
         "qr": {

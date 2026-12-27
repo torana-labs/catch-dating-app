@@ -77,7 +77,7 @@ describe("offer response and authored schema", () => {
   const transfer = {
     method: "UPI", payee: {label: "L".repeat(6), value: "lanternlane@okbank"},
     payeeName: "Lantern Lane", qrText: "upi://pay?pa=lanternlane%40okbank",
-    reference: {label: "R".repeat(3), hint: "In your UPI app."}, instructions: null,
+    reference: {label: "R".repeat(3), hint: "ID from your UPI app"}, instructions: null,
   };
   const response = (fields: Record<string, unknown>) =>
     ({grant: null, payment: null, serverTimeMillis: 1000, ...fields});

@@ -7,7 +7,7 @@ import {TransferPaymentPanel} from "./TransferPaymentPanel";
 const transfer: OfferTransfer = {
   method: "UPI", payee: {label: "UPI ID", value: "lanternlane@okbank"}, payeeName: "Lantern Lane",
   qrText: "upi://pay?pa=lanternlane%40okbank&am=850.00&cu=INR",
-  reference: {label: "UPI reference (UTR)", hint: "The 12-digit reference in your UPI app."}, instructions: null,
+  reference: {label: "UPI reference (UTR)", hint: "12-digit UPI reference (UTR) from your UPI app"}, instructions: null,
 };
 
 afterEach(cleanup);
@@ -23,6 +23,8 @@ describe("TransferPaymentPanel", () => {
     await user.click(screen.getByRole("button", {name: "Copy"}));
     expect(write).toHaveBeenCalledWith("lanternlane@okbank");
     expect(await screen.findByRole("button", {name: "Copied"})).toBeTruthy();
+    expect(screen.getByText("Then send your host the 12-digit UPI reference (UTR) from your UPI app. " +
+      "Your place is confirmed once they see the payment.")).toBeTruthy();
   });
 
   it("asks for the amount with the organizer's own QR and offers no app link", () => {

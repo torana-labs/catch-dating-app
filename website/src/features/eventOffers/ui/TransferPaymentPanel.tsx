@@ -57,8 +57,7 @@ export function TransferPaymentPanel({amount, transfer}: {amount: string; transf
           </CatchStack>
         ) : null}
         <CatchText variant="body">
-          {reference ? fill(copy.next, {reference: reference.label}) : copy.nextNoReference}
-          {reference ? ` ${reference.hint}` : ""}
+          {reference ? fill(copy.next, {what: reference.hint}) : copy.nextNoReference}
         </CatchText>
       </CatchStack>
     </CatchSurface>

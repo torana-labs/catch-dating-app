@@ -12,6 +12,6 @@ export const transferPaymentCopy = {
   copied: "Copied",
   copyFailed: "We couldn’t copy it. Press and hold to select it.",
   instructions: "From your host",
-  next: "Then send your host the {reference}. Your place is confirmed once they see the payment.",
+  next: "Then send your host the {what}. Your place is confirmed once they see the payment.",
   nextNoReference: "Then tell your host you’ve paid. Your place is confirmed once they see the payment.",
 } as const;
