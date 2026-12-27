@@ -76,20 +76,7 @@ class _HostPersonMessagesSectionState extends State<HostPersonMessagesSection> {
                 : null,
             empty: l10n.hostPeopleMessagesEmpty,
             children: [
-              for (final message in shown)
-                CatchIndexRow(
-                  key: ValueKey<String>(
-                    'host-person-message-${message.timelineId}',
-                  ),
-                  title: hostPersonMessageTitle(l10n, message),
-                  titleMaxLines: 2,
-                  body: hostPersonMessageBody(l10n, message),
-                  end: CatchRowEnd.value(
-                    _historyDate(context, message.occurredAt),
-                  ),
-                  density: CatchIndexRowSize.compact,
-                  onTap: null,
-                ),
+              for (final message in shown) _MessageRow(message: message),
             ],
           ),
           if (messages.length > shown.length)
@@ -103,6 +90,32 @@ class _HostPersonMessagesSectionState extends State<HostPersonMessagesSection> {
         ],
       ),
     };
+  }
+}
+
+/// One message: who wrote it and when, then its words across the whole row.
+class _MessageRow extends StatelessWidget {
+  _MessageRow({required this.message})
+    : super(key: ValueKey('host-person-message-${message.timelineId}'));
+
+  final HostCustomerTimelineEntry message;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final title = hostPersonMessageTitle(l10n, message);
+    final words = hostPersonMessageBody(l10n, message);
+    final date = _historyDate(context, message.occurredAt);
+    return CatchIndexRow(
+      title: title,
+      titleMaxLines: 2,
+      // A body stops where the date starts; a footer does not.
+      footer: words == null ? null : CatchText(words),
+      semanticLabel: [title, ?words, date].join(', '),
+      end: CatchRowEnd.value(date),
+      density: CatchIndexRowSize.compact,
+      onTap: null,
+    );
   }
 }
 

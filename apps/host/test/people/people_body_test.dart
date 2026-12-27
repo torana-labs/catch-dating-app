@@ -53,7 +53,7 @@ void main() {
     expect(find.byType(CatchRail), findsNothing);
     expect(find.text('Trivia regulars'), findsNothing);
     expect(find.text('Search 1,284 people'), findsOneWidget);
-    expect(find.text('Everyone · 1,284, most recent first'), findsOneWidget);
+    expect(find.text('1,284 people, most recent first'), findsOneWidget);
     expect(find.text('Rhea Kapoor'), findsOneWidget);
     expect(find.text('6 nights · last on Tue 20 Oct'), findsOneWidget);
     expect(find.text('No nights yet'), findsNWidgets(2));
@@ -98,7 +98,8 @@ void main() {
         people: peopleContacts.take(1).toList(),
       ),
     );
-    expect(find.text('Regulars · 1,284, most recent first'), findsOneWidget);
+    expect(find.text('1,284 people, most recent first'), findsOneWidget);
+    expect(find.text('Regulars'), findsOneWidget);
   });
 
   testWidgets('loading, error and empty', (tester) async {
@@ -143,7 +144,7 @@ void main() {
 
     // The list pane has no header of its own: the screen's carries People.
     expect(find.byType(CatchPaneHeader), findsOneWidget);
-    expect(find.text('Everyone, most recent first'), findsOneWidget);
+    expect(find.text('1,284 people, most recent first'), findsOneWidget);
     expect(find.text('Search 1,284 people'), findsOneWidget);
     expect(find.text('Rhea Kapoor'), findsWidgets);
     expect(find.text('Coming since March'), findsOneWidget);

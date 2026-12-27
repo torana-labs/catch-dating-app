@@ -97,16 +97,27 @@ void main() {
   testWidgets('the list names every filter in use', (tester) async {
     await pumpPeopleBody(tester, _list(peopleFilteredState()));
     expect(
-      find.text(
-        'Regulars · Core crew or Brings snacks · Reliable · 1, '
-        'most recent first',
-      ),
+      find.text('Regulars · Core crew or Brings snacks · Reliable'),
       findsOneWidget,
     );
+    expect(find.text('1 person, most recent first'), findsOneWidget);
     expect(
       tester.widget<CatchSearchField>(_key('host-people-search')).filterCount,
       4,
     );
+  });
+
+  testWidgets('a count that is only a floor is never one person', (
+    tester,
+  ) async {
+    await pumpPeopleBody(tester, _list(peopleFilteredState(canLoadMore: true)));
+    expect(find.text('1+ people, most recent first'), findsOneWidget);
+
+    await pumpPeopleBody(
+      tester,
+      _list(peopleFilteredState(people: const [], canLoadMore: true)),
+    );
+    expect(find.text('Most recent first'), findsOneWidget);
   });
 
   testWidgets('an empty list says whether everyone was looked at', (

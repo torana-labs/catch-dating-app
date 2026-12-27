@@ -5,11 +5,11 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// One guest as a compact list row: the avatar, the name, how many nights
-/// they have had with the organizer (or that this is their first, with the
-/// New badge), their labels, and the row's one action or a chevron. The
-/// first label is the badge and the others follow the nights. It draws
-/// nothing of its own.
+/// One guest as a compact list row: the avatar, the name, the nights they
+/// have had with the organizer before this one, their labels, and the row's
+/// one action or a chevron. The badge is New on a first night, else the
+/// first label; the other labels follow the nights. It draws nothing of its
+/// own.
 class HostEventGuestRow extends StatelessWidget {
   const HostEventGuestRow({
     super.key,
@@ -42,13 +42,7 @@ class HostEventGuestRow extends StatelessWidget {
     final insight = this.insight;
     final firstTime =
         insight?.signals.contains(HostRosterInsightSignal.firstTime) ?? false;
-    final history = insight == null
-        ? null
-        : firstTime
-        ? l10n.hostEventsGuestFirstTime
-        : l10n.hostEventsGuestNights(
-            count: insight.priorAttendedEventCount + 1,
-          );
+    final history = hostNightsBefore(l10n, insight?.priorAttendedEventCount);
     final labels = hostRosterRowLabels(insight, from: hostGuestListLabels);
     final badge = firstTime
         ? CatchIndexRowBadge(label: l10n.hostEventsGuestNew, format: format)

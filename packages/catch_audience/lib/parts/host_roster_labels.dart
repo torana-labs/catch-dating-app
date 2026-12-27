@@ -46,6 +46,14 @@ List<HostRosterInsightSignal> hostRosterRowLabels(
   ].take(hostRosterRowLabelLimit).toList(growable: false);
 }
 
+/// "10 nights with you": the nights before this one, in the same words on
+/// the guest list and at the door. Nothing for a first night, which the
+/// row's New badge names.
+String? hostNightsBefore(AppLocalizations l10n, int? nights) =>
+    nights == null || nights <= 0
+    ? null
+    : l10n.doorGuestNightsBefore(count: nights);
+
 /// The words of one label.
 String hostRosterLabelText(
   AppLocalizations l10n,

@@ -81,22 +81,26 @@ String hostPeopleFiltersLabel(AppLocalizations l10n, HostPeopleState state) {
       : parts.join(' · ');
 }
 
-/// "Everyone · 1,284, most recent first", or the search being run.
+/// "1,284 people, most recent first", or the search being run. The filters
+/// in use have a line of their own.
 String hostPeopleKicker(
   AppLocalizations l10n,
   NumberFormat numbers,
   HostPeopleState state,
 ) {
-  final label = hostPeopleFiltersLabel(l10n, state);
+  final search = state.search.trim();
+  if (search.isNotEmpty) return l10n.hostPeopleKickerSearch(query: search);
   final count = state.matchCount;
-  if (state.search.trim().isNotEmpty) {
-    return l10n.hostPeopleKickerSearch(query: state.search.trim());
+  // Nobody found so far says nothing about how many there are.
+  if (count == null || (count == 0 && state.atLeast)) {
+    return l10n.hostPeopleListOrder;
   }
-  if (count == null) return l10n.hostPeopleKickerPlain(filter: label);
-  return l10n.hostPeopleKicker(
-    filter: label,
-    count: state.atLeast
-        ? l10n.hostPeopleCountAtLeast(count: numbers.format(count))
-        : numbers.format(count),
-  );
+  final shown = numbers.format(count);
+  return state.atLeast
+      // "30+ people": more than one, whatever the number read so far.
+      ? l10n.hostPeopleListCount(
+          count: count + 1,
+          people: l10n.hostPeopleCountAtLeast(count: shown),
+        )
+      : l10n.hostPeopleListCount(count: count, people: shown);
 }

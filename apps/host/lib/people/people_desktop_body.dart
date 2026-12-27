@@ -111,11 +111,7 @@ class HostPeopleDesktopBody extends StatelessWidget {
               PeopleDuplicatesRow(summary: summary, onTap: open),
             HostPeopleList(
               state: state,
-              kicker: state.search.trim().isEmpty
-                  ? l10n.hostPeopleKickerPlain(
-                      filter: hostPeopleFiltersLabel(l10n, state),
-                    )
-                  : hostPeopleKicker(l10n, numbers, state),
+              kicker: hostPeopleKicker(l10n, numbers, state),
               selectedContactId: selectedContactId,
               onOpenPerson: onSelectPerson,
               onLoadMore: onLoadMore,

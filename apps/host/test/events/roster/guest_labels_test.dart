@@ -132,7 +132,7 @@ void main() {
     );
     expect(_in('host-event-guest-aanya', 'Member'), findsOneWidget);
     expect(
-      _in('host-event-guest-aanya', 'Night 11 with you · Regular · Reliable'),
+      _in('host-event-guest-aanya', '10 nights with you · Regular · Reliable'),
       findsOneWidget,
     );
     expect(_in('host-event-guest-dev', 'New'), findsOneWidget);

@@ -168,14 +168,7 @@ String hostDoorGuestMeta(BuildContext context, HostDoorGuest guest) {
   final localizations = MaterialLocalizations.of(context);
   String time(DateTime at) =>
       localizations.formatTimeOfDay(TimeOfDay.fromDateTime(at.toLocal()));
-  final history = guest.firstTime
-      ? l10n.doorGuestFirstTime
-      : switch (guest.priorNights) {
-          final nights? when nights > 0 => l10n.doorGuestNightsBefore(
-            count: nights,
-          ),
-          _ => null,
-        };
+  final history = hostNightsBefore(l10n, guest.priorNights);
   final labels = [
     for (final label in guest.labels.skip(guest.firstTime ? 0 : 1))
       hostRosterLabelText(l10n, label),

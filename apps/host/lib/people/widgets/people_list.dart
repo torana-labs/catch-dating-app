@@ -1,12 +1,13 @@
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_host_app/people/parts/people_person_row.dart';
+import 'package:catch_host_app/people/people_filter_labels.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The kicker over the list and the people the filter holds, with the
-/// loading, error and empty states and Show more at the end. Shared by the
+/// The kicker over the list, the filters in use under it, and the people
+/// they hold, with the loading, error and empty states and Show more at the end. Shared by the
 /// phone list and the list pane beside a person.
 class HostPeopleList extends StatelessWidget {
   const HostPeopleList({
@@ -71,6 +72,13 @@ class HostPeopleList extends StatelessWidget {
           variant: CatchTextVariant.labelKicker,
           tone: CatchTextTone.secondary,
         ),
+        if (state.filtersOn > 0)
+          CatchText(
+            hostPeopleFiltersLabel(l10n, state),
+            key: const ValueKey<String>('host-people-filters-line'),
+            variant: CatchTextVariant.bodyMeta,
+            tone: CatchTextTone.secondary,
+          ),
         content,
         if (state.canLoadMore && state.loadMoreError != null)
           CatchText(

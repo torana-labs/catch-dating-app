@@ -406,8 +406,9 @@ void main() {
       );
       expect(find.text('places left'), findsOneWidget);
       expect(find.text('Aanya Sharma'), findsOneWidget);
-      expect(find.text('Night 11 with you'), findsOneWidget);
-      expect(find.text('First time'), findsOneWidget);
+      expect(find.text('10 nights with you'), findsOneWidget);
+      // New says it; the line under the name does not count to nothing.
+      expect(find.text('0 nights with you'), findsNothing);
       expect(find.text('New'), findsOneWidget);
       expect(find.text('Message all 2'), findsOneWidget);
       await tester.tap(find.text('Download the list'));
