@@ -1,6 +1,7 @@
 import 'package:catch_host_app/programs/planner/assistant_settings/program_assistant_screen.dart';
 import 'package:catch_host_app/programs/planner/inbox/program_inbox_screen.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_screen.dart';
+import 'package:catch_host_app/programs/planner/program_alert_screen.dart';
 import 'package:catch_host_app/programs/planner/program_branding_screen.dart';
 import 'package:catch_host_app/programs/planner/program_details_screen.dart';
 import 'package:catch_host_app/programs/planner/program_function_screen.dart';
@@ -36,6 +37,7 @@ enum HostProgramPage {
   vendor,
   messages,
   message,
+  alert,
   liveBoard,
   branding,
   idTracker,
@@ -86,6 +88,10 @@ Widget hostProgramScreenForUri(String programId, Uri uri) {
       momentId: id,
       functionId: query['function'],
       template: ProgramMessageTemplate.fromKey(query['template']),
+    ),
+    HostProgramPage.alert => HostProgramAlertScreen(
+      programId: programId,
+      momentId: id,
     ),
     HostProgramPage.liveBoard => HostProgramLiveBoardScreen(
       programId: programId,

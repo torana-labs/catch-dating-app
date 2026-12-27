@@ -3,6 +3,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_programmes/data/program_access_repository.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -116,6 +117,29 @@ void main() {
           .sentCount,
       118,
     );
+  });
+
+  test('a staff alert is on or off, never a message to guests', () {
+    final stored = _row('late', sent: 2);
+    final moment = stored['moment']! as Map<String, Object?>;
+    final alert = ProgramStaffAlert.lateArrival(title: 'A guest is here');
+    moment['initiation'] = alert.initiation;
+    moment['audience'] = alert.audience;
+    moment['action'] = alert.actionJson();
+    final messages = ProgramPlannedMessages.fromViews([stored]);
+    final read = messages.messages.single;
+    expect(read.state, ProgramMessageState.on);
+    expect(read.audience, isNull);
+    expect(read.template, isNull);
+    expect(read.alert?.staffDuty, ProgramStaffDuty.functionCheckIn);
+    expect(read.alert?.level, ProgramAlertLevel.warning);
+    expect(messages.hasAlert(ProgramAlertTrigger.lateArrivalAtHotel), isTrue);
+    expect(messages.plannedCount, 0);
+    // Changing the level leaves the rest as it was stored.
+    final urgent = read.alert!.withLevel(ProgramAlertLevel.urgent);
+    expect(urgent.initiation, alert.initiation);
+    expect(urgent.audience, alert.audience);
+    expect(urgent.actionJson()['severity'], 'urgent');
   });
 
   test('equal next runs break on the moment id', () {

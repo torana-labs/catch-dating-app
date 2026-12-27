@@ -149,7 +149,7 @@ Future<void> editHostProgramFunction(
       program: program,
       function: function,
       onPickVenue: ({current, label}) =>
-          _pickVenue(sheetContext, current: current, label: label),
+          pickHostProgramPlace(sheetContext, current: current, label: label),
     ),
   );
   if (draft == null || !context.mounted) return;
@@ -173,8 +173,8 @@ Future<void> editHostProgramFunction(
   );
 }
 
-/// The map picker over the function sheet, as a venue pin.
-Future<ProgramVenuePin?> _pickVenue(
+/// The map picker, as the place of a function or a hotel.
+Future<ProgramVenuePin?> pickHostProgramPlace(
   BuildContext context, {
   ProgramVenuePin? current,
   String? label,

@@ -494,6 +494,8 @@ export async function getOrganizerProgramHandler(
           hotelId: doc.id,
           name: hotel.name,
           address: hotel.address,
+          latitude: hotel.latitude,
+          longitude: hotel.longitude,
           receptionContact: hotel.receptionContact,
           active: hotel.active,
           revision: hotel.revision,

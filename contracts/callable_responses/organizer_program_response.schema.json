@@ -340,6 +340,22 @@
       "minLength": 1,
       "maxLength": 300
      },
+     "latitude": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": -90,
+      "maximum": 90
+     },
+     "longitude": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": -180,
+      "maximum": 180
+     },
      "receptionContact": {
       "type": [
        "string",
