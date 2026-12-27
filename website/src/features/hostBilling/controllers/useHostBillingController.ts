@@ -14,6 +14,7 @@ import {
   type TrialStatus,
 } from "../model/hostBillingModel";
 import type {ManageOrganizerBillingPlanCallablePayload} from "../model/contracts";
+import {useMessageCharges, type MessageChargesController} from "./useMessageCharges";
 
 export interface BillingOrganizer {
   organizerId: string;
@@ -34,6 +35,7 @@ export interface HostBillingController {
   plan: PlanStatus | null;
   planView: PlanView | null;
   bills: Bill[];
+  messages: MessageChargesController;
   acting: boolean;
   actionError: "changed" | "failed" | null;
   buyToolsOnly: () => void;
@@ -112,6 +114,7 @@ export function useHostBillingController(): HostBillingController {
     window.location.assign(url);
   }
 
+  const messages = useMessageCharges(uid, organizerId);
   const failure = organizersRead.error ?? statusRead.error ?? billingQuery.error ?? billsRead.error;
   const phase: HostBillingPhase = !identity.loaded ? "loading" :
     !uid ? "signedOut" :
@@ -129,6 +132,7 @@ export function useHostBillingController(): HostBillingController {
     plan: status === undefined ? null : parsePlanStatus(status?.plan),
     planView: billingQuery.data?.planView ?? null,
     bills: billsRead.data ?? [],
+    messages,
     acting: action.isPending,
     actionError,
     buyToolsOnly: () => action.mutate("buyToolsOnly"),

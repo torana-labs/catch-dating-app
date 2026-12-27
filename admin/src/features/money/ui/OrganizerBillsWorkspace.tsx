@@ -116,7 +116,8 @@ export function OrganizerBillsWorkspace({
               key={bill.billId}
               onTap={() => onOpenBill(bill.billId)}
               subtitle={`${billAmount(organizerSalesMinor(bill))} in ticket sales${bill.commission.capped ? " · capped" : ""}` +
-                (bill.refundCredit?.appliedMinor ? ` · ${billAmount(bill.refundCredit.appliedMinor)} refund credit` : "")}
+                (bill.refundCredit?.appliedMinor ? ` · ${billAmount(bill.refundCredit.appliedMinor)} refund credit` : "") +
+                (bill.messages ? ` · ${billAmount(bill.messages.amountMinor)} for messages` : "")}
               title={`${billPeriodName(bill)}: ${bill.status === "free" ? "free" : billAmount(bill.totalMinor)}`}
               titleVariant="body-small"
               trailing={(

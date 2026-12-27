@@ -215,7 +215,9 @@ async function getBilling(context: AgentReadContext, input: Data):
     bills: bills.slice(0, MAX_BILLS).map((bill) => ({
       periodStart: at(bill.periodStartMillis),
       periodEnd: at(bill.periodEndMillis), status: bill.status,
-      total: money(bill.totalMinor), ticketSales: money(bill.sales.grossMinor),
+      total: money(bill.totalMinor),
+      messageCharges: bill.messages ? money(bill.messages.amountMinor) : null,
+      ticketSales: money(bill.sales.grossMinor),
       invoiceNumber: bill.invoiceNumber, dueAt: at(bill.dueAtMillis),
       paidAt: at(bill.paidAtMillis)})),
     billingUrl: `${BRAND.web.origin}/host/billing/?organizerId=${

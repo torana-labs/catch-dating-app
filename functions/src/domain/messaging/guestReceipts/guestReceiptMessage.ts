@@ -156,4 +156,16 @@ export const guestPaymentReceiptMessage: MessageTypeDefinition = {
       },
     };
   },
+  async billedTo({db, context}) {
+    const receipt = (await db.collection("guestReceipts")
+      .doc(context.subjectId).get()).data();
+    if (!validateGuestReceiptDocument(receipt) || !receipt.organizerId) {
+      return null;
+    }
+    const payment = guestPaymentReceiptInput(receipt.paymentId,
+      (await db.collection("guestPayments").doc(receipt.paymentId).get())
+        .data());
+    return {organizerId: receipt.organizerId,
+      eventId: payment?.eventId ?? null};
+  },
 };

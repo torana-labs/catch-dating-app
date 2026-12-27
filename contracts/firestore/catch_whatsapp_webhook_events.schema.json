@@ -95,6 +95,32 @@
         "failed"
       ]
     },
+    "pricing": {
+      "description": "What WhatsApp said about charging for the message, on a status receipt that carried it: whether it costs anything, WhatsApp's own category and the kind of charge. Absent when the status said nothing, and on receipts kept before it was read.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "billable",
+        "category",
+        "type"
+      ],
+      "properties": {
+        "billable": {
+          "type": "boolean"
+        },
+        "category": {
+          "type": "string",
+          "pattern": "^[a-z_]{1,60}$"
+        },
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z_]{1,60}$"
+        }
+      }
+    },
     "errorCodes": {
       "type": "array",
       "maxItems": 10,
