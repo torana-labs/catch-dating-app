@@ -23,24 +23,22 @@ function updatedAtMillis(value: unknown): number {
 }
 
 /**
- * Picks the newest token for one app from installation rows.
+ * One app's device addresses, the most recently refreshed first.
  * @param {ReadonlyArray<InstallationRow>} installations Stored rows.
  * @param {PushAppRole} role App whose devices count.
- * @return {string | null} Token, or null when no device is registered.
+ * @return {string[]} Distinct tokens.
  */
-export function newestPushToken(
+export function pushTokensNewestFirst(
   installations: ReadonlyArray<InstallationRow>,
   role: PushAppRole = "consumer"
-): string | null {
-  let newest: {token: string; at: number} | null = null;
-  for (const row of installations) {
-    if (row.appRole !== role || typeof row.token !== "string") continue;
-    const token = row.token.trim();
-    if (token.length === 0) continue;
-    const at = updatedAtMillis(row.updatedAt);
-    if (newest === null || at > newest.at) newest = {token, at};
-  }
-  return newest?.token ?? null;
+): string[] {
+  const devices = installations.flatMap((row) => {
+    const token = typeof row.token === "string" ? row.token.trim() : "";
+    return row.appRole === role && token ?
+      [{token, at: updatedAtMillis(row.updatedAt)}] : [];
+  });
+  devices.sort((a, b) => b.at - a.at);
+  return [...new Set(devices.map((device) => device.token))];
 }
 
 /**
@@ -70,5 +68,6 @@ export async function readPushToken(
   role: PushAppRole
 ): Promise<string | null> {
   const snapshot = await pushInstallationsQuery(db, uid).get();
-  return newestPushToken(snapshot.docs.map((row) => row.data()), role);
+  return pushTokensNewestFirst(
+    snapshot.docs.map((row) => row.data()), role)[0] ?? null;
 }

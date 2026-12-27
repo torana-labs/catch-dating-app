@@ -85,7 +85,8 @@ test("settings the caller has read are not read again", async () => {
 });
 
 test("a dead device is forgotten and never fails the caller", async () => {
-  const {send, removed} = world({fails: {phone: gone()}});
+  const {send, removed} = world({devices: [guestPhone],
+    fails: {phone: gone()}});
   assert.equal((await send()).status, "failed");
   assert.deepEqual(removed, ["phone"]);
   const chat = world({fails: {phone: gone()}});
@@ -94,6 +95,15 @@ test("a dead device is forgotten and never fails the caller", async () => {
   const outage = world({fails: {phone: new Error("unavailable")}});
   assert.equal((await outage.send()).status, "failed");
   assert.deepEqual(outage.removed, [], "an outage keeps the device");
+  assert.equal(outage.pushes.length, 1, "it may have rung, so ring no other");
+});
+
+test("the next newest device rings when the newest is gone", async () => {
+  const {send, pushes, removed} = world({fails: {phone: gone()}});
+  assert.deepEqual(await send({type: "eventCancelled"}),
+    {status: "accepted"});
+  assert.deepEqual(pushes.map((push) => push.token), ["phone", "tablet"]);
+  assert.deepEqual(removed, ["phone"]);
 });
 
 test("a caller in a transaction gets the same answer without sending", () => {

@@ -10,7 +10,7 @@ import {momentFromDocument, programMomentStaffDeadline,
 import {isTravelOccurrence} from "../messaging/moments/momentConditions";
 import type {MomentDefinition} from "../messaging/moments/momentModel";
 import {programStaffGrantId} from "../../platform/access/programAuthority";
-import {newestPushToken, pushInstallationsQuery} from
+import {pushInstallationsQuery, pushTokensNewestFirst} from
   "../../platform/push/consumerPushToken";
 import {activityNotificationId, allowsPushPreference, buildFcmMessage,
   setActivityNotificationInTransaction,
@@ -140,8 +140,8 @@ async function readActivityFacts(tx: Transaction, db: Firestore,
     allowsPushPreference(user,
       intent.activity.preferenceKey as NotificationPreference) === true;
   // Staff activity is a Host-app notification.
-  const hostToken = newestPushToken(installations.docs.map((row) =>
-    row.data()), "host");
+  const hostToken = pushTokensNewestFirst(installations.docs.map((row) =>
+    row.data()), "host")[0] ?? null;
   const token = allowed ? hostToken : null;
   const validUntil = Math.min(now + FACT_WINDOW_MS, deadline, intent.expiresAt);
   const binding: ProviderBinding = {

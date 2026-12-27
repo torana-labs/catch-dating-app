@@ -1,7 +1,6 @@
 import {logger} from "firebase-functions";
-import {newestPushToken, pushInstallationsQuery, type PushAppRole} from
-  "../push/consumerPushToken";
-import {conversationPushTokens} from "../push/conversationPushTargets";
+import {pushInstallationsQuery, pushTokensNewestFirst, type PushAppRole}
+  from "../push/consumerPushToken";
 import {allowsPushPreference, sendFcmNotification, type FcmParams,
   type NotificationPreferenceDocument} from "../push/notifications";
 import {channelsForPhone} from "./channels";
@@ -102,7 +101,7 @@ export function chooseDevices(input: {
 }): DeviceChoice {
   const rule = messageRules[input.type];
   const app = input.app ?? "consumer";
-  const tokens = deviceTokens(rule, input.devices, app);
+  const tokens = pushTokensNewestFirst(input.devices, app);
   const choice = chooseChannels(rule, {
     country: channelsForPhone(null),
     settingOff: input.muted === true || settingOff(rule, input.settings, app),
@@ -114,31 +113,45 @@ export function chooseDevices(input: {
   return {tokens: reason ? [] : tokens, reason};
 }
 
-/** Rings the devices chooseDevices gave; one that answers is enough. */
+/**
+ * Rings the devices chooseDevices gave. A conversation rings them all, and one
+ * that answers is enough. Anything else rings the newest, and moves on to the
+ * next only when Google says that device is gone, so nobody is told twice.
+ */
 export async function sendToDevices(
   db: FirebaseFirestore.Firestore,
   message: Pick<Message, "type" | "uid" | "content">,
   tokens: readonly string[],
   sendToDevice: SendToDevice = sendFcmNotification,
 ): Promise<Outcome> {
-  const results = await Promise.allSettled(tokens.map((token) =>
-    sendToDevice({...message.content, token})));
-  const errors = results.flatMap((result, index) =>
-    result.status === "rejected" ?
-      [{token: tokens[index], error: result.reason as unknown}] : []);
-  await Promise.all(errors.filter(({error}) => errorCode(error) === DEAD_DEVICE)
-    .map(({token}) => forgetDevice(db, message.uid, token)));
-  if (errors.length < tokens.length) return {status: "accepted"};
-  const error = errors[0]?.error;
+  const ring = async (token: string): Promise<{error: unknown} | null> => {
+    try {
+      await sendToDevice({...message.content, token});
+      return null;
+    } catch (error) {
+      if (errorCode(error) === DEAD_DEVICE) {
+        await forgetDevice(db, message.uid, token);
+      }
+      return {error};
+    }
+  };
+  const failures: {error: unknown}[] = [];
+  if (messageRules[message.type].devices === "every") {
+    for (const failure of await Promise.all(tokens.map(ring))) {
+      if (!failure) return {status: "accepted"};
+      failures.push(failure);
+    }
+  } else {
+    for (const token of tokens) {
+      const failure = await ring(token);
+      if (!failure) return {status: "accepted"};
+      failures.push(failure);
+      if (errorCode(failure.error) !== DEAD_DEVICE) break;
+    }
+  }
+  const error = failures.at(-1)?.error;
   logFailure(message, error);
   return {status: "failed", error};
-}
-
-function deviceTokens(rule: MessageRule, devices: readonly Device[],
-  app: PushAppRole): string[] {
-  if (rule.devices === "every") return conversationPushTokens(devices, app);
-  const newest = newestPushToken(devices, app);
-  return newest ? [newest] : [];
 }
 
 function settingOff(rule: MessageRule, settings: Person, app: PushAppRole) {
