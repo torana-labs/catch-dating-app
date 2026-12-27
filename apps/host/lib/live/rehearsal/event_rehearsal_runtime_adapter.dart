@@ -269,15 +269,16 @@ EventRehearsalRuntimeProjection buildEventRehearsalRuntimeProjection(
     for (final unit in layout.units) unit.id: unit.label,
   };
   final outcomeUnits = switch (outcomeKind) {
-    RehearsalOutcomeKind.score || RehearsalOutcomeKind.rank => [
+    RehearsalOutcomeKind.score ||
+    RehearsalOutcomeKind.rank ||
+    RehearsalOutcomeKind.completion => [
       for (final unitId in rehearsal.outcomeReview?.unitIds ?? const <String>[])
         EventSuccessOutcomeUnit(
           id: unitId,
           label: outcomeUnitLabels[unitId] ?? unitId,
         ),
     ],
-    RehearsalOutcomeKind.none ||
-    RehearsalOutcomeKind.completion => const <EventSuccessOutcomeUnit>[],
+    RehearsalOutcomeKind.none => const <EventSuccessOutcomeUnit>[],
   };
   final standings = _standingsFor(
     review: rehearsal.outcomeReview,
@@ -355,11 +356,7 @@ EventSuccessStandings? _standingsFor({
   required Map<String, String> unitLabels,
   required DateTime now,
 }) {
-  if (review == null ||
-      review.kind != RehearsalOutcomeKind.score &&
-          review.kind != RehearsalOutcomeKind.rank) {
-    return null;
-  }
+  if (review == null || review.kind == RehearsalOutcomeKind.none) return null;
   final recordsByRound = <int, Map<String, RehearsalOutcomeRecord>>{};
   for (final record in review.records) {
     recordsByRound.putIfAbsent(record.round, () => {})[record.unitId] = record;
@@ -381,9 +378,10 @@ EventSuccessStandings? _standingsFor({
         RehearsalScoreOutcome(:final score) =>
           cumulativeScores[unitId] = (cumulativeScores[unitId] ?? 0) + score,
         RehearsalRankOutcome(:final rank) => rank,
-        _ => throw const FormatException(
-          'Practice standings contain an incompatible outcome.',
-        ),
+        // The board counts the rounds a group has finished.
+        RehearsalCompletionOutcome(:final completed) =>
+          cumulativeScores[unitId] =
+              (cumulativeScores[unitId] ?? 0) + (completed ? 1 : 0),
       };
       entries.add(
         EventSuccessStandingEntry(
@@ -396,9 +394,9 @@ EventSuccessStandings? _standingsFor({
       );
     }
     entries.sort((left, right) {
-      final valueOrder = review.kind == RehearsalOutcomeKind.score
-          ? right.value.compareTo(left.value)
-          : left.value.compareTo(right.value);
+      final valueOrder = review.kind == RehearsalOutcomeKind.rank
+          ? left.value.compareTo(right.value)
+          : right.value.compareTo(left.value);
       return valueOrder != 0 ? valueOrder : left.unitId.compareTo(right.unitId);
     });
     rounds.add(
@@ -432,9 +430,7 @@ EventSuccessStandings? _standingsFor({
     id: 'rehearsal-standings-$eventId',
     eventId: eventId,
     organizerId: organizerId,
-    unitOutcome: review.kind == RehearsalOutcomeKind.score
-        ? EventSuccessUnitOutcome.score
-        : EventSuccessUnitOutcome.rank,
+    unitOutcome: EventSuccessUnitOutcome.values.byName(review.kind.name),
     revision: review.revision,
     latestRoundIndex: rounds.isEmpty ? -1 : rounds.last.roundIndex,
     rounds: List.unmodifiable(rounds),

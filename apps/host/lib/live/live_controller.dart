@@ -75,11 +75,9 @@ HostLiveState hostLiveController(Ref ref, Event event) {
     ref.watch(watchEventParticipationRosterProvider(event.id)),
   ).value;
   final profile = EventSuccessActivityProfile.forFormat(event.eventFormat);
-  final standings = profile.unitOutcome == EventSuccessUnitOutcome.score
-      ? catchAsyncStateFromAsyncValue(
-          ref.watch(watchEventSuccessStandingsProvider(event.id)),
-        ).value
-      : null;
+  final standings = profile.unitOutcome == EventSuccessUnitOutcome.none
+      ? null
+      : _watchBoard(ref, event.id, profile.unitOutcome).value;
   final assignments =
       catchAsyncStateFromAsyncValue(
         ref.watch(watchEventSuccessAssignmentsProvider(event.id)),
@@ -134,6 +132,18 @@ HostLiveState hostLiveController(Ref ref, Event event) {
   );
 }
 
+/// The saved results of an event. A night that records who finished has no
+/// standings on the server, so its board is read from the saved rounds.
+CatchAsyncState<EventSuccessStandings?> _watchBoard(
+  Ref ref,
+  String eventId,
+  EventSuccessUnitOutcome outcome,
+) => catchAsyncStateFromAsyncValue(
+  outcome == EventSuccessUnitOutcome.completion
+      ? ref.watch(watchEventSuccessCompletionProvider(eventId))
+      : ref.watch(watchEventSuccessStandingsProvider(eventId)),
+);
+
 /// The live console from plain values: the plan and the event's own
 /// counts, the roster, the scoreboard (for a format that keeps score), the
 /// teams, presence and its late arrivals, help requests and deliveries.
@@ -184,7 +194,7 @@ HostLiveState hostLiveState({
   }
 
   final profile = EventSuccessActivityProfile.forFormat(event.eventFormat);
-  final scores = profile.unitOutcome == EventSuccessUnitOutcome.score;
+  final scores = profile.unitOutcome != EventSuccessUnitOutcome.none;
   final units = _units(plan, assignments);
   final ranked = [...?(scores ? standings : null)?.entries]
     ..sort((a, b) => a.position.compareTo(b.position));
@@ -206,7 +216,10 @@ HostLiveState hostLiveState({
     teams: ranked.isNotEmpty && !_partnersRotate(event)
         ? ranked.length
         : units.length,
-    leader: ranked.firstOrNull?.unitLabel,
+    // Finishing a round is not a race, so nobody leads one.
+    leader: profile.unitOutcome == EventSuccessUnitOutcome.completion
+        ? null
+        : ranked.firstOrNull?.unitLabel,
     needs: List<HostLiveNeed>.unmodifiable([
       // Most urgent first: a guest asking, a guest waiting for a place,
       // then a message that did not arrive; oldest first within each.
@@ -227,7 +240,7 @@ HostLiveState hostLiveState({
     scoredRounds: !scores || standings == null
         ? 0
         : standings.latestRoundIndex + 1,
-    scores: scores,
+    outcome: profile.unitOutcome,
     units: boards ? units : const <HostLiveUnit>[],
     presenceRevision: presence?.liveControlRevision ?? plan.liveControlRevision,
     formatView: boards ? hostLiveFormatView(event) : null,
@@ -258,9 +271,10 @@ HostLiveScoresState hostLiveScoresController(Ref ref, Event event) {
   final planRead = catchAsyncStateFromAsyncValue(
     ref.watch(watchEventSuccessPlanProvider(event.id)),
   );
-  final standingsState = catchAsyncStateFromAsyncValue(
-    ref.watch(watchEventSuccessStandingsProvider(event.id)),
-  );
+  final outcome = EventSuccessActivityProfile.forFormat(
+    event.eventFormat,
+  ).unitOutcome;
+  final standingsState = _watchBoard(ref, event.id, outcome);
   final assignmentsRead = catchAsyncStateFromAsyncValue(
     ref.watch(watchEventSuccessAssignmentsProvider(event.id)),
   );
@@ -297,6 +311,7 @@ HostLiveScoresState hostLiveScoresController(Ref ref, Event event) {
     return const HostLiveScoresState.loading();
   }
   return hostLiveScoresState(
+    outcome: outcome,
     plan: plan,
     standings: standingsState.value,
     assignments: assignments,
@@ -315,6 +330,7 @@ bool _partnersRotate(Event event) =>
 /// partners rotate. The live listeners and the rehearsal's practice console
 /// both build it here; a rehearsal has no rotations and scores its groups.
 HostLiveScoresState hostLiveScoresState({
+  EventSuccessUnitOutcome outcome = EventSuccessUnitOutcome.score,
   required EventSuccessPlan plan,
   required EventSuccessStandings? standings,
   required List<EventSuccessAssignment> assignments,
@@ -377,6 +393,7 @@ HostLiveScoresState hostLiveScoresState({
   final revealNext = plan.publishedRevealRoundIndex + 1;
   return HostLiveScoresState(
     status: HostLiveScoresStatus.ready,
+    outcome: outcome,
     units: List.unmodifiable(ordered),
     courtSides: courtSides,
     roundIndex: round,

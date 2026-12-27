@@ -14,7 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The live console's Scores view: entering and revealing a round. It holds
-/// the points typed for this round until they are saved, and runs the
+/// what the host entered for this round until it is saved, and runs the
 /// existing record and reveal commands, and Stop the countdown cancels a
 /// running reveal countdown; the scoreboard listener brings the result
 /// back. The console's screen draws the frame around it.
@@ -29,7 +29,7 @@ class HostLiveScoresSection extends ConsumerStatefulWidget {
 }
 
 class _HostLiveScoresSectionState extends ConsumerState<HostLiveScoresSection> {
-  final _points = <String, int>{};
+  var _entered = const <String, int>{};
 
   @override
   Widget build(BuildContext context) {
@@ -59,10 +59,11 @@ class _HostLiveScoresSectionState extends ConsumerState<HostLiveScoresSection> {
     );
     return HostLiveScoresBody(
       state: state,
-      points: Map.unmodifiable(_points),
+      entered: _entered,
       saving: saving,
       revealing: revealing,
-      onPoints: (sideId, points) => setState(() => _points[sideId] = points),
+      onEnter: (sideId, value) =>
+          setState(() => _entered = state.enter(_entered, sideId, value)),
       onSave: () => unawaited(_save(state)),
       onReveal: () => unawaited(_reveal(state)),
       onStopCountdown: () => runHostLiveCommand(
@@ -76,7 +77,9 @@ class _HostLiveScoresSectionState extends ConsumerState<HostLiveScoresSection> {
               ),
         ),
       ),
-      onRetry: () => ref.read(hostLiveReadActionsProvider).retry(event),
+      onRetry: () => ref
+          .read(hostLiveReadActionsProvider)
+          .retry(event, error: state.error),
     );
   }
 
@@ -89,16 +92,16 @@ class _HostLiveScoresSectionState extends ConsumerState<HostLiveScoresSection> {
             eventId: widget.event.id,
             expectedRevision: state.standingsRevision,
             roundIndex: state.roundIndex,
-            entries: state.outcomes(_points),
+            entries: state.outcomes(_entered),
           ),
     );
     try {
       await saved;
     } on Object {
-      // The mutation listener shows the error; the points stay to retry.
+      // The mutation listener shows the error; the entries stay to retry.
       return;
     }
-    if (mounted) setState(_points.clear);
+    if (mounted) setState(() => _entered = const {});
   }
 
   Future<void> _reveal(HostLiveScoresState state) async {
