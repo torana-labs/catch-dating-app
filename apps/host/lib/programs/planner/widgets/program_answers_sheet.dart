@@ -29,6 +29,7 @@ class HostProgramAnswersSheet extends StatefulWidget {
     required this.answers,
     required this.onAnswer,
     this.household,
+    this.onEditDetails,
   });
 
   final String guestName;
@@ -39,6 +40,9 @@ class HostProgramAnswersSheet extends StatefulWidget {
   /// failed, so the sheet keeps the old answer.
   final Future<bool> Function(String functionId, HostProgramReply reply)
   onAnswer;
+
+  /// Opens the guest's name, phone, household and groups; null hides it.
+  final VoidCallback? onEditDetails;
 
   @override
   State<HostProgramAnswersSheet> createState() =>
@@ -70,6 +74,15 @@ class _HostProgramAnswersSheetState extends State<HostProgramAnswersSheet> {
       key: const ValueKey<String>('host-programme-answers-sheet'),
       title: widget.guestName,
       subtitle: widget.household,
+      footer: widget.onEditDetails == null
+          ? null
+          : CatchButton(
+              key: const ValueKey<String>('host-program-guest-details'),
+              label: l10n.hostProgramGuestEdit,
+              variant: CatchButtonVariant.secondary,
+              fullWidth: true,
+              onPressed: _saving == null ? widget.onEditDetails : null,
+            ),
       child: CatchSection(
         dividers: CatchSectionPlacement.none,
         children: [

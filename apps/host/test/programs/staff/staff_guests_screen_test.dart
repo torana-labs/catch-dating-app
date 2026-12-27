@@ -142,7 +142,7 @@ void main() {
       ).pop();
       await pumpFeatureUi(tester);
       // Coordinator-only roster mutations stay hidden.
-      expect(find.text('Add guest'), findsNothing);
+      expect(find.text('Add guests'), findsNothing);
       expect(find.text('New group'), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -179,7 +179,7 @@ void main() {
       await tester.runAsync(flushTestEventQueue);
       await pumpFeatureUi(tester);
       expect(find.text('Rohan Sharma'), findsOneWidget);
-      expect(find.text('Add guest'), findsOneWidget);
+      expect(find.text('Add guests'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },
@@ -240,11 +240,11 @@ void main() {
       await pumpFeatureUi(tester);
       if (scenario.key == 'manager') {
         expect(find.text('Rohan Sharma'), findsOneWidget);
-        expect(find.text('Add guest'), findsOneWidget);
+        expect(find.text('Add guests'), findsOneWidget);
         expect(find.text('Guest desk access required'), findsNothing);
       } else {
         expect(find.text('Rohan Sharma'), findsNothing);
-        expect(find.text('Add guest'), findsNothing);
+        expect(find.text('Add guests'), findsNothing);
         expect(find.text('Guest desk access required'), findsOneWidget);
         expect(
           find.text(

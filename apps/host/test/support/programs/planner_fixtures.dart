@@ -263,6 +263,46 @@ final plannerState = HostProgramState(
   guests: plannerGuests,
 );
 
+/// The same wedding before anyone is in a household: two share a last name,
+/// one is on their own.
+final plannerLooseGuests = HostProgramState(
+  status: HostProgramStatus.ready,
+  detail: plannerDetail,
+  guests: const ProgramGuestListPage(
+    programId: plannerProgramId,
+    groups: _groups,
+    households: [],
+    functionGuests: [],
+    guests: [
+      ProgramGuestRow(
+        guestId: 'neha',
+        displayName: 'Neha Mehra',
+        phoneE164: '+919876500001',
+        groupIds: [],
+        invitationStatus: 'notInvited',
+        rsvpStatus: 'pending',
+        revision: 1,
+      ),
+      ProgramGuestRow(
+        guestId: 'raj',
+        displayName: 'Raj Mehra',
+        groupIds: [],
+        invitationStatus: 'notInvited',
+        rsvpStatus: 'pending',
+        revision: 1,
+      ),
+      ProgramGuestRow(
+        guestId: 'meera',
+        displayName: 'Meera Iyer',
+        groupIds: [],
+        invitationStatus: 'notInvited',
+        rsvpStatus: 'pending',
+        revision: 1,
+      ),
+    ],
+  ),
+);
+
 ArrivalsRosterRow _leg(
   String id,
   String party,

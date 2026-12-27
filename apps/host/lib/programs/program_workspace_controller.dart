@@ -112,26 +112,38 @@ class ProgramWorkspaceController extends _$ProgramWorkspaceController {
     allowUninvited: allowUninvited,
   );
 
-  Future<ProgramMutationResult> upsertGuest({
+  Future<ProgramMutationResult> updateGuest({
     required String programId,
+    required ProgramGuestRow guest,
     required String displayName,
-    String? guestId,
-    int? expectedRevision,
-    String? householdId,
-    List<String>? groupIds,
-    String? phoneE164,
-    String? email,
-    String? externalReference,
-  }) => _repository.upsertGuest(
+    required String? phoneE164,
+    required String? email,
+    required String? householdId,
+    required List<String> groupIds,
+  }) => _repository.updateGuest(
     programId: programId,
+    guest: guest,
     displayName: displayName,
-    guestId: guestId,
-    expectedRevision: expectedRevision,
-    householdId: householdId,
-    groupIds: groupIds,
     phoneE164: phoneE164,
     email: email,
-    externalReference: externalReference,
+    householdId: householdId,
+    groupIds: groupIds,
+  );
+
+  Future<ProgramMutationResult> upsertHousehold({
+    required String programId,
+    required String label,
+    required List<String> memberGuestIds,
+    String? contactGuestId,
+    String? householdId,
+    int? expectedRevision,
+  }) => _repository.upsertHousehold(
+    programId: programId,
+    label: label,
+    memberGuestIds: memberGuestIds,
+    contactGuestId: contactGuestId,
+    householdId: householdId,
+    expectedRevision: expectedRevision,
   );
 
   Future<ProgramMutationResult> upsertGuestGroup({

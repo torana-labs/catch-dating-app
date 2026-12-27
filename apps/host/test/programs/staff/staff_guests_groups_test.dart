@@ -37,17 +37,14 @@ class _Repository extends Fake implements ProgramSetupRepository {
       >[];
 
   @override
-  Future<ProgramMutationResult> upsertGuest({
+  Future<ProgramMutationResult> updateGuest({
     required String programId,
+    required ProgramGuestRow guest,
     required String displayName,
-    String? guestId,
-    int? expectedRevision,
-    String? householdId,
-    List<String>? groupIds,
-    String? phoneE164,
-    String? email,
-    String? externalReference,
-    String rsvpStatus = 'pending',
+    required String? phoneE164,
+    required String? email,
+    required String? householdId,
+    required List<String> groupIds,
   }) async {
     guests.add((
       name: displayName,
@@ -56,9 +53,9 @@ class _Repository extends Fake implements ProgramSetupRepository {
       phone: phoneE164,
       email: email,
     ));
-    return const ProgramMutationResult(
-      entityId: 'g-new',
-      revision: 1,
+    return ProgramMutationResult(
+      entityId: guest.guestId,
+      revision: 2,
       alreadyApplied: false,
     );
   }
@@ -129,6 +126,7 @@ ProgramWorkAccess _manager() => ProgramWorkAccess.fromCallableData({
 Widget _app(
   _Repository repository, {
   List<ProgramGuestGroupRow> groups = const [],
+  List<ProgramGuestRow> guests = const [],
 }) => ProviderScope(
   retry: (_, _) => null,
   overrides: [
@@ -144,7 +142,7 @@ Widget _app(
     programGuestListProvider('program').overrideWith(
       (ref) async => ProgramGuestListPage(
         programId: 'program',
-        guests: const [],
+        guests: guests,
         households: const [_household],
         functionGuests: const [],
         groups: groups,
@@ -225,25 +223,54 @@ void main() {
     expect(repository.saved.single.clear, isTrue);
   });
 
-  testWidgets('a guest added by hand keeps blank fields empty', (tester) async {
+  testWidgets('a guest needs only a name, and can leave their household', (
+    tester,
+  ) async {
     final repository = _Repository();
-    await tester.pumpWidget(_app(repository));
+    await tester.pumpWidget(
+      _app(
+        repository,
+        guests: const [
+          ProgramGuestRow(
+            guestId: 'g-1',
+            displayName: 'Asha Mehra',
+            householdId: 'h-1',
+            phoneE164: '+919876500001',
+            groupIds: [],
+            invitationStatus: 'notInvited',
+            rsvpStatus: 'pending',
+            revision: 4,
+          ),
+        ],
+      ),
+    );
     await pumpFeatureUi(tester);
-    await _tap(tester, 'staff-guests-add');
+    // The program has no functions to answer, so the details open at once.
+    await tester.ensureVisible(find.text('Asha Mehra'));
+    await tester.tap(find.text('Asha Mehra'));
+    await pumpFeatureUi(tester);
     final save = find.byKey(const ValueKey('host-programme-guest-save'));
-    // No name, no save.
-    await tester.ensureVisible(save);
-    expect(tester.widget<CatchButton>(save).onPressed, isNull);
-    expect(repository.guests, isEmpty);
-    await _enter(tester, 'host-programme-guest-name', '  Asha Mehra  ');
+    VoidCallback? onSave() => tester.widget<CatchButton>(save).onPressed;
+    await _enter(tester, 'host-programme-guest-name', '');
     await pumpFeatureUi(tester);
-    await _tap(tester, 'host-programme-guest-household-h-1');
-    // A second tap clears the household again.
-    await _tap(tester, 'host-programme-guest-household-h-1');
+    expect(onSave(), isNull);
+    await _enter(tester, 'host-programme-guest-name', '  Asha Mehra  ');
+    // A number with no country code is never guessed at.
+    await _enter(tester, 'host-programme-guest-phone', '98765 00001');
+    await pumpFeatureUi(tester);
+    expect(onSave(), isNull);
+    expect(
+      find.text('Start with the country code, such as +91'),
+      findsOneWidget,
+    );
+    await _enter(tester, 'host-programme-guest-phone', '');
+    await pumpFeatureUi(tester);
+    await _tap(tester, 'host-programme-guest-household');
+    await tester.tap(find.text('No household'));
+    await pumpFeatureUi(tester);
     await _tap(tester, 'host-programme-guest-save');
     expect(repository.guests.single.name, 'Asha Mehra');
     expect(repository.guests.single.household, isNull);
-    expect(repository.guests.single.groups, isNull);
     expect(repository.guests.single.phone, isNull);
     expect(repository.guests.single.email, isNull);
   });

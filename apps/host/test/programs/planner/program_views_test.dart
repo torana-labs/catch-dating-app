@@ -183,7 +183,7 @@ void main() {
         find.descendant(
           of: find.byType(CatchTopBar),
           matching: find.byKey(
-            const ValueKey<String>('host-programme-guests-import'),
+            const ValueKey<String>('host-programme-guests-add'),
           ),
         ),
         desktop ? findsOneWidget : findsNothing,

@@ -19,6 +19,16 @@ export function householdMemberIds(doc: ProgramHouseholdDocument): string[] {
   return ids;
 }
 
+/**
+ * The member a household's link goes to, or null when the contact was typed
+ * by name or has since left the household.
+ */
+export function householdContactGuestId(doc: ProgramHouseholdDocument):
+  string | null {
+  const id = doc.primaryContactGuestId;
+  return id && doc.memberGuestIds.includes(id) ? id : null;
+}
+
 /** Apply all moves before checking capacity; never delete contact records. */
 export function planHouseholdMembership(
   programId: string,

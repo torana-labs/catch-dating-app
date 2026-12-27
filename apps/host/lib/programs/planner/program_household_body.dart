@@ -9,8 +9,8 @@ import 'package:flutter/widgets.dart';
 
 /// One household in board order: its side, groups, size and whether it
 /// has replied, the person to call, each member's answer for each
-/// function (tap a member to change their answers), and Send their link
-/// again.
+/// function (tap a member to change them), Send their link again and Edit
+/// household.
 class HostProgramHouseholdBody extends StatelessWidget {
   const HostProgramHouseholdBody({
     super.key,
@@ -20,6 +20,7 @@ class HostProgramHouseholdBody extends StatelessWidget {
     required this.onSendLink,
     required this.onRetry,
     this.onEditMember,
+    this.onEdit,
     this.sending = false,
   });
 
@@ -34,6 +35,9 @@ class HostProgramHouseholdBody extends StatelessWidget {
   /// Opens a member's answers to change them; null when they cannot be
   /// changed (an archived program).
   final ValueChanged<ProgramGuestRow>? onEditMember;
+
+  /// Opens the household to change it; null hides it.
+  final VoidCallback? onEdit;
 
   /// The RSVP link is being made.
   final bool sending;
@@ -54,9 +58,7 @@ class HostProgramHouseholdBody extends StatelessWidget {
       );
     }
     final functions = state.functions;
-    final contact = household.members
-        .where((member) => member.phoneE164 != null)
-        .firstOrNull;
+    final contact = household.contact;
     return CatchPageBody.screen(
       children: [
         CatchStack(
@@ -134,6 +136,14 @@ class HostProgramHouseholdBody extends StatelessWidget {
           status: sending ? CatchButtonStatus.loading : CatchButtonStatus.idle,
           onPressed: sending ? null : onSendLink,
         ),
+        if (onEdit != null)
+          CatchButton(
+            key: const ValueKey<String>('host-program-household-edit'),
+            label: l10n.hostProgramHouseholdEdit,
+            variant: CatchButtonVariant.secondary,
+            fullWidth: true,
+            onPressed: onEdit,
+          ),
       ],
     );
   }

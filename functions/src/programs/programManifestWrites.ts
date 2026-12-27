@@ -199,6 +199,7 @@ export function buildManifestWrites(
       organizerId,
       label,
       primaryContactName: fields.values.displayName,
+      primaryContactGuestId: firstMember.guestId ?? null,
       primaryPhoneE164: fields.values.phoneE164,
       primaryEmail: fields.values.email,
       fieldSelections: fields.fieldSelections,

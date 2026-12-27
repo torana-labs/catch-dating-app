@@ -260,7 +260,7 @@ Future<ProviderContainer> _pumpScreen(
 
 /// Picks the file and runs the check.
 Future<void> _check(WidgetTester tester) async {
-  await tester.tap(find.text('Pick a file'));
+  await tester.tap(find.byKey(const ValueKey('host-programme-import-file')));
   await pumpFeatureUi(tester);
   await tester.tap(find.text('Check the list'));
   await pumpFeatureUi(tester);

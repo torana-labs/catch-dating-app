@@ -150,7 +150,7 @@ void main() {
       await pumpFeatureUi(tester);
       expect(find.text('Share RSVP link'), findsOneWidget);
       expect(
-        find.text('Add guest'),
+        find.text('Add guests'),
         duty == ProgramStaffDuty.programCoordinator
             ? findsOneWidget
             : findsNothing,
