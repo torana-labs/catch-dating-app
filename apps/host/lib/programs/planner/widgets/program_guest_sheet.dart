@@ -1,3 +1,5 @@
+import 'package:catch_host_app/programs/planner/program_phone.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -54,34 +56,30 @@ class HostProgramGuestSheet extends StatefulWidget {
 
 class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
   late final _name = TextEditingController(text: widget.guest.displayName);
-  late final _phone = TextEditingController(text: widget.guest.phoneE164);
+  late String _phone = widget.guest.phoneE164 ?? '';
   late final _email = TextEditingController(text: widget.guest.email);
   late String? _householdId = widget.guest.householdId;
   late final Set<String> _groupIds = {...widget.guest.groupIds};
 
-  static final _e164 = RegExp(r'^\+[1-9][0-9]{6,14}$');
-
   @override
   void dispose() {
     _name.dispose();
-    _phone.dispose();
     _email.dispose();
     super.dispose();
   }
 
-  /// The number without the spaces and dashes people type.
-  String get _number => _phone.text.replaceAll(RegExp(r'[\s().-]'), '');
-  bool get _phoneReady => _number.isEmpty || _e164.hasMatch(_number);
+  // A number saved before this check never blocks changing the rest.
+  bool get _phoneReady =>
+      _phone == (widget.guest.phoneE164 ?? '') || programPhoneReady(_phone);
 
   void _save() {
-    final phone = _number;
     final email = _email.text.trim();
     Navigator.of(context).pop(
       HostProgramGuestDraft(
         displayName: _name.text.trim(),
         householdId: _householdId,
         groupIds: _groupIds.toList()..sort(),
-        phoneE164: phone.isEmpty ? null : phone,
+        phoneE164: _phone.isEmpty ? null : _phone,
         email: email.isEmpty ? null : email,
       ),
     );
@@ -115,16 +113,11 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
                 controller: _name,
                 onChanged: (_) => setState(() {}),
               ),
-              CatchField.input(
-                key: const ValueKey<String>('host-programme-guest-phone'),
-                copy: copy,
+              ProgramPhoneField(
+                inputKey: const ValueKey<String>('host-programme-guest-phone'),
                 title: l10n.hostProgramSetupPhone,
-                contract: CatchContractConstraints
-                    .upsertProgramGuestCallablePayloadPhoneE164,
-                keyboardType: TextInputType.phone,
-                controller: _phone,
-                errorText: _phoneReady ? null : l10n.hostProgramGuestPhoneHelp,
-                onChanged: (_) => setState(() {}),
+                initialPhone: widget.guest.phoneE164,
+                onChanged: (value) => setState(() => _phone = value),
               ),
               CatchField.input(
                 key: const ValueKey<String>('host-programme-guest-email'),

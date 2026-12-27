@@ -261,14 +261,10 @@ void main() {
     await pumpFeatureUi(tester);
     expect(onSave(), isNull);
     await _enter(tester, 'host-programme-guest-name', '  Asha Mehra  ');
-    // A number with no country code is never guessed at.
-    await _enter(tester, 'host-programme-guest-phone', '98765 00001');
+    // Half a number cannot be saved.
+    await _enter(tester, 'host-programme-guest-phone', '98765');
     await pumpFeatureUi(tester);
     expect(onSave(), isNull);
-    expect(
-      find.text('Start with the country code, such as +91'),
-      findsOneWidget,
-    );
     await _enter(tester, 'host-programme-guest-phone', '');
     await pumpFeatureUi(tester);
     await _tap(tester, 'host-programme-guest-household');
