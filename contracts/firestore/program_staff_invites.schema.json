@@ -2,7 +2,7 @@
  "$schema": "http://json-schema.org/draft-07/schema#",
  "$id": "https://catch.app/contracts/firestore/program_staff_invites.schema.json",
  "title": "ProgramStaffInviteDocument",
- "description": "Server-owned single-use staff invite bound to a phone number. Redeeming the invite requires a signed-in account whose verified phone matches; redemption materializes a programStaffGrants document.",
+ "description": "Server-owned single-use staff invite bound to a phone number. Redeeming the invite requires a signed-in account whose verified phone matches; redemption materializes a programStaffGrants document. While it is pending, the account signed in with that number and the program's administrators may read it; nobody else can.",
  "type": "object",
  "additionalProperties": false,
  "x-firestore-collection": "programStaffInvites",
@@ -32,6 +32,18 @@
   },
   "programId": {
    "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+  },
+  "programTitle": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 140,
+   "description": "The program's name when the invite was sent, so the invited person knows what they are joining. Absent on older invites."
+  },
+  "organizerName": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 120,
+   "description": "The organizer's name when the invite was sent. Absent on older invites."
   },
   "phoneE164": {
    "anyOf": [

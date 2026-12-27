@@ -20,9 +20,10 @@ function seed(): Record<string, FakeData> {
   return {
     "organizerPrograms/program-1": {
       organizerId: "org-1", timezone: "Asia/Kolkata",
-      createdBy: "manager-1",
+      createdBy: "manager-1", title: "Wedding weekend",
     },
     "organizers/org-1": {
+      name: "Lakeside Weddings",
       hostUserId: "manager-1",
       ownerUserId: "manager-1",
       hostUserIds: ["manager-1"],
@@ -70,6 +71,9 @@ test("invite writes a pending invite bound to the normalized phone",
     assert.equal(invite.phoneE164, "+919900001111");
     assert.equal(invite.status, "pending");
     assert.equal(invite.programId, "program-1");
+    // What the invited person sees before they can read the program.
+    assert.equal(invite.programTitle, "Wedding weekend");
+    assert.equal(invite.organizerName, "Lakeside Weddings");
   });
 
 test("a second invite for the same phone returns the pending invite",

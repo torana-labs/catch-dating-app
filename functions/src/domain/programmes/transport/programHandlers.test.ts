@@ -49,7 +49,7 @@ test("createOrganizerProgram requires organizer management", async () => {
   }, "manager-1"), deps(firestore));
   assert.equal(created.revision, 1);
   const stored = firestore.getDoc(`organizerPrograms/${created.entityId}`);
-  assert.equal(stored?.status, "draft");
+  assert.equal(stored?.status, "active");
   // Premium default: 30-minute bands, 10-minute ready wait.
   const settings = stored?.transportSettings as Record<string, unknown>;
   assert.equal(settings.bandWindowMillis, 30 * 60 * 1000);

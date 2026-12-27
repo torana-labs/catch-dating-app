@@ -21,6 +21,9 @@ enum ProgramMessageTemplate {
 
   final String key;
 
+  /// How long before its function it goes out, unless the planner changes it.
+  int get leadMinutes => this == functionStarting ? -120 : -1440;
+
   static ProgramMessageTemplate? fromKey(String? key) =>
       values.where((value) => value.key == key).firstOrNull;
 }
@@ -260,4 +263,47 @@ class ProgramMessageDraft {
     'kind': anchorKind.name,
     'id': anchorKind == ProgramMessageAnchorKind.date ? null : anchorId,
   };
+}
+
+/// A message worth planning that the program does not have yet; [function] is
+/// null when it goes out on a date.
+typedef ProgramReadyMessage = ({
+  ProgramMessageTemplate template,
+  OrganizerFunctionDetail? function,
+});
+
+/// How many ready-made messages show at once; more follow as they are planned.
+const programReadyMessageLimit = 6;
+
+/// The messages [planned] lacks: one asking for replies, then for each function
+/// still to come a reminder that it starts soon and, when it has a dress code,
+/// what to wear.
+List<ProgramReadyMessage> programReadyMessages(
+  ProgramPlannedMessages planned,
+  List<OrganizerFunctionDetail> functions,
+  DateTime now,
+) {
+  bool has(ProgramMessageTemplate template, [String? functionId]) =>
+      planned.messages.any(
+        (message) =>
+            message.template == template &&
+            (functionId == null || message.anchorId == functionId),
+      );
+  final coming = [
+    for (final function in functions)
+      if (function.status == ProgramFunctionStatus.scheduled &&
+          function.startsAt.isAfter(now))
+        function,
+  ]..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+  return [
+    if (coming.isNotEmpty && !has(ProgramMessageTemplate.rsvpReminder))
+      (template: ProgramMessageTemplate.rsvpReminder, function: null),
+    for (final function in coming) ...[
+      if ((function.dressCode ?? '').trim().isNotEmpty &&
+          !has(ProgramMessageTemplate.getReady, function.functionId))
+        (template: ProgramMessageTemplate.getReady, function: function),
+      if (!has(ProgramMessageTemplate.functionStarting, function.functionId))
+        (template: ProgramMessageTemplate.functionStarting, function: function),
+    ],
+  ].take(programReadyMessageLimit).toList(growable: false);
 }

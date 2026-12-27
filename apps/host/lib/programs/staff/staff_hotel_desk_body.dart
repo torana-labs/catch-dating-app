@@ -103,7 +103,7 @@ class StaffHotelDeskBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostStaffHotelOnTheWayTitle,
-          dividers: CatchSectionPlacement.none,
+          dividers: CatchSectionPlacement.spaced,
           empty: l10n.hostStaffHotelOnTheWayEmpty,
           action: state.moreCars
               ? CatchSectionAction(

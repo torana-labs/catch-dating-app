@@ -2999,8 +2999,17 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // A pending staff invite (#2474): the account signed in with the invited
+    // number finds its own invites, and the programme administrators, who
+    // send and cancel them, see who hasn't joined yet. Once claimed or
+    // revoked nobody reads it. The phone checks the expiry; claiming
+    // checks it again.
     match /programStaffInvites/{inviteId} {
-      allow read, write: if false;
+      allow get, list: if isAuthed() && resource.data.status == 'pending'
+        && ((!isDeletedUser(request.auth.uid)
+            && resource.data.phoneE164 == request.auth.token.phone_number)
+          || hasProgramDuty(resource.data.programId, 'programAdmin'));
+      allow write: if false;
     }
 
     match /programPickupPoints/{pickupPointId} {

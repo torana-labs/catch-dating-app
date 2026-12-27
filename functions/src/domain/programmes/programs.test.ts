@@ -226,11 +226,11 @@ test("a creator who left the organizer archives and restores within the grace",
     assert.equal(restored.anonymizeAt ?? null, null);
   });
 
-test("create saves a draft under the ID it returns", async () => {
+test("create saves an active program under the ID it returns", async () => {
   const db = new FakeFirestore(baseSeed());
   const result = await create(db, {requestId: "program-create-request-1"});
   const saved = db.getDoc(`organizerPrograms/${result.entityId}`)!;
-  assert.equal(saved.status, "draft");
+  assert.equal(saved.status, "active");
   assert.equal(saved.title, "Wedding weekend");
   assert.equal(saved.timezone, "Asia/Kolkata");
   assert.equal(saved.createdBy, "manager-1");

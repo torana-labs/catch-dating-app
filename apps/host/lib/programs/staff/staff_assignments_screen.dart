@@ -4,7 +4,9 @@ import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
+import 'package:catch_programmes/data/program_staff_invites_repository.dart';
 import 'package:catch_programmes/domain/host_work_assignment.dart';
+import 'package:catch_programmes/domain/program_staff_invite.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,7 +16,8 @@ import 'package:go_router/go_router.dart';
 /// works at, from its `hostAssignmentViews` rows.
 ///
 /// One live assignment is the workspace, not a menu item: once the read
-/// settles it replaces this route with that workspace. The list grants
+/// settles it replaces this route with that workspace, unless an invite to
+/// another program is waiting to be answered here. The list grants
 /// nothing; every destination checks its own access on the server.
 class StaffAssignmentsScreen extends ConsumerStatefulWidget {
   const StaffAssignmentsScreen({super.key});
@@ -27,37 +30,64 @@ class StaffAssignmentsScreen extends ConsumerStatefulWidget {
 class _StaffAssignmentsScreenState
     extends ConsumerState<StaffAssignmentsScreen> {
   ProviderSubscription<AsyncValue<HostWorkAssignments>>? _forward;
+  ProviderSubscription<AsyncValue<List<ProgramStaffInvite>>>? _invites;
+  var _forwarded = false;
 
   @override
   void initState() {
     super.initState();
-    _forward = ref.listenManual(hostWorkAssignmentsProvider, (_, next) {
-      final result = next.asData?.value;
-      if (next.isLoading ||
-          result == null ||
-          result.shellEntry != HostWorkShellEntry.workShell ||
-          result.assignments.length != 1) {
-        return;
-      }
-      final assignment = result.assignments.single;
-      if (assignment.isProgram &&
-          assignment.duties.any(
-            (duty) => duty.duty == HostWorkDuty.programAdmin,
-          )) {
-        return;
-      }
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-        _open(assignment, replace: true);
-      });
-    }, fireImmediately: true);
+    _invites = ref.listenManual(
+      myProgramStaffInvitesProvider,
+      (_, _) => _forwardOnlyJob(),
+    );
+    _forward = ref.listenManual(
+      hostWorkAssignmentsProvider,
+      (_, _) => _forwardOnlyJob(),
+      fireImmediately: true,
+    );
   }
 
   @override
   void dispose() {
     _forward?.close();
+    _invites?.close();
     super.dispose();
   }
+
+  void _forwardOnlyJob() {
+    final next = ref.read(hostWorkAssignmentsProvider);
+    final invites = ref.read(myProgramStaffInvitesProvider);
+    final result = next.asData?.value;
+    if (next.isLoading ||
+        result == null ||
+        // A failed invites read doesn't keep staff from their only job.
+        (!invites.hasValue && !invites.hasError) ||
+        (invites.value?.isNotEmpty ?? false) ||
+        result.shellEntry != HostWorkShellEntry.workShell ||
+        result.assignments.length != 1) {
+      return;
+    }
+    final assignment = result.assignments.single;
+    if (assignment.isProgram &&
+        assignment.duties.any(
+          (duty) => duty.duty == HostWorkDuty.programAdmin,
+        )) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_forwarded || !mounted || ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      _forwarded = true;
+      _open(assignment, replace: true);
+    });
+  }
+
+  void _join(ProgramStaffInvite invite) => context.pushNamed(
+    Routes.hostWorkProgramScreen.name,
+    pathParameters: {'programId': invite.programId},
+    queryParameters: {'invite': invite.id},
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +110,12 @@ class _StaffAssignmentsScreenState
           },
           assignments:
               assignments.value?.assignments ?? const <HostWorkAssignment>[],
+          invites:
+              catchAsyncStateFromAsyncValue(
+                ref.watch(myProgramStaffInvitesProvider),
+              ).value ??
+              const [],
+          onJoinInvite: _join,
           onOpen: _open,
           onTeam: (assignment) => context.pushNamed(
             Routes.hostProgramTeamScreen.name,

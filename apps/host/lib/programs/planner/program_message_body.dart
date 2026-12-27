@@ -182,7 +182,7 @@ class HostProgramMessageBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostProgramMessageWho,
-          dividers: CatchSectionPlacement.none,
+          dividers: CatchSectionPlacement.spaced,
           children: [
             for (final audience in ProgramMessageAudience.values)
               if (tiedToFunction ||
@@ -202,7 +202,7 @@ class HostProgramMessageBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostProgramMessageWhat,
-          dividers: CatchSectionPlacement.none,
+          dividers: CatchSectionPlacement.spaced,
           children: [
             CatchField.select(
               key: const ValueKey<String>('host-programme-message-template'),
@@ -235,25 +235,6 @@ class HostProgramMessageBody extends StatelessWidget {
     );
   }
 }
-
-String hostProgramMessageOffsetLabel(AppLocalizations l10n, int offset) =>
-    switch (offset) {
-      -1440 => l10n.hostProgramMessageDayBefore,
-      -120 => l10n.hostProgramMessageTwoHours,
-      -30 => l10n.hostProgramMessageHalfHour,
-      _ => l10n.hostProgramMessageWhenStarts,
-    };
-
-String hostProgramMessageTemplateLabel(
-  AppLocalizations l10n,
-  ProgramMessageTemplate template,
-) => switch (template) {
-  ProgramMessageTemplate.functionStarting =>
-    l10n.hostProgramMessageTemplateStarting,
-  ProgramMessageTemplate.getReady => l10n.hostProgramMessageTemplateReady,
-  ProgramMessageTemplate.transportReady => l10n.hostProgramMessageTemplateCar,
-  ProgramMessageTemplate.rsvpReminder => l10n.hostProgramMessageTemplateReply,
-};
 
 String hostProgramMessageTemplatePreview(
   AppLocalizations l10n,

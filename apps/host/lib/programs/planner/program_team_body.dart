@@ -2,7 +2,7 @@ import 'package:catch_host_app/programs/planner/program_reports_state.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/programmes.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -46,36 +46,47 @@ class HostProgramTeamBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.onRemove,
+    required this.onInvite,
     required this.onRetry,
   });
 
-  final HostProgramReport<ProgramStaffList> state;
+  final HostProgramReport<HostProgramTeam> state;
 
   /// Null when nobody can be removed (an archived program).
   final ValueChanged<ProgramStaffMember>? onRemove;
+
+  /// Opens a pending invite; null on an archived program.
+  final ValueChanged<ProgramStaffInvite>? onInvite;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final staff = state.value;
-    if (state.status != HostProgramStatus.ready || staff == null) {
+    final team = state.value;
+    if (state.status != HostProgramStatus.ready || team == null) {
       return HostProgramStateBody(status: state.status, onRetry: onRetry);
     }
-    final members = staff.members;
+    final members = team.staff.members;
+    final invites = team.invites ?? const <ProgramStaffInvite>[];
     final active = members
         .where((m) => m.status == ProgramStaffStatus.active)
         .length;
     final waiting = members
         .where((m) => m.status == ProgramStaffStatus.approvalRequired)
         .length;
+    HostProgramTeamGroup groupOf(Iterable<ProgramStaffDuty> duties) =>
+        duties.isEmpty
+        ? HostProgramTeamGroup.running
+        : programTeamGroup(duties.first);
     final byGroup = <HostProgramTeamGroup, List<ProgramStaffMember>>{};
     for (final member in members) {
-      final first = member.duties.firstOrNull;
-      final group = first == null
-          ? HostProgramTeamGroup.running
-          : programTeamGroup(first.duty);
-      byGroup.putIfAbsent(group, () => []).add(member);
+      byGroup
+          .putIfAbsent(groupOf(member.duties.map((d) => d.duty)), () => [])
+          .add(member);
+    }
+    final invitesByGroup = <HostProgramTeamGroup, List<ProgramStaffInvite>>{};
+    for (final invite in invites) {
+      invitesByGroup.putIfAbsent(groupOf(invite.duties), () => []).add(invite);
     }
     return CatchPageBody.screen(
       children: [
@@ -86,7 +97,7 @@ class HostProgramTeamBody extends StatelessWidget {
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramTeamPeople,
-              value: '${members.length}',
+              value: '${members.length + invites.length}',
             ),
             CatchMetricTile.stat(
               label: l10n.hostProgramTeamJoined,
@@ -94,7 +105,7 @@ class HostProgramTeamBody extends StatelessWidget {
             ),
             CatchMetricTile.stat(
               label: l10n.hostProgramTeamWaiting,
-              value: '$waiting',
+              value: '${waiting + invites.length}',
             ),
           ],
         ),
@@ -103,13 +114,24 @@ class HostProgramTeamBody extends StatelessWidget {
           icon: CatchIcons.protected,
           body: l10n.hostProgramTeamNotice,
         ),
-        if (members.isEmpty)
+        if (team.invites == null)
+          CatchNotice.inline(
+            key: const ValueKey<String>('host-programme-team-invites-failed'),
+            tone: CatchNoticeTone.warning,
+            icon: CatchIcons.info,
+            body: l10n.hostStaffInvitesFailed,
+            action: CatchNoticeAction(
+              label: l10n.hostStaffTryAgain,
+              onPressed: onRetry,
+            ),
+          ),
+        if (members.isEmpty && (team.invites?.isEmpty ?? false))
           CatchEmptyState(
             icon: CatchIcons.people,
             title: l10n.hostProgramTeamEmpty,
           ),
         for (final group in HostProgramTeamGroup.values)
-          if (byGroup[group] case final people?)
+          if (byGroup.containsKey(group) || invitesByGroup.containsKey(group))
             CatchSection(
               key: ValueKey<String>('host-programme-team-${group.name}'),
               title: switch (group) {
@@ -121,7 +143,8 @@ class HostProgramTeamBody extends StatelessWidget {
                 HostProgramTeamGroup.family => l10n.hostProgramTeamFamily,
               },
               children: [
-                for (final member in people)
+                for (final member
+                    in byGroup[group] ?? const <ProgramStaffMember>[])
                   CatchIndexRow(
                     key: ValueKey<String>('host-programme-staff-${member.uid}'),
                     leading: CatchAvatar.system(
@@ -158,6 +181,28 @@ class HostProgramTeamBody extends StatelessWidget {
                             onPressed: () => onRemove!(member),
                           ),
                     onTap: null,
+                  ),
+                for (final invite
+                    in invitesByGroup[group] ?? const <ProgramStaffInvite>[])
+                  CatchIndexRow(
+                    key: ValueKey<String>('host-programme-invite-${invite.id}'),
+                    leading: CatchAvatar.system(
+                      size: CatchAvatarSize.md,
+                      name: invite.name,
+                    ),
+                    title: invite.name,
+                    subtitle: [
+                      for (final duty in invite.duties)
+                        programDutyLabel(l10n, duty),
+                    ].join(' · '),
+                    badge: CatchIndexRowBadge(
+                      label: l10n.hostProgramTeamInvitedBadge,
+                      tone: CatchBadgeTone.warning,
+                    ),
+                    end: onInvite == null
+                        ? const CatchRowEnd.none()
+                        : const CatchRowEnd.opens(),
+                    onTap: onInvite == null ? null : () => onInvite!(invite),
                   ),
               ],
             ),

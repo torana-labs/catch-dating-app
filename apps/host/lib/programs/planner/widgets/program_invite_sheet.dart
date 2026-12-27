@@ -26,13 +26,15 @@ class HostProgramInviteSheet extends StatefulWidget {
 class _HostProgramInviteSheetState extends State<HostProgramInviteSheet> {
   String _name = '';
   String _phone = '';
-  ProgramStaffDuty _duty = ProgramStaffDuty.functionCheckIn;
+  ProgramStaffDuty? _duty;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final copy = catchFieldCopy(l10n);
+    final duty = _duty;
     final ready =
+        duty != null &&
         _name.trim().isNotEmpty &&
         _phone.isNotEmpty &&
         programPhoneReady(_phone);
@@ -46,7 +48,7 @@ class _HostProgramInviteSheetState extends State<HostProgramInviteSheet> {
             ? () => Navigator.of(context).pop<HostProgramInvite>((
                 name: _name.trim(),
                 phone: _phone,
-                duty: _duty,
+                duty: duty,
               ))
             : null,
       ),
@@ -72,11 +74,10 @@ class _HostProgramInviteSheetState extends State<HostProgramInviteSheet> {
             title: l10n.hostProgramTeamJob,
             contractExemption: 'One staff duty for inviteProgramStaff.',
             values: ProgramStaffDuty.values,
-            value: _duty,
+            value: duty,
+            hintText: l10n.hostProgramTeamJobPick,
             itemLabelBuilder: (duty) => programDutyLabel(l10n, duty),
-            onChanged: (value) {
-              if (value != null) setState(() => _duty = value);
-            },
+            onChanged: (value) => setState(() => _duty = value),
           ),
         ],
       ),

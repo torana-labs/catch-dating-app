@@ -6,6 +6,7 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_programmes/data/program_guest_directory_repository.dart';
 import 'package:catch_programmes/domain/organizer_program_views.dart';
+import 'package:catch_programmes/domain/program_calendar.dart';
 import 'package:catch_programmes/domain/program_guest_difference.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -72,13 +73,13 @@ class ProgramSetupRepository {
     },
   );
 
-  /// Changes the program's title, status or transport settings.
-  /// @feature wedding-setup-forms
+  /// Changes what is given of the program's name, days, time zone and
+  /// transport settings. The days travel with the time zone they are in.
   Future<ProgramMutationResult> updateProgramSettings({
     required String programId,
     required int expectedRevision,
     String? title,
-    String? status,
+    ({DateTime first, DateTime last, String timezone})? days,
     Map<String, Object?>? transportSettings,
   }) => _call(
     name: 'updateOrganizerProgram',
@@ -86,7 +87,16 @@ class ProgramSetupRepository {
       programId: programId,
       expectedRevision: expectedRevision,
       title: title,
-      status: status,
+      timezone: days?.timezone,
+      startsAtMillis: days == null
+          ? null
+          : programCalendarDateInstant(
+              days.first,
+              days.timezone,
+            ).millisecondsSinceEpoch,
+      endsAtMillis: days == null
+          ? null
+          : programLastDayEnd(days.last, days.timezone).millisecondsSinceEpoch,
       transportSettings: transportSettings,
     ).toJson(),
     action: 'update the program',

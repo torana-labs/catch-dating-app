@@ -74,7 +74,7 @@ class StaffArrivalsBody extends StatelessWidget {
         if (state.needsYou.isNotEmpty)
           CatchSection(
             title: l10n.hostStaffArrivalsNeedsYou,
-            dividers: CatchSectionPlacement.none,
+            dividers: CatchSectionPlacement.spaced,
             children: [
               for (final arrival in state.needsYou)
                 _StaffArrivalNotice(

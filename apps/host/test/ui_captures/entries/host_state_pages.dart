@@ -70,6 +70,7 @@ import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
+import 'package:catch_programmes/data/program_staff_invites_repository.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/host_work_assignment.dart';
@@ -355,6 +356,7 @@ _Live<T> _live<T>(T value) =>
     (value: value, snapshotAt: null, snapshotExpiresAt: null);
 
 List<Object> _work() => [
+  myProgramStaffInvitesProvider.overrideWithValue(const AsyncData([])),
   uidProvider.overrideWithValue(const AsyncData<String?>('pooja')),
   isObviouslyOfflineProvider.overrideWithValue(false),
   programOperationsStateProvider(

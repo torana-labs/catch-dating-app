@@ -73,14 +73,18 @@ class ProgramPlannerRepository {
         ),
       );
 
-  /// Saves [draft] as a draft moment (or revises [momentId]) and returns
-  /// the moment id. With [approve], it is armed under the caller's
+  /// The id to save one new message under. Every try to save it uses the same
+  /// one, so a try that half worked is finished, not repeated.
+  String newMessageId() => _firestore.collection('organizerMoments').doc().id;
+
+  /// Saves [draft] as the draft moment [momentId], new or revised, and
+  /// returns that id. With [approve], it is armed under the caller's
   /// approval, so it is scheduled.
   Future<String> saveMessage({
     required String programId,
     required String senderConnectionId,
     required ProgramMessageDraft draft,
-    String? momentId,
+    required String momentId,
     bool approve = false,
   }) async {
     final saved = await _call(

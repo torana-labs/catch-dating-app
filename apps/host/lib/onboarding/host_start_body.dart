@@ -1,17 +1,23 @@
+import 'package:catch_host_app/programs/staff/widgets/staff_invites_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_programmes/programmes.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// "How will you host?": start an organizer of your own, or join the team
 /// of one that already runs.
 ///
-/// Joining needs the organizer to add this number, so "Join a team" opens a
+/// Program invites waiting for this number come first, each with Join.
+/// Joining an organizer needs it to add this number, so "Join a team" opens a
 /// panel with the number and a share button instead of a request.
 class HostStartBody extends StatelessWidget {
   const HostStartBody({
     super.key,
     required this.phoneNumber,
     required this.joinOpen,
+    this.invites = const [],
+    this.onJoinInvite,
+    this.onRetryInvites,
     required this.onStartOwn,
     required this.onJoin,
     required this.onShareNumber,
@@ -24,6 +30,13 @@ class HostStartBody extends StatelessWidget {
   /// Whether the join panel is open.
   final bool joinOpen;
 
+  /// The staff invites waiting for this number.
+  final List<ProgramStaffInvite> invites;
+  final ValueChanged<ProgramStaffInvite>? onJoinInvite;
+
+  /// Set when the invites could not be read.
+  final VoidCallback? onRetryInvites;
+
   final VoidCallback onStartOwn;
   final VoidCallback onJoin;
   final VoidCallback onShareNumber;
@@ -34,6 +47,22 @@ class HostStartBody extends StatelessWidget {
     final number = phoneNumber;
     return CatchPageBody.screen(
       children: [
+        if (invites.isNotEmpty)
+          StaffInvitesSection(
+            invites: invites,
+            onJoin: (invite) => onJoinInvite?.call(invite),
+          ),
+        if (onRetryInvites case final retry?)
+          CatchNotice.inline(
+            key: const ValueKey<String>('host-start-invites-failed'),
+            tone: CatchNoticeTone.neutral,
+            icon: CatchIcons.info,
+            body: l10n.hostStaffInvitesFailed,
+            action: CatchNoticeAction(
+              label: l10n.hostStaffTryAgain,
+              onPressed: retry,
+            ),
+          ),
         CatchText(l10n.hostStartLead, tone: CatchTextTone.secondary),
         CatchSection(
           children: [

@@ -63,6 +63,20 @@ class ProgramWorkspaceController extends _$ProgramWorkspaceController {
     active: active,
   );
 
+  Future<ProgramMutationResult> updateProgramSettings({
+    required String programId,
+    required int expectedRevision,
+    String? title,
+    ({DateTime first, DateTime last, String timezone})? days,
+    Map<String, Object?>? transportSettings,
+  }) => _repository.updateProgramSettings(
+    programId: programId,
+    expectedRevision: expectedRevision,
+    title: title,
+    days: days,
+    transportSettings: transportSettings,
+  );
+
   Future<ProgramMutationResult> upsertHotel({
     required String programId,
     required String name,

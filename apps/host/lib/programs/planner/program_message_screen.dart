@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_create_body.dart';
 import 'package:catch_host_app/programs/planner/program_message_body.dart';
+import 'package:catch_host_app/programs/planner/program_messages_body.dart';
 import 'package:catch_host_app/programs/planner/program_planner_commands_controller.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
@@ -32,10 +33,16 @@ class HostProgramMessageScreen extends ConsumerStatefulWidget {
     super.key,
     required this.programId,
     this.momentId,
+    this.functionId,
+    this.template,
   });
 
   final String programId;
   final String? momentId;
+
+  /// What a new message starts as: tied to this function, with this text.
+  final String? functionId;
+  final ProgramMessageTemplate? template;
 
   @override
   ConsumerState<HostProgramMessageScreen> createState() =>
@@ -44,6 +51,9 @@ class HostProgramMessageScreen extends ConsumerStatefulWidget {
 
 class _HostProgramMessageScreenState
     extends ConsumerState<HostProgramMessageScreen> {
+  late final String _momentId =
+      widget.momentId ??
+      ref.read(hostProgramPlannerCommandsProvider.notifier).newMessageId();
   ProgramMessageDraft? _draft;
   bool _saving = false;
   String? _error;
@@ -66,16 +76,28 @@ class _HostProgramMessageScreenState
         name: existing.name,
       );
     }
-    final function = program.functions.firstOrNull;
+    final template = widget.template ?? ProgramMessageTemplate.functionStarting;
+    // Asking for replies goes by date, to whoever has not answered.
+    final asksReply = template == ProgramMessageTemplate.rsvpReminder;
+    final function = asksReply
+        ? null
+        : program.functions
+                  .where((function) => function.functionId == widget.functionId)
+                  .firstOrNull ??
+              program.functions.firstOrNull;
     return ProgramMessageDraft(
       anchorKind: function == null
           ? ProgramMessageAnchorKind.date
           : ProgramMessageAnchorKind.function,
       anchorId: function?.functionId,
-      offsetMinutes: -1440,
+      offsetMinutes: template.leadMinutes,
       scheduledAt: null,
-      audience: ProgramMessageAudience.everyone,
-      template: ProgramMessageTemplate.functionStarting,
+      audience: asksReply
+          ? ProgramMessageAudience.notReplied
+          : function == null || widget.template == null
+          ? ProgramMessageAudience.everyone
+          : ProgramMessageAudience.coming,
+      template: template,
       name: '',
     );
   }
@@ -111,6 +133,9 @@ class _HostProgramMessageScreenState
     required bool approve,
   }) async {
     final l10n = context.l10n;
+    final functions = ref
+        .read(hostProgramControllerProvider(widget.programId))
+        .functions;
     setState(() {
       _saving = true;
       _error = null;
@@ -121,7 +146,7 @@ class _HostProgramMessageScreenState
           .saveMessage(
             programId: widget.programId,
             senderConnectionId: sender,
-            momentId: widget.momentId,
+            momentId: _momentId,
             approve: approve,
             draft: ProgramMessageDraft(
               anchorKind: draft.anchorKind,
@@ -131,7 +156,13 @@ class _HostProgramMessageScreenState
               audience: draft.audience,
               template: draft.template,
               name: draft.name.isEmpty
-                  ? hostProgramMessageTemplateLabel(l10n, draft.template)
+                  ? hostProgramMessageName(
+                      l10n,
+                      draft.template,
+                      functions
+                          .where((f) => f.functionId == draft.anchorId)
+                          .firstOrNull,
+                    )
                   : draft.name,
             ),
           );
