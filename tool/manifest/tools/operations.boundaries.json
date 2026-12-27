@@ -14,9 +14,11 @@
         "operations/**",
         "contracts/admin/**",
         "contracts/operations/**",
-        "functions/src/operations/**",
+        "functions/src/platform/operations/**",
+        "functions/src/domain/supply/supplyIntake/**",
         "functions/scripts/operations/**",
-        "functions/src/admin/**",
+        "functions/src/surfaces/admin/**",
+        "functions/src/domain/sales/**",
         "admin/src/features/system/**",
         "tool/manifest/**",
         "tool/remote_ops_manifest.json"

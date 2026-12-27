@@ -269,6 +269,8 @@ jobs:
           if [[ "$count" == 0 ]]; then
             gcloud artifacts repositories create catch-website --project "$project" --location "$region" \
               --repository-format=docker --description='Verified Catch website runtime images'
+            gcloud artifacts repositories set-cleanup-policies catch-website --project "$project" --location "$region" \
+              --policy tool/firebase/website_artifact_cleanup_policy.json --no-dry-run
           fi
           gcloud auth configure-docker asia-south1-docker.pkg.dev --quiet
           image="asia-south1-docker.pkg.dev/$project/catch-website/next:$RELEASE_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"

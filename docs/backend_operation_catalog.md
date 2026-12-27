@@ -110,12 +110,12 @@ workspace, never a separate demo path. Every command:
   `effects` written or proposed, `next` commands and the `receiptId`;
 - writes nothing durable on preview; on apply it recomputes, refuses a
   `confirm` whose preview changed, and records its response in
-  `commandReceipts` (`functions/src/commands/envelope.ts`), so a retry with the
+  `commandReceipts` (`functions/src/platform/commands/envelope.ts`), so a retry with the
   same key replays and the same key with another request is refused;
 - declares an effect class. `messages-guests` and `moves-money` need a
   matching `confirm`.
 
-`functions/src/commands/catalog.test.ts` keeps the catalog, the schemas and the
+`functions/src/surfaces/website/commands/catalog.test.ts` keeps the catalog, the schemas and the
 Functions exports in step. The commands so far are `workspace.ensure`
 (`ensureTryItWorkspace`), `organizer.import-from-link`
 (`importOrganizerFromLink`), `guests.import-list` (`importGuestList`),
@@ -124,7 +124,7 @@ Functions exports in step. The commands so far are `workspace.ensure`
 `promotion.create-kit`
 (`createPromotionKit`), `form.import-from-link` (`importFormFromLink`),
 `night.plan` (`planNight`) and `sales.import-past` (`importPastSales`), all below. The try-it link commands that read organizer and event pages share one
-reader, `functions/src/commands/linkRead.ts`, which reads through a Supply
+reader, `functions/src/surfaces/website/commands/linkRead.ts`, which reads through a Supply
 Intake request. Links read outside a Supply Intake request (`form.import-from-link`
 and the Luma claim check) use `functions/src/domain/supply/pageRead.ts`: the try-it
 read budgets (`spendTryItReadBudget`, which `linkRead.ts` also spends, each
@@ -132,10 +132,10 @@ command under its own limiter names), the do-not-list check that fails closed
 (`registryLinkSuppression`, `linksSuppressed`) and the guarded page fetcher
 under a monthly allowance (`withPageSource`). No command opens
 `pageSourceFor` or checks the registry on its own. `guests.import-list` is the one guest importer: converters for each file
-format live in `functions/src/guestImport`, and every surface reviews and
+format live in `functions/src/domain/bookings/guestImport`, and every surface reviews and
 applies through the host roster intake session.
 
-The try-it AI fallback (`functions/src/commands/aiFallback`, #2062) is shared
+The try-it AI fallback (`functions/src/platform/commands/aiFallback`, #2062) is shared
 by every command that reads a link or file its own parser cannot. It ships off:
 `AI_FALLBACK_POLICY` needs the owner's decision id and the published privacy
 notice reference before it can be enabled, and `aiFallbackPolicies/current` can
@@ -147,12 +147,12 @@ counts-only `aiFallbackAudit` row. It calls Anthropic through the programme
 assistant's federation token source; no key is stored. A refusal
 (`ai_cap_reached`, `ai_daily_limit`, `ai_unreadable`) leaves the command on its
 non-AI answer. `guests.import-list` and `sales.import-past` send only headers
-and column shapes (`functions/src/guestImport/mappingFallback.ts`);
+and column shapes (`functions/src/domain/bookings/guestImport/mappingFallback.ts`);
 `form.import-from-link` sends the page text of a form its parser cannot read
-(`functions/src/formImport/aiForm.ts`); `organizer.import-from-link` and
+(`functions/src/domain/forms/formImport/aiForm.ts`); `organizer.import-from-link` and
 `event.import-from-link` send the text of the page snapshot Supply Intake
 already stored for the request, never a second fetch
-(`functions/src/commands/aiPage.ts`).
+(`functions/src/surfaces/website/commands/aiPage.ts`).
 
 [Command Layer Map](command_layer_map.md) shows which surface calls which
 command, the shared modules each command stands on, and the paths that still
@@ -248,7 +248,7 @@ The app's event viewer reads no callable. The Consumer app composes a guest's
 booking state from its own listeners (`composeEventViewerState` in
 `packages/catch_bookings/lib/domain/event_viewer_composition.dart`), mirroring the
 booking commands' policy and membership rules, which
-`functions/src/events/eventBookingViewerParity.test.ts` keeps in step. It never
+`functions/src/domain/events/eventBookingViewerParity.test.ts` keeps in step. It never
 reserves inventory or grants approval; existing mutation owners revalidate each
 action. The `getEventViewerState` callable that served older builds is retired
 (`functions/retired-functions.json`).
@@ -272,7 +272,7 @@ is `docs/migrations/clubs_to_organizers.md`.
 
 Each top-level `functions/src/` area keeps its rows in its own file under
 [`backend_operation_catalog/functions/`](backend_operation_catalog/functions/),
-named after the area (`chats.md` for `functions/src/chats/`), so changes to
+named after the area (`chats.md` for `functions/src/domain/messaging/chats/`), so changes to
 different areas never touch the same file. Each file is a table with the
 columns Function, Type, Initiator, Writes and Notes. Add or edit a Function's
 row in its area's file, creating the file with that header if the area has
@@ -374,7 +374,7 @@ cached preview) or spends a provider call, so none is a listener candidate.
 **No current client (removed November 2026).** The Host app no longer holds
 client code for `getEventAssistanceGroupStaff` / `setEventAssistanceGroupStaff`,
 `getEventAssistanceParticipation` / `setEventAssistanceParticipation`,
-`getEventAttendanceReport` and `getEventAssistanceHostGuests`: no mounted
+`getEventAttendanceReport` (since retired) and `getEventAssistanceHostGuests`: no mounted
 screen reached their repositories, reviews or editors. The callables stay
 deployed for the Host screens that will adopt them (`docs/event_success.md`).
 
@@ -411,7 +411,7 @@ schema says what the client writes; the rules still decide whether it may.
 Program guest/household upserts and manifest imports acquire exact immutable
 `workspaceFieldAssertions`; explicit coordinator conflict choices append
 `workspaceFieldDecisions`. Lists and message delivery resolve selected evidence
-through `workspaces/workspaceFieldAuthority`. Final delivery rechecks phone proof,
+through `domain/programmes/workspaces/workspaceFieldAuthority`. Final delivery rechecks phone proof,
 consent and household binding. Program retention owns erasure; imported phone/name
 acquisition proves no account identity, membership or attendance. Whole-program
 manifest preview/commit requires one program-wide guestRelations assignment;
@@ -836,8 +836,8 @@ server-owned; clients write nothing.
   checkout purpose: bills read their charge (NPR is fee-waived), and sales,
   payment issues, organizer refunds and the Stripe ledger webhook skip them;
   guest receipts read them by name, live mode only.
-- `processHostMembershipRenewals` (`hostMemberships/renewals.ts`, scheduled
-  from `messaging/hostMembershipRenewals/triggers.ts` because payments may
+- `processHostMembershipRenewals` (`domain/payments/hostMemberships/renewals.ts`, scheduled
+  from `domain/messaging/hostMembershipRenewals/triggers.ts` because payments may
   not import messaging) is the daily prepaid renewal job. It runs at the top
   of every UTC hour and acts only for markets in their 10:00 local hour,
   taking the time zone from the membership's currency through the market
@@ -859,7 +859,7 @@ server-owned; clients write nothing.
 - `manageEventMembershipRules` (manager) owns `eventMembershipRules`, outside
   `eventPolicy`. `signUpForFreeEvent` and `managePublicEventCheckout`
   evaluate it through
-  `hostMemberships/entitlement.ts` after the policy quote; the free and public
+  `domain/payments/hostMemberships/entitlement.ts` after the policy quote; the free and public
   paid paths record `hostMembershipBenefitUses`, and `cancelEventSignUp`
   releases them.
 - `onHostMembershipBenefitUseWritten` keeps `savedInPaise` and
@@ -881,7 +881,7 @@ holds their WhatsApp dispatch evidence. Every document carries a `source`
 content hashes over the source's own context, so sources never collide. Each
 source keeps its own contract and parser, and the WhatsApp receipt router
 picks the owning store by `source`. Senders write dispatch evidence only
-through `functions/src/delivery/whatsappDispatches.ts`, which validates each
+through `functions/src/platform/delivery/whatsappDispatches.ts`, which validates each
 document against its source's contract inside the sender's transaction.
 Event-day assistance keeps its per-channel
 collections by owner decision (12 Nov 2026).
@@ -902,9 +902,9 @@ collections by owner decision (12 Nov 2026).
 | `organizerContacts`, `organizerContactNotes`, `organizerContactTagVocabularies`, `organizerContactIdentityLinks`, `organizerContactIdentityClaims`, `organizerContactMergeReviewDecisions`, `organizerContactEventEdges`, `organizerContactTraits` | Organizer audience, merge review, and invite-attribution projections plus manager-only CRM callables | Server-only; raw contact, organizer-authored memory, identity evidence, review decisions and traits never have direct client collection access. |
 | `organizerCampaigns`, `organizerCampaignRecipients`, `organizerBroadcastSummaries`, `organizerCampaignWebhookReceipts`, `organizerSenderConnections`, `organizerMessageTemplates`, `organizerWhatsappThreads`, `organizerWhatsappMessages`, `organizerWhatsappReplyOperations` | Organizer CRM, Sends history, campaign dispatcher, Meta setup/webhook operations, and Inbox WhatsApp facets | Server-only; clients use sanitized manager callables. Announcement summaries are body-free organizer-scoped projections; provider tokens stay in Secret Manager. Resolved-contact WhatsApp bodies and at-most-once reply reservations are retained only in TTL-bound stores and never enter analytics projections. |
 | `organizerProviderConnections`, `externalEventMappings`, `providerSyncRuns` | Provider setup, mapping and reconciliation callables | Server-only; safe connection health/capability projections are returned by callables, while credentials never enter client-readable documents. |
-| `organizerPublicPage/{organizerId}`, `eventPublicPage/{eventId}`, `publicPageBuilds/{organizerId}` | `functions/src/publicPages` rebuild triggers, schedules and backfill | Server-only. The website server reads one page document per organizer or event route with the Admin SDK; the build marker is private. |
-| `cityPlans/{citySlug}` | `functions/src/cityPlans` trigger and hourly rebuild | Server-only. The website server reads one city document per homepage, Explore or city page with the Admin SDK. |
-| `organizerDirectory/{citySlug}` | `functions/src/cityPlans`, in the same transaction as `cityPlans` | Server-only. The website server reads one document per open city for the claim search and the sitemap with the Admin SDK. |
+| `organizerPublicPage/{organizerId}`, `eventPublicPage/{eventId}`, `publicPageBuilds/{organizerId}` | `functions/src/surfaces/website/publicPages` rebuild triggers, schedules and backfill | Server-only. The website server reads one page document per organizer or event route with the Admin SDK; the build marker is private. |
+| `cityPlans/{citySlug}` | `functions/src/surfaces/website/cityPlans` trigger and hourly rebuild | Server-only. The website server reads one city document per homepage, Explore or city page with the Admin SDK. |
+| `organizerDirectory/{citySlug}` | `functions/src/surfaces/website/cityPlans`, in the same transaction as `cityPlans` | Server-only. The website server reads one document per open city for the claim search and the sitemap with the Admin SDK. |
 | `publicFoundingHostOffers/{marketId}` | `adminManageFoundingHostOffers` and the founding place grant | Public read (get and list): cap, places left, status, trial days and deadline only, for the website's founding-host strip. No organizer, owner or staff identity. Direct client writes denied. `foundingHostOffers`, `foundingHostPlaces` and `foundingHostOwnerPlaces` are server-only. |
 | `organizerAttentionItems/{attentionId}` | Host Today read-through attention reconciliation | Server-only evaluated projection. The policy catalog owns predicates; the row stores bounded provenance, urgency, destination, and resolution state. Managers receive sanitized callable results, and unsupported kinds remain explicit coverage gaps rather than inferred tasks. |
 | `organizerForms`, `organizerFormDrafts`, `organizerFormVersions`, `organizerFormResponseDrafts`, `organizerFormResponses`, `organizerFormShareLinks` | Generic Host Forms lifecycle, respondent runtime, and share callables | Server-only. Managers receive bounded projections, drafts use optimistic revisions, public identities grant no Firestore access, published versions and responses are immutable snapshots, and source tokens grant attribution only. |
@@ -973,7 +973,7 @@ collections by owner decision (12 Nov 2026).
 | `moderationFlags/{id}` | Moderation triggers | Direct client writes denied. |
 | `deletedUsers/{uid}` | Account deletion callable | Direct client writes denied. |
 | `rateLimits/{key}` | Rate-limit helper | Direct client writes denied. |
-| `commandReceipts/{command}_{id}` | Idempotent callables and triggers (`functions/src/shared/commandReceipts.ts`) | Server only; TTL policy on `expiresAt`, approved by the owner on 18 Nov 2026 after the legal hold was narrowed. |
+| `commandReceipts/{command}_{id}` | Idempotent callables and triggers (`functions/src/platform/records/commandReceipts.ts`) | Server only; TTL policy on `expiresAt`, approved by the owner on 18 Nov 2026 after the legal hold was narrowed. |
 
 ## Notification Timeline
 
@@ -1009,7 +1009,7 @@ in the push data for foreground validation and rendering. A per-trigger receipt
 prevents repeated fan-out, but FCM remains best-effort, not guaranteed delivery.
 
 When adding a new durable Activity producer, write the timeline item through
-`functions/src/shared/notifications.ts`, keep IDs deterministic where the
+`functions/src/platform/push/notifications.ts`, keep IDs deterministic where the
 source event has a stable ID, add Functions tests for duplicate delivery, add a
 rules test if the client read/update contract changes, and extend the
 collection's file in `tool/contracts/firestore_contract/collections/`.
@@ -1017,7 +1017,7 @@ collection's file in `tool/contracts/firestore_contract/collections/`.
 Internal demo tooling marks source documents with `demoOps`, `demoOpsId`,
 `demoOpsCommand`, `seedPrefix`, and `synthetic`. Trigger-owned notification
 projections should copy those fields through
-`functions/src/shared/demoMetadata.ts` so cleanup and single-user reset commands
+`functions/src/platform/records/demoMetadata.ts` so cleanup and single-user reset commands
 can remove derived demo activity precisely.
 
 ### Travel-triggered staff activity
@@ -1115,17 +1115,17 @@ server-only rule documents and are never returned by callable projections.
 
 ## Private host Sales operations
 
-`admin/sales/callables.ts` owns bounded account, contact, evidence, suggestion
+`domain/sales/callables.ts` owns bounded account, contact, evidence, suggestion
 review, task, opportunity, custom-field, inbound-intent and import operations.
 Commercial pilot/quote handlers execute inside the same current-authority and
 receipt transaction. Read projections are bounded and organizer scoped.
-`admin/salesIntelligence/callables.ts` owns private configurable score policy,
+`domain/sales/salesIntelligence/callables.ts` owns private configurable score policy,
 reviewed factors and approved outreach clauses; missing factors remain unknown.
 Draft review/copy recheck source material and suppression and grant no send
 permission. Production draft execution remains a separate runtime acceptance
 step.
 
-`admin/salesIntelligence/providerRuntime.ts` is a disabled internal writing
+`domain/sales/salesIntelligence/providerRuntime.ts` is a disabled internal writing
 preparation worker, with no callable or trigger export. It reuses current
 employee/assigned-staff or own participant drafting eligibility, requires
 separate trusted public-disclosure and exact stage/billing authorization ports,
@@ -1143,9 +1143,9 @@ client, employee, delegation and budget; there is no direct database credential
 handoff. Evidence suggestions enter an employee review queue. Connecting a
 particular assistant vendor is separate from deploying this endpoint. The same
 function serves the MCP door for all of Admin
-([owner doc](../functions/src/admin/agentDoor/README.md)).
+([owner doc](../functions/src/surfaces/admin/agentDoor/README.md)).
 
-`salesDemo/callables.ts` owns preview, explicit verified-contact start, synthetic
+`domain/sales/salesDemo/callables.ts` owns preview, explicit verified-contact start, synthetic
 steps, owner blueprint/invitation management and bounded expiration cleanup.
 Activation requires the private runtime capability record and a valid
 `SALES_DEMO_GRANT_KEY` secret. These source exports do not establish deployment
@@ -1161,7 +1161,7 @@ no direct browser access. These source APIs do not establish deployed activation
 
 ### Demo-to-Forms setup
 
-`getSalesDemoSetup` and `prepareSalesDemoFormDraft` in `salesDemo/callables.ts`
+`getSalesDemoSetup` and `prepareSalesDemoFormDraft` in `domain/sales/salesDemo/callables.ts`
 project a reviewed setup plan and explicitly prepare its draft. The completed
 session grant authenticates the invited contact; canonical organizer claim and
 Forms manager checks separately authorize product mutation. Preparation uses the
@@ -1197,7 +1197,7 @@ through a canonical-name lookup in Settings after a Sales companion is removed.
 
 ### Organizer advertising settings (local implementation)
 
-`getOrganizerTrackingSettings` and `setOrganizerTrackingSettings` use canonical
+`setOrganizerTrackingSettings` uses canonical
 organizer manager authority, strict generated contracts and bounded rates. The
 `organizerTrackingSettings` document stores validated Meta Pixel and GA4 IDs,
 revision and the last manager to save. Writes require a first-party organizer
@@ -1224,7 +1224,7 @@ published events classify the profile eligible for Catch's own tags
 (`classifyOrganizerProfile`). The page rebuild triggers already run on every input
 (organizer, event, imported event); the retired `readPublicOrganizerTrackingSettings`
 callable answered the same per page view. Publication is decided by the versioned, code-owned record in
-`functions/src/analytics/organizerTrackingPublicationPolicy.ts`. Version 1 cites
+`functions/src/domain/insights/analytics/organizerTrackingPublicationPolicy.ts`. Version 1 cites
 the owner's 18 Nov 2026 decision on #2063 (the technical checklist belongs to the
 command layer, the owner signs off policy) and keeps `publicationAllowed: false`;
 every `enabled` field and the public projection read it, and IDs are never

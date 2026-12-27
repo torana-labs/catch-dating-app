@@ -65,7 +65,7 @@ test("a Storybook story or its config selects capture freshness", () => {
 // and contracts. Markdown is not a project input; a check that reads one
 // names it, as the Functions export inventory does with functions/README.md.
 test("documents select the docs lane and the checks that read them, nothing else", () => {
-  assert.deepEqual(affectedTasks("functions/src/salesDemo/README.md"), ["lane-docs:lane"]);
+  assert.deepEqual(affectedTasks("functions/src/domain/sales/salesDemo/README.md"), ["lane-docs:lane"]);
   // A README under the contexts root, where a context without a package
   // lives: an unpromoted one from the map, or a new one once every context
   // has its package. Selection reads only the path.

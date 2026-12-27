@@ -185,7 +185,7 @@ export const explanationRules = [
     matches: ({nxTasks, changedFiles}) => nxTasks.filter((task) => laneForTask(task) === "tools")
       .every((task) => task === "lane-tools:lane") && !changedFiles.some((file) => file.startsWith("tool/"))},
   {id: "brand-guard-in-functions", side: "nx", lanes: ["functions", "firestore_rules"],
-    why: "functions/src/shared/brand.test.ts re-runs the brand guard, so brand changes run Functions (and the rules lane that depends on it); the planner misses that.",
+    why: "functions/src/platform/testing/brand.test.ts re-runs the brand guard, so brand changes run Functions (and the rules lane that depends on it); the planner misses that.",
     matches: ({changedFiles}) => changedFiles.some((file) => file.startsWith("packages/brand/"))},
   // Lanes Nx adds that the planner misses. pr and merge_group already run
   // both selections, so these run today; each names the declared input.

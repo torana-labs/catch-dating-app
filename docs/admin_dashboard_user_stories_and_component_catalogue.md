@@ -70,7 +70,7 @@ Files inspected:
 - `admin/src/features/system/ui/SystemScreen.tsx`
 - `admin/src/stories/AdminRoutes<Feature>.stories.tsx`
 - `design/admin/components/`
-- `functions/src/admin/**` and `functions/src/organizers/organizerClaims.ts` for API
+- `functions/src/surfaces/admin/**` and `functions/src/domain/organizers/organizerClaims.ts` for API
   ownership context
 - the admin and analytics dashboard spec, now
   [in catch-knowledge](https://github.com/torana-labs/catch-knowledge/blob/main/plans/admin-analytics-dashboard.md)
@@ -178,7 +178,7 @@ Current implementation:
   phone entry without a Google action, phone submission must normalize E.164
   input, and the adapter must retain the Firebase phone OTP integration.
 - Backend authorization is enforced by callable functions, not by the React
-  shell. `functions/src/platform/adminAuth.ts` accepts these custom claims:
+  shell. `functions/src/platform/access/adminAuth.ts` accepts these custom claims:
   `admin`, `adminOwner`, `safetyReviewer`, `support`, `salesStaff`. The
   retired `finance` and `analyticsViewer` claims grant nothing.
 - `adminOwner` users can open Admin roles to review the bounded assignment

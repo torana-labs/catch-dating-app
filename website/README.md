@@ -188,7 +188,7 @@ date when only that document changed.
 `/delete-account/` is the canonical store-listing account deletion resource;
 Help, Privacy, and Terms link to it instead of repeating its steps.
 `/refunds/` states the cash cancellation deadlines that event checkout enforces
-(`functions/src/events/eventPolicy.ts`); Terms and Help link to it.
+(`functions/src/domain/events/eventPolicy.ts`); Terms and Help link to it.
 `src/content/legal.ts` exposes that data to the route, while
 `src/content/site.ts` owns the public mailto and site-wide footer links.
 `npm run check:published-legal-content` rejects missing routes, empty sections,

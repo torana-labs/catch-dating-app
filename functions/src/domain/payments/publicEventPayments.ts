@@ -1,12 +1,12 @@
-import {GUEST_PAYMENTS} from "../../payments/guestPayments";
+import {GUEST_PAYMENTS} from "./guestPayments";
 import {createHash} from "node:crypto";
 import {Timestamp} from "firebase-admin/firestore";
 import type {PublicEventPaymentDocument as Payment} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 import {validatePublicEventPaymentDocument} from
-  "../../shared/generated/validators/publicEventPaymentDocument";
+  "../../platform/generated/validators/publicEventPaymentDocument";
 import {checkoutHoldMillisForRouting} from "./checkoutHold";
-import {assertPaymentRouteSnapshot} from "../../payments/paymentRouting";
+import {assertPaymentRouteSnapshot} from "./paymentRouting";
 import {registrationUnavailable} from "../events/publicRegistrationTerms";
 
 /**

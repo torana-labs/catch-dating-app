@@ -6,7 +6,7 @@ import {activePhoneCountry} from "@content/markets";
 
 /**
  * The listing request form's answers and rules. They mirror the intake's
- * (functions/src/takedownRequests/model.ts) so a person sees what is missing
+ * (functions/src/domain/supply/takedownRequests/model.ts) so a person sees what is missing
  * before sending; the intake checks everything again.
  */
 

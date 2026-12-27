@@ -381,7 +381,8 @@ Provider transport tests use fixtures; they are not Razorpay test-mode receipts.
 
 The payment/profile/chat extension is in implementation. Merchant connections,
 payment recovery, submission finalization and webhook receipt processing live
-under `functions/src/payments/formPayments/`. Their presence alone does not
+under `functions/src/domain/forms/formPayments/` and
+`functions/src/domain/payments/formPayments/`. Their presence alone does not
 enable paid forms. The full release requires the following end-to-end behavior
 and checks:
 
@@ -878,7 +879,7 @@ or user availability.
 | Audience navigation and Host Forms UI | [Audience README](../apps/host/lib/people/audience/README.md), [router](../apps/host/lib/routing/host_router.dart), `apps/host/lib/forms/` | Audience-owned source implementation; route/state capture and release proof remain separate. |
 | Management, lifecycle, builder, validation, publication | [Functions inventory](../functions/README.md) management entries and `apps/host/lib/forms/` | Source seams are present for draft/editor/lifecycle operations; exact released-client coverage remains a gate. |
 | Public respondent and distribution | Functions respondent/distribution entries, website `/f/` route metadata, and the `/f/:publicFormId/` contract above | Source route and callable seams are present; mobile/desktop runtime, environment, abuse, and deployment proof remain open. |
-| Responses, analytics, exports, automations, and conversion | [Functions inventory](../functions/README.md) operations entries and `functions/src/organizers/organizerForm*.ts` | Source seams are present; aggregate/export/automation replay and downstream receipt proof remain open. |
+| Responses, analytics, exports, automations, and conversion | [Functions inventory](../functions/README.md) operations entries and `functions/src/domain/forms/organizerForm*.ts` | Source seams are present; aggregate/export/automation replay and downstream receipt proof remain open. |
 
 The product contract above remains authoritative for lifecycle, safety, consent,
 public respondent privacy, identity policy, uploads, analytics, automations, and

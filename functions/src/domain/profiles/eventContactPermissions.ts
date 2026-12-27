@@ -1,6 +1,6 @@
 import {Timestamp} from "firebase-admin/firestore";
 import type {ContactPermissionReceiptDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 import {
   contactPermissionReceiptRef,
   effectiveEventContactKeys,
@@ -10,7 +10,7 @@ import {
   EventContactPermission,
   EventGrantKey,
   readEventContactPermission,
-} from "../../shared/eventContactPermissions";
+} from "../../platform/contact/eventContactPermissions";
 
 /**
  * The one writer of event-day contact permissions (issue #2494). Every

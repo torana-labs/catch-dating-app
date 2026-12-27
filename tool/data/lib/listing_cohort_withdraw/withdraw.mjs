@@ -31,7 +31,7 @@ export const CHUNK_SIZE = 100;
 /**
  * What a withdrawal writes: off the site, out of search and every format page
  * count. The same values as the single-organiser suspend from a takedown
- * request (organizerSuspensionPatch in functions/src/takedownRequests/admin.ts).
+ * request (organizerSuspensionPatch in functions/src/surfaces/admin/takedownRequests/admin.ts).
  */
 export const WITHDRAW_PATCH = Object.freeze({
   "publicPage.publishStatus": "suppressed",
@@ -60,7 +60,7 @@ export const OUTCOMES = Object.freeze(["withdraw", "alreadyWithdrawn", "alreadyO
 
 /**
  * Claimed by its owner: the same signals as assertCanBeClaimed in
- * functions/src/organizers/organizerClaimApproval.ts, plus the forward owner
+ * functions/src/domain/organizers/organizerClaimApproval.ts, plus the forward owner
  * model. A pending claim is not a claim yet.
  */
 export function isClaimed(organizer) {

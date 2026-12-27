@@ -4,7 +4,7 @@
 const path = require("node:path");
 const {pathToFileURL} = require("node:url");
 const {MESSAGE_PURPOSES} = require(
-  "../../lib/eventSuccess/operations/messageContactability.js");
+  "../../lib/domain/live/eventSuccess/operations/messageContactability.js");
 
 function parseFlags(argv) {
   const names = ["environment", "project", "event", "organizer", "route",
@@ -37,7 +37,7 @@ async function main(argv) {
   const {initializeApp, deleteApp} = require("firebase-admin/app");
   const {getFirestore} = require("firebase-admin/firestore");
   const {reviewEventMessageSetup} = require(
-    "../../lib/eventSuccess/operations/messageSetupReview.js");
+    "../../lib/domain/live/eventSuccess/operations/messageSetupReview.js");
   const app = initializeApp({projectId: flags.project}, "event-messaging-review");
   try {
     const review = await reviewEventMessageSetup(getFirestore(app), {

@@ -1,6 +1,6 @@
 import {createHash, randomBytes} from "node:crypto";
 import {FieldValue, Timestamp} from "firebase-admin/firestore";
-import {BRAND} from "../../shared/generated/brand";
+import {BRAND} from "../generated/brand";
 import {destinationPath, type LinkDestination, type StoredDestination} from
   "./destinations";
 import {classifyOpen, type LinkChannel, type OpenRequest} from
@@ -70,9 +70,9 @@ export interface LinkSubject {
  * @internal Read by that test, not by the service.
  */
 export const LINK_DELETION: Record<LinkSubject["kind"], string> = {
-  salesAccount: "admin/salesPrivacy/inventory.ts",
-  organizerContact: "safety/accountDeletionLinks.ts",
-  appUser: "safety/accountDeletionLinks.ts",
+  salesAccount: "domain/sales/salesPrivacy/inventory.ts",
+  organizerContact: "domain/safety/accountDeletionLinks.ts",
+  appUser: "domain/safety/accountDeletionLinks.ts",
 };
 
 declare const issuedHere: unique symbol;

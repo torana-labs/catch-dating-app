@@ -45,7 +45,7 @@ Nothing leaves the machine: network calls stop at the edge. That is a provider
 on a bad day, so the Function must say who isn't answering; it is then called
 again with the provider answering "no". A crash in either case fails the check.
 Wrap calls to a service we don't run in `fromOutside`
-(`functions/src/shared/outsideService.ts`).
+(`functions/src/platform/callables/outsideService.ts`).
 
 The index check also runs under every other emulator test
 (`enforceIndexes.preload.cjs`), since the emulator itself never asks for one.

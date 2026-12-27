@@ -23,7 +23,7 @@ is `look`, `do`, `ask` or `people`, and `agent.permission` names an entry of
 `agent_permissions.json`. An action that bundles several operations says so for
 each. An `ask` names how a changed record is noticed (`before`), and `people`
 says why no agent may do it.
-See [the Admin agent door](../../functions/src/admin/agentDoor/README.md).
+See [the Admin agent door](../../functions/src/surfaces/admin/agentDoor/README.md).
 
 
 Validate catalog, GUI, Functions, schema, workflow, and example parity with:

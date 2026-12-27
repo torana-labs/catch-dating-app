@@ -77,7 +77,7 @@ export async function main(argv = process.argv.slice(2),
 /** The functions still to copy, and those that can't be copied as they are. */
 export async function buildPlan(db) {
   const {validateEventDocument} = createFunctionsRequire()(
-    "./lib/shared/generated/validators/eventDocument.js");
+    "./lib/platform/generated/validators/eventDocument.js");
   const timezones = new Map();
   const timezoneOf = async (programId) => {
     if (typeof programId !== "string" || !programId) return null;
@@ -155,7 +155,7 @@ function copyState(source, existing) {
 /** The event for one stored function; absent fields read as they did before. */
 export function eventOf(source, timezone, existing) {
   const {programFunctionEvent, programFunctionOf} = createFunctionsRequire()(
-    "./lib/shared/programEvents.js");
+    "./lib/platform/records/programEvents.js");
   const fn = {
     programId: source.programId,
     organizerId: source.organizerId,

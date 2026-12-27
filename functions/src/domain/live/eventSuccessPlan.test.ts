@@ -5,7 +5,7 @@ import {test} from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import type {
   EventDocument, EventFormatSnapshot, OrganizerDocument,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 import {
   buildEventSuccessPlanDoc, eventSuccessDefaultsFromGuide,
   type EventSuccessPlanDefaults,

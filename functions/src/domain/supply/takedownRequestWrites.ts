@@ -1,6 +1,6 @@
 import type {TakedownRequestDocument} from
-  "../../shared/generated/firestoreAdminTypes";
-import {TAKEDOWN_REQUESTS_COLLECTION} from "../../takedownRequests/model";
+  "../../platform/generated/firestoreAdminTypes";
+import {TAKEDOWN_REQUESTS_COLLECTION} from "./takedownRequests/model";
 
 /** Stages a listing request after one reviewed step. */
 export function stageTakedownRequest(

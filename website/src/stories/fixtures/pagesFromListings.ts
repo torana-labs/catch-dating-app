@@ -8,7 +8,7 @@ type CatchItem = Extract<EventPageData["item"], {source: "catch"}>;
 
 /**
  * The event page for an event without an eventPublicPage read model,
- * arranged from its organizer listing as functions/src/publicPages/
+ * arranged from its organizer listing as functions/src/surfaces/website/publicPages/
  * pageModel.ts arranges the read model, for stories and tests that
  * hold only listings. It does not know the organizer's other events, so
  * "More from" stays empty.
@@ -71,7 +71,7 @@ export function eventPageFromListing(listing: HostListing, eventId: string): Eve
 
 /**
  * The organizer page's record from a listing, for stories and tests that hold
- * only listings. It follows the read model's rules in functions/src/publicPages/pageModel.ts.
+ * only listings. It follows the read model's rules in functions/src/surfaces/website/publicPages/pageModel.ts.
  * The listing projection carries no women-led field, so only a page built
  * from the read model shows the label.
  */

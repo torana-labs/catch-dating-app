@@ -3,7 +3,7 @@
 // customDomains (#1110). The dry run is the read-only per-environment count
 // the plan requires before folding; --apply copies, --retire-legacy also
 // deletes each legacy document whose exact copy exists. The conversion lives
-// in functions/src/customDomains/legacyFormDomainMigration.ts, so build
+// in functions/src/domain/organizers/customDomains/legacyFormDomainMigration.ts, so build
 // Functions first.
 import {isMain, parseCommonArgs} from "../lib/cli_args.mjs";
 import {createFunctionsRequire} from "../lib/repo_paths.mjs";
@@ -69,7 +69,7 @@ Default is a read-only dry run. Production writes also need --allow-prod.`);
     action: "migrate organizerFormDomains"});
   const require = createFunctionsRequire();
   const admin = require("firebase-admin");
-  const migration = require("./lib/customDomains/legacyFormDomainMigration.js");
+  const migration = require("./lib/domain/organizers/customDomains/legacyFormDomainMigration.js");
   const app = admin.initializeApp({projectId}, "form-domain-migration");
   try {
     await runMigration(args, {db: app.firestore(), migration});

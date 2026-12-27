@@ -11,7 +11,7 @@
   "newCollectionRationale": {
     "whyNotAnExistingCollection": "Each judge's mark and note are private to the organizer, and Firestore rules cannot hide a field of the contest. Judges also mark the same contest at the same moment.",
     "readers": [
-      "functions/src/safety/accountDeletionEventData.ts"
+      "functions/src/domain/safety/accountDeletionEventData.ts"
     ]
   }
 }

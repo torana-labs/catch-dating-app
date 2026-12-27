@@ -104,7 +104,7 @@ describe("usePlaybookLeadFormController", () => {
     fill(result);
     await act(() => result.current.handleSubmit(submitEvent()));
     expect(result.current).toMatchObject({sent: true, sentMessage: playbookCopy.leadForm.sent.referral});
-    // The intake verifies this token and records lead.referralCredit from it (functions/src/waitlist/websiteLead.ts).
+    // The intake verifies this token and records lead.referralCredit from it (functions/src/domain/sales/waitlist/websiteLead.ts).
     expect(signedIn.headers()[0]).toMatchObject({Authorization: "Bearer id-token-asha"});
     expect(signedIn.bodies()[0]).toMatchObject({requestKind: "referral", lead: {entry: "referral_host",
       referral: {hostName: "Kestrel Supper Club", hostLink: "kestrel.example", relationship: "I go to their dinners"}}});

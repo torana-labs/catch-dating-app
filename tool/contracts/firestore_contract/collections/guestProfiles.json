@@ -21,7 +21,7 @@
     "readers": [
       "fetchSwipeCandidates",
       "fetchEventSuccessWingmanCandidates",
-      "functions/src/shared/candidateVisibility.ts"
+      "functions/src/platform/access/candidateVisibility.ts"
     ]
   },
   "migrationNotes": [

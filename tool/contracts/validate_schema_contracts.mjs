@@ -1108,7 +1108,7 @@ function checkCurrentCodeDrift(parsed) {
 
   const updateUserProfilePath = path.join(
     repoRoot,
-    "functions/src/profiles/updateUserProfile.ts"
+    "functions/src/domain/profiles/updateUserProfile.ts"
   );
   const updateUserProfileSource = fs.readFileSync(
     updateUserProfilePath,

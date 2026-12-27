@@ -1,9 +1,8 @@
-/* eslint-disable max-len */
 import assert from "node:assert/strict";
 import {readFileSync, readdirSync} from "node:fs";
 import {join, relative, resolve} from "node:path";
 import test from "node:test";
-import {BRAND} from "../../shared/generated/brand";
+import {BRAND} from "../generated/brand";
 
 type Listed = Record<string, [count: number, reason: string]>;
 
@@ -15,44 +14,44 @@ type Listed = Record<string, [count: number, reason: string]>;
  *
  * This finds code that builds an address. It doesn't notice a new message that
  * imports a helper from a listed file, such as `eventUrl` in
- * `events/approvalNotifications/model.ts`, and sends what it returns.
+ * `domain/messaging/approvalNotifications/model.ts`, and sends what it returns.
  */
 const SENT_UNWRAPPED: Listed = {
   "domain/events/inviteLinkStore.ts": [1, "Builds the invitation's own address, which is a site link when INVITE_SITE_LINKS_ENABLED is on."],
-  "events/approvalNotifications/model.ts": [1, "The plain address an approval shows while its site links are off, or when one can't be made."],
-  "events/inviteLinks.ts": [2, "The page an older invitation address forwards to, after its open is counted."],
-  "commands/createPromotionKit.ts": [1, "An invitation the organizer shares themselves; the invite row counts its opens."],
-  "organizerEventOffers/callables.ts": [1, "A payment offer. The sign-in on the offer page is recorded instead."],
-  "organizerEventOffers/eventOfferService.ts": [1, "A placeholder that checks an offer message's length. It is never sent."],
-  "organizers/organizerFormResponses.ts": [1, "The form address an organizer copies. Its source code already counts where answers come from."],
-  "eventSuccess/operations/rcsProtocol.ts": [1, "A live event update. The address holds a private key, so nothing else may store it."],
-  "eventSuccess/operations/smsProtocol.ts": [1, "A live event update. The address holds a private key, so nothing else may store it."],
-  "eventSuccess/operations/whatsappTemplate.ts": [2, "A live event update. The address holds a private key, so nothing else may store it."],
-  "messaging/hostMembershipRenewals/renewalReminderMessage.ts": [1, "Opens the member's app. The app claims this address and not /go/."],
-  "money/billNotices.ts": [1, "A bill to an organizer. Knowing who opened it changes nothing we do."],
-  "commands/agentDoor/reads.ts": [1, "The billing page, given to an organizer's own assistant when it asks."],
-  "commands/agentDoor/mcp.ts": [1, "An approval page, given to an organizer's own assistant when it asks."],
-  "commands/eventReviewLink.ts": [1, "A Host page, given to the organizer who just drafted the event."],
-  "admin/marketingOps.ts": [4, "Our domain, written in public social posts. A post has no single recipient, and staff upload it by hand."],
-  "admin/marketingWeek.ts": [1, "The event's page, which staff open from a button in Admin. It isn't put in a post."],
-  "catchMessaging/inboundRouter.ts": [2, "Not yet: a reply to someone who nominated an organizer, naming our site and the new listing's page."],
+  "domain/messaging/approvalNotifications/model.ts": [1, "The plain address an approval shows while its site links are off, or when one can't be made."],
+  "domain/events/inviteLinks.ts": [2, "The page an older invitation address forwards to, after its open is counted."],
+  "surfaces/website/commands/createPromotionKit.ts": [1, "An invitation the organizer shares themselves; the invite row counts its opens."],
+  "domain/forms/organizerEventOffers/callables.ts": [1, "A payment offer. The sign-in on the offer page is recorded instead."],
+  "domain/forms/organizerEventOffers/eventOfferService.ts": [1, "A placeholder that checks an offer message's length. It is never sent."],
+  "domain/forms/organizerFormResponses.ts": [1, "The form address an organizer copies. Its source code already counts where answers come from."],
+  "domain/live/eventSuccess/operations/rcsProtocol.ts": [1, "A live event update. The address holds a private key, so nothing else may store it."],
+  "domain/live/eventSuccess/operations/smsProtocol.ts": [1, "A live event update. The address holds a private key, so nothing else may store it."],
+  "domain/live/eventSuccess/operations/whatsappTemplate.ts": [2, "A live event update. The address holds a private key, so nothing else may store it."],
+  "domain/messaging/hostMembershipRenewals/renewalReminderMessage.ts": [1, "Opens the member's app. The app claims this address and not /go/."],
+  "domain/payments/money/billNotices.ts": [1, "A bill to an organizer. Knowing who opened it changes nothing we do."],
+  "surfaces/website/commands/agentDoor/reads.ts": [1, "The billing page, given to an organizer's own assistant when it asks."],
+  "surfaces/website/commands/agentDoor/mcp.ts": [1, "An approval page, given to an organizer's own assistant when it asks."],
+  "surfaces/website/commands/eventReviewLink.ts": [1, "A Host page, given to the organizer who just drafted the event."],
+  "surfaces/admin/marketingOps.ts": [4, "Our domain, written in public social posts. A post has no single recipient, and staff upload it by hand."],
+  "surfaces/admin/marketingWeek.ts": [1, "The event's page, which staff open from a button in Admin. It isn't put in a post."],
+  "domain/messaging/catchMessaging/inboundRouter.ts": [2, "Not yet: a reply to someone who nominated an organizer, naming our site and the new listing's page."],
 };
 
 /** Files that name our site for something other than sending someone there. */
 const NOT_SENT: Listed = {
   "platform/links/siteLinks.ts": [2, "The shared link system itself."],
-  "admin/sales/outreachLinks.ts": [1, "Finds our own links in a draft's text."],
-  "payments/stripe.ts": [3, "Where the payment provider returns the browser."],
-  "payments/offerPayments/offerPaymentRuntime.ts": [2, "Where the payment provider returns the browser."],
-  "payments/formPayments/formPaymentRoutingRuntime.ts": [2, "Where the payment provider returns the browser."],
-  "hostMemberships/prepaidRuntime.ts": [2, "Where the payment provider returns the browser."],
-  "events/publicRegistration/runtime.ts": [1, "Our site, as payment providers ask for it."],
-  "events/publicRegistration/returnSurface.ts": [1, "Where the payment provider returns the browser."],
-  "commands/agentDoor/door.ts": [3, "The assistants' sign-in address and allowed hosts."],
-  "customDomains/domainPolicy.ts": [2, "Names an organizer's own domain may not use."],
-  "eventRehearsal/handlers.ts": [1, "The base address of a rehearsal's own pages."],
-  "takedownRequests/intake.ts": [1, "Checks a reported page is ours."],
-  "waitlist/joinWaitlist.ts": [4, "The sites allowed to call us, and the source we record."],
+  "domain/sales/outreachLinks.ts": [1, "Finds our own links in a draft's text."],
+  "domain/payments/stripe.ts": [3, "Where the payment provider returns the browser."],
+  "domain/forms/offerPayments/offerPaymentRuntime.ts": [2, "Where the payment provider returns the browser."],
+  "domain/forms/formPayments/formPaymentRoutingRuntime.ts": [2, "Where the payment provider returns the browser."],
+  "domain/payments/hostMemberships/prepaidRuntime.ts": [2, "Where the payment provider returns the browser."],
+  "domain/bookings/publicRegistration/runtime.ts": [1, "Our site, as payment providers ask for it."],
+  "domain/bookings/publicRegistration/returnSurface.ts": [1, "Where the payment provider returns the browser."],
+  "surfaces/website/commands/agentDoor/door.ts": [3, "The assistants' sign-in address and allowed hosts."],
+  "domain/organizers/customDomains/domainPolicy.ts": [2, "Names an organizer's own domain may not use."],
+  "domain/live/eventRehearsal/handlers.ts": [1, "The base address of a rehearsal's own pages."],
+  "domain/supply/takedownRequests/intake.ts": [1, "Checks a reported page is ours."],
+  "domain/sales/waitlist/joinWaitlist.ts": [4, "The sites allowed to call us, and the source we record."],
 };
 
 const OUR_SITE = new RegExp("brandWebUrl\\(|BRAND\\.web\\.(?:origin|wwwOrigin|domain)\\b|" +

@@ -182,7 +182,7 @@ export const approvalNotificationCopy = {
 /**
  * The event page (CAT-252). Imported events carry only title, time, place,
  * price and description, so every other section has a quiet absence.
- * Refund windows match functions/src/events/eventPolicy.ts.
+ * Refund windows match functions/src/domain/events/eventPolicy.ts.
  */
 export const eventPageCopy = {
   /** Replaces the old default title of a mixer, as the read model does (CAT-247). */

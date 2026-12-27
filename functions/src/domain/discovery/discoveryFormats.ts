@@ -1,5 +1,5 @@
 import type {CityPlansDocument} from
-  "../../shared/generated/cityPlansDocument";
+  "../../platform/generated/cityPlansDocument";
 
 /**
  * The formats the website's city-by-format pages (/<city>/<format>/) are

@@ -1,7 +1,7 @@
 import type {
   EventFormatSnapshot,
   EventSuccessFormatPrimitives,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 import type {EventSuccessTopology} from "./assignmentTopology";
 
 export type EventSuccessAssignmentAlgorithm = NonNullable<

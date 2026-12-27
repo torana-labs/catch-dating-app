@@ -8,7 +8,7 @@ import {
  * The website lead client: the short forms on the marketing pages (send me
  * the guide, book a walkthrough, refer a host, new plans in my city, text
  * me the app link and so on) post a typed lead to /api/join-waitlist. See "Website Leads" in
- * docs/data_contracts.md and functions/src/waitlist/websiteLead.ts.
+ * docs/data_contracts.md and functions/src/domain/sales/waitlist/websiteLead.ts.
  *
  * This module owns no copy: each outcome names its state, and the caller
  * supplies the words for it from the content layer.

@@ -86,10 +86,10 @@ void main() {
     });
 
     test('every notification type the backend writes decodes', () {
-      // functions/src/shared/notifications.ts owns the union the backend
+      // functions/src/platform/push/notifications.ts owns the union the backend
       // writes; a value missing here would land on `unknown` and vanish.
       final source = repoFile(
-        'functions/src/shared/notifications.ts',
+        'functions/src/platform/push/notifications.ts',
       ).readAsStringSync();
       final union = RegExp(
         r'export type ActivityNotificationType =([^;]+);',

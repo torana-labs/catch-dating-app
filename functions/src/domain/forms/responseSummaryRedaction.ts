@@ -1,8 +1,8 @@
 import {responseSummaryId} from "./responseSummaryIds";
 import type {HostResponseSummaryDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 import {validateHostResponseSummaryDocument} from
-  "../../shared/generated/validators/hostResponseSummaryDocument";
+  "../../platform/generated/validators/hostResponseSummaryDocument";
 
 /**
  * Withdrawing a form response redacts every copy of it in the same

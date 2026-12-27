@@ -6,7 +6,7 @@ import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// The answers functions/src/platform/paymentMarkets.test.ts holds the server
+// The answers functions/src/platform/payments/paymentMarkets.test.ts holds the server
 // to, so Dart and the server agree for every market and for Great Britain,
 // which has no market.
 

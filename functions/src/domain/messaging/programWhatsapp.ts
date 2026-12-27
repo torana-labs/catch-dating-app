@@ -1,5 +1,5 @@
 import type {OrganizerMessagingWebhookEventDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 
 /** What an organizer's WhatsApp webhook hands to programmes. */
 export interface ProgramWhatsappSteps {

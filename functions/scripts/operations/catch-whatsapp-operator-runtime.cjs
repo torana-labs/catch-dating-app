@@ -129,7 +129,7 @@ function liveSdk(profile, beforeDispatch) {
       return client;
     }
   }
-  const {createCatchGoogleFirebaseLookupTransport} = require("../../lib/catchMessaging/whatsappFirebaseAuthority.js");
+  const {createCatchGoogleFirebaseLookupTransport} = require("../../lib/domain/messaging/catchMessaging/whatsappFirebaseAuthority.js");
   const app = initializeApp({projectId: profile.scope.projectId},
     "catch-operator-" + randomBytes(16).toString("hex"));
   const sdkAuth = getAuth(app);
@@ -248,7 +248,7 @@ function createOperatorRuntime({home = process.env.CATCH_WHATSAPP_OPERATOR_HOME,
   const binding = identity(); // Check approved bytes before requiring helpers.
   if (profile.sourceSha !== binding.sourceSha ||
       profile.executionSha256 !== binding.executionSha256) unavailable();
-  const helper = require("../../lib/catchMessaging/whatsappOperatorSetup.js");
+  const helper = require("../../lib/domain/messaging/catchMessaging/whatsappOperatorSetup.js");
   const {setupExact, setupHash, validateSetupPlan, validateSetupRequest,
     validateSetupScope} = helper;
   setupExact(profile, ["schemaVersion", "scope", "sourceSha", "executionSha256",
@@ -320,7 +320,7 @@ function createOperatorRuntime({home = process.env.CATCH_WHATSAPP_OPERATOR_HOME,
     };
   };
   const sourcesFor = (saved, policy) => {
-    const {createProtectedOperatorSetupSources} = require("../../lib/catchMessaging/whatsappOperatorSetupSources.js");
+    const {createProtectedOperatorSetupSources} = require("../../lib/domain/messaging/catchMessaging/whatsappOperatorSetupSources.js");
     const {auth: sdkAuth, db, transport, secrets} = clients();
     const auth = {app: sdkAuth.app, tenantId: sdkAuth.tenantId,
       getUser: (...args) => sdkAuth.getUser(...args),
@@ -338,16 +338,16 @@ function createOperatorRuntime({home = process.env.CATCH_WHATSAPP_OPERATOR_HOME,
   };
   const servicesFor = (saved, policy, adaptDatabase = db => db) => {
     const sources = sourcesFor(saved, policy);
-    const {CatchAppAuthorityStore, withCatchFreshAuthContext} = require("../../lib/catchMessaging/whatsappAppAuthorityStore.js");
-    const {createCatchFirebaseAuthority} = require("../../lib/catchMessaging/whatsappFirebaseAuthority.js");
-    const {FirestoreOperatorSetupJournal} = require("../../lib/catchMessaging/whatsappOperatorSetupFirestore.js");
+    const {CatchAppAuthorityStore, withCatchFreshAuthContext} = require("../../lib/domain/messaging/catchMessaging/whatsappAppAuthorityStore.js");
+    const {createCatchFirebaseAuthority} = require("../../lib/domain/messaging/catchMessaging/whatsappFirebaseAuthority.js");
+    const {FirestoreOperatorSetupJournal} = require("../../lib/domain/messaging/catchMessaging/whatsappOperatorSetupFirestore.js");
     const {auth, db: originalDb, transport} = clients();
     const db = adaptDatabase(originalDb);
     const firebase = createCatchFirebaseAuthority({projectId: profile.scope.projectId, auth, transport, now});
     const store = new CatchAppAuthorityStore(db, {projectId: profile.scope.projectId,
       now, firebase, withAuditedAuthFence: async () => unavailable(),
       withFreshAuthContext: (who, callback) => withCatchFreshAuthContext(firebase, who, callback, now)});
-    const {stageOperatorRoleAssignment} = require("../../lib/admin/operatorRoleAssignment.js");
+    const {stageOperatorRoleAssignment} = require("../../lib/surfaces/admin/operatorRoleAssignment.js");
     const journal = new FirestoreOperatorSetupJournal(db, store, sources, token, stageOperatorRoleAssignment);
     return {sources, store, journal, engine: new helper.CatchWhatsappOperatorSetup(sources, journal)};
   };
@@ -404,9 +404,9 @@ function createOperatorRuntime({home = process.env.CATCH_WHATSAPP_OPERATOR_HOME,
       assertBinding();
       const sources = sourcesFor({plan, request});
       const {db} = clients();
-      const {readOperatorSetupOperation, OPERATOR_SETUP_OPERATIONS, OPERATOR_SETUP_AUDITS} = require("../../lib/catchMessaging/whatsappOperatorSetupFirestore.js");
-      const {validateCatchWhatsappOperatorSetupAuditDocument: validAudit} = require("../../lib/shared/generated/validators/catchWhatsappOperatorSetupAuditDocument.js");
-      const {readCatchAppAuthority, authorizeCatchAppCapability} = require("../../lib/catchMessaging/whatsappAppAuthority.js");
+      const {readOperatorSetupOperation, OPERATOR_SETUP_OPERATIONS, OPERATOR_SETUP_AUDITS} = require("../../lib/domain/messaging/catchMessaging/whatsappOperatorSetupFirestore.js");
+      const {validateCatchWhatsappOperatorSetupAuditDocument: validAudit} = require("../../lib/platform/generated/validators/catchWhatsappOperatorSetupAuditDocument.js");
+      const {readCatchAppAuthority, authorizeCatchAppCapability} = require("../../lib/domain/messaging/catchMessaging/whatsappAppAuthority.js");
       const observed = await db.runTransaction(async (tx) => {
         const ref = (collection, name) => db.collection(collection).doc(name);
         const slot = await tx.get(ref(OPERATOR_SETUP_OPERATIONS, profile.scope.projectId));
@@ -496,7 +496,7 @@ function createOperatorRuntime({home = process.env.CATCH_WHATSAPP_OPERATOR_HOME,
       }
       let recipientAuthState = "not-observed";
       if (operation.revision >= 4 && operation.revision < 14) {
-        const {createCatchFirebaseAuthority} = require("../../lib/catchMessaging/whatsappFirebaseAuthority.js");
+        const {createCatchFirebaseAuthority} = require("../../lib/domain/messaging/catchMessaging/whatsappFirebaseAuthority.js");
         const {auth, transport} = clients();
         try {
           const current = await createCatchFirebaseAuthority({projectId: profile.scope.projectId,

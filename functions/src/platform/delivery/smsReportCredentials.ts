@@ -1,5 +1,5 @@
 import {randomBytes, timingSafeEqual} from "node:crypto";
-import {operationContentHash} from "../../operations/durableActions";
+import {operationContentHash} from "../operations/durableActions";
 
 /** Reversible, non-secret correlation within Gupshup's alphanumeric limit. */
 export function smsProviderCorrelation(attemptId: string): string {

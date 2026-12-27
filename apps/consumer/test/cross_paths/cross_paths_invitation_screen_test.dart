@@ -355,7 +355,7 @@ _InvitationFixture _fixture({
         ? now.subtract(const Duration(minutes: 15))
         : null,
     cancelledAt: null,
-    // Matches the expiry transition in functions/src/crossPaths/pairHolds.ts.
+    // Matches the expiry transition in functions/src/domain/connections/crossPaths/pairHolds.ts.
     invalidatedAt: holdExpired ? releasedAt : null,
     invalidationReason: holdExpired
         ? CrossPathsInvitationInvalidationReason.holdExpired

@@ -61,7 +61,7 @@ test("installs Functions with the repository bootstrap and builds before the pur
   assert.match(install.run, /\nbash tool\/git\/bootstrap_worktree\.sh --target functions$/u);
   const build = step("Build Functions");
   assert.match(build.run, /\nnpm --prefix functions run build\n/u);
-  assert.match(build.run, /\ntest -f functions\/lib\/matching\/deckEraDecision\.js$/u);
+  assert.match(build.run, /\ntest -f functions\/lib\/domain\/connections\/matching\/deckEraDecision\.js$/u);
   const names = steps.map((candidate) => candidate.name ?? candidate.uses ?? "");
   assert.ok(names.indexOf("Build Functions") < names.indexOf("Run the purge"));
   assert.ok(names.indexOf("Authenticate to Google Cloud") < names.indexOf("Run the purge"));

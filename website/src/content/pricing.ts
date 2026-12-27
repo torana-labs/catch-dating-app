@@ -5,7 +5,7 @@
 // for founding hosts; venues and companies pay the same. On 19 Nov 2026 the
 // owner added host referrals: a referred host gets 60 free days instead of
 // 30 (a founding host keeps 90), and the referring host a month of fees free
-// once the referred host pays its first bill (functions/src/money/
+// once the referred host pays its first bill (functions/src/domain/payments/money/
 // organizerReferrals.ts grants the same 60 days). Every figure a page shows is
 // worked out here from these facts, never typed as a string, so a
 // change to the rate or the cap reaches every page at once. Marketing pages

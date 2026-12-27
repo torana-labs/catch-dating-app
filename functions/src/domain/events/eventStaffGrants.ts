@@ -1,6 +1,6 @@
 import type {EventStaffGrantDocument} from
-  "../../shared/generated/firestoreAdminTypes";
-import {eventStaffGrantId} from "../../shared/eventOperatorAuthority";
+  "../../platform/generated/firestoreAdminTypes";
+import {eventStaffGrantId} from "../../platform/access/eventOperatorAuthority";
 import {stageEventAccessGrant} from "../access/eventAccessGrants";
 
 /**

@@ -227,9 +227,9 @@ export async function domainOperatorMain(argv = process.argv.slice(2)) {
   const {GoogleAuth} = require("google-auth-library");
   const {initializeApp, applicationDefault, deleteApp} = require("firebase-admin/app");
   const {getFirestore} = require("firebase-admin/firestore");
-  const registry = require("./lib/customDomains/domainRegistry.js");
-  const policy = require("./lib/customDomains/domainPolicy.js");
-  const {requireOrganizerManager} = require("./lib/shared/organizerManagerAuthority.js");
+  const registry = require("./lib/domain/organizers/customDomains/domainRegistry.js");
+  const policy = require("./lib/domain/organizers/customDomains/domainPolicy.js");
+  const {requireOrganizerManager} = require("./lib/platform/access/organizerManagerAuthority.js");
   const auth = new GoogleAuth({projectId: target.projectId,
     scopes: ["https://www.googleapis.com/auth/cloud-platform"]});
   const client = await auth.getClient();

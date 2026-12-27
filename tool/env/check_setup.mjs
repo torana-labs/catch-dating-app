@@ -57,7 +57,7 @@ export function dartProblem(root, flutterVersion) {
 /** Generated files every family reads; Git doesn't hold them. */
 const GENERATED = {
   root: ["admin/src/generated/adminActionCatalog.ts", "admin/src/generated/contracts"],
-  functions: ["functions/src/shared/generated/adminActionCatalog.ts"],
+  functions: ["functions/src/platform/generated/adminActionCatalog.ts"],
   flutter: ["packages/platform/lib/schema_contracts/generated", "packages/catch_ui/lib/catch_ui.dart",
     "packages/l10n/lib/generated/app_localizations.dart"],
 };

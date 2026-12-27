@@ -1,8 +1,7 @@
-/* eslint-disable max-len */
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {test} from "node:test";
-import {FakeFirestore} from "../../shared/testing/fakeFirestore";
+import {FakeFirestore} from "../testing/fakeFirestore";
 import {handleMcp, type McpDoor} from "./mcp";
 import {
   accessGrant, decideConnection, handleOAuth, readPendingConnection,

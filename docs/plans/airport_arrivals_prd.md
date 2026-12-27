@@ -443,18 +443,18 @@ Paths in this table are existing inspected sources, not proposed filenames.
 |---|---|---|
 | `lib/host_app.dart`, `lib/pages/frame/routing/go_router.dart` (`appRedirect`) | Separate Host app/router; authenticated Host users bypass Consumer profile completion | Host authentication currently does not select a duty-specific workspace; add a staff-access bootstrap rather than another Consumer role |
 | `lib/pages/frame/routing/shell/host_app_shell.dart` | Five manager destinations, organizer selection, adaptive shell | Fixed branch indices and unconditional manager-shell providers; hiding labels alone would still mount unrelated providers |
-| `contracts/firestore/organizer_team_memberships.schema.json`, `functions/src/shared/organizerHosts.ts` | Organizer owner/manager authority | Broad business authority, unsuitable for airport or hotel staff |
-| `contracts/firestore/event_staff_grants.schema.json`, `functions/src/shared/eventOperatorAuthority.ts`, `functions/src/events/eventStaff.ts` | UID-bound, revocable, revisioned, expiring event grants; transaction-aware checks | Existing grant API gives the operator bundle, not airport/hotel-scoped authority; requires an existing Auth account; max 50 active staff and 14-day grants |
+| `contracts/firestore/organizer_team_memberships.schema.json`, `functions/src/platform/organizerHosts.ts` | Organizer owner/manager authority | Broad business authority, unsuitable for airport or hotel staff |
+| `contracts/firestore/event_staff_grants.schema.json`, `functions/src/platform/eventOperatorAuthority.ts`, `functions/src/domain/events/eventStaff.ts` | UID-bound, revocable, revisioned, expiring event grants; transaction-aware checks | Existing grant API gives the operator bundle, not airport/hotel-scoped authority; requires an existing Auth account; max 50 active staff and 14-day grants |
 | `apps/host/lib/presentation/host_event_operator_screen.dart`, `packages/catch_organizers/lib/data/host_event_staff_repository.dart` | Restricted `/host/operator/:eventId` route and typed callable repository | Useful shell/access pattern, not a safe airport/hotel read model |
 | `firestore.rules` (`events`, `eventAttendees`, `hasActiveEventOperatorGrant`) | Events are public; attendees are private except permitted managers/roster staff | `viewRoster` grants whole attendee-document reads; no field redaction or hotel restriction. The rules helper checks top-level expiry, whereas the callable helper also checks `operatorExpiresAt`; require parity work before extending that path |
-| `functions/src/events/eventAttendees.ts`, `functions/src/guestImport/registry.ts`, `packages/catch_audience/lib/data/host_roster_file_parser.dart` | CSV/XLSX parsing, normalization, reviewed imports, source keys, individual operational attendees | No travel/stay model; phone-first dedupe can collapse a household unless stable individual references are preserved |
-| `functions/src/organizers/organizerAudienceProjection.ts`, `contracts/firestore/organizer_contact_event_edges.schema.json` | Event-attendee-to-CRM provenance and rebuildable person/event edges | Program membership must not be faked as event attendance or silently become cross-client marketing permission |
+| `functions/src/domain/bookings/eventAttendees.ts`, `functions/src/domain/bookings/guestImport/registry.ts`, `packages/catch_audience/lib/data/host_roster_file_parser.dart` | CSV/XLSX parsing, normalization, reviewed imports, source keys, individual operational attendees | No travel/stay model; phone-first dedupe can collapse a household unless stable individual references are preserved |
+| `functions/src/domain/audience/organizerAudienceProjection.ts`, `contracts/firestore/organizer_contact_event_edges.schema.json` | Event-attendee-to-CRM provenance and rebuildable person/event edges | Program membership must not be faked as event attendance or silently become cross-client marketing permission |
 | `apps/host/lib/people/audience/README.md`, `packages/catch_audience/lib/data/crm/host_contacts_repository.dart`, `host_saved_audience_repository.dart` | People, saved audiences, identity/merge review and contextual history | Wedding membership is a typed program scope, not just a free-text tag |
-| `functions/src/organizers/organizerForms.ts`, `organizerFormConversions.ts`, `contracts/shared/organizer_form_common.schema.json` | Versioned Forms, responses and reviewed conversion | Current targets are organizer/event/campaign; no program, household respondent authority or repeatable household roster. Current event conversion creates one attendee and depends on CRM conversion |
-| `apps/host/lib/people/inbox/README.md`, `functions/src/organizers/organizerCampaigns.ts` | Scoped Inbox/Sends, saved-audience consumption, delivery status and sender checks | Current saved-audience campaign path expects `organizerCrm`; wedding-scoped recipients and authority must be carried through preview, approval and dispatch |
+| `functions/src/domain/forms/organizerForms.ts`, `organizerFormConversions.ts`, `contracts/shared/organizer_form_common.schema.json` | Versioned Forms, responses and reviewed conversion | Current targets are organizer/event/campaign; no program, household respondent authority or repeatable household roster. Current event conversion creates one attendee and depends on CRM conversion |
+| `apps/host/lib/people/inbox/README.md`, `functions/src/domain/messaging/organizerCampaigns.ts` | Scoped Inbox/Sends, saved-audience consumption, delivery status and sender checks | Current saved-audience campaign path expects `organizerCrm`; wedding-scoped recipients and authority must be carried through preview, approval and dispatch |
 | `packages/catch_bookings/lib/data/host_attendance_outbox.dart` | Account-keyed local queue, absolute mutation, revision and conflict-review pattern | SharedPreferences implementation trims old/overflow entries and clears malformed data. Do not reuse that storage policy for financially significant dispatch records |
-| `functions/src/eventSuccess/operations/departureRosterSource.ts` | Explicit departed-member selection, source hashes, transaction fencing | Requires checked-in event attendees and group participation. It is not airport transport; do not extend it with plate, hotel or vendor fields |
-| `functions/src/places/googlePlaces.ts`, the shared location map widgets, `docs/location_stack_plan.md` | Server-side Places adapter, coordinates, Maps rendering and attribution | No flight API or Google Routes ETA adapter found in the inspected runtime sources |
+| `functions/src/domain/live/eventSuccess/operations/departureRosterSource.ts` | Explicit departed-member selection, source hashes, transaction fencing | Requires checked-in event attendees and group participation. It is not airport transport; do not extend it with plate, hotel or vendor fields |
+| `functions/src/domain/discovery/places/googlePlaces.ts`, the shared location map widgets, `docs/location_stack_plan.md` | Server-side Places adapter, coordinates, Maps rendering and attribution | No flight API or Google Routes ETA adapter found in the inspected runtime sources |
 | `packages/catch_ui`, `packages/catch_tokens`, `lib/platform/riverpod_ui` | Provider-free primitives, adaptive composition, field/section patterns and async boundaries | Build logistics components from these; don't fork the visual system |
 
 An authored capability label is not sufficient proof of behavior. In particular,
@@ -1159,7 +1159,7 @@ widgetbook/                                                 (governed fixtures)
 
 Follow existing handler/dependency-injection/policy/store separation. Extract
 common auth/receipt machinery only when multiple real consumers share it; do not
-turn all existing handlers into a new framework. `functions/src/operations` and
+turn all existing handlers into a new framework. `functions/src/platform/operations` and
 `operations/` are durable business-workflow infrastructure, not the home for every
 product action containing the word 'operations'. Reuse their proven idempotency,
 lease and retry patterns when imports, provider refresh or exports need workers;
@@ -1278,7 +1278,7 @@ production deployment or completion of the broader wedding platform.
 
 | Area | Implemented source | Remaining integration or activation work |
 |---|---|---|
-| Transport policy | Pure arrival timing, bounded grouping, indivisible travel parties, wait deadlines, capacity and duplicate-passenger guards in `functions/src/transport/` | Pilot load and operational usability validation |
+| Transport policy | Pure arrival timing, bounded grouping, indivisible travel parties, wait deadlines, capacity and duplicate-passenger guards in `functions/src/domain/programmes/transport/` | Pilot load and operational usability validation |
 | Private program foundation | Server-owned program/function/guest/household/resource contracts and management callables; explicit person and journey identities; transactional household membership | Per-function invitation/RSVP/attendance contracts and the full manager workspace |
 | Staff authority | Independently scoped and expiring duties, phone-bound invitations, paged staff inventory, canonical work access and restricted `ProgramWorkScreen` | Assignment discovery and the unified event/program work shell |
 | Operational workflow | Manifest preview/commit with resumable receipts and party-atomic chunks; arrivals/dispatch/hold UI; atomic vehicle occupancy; immutable dispatch manifests; independently paged hotel and trip views | Full accommodation, rate/billing reconciliation and return-airport workflow |
@@ -1304,7 +1304,7 @@ these boundaries without adding another identity, outbox or permission model:
 - **Function membership is authoritative.** `programFunctionGuests` holds
   who is invited to a function by name, their RSVP and their attendance. A
   function open to all guests needs no rows: every guest of the program is
-  invited to it. `functionInvitation.ts` in `functions/src/programRsvp` is the
+  invited to it. `functionInvitation.ts` in `functions/src/domain/programmes/programRsvp` is the
   one place that answers "is this guest invited to this function?"; itineraries,
   counts and outreach ask it. A guest left out of a function by name must not
   see it through a program-wide RSVP.

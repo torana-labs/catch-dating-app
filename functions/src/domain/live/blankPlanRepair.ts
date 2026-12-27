@@ -1,6 +1,6 @@
 import {isDeepStrictEqual} from "node:util";
 import type {EventSuccessPlanDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 import {
   buildEventSuccessPlanDoc, newEventSuccessPlanDoc,
   type NewEventSuccessPlan, type NewEventSuccessPlanParams,

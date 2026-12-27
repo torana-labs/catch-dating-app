@@ -1,5 +1,5 @@
 import type {ProgramHouseholdDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 
 /**
  * Records a household's WhatsApp STOP as its messaging decline, so future

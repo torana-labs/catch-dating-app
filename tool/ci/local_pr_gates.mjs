@@ -155,7 +155,7 @@ export function kitPlan(workflowText) {
   }];
 }
 
-const OPERATIONS_PATHS = ["operations", "contracts", "packages/command-client", "functions/src/shared/generated"];
+const OPERATIONS_PATHS = ["operations", "contracts", "packages/command-client", "functions/src/platform/generated"];
 const OPERATIONS_CHECK = "npm --prefix operations run check";
 
 /** The operations platform's checks, when it or a contract its tool lists come from changed. */

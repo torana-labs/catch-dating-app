@@ -12,8 +12,8 @@ function functionsRoster() {
   try {
     const load = createFunctionsRequire();
     rosterModules ??= {
-      projection: load("./lib/events/eventAttendeeProjection.js"),
-      rosterIdentity: load("./lib/platform/rosterIdentity.js"),
+      projection: load("./lib/domain/bookings/eventAttendeeProjection.js"),
+      rosterIdentity: load("./lib/platform/contact/rosterIdentity.js"),
       admin: load("firebase-admin"),
     };
   } catch (error) {
@@ -38,7 +38,7 @@ function uidAttendeeId(eventId, uid) {
 }
 function functionsEventPolicy() {
   try {
-    eventPolicyModule ??= createFunctionsRequire()("./lib/events/eventPolicy.js");
+    eventPolicyModule ??= createFunctionsRequire()("./lib/domain/events/eventPolicy.js");
   } catch (error) {
     throw new Error(
       "The event-policy migration needs the compiled Functions policy; " +
@@ -52,7 +52,7 @@ let marketModule = null;
 /** {id, timeZone} for a market id or alias, from the Functions market config. */
 function functionsMarket(value) {
   try {
-    marketModule ??= createFunctionsRequire()("./lib/locations/marketConfig.js");
+    marketModule ??= createFunctionsRequire()("./lib/platform/locations/marketConfig.js");
   } catch (error) {
     throw new Error(
       "The event-schema-fill migration needs the compiled market config; " +
@@ -67,7 +67,7 @@ function functionsMarket(value) {
 let chatDirectoryModule = null;
 function functionsChatDirectory() {
   try {
-    chatDirectoryModule ??= createFunctionsRequire()("./lib/chats/eventChatDirectory.js");
+    chatDirectoryModule ??= createFunctionsRequire()("./lib/domain/messaging/chats/eventChatDirectory.js");
   } catch (error) {
     throw new Error(
       "The event-chat-directory migration needs compiled Functions; " +
@@ -80,7 +80,7 @@ function functionsChatDirectory() {
 let organizerSummaryModule = null;
 function functionsOrganizerSummary() {
   try {
-    organizerSummaryModule ??= createFunctionsRequire()("./lib/organizers/eventOrganizerSummary.js");
+    organizerSummaryModule ??= createFunctionsRequire()("./lib/domain/organizers/eventOrganizerSummary.js");
   } catch (error) {
     throw new Error(
       "The event-organizer-summary migration needs compiled Functions; " +
@@ -93,7 +93,7 @@ function functionsOrganizerSummary() {
 let membershipSavingsModule = null;
 function functionsMembershipSavings() {
   try {
-    membershipSavingsModule ??= createFunctionsRequire()("./lib/hostMemberships/savingsSummary.js");
+    membershipSavingsModule ??= createFunctionsRequire()("./lib/domain/payments/hostMemberships/savingsSummary.js");
   } catch (error) {
     throw new Error(
       "The host-membership-savings migration needs compiled Functions; " +
@@ -134,9 +134,9 @@ function functionsGuestEvents() {
   try {
     const load = createFunctionsRequire();
     guestEventModules ??= {
-      entry: load("./lib/guestEvents/eventGuestEntry.js"),
-      status: load("./lib/guestEvents/guestEventStatus.js"),
-      card: load("./lib/guestEvents/guestEventCard.js"),
+      entry: load("./lib/domain/discovery/guestEvents/eventGuestEntry.js"),
+      status: load("./lib/domain/discovery/guestEvents/guestEventStatus.js"),
+      card: load("./lib/domain/discovery/guestEvents/guestEventCard.js"),
     };
   } catch (error) {
     throw new Error(
@@ -218,7 +218,7 @@ let formVersionFilterModule = null;
 function functionsFormVersionFilters() {
   try {
     formVersionFilterModule ??= createFunctionsRequire()(
-      "./lib/hostReadModels/formVersionFilterStore.js");
+      "./lib/surfaces/host/hostReadModels/formVersionFilterStore.js");
   } catch (error) {
     throw new Error(
       "The host-form-version-filters migration needs compiled Functions; " +
@@ -232,7 +232,7 @@ let requestViewModule = null;
 function functionsRequestViews() {
   try {
     requestViewModule ??= createFunctionsRequire()(
-      "./lib/hostReadModels/requestViewStore.js");
+      "./lib/surfaces/host/hostReadModels/requestViewStore.js");
   } catch (error) {
     throw new Error(
       "The host-event-request-views migration needs compiled Functions; " +
@@ -253,8 +253,8 @@ function functionsHostDetailViews() {
   try {
     const load = createFunctionsRequire();
     hostDetailViewModules ??= {
-      contacts: load("./lib/hostReadModels/contactDetailViewStore.js"),
-      applications: load("./lib/hostReadModels/applicationDetailViewStore.js"),
+      contacts: load("./lib/surfaces/host/hostReadModels/contactDetailViewStore.js"),
+      applications: load("./lib/surfaces/host/hostReadModels/applicationDetailViewStore.js"),
     };
   } catch (error) {
     throw new Error(
@@ -294,7 +294,7 @@ let formProfileViewModule = null;
 function functionsFormProfileViews() {
   try {
     formProfileViewModule ??= createFunctionsRequire()(
-      "./lib/profiles/participantFormProfileViewStore.js");
+      "./lib/domain/profiles/participantFormProfileViewStore.js");
   } catch (error) {
     throw new Error(
       "The participant-form-profile-views migration needs compiled Functions; " +
@@ -322,8 +322,8 @@ function functionsHostInboxViews() {
   try {
     const load = createFunctionsRequire();
     whatsappThreadViewModule ??= load(
-      "./lib/hostReadModels/whatsappThreadViewStore.js");
-    sendSummaryModule ??= load("./lib/hostReadModels/sendSummaryStore.js");
+      "./lib/surfaces/host/hostReadModels/whatsappThreadViewStore.js");
+    sendSummaryModule ??= load("./lib/surfaces/host/hostReadModels/sendSummaryStore.js");
   } catch (error) {
     throw new Error(
       "The host-whatsapp-thread-views and host-send-summaries migrations " +
@@ -364,8 +364,8 @@ function functionsFormOperationViews() {
   try {
     const load = createFunctionsRequire();
     formAutomationViewModule ??= load(
-      "./lib/hostReadModels/formAutomationViewStore.js");
-    formPaymentViewModule ??= load("./lib/hostReadModels/formPaymentViewStore.js");
+      "./lib/surfaces/host/hostReadModels/formAutomationViewStore.js");
+    formPaymentViewModule ??= load("./lib/surfaces/host/hostReadModels/formPaymentViewStore.js");
   } catch (error) {
     throw new Error(
       "The host-form-automation-views and host-form-payment-views migrations " +
@@ -399,9 +399,9 @@ function functionsOrganizerScreenViews() {
   try {
     const load = createFunctionsRequire();
     organizerBillViewModule ??= load(
-      "./lib/hostReadModels/organizerBillViewStore.js");
+      "./lib/surfaces/host/hostReadModels/organizerBillViewStore.js");
     organizerJourneyViewModule ??= load(
-      "./lib/hostReadModels/organizerJourneyViewStore.js");
+      "./lib/surfaces/host/hostReadModels/organizerJourneyViewStore.js");
   } catch (error) {
     throw new Error(
       "The host-organizer-bill-views and host-organizer-journey-views " +
@@ -429,7 +429,7 @@ let programAccessViewModule = null;
 function functionsProgramAccessView() {
   try {
     programAccessViewModule ??= createFunctionsRequire()(
-      "./lib/programs/programAccessView.js");
+      "./lib/domain/programmes/programAccessView.js");
   } catch (error) {
     throw new Error(
       "The program-access-views migration needs compiled Functions; run " +
@@ -468,7 +468,7 @@ function functionsProgramAccessGrant() {
   try {
     const load = createFunctionsRequire();
     programAccessGrantModules ??= {
-      view: load("./lib/programs/programAccessView.js"),
+      view: load("./lib/domain/programmes/programAccessView.js"),
       grant: load("./lib/domain/access/programAccessGrants.js"),
     };
   } catch (error) {
@@ -621,7 +621,7 @@ let programWorkViewModule = null;
 function functionsProgramWorkViews() {
   try {
     programWorkViewModule ??= createFunctionsRequire()(
-      "./lib/programs/programWorkViews.js");
+      "./lib/domain/programmes/programWorkViews.js");
   } catch (error) {
     throw new Error(
       "The program-work-views migration needs compiled Functions; run " +
@@ -659,8 +659,8 @@ function functionsProgramDoorLive() {
   try {
     const load = createFunctionsRequire();
     programDoorLiveModules ??= {
-      door: load("./lib/programs/programDoorViews.js"),
-      board: load("./lib/programs/programLiveBoardViews.js"),
+      door: load("./lib/domain/programmes/programDoorViews.js"),
+      board: load("./lib/domain/programmes/programLiveBoardViews.js"),
     };
   } catch (error) {
     throw new Error(
@@ -689,7 +689,7 @@ let programGuestDirectoryModule = null;
 function guestDirectoryViews() {
   try {
     programGuestDirectoryModule ??= createFunctionsRequire()(
-      "./lib/programs/programGuestDirectoryViews.js");
+      "./lib/domain/programmes/programGuestDirectoryViews.js");
   } catch (error) {
     throw new Error(
       "The program-guest-directory-views migration needs compiled Functions; " +
@@ -717,7 +717,7 @@ let programSettingViewModule = null;
 function settingViews() {
   try {
     programSettingViewModule ??= createFunctionsRequire()(
-      "./lib/programs/programWhatsapp/settingViews.js");
+      "./lib/domain/programmes/programWhatsapp/settingViews.js");
   } catch (error) {
     throw new Error(
       "The program-setting-views migration needs compiled Functions; run " +
@@ -732,8 +732,8 @@ function accountViews() {
   try {
     const load = createFunctionsRequire();
     organizerAccountViewModules ??= {
-      account: load("./lib/hostReadModels/organizerAccountViews.js"),
-      owner: load("./lib/hostReadModels/organizerOwnerViewStore.js"),
+      account: load("./lib/surfaces/host/hostReadModels/organizerAccountViews.js"),
+      owner: load("./lib/surfaces/host/hostReadModels/organizerOwnerViewStore.js"),
     };
   } catch (error) {
     throw new Error(
@@ -750,7 +750,7 @@ let hostFormViewModule = null;
 function formViews() {
   try {
     hostFormViewModule ??= createFunctionsRequire()(
-      "./lib/hostReadModels/formViewStore.js");
+      "./lib/surfaces/host/hostReadModels/formViewStore.js");
   } catch (error) {
     throw new Error(
       "The host-form-views migration needs compiled Functions; run " +
@@ -765,8 +765,8 @@ function crmViews() {
   try {
     const load = createFunctionsRequire();
     hostCrmViewModules ??= {
-      sources: load("./lib/hostReadModels/audienceSourceViewStore.js"),
-      candidates: load("./lib/hostReadModels/contactMergeCandidateViewStore.js"),
+      sources: load("./lib/surfaces/host/hostReadModels/audienceSourceViewStore.js"),
+      candidates: load("./lib/surfaces/host/hostReadModels/contactMergeCandidateViewStore.js"),
     };
   } catch (error) {
     throw new Error(
@@ -804,7 +804,7 @@ let guestEventStatusModule = null;
 function guestEventStatuses() {
   try {
     guestEventStatusModule ??=
-      createFunctionsRequire()("./lib/guestEvents/guestEventStatus.js");
+      createFunctionsRequire()("./lib/domain/discovery/guestEvents/guestEventStatus.js");
   } catch (error) {
     throw new Error(
       "The guest-roster-links migration needs compiled Functions; run " +
@@ -825,7 +825,7 @@ let programArrivalViewModule = null;
 function functionsProgramArrivalViews() {
   try {
     programArrivalViewModule ??= createFunctionsRequire()(
-      "./lib/programs/programArrivalViews.js");
+      "./lib/domain/programmes/programArrivalViews.js");
   } catch (error) {
     throw new Error(
       "The program-arrival-views migration needs compiled Functions; run " +
@@ -851,7 +851,7 @@ let programTripViewModule = null;
 function functionsProgramTripViews() {
   try {
     programTripViewModule ??= createFunctionsRequire()(
-      "./lib/programs/programTripViews.js");
+      "./lib/domain/programmes/programTripViews.js");
   } catch (error) {
     throw new Error(
       "The program-trip-views migration needs compiled Functions; run " +
@@ -865,7 +865,7 @@ let programWhatsappThreadViewModule = null;
 function functionsProgramWhatsappThreadViews() {
   try {
     programWhatsappThreadViewModule ??= createFunctionsRequire()(
-      "./lib/programs/programWhatsapp/threadViews.js");
+      "./lib/domain/programmes/programWhatsapp/threadViews.js");
   } catch (error) {
     throw new Error(
       "The program-whatsapp-thread-views migration needs compiled Functions; run " +
@@ -879,7 +879,7 @@ let organizerProgramViewModule = null;
 function functionsOrganizerProgramViews() {
   try {
     organizerProgramViewModule ??= createFunctionsRequire()(
-      "./lib/programs/organizerProgramViews.js");
+      "./lib/domain/programmes/organizerProgramViews.js");
   } catch (error) {
     throw new Error(
       "The organizer-program-views migration needs compiled Functions; run " +
@@ -905,7 +905,7 @@ let programStaffViewModule = null;
 function functionsProgramStaffViews() {
   try {
     programStaffViewModule ??= createFunctionsRequire()(
-      "./lib/programs/programStaffViews.js");
+      "./lib/domain/programmes/programStaffViews.js");
   } catch (error) {
     throw new Error(
       "The program-staff-views migration needs compiled Functions; run " +
@@ -953,11 +953,11 @@ function functionsScreenReadViews(migration, modulePath) {
   return screenReadViewModules[modulePath];
 }
 const roomViews = () => functionsScreenReadViews("program-hotel-room-views",
-  "./lib/programs/programHotelRoomViews.js");
+  "./lib/domain/programmes/programHotelRoomViews.js");
 const assignmentViews = () => functionsScreenReadViews("host-assignment-views",
-  "./lib/hostWork/hostAssignmentViews.js");
+  "./lib/surfaces/host/hostWork/hostAssignmentViews.js");
 const momentViews = () => functionsScreenReadViews("organizer-moment-views",
-  "./lib/moments/organizerMomentViews.js");
+  "./lib/domain/messaging/moments/organizerMomentViews.js");
 const hostAssignmentNowMillis = Date.now();
 
 const profilePromptCatalog = JSON.parse(fs.readFileSync(
@@ -982,14 +982,14 @@ let eventContactModules = null;
 function functionsEventContacts() {
   try {
     const load = createFunctionsRequire();
-    const ops = (name) => load(`./lib/eventSuccess/operations/${name}.js`);
+    const ops = (name) => load(`./lib/domain/live/eventSuccess/operations/${name}.js`);
     eventContactModules ??= {
       ...ops("eventContactGrants"),
-      ...load("./lib/shared/eventContactPermissions.js"),
-      ...load("./lib/events/approvalNotifications/contactGrants.js"),
-      preferenceId: load("./lib/events/approvalNotifications/model.js").preferenceId,
+      ...load("./lib/platform/contact/eventContactPermissions.js"),
+      ...load("./lib/domain/messaging/approvalNotifications/contactGrants.js"),
+      preferenceId: load("./lib/domain/messaging/approvalNotifications/model.js").preferenceId,
       validPreference: load(
-        "./lib/shared/generated/validators/eventApprovalPreferenceDocument.js",
+        "./lib/platform/generated/validators/eventApprovalPreferenceDocument.js",
       ).validateEventApprovalPreferenceDocument,
       parsers: {
         sms: [ops("smsPermissionRecords").parseSmsPermission,

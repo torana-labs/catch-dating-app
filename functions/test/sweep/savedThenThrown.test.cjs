@@ -41,7 +41,7 @@ test("the check sees a write that a throw undoes", () => {
 });
 
 test("no transaction writes and then throws the write away", () => {
-  const files = fs.globSync("**/*.ts", {cwd: SRC}).filter((file) => !/\.test\.ts$|^shared\/generated\//u.test(file));
+  const files = fs.globSync("**/*.ts", {cwd: SRC}).filter((file) => !/\.test\.ts$|^platform\/generated\//u.test(file));
   assert.ok(files.length > 500);
   assert.deepEqual(files.flatMap((file) => savedThenThrown(file, fs.readFileSync(path.join(SRC, file), "utf8"))), []);
 });

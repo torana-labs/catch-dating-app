@@ -47,6 +47,6 @@ A local run without that variable executes the whole list.
 
 Functions tests read repository contracts through `contractFixture("name")`
 (`contracts/fixtures/valid/<name>.json`) and `contractFile("dir/x.json")` in
-`functions/src/shared/contractFixtures.ts`, each with one string literal. Pull
+`functions/src/platform/testing/contractFixtures.ts`, each with one string literal. Pull
 request selection then runs only the tests that read a changed contract; a path
 built from a variable makes that test run for every contract change.

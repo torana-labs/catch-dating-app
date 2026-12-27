@@ -17,16 +17,24 @@ const {functionExports, functionExportsFromSource} = require("./functionExports.
 const functionsRoot = path.resolve(__dirname, "..");
 
 test("exports group by source area and dormant Functions stay out", () => {
+  const entries = {
+    "src/entries/alpha/functions.ts": "export {a, b as renamed} from \"../../domain/shared/one\";\n" +
+      "export type {T} from \"../../domain/shared/types\";\n",
+    // The area is the entry folder, wherever the module lives.
+    "src/entries/beta/functions.ts": "export {c} from \"../../domain/shared/two\";\n",
+    "src/entries/programs/functions.ts": "export {anonymizeDueProgramsSweep} from \"../../domain/programs/x\";\n",
+  };
   const areas = functionExportsByArea(functionExportsFromSource([
     "import * as admin from \"firebase-admin\";",
     "admin.initializeApp();",
-    "export {a, b as renamed} from \"./alpha/one\";",
-    "export {c} from \"./beta/two\";",
-    "export type {T} from \"./alpha/types\";",
-    "export {anonymizeDueProgramsSweep} from \"./programs/anonymize\";",
-  ].join("\n")), new Set(["anonymizeDueProgramsSweep"]));
+    "export * from \"./entries/alpha/functions\";",
+    "export * from \"./entries/beta/functions\";",
+    "export * from \"./entries/programs/functions\";",
+  ].join("\n"), {readText: (file) => entries[file]}), new Set(["anonymizeDueProgramsSweep"]));
+  assert.throws(() => functionExportsByArea(functionExportsFromSource("export {a} from \"./alpha/one\";"),
+    new Set()), /List a in an area/u);
   assert.deepEqual([...areas.keys()], ["alpha", "beta"]);
-  assert.deepEqual(areas.get("alpha"), [{module: "alpha/one",
+  assert.deepEqual(areas.get("alpha"), [{module: "domain/shared/one",
     names: [{name: "a", symbol: "a"}, {name: "renamed", symbol: "b"}]}]);
 });
 
@@ -116,7 +124,9 @@ function codebaseFixture(t, {betaSource} = {}) {
     fs.writeFileSync(path.join(functionsDir, file), text);
   };
   write("src/index.ts", "import * as admin from \"firebase-admin\";\nadmin.initializeApp();\n" +
-    "export {a} from \"./alpha/a\";\nexport {b, b2} from \"./beta/b\";\n");
+    "export * from \"./entries/alpha/functions\";\nexport * from \"./entries/beta/functions\";\n");
+  write("src/entries/alpha/functions.ts", "export {a} from \"../../alpha/a\";\n");
+  write("src/entries/beta/functions.ts", "export {b, b2} from \"../../beta/b\";\n");
   write("lib/index.js", "\"use strict\";\n");
   write("lib/alpha/a.js", "exports.a = require(\"../shared/s.js\").s;\n");
   write("lib/beta/b.js", betaSource ?? "const path = require(\"node:path\");\n" +
@@ -225,8 +235,9 @@ test("each Function's own hash changes only with what that Function loads and re
   // A second alpha module that shares nothing with a, declares a secret, and
   // a third that loads a computed path.
   write("src/index.ts", "import * as admin from \"firebase-admin\";\nadmin.initializeApp();\n" +
-    "export {a} from \"./alpha/a\";\nexport {c} from \"./alpha/c\";\nexport {d} from \"./alpha/d\";\n" +
-    "export {b, b2} from \"./beta/b\";\n");
+    "export * from \"./entries/alpha/functions\";\nexport * from \"./entries/beta/functions\";\n");
+  write("src/entries/alpha/functions.ts", ["a", "c", "d"]
+    .map((name) => `export {${name}} from "../../alpha/${name}";\n`).join(""));
   // c declares one secret by a plain call and one the way tsc compiles an
   // imported defineSecret: `(0, params_1.defineSecret)(` with the name on the next line.
   write("lib/alpha/c.js", "const defineSecret = (name) => name;\nconst params_1 = {defineSecret};\n" +

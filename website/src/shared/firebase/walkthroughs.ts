@@ -1,15 +1,15 @@
-import type {BookWalkthroughCallablePayload} from "../../../../functions/src/shared/generated/bookWalkthroughCallablePayload";
-import type {BookWalkthroughCallableResponse} from "../../../../functions/src/shared/generated/bookWalkthroughCallableResponse";
-import type {GetWalkthroughSlotsCallablePayload} from "../../../../functions/src/shared/generated/getWalkthroughSlotsCallablePayload";
-import type {GetWalkthroughSlotsCallableResponse} from "../../../../functions/src/shared/generated/getWalkthroughSlotsCallableResponse";
-import type {ManageWalkthroughBookingCallablePayload} from "../../../../functions/src/shared/generated/manageWalkthroughBookingCallablePayload";
-import type {ManageWalkthroughBookingCallableResponse} from "../../../../functions/src/shared/generated/manageWalkthroughBookingCallableResponse";
+import type {BookWalkthroughCallablePayload} from "../../../../functions/src/platform/generated/bookWalkthroughCallablePayload";
+import type {BookWalkthroughCallableResponse} from "../../../../functions/src/platform/generated/bookWalkthroughCallableResponse";
+import type {GetWalkthroughSlotsCallablePayload} from "../../../../functions/src/platform/generated/getWalkthroughSlotsCallablePayload";
+import type {GetWalkthroughSlotsCallableResponse} from "../../../../functions/src/platform/generated/getWalkthroughSlotsCallableResponse";
+import type {ManageWalkthroughBookingCallablePayload} from "../../../../functions/src/platform/generated/manageWalkthroughBookingCallablePayload";
+import type {ManageWalkthroughBookingCallableResponse} from "../../../../functions/src/platform/generated/manageWalkthroughBookingCallableResponse";
 import {claimFirebaseConfigured} from "./firebaseConfig";
 import {invokeWebsiteCallable} from "./runtime";
 import {readTryItCaller} from "./tryIt";
 
 /**
- * The walkthrough booking callables (functions/src/walkthroughs/publicCallables.ts):
+ * The walkthrough booking callables (functions/src/domain/sales/walkthroughs/publicCallables.ts):
  * the open slots, booking one with a code-verified WhatsApp number, and
  * reading, moving or cancelling a booking. Payloads and responses are
  * generated from contracts/callables/*walkthrough* and

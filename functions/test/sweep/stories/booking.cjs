@@ -146,8 +146,8 @@ async function offered(t, {ahead, priceInPaise, collection}) {
 /** What the Host app shows as an organizer's usual settings. */
 async function defaults({db, lib}, organizerId) {
   const [organizer, saved] = await Promise.all([db.doc(`organizers/${organizerId}`).get(), db.doc(`organizerEventSetupDefaults/${organizerId}`).get()]);
-  return lib("organizers/eventSetupDefaults/service.js").projectManagerEventSetupDefaults(organizerId, organizer.data(), saved.data(),
-    lib("organizers/eventSetupDefaults/dependencies.js").eventSetupDefaultsDependencies(db));
+  return lib("domain/formats/eventSetupDefaults/service.js").projectManagerEventSetupDefaults(organizerId, organizer.data(), saved.data(),
+    lib("domain/formats/eventSetupDefaults/dependencies.js").eventSetupDefaultsDependencies(db));
 }
 
 /** The first page of a new event, on a day [ahead] days from now. */
@@ -303,7 +303,7 @@ module.exports = {
     await t.put(plan.ref.path, {...plan.data(), prices, memberCap: 20});
     await step("manageHostMembershipCheckout", "stranger", {action: "prepare", organizerId: ORGANIZER, planId: plan.id, interval: "monthly"}, {outside: true});
     const [mine] = (await db.collection("hostMemberships").where("status", "==", "active").limit(1).get()).docs;
-    const membershipId = t.lib("hostMemberships/ids.js").hostMembershipId(ORGANIZER, PEOPLE.guest);
+    const membershipId = t.lib("domain/payments/hostMemberships/ids.js").hostMembershipId(ORGANIZER, PEOPLE.guest);
     await t.without("hostMemberships");
     await t.put(`hostMemberships/${membershipId}`, {...mine.data(), payment, currentPeriodEndMillis: now.getTime() + 20 * 86400000});
     await step("manageMyHostMembership", "guest", {action: "cancelAtPeriodEnd", membershipId}, {outside: true});

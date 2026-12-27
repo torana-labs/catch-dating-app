@@ -20,7 +20,7 @@
   ],
   "impactPaths": [
     "tool/data/copy_program_functions_to_events.test.mjs",
-    "functions/src/shared/programEvents.ts"
+    "functions/src/platform/records/programEvents.ts"
   ],
   "role": "generator",
   "runbook": "docs/plans/program_operations_rollout_spec.md"

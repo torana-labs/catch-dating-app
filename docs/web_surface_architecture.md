@@ -321,7 +321,7 @@ direct Catch link remains available if the site blocks scripts or if embedding
 is unsupported. Site-specific CSP, keyboard, mobile scroll, checkout popups,
 and browser storage need real browser validation before a client page goes live.
 
-The custom domain registry (`functions/src/customDomains/domainRegistry.ts`,
+The custom domain registry (`functions/src/domain/organizers/customDomains/domainRegistry.ts`,
 `customDomains/{hostname}`) is the server-side ownership and routing policy for
 a Catch-served customer subdomain, for organiser pages and forms alike. It
 stores one exact hostname per record, binds a form record to a published
@@ -481,14 +481,14 @@ The public website reads Firestore only on the server, through these layers:
 | `/events/<id>/` | `assembleEventDetailCatalog` | One `eventPublicPage` document get |
 
 Every public route reads Functions-maintained read models
-(`functions/src/publicPages`, CAT-250), and publication is decided only where
+(`functions/src/surfaces/website/publicPages`, CAT-250), and publication is decided only where
 they are built. A cancelled event keeps its page, marked `cancelled`, for
 people who have its link; it leaves every list, the sitemap and search. Each document holds exactly what one page shows, built by the
 public projectors there (`publicReadPolicy`, `projectPublicOrganizer`,
 `projectLivePublicCatchEvent`, `publicExternalEvent`, `projectPublicReview`).
-`functions/src/publicPages/projections.test.ts` holds their rules, and the
+`functions/src/surfaces/website/publicPages/projections.test.ts` holds their rules, and the
 golden output in `contracts/fixtures/public_pages` holds their result
-(`functions/src/publicPages/parity.test.ts`; rewrite it deliberately with
+(`functions/src/surfaces/website/publicPages/parity.test.ts`; rewrite it deliberately with
 `UPDATE_PUBLIC_PAGE_FIXTURES=1`). Storybook draws demo events through its own
 copy of that projection, and
 `website/src/stories/fixtures/publicCatchEventParity.test.ts` holds it to the
@@ -1299,7 +1299,7 @@ Both surfaces can observe only use of the Catch share/copy control and later
 token use; neither can inspect an ordinary WhatsApp send or forward.
 
 The no-download runtime consumes the generated Event Success moment
-presentation catalog from `functions/src/shared/generated/` through its pure
+presentation catalog from `functions/src/platform/generated/` through its pure
 feature model. Its Firestore plan projection retains `revealStartedAt` in
 milliseconds plus the saved reveal-countdown value, and the generated resolver
 computes the same anticipation, climax, settle, completion, and deterministic
@@ -1441,7 +1441,7 @@ presentation and optional-content contract.
 ### Approval notification transport boundary
 
 The selected transactional email transport is Resend, behind the server-only
-`TransactionalEmailProvider` port in `functions/src/email/emailProvider.ts`.
+`TransactionalEmailProvider` port in `functions/src/platform/email/emailProvider.ts`.
 Application code must depend on that port; provider-specific HTTP, credentials,
 response parsing and error classification remain in `ResendEmailProvider`.
 The adapter has no automatic retries, SDK client, subscription provisioning or

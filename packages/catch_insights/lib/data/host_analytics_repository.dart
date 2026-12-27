@@ -75,7 +75,7 @@ enum HostAnalyticsTrafficSource {
 }
 
 /// The wire key for [HostAnalyticsTrendPoint.metrics] that Insights draws, as
-/// emitted by `functions/src/analytics/hostAnalytics.ts`; every key sent is
+/// emitted by `functions/src/domain/insights/analytics/hostAnalytics.ts`; every key sent is
 /// kept in the map.
 abstract final class HostAnalyticsTrendKeys {
   static const bookings = 'bookings';

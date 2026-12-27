@@ -14,7 +14,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'organizer_page_proof_repository.g.dart';
 
 /// Whether a refused save needs the owner to prove the page they imported
-/// first (functions/src/organizers/mutateOrganizer.ts).
+/// first (functions/src/domain/organizers/mutateOrganizer.ts).
 bool isOrganizerProofNeeded(Object error) =>
     _refusal(error) == 'import_verification_required';
 

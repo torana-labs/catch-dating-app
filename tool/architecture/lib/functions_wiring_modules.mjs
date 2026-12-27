@@ -1,4 +1,4 @@
-// What a wiring module (functions/src/<area>/wiring/<name>.ts) may contain.
+// What a wiring module (functions/src/entries/<area>/wiring/<name>.ts) may contain.
 //
 // A wiring module is where a deployed endpoint is given functions from
 // contexts its handler may not import. It may see every context, so it must

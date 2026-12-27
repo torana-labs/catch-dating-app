@@ -8,7 +8,7 @@
   "rulesTestNames": [
     "keeps the founding-host offer config, organizer places and owner guards server-only"
   ],
-  "owner": "the founding place grant (functions/src/foundingHosts)",
+  "owner": "the founding place grant (functions/src/domain/payments/foundingHosts)",
   "writerContext": "payments",
   "read": "server only; the founding place grant reads it in the transaction that would take a place",
   "write": "create-only in the same transaction as the foundingHostPlaces record it names; keyed by sha256(JSON.stringify([ownerUserId, marketId])) of the organizer's canonical owner, so one person takes at most one founding place per city across all their organizer pages and concurrent grants for the same owner and city conflict on it",

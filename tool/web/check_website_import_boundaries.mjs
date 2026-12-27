@@ -11,7 +11,7 @@ const repoRoot = path.resolve(
 );
 const websiteSrcRoot = path.join(repoRoot, "website/src");
 const websiteContentRoot = path.join(websiteSrcRoot, "content");
-const functionsGeneratedRoot = path.join(repoRoot, "functions/src/shared/generated");
+const functionsGeneratedRoot = path.join(repoRoot, "functions/src/platform/generated");
 const allowedSourceExtensions = new Set([".ts", ".tsx"]);
 const args = parseArgs(process.argv.slice(2));
 
@@ -503,9 +503,9 @@ function runSelfTest() {
   assert.equal(browserFirebaseImport("firebase/app", "shared/firebase/nested/deep.ts"), true);
   assert.deepEqual(layerFor("shared/firebase/forms.ts"), {name: "service"});
   assert.equal(allowedExternalImport("shared/firebase/forms.ts",
-    path.join(repoRoot, "functions/src/shared/generated/getPublicOrganizerFormCallablePayload.ts")), true);
+    path.join(repoRoot, "functions/src/platform/generated/getPublicOrganizerFormCallablePayload.ts")), true);
   assert.equal(allowedExternalImport("shared/firebase/firebase.ts",
-    path.join(repoRoot, "functions/src/shared/generated/getPublicOrganizerFormCallablePayload.ts")), false);
+    path.join(repoRoot, "functions/src/platform/generated/getPublicOrganizerFormCallablePayload.ts")), false);
   assert.equal(browserFirebaseImport("firebase/functions", "features/organizers/model/ownerViewBackends.ts"), true);
   assert.equal(browserFirebaseImport("firebase", "features/account/controllers/useAccount.ts"), true);
   assert.equal(browserFirebaseImport("firebase/auth", "shared/auth/claimAccountLinking.test.ts"), false);
@@ -524,15 +524,15 @@ function runSelfTest() {
   assert.equal(allowedExternalImport("app/leak.ts",
     path.join(repoRoot, "website/scripts/next/organizerProjection.mjs")), false);
   assert.equal(allowedExternalImport("server/repositories/publicPageRepository.ts",
-    path.join(repoRoot, "functions/src/shared/generated/organizerPublicPageDocument.ts")), true);
+    path.join(repoRoot, "functions/src/platform/generated/organizerPublicPageDocument.ts")), true);
   assert.equal(allowedExternalImport("server/repositories/publicPageRepository.ts",
-    path.join(repoRoot, "functions/src/publicPages/pageModel.ts")), false);
+    path.join(repoRoot, "functions/src/surfaces/website/publicPages/pageModel.ts")), false);
   assert.equal(allowedExternalImport("features/hostBilling/model/contracts.ts",
-    path.join(repoRoot, "functions/src/shared/generated/listOrganizerBillsCallableResponse.ts")), true);
+    path.join(repoRoot, "functions/src/platform/generated/listOrganizerBillsCallableResponse.ts")), true);
   assert.equal(allowedExternalImport("features/hostBilling/model/hostBillingModel.ts",
-    path.join(repoRoot, "functions/src/shared/generated/listOrganizerBillsCallableResponse.ts")), false);
+    path.join(repoRoot, "functions/src/platform/generated/listOrganizerBillsCallableResponse.ts")), false);
   assert.equal(allowedExternalImport("server/repositories/organizerRepository.ts",
-    path.join(repoRoot, "functions/src/shared/generated/organizerPublicPageDocument.ts")), false);
+    path.join(repoRoot, "functions/src/platform/generated/organizerPublicPageDocument.ts")), false);
   const siteMap = path.join(repoRoot, "website/app/sitemap.xml/route");
   assert.equal(allowedExternalImport("server/routeContract.test.ts", siteMap), true);
   assert.equal(allowedExternalImport("server/publicRoute.ts", siteMap), false);

@@ -1,24 +1,24 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {DocumentSnapshot} from "firebase-admin/firestore";
-import {operationContentHash as hash} from "../../operations/durableActions";
-import {isOrganizerManager} from "../../shared/organizerHosts";
+import {operationContentHash as hash} from "../../platform/operations/durableActions";
+import {isOrganizerManager} from "../../platform/access/organizerHosts";
 import type {OrganizerDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 import type {GetEventAttendanceDispositionCallablePayload as Scope} from
-  "../../shared/generated/getEventAttendanceDispositionCallablePayload";
+  "../../platform/generated/getEventAttendanceDispositionCallablePayload";
 import {validateEventDocument} from
-  "../../shared/generated/validators/eventDocument";
+  "../../platform/generated/validators/eventDocument";
 import {validateEventAttendeeDocument} from
-  "../../shared/generated/validators/eventAttendeeDocument";
+  "../../platform/generated/validators/eventAttendeeDocument";
 import {validateOrganizerDocument} from
-  "../../shared/generated/validators/organizerDocument";
+  "../../platform/generated/validators/organizerDocument";
 import {validateEventSuccessPlanDocument} from
-  "../../shared/generated/validators/eventSuccessPlanDocument";
+  "../../platform/generated/validators/eventSuccessPlanDocument";
 import {validateEventAttendanceDispositionDocument} from
-  "../../shared/generated/validators/eventAttendanceDispositionDocument";
+  "../../platform/generated/validators/eventAttendanceDispositionDocument";
 import {guestIdentity, parseGuest, guestSourceFactsFromSnapshots} from
-  "../../eventSuccess/operations/guestRecords";
-import {invalidSource} from "../../eventSuccess/operations/groupProgressSource";
+  "./eventSuccess/operations/guestRecords";
+import {invalidSource} from "./eventSuccess/operations/groupProgressSource";
 import {DispositionSource, dispositionIdentity} from
   "./attendanceDispositionPolicy";
 

@@ -4,11 +4,11 @@ import {
   type AdminContext,
   type AdminRoleClaim,
   requireAdminRole,
-} from "../adminAuth";
+} from "../access/adminAuth";
 import type {OrganizerDocument} from
-  "../../shared/generated/firestoreAdminTypes";
-import {isOrganizerManager} from "../../shared/organizerHosts";
-import {requireDoc} from "../../shared/validation";
+  "../generated/firestoreAdminTypes";
+import {isOrganizerManager} from "../access/organizerHosts";
+import {requireDoc} from "./validation";
 
 /**
  * Who may call a callable (STR-10, issue #2532). Every callable built with

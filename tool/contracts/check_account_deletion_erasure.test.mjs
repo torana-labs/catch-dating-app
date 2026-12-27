@@ -16,7 +16,7 @@ import {writeFirestoreContract} from "./lib/firestore_contract.mjs";
 
 const checker = fileURLToPath(new URL("./check_account_deletion_erasure.mjs", import.meta.url));
 const repoRoot = path.resolve(path.dirname(checker), "../..");
-const handler = "functions/src/safety/accountDeletion.ts";
+const handler = "functions/src/domain/safety/accountDeletion.ts";
 
 function schema(collectionPath, properties, extra = {}) {
   return {"$schema": "http://json-schema.org/draft-07/schema#", "type": "object",

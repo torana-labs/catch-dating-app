@@ -78,7 +78,7 @@ const closedLink = /^(?:[a-z][a-z0-9+.-]*:)?\/\//iu;
  * visitor typed: a full address, one without its https:// ("instagram.com/
  * driftwoodbayrunners"), or for the page tool an Instagram handle
  * ("@driftwoodbayrunners"). Null when it is not a public web address, by the
- * same rules the commands apply (functions/src/instantDrafts/links.ts).
+ * same rules the commands apply (functions/src/domain/supply/instantDrafts/links.ts).
  */
 export function tryItLink(typed: string, tool: TryItToolKind): string | null {
   let value = typed.trim();

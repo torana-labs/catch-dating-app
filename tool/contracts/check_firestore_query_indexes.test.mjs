@@ -154,7 +154,7 @@ test("duplicate detection shares deployment normalization for aliases and implic
 
 test("explicit ascending document-name pagination reuses the implicit name index", () => {
   const result = validateContracts({
-    sources: [{path: "functions/src/payments/legacyRefunds/recovery.ts",
+    sources: [{path: "functions/src/domain/payments/legacyRefunds/recovery.ts",
       contents: `
 /* firestore-index: payments (
   cancellationRefund.state:ASCENDING,
@@ -220,7 +220,7 @@ const grants = db.collection("programStaffGrants")
   .where("expiresAt", ">", now);
 `;
   const result = validateContracts({
-    sources: [{path: "functions/src/programs/programStaff.ts", contents}],
+    sources: [{path: "functions/src/domain/programmes/programStaff.ts", contents}],
     indexConfig,
   });
   assert.equal(result.contractCount, 1);
@@ -230,7 +230,7 @@ const grants = db.collection("programStaffGrants")
 
 test("a same-field TypeScript range and order needs only a built-in index", () => {
   const result = validateContracts({
-    sources: [{path: "functions/src/transport/flightRefresh.ts", contents: `
+    sources: [{path: "functions/src/domain/programmes/transport/flightRefresh.ts", contents: `
 const due = db.collection("programTravelLegs")
   .where("flightNextRefreshAt", "<=", now).orderBy("flightNextRefreshAt");
 `}], indexConfig: {indexes: []},
@@ -240,7 +240,7 @@ const due = db.collection("programTravelLegs")
 
 test("TypeScript direction changes cannot reuse an ascending contract", () => {
   const result = validateContracts({
-    sources: [{path: "functions/src/programs/programs.ts", contents: `
+    sources: [{path: "functions/src/domain/programmes/programs.ts", contents: `
 // firestore-index: events (marketId:ASCENDING,startTime:ASCENDING)
 const query = db.collection("events").where("marketId", "==", id)
   .orderBy("startTime", "desc");

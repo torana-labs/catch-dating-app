@@ -1,8 +1,8 @@
 /**
  * Who is signed in on /refer/, as the referral form shows it. The lead intake
- * decides credit from the account's ID token (functions/src/waitlist/
+ * decides credit from the account's ID token (functions/src/domain/sales/waitlist/
  * websiteLead.ts records `lead.referralCredit`), and the reward goes to a
- * referrer who owns a live organizer (functions/src/money/organizerReferrals
+ * referrer who owns a live organizer (functions/src/domain/payments/money/organizerReferrals
  * .ts). This only tells the person, before they send, what the intake will
  * see: nothing here is sent with the lead.
  */

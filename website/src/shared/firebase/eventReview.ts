@@ -1,12 +1,12 @@
-import type {ConfigureEventRegistrationCallablePayload} from "../../../../functions/src/shared/generated/configureEventRegistrationCallablePayload";
-import type {ConfigureEventRegistrationCallableResponse} from "../../../../functions/src/shared/generated/configureEventRegistrationCallableResponse";
-import type {EventPublicationCallableResponse} from "../../../../functions/src/shared/generated/eventPublicationCallableResponse";
-import type {PlaceDetailsCallablePayload} from "../../../../functions/src/shared/generated/placeDetailsCallablePayload";
-import type {PlacesAutocompleteCallablePayload} from "../../../../functions/src/shared/generated/placesAutocompleteCallablePayload";
-import type {PrivateEventSetupMutationCallableResponse} from "../../../../functions/src/shared/generated/privateEventSetupMutationCallableResponse";
-import type {SetEventPublicationCallablePayload} from "../../../../functions/src/shared/generated/setEventPublicationCallablePayload";
-import type {UpdateOrganizerCallablePayload} from "../../../../functions/src/shared/generated/updateOrganizerCallablePayload";
-import type {UpdatePrivateEventDetailsCallablePayload} from "../../../../functions/src/shared/generated/updatePrivateEventDetailsCallablePayload";
+import type {ConfigureEventRegistrationCallablePayload} from "../../../../functions/src/platform/generated/configureEventRegistrationCallablePayload";
+import type {ConfigureEventRegistrationCallableResponse} from "../../../../functions/src/platform/generated/configureEventRegistrationCallableResponse";
+import type {EventPublicationCallableResponse} from "../../../../functions/src/platform/generated/eventPublicationCallableResponse";
+import type {PlaceDetailsCallablePayload} from "../../../../functions/src/platform/generated/placeDetailsCallablePayload";
+import type {PlacesAutocompleteCallablePayload} from "../../../../functions/src/platform/generated/placesAutocompleteCallablePayload";
+import type {PrivateEventSetupMutationCallableResponse} from "../../../../functions/src/platform/generated/privateEventSetupMutationCallableResponse";
+import type {SetEventPublicationCallablePayload} from "../../../../functions/src/platform/generated/setEventPublicationCallablePayload";
+import type {UpdateOrganizerCallablePayload} from "../../../../functions/src/platform/generated/updateOrganizerCallablePayload";
+import type {UpdatePrivateEventDetailsCallablePayload} from "../../../../functions/src/platform/generated/updatePrivateEventDetailsCallablePayload";
 import {claimFirebaseConfigured} from "./firebaseConfig";
 import {invokeWebsiteCallable} from "./runtime";
 

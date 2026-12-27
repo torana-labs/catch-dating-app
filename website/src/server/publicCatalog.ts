@@ -24,7 +24,7 @@ import {eventMapLink, eventMapsAvailable} from "./eventMapLink";
 
 /**
  * The public website reads only the public page read models Functions build
- * (functions/src/publicPages, functions/src/cityPlans): organizerPublicPage,
+ * (functions/src/surfaces/website/publicPages, functions/src/surfaces/website/cityPlans): organizerPublicPage,
  * eventPublicPage, cityPlans and organizerDirectory. It never reads organizers, events, externalEvents or reviews,
  * so publication and suppression are decided once, on the server that
  * builds the pages.

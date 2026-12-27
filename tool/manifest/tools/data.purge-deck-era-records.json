@@ -21,7 +21,7 @@
     "tool/data/purge_deck_era_records.test.mjs",
     "tool/data/fixtures/deck_era_purge/fake_firestore.mjs",
     "tool/data/fixtures/deck_era_purge/world.mjs",
-    "functions/src/matching/deckEraDecision.ts"
+    "functions/src/domain/connections/matching/deckEraDecision.ts"
   ],
   "role": "generator",
   "runbook": "docs/release_operations.md#retired-swipe-deck-purge-one-off"

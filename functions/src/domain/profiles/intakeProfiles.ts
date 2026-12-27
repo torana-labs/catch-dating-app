@@ -1,5 +1,5 @@
 import type {ParticipantIntakeProfileDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 
 /**
  * Reads a guest's private intake profile so a submitted form can keep the

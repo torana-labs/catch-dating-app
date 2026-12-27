@@ -14,7 +14,7 @@
 import type {
   AccessGrantDocument,
   ProgramAccessViewDocument,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 
 export const accessGrantsCollection = "accessGrants";
 

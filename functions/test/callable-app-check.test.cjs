@@ -59,7 +59,7 @@ test("every deployed callable declares a policy under its own name", async () =>
 });
 
 test("only the isolated demo suite may go without App Check", () => {
-  const {appCheckCallableOptions, enforceAppCheckForRuntime} = require("../lib/shared/callableOptions.js");
+  const {appCheckCallableOptions, enforceAppCheckForRuntime} = require("../lib/platform/callables/callableOptions.js");
   assert.equal(appCheckCallableOptions.enforceAppCheck, true);
   assert.equal(appCheckCallableOptions.invoker, "public", "App Check, not IAM, turns strangers away");
   assert.equal(enforceAppCheckForRuntime({}), true);

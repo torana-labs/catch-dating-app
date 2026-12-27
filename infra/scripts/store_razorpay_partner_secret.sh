@@ -15,7 +15,7 @@
 #   application (event account.app.authorization_revoked, URL
 #   .../organizerRazorpayPartnerWebhook).
 # - Builds exactly the JSON the Functions runtime accepts
-#   (functions/src/payments/formPayments/formPaymentRuntimeConfig.ts):
+#   (functions/src/domain/payments/formPayments/formPaymentRuntimeConfig.ts):
 #   schema catch.form-razorpay-partner/v2, clientId, clientSecret, mode,
 #   credentialSecretId and webhookSecret. dev is always mode "test". prod is
 #   always mode "live" and refuses to run without --live and a typed

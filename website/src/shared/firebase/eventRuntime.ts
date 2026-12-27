@@ -1,30 +1,30 @@
-import type {CheckInEventRuntimeCallablePayload} from "../../../../functions/src/shared/generated/checkInEventRuntimeCallablePayload";
-import type {CheckInEventRuntimeCallableResponse} from "../../../../functions/src/shared/generated/checkInEventRuntimeCallableResponse";
-import type {ClaimEventRuntimeAccessCallablePayload} from "../../../../functions/src/shared/generated/claimEventRuntimeAccessCallablePayload";
-import type {ClaimEventRuntimeAccessCallableResponse} from "../../../../functions/src/shared/generated/claimEventRuntimeAccessCallableResponse";
-import type {CompleteEventSuccessFirstHelloMissionCallablePayload} from "../../../../functions/src/shared/generated/completeEventSuccessFirstHelloMissionCallablePayload";
-import type {CreateEventInviteLinkCallablePayload} from "../../../../functions/src/shared/generated/createEventInviteLinkCallablePayload";
-import type {EventIdCallablePayload} from "../../../../functions/src/shared/generated/eventIdCallablePayload";
-import type {EventRehearsalGuestBootstrapCallableResponse} from "../../../../functions/src/shared/generated/eventRehearsalGuestBootstrapCallableResponse";
-import type {EventSuccessAssignmentDocument} from "../../../../functions/src/shared/generated/eventSuccessAssignmentDocument";
-import type {EventSuccessLateArrivalDocument} from "../../../../functions/src/shared/generated/eventSuccessLateArrivalDocument";
-import type {EventSuccessStandingsDocument} from "../../../../functions/src/shared/generated/eventSuccessStandingsDocument";
-import type {FetchEventSuccessWingmanCandidatesCallableResponse} from "../../../../functions/src/shared/generated/fetchEventSuccessWingmanCandidatesCallableResponse";
-import type {GetEventRehearsalGuestBootstrapCallablePayload} from "../../../../functions/src/shared/generated/getEventRehearsalGuestBootstrapCallablePayload";
-import type {GetEventRuntimeBootstrapCallablePayload} from "../../../../functions/src/shared/generated/getEventRuntimeBootstrapCallablePayload";
-import type {GetEventRuntimeBootstrapCallableResponse} from "../../../../functions/src/shared/generated/getEventRuntimeBootstrapCallableResponse";
-import type {GetEventSuccessConversationGraphCallableResponse} from "../../../../functions/src/shared/generated/getEventSuccessConversationGraphCallableResponse";
-import type {HeartbeatEventSuccessPresenceCallableResponse} from "../../../../functions/src/shared/generated/heartbeatEventSuccessPresenceCallableResponse";
-import type {RecordEventShareIntentCallablePayload} from "../../../../functions/src/shared/generated/recordEventShareIntentCallablePayload";
-import type {RequestEventRuntimeHostHelpCallablePayload} from "../../../../functions/src/shared/generated/requestEventRuntimeHostHelpCallablePayload";
-import type {RequestEventRuntimeHostHelpCallableResponse} from "../../../../functions/src/shared/generated/requestEventRuntimeHostHelpCallableResponse";
-import type {StartEventSuccessFirstHelloMissionCallablePayload} from "../../../../functions/src/shared/generated/startEventSuccessFirstHelloMissionCallablePayload";
-import type {SubmitEventRehearsalGuestActionCallablePayload} from "../../../../functions/src/shared/generated/submitEventRehearsalGuestActionCallablePayload";
-import type {SubmitEventRuntimeProfileCallablePayload} from "../../../../functions/src/shared/generated/submitEventRuntimeProfileCallablePayload";
-import type {SubmitEventRuntimeProfileCallableResponse} from "../../../../functions/src/shared/generated/submitEventRuntimeProfileCallableResponse";
-import type {SubmitEventSuccessConversationGraphCallablePayload} from "../../../../functions/src/shared/generated/submitEventSuccessConversationGraphCallablePayload";
-import type {SubmitEventSuccessConversationGraphCallableResponse} from "../../../../functions/src/shared/generated/submitEventSuccessConversationGraphCallableResponse";
-import type {SubmitEventSuccessWingmanRequestCallablePayload} from "../../../../functions/src/shared/generated/submitEventSuccessWingmanRequestCallablePayload";
+import type {CheckInEventRuntimeCallablePayload} from "../../../../functions/src/platform/generated/checkInEventRuntimeCallablePayload";
+import type {CheckInEventRuntimeCallableResponse} from "../../../../functions/src/platform/generated/checkInEventRuntimeCallableResponse";
+import type {ClaimEventRuntimeAccessCallablePayload} from "../../../../functions/src/platform/generated/claimEventRuntimeAccessCallablePayload";
+import type {ClaimEventRuntimeAccessCallableResponse} from "../../../../functions/src/platform/generated/claimEventRuntimeAccessCallableResponse";
+import type {CompleteEventSuccessFirstHelloMissionCallablePayload} from "../../../../functions/src/platform/generated/completeEventSuccessFirstHelloMissionCallablePayload";
+import type {CreateEventInviteLinkCallablePayload} from "../../../../functions/src/platform/generated/createEventInviteLinkCallablePayload";
+import type {EventIdCallablePayload} from "../../../../functions/src/platform/generated/eventIdCallablePayload";
+import type {EventRehearsalGuestBootstrapCallableResponse} from "../../../../functions/src/platform/generated/eventRehearsalGuestBootstrapCallableResponse";
+import type {EventSuccessAssignmentDocument} from "../../../../functions/src/platform/generated/eventSuccessAssignmentDocument";
+import type {EventSuccessLateArrivalDocument} from "../../../../functions/src/platform/generated/eventSuccessLateArrivalDocument";
+import type {EventSuccessStandingsDocument} from "../../../../functions/src/platform/generated/eventSuccessStandingsDocument";
+import type {FetchEventSuccessWingmanCandidatesCallableResponse} from "../../../../functions/src/platform/generated/fetchEventSuccessWingmanCandidatesCallableResponse";
+import type {GetEventRehearsalGuestBootstrapCallablePayload} from "../../../../functions/src/platform/generated/getEventRehearsalGuestBootstrapCallablePayload";
+import type {GetEventRuntimeBootstrapCallablePayload} from "../../../../functions/src/platform/generated/getEventRuntimeBootstrapCallablePayload";
+import type {GetEventRuntimeBootstrapCallableResponse} from "../../../../functions/src/platform/generated/getEventRuntimeBootstrapCallableResponse";
+import type {GetEventSuccessConversationGraphCallableResponse} from "../../../../functions/src/platform/generated/getEventSuccessConversationGraphCallableResponse";
+import type {HeartbeatEventSuccessPresenceCallableResponse} from "../../../../functions/src/platform/generated/heartbeatEventSuccessPresenceCallableResponse";
+import type {RecordEventShareIntentCallablePayload} from "../../../../functions/src/platform/generated/recordEventShareIntentCallablePayload";
+import type {RequestEventRuntimeHostHelpCallablePayload} from "../../../../functions/src/platform/generated/requestEventRuntimeHostHelpCallablePayload";
+import type {RequestEventRuntimeHostHelpCallableResponse} from "../../../../functions/src/platform/generated/requestEventRuntimeHostHelpCallableResponse";
+import type {StartEventSuccessFirstHelloMissionCallablePayload} from "../../../../functions/src/platform/generated/startEventSuccessFirstHelloMissionCallablePayload";
+import type {SubmitEventRehearsalGuestActionCallablePayload} from "../../../../functions/src/platform/generated/submitEventRehearsalGuestActionCallablePayload";
+import type {SubmitEventRuntimeProfileCallablePayload} from "../../../../functions/src/platform/generated/submitEventRuntimeProfileCallablePayload";
+import type {SubmitEventRuntimeProfileCallableResponse} from "../../../../functions/src/platform/generated/submitEventRuntimeProfileCallableResponse";
+import type {SubmitEventSuccessConversationGraphCallablePayload} from "../../../../functions/src/platform/generated/submitEventSuccessConversationGraphCallablePayload";
+import type {SubmitEventSuccessConversationGraphCallableResponse} from "../../../../functions/src/platform/generated/submitEventSuccessConversationGraphCallableResponse";
+import type {SubmitEventSuccessWingmanRequestCallablePayload} from "../../../../functions/src/platform/generated/submitEventSuccessWingmanRequestCallablePayload";
 import {eventRuntimeFirebaseConfigured} from "./firebaseConfig";
 import {getFirebaseRuntime, invokeWebsiteCallable, isRecord} from "./runtime";
 
@@ -36,13 +36,13 @@ export {
   eventSuccessMomentPresentationFor,
   eventSuccessSocialMissionPromptFor,
   resolveEventSuccessCeremonyTimeline,
-} from "../../../../functions/src/shared/generated/eventSuccessMomentPresentations";
+} from "../../../../functions/src/platform/generated/eventSuccessMomentPresentations";
 export type {
   EventSuccessCeremonyTimeline,
   EventSuccessMomentPresentationContract,
   EventSuccessDisclosureLevel,
   EventSuccessInteractionModel,
-} from "../../../../functions/src/shared/generated/eventSuccessMomentPresentations";
+} from "../../../../functions/src/platform/generated/eventSuccessMomentPresentations";
 export type EventRuntimeBootstrap = GetEventRuntimeBootstrapCallableResponse;
 export type EventRehearsalGuestBootstrap =
   EventRehearsalGuestBootstrapCallableResponse;

@@ -8,7 +8,7 @@
   "rulesTestNames": [
     "keeps command receipts server-only"
   ],
-  "owner": "every command that dedupes its retries (functions/src/shared/commandReceipts.ts)",
+  "owner": "every command that dedupes its retries (functions/src/platform/records/commandReceipts.ts)",
   "writerContext": "platform",
   "read": "server only; a retry reads its own receipt in the command's transaction",
   "write": "server only",

@@ -21,10 +21,10 @@ const rules = Object.freeze({
   unreadable: "is missing, not a regular file, or larger than 2 MiB",
   syntax: "has syntax errors",
   unnamed: "must name each export: export {name} from \"./module\"",
-  star: "may use export * only as export * from \"./<area>/functions\", once per area",
+  star: "may use export * only as export * from \"./entries/<area>/functions\", once per area",
   areaSetup: "may only re-export Functions; move any other statement out of the area entry",
   areaStar: "must name each export; an area entry may not use export *",
-  areaLocal: "may only re-export from a module inside its own area",
+  areaLocal: "may only re-export from a module inside functions/src that is not another area's entry",
   local: "may only re-export from a relative module inside functions/src",
   declaration: "must not declare, default-export or assign an export; re-export it from its module",
   name: "exports a name that is not a plain identifier",
@@ -241,18 +241,35 @@ function exportStatements(source, file) {
   return {statements, setupLine};
 }
 
-const areaStar = /^\.\/([a-z][A-Za-z0-9]*)\/functions$/u;
+const areaStar = /^\.\/entries\/([a-z][A-Za-z0-9]*)\/functions$/u;
 const insideModule = (specifier) => specifier.startsWith("./") && !specifier.split("/").includes("..");
 
 /**
+ * The module an area entry names, relative to functions/src, or null when the
+ * area may not name it: one outside functions/src, the entry point, or another
+ * area's folder under entries/. A Function's area decides the codebase it
+ * deploys in, so one area must not hand on what another lists.
+ */
+function areaModule(area, specifier) {
+  if (!/^\.\.?\//u.test(specifier)) return null;
+  const module = path.posix.join("entries", area, specifier);
+  if (module.startsWith("../") || module === "index" || module === `entries/${area}/functions`) return null;
+  return module.startsWith("entries/") && !module.startsWith(`entries/${area}/`) ? null : module;
+}
+
+/**
  * The Functions an entry source exports, in source order: each as
- * {name, symbol, module}, where module is relative to functions/src without
- * "./" (e.g. "chats/eventChatAccess") and symbol is the name inside it.
+ * {name, symbol, module, area}: module is relative to functions/src without
+ * "./" (e.g. "domain/messaging/chats/eventChatAccess"), symbol is the name
+ * inside it, and area is the folder under entries/ that lists it (null when the
+ * entry point names it directly). functions/deploy-codebases.json gives each
+ * area its codebase, so moving a module never moves its Function.
  *
  * The entry point re-exports named Functions from their modules, or a whole
- * area with exactly `export * from "./<area>/functions"`. An area entry
- * (src/<area>/functions.ts) holds only named re-exports from modules inside
- * that area, in its own order, and the star expands in place. readText(file)
+ * area with exactly `export * from "./entries/<area>/functions"`. An area entry
+ * (src/entries/<area>/functions.ts) holds only named re-exports from modules
+ * anywhere in functions/src except another area's entry folder, in its own
+ * order, and the star expands in place. readText(file)
  * supplies an area entry by its functions-relative path; without it, an
  * entry source that uses a star cannot be read. A name exported twice, by
  * any two statements or area entries, fails at the second one.
@@ -261,24 +278,24 @@ function functionExportsFromSource(source, {file = entryFile, readText} = {}) {
   const result = [];
   const seen = new Set();
   const areas = new Set();
-  const add = (elements, module, at, line) => {
+  const add = (elements, module, area, at, line) => {
     for (const {name, symbol} of elements) {
       if (!identifier.test(name) || !identifier.test(symbol)) throw new FunctionEntryError("name", at, line);
       if (seen.has(name)) throw new FunctionEntryError("duplicate", at, line);
       seen.add(name);
-      result.push({name, symbol, module});
+      result.push({name, symbol, module, area});
     }
   };
   for (const statement of exportStatements(source, file).statements) {
     if (statement.kind === "named") {
       if (!insideModule(statement.specifier)) throw new FunctionEntryError("local", file, statement.line);
-      add(statement.elements, statement.specifier.slice(2), file, statement.line);
+      add(statement.elements, statement.specifier.slice(2), null, file, statement.line);
       continue;
     }
     const area = areaStar.exec(statement.specifier)?.[1];
     if (!area || areas.has(area)) throw new FunctionEntryError("star", file, statement.line);
     areas.add(area);
-    const areaFile = `src/${area}/functions.ts`;
+    const areaFile = `src/entries/${area}/functions.ts`;
     const text = readText?.(areaFile);
     if (typeof text !== "string") throw new FunctionEntryError("unreadable", areaFile);
     const {statements, setupLine} = exportStatements(text, areaFile);
@@ -286,10 +303,9 @@ function functionExportsFromSource(source, {file = entryFile, readText} = {}) {
     if (!statements.length) throw new FunctionEntryError("empty", areaFile);
     for (const inner of statements) {
       if (inner.kind === "star") throw new FunctionEntryError("areaStar", areaFile, inner.line);
-      if (!insideModule(inner.specifier) || inner.specifier === "./functions") {
-        throw new FunctionEntryError("areaLocal", areaFile, inner.line);
-      }
-      add(inner.elements, `${area}/${inner.specifier.slice(2)}`, areaFile, inner.line);
+      const module = areaModule(area, inner.specifier);
+      if (!module) throw new FunctionEntryError("areaLocal", areaFile, inner.line);
+      add(inner.elements, module, area, areaFile, inner.line);
     }
   }
   if (!result.length) throw new FunctionEntryError("empty", file);

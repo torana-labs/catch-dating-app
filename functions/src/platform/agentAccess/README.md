@@ -48,11 +48,11 @@ A grant that stores `scope` gets that scope back in the token response.
 
 Doors:
 
-- The Admin door (`functions/src/admin/agentDoor/`, with Sales' own tools in
-  `functions/src/salesAssistant/`) runs on the Admin origin. An approval binds
+- The Admin door (`functions/src/surfaces/admin/agentDoor/`, with Sales' own tools in
+  `functions/src/domain/sales/salesAssistant/`) runs on the Admin origin. An approval binds
   one assistant account, which acts for one staff member under a live
   delegation the Admin Owner approved.
-- The organizer door (`functions/src/commands/agentDoor/`, #3132) runs on
+- The organizer door (`functions/src/surfaces/website/commands/agentDoor/`, #3132) runs on
   the website origin. An approval binds the team member who connected the
   agent, one organizer, and the scopes they ticked. Its tools come from the
   command catalog.

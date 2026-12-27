@@ -397,7 +397,7 @@ function normalizedProviderParams(environment = process.env, projectId) {
     "AD_AUDIENCES_MODE live requires AD_CONVERSIONS_META_TOKEN_VERSION");
   // The daily ad spend import stays off unless an environment turns it on;
   // it reads Meta with the same pinned CatchAds token and Google Ads as the
-  // same ads service account (functions/src/money/adSpendImport.ts).
+  // same ads service account (functions/src/domain/payments/money/adSpendImport.ts).
   const spendImportMode = environment.AD_SPEND_IMPORT_MODE?.trim() || "off";
   assert(["off", "live"].includes(spendImportMode),
     "AD_SPEND_IMPORT_MODE must be off or live");

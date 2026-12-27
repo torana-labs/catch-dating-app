@@ -46,7 +46,7 @@ function buildPublicPages(project) {
   const run = (args) => execFileSync(process.execPath, args, {cwd: FUNCTIONS, stdio: ["ignore", "ignore", "inherit"], env: process.env});
   run(["scripts/backfill-public-pages.cjs", "--project", project, "--apply"]);
   run(["-e", `require("firebase-admin/app").initializeApp({projectId: ${JSON.stringify(project)}});
-    require("./lib/cityPlans/rebuild.js").rebuildCities(require("firebase-admin/firestore").getFirestore())
+    require("./lib/surfaces/website/cityPlans/rebuild.js").rebuildCities(require("firebase-admin/firestore").getFirestore())
       .then(({failed}) => { if (failed.length) throw new Error("City rebuild failed: " + failed.join(", ")); });`]);
 }
 

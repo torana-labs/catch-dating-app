@@ -14,16 +14,16 @@ export const adminReviewBridgeChannels = [
     controllerMutationToken: "mutationFn: decideSupplyIntakePolicy",
     payloadType: "AdminDecideOrganizerPolicyGapPayload",
     responseType: "AdminDecideOrganizerPolicyGapResponse",
-    handlerFile: "functions/src/admin/organizerPolicyGap.ts",
-    handlerTest: "functions/src/admin/organizerPolicyGap.test.ts",
+    handlerFile: "functions/src/surfaces/admin/organizerPolicyGap.ts",
+    handlerTest: "functions/src/surfaces/admin/organizerPolicyGap.test.ts",
     payloadSchema:
       "contracts/callables/admin_decide_organizer_policy_gap_payload.schema.json",
     firestoreSchema:
       "contracts/firestore/organizer_policy_gap_review_decisions.schema.json",
     generatedPayload:
-      "functions/src/shared/generated/adminDecideOrganizerPolicyGapCallablePayload.ts",
+      "functions/src/platform/generated/adminDecideOrganizerPolicyGapCallablePayload.ts",
     generatedDocument:
-      "functions/src/shared/generated/organizerPolicyGapReviewDecisionDocument.ts",
+      "functions/src/platform/generated/organizerPolicyGapReviewDecisionDocument.ts",
     firestoreCollection: "organizerPolicyGapReviewDecisions",
   },
 ];
