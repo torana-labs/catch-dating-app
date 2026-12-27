@@ -1,6 +1,7 @@
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_steps_state.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_assistance_fixtures.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_steps_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -40,6 +41,15 @@ void main() {
     expect(fits({'actor-01'}, 'table-1'), isFalse);
     expect(fits(const {}, 'table-1'), isFalse);
     expect(fits({'actor-01'}, null), isFalse);
+  });
+
+  test('only guests with something missing can be asked for it', () {
+    final steps = practiceStepsRehearsal();
+    expect(
+      [for (final actor in eventRehearsalDetailRequests(steps)) actor.actorId],
+      ['actor-01'],
+    );
+    expect(eventRehearsalGroupChoices(steps), hasLength(6));
   });
 
   test('a request for details closes before the event does', () {
