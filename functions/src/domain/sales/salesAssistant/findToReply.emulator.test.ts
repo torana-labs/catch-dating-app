@@ -300,12 +300,12 @@ test("an assistant with no named organizer goes from finding a host to its reply
     const next = {requestId: "run-next-0001", limit: 5};
     const handed = await bot.tool("outreach_next", next);
     const [item] = handed.items as Data[];
-    assert.deepEqual([item.text, item.instagramHandle, item.recipientType],
+    assert.deepEqual([item.approvedText, item.instagramHandle, item.recipientType],
       [words, "example.lantern", "organizer_account"]);
     status = await bot.tool("outreach_status");
     assert.deepEqual((status.inHand as Data[]).map((row) =>
       [row.draftId, row.text, row.leaseExpired]),
-    [[again.draftId, words, false]]);
+    [[again.draftId, item.text, false]]);
     assert.equal(await bot.refused("activities_log", {organizerId,
       requestId: "run-log-early", type: "outreach_sent_manual",
       channel: "instagram_dm", attestation: "sent_elsewhere_by_actor",

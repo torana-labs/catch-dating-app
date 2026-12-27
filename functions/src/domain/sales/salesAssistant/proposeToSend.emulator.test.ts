@@ -6,7 +6,7 @@ import {after, before, beforeEach, test} from "node:test";
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import {deleteApp, initializeApp, type App} from "firebase-admin/app";
-import type {Firestore} from "firebase-admin/firestore";
+import {FieldValue, type Firestore} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import {salesErrorDetails} from "../errors";
 import {executeSalesAction, type SalesServiceDeps} from "../service";
@@ -89,6 +89,10 @@ const proposal = (organizerId: string, requestId: string, more: Data = {}) => ({
   message: {observation: "You run a night walk every month.", evidenceIndexes: [0],
     capabilityTemplateId: "example-capability", ctaTemplateId: "example-cta"}, ...more});
 const WORDS = "You run a night walk every month.\n\nExample capability line.\n\nExample question?";
+/** The words with the tracked link under them, as the Owner reads them. */
+const LINK = /\n\n(https:\/\/[^/\s]+\/go\/([A-Za-z0-9]{12}))$/u;
+const withoutLink = (value: unknown) => String(value).replace(LINK, "");
+const linkIn = (value: unknown) => LINK.exec(String(value))?.[1] ?? null;
 const waitingFor = async (organizerId: string) => ((await listOutreachProposals(review(), owner, {})).proposals as Data[])
   .find((row) => row.organizerId === organizerId);
 let decisions = 0;
@@ -97,6 +101,8 @@ const decide = (card: Data, more: Data) => reviewOutreachProposal(review(), owne
 const approve = (card: Data) => decide(card, {decision: "approve", recipient: card.recipient});
 const rows = async (collection: string, organizerId: string) =>
   (await db.collection(collection).where("organizerId", "==", organizerId).get()).docs.map((doc) => doc.data());
+const sentLinks = async (organizerId: string) =>
+  (await db.collection("trackedLinks").where("subject.id", "==", organizerId).get()).docs.map((doc) => doc.data());
 const codes = (answer: Data) => (answer.problems as Data[]).map((row) => row.code);
 const refusal = (expected: string) => (error: unknown) => {
   assert.equal(salesErrorDetails(error as HttpsError)?.code, expected, String(error));
@@ -112,7 +118,9 @@ test("one call and one approval take a new host to a sent message and its reply"
   await host("one-walks");
   const sent = proposal("one-walks", "one-propose-01");
   const answer = await bot.tool("outreach_propose", sent);
-  assert.deepEqual([answer.status, answer.text], ["waiting", WORDS]);
+  assert.deepEqual([answer.status, withoutLink(answer.text)], ["waiting", WORDS]);
+  const link = linkIn(answer.text);
+  assert.ok(link, "the assistant and the Owner read the link too");
   assert.deepEqual(await bot.tool("outreach_propose", sent), answer, "a retry changes nothing");
   assert.equal(((await bot.tool("outreach_status")).next as Data).reason, "awaiting_approval");
   assert.deepEqual((await bot.tool("outreach_next", {requestId: "one-next-early", limit: 5})).items, []);
@@ -124,7 +132,8 @@ test("one call and one approval take a new host to a sent message and its reply"
   fitsContract("callable_responses/admin_sales_outreach_proposal_list_response", list);
   const card = await waitingFor("one-walks") as Data;
   assert.deepEqual([card.recipient, card.addsHandle, card.text, card.problems, (card.evidence as Data[]).length],
-    ["one.walks", true, WORDS, [], 1]);
+    ["one.walks", true, `${WORDS}\n\n${link}`, [], 1]);
+  assert.deepEqual(await sentLinks("one-walks"), [], "no link works before the Owner approves");
   const [stored] = await rows("salesOutreachProposals", "one-walks");
   fitsContract("firestore/sales_outreach_proposals", stored);
   await assert.rejects(decide(card, {decision: "approve", recipient: "someone.else"}), refusal("recipient_changed"));
@@ -145,7 +154,10 @@ test("one call and one approval take a new host to a sent message and its reply"
     [["recurrence", true, "string"]], "later wording can name this evidence");
 
   const [item] = (await bot.tool("outreach_next", {requestId: "one-next-0001", limit: 5})).items as Data[];
-  assert.deepEqual([item.text, item.instagramHandle], [WORDS, "one.walks"]);
+  assert.deepEqual([item.text, item.approvedText, item.instagramHandle], [card.text, WORDS, "one.walks"],
+    "one approval sends exactly what the Owner read");
+  assert.deepEqual((await sentLinks("one-walks")).map((row) => [row.token, row.messageKey]),
+    [[link.slice(-12), item.draftId]]);
   const done = await bot.tool("outreach_confirm", {requestId: "one-confirm-1", organizerId: "one-walks",
     draftId: item.draftId, outcome: "sent", occurredAt: "2026-12-21T05:00:00.000Z"});
   assert.equal((done.message as Data).opportunityStage, "contacted");
@@ -172,6 +184,7 @@ test("an approval that stops at any step finishes when it is repeated, and doubl
     const counts = await Promise.all(["salesEvidence", "salesContactRelationships", "salesOpportunities", "salesOutreachDrafts",
       "salesOutreachQueue"].map(async (name) => (await rows(name, organizerId)).length));
     assert.deepEqual(counts, [2, 1, 1, 1, 1], step);
+    assert.equal((await sentLinks(organizerId)).length, 1, step);
   }
 });
 
@@ -198,6 +211,7 @@ test("the Owner can reword the opening line or send it back, and a new call repl
   await assert.rejects(approve(card), /changed since you opened it/u);
   const edited = await waitingFor("edit-one") as Data;
   assert.ok(String(edited.text).startsWith("Your monthly walks fill up.\n\n"));
+  assert.equal(linkIn(edited.text), linkIn(card.text), "new words keep their link");
   await decide(edited, {decision: "reject", reason: "Name their next walk."});
   const outcomes = (await bot.tool("drafting_drafts", {organizerId: "edit-one"})).proposals as Data[];
   assert.deepEqual(outcomes.map((row) => [row.status, row.reason]).sort(),
@@ -340,10 +354,10 @@ test("a template fills in the host's city, and an opening line that repeats it i
     assert.equal(answer.status, "waiting");
     assert.deepEqual((answer.warnings as Data[]).map((row) => row.code), ["repeats_template"]);
     const words = "You are people who run regular night walks.\n\nWe help people who run regular night walks in Mumbai.\n\nExample question?";
-    assert.equal(answer.text, words);
+    assert.equal(withoutLink(answer.text), words);
     await approve(await waitingFor("city-one") as Data);
     const {items} = await bot.tool("outreach_next", {requestId: "city-next-001", limit: 9}) as {items: Data[]};
-    assert.equal(items.find((item) => item.organizerId === "city-one")?.text, words);
+    assert.equal(items.find((item) => item.organizerId === "city-one")?.approvedText, words);
   } finally {
     await save(2, "city-templates2", "Example capability line.");
   }
@@ -398,4 +412,44 @@ test("two records of one organizer: an assistant flags, an employee merges, and 
   await person("hosts.settleDuplicate", await settle("dup-old", "dup-new", "undo", "dup-undo-0001"));
   assert.deepEqual([(await account("dup-old")).mergedIntoOrganizerId, (await account("dup-new")).mergedOrganizerIds], [null, []]);
   assert.equal(codes(await bot.tool("outreach_propose", proposal("dup-new", "dup-propose-2"))).includes("already_contacted"), false);
+});
+
+test("a message prepared before links were on goes out as it was read, without one", {skip: !enabled}, async () => {
+  await host("old-one");
+  await bot.tool("outreach_propose", proposal("old-one", "old-propose-01"));
+  const {proposalId} = await waitingFor("old-one") as Data;
+  await db.doc(`salesOutreachProposals/${proposalId}`).update({linkToken: FieldValue.delete()});
+  const card = await waitingFor("old-one") as Data;
+  assert.equal(card.text, WORDS);
+  assert.equal((await approve(card)).status, "approved");
+  assert.deepEqual((await rows("salesOutreachQueue", "old-one")).map((row) => row.trackedLink ?? null), [null]);
+  assert.deepEqual(await sentLinks("old-one"), []);
+});
+
+test("an approval repeated after its draft went stale moves the same link to the new draft", {skip: !enabled}, async () => {
+  await host("move-one");
+  await bot.tool("outreach_propose", proposal("move-one", "move-propose-1"));
+  const card = await waitingFor("move-one") as Data;
+  await approve(card);
+  const [first] = await rows("salesOutreachDrafts", "move-one");
+  const stopped = async (status: string) => {
+    await db.doc(`salesOutreachProposals/${card.proposalId}`).update({status: "approving", draftId: null, reviewedAt: null});
+    await db.doc(`salesOutreachDrafts/${first.draftId}`).update({status});
+    await db.doc("organizerSalesAccounts/move-one").update({revision: FieldValue.increment(1)});
+  };
+  // Approved already: the same words must not be queued a second time.
+  await stopped("approved");
+  await assert.rejects(approve(card), refusal("already_queued"));
+  assert.equal((await rows("salesOutreachQueue", "move-one")).length, 1);
+  // Stopped before that: the new draft takes the link, and only it has one.
+  await db.doc(`salesOutreachQueue/${first.draftId}`).delete();
+  // A stop there leaves no receipt of the draft's own approval either.
+  const reviews = await db.collection("salesIntelligenceReceipts").where("action", "==", "draft.review").get();
+  await Promise.all(reviews.docs.filter((doc) => doc.data().result.draftId === first.draftId).flatMap((doc) =>
+    [doc.ref.delete(), db.doc(`adminAuditLogs/sales_intelligence_${doc.id}`).delete()]));
+  await stopped("pending_review");
+  assert.equal((await approve(card)).status, "approved");
+  const [queued, ...others] = await rows("salesOutreachQueue", "move-one");
+  assert.deepEqual([others, queued.draftId === first.draftId, queued.trackedLink.url], [[], false, linkIn(card.text)]);
+  assert.deepEqual((await sentLinks("move-one")).map((row) => row.messageKey), [queued.draftId]);
 });

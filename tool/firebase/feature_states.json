@@ -166,11 +166,7 @@
       "id": "tracked-links",
       "title": "Outreach links show who opened them",
       "for": "staff",
-      "state": "off",
-      "why": "A message the assistant prepares would need a second approval, because its link is added after the owner reads it.",
-      "next": "Show the link in the prepared message, so one approval covers it, then turn links on.",
-      "waitingOn": "engineering",
-      "review": "2027-01-15",
+      "state": "on",
       "gates": [
         "constant:functions/src/domain/sales/outreachLinks.ts#TRACKED_LINKS_ENABLED"
       ]

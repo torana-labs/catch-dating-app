@@ -797,6 +797,7 @@ test("an employee-approved draft enters the outreach queue; a partner's does not
 
 test("with links off, a recorded draft is exactly as before", async () => {
   const f = fixture();
+  f.deps.trackedLinks = false;
   await generateSalesOutreachDraft(f.deps, actor, sampleRequest);
   const [, stored] = [...f.db.docs.entries()].find(([key]) => key.startsWith("salesOutreachDrafts/"))!;
   assert.deepEqual([stored.trackedLink, stored.linkNotice], [undefined, undefined]);
@@ -1016,6 +1017,7 @@ test("reviewers see whether a message has a tracked link, and its opens", async 
     return (list.approvals as Linked[])[0];
   };
   const none = fixture();
+  none.deps.trackedLinks = false;
   await generateSalesOutreachDraft(none.deps, actor, sampleRequest);
   assert.deepEqual([(await rows(none))[0].link, (await rows(none))[0].linkOpens, (await waiting(none)).link,
     (await waiting(none)).linkNotice], [null, null, null, null]);
