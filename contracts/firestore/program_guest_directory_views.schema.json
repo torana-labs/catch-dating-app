@@ -221,15 +221,8 @@
           }
         },
         "contactGuestId": {
-          "anyOf": [
-            {
-              "$ref": "../shared/event_common.schema.json#/definitions/documentId"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "The member the household's link goes to; null when the contact is not one of its members."
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+          "description": "The member the household's link goes to; left out when the contact is not one of its members."
         },
         "revision": {
           "type": "integer",

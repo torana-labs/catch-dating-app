@@ -419,9 +419,6 @@ class HostProgramState {
   HostProgramHousehold? household(String householdId) =>
       households.where((h) => h.id == householdId).firstOrNull;
 
-  /// Households that have answered for everyone they were invited with.
-  int get repliedHouseholds => households.where((h) => h.replied).length;
-
   /// Households with at least one invited member still to answer.
   int get waitingHouseholds => households.where((h) => !h.replied).length;
 

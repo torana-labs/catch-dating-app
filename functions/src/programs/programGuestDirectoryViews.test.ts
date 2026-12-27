@@ -140,12 +140,19 @@ test("household and group rows carry labels, members and revisions only",
     const house = fake.getDoc("programGuestDirectoryViews/household__house-1")!;
     assert.ok(validateRow(house), JSON.stringify(validateRow.errors));
     assert.deepEqual(house.household, {label: "Sharma family",
-      memberGuestIds: ["guest-1"], contactGuestId: null, revision: 3});
+      memberGuestIds: ["guest-1"], revision: 3});
     assert.equal(JSON.stringify(house).includes("family@example.com"), false);
     const grp = fake.getDoc("programGuestDirectoryViews/group__group-1")!;
     assert.ok(validateRow(grp), JSON.stringify(validateRow.errors));
     assert.deepEqual(grp.group, {label: "Bride's side", dimension: "side",
       sortOrder: 2, memberCount: 1, revision: 5});
     assert.equal(householdDirectoryRow("x", undefined), null);
+    // The row names which member gets the link, never how to reach them.
+    const source = fake.getDoc("programHouseholds/house-1")!;
+    const named = (id: string) => householdDirectoryRow("house-1",
+      {...source, primaryContactGuestId: id})!;
+    assert.equal(named("guest-1").household?.contactGuestId, "guest-1");
+    assert.ok(validateRow(named("guest-1")));
+    assert.equal(named("guest-left").household?.contactGuestId, undefined);
     assert.equal(groupDirectoryRow("x", {label: "No programme"}), null);
   });

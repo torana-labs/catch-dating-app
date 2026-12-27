@@ -133,10 +133,11 @@ export function householdDirectoryRow(householdId: string, data: Data):
   ProgramGuestDirectoryViewDocument | null {
   if (!data || !isId(data.programId) || !isId(data.organizerId)) return null;
   const household = data as ProgramHouseholdDocument;
+  const contactGuestId = householdContactGuestId(household);
   return {...base("household", householdId, data), household: {
     label: household.label,
     memberGuestIds: [...(household.memberGuestIds ?? [])],
-    contactGuestId: householdContactGuestId(household),
+    ...(contactGuestId ? {contactGuestId} : {}),
     revision: household.revision,
   }};
 }
