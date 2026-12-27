@@ -3,7 +3,8 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
-import 'package:catch_host_app/events/roster/host_roster_label_filter_bar.dart';
+import 'package:catch_host_app/events/roster/host_roster_label_rail.dart';
+import 'package:catch_host_app/events/widgets/guest_labels_notice.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -105,7 +106,7 @@ class HostEventGuestsBody extends StatelessWidget {
     final narrowed = label != HostRosterInsightFilter.all;
     final labels = onLabel == null
         ? null
-        : HostRosterLabelFilterBar(
+        : HostRosterLabelRail(
             insights: listed.map((guest) => guest.insight),
             selected: label,
             onSelected: onLabel,
@@ -186,7 +187,7 @@ class HostEventGuestsBody extends StatelessWidget {
           if (onLabel != null &&
               listed.isNotEmpty &&
               state.labels != HostEventGuestLabels.ready)
-            _LabelsNote(labels: state.labels, onRetry: onRetry),
+            HostGuestLabelsNotice(labels: state.labels, onRetry: onRetry),
           if (offerAll > 1 && onOfferAll != null)
             CatchButton(
               key: const ValueKey<String>('host-event-guests-offer-all'),
@@ -276,41 +277,5 @@ class HostEventGuestsBody extends StatelessWidget {
       ),
       HostEventGuestList.booked || HostEventGuestList.cancelled => null,
     };
-  }
-}
-
-/// Says why labels are missing: still being worked out, or unreadable, with
-/// a retry. The list itself is whole either way.
-class _LabelsNote extends StatelessWidget {
-  const _LabelsNote({required this.labels, required this.onRetry});
-
-  final HostEventGuestLabels labels;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final failed = labels == HostEventGuestLabels.unavailable;
-    return CatchStack(
-      gap: CatchStackGap.g8,
-      align: CatchStackAlign.start,
-      children: [
-        CatchText(
-          failed
-              ? l10n.hostsOperationalRosterInsightsUnavailable
-              : l10n.hostsOperationalRosterInsightsPreparing,
-          key: const ValueKey<String>('host-event-guests-labels-note'),
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-        if (failed)
-          CatchButton(
-            label: l10n.hostsOperationalRosterInsightsRetry,
-            variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.sm,
-            onPressed: onRetry,
-          ),
-      ],
-    );
   }
 }

@@ -106,6 +106,7 @@ These are schema declarations, not independent proof of runtime limits.
 
 - Source: [functions/src/domain/audience/organizerSavedAudiences.ts](../../../../../functions/src/domain/audience/organizerSavedAudiences.ts)
 - Source: [functions/src/platform/contact/contactPermissions.ts](../../../../../functions/src/platform/contact/contactPermissions.ts)
+- Source: [apps/host/lib/people/people_state.dart](../people_state.dart)
 - Source: [apps/host/lib/people/people_screen.dart](../people_screen.dart)
 - Source: [tool/architecture/check_host_crm_boundaries.mjs](../../../../../tool/architecture/check_host_crm_boundaries.mjs)
 - Example: [functions/src/domain/audience/organizerSavedAudienceMembership.test.ts](../../../../../functions/src/domain/audience/organizerSavedAudienceMembership.test.ts) — static lists reject foreign identities, cycles and mixed rules

@@ -2,7 +2,7 @@ import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
-import 'package:catch_host_app/events/roster/host_roster_label_filter_bar.dart';
+import 'package:catch_host_app/events/roster/host_roster_label_rail.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -185,7 +185,7 @@ class DoorBody extends StatelessWidget {
     // A search looks past the label, so the labels step aside for it.
     final labels = onLabel == null || state.query.trim().isNotEmpty
         ? null
-        : HostRosterLabelFilterBar(
+        : HostRosterLabelRail(
             insights: state.listed.map((guest) => guest.insight),
             filters: hostDoorLabelFilters,
             selected: state.label,

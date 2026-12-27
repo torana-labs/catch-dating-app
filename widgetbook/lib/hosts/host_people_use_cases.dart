@@ -11,7 +11,7 @@ import 'package:catch_host_app/people/people_filter_sheet.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/widgets/compose_review_sheet.dart';
-import 'package:catch_host_app/people/widgets/person_history_sections.dart';
+import 'package:catch_host_app/people/widgets/person_history_section.dart';
 import 'package:catch_host_app/people/widgets/removed_people_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

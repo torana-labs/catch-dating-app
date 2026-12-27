@@ -7,8 +7,8 @@ import 'package:flutter/widgets.dart';
 /// Narrows a list of guests to one label: All, then each label somebody on
 /// the list has, with how many, on one line that scrolls on a phone. The
 /// label in use stays, at zero if need be, so it can always be put back.
-class HostRosterLabelFilterBar extends StatelessWidget {
-  const HostRosterLabelFilterBar({
+class HostRosterLabelRail extends StatelessWidget {
+  const HostRosterLabelRail({
     super.key,
     required this.insights,
     required this.selected,

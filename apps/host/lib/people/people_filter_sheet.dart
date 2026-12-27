@@ -100,7 +100,10 @@ class HostPeopleFilterSheet extends StatelessWidget {
               kicker: l10n.hostPeopleFilterTags,
               note: l10n.hostPeopleFilterTagsBody,
               children: [
-                _FilterChips(
+                CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g8,
+                  wrap: true,
                   children: [
                     for (final tag in state.tags)
                       CatchChip.choice(
@@ -119,7 +122,10 @@ class HostPeopleFilterSheet extends StatelessWidget {
             CatchSection(
               kicker: hostPeopleFilterGroupLabel(l10n, group),
               children: [
-                _FilterChips(
+                CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g8,
+                  wrap: true,
                   children: [
                     for (final segment in segments)
                       CatchChip.choice(
@@ -182,19 +188,4 @@ class HostPeopleFilterSheet extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A row of chips that wraps, any number of which can be on.
-class _FilterChips extends StatelessWidget {
-  const _FilterChips({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => CatchStack(
-    direction: CatchStackDirection.row,
-    gap: CatchStackGap.g8,
-    wrap: true,
-    children: children,
-  );
 }

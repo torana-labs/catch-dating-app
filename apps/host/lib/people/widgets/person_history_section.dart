@@ -76,7 +76,8 @@ class _HostPersonMessagesSectionState extends State<HostPersonMessagesSection> {
                 : null,
             empty: l10n.hostPeopleMessagesEmpty,
             children: [
-              for (final message in shown) _MessageRow(message: message),
+              for (final message in shown)
+                HostPersonMessageRow(message: message),
             ],
           ),
           if (messages.length > shown.length)
@@ -94,8 +95,8 @@ class _HostPersonMessagesSectionState extends State<HostPersonMessagesSection> {
 }
 
 /// One message: who wrote it and when, then its words across the whole row.
-class _MessageRow extends StatelessWidget {
-  _MessageRow({required this.message})
+class HostPersonMessageRow extends StatelessWidget {
+  HostPersonMessageRow({required this.message})
     : super(key: ValueKey('host-person-message-${message.timelineId}'));
 
   final HostCustomerTimelineEntry message;
@@ -257,7 +258,7 @@ class HostPersonWhatsappSection extends StatelessWidget {
       note: paused ? l10n.hostPeopleWhatsappPaused : null,
       children: [
         if (asked.isEmpty)
-          _PermissionRow(
+          HostPersonWhatsappRow(
             id: 'any',
             title: l10n.hostPeopleWhatsappAny,
             status: permission.effectiveStatus,
@@ -268,7 +269,7 @@ class HostPersonWhatsappSection extends StatelessWidget {
                 HostCustomerPermissionEvidenceStatus.incomplete,
           ),
         for (final (index, (purpose, answer)) in asked.indexed)
-          _PermissionRow(
+          HostPersonWhatsappRow(
             id: purpose,
             title: purpose == 'marketing'
                 ? l10n.hostPeopleWhatsappMarketing
@@ -287,8 +288,9 @@ class HostPersonWhatsappSection extends StatelessWidget {
 }
 
 /// One recorded answer: what it is about, then the answer and its proof.
-class _PermissionRow extends StatelessWidget {
-  const _PermissionRow({
+class HostPersonWhatsappRow extends StatelessWidget {
+  const HostPersonWhatsappRow({
+    super.key,
     required this.id,
     required this.title,
     required this.status,

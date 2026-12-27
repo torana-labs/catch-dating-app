@@ -4,7 +4,7 @@ import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_audience/domain/crm/host_customer_timeline.dart';
 import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_state.dart';
-import 'package:catch_host_app/people/widgets/person_history_sections.dart';
+import 'package:catch_host_app/people/widgets/person_history_section.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
