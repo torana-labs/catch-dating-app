@@ -1,43 +1,8 @@
 import type {
   MomentAction,
   MomentApproval,
-  MomentAudience,
   MomentDefinition,
 } from "./momentModel";
-
-/**
- * A wedding program function a moment can target. Inputs carry identity and
- * display data only — anchor times always resolve from AnchorFacts at plan
- * time.
- */
-export interface FunctionTemplateInput {
-  programId: string;
-  functionId: string;
-  /** Display name reused in the moment name and template variables. */
-  name?: string;
-  /**
-   * Cancelled functions can never dispatch: their anchors resolve to
-   * anchorCancelled and the fire fence skips them, so every factory that
-   * references one omits the moment instead.
-   */
-  cancelled?: boolean;
-}
-
-/** A scheduled transport departure (travel party) a moment can target. */
-export interface DepartureTemplateInput {
-  programId: string;
-  legId: string;
-  name?: string;
-  /**
-   * Function this departure serves. When set, the moment audience is that
-   * function's attending guests — the closest representation of "guests on
-   * that travel party" the audience model supports. When omitted, the
-   * audience falls back to every program household.
-   */
-  functionId?: string;
-  /** Set when the served function is cancelled; omits the moment. */
-  functionCancelled?: boolean;
-}
 
 /** A travel leg whose flight status can disrupt the program. */
 export interface LegTemplateInput {
@@ -50,31 +15,6 @@ export interface LegTemplateInput {
   functionCancelled?: boolean;
 }
 
-/** Options shared by the sendTemplate factories. */
-export interface MessageTemplateOptions {
-  /** Messaging connection the sendTemplate action dispatches through. */
-  connectionId: string;
-  /** Template key override; each factory ships a default. */
-  templateId?: string;
-  /** Extra template variables merged over the deterministic defaults. */
-  variables?: Readonly<Record<string, string>>;
-  /** Moment display name override. */
-  name?: string;
-  /**
-   * Approve-the-rule-once: when present the moment is created armed with
-   * this approval; otherwise it is a draft awaiting arming.
-   */
-  armedBy?: MomentApproval;
-}
-
-/** Options for the transport departure notice. */
-export interface TransportReadyOptions extends MessageTemplateOptions {
-  /** Minutes relative to departure; defaults to 0. */
-  offsetMinutes?: number;
-  /** Audience override; defaults derive from the served function. */
-  audience?: MomentAudience;
-}
-
 /** Options for the staffAttention alert factories. */
 export interface StaffAlertOptions {
   /** Staff duty both the audience and the action route to. */
@@ -82,98 +22,10 @@ export interface StaffAlertOptions {
   severity?: Extract<MomentAction, {kind: "staffAttention"}>["severity"];
   /** Attention title template override. */
   titleTemplate?: string;
-  /**
-   * Duty scope override. Defaults to the ids the alert concerns — the
-   * function for gate alerts and the leg for flight disruptions.
-   */
+  /** Duty scope override. Defaults to everyone who holds the duty. */
   scopeIds?: ReadonlyArray<string> | null;
   name?: string;
   armedBy?: MomentApproval;
-}
-
-/** Tells a travel party its transport is leaving.
- *  @feature wedding-transport-notice */
-export function transportReadyNotice(
-  departure: DepartureTemplateInput,
-  opts: TransportReadyOptions,
-): MomentDefinition | null {
-  if (departure.functionCancelled) return null;
-  requireId(departure.programId, "programId");
-  requireId(departure.legId, "legId");
-  requireId(opts.connectionId, "connectionId");
-  if (departure.functionId !== undefined) {
-    requireId(departure.functionId, "functionId");
-  }
-  const offsetMinutes = opts.offsetMinutes ?? 0;
-  requireOffset(offsetMinutes);
-  const display = departure.name ?? departure.legId;
-  const audience: MomentAudience = opts.audience ??
-    (departure.functionId === undefined ?
-      {kind: "households", rsvpPendingOnly: false} :
-      functionGuestAudience(departure.functionId));
-  return {
-    momentId:
-      `${departure.programId}_${departure.legId}_transport_ready`,
-    scope: {kind: "program", programId: departure.programId},
-    name: opts.name ?? `${display} transport ready`,
-    initiation: {
-      kind: "anchored",
-      anchorKind: "travelLegTime",
-      anchorId: departure.legId,
-      offsetMinutes,
-    },
-    audience,
-    action: {
-      kind: "sendTemplate",
-      connectionId: opts.connectionId,
-      templateId: opts.templateId ?? "program_transport_ready",
-      variables: {...departureVariables(departure), ...opts.variables},
-    },
-    sense: "audience",
-    ...lifecycle(opts.armedBy),
-    origin: "organizer",
-    revision: 1,
-  };
-}
-
-/** Alerts check-in staff to a late arrival.
- *  @feature wedding-late-arrival-alert */
-export function lateArrivalGateAlert(
-  fn: FunctionTemplateInput,
-  opts: StaffAlertOptions = {},
-): MomentDefinition | null {
-  if (fn.cancelled) return null;
-  requireId(fn.programId, "programId");
-  requireId(fn.functionId, "functionId");
-  const display = fn.name ?? fn.functionId;
-  const duty = opts.duty ?? "functionCheckIn";
-  requireId(duty, "duty");
-  return {
-    momentId: `${fn.programId}_${fn.functionId}_late_arrival_gate_alert`,
-    scope: {kind: "program", programId: fn.programId},
-    name: opts.name ?? `${display} late arrival gate alert`,
-    initiation: {
-      kind: "triggered",
-      triggerKind: "lateArrivalAtHotel",
-      functionId: fn.functionId,
-    },
-    audience: {
-      kind: "staffDuty",
-      duty,
-      scopeIds: opts.scopeIds === undefined ? [fn.functionId] : opts.scopeIds,
-    },
-    action: {
-      kind: "staffAttention",
-      duty,
-      severity: opts.severity ?? "warning",
-      titleTemplate: opts.titleTemplate ??
-        `Late arrival at hotel — escort to ${display}`,
-    },
-    sense: "audience",
-    ...lifecycle(opts.armedBy),
-    origin: "organizer",
-    revision: 1,
-  };
 }
 
 /** Alerts dispatchers to a disrupted flight. @feature flight-tracking */
@@ -214,32 +66,6 @@ export function flightDisruptionAlert(
     origin: "organizer",
     revision: 1,
   };
-}
-
-function functionGuestAudience(functionId: string): MomentAudience {
-  return {
-    kind: "functionGuests",
-    functionId,
-    rsvp: ["attending"],
-    householdDedupe: true,
-    travelTimeLead: false,
-  };
-}
-
-function departureVariables(
-  departure: DepartureTemplateInput,
-): Record<string, string> {
-  const variables: Record<string, string> = {
-    programId: departure.programId,
-    legId: departure.legId,
-  };
-  if (departure.name !== undefined) {
-    variables.legName = departure.name;
-  }
-  if (departure.functionId !== undefined) {
-    variables.functionId = departure.functionId;
-  }
-  return variables;
 }
 
 // --- Event-scope system defaults ------------------------------------------

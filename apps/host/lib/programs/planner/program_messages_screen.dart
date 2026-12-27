@@ -61,10 +61,13 @@ class HostProgramMessagesScreen extends ConsumerWidget {
           status: status,
           messages: messages.value,
           functions: program.functions,
+          hotels: program.detail?.hotels ?? const [],
           onOpen: (message) => openHostProgramPage(
             context,
             programId,
-            HostProgramPage.message,
+            message.alert == null
+                ? HostProgramPage.message
+                : HostProgramPage.alert,
             id: message.momentId,
           ),
           onPlan: () =>
@@ -78,6 +81,8 @@ class HostProgramMessagesScreen extends ConsumerWidget {
               'function': ?message.function?.functionId,
             },
           ),
+          onLateArrivals: () =>
+              openHostProgramPage(context, programId, HostProgramPage.alert),
           now: ref.watch(appClockProvider).now(),
           onRetry: () {
             ref

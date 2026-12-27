@@ -10,6 +10,7 @@ import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart'
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -61,6 +62,15 @@ class _HostProgramSetupScreenState
         _draft = HostProgramSetupDraft(
           name: hotel.name,
           address: hotel.address ?? '',
+          pin: switch ((hotel.latitude, hotel.longitude)) {
+            (final latitude?, final longitude?) => ProgramVenuePin(
+              name: hotel.name,
+              address: hotel.address,
+              latitude: latitude,
+              longitude: longitude,
+            ),
+            _ => null,
+          },
           contact: hotel.receptionContact ?? '',
         );
       case HostProgramSetupKind.pickup:
@@ -114,7 +124,8 @@ class _HostProgramSetupScreenState
           title: title,
           action: CatchTopBarAction(
             label: l10n.hostProgramSave,
-            onPressed: _saving || !_draft.ready || program == null
+            onPressed:
+                _saving || !_draft.readyFor(widget.kind) || program == null
                 ? null
                 : () => unawaited(_save(state)),
           ),
@@ -126,6 +137,7 @@ class _HostProgramSetupScreenState
                 revision: _revision,
                 vendors: vendors,
                 onChanged: (draft) => setState(() => _draft = draft),
+                onPickPlace: () => unawaited(_pickPlace()),
               )
             : HostProgramStateBody(
                 status: state.status,
@@ -135,6 +147,30 @@ class _HostProgramSetupScreenState
               ),
       ),
     );
+  }
+
+  /// A hotel found on the map fills in its name and address. What the planner
+  /// typed stays.
+  Future<void> _pickPlace() async {
+    final name = _draft.name.trim();
+    final pin = await pickHostProgramPlace(
+      context,
+      current: _draft.pin,
+      label: name.isEmpty ? null : name,
+    );
+    if (pin == null || !mounted) return;
+    setState(() {
+      _draft = _draft.copyWith(
+        pin: pin,
+        name: name.isEmpty ? pin.name.characters.take(140).toString() : null,
+        address:
+            _draft.address.trim().isEmpty ||
+                _draft.address == _draft.pin?.address
+            ? pin.address?.characters.take(300).toString()
+            : null,
+      );
+      _revision++;
+    });
   }
 
   String? _text(String value) => value.trim().isEmpty ? null : value.trim();
@@ -161,6 +197,8 @@ class _HostProgramSetupScreenState
               ?.revision,
           name: draft.name.trim(),
           address: _text(draft.address),
+          latitude: draft.pin?.latitude,
+          longitude: draft.pin?.longitude,
           receptionContact: _text(draft.contact),
         ),
         HostProgramSetupKind.pickup => controller.upsertPickupPoint(

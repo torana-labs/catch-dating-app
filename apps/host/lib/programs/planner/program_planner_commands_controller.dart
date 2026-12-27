@@ -58,6 +58,20 @@ class HostProgramPlannerCommands extends _$HostProgramPlannerCommands {
     approve: approve,
   );
 
+  Future<String> saveAlert({
+    required String programId,
+    required String momentId,
+    required String name,
+    required ProgramStaffAlert alert,
+    required bool turnOn,
+  }) => _planner.saveAlert(
+    programId: programId,
+    momentId: momentId,
+    name: name,
+    alert: alert,
+    turnOn: turnOn,
+  );
+
   Future<ProgramGuestIdResult> decideGuestId({
     required String programId,
     required ProgramIdTrackerRow row,

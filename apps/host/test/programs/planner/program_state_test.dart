@@ -84,6 +84,18 @@ void main() {
     });
   });
 
+  test('a hotel needs an address before it can be saved', () {
+    const hotel = HostProgramSetupDraft(name: 'Lake Palace');
+    expect(hotel.readyFor(HostProgramSetupKind.hotel), isFalse);
+    expect(hotel.readyFor(HostProgramSetupKind.pickup), isTrue);
+    expect(
+      hotel
+          .copyWith(address: 'Pichola Road')
+          .readyFor(HostProgramSetupKind.hotel),
+      isTrue,
+    );
+  });
+
   test('an airport code is empty or three letters', () {
     HostProgramSetupDraft draft(String code) =>
         HostProgramSetupDraft(name: 'Arrivals', code: code);

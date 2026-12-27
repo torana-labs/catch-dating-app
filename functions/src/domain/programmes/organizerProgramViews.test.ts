@@ -46,8 +46,13 @@ test("the setup view is the callable's programme with no secrets", async () => {
     creditLine: "Planned by A"});
   assert.deepEqual(functions[0].venueLocation,
     {name: "The Lawns", latitude: 24.5, longitude: 73.7});
-  // Only a function's own venue pin carries a place on the map.
+  // Only a function's venue and a hotel carry a place on the map.
   delete functions[0].venueLocation;
+  for (const hotel of view.hotels as Record<string, unknown>[]) {
+    assert.equal("latitude" in hotel && "longitude" in hotel, true);
+    delete hotel.latitude;
+    delete hotel.longitude;
+  }
   const text = JSON.stringify(view);
   for (const secret of ["conn-secret", "gate code 4411", "Not ours",
     "latitude"]) {

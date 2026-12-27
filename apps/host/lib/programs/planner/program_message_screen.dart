@@ -74,6 +74,7 @@ class _HostProgramMessageScreenState
         audience: existing.audience ?? ProgramMessageAudience.everyone,
         template: existing.template ?? ProgramMessageTemplate.functionStarting,
         name: existing.name,
+        audienceFunctionId: existing.audienceFunctionId,
       );
     }
     final template = widget.template ?? ProgramMessageTemplate.functionStarting;
@@ -123,6 +124,7 @@ class _HostProgramMessageScreenState
         audience: draft.audience,
         template: draft.template,
         name: draft.name,
+        audienceFunctionId: draft.audienceFunctionId,
       ),
     );
   }
@@ -155,6 +157,7 @@ class _HostProgramMessageScreenState
               scheduledAt: draft.scheduledAt,
               audience: draft.audience,
               template: draft.template,
+              audienceFunctionId: draft.audienceFunctionId,
               name: draft.name.isEmpty
                   ? hostProgramMessageName(
                       l10n,
@@ -198,12 +201,16 @@ class _HostProgramMessageScreenState
     final loaded = messages.value;
     final ready = program.status == HostProgramStatus.ready && loaded != null;
     // Only a new message starts from nothing: an id this program does not have
-    // would otherwise be saved over another message.
+    // would otherwise be saved over another message. A staff alert has its own
+    // page, and saving it here would send it to guests.
     final missing =
         ready &&
         _draft == null &&
         widget.momentId != null &&
-        !loaded.messages.any((message) => message.momentId == widget.momentId);
+        !loaded.messages.any(
+          (message) =>
+              message.momentId == widget.momentId && message.alert == null,
+        );
     final draft = ready && !missing
         ? _draft ??= _initial(program, loaded)
         : null;

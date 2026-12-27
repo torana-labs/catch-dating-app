@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/planner/program_team_body.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -16,9 +17,11 @@ class HostProgramMessagesBody extends StatelessWidget {
     required this.status,
     required this.messages,
     required this.functions,
+    required this.hotels,
     required this.onOpen,
     required this.onPlan,
     required this.onReadyMade,
+    required this.onLateArrivals,
     required this.onRetry,
     required this.now,
   });
@@ -26,11 +29,17 @@ class HostProgramMessagesBody extends StatelessWidget {
   final HostProgramStatus status;
   final ProgramPlannedMessages? messages;
   final List<OrganizerFunctionDetail> functions;
+
+  /// Where guests stay: a function somewhere else needs cars.
+  final List<ProgramHotel> hotels;
   final ValueChanged<ProgramPlannedMessage> onOpen;
   final VoidCallback? onPlan;
 
   /// Opens a ready-made message to check, filled in but not saved.
   final ValueChanged<ProgramReadyMessage> onReadyMade;
+
+  /// Opens the ready-made late arrival alert for the door staff.
+  final VoidCallback onLateArrivals;
   final VoidCallback onRetry;
 
   /// Functions that have started get no suggestions.
@@ -43,7 +52,10 @@ class HostProgramMessagesBody extends StatelessWidget {
     if (status != HostProgramStatus.ready || loaded == null) {
       return HostProgramStateBody(status: status, onRetry: onRetry);
     }
-    final ready = programReadyMessages(loaded, functions, now);
+    final ready = programReadyMessages(loaded, functions, now, hotels: hotels);
+    final offerLateAlert =
+        !loaded.hasAlert(ProgramAlertTrigger.lateArrivalAtHotel) &&
+        functions.any((function) => function.endsAt.isAfter(now));
     return CatchPageBody.screen(
       children: [
         CatchText(l10n.hostProgramMessagesIntro, tone: CatchTextTone.secondary),
@@ -71,7 +83,7 @@ class HostProgramMessagesBody extends StatelessWidget {
           fullWidth: true,
           onPressed: onPlan,
         ),
-        if (onPlan != null && ready.isNotEmpty)
+        if (onPlan != null && (ready.isNotEmpty || offerLateAlert))
           CatchSection(
             key: const ValueKey<String>('host-programme-messages-ready'),
             title: l10n.hostProgramMessagesReady,
@@ -94,6 +106,14 @@ class HostProgramMessagesBody extends StatelessWidget {
                         ),
                   end: const CatchRowEnd.opens(),
                   onTap: () => onReadyMade(message),
+                ),
+              if (offerLateAlert)
+                CatchIndexRow(
+                  key: const ValueKey<String>('host-programme-alert-late'),
+                  title: l10n.hostProgramAlertLateName,
+                  subtitle: l10n.hostProgramAlertLateRow,
+                  end: const CatchRowEnd.opens(),
+                  onTap: onLateArrivals,
                 ),
             ],
           ),
@@ -145,6 +165,7 @@ class HostProgramMessageRow extends StatelessWidget {
         label: hostProgramMessageStateLabel(l10n, message.state),
         tone: switch (message.state) {
           ProgramMessageState.next => CatchBadgeTone.info,
+          ProgramMessageState.on ||
           ProgramMessageState.sent ||
           ProgramMessageState.done => CatchBadgeTone.success,
           _ => CatchBadgeTone.neutral,
@@ -157,7 +178,10 @@ class HostProgramMessageRow extends StatelessWidget {
           : AppTimeFormatters.weekdayDayMonth(when),
       meta: message.sentCount > 0
           ? l10n.hostProgramMessagesSent(count: message.sentCount)
-          : hostProgramMessageAudienceLabel(l10n, message.audience),
+          : switch (message.alert) {
+              final alert? => hostProgramAlertAudience(l10n, alert),
+              null => hostProgramMessageAudienceLabel(l10n, message.audience),
+            },
     );
   }
 }
@@ -169,6 +193,7 @@ String hostProgramMessageStateLabel(
   ProgramMessageState.draft => l10n.hostProgramMessageStateDraft,
   ProgramMessageState.planned => l10n.hostProgramMessageStatePlanned,
   ProgramMessageState.next => l10n.hostProgramMessageStateNext,
+  ProgramMessageState.on => l10n.hostProgramMessageStateOn,
   ProgramMessageState.sent ||
   ProgramMessageState.done => l10n.hostProgramMessageStateSent,
   ProgramMessageState.paused => l10n.hostProgramMessageStatePaused,
@@ -184,12 +209,35 @@ String hostProgramMessageAudienceLabel(
   _ => l10n.hostProgramMessageWhoEveryone,
 };
 
-/// "Tied to the Sangeet", "Tied to a flight" or "On a date".
+/// "Staff: Door": the job on the team that gets an alert.
+String hostProgramAlertAudience(
+  AppLocalizations l10n,
+  ProgramStaffAlert alert,
+) => switch (alert.staffDuty) {
+  final duty? => l10n.hostProgramAlertTo(duty: programDutyLabel(l10n, duty)),
+  null => l10n.hostMomentAudienceStaffDuty,
+};
+
+/// What sets an alert off.
+String hostProgramAlertWhen(
+  AppLocalizations l10n,
+  ProgramAlertTrigger trigger,
+) => switch (trigger) {
+  ProgramAlertTrigger.lateArrivalAtHotel => l10n.hostProgramAlertLateWhen,
+  ProgramAlertTrigger.flightDisrupted => l10n.hostProgramAlertFlightWhen,
+};
+
+/// "Tied to the Sangeet", "Tied to a flight" or "On a date"; for an alert,
+/// what sets it off.
 String hostProgramMessageTie(
   AppLocalizations l10n,
   ProgramPlannedMessage message,
   List<OrganizerFunctionDetail> functions,
 ) => switch (message.anchorKind) {
+  _ when message.alert?.trigger != null => hostProgramAlertWhen(
+    l10n,
+    message.alert!.trigger!,
+  ),
   ProgramMessageAnchorKind.function => l10n.hostProgramMessageTiedTo(
     name:
         functions
@@ -213,6 +261,8 @@ String hostProgramMessageName(
     l10n.hostProgramMessageNameStarting(name: function.name),
   ProgramMessageTemplate.getReady when function != null =>
     l10n.hostProgramMessageNameReady(name: function.name),
+  ProgramMessageTemplate.transportReady when function != null =>
+    l10n.hostProgramMessageNameCars(name: function.name),
   _ => hostProgramMessageTemplateLabel(l10n, template),
 };
 
