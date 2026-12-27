@@ -1,5 +1,6 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import {
+  isActivityListRule,
   eventRunSettingsFor,
   eventRunSettingsNotBuilt,
   eventRunSettingsProblems,
@@ -51,6 +52,8 @@ export interface StructureConfigEngineInputs {
   attributeObjectives: AssignmentAttributeObjectiveConfig[];
   /** Undefined keeps the engine's unit-kind default. */
   arrivalGroupPolicy: PlannerArrivalGroupPolicy | undefined;
+  /** Every rule the event groups by, in the one shape. */
+  rules: EventGroupingRule[];
   /** Sensitive profile signals the event named; empty when none. */
   optInProfileAttributes: ReadonlySet<AssignmentOptInProfileAttribute>;
 }
@@ -89,7 +92,8 @@ export function engineInputsForPlan(
   // Form rules reach the engine with each guest's permission, separately.
   const rules = settings.rules.filter(({fact}) => fact.source !== "form");
   const named = (mode: EventGroupingRule["mode"]) => rules
-    .filter((rule) => rule.mode === mode).map(({fact}) => fact.key);
+    .filter((rule) => rule.mode === mode && isActivityListRule(rule))
+    .map(({fact}) => fact.key);
   const balanceAttributes = named("balance");
   const clusterAttributes = named("together");
   return {
@@ -100,6 +104,7 @@ export function engineInputsForPlan(
       .map((attribute) => ({attribute, mode: "cover", weight: 40})),
     arrivalGroupPolicy:
       arrivalGroupPolicyForStructureConfig(plan.structureConfig),
+    rules: settings.rules,
     optInProfileAttributes: new Set(rules
       .filter(({fact}) => fact.source === "profile")
       .map(({fact}) => fact.key as AssignmentOptInProfileAttribute)),

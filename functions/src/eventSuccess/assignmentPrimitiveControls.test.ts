@@ -170,6 +170,13 @@ test("saved run settings drive the engine, or are refused with a reason",
       structureConfig: {clusterActivityAttributes: ["paceBand"]},
     }).constraints, {activity: {balanceAttributes: ["skillBand"],
       clusterAttributes: []}});
+    // The activity lists know one strength and no split, so a rule they
+    // can't carry is left for the engine to score as a fact.
+    const strong = {...rule, strength: "strong" as const};
+    const scored = engineInputsForPlan({
+      runSettings: {...runSettings, rules: [strong]}});
+    assert.deepEqual(scored.constraints, {});
+    assert.deepEqual(scored.rules, [strong]);
     const refused = (change: Partial<EventRunSettings>, reason: RegExp) =>
       assert.throws(() => engineInputsForPlan({
         runSettings: {...runSettings, ...change}}), reason);
@@ -177,9 +184,7 @@ test("saved run settings drive the engine, or are refused with a reason",
       placeSolo: true}}, /Pairs and teams can't enter together yet/u);
     refused({progression: {kind: "knockout", thirdPlace: false},
       result: {kind: "match", allowDraw: false}}, /knockouts/u);
-    refused({rules: [{...rule, mode: "split"}]}, /grouping rules/u);
-    refused({rules: [{...rule, strength: "strong"}]}, /grouping rules/u);
-    refused({rules: [{...rule, fact: {source: "contactTag",
-      key: "member"}}]}, /grouping rules/u);
+    refused({rules: [{...rule, fact: {source: "attendance",
+      key: "favourite"}}]}, /Groups can't use favourite yet/u);
     refused({result: {kind: "match", allowDraw: false}}, /needs pools/u);
   });

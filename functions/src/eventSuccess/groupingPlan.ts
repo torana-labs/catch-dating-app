@@ -1,5 +1,6 @@
 import {HttpsError} from "firebase-functions/v2/https";
-import type {EventDocument} from "../shared/generated/firestoreAdminTypes";
+import type {EventDocument, OrganizerFormVersionDocument} from
+  "../shared/generated/firestoreAdminTypes";
 import type {AssignmentTopology} from "../domain/formats/assignmentTopology";
 import {eventSuccessPrimitivesFor} from "../domain/formats/formatPrimitives";
 import type {
@@ -9,15 +10,23 @@ import type {
 import type {StructureConfigEngineInputs} from "./assignmentPrimitiveControls";
 import {loadAuthorizedAssignmentFeatures,
   recheckAssignmentFeatureSnapshots} from "./assignmentFeatureConsent";
-import type {AssignmentFeatureRule,
+import type {AssignmentFeatureMode, AssignmentFeatureRule,
   EventAssignmentFeatureSnapshot} from "./assignmentFeatureScoring";
 import {buildAssignmentFeatureAudit,
   type AssignmentFeatureAudit} from "./assignmentFeatureAudit";
+import {buildAssignmentFeatureScoringContext} from
+  "./assignmentFeatureScoring";
+import {engineRuleFor, loadGroupingFacts, type LabelledFact} from
+  "./groupingFacts";
+import {groupingRuleResults, type GroupingRuleResult} from
+  "./groupingResults";
+import {isDoublesCourt} from "../domain/formats/doublesSlots";
 import {assignmentConstraintsForSpatialPlan} from "./spatialLayout";
 import type {GroupingKind} from "./groupingInputs";
 
 /** The plan fields that say which guest answers may shape the groups. */
 export interface MatchingPlan {
+  runSettings?: unknown;
   assignmentFeatureRules?: AssignmentFeatureRule[];
   assignmentFeatureRevision?: number;
   assignmentFeatureConfigHash?: string;
@@ -31,9 +40,31 @@ export interface GroupingFeatures {
   snapshots: EventAssignmentFeatureSnapshot[];
   revision: number;
   configHash: string;
+  /** Every other rule's fact about each guest. */
+  facts: LabelledFact[];
 }
 
-/** Loads the answers these guests agreed to be matched on. */
+function isOneOnOne(
+  topology: unknown, seatsPerUnit: number | null | undefined
+): boolean {
+  return topology === "sequence" && !isDoublesCourt(seatsPerUnit);
+}
+
+/** One-on-one rounds compare two people, so only two modes mean anything. */
+export function requireOneOnOneModes(
+  topology: unknown,
+  seatsPerUnit: number | null | undefined,
+  modes: AssignmentFeatureMode[]
+): void {
+  if (!isOneOnOne(topology, seatsPerUnit)) return;
+  if (modes.every((mode) => mode === "preferSimilar" ||
+      mode === "preferDifferent")) return;
+  throw new HttpsError("failed-precondition",
+    "One-on-one rounds can pair people who are alike or people who are " +
+    "different. Choose one of those for each rule.");
+}
+
+/** Loads what the event's rules may use about these guests. */
 export async function loadGroupingFeatures(params: {
   db: FirebaseFirestore.Firestore;
   eventId: string;
@@ -41,22 +72,85 @@ export async function loadGroupingFeatures(params: {
   plan: MatchingPlan;
   guests: AssignmentParticipant[];
   topology: AssignmentTopology;
+  structure: StructureConfigEngineInputs;
+  eventStartMillis: number;
 }): Promise<GroupingFeatures> {
-  const {db, eventId, organizerId, plan} = params;
-  const rules = plan.assignmentFeatureRules ?? [];
-  const snapshots = await loadAuthorizedAssignmentFeatures({
-    db, eventId, organizerId, rules,
-    eligibleUids: params.guests.map((guest) => guest.uid),
-  });
-  if (rules.length && params.topology.topology === "sequence") {
-    throw new HttpsError("failed-precondition",
-      "Structured matching is unavailable for sequence assignments.");
-  }
+  const {db, eventId, organizerId, plan, guests, structure} = params;
+  const rules = formRules(plan, structure.rules);
+  const seatsPerUnit = params.topology.resourceCapacity?.seatsPerUnit;
+  const [snapshots, facts] = await Promise.all([
+    loadAuthorizedAssignmentFeatures({
+      db, eventId, organizerId, rules,
+      eligibleUids: guests.map((guest) => guest.uid),
+    }),
+    loadGroupingFacts({db, organizerId, guests, rules: structure.rules,
+      eventStartMillis: params.eventStartMillis,
+      // One-on-one rounds never read the activity lists. Events that still
+      // save lists keep that; saved rules are all scored here instead.
+      activityListsApply: plan.runSettings === undefined ||
+        !isOneOnOne(params.topology.topology, seatsPerUnit)}),
+  ]);
+  requireOneOnOneModes(params.topology.topology, seatsPerUnit,
+    [...rules, ...facts.filter((fact) => fact.scored)]
+      .map((rule) => rule.mode));
   return {
-    eventId, organizerId, rules, snapshots,
+    eventId, organizerId, rules, snapshots, facts,
     revision: plan.assignmentFeatureRevision ?? 0,
     configHash: plan.assignmentFeatureConfigHash ?? "",
   };
+}
+
+/**
+ * The questions the event groups by. Saved run settings choose which of them
+ * count and how; the mapping to the form stays with the question.
+ */
+function formRules(
+  plan: MatchingPlan, settings: StructureConfigEngineInputs["rules"]
+): AssignmentFeatureRule[] {
+  const mapped = plan.assignmentFeatureRules ?? [];
+  if (plan.runSettings === undefined) return mapped;
+  return settings.flatMap((setting) => {
+    const rule = setting.fact.source !== "form" ? undefined :
+      mapped.find((item) => item.featureId === setting.fact.key);
+    return rule ? [{...rule, ...engineRuleFor(setting)}] : [];
+  });
+}
+
+/** How the finished groups turned out against each rule, in words. */
+export async function describeGroupingResults(params: {
+  db: FirebaseFirestore.Firestore;
+  features: GroupingFeatures;
+  guests: AssignmentParticipant[];
+  groups: string[][];
+  noun: {one: string; many: string};
+}): Promise<{ruleResults?: GroupingRuleResult[]}> {
+  const {db, features, groups, noun} = params;
+  const guestUids = params.guests.map((guest) => guest.uid);
+  const {rules, valuesByUid} = buildAssignmentFeatureScoringContext({
+    ...features, eligibleUids: guestUids,
+  });
+  if (rules.length === 0) return {};
+  const versions = new Map((await Promise.all(
+    [...new Set(features.rules.map((rule) => rule.versionId))].map((id) =>
+      db.collection("organizerFormVersions").doc(id).get())))
+    .map((snap) => [snap.id,
+      snap.data() as OrganizerFormVersionDocument | undefined]));
+  const labels = new Map([
+    ...features.facts.map((fact) => [fact.ruleId, fact.label] as const),
+    ...features.rules.map((rule) => [rule.featureId,
+      versions.get(rule.versionId)?.definition.sections
+        .flatMap((section) => section.questions)
+        .find((question) => question.questionId === rule.questionId)
+        ?.label ?? "Form answer"] as const),
+  ]);
+  return {ruleResults: groupingRuleResults({groups, guestUids, noun,
+    rules: rules.map(({featureId, mode}) => ({
+      ruleId: featureId, mode, label: labels.get(featureId) ?? featureId,
+      valuesByUid: new Map([...valuesByUid].flatMap(([uid, values]) => {
+        const value = values.get(featureId);
+        return value ? [[uid, value] as const] : [];
+      })),
+    }))})};
 }
 
 /** Records on each assignment which answers it was made from. */
@@ -129,6 +223,7 @@ export function groupingEngineInputs<T extends AssignmentParticipant>(params: {
       organizerId: features.organizerId,
       rules: features.rules,
       snapshots: features.snapshots,
+      facts: features.facts.filter((fact) => fact.scored),
     },
     attributeObjectives: structure.attributeObjectives,
     arrivalGroupPolicy: structure.arrivalGroupPolicy,

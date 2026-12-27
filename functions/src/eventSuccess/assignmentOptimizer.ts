@@ -15,11 +15,11 @@ import {
   type PlannerTimeLedgerEntry,
   type PlannerUnitSpec,
 } from "./assignmentPlanner";
-import {assignmentFeatureGroupBalanceCost,
-  assignmentFeaturePairAdjustment,
+import {assignmentFeaturePairAdjustment,
   buildAssignmentFeatureScoringContext,
   type AssignmentFeatureRule,
   type EventAssignmentFeatureSnapshot,
+  type GroupingFactValues,
   type NormalizedFeatureValue} from "./assignmentFeatureScoring";
 import {
   EventSuccessAssignmentAlgorithm,
@@ -166,6 +166,8 @@ export interface AssignmentEngineContext<T extends AssignmentParticipant> {
     organizerId: string;
     rules: AssignmentFeatureRule[];
     snapshots: EventAssignmentFeatureSnapshot[];
+    /** Facts the organizer already holds, scored like an answer. */
+    facts?: GroupingFactValues[];
   };
   /**
    * Generic objectives over `activityAttributes` keys. The caller decides
@@ -318,7 +320,8 @@ export function runAssignmentEngine<
     params.constraints,
     params.topology.rotationIntervalMinutes ?? 0
   );
-  if (params.softFeatures?.rules.length) {
+  if (params.softFeatures?.rules.length ||
+      params.softFeatures?.facts?.length) {
     constraints.softFeatures = buildAssignmentFeatureScoringContext({
       ...params.softFeatures,
       eligibleUids: params.participants.map((participant) =>
@@ -347,7 +350,8 @@ export function runAssignmentEngine<
   let shaped: ShapePlannerOutcome<T> | null = null;
   if (assignmentResolution.status === "unsupported") {
     plan = {groups: [], groupRounds: [], rotationRounds: []};
-  } else if (usesShapePlanner(params, assignmentAlgorithm, constraints)) {
+  } else if (usesShapePlanner(params, assignmentAlgorithm, constraints,
+    shouldBuildPairRotations)) {
     shaped = runShapePlanner({
       params,
       constraints,
@@ -1802,10 +1806,6 @@ function buildGroupUnitsForOptimizer<
     }
   }
 
-  rebalanceGroupsForSoftFeatures(groups, params.blockedPairs,
-    params.constraints, params.seenPairs === undefined,
-    params.matchingObjective, params.compatibilityPolicy);
-
   return groups
     .map((group, index) => groupSummary({
       group,
@@ -1815,61 +1815,6 @@ function buildGroupUnitsForOptimizer<
       matchingObjective: params.matchingObjective,
     }))
     .filter((group) => group.participants.length > 0);
-}
-
-/** Bounded deterministic local improvement for a true group objective. */
-function rebalanceGroupsForSoftFeatures<T extends AssignmentParticipant>(
-  groups: T[][],
-  blockedPairs: Set<string>,
-  constraints: NormalizedAssignmentConstraints,
-  staticGroups: boolean,
-  matchingObjective: EventSuccessMatchingObjective,
-  compatibilityPolicy: EventSuccessCompatibilityPolicy
-): void {
-  const features = constraints.softFeatures;
-  const size = groups.reduce((sum, group) => sum + group.length, 0);
-  if (!staticGroups || matchingObjective !== "coverage" ||
-      compatibilityPolicy !== "none" || !features?.rules.length ||
-      !features.rules.every((rule) => rule.mode === "balanceAcrossGroups") ||
-      size > 80) return;
-  for (let pass = 0; pass < Math.min(20, size); pass++) {
-    let improved = false;
-    for (let i = 0; i < groups.length && !improved; i++) {
-      for (let j = i + 1; j < groups.length && !improved; j++) {
-        const before = assignmentFeatureGroupBalanceCost(features,
-          groups[i].map((person) => person.uid)) +
-          assignmentFeatureGroupBalanceCost(features,
-            groups[j].map((person) => person.uid));
-        for (let a = 0; a < groups[i].length && !improved; a++) {
-          for (let b = 0; b < groups[j].length; b++) {
-            const left = groups[i][a];
-            const right = groups[j][b];
-            if (constraints.anchorGroupByUid.has(left.uid) ||
-                constraints.anchorGroupByUid.has(right.uid) ||
-                constraints.keepTogetherPeersByUid.has(left.uid) ||
-                constraints.keepTogetherPeersByUid.has(right.uid)) continue;
-            const nextLeft = groups[i].filter((_, index) => index !== a);
-            const nextRight = groups[j].filter((_, index) => index !== b);
-            if (!canJoinGroup(right, nextLeft, blockedPairs, constraints) ||
-                !canJoinGroup(left, nextRight, blockedPairs, constraints)) {
-              continue;
-            }
-            const after = assignmentFeatureGroupBalanceCost(features,
-              [...nextLeft, right].map((person) => person.uid)) +
-              assignmentFeatureGroupBalanceCost(features,
-                [...nextRight, left].map((person) => person.uid));
-            if (after < before - 1e-9) {
-              groups[i][a] = right;
-              groups[j][b] = left;
-              improved = true;
-              break;
-            }
-          }
-        }
-      }
-    }
-    if (!improved) break;
-  }
 }
 
 /**
@@ -2495,15 +2440,8 @@ function groupPlacementCost<T extends AssignmentParticipant>(params: {
     group: params.group,
     constraints: params.constraints,
   });
-  const featureBalanceCost = assignmentFeatureGroupBalanceCost(
-    params.constraints.softFeatures,
-    [...params.group, params.participant].map((member) => member.uid)
-  ) - assignmentFeatureGroupBalanceCost(
-    params.constraints.softFeatures,
-    params.group.map((member) => member.uid)
-  );
   if (params.group.length === 0) {
-    return hostPlacementCost + activityPlacementCost + featureBalanceCost;
+    return hostPlacementCost + activityPlacementCost;
   }
 
   let opportunityScore = 0;
@@ -2551,7 +2489,6 @@ function groupPlacementCost<T extends AssignmentParticipant>(params: {
   return params.group.length * GROUP_SIZE_PRESSURE +
     repeatedPairPenalty +
     activityPlacementCost +
-    featureBalanceCost +
     compositionCost +
     noMutualPenalty -
     opportunityScore +
@@ -2684,20 +2621,24 @@ const LEGACY_ACTIVITY_OBJECTIVE_WEIGHT = 40;
  * @param {AssignmentEngineContext<T>} params Engine request.
  * @param {EventSuccessAssignmentAlgorithm} algorithm Effective algorithm.
  * @param {NormalizedAssignmentConstraints} constraints Constraints.
+ * @param {boolean} buildsPairRounds Whether this makes rounds of pairs.
  * @return {boolean} Whether the shape planner runs.
  */
 function usesShapePlanner<T extends AssignmentParticipant>(
   params: AssignmentEngineContext<T>,
   algorithm: EventSuccessAssignmentAlgorithm,
-  constraints: NormalizedAssignmentConstraints
+  constraints: NormalizedAssignmentConstraints,
+  buildsPairRounds: boolean
 ): boolean {
   if (algorithm === "teamBalancer" || algorithm === "tableSeating") {
     return true;
   }
   if ((params.attributeObjectives?.length ?? 0) > 0) return true;
   if (params.history !== undefined) return true;
+  // Placing people one by one lets the sign-up order beat a rule, so groups
+  // made by any rule are planned as a whole. Pairs weigh rules pair by pair.
   if (constraints.softFeatures?.rules.some((rule) =>
-    rule.mode === "coverAcrossGroups") === true) return true;
+    !buildsPairRounds || rule.mode === "coverAcrossGroups")) return true;
   const capacity = params.topology.resourceCapacity;
   return (params.topology.topology ?? "set") !== "sequence" &&
     capacity !== null && capacity !== undefined &&

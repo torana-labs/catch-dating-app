@@ -66,7 +66,11 @@ import type {EventRunSettings} from
   "../domain/formats/eventRunSettings";
 import {ROTATIONS_KIND, loadGroupingContext, loadGroupingGuests,
   planUsesModule, type GroupingGuest} from "./groupingInputs";
-import {groupingAssignmentId, groupingEngineInputs, loadGroupingFeatures,
+import {assignmentFeaturePairAdjustment,
+  buildAssignmentFeatureScoringContext} from "./assignmentFeatureScoring";
+import type {GroupingRuleResult} from "./groupingResults";
+import {describeGroupingResults, groupingAssignmentId,
+  groupingEngineInputs, loadGroupingFeatures,
   rotationFairness, stampFeatureAudit, type GroupingEngineInputs,
   type MatchingPlan, type RotationFairness} from "./groupingPlan";
 import {saveGroupingDraft} from "./groupingWrites";
@@ -229,6 +233,13 @@ interface GeneratedAssignment {
   updatedAt: FirebaseFirestore.FieldValue;
 }
 
+interface PreparedRotations {
+  assignmentCount: number;
+  roundCount: number;
+  /** How each rule turned out; absent when the event has no rules. */
+  ruleResults?: GroupingRuleResult[];
+}
+
 const defaultDeps: EventSuccessRotationsDeps = {
   firestore: () => admin.firestore(),
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
@@ -245,7 +256,7 @@ const defaultDeps: EventSuccessRotationsDeps = {
 export async function generateEventSuccessRotationsHandler(
   request: CallableRequest<unknown>,
   deps: EventSuccessRotationsDeps = defaultDeps
-): Promise<{assignmentCount: number; roundCount: number}> {
+): Promise<PreparedRotations> {
   const uid = requireAuth(request);
   const payload =
     validateCallableWithAjv<PrepareEventSuccessRotationDraftCallablePayload>(
@@ -281,7 +292,7 @@ export async function prepareEventSuccessRotationDraft(
     managerUid?: string;
   },
   deps: EventSuccessRotationsDeps = defaultDeps
-): Promise<{assignmentCount: number; roundCount: number}> {
+): Promise<PreparedRotations> {
   const db = deps.firestore();
 
   const {
@@ -309,7 +320,8 @@ export async function prepareEventSuccessRotationDraft(
     rotationsTopology(plan, participants.length, rotationIntervalMinutes);
   const features = await loadGroupingFeatures({
     db, eventId: input.eventId, organizerId: event.organizerId, plan,
-    guests: participants, topology,
+    guests: participants, topology, structure: structureInputs,
+    eventStartMillis: event.startTime.toMillis(),
   });
   requireSupportedRotations(event, topology);
   const layout = await loadSelectedEventSuccessLayout(
@@ -375,6 +387,12 @@ export async function prepareEventSuccessRotationDraft(
   return {
     assignmentCount: assignments.size,
     roundCount: rounds.length,
+    ...await describeGroupingResults({
+      db, features, guests: participants,
+      groups: rounds.flatMap((round) =>
+        round.pairs.map((pair) => [pair.a.uid, pair.b.uid])),
+      noun: {one: "pair", many: "pairs"},
+    }),
   };
 }
 
@@ -754,6 +772,9 @@ function buildRotationRounds(params: GroupingEngineInputs<
       ...constraints.keepTogetherPairs,
       ...constraints.requestedRepeatPairs,
     ]);
+    const answers = params.softFeatures === undefined ? undefined :
+      buildAssignmentFeatureScoringContext({...params.softFeatures,
+        eligibleUids: params.participants.map(({uid}) => uid)});
     const schedule = buildEventSuccessSequenceSchedule({
       participants: params.participants,
       roundLimit: requestedRounds,
@@ -764,6 +785,8 @@ function buildRotationRounds(params: GroupingEngineInputs<
         deriveEventSuccessUnitProximity(params.layout.units),
       blockedPairKeys,
       priorityPairKeys,
+      pairScore: (a, b) =>
+        assignmentFeaturePairAdjustment(answers, a.uid, b.uid),
       exclusionMinutesByUid: constraints.exclusionMinutesByUid,
       exclusionIntervalMinutes: constraints.exclusionIntervalMinutes,
       maxPairMeetings: params.rotationPolicy?.repeatStrategy ===

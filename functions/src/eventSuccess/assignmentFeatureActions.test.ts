@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import {AudienceTestStore} from
   "../organizers/organizerAudienceTestStore";
-import {assignmentFeatureConsentId} from
-  "./assignmentFeatureConsent";
+import {assignmentFeatureConsentId, loadAuthorizedAssignmentFeatures,
+  recheckAssignmentFeatureSnapshots} from "./assignmentFeatureConsent";
+import type {AssignmentFeatureRule} from "./assignmentFeatureScoring";
 import {configureEventAssignmentFeaturesHandler,
   listEventAssignmentFeatureChoicesHandler,
   previewEventAssignmentFeaturesHandler,
@@ -228,4 +230,104 @@ test("participant can find own answer and old grant after mapping removal",
         requestId: "withdraw-after-removal"},
     } as never, deps as never);
     assert.equal(withdrawn.status, "withdrawn");
+  });
+
+/** The fixture's form, now saying beside the question that groups use it. */
+function tellingFixture(choices?: object, question: object = {}) {
+  const base = fixture();
+  const {docs} = base;
+  docs["eventSuccessPlans/event-1"]!.assignmentFeatureRules = [rule];
+  const definition = docs["organizerFormVersions/version-1"]!.definition as {
+    sections: Array<{questions: object[]}>};
+  Object.assign(definition.sections[0].questions[0],
+    {usedForGrouping: true, canonicalFieldId: null, ...question});
+  if (choices) {
+    docs["organizerFormResponses/response-1"]!.groupingChoices = choices;
+  }
+  const load = () => loadAuthorizedAssignmentFeatures({
+    db: base.store.asFirestore(), eventId: "event-1", organizerId: "org-1",
+    eligibleUids: ["user-1"], rules: [rule as AssignmentFeatureRule]});
+  const guest = {auth: {uid: "user-1",
+    token: {phone_number: "+919900001111"}}};
+  const list = async () => (await listEventAssignmentFeatureChoicesHandler(
+    {...guest, data: {eventId: "event-1"}} as never,
+    base.deps as never)).choices;
+  const decide = (decision: string, expectedRevision: number,
+    requestId: string) => setEventAssignmentFeatureConsentHandler({
+      ...guest, data: {eventId: "event-1", featureId: "feature-1",
+        responseId: "response-1", decision, expectedRevision, requestId},
+    } as never, base.deps as never);
+  return {...base, load, list, decide};
+}
+
+const toldYes = {optedOut: false, allowedQuestionIds: []};
+
+test("the form's line is the yes, and an opt-out or an old answer is not",
+  async () => {
+    assert.equal((await tellingFixture(toldYes).load()).length, 1);
+    assert.equal((await tellingFixture({...toldYes, optedOut: true}).load())
+      .length, 0);
+    assert.equal((await tellingFixture().load()).length, 0);
+  });
+
+test("an answer about the guest needs its own yes on the form", async () => {
+  const gender = {privacyClass: "sensitive", canonicalFieldId: "gender"};
+  assert.equal((await tellingFixture(toldYes, gender).load()).length, 0);
+  assert.equal((await tellingFixture({optedOut: false,
+    allowedQuestionIds: ["question-1"]}, gender).load()).length, 1);
+});
+
+test("a guest can take back the form's yes, and it stays taken back",
+  async () => {
+    const h = tellingFixture(toldYes);
+    assert.equal((await h.list())[0].status, "granted");
+    assert.equal((await h.list())[0].revision, 0);
+    const out = await h.decide("withdraw", 0, "first-no");
+    assert.deepEqual([out.status, out.revision], ["withdrawn", 1]);
+    assert.equal((await h.load()).length, 0);
+    assert.equal((await h.list())[0].status, "withdrawn");
+
+    // The organizer removes the rule and adds it again under a new id.
+    const again = {...rule, featureId: "feature-9"};
+    h.docs["eventSuccessPlans/event-1"]!.assignmentFeatureRules = [again];
+    assert.equal((await loadAuthorizedAssignmentFeatures({
+      db: h.store.asFirestore(), eventId: "event-1", organizerId: "org-1",
+      eligibleUids: ["user-1"],
+      rules: [again as AssignmentFeatureRule]})).length, 0);
+    assert.equal((await h.list()).find((choice) =>
+      choice.featureId === "feature-9")?.status, "notGranted");
+
+    h.docs["eventSuccessPlans/event-1"]!.assignmentFeatureRules = [rule];
+    assert.equal((await h.decide("grant", 1, "yes-again")).status, "granted");
+    assert.equal((await h.load()).length, 1);
+  });
+
+test("nobody can take back a yes the form never gave", async () => {
+  await assert.rejects(tellingFixture().decide("withdraw", 0, "no"),
+    {code: "permission-denied"});
+});
+
+test("only the latest response speaks for a guest", async () => {
+  const h = tellingFixture(toldYes);
+  const first = h.docs["organizerFormResponses/response-1"]!;
+  first.submittedAt = Timestamp.fromMillis(1000);
+  h.docs["organizerFormResponses/response-2"] = {...first,
+    submittedAt: Timestamp.fromMillis(2000),
+    groupingChoices: {...toldYes, optedOut: true}};
+  assert.equal((await h.load()).length, 0);
+});
+
+test("saving refuses when the guest opted out since the groups were made",
+  async () => {
+    const h = tellingFixture(toldYes);
+    const snapshots = await h.load();
+    const db = h.store.asFirestore();
+    const recheck = () => db.runTransaction((tx) =>
+      recheckAssignmentFeatureSnapshots({tx, db, eventId: "event-1",
+        organizerId: "org-1", rules: [rule as AssignmentFeatureRule],
+        snapshots}));
+    await recheck();
+    h.docs["organizerFormResponses/response-1"]!.groupingChoices =
+      {...toldYes, optedOut: true};
+    await assert.rejects(recheck(), {code: "aborted"});
   });

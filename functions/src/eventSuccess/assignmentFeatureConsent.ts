@@ -4,6 +4,8 @@ import type {OrganizerFormResponseDocument as Response,
   "../shared/generated/firestoreAdminTypes";
 import {createHash} from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
+import {canUseForGrouping, formGroupingUse} from
+  "../domain/forms/formGroupingUse";
 import {requireDoc} from "../shared/validation";
 import {validateEventAssignmentFeatureConsentDocument} from
   "../shared/generated/validators/eventAssignmentFeatureConsentDocument";
@@ -36,7 +38,106 @@ export function assignmentFeatureConsentId(
     .digest("hex").slice(0, 48);
 }
 
-/** Host mappings must name an exact published custom-answer source. */
+/** Guests looked up at once, and the most answers read for them. */
+const RESPONDENT_BATCH = 30;
+const MAX_BATCH_RESPONSES = 600;
+const MAX_REFUSALS = 2000;
+
+/**
+ * The guest's yes, as the form itself recorded it: the form said beside the
+ * question that groups use the answer, and the guest left it that way or
+ * ticked the question's own box. Null means the form gave no yes. It is
+ * worked out from the response every time, so it can never outlive a change
+ * to it, and a choice the guest makes for this event always comes first.
+ */
+export function formNoticeDecision(params: {
+  eventId: string;
+  organizerId: string;
+  uid: string;
+  rule: AssignmentFeatureRule;
+  responseId: string;
+  response: Response;
+  version: Version;
+}): AssignmentFeatureConsentDecision | null {
+  const {eventId, organizerId, uid, rule, responseId, response,
+    version} = params;
+  if (response.versionId !== rule.versionId || formGroupingUse(
+    version.definition, response, rule.questionId) !== "allowed") return null;
+  return {eventId, organizerId, uid, responseId, featureId: rule.featureId,
+    formId: rule.formId, versionId: rule.versionId,
+    questionId: rule.questionId, transformVersion: rule.transformVersion,
+    purpose: "eventAssignmentMatching", status: "granted",
+    receiptId: "afcn_" + createHash("sha256").update(
+      [responseId, rule.featureId].join("|")).digest("hex").slice(0, 48)};
+}
+
+/**
+ * The latest response each guest sent to a form. Only the latest counts, so
+ * someone who opts out when they answer again is out.
+ */
+async function loadLatestResponses(
+  db: FirebaseFirestore.Firestore, formId: string, uids: string[]
+): Promise<Map<string, {id: string; response: Response}>> {
+  const batches: string[][] = [];
+  for (let at = 0; at < uids.length; at += RESPONDENT_BATCH) {
+    batches.push(uids.slice(at, at + RESPONDENT_BATCH));
+  }
+  const snaps = await Promise.all(batches.map((batch) =>
+    db.collection("organizerFormResponses")
+      .where("formId", "==", formId)
+      .where("respondentUid", "in", batch)
+      .orderBy("submittedAt", "desc")
+      .limit(MAX_BATCH_RESPONSES + 1).get()));
+  const latest = new Map<string, {id: string; response: Response}>();
+  for (const snap of snaps) {
+    if (snap.size > MAX_BATCH_RESPONSES) {
+      throw new HttpsError("failed-precondition",
+        "Too many form responses to group by safely.");
+    }
+    for (const doc of snap.docs) {
+      const response = requireDoc<Response>(doc,
+        "OrganizerFormResponseDocument");
+      const uid = response.respondentUid;
+      if (uid && response.status === "submitted" && !latest.has(uid)) {
+        latest.set(uid, {id: doc.id, response});
+      }
+    }
+  }
+  return latest;
+}
+
+/** One guest's answer, whichever rule asks for it. */
+export function answerKey(
+  uid: string, source: Pick<ConsentDoc, "formId" | "questionId">
+): string {
+  return [uid, source.formId, source.questionId].join("|");
+}
+
+/**
+ * The answers guests refused for this event. A no belongs to the answer, so
+ * it outlives the rule: removing a rule and adding it again asks nobody anew.
+ */
+async function loadRefusedAnswers(
+  db: FirebaseFirestore.Firestore, eventId: string,
+  rules: AssignmentFeatureRule[]
+): Promise<Set<string>> {
+  const snap = await db.collection("eventAssignmentFeatureConsents")
+    .where("eventId", "==", eventId)
+    .where("questionId", "in", [...new Set(rules.map((rule) =>
+      rule.questionId))])
+    .where("status", "==", "withdrawn")
+    .limit(MAX_REFUSALS + 1).get();
+  if (snap.size > MAX_REFUSALS) {
+    throw new HttpsError("failed-precondition",
+      "Too many matching decisions to group by safely.");
+  }
+  return new Set(snap.docs.map((doc) => {
+    const decision = readAssignmentFeatureConsent(doc);
+    return answerKey(decision.uid, decision);
+  }));
+}
+
+/** Host mappings must name an exact published answer guests may share. */
 export function assignmentFeatureRuleMatchesVersion(
   rule: AssignmentFeatureRule,
   versionId: string,
@@ -47,7 +148,7 @@ export function assignmentFeatureRuleMatchesVersion(
       version.organizerId !== organizerId) return false;
   const question = version.definition.sections.flatMap((section) =>
     section.questions).find((item) => item.questionId === rule.questionId);
-  if (!question || question.privacyClass !== "organizerCustom") return false;
+  if (!question || !isGroupingSource(question)) return false;
   if (rule.kind === "number") return question.kind === "number";
   if (rule.kind === "set" ? question.kind !== "multiChoice" :
     question.kind !== "singleChoice") return false;
@@ -57,7 +158,16 @@ export function assignmentFeatureRuleMatchesVersion(
     expected.every((id, index) => id === configured[index]);
 }
 
-/** Reads only current, participant-granted answers for the eligible pool. */
+/** A question groups may use, once the guest has said yes to it. */
+export function isGroupingSource(
+  question: Version["definition"]["sections"][number]["questions"][number]
+): boolean {
+  return canUseForGrouping(question) &&
+    (question.usedForGrouping === true ||
+      question.privacyClass === "organizerCustom");
+}
+
+/** Reads only the current answers these guests agreed to share. */
 export async function loadAuthorizedAssignmentFeatures(params: {
   db: FirebaseFirestore.Firestore;
   eventId: string;
@@ -75,6 +185,8 @@ export async function loadAuthorizedAssignmentFeatures(params: {
   const byFeature = new Map(rules.map((rule) => [rule.featureId, rule]));
   const selected: Array<{decision: AssignmentFeatureConsentDecision;
     rule: AssignmentFeatureRule}> = [];
+  // Any choice made for this event, yes or no, comes before the form's.
+  const decided = new Set<string>();
   const refs = [...eligible].flatMap((uid) => rules.map((rule) =>
     db.collection("eventAssignmentFeatureConsents").doc(
       assignmentFeatureConsentId(eventId, uid, rule.featureId))));
@@ -89,6 +201,7 @@ export async function loadAuthorizedAssignmentFeatures(params: {
             eventId, decision.uid, decision.featureId)) {
         throw new Error("Assignment feature consent is inconsistent.");
       }
+      decided.add(snap.id);
       if (decision.status === "granted") selected.push({decision, rule});
     }
   }
@@ -98,9 +211,33 @@ export async function loadAuthorizedAssignmentFeatures(params: {
   const versions = new Map(versionSnaps.filter((snap) => snap.exists)
     .map((snap) => [snap.id, requireDoc<Version>(snap,
       "OrganizerFormVersionDocument")]));
-  const responseIds = [...new Set(selected.map((entry) =>
-    entry.decision.responseId))];
   const responses = new Map<string, Response>();
+  const refused = await loadRefusedAnswers(db, eventId, rules);
+  await Promise.all([...new Set(rules.map((rule) => rule.formId))]
+    .map(async (formId) => {
+      const told = rules.filter((rule) => rule.formId === formId &&
+        versions.get(rule.versionId)?.definition.sections.some((section) =>
+          section.questions.some((question) => question.usedForGrouping &&
+            question.questionId === rule.questionId)));
+      const undecided = told.length === 0 ? [] : [...eligible].filter((uid) =>
+        told.some((rule) => !decided.has(assignmentFeatureConsentId(
+          eventId, uid, rule.featureId))));
+      const latest = await loadLatestResponses(db, formId, undecided);
+      for (const [uid, {id, response}] of latest) {
+        for (const rule of told) {
+          if (decided.has(assignmentFeatureConsentId(eventId, uid,
+            rule.featureId)) || refused.has(answerKey(uid, rule))) continue;
+          const decision = formNoticeDecision({eventId, organizerId, uid,
+            rule, responseId: id, response,
+            version: versions.get(rule.versionId)!});
+          if (!decision) continue;
+          responses.set(id, response);
+          selected.push({decision, rule});
+        }
+      }
+    }));
+  const responseIds = [...new Set(selected.map((entry) =>
+    entry.decision.responseId))].filter((id) => !responses.has(id));
   for (let offset = 0; offset < responseIds.length; offset += 200) {
     const refs = responseIds.slice(offset, offset + 200).map((id) =>
       db.collection("organizerFormResponses").doc(id));
@@ -139,14 +276,14 @@ export async function recheckAssignmentFeatureSnapshots(params: {
     const consentSnap = await tx.get(db.collection(
       "eventAssignmentFeatureConsents").doc(assignmentFeatureConsentId(
       eventId, snapshot.uid, snapshot.featureId)));
-    if (!consentSnap.exists) throw changed();
-    const decision = readAssignmentFeatureConsent(consentSnap);
-    return {snapshot, decision};
+    // No choice for this event means the form's own yes, checked below.
+    return {snapshot, chosen: consentSnap.exists ?
+      readAssignmentFeatureConsent(consentSnap) : null};
   }));
   const uniqueResponseIds = [...new Set(source.map((item) =>
-    item.decision.responseId))];
+    item.snapshot.responseId))];
   const uniqueVersionIds = [...new Set(source.map((item) =>
-    item.decision.versionId))];
+    item.snapshot.versionId))];
   const [responseSnaps, versionSnaps] = await Promise.all([
     Promise.all(uniqueResponseIds.map((id) =>
       tx.get(db.collection("organizerFormResponses").doc(id)))),
@@ -159,9 +296,15 @@ export async function recheckAssignmentFeatureSnapshots(params: {
   const versions = new Map(versionSnaps.filter((snap) => snap.exists)
     .map((snap) => [snap.id, requireDoc<Version>(snap,
       "OrganizerFormVersionDocument")]));
-  for (const {snapshot, decision} of source) {
+  for (const {snapshot, chosen} of source) {
     const rule = byFeature.get(snapshot.featureId);
-    if (!rule || decision.receiptId !== snapshot.consentReceiptId) {
+    const response = responses.get(snapshot.responseId);
+    const version = versions.get(snapshot.versionId);
+    const decision = chosen ?? (rule && response && version ?
+      formNoticeDecision({eventId, organizerId, uid: snapshot.uid, rule,
+        responseId: snapshot.responseId, response, version}) : null);
+    if (!rule || !decision ||
+        decision.receiptId !== snapshot.consentReceiptId) {
       throw changed();
     }
     const current = authorizedAssignmentFeatureSnapshot({eventId,
@@ -228,7 +371,7 @@ export function authorizedAssignmentFeatureSnapshot(params: {
 
   const question = version.definition.sections.flatMap((section) =>
     section.questions).find((item) => item.questionId === rule.questionId);
-  if (!question || question.privacyClass !== "organizerCustom") return null;
+  if (!question || !isGroupingSource(question)) return null;
   const answer = response.answers[rule.questionId];
   const value = answerFeatureValue(rule, question, answer);
   if (!value) return null;
