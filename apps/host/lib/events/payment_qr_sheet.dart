@@ -1,5 +1,4 @@
 import 'package:catch_host_app/events/payment_qr_controller.dart';
-import 'package:catch_host_app/organizer/connection_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_payments/domain/transfer_rails.dart';

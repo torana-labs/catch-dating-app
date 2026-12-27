@@ -3,7 +3,6 @@ import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/events/payment_qr_sheet.dart';
-import 'package:catch_host_app/organizer/connection_copy.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';

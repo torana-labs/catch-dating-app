@@ -1,6 +1,5 @@
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/organizer/connection_card.dart';
-import 'package:catch_host_app/organizer/connection_copy.dart';
 import 'package:catch_host_app/organizer/payments_sign_in_tile.dart';
 import 'package:catch_host_app/organizer/payments_state.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';

@@ -1,6 +1,5 @@
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_host_app/organizer/connection_card.dart';
-import 'package:catch_host_app/organizer/connection_copy.dart';
 import 'package:catch_host_app/organizer/messaging_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
