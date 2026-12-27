@@ -11,12 +11,12 @@
 // lanes fails.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
-import {createRequire} from "node:module";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
+import {globMatcher} from "./lane_key.mjs";
 
 import {matchesGlobPath} from "../lib/path_glob.mjs";
 import {callerGraph, selectNxLanes, targets} from "./lanes.mjs";
@@ -104,10 +104,6 @@ export function manifestMarkdown(manifest = loadToolsManifest()) {
   return byPath;
 }
 
-// Nx reads input globs with minimatch; lane_key.mjs matches them the same way.
-const minimatchRe = createRequire(path.join(workspaceRoot, "package.json"))("minimatch").makeRe;
-const globToRegExp = (glob) => minimatchRe(glob, {dot: true});
-
 /** The lane-tools inputs, named inputs expanded, that name a file (file or glob), with the negations applied. */
 export function laneToolsCovers(nxJson, file) {
   const options = nxJson.plugins.find((entry) => entry.plugin === "./tool/nx/catch_projects.mjs").options;
@@ -117,8 +113,8 @@ export function laneToolsCovers(nxJson, file) {
     .filter((input) => typeof input === "string" &&
       (input.startsWith("{workspaceRoot}/") || input.startsWith("!{workspaceRoot}/")));
   const strip = (input) => input.replace(/^!?\{workspaceRoot\}\//u, "");
-  const included = inputs.filter((input) => !input.startsWith("!")).some((input) => globToRegExp(strip(input)).test(file));
-  const excluded = inputs.filter((input) => input.startsWith("!")).some((input) => globToRegExp(strip(input)).test(file));
+  const included = inputs.filter((input) => !input.startsWith("!")).some((input) => globMatcher(strip(input)).test(file));
+  const excluded = inputs.filter((input) => input.startsWith("!")).some((input) => globMatcher(strip(input)).test(file));
   return included && !excluded;
 }
 
@@ -140,7 +136,7 @@ function lanesFor(file) {
 
 const tracked = execFileSync("git", ["ls-files", "--", "*.md"], {cwd: workspaceRoot, encoding: "utf8"}).trim().split("\n");
 // One tracked document per path or glob: the lanes a glob selects are the same for each file it matches.
-const sample = (glob) => tracked.find((file) => globToRegExp(glob).test(file));
+const sample = (glob) => tracked.find((file) => globMatcher(glob).test(file));
 
 test("every script that reads files and names Markdown is a listed reader or mention", () => {
   const scanned = markdownNamingScripts();

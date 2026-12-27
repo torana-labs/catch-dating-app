@@ -17,7 +17,7 @@ import {
  * carry them; no page writes a figure of its own.
  */
 
-/** The fixture plans' discovery formats, as functions/src/cityPlans/discoveryFormats.ts tags them. */
+/** The fixture plans' discovery formats, as functions/src/domain/discovery/discoveryFormats.ts tags them. */
 const planFormats: Readonly<Record<string, readonly DiscoveryFormatKey[]>> = {
   "thursday-pub-quiz": ["quizNights"],
   "strangers-supper": ["supper"],

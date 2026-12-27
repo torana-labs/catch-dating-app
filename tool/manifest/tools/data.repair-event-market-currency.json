@@ -20,7 +20,7 @@
   "impactPaths": [
     "tool/data/repair_event_market_currency.test.mjs",
     "contracts/catalogs/markets.json",
-    "functions/src/events/progressiveSetup/commitments.ts"
+    "functions/src/domain/events/progressiveSetup/commitments.ts"
   ],
   "role": "generator",
   "runbook": "docs/release_operations.md#firebase-backend-delivery-order"

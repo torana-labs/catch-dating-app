@@ -31,7 +31,7 @@ with an eight-second read deadline, and validates every document against its
 contract before serialization. The claim search and the sitemap read one
 `organizerDirectory` document per open city, not every organizer page. It never reads
 `organizers`, `events`, `externalEvents` or `reviews`: Functions decide
-publication when they build the pages (`functions/src/publicPages`), so
+publication when they build the pages (`functions/src/surfaces/website/publicPages`), so
 synthetic, withdrawn, suppressed, archived and non-live-market records,
 contact information, owner identities and arbitrary raw objects never reach
 the website. Admin SDK access is not publication authority. External events

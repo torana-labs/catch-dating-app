@@ -304,7 +304,7 @@ Status: deferred pending manual review of native haptics/system sounds.
 - Phase 3B backend/QR passed: `npm run build`
 - Phase 3B backend/QR passed: `npm run lint`
 - Phase 3B backend/QR passed: `node --test
-  lib/eventSuccess/firstHelloCheckIn.test.js`
+  lib/domain/live/eventSuccess/firstHelloCheckIn.test.js`
 - Phase 3B backend/QR passed: `firebase emulators:exec --only firestore "node
   --test --test-concurrency=1 --test-name-pattern 'First Hello'
   test/firestore.rules.test.cjs"`

@@ -98,7 +98,7 @@ Future<EventViewerState> eventViewerState(
 /// Other upcoming signed-up bookings with this organizer that used a member
 /// price. Read only when the member's plan caps them, and never more than
 /// the cap needs: the server's cap reader
-/// (`functions/src/hostMemberships/entitlementReader.ts`) counts the same
+/// (`functions/src/domain/payments/hostMemberships/entitlementReader.ts`) counts the same
 /// booked uses.
 Future<int> _upcomingMemberPricedBookings(
   Ref ref, {

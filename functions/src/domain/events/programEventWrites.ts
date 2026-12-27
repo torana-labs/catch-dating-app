@@ -1,4 +1,4 @@
-import {programFunctionUpdate} from "../../shared/programEvents";
+import {programFunctionUpdate} from "../../platform/records/programEvents";
 
 /**
  * Saves what a program's door, replies or invitations change on one of its

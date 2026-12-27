@@ -23,7 +23,7 @@ const repoRoot = args.length ? path.resolve(args[1]) : path.resolve(toolDir, "..
 const rulesPath = path.join(repoRoot, "firestore.rules");
 const generatedTypesPath = path.join(
   repoRoot,
-  "functions/src/shared/generated/firestoreAdminTypes.ts"
+  "functions/src/platform/generated/firestoreAdminTypes.ts"
 );
 const contractRoot = path.join(repoRoot, "contracts");
 
@@ -63,6 +63,11 @@ for (const collection of contract.collections ?? []) {
   requireString(collection.path, `${label}.path`);
   requireString(collection.rulesMatch, `${label}.rulesMatch`);
   requireString(collection.owner, `${label}.owner`);
+  // A record marked dead invites its removal, so the backend must not still use it.
+  if (/^none\b/iu.test(collection.owner ?? "")) {
+    const users = backendFilesNaming(collection.id);
+    if (users.length) errors.push(`${label}: owner says none, but ${users[0]} still uses this collection. Name who writes it.`);
+  }
   requireString(collection.read, `${label}.read`);
   requireString(collection.write, `${label}.write`);
 
@@ -268,6 +273,15 @@ function lineNumber(source, index) {
 
 function readJson(filePath) {
   return JSON.parse(readText(filePath));
+}
+
+/** Backend sources, tests, generated code and the erasure map aside, that quote a collection's id. */
+function backendFilesNaming(id) {
+  const root = path.join(repoRoot, "functions/src");
+  return fs.readdirSync(root, {recursive: true})
+    .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts") && !file.split(path.sep).includes("generated"))
+    .filter((file) => new RegExp(`["'\`/]${id}["'\`/]`, "u").test(fs.readFileSync(path.join(root, file), "utf8")))
+    .map((file) => `functions/src/${file}`).sort();
 }
 
 function readText(filePath) {

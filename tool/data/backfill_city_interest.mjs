@@ -11,7 +11,7 @@ const toolDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(toolDir, "../..");
 const requireFromFunctions = createRequire(path.join(repoRoot, "functions/package.json"));
 
-// Mirrors functions/src/cityInterest/cityInterest.ts; both tests pin the same marker id.
+// Mirrors functions/src/domain/sales/cityInterest/cityInterest.ts; both tests pin the same marker id.
 export const cityInterestKey = (cityId, countryIsoCode) =>
   cityId ?? `other-${(countryIsoCode ?? "xx").toLowerCase()}`;
 export const cityInterestMarkerId = (personKey, key) =>

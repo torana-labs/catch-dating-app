@@ -43,7 +43,7 @@ async function convertResponseInTransaction({db, data, actorUid}) {
 function scanConversionFixture(t, source) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "form-provenance-"));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
-  const relativePath = "functions/src/organizers/organizerFormConversions.ts";
+  const relativePath = "functions/src/domain/forms/organizerFormConversions.ts";
   const file = path.join(root, relativePath);
   fs.mkdirSync(path.dirname(file), {recursive: true});
   fs.writeFileSync(file, source);
@@ -198,7 +198,7 @@ test("flags contact permission access outside its reviewed owners", () => {
     source: 'db.collection("contactPermissionReceipts").doc(id)',
   })[0].reason, /explicit reviewed owner/u);
   assert.deepEqual(scanBackendFile({
-    relativePath: "functions/src/safety/accountDeletion.ts",
+    relativePath: "functions/src/domain/safety/accountDeletion.ts",
     source,
   }), []);
 });
@@ -232,7 +232,7 @@ test("flags saved-audience and manual-task writes outside their owners", () => {
 
 test("flags form automations that dispatch outreach", () => {
   const findings = scanBackendFile({
-    relativePath: "functions/src/organizers/organizerFormAutomations.ts",
+    relativePath: "functions/src/domain/messaging/organizerFormAutomations.ts",
     source: 'import {dispatchOrganizerCampaign} from "./organizerCampaignDispatcher";\ndispatchOrganizerCampaign();',
   });
   assert.ok(findings.some((item) => /cannot dispatch outreach/u.test(item.reason)));

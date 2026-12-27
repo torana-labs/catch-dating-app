@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/demo_ops_events.schema.json",
   "title": "DemoOpsEventDocument",
-  "description": "Manifest of one demo operation: every document path it wrote, so cleanup and audit can find them later. Suvbot (functions/src/demoOps/suvbotState.ts) writes one per chat operation, and world starts also record the world, its events and its cast. The demo ops CLI (tool/demo/demo_ops_core.mjs) merges one per applied operation.",
+  "description": "Manifest of one demo operation: every document path it wrote, so cleanup and audit can find them later. Suvbot (functions/src/surfaces/ops/demoOps/suvbotState.ts) writes one per chat operation, and world starts also record the world, its events and its cast. The demo ops CLI (tool/demo/demo_ops_core.mjs) merges one per applied operation.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "demoOpsEvents",

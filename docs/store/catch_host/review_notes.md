@@ -84,7 +84,7 @@ the net, by month, with each payment's guest and provider payment id. Native
 bookings, which Catch collects, are left out. Sales shows nothing Catch
 charges: no commission, cap, bill amount or price. It is the owner's
 receivables, like a payout report, not a purchase. Source:
-`apps/host/lib/organizer/sales_body.dart`, `functions/src/hostReadModels/saleViewStore.ts`
+`apps/host/lib/organizer/sales_body.dart`, `functions/src/surfaces/host/hostReadModels/saleViewStore.ts`
 and `apps/host/test/organizer/sales_body_test.dart`, which asserts no Catch wording.
 
 ### External pages the Host app opens

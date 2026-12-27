@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: functions/src/eventSuccess/operations/messagingPolicy.ts
+// Source: functions/src/domain/live/eventSuccess/operations/messagingPolicy.ts
 // Regenerate: node operations/scripts/generate-event-assistance-runtime.mjs
 
 /** Pure selection. The trusted worker reserves before any provider call. */

@@ -8,14 +8,14 @@
   "rulesTestNames": [
     "keeps Host roster intake sessions and receipts server-only"
   ],
-  "owner": "none since manageHostRosterIntake retired (#2174)",
+  "owner": "guest-list import: the roster webhook, guests.import-list and sales.import-past",
   "writerContext": "bookings",
-  "read": "server only; manager receives bounded callable review projection",
+  "read": "server only; manager receives a bounded review projection from guests.import-list",
   "write": "server only; authority and revision checked transactionally",
   "exportedFunctions": [],
   "migrationNotes": [
     "Private upload evidence is capped below Firestore document limits and never enters public Supply Intake.",
     "Apply rechecks manager, event and roster authority in the canonical import transaction.",
-    "manageHostRosterIntake, its only writer, was retired in Nov 2026 after the Host 1.0.6 floor raise (#2174); nothing writes or reads this collection now, and its retirement follows with the unread-collection cleanup."
+    "The manageHostRosterIntake callable was retired in Nov 2026 (#2174). The roster webhook, guests.import-list and sales.import-past still write here through the same review sessions, and Host resumes one through guests.import-list."
   ]
 }

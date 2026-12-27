@@ -11,21 +11,21 @@ import {HttpsError} from "firebase-functions/v2/https";
 import type {
   EventAttendeeDocument,
   EventDocument,
-} from "../../shared/generated/firestoreAdminTypes";
-import {eventParticipationId} from "../../shared/relationshipDocuments";
+} from "../../platform/generated/firestoreAdminTypes";
+import {eventParticipationId} from "../../platform/access/relationshipDocuments";
 import {
   FirestoreSeatIdentityAuthority,
   prepareCatchUidSeatIdentity,
   prepareVerifiedUidAttendeeEnrollment,
   seatIdentityAliasId,
   seatIdentityValueHash,
-} from "../../events/seatIdentityAuthority";
+} from "./seatIdentityAuthority";
 import {
   applyFirestoreSeat,
   assertCurrentReadySeatSnapshot,
   FirestoreSeatTransaction,
   prepareFirestoreSeat,
-} from "../../events/seatAuthority/firestoreAdapter";
+} from "./seatAuthority/firestoreAdapter";
 import {updateEventBookingCounters} from "../events/eventDocumentWrites";
 
 type WalkInPolicy = NonNullable<EventDocument["runtimeAccess"]>[

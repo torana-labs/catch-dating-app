@@ -3,7 +3,7 @@
 // (issue #3186, step 3). Installed Host builds stored INR on every event, so a
 // Nepal event could carry INR. An event's market currency is the catalog
 // currency of `eventMarketId ?? discoveryMarketId`, as
-// functions/src/events/eventMarketCurrency.ts reads it. Dry run by default.
+// functions/src/domain/events/eventMarketCurrency.ts reads it. Dry run by default.
 //
 // An event keeps its stored currency when it has money records (the
 // eventHasMoneyRecords guard: counters, then one-row equality witnesses in
@@ -36,7 +36,7 @@ const argOptions = {
 export const MONEY_COUNTERS = Object.freeze(["bookedCount", "checkedInCount",
   "crossPathsPairHeldCount", "crossPathsPairConfirmedCount"]);
 
-/** The commitment collections of functions/src/events/progressiveSetup/commitments.ts. */
+/** The commitment collections of functions/src/domain/events/progressiveSetup/commitments.ts. */
 export const MONEY_RECORD_COLLECTIONS = Object.freeze(["eventAttendees",
   "eventAttendeeImports", "eventBookings", "eventWaitlistOffers",
   "organizerEventOffers", "guestPayments"]);

@@ -160,11 +160,11 @@ function warningForEventOrganizer(eventDoc, organizerId, organizer) {
 
 function loadEventAdminSearchProjectionBuilder() {
   try {
-    return requireFromFunctions("./lib/admin/eventAdminSearch.js")
+    return requireFromFunctions("./lib/surfaces/admin/eventAdminSearch.js")
       .buildEventAdminSearchProjection;
   } catch (error) {
     throw new Error(
-      "Could not load functions/lib/admin/eventAdminSearch.js. " +
+      "Could not load functions/lib/surfaces/admin/eventAdminSearch.js. " +
       "Run `npm --prefix functions run build` before this repair tool. " +
       `Original error: ${error.message}`
     );

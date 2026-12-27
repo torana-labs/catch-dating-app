@@ -16,7 +16,7 @@ import {
  * Each format has the label written to the organizer page and the Supply
  * Intake category a nomination carries it in. The label must name its format
  * in discoveryKeywords, because the city-by-format pages count an organizer
- * by matching its listed formats as free text (cityPlans/cityPlansModel.ts).
+ * by matching its listed formats as free text (surfaces/website/cityPlans/cityPlansModel.ts).
  */
 export type ProgrammaticListingFormat = Exclude<DiscoveryFormat, "nightlife">;
 

@@ -4,7 +4,7 @@
   "rulesMatch": "/hostOperatorAlerts/{privateDocument=**}",
   "typescriptInterface": "HostOperatorAlertDocument",
   "rulesTestFile": "functions/test/salesPrivate.rules.test.cjs",
-  "owner": "Operator alert triggers (functions/src/hostAlerts)",
+  "owner": "Operator alert triggers (functions/src/surfaces/host/hostAlerts)",
   "writerContext": "host",
   "read": "server only",
   "write": "server only"

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type {ValidateFunction} from "ajv";
 import type {CallableRequest} from "firebase-functions/v2/https";
-import {FakeFirestore} from "../../shared/testing/fakeFirestore";
+import {FakeFirestore} from "../testing/fakeFirestore";
 import {
   callable,
   type CallableSpec,

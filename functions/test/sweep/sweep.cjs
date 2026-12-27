@@ -66,7 +66,7 @@ function openStage({project = "demo-catch-sweep"} = {}) {
   enforceIndexes({onMissing: (needed) => seen.missing.push(...needed)});
   const callables = Object.fromEntries(Object.entries(entry).filter(([, value]) => value?.__endpoint?.callableTrigger)
     .sort(([left], [right]) => left < right ? -1 : 1));
-  const {getEmulatorFirestore} = require(path.join(LIB, "shared/testing/emulatorFirestore.js"));
+  const {getEmulatorFirestore} = require(path.join(LIB, "platform/testing/emulatorFirestore.js"));
   return {seen, callables, db: getEmulatorFirestore()};
 }
 

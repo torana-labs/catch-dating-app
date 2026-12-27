@@ -4,7 +4,7 @@ import {fromRepo, relativeToRepo} from "../lib/repo_paths.mjs";
 
 const catalogPath = fromRepo("copy/notifications_en.json");
 const outputPath = fromRepo(
-  "functions/src/shared/generated/notificationCopyEn.ts",
+  "functions/src/platform/generated/notificationCopyEn.ts",
 );
 const write = process.argv.includes("--write");
 const catalog = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
@@ -12,7 +12,7 @@ validate(catalog);
 const expected = render(catalog);
 
 if (write) {
-  fs.mkdirSync(new URL("../../functions/src/shared/generated/", import.meta.url), {
+  fs.mkdirSync(new URL("../../functions/src/platform/generated/", import.meta.url), {
     recursive: true,
   });
   fs.writeFileSync(outputPath, expected);

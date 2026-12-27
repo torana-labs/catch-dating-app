@@ -17,7 +17,7 @@ import {createRequire} from "node:module";
 // services; neither mode proves live submission, TLS, payment or release.
 const runnerPath = fileURLToPath(import.meta.url);
 const repo = path.resolve(path.dirname(runnerPath), "../..");
-const snapshotPaths = ["package.json", "package-lock.json", "admin/package.json", "website", "packages", "functions/src/shared"];
+const snapshotPaths = ["package.json", "package-lock.json", "admin/package.json", "website", "packages", "functions/src/platform"];
 export const scenarioNames = Object.freeze([
   "audience-form-desktop", "purpose-review-desktop", "purpose-review-mobile",
   "payment-test-mobile", "embedded-purpose-mobile",

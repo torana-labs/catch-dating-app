@@ -3,9 +3,9 @@ import {
   canRetryProgramActivityJournal,
   deliverProgramActivity,
   recoverProgramActivityJournals,
-} from "../../programs/programActivityDelivery";
+} from "./programActivityDelivery";
 import {deliverProgramReminder} from
-  "../../programs/programReminderDelivery";
+  "./programReminderDelivery";
 import type {ProgramMomentSends} from "../messaging/programMomentSends";
 
 /** Programmes' durable guest reminders and staff activity, for moments. */

@@ -68,7 +68,7 @@ capabilities decided in more than one place, with different answers:
 
 1. **Can a guest book on Catch?** Four rules. Native callables and the app
    require `eventOrigin.bookingAuthority == catch`
-   (`functions/src/events/eventOrigin.ts`,
+   (`functions/src/domain/events/eventOrigin.ts`,
    `packages/catch_bookings/lib/domain/event_viewer_composition.dart`). Public
    registration ignores `eventOrigin` and checks `externalBooking` and the
    registration mode. The website projection ignores both in places;
@@ -82,7 +82,7 @@ capabilities decided in more than one place, with different answers:
 3. **Is a Catch page a valid link destination?** Invite links always allow
    it; campaigns require `publicRegistrationEnabled === true`.
 4. **Does the event get default reminders?** `reminderEligible` in
-   `functions/src/moments/momentDefaults.ts` is
+   `functions/src/domain/messaging/moments/momentDefaults.ts` is
    `published && (eventOrigin present || publicRegistrationEnabled !== false)`.
    Companion events, which sell tickets elsewhere, always qualify.
    Catch-sold events qualify only while registration is open. Sold-elsewhere
@@ -100,7 +100,7 @@ Catch booking when it is missing.
 
 ### Reminders
 
-Reminders already run on the Moments engine (`functions/src/moments/`): a
+Reminders already run on the Moments engine (`functions/src/domain/messaging/moments/`): a
 moment has an anchor and offset, an audience and a channel, and hosts edit
 event moments in `apps/host/lib/events/moments/`. The gaps:
 

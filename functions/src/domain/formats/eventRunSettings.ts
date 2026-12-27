@@ -1,7 +1,7 @@
 import type {
   EventFormatSnapshot,
   EventSuccessPlanDocument,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 import {
   EventSuccessDurationShape,
   EventSuccessUnitOutcome,

@@ -5,7 +5,7 @@ import {projectLivePublicCatchEvent} from "./publicCatchEventProjection";
 
 /**
  * Stories draw demo-world events through projectLivePublicCatchEvent;
- * Functions build the page read models with their own projection (functions/src/publicPages/publicCatchEvent.ts),
+ * Functions build the page read models with their own projection (functions/src/surfaces/website/publicPages/publicCatchEvent.ts),
  * which owns the golden output in contracts/fixtures/public_pages. Every
  * event that golden output publishes must project the same here.
  */

@@ -1,8 +1,8 @@
-import type {PaymentProviderId} from "../../payments/providerPort";
-import type {PaymentRoutingSnapshot} from "../../payments/paymentRouting";
-import {routedProvider} from "../../payments/checkout/nextAction";
+import type {PaymentProviderId} from "./providerPort";
+import type {PaymentRoutingSnapshot} from "./paymentRouting";
+import {routedProvider} from "./checkout/nextAction";
 import {STRIPE_MIN_SESSION_MILLIS, STRIPE_SESSION_MARGIN_MILLIS} from
-  "../../payments/stripe/stripeCheckoutProvider";
+  "./stripe/stripeCheckoutProvider";
 
 /** How long a checkout holds its seats before the hold expires. */
 export const CHECKOUT_HOLD_MILLIS = 15 * 60 * 1000;

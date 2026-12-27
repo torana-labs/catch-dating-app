@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import type {FakeFirestore} from "../../shared/testing/fakeFirestore";
+import type {FakeFirestore} from "../../platform/testing/fakeFirestore";
 import {readEventGuestReport} from "./eventGuestReport";
 import {AFTER_END, attendee, BEFORE_END, checkedIn, EVENT, eventWithGuests,
   MANAGER, ORGANIZER, recordNoShow, STARTS} from

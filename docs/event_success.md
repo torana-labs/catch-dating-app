@@ -153,7 +153,7 @@ navigation; and event learning uses report review. Their empty command lists
 and explicit external resolution boundaries are checked together. All other
 workflows use `eventAssistanceCommand` and must name at least one command.
 
-`functions/src/eventSuccess/operations/` owns the pure policy evaluators and
+`functions/src/domain/live/eventSuccess/operations/` owns the pure policy evaluators and
 command-boundary validation. The late-join evaluator accepts explicit time,
 attendance, admission, guidance, participation episode and policy authority.
 Reported intention cannot manufacture physical attendance; confirmed presence
@@ -190,7 +190,7 @@ rehearsal-only state; scenarios driven by manual Host actions gain no invented
 automatic cues. This changes existing rehearsal execution without new schemas
 or live-event effects.
 
-`eventRehearsal/assistanceMessages.ts` now provides pure transitions over the
+`domain/live/eventRehearsal/assistanceMessages.ts` now provides pure transitions over the
 existing typed message record for practice outreach, delivery outcomes and
 guest choices. It reuses the live late-join evaluator, message/choice protocol,
 route selection and delivery-evidence ordering. Simulated WhatsApp uncertainty
@@ -474,7 +474,7 @@ one cannot be recorded, and otherwise sends the host-confirmed record with the
 revisions and source hash it just read. The app has no control for clearing a
 decision or citing a guest's own answer.
 
-`getEventAttendanceReport` projects the current unified `eventAttendees` roster
+The attendance report (`hostEventAttendanceReports`) projects the current unified `eventAttendees` roster
 through the same authority, source-validation and disposition policy as the
 individual review. Its explicit SDK read-only transaction reads event, manager
 membership, runtime plan, roster, guest evidence and decisions in one snapshot.
@@ -3450,7 +3450,7 @@ marketplace demand, a general quiz engine, tournament brackets, live run
 tracking, and fully self-serve onboarding are outside this first tranche.
 
 Groups and pair rotations load the event, its plan, the guests and their blocks
-through `functions/src/eventSuccess/groupingInputs.ts`; what differs between them
+through `functions/src/domain/live/eventSuccess/groupingInputs.ts`; what differs between them
 is a named setting there. A guest's saved assignment holds at most 24 rounds, so
 a longer event is planned for its first 24.
 
@@ -3588,7 +3588,7 @@ over the form, and a refusal outlives the rule being removed and added again.
 Saved run settings hold every grouping rule in one shape: a fact, a mode, a
 strength. The fact can be a form answer, an activity or profile attribute, one
 of the organizer's contact tags, or whether the guest has been to one of the
-organizer's earlier events (`functions/src/eventSuccess/groupingFacts.ts`).
+organizer's earlier events (`functions/src/domain/live/eventSuccess/groupingFacts.ts`).
 Groups made by any scored rule are planned as a whole by the shape planner.
 One-on-one rounds use a rule to choose between pairs who have waited equally,
 never to decide who sits out. Both generators return `ruleResults`: one sentence
@@ -3665,16 +3665,16 @@ rather than embedded in event-type logic.
 | Shared Host/attendee room map | `packages/catch_pages/lib/live_room/event_success_room_map.dart` |
 | Assignment overrides | `apps/host/lib/live/assistance/assignments/` (override sheets and typed draft models) |
 | Live reveal UI | `apps/consumer/lib/companion/reveal/` (attendee surfaces, countdown, assignments, standings, and shared clock state) |
-| Backend generators/wingman callables | `functions/src/eventSuccess/` |
+| Backend generators/wingman callables | `functions/src/domain/live/eventSuccess/` |
 | No-download guest runtime | `website/src/features/eventRuntime/` |
-| Feedback scorecards/safety mirror | `functions/src/marketplace/eventSuccessScorecards.ts` |
-| Tests | `packages/catch_live/test/`, `packages/catch_formats/test/`, `packages/catch_pages/test/live_room/`, `apps/host/test/live/`, `apps/consumer/test/companion/`, `functions/src/eventSuccess/*.test.ts`, `functions/src/marketplace/eventSuccessScorecards.test.ts` |
+| Feedback scorecards/safety mirror | `functions/src/domain/insights/marketplace/eventSuccessScorecards.ts` |
+| Tests | `packages/catch_live/test/`, `packages/catch_formats/test/`, `packages/catch_pages/test/live_room/`, `apps/host/test/live/`, `apps/consumer/test/companion/`, `functions/src/domain/live/eventSuccess/*.test.ts`, `functions/src/domain/insights/marketplace/eventSuccessScorecards.test.ts` |
 
 ## Firestore Contracts
 
 | Collection | Owner and visibility |
 |---|---|
-| `eventSuccessPlans/{eventId}` | Host-owned setup plus backend-owned live state. Catch Host saves setup fields through `saveEventSuccessPlanSetup`, which shares one write with `night.plan` (`functions/src/eventSuccess/planSetup.ts`). `liveControlRevision`, draft revision, and published rotation/reveal indexes are callable-owned. Setup fields freeze once participant activity/start/live status begins; active participants can read through event-success rules. |
+| `eventSuccessPlans/{eventId}` | Host-owned setup plus backend-owned live state. Catch Host saves setup fields through `saveEventSuccessPlanSetup`, which shares one write with `night.plan` (`functions/src/domain/live/eventSuccess/planSetup.ts`). `liveControlRevision`, draft revision, and published rotation/reveal indexes are callable-owned. Setup fields freeze once participant activity/start/live status begins; active participants can read through event-success rules. |
 | `eventSuccessFeedback/{eventId_uid}` | Attendee-owned decomposed post-event feedback. Raw notes and safety details are private to attendee/backend. |
 | `eventSuccessConversationGraphs/{eventId_uid}` | Server-written post-event conversation edges. Only the subject attendee may get the deterministic document; Hosts, other attendees, lists, and every direct client write are denied. |
 | `eventSafetyReports/{feedbackId}` | Backend-owned Catch-private safety mirror for concerning feedback. |
@@ -3695,7 +3695,7 @@ rather than embedded in event-type logic.
 | `eventSuccessScorecards/{eventId}` | Server-owned aggregate coaching scorecard, server-only: it holds event-level catch, match and chat counts, so hosts get no direct read (FIX-12) until an event-level stats screen applies the group-size floor (`config/guestDataVisibility`). |
 
 Schemas live under `contracts/firestore/` and generated outputs under
-`functions/src/shared/generated/`, `packages/platform/lib/schema_contracts/generated/`, and
+`functions/src/platform/generated/`, `packages/platform/lib/schema_contracts/generated/`, and
 `tool/contracts/generated/`.
 
 ### Presence and late arrivals
@@ -4103,7 +4103,7 @@ three attendee attendance schemas.
 
 ### Unified Event Success participant resolver
 
-Functions under `functions/src/eventSuccess/` consume one shared module:
+Functions under `functions/src/domain/live/eventSuccess/` consume one shared module:
 
 ```ts
 resolveEventRuntimeParticipant(db, eventId, uid)
@@ -4176,11 +4176,11 @@ an inbound vendor is live:
   provider-confirmed sender identity, and matches that identity to the Host's
   Firebase Auth email or phone;
 - the endpoint accepts one CSV up to 4 MiB and maps at most 250 attendees
-  through the guest import converters (`functions/src/guestImport`). Since
+  through the guest import converters (`functions/src/domain/bookings/guestImport`). Since
   19 Nov 2026 (owner decision on #2061, question 3) it writes no guest: the
   rows become a draft in the host's saved review session
   (`hostRosterIntakeSessions`), keyed by the file, and Catch Host's guest
-  intake offers to resume it (`manageHostRosterIntake` action `latest`).
+  intake offers to resume it (through `guests.import-list`).
   Approving it applies through `importEventAttendeesForHost` as any reviewed
   import does; and
 - raw attachment bytes are processed in memory and not retained. XLSX
@@ -4580,8 +4580,8 @@ Marketing and sales caveats:
 Current code verification is distributed across focused tests:
 
 - `packages/catch_live/test/`, `packages/catch_pages/test/live_room/` and `apps/consumer/test/companion/`
-- `functions/src/eventSuccess/*.test.ts`
-- `functions/src/marketplace/eventSuccessScorecards.test.ts`
+- `functions/src/domain/live/eventSuccess/*.test.ts`
+- `functions/src/domain/insights/marketplace/eventSuccessScorecards.test.ts`
 - `functions/test/rules/event_success.rules.test.cjs`
 - `packages/platform/test/schema_contracts/schema_contracts_generated_test.dart`
 

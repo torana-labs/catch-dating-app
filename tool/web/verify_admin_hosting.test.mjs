@@ -112,7 +112,7 @@ test("firebase.json gives Admin no-cache HTML, immutable chunks and no asset rew
   assert.equal(cacheFor("!/assets/**"), "no-cache");
   assert.equal(cacheFor("/assets/**"), "public, max-age=31536000, immutable");
   // The Sales assistant's MCP endpoint and OAuth server are on the Admin
-  // origin (functions/src/salesAssistant); everything else is the app.
+  // origin (functions/src/domain/sales/salesAssistant); everything else is the app.
   const assistant = {function: {functionId: "salesAssistant", region: "asia-south1"}};
   assert.deepEqual(admin.rewrites, [
     ...["/mcp", "/oauth/**", "/.well-known/oauth-protected-resource{,/**}",

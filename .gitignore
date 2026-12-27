@@ -85,7 +85,7 @@ app.*.map.json
 # Built from contracts/ by the Admin and Functions npm lifecycle scripts.
 /admin/src/generated/adminActionCatalog.ts
 /admin/src/generated/validators
-/functions/src/shared/generated/adminActionCatalog.ts
+/functions/src/platform/generated/adminActionCatalog.ts
 
 # Generated audit/report bundles
 codex_audit/*.zip
@@ -149,12 +149,12 @@ apps/host/lib/catch_ui_lints_probe
 /tool/contracts/generated
 /admin/src/generated/contracts
 /website/src/shared/contracts/generated
-/functions/src/shared/generated/*
-!/functions/src/shared/generated/brand.ts
-!/functions/src/shared/generated/notificationCopyEn.ts
-!/functions/src/shared/generated/marketCatalog.ts
-!/functions/src/shared/generated/paymentsCatalog.ts
-!/functions/src/shared/generated/agentCommandTools.ts
+/functions/src/platform/generated/*
+!/functions/src/platform/generated/brand.ts
+!/functions/src/platform/generated/notificationCopyEn.ts
+!/functions/src/platform/generated/marketCatalog.ts
+!/functions/src/platform/generated/paymentsCatalog.ts
+!/functions/src/platform/generated/agentCommandTools.ts
 
 # Flutter localizations: generated from packages/l10n/lib/app_en.arb by every
 # workspace `flutter pub get` (or node packages/l10n/generate.mjs), not tracked.

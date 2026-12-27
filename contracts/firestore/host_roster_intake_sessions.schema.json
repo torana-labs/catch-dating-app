@@ -8,7 +8,7 @@
   "x-firestore-collection": "hostRosterIntakeSessions",
   "x-firestore-path": "hostRosterIntakeSessions/{sessionId}",
   "x-document-id-field": "sessionId",
-  "x-owner": "manageHostRosterIntake callable; no client reads or writes",
+  "x-owner": "guest-list import sessions; no client reads or writes",
   "required": ["draft", "createdAtMillis", "updatedAtMillis"],
   "properties": {
     "draft": {"$ref": "#/definitions/draft"},

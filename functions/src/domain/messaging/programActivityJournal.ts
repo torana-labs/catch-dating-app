@@ -1,4 +1,4 @@
-import {MOMENT_SENDS_COLLECTION} from "../../moments/momentDocuments";
+import {MOMENT_SENDS_COLLECTION} from "./moments/momentDocuments";
 import type {ProgramActivityOutcome} from "./programMomentSends";
 
 /** A programme delivery, as the runner's journal records it. */

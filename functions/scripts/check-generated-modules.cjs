@@ -7,7 +7,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const MANIFEST = "src/shared/generated/generatedModules.json";
+const MANIFEST = "src/platform/generated/generatedModules.json";
 const REMEDY = "Generated contract modules are missing. Run " +
   "`bash tool/git/bootstrap_worktree.sh --target functions` " +
   "(or `npm run generate:contracts` from the repo root).";

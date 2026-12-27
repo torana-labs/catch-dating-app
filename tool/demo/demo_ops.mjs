@@ -261,7 +261,7 @@ export async function main(argv = process.argv.slice(2)) {
 }
 
 // Per-user demo state is owned by the Suvbot backend
-// (functions/src/demoOps/suvbot.ts). These commands only choose the Suvbot
+// (functions/src/surfaces/ops/demoOps/suvbot.ts). These commands only choose the Suvbot
 // action, so the CLI and the in-app chat cannot drift apart.
 async function runMatchPhones({db, args, projectId}) {
   if (args.viaSwipes || args.withMessages || args.eventId) {
@@ -635,7 +635,7 @@ async function runSuvbotEnable({db, args, projectId}) {
     })),
     docs: accessDocs,
     threadPaths: [...threadPaths].sort(),
-    backendSource: "functions/src/demoOps/suvbot.ts",
+    backendSource: "functions/src/surfaces/ops/demoOps/suvbot.ts",
   };
   const manifest = await writeManifest({db, admin, plan, apply: args.apply});
   printPlan({
@@ -715,7 +715,7 @@ async function runSuvbotOperations({
         command,
         ...singleOperationFields(planned),
         operations: planned,
-        backendSource: "functions/src/demoOps/suvbot.ts",
+        backendSource: "functions/src/surfaces/ops/demoOps/suvbot.ts",
       },
       manifest: null,
       appliedSummary: null,
@@ -750,7 +750,7 @@ async function runSuvbotOperations({
     appliedSummary: {
       ok: true,
       operations: results.length,
-      source: "functions/src/demoOps/suvbot.ts",
+      source: "functions/src/surfaces/ops/demoOps/suvbot.ts",
     },
   });
 }
@@ -788,7 +788,7 @@ async function printSuvbotActions(args) {
 
 function loadSuvbotFunctionsModule(args) {
   if (!args.skipFunctionsBuild) buildFunctions();
-  return requireFromFunctions("./lib/demoOps/suvbot.js");
+  return requireFromFunctions("./lib/surfaces/ops/demoOps/suvbot.js");
 }
 
 function buildFunctions() {

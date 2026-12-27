@@ -1,5 +1,5 @@
 import type {OnboardingDraftDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 
 // The private onboarding draft a verified guest finds in the app. Booking,
 // checkout and event-day commands start one inside their own transaction.

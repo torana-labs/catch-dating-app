@@ -3,7 +3,7 @@ import {createRequire} from "node:module";
 import {fileURLToPath} from "node:url";
 
 // The do-not-list key derivation and hashing, loaded from the Functions build
-// (functions/lib/listingSuppressions/registry.js loads the shared module that
+// (functions/lib/platform/listingSuppressions/registry.js loads the shared module that
 // Functions ships), so the takedown tool and the intake checks derive and
 // hash identity keys identically. Build Functions first:
 // npm --prefix functions run build.
@@ -14,9 +14,9 @@ const requireFromFunctions = createRequire(path.join(repoRoot, "functions/packag
 async function load() {
   let registry;
   try {
-    registry = requireFromFunctions("./lib/listingSuppressions/registry.js");
+    registry = requireFromFunctions("./lib/platform/listingSuppressions/registry.js");
   } catch (error) {
-    throw new Error("Could not load functions/lib/listingSuppressions/registry.js. Run " +
+    throw new Error("Could not load functions/lib/platform/listingSuppressions/registry.js. Run " +
       `\`npm --prefix functions run build\` before the takedown tool. Original error: ${error.message}`);
   }
   return registry.suppressionModule();

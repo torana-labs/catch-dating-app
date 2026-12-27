@@ -11,10 +11,10 @@ const {spawnSync} = require("node:child_process");
 const {createHash} = require("node:crypto");
 const {createOperatorRuntime, protectedHome, credentialMetadata,
   createSingleAttemptClaimsSetter} = require("../scripts/operations/catch-whatsapp-operator-runtime.cjs");
-const {setupHash} = require("../lib/catchMessaging/whatsappOperatorSetup.js");
-const {authorizeCatchAppCapability} = require("../lib/catchMessaging/whatsappAppAuthority.js");
-const {operatorEmailHash} = require("../lib/catchMessaging/whatsappOperatorSetupSources.js");
-const {catchEndpointHash} = require("../lib/catchMessaging/whatsappReply.js");
+const {setupHash} = require("../lib/domain/messaging/catchMessaging/whatsappOperatorSetup.js");
+const {authorizeCatchAppCapability} = require("../lib/domain/messaging/catchMessaging/whatsappAppAuthority.js");
+const {operatorEmailHash} = require("../lib/domain/messaging/catchMessaging/whatsappOperatorSetupSources.js");
+const {catchEndpointHash} = require("../lib/domain/messaging/catchMessaging/whatsappReply.js");
 const root = path.resolve(__dirname, "..");
 const command = path.join(root, "scripts/operations/setup-catch-whatsapp-reply.cjs");
 function fixture() {
@@ -454,7 +454,7 @@ function admittedReadiness(h, saved) {
     deployedRevisionSha256: "9".repeat(64), atomicIngressStartedAtMillis: cutover,
     verifiedAtMillis: h.clock(), audit: {syntheticImmutableRevision: "test-only-atomic-persistence-review"}};
   const ingress = {schemaVersion: 1, scope, document: {schemaVersion: 1,
-    ingressId: require("../lib/catchMessaging/whatsappReadinessFirestore.js").catchReadinessIngressId(scope),
+    ingressId: require("../lib/domain/messaging/catchMessaging/whatsappReadinessFirestore.js").catchReadinessIngressId(scope),
     projectId: scope.projectId, wabaId: scope.wabaId, phoneNumberId: scope.phoneNumberId,
     state: "active", atomicIngressStartedAtMillis: cutover,
     evidenceSha256: byteHash(JSON.stringify(ingressAudit)), verifiedAtMillis: h.clock()}, sourceAudit: ingressAudit};
@@ -514,7 +514,7 @@ function admittedReadiness(h, saved) {
     const receipt = JSON.parse(fs.readFileSync(path.join(h.home, `authentication-audits/${reference}.json`)));
     candidate.approval.ingressEvidenceSha256 = ingress.document.evidenceSha256;
     candidate.auditBindingSha256 = setupHash({delegation, admission, ingress, history});
-    receipt.decisionSha256 = require("../lib/catchMessaging/whatsappReadinessEvidence.js")
+    receipt.decisionSha256 = require("../lib/domain/messaging/catchMessaging/whatsappReadinessEvidence.js")
       .catchReadinessEvidenceDecisionDigest(candidate.approval);
     candidate.reviewSession.decisionSha256 = receipt.decisionSha256;
     candidate.reviewSession.authenticationAuditSha256 = setupHash(receipt);
@@ -1007,7 +1007,7 @@ test("default SDK binds lookup and effective Secret Manager auth quota without c
         constructor(options) {secretOptions = options; return h.sdk.secrets;}
       }};
       const exported = load.call(this, name, ...args);
-      if (name === "../../lib/catchMessaging/whatsappFirebaseAuthority.js") return {...exported,
+      if (name === "../../lib/domain/messaging/catchMessaging/whatsappFirebaseAuthority.js") return {...exported,
         createCatchGoogleFirebaseLookupTransport: projectId => {
           lookupProject = projectId; return h.sdk.transport;
         }};

@@ -1,8 +1,8 @@
 import type {
   OrganizerEventOfferPaymentDocument,
   OrganizerFormPaymentDocument,
-} from "../../shared/generated/firestoreAdminTypes";
-import {GUEST_PAYMENTS} from "../../payments/guestPayments";
+} from "../../platform/generated/firestoreAdminTypes";
+import {GUEST_PAYMENTS} from "./guestPayments";
 
 /**
  * Payments-owned writes to the shared guestPayments ledger for the paid form

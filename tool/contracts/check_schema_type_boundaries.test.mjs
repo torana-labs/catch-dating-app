@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {schemaRuntimeImportErrors} from "./check_schema_type_boundaries.mjs";
 
-const handler = "functions/src/organizers/organizerContacts.ts";
+const handler = "functions/src/domain/audience/organizerContacts.ts";
 
 test("individual generated runtime modules and explicit type imports pass", () => {
   const source = `
@@ -33,7 +33,7 @@ test("Admin type imports must explicitly erase their runtime dependency", () => 
 
 test("aggregate inventories remain available to tests and ignore prose", () => {
   const source = 'import * as schemas from "./generated/schemaRegistry";';
-  assert.deepEqual(schemaRuntimeImportErrors(source, "functions/src/shared/schemaContracts.test.ts"), []);
-  assert.deepEqual(schemaRuntimeImportErrors(source, "functions/src/shared/generated/schemaValidators.ts"), []);
+  assert.deepEqual(schemaRuntimeImportErrors(source, "functions/src/platform/testing/schemaContracts.test.ts"), []);
+  assert.deepEqual(schemaRuntimeImportErrors(source, "functions/src/platform/generated/schemaValidators.ts"), []);
   assert.deepEqual(schemaRuntimeImportErrors('// '+source, handler), []);
 });

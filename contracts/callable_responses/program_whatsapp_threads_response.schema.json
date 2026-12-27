@@ -169,7 +169,7 @@
               "unknownSender",
               null
             ],
-            "description": "Why the thread was passed to the planner: the assistant's reasons (functions/src/programs/assistant/policy.ts ESCALATION_REASONS) plus unknownSender."
+            "description": "Why the thread was passed to the planner: the assistant's reasons (functions/src/domain/programmes/assistant/policy.ts ESCALATION_REASONS) plus unknownSender."
           },
           "lastMessagePreview": {
             "type": "string",

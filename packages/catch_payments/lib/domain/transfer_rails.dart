@@ -32,7 +32,7 @@ final _placeholder = RegExp(r'\{([A-Za-z]+)\}');
 
 /// The text of a payment QR on [rail], or null when the app builds none for
 /// it, the payee does not fit or there is nothing to pay. The backend builds
-/// the same text (`functions/src/platform/paymentsCatalog.ts`).
+/// the same text (`functions/src/platform/payments/paymentsCatalog.ts`).
 String? transferQrPayload(
   CatalogTransferRail rail, {
   required String payee,

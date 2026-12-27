@@ -11,7 +11,7 @@
   "owner": "Website organizer directory read model",
   "writerContext": "website",
   "read": "server only; the website server reads one document per city with the Admin SDK",
-  "write": "server only; rebuilt with the city's plans from organizer page read models by functions/src/cityPlans",
+  "write": "server only; rebuilt with the city's plans from organizer page read models by functions/src/surfaces/website/cityPlans",
   "exportedFunctions": [
     "onCityPlansOrganizerPageWritten",
     "onDiscoverySettingsWritten",

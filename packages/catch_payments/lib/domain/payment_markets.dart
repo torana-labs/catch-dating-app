@@ -2,7 +2,7 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 
 // Market gates from the catalogs, the Dart copy of the server's
-// functions/src/platform/paymentMarkets.ts. A check about where a provider
+// functions/src/platform/payments/paymentMarkets.ts. A check about where a provider
 // works asks here, never compares a country or currency to a fixed one: the
 // providers come from contracts/catalogs/payments.json (through the generated
 // payments_catalog.dart) and the currencies from

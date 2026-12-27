@@ -199,7 +199,7 @@ final class HostPaymentAccountConnection {
   final bool requirementsDue;
 
   /// Matches the server's checkout readiness check for an onboarded Stripe
-  /// account (`readyAccount` in functions/src/payments/stripe/
+  /// account (`readyAccount` in functions/src/domain/payments/stripe/
   /// stripeCollection.ts): the server takes payments on exactly this.
   bool get ready =>
       status == HostPaymentAccountConnectionStatus.ready &&

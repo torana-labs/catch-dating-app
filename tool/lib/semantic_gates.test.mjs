@@ -17,6 +17,8 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 // losing its queueGate, or a new gate added fails here until this list
 // changes on purpose.
 const approvedAlways = [
+  // Scripts load compiled server files by path, which no compiler checks; 1 s.
+  "architecture:compiled-paths",
   "audit:app-architecture-exhibits",
   // STR-10 (#2532): no new raw onCall; 0.3 s.
   "audit:callable-policy",

@@ -1,5 +1,5 @@
 import * as admin from "firebase-admin";
-import type {DeletionWriter} from "../../platform/deletionWriter";
+import type {DeletionWriter} from "../../platform/records/deletionWriter";
 
 type Db = FirebaseFirestore.Firestore;
 

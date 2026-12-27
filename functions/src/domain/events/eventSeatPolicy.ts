@@ -1,6 +1,6 @@
 import {createHash} from "crypto";
 import {HttpsError} from "firebase-functions/v2/https";
-import {isProgramEvent} from "../../shared/programEvents";
+import {isProgramEvent} from "../../platform/records/programEvents";
 
 /**
  * One event's place inventory: its capacity and policy, from the event, and

@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// The connection document `refreshStripeHostPaymentAccount` returns, as
-/// functions/src/payments/stripeHostAccounts.ts writes it.
+/// functions/src/domain/payments/stripeHostAccounts.ts writes it.
 Map<String, Object?> _document({
   String status = 'ready',
   String onboarding = 'complete',

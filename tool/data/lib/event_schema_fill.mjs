@@ -60,7 +60,7 @@ export function eventSourcedSetupDefaults(city, timeZone) {
     timezone: {value: timeZone, source: "event"},
     organizerDefaultsRevision: null,
     // The same hash resolveProgressiveSetupDefaults stores with no organizer
-    // defaults (functions/src/events/progressiveSetup/defaults.ts).
+    // defaults (functions/src/domain/events/progressiveSetup/defaults.ts).
     organizerDefaultsHash: crypto.createHash("sha256")
       .update(JSON.stringify({city: null, timezone: null, revision: null}))
       .digest("hex"),

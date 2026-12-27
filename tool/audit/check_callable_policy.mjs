@@ -17,7 +17,7 @@ const WRAPPER = "functions/src/platform/callables/callable.ts";
 // checks compare this list exactly, so nothing can join it unnoticed, and it
 // goes with them.
 export const waiting = {
-  "functions/src/demoOps/suvbot.ts":
+  "functions/src/surfaces/ops/demoOps/suvbot.ts":
     ["listSuvbotDemoActions", "requestSuvbotDemoOperation"],
 };
 

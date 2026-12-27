@@ -1,13 +1,13 @@
 import {FieldPath, Timestamp, type Firestore} from "firebase-admin/firestore";
-import {invalidSource} from "../../eventSuccess/operations/groupProgressSource";
+import {invalidSource} from "./eventSuccess/operations/groupProgressSource";
 import type {EventAttendeeDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 import {attendanceEventAuthority} from "./attendanceDispositionReader";
 import {buildEventAttendanceReport, type Report} from "./attendanceReport";
 
 // Who came to one event, by name: the attendance report's own classification
 // joined to the guest list it was made from. Agents and the Host app's guest
-// list CSV (hostReadModels/exportEventReport.ts) read it.
+// list CSV (surfaces/host/hostReadModels/exportEventReport.ts) read it.
 
 type Classification = Report["members"][number]["classification"];
 

@@ -10,7 +10,7 @@ import type {
  * The walkthrough booking's pure parts: the slot times in India time and in
  * the visitor's own zone, the request id and manage token the website makes,
  * the manage link, and the plain problem a refused call names
- * (functions/src/walkthroughs/model.ts WalkthroughRefusal).
+ * (functions/src/domain/sales/walkthroughs/model.ts WalkthroughRefusal).
  */
 export type WalkthroughSlots = GetWalkthroughSlotsCallableResponse;
 export type WalkthroughDay = WalkthroughSlots["days"][number];
@@ -202,7 +202,7 @@ export function walkthroughProblemFor(error: unknown): {problem: WalkthroughProb
 
 /**
  * The manage page the booking's managePath opens
- * (/start/walkthrough/manage?booking=…, functions/src/walkthroughs/model.ts
+ * (/start/walkthrough/manage?booking=…, functions/src/domain/sales/walkthroughs/model.ts
  * MANAGE_PATH_PREFIX) is routed (routes.json walkthrough_manage), so the
  * confirmation and the "already booked" refusal link to it. Set it false
  * only if that route is withdrawn: they then send the visitor to the

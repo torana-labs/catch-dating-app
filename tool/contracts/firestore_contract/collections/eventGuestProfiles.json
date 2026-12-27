@@ -23,7 +23,7 @@
     "whyNotAnExistingCollection": "Security rules cannot ask whether two guests share any event without an event id in the path, so the co-guest audience (owner decision OQ-1) needs one copy per event and guest. guestProfiles must stay server-only, and publicProfiles is readable by every signed-in account, organisers included.",
     "readers": [
       "functions/test/rules/event_guest_profiles.rules.test.cjs",
-      "functions/src/shared/eventGuestProfiles.ts"
+      "functions/src/platform/profiles/eventGuestProfiles.ts"
     ]
   },
   "migrationNotes": [

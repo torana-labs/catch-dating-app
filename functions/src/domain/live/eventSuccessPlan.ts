@@ -2,13 +2,13 @@ import * as admin from "firebase-admin";
 import {
   eventSuccessPlaybookShapes, eventSuccessStructureDefaults,
   type EventSuccessStructureDefault,
-} from "../../shared/generated/eventSuccessPlaybookShapes";
+} from "../../platform/generated/eventSuccessPlaybookShapes";
 import type {
   EventDocument, EventFormatSnapshot, OrganizerDocument,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 import type {CreateEventCallablePayload} from
-  "../../shared/generated/createEventCallablePayload";
-import {requireScheduledEvent} from "../../events/configuredEvent";
+  "../../platform/generated/createEventCallablePayload";
+import {requireScheduledEvent} from "../events/configuredEvent";
 import {
   effectiveInteractionModelFor,
   eventSuccessPrimitivesFor,

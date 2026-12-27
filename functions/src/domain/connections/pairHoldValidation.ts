@@ -1,7 +1,7 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {CrossPathsPairHoldDocument} from
-  "../../shared/generated/firestoreAdminTypes";
-import {requireDoc} from "../../shared/validation";
+  "../../platform/generated/firestoreAdminTypes";
+import {requireDoc} from "../../platform/callables/validation";
 
 export async function requireActiveCrossPathsPairHold(params: {
   db: FirebaseFirestore.Firestore;

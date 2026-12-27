@@ -130,7 +130,7 @@ the handle; otherwise it is recorded as `search_result_unconfirmed` and
 contributes nothing. A listing built from a page found this way carries the
 `found_by_search` gap, so it always waits for a person.
 
-The Functions runtime (`functions/src/operations/supplyIntake/linkSearch.ts`)
+The Functions runtime (`functions/src/domain/supply/supplyIntake/linkSearch.ts`)
 runs the search only when `acquisition_policy.json` enables `webSearch` (one
 query per intake, 240 a month), the `batch_web_search_policy` decision is
 accepted, and the environment pins `SERPAPI_KEY_VERSION` to a
@@ -201,7 +201,7 @@ pages only when `acquisition_policy.json` enables `pageFetch`, cites an
 accepted `on_demand_page_fetch_policy` decision, and freezes positive
 per-intake and monthly request ceilings. That channel is separate from the
 recurring crawl provider and its `recurring_event_crawl_policy`. The fetcher
-(`platform/network/page-fetcher.mjs`) connects only to public addresses: every
+(`operations/src/platform/network/page-fetcher.mjs`) connects only to public addresses: every
 DNS answer is checked at connect time, so a name cannot pass the check and
 then rebind to a private address. It refuses credentials in URLs and
 non-standard ports, revalidates every redirect (three at most), honours
@@ -214,7 +214,7 @@ outcome, hashes, sizes and budget window.
 #### Front doors
 
 Seven front doors create requests today, all through one in-transaction
-service (`functions/src/operations/supplyIntake/requests.ts`). Each door
+service (`functions/src/domain/supply/supplyIntake/requests.ts`). Each door
 derives its request id deterministically, so a retried submission finds its
 own request, and the same id with different content is refused rather than
 overwritten. Every request records its `origin`.
@@ -240,7 +240,7 @@ overwritten. Every request records its `origin`.
   number only as the WhatsApp endpoint hash plus its last four digits
   (`supplyNominators/{nominatorId}`). The receipt dispatcher hands each
   inbound, complete, non-STOP text to the inbound router
-  (`functions/src/catchMessaging/inboundRouter.ts`), because the same number
+  (`functions/src/domain/messaging/catchMessaging/inboundRouter.ts`), because the same number
   also carries support. The router re-checks the sender's role on every
   message and classifies it (`inboundIntent.ts`):
   - an explicit "nominate" or "help" prefix wins;
@@ -271,7 +271,7 @@ overwritten. Every request records its `origin`.
   Instagram nominator by username; the registry keys them by it
   (`instagram-<username>`), since usernames are public. `instagramClaimWebhook`
   sends a message with a claim code to claim verification and any other to
-  `functions/src/catchMessaging/instagramInboundRouter.ts`. The router
+  `functions/src/domain/messaging/catchMessaging/instagramInboundRouter.ts`. The router
   classifies with the same rules, and reads the sender's username through the
   Graph API only when the message would be more than support. Instagram
   allows replies only within 24 hours of the person's message, so:
@@ -308,7 +308,7 @@ overwritten. Every request records its `origin`.
   already published keep their id, so a refresh never publishes one twice.
 
 - **Try-it imports.** The command `organizer.import-from-link`
-  (`importOrganizerFromLink`, `functions/src/commands/`; the command layer is
+  (`importOrganizerFromLink`, `functions/src/surfaces/website/commands/`; the command layer is
   described in `docs/backend_operation_catalog.md`, "Product commands") lets a
   phone-verified visitor fill their own try-it workspace from one public link:
   an Instagram profile, a Luma calendar, a Linktree page or their website. Its
@@ -335,7 +335,7 @@ place.
 Front doors write `supplyIntakeRequests/{requestId}` as `queued`
 (`contracts/firestore/supply_intake_requests.schema.json`); clients can
 neither read nor write it. `onSupplyIntakeRequestCreated`
-(`functions/src/operations/supplyIntake/`) then:
+(`functions/src/domain/supply/supplyIntake/`) then:
 
 1. Leases the request in a transaction for nine minutes. A request still under
    lease is left to its worker; an expired lease is taken over.
@@ -365,7 +365,7 @@ and picks up queued requests and expired leases whose events were lost.
 #### Approval
 
 Staff approve a listing with `adminApproveOrganizerListing`
-(`functions/src/admin/organizerListingApproval.ts`; roles `admin`,
+(`functions/src/surfaces/admin/organizerListingApproval.ts`; roles `admin`,
 `adminOwner`, because approval opens Sales records). The reviewer confirms
 the name, public slug, an open launch market and the organizer type, ticks the
 public-web checklist, and quotes the
@@ -417,7 +417,7 @@ and without a format, counts only.
 
 An applied try-it import publishes its events when the owner publishes the
 workspace page (owner decision, 18 Nov 2026). `onInstantDraftOrganizerPublished`
-(`instantDrafts/publishOnClaim.ts`; the export keeps the name of the retired
+(`domain/supply/instantDrafts/publishOnClaim.ts`; the export keeps the name of the retired
 instant-draft tool it was built for) sees the page turn published while its
 owner holds it, finds the try-it request its `importProvenance` names, and
 sends the events through `publishListingEvents`, the path
@@ -450,7 +450,7 @@ nomination from auto-publishing (below). An event refresh is not compared.
 A listing nominated by WhatsApp or Instagram publishes without staff review when a
 registered associate sent it and the adapters filled it completely (owner
 decision, 30 Oct 2026). `autoPublishNominatedListing`
-(`functions/src/operations/supplyIntake/autoPublish.ts`) runs from
+(`functions/src/domain/supply/supplyIntake/autoPublish.ts`) runs from
 `onMessageNominationListingReady` before any "listing ready" reply and
 publishes only when all of these hold:
 
@@ -597,9 +597,9 @@ operations/
 
 contracts/operations/              canonical persisted-record JSON Schemas
 contracts/admin/                   admin action/workflow catalog
-functions/src/operations/          trusted persistence and worker-side adapters
+functions/src/platform/operations/ trusted persistence and worker-side adapters
 functions/scripts/operations/      trusted, apply-guarded projection operators
-functions/src/admin/               admin-authenticated read/decision adapters
+functions/src/surfaces/admin/      admin-authenticated read/decision adapters
 admin/src/features/inbox/          task-first human-review presentation
 admin/src/features/system/         activity log of action receipts
 ```
@@ -715,7 +715,7 @@ instead of applying twice. Live calls need `CATCH_ID_TOKEN` and
 `operations/scripts/check-command-catalog.mjs` keeps the catalog in step with
 its clients: every command loads, carries the shared envelope, has a closed
 `input` object and an effect class every client can confirm.
-`functions/src/commands/catalog.test.ts` keeps it in step with the callables.
+`functions/src/surfaces/website/commands/catalog.test.ts` keeps it in step with the callables.
 
 `operations/src/command-tools/` turns the same catalog into AI tool
 definitions for an agent client (the later WhatsApp surface). A tool call only

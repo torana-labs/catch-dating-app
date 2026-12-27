@@ -1,4 +1,4 @@
-import {isCatchCheckoutCurrency} from "../../../platform/paymentRoutes";
+import {isCatchCheckoutCurrency} from "../../../platform/payments/paymentRoutes";
 import {
   EventPaymentTerms, EventPreferenceError, OfferPaymentSnapshot,
   PaymentTermsSnapshot,
@@ -6,7 +6,7 @@ import {
 import {
   canonicalJson, eventPaymentTermsHash, validateEventPaymentTerms,
 } from "./resolve";
-import {BRAND} from "../../../shared/generated/brand";
+import {BRAND} from "../../../platform/generated/brand";
 
 /** Freezes event-local terms for one explicit offer, never for admission. */
 export function snapshotOfferPaymentTerms(input: {

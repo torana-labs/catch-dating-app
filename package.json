@@ -64,6 +64,7 @@
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "knip": "6.56.0",
+    "minimatch": "^11.0.13",
     "nx": "24.1.1",
     "picomatch": "^4.0.7",
     "pngjs": "^7.0.0",
@@ -78,6 +79,11 @@
   "overrides": {
     "@firebase/firestore": {
       "@grpc/grpc-js": "^1.14.5"
-    }
+    },
+    "glob": "^15.0.16",
+    "nx": {
+      "minimatch": "^11.0.13"
+    },
+    "rimraf": "^6.1.6"
   }
 }

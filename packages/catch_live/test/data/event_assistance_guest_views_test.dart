@@ -11,7 +11,7 @@ void main() {
     groupId: groupId,
   );
 
-  // functions/src/hostReadModels/guestViewTriggers.test.ts pins the same
+  // functions/src/surfaces/host/hostReadModels/guestViewTriggers.test.ts pins the same
   // vectors from membershipIdentity, settingId and runtimeConfigId.
   test('view ids are the server record ids', () {
     final guest = EventAssistanceGuestScope(

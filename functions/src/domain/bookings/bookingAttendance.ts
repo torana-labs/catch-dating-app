@@ -7,14 +7,14 @@
 
 import * as admin from "firebase-admin";
 import type {EventBookingDocument} from
-  "../../shared/generated/firestoreAdminTypes";
-import {eventParticipationPatch} from "../../shared/relationshipDocuments";
+  "../../platform/generated/firestoreAdminTypes";
+import {eventParticipationPatch} from "../../platform/access/relationshipDocuments";
 import {
   loadVerifiedRosterPhone,
   participationAfterPatch,
   readCatchBookingRoster,
   writeCatchBookingRoster,
-} from "../../events/catchBookingRoster";
+} from "./catchBookingRoster";
 import {updateEventBookingCounters} from "../events/eventDocumentWrites";
 
 /** A booking that moved with its guest's place on the list. */

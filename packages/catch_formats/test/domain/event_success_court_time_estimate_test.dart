@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('40 players on 3 doubles courts for 2 hours matches the engine', () {
-    // Pinned by functions/src/eventSuccess/assignmentPlanner.test.ts.
+    // Pinned by functions/src/domain/live/eventSuccess/assignmentPlanner.test.ts.
     final estimate = estimateEventSuccessCourtTime(
       players: 40,
       courts: 3,

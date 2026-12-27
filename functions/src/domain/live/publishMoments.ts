@@ -1,9 +1,9 @@
 import type {Firestore} from "firebase-admin/firestore";
 import {logger} from "firebase-functions";
-import {armDefaultThankYou} from "../../eventSuccess/closeOut";
-import {createMomentIfAbsent} from "../../moments/momentDefaults";
-import type {MomentDefinition} from "../../moments/momentModel";
-import {eventStartReminder} from "../../moments/momentTemplates";
+import {armDefaultThankYou} from "./eventSuccess/closeOut";
+import {createMomentIfAbsent} from "../messaging/moments/momentDefaults";
+import type {MomentDefinition} from "../messaging/moments/momentModel";
+import {eventStartReminder} from "../messaging/moments/momentTemplates";
 
 /** Which automatic messages the organizer's defaults ask new events to send
  * (`eventSetup.autoMessages`); both off when unset or not the saved shape.

@@ -1,7 +1,6 @@
-/* eslint-disable max-len */
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {FakeFirestore} from "../../shared/testing/fakeFirestore";
+import {FakeFirestore} from "../testing/fakeFirestore";
 import {spend, type Counter} from "./budget";
 
 function counters(db: FakeFirestore, amount: number, limits: number[]):

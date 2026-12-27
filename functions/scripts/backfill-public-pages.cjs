@@ -71,10 +71,10 @@ function prodProjectId(
 
 function loadRebuild() {
   try {
-    return require("../lib/publicPages/rebuild");
+    return require("../lib/surfaces/website/publicPages/rebuild");
   } catch (error) {
     throw new Error(
-      "Could not load lib/publicPages/rebuild.js. " +
+      "Could not load lib/surfaces/website/publicPages/rebuild.js. " +
         `Run npm --prefix functions run build first. ${error.message}`
     );
   }

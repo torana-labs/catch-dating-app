@@ -8,7 +8,7 @@ import type {HostListing, HostListingCatchEvent} from "../../organizers/model/ty
 import type {HomeCityPlans, HomeFormat, HomeOrganizer, HomePlan} from "./homeTypes";
 
 const day = 24 * 60 * 60 * 1000;
-// The read model's window (functions/src/cityPlans).
+// The read model's window (functions/src/surfaces/website/cityPlans).
 const windowDays = 14;
 const planLimit = 120;
 const organizerLimit = 24;

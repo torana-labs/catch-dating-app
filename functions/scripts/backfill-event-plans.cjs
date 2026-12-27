@@ -27,7 +27,7 @@ async function main(argv = process.argv.slice(2)) {
   process.env.GCLOUD_PROJECT = projectId;
   admin.initializeApp({projectId});
   const {backfillPublishedEventPlans} =
-    require("../lib/events/publishedEventPlans");
+    require("../lib/domain/events/publishedEventPlans");
   const {prepareNewEventSuccessPlan} =
     require("../lib/domain/live/eventSuccessPlan");
   const apply = args.get("--apply") === true;

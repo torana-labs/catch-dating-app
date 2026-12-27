@@ -8,7 +8,7 @@
   "x-firestore-collection": "publicFoundingHostOffers",
   "x-firestore-path": "publicFoundingHostOffers/{marketId}",
   "x-document-id-field": "marketId",
-  "x-owner": "adminManageFoundingHostOffers and the founding place grant (functions/src/foundingHosts)",
+  "x-owner": "adminManageFoundingHostOffers and the founding place grant (functions/src/domain/payments/foundingHosts)",
   "required": ["schemaVersion", "marketId", "citySlug", "status", "cap", "placesLeft", "trialDays", "endsAtMillis", "updatedAtMillis"],
   "properties": {
     "schemaVersion": {"const": 1, "x-catch-ownership": "server-only"},

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/config_discovery_indexing.schema.json",
   "title": "ConfigDiscoveryIndexingDocument",
-  "description": "Server-only owner switch stored at config/discoveryIndexing. With no document, or forceNoindex false, the indexing bar decides; forceNoindex true makes every city-by-format page noindex, follow. Any other shape also forces noindex, because a kill switch that cannot be read fails closed. functions/src/cityPlans/indexingOverride.ts parses exactly this shape.",
+  "description": "Server-only owner switch stored at config/discoveryIndexing. With no document, or forceNoindex false, the indexing bar decides; forceNoindex true makes every city-by-format page noindex, follow. Any other shape also forces noindex, because a kill switch that cannot be read fails closed. functions/src/surfaces/website/cityPlans/indexingOverride.ts parses exactly this shape.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "config_discovery_indexing",

@@ -19,7 +19,7 @@
   ],
   "impactPaths": [
     "tool/data/recompute_organizer_program_counts.test.mjs",
-    "functions/src/programs/organizerProgramCounts.ts"
+    "functions/src/domain/programmes/organizerProgramCounts.ts"
   ],
   "role": "generator",
   "runbook": "tool/README.md#firestore-projection-repairs"

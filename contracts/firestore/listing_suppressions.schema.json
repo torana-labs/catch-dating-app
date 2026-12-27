@@ -8,7 +8,7 @@
   "x-firestore-collection": "listingSuppressions",
   "x-firestore-path": "listingSuppressions/{caseId}",
   "x-document-id-field": "caseId",
-  "x-owner": "Organizer takedown tool (tool/data/organizer_takedown.mjs) and the listing suppression checks in functions/src/listingSuppressions",
+  "x-owner": "Organizer takedown tool (tool/data/organizer_takedown.mjs) and the listing suppression checks in functions/src/platform/listingSuppressions",
   "required": [
     "schemaVersion",
     "caseId",

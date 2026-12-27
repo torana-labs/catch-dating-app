@@ -5,7 +5,7 @@ import {failureCode, within} from "../../platform/links/linkFailure";
 import {issueLink, type LinkMessageReaders} from
   "../../platform/links/siteLinks";
 import {eventUrl, messages, type Intent, type Message} from
-  "../../events/approvalNotifications/model";
+  "./approvalNotifications/model";
 
 /**
  * Whether approval messages go out with a site link (`/go/<token>`). Off,

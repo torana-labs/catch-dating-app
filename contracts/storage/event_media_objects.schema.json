@@ -14,7 +14,7 @@
   "x-storage-related-collection": "events",
   "x-storage-known-consumers": [
     "packages/catch_profiles/lib/data/image_upload_repository.dart",
-    "functions/src/media/generateAttachedMediaThumbnails.ts"
+    "functions/src/platform/media/generateAttachedMediaThumbnails.ts"
   ],
   "properties": {
     "eventId": {"type": "string", "description": "Event document id; path segment."},

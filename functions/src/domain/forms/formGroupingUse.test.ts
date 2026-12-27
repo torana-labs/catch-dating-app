@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {createFormPaymentFixture} from
-  "../../payments/formPayments/formPaymentTestStore";
+  "./formPayments/formPaymentTestStore";
 import {canUseForGrouping, formGroupingUse, groupingNeedsOwnYes,
   normalizeFormGroupingChoices} from "./formGroupingUse";
 

@@ -47,7 +47,7 @@ export function loadFirebaseAdmin() {
 /** createEvent's basics derivation, from the compiled Functions code. */
 export function loadPublishedEventBasics() {
   try {
-    return requireFromFunctions("./lib/events/progressiveSetup/basics.js")
+    return requireFromFunctions("./lib/domain/events/progressiveSetup/basics.js")
       .publishedEventBasics;
   } catch (error) {
     throw new Error(

@@ -9,7 +9,7 @@
   "x-storage-write": "server only; direct client writes denied",
   "x-storage-rules-test-file": "functions/test/storage.rules.test.cjs",
   "x-storage-related-collection": "organizers",
-  "x-storage-known-consumers": ["functions/src/organizers/organizerFormResponses.ts"],
+  "x-storage-known-consumers": ["functions/src/domain/forms/organizerFormResponses.ts"],
   "properties": {
     "organizerId": {"type": "string"},
     "fileName": {"type": "string"}

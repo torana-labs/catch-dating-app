@@ -285,7 +285,7 @@
       "entrypoints": [
         {
           "kind": "config",
-          "ref": "functions/src/shared/callableOptions.ts"
+          "ref": "functions/src/platform/callables/callableOptions.ts"
         },
         {
           "kind": "config",

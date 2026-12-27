@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: functions/src/eventSuccess/operations/lateJoinPolicy.ts
+// Source: functions/src/domain/live/eventSuccess/operations/lateJoinPolicy.ts
 // Regenerate: node operations/scripts/generate-event-assistance-runtime.mjs
 
 /** Check relationships after the wire schema has validated the input. */

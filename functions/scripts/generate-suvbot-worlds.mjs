@@ -15,7 +15,7 @@ const scenarioRoot = path.join(repoRoot, "tool/demo/demo_seed/scenarios");
 const personaRoot = path.join(repoRoot, "tool/demo/demo_seed/personas");
 export const suvbotWorldBundlePath = path.join(
   repoRoot,
-  "functions/src/demoOps/generated/suvbotDemoWorlds.ts"
+  "functions/src/surfaces/ops/demoOps/generated/suvbotDemoWorlds.ts"
 );
 
 /** Returns the generated module text for the worlds currently on disk. */

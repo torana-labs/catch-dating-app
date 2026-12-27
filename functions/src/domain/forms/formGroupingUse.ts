@@ -2,7 +2,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import type {
   OrganizerFormResponseDocument,
   OrganizerFormVersionDocument,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 
 // Whether a guest's form answer may shape who they are grouped with. The
 // published question says it is used, the form tells the guest beside the

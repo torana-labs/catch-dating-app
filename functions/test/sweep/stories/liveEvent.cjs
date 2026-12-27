@@ -40,14 +40,14 @@ async function endEvent({db, put, stamp}, eventId, minutesAgo = 20) {
 
 /** A list the host watches, brought up to date as its trigger would. */
 async function shown({lib, db, backstage}, file, reconcile, path) {
-  await backstage(() => lib(`hostReadModels/${file}.js`)[reconcile](db, path.split("/")[1]));
+  await backstage(() => lib(`surfaces/host/hostReadModels/${file}.js`)[reconcile](db, path.split("/")[1]));
   return (await db.doc(path).get()).data();
 }
 
 /** Turns on texts to latecomers through the platform's own number. */
 async function textLatecomers({step, lib, db, put}, {context, groupId, setting}) {
-  const {smsBudgetId, smsBudgetScopes} = lib("eventSuccess/operations/smsDispatchStore.js");
-  const {smsCollections} = lib("eventSuccess/operations/smsPermissionRecords.js");
+  const {smsBudgetId, smsBudgetScopes} = lib("domain/live/eventSuccess/operations/smsDispatchStore.js");
+  const {smsCollections} = lib("domain/live/eventSuccess/operations/smsPermissionRecords.js");
   const now = Date.now();
   const [sample] = (await db.collection(smsCollections.senders).where("status", "==", "ready").get()).docs;
   await put(`${smsCollections.senders}/${SMS_SENDER}`, {...sample.data(), senderId: SMS_SENDER});
@@ -68,7 +68,7 @@ async function textLatecomers({step, lib, db, put}, {context, groupId, setting})
 
 /** Adds a guest to that work, as the background run over the list does. */
 const enroll = ({lib, db, backstage}, context, attendeeId, {runtimeBinding}) =>
-  backstage(() => new (lib("eventSuccess/operations/liveEnrollmentStore.js").LiveAssistanceEnrollmentStore)(db).ensure(context, attendeeId, runtimeBinding));
+  backstage(() => new (lib("domain/live/eventSuccess/operations/liveEnrollmentStore.js").LiveAssistanceEnrollmentStore)(db).ensure(context, attendeeId, runtimeBinding));
 
 /** A run in two pace groups with guests on its list, all at the door. */
 async function runInGroups(t) {
@@ -96,7 +96,7 @@ async function openCrawl(t) {
 
 /** What the live console shows, which background work keeps up to date. */
 const consoleOf = ({lib, db, PEOPLE}) => {
-  const see = (file, name) => async (scope, uid = PEOPLE.owner) => (await new (lib(`eventSuccess/operations/${file}.js`)[name])(db).get(uid, scope)).view;
+  const see = (file, name) => async (scope, uid = PEOPLE.owner) => (await new (lib(`domain/live/eventSuccess/operations/${file}.js`)[name])(db).get(uid, scope)).view;
   return {progress: see("groupProgressStore", "EventGroupProgressStore"), setting: see("policySettingsStore", "EventAssistanceSettingsStore"),
     membership: see("membershipStore", "EventMembershipStore"), checkpoint: see("checkpointStore", "EventCheckpointStore"), accountability: see("accountabilityStore", "EventAccountabilityStore")};
 };
@@ -265,7 +265,7 @@ module.exports = {
     }
     const tell = async (place) => {
       const {episodeId} = await enroll(t, context, place.id, options);
-      const {LiveLateJoinPublisher} = lib("eventSuccess/operations/liveLateJoinPublication.js");
+      const {LiveLateJoinPublisher} = lib("domain/live/eventSuccess/operations/liveLateJoinPublication.js");
       return backstage(() => new LiveLateJoinPublisher(db).publish({context, attendeeId: place.id, episodeId}, options));
     };
     const {messageId, thread} = await tell(guest);
@@ -273,10 +273,10 @@ module.exports = {
 
     // The text goes out; the number's own company is outside this world.
     const keys = {currentKeyId: "story-key", keyFor: () => Buffer.alloc(32, 9)};
-    const {GuestAssistanceStore} = lib("eventSuccess/operations/guestAssistanceStore.js");
+    const {GuestAssistanceStore} = lib("domain/live/eventSuccess/operations/guestAssistanceStore.js");
     const link = await backstage(() => new GuestAssistanceStore(db).issueLink(thread.threadId, "story", keys));
-    const {EventSmsWorker} = lib("eventSuccess/operations/smsWorker.js");
-    const {SmsDispatchStore} = lib("eventSuccess/operations/smsDispatchStore.js");
+    const {EventSmsWorker} = lib("domain/live/eventSuccess/operations/smsWorker.js");
+    const {SmsDispatchStore} = lib("domain/live/eventSuccess/operations/smsDispatchStore.js");
     const credentials = {access: async () => ({schema: "catch.event-sms-credential/v1", senderId: SMS_SENDER, userid: "1234", password: "sample-password"})};
     const sent = await backstage(() => new EventSmsWorker(new SmsDispatchStore(db, SMS_SENDER, keys), credentials, {send: async () => ({kind: "accepted", providerMessageId: "sample-message-1"})}).dispatch(messageId, link.linkId));
     if (sent.kind !== "submitted") throw new Error(`The text was not sent: ${JSON.stringify(sent)}`);

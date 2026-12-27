@@ -72,7 +72,7 @@ test("installs and builds Functions and signs in before the tool runs", () => {
   assert.match(install.run, /\nbash tool\/git\/bootstrap_worktree\.sh --target functions$/u);
   const build = step("Build Functions");
   assert.match(build.run, /\nnpm --prefix functions run build\n/u);
-  assert.match(build.run, /\ntest -f functions\/lib\/listingSuppressions\/registry\.js$/u);
+  assert.match(build.run, /\ntest -f functions\/lib\/platform\/listingSuppressions\/registry\.js$/u);
   const names = steps.map((candidate) => candidate.name ?? candidate.uses ?? "");
   for (const before of ["Run only from main", "Check the inputs", "Install the Functions dependencies",
     "Build Functions", "Authenticate to Google Cloud"]) {

@@ -228,7 +228,7 @@ class HostMembershipPlanTerms {
 
   /// The terms the catalogs give plans priced in [currency]. Billing mirrors
   /// `routeMembershipBilling` in
-  /// `functions/src/hostMemberships/prepaidRouting.ts`: prepaid when every
+  /// `functions/src/domain/payments/hostMemberships/prepaidRouting.ts`: prepaid when every
   /// provider serving the currency's market takes prepaid periods. The
   /// provider is named only when the market has exactly one, so a market
   /// with several reads neutral words rather than a guess.

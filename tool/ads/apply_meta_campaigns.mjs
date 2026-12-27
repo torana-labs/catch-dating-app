@@ -28,7 +28,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const POLICY_PATH = path.join(ROOT, "tool/ads/meta_campaigns.json");
 const TOKEN_SECRET = ["CATCH_META_ADS_TOKEN", "catch-dating-app-64e51"];
 const STANDARD_QUESTIONS = new Set(["FULL_NAME", "PHONE", "EMAIL", "CITY"]);
-// functions/src/acquisition/metaLeadgen/protocol.ts reads these custom keys.
+// functions/src/domain/supply/acquisition/metaLeadgen/protocol.ts reads these custom keys.
 const MAPPED_CUSTOM_KEYS = new Set(["club_name", "organisation_name",
   "organization_name", "community_name", "instagram_handle", "community_link",
   "website", "event_cadence", "operating_city"]);

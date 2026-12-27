@@ -112,7 +112,7 @@
       ]
     },
     "readForm": {
-      "description": "The organizer's own form as a reader saw it, in the Forms AI reader's answer shape (functions/src/formImport/aiForm.ts).",
+      "description": "The organizer's own form as a reader saw it, in the Forms AI reader's answer shape (functions/src/domain/forms/formImport/aiForm.ts).",
       "type": "object",
       "additionalProperties": false,
       "required": [

@@ -33,7 +33,7 @@
       ],
       "owner": "explore-search",
       "sourcePaths": [
-        "functions/src/search/exploreSearch.ts"
+        "functions/src/domain/discovery/search/exploreSearch.ts"
       ],
       "credentialClass": "provider-secret",
       "binding": {
@@ -57,7 +57,7 @@
       ],
       "owner": "explore-search",
       "sourcePaths": [
-        "functions/src/search/algoliaExploreIndex.ts"
+        "functions/src/domain/discovery/search/algoliaExploreIndex.ts"
       ],
       "credentialClass": "provider-secret",
       "binding": {
@@ -81,8 +81,8 @@
       ],
       "owner": "location-stack",
       "sourcePaths": [
-        "functions/src/places/googlePlaces.ts",
-        "functions/src/places/placeAutocomplete.ts"
+        "functions/src/domain/discovery/places/googlePlaces.ts",
+        "functions/src/domain/discovery/places/placeAutocomplete.ts"
       ],
       "credentialClass": "provider-secret",
       "binding": {
@@ -106,9 +106,9 @@
       ],
       "owner": "payments",
       "sourcePaths": [
-        "functions/src/money/organizerBillingPlan.ts",
-        "functions/src/money/organizerBills.ts",
-        "functions/src/payments/razorpay.ts"
+        "functions/src/domain/payments/money/organizerBillingPlan.ts",
+        "functions/src/domain/payments/money/organizerBills.ts",
+        "functions/src/domain/payments/razorpay.ts"
       ],
       "credentialClass": "provider-secret",
       "binding": {
@@ -132,8 +132,8 @@
       ],
       "owner": "payments",
       "sourcePaths": [
-        "functions/src/payments/razorpay.ts",
-        "functions/src/payments/razorpayWebhook.ts"
+        "functions/src/domain/payments/razorpay.ts",
+        "functions/src/domain/payments/razorpayWebhook.ts"
       ],
       "credentialClass": "provider-secret",
       "binding": {
@@ -157,7 +157,7 @@
       ],
       "owner": "payments",
       "sourcePaths": [
-        "functions/src/payments/stripe.ts"
+        "functions/src/domain/payments/stripe.ts"
       ],
       "credentialClass": "provider-secret",
       "binding": {
@@ -181,8 +181,8 @@
       ],
       "owner": "payments",
       "sourcePaths": [
-        "functions/src/payments/stripe.ts",
-        "functions/src/payments/stripeWebhook.ts"
+        "functions/src/domain/payments/stripe.ts",
+        "functions/src/domain/bookings/stripeWebhook.ts"
       ],
       "credentialClass": "provider-secret",
       "binding": {
@@ -206,7 +206,7 @@
       ],
       "owner": "event-success",
       "sourcePaths": [
-        "functions/src/events/eventRosterHandoffs.ts"
+        "functions/src/domain/bookings/eventRosterHandoffs.ts"
       ],
       "credentialClass": "provider-secret",
       "binding": {
@@ -230,10 +230,10 @@
       ],
       "owner": "event-success",
       "sourcePaths": [
-        "functions/src/events/venueSessions.ts",
-        "functions/src/events/selfCheckInAttendance.ts",
-        "functions/src/eventSuccess/eventRuntime.ts",
-        "functions/src/eventSuccess/firstHelloCheckIn.ts"
+        "functions/src/domain/events/venueSessions.ts",
+        "functions/src/domain/bookings/selfCheckInAttendance.ts",
+        "functions/src/domain/live/eventSuccess/eventRuntime.ts",
+        "functions/src/domain/live/eventSuccess/firstHelloCheckIn.ts"
       ],
       "credentialClass": "signing-key",
       "binding": {
@@ -257,8 +257,8 @@
       ],
       "owner": "cross-paths",
       "sourcePaths": [
-        "functions/src/crossPaths/getCrossPathsSuggestions.ts",
-        "functions/src/crossPaths/invitations.ts"
+        "functions/src/domain/connections/crossPaths/getCrossPathsSuggestions.ts",
+        "functions/src/domain/connections/crossPaths/invitations.ts"
       ],
       "credentialClass": "signing-key",
       "binding": {
@@ -282,9 +282,9 @@
       ],
       "owner": "organizer-messaging",
       "sourcePaths": [
-        "functions/src/organizers/organizerCampaignDispatcher.ts",
-        "functions/src/organizers/organizerMessagingSetup.ts",
-        "functions/src/organizers/organizerWhatsappWebhook.ts"
+        "functions/src/domain/messaging/organizerCampaignDispatcher.ts",
+        "functions/src/domain/messaging/organizerMessagingSetup.ts",
+        "functions/src/domain/messaging/organizerWhatsappWebhook.ts"
       ],
       "credentialClass": "provider-secret",
       "binding": {
@@ -308,7 +308,7 @@
       ],
       "owner": "organizer-messaging",
       "sourcePaths": [
-        "functions/src/organizers/organizerWhatsappWebhook.ts"
+        "functions/src/domain/messaging/organizerWhatsappWebhook.ts"
       ],
       "credentialClass": "provider-secret",
       "binding": {
@@ -332,8 +332,8 @@
       ],
       "owner": "organizer-messaging",
       "sourcePaths": [
-        "functions/src/organizers/organizerCampaignDispatcher.ts",
-        "functions/src/organizers/organizerMessagingSetup.ts",
+        "functions/src/domain/messaging/organizerCampaignDispatcher.ts",
+        "functions/src/domain/messaging/organizerMessagingSetup.ts",
         "functions/src/platform/delivery/organizerWhatsappProvider.ts"
       ],
       "credentialClass": "provider-secret",
@@ -368,7 +368,7 @@
       ],
       "owner": "organizer-audience",
       "sourcePaths": [
-        "functions/src/organizers/organizerAudienceSecrets.ts"
+        "functions/src/domain/audience/organizerAudienceSecrets.ts"
       ],
       "credentialClass": "identity-hmac",
       "binding": {
@@ -392,7 +392,7 @@
       ],
       "owner": "organizer-takedown",
       "sourcePaths": [
-        "functions/src/listingSuppressions/registry.ts"
+        "functions/src/platform/listingSuppressions/registry.ts"
       ],
       "credentialClass": "identity-hmac",
       "binding": {
@@ -428,7 +428,7 @@
       ],
       "owner": "cross-paths",
       "sourcePaths": [
-        "functions/src/crossPaths/getCrossPathsSuggestions.ts"
+        "functions/src/domain/connections/crossPaths/getCrossPathsSuggestions.ts"
       ]
     },
     {
@@ -452,7 +452,7 @@
       "owner": "organizer-communications",
       "sourcePaths": [
         "contracts/firestore/organizer_post_delivery_recipients.schema.json",
-        "functions/src/organizers/organizerPostDelivery.ts"
+        "functions/src/domain/messaging/organizerPostDelivery.ts"
       ]
     },
     {
@@ -473,8 +473,8 @@
       ],
       "owner": "host-forms",
       "sourcePaths": [
-        "functions/src/organizers/organizerFormResponses.ts",
-        "functions/src/platform/privateFileLink.ts",
+        "functions/src/domain/forms/organizerFormResponses.ts",
+        "functions/src/platform/links/privateFileLink.ts",
         "tool/firebase/form_upload_identity.mjs"
       ],
       "purpose": "upload"
@@ -507,8 +507,8 @@
       ],
       "owner": "host-forms",
       "sourcePaths": [
-        "functions/src/organizers/organizerFormOperations.ts",
-        "functions/src/platform/privateFileLink.ts",
+        "functions/src/domain/forms/organizerFormOperations.ts",
+        "functions/src/platform/links/privateFileLink.ts",
         "tool/firebase/form_upload_identity.mjs"
       ],
       "purpose": "review"
@@ -526,7 +526,7 @@
       ],
       "owner": "program-rsvp",
       "sourcePaths": [
-        "functions/src/programRsvp/householdRsvp.ts"
+        "functions/src/domain/programmes/programRsvp/householdRsvp.ts"
       ],
       "credentialClass": "signing-key",
       "binding": {
@@ -550,7 +550,7 @@
       ],
       "owner": "sales-demo",
       "sourcePaths": [
-        "functions/src/salesDemo/callables.ts"
+        "functions/src/domain/sales/salesDemo/callables.ts"
       ],
       "credentialClass": "signing-key",
       "binding": {
@@ -574,7 +574,7 @@
       ],
       "owner": "catch-messaging",
       "sourcePaths": [
-        "functions/src/catchMessaging/whatsappWebhook.ts"
+        "functions/src/domain/messaging/catchMessaging/whatsappWebhook.ts"
       ],
       "credentialClass": "provider-secret",
       "binding": {
@@ -598,7 +598,7 @@
       ],
       "owner": "catch-messaging",
       "sourcePaths": [
-        "functions/src/catchMessaging/whatsappWebhook.ts"
+        "functions/src/domain/messaging/catchMessaging/whatsappWebhook.ts"
       ],
       "credentialClass": "provider-secret",
       "binding": {
@@ -629,7 +629,7 @@
       "owner": "catch-messaging",
       "sourcePaths": [
         "contracts/firestore/catch_whatsapp_webhook_events.schema.json",
-        "functions/src/catchMessaging/whatsappWebhook.ts"
+        "functions/src/domain/messaging/catchMessaging/whatsappWebhook.ts"
       ]
     },
     {
@@ -645,7 +645,7 @@
       ],
       "owner": "organizer-claims",
       "sourcePaths": [
-        "functions/src/organizers/instagramClaimWebhook.ts"
+        "functions/src/domain/organizers/instagramClaimWebhook.ts"
       ],
       "credentialClass": "provider-secret",
       "binding": {
@@ -669,8 +669,8 @@
       ],
       "owner": "organizer-claims",
       "sourcePaths": [
-        "functions/src/organizers/instagramAccessTokenRefresh.ts",
-        "functions/src/organizers/instagramClaimWebhook.ts"
+        "functions/src/domain/organizers/instagramAccessTokenRefresh.ts",
+        "functions/src/domain/organizers/instagramClaimWebhook.ts"
       ],
       "credentialClass": "provider-token",
       "binding": {
@@ -694,7 +694,7 @@
       ],
       "owner": "organizer-claims",
       "sourcePaths": [
-        "functions/src/organizers/instagramClaimWebhook.ts"
+        "functions/src/domain/organizers/instagramClaimWebhook.ts"
       ],
       "credentialClass": "provider-secret",
       "binding": {
@@ -710,7 +710,7 @@
     {
       "id": "functions.reference.flight",
       "sourcePaths": [
-        "functions/src/transport/flightProviderConfig.ts"
+        "functions/src/domain/programmes/transport/flightProviderConfig.ts"
       ],
       "owner": "program-transport",
       "credentialClass": "provider-envelope",
@@ -736,7 +736,7 @@
     {
       "id": "functions.reference.form-partner",
       "sourcePaths": [
-        "functions/src/payments/formPayments/formPaymentRuntimeConfig.ts"
+        "functions/src/domain/payments/formPayments/formPaymentRuntimeConfig.ts"
       ],
       "owner": "payments",
       "credentialClass": "oauth-client",
@@ -777,7 +777,7 @@
     {
       "id": "functions.reference.payment-platform",
       "sourcePaths": [
-        "functions/src/payments/razorpayPlatformPaymentConfig.ts"
+        "functions/src/domain/payments/razorpayPlatformPaymentConfig.ts"
       ],
       "owner": "payments",
       "credentialClass": "payment-platform",
@@ -818,7 +818,7 @@
     {
       "id": "functions.reference.payment-oauth",
       "sourcePaths": [
-        "functions/src/payments/formPayments/razorpayCredentialVault.ts"
+        "functions/src/domain/payments/formPayments/razorpayCredentialVault.ts"
       ],
       "owner": "payments",
       "credentialClass": "oauth-refresh",
@@ -858,7 +858,7 @@
     {
       "id": "functions.reference.payment-khalti-keys",
       "sourcePaths": [
-        "functions/src/payments/khalti/khaltiCredentialVault.ts"
+        "functions/src/domain/payments/khalti/khaltiCredentialVault.ts"
       ],
       "owner": "payments",
       "credentialClass": "provider-key",
@@ -886,7 +886,7 @@
     {
       "id": "functions.reference.guest-keyring",
       "sourcePaths": [
-        "functions/src/platform/guestLinkKeyStore.ts"
+        "functions/src/platform/links/guestLinkKeyStore.ts"
       ],
       "owner": "event-assistance",
       "credentialClass": "signing-keyring",
@@ -910,7 +910,7 @@
     {
       "id": "functions.reference.sms",
       "sourcePaths": [
-        "functions/src/eventSuccess/operations/gupshupSmsProvider.ts"
+        "functions/src/domain/live/eventSuccess/operations/gupshupSmsProvider.ts"
       ],
       "owner": "event-assistance",
       "credentialClass": "provider-envelope",
@@ -931,7 +931,7 @@
     {
       "id": "functions.reference.rcs",
       "sourcePaths": [
-        "functions/src/eventSuccess/operations/rcsCredentialStore.ts"
+        "functions/src/domain/live/eventSuccess/operations/rcsCredentialStore.ts"
       ],
       "owner": "event-assistance",
       "credentialClass": "provider-private-key",
@@ -952,7 +952,7 @@
     {
       "id": "functions.reference.instagram-access-token",
       "sourcePaths": [
-        "functions/src/organizers/instagramAccessTokenStore.ts"
+        "functions/src/domain/organizers/instagramAccessTokenStore.ts"
       ],
       "owner": "organizer-claims",
       "credentialClass": "provider-token",
@@ -972,7 +972,7 @@
     {
       "id": "functions.reference.rcs-webhook",
       "sourcePaths": [
-        "functions/src/eventSuccess/operations/rcsWebhookKeyStore.ts"
+        "functions/src/domain/live/eventSuccess/operations/rcsWebhookKeyStore.ts"
       ],
       "owner": "event-assistance",
       "credentialClass": "webhook-keyring",
@@ -995,7 +995,7 @@
     {
       "id": "functions.reference.organizer-provider",
       "sourcePaths": [
-        "functions/src/organizers/organizerLumaProvider.ts"
+        "functions/src/domain/bookings/organizerLumaProvider.ts"
       ],
       "owner": "organizer-integrations",
       "credentialClass": "provider-key",
@@ -1052,7 +1052,7 @@
     {
       "id": "functions.reference.catch-reply",
       "sourcePaths": [
-        "functions/src/catchMessaging/whatsappReplyHandlers.ts"
+        "functions/src/domain/messaging/catchMessaging/whatsappReplyHandlers.ts"
       ],
       "owner": "catch-messaging",
       "credentialClass": "provider-token",
@@ -1075,7 +1075,7 @@
     {
       "id": "functions.reference.catch-auto-reply",
       "sourcePaths": [
-        "functions/src/catchMessaging/catchSender.ts"
+        "functions/src/domain/messaging/catchMessaging/catchSender.ts"
       ],
       "owner": "catch-messaging",
       "credentialClass": "provider-token",
@@ -1099,9 +1099,9 @@
     {
       "id": "functions.reference.ad-conversions-meta",
       "sourcePaths": [
-        "functions/src/acquisition/adConversions/worker.ts",
-        "functions/src/acquisition/metaLeadgen/processing.ts",
-        "functions/src/money/adSpendImport.ts"
+        "functions/src/domain/supply/acquisition/adConversions/worker.ts",
+        "functions/src/domain/supply/acquisition/metaLeadgen/processing.ts",
+        "functions/src/domain/payments/money/adSpendImport.ts"
       ],
       "owner": "host-acquisition",
       "credentialClass": "provider-token",
@@ -1126,7 +1126,7 @@
     {
       "id": "functions.reference.meta-leadgen-webhook",
       "sourcePaths": [
-        "functions/src/acquisition/metaLeadgen/webhook.ts"
+        "functions/src/domain/supply/acquisition/metaLeadgen/webhook.ts"
       ],
       "owner": "host-acquisition",
       "credentialClass": "provider-secret",
@@ -1148,7 +1148,7 @@
     {
       "id": "functions.reference.instagram-discovery",
       "sourcePaths": [
-        "functions/src/operations/supplyIntake/instagramDiscovery.ts"
+        "functions/src/domain/supply/supplyIntake/instagramDiscovery.ts"
       ],
       "owner": "supply-intake",
       "credentialClass": "provider-token",
@@ -1171,7 +1171,7 @@
     {
       "id": "functions.reference.serpapi",
       "sourcePaths": [
-        "functions/src/operations/supplyIntake/linkSearch.ts"
+        "functions/src/domain/supply/supplyIntake/linkSearch.ts"
       ],
       "owner": "supply-intake",
       "credentialClass": "provider-key",
@@ -1194,7 +1194,7 @@
     {
       "id": "functions.reference.billing-notice",
       "sourcePaths": [
-        "functions/src/money/billNotices.ts"
+        "functions/src/domain/payments/money/billNotices.ts"
       ],
       "owner": "payments",
       "credentialClass": "provider-envelope",
@@ -1214,7 +1214,7 @@
     {
       "id": "functions.reference.operator-alerts",
       "sourcePaths": [
-        "functions/src/hostAlerts/runtime.ts"
+        "functions/src/surfaces/host/hostAlerts/runtime.ts"
       ],
       "owner": "host-acquisition",
       "credentialClass": "provider-envelope",
@@ -1235,7 +1235,7 @@
     {
       "id": "functions.reference.event-approval",
       "sourcePaths": [
-        "functions/src/events/approvalNotifications/transports.ts"
+        "functions/src/domain/messaging/approvalNotifications/transports.ts"
       ],
       "owner": "event-admission",
       "credentialClass": "provider-envelope",

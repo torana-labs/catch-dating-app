@@ -160,7 +160,7 @@ void main() {
   );
   test('the phone derives the manager actions the server read returns, for '
       'every recorded state', () async {
-    // functions/src/hostReadModels/membershipViewStore.test.ts writes these
+    // functions/src/surfaces/host/hostReadModels/membershipViewStore.test.ts writes these
     // from the membership view evaluator and the manager read.
     final fixture =
         jsonDecode(

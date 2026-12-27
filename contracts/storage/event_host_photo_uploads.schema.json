@@ -13,7 +13,7 @@
   "x-storage-rules-test-file": "functions/test/storage.rules.test.cjs",
   "x-storage-related-collection": "eventHostPhotos",
   "x-storage-known-consumers": [
-    "functions/src/events/eventHostPhotos.ts"
+    "functions/src/domain/events/eventHostPhotos.ts"
   ],
   "properties": {
     "eventId": {"type": "string", "description": "Event document id; path segment."},

@@ -1096,7 +1096,7 @@ This plan retains only the product-level contract:
 
 Organizer owners and managers access contact PII through the existing
 `requireOrganizerManager` boundary in
-`functions/src/shared/organizerManagerAuthority.ts`; there is no separate
+`functions/src/platform/access/organizerManagerAuthority.ts`; there is no separate
 `audience.readPii` capability. The owning callables also enforce their operation
 requirements. Event staff never inherit cross-event CRM. Notes and
 manual tags are source/UI capabilities, not proof of deployment or user
@@ -1870,16 +1870,16 @@ hand:
 | Concern | Current owner seams | Expected implementation delta |
 | --- | --- | --- |
 | Host first run and routing | `apps/host/lib/routing/host_router.dart`, `apps/host/lib/events/events_screen.dart` | first-run intent route, resumable draft, private-event handoff |
-| Public organizer creation | `contracts/callables/create_organizer_payload.schema.json`, `functions/src/organizers/createOrganizer.ts`, Host organizer create controller | retain for explicit public identity; add separate private-workspace operation/lifecycle |
+| Public organizer creation | `contracts/callables/create_organizer_payload.schema.json`, `functions/src/domain/organizers/createOrganizer.ts`, Host organizer create controller | retain for explicit public identity; add separate private-workspace operation/lifecycle |
 | Organizer authority | `contracts/firestore/organizers.schema.json`, `contracts/firestore/organizer_team_memberships.schema.json` | private lifecycle, fail-closed public capability, event-staff authority |
-| Event creation | `contracts/callables/create_event_payload.schema.json`, `contracts/firestore/events.schema.json`, `functions/src/events/mutateEvent.ts`, `apps/host/lib/create/` | explicit title, provenance/capabilities, operations-only mutation branch with no public side effects |
-| Operational roster | `contracts/firestore/event_attendees.schema.json`, `contracts/firestore/event_attendee_imports.schema.json`, `functions/src/events/eventAttendees.ts`, `functions/src/events/eventAttendeeProjection.ts`, `packages/catch_bookings/lib/data/event_attendee_repository.dart` | preview/version token, correction, conditional undo receipt, absolute offline attendance operations, one Host roster |
+| Event creation | `contracts/callables/create_event_payload.schema.json`, `contracts/firestore/events.schema.json`, `functions/src/domain/events/mutateEvent.ts`, `apps/host/lib/create/` | explicit title, provenance/capabilities, operations-only mutation branch with no public side effects |
+| Operational roster | `contracts/firestore/event_attendees.schema.json`, `contracts/firestore/event_attendee_imports.schema.json`, `functions/src/domain/bookings/eventAttendees.ts`, `functions/src/domain/bookings/eventAttendeeProjection.ts`, `packages/catch_bookings/lib/data/event_attendee_repository.dart` | preview/version token, correction, conditional undo receipt, absolute offline attendance operations, one Host roster |
 | Host event workspace | `apps/host/lib/events/event_route_screen.dart`, `apps/host/lib/events/host_event_route_destination.dart`, `apps/host/lib/events/`, `apps/host/lib/events/host_event_manage_controller.dart` | Prepare/Guests/Run/Follow up composition and lifecycle projection |
-| Event Success Host runtime | `apps/host/lib/live/`, `packages/catch_live/lib/domain/`, `packages/catch_formats/lib/domain/`, `functions/src/eventSuccess/` | current-step Control Room, roster-agnostic rehearsal/runtime, optional reviewed manual-placement beat, recovery states |
-| Reviews and feedback | `apps/host/lib/insights/host_event_reviews_screen.dart`, `apps/host/lib/insights/host_event_report_screen.dart`, `functions/src/reviews/mutateReview.ts`, Event Success feedback/scorecard contracts | guest authorization, private feedback, external-attendee review provenance |
-| CRM contacts/segments | `apps/host/lib/people/`, `apps/host/lib/data/crm/`, `apps/host/lib/domain/crm/`, `functions/src/organizers/organizerContacts.ts`, `functions/src/hostReadModels/contactStore.ts` | person directory/detail, contact/event/trait projections, merge receipts, saved/fixed segments and privacy actions |
-| Campaigns and WhatsApp | `functions/src/events/sendEventBroadcast.ts`, Operations platform, organizer communication-preference contract | campaign/recipient/sender/template contracts, organizer-owned WABA onboarding, dispatcher, webhook/status/STOP/reply/report surfaces |
-| Invitations/attribution | `functions/src/events/inviteLinks.ts`, `contracts/firestore/event_invite_links.schema.json`, Flutter event share card and Host invite-link UI | person/referrer link kinds, touch/share-intent/attribution receipts, bot filtering, external-provider reconciliation and CRM advocacy projection |
+| Event Success Host runtime | `apps/host/lib/live/`, `packages/catch_live/lib/domain/`, `packages/catch_formats/lib/domain/`, `functions/src/domain/live/eventSuccess/` | current-step Control Room, roster-agnostic rehearsal/runtime, optional reviewed manual-placement beat, recovery states |
+| Reviews and feedback | `apps/host/lib/insights/host_event_reviews_screen.dart`, `apps/host/lib/insights/host_event_report_screen.dart`, `functions/src/domain/reviews/mutateReview.ts`, Event Success feedback/scorecard contracts | guest authorization, private feedback, external-attendee review provenance |
+| CRM contacts/segments | `apps/host/lib/people/`, `apps/host/lib/data/crm/`, `apps/host/lib/domain/crm/`, `functions/src/domain/audience/organizerContacts.ts`, `functions/src/surfaces/host/hostReadModels/contactStore.ts` | person directory/detail, contact/event/trait projections, merge receipts, saved/fixed segments and privacy actions |
+| Campaigns and WhatsApp | `functions/src/domain/events/sendEventBroadcast.ts`, Operations platform, organizer communication-preference contract | campaign/recipient/sender/template contracts, organizer-owned WABA onboarding, dispatcher, webhook/status/STOP/reply/report surfaces |
+| Invitations/attribution | `functions/src/domain/events/inviteLinks.ts`, `contracts/firestore/event_invite_links.schema.json`, Flutter event share card and Host invite-link UI | person/referrer link kinds, touch/share-intent/attribution receipts, bot filtering, external-provider reconciliation and CRM advocacy projection |
 | External provider adapters | roster adapter/import contracts and event provenance | connector authority/secrets, backfill/webhooks or polling, provider-specific export presets, sync health, reconciliation and revocation |
 | Design contracts | `design/screens/catch.screens.json`, `tool/ui_capture/`, `widgetbook/` | register new states/actions, fix roster/Event Success fixtures, add captures/previews/tests before promotion |
 
@@ -2834,7 +2834,7 @@ instead of copying phase checklists into this contract.
 - The visible workspace is Sends; the compatibility wire value is
   `workspace=campaigns`. Renaming that value is a route migration.
 - Merge review may show verified identity conflicts and proposed exact
-  phone/email pairs. `functions/src/organizers/organizerContactMergeReview.ts`
+  phone/email pairs. `functions/src/domain/audience/organizerContactMergeReview.ts`
   computes the evidence;
   a proposed endpoint never becomes verified because it matches another row.
   No name-only candidates or automatic merges are allowed. Durable
@@ -2872,5 +2872,5 @@ tests; retain execution history in Git and CI.
 | Past-event navigation | Decide the boundary between the Today overview and durable past-event inventory in Events. | Decide the history volume, retention/filter model, and when a dedicated past-events destination is warranted. |
 
 Event creation and optional Event Success setup must remain atomic. The owner
-is `functions/src/events/mutateEvent.ts`; its focused test
+is `functions/src/domain/events/mutateEvent.ts`; its focused test
 `createEventHandler creates event success plans atomically` protects that seam.

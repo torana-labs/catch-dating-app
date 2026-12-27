@@ -62,7 +62,7 @@
   ],
   "regenerated": [
     "packages/l10n/lib/generated/structured_domain_copy.g.dart",
-    "functions/src/shared/generated/notificationCopyEn.ts",
+    "functions/src/platform/generated/notificationCopyEn.ts",
     "apps/consumer/ios/Runner/Info.plist",
     "apps/host/ios/Runner/Info.plist",
     "apps/consumer/ios/Runner/en.lproj/InfoPlist.strings",

@@ -27,7 +27,7 @@ async function main(argv = process.argv.slice(2)) {
   process.env.GCLOUD_PROJECT = projectId;
   admin.initializeApp({projectId});
   const {backfillPublicOrganizers} =
-    require("../lib/organizers/publicOrganizerProjection");
+    require("../lib/domain/organizers/publicOrganizerProjection");
   const apply = args.get("--apply") === true;
   const counts = await backfillPublicOrganizers(
     {firestore: () => admin.firestore()}, apply);
