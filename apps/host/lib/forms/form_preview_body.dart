@@ -24,6 +24,10 @@ class HostFormPreviewBody extends StatefulWidget {
 class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
   final Map<String, Object?> _answers = {};
 
+  /// Sensitive questions the preview's guest said groups may use.
+  final Set<String> _groupingAllowed = {};
+  bool _groupingOptedOut = false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -72,7 +76,7 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
                       variant: CatchTextVariant.bodySmall,
                       tone: CatchTextTone.secondary,
                     ),
-                  for (final question in section.questions)
+                  for (final question in section.questions) ...[
                     HostFormPreviewField(
                       question: question,
                       answer: _answers[question.questionId],
@@ -80,7 +84,41 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
                         () => _answers[question.questionId] = answer,
                       ),
                     ),
+                    if (question.usedForGrouping)
+                      if (question.groupingNeedsOwnYes)
+                        _GroupingChoice(
+                          key: ValueKey(
+                            'host-form-preview-groups-${question.questionId}',
+                          ),
+                          title: l10n.hostFormPreviewGroupingAllow,
+                          value: _groupingAllowed.contains(question.questionId),
+                          onChanged: (allowed) => setState(
+                            () => allowed
+                                ? _groupingAllowed.add(question.questionId)
+                                : _groupingAllowed.remove(question.questionId),
+                          ),
+                        )
+                      else
+                        CatchText(
+                          l10n.hostFormPreviewGroupingUsed,
+                          variant: CatchTextVariant.bodySmall,
+                          tone: CatchTextTone.secondary,
+                        ),
+                  ],
                 ],
+              ),
+            if (sections.any(
+              (section) => section.questions.any(
+                (question) =>
+                    question.usedForGrouping && !question.groupingNeedsOwnYes,
+              ),
+            ))
+              _GroupingChoice(
+                key: const ValueKey('host-form-preview-groups-opt-out'),
+                title: l10n.hostFormPreviewGroupingOptOut,
+                value: _groupingOptedOut,
+                onChanged: (optedOut) =>
+                    setState(() => _groupingOptedOut = optedOut),
               ),
             CatchStack(
               gap: CatchStackGap.g8,
@@ -103,6 +141,32 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
       ),
     );
   }
+}
+
+/// A guest's own say over groups, as the form shows it.
+class _GroupingChoice extends StatelessWidget {
+  const _GroupingChoice({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => CatchFieldLanes.single(
+    child: CatchField.toggle(
+      copy: catchFieldCopy(context.l10n),
+      title: title,
+      titleMaxLines: 2,
+      contractExemption: 'A preview choice that is never sent.',
+      value: value,
+      onChanged: onChanged,
+    ),
+  );
 }
 
 /// One question drawn as the field people fill in: text, number, date,

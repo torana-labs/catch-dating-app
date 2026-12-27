@@ -103,6 +103,7 @@ class HostFormQuestionSheet extends StatelessWidget {
       HostFormPrivacyClass? privacyClass,
       HostFormPrefillPolicy? prefillPolicy,
       HostFormPresentation? hostPresentation,
+      bool? usedForGrouping,
     }) => editor.updateQuestion(
       sectionIndex,
       questionIndex,
@@ -116,6 +117,7 @@ class HostFormQuestionSheet extends StatelessWidget {
       privacyClass: privacyClass,
       prefillPolicy: prefillPolicy,
       hostPresentation: hostPresentation,
+      usedForGrouping: usedForGrouping,
     );
     // A person field another question already fills is not offered again.
     final personFields = [
@@ -233,6 +235,20 @@ class HostFormQuestionSheet extends StatelessWidget {
                       'Optional event audience requires a verified profile '
                       'policy and a later attendee sharing receipt.',
                   onChanged: (value) => update(eventProfileAudience: value),
+                ),
+              if (question.canUseForGrouping)
+                CatchField.toggle(
+                  key: ValueKey<String>('host-form-question-groups-$id'),
+                  copy: copy,
+                  title: l10n.hostFormUseForGroups,
+                  helperText: question.groupingNeedsOwnYes
+                      ? l10n.hostFormUseForGroupsOwnYesHelp
+                      : l10n.hostFormUseForGroupsHelp,
+                  value: question.usedForGrouping,
+                  contractExemption:
+                      'A plain yes or no the server checks against the '
+                      'question type before publishing.',
+                  onChanged: (value) => update(usedForGrouping: value),
                 ),
             ],
           ),
