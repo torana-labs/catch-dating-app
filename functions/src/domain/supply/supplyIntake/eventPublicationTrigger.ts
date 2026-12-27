@@ -6,6 +6,7 @@ import {
   type ListingEventPublicationDeps,
   type ListingEventResult,
 } from "./eventPublication";
+import {listingSuppressionHmacKey} from "../../../platform/listingSuppressions/registry";
 import {supplyIntakeCollections} from "./worker";
 
 /**
@@ -36,7 +37,7 @@ export async function publishApprovedListingEvents(
 
 export const onSupplyIntakeListingApproved = onDocumentUpdated({
   document: `${supplyIntakeCollections.requests}/{requestId}`,
-  retry: true, timeoutSeconds: 300, maxInstances: 3,
+  retry: true, timeoutSeconds: 300, maxInstances: 3, secrets: [listingSuppressionHmacKey],
 }, async (event) => {
   const results = await publishApprovedListingEvents(event.params.requestId,
     event.data?.before.data(), event.data?.after.data());

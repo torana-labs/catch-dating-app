@@ -19,10 +19,12 @@ import {
 } from "../../domain/supply/supplyIntake/eventPublication";
 import {
   callable,
+  callableWithSecrets,
   type CallableContext,
   type CallableSpec,
   runCallable,
 } from "../../platform/callables/callable";
+import {listingSuppressionHmacKey} from "../../platform/listingSuppressions/registry";
 import {adminRoles} from "../../platform/callables/policies";
 import type {AdminContext} from "../../platform/access/adminAuth";
 import {BRAND} from "../../platform/generated/brand";
@@ -275,8 +277,8 @@ async function adminPublishListingEventsWork(
   };
 }
 
-export const adminPublishListingEvents = callable(
-  adminPublishListingEventsSpec());
+export const adminPublishListingEvents = callableWithSecrets(
+  [listingSuppressionHmacKey], {}, adminPublishListingEventsSpec());
 
 function normalizePublishPayload(value: unknown): unknown {
   if (!value || typeof value !== "object" || Array.isArray(value)) return value;

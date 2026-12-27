@@ -149,7 +149,7 @@ export async function stageOwnedOrganizerCreate(
   // unpublished, and the real organizer may be the one signing up. Staff
   // review the flag on the case. A missing registry key only logs here.
   const suppressionKeys = (await suppressionModule())
-    .suppressionKeysForIdentity({
+    .suppressionKeysForCheck({
       names: data.name,
       handles: data.instagramHandle ?? null,
       organizerIds: organizerId,

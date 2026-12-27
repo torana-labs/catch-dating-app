@@ -9,6 +9,7 @@ import {
   type ListingEventPublicationDeps,
   type ListingEventResult,
 } from "../supplyIntake/eventPublication";
+import {listingSuppressionHmacKey} from "../../../platform/listingSuppressions/registry";
 import {supplyIntakeCollections} from "../supplyIntake/worker";
 
 // A try-it workspace whose owner applied an import from a link
@@ -73,6 +74,7 @@ async function ownerPublishableRequest(db: FirebaseFirestore.Firestore, organize
 
 export const onInstantDraftOrganizerPublished = onDocumentUpdated({
   document: "organizers/{organizerId}", retry: true, timeoutSeconds: 300, maxInstances: 3,
+  secrets: [listingSuppressionHmacKey],
 }, async (event) => {
   const results = await publishImportedEventsOnOwnerPublish(event.params.organizerId,
     event.data?.before.data(), event.data?.after.data());
