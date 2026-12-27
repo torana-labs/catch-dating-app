@@ -119,6 +119,6 @@ test("wire findings name contract names, script code names and club file names",
   assert.deepEqual(findings.map(({path, detail}) => `${path}: ${detail}`), [
     "contracts/firestore/events.schema.json: The contract declares clubId; say organizer.",
     "functions/src/platform/hosts.ts: clubHostIds names club in code; say organizer.",
-    "functions/src/platform/clubHosts.ts: The file name says club; it is functions/src/platform/access/organizerHosts.ts.",
+    "functions/src/platform/clubHosts.ts: The file name says club; it is functions/src/platform/organizerHosts.ts.",
   ]);
 });

@@ -102,11 +102,11 @@ test("known helper bodies and form identity shorthand are inspected, not assumed
   const sourceRoot = fixture(t, {
     "index.ts": `export {selected} from "./consumer";`,
     "consumer.ts": `${imports}
-      import {appCheckCallableOptionsForFormUpload} from "./platform/organizerFormUploadIdentity";
+      import {appCheckCallableOptionsForFormUpload} from "./platform/media/organizerFormUploadIdentity";
       export const selected = request(appCheckCallableOptionsForFormUpload({timeoutSeconds:30}), () => {});`,
     "platform/callables/callableOptions.ts": `export function appCheckCallableOptionsWithLimits(limits) {
       return {enforceAppCheck: true, ...limits}; }`,
-    "platform/media/organizerFormUploadIdentity.ts": `import {appCheckCallableOptionsWithLimits} from "./callableOptions";
+    "platform/media/organizerFormUploadIdentity.ts": `import {appCheckCallableOptionsWithLimits} from "../callables/callableOptions";
       export function appCheckCallableOptionsForFormUpload(limits) {
       return {...appCheckCallableOptionsWithLimits(limits), serviceAccount: "catch-form-upload@"}; }`,
   });
@@ -587,7 +587,7 @@ test("project expression rejects arbitrary interpolation, shadowing and builtin 
   }
   for (const parameter of ["expr", "projectID"]) {
     const root = fixture(t, {"index.ts": `${imports}
-      import {appCheckCallableOptionsWithLimits} from './platform/callableOptions';
+      import {appCheckCallableOptionsWithLimits} from './platform/callables/callableOptions';
       export const selected=request(appCheckCallableOptionsWithLimits({}),()=>{});`,
       "platform/callables/callableOptions.ts": `import {expr, projectID} from "firebase-functions/params";
         export function appCheckCallableOptionsWithLimits(${parameter}) {
