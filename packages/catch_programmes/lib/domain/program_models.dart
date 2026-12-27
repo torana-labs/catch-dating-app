@@ -69,6 +69,9 @@ class ArrivalsRosterRow {
     required this.requiredCapabilities,
     required this.dedicatedVehicle,
     required this.revision,
+    this.pickupPointId,
+    this.scheduledArrivalAt,
+    this.international,
   });
 
   factory ArrivalsRosterRow.fromMap(Map<Object?, Object?> map) =>
@@ -105,6 +108,9 @@ class ArrivalsRosterRow {
         ).map(ProgramVehicleCapability.values.byName).toSet(),
         dedicatedVehicle: map['dedicatedVehicle'] == true,
         revision: requiredInt(map, 'revision'),
+        pickupPointId: map['pickupPointId'] as String?,
+        scheduledArrivalAt: nullableDateTime(map['scheduledArrivalAtMillis']),
+        international: map['international'] as bool?,
       );
 
   final String legId;
@@ -130,6 +136,14 @@ class ArrivalsRosterRow {
   final Set<ProgramVehicleCapability> requiredCapabilities;
   final bool dedicatedVehicle;
   final int revision;
+  final String? pickupPointId;
+
+  /// When they are due to land, as the guest or planner gave it. [curbAt]
+  /// is when they reach the curb.
+  final DateTime? scheduledArrivalAt;
+
+  /// Null when nobody has said.
+  final bool? international;
 
   /// The party label shown to staff: explicit label or lead guest name.
   String get partyTitle => partyLabel ?? guestDisplayName;

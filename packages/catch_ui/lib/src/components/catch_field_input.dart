@@ -263,7 +263,9 @@ class CatchFieldInput extends StatelessWidget {
             hint: effectiveHintWidget != null
                 ? ExcludeSemantics(child: effectiveHintWidget)
                 : visualOnlyHint
-                ? ExcludeSemantics(child: Text(resolvedHintText))
+                ? ExcludeSemantics(
+                    child: Text(resolvedHintText, style: hintStyle),
+                  )
                 : null,
             hintText: effectiveHintWidget != null || visualOnlyHint
                 ? null

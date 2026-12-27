@@ -54,7 +54,7 @@ final class ProgramStayActionsProvider
 }
 
 String _$programStayActionsHash() =>
-    r'766fec19ce0992afd6776e7433a83413ab7e6a51';
+    r'1f05bdd216c5b40842d49f02b824e008d80a40d9';
 
 /// Stay-lifecycle mutations for the hotel room board: assignment, block,
 /// room label, status, and the desk's room-ready / guest-arrived marks.

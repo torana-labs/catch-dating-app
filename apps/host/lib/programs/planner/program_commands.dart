@@ -30,6 +30,9 @@ Future<bool> runHostProgramCommand(
   // write and the refresh run through the screen's container.
   final container = ProviderScope.containerOf(context, listen: false);
   final logger = container.read(errorLoggerProvider);
+  // Held until [run] ends: with nobody listening the controller goes after its
+  // first write, and a command that saves several things fails on the second.
+  final held = container.listen(programWorkspaceControllerProvider, (_, _) {});
   try {
     await run(container.read(programWorkspaceControllerProvider.notifier));
   } on Object catch (error, stackTrace) {
@@ -38,6 +41,8 @@ Future<bool> runHostProgramCommand(
       showCatchNoticeError(context, error, errorContext: AppErrorContext.event);
     }
     return false;
+  } finally {
+    held.close();
   }
   refreshHostProgramIn(container, programId);
   if (done != null && context.mounted) showCatchNotice(context, done);

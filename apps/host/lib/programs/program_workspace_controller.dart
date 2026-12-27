@@ -1,4 +1,5 @@
 import 'package:catch_programmes/data/program_setup_repository.dart';
+import 'package:catch_programmes/data/program_travel_party_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -225,6 +226,74 @@ class ProgramWorkspaceController extends _$ProgramWorkspaceController {
     programId: programId,
     householdId: householdId,
   );
+
+  /// Adds one guest's flight or other way in.
+  Future<ProgramMutationResult> addArrival({
+    required String programId,
+    required String guestId,
+    required String? flightNumber,
+    required DateTime? scheduledArrivalAt,
+    required bool international,
+    required String? pickupPointId,
+    required String? destinationHotelId,
+    required String? destinationLabel,
+    required int passengers,
+    required int luggageUnits,
+  }) => _repository.upsertTravelLeg(
+    programId: programId,
+    guestId: guestId,
+    kind: 'inbound',
+    flightNumber: flightNumber,
+    scheduledArrivalAt: scheduledArrivalAt,
+    international: international,
+    pickupPointId: pickupPointId,
+    destinationHotelId: destinationHotelId,
+    destinationLabel: destinationLabel,
+    passengers: passengers,
+    luggageUnits: luggageUnits,
+  );
+
+  Future<ProgramMutationResult> updateArrival({
+    required String programId,
+    required ArrivalsRosterRow journey,
+    required String? flightNumber,
+    required DateTime? scheduledArrivalAt,
+    required bool international,
+    required String? pickupPointId,
+    required String? destinationHotelId,
+    required String? destinationLabel,
+    required int passengers,
+    required int luggageUnits,
+  }) => _repository.updateArrival(
+    programId: programId,
+    journey: journey,
+    flightNumber: flightNumber,
+    scheduledArrivalAt: scheduledArrivalAt,
+    international: international,
+    pickupPointId: pickupPointId,
+    destinationHotelId: destinationHotelId,
+    destinationLabel: destinationLabel,
+    passengers: passengers,
+    luggageUnits: luggageUnits,
+  );
+
+  /// Takes [journey]'s guest out of the car party they ride with.
+  Future<void> leaveCar({
+    required String programId,
+    required ArrivalsRosterRow journey,
+  }) => ref
+      .read(programTravelPartyRepositoryProvider)
+      .detachLeg(
+        programId: programId,
+        legId: journey.legId,
+        expectedRevision: journey.revision,
+      );
+
+  /// Keeps the journeys [legIds] in one car.
+  Future<ProgramMutationResult> rideTogether({
+    required String programId,
+    required List<String> legIds,
+  }) => _repository.rideTogether(programId: programId, legIds: legIds);
 
   Future<ProgramManifestImportResult> importManifest({
     required String programId,

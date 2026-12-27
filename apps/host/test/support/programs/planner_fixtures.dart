@@ -314,7 +314,7 @@ ArrivalsRosterRow _leg(
 }) => ArrivalsRosterRow(
   legId: id,
   guestId: id,
-  partyId: id,
+  partyId: null,
   guestDisplayName: party,
   partyLabel: party,
   partyGuestIds: [id],
@@ -425,6 +425,14 @@ final plannerTravel = HostProgramTravelState(
     ],
   ),
   trips: plannerTrips,
+  vendors: const [
+    ProgramVendorOption(
+      vendorId: 'shree',
+      name: 'Salt Air Cabs',
+      active: true,
+      boundToProgram: true,
+    ),
+  ],
 );
 
 ProgramTripSummary _trip(
@@ -544,6 +552,8 @@ final plannerRooms = HostProgramRoomsState(
         heldForGroupIds: const [],
         startsAt: DateTime(2026, 12, 11),
         endsAt: DateTime(2026, 12, 15),
+        maxOccupantsPerRoom: 2,
+        revision: 3,
       ),
       ProgramRoomBlock(
         roomBlockId: 'second',
@@ -555,6 +565,8 @@ final plannerRooms = HostProgramRoomsState(
         heldForGroupIds: const [],
         startsAt: DateTime(2026, 12, 11),
         endsAt: DateTime(2026, 12, 15),
+        maxOccupantsPerRoom: 2,
+        revision: 3,
       ),
     ],
     stays: [

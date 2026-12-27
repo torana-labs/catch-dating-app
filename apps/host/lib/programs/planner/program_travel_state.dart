@@ -16,6 +16,7 @@ class HostProgramTravelState {
     this.roster,
     this.plan,
     this.trips,
+    this.vendors = const [],
     this.planError,
     this.error,
   });
@@ -26,6 +27,9 @@ class HostProgramTravelState {
   final ProgramArrivalsRoster? roster;
   final ProgramTransportPlan? plan;
   final ProgramTripList? trips;
+
+  /// The car companies on this program.
+  final List<ProgramVendorOption> vendors;
 
   /// Why the suggested cars could not be worked out; [plan] is null then.
   final Object? planError;
@@ -63,6 +67,30 @@ class HostProgramTravelState {
   /// Legs that were diverted, cancelled or are missing a time.
   List<ArrivalsRosterRow> get needsYou =>
       rows.where((row) => row.needsAttention).toList();
+
+  /// Guests with no way in yet, by name.
+  List<ProgramGuestRow> get guestsWithoutArrival {
+    final arriving = {
+      for (final row in rows) ...{row.guestId, ...row.partyGuestIds},
+    };
+    return [
+      for (final guest in program.guests?.guests ?? const <ProgramGuestRow>[])
+        if (!arriving.contains(guest.guestId)) guest,
+    ]..sort(
+      (a, b) =>
+          a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()),
+    );
+  }
+
+  /// Who reaches the curb on [day], in that order.
+  List<ArrivalsRosterRow> arrivalsOn(DateTime day) => [
+    for (final row in rows)
+      if (row.curbAt case final at?
+          when at.year == day.year &&
+              at.month == day.month &&
+              at.day == day.day)
+        row,
+  ]..sort((a, b) => a.curbAt!.compareTo(b.curbAt!));
 
   /// People landing per day, in day order.
   List<HostProgramArrivalDay> get days {
