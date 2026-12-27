@@ -272,8 +272,12 @@ class HostTodayBody extends StatelessWidget {
             ),
             CatchStack(
               gap: CatchStackGap.g28,
-              children: [?invitesSection, needsYouSection, statsSection],
-              children: [needsYouSection, ?setupSection, statsSection],
+              children: [
+                ?invitesSection,
+                needsYouSection,
+                ?setupSection,
+                statsSection,
+              ],
             ),
           ],
         ),
