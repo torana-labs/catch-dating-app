@@ -36,7 +36,7 @@ class HostRehearsalPracticeScoresSection extends ConsumerStatefulWidget {
 
 class _HostRehearsalPracticeScoresSectionState
     extends ConsumerState<HostRehearsalPracticeScoresSection> {
-  final _points = <String, int>{};
+  var _entered = const <String, int>{};
 
   @override
   Widget build(BuildContext context) {
@@ -69,8 +69,9 @@ class _HostRehearsalPracticeScoresSectionState
     final submitting = operation.isSubmitting;
     return HostLiveScoresBody(
       state: state,
-      points: Map.unmodifiable(_points),
-      onPoints: (sideId, points) => setState(() => _points[sideId] = points),
+      entered: _entered,
+      onEnter: (sideId, value) =>
+          setState(() => _entered = state.enter(_entered, sideId, value)),
       onSave: () => unawaited(_save(actions, practice.scores)),
       onReveal: () => unawaited(_reveal(actions, practice.scores)),
       onStopCountdown: state.countingDown
@@ -104,10 +105,10 @@ class _HostRehearsalPracticeScoresSectionState
       rehearsal,
       expectedRevision: state.standingsRevision,
       roundIndex: state.roundIndex,
-      entries: state.outcomes(_points),
+      entries: state.outcomes(_entered),
     );
-    // A failed save keeps the points to retry.
-    if (saved && mounted) setState(_points.clear);
+    // A failed save keeps the entries to retry.
+    if (saved && mounted) setState(() => _entered = const {});
   }
 
   Future<void> _reveal(

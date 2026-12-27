@@ -74,6 +74,7 @@ const _wingmanRequestsPath = 'eventSuccessWingmanRequests';
 const _arrivalMissionsPath = 'eventSuccessArrivalMissions';
 const _compatibilityResponsesPath = 'eventSuccessCompatibilityResponses';
 const _standingsPath = 'eventSuccessStandings';
+const _unitOutcomesPath = 'eventSuccessUnitOutcomes';
 const _layoutsPath = 'organizerEventSuccessLayouts';
 const _lateArrivalsPath = 'eventSuccessLateArrivals';
 
@@ -102,6 +103,7 @@ abstract class _EventSuccessRepositoryCore {
   CollectionReference<EventSuccessPreference> get _preferencesRef;
   CollectionReference<EventSuccessWingmanRequest> get _wingmanRequestsRef;
   CollectionReference<EventSuccessStandings> get _standingsRef;
+  CollectionReference<EventSuccessStandings> get _completionRef;
   CollectionReference<EventSuccessLayout> get _layoutsRef;
 
   DocumentReference<EventSuccessPlan> _planRef(String eventId);
@@ -203,6 +205,16 @@ class EventSuccessRepository extends _EventSuccessRepositoryCore
         idField: 'id',
         fromJson: EventSuccessStandings.fromJson,
         toJson: (standings) => standings.toJson(),
+      );
+
+  @override
+  CollectionReference<EventSuccessStandings> get _completionRef => _db
+      .collection(_unitOutcomesPath)
+      .withDocumentIdConverter<EventSuccessStandings>(
+        idField: 'id',
+        fromJson: EventSuccessStandings.fromCompletionRounds,
+        toJson: (_) =>
+            throw UnsupportedError('Saved outcomes are server-owned.'),
       );
 
   @override

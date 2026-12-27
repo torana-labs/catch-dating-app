@@ -1,3 +1,4 @@
+import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/live/live_needs_body.dart';
 import 'package:catch_host_app/live/live_room_body.dart';
 import 'package:catch_host_app/live/live_scores_body.dart';
@@ -88,8 +89,8 @@ void main() {
       tester,
       HostLiveScoresBody(
         state: _scores,
-        points: const {'hl': 6},
-        onPoints: (id, points) => entered.add((id, points)),
+        entered: const {'hl': 6},
+        onEnter: (id, points) => entered.add((id, points)),
         onSave: () => saved++,
         onReveal: () => revealed++,
         onRetry: () {},
@@ -151,8 +152,8 @@ void main() {
           ],
           roundIndex: 1,
         ),
-        points: const {'ab': 11},
-        onPoints: (_, _) {},
+        entered: const {'ab': 11},
+        onEnter: (_, _) {},
         onSave: () {},
         onReveal: () {},
         onRetry: () {},
@@ -167,6 +168,64 @@ void main() {
       lessThan(tester.getTopLeft(find.text('Bela')).dy),
     );
     expect(find.text('Save round 2'), findsOneWidget);
+  });
+
+  testWidgets('places show each team its place and the order that saves', (
+    tester,
+  ) async {
+    final entered = <(String, int)>[];
+    await _pump(
+      tester,
+      HostLiveScoresBody(
+        state: const HostLiveScoresState(
+          status: HostLiveScoresStatus.ready,
+          outcome: EventSuccessUnitOutcome.rank,
+          units: [
+            HostLiveScoreUnit(id: 'qr', label: 'Quizzy Rascals', total: 1),
+            HostLiveScoreUnit(id: 'hl', label: 'Harbour Lights', total: 2),
+          ],
+          roundIndex: 1,
+        ),
+        entered: const {},
+        onEnter: (id, place) => entered.add((id, place)),
+        onSave: () {},
+        onReveal: () {},
+        onRetry: () {},
+      ),
+    );
+
+    expect(find.text('Finishing places'), findsOneWidget);
+    expect(find.text('1 so far'), findsNothing);
+    expect(findByTooltip('Move Quizzy Rascals up'), findsOneWidget);
+    await tester.tap(findByTooltip('Move Harbour Lights up'));
+    expect(entered, [('hl', 1)]);
+  });
+
+  testWidgets('who finished is a switch per group with nothing to reveal', (
+    tester,
+  ) async {
+    final entered = <(String, int)>[];
+    await _pump(
+      tester,
+      HostLiveScoresBody(
+        state: const HostLiveScoresState(
+          status: HostLiveScoresStatus.ready,
+          outcome: EventSuccessUnitOutcome.completion,
+          units: [HostLiveScoreUnit(id: 'easy', label: 'Easy pace')],
+        ),
+        entered: const {},
+        onEnter: (id, value) => entered.add((id, value)),
+        onSave: () {},
+        onReveal: () {},
+        onRetry: () {},
+      ),
+    );
+
+    await tester.tap(find.byType(CatchToggleInput));
+    expect(entered, [('easy', 1)]);
+    expect(find.text('Save round 1'), findsOneWidget);
+    expect(find.text('Reveal to everyone'), findsNothing);
+    expect(find.text('Only your team sees this.'), findsOneWidget);
   });
 
   testWidgets('between court rounds the standings show and only the reveal '
@@ -191,8 +250,8 @@ void main() {
             ),
           ],
         ),
-        points: const {},
-        onPoints: (_, _) {},
+        entered: const {},
+        onEnter: (_, _) {},
         onSave: () {},
         onReveal: () => revealed++,
         onRetry: () {},

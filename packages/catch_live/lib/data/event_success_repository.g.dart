@@ -380,6 +380,95 @@ final class WatchEventSuccessStandingsFamily extends $Family
   String toString() => r'watchEventSuccessStandingsProvider';
 }
 
+/// The board of a night that records who finished; hosts only.
+
+@ProviderFor(watchEventSuccessCompletion)
+final watchEventSuccessCompletionProvider =
+    WatchEventSuccessCompletionFamily._();
+
+/// The board of a night that records who finished; hosts only.
+
+final class WatchEventSuccessCompletionProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<EventSuccessStandings?>,
+          EventSuccessStandings?,
+          Stream<EventSuccessStandings?>
+        >
+    with
+        $FutureModifier<EventSuccessStandings?>,
+        $StreamProvider<EventSuccessStandings?> {
+  /// The board of a night that records who finished; hosts only.
+  WatchEventSuccessCompletionProvider._({
+    required WatchEventSuccessCompletionFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'watchEventSuccessCompletionProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchEventSuccessCompletionHash();
+
+  @override
+  String toString() {
+    return r'watchEventSuccessCompletionProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<EventSuccessStandings?> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<EventSuccessStandings?> create(Ref ref) {
+    final argument = this.argument as String;
+    return watchEventSuccessCompletion(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WatchEventSuccessCompletionProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$watchEventSuccessCompletionHash() =>
+    r'0d1fbd1cf5632231c69a4e535044e845428a0054';
+
+/// The board of a night that records who finished; hosts only.
+
+final class WatchEventSuccessCompletionFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<EventSuccessStandings?>, String> {
+  WatchEventSuccessCompletionFamily._()
+    : super(
+        retry: null,
+        name: r'watchEventSuccessCompletionProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The board of a night that records who finished; hosts only.
+
+  WatchEventSuccessCompletionProvider call(String eventId) =>
+      WatchEventSuccessCompletionProvider._(argument: eventId, from: this);
+
+  @override
+  String toString() => r'watchEventSuccessCompletionProvider';
+}
+
 @ProviderFor(watchOrganizerEventSuccessLayouts)
 final watchOrganizerEventSuccessLayoutsProvider =
     WatchOrganizerEventSuccessLayoutsFamily._();

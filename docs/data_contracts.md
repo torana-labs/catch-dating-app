@@ -8442,6 +8442,9 @@ words, prepared in one call (`outreach.propose`).
   handle, add and review the person, qualify the host, approve the wording, open
   the deal, draft, approve the draft. Each keeps its own checks. `approving`
   marks one that stopped partway; repeating it finishes and doubles nothing.
+- `linkToken` picks the message's tracked link when it is prepared, so the Owner
+  reads the link under the words. Approving issues that link and no other; it
+  opens nothing before then. Without a token the message goes out with no link.
 - A newer proposal for the host marks the waiting one `replaced`. An edit
   changes the opening line only and never approves. `reviewReason` says why one
   was sent back.
