@@ -93,7 +93,7 @@ function AssistantActivitySheet({clientId, name, onClose}: {clientId: string; na
           actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void pages.refetch()} />} /> : null}
         {pages.data && !entries.length ? <CatchText as="p" variant="body-small" tone="secondary">Nothing in the last 30 days.</CatchText> : null}
         {entries.map((entry) => (
-          <CatchIndexRow key={entry.activityId} title={actionLabel(entry.action)} titleVariant="bodyM"
+          <CatchIndexRow key={entry.activityId} title={actionLabel(entry.action)} titleVariant="body-small"
             subtitle={timeLabel(entry.at)} status={outcomes[entry.outcome]} />
         ))}
         {pages.hasNextPage ? <CatchButton label="Show more" variant="secondary"

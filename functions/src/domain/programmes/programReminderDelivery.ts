@@ -4,11 +4,12 @@ import type {MetaWhatsappProvider, OrganizerTokenStore} from
 import type {ProgramDeliveryMessageIntent as MessageIntent} from
   "../../platform/generated/programDeliveryMessageIntent";
 import {FirestoreDeliveryOutbox} from "../../platform/delivery/firestoreDeliveryOutbox";
-import {programDeliveryAdapter, programDeliveryMessageId} from
-  "./programDelivery";
+import {programDeliveryAdapter, programDeliveryMessageId,
+  type MessageRecord as ProgramDeliveryRecord} from "./programDelivery";
 import {ProgramDeliveryWorker} from "./programDeliveryWorker";
 import type {AnchorFacts, MomentAction, MomentDefinition,
   RunRecord} from "../messaging/moments/momentModel";
+import {DEFAULT_SCOPE_TIMEZONE} from "../messaging/moments/momentPlanning";
 import type {SuppressionReason} from "../messaging/moments/momentPolicy";
 import type {ResolvedRecipient} from "../messaging/moments/momentDocuments";
 import type {ProgramReminderOutcome} from
@@ -50,6 +51,49 @@ function recipientOf(recipient: ResolvedRecipient):
   return null;
 }
 
+/** The template that tells guests their car is ready. */
+const CARS_TEMPLATE = "program_transport_ready";
+
+/** A function that starts by 4 am still belongs to the evening before. */
+const NIGHT_ENDS_AFTER_MS = 4 * 3_600_000;
+
+/** How many never-sent copies of one message are kept before giving up. */
+const MAX_REPLACEMENTS = 5;
+
+/**
+ * What makes two sends the same message to one guest. A run is named after
+ * its time and its function's revision, so an edit after the first send plans
+ * a second run. Cars leave once for each day a function is held: moving it an
+ * hour is not news, moving it to tomorrow is. Every other message goes out once
+ * for the time it was due.
+ */
+function occurrenceOf(
+  moment: MomentDefinition, run: RunRecord, facts: AnchorFacts,
+  action: Extract<MomentAction, {kind: "sendTemplate"}>
+): string {
+  const {initiation, audience} = moment;
+  if (action.templateId === CARS_TEMPLATE &&
+      audience.kind === "functionGuests" &&
+      initiation.kind === "anchored" &&
+      initiation.anchorKind === "functionStart") {
+    const startsAt = facts.functions[audience.functionId]?.startsAtMillis ??
+      run.nominalDueAtMillis ?? run.dueAtMillis;
+    const day = new Intl.DateTimeFormat("en-CA", {
+      timeZone: facts.scope.timeZone ?? DEFAULT_SCOPE_TIMEZONE,
+      year: "numeric", month: "2-digit", day: "2-digit",
+    }).format(startsAt - NIGHT_ENDS_AFTER_MS);
+    return `cars:${audience.functionId}:${day}`;
+  }
+  return run.nominalDueAtMillis === undefined ? run.runId :
+    `${moment.momentId}:${run.nominalDueAtMillis}`;
+}
+
+/** Whether a message reached the provider, or may have. */
+function mayHaveGoneOut(record: ProgramDeliveryRecord): boolean {
+  return record.attempts.some(({state}) => state.kind !== "reserved" &&
+    state.kind !== "notDispatched" && state.kind !== "failed");
+}
+
 /**
  * Build the immutable program reminder intent for one moment-run ×
  * recipient occurrence. The intent freezes approved content (template
@@ -69,8 +113,8 @@ export function programReminderIntent(
   const programId = moment.scope.programId;
   return {
     schemaVersion: 1,
-    intentId: `moment:${run.runId}:${recipient.recipientKey}`
-      .slice(0, 160),
+    intentId: `moment:${occurrenceOf(moment, run, facts, action)}:${
+      recipient.recipientKey}`.slice(0, 160),
     revision: 1,
     context: {mode: "live", programId,
       organizerId: facts.scope.organizerId},
@@ -115,15 +159,28 @@ export async function deliverProgramReminder(params: {
     async () => {
       throw new Error("Intent producer cannot reserve a dispatch");
     }, now);
-  const candidate = programReminderIntent(
+  let candidate = programReminderIntent(
     moment, run, facts, recipient, action, now());
-  const messageId = programDeliveryMessageId(candidate);
+  let messageId = programDeliveryMessageId(candidate);
+  let existing = await outbox.get(messageId);
+  // An earlier run already carried this message. Send it again only if that
+  // copy never left, and close that copy first so it no longer can.
+  while (existing && existing.intent.workflow.runId !== run.runId) {
+    if (mayHaveGoneOut(existing) || candidate.revision >= MAX_REPLACEMENTS) {
+      return {kind: "suppressed", reason: "superseded"};
+    }
+    if (existing.lifecycle === "active") {
+      await outbox.close(messageId, existing.revision, "superseded");
+    }
+    candidate = {...candidate, revision: candidate.revision + 1};
+    messageId = programDeliveryMessageId(candidate);
+    existing = await outbox.get(messageId);
+  }
   // The first committed intent owns its recovery window. Only timestamps
   // are reused: enqueue still rejects any changed immutable business data.
-  const withOriginalWindow = (existing: {intent: MessageIntent} | null) =>
-    existing ? {...candidate, createdAt: existing.intent.createdAt,
-      expiresAt: existing.intent.expiresAt} : candidate;
-  const existing = await outbox.get(messageId);
+  const withOriginalWindow = (stored: {intent: MessageIntent} | null) =>
+    stored ? {...candidate, createdAt: stored.intent.createdAt,
+      expiresAt: stored.intent.expiresAt} : candidate;
   let record: Awaited<ReturnType<typeof outbox.enqueue>>;
   try {
     record = await outbox.enqueue(withOriginalWindow(existing));

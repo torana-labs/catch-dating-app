@@ -40,6 +40,7 @@ void main() {
         settings: plannerAssistantSettings,
         onChange: changes.add,
         onRetry: () {},
+        onSavedReplies: () {},
         onTry: (_) {},
       ),
     );

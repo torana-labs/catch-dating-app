@@ -22,12 +22,19 @@ export const LISTING_SUPPRESSIONS = "listingSuppressions";
 const HASHES_PER_QUERY = 30;
 const CASES_PER_QUERY = 10;
 
+/** What a check knows about an organizer, an event or a page. */
+export interface SuppressionIdentity {
+  names?: unknown; handles?: unknown; urls?: unknown; domains?: unknown;
+  organizerIds?: unknown; slugs?: unknown; notes?: unknown;
+}
+
 export interface SuppressionModule {
-  suppressionKeysForIntakeRequest: (request: unknown) => string[];
-  suppressionKeysForIdentity: (identity: {
-    names?: unknown; handles?: unknown; urls?: unknown; domains?: unknown;
-    organizerIds?: unknown; slugs?: unknown; notes?: unknown;
-  }, options?: {seedLinks?: boolean}) => string[];
+  /** The exact keys a case records; a check asks with the wider ones below. */
+  suppressionKeysForIdentity: (identity: SuppressionIdentity, options?: {seedLinks?: boolean}) => string[];
+  /** The keys to ask about for an intake request, including shorter names inside it. */
+  suppressionKeysForIntakeCheck: (request: unknown) => string[];
+  /** The keys to ask about for anything given or read, including shorter names inside it. */
+  suppressionKeysForCheck: (identity: SuppressionIdentity, options?: {seedLinks?: boolean}) => string[];
   suppressionHashes: (secret: string, keys: Iterable<string>) => string[];
   usableSuppressionSecret: (secret: unknown) => boolean;
 }
@@ -99,6 +106,57 @@ export async function checkListingSuppression(reader: SuppressionReader, db: Fir
   if (matches.length === 0) return {state: "clear"};
   matches.sort((left, right) => left.caseId.localeCompare(right.caseId));
   return {state: "suppressed", match: matches[0]};
+}
+
+const MAX_SCREENED_CASES = 200;
+
+/** The active cases read once, to check many links and names against. */
+export interface SuppressionScreen {
+  /** The case that names any of this, or null. */
+  match: (identity: SuppressionIdentity) => SuppressionMatch | null;
+}
+
+/** Thrown while an active case exists and the registry key can't be read. */
+export class SuppressionUnavailableError extends Error {
+  readonly code = "LISTING_SUPPRESSION_UNAVAILABLE";
+  constructor() {
+    super("The do-not-list check is unavailable (LISTING_SUPPRESSION_HMAC_KEY, or too many active cases).");
+  }
+}
+
+/** Thrown when a page or listing being read belongs to an active case. */
+export class ListingSuppressedError extends Error {
+  readonly code = "LISTING_SUPPRESSED";
+  constructor(readonly match: SuppressionMatch) {
+    super(`This matches do-not-list case ${match.caseId}.`);
+  }
+}
+
+/**
+ * Reads every active case once. A page read or an event import checks dozens
+ * of links and names, so it compares hashes here rather than querying for
+ * each. Throws SuppressionUnavailableError while a case exists and the key
+ * does not.
+ */
+export async function openSuppressionScreen(reader: SuppressionReader, db: FirebaseFirestore.Firestore,
+  secret: () => string = listingSuppressionSecret): Promise<SuppressionScreen> {
+  const active = await reader.get(db.collection(LISTING_SUPPRESSIONS).where("active", "==", true)
+    .limit(MAX_SCREENED_CASES + 1));
+  // A case left out would let its organizer through, so too many stop the read.
+  if (active.size > MAX_SCREENED_CASES) throw new SuppressionUnavailableError();
+  if (active.empty) return {match: () => null};
+  const module = await suppressionModule();
+  const key = secret();
+  if (!module.usableSuppressionSecret(key)) throw new SuppressionUnavailableError();
+  const cases = active.docs.map((doc) => {
+    const data = doc.data();
+    return {hashes: new Set(Array.isArray(data.identityHashes) ? data.identityHashes as string[] : []),
+      match: {caseId: doc.id, reason: String(data.reason ?? ""), ref: doc.ref, data}};
+  }).sort((left, right) => left.match.caseId.localeCompare(right.match.caseId));
+  return {match: (identity) => {
+    const hashes = module.suppressionHashes(key, module.suppressionKeysForCheck(identity));
+    return cases.find((entry) => hashes.some((hash) => entry.hashes.has(hash)))?.match ?? null;
+  }};
 }
 
 /** The registry patch for one refused intake request; written in the caller's transaction. */

@@ -2,7 +2,7 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {CSSProperties} from "react";
 import {CatchStack} from "./CatchStack";
 import {CatchPageBody} from "./CatchPageBody";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import {
   contrastRatio,
   type Format,
@@ -70,9 +70,9 @@ const gridStyle: CSSProperties = {
 function TextSample({color, ground}: {color: PaletteColor; ground: string}) {
   return (
     <div style={{color: `var(${paletteVar(color)})`}}>
-      <CatchLegacyText color="inherit" variant="bodyM">
+      <CatchText as="p" variant="body-small">
         {`${color} · ${measure(paletteVar(color), ground)}`}
-      </CatchLegacyText>
+      </CatchText>
     </div>
   );
 }
@@ -82,9 +82,9 @@ function Swatch({color, ground}: {color: PaletteColor; ground: string}) {
   return (
     <CatchStack align="center" direction="row" gap={8}>
       <span aria-hidden="true" style={{...swatchStyle, background: `var(${paletteVar(color)})`}} />
-      <CatchLegacyText color="inherit" variant="supporting">
+      <CatchText as="p" variant="body-small">
         {`${color} ${measure(paletteVar(color), ground)}`}
-      </CatchLegacyText>
+      </CatchText>
     </CatchStack>
   );
 }
@@ -96,7 +96,7 @@ function GroundPanel({ground}: {ground: Ground}) {
       <CatchPageBody pb="s8" pt="s8">
         <CatchStack gap={28}>
           <CatchStack gap={12}>
-            <CatchLegacyText as="h2" color="inherit" variant="sectionTitle">{`${title(ground)} ground`}</CatchLegacyText>
+            <CatchText as="h2" variant="title-row">{`${title(ground)} ground`}</CatchText>
             {groundTextColors(ground).map((color) => <TextSample color={color} ground={fill} key={color} />)}
           </CatchStack>
           <div style={gridStyle}>
@@ -116,7 +116,7 @@ function NightSurface() {
     <div style={{...fillStyle(fill, paletteVar("nightInk")), borderRadius: "var(--catch-radius-md)"}}>
       <div style={{padding: "var(--catch-space-s5)"}}>
         <CatchStack gap={12}>
-          <CatchLegacyText as="h3" color="inherit" variant="titleS">Night surface</CatchLegacyText>
+          <CatchText as="h3" variant="label-action">Night surface</CatchText>
           {nightSurfaceTextColors.map((color) => <TextSample color={color} ground={fill} key={color} />)}
         </CatchStack>
       </div>
@@ -139,19 +139,19 @@ function FormatTile({format}: {format: Format}) {
       <div style={{...fillStyle(formatVar(format, "accent"), formatVar(format, "ink")), borderRadius: "var(--catch-radius-md)"}}>
         <div style={{padding: "var(--catch-space-s5)"}}>
           <CatchStack gap={4}>
-            <CatchLegacyText as="h2" color="inherit" variant="titleL">{title(format)}</CatchLegacyText>
+            <CatchText as="h2" variant="title-top-bar">{title(format)}</CatchText>
             <div style={{color: `var(${formatVar(format, "inkSecondary")})`}}>
-              <CatchLegacyText color="inherit" variant="supporting">
+              <CatchText as="p" variant="body-small">
                 {`${title(formatAccents[format])} · ${formatActivityKinds[format].join(", ")}`}
-              </CatchLegacyText>
+              </CatchText>
             </div>
           </CatchStack>
         </div>
       </div>
       <div style={{color: `var(${formatVar(format, "deep")})`}}>
-        <CatchLegacyText color="inherit" variant="statusLabel">
+        <CatchText as="p" variant="label-badge">
           {`${title(format)} label · ${measure(formatVar(format, "deep"), groundVar("paper", "fill"))} on paper`}
-        </CatchLegacyText>
+        </CatchText>
       </div>
     </CatchStack>
   );

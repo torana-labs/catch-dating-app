@@ -516,8 +516,7 @@
     ],
     "upsertProgramGuestCallablePayload": [
       "displayName",
-      "email",
-      "phoneE164"
+      "email"
     ],
     "upsertProgramGuestGroupCallablePayload": [
       "dimension",

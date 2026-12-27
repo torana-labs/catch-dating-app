@@ -4911,6 +4911,37 @@
       "notes": "/host/billing/: the organiser owner's billing on the web (trial, plan with prices, bills to pay, tools-only buy or cancel); private and noindex; signed out it offers the sign-in sheet. The native Host app shows status only (App Store 3.1.3(f))."
     },
     {
+      "id": "message_charges_section",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_billing"
+      ],
+      "owner": "features/hostBilling",
+      "source": "website/src/features/hostBilling/ui/MessageChargesSection.tsx",
+      "exportName": "MessageChargesSection",
+      "css": [
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchPageTabBar.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchMetricTile.module.css",
+        "packages/web-ui/src/components/CatchBarIndicator.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "this-cycle",
+          "last-cycle",
+          "dates",
+          "dates-invalid",
+          "loading",
+          "failed",
+          "empty"
+        ]
+      },
+      "notes": "Host billing's message charges: what WhatsApp messages from the platform's number cost over this cycle, the last one or any dates up to a year, as one total, a bar chart of when they went (days added up into at most six bars, so each count reads on a phone), and the same total by kind and by event. Counts and amounts only, never who was messaged. The native Host app shows no price for them (App Store 3.1.3(f)). Drawn in HostBilling.stories.tsx."
+    },
+    {
       "id": "route_app_memberships",
       "kind": "route",
       "routeIds": [

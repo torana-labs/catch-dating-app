@@ -4,7 +4,6 @@ import {expect, userEvent, within} from "storybook/test";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
 import {CatchAccordion, type CatchAccordionItem} from "./CatchAccordion";
-import {CatchLegacyText} from "./CatchLegacyText";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
@@ -44,7 +43,7 @@ export const States: Story = {
       </CatchSurface>
       <CatchSurface aria-label="On ink" as="section" block="band" color="ink" padding="compact">
         <CatchAccordion
-          items={[{answer: <CatchLegacyText as="p" color="ink2" variant="bodyL">Answers can carry links and lists.</CatchLegacyText>, id: "rich", question: "Can an answer hold more than text?"}]}
+          items={[{answer: <CatchText as="p" tone="secondary" variant="body-input">Answers can carry links and lists.</CatchText>, id: "rich", question: "Can an answer hold more than text?"}]}
           name="faq-ink"
         />
       </CatchSurface>

@@ -5,6 +5,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/domain/program_schedule_issues.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -56,6 +57,7 @@ class HostProgramBody extends StatelessWidget {
     }
     final waiting = state.guests == null ? 0 : state.waitingHouseholds;
     final days = state.days;
+    final issues = programScheduleIssues(program, state.functions);
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
@@ -71,6 +73,21 @@ class HostProgramBody extends StatelessWidget {
                 end: const CatchRowEnd.opens(),
                 onTap: onWaiting,
               ),
+            ],
+          ),
+        if (issues.isNotEmpty && program.status != ProgramStatus.archived)
+          CatchSection(
+            key: const ValueKey<String>('host-programme-schedule-issues'),
+            title: l10n.hostProgramScheduleCheck,
+            children: [
+              for (final issue in issues)
+                CatchIndexRow(
+                  marker: CatchIndexRowTone.warning,
+                  title: hostProgramScheduleIssueTitle(l10n, issue),
+                  subtitle: hostProgramScheduleIssueNote(l10n, issue, program),
+                  end: const CatchRowEnd.opens(),
+                  onTap: () => onOpenFunction(issue.opens),
+                ),
             ],
           ),
         if (days.isEmpty)
@@ -262,6 +279,38 @@ class HostProgramSpotlightHeader extends StatelessWidget {
     );
   }
 }
+
+String hostProgramScheduleIssueTitle(
+  AppLocalizations l10n,
+  ProgramScheduleIssue issue,
+) => switch (issue) {
+  ProgramScheduleOverlap(:final first, :final second) =>
+    l10n.hostProgramScheduleOverlap(first: first.name, second: second.name),
+  ProgramScheduleTight(:final first, :final second) =>
+    l10n.hostProgramScheduleTight(first: first.name, second: second.name),
+  ProgramScheduleOutside(:final function) => l10n.hostProgramScheduleOutside(
+    name: function.name,
+  ),
+};
+
+String hostProgramScheduleIssueNote(
+  AppLocalizations l10n,
+  ProgramScheduleIssue issue,
+  OrganizerProgramSettings program,
+) => switch (issue) {
+  ProgramScheduleOverlap(:final overlap) => l10n.hostProgramScheduleOverlapNote(
+    minutes: overlap.inMinutes,
+  ),
+  ProgramScheduleTight(:final first, :final second, :final gap) =>
+    l10n.hostProgramScheduleTightNote(
+      minutes: gap.inMinutes,
+      from: first.venueName,
+      to: second.venueName,
+    ),
+  ProgramScheduleOutside() => l10n.hostProgramScheduleOutsideNote(
+    dates: hostProgramDates(l10n, program),
+  ),
+};
 
 /// "12 to 14 December", or one day.
 String hostProgramDates(

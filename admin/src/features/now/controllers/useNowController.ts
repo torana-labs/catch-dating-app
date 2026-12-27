@@ -1,5 +1,6 @@
 import {useQuery} from "@tanstack/react-query";
 import {useMemo} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import type {
   AdminOverviewResponse,
@@ -173,7 +174,6 @@ export function useNowController({
     () => (query.data ? buildNowModel(query.data, Date.now()) : null),
     [query.data]
   );
-  // A failed load only leaves the section out: Requests says what went wrong.
   const asked = useQuery({
     enabled: isSessionReady,
     queryKey: adminQueryKeys.assistantRequests.waiting(),
@@ -188,14 +188,9 @@ export function useNowController({
   return {
     model,
     requests,
-    error: query.error ? messageFromError(query.error) : null,
+    requestsState: asked.data ? "ready" as const : asked.isError ? "error" as const : "loading" as const,
+    error: query.error ? errorText(query.error, "What needs you could not be loaded. Try again.") : null,
     isLoading: query.isFetching,
     refresh: () => Promise.all([query.refetch(), asked.refetch()]),
   };
-}
-
-function messageFromError(error: unknown): string {
-  const message = typeof error === "object" && error !== null ?
-    (error as {message?: unknown}).message : null;
-  return typeof message === "string" && message ? message : "Unable to load what needs you.";
 }

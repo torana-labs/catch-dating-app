@@ -10,6 +10,7 @@ export {
   retryOrganizerBillNoticesHourly,
 } from "../../domain/payments/money/billNotices";
 export {manageOrganizerBillingPlan} from "../../domain/payments/money/organizerBillingPlan";
+export {getOrganizerMessageCharges} from "../../domain/payments/money/organizerMessageCharges";
 export {getHostMembershipSales} from "../../domain/payments/money/membershipSales";
 export {adminManageMoneySettings} from "../../domain/payments/money/moneySettings";
 export {adminManageNominatorCredits} from "../../domain/payments/money/nominatorCredits";

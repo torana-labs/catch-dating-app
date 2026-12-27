@@ -112,7 +112,7 @@ export type SuppressionChecker = (reader: SuppressionReader, db: FirebaseFiresto
 export const checkPlanSuppression: SuppressionChecker = async (reader, db, plan) => {
   const module = await suppressionModule();
   const keys = [...new Set([
-    ...module.suppressionKeysForIdentity({names: plan.name, handles: plan.instagramHandle ? [plan.instagramHandle] : [],
+    ...module.suppressionKeysForCheck({names: plan.name, handles: plan.instagramHandle ? [plan.instagramHandle] : [],
       urls: plan.links}),
     ...plan.identityKeys.filter((key) => !key.startsWith("phone:") && !key.startsWith("email:")),
   ])];

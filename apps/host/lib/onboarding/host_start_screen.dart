@@ -9,6 +9,8 @@ import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
+import 'package:catch_programmes/data/program_staff_invites_repository.dart';
+import 'package:catch_programmes/domain/program_staff_invite.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +19,8 @@ import 'package:go_router/go_router.dart';
 /// "How will you host?" (`/host/start`), where Host sends an account that
 /// runs nothing yet.
 ///
-/// "Start your own" opens organizer setup. "Join a team" shows the number to
+/// Program staff invites for this number come first; Join accepts one and
+/// opens that program's work. "Start your own" opens organizer setup. "Join a team" shows the number to
 /// give an organizer; the screen watches the account's organizers and duties
 /// and moves on by itself as soon as one arrives. "Not now" leaves for
 /// Today's empty state: this is a place to arrive, not a lock.
@@ -44,6 +47,9 @@ class _HostStartScreenState extends ConsumerState<HostStartScreen> {
       if (visible) _leaveOnceSomethingArrives(uid);
     }
     final phoneNumber = ref.watch(hostSignedInPhoneProvider);
+    final invites = catchAsyncStateFromAsyncValue(
+      ref.watch(myProgramStaffInvitesProvider),
+    );
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-start-screen'),
@@ -58,6 +64,11 @@ class _HostStartScreenState extends ConsumerState<HostStartScreen> {
         body: HostStartBody(
           phoneNumber: phoneNumber,
           joinOpen: _joinOpen,
+          invites: invites.value ?? const [],
+          onJoinInvite: _joinProgram,
+          onRetryInvites: invites.hasError && invites.value == null
+              ? () => ref.invalidate(myProgramStaffInvitesProvider)
+              : null,
           onStartOwn: () => unawaited(
             context.pushNamed<void>(Routes.hostCreateOrganizerScreen.name),
           ),
@@ -106,6 +117,17 @@ class _HostStartScreenState extends ConsumerState<HostStartScreen> {
       if (!mounted) return;
       context.go(route.path);
     });
+  }
+
+  /// The program's work page accepts the invite, then opens the job.
+  void _joinProgram(ProgramStaffInvite invite) {
+    if (_left) return;
+    _left = true;
+    context.goNamed(
+      Routes.hostWorkProgramScreen.name,
+      pathParameters: {'programId': invite.programId},
+      queryParameters: {'invite': invite.id},
+    );
   }
 
   void _leave(Routes route) {

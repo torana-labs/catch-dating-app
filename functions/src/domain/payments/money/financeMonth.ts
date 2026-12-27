@@ -16,11 +16,17 @@ import {validateAdminGetFinanceMonthCallablePayload} from
   "../../../platform/generated/validators/adminGetFinanceMonthInput";
 import {validateAdminGetFinanceMonthCallableResponse} from
   "../../../platform/generated/validators/adminGetFinanceMonthOutput";
-import {monthOf, monthWindow} from "./billComputation";
+import {
+  billOwnGstMinor,
+  billOwnPaidMinor,
+  billOwnTotalMinor,
+  monthOf,
+  monthWindow,
+} from "./billComputation";
 import {moneyRoles, readMoneySettings} from "./moneySettings";
 import {nominatorCreditsCollection} from "./nominatorCredits";
 import {organizerBillsCollection} from "./organizerBills";
-import {listMonthCosts} from "./platformCosts";
+import {listMonthCosts, recordedWhatsappCost} from "./platformCosts";
 import {
   callableWithLimits,
   type CallableContext,
@@ -33,7 +39,8 @@ import type {AdminContext} from "../../../platform/access/adminAuth";
 /**
  * Finance for one month, line by line, from the month's bills, its costs
  * and the nominator credit paid in it. Ticket sales are the organizers'
- * money; Catch earned what the bills came to.
+ * money; Catch earned what the bills came to, less the message charges they
+ * pass on.
  */
 const billedStatuses = new Set(["toSend", "sent", "paid", "writtenOff"]);
 
@@ -57,7 +64,10 @@ export function buildFinanceMonth(input: {
   const refundedMinor = sum(bills, (bill) => bill.sales.refundedMinor);
   const uncappedMinor = sum(bills, (bill) => bill.commission.uncappedMinor);
   const commissionMinor = sum(bills, (bill) => bill.commission.amountMinor);
-  const billedMinor = sum(billed, (bill) => bill.totalMinor);
+  // Message charges are passed on at cost: billed, and not earned.
+  const billedMinor = sum(billed, billOwnTotalMinor);
+  const messagesMinor = sum(billed, (bill) => bill.messages ?
+    bill.messages.totalMinor - bill.messages.gstMinor : 0);
   const gstMinor = sum(billed, (bill) => bill.gst.amountMinor);
   const lines: Result["costs"]["lines"] = input.costs.costs.map((cost) => ({
     category: cost.category, amountMinor: cost.amountMinor,
@@ -68,10 +78,15 @@ export function buildFinanceMonth(input: {
       amountMinor: input.costs.whatsapp.estimateMinor, source: "estimate",
       note: `${input.costs.whatsapp.messageCount} messages`});
   }
+  const recorded = recordedWhatsappCost(input.costs);
+  if (recorded) {
+    lines.push({category: "whatsapp", amountMinor: recorded.amountMinor,
+      source: "recorded", note: `${recorded.messageCount} messages`});
+  }
   const creditPaid = input.creditsPaid.reduce((total, credit) =>
     total + credit.creditMinor, 0);
   const costsTotal = input.costs.totalMinor + creditPaid;
-  const earnedBeforeGst = billedMinor - gstMinor;
+  const earnedBeforeGst = billedMinor - sum(billed, billOwnGstMinor);
   const current = monthOf(input.nowMillis);
   return {
     month: input.month,
@@ -82,28 +97,33 @@ export function buildFinanceMonth(input: {
     earned: {uncappedMinor,
       capsAndTermsMinor: Math.max(0, uncappedMinor - commissionMinor),
       trialWaivedMinor: sum(bills, (bill) => bill.commission.trialWaivedMinor),
-      billedMinor, billedOrganizers: billed.length,
+      billedMinor, billedOrganizers: billed.filter((bill) =>
+        !bill.messages || billOwnTotalMinor(bill) > 0).length,
       cappedOrganizers: bills.filter((bill) => bill.commission.capped).length,
       ownTermsOrganizers: bills.filter((bill) => bill.terms.ownTerms).length,
       freeOrganizers: bills.filter((bill) => bill.status === "free").length,
-      paidMinor: sum(bills, (bill) => bill.paidMinor ?? 0),
+      paidMinor: sum(bills, billOwnPaidMinor),
       writtenOffMinor: sum(bills.filter((bill) =>
-        bill.status === "writtenOff"), (bill) => bill.totalMinor)},
+        bill.status === "writtenOff"), billOwnTotalMinor)},
+    messages: {billedMinor: messagesMinor},
     costs: {lines, nominatorCreditPaidMinor: creditPaid,
       totalMinor: costsTotal,
       whatsappIsEstimate: input.costs.whatsapp.usesEstimate,
-      whatsappMessages: input.costs.whatsapp.messageCount},
+      whatsappMessages: recorded?.messageCount ??
+        input.costs.whatsapp.messageCount},
     notCatch: {providerFeeMinor: sum(bills, (bill) =>
       bill.sales.providerFeeMinor),
     providerTaxMinor: sum(bills, (bill) => bill.sales.providerTaxMinor),
     gstRegistered: input.gstRegistered, gstMinor},
-    leftOverMinor: earnedBeforeGst - costsTotal,
+    // The WhatsApp cost is in the costs, so what organizers were billed for
+    // it comes back in here.
+    leftOverMinor: earnedBeforeGst + messagesMinor - costsTotal,
     series: input.seriesMonths.map((month) => {
       const list = input.billsByMonth.get(month) ?? [];
       return {month, salesMinor: sum(list, (bill) =>
         bill.sales.grossMinor - bill.sales.refundedMinor),
       earnedMinor: sum(list.filter((bill) => billedStatuses.has(bill.status)),
-        (bill) => bill.totalMinor - bill.gst.amountMinor),
+        (bill) => billOwnTotalMinor(bill) - billOwnGstMinor(bill)),
       partial: month >= current};
     }),
   };

@@ -1,5 +1,6 @@
 import {useInfiniteQuery} from "@tanstack/react-query";
 import {useCallback, useEffect, useMemo, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import {
   loadOrganizerDirectory,
@@ -97,8 +98,8 @@ export function useOrganizerDirectoryController(
     views: first?.views ?? null,
     facets: first?.facets ?? null,
     complete: first?.scan.complete ?? true,
-    loadState: query.isError ? "error" : first ? "ready" : "loading",
-    loadError: query.error instanceof Error ? query.error.message : null,
+    loadState: first ? "ready" : query.isError ? "error" : "loading",
+    loadError: query.error ? errorText(query.error, "Organizers could not be loaded. Try again.") : null,
     hasMore: hasNextPage,
     isLoadingMore: isFetchingNextPage,
     setView: (view) => patch({view}),

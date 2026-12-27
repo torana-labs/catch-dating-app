@@ -10,7 +10,6 @@ const number = (value: number) => value.toLocaleString("en-IN");
 export const ownerViewCopy = {
   signIn: {
     title: "Is this your page?",
-    body: "Sign in to see who visits, edit your links and reply to reviews.",
     action: "Sign in to manage",
   },
   bar: {
@@ -21,16 +20,13 @@ export const ownerViewCopy = {
     tabsLabel: "Owner tools",
     close: "Close",
     open: "Manage",
-    loading: "Loading your page tools",
     failed: "Your page tools did not load. Try again in a minute.",
-    retry: "Try again",
     liveNote: "Changes show on your public page within a minute.",
   },
   tabs: {
     insights: "Insights",
     links: "Links",
     page: "Page",
-    reviews: "Reviews",
     audience: "Audience",
     settings: "Settings",
   },

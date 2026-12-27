@@ -30,6 +30,8 @@ Runtime imports use the `@catch/web-config` workspace:
   production hostnames only: no tracing, replay, cookies, browser storage or IP
   address, with contact details, ids and link secrets scrubbed first. Each
   surface passes its own project address (public by design) and private pages.
+- `@catch/web-config/randomId` makes every id a page needs from the browser's
+  `crypto`, including in browsers without `crypto.randomUUID`.
 
 Sharing these factories does not share cached private data or sign users into
 another origin. Firebase Auth persistence and session/role lifetimes remain

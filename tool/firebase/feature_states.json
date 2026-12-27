@@ -167,13 +167,25 @@
       "title": "Outreach links show who opened them",
       "for": "staff",
       "state": "off",
-      "why": "Links stay off until the owner approves.",
-      "next": "Finish the log exclusions and publish the privacy line, then the owner says yes and the constant flips.",
-      "waitingOn": "owner",
+      "why": "A message the assistant prepares would need a second approval, because its link is added after the owner reads it.",
+      "next": "Show the link in the prepared message, so one approval covers it, then turn links on.",
+      "waitingOn": "engineering",
       "review": "2027-01-15",
       "gates": [
         "constant:functions/src/domain/sales/outreachLinks.ts#TRACKED_LINKS_ENABLED"
       ]
+    },
+    {
+      "id": "form-site-links",
+      "title": "Links to a form in our messages show who opened them",
+      "for": "staff",
+      "state": "unfinished",
+      "why": "The link can be made, but no message uses it yet. A form that knows who answers is refused until deleting a person also clears what its links leave behind.",
+      "next": "Clear those records when a person is deleted, then let messages link to a form.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "functions/src/platform/links/destinations.ts"
     },
     {
       "id": "invite-site-links",
@@ -433,14 +445,9 @@
       "id": "wedding-setup-forms",
       "title": "Set up saved replies and travel timing",
       "for": "planners",
-      "state": "unfinished",
-      "why": "The server side exists, but no screen uses it. Households, guest travel and rooms have their screens.",
-      "next": "Add the forms.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
-      "issue": 2243,
+      "state": "on",
       "gates": [],
-      "code": "packages/catch_programmes/lib/data/program_whatsapp_repository.dart"
+      "code": "apps/host/lib/programs/planner/program_details_screen.dart"
     },
     {
       "id": "wedding-starter-schedule",
@@ -454,13 +461,33 @@
       "id": "wedding-shortcuts",
       "title": "Ready-made messages and schedule warnings",
       "for": "planners",
+      "state": "on",
+      "gates": [],
+      "code": "packages/catch_programmes/lib/domain/program_schedule_issues.dart"
+    },
+    {
+      "id": "wedding-transport-notice",
+      "title": "Tell only the right guests their transport is leaving",
+      "for": "planners",
       "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Add them to the wedding screens.",
+      "why": "The server can send it to the guests of the function a departure serves. The app can only send a message tied to a flight to every household.",
+      "next": "Offer it in the planned messages, with the departure's own guests picked.",
       "waitingOn": "engineering",
       "review": "2027-02-28",
       "gates": [],
-      "code": "functions/src/domain/programmes/programSchedule/programTimeline.ts"
+      "code": "functions/src/domain/messaging/moments/momentTemplates.ts"
+    },
+    {
+      "id": "wedding-late-arrival-alert",
+      "title": "Tell check-in staff a guest arrived late",
+      "for": "planners",
+      "state": "unfinished",
+      "why": "A planner can build this alert by hand, but its form starts blank.",
+      "next": "Offer it as a ready-made choice that starts with the check-in staff and the warning level.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "functions/src/domain/messaging/moments/momentTemplates.ts"
     },
     {
       "id": "event-chat-alerts",
@@ -548,11 +575,7 @@
       "id": "web-loading-shapes",
       "title": "Grey shapes while a website or Admin page loads",
       "for": "everyone",
-      "state": "unfinished",
-      "why": "The apps and Admin show them. The website still shows a spinner.",
-      "next": "Use the shapes on the website's own loading pages.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
       "code": "packages/web-ui/src/components/CatchSkeleton.tsx"
     },
@@ -650,13 +673,9 @@
       "id": "wedding-staff-invites",
       "title": "Invite someone to work on a wedding",
       "for": "planners",
-      "state": "unfinished",
-      "why": "The invite is saved, but the person is never told and no link opens Host, so nobody can accept one.",
-      "next": "Show invites when the person signs in to Host with that number, and list pending ones for the planner (docs/plans/host_team_access_spec.md, phases 1 and 4).",
-      "waitingOn": "engineering",
-      "review": "2027-01-31",
+      "state": "on",
       "gates": [],
-      "code": "functions/src/domain/programmes/programStaffInvites.ts"
+      "code": "packages/catch_programmes/lib/data/program_staff_invites_repository.dart"
     },
     {
       "id": "host-stories",

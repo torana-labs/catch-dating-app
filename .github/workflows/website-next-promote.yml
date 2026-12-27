@@ -27,6 +27,8 @@ jobs:
       actions: read
       # Moves the deployed/prod-website tag after a verified promotion.
       contents: write
+      # Records the released commit, the release record (releaseRecord.mjs).
+      deployments: write
       id-token: write
       # Opens or comments on the issue when a release fails its post-deploy checks.
       issues: write

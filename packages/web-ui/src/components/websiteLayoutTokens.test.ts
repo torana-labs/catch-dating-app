@@ -17,7 +17,7 @@ const tokenNames = declared(tokens);
 // passes down to the layouts inside it.
 const layoutVariables = new Set([...Object.values(sheets).flatMap((css) => [...declared(css)]),
   // Set inline or by the page around them.
-  "--catch-section-gap", "--catch-stack-min-row"]);
+  "--catch-section-gap", "--catch-stack-share"]);
 
 /**
  * A part steps either on the page (`catch-page width < 840px`, the expanded

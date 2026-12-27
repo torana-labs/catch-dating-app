@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  assignmentFeatureBalanceCost,
   assignmentFeaturePairScore,
   normalizeAssignmentFeature,
   validateAssignmentFeatureRules,
@@ -97,13 +96,10 @@ test("invalid ranges, weights and ordinal options fail", () => {
   ]));
 });
 
-test("balance compares group to eligible pool, not pairwise difference", () => {
+test("balance is about whole groups, so it never scores a pair", () => {
   const balance: AssignmentFeatureRule = {...lineage, kind: "category",
     mode: "balanceAcrossGroups", weight: 20, optionIds: ["a", "b"]};
   const a = {kind: "category" as const, value: "a"};
   const b = {kind: "category" as const, value: "b"};
   assert.equal(assignmentFeaturePairScore(balance, a, b), 0);
-  assert.equal(assignmentFeatureBalanceCost(balance, [a, b], [a, b]), 0);
-  assert.equal(assignmentFeatureBalanceCost(balance, [a, a], [a, b]), 10);
-  assert.equal(assignmentFeatureBalanceCost(balance, [], [a, b]), 0);
 });

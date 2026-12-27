@@ -4,6 +4,7 @@ import {
   CatchSection, CatchSkeleton, CatchStack, CatchText, CatchViewport, CatchWorkspaceHeader,
 } from "@catch/web-ui";
 import {useCallback, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {selectOptions} from "../../../shared/ui/selectOptions";
 import {submitForm} from "../../../shared/ui/submitForm";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
@@ -60,7 +61,7 @@ export function PartnerWorkspaceScreen({actorUid, isCurrentSession, onSignOut}: 
         />
         <CatchStack direction="row"><CatchButton label="Accept referral role" onPressed={pending || !displayName.trim() ? null : submitForm} type="submit" size="sm" /></CatchStack>
       </CatchStack></CatchForm>
-    </CatchStack></CatchSection> : c.workspace.error ? <CatchNotice body={c.workspace.error.message} recipe="inline" tone="danger" /> : null}
+    </CatchStack></CatchSection> : c.workspace.error ? <CatchNotice body={errorText(c.workspace.error, "Your workspace could not be loaded. Refresh partner access to try again.")} recipe="inline" tone="danger" /> : null}
     {data && <>
       <CatchSection dividers="none" title="Nominate an organizer"><CatchStack gap={12}>
         <CatchText tone="secondary" as="p" variant="body-small">A nomination is self-reported and requires identity review. It creates no claim or published listing.</CatchText>

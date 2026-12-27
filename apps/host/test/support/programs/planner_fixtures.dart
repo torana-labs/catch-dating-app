@@ -20,6 +20,13 @@ final plannerProgram = OrganizerProgramSettings(
   startsAt: DateTime(2026, 12, 12),
   endsAt: DateTime(2026, 12, 14, 23),
   capabilities: const [],
+  transportSettings: const {
+    'bandWindowMillis': 1800000,
+    'maxReadyWaitMillis': 600000,
+    'domesticExitLagMillis': 1500000,
+    'internationalExitLagMillis': 3600000,
+    'vehicleClasses': <Object?>[],
+  },
   revision: 4,
 );
 

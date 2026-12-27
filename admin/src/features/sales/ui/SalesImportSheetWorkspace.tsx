@@ -53,7 +53,7 @@ function AcceptedColumns() {
         </CatchText>
         <CatchButton label="Download a CSV template" variant="secondary" size="sm" onPressed={downloadTemplate} />
       </CatchStack>}>
-      {salesImportColumns.map((column) => <CatchIndexRow key={column.key} title={column.title} titleVariant="bodyM" wrap
+      {salesImportColumns.map((column) => <CatchIndexRow key={column.key} title={column.title} titleVariant="body-small" wrap
         subtitle={column.use} {...(column.required ? {status: "Required"} : {})} />)}
     </CatchSection>
   );
@@ -64,7 +64,7 @@ function SkippedRows({groups, title = "Skipped"}: {groups: readonly SalesImportS
   if (!groups.length) return null;
   return (
     <CatchSection title={title} count={groups.reduce((sum, group) => sum + group.count, 0)}>
-      {groups.map((group) => <CatchIndexRow key={group.reason} titleVariant="bodyM" titleMaxLines={3} wrap
+      {groups.map((group) => <CatchIndexRow key={group.reason} titleVariant="body-small" titleMaxLines={3} wrap
         title={`${rowCount(group.count)}: ${salesImportRowProblem(group.reason)}`} subtitle={group.names} />)}
     </CatchSection>
   );
@@ -123,6 +123,7 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
   const mustChoose = c.mapping.name < 0 || c.matched.unclear.some(({key}) => (c.mapping[key] ?? -1) < 0);
   const preview = c.preview.data && !c.batchApplied ? c.preview.data : null;
   const counts = preview?.counts ?? {};
+  const planned = preview ? `: add ${counts.created ?? 0}, update ${counts.matched ?? 0}` : "";
   // Rows skipped only because new hosts are off get one message of their own.
   const skipGroups = salesImportSkipGroups(preview?.rows.filter((row) =>
     !(c.skippedForChoice && row.reason === "identity_unresolved")) ?? [], c.nameOf);
@@ -137,7 +138,7 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
   return (
     <CatchSheet recipe="standard" pinFooter open onClose={onClose} title="Import a CSV" subtitle="Settings · Sales"
       footer={c.finished ? <CatchButton label="Done" fullWidth onPressed={onClose} /> : <CatchButton fullWidth
-        label={!c.rows.length ? "Apply" : `Apply batch ${c.batch + 1}: add ${counts.created ?? 0}, update ${counts.matched ?? 0}`}
+        label={!c.rows.length ? "Apply" : `Apply batch ${c.batch + 1}${planned}`}
         onPressed={preview && c.reviewed && !isSaving ? () => void c.apply() : null} />}>
       {c.finished ? <ImportSummary c={c} /> : <CatchStack gap={16}>
         {c.hasApplied ? <CatchMetaRow columns={1} entries={[{label: "Import", value: c.name}]} /> :
@@ -201,7 +202,7 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
               </CatchText>
             </CatchStack> : c.forecast.isFetching ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Checking the whole file…</CatchText> :
               <CatchEmptyState title="The whole file could not be forecast"
-                message={c.fileProblem || `${salesErrorMessage(c.forecast.error)} Each batch is still checked before you apply it.`}
+                message={c.fileProblem || `${salesErrorMessage(c.forecast.error, "The check did not finish. Try again.")} Each batch is still checked before you apply it.`}
                 {...(c.fileProblem ? {} : {actions: <CatchButton label="Try again" variant="secondary" size="sm"
                   onPressed={() => void c.forecast.refetch()} />})} />}
           </CatchSection> : null}
@@ -215,7 +216,7 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
           body={`${rowCount(c.skippedForChoice)} will be skipped because adding new hosts is off.`}
           {...(c.hasApplied || isSaving ? {} : {action: {label: "Add them as new hosts", onPressed: () => c.setCreateMissing(true)}})} /> : null}
         {c.preview.isFetching && !preview ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Checking this batch…</CatchText> : null}
-        {c.preview.isError ? <CatchEmptyState title="This batch could not be checked" message={salesErrorMessage(c.preview.error)}
+        {c.preview.isError ? <CatchEmptyState title="This batch could not be checked" message={salesErrorMessage(c.preview.error, "Nothing was added or updated. Try again.")}
           actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void c.preview.refetch()} />} /> : null}
         {preview ? <>
           <CatchSection title={`Batch ${c.batch + 1} of ${c.batchCount}`}>
@@ -225,7 +226,7 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
           <CatchButton recipe="text" label={c.showAllRows ? "Hide the rows" : `See all ${preview.rows.length} rows in this batch`}
             onPressed={() => c.setShowAllRows(!c.showAllRows)} />
           {c.showAllRows ? <CatchSection title="This batch" count={preview.rows.length}>
-            {preview.rows.map((row) => <CatchIndexRow key={row.sourceRowId} titleVariant="bodyM"
+            {preview.rows.map((row) => <CatchIndexRow key={row.sourceRowId} titleVariant="body-small"
               title={`${rowLabel(row.sourceRowId)}: ${c.nameOf(row.sourceRowId) ?? "Unnamed"}`}
               subtitle={dispositionLabels[row.disposition] ?
                 [row.reason === "new_organizer" ? "New host, private, no page" : dispositionLabels[row.disposition],

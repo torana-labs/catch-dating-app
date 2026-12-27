@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useEffect, useMemo, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import type {
   AccessApplicationDecision,
   AdminAccessApplicationDetails,
@@ -108,9 +109,9 @@ export function useAccessReviewController({
 
   useEffect(() => {
     if (listQuery.isError) {
-      onError(messageFromError(
+      onError(errorText(
         listQuery.error,
-        "Unable to load access applications."
+        "Launch access applications could not be loaded. Try again."
       ));
       return;
     }
@@ -121,9 +122,9 @@ export function useAccessReviewController({
 
   useEffect(() => {
     if (detailQuery.isError) {
-      onError(messageFromError(
+      onError(errorText(
         detailQuery.error,
-        "Unable to load access application detail."
+        "This application could not be loaded. Try again."
       ));
       return;
     }
@@ -190,7 +191,7 @@ export function useAccessReviewController({
       );
       return true;
     } catch (error) {
-      onError(messageFromError(error, "Unable to decide access application."));
+      onError(errorText(error, "The decision was not saved. Try again."));
       return false;
     } finally {
       endOperation(operation);
@@ -215,9 +216,9 @@ export function useAccessReviewController({
     await detailQuery.refetch();
   }, [detailQuery]);
 
-  const detailError = detailQuery.isError ? messageFromError(
+  const detailError = detailQuery.isError ? errorText(
     detailQuery.error,
-    "Unable to load access application detail."
+    "This application could not be loaded. Try again."
   ) : null;
 
   return {
@@ -229,7 +230,7 @@ export function useAccessReviewController({
     form,
     generatedAt: listQuery.data?.generatedAt ?? null,
     isLoading: listQuery.isPending || listQuery.isFetching,
-    loadFailed: listQuery.isError,
+    loadFailed: listQuery.isError && !listQuery.data,
     isDetailLoading: Boolean(selectedApplicationUid) &&
       (detailQuery.isPending || detailQuery.isFetching),
     pendingTotal: listQuery.data?.pendingTotal ?? rows.length,
@@ -312,12 +313,4 @@ function validateAccessReview(
 function nullableText(value: string): string | null {
   const trimmed = value.trim();
   return trimmed.length === 0 ? null : trimmed;
-}
-
-function messageFromError(error: unknown, fallback: string): string {
-  if (error && typeof error === "object" && "message" in error) {
-    const message = (error as {message?: unknown}).message;
-    if (typeof message === "string" && message.trim()) return message;
-  }
-  return fallback;
 }

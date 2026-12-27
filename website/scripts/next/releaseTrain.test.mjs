@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {ghRead} from "../../../tool/lib/gh_read_retry.mjs";
-import {APPROVAL_ENVIRONMENT, CI_WORKFLOW, ciValidationInputs, github, PREVIEW_WORKFLOW, planDecision, previewDispatch, releaseCandidates, previewOutcome, previewRunTitle, selectDispatchedRun,
+import {APPROVAL_ENVIRONMENT, CI_WORKFLOW, ciValidationInputs, github, PREVIEW_WORKFLOW, planDecision, previewDispatch, releaseCandidates, previewOutcome, previewRunTitle, selectDispatchedRun, servedCommit,
   websiteChangedBetween} from "./releaseTrain.mjs";
 
 const mainSha = "a".repeat(40);
@@ -42,6 +42,29 @@ test("the train skips what it should not release", () => {
   ]) {
     assert.deepEqual([planDecision({...base, ...change}).release, planDecision({...base, ...change}).reason],
       [false, reason], label);
+  }
+});
+
+// 27 Dec 2026: two promotions updated the site but failed to record the release,
+// so each later train picked that same commit and never reached main's head.
+test("a commit the site already serves is never released again, and newer work still is", async () => {
+  const unvalidated = {...base, candidate: null, websiteChanged: true};
+  assert.equal(planDecision({...base, servedSha: mainSha}).reason, "already_served");
+  assert.equal(planDecision({...unvalidated, servedSha: mainSha}).reason, "already_served");
+  assert.equal(planDecision({...unvalidated, servedSha: olderSha}).reason, "validate_and_release");
+  const sha = (digit) => digit.repeat(40);
+  const commits = ["1", "2", "3", "4", "b"].map((digit) => ({sha: sha(digit)}));
+  const runs = commits.map((commit) => ({head_sha: commit.sha, status: "completed", conclusion: "success", event: "push", head_branch: "main"}));
+  assert.deepEqual(releaseCandidates({commits, liveSha, servedSha: sha("3"), runs}), [sha("1"), sha("2")],
+    "neither the served commit nor one before it");
+  assert.deepEqual(releaseCandidates({commits, liveSha, servedSha: null, runs}).length, 4);
+  // After a rollback the site serves the recorded release, or one before it.
+  assert.deepEqual(releaseCandidates({commits, liveSha, servedSha: liveSha, runs}).length, 4);
+
+  const answer = (status, release) => async () => new Response("{}", {status, headers: release ? {"x-catch-release": release} : {}});
+  assert.equal(await servedCommit(answer(200, olderSha)), olderSha);
+  for (const unreadable of [answer(403, olderSha), answer(200, null), answer(200, "short"), async () => {throw new Error("offline");}]) {
+    assert.equal(await servedCommit(unreadable), null);
   }
 });
 

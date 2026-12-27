@@ -8,7 +8,7 @@ import {CatchField} from "./CatchField";
 import {CatchStack} from "./CatchStack";
 import {CatchGroundCard} from "./CatchGroundCard";
 import {CatchQrCode} from "./CatchQrCode";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import {grounds} from "./palette";
 
 const meta = {
@@ -34,19 +34,19 @@ export const Grounds: Story = {
             {grounds.map((ground) => (
               <CatchGroundCard ground={ground} key={ground}>
                 <CatchStack gap={4}>
-                  <CatchLegacyText variant="sectionTitle">{`On ${ground}`}</CatchLegacyText>
-                  <CatchLegacyText color="ink2" variant="bodyM">Library text takes the ground’s inks.</CatchLegacyText>
+                  <CatchText as="p" tone="primary" variant="title-row">{`On ${ground}`}</CatchText>
+                  <CatchText as="p" tone="secondary" variant="body-small">Library text takes the ground’s inks.</CatchText>
                 </CatchStack>
               </CatchGroundCard>
             ))}
           </CatchStack>
           <CatchGroundCard ground="white" outlined>
-            <CatchLegacyText variant="bodyM">An outlined white card, for a white page.</CatchLegacyText>
+            <CatchText as="p" tone="primary" variant="body-small">An outlined white card, for a white page.</CatchText>
           </CatchGroundCard>
           <CatchGroundCard ground="indigo" padding="spacious">
             <CatchStack columns={2}>
-              <CatchGroundCard ground="white" padding="compact"><CatchLegacyText variant="bodyM">A compact card inside a spacious one.</CatchLegacyText></CatchGroundCard>
-              <CatchGroundCard ground="white" padding="compact"><CatchLegacyText variant="bodyM">Radius md at the compact padding.</CatchLegacyText></CatchGroundCard>
+              <CatchGroundCard ground="white" padding="compact"><CatchText as="p" tone="primary" variant="body-small">A compact card inside a spacious one.</CatchText></CatchGroundCard>
+              <CatchGroundCard ground="white" padding="compact"><CatchText as="p" tone="primary" variant="body-small">Radius md at the compact padding.</CatchText></CatchGroundCard>
             </CatchStack>
           </CatchGroundCard>
         </CatchStack>
@@ -99,8 +99,8 @@ export const ShareCard: Story = {
           <CatchStack align="center" direction="row" gap={16}>
             <CatchQrCode label="QR code for joinoutmore.com/organizers/lantern-lane-runners" value="https://joinoutmore.com/organizers/lantern-lane-runners/" />
             <CatchStack gap={8}>
-              <CatchLegacyText color="ink2" variant="bodyM">Print it on a poster or show it at the start line.</CatchLegacyText>
-              <CatchLegacyText variant="sectionTitle">joinoutmore.com/organizers/lantern-lane-runners</CatchLegacyText>
+              <CatchText as="p" tone="secondary" variant="body-small">Print it on a poster or show it at the start line.</CatchText>
+              <CatchText as="p" tone="primary" variant="title-row">joinoutmore.com/organizers/lantern-lane-runners</CatchText>
               <CatchStack align="start" gap={8}>
                 <CatchButton label="Copy link" onPressed={() => undefined} size="md" />
               </CatchStack>
@@ -115,16 +115,16 @@ export const ShareCard: Story = {
 const pitch = () => (
   <CatchGroundCard ground="indigo" padding="spacious">
     <CatchStack gap={16}>
-      <CatchLegacyText color="inherit" variant="titleS">Is this your club?</CatchLegacyText>
-      <CatchLegacyText as="h2" variant="displayM">This page is already working for you.</CatchLegacyText>
-      <CatchLegacyText variant="bodyL">
-        <CatchLegacyText as="strong" variant="sectionTitle">38 people</CatchLegacyText>{" asked to hear about your next event, and "}
-        <CatchLegacyText as="strong" variant="sectionTitle">2 people</CatchLegacyText>{" left reviews. We built this page from your public Luma and Instagram pages. Claim it free and make it yours."}
-      </CatchLegacyText>
+      <CatchText as="p" variant="label-action">Is this your club?</CatchText>
+      <CatchText as="h2" tone="primary" variant="display-title">This page is already working for you.</CatchText>
+      <CatchText as="p" tone="primary" variant="body-input">
+        <CatchText as="strong" tone="primary" variant="title-row">38 people</CatchText>{" asked to hear about your next event, and "}
+        <CatchText as="strong" tone="primary" variant="title-row">2 people</CatchText>{" left reviews. We built this page from your public Luma and Instagram pages. Claim it free and make it yours."}
+      </CatchText>
       <CatchStack columns={2}>
         {["Your Instagram link.", "Every event in one place.", "Your links.", "Who clicks."].map((title) => (
           <CatchGroundCard ground="white" key={title} padding="compact">
-            <CatchLegacyText variant="bodyM"><CatchLegacyText as="strong" variant="titleS">{title}</CatchLegacyText>{" What claiming adds."}</CatchLegacyText>
+            <CatchText as="p" tone="primary" variant="body-small"><CatchText as="strong" tone="primary" variant="label-action">{title}</CatchText>{" What claiming adds."}</CatchText>
           </CatchGroundCard>
         ))}
       </CatchStack>

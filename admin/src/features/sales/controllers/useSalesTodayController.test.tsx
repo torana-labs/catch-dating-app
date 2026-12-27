@@ -61,4 +61,19 @@ describe("useSalesTodayController", () => {
     const dueAt = repository.upsertSalesTask.mock.calls[0]![0].task.dueAt as string;
     expect(new Date(dueAt).getDay()).toBe(1);
   });
+
+  it("says when tasks could not be read, and keeps the ones it has when a later read fails", async () => {
+    repository.listSalesTasks.mockRejectedValueOnce(new Error("Offline"));
+    const {client, wrapper} = createQueryHarness();
+    const {result} = renderHook(() => useSalesTodayController({ownerUid: null, onError: vi.fn(), onNotice: vi.fn(),
+      selectedTaskId: null, onSelect: vi.fn()}), {wrapper});
+    await waitFor(() => expect(result.current.loadState).toBe("error"));
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.loadState).toBe("ready"));
+    repository.listSalesTasks.mockRejectedValue(new Error("Offline"));
+    await act(async () => { await client.invalidateQueries({queryKey: ["sales", "today"]}); });
+    await waitFor(() => expect(result.current.tasks.isError).toBe(true));
+    expect(result.current.loadState).toBe("ready");
+    expect(result.current.rows).toHaveLength(2);
+  });
 });

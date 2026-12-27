@@ -45,6 +45,7 @@ function AddFieldSheet({controller, fields, onClose}: {
   const [helpText, setHelpText] = useState("");
   const [choices, setChoices] = useState("");
   const [problem, setProblem] = useState("");
+  const {customFields} = controller;
   const id = customFieldId(label);
   const similar = label.trim().length < 3 ? [] : fields.filter((field) => field.fieldId === id ||
     field.label.toLocaleLowerCase().includes(label.trim().toLocaleLowerCase()));
@@ -67,6 +68,11 @@ function AddFieldSheet({controller, fields, onClose}: {
         </CatchText>
         <CatchField recipe="input" title="Field label" value={label} onChanged={setLabel}
           inputHint="For example, preferred demo language" />
+        {customFields.data ? null : <CatchText as="p" variant="body-small" role={customFields.isError ? "alert" : "status"}>
+          {customFields.isError ? "The fields you already have could not be loaded, so check for a similar one before adding this." :
+            "Loading the fields you already have…"}</CatchText>}
+        {customFields.isError && !customFields.data ? <CatchButton label="Try again" variant="secondary" size="sm"
+          onPressed={() => void customFields.refetch()} /> : null}
         {similar.length ? <CatchText tone="secondary" as="p" variant="body-small" role="status">
           Similar fields: {similar.map((field) => field.label).join(", ")}. Check these before adding another.</CatchText> : null}
         <CatchField recipe="select" title="Type" value={type} onChanged={(value) => setType((value ?? "string") as SalesCustomFieldType)}
@@ -74,7 +80,7 @@ function AddFieldSheet({controller, fields, onClose}: {
         {type === "enum" ? <CatchField recipe="input" title="Choices, separated by commas" value={choices} onChanged={setChoices} /> : null}
         <CatchField recipe="input" title="Help text" maxLines={2} value={helpText} onChanged={setHelpText} />
         <CatchSection title="Preview">
-          <CatchIndexRow title={label.trim() || "Field label"} titleVariant="bodyM"
+          <CatchIndexRow title={label.trim() || "Field label"} titleVariant="body-small"
             subtitle={fieldSummary({type, helpText: helpText.trim(), enumOptions})} />
         </CatchSection>
         {problem ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{problem}</CatchText> : null}
@@ -87,13 +93,13 @@ function FieldsSection({controller, onAdd}: {controller: SalesSettingsController
   const {customFields} = controller;
   const rows = customFields.data?.rows ?? [];
   return (
-    <CatchSection title="Private host fields" count={rows.length} container="tile" action={{label: "Add a field", onPressed: onAdd}}>
+    <CatchSection title="Private host fields" {...(customFields.data ? {count: rows.length} : {})} container="tile" action={{label: "Add a field", onPressed: onAdd}}>
       {customFields.isError ? <CatchEmptyState title="Fields could not be loaded"
         actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void customFields.refetch()} />} /> : null}
       {customFields.isPending ? <CatchText tone="secondary" as="p" variant="body-small">Loading fields…</CatchText> : null}
       {customFields.isSuccess && !rows.length ? <CatchEmptyState title="No private fields yet"
         message="Sales fill these in on a host. Hosts never see them." /> : null}
-      {rows.map((field) => <CatchIndexRow key={field.fieldId} title={field.label} titleVariant="bodyM" subtitle={fieldSummary(field)} />)}
+      {rows.map((field) => <CatchIndexRow key={field.fieldId} title={field.label} titleVariant="body-small" subtitle={fieldSummary(field)} />)}
     </CatchSection>
   );
 }
@@ -111,7 +117,7 @@ function ImportsSection({canCorrect, controller, currentUserUid, onCorrect, onIm
         actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void imports.refetch()} />} /> : null}
       {state === "loading" ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Loading imports…</CatchText> : null}
       {state === "empty" ? <CatchEmptyState title="No imports yet" /> : null}
-      {groups.map((group) => <CatchIndexRow key={group.sourceId} title={group.name} titleVariant="bodyM"
+      {groups.map((group) => <CatchIndexRow key={group.sourceId} title={group.name} titleVariant="body-small"
         subtitle={salesImportSummary(group, currentUserUid)}
         {...(canCorrect && group.added + group.updated ? {trailing: <CatchButton label="Correct" variant="secondary" size="sm" onPressed={() => onCorrect(group)} />} : {})} />)}
       {imports.hasNextPage ? <CatchButton recipe="text" label="Show older imports"
@@ -144,7 +150,7 @@ function PrivacySection({controller, onOpen}: {controller: SalesSettingsControll
         {matches.isError ? <CatchEmptyState title="Host search failed"
           actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void matches.refetch()} />} /> : null}
         {matches.data?.length === 0 ? <CatchEmptyState title="No matching hosts" /> : null}
-        {matches.data?.map((row) => <CatchIndexRow key={row.organizerId} title={row.name} titleVariant="bodyM"
+        {matches.data?.map((row) => <CatchIndexRow key={row.organizerId} title={row.name} titleVariant="body-small"
           {...(row.cityName ? {subtitle: row.cityName} : {})} onTap={() => onOpen(row.organizerId)} />)}
       </CatchStack>
     </CatchSection>

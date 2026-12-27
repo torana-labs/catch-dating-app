@@ -1,6 +1,7 @@
 import {
   CatchButton,
   CatchDialog,
+  CatchEmptyState,
   CatchField,
   CatchStack,
   CatchIndexRow,
@@ -84,9 +85,15 @@ function whoCanJoin(event: AdminEventDetails): string {
   return age ? `${who}, ${age}` : who;
 }
 
+const loadFailure = (title: string, editor: EventPageEditorController) => (
+  <CatchEmptyState title={title}
+    actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={editor.retry} />} />
+);
+
 /** The form: what guests read and the format; the organizer's own terms are shown, not edited. */
 function EventPageEditorForm({editor}: {editor: EventPageEditorController}) {
   const {diffRows, event, form, issues, update} = editor;
+  if (editor.loadFailed) return loadFailure("This event could not be loaded", editor);
   if (!event || !form) {
     return <CatchText as="p" tone="secondary" variant="body-small">Loading the event</CatchText>;
   }
@@ -187,14 +194,14 @@ function EventPageEditorSide({editor}: {editor: EventPageEditorController}) {
     <CatchStack gap={32}>
       <CatchSection dividers="none" title="Checks">
         {issues.length === 0 ? (
-          <CatchIndexRow title="Ready to save" titleVariant="bodyM" />
+          <CatchIndexRow title="Ready to save" titleVariant="body-small" />
         ) : issues.map((issue) => (
-          <CatchIndexRow key={issue.id} subtitle={issue.detail} title={issue.label} titleMaxLines={2} titleVariant="bodyM" />
+          <CatchIndexRow key={issue.id} subtitle={issue.detail} title={issue.label} titleMaxLines={2} titleVariant="body-small" />
         ))}
         <CatchIndexRow
           subtitle="Editing this page never touches bookings"
           title="Bookings unchanged"
-          titleVariant="bodyM"
+          titleVariant="body-small"
         />
       </CatchSection>
       <CatchSection count={diffRows.length} dividers="none" empty="No changes yet." title="Your changes">
@@ -203,7 +210,7 @@ function EventPageEditorSide({editor}: {editor: EventPageEditorController}) {
             key={row.field}
             subtitle={`${row.before} → ${row.after}`}
             title={row.field}
-            titleVariant="bodyM"
+            titleVariant="body-small"
           />
         ))}
       </CatchSection>
@@ -245,6 +252,7 @@ function EventPilotReviewSection({editor}: {editor: EventPageEditorController}) 
   const {event} = editor;
   const [note, setNote] = useState("");
   const [open, setOpen] = useState(false);
+  if (editor.loadFailed) return <CatchSection dividers="none" title="Pilots">{loadFailure("The pilot review could not be loaded", editor)}</CatchSection>;
   if (!event) return null;
   const reviewed = event.hostPilotReview?.realEvent === true;
   const close = () => {
@@ -259,7 +267,7 @@ function EventPilotReviewSection({editor}: {editor: EventPageEditorController}) 
           "Save before the first check-in. The first check-in at a published event then counts as this organizer's activation, once. It doesn't start advertising or send guest data."}
         title={reviewed ? "Reviewed as a real pilot event" : "Not reviewed as a real pilot event"}
         titleMaxLines={2}
-        titleVariant="bodyM"
+        titleVariant="body-small"
         trailing={(
           <CatchButton
             label={reviewed ? "Undo" : "Mark as real"}

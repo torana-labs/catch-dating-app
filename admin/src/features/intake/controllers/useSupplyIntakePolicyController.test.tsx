@@ -1,6 +1,7 @@
-import {act, cleanup, renderHook, waitFor} from "@testing-library/react";
+import {act, cleanup, fireEvent, render, renderHook, screen, waitFor} from "@testing-library/react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {createQueryHarness} from "../../../shared/test/queryHarness";
+import {IntakeSettingsRouteScreen} from "../ui/IntakeSettingsRouteScreen";
 import {useSupplyIntakePolicyController} from "./useSupplyIntakePolicyController";
 
 const repository = vi.hoisted(() => ({
@@ -8,6 +9,12 @@ const repository = vi.hoisted(() => ({
   decideSupplyIntakePolicy: vi.fn(),
 }));
 vi.mock("../api/supplyIntakePolicyRepository", () => repository);
+
+const others = vi.hoisted(() => ({listSupplyNominators: vi.fn(), readListingProgram: vi.fn()}));
+vi.mock("../api/supplyNominatorRepository", () => ({listSupplyNominators: others.listSupplyNominators,
+  setSupplyNominator: vi.fn(), currentStaffUid: async () => null}));
+vi.mock("../api/listingProgramRepository", () => ({readListingProgram: others.readListingProgram,
+  setListingProgramPause: vi.fn(), countOrganizersWithoutFormat: vi.fn()}));
 
 const policy = {gapId: "on_demand_page_fetch_policy", label: "Read the pages a nomination names", enables: "",
   configPath: "", decisionId: "policy-on-demand-page-fetch-policy", decision: null, enabled: false,
@@ -47,6 +54,27 @@ describe("useSupplyIntakePolicyController", () => {
     let done = true;
     await act(async () => { done = await result.current.decide({...decision, decision: "hold"}); });
     expect(done).toBe(false);
-    expect(onError).toHaveBeenCalledWith("permission-denied");
+    expect(onError).toHaveBeenCalledWith("The decision was not saved. Try again.");
+  });
+});
+
+describe("Settings → Intake, when nothing loads", () => {
+  afterEach(cleanup);
+
+  it("says what is missing in each section, never that nobody can nominate", async () => {
+    [repository.listSupplyIntakePolicies, others.listSupplyNominators, others.readListingProgram]
+      .forEach((mock) => mock.mockReset().mockRejectedValue(new Error("The connection dropped.")));
+    const {wrapper: Wrapper} = createQueryHarness();
+    render(<Wrapper><IntakeSettingsRouteScreen onError={vi.fn()} onNotice={vi.fn()} /></Wrapper>);
+    await screen.findByText("Who can nominate could not be loaded");
+    await screen.findByText("Limits could not be loaded");
+    await screen.findByText("What Intake does could not be loaded");
+    await screen.findByText("The switch could not be loaded");
+    expect(screen.getByRole("heading", {name: "Who can nominate"})).toBeTruthy();
+    expect(screen.queryByText("Nobody can nominate by message yet.")).toBeNull();
+    others.listSupplyNominators.mockResolvedValue([]);
+    fireEvent.click(screen.getAllByRole("button", {name: "Try again"}).at(-1)!);
+    await waitFor(() => expect(screen.queryByText("Who can nominate could not be loaded")).toBeNull());
+    expect(await screen.findByRole("heading", {name: /^Who can nominate\s*0$/u})).toBeTruthy();
   });
 });

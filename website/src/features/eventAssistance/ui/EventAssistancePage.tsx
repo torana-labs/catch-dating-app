@@ -1,4 +1,4 @@
-import {CatchButton, CatchGroundCard, CatchLoadingIndicator, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchGroundCard, CatchSkeleton, CatchStack, CatchText} from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {EventMessageWithdrawalPanel} from "../../eventMessaging/ui/EventMessageWithdrawalPanel";
@@ -39,7 +39,7 @@ export function EventAssistanceView({screen, submit, refresh, refreshing, textPr
   if (screen.kind === "loading") {
     return (
       <EventBookingFrame card={false} kicker={copy.kicker} title={copy.loadingTitle}>
-        <Block><CatchLoadingIndicator label={copy.loading} /></Block>
+        <Block><CatchSkeleton count={3} label={copy.loading} shape="rows" /></Block>
         {textPreferences}
       </EventBookingFrame>
     );

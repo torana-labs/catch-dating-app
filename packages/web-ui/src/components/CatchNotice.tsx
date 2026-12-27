@@ -5,7 +5,6 @@ import {CatchAvatar} from "./CatchAvatar";
 import type {CatchIconName} from "../icons/catchIconRoles";
 import {CatchButton} from "./CatchButton";
 import {CatchIcon} from "./CatchIcon";
-import {CatchLegacyText} from "./CatchLegacyText";
 import {CatchText} from "./CatchText";
 import styles from "./CatchNotice.module.css";
 
@@ -143,8 +142,8 @@ function CatchNoticeFloating({notice, dismissLabel, onDismiss}: CatchNoticeFloat
         <span aria-hidden="true" className={`${styles.lead} ${styles.icon}`}>{notice.icon ?? infoGlyph}</span>
       )}
       <span className={styles.copy}>
-        <CatchLegacyText as="span" variant="titleS">{notice.title}</CatchLegacyText>
-        {notice.message ? <>{" "}<CatchLegacyText as="span" color="ink2" variant="supporting">{notice.message}</CatchLegacyText></> : null}
+        <CatchText tone="primary" variant="label-action">{notice.title}</CatchText>
+        {notice.message ? <>{" "}<CatchText tone="secondary" variant="body-small">{notice.message}</CatchText></> : null}
       </span>
     </>
   );

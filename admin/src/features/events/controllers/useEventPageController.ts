@@ -1,4 +1,5 @@
 import {useQuery} from "@tanstack/react-query";
+import {errorText} from "../../../shared/errors/errorText";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import type {
   AdminEventDetails,
@@ -49,8 +50,8 @@ export function useEventPageController(
   });
   return {
     record: query.data ?? null,
-    loadState: query.isError ? "error" : query.data ? "ready" : "loading",
-    loadError: query.error instanceof Error ? query.error.message : null,
+    loadState: query.data ? "ready" : query.isError ? "error" : "loading",
+    loadError: query.error ? errorText(query.error, "This event could not be loaded. Try again.") : null,
     refresh: () => void query.refetch(),
   };
 }

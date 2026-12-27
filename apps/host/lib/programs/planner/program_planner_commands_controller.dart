@@ -42,11 +42,13 @@ class HostProgramPlannerCommands extends _$HostProgramPlannerCommands {
     subjectId: subjectId,
   );
 
+  String newMessageId() => _planner.newMessageId();
+
   Future<String> saveMessage({
     required String programId,
     required String senderConnectionId,
     required ProgramMessageDraft draft,
-    String? momentId,
+    required String momentId,
     bool approve = false,
   }) => _planner.saveMessage(
     programId: programId,

@@ -167,4 +167,12 @@ export const hostMembershipRenewalReminderMessage: MessageTypeDefinition = {
       recipient: {email: user.email, phoneE164: user.phoneE164},
     };
   },
+  async billedTo({db, context}) {
+    const subject = parseRenewalReminderSubject(context.subjectId);
+    const organizerId: unknown = subject ? (await db
+      .collection("hostMemberships").doc(subject.membershipId).get())
+      .data()?.organizerId : null;
+    return typeof organizerId === "string" && organizerId ?
+      {organizerId, eventId: null} : null;
+  },
 };

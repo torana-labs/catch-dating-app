@@ -3,6 +3,7 @@ import {logger} from "firebase-functions";
 import {onDocumentCreated} from "firebase-functions/v2/firestore";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {FirestoreShadowProjectionWriter} from "../../../platform/operations/projectionImporter";
+import {listingSuppressionHmacKey} from "../../../platform/listingSuppressions/registry";
 import {instagramDiscoveryConfig} from "./instagramDiscovery";
 import {
   processSupplyIntakeRequest,
@@ -40,7 +41,7 @@ class SupplyIntakeRetry extends Error {}
 /** A new intake request runs as soon as a front door writes it. */
 export const onSupplyIntakeRequestCreated = onDocumentCreated({
   document: `${supplyIntakeCollections.requests}/{requestId}`,
-  retry: true, timeoutSeconds: 540, memory: "1GiB", maxInstances: 3,
+  retry: true, timeoutSeconds: 540, memory: "1GiB", maxInstances: 3, secrets: [listingSuppressionHmacKey],
 }, async (event) => {
   const outcome = await processSupplyIntakeRequest(deps(), event.params.requestId);
   logger.info("Supply intake request processed.", {requestId: event.params.requestId, outcome});
@@ -52,6 +53,7 @@ export const onSupplyIntakeRequestCreated = onDocumentCreated({
 /** Recovers requests whose event was lost or whose worker stopped mid-lease. */
 export const recoverSupplyIntakeRequests = onSchedule({
   schedule: "every 60 minutes", timeoutSeconds: 540, memory: "1GiB", maxInstances: 1,
+  secrets: [listingSuppressionHmacKey],
 }, async () => {
   const worker = deps();
   const now = worker.now().toISOString();

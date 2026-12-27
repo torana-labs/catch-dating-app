@@ -1,4 +1,5 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   loadMoneySettings,
@@ -11,6 +12,7 @@ export interface PaymentSettingsController {
   state: MoneySettingsState | null;
   loadState: "loading" | "error" | "ready";
   loadError: string | null;
+  refresh?: () => void;
   isSaving: boolean;
   saveError: string | null;
   /** Saves a change against the revision on screen. */
@@ -32,10 +34,12 @@ export function usePaymentSettingsController(): PaymentSettingsController {
   });
   return {
     state: query.data ?? null,
-    loadState: query.isPending ? "loading" : query.isError ? "error" : "ready",
-    loadError: query.error instanceof Error ? query.error.message : null,
+    loadState: query.data ? "ready" : query.isError ? "error" : "loading",
+    refresh: () => void query.refetch(),
+    loadError: query.error ? errorText(query.error, "Payment settings could not be loaded. Try again.") : null,
     isSaving: mutation.isPending,
-    saveError: mutation.error instanceof Error ? mutation.error.message : null,
+    saveError: mutation.error ?
+      errorText(mutation.error, "The payment settings were not saved. Try again.") : null,
     save: async (change) => {
       if (!query.data) return false;
       const operation = beginOperation();

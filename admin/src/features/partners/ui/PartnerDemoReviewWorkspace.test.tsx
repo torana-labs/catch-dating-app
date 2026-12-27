@@ -53,3 +53,15 @@ it("preserves unsaved wording and exact review through deferred same-source read
   expect(await screen.findByLabelText("Proposed headline")).toHaveProperty("value", "Unsaved useful wording");
   expect(api.propose).not.toHaveBeenCalled();
 });
+
+it("tells previews that failed to load from none being shared", async () => {
+  const api = {list: vi.fn<() => Promise<ReturnType<typeof partnerList>>>().mockRejectedValueOnce(new Error("Offline")), propose: vi.fn()};
+  render(<PartnerDemoReviewWorkspace actorUid="partner-one" organizerId="organizer-one" assignmentRevision={3}
+    accessExpiresAt={new Date(Date.now() + 3600_000).toISOString()} isCurrentSession={() => true} api={api} />, createQueryHarness());
+  expect(screen.getByText("Checking for shared previews…")).toBeTruthy();
+  expect(await screen.findByText("Private previews could not be loaded. Refresh them to try again.")).toBeTruthy();
+  expect(screen.queryByText(/No current preview/u)).toBeNull();
+  api.list.mockResolvedValue({...partnerList(), rows: []});
+  fireEvent.click(screen.getByRole("button", {name: "Refresh private previews"}));
+  expect(await screen.findByText("No current preview has been separately shared with you.")).toBeTruthy();
+});

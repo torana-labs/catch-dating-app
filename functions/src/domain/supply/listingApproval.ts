@@ -311,10 +311,10 @@ async function assertListingNotSuppressed(tx: FirebaseFirestore.Transaction, db:
   {data, listing, request}: {data: ListingApprovalInput; listing: ReviewedListing; request: StoredRequest["request"]}): Promise<void> {
   const module = await suppressionModule();
   const keys = [...new Set([
-    ...module.suppressionKeysForIdentity({names: data.name, slugs: data.publicSlug,
+    ...module.suppressionKeysForCheck({names: data.name, slugs: data.publicSlug,
       urls: listing.links.map((link) => link.url)}),
     ...listing.links.map((link) => link.normalizedKey).filter((key) => typeof key === "string" && key.length > 0),
-    ...module.suppressionKeysForIntakeRequest(request),
+    ...module.suppressionKeysForIntakeCheck(request),
   ])];
   const suppression = await checkListingSuppression(tx, db, keys);
   if (suppression.state === "unavailable") {

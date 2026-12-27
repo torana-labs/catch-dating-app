@@ -6,6 +6,10 @@
  */
 export type {GetOrganizerBillingStatusCallableResponse} from
   "../../../../../functions/src/platform/generated/getOrganizerBillingStatusCallableResponse";
+export type {GetOrganizerMessageChargesCallablePayload} from
+  "../../../../../functions/src/platform/generated/getOrganizerMessageChargesCallablePayload";
+export type {GetOrganizerMessageChargesCallableResponse} from
+  "../../../../../functions/src/platform/generated/getOrganizerMessageChargesCallableResponse";
 export type {ListOrganizerBillsCallableResponse} from
   "../../../../../functions/src/platform/generated/listOrganizerBillsCallableResponse";
 export type {ManageOrganizerBillingPlanCallablePayload} from

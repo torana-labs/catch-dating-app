@@ -3,6 +3,7 @@ import 'package:catch_host_app/programs/planner/program_messages_body.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
@@ -68,6 +69,16 @@ class HostProgramMessagesScreen extends ConsumerWidget {
           ),
           onPlan: () =>
               openHostProgramPage(context, programId, HostProgramPage.message),
+          onReadyMade: (message) => openHostProgramPage(
+            context,
+            programId,
+            HostProgramPage.message,
+            query: {
+              'template': message.template.key,
+              'function': ?message.function?.functionId,
+            },
+          ),
+          now: ref.watch(appClockProvider).now(),
           onRetry: () {
             ref
                 .read(hostProgramReadActionsProvider)

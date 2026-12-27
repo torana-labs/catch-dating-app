@@ -1,0 +1,17 @@
+name: catch_goldens
+description: The golden comparator every golden suite shares. Test-only, and depends on no Catch package, so catch_ui can use it.
+version: 0.1.0
+publish_to: 'none'
+resolution: workspace
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0

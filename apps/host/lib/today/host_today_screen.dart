@@ -9,6 +9,7 @@ import 'package:catch_host_app/organizer/host_organizer_journey_section.dart';
 import 'package:catch_host_app/organizer/host_profile_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/organizer/settings_screen.dart';
+import 'package:catch_host_app/programs/staff/widgets/staff_invites_section.dart';
 import 'package:catch_host_app/today/host_today_body.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
 import 'package:catch_host_app/today/host_today_requests_sheet.dart';
@@ -27,6 +28,8 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
+import 'package:catch_programmes/data/program_staff_invites_repository.dart';
+import 'package:catch_programmes/domain/program_staff_invite.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -146,6 +149,12 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
       title: l10n.hostNavigationToday,
     );
 
+    final invites =
+        catchAsyncStateFromAsyncValue(
+          ref.watch(myProgramStaffInvitesProvider),
+        ).value ??
+        const <ProgramStaffInvite>[];
+
     final Widget body;
     if (uidValue.hasError && uid == null) {
       body = CatchLocalizedErrorState(
@@ -185,6 +194,8 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         child: CatchStack(
           gap: CatchStackGap.section,
           children: [
+            if (invites.isNotEmpty)
+              StaffInvitesSection(invites: invites, onJoin: _joinProgram),
             const HostWaitingClaimsSection(),
             CatchEmptyState(
               icon: CatchIcons.people,
@@ -272,6 +283,8 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
               onRetry: () => ref
                   .read(hostTodayReadActionsProvider)
                   .retryHostTodayReads(request),
+              invites: invites,
+              onJoinInvite: _joinProgram,
               onAddName: askName ? () => unawaited(_addName()) : null,
             );
     }
@@ -284,6 +297,13 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
       ),
     );
   }
+
+  /// The program's work page accepts the invite, then opens the job.
+  void _joinProgram(ProgramStaffInvite invite) => context.pushNamed(
+    Routes.hostWorkProgramScreen.name,
+    pathParameters: {'programId': invite.programId},
+    queryParameters: {'invite': invite.id},
+  );
 
   Future<void> _addName() async {
     final draft = await showHostProfileSheet(

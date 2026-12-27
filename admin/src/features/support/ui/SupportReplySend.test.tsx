@@ -13,7 +13,8 @@ import {SupportRouteScreen} from "./SupportRouteScreen";
 const conversationId = `whatsapp-${"b1".padEnd(64, "0")}`;
 const now = Date.parse("2026-11-21T09:00:00.000Z");
 const state: {reply: SupportReplyState;
-  messages: SupportDetail["messages"]} = {
+  messages: SupportDetail["messages"]; fails: "conversation" | "replies" | null} = {
+  fails: null,
   reply: {mode: "send", canSend: true, blockedReason: null,
     windowClosesAtMillis: now + 20 * 3600_000},
   messages: [],
@@ -42,8 +43,14 @@ vi.mock("../api/supportInboxRepository", () => ({
     waitingSinceMillis: now - 3600_000, lastMessageAtMillis: now - 3600_000,
     lastMessagePreview: "Where is my ticket?", linkCount: 0}],
   counts: {open: 1, mine: 0, waitingOnThem: 0}}),
-  loadSupportConversation: async () => detail(),
-  loadSavedReplies: async () => [],
+  loadSupportConversation: async () => {
+    if (state.fails === "conversation") throw new Error("The connection dropped.");
+    return detail();
+  },
+  loadSavedReplies: async () => {
+    if (state.fails === "replies") throw new Error("The connection dropped.");
+    return [];
+  },
   saveSupportConversation: vi.fn(),
   saveSupportMessage: vi.fn(),
   saveSavedReply: vi.fn(),
@@ -72,6 +79,7 @@ function mount() {
 describe("Support WhatsApp replies", () => {
   beforeEach(() => {
     send.mockReset();
+    state.fails = null;
     state.reply = {mode: "send", canSend: true, blockedReason: null,
       windowClosesAtMillis: now + 20 * 3600_000};
     state.messages = [{messageId: "m1", direction: "inbound",
@@ -158,5 +166,31 @@ describe("Support WhatsApp replies", () => {
     await screen.findByText(new RegExp(`Sending from ${brand.name}'s WhatsApp number is off`, "u"));
     expect(screen.getByRole("button", {name: "Record reply"})).toBeTruthy();
     expect(screen.queryByRole("button", {name: "Send reply"})).toBeNull();
+  });
+});
+
+describe("Support, when a part did not load", () => {
+  beforeEach(() => {
+    state.fails = null;
+  });
+  afterEach(cleanup);
+
+  it("says the conversation is missing and opens it on another try", async () => {
+    state.fails = "conversation";
+    mount();
+    await screen.findByText("This conversation could not be loaded");
+    state.fails = null;
+    fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    expect(await screen.findByLabelText("Reply to Asha Rao")).toBeTruthy();
+    expect(screen.queryByText("This conversation could not be loaded")).toBeNull();
+  });
+
+  it("says the saved replies are missing instead of leaving them out", async () => {
+    state.fails = "replies";
+    mount();
+    await screen.findByText("Saved replies could not be loaded.");
+    state.fails = null;
+    fireEvent.click(screen.getByRole("button", {name: "Try loading saved replies again"}));
+    await waitFor(() => expect(screen.queryByText("Saved replies could not be loaded.")).toBeNull());
   });
 });

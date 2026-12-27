@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {assertPreviewInvocation, assertReleaseLineage, assertSuccessfulSource, assertSuccessfulSourceRun, currentReleaseLineage,
-  sourceCiJobs, LIVE_RELEASE_TAG, liveReleaseSha, previewSourceSha, safeArchiveMembers, assertRuntimePolicy, preview} from "./previewRelease.mjs";
+  sourceCiJobs, liveReleaseSha, previewSourceSha, safeArchiveMembers, assertRuntimePolicy, preview} from "./previewRelease.mjs";
+import {LIVE_RELEASE_TAG, RELEASE_ENVIRONMENT, RELEASE_TASK} from "./releaseRecord.mjs";
 const sourceSha = "a".repeat(40), repository = "suvratgarg/catch-dating-app";
 const invocation = {GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_REF: "refs/heads/main", GITHUB_REPOSITORY: repository,
   GITHUB_REPOSITORY_ID: "1170579691",
@@ -87,27 +88,34 @@ test("a release may trail main but never be off main or older than live", () => 
   assert.throws(() => assertReleaseLineage(lineage("ahead", "diverged")), /never moves backwards/u);
   assert.throws(() => assertReleaseLineage({...lineage("ahead", "ahead"), liveSha: "short"}), /Invalid source SHA/u);
 });
-test("live comes from the release tag, or the runtime's header before the first tagged release", async () => {
+test("live comes from the release record, then the tag, then the runtime's header before the first release", async () => {
   const tagged = "d".repeat(40), header = "e".repeat(40);
   const ref = {ref: `refs/tags/${LIVE_RELEASE_TAG}`, object: {type: "commit", sha: tagged}};
   const neverFetched = async () => assert.fail("the tag answers first");
-  assert.equal(await liveReleaseSha(repository, {request: () => [ref, {ref: `refs/tags/${LIVE_RELEASE_TAG}-old`}],
+  const tags = (...refs) => (endpoint) => endpoint.includes("matching-refs") ? refs : [];
+  assert.equal(await liveReleaseSha(repository, {request: tags(ref, {ref: `refs/tags/${LIVE_RELEASE_TAG}-old`}),
     fetchLive: neverFetched}), tagged);
+  // The tag stays behind when GitHub refuses to move it; the record does not.
+  const recorded = "f".repeat(40);
+  assert.equal(await liveReleaseSha(repository, {fetchLive: neverFetched, request: (endpoint) =>
+    endpoint.includes("matching-refs") ? [ref] : endpoint.includes("/statuses") ? [{state: "success"}] :
+      [{id: 9, sha: recorded, task: RELEASE_TASK, environment: RELEASE_ENVIRONMENT, creator: {login: "github-actions[bot]"}}]}), recorded);
   assert.equal(await liveReleaseSha(repository, {request: () => [],
     fetchLive: async () => ({headers: new Headers({"x-catch-release": header})})}), header);
-  await assert.rejects(liveReleaseSha(repository, {request: () => [{...ref, object: {type: "tag", sha: tagged}}]}),
+  await assert.rejects(liveReleaseSha(repository, {request: tags({...ref, object: {type: "tag", sha: tagged}})}),
     /point at a commit/u);
   await assert.rejects(liveReleaseSha(repository, {request: () => [],
     fetchLive: async () => ({headers: new Headers()})}), /Invalid source SHA/u);
   const requests = [];
   const request = (endpoint) => {
     requests.push(endpoint);
+    if (endpoint.includes("/deployments")) return [];
     if (endpoint.includes("matching-refs")) return [ref];
     return {status: endpoint.endsWith("...main") ? "ahead" : "identical"};
   };
   assert.deepEqual(await currentReleaseLineage(repository, tagged, {request}),
     {sourceSha: tagged, liveSha: tagged, alreadyLive: true});
-  assert.deepEqual(requests.slice(1), [`repos/${repository}/compare/${tagged}...main`,
+  assert.deepEqual(requests.slice(2), [`repos/${repository}/compare/${tagged}...main`,
     `repos/${repository}/compare/${tagged}...${tagged}`]);
 });
 test("preview extraction rejects traversal, links, duplicates, missing and oversized files", () => {

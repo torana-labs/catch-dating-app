@@ -1,4 +1,4 @@
-import {CatchButton, CatchGroundCard, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchGroundCard, CatchSkeleton, CatchStack, CatchText} from "@catch/web-ui";
 import type {SenderPreferenceControls, SenderPreferenceState, SenderPreferenceView} from "../model/senderPreferencePort";
 
 interface View extends SenderPreferenceView {
@@ -24,7 +24,7 @@ export function EventSenderPreferencesCard({state, navigation, enable, disable, 
   return <CatchGroundCard as="section" ground="white" outlined>
     <CatchStack gap={12}>
       <CatchText as="h2" variant="title-row">{navigation.earlier ? copy.earlierTitle : copy.title}</CatchText>
-      {state.kind === "loading" ? <Status message={copy.loading} /> : null}
+      {state.kind === "loading" ? <CatchSkeleton count={2} label={copy.loading} shape="rows" /> : null}
       {state.kind === "error" ? <>
         <Status error message={copy.loadFailed} />
         <CatchStack align="start"><CatchButton label={copy.refresh} onPressed={navigating(refresh)} size="md" variant="secondary" /></CatchStack>

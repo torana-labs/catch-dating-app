@@ -10,10 +10,11 @@ import {
   CatchLoadingIndicator,
   CatchPageTabBar,
   CatchQrCode,
+  CatchRating,
   CatchRoot,
   CatchSection,
+  CatchSkeleton,
   CatchStack,
-  CatchRating,
   CatchText,
 } from "@catch/web-ui";
 import type {ReactNode} from "react";
@@ -75,10 +76,7 @@ export function AccountPageView(props: AccountPageViewProps) {
           ) : undefined}
           title={signedOut ? copy.signedOut.title : copy.title}
         >
-          {phase === "loading" ? <CatchStack align="center" gap={8} role="status">
-            <CatchLoadingIndicator />
-            <CatchText tone="secondary" variant="body-small">{copy.loading}</CatchText>
-          </CatchStack> : null}
+          {phase === "loading" ? <CatchSkeleton count={4} label={copy.loading} shape="rows" /> : null}
           {signedOut ? <Block>
             <CatchStack gap={12}>
               <CatchStack gap={4}>

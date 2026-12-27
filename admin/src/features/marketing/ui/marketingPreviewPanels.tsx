@@ -8,6 +8,7 @@ import {
   CatchText,
 } from "@catch/web-ui";
 import {useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import type {MarketingContentDraft} from "../../../shared/types/adminTypes";
 import {draftLabel, draftTypeForDraft, exportBlockerForDraft} from "../model/marketingDraftHelpers";
 import {exportDraftPngSlides} from "../model/marketingDraftRenderer";
@@ -32,7 +33,7 @@ function MarketingDraftPreview({
       const count = await exportDraftPngSlides(draft);
       setResult({message: `Downloaded ${count} PNG slide${count === 1 ? "" : "s"}.`, failed: false});
     } catch (error) {
-      setResult({message: error instanceof Error ? error.message : "Unable to export PNG slides.", failed: true});
+      setResult({message: errorText(error, "The slides were not downloaded. Try again."), failed: true});
     } finally {
       setIsExporting(false);
     }
