@@ -88,7 +88,8 @@ class OrganizerDetailBody extends StatelessWidget {
       );
     }
 
-    return CatchPageBody(
+    // The margins grow with the window, so the page starts where its bar does.
+    return CatchPageBody.screen(
       child: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(

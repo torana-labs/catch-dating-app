@@ -7,6 +7,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
+import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
@@ -247,6 +248,29 @@ void main() {
     expect(find.text('With changes you haven’t saved'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final width in const [1300.0, 1440.0]) {
+    testWidgets('at $width the title, the note and the page share one edge', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _Pages((_) async => buildOrganizerPage(lanternLane())),
+        size: Size(width, 2600),
+      );
+      final context = tester.element(find.byType(OrganizerPageEditPreview));
+      final edge = tester
+          .getTopLeft(_onPage(context.l10n.hostOrganizerPagePreviewTitle))
+          .dx;
+      expect(tester.getTopLeft(find.byType(OrganizerHeroImage)).dx, edge);
+      expect(
+        tester
+            .getTopLeft(_onPage(context.l10n.hostOrganizerPagePreviewPrivate))
+            .dx,
+        edge,
+      );
+    });
+  }
 
   testWidgets('a saved photo or detail reads the page again', (tester) async {
     final pages = _Pages((_) async => buildOrganizerPage(lanternLane()));
