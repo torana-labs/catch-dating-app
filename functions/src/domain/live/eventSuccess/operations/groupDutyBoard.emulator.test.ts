@@ -116,6 +116,8 @@ test("staff see their own group and nothing about another", async () => {
   const before = h.fake.entries();
   const board = await h.board.get(h.uid, {context: h.context});
   assert.deepEqual(h.fake.entries(), before);
+  assert.equal(board.eventTitle, h.event.name);
+  assert.equal(board.eventEndsAt, 3_000_000);
   assert.deepEqual(board.groups.map((g) => [g.groupId, g.label, g.duty,
     g.validUntil]), [["easy", "Group easy", "lead", until]]);
   assert.deepEqual(board.groups[0].guests.map((g) =>

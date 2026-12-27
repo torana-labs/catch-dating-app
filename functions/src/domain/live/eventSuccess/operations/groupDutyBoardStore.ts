@@ -3,7 +3,7 @@ import type {DocumentSnapshot, Firestore, Transaction} from
   "firebase-admin/firestore";
 import {runAssistanceTransaction} from
   "../../../../platform/records/transactionCallback";
-import {eventStaffGrantId} from
+import {eventStaffGrantId, staffTimestampMillis} from
   "../../../../platform/access/eventOperatorAuthority";
 import type {EventGroupDutiesCallableResponse as Response} from
   "../../../../platform/generated/eventGroupDutiesCallableResponse";
@@ -91,7 +91,10 @@ export class EventGroupDutyBoardStore {
       if (!Number.isSafeInteger(now)) throw invalidSource();
       const live = groups.filter((group) => now < group.validUntil);
       if (live.length === 0) throw denied();
-      const value: Response = {context, serverTime: now, groups: live};
+      const event = eventSnap.data()!;
+      const value: Response = {context, eventTitle: event.name?.trim() || null,
+        eventEndsAt: staffTimestampMillis(event.endTime), serverTime: now,
+        groups: live};
       if (!validateEventGroupDutiesCallableResponse(value)) {
         throw invalidSource();
       }

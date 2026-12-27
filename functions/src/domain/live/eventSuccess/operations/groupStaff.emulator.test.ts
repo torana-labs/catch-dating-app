@@ -338,6 +338,32 @@ test("staff lookup is manager gated and subject changes require a new review",
     assert.equal(await h.read(h.staffPath), undefined);
   });
 
+test("a manager can change known staff without their phone, never a stranger",
+  async () => {
+    const h = await harness();
+    const deps = {db: () => h.db, rateLimit: async () => undefined,
+      lookup: async () => assert.fail("No phone was given."),
+      store: () => h.store};
+    const as = (uid: string, data: unknown) => ({data, auth: {uid, token: {}}}) as
+      unknown as CallableRequest<unknown>;
+    const known = {...h.scope, phoneNumber: null, uid: h.target.uid};
+    const get = (uid: string, data: unknown = known) =>
+      getEventAssistanceGroupStaffHandler(as(uid, data), deps as never);
+    await assert.rejects(get(manager), {code: "not-found"});
+    await assert.rejects(get(manager, {...h.scope, phoneNumber: null}),
+      {code: "invalid-argument"});
+    await h.store.set(manager, h.target, assign(h.view));
+    await assert.rejects(get(h.target.uid), {code: "permission-denied"});
+    const {view} = await get(manager);
+    assert.equal(view.displayName, h.target.displayName);
+    const removed = await setEventAssistanceGroupStaffHandler(as(manager,
+      {...remove(view), phoneNumber: null}), deps as never);
+    assert.equal(removed.view.status, "none");
+    await assert.rejects(setEventAssistanceGroupStaffHandler(as(manager,
+      {...remove(view, "other"), phoneNumber: null, expectedUid: "stranger"}),
+    deps as never), {code: "not-found"});
+  });
+
 test("Firestore reconciles group duties with legacy grants and the staff cap", {
   skip: !process.env.FIRESTORE_EMULATOR_HOST, timeout: 60_000,
 }, async () => {

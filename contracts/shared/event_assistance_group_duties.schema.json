@@ -119,12 +119,31 @@
       "additionalProperties": false,
       "required": [
         "context",
+        "eventTitle",
+        "eventEndsAt",
         "serverTime",
         "groups"
       ],
       "properties": {
         "context": {
           "$ref": "event_assistance_guest.schema.json#/definitions/liveContext"
+        },
+        "eventTitle": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "eventEndsAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "serverTime": {
           "type": "integer",
