@@ -1,6 +1,6 @@
 import {createHash} from "node:crypto";
 import {type ContactGrant, type ContactPermissionReceipt} from
-  "../../shared/contactPermissions";
+  "../../platform/contact/contactPermissions";
 
 export const followerWhatsappPurpose = "followerUpdates" as const;
 

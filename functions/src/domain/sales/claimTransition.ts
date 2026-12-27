@@ -1,7 +1,7 @@
 import {createHash} from "node:crypto";
-import type {SalesActivity} from "../../admin/sales/types";
+import type {SalesActivity} from "./types";
 import type {OrganizerClaimTransition, PrepareClaimStep} from
-  "../../organizers/organizerClaimApproval";
+  "../organizers/organizerClaimApproval";
 
 const noop = () => {};
 // An organizer's Sales tasks, read to find the listing's claim invite: a

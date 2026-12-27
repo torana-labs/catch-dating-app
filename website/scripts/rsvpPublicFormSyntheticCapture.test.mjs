@@ -31,7 +31,7 @@ test("renderer snapshot reads committed dependencies even when the source checko
   git("init", "-q");
   git("config", "user.name", "Fixture"); git("config", "user.email", "fixture@example.com");
   git("config", "core.hooksPath", "/dev/null");
-  for (const file of ["package.json", "package-lock.json", "admin/package.json", "website/src/shared/ui/primitives.ts", "packages/web-config/styles/tokens.css", "functions/src/shared/generated/fixture.ts"]) {
+  for (const file of ["package.json", "package-lock.json", "admin/package.json", "website/src/shared/ui/primitives.ts", "packages/web-config/styles/tokens.css", "functions/src/platform/generated/fixture.ts"]) {
     await mkdir(path.dirname(path.join(source, file)), {recursive: true});
     await writeFile(path.join(source, file), file.endsWith("json") ? "{}" : "committed content");
   }

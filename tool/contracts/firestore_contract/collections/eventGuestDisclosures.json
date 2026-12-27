@@ -5,7 +5,7 @@
   "typescriptInterface": "EventGuestDisclosuresDocument",
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/admission_visibility.rules.test.cjs",
-  "owner": "functions/src/shared/admissionVisibility.ts, called in the transaction of the booking, waitlist and request callables; deleted by cancellation, leaving the waitlist and account deletion",
+  "owner": "functions/src/domain/bookings/admissionVisibility.ts, called in the transaction of the booking, waitlist and request callables; deleted by cancellation, leaving the waitlist and account deletion",
   "writerContext": "shared",
   "sharedWriterReason": "The booking, waitlist and request commands (events and bookings) write it in the booking's transaction, and account deletion (safety) deletes it with the account's bookings. One module writes it.",
   "read": "the event's organiser managers get one guest's disclosure until expiresAt; no list, and no guest or stranger reads it",

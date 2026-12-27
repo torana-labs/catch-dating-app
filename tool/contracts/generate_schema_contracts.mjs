@@ -305,7 +305,7 @@ async function main() {
   );
   assertEventSuccessPlaybookShapeCatalog(eventSuccessPlaybookShapeCatalog);
   addTextOutput(
-    "functions/src/shared/generated/eventSuccessPlaybookShapes.ts",
+    "functions/src/platform/generated/eventSuccessPlaybookShapes.ts",
     renderTsEventSuccessPlaybookShapes(eventSuccessPlaybookShapeCatalog)
   );
   addTextOutput(
@@ -413,11 +413,11 @@ async function main() {
   });
   renderTsValidators(runtimeModules.validators);
   addTextOutput(
-    "functions/src/shared/generated/firestoreAdminTypes.ts",
+    "functions/src/platform/generated/firestoreAdminTypes.ts",
     firestoreAdminTypes
   );
   addTextOutput(
-    "functions/src/shared/generated/schemaPaths.ts",
+    "functions/src/platform/generated/schemaPaths.ts",
     renderTsPathConstants({
       profileDecisionSchema: bundledSchemas.get("SwipeDocument"),
       profileDecisionMigration,
@@ -462,7 +462,7 @@ async function main() {
   // The public page read models check optional event fields against the
   // same bundled schemas as the website reader.
   addTextOutput(
-    "functions/src/shared/generated/publicEventDisplaySchemas.ts",
+    "functions/src/platform/generated/publicEventDisplaySchemas.ts",
     "/* eslint-disable */\n" +
     "// GENERATED CODE - DO NOT MODIFY BY HAND.\n" +
     "// Regenerate with: node tool/contracts/generate_schema_contracts.mjs\n" +
@@ -477,7 +477,7 @@ async function main() {
     })
   );
   addTextOutput(
-    "functions/src/shared/generated/eventSuccessMomentPresentations.ts",
+    "functions/src/platform/generated/eventSuccessMomentPresentations.ts",
     renderTsEventSuccessMomentPresentations(
       eventSuccessMomentPresentationCatalog
     )
@@ -577,9 +577,9 @@ export function publishSchemaOutputs({root, files, checkOnly, retiredFiles = []}
     else fs.unlinkSync(absoluteFile);
   }
   const ownedDirectories = [
-    "functions/src/shared/generated/schemas",
-    "functions/src/shared/generated/validators",
-    "functions/src/shared/generated/catalogs",
+    "functions/src/platform/generated/schemas",
+    "functions/src/platform/generated/validators",
+    "functions/src/platform/generated/catalogs",
     ...(checkOnly ? [DART_SCHEMA_OUTPUT_DIR, DART_CALLABLE_REQUEST_OUTPUT_DIR, ...DART_CONTEXT_OWNED_CALLABLE_REQUESTS.values()] : []),
   ];
   for (const relativeDirectory of ownedDirectories) {
@@ -2535,7 +2535,7 @@ function tsTypeImports(currentTypeName, source) {
 // reads this list, so a clone that never ran this generator fails at once
 // with the command to run instead of with a wall of tsc errors (#2204).
 export const FUNCTIONS_GENERATED_MANIFEST =
-  "functions/src/shared/generated/generatedModules.json";
+  "functions/src/platform/generated/generatedModules.json";
 
 /** The functions/-relative modules this generator writes under functions/src. */
 export function renderFunctionsGeneratedManifest(files) {
@@ -2604,7 +2604,7 @@ function renderTsSchemaModules({
     const name = schemaConstName(spec);
     const module = runtimeSchemaModuleName(spec);
     addTextOutput(
-      `functions/src/shared/generated/schemas/${module}.ts`,
+      `functions/src/platform/generated/schemas/${module}.ts`,
       `${tsGeneratedHeader()}export const ${name}: Record<string, unknown> = ` +
         `${jsonForTs(schemaMap.get(spec.name))};\n`
     );
@@ -2641,11 +2641,11 @@ function renderTsSchemaModules({
   ];
   for (const [name, value] of catalogEntries) {
     addTextOutput(
-      `functions/src/shared/generated/catalogs/${name}.ts`,
+      `functions/src/platform/generated/catalogs/${name}.ts`,
       `${tsGeneratedHeader()}export const ${name} = ${jsonForTs(value)};\n`
     );
   }
-  retiredOutputs.push("functions/src/shared/generated/schemaRegistry.ts");
+  retiredOutputs.push("functions/src/platform/generated/schemaRegistry.ts");
 }
 
 function renderTsValidators(runtimeValidators) {
@@ -2655,7 +2655,7 @@ function renderTsValidators(runtimeValidators) {
     const schema = schemaConstName(spec);
     const validator = validatorName(spec);
     addTextOutput(
-      `functions/src/shared/generated/validators/${module}.ts`,
+      `functions/src/platform/generated/validators/${module}.ts`,
       `${tsGeneratedHeader()}import type {${spec.name}} from ".${typeImportPath(spec)}";\n` +
         `import {${schema}} from "../schemas/${module}";\n` +
         `import {lazyValidator} from "../schemaValidationRuntime";\n\n` +
@@ -2664,10 +2664,10 @@ function renderTsValidators(runtimeValidators) {
     );
   }
   addTextOutput(
-    "functions/src/shared/generated/schemaValidationRuntime.ts",
+    "functions/src/platform/generated/schemaValidationRuntime.ts",
     renderTsValidationRuntime()
   );
-  retiredOutputs.push("functions/src/shared/generated/schemaValidators.ts");
+  retiredOutputs.push("functions/src/platform/generated/schemaValidators.ts");
 }
 
 function renderTsValidationRuntime() {
@@ -3394,10 +3394,10 @@ ${ungenerableRows}
 
 | Output | Purpose |
 |---|---|
-| \`functions/src/shared/generated/schemas/*.ts\`, \`validators/*.ts\` | One schema constant and lazy Ajv validator per declared runtime validator. |
-| \`functions/src/shared/generated/schemaValidationRuntime.ts\` | Shared Ajv options, formats and lazy compilation for those validators. |
-| \`functions/src/shared/generated/firestoreAdminTypes.ts\` | Admin SDK Timestamp-aware Firestore projection types. |
-| \`functions/src/shared/generated/schemaPaths.ts\` | Generated storage/path constants for migrated logical paths. |
+| \`functions/src/platform/generated/schemas/*.ts\`, \`validators/*.ts\` | One schema constant and lazy Ajv validator per declared runtime validator. |
+| \`functions/src/platform/generated/schemaValidationRuntime.ts\` | Shared Ajv options, formats and lazy compilation for those validators. |
+| \`functions/src/platform/generated/firestoreAdminTypes.ts\` | Admin SDK Timestamp-aware Firestore projection types. |
+| \`functions/src/platform/generated/schemaPaths.ts\` | Generated storage/path constants for migrated logical paths. |
 | \`tool/contracts/generated/schema_contract_registry.mjs\` | Node-side schema registry for validation tooling. |
 | \`tool/contracts/generated/schema_contract_validators.mjs\` | Node-side Ajv validators for contract checks. |
 | \`packages/platform/lib/schema_contracts/generated/profile_schema_contracts.g.dart\` | Dart profile catalog and storage policy constants. |
@@ -4481,7 +4481,7 @@ List<String> missingProfileFields(
 }
 `;
   return [
-    {path: "functions/src/shared/generated/profileRequirements.ts", content: ts},
+    {path: "functions/src/platform/generated/profileRequirements.ts", content: ts},
     {path: "website/src/shared/contracts/generated/profileRequirements.ts", content: ts},
     {path: "packages/platform/lib/schema_contracts/generated/profile_requirements.g.dart", content: dart},
   ];

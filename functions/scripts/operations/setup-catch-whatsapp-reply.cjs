@@ -16,7 +16,7 @@ function inspect(argv = process.argv.slice(2)) {
     throw new Error("Invalid offline plan receipt.");
   }
   const {validateSetupPlan, setupHash} = require(
-    "../../lib/catchMessaging/whatsappOperatorSetup.js");
+    "../../lib/domain/messaging/catchMessaging/whatsappOperatorSetup.js");
   const plan = JSON.parse(fs.readFileSync(file, "utf8"));
   validateSetupPlan(plan);
   return {kind: "catch-operator-plan-inspection", sourceSha: plan.sourceSha,

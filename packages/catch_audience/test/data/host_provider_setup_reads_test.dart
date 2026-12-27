@@ -107,7 +107,7 @@ Stream<HostProviderSetup> _watch(FakeFirebaseFirestore db) =>
 
 void main() {
   test('the mapping id matches the vectors Functions derives', () {
-    // functions/src/organizers/organizerProviderSetup.test.ts pins the same.
+    // functions/src/domain/bookings/organizerProviderSetup.test.ts pins the same.
     expect(
       externalEventMappingId('event-1'),
       'eem_ce36863f51b6baf9d16397ffb3e9af506b284a816f72d487',

@@ -3,7 +3,7 @@ import {strict as assert} from "node:assert";
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {test} from "node:test";
-import {contractValidator} from "../../shared/contractTestValidators";
+import {contractValidator} from "../testing/contractTestValidators";
 import {classifyOpen} from "./classifyOpen";
 import {destinationPath, eventDestination, formDestination, hostHomeDestination, type LinkDestination} from "./destinations";
 import {LinkTestDb} from "./linkTestDb";

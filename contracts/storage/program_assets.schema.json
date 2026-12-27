@@ -10,11 +10,11 @@
   "x-storage-rules-test-file": "functions/test/storage.rules.test.cjs",
   "x-storage-related-collection": "programGuestIds",
   "x-storage-known-consumers": [
-    "functions/src/programs/programAssets.ts",
-    "functions/src/programs/guestIds.ts",
-    "functions/src/programs/hampers.ts",
-    "functions/src/programs/photos.ts",
-    "functions/src/programs/programRetention.ts"
+    "functions/src/domain/programmes/programAssets.ts",
+    "functions/src/domain/programmes/guestIds.ts",
+    "functions/src/domain/programmes/hampers.ts",
+    "functions/src/domain/programmes/photos.ts",
+    "functions/src/domain/programmes/programRetention.ts"
   ],
   "properties": {
     "programId": {

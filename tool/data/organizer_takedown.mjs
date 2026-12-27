@@ -32,7 +32,7 @@ import {cleanBigQuery} from "./lib/organizer_takedown/bigquery.mjs";
  * command line, because GitHub shows workflow inputs and logs publicly.
  * Output is counts only: no ids, paths, names, handles or URLs. Build Functions
  * first (npm --prefix functions run build): the do-not-list key derivation is
- * loaded from functions/lib/listingSuppressions/registry.js.
+ * loaded from functions/lib/platform/listingSuppressions/registry.js.
  *
  * Modes, in order:
  *   plan      dry run: what each store holds for the case (counts)

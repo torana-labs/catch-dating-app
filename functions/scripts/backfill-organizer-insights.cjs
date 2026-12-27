@@ -29,9 +29,9 @@ async function main(argv = process.argv.slice(2)) {
   admin.initializeApp({projectId});
   // Both modules read the project from the environment when they load.
   const {defaultHostAnalyticsBigQuerySource} =
-    require("../lib/analytics/hostAnalyticsBigQuery");
+    require("../lib/domain/insights/analytics/hostAnalyticsBigQuery");
   const {backfillOrganizerInsights} =
-    require("../lib/organizerInsights/insightsRollup");
+    require("../lib/domain/insights/organizerInsights/insightsRollup");
   const results = await backfillOrganizerInsights(days, {
     firestore: () => admin.firestore(),
     analytics: defaultHostAnalyticsBigQuerySource,

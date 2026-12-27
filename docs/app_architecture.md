@@ -483,7 +483,7 @@ module sits in one of four places, recorded in
 - **surfaces:** endpoints and read models built for one client: `admin`,
   `host`, `website` and `ops`. Target root `functions/src/surfaces/<surface>/`.
 - **entry:** `functions/src/index.ts` and the area entries it stars,
-  `functions/src/<area>/functions.ts` (named re-exports only; see
+  `functions/src/entries/<area>/functions.ts` (named re-exports only; see
   `functions/README.md`, Function inventory).
 
 Rules, checked by `node tool/architecture/check_functions_contexts.mjs`:
@@ -516,7 +516,7 @@ Rules, checked by `node tool/architecture/check_functions_contexts.mjs`:
    projections for it with `export const <name> =
    defineProjections("<source>", [...])` beside the code they run, and
    `node tool/architecture/generate_dispatch_registries.mjs` writes the
-   generated registry `functions/src/<area>/dispatch/<source>.generated.ts`
+   generated registry `functions/src/entries/<area>/dispatch/<source>.generated.ts`
    from `functions/dispatch-sources.json`. That registry is the one module
    that may import any context or surface (the map's `dispatchRegistries`
    pattern); only its area's `functions.ts` imports it
@@ -525,7 +525,7 @@ Rules, checked by `node tool/architecture/check_functions_contexts.mjs`:
    effect names the `commandReceipts` command it dedupes with by event id.
 7. When a handler needs a step from a context declared after its own, or from
    a surface, it takes that step as a required dependency, and a wiring module
-   passes the real one. `functions/src/<area>/wiring/<name>.ts` (the map's
+   passes the real one. `functions/src/entries/<area>/wiring/<name>.ts` (the map's
    `wiringModules` pattern) holds the deployed endpoint and the dependency
    objects it hands over, and may import any context or surface. Only an area
    entry, a dispatch registry or another wiring module imports it
@@ -543,14 +543,15 @@ does not, a `stage...` function stages it. For example, a public registration
 starts the guest's onboarding draft with `prepareOnboardingDraft`
 (`functions/src/domain/profiles/onboardingDrafts.ts`).
 
-Until the scripted move, the map's `legacy` list places today's folders; the
-longest path wins, and a path that does not end in `/` places one file, so a
-mixed folder can be placed file by file. Code moved before the scripted move
-goes under its target root, and its legacy entry goes with it. Moving a file
-that `index.ts` exports from changes its deploy codebase
-(`functions/deploy-codebases.json` groups exports by top-level folder), so an
-exported endpoint in the wrong folder is placed by a file entry until the
-scripted move handles codebases.
+Keep a folder under its context when it groups a real topic
+(`domain/live/eventSuccess/`). The map's `legacy` list is empty; a path in it
+would place a folder that has not moved yet, longest path first.
+
+A Function's deploy codebase comes from the entry folder that lists it, not
+from where its code lives: `functions/deploy-codebases.json` names the areas
+under `functions/src/entries/`. Moving a module between folders is free.
+Moving its line to another area's `functions.ts` can change its codebase, and
+Firebase may then delete and recreate the Function.
 
 ### Host destinations
 
@@ -3736,7 +3737,7 @@ Reference implementation:
   remain stable identifiers;
 - `copy/native_en.json` and `tool/copy/sync_native_copy.mjs` — native copy lane;
 - `copy/notifications_en.json` and
-  `functions/src/shared/notificationCopy.ts` — server notification lane; and
+  `functions/src/platform/push/notificationCopy.ts` — server notification lane; and
 - `copy/structured_domain_copy_en.json` and
   `tool/copy/sync_structured_domain_copy.dart` — schema-checked synchronous
   content lane for domain models that cannot depend on `BuildContext`;
@@ -4604,7 +4605,7 @@ markers and rejects known stale snippets from prior reference shapes.
 Reference files:
 
 - `functions/src/domain/audience/organizerCommunicationPlan.ts`
-- `functions/src/organizers/organizerManualSendTasks.ts`
+- `functions/src/domain/messaging/organizerManualSendTasks.ts`
 - `packages/catch_audience/lib/domain/crm/host_communication_plan.dart`
 - `packages/catch_audience/lib/data/crm/host_communication_repository.dart`
 - `apps/host/lib/people/person_screen.dart`
@@ -4661,7 +4662,7 @@ Catch delivery receipt until a later verified receipt workflow exists.
 Reference files:
 
 - `contracts/firestore/organizer_manual_send_tasks.schema.json`
-- `functions/src/organizers/organizerManualSendTasks.ts`
+- `functions/src/domain/messaging/organizerManualSendTasks.ts`
 - `packages/catch_audience/lib/domain/crm/host_manual_send_task.dart`
 - `packages/catch_audience/lib/data/crm/host_communication_repository.dart`
 - `apps/host/lib/people/person_screen.dart`
@@ -4724,8 +4725,8 @@ the organizer is deciding what to do.
 Reference files:
 
 - `contracts/firestore/organizer_saved_audiences.schema.json`
-- `functions/src/organizers/organizerSavedAudiences.ts`
-- `functions/src/organizers/organizerCampaigns.ts`
+- `functions/src/domain/audience/organizerSavedAudiences.ts`
+- `functions/src/domain/messaging/organizerCampaigns.ts`
 - `packages/catch_audience/lib/domain/crm/host_saved_audience.dart`
 - `packages/catch_audience/lib/data/crm/host_saved_audience_repository.dart`
 - `apps/host/lib/people/people_screen.dart`
@@ -4779,13 +4780,13 @@ but new campaign writes cannot submit legacy segment ids.
 
 Reference files:
 
-- `functions/src/shared/organizerContactOrigins.ts`
-- `functions/src/shared/contactPermissions.ts`
-- `functions/src/events/eventAttendees.ts`
-- `functions/src/organizers/organizerAudienceProjection.ts`
-- `functions/src/organizers/organizerContactMerges.ts`
-- `functions/src/organizers/organizerCampaigns.ts`
-- `functions/src/organizers/organizerCampaignDispatcher.ts`
+- `functions/src/platform/contact/organizerContactOrigins.ts`
+- `functions/src/platform/contact/contactPermissions.ts`
+- `functions/src/domain/bookings/eventAttendees.ts`
+- `functions/src/domain/audience/organizerAudienceProjection.ts`
+- `functions/src/domain/audience/organizerContactMerges.ts`
+- `functions/src/domain/messaging/organizerCampaigns.ts`
+- `functions/src/domain/messaging/organizerCampaignDispatcher.ts`
 
 Contact creation, identity convergence, communication permission, and
 operational suppression are separate authorities. Every approved contact
@@ -4903,12 +4904,12 @@ Reference files:
 - `packages/catch_pages/lib/event/cross_paths_event_consent_section.dart`
 - `packages/catch_events/lib/domain/event.dart`
 - `apps/consumer/lib/settings/settings_screen.dart`
-- `functions/src/crossPaths/pilotPolicy.ts`
-- `functions/src/crossPaths/setCrossPathsEventConsent.ts`
-- `functions/src/crossPaths/invitations.ts`
-- `functions/src/crossPaths/pairHolds.ts`
-- `functions/src/events/eventPolicy.ts`
-- `functions/src/events/signUpUserForEvent.ts`
+- `functions/src/domain/connections/crossPaths/pilotPolicy.ts`
+- `functions/src/domain/connections/crossPaths/setCrossPathsEventConsent.ts`
+- `functions/src/domain/connections/crossPaths/invitations.ts`
+- `functions/src/domain/connections/crossPaths/pairHolds.ts`
+- `functions/src/domain/events/eventPolicy.ts`
+- `functions/src/domain/bookings/signUpUserForEvent.ts`
 - `packages/catch_pages/test/event/cross_paths_event_consent_section_test.dart`
 
 Use layered consent for an identifiable people surface: a private default-false

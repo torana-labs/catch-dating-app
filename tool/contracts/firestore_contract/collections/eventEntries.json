@@ -11,7 +11,7 @@
   "newCollectionRationale": {
     "whyNotAnExistingCollection": "eventAttendees holds one person each, and arrivalGroup only labels who came together. A pair or team needs its own name, seed, captain and open or full state, which would otherwise be copied onto every member and drift.",
     "readers": [
-      "functions/src/safety/accountDeletionEventData.ts"
+      "functions/src/domain/safety/accountDeletionEventData.ts"
     ]
   }
 }

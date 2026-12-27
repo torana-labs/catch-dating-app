@@ -60,9 +60,15 @@ application data. Artifact Registry executes cleanup asynchronously, and storage
 reclamation can lag version deletion. The immutable source-bound GitHub delivery
 packages retain their separate 90-day recovery window.
 
-The combined `Catch pre-launch` billing budget is ₹400 per calendar month,
-scoped to the three Catch projects, with actual-spend alerts at 50%, 80%, and
-100% plus a forecast alert at 100%. Budgets send alerts; they do not cap spending.
+`tool/firebase/website_artifact_cleanup_policy.json` owns the policy for the
+website's own images, `catch-website` in `asia-south1` in production. It deletes
+images older than 30 days but always keeps the newest 30, so the running website
+and a rollback have theirs. The website workflow applies it when it creates the
+repository; after editing the file, apply it by hand with the same two commands.
+
+The `Catch monthly budget` is ₹2,000 per calendar month for the whole billing
+account, with actual-spend alerts at 50%, 90%, and 100% plus a forecast alert at
+100%. Budgets send alerts; they do not cap spending.
 Keep unrelated project budgets separate. Attribute changes by project and SKU
 before removing resources or claiming savings from the invoice.
 
@@ -701,7 +707,7 @@ decision, 22 Nov 2026; evidence in
 - A check is in the gate when its own manifest file, `tool/manifest/tools/<id>.json`, carries `"queueGate": "always"`. There is no shared list.
 - `"candidate"` marks a check still gathering history: it runs and reports, and never blocks.
 - Three checks joined the gate with a short but clean replay (21 to 27 commits, no failures) at the architecture sign-off (#2445): `audit:functions-contexts`, `contracts:client-write-contracts` and `contracts:bigquery-export-paths`. They also block in the functions and contracts lanes, which run them only when Nx selects the lane; the gate blocks every merge-queue entry, so a change to a file only the check reads (the context map, an export env file) cannot skip them.
-- `contracts:account-deletion-erasure` joined the gate with sign-off condition 3 (#2444): every registered collection whose schema holds a uid needs an entry in `functions/src/safety/accountDeletionErasure.json`. It also blocks in the contracts lane.
+- `contracts:account-deletion-erasure` joined the gate with sign-off condition 3 (#2444): every registered collection whose schema holds a uid needs an entry in `functions/src/domain/safety/accountDeletionErasure.json`. It also blocks in the contracts lane.
 - Three checks joined the gate on 24 Nov 2026 after #2496 merged with `tool/contracts/schema_modules.test.mjs` failing. That test ran only in the Tools lane, which reports and does not block, so main went red. The three are:
   - `contracts:schema-modules`: the checks of `contracts:generate-schemas` (the schema module and schema spec tests) as their own whole-repo tool, about 2-4 s. The generator itself cannot gate, because the gate runs a tool's manifest command and `validateQueueGates` refuses generators.
   - `docs:function-catalog`: promoted from candidate, 0.1 s.
@@ -1381,7 +1387,7 @@ identity to sign private photo viewing links. Other functions keep the shared Co
 runtime identity, which cannot sign as itself and must never be allowed to. For
 a private file link or upload form they ask `catch-form-review@` or
 `catch-form-upload@` to sign, through
-`functions/src/platform/privateFileLink.ts`. A test refuses any other way of
+`functions/src/platform/links/privateFileLink.ts`. A test refuses any other way of
 making one.
 
 The dedicated account has `roles/datastore.user` to validate draft/version
@@ -2276,7 +2282,7 @@ Reply STOP to stop these updates.
 ```
 
 The spec lives in `organizerFollowerUpdateTemplateSpec`
-(`functions/src/organizers/organizerFollowerWhatsapp.ts`). Until the template
+(`functions/src/domain/messaging/organizerFollowerWhatsapp.ts`). Until the template
 is approved, Host and the website owner view keep the WhatsApp choice off and
 `createOrganizerPost` refuses `channels: ["app", "whatsapp"]`. Followers are
 reached only when they ticked WhatsApp updates on follow-by-phone (consent
@@ -4029,7 +4035,7 @@ ceiling, and outbound-only behavior are verified together.
 The owner decided in November 2026 to purge everything the retired swipe deck
 stored. `tool/data/purge_deck_era_records.mjs` is the one-off tool, and it
 runs through the `Deck-era purge` workflow described below. The deck-era rule lives in
-`functions/src/matching/deckEraDecision.ts` and the tool loads it from the
+`functions/src/domain/connections/matching/deckEraDecision.ts` and the tool loads it from the
 Functions build. A `profileDecisions` document is deck-era when any of these
 holds:
 
@@ -5054,7 +5060,7 @@ Storing credentials authorizes no provider activity. A later reviewed source
 and rollout change must admit the bounded polling pilot only after plan-specific
 observation retention, subscription cleanup, and runtime-identity acceptance.
 Alerts and webhook ingestion remain disabled. See the
-[flight preparation guide](../functions/src/transport/README.md) for secure
+[flight preparation guide](../functions/src/domain/programmes/transport/README.md) for secure
 user-only credential entry, exact controls, and activation blockers.
 
 ## Host App Icons

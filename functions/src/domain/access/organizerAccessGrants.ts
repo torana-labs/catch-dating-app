@@ -12,11 +12,11 @@
 import type {
   AccessGrantDocument,
   OrganizerDocument,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 import {
   organizerManagerUserIds,
   organizerOwnerUserId,
-} from "../../shared/organizerHosts";
+} from "../../platform/access/organizerHosts";
 import {
   accessGrantId,
   accessGrantsCollection,

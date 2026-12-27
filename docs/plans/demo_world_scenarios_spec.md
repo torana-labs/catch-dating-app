@@ -161,7 +161,7 @@ now. A world needs no extra generator section for that.
 | Website stories | `website/src/stories/fixtures/demoWorld.ts` reading the same JSON | Storybook guest pages (`/join/`, forms, booking) show the same people and event as the app captures. |
 | Website copy | `demoWorldFacts` | The "facts" field in the media manifest names which values a caption or sentence quotes. |
 | Website demo listing | `website/scripts/generateOrganizerListings.mjs` | The New York world becomes the Storybook demo organiser listing (`hostListings.demo.json`): events, counts, the event-success summary and reviews, at the world's `live` moment. |
-| Demo environments | `functions/src/demoOps/suvbotWorld.ts` reading the bundled copy (`functions/scripts/generate-suvbot-worlds.mjs`) | Suvbot writes one tester's private copy of a world at a chosen moment, cast from the world's people. |
+| Demo environments | `functions/src/surfaces/ops/demoOps/suvbotWorld.ts` reading the bundled copy (`functions/scripts/generate-suvbot-worlds.mjs`) | Suvbot writes one tester's private copy of a world at a chosen moment, cast from the world's people. |
 
 ## Migration
 

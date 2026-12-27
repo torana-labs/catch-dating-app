@@ -5,7 +5,7 @@ import {
   FakeBatch,
   FakeFirestore,
   FakeTransaction,
-} from "../../shared/testing/fakeFirestore";
+} from "../../platform/testing/fakeFirestore";
 import {
   EventDocumentWriteError,
   deleteTryItDraftEvent,

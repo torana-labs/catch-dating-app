@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
-import {FakeFirestore, type FakeData} from "../../shared/testing/fakeFirestore";
+import {FakeFirestore, type FakeData} from "../../platform/testing/fakeFirestore";
 import type {EventAttendeeDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 import {
   checkInRuntimeGuest,
   enrollRuntimeGuestAttendee,

@@ -194,7 +194,7 @@ function checkWireNames(root, findings) {
 // columns its Functions writers and readers name. The organizer column
 // migration names the columns it renames, and nothing else may.
 const warehouseRoots = ["analytics/", "tool/analytics/", "contracts/bigquery/", "extensions/"];
-const warehouseColumnRoots = ["functions/src/analytics/"];
+const warehouseColumnRoots = ["functions/src/domain/insights/analytics/"];
 const warehouseMigration = /RENAME COLUMN club_(id|name) TO organizer_\1/gu;
 const clubWord = /[\w-]*club[\w-]*/giu;
 const snakeClubWord = /\b[a-z0-9]*(?:club_|_club)[a-z0-9_]*\b/gu;

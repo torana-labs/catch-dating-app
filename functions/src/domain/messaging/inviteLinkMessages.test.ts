@@ -1,10 +1,9 @@
-/* eslint-disable max-len */
 import assert from "node:assert/strict";
 import test from "node:test";
 import {inviteSiteLinkRequest} from "../events/inviteLinkStore";
 import {LinkTestDb} from "../../platform/links/linkTestDb";
 import {issueLink, recordLinkOpen, type LinkMessageReaders} from "../../platform/links/siteLinks";
-import {organizerCampaignRecipientId} from "../../organizers/organizerCampaignModel";
+import {organizerCampaignRecipientId} from "./organizerCampaignModel";
 import {broadcastLinkMessage, referralLinkMessage} from "./inviteLinkMessages";
 
 const unread = async () => ({record: false, sendState: "unconfirmed" as const, sentAt: null});

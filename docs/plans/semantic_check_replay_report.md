@@ -224,7 +224,7 @@ Replayed 136 first-parent commits of decffe32cb0e118518cfed597af9fe870f330ebc, 0
 ### Failures and flakes
 
 - `audit:host-crm-boundaries`: failed on 3 commit(s) from 813503d2 (Website account page listens to the guest's own rows; the account read keeps only messages (#2292)), passing again at 94965b37 (red on main for 1.2 h); selected at introduction: no; blocked merges: 0.
-  `functions/src/profiles/websiteAccountSections.ts:31: Permission-authority collection access requires an explicit reviewed owner.`
+  `functions/src/domain/profiles/websiteAccountSections.ts:31: Permission-authority collection access requires an explicit reviewed owner.`
 - `audit:unused-code`: failed on 5 commit(s) from 3236a34e (Add a website imagery audit that flags empty visual lanes (#2181)), passing again at a1941d5a (red on main for 4.8 h); selected at introduction: no; blocked merges: 0.
   `unlisted tool/marketing/audit_website_imagery.mjs playwright`
 - `audit:unused-code`: failed on 3 commit(s) from 4d66cf5e (ci: nightly shadow read map of the dart:io Flutter tests (#2359)), passing again at ff91986f (red on main for 0.5 h); selected at introduction: yes; blocked merges: 1.

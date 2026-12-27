@@ -274,7 +274,7 @@ code first and no plus (`hashedPhone` and `hashedPhoneForMeta` in
 The only email a host conversion or customer list sends is the account's
 Firebase Auth email when Auth has verified it (an email-link check, or a
 Google or Apple sign-in): `verifiedAuthEmail` in
-`functions/src/acquisition/adMatching/verifiedEmail.ts`. `users.email` and
+`functions/src/domain/supply/acquisition/adMatching/verifiedEmail.ts`. `users.email` and
 `organizers.email` are typed and never checked, so they could name someone
 else; they are never uploaded and never used to attach a Meta lead, but they
 still count for opt-outs.
@@ -292,7 +292,7 @@ Requests already accepted by a provider cannot be retracted.
 Credentials are dedicated Catch identities held in Secret Manager; shared
 business identities are unsuitable.
 
-The queue lives in `functions/src/acquisition/adConversions/`: the
+The queue lives in `functions/src/domain/supply/acquisition/adConversions/`: the
 `onAdConversionGrowthFactsWritten` trigger enqueues host conversions into
 `adConversionDeliveries`, and the `sendAdConversions` worker sends them every
 five minutes. `AD_CONVERSIONS_MODE` controls both: `off` (the default, and the
@@ -354,7 +354,7 @@ upload leaves it, within seven days at most. One list is built.
 
 ### Active hosts on Meta
 
-`syncMetaHostAudience` (`functions/src/acquisition/adAudiences/`) runs daily at
+`syncMetaHostAudience` (`functions/src/domain/supply/acquisition/adAudiences/`) runs daily at
 04:20 India time and maintains one customer-file custom audience, "Catch |
 Active hosts", in Catch's Meta ad account `3245368689001899` (subtype `CUSTOM`,
 `customer_file_source` `USER_PROVIDED_ONLY`). The job finds it by name and
@@ -622,7 +622,7 @@ An organiser who owns a page can save its own Meta Pixel ID and GA4
 measurement ID (`organizerTrackingSettings`, see the backend operation catalog
 entry "Organizer advertising settings"). **Publication is off.** The
 versioned publication policy record
-(`functions/src/analytics/organizerTrackingPublicationPolicy.ts`) decides it.
+(`functions/src/domain/insights/analytics/organizerTrackingPublicationPolicy.ts`) decides it.
 Version 1 cites the owner's 18 Nov 2026 decision on #2063 and admits only
 `publicationAllowed: false`. Every `enabled` field and the public projection
 read the record, and the public projection never returns IDs. Only a reviewed

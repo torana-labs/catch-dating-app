@@ -46,7 +46,7 @@ export const kinds = {
     (line) => line.replace(/ \?\? (?!null|false|undefined)[\w."[\]]+([;,)])/u, " ?? undefined$1")],
 };
 
-const notShipped = /(\.test\.js$|\.emulator|testing\/|testHelper|testSupport|fixtures?|^index\.js$|^shared\/generated\/|^demoOps\/)/iu;
+const notShipped = /(\.test\.js$|\.emulator|testing\/|testHelper|testSupport|fixtures?|^index\.js$|^platform\/generated\/|^surfaces\/ops\/|^entries\/demoOps\/)/iu;
 const notCode = /__|\bk2\b|require\(|^\s*(?:\/\/|\*)|Object\.defineProperty|"use strict"/u;
 
 /** Every line of shipped code each kind of fault fits, in a stable order. */

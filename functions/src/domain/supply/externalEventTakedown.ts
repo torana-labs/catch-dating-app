@@ -1,5 +1,5 @@
 import type {ExternalEventPublicationReceiptDocument} from
-  "../../shared/generated/externalEventPublicationReceiptDocument";
+  "../../platform/generated/externalEventPublicationReceiptDocument";
 
 /**
  * Stages a reviewed takedown of one external event: its receipt always, and

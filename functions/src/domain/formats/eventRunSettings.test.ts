@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type {
   EventFormatSnapshot,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 import {
   EventRunSettings,
   eventRunSettingsFor,

@@ -538,7 +538,7 @@ function classifyNode({absolutePath, absoluteRepoRoot, surfaces, scanned}) {
   const surface = surfaceForPath(surfaces, absolutePath);
   const extension = path.extname(absolutePath);
   if (surface === null) {
-    const generatedContractPrefix = "functions/src/shared/generated/";
+    const generatedContractPrefix = "functions/src/platform/generated/";
     const generatedContract = id.startsWith(generatedContractPrefix);
     return {
       id,

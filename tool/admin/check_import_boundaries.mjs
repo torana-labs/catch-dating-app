@@ -140,7 +140,7 @@ function isCanonicalBrowserContractSchema(repoRoot, targetAbsolutePath) {
 function allowedExternalImport(repoRoot, sourceRelativePath, targetAbsolutePath) {
   if (sourceRelativePath.startsWith("shared/contracts/")) {
     return isInside(
-      path.join(repoRoot, "functions/src/shared/generated"),
+      path.join(repoRoot, "functions/src/platform/generated"),
       targetAbsolutePath
     );
   }

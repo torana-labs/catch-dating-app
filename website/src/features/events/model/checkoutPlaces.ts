@@ -4,7 +4,7 @@
  * (memberPlaceCount 1) each guest place costs guestUnitAmountPaise, the list
  * price. A booking of N places names its N - 1 guests, each trimmed with inner
  * whitespace collapsed, 1 to 80 characters and no control characters, exactly
- * as functions/src/events/publicRegistration/policy.ts publicGuestNames does.
+ * as functions/src/domain/bookings/publicRegistration/policy.ts publicGuestNames does.
  */
 export const MAX_CHECKOUT_PLACES = 4;
 export const MAX_GUEST_NAME_LENGTH = 80;

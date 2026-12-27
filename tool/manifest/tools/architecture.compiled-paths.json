@@ -1,0 +1,25 @@
+{
+  "id": "architecture:compiled-paths",
+  "category": "audit",
+  "path": "tool/architecture/check_compiled_paths.mjs",
+  "impactPaths": [
+    "tool/architecture/check_compiled_paths.test.mjs"
+  ],
+  "command": "node tool/architecture/check_compiled_paths.mjs",
+  "surface": "local-read",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "index",
+    "setup": [
+      "node"
+    ]
+  },
+  "description": "Every compiled server file (functions/lib/...) that a script, tool, test or workflow loads by path has a source file, which no compiler checks.",
+  "checks": [
+    "node --check tool/architecture/check_compiled_paths.mjs",
+    "node --test tool/architecture/check_compiled_paths.test.mjs",
+    "node tool/architecture/check_compiled_paths.mjs"
+  ],
+  "role": "gate",
+  "queueGate": "always"
+}

@@ -1,7 +1,6 @@
-/* eslint-disable max-len */
 import {HttpsError} from "firebase-functions/v2/https";
-import type {ListingProgramSettingsDocument} from "../../shared/generated/firestoreAdminTypes";
-import {validateListingProgramSettingsDocument} from "../../shared/generated/validators/listingProgramSettingsDocument";
+import type {ListingProgramSettingsDocument} from "../../platform/generated/firestoreAdminTypes";
+import {validateListingProgramSettingsDocument} from "../../platform/generated/validators/listingProgramSettingsDocument";
 
 // The programmatic listings pause switch (owner decision 8, 19 Nov 2026: any
 // legal notice, any impersonation claim, or too many removals pauses the

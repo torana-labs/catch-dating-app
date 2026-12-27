@@ -5,11 +5,11 @@ const path = require("node:path");
 const test = require("node:test");
 const {pathToFileURL} = require("node:url");
 const {requestOrganizerClaimHandler, adminDecideOrganizerClaimHandler} =
-  require("../lib/organizers/organizerClaims");
+  require("../lib/domain/organizers/organizerClaims");
 const {prepareClaimSalesTransition} = require("../lib/domain/sales/claimTransition");
 const {createPublicOrganizerReviewHandler, createEventReviewHandler} =
-  require("../lib/reviews/mutateReview");
-const {enforceAppCheckForRuntime} = require("../lib/shared/callableOptions");
+  require("../lib/domain/reviews/mutateReview");
+const {enforceAppCheckForRuntime} = require("../lib/platform/callables/callableOptions");
 
 const root = path.resolve(__dirname, "../..");
 async function project(data) {
@@ -123,7 +123,7 @@ test("enabled canonical review target -> moderated submission, without attendanc
   const held = await createPublicOrganizerReviewHandler(request({...payload,
     comment: "just kill yourself please"}), h.deps);
   assert.equal(held.review.moderationStatus, "pending");
-  // The page read model lists only published reviews (functions/src/publicPages/projections.test.ts).
+  // The page read model lists only published reviews (functions/src/surfaces/website/publicPages/projections.test.ts).
   assert.equal(published.review.moderationStatus, "published");
   await assert.rejects(createPublicOrganizerReviewHandler(request({...payload,
     submittedFromPath: "/organizers/other-host/"}), h.deps), {code: "invalid-argument"});

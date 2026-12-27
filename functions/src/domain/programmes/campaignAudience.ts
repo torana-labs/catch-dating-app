@@ -2,23 +2,23 @@ import {HttpsError} from "firebase-functions/v2/https";
 import type {
   FunctionGuestRowLike,
   FunctionLike,
-} from "../../programRsvp/functionInvitation";
+} from "./programRsvp/functionInvitation";
 import {
   type ProgramSelectionResolution,
   resolveProgramSelection,
   type SelectionGuest,
-} from "../../programRsvp/programSelection";
+} from "./programRsvp/programSelection";
 import type {
   OrganizerProgramDocument,
   ProgramFunctionGuestDocument,
   ProgramGuestDocument,
   ProgramHouseholdDocument,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 import {readProgramGuestFields} from
-  "../../workspaces/workspaceFieldAuthority";
+  "./workspaces/workspaceFieldAuthority";
 import type {ProgramAudienceRecipient, ReadProgramAudience} from
   "../messaging/programAudience";
-import {programFunctionOf} from "../../shared/programEvents";
+import {programFunctionOf} from "../../platform/records/programEvents";
 
 /** A guest's phone as the organizer may see it. */
 export async function readProgramGuestPhone(params: {

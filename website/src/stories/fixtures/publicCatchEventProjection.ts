@@ -10,7 +10,7 @@ export interface LivePublicCatchEvent {
   organizerId: string;
   event: PublicCatchEvent;
 }
-/** Whether a payment provider serves the currency's market. Functions own this rule (functions/src/platform/paymentMarkets.ts). */
+/** Whether a payment provider serves the currency's market. Functions own this rule (functions/src/platform/payments/paymentMarkets.ts). */
 function opensOrganizerCheckout(currency: string) {
   const countries = generatedWebsiteCountries.filter((country) => country.currencyCode === currency).map((country) => country.isoCode as string);
   return Object.values(generatedPaymentProviders).some((provider) => provider.countries.some((country) => countries.includes(country)));

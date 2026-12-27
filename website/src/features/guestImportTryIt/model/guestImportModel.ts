@@ -5,7 +5,7 @@ import type {TryItInput, TryItResponse} from "../../../shared/api/tryItCommands"
  * website surface): which files it sends, which columns the visitor maps,
  * and how a preview's result reads as the review's groups. Every limit is
  * the command's own (contracts/callables/import_guest_list_payload.schema.json,
- * functions/src/commands/importGuestList.ts).
+ * functions/src/surfaces/website/commands/importGuestList.ts).
  */
 
 export type GuestImportResponse = TryItResponse<"guests.import-list">;

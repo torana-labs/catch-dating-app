@@ -9,7 +9,7 @@ const {
   FirestoreShadowProjectionWriter,
   importShadowProjection,
   prepareShadowProjection,
-} = require("../../lib/operations/projectionImporter.js");
+} = require("../../lib/platform/operations/projectionImporter.js");
 
 if (require.main === module) {
   main(process.argv.slice(2)).catch((error) => {

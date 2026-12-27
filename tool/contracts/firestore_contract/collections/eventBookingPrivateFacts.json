@@ -5,7 +5,7 @@
   "typescriptInterface": "EventBookingPrivateFactsDocument",
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/booking_privacy.rules.test.cjs",
-  "owner": "functions/src/shared/bookingPrivateFacts.ts, called in the booking's transaction by the booking, waitlist, offer and cancellation callables",
+  "owner": "functions/src/platform/profiles/bookingPrivateFacts.ts, called in the booking's transaction by the booking, waitlist, offer and cancellation callables",
   "writerContext": "shared",
   "sharedWriterReason": "The booking commands (bookings) record the cohort in the booking's transaction, the organiser-routed payment cancellation (payments) reads it there, and account deletion (safety) deletes it with the account's bookings. One module writes it.",
   "read": "server only; no client and no organiser reads it",
@@ -31,8 +31,8 @@
       "joinEventWaitlist",
       "decideEventJoinRequest",
       "acceptEventWaitlistOffer",
-      "functions/src/shared/bookingPrivateFacts.ts",
-      "functions/src/events/eventPolicy.ts"
+      "functions/src/platform/profiles/bookingPrivateFacts.ts",
+      "functions/src/domain/events/eventPolicy.ts"
     ]
   }
 }

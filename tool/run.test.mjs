@@ -407,7 +407,7 @@ test("scenario fixture changes select the active demo consumer", () => {
 // either must select it, or a query can ship without its Firestore index.
 test("a context package repository or custom-domain change selects the index check", () => {
   for (const changedPath of ["packages/catch_account/lib/data/auth_repository.dart",
-    "functions/src/customDomains/domainPolicy.ts"]) {
+    "functions/src/domain/organizers/customDomains/domainPolicy.ts"]) {
     const result = run(["affected-tools", "--paths", changedPath, "--json"]);
     assert.equal(result.status, 0, result.stderr);
     const plan = JSON.parse(result.stdout);

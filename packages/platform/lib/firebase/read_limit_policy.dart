@@ -43,13 +43,13 @@ abstract final class ReadLimitPolicy {
 
   /// Open Host Today attention rows for one organizer. This is the server
   /// evaluator's cap (`maxAttentionSourceRows` in
-  /// `functions/src/organizers/organizerAttention.ts`): it never keeps more
+  /// `functions/src/surfaces/host/organizerAttention.ts`): it never keeps more
   /// open rows, and records an over-cap schedule instead.
   static const int hostAttentionQueue = 400;
 
   /// Room presence heartbeats, or late-arrival placements, for one live
   /// event. This is the server's per-event read (`limit(200)` in
-  /// `functions/src/eventSuccess/presence.ts` and `lateArrivals.ts`), which
+  /// `functions/src/domain/live/eventSuccess/presence.ts` and `lateArrivals.ts`), which
   /// rotation generation and late placement already rely on.
   static const int eventSuccessPresence = 200;
 

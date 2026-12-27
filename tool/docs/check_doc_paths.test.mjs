@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {isMaintained, missingPaths} from "./check_doc_paths.mjs";
 
-const files = new Set(["functions/src/admin/sales/errors.ts", "packages/kernel/lib/clock.dart", "widgetbook/lib/main.dart"]);
+const files = new Set(["functions/src/domain/sales/errors.ts", "packages/kernel/lib/clock.dart", "widgetbook/lib/main.dart"]);
 const missing = (file, text) => missingPaths(file, text, (it) => files.has(it)).map(({line, named}) => `${line} ${named}`);
 
 test("a path nobody can find is reported with its line", () => {

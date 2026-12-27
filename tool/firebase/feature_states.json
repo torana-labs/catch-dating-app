@@ -118,7 +118,7 @@
       "for": "hosts",
       "state": "on",
       "gates": [
-        "constant:functions/src/commands/aiFallback/policy.ts#enabled",
+        "constant:functions/src/platform/commands/aiFallback/policy.ts#enabled",
         "param:ANTHROPIC_ORGANIZATION_ID"
       ]
     },
@@ -172,7 +172,7 @@
       "waitingOn": "owner",
       "review": "2027-01-15",
       "gates": [
-        "constant:functions/src/admin/sales/outreachLinks.ts#TRACKED_LINKS_ENABLED"
+        "constant:functions/src/domain/sales/outreachLinks.ts#TRACKED_LINKS_ENABLED"
       ]
     },
     {
@@ -207,7 +207,7 @@
       "for": "hosts",
       "state": "on",
       "gates": [],
-      "code": "functions/src/organizerEventOfferRecipients/recipientGrant.ts"
+      "code": "functions/src/domain/forms/organizerEventOfferRecipients/recipientGrant.ts"
     },
     {
       "id": "host-usage-measurement",
@@ -284,7 +284,7 @@
       "review": "2027-01-31",
       "issue": 2717,
       "gates": [
-        "constant:functions/src/hostMemberships/prepaidSales.ts#open",
+        "constant:functions/src/domain/payments/hostMemberships/prepaidSales.ts#open",
         "param:HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED",
         "param:HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED",
         "param:HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED"
@@ -462,7 +462,7 @@
       "waitingOn": "engineering",
       "review": "2027-02-28",
       "gates": [],
-      "code": "functions/src/programSchedule/programTimeline.ts"
+      "code": "functions/src/domain/programmes/programSchedule/programTimeline.ts"
     },
     {
       "id": "event-chat-alerts",
@@ -470,7 +470,7 @@
       "for": "guests",
       "state": "on",
       "gates": [],
-      "code": "functions/src/chats/eventChatAlerts.ts"
+      "code": "functions/src/domain/messaging/chats/eventChatAlerts.ts"
     },
     {
       "id": "organizer-web-address",
@@ -483,7 +483,7 @@
       "review": "2027-02-28",
       "issue": 1110,
       "gates": [],
-      "code": "functions/src/customDomains/functions.ts"
+      "code": "functions/src/entries/customDomains/functions.ts"
     },
     {
       "id": "event-day-status",
@@ -520,7 +520,7 @@
       "review": "2027-02-28",
       "issue": 2986,
       "gates": [],
-      "code": "functions/src/platform/paymentsCatalog.ts"
+      "code": "functions/src/platform/payments/paymentsCatalog.ts"
     },
     {
       "id": "profile-tips",
@@ -536,7 +536,7 @@
       "for": "hosts",
       "state": "on",
       "gates": [],
-      "code": "functions/src/hostMemberships/charges.ts"
+      "code": "functions/src/domain/payments/hostMemberships/charges.ts"
     },
     {
       "id": "host-lead-deadline",
@@ -658,7 +658,7 @@
       "waitingOn": "engineering",
       "review": "2027-01-31",
       "gates": [],
-      "code": "functions/src/programs/programStaffInvites.ts"
+      "code": "functions/src/domain/programmes/programStaffInvites.ts"
     },
     {
       "id": "host-stories",
@@ -694,7 +694,7 @@
       "waitingOn": "provider",
       "review": "2027-02-28",
       "gates": [],
-      "code": "functions/src/guestImport"
+      "code": "functions/src/domain/bookings/guestImport"
     },
     {
       "id": "plan-limits",
@@ -706,7 +706,7 @@
       "waitingOn": "nobody",
       "review": "2027-03-31",
       "gates": [],
-      "code": "functions/src/money"
+      "code": "functions/src/domain/payments/money"
     },
     {
       "id": "location-check-in",
@@ -766,7 +766,7 @@
       "waitingOn": "owner",
       "review": "2027-01-31",
       "gates": [],
-      "code": "functions/src/admin/salesIntelligence/providerAttempt.ts"
+      "code": "functions/src/domain/sales/salesIntelligence/providerAttempt.ts"
     },
     {
       "id": "payment-change-preview",
@@ -790,7 +790,7 @@
       "waitingOn": "owner",
       "review": "2027-01-31",
       "gates": [],
-      "code": "functions/src/eventSuccess/operations/catalog.ts"
+      "code": "functions/src/domain/live/eventSuccess/operations/catalog.ts"
     },
     {
       "id": "partner-name-permission",
@@ -802,7 +802,7 @@
       "waitingOn": "engineering",
       "review": "2027-02-28",
       "gates": [],
-      "code": "functions/src/partners/service.ts"
+      "code": "functions/src/domain/sales/partners/service.ts"
     },
     {
       "id": "group-messages-in-thread",
@@ -810,7 +810,7 @@
       "for": "hosts",
       "state": "on",
       "gates": [],
-      "code": "functions/src/organizers/organizerContactMessages.ts"
+      "code": "functions/src/domain/messaging/organizerContactMessages.ts"
     },
     {
       "id": "payout-onboarding",
@@ -859,7 +859,7 @@
       "for": "hosts",
       "state": "on",
       "gates": [],
-      "code": "functions/src/programs/programGuestDifferences.ts"
+      "code": "functions/src/domain/programmes/programGuestDifferences.ts"
     },
     {
       "id": "logged-calls",
@@ -875,7 +875,7 @@
       "for": "hosts",
       "state": "on",
       "gates": [],
-      "code": "functions/src/organizers/organizerRemovedContacts.ts"
+      "code": "functions/src/domain/organizers/organizerRemovedContacts.ts"
     },
     {
       "id": "person-history",

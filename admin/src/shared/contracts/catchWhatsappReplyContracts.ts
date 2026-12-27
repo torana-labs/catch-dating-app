@@ -1,7 +1,7 @@
 // Reuse canonical generated callable types; no browser-specific wire contract.
 export type {AdminReviewCatchWhatsappInboundCallableResponse as CatchInboundReview}
-  from "../../../../functions/src/shared/generated/adminReviewCatchWhatsappInboundCallableResponse";
+  from "../../../../functions/src/platform/generated/adminReviewCatchWhatsappInboundCallableResponse";
 export type {AdminSendCatchWhatsappReplyCallablePayload as CatchReplyCommand}
-  from "../../../../functions/src/shared/generated/adminSendCatchWhatsappReplyCallablePayload";
+  from "../../../../functions/src/platform/generated/adminSendCatchWhatsappReplyCallablePayload";
 export type {AdminSendCatchWhatsappReplyCallableResponse as CatchReplyResult}
-  from "../../../../functions/src/shared/generated/adminSendCatchWhatsappReplyCallableResponse";
+  from "../../../../functions/src/platform/generated/adminSendCatchWhatsappReplyCallableResponse";

@@ -30,7 +30,7 @@ test("extractCheckRateLimitActions reads literal actions and whether each passes
 
 test("scanFunctionRateLimits flags checkRateLimit actions missing entries", () => {
   const root = createFixture({
-    "functions/src/shared/rateLimit.ts": mechanism,
+    "functions/src/platform/callables/rateLimit.ts": mechanism,
     "functions/src/clubs/createOrganizer.ts": `
       await checkRateLimit(db, uid, "createOrganizer", {maxRequests: 3, windowMs: 60 * 1000});
       await checkRateLimit(db, uid, "missingLimit");
@@ -46,7 +46,7 @@ test("scanFunctionRateLimits flags checkRateLimit actions missing entries", () =
 
 test("scanFunctionRateLimits passes when actions have explicit entries", () => {
   const root = createFixture({
-    "functions/src/shared/rateLimit.ts": mechanism,
+    "functions/src/platform/callables/rateLimit.ts": mechanism,
     "functions/src/clubs/createOrganizer.ts": `
       const limit = {maxRequests: 3, windowMs: 60 * 1000};
       await checkRateLimit(db, uid, "createOrganizer", limit);
@@ -65,7 +65,7 @@ test("scanFunctionRateLimits flags a per-action table in the shared mechanism mo
     };`,
   ]) {
     const root = createFixture({
-      "functions/src/shared/rateLimit.ts": mechanism + table,
+      "functions/src/platform/callables/rateLimit.ts": mechanism + table,
       "functions/src/clubs/createOrganizer.ts": `
         await checkRateLimit(db, uid, "createOrganizer", {maxRequests: 3, windowMs: 60 * 1000});
       `,
@@ -86,14 +86,14 @@ test("the frozen legacy table may shrink but never grow", () => {
   `;
   const dispatcher = 'await deps.checkRateLimit(db, actorUid, "dispatchOrganizerCampaign");';
   const frozen = createFixture({
-    "functions/src/shared/rateLimit.ts": legacy(
+    "functions/src/platform/callables/rateLimit.ts": legacy(
       "dispatchOrganizerCampaign: {maxRequests: 3, windowMs: 60 * 60 * 1000},"),
     "functions/src/organizers/dispatcher.ts": dispatcher,
   });
   assert.deepEqual(scanFunctionRateLimits({root: frozen}).findings, []);
 
   const grown = createFixture({
-    "functions/src/shared/rateLimit.ts": legacy(`
+    "functions/src/platform/callables/rateLimit.ts": legacy(`
       dispatchOrganizerCampaign: {maxRequests: 3, windowMs: 60 * 60 * 1000},
       "newCallable": {maxRequests: 10, windowMs: 60 * 1000},`),
     "functions/src/organizers/dispatcher.ts": dispatcher,
@@ -103,7 +103,7 @@ test("the frozen legacy table may shrink but never grow", () => {
     [finding.rule, finding.action]), [["legacyRateLimitGrew", "newCallable"]]);
 
   const removed = createFixture({
-    "functions/src/shared/rateLimit.ts": mechanism,
+    "functions/src/platform/callables/rateLimit.ts": mechanism,
     "functions/src/organizers/dispatcher.ts": dispatcher,
   });
   assert.deepEqual(scanFunctionRateLimits({root: removed}).findings.map((finding) =>
@@ -114,7 +114,7 @@ test("the frozen legacy table may shrink but never grow", () => {
 
 test("scanFunctionRateLimits flags optional limits that let a call skip its limit", () => {
   const root = createFixture({
-    "functions/src/shared/rateLimit.ts": mechanism,
+    "functions/src/platform/callables/rateLimit.ts": mechanism,
     "functions/src/clubs/deps.ts": `
       interface Deps {
         checkRateLimit: (db: Db, uid: string, action: string, limit?: RateLimitConfig) => Promise<void>;

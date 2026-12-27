@@ -19,7 +19,7 @@
     "tool/contracts/generate_market_catalog.test.mjs",
     "tool/lib/market_catalog.mjs",
     "tool/lib/location_markets.mjs",
-    "functions/src/shared/generated/marketCatalog.ts",
+    "functions/src/platform/generated/marketCatalog.ts",
     "packages/kernel/lib/market_catalog.dart",
     "admin/src/shared/config/generated/marketCatalog.ts",
     "firestore.rules",

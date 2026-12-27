@@ -3,7 +3,7 @@ import type {HomeCityPlans, HomeOrganizer, HomePlan} from "../../home/model/home
 /**
  * The city-by-format taxonomy of the cityPlans read model
  * (contracts/firestore/city_plans.schema.json, built by
- * functions/src/cityPlans/discoveryFormats.ts). The website does not decide
+ * functions/src/domain/discovery/discoveryFormats.ts). The website does not decide
  * which formats exist or what their URL segment is: this mirrors the
  * contract's `discoveryFormat` and `formatPage.slug` enums, and
  * discoveryModel.test.ts holds the two lists to the schema.

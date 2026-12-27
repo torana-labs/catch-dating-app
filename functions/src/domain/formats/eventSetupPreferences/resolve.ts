@@ -1,9 +1,9 @@
-import {isOrganizerPaymentLink} from "../../../platform/paymentLink";
+import {isOrganizerPaymentLink} from "../../../platform/payments/paymentLink";
 import {createHash} from "crypto";
 import * as logger from "firebase-functions/logger";
 import {currencyFor, currencyMinorUnitExponent} from
-  "../../../locations/marketConfig";
-import {EVENT_MAX_DURATION_MINUTES} from "../../../shared/businessRules";
+  "../../../platform/locations/marketConfig";
+import {EVENT_MAX_DURATION_MINUTES} from "../../../platform/businessRules";
 import {
   EventPaymentLink, EventPaymentTerms, EventPreferenceError,
   EventPreferenceIntents, LegacyReusablePaymentPage, OrganizerEventDefaults,

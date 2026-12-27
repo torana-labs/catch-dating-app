@@ -23,7 +23,7 @@ import {
 const generator = "tool/contracts/generate_payments_catalog.mjs";
 
 export const outputPaths = Object.freeze({
-  functions: "functions/src/shared/generated/paymentsCatalog.ts",
+  functions: "functions/src/platform/generated/paymentsCatalog.ts",
   dart: "packages/catch_payments/lib/domain/payments_catalog.dart",
   website: "website/src/shared/payments/generated/paymentsCatalog.ts",
 });

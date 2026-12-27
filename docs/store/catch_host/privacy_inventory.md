@@ -131,7 +131,7 @@ These facts hold for the submitted build:
 - No advertising SDK or ad placements.
 - The website `Lead` Meta dispatcher was retired in November 2026 without
   ever sending. Server-side ad conversions are owned by
-  `functions/src/acquisition/adConversions/` and described in
+  `functions/src/domain/supply/acquisition/adConversions/` and described in
   [`docs/ads_conversion_spec.md`](../../ads_conversion_spec.md). The pilot
   activation receipt has no vendor delivery.
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {FakeFirestore, type FakeData} from "../../shared/testing/fakeFirestore";
-import {eventAttendeeId} from "../../platform/rosterIdentity";
+import {FakeFirestore, type FakeData} from "../../platform/testing/fakeFirestore";
+import {eventAttendeeId} from "../../platform/contact/rosterIdentity";
 import {prepareMarkBookingAttended, setBookingArrival} from
   "./bookingAttendance";
 

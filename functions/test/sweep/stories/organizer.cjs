@@ -84,7 +84,7 @@ module.exports = {
       travel: [{guestId: guests[0], kind: "inbound", flightNumber: "XX123", scheduledArrivalAtMillis: now.getTime() + 2 * HOUR, destinationHotelId: hotelId, passengers: 1, luggageUnits: 1}]});
     // One guest sends an ID, and guest relations accept it.
     const form = await step("createProgramAssetUpload", "nobody", {token, kind: "guestId", contentType: "image/png", sizeBytes: 100, requestId: newId("idcard")}, {outside: true});
-    const {programAssetPath} = t.lib("programs/programAssets.js");
+    const {programAssetPath} = t.lib("domain/programmes/programAssets.js");
     const assetId = form?.assetId ?? `guestId_${"a".repeat(40)}`;
     upload(programAssetPath(programId, "guestId", assetId), {bytes: Buffer.from("a small picture"), contentType: "image/png", metadata: {"asset-id": assetId, "program-id": programId, "subject": householdId}});
     const sent = await step("submitProgramGuestId", "nobody", {token, guestId: guests[0], idKind: "passport", numberLast4: "12ab", frontAssetId: assetId, requestId: newId("sendid")});
@@ -130,11 +130,11 @@ module.exports = {
     for (const person of ["guest", "stranger"]) await step("signUpForFreeEvent", person, {eventId});
     // The assistant's own side of the door, which is a web page rather than a Function.
     const {authorize, exchangeToken, registerClient, sha256} = lib("platform/agentAccess/oauth.js");
-    const {AGENT_OAUTH_DOOR: door} = lib("commands/agentDoor/door.js");
+    const {AGENT_OAUTH_DOOR: door} = lib("surfaces/website/commands/agentDoor/door.js");
     const deps = {db, now: () => new Date()};
     const redirect = "https://agent.example.com/callback", verifier = "v".repeat(48), scopes = ["drafts:write", "messages:write"];
     const {client_id: clientId} = await backstage(() => registerClient(deps, door, {client_name: "Sample Assistant", redirect_uris: [redirect]}));
-    const {location} = await backstage(() => authorize(deps, door, lib("shared/generated/brand.js").BRAND.web.origin, {client_id: clientId, redirect_uri: redirect, response_type: "code",
+    const {location} = await backstage(() => authorize(deps, door, lib("platform/generated/brand.js").BRAND.web.origin, {client_id: clientId, redirect_uri: redirect, response_type: "code",
       code_challenge_method: "S256", code_challenge: Buffer.from(sha256(verifier), "hex").toString("base64url"), scope: scopes.join(" "), state: "sample"}));
     const requestId = new URL(location).searchParams.get("connect");
     await step("getAgentConnection", "owner", {requestId});
@@ -145,7 +145,7 @@ module.exports = {
     // It asks to message the guests, and the host says yes.
     const input = {eventId, audience: "booked", body: "Doors open at seven."};
     const {previewHash, summary} = await step("prepareEventUpdate", "owner", {mode: "preview", idempotencyKey: longId("ask"), surface: "website", input});
-    const {view: {approvalId}} = await backstage(() => lib("commands/agentDoor/approvals.js").askForApproval(deps, {connectionId, oauthClientId: clientId, ...at, memberUid: PEOPLE.owner, commandId: "message.event-update", input, previewHash, summary}));
+    const {view: {approvalId}} = await backstage(() => lib("surfaces/website/commands/agentDoor/approvals.js").askForApproval(deps, {connectionId, oauthClientId: clientId, ...at, memberUid: PEOPLE.owner, commandId: "message.event-update", input, previewHash, summary}));
     const answer = await step("decideAgentApproval", "owner", {approvalId, decision: "approve", previewHash, surface: "website"});
     if (answer.approval?.status !== "approved") throw new Error(JSON.stringify(answer));
   },
@@ -174,7 +174,7 @@ module.exports = {
     const {step, db, lib} = t;
     const add = async (displayName) => (await step("createOrganizerContact", "owner", {...at, displayName, phoneE164: "+919000000041"})).contactId;
     const ids = [await add("Sample Friend"), await add("S. Friend")];
-    const candidateId = lib("organizers/organizerContactMergeReview.js").organizerContactMergeCandidateId(ORGANIZER, [...ids].sort());
+    const candidateId = lib("domain/audience/organizerContactMergeReview.js").organizerContactMergeCandidateId(ORGANIZER, [...ids].sort());
     const review = {...at, candidateId, contactIds: ids};
     const {revision: decided} = await step("reviewOrganizerContactMergeCandidate", "owner", {...review, decision: "differentPeople", expectedRevision: null});
     await step("reviewOrganizerContactMergeCandidate", "owner", {...review, decision: "reopen", expectedRevision: decided});
@@ -270,14 +270,14 @@ module.exports = {
     const eventId = await openEvent(t, {meetingLocation: venue, startingPointLat: venue.latitude, startingPointLng: venue.longitude});
     await step("adminUpdateEventDetails", "staff", {eventId, reviewNote: "Pilot event", fields: {crossPathsDiscoveryEnabled: true}});
     // Two people whose full profiles match, saved by the app itself.
-    const {crossPathsProfileFingerprint} = lib("crossPaths/showcaseEligibility.js");
+    const {crossPathsProfileFingerprint} = lib("domain/connections/crossPaths/showcaseEligibility.js");
     for (const [person, gender, interest] of [["guest", "man", "woman"], ["stranger", "woman", "man"]]) {
       const uid = PEOPLE[person], ref = db.doc(`users/${uid}`), data = (await ref.get()).data();
       const of = (list) => [0, 1, 2].map((index) => ({...list[0], position: index}));
       await put(ref.path, {...data, gender, interestedInGenders: [interest], dateOfBirth: stamp(new Date(days(-30 * 365))), minAgePreference: 20, maxAgePreference: 45, relationshipGoal: "relationship", prefsHideRelationshipGoal: false,
         prefsShowInCrossPaths: true, profileComplete: true, deleted: false, synthetic: false, profilePhotos: of(data.profilePhotos).map((photo) => ({...photo, id: `photo-${photo.position}`})),
         profilePrompts: of(data.profilePrompts).map(({position, ...prompt}) => ({...prompt, promptId: `prompt-${position}`}))});
-      await backstage(() => lib("profiles/syncPublicProfile.js").syncUserProfileProjectionsHandler(uid));
+      await backstage(() => lib("domain/profiles/syncPublicProfile.js").syncUserProfileProjectionsHandler(uid));
       // Nothing in the product writes this approval since its Admin screen went.
       const then = stamp(t.now);
       await put(`crossPathsShowcaseEligibility/${uid}`, {status: "eligible", reasonCodes: [], ruleVersion: 1, reviewVersion: 1, profileFingerprint: crossPathsProfileFingerprint((await db.doc(`publicProfiles/${uid}`).get()).data()),

@@ -202,7 +202,7 @@ class HostMembership {
 
   /// How long before a prepaid period ends its renewal can be paid. Mirrors
   /// `prepaidRenewalLeadMillis` in
-  /// `functions/src/hostMemberships/stateMachine.ts`.
+  /// `functions/src/domain/payments/hostMemberships/stateMachine.ts`.
   static Duration prepaidRenewalLead(HostMembershipInterval interval) =>
       switch (interval) {
         HostMembershipInterval.monthly => const Duration(days: 3),
@@ -216,7 +216,7 @@ class HostMembership {
 
   /// Whether a prepaid member can pay the next period at [now]. A display
   /// hint mirroring `prepaidAttempt` in
-  /// `functions/src/hostMemberships/checkout.ts`; the server stays the judge.
+  /// `functions/src/domain/payments/hostMemberships/checkout.ts`; the server stays the judge.
   /// A pending member cancel or pause offers none: resume undoes it first.
   HostMembershipRenewal renewalAt(DateTime now) {
     final pendingPause =

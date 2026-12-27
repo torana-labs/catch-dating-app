@@ -7,7 +7,7 @@ status: active
 # Assignment Engine
 
 One function places people into units for every Catch live format:
-`runAssignmentEngine` in `functions/src/eventSuccess/assignmentOptimizer.ts`.
+`runAssignmentEngine` in `functions/src/domain/live/eventSuccess/assignmentOptimizer.ts`.
 Trivia teams, dinner tables, racket pairs on courts, run pace pods and mixer
 pods all call it. Each format asks for a different shape and gets back rounds
 of units, a bench per round, cumulative time per person and an explanation.
@@ -24,7 +24,7 @@ engine.
 
 A format describes its units through the saved `structureConfig`.
 `plannerUnitSpec` translates it into one of four planner shapes
-(`functions/src/eventSuccess/assignmentPlanner.ts`, `PlannerUnitSpec`):
+(`functions/src/domain/live/eventSuccess/assignmentPlanner.ts`, `PlannerUnitSpec`):
 
 | Ask | Shape | Saved structure |
 |---|---|---|

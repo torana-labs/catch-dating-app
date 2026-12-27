@@ -15,9 +15,9 @@
 !functions/
 !functions/package.json
 !functions/src/
-!functions/src/shared/
-!functions/src/shared/generated/
-!functions/src/shared/generated/**
+!functions/src/platform/
+!functions/src/platform/generated/
+!functions/src/platform/generated/**
 !tool/
 !tool/env/
 !tool/env/check_web_hosting_env.mjs

@@ -1,9 +1,9 @@
 import {createHash} from "node:crypto";
 import type {Firestore} from "firebase-admin/firestore";
 import {validateOrganizerMessagingWebhookEventDocument} from
-  "../../shared/generated/validators/organizerMessagingWebhookEventDocument";
+  "../generated/validators/organizerMessagingWebhookEventDocument";
 import {validateOrganizerCampaignWebhookReceiptDocument} from
-  "../../shared/generated/validators/organizerCampaignWebhookReceiptDocument";
+  "../generated/validators/organizerCampaignWebhookReceiptDocument";
 import {
   whatsappAttemptFromStatus,
   whatsappStatusCorrelation,

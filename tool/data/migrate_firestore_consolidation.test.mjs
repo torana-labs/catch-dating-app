@@ -11,7 +11,7 @@ import {createFunctionsRequire} from "../lib/repo_paths.mjs";
 import {applyMigrationPlan, planMigration, writePlanBackup} from "./lib/copy_forward.mjs";
 
 const {functionEvent} = createFunctionsRequire()(
-  "./lib/shared/testing/programFunctionFixture.js");
+  "./lib/platform/testing/programFunctionFixture.js");
 
 const retiredOwnerField = "clubId";
 const scheduleLocks = MIGRATIONS.find((migration) => migration.name === "schedule-locks");
@@ -538,7 +538,7 @@ test("host-form-version-filters creates each missing view once", async () => {
 test("host-event-request-views creates each coming event's view once", async () => {
   const migration = MIGRATIONS.find((entry) => entry.name === "host-event-request-views");
   const requireFunctions = createRequire(new URL("../../functions/package.json", import.meta.url));
-  const {AudienceTestStore} = requireFunctions("./lib/organizers/organizerAudienceTestStore.js");
+  const {AudienceTestStore} = requireFunctions("./lib/domain/audience/organizerAudienceTestStore.js");
   const {Timestamp} = requireFunctions("firebase-admin/firestore");
   const start = Date.now() + 86_400_000;
   const event = (extra = {}) => ({organizerId: "o1", status: "active", name: "Supper",
@@ -575,7 +575,7 @@ test("host-event-request-views creates each coming event's view once", async () 
 test("host-contact-detail-views creates each shown contact's view once", async () => {
   const migration = MIGRATIONS.find((entry) => entry.name === "host-contact-detail-views");
   const requireFunctions = createRequire(new URL("../../functions/package.json", import.meta.url));
-  const {AudienceTestStore} = requireFunctions("./lib/organizers/organizerAudienceTestStore.js");
+  const {AudienceTestStore} = requireFunctions("./lib/domain/audience/organizerAudienceTestStore.js");
   const {Timestamp} = requireFunctions("firebase-admin/firestore");
   const contact = (extra = {}) => ({organizerId: "o1", linkedUid: null,
     identityState: "unlinked", deletedAt: null, hiddenAt: null, ...extra});
@@ -615,7 +615,7 @@ test("host-contact-detail-views creates each shown contact's view once", async (
 test("host-application-detail-views creates each application's view once", async () => {
   const migration = MIGRATIONS.find((entry) => entry.name === "host-application-detail-views");
   const requireFunctions = createRequire(new URL("../../functions/package.json", import.meta.url));
-  const {AudienceTestStore} = requireFunctions("./lib/organizers/organizerAudienceTestStore.js");
+  const {AudienceTestStore} = requireFunctions("./lib/domain/audience/organizerAudienceTestStore.js");
   const {Timestamp} = requireFunctions("firebase-admin/firestore");
   const now = Timestamp.fromMillis(1800000000000);
   const store = new AudienceTestStore({
@@ -1303,7 +1303,7 @@ test("program-door-views creates headers, roster rows and journal views once, wi
 test("program-guest-directory-views creates each row once, contacts only from assertions", async () => {
   const migration = MIGRATIONS.find((entry) => entry.name === "program-guest-directory-views");
   const {seedWorkspaceFieldAssertions} = createFunctionsRequire()(
-    "./lib/workspaces/workspaceFieldFixture.js");
+    "./lib/domain/programmes/workspaces/workspaceFieldFixture.js");
   const at = (millis) => ({toMillis: () => millis, seconds: Math.floor(millis / 1000), nanoseconds: 0});
   const later = Math.floor((Date.now() + 86_400_000) / 1000) * 1000;
   const guest = (name, overrides = {}) => ({programId: "p1", organizerId: "o1",
@@ -1401,7 +1401,7 @@ test("program-setting-views creates each programme's sender and settings views o
 
 test("host-organizer-account-views creates each organizer's views once, nothing internal", async () => {
   const migration = MIGRATIONS.find((entry) => entry.name === "host-organizer-account-views");
-  const {platformTermsDocument} = createFunctionsRequire()("./lib/commercialTerms/testFixture.js");
+  const {platformTermsDocument} = createFunctionsRequire()("./lib/domain/payments/commercialTerms/testFixture.js");
   const at = (millis) => ({toMillis: () => millis, seconds: Math.floor(millis / 1000), nanoseconds: 0});
   const db = fakeDb({
     "organizers/o1": {ownerUserId: "owner-1", hostUserId: "owner-1", description: "Sunday runs",
@@ -1432,8 +1432,8 @@ test("host-organizer-account-views creates each organizer's views once, nothing 
 test("host-form-views creates each form, version and funnel view once, no token", async () => {
   const migration = MIGRATIONS.find((entry) => entry.name === "host-form-views");
   const load = createFunctionsRequire();
-  const {AudienceTestStore} = load("./lib/organizers/organizerAudienceTestStore.js");
-  const forms = load("./lib/organizers/organizerForms.js");
+  const {AudienceTestStore} = load("./lib/domain/audience/organizerAudienceTestStore.js");
+  const forms = load("./lib/domain/forms/organizerForms.js");
   const {Timestamp} = load("firebase-admin/firestore");
   const store = new AudienceTestStore({
     "organizers/o1": {ownerUserId: "host-1", hostUserIds: ["host-1"], hostProfiles: []},
@@ -1577,7 +1577,7 @@ test("host-whatsapp-thread-views creates each retained thread's view once", asyn
   const at = (millis) => ({toMillis: () => millis});
   const later = Date.now() + 86_400_000;
   const {organizerWhatsappThreadId} = createFunctionsRequire()(
-    "./lib/organizers/organizerWhatsappThreads.js");
+    "./lib/domain/messaging/organizerWhatsappThreads.js");
   const live = organizerWhatsappThreadId("o1", "c1");
   const expired = organizerWhatsappThreadId("o1", "c2");
   const thread = (contactId, expiresAt) => ({organizerId: "o1", contactId,
@@ -1776,11 +1776,11 @@ test("unknown migration names are rejected", () => {
 test("contact-permissions-events builds the documents the live writers write", async () => {
   const migration = MIGRATIONS.find((entry) => entry.name === "contact-permissions-events");
   const load = createFunctionsRequire();
-  const {ProgressFirestore} = load("./lib/eventSuccess/operations/groupProgressTestFixtures.js");
-  const {SmsPreferenceStore} = load("./lib/eventSuccess/operations/smsPreferenceStore.js");
+  const {ProgressFirestore} = load("./lib/domain/live/eventSuccess/operations/groupProgressTestFixtures.js");
+  const {SmsPreferenceStore} = load("./lib/domain/live/eventSuccess/operations/smsPreferenceStore.js");
   const {SMS_CONSENT_VERSION, CATCH_EVENT_SMS_SENDER_ID} =
-    load("./lib/eventSuccess/operations/smsConsent.js");
-  const {preferenceId} = load("./lib/events/approvalNotifications/model.js");
+    load("./lib/domain/live/eventSuccess/operations/smsConsent.js");
+  const {preferenceId} = load("./lib/domain/messaging/approvalNotifications/model.js");
   const start = Date.parse("2026-09-07T12:00:00Z");
   const live = new ProgressFirestore();
   live.write("events/event-one", {organizerId: "organizer-one", status: "active",

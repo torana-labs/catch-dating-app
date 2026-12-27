@@ -1,4 +1,4 @@
-import {supplyIntakeCollections} from "../../operations/supplyIntake/worker";
+import {supplyIntakeCollections} from "./supplyIntake/worker";
 
 /** Marks an organizer's own page import as applied to its workspace. */
 export function stageTryItImportApplied(

@@ -40,8 +40,8 @@ const ddlEvents = readText("analytics/sql/ddl/user_profile_exposure_events.sql")
 const ddlMart = readText("analytics/sql/ddl/mart_user_analytics_daily.sql");
 const refresh = readText("analytics/sql/marts/refresh_mart_user_analytics_daily.sql");
 const deploy = readText("tool/analytics/deploy_user_analytics_bigquery.sh");
-const bqSource = readText("functions/src/analytics/userAnalyticsBigQuery.ts");
-const callable = readText("functions/src/analytics/userAnalytics.ts");
+const bqSource = readText("functions/src/domain/insights/analytics/userAnalyticsBigQuery.ts");
+const callable = readText("functions/src/domain/insights/analytics/userAnalytics.ts");
 const copy = readText("apps/consumer/lib/profile/activity/you_activity_body.dart");
 const screen = readText("apps/consumer/lib/profile/activity/you_activity_screen.dart");
 

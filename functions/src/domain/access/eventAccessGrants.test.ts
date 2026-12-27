@@ -3,7 +3,7 @@ import test from "node:test";
 import * as admin from "firebase-admin";
 import type {
   EventStaffGrantDocument,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 import {
   eventAccessGrant,
   eventAccessGrantId,

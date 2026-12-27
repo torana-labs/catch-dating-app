@@ -38,7 +38,7 @@
     },
     {
       "name": "Outmore Host | Organisers | v3",
-      "note": "v2 plus the WhatsApp consent line before Submit (v2 mentioned WhatsApp only on its thank-you screen, after Submit), so a lead from this form may get the automatic WhatsApp welcome. Its form id is in META_LEAD_FORM_WHATSAPP_CONSENT in functions/src/waitlist/hostLeadTemplates.ts; a later version that keeps the line is added there too.",
+      "note": "v2 plus the WhatsApp consent line before Submit (v2 mentioned WhatsApp only on its thank-you screen, after Submit), so a lead from this form may get the automatic WhatsApp welcome. Its form id is in META_LEAD_FORM_WHATSAPP_CONSENT in functions/src/domain/sales/waitlist/hostLeadTemplates.ts; a later version that keeps the line is added there too.",
       "introTitle": "Run your events on Outmore Host",
       "introBullets": [
         "Sell tickets and take bookings in one app",

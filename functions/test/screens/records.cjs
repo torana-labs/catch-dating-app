@@ -35,7 +35,7 @@ const NAMED = {
   // An imported event never shares an id with one of ours.
   externalEvents: (plain, id) => id.replace(/^event/u, "outer"),
   hostEventMembershipViews: ({eventId, organizerId, attendeeId}) => {
-    const {membershipIdentity} = require("../../lib/eventSuccess/operations/membershipReader.js");
+    const {membershipIdentity} = require("../../lib/domain/live/eventSuccess/operations/membershipReader.js");
     return membershipIdentity({context: {mode: "live", eventId, organizerId}, attendeeId});
   },
   // Someone has one grant for an event; the others belong to other people.
@@ -65,11 +65,11 @@ const ROOMLESS = "guest000000000000002";
 const SECOND_CONTACT = "contact0000000000002";
 /** The ids the live console looks its settings up by. */
 const LIVE = {
-  setting: (eventId, organizerId) => require("../../lib/eventSuccess/operations/policySettings.js")
+  setting: (eventId, organizerId) => require("../../lib/domain/live/eventSuccess/operations/policySettings.js")
     .settingId({context: {mode: "live", eventId, organizerId}, groupId: "event:whole", workflowKind: "lateJoin"}),
-  progress: (eventId, organizerId) => require("../../lib/eventSuccess/operations/groupProgressSource.js")
+  progress: (eventId, organizerId) => require("../../lib/domain/live/eventSuccess/operations/groupProgressSource.js")
     .progressIdentity({mode: "live", eventId, organizerId}, "event:whole"),
-  runtime: (eventId, organizerId) => require("../../lib/eventSuccess/operations/runtimeConfigRecords.js")
+  runtime: (eventId, organizerId) => require("../../lib/domain/live/eventSuccess/operations/runtimeConfigRecords.js")
     .runtimeConfigId({mode: "live", eventId, organizerId}),
 };
 const cover = ({branding}, id) => branding && {branding: {...branding, coverImagePath: `programs/${id}/branding/cover.jpg`}};
@@ -121,7 +121,7 @@ const FACTS = {
   hostEventMembershipViews: (now, {view}) => ({view: {...view, transfer: null, freshness: "current"}}),
   // Two records of one person.
   hostContactMergeCandidateViews: (now, {organizerId, contactIds: [first], contacts}) => ({candidateId:
-    require("../../lib/organizers/organizerContactMergeReview.js").organizerContactMergeCandidateId(organizerId, [first, SECOND_CONTACT]), contactIds: [first, SECOND_CONTACT],
+    require("../../lib/domain/audience/organizerContactMergeReview.js").organizerContactMergeCandidateId(organizerId, [first, SECOND_CONTACT]), contactIds: [first, SECOND_CONTACT],
     contacts: contacts.map((contact, at) => at ? {...contact, contactId: SECOND_CONTACT} : contact)}),
   // The owner and a guest, talking.
   matches: () => ({user1Id: world.PEOPLE.owner, user2Id: world.PEOPLE.guest, participantIds: [world.PEOPLE.owner, world.PEOPLE.guest]}),
@@ -164,7 +164,7 @@ const FACTS = {
   // The one kind of deal Admin offers first; drafting takes no free text here.
   salesOpportunities: () => ({motion: "first_workflow_pilot"}),
   salesContactRelationships: (now, {organizerId, contactId}) => ({relationshipId:
-    require("../../lib/admin/sales/records.js").salesRelationshipId(organizerId, contactId)}),
+    require("../../lib/domain/sales/records.js").salesRelationshipId(organizerId, contactId)}),
   // A first message follows nothing.
   salesOutreachDrafts: (now, {sourceRequest: {priorActivityId: _, ...sourceRequest}}) => ({sourceRequest}),
   // Seven different factors whose weights add up to 100.
@@ -315,7 +315,7 @@ function records(options) {
     labels: staying.map((stay, at) => ({inventoryId: unit(at).room, roomLabel: unit(at).label}))});
   }
   // A guest is listed only while each detail has a record of where it came from: here, someone typed it.
-  const {planWorkspaceFieldWrite, programGuestFieldContext} = require("../../lib/workspaces/workspaceFieldAuthority.js");
+  const {planWorkspaceFieldWrite, programGuestFieldContext} = require("../../lib/domain/programmes/workspaces/workspaceFieldAuthority.js");
   for (const guest of [...placed.values()].filter(({contract}) => contract.collection === "programGuests")) {
     const {plain} = guest;
     const guestId = guest.path.split("/")[1];

@@ -1,24 +1,24 @@
-import type {DecideAgentApprovalCallablePayload} from "../../../../functions/src/shared/generated/decideAgentApprovalCallablePayload";
-import type {DecideAgentApprovalCallableResponse} from "../../../../functions/src/shared/generated/decideAgentApprovalCallableResponse";
-import type {DecideAgentConnectionCallablePayload} from "../../../../functions/src/shared/generated/decideAgentConnectionCallablePayload";
-import type {DecideAgentConnectionCallableResponse} from "../../../../functions/src/shared/generated/decideAgentConnectionCallableResponse";
-import type {DisconnectAgentCallablePayload} from "../../../../functions/src/shared/generated/disconnectAgentCallablePayload";
-import type {DisconnectAgentCallableResponse} from "../../../../functions/src/shared/generated/disconnectAgentCallableResponse";
-import type {GetAgentConnectionCallablePayload} from "../../../../functions/src/shared/generated/getAgentConnectionCallablePayload";
-import type {GetAgentConnectionCallableResponse} from "../../../../functions/src/shared/generated/getAgentConnectionCallableResponse";
-import type {ListAgentActivityCallablePayload} from "../../../../functions/src/shared/generated/listAgentActivityCallablePayload";
-import type {ListAgentActivityCallableResponse} from "../../../../functions/src/shared/generated/listAgentActivityCallableResponse";
-import type {ListAgentApprovalsCallableResponse} from "../../../../functions/src/shared/generated/listAgentApprovalsCallableResponse";
-import type {ListAgentConnectionsCallablePayload} from "../../../../functions/src/shared/generated/listAgentConnectionsCallablePayload";
-import type {ListAgentConnectionsCallableResponse} from "../../../../functions/src/shared/generated/listAgentConnectionsCallableResponse";
-import type {UpdateAgentConnectionCallablePayload} from "../../../../functions/src/shared/generated/updateAgentConnectionCallablePayload";
-import type {UpdateAgentConnectionCallableResponse} from "../../../../functions/src/shared/generated/updateAgentConnectionCallableResponse";
+import type {DecideAgentApprovalCallablePayload} from "../../../../functions/src/platform/generated/decideAgentApprovalCallablePayload";
+import type {DecideAgentApprovalCallableResponse} from "../../../../functions/src/platform/generated/decideAgentApprovalCallableResponse";
+import type {DecideAgentConnectionCallablePayload} from "../../../../functions/src/platform/generated/decideAgentConnectionCallablePayload";
+import type {DecideAgentConnectionCallableResponse} from "../../../../functions/src/platform/generated/decideAgentConnectionCallableResponse";
+import type {DisconnectAgentCallablePayload} from "../../../../functions/src/platform/generated/disconnectAgentCallablePayload";
+import type {DisconnectAgentCallableResponse} from "../../../../functions/src/platform/generated/disconnectAgentCallableResponse";
+import type {GetAgentConnectionCallablePayload} from "../../../../functions/src/platform/generated/getAgentConnectionCallablePayload";
+import type {GetAgentConnectionCallableResponse} from "../../../../functions/src/platform/generated/getAgentConnectionCallableResponse";
+import type {ListAgentActivityCallablePayload} from "../../../../functions/src/platform/generated/listAgentActivityCallablePayload";
+import type {ListAgentActivityCallableResponse} from "../../../../functions/src/platform/generated/listAgentActivityCallableResponse";
+import type {ListAgentApprovalsCallableResponse} from "../../../../functions/src/platform/generated/listAgentApprovalsCallableResponse";
+import type {ListAgentConnectionsCallablePayload} from "../../../../functions/src/platform/generated/listAgentConnectionsCallablePayload";
+import type {ListAgentConnectionsCallableResponse} from "../../../../functions/src/platform/generated/listAgentConnectionsCallableResponse";
+import type {UpdateAgentConnectionCallablePayload} from "../../../../functions/src/platform/generated/updateAgentConnectionCallablePayload";
+import type {UpdateAgentConnectionCallableResponse} from "../../../../functions/src/platform/generated/updateAgentConnectionCallableResponse";
 import {claimFirebaseConfigured} from "./firebaseConfig";
 import {invokeWebsiteCallable} from "./runtime";
 
 /**
  * An organizer team member's side of outside AI agents
- * (functions/src/commands/agentDoor): the consent page's request and answer,
+ * (functions/src/surfaces/website/commands/agentDoor): the consent page's request and answer,
  * the connected agents an organizer has, what each did, and what they ask the
  * member to approve. Every call needs a signed-in
  * account with a code-verified phone. The answer's redirectUrl carries a

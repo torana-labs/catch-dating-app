@@ -9,7 +9,7 @@
   "x-firestore-path": "eventPublicPage/{eventId}",
   "x-document-id-field": "eventId",
   "x-catch-ownership": "trigger-owned",
-  "x-owner": "functions/src/publicPages: rebuilt with its organizer's page by the organizer, event, external event, review and follower triggers, the scheduled reconcile and the backfill script. No client reads or writes.",
+  "x-owner": "functions/src/surfaces/website/publicPages: rebuilt with its organizer's page by the organizer, event, external event, review and follower triggers, the scheduled reconcile and the backfill script. No client reads or writes.",
   "required": [
     "schemaVersion",
     "eventId",

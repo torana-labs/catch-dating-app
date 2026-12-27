@@ -79,19 +79,19 @@ export function assertProductionCrossPathsFixtureRequest({
 export function loadCrossPathsDemoHelpers() {
   try {
     const showcase = requireFromFunctions(
-      "./lib/crossPaths/showcaseEligibility.js"
+      "./lib/domain/connections/crossPaths/showcaseEligibility.js"
     );
     const consent = requireFromFunctions(
-      "./lib/crossPaths/setCrossPathsEventConsent.js"
+      "./lib/domain/connections/crossPaths/setCrossPathsEventConsent.js"
     );
     const relationship = requireFromFunctions(
-      "./lib/shared/relationshipEligibility.js"
+      "./lib/platform/access/relationshipEligibility.js"
     );
     const discovery = requireFromFunctions(
-      "./lib/events/eventDiscoveryProjection.js"
+      "./lib/domain/events/eventDiscoveryProjection.js"
     );
     const basics = requireFromFunctions(
-      "./lib/events/progressiveSetup/basics.js"
+      "./lib/domain/events/progressiveSetup/basics.js"
     );
     return {
       crossPathsShowcaseRuleVersion:

@@ -2,10 +2,10 @@ import type {Firestore, Transaction} from "firebase-admin/firestore";
 import type {MetaWhatsappProvider, OrganizerTokenStore} from
   "../../platform/delivery/organizerWhatsappProvider";
 import type {Message} from "firebase-admin/messaging";
-import type {ResolvedRecipient} from "../../moments/momentDocuments";
+import type {ResolvedRecipient} from "./moments/momentDocuments";
 import type {AnchorFacts, MomentAction, MomentDefinition, RunRecord} from
-  "../../moments/momentModel";
-import type {SuppressionReason} from "../../moments/momentPolicy";
+  "./moments/momentModel";
+import type {SuppressionReason} from "./moments/momentPolicy";
 
 /*
  * What the moments runner needs from programmes, which own the durable

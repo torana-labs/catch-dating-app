@@ -20,7 +20,7 @@
     "tool/contracts/generate_payments_catalog.mjs",
     "tool/contracts/generate_payments_catalog.test.mjs",
     "tool/lib/payments_catalog.mjs",
-    "functions/src/shared/generated/paymentsCatalog.ts",
+    "functions/src/platform/generated/paymentsCatalog.ts",
     "packages/catch_payments/lib/domain/payments_catalog.dart",
     "website/src/shared/payments/generated/paymentsCatalog.ts"
   ],

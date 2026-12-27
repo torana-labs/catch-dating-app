@@ -2,7 +2,7 @@
 // Every collection that can hold a person's uid says what account deletion
 // does with it. A registered Firestore collection whose schema has a
 // uid-like field (or whose path is keyed by {uid}) needs an entry in
-// functions/src/safety/accountDeletionErasure.json: deleted, anonymised,
+// functions/src/domain/safety/accountDeletionErasure.json: deleted, anonymised,
 // kept with a reason, or not personal with a reason. A deleted or anonymised
 // entry must name a file of the deletion flow that writes the collection.
 // Without this, a new collection holding a uid silently survives deletion,
@@ -12,7 +12,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {firestoreContractDir, loadFirestoreContract} from "./lib/firestore_contract.mjs";
 
-export const erasurePath = "functions/src/safety/accountDeletionErasure.json";
+export const erasurePath = "functions/src/domain/safety/accountDeletionErasure.json";
 export const handlingValues = ["deleted", "anonymised", "kept", "notPersonal"];
 
 // Derived from every property name in contracts/firestore: a uid is stored

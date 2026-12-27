@@ -29,7 +29,7 @@ module.exports = {
     await step("adminRecordActionExecution", "staff", {...run, status: "succeeded", responseHash: "b".repeat(64)});
   },
   "a message budget is approved and applied": async ({step, put, now, lib}) => {
-    const {rcsTestConfig} = lib("eventSuccess/operations/rcsTestFixtures.js");
+    const {rcsTestConfig} = lib("domain/live/eventSuccess/operations/rcsTestFixtures.js");
     const sender = {...rcsTestConfig(), senderId: "rcs-story"}, at = now.getTime();
     sender.activation = {...sender.activation, approvedAt: at - 1000, validUntil: at + 86400000 * 3};
     sender.quote = {...sender.quote, validUntil: at + 86400000 * 3};
@@ -55,7 +55,7 @@ module.exports = {
     const uid = "supportSweepPerson01";
     await require("firebase-admin/auth").getAuth().createUser({uid, displayName: "Sample colleague", customClaims: {admin: true}});
     await ask("storyRequest00000000000002");
-    const asked = await backstage(() => lib("admin/agentDoor/connect.js").answerConnection(lib("admin/agentDoor/deps.js").staffDoorDeps(), {uid, roles: ["admin"]}, {requestId: "storyRequest00000000000002", decision: "approve", access}));
+    const asked = await backstage(() => lib("surfaces/admin/agentDoor/connect.js").answerConnection(lib("surfaces/admin/agentDoor/deps.js").staffDoorDeps(), {uid, roles: ["admin"]}, {requestId: "storyRequest00000000000002", decision: "approve", access}));
     if (!asked.askedOwner) throw new Error("the Owner was not asked");
     const {approvals} = await step("adminListAssistantRequests", "staff", {});
     const {approvalId, previewHash} = approvals.find((entry) => entry.agentName === "Sample Assistant");
@@ -68,7 +68,7 @@ module.exports = {
       rules: [{ruleId: "known", claimKey: "identity", sourceTypes: ["public_web"], confidence: ["high"], minimumCount: 1, distinctSignalIds: false, distinctSourceRoots: false, maxAgeDays: 90}]}});
     await step("adminSaveSalesOutreachTemplates", "staff", {requestId: newId("words"), expectedRevision: Number((await db.doc("salesSettings/outreachTemplates").get()).data()?.revision ?? 0),
       templates: [{templateId: "pitch", kind: "capability", text: "Guests can book and check in from one page.", offer: null}, {templateId: "ask", kind: "cta", text: "Would a short call suit you?", offer: null}]});
-    const {proposeOutreach} = lib("admin/salesIntelligence/outreachProposals.js");
+    const {proposeOutreach} = lib("domain/sales/salesIntelligence/outreachProposals.js");
     const propose = (n, observation) => proposeOutreach({db, now: () => now, authorize: async () => {}}, {uid: "staffSweepPerson00001", roles: ["admin"]}, {organizerId: ORGANIZER, requestId: `story-propose-${n}`,
       evidence: [{claimKey: "identity", signalId: "site", sourceType: "public_web", sourceRef: "https://example.com/about", observedAt: days(-1), confidence: "high", excerpt: "A weekly social", basis: "observed"}],
       message: {observation, evidenceIndexes: [0], capabilityTemplateId: "pitch", ctaTemplateId: "ask"}});
@@ -86,8 +86,8 @@ module.exports = {
     const requestId = "story-nomination-1", clock = () => now;
     const request = {schemaVersion: 1, requestId, kind: "nomination", market: "mumbai", seed: {name: "Sample Evenings", urls: [url], notes: null, categories: ["tech"]},
       submittedBy: {role: "associate", uid: "associate-1", partnerId: null}, submittedAt: now.toISOString(), origin: null};
-    const {packagedIntake, runSupplyIntake} = lib("operations/supplyIntake/runtime.js");
-    const {importShadowProjection, FirestoreShadowProjectionWriter} = lib("operations/projectionImporter.js");
+    const {packagedIntake, runSupplyIntake} = lib("domain/supply/supplyIntake/runtime.js");
+    const {importShadowProjection, FirestoreShadowProjectionWriter} = lib("platform/operations/projectionImporter.js");
     const runtime = await packagedIntake();
     const pageSource = new runtime.StaticPageSource({pages: {[url]: page}, policy: await runtime.loadSupplyAcquisitionPolicy(), clock});
     const result = await runSupplyIntake({request, pageSource, now: clock});

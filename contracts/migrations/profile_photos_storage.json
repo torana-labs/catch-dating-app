@@ -92,11 +92,11 @@
   "knownConsumers": [
     "apps/consumer/lib/profile/widgets/profile_tab.dart",
     "packages/catch_profiles/lib/domain/profile_insights.dart",
-    "functions/src/profiles/generateProfilePhotoThumbnail.ts",
-    "functions/src/safety/accountDeletion.ts",
+    "functions/src/domain/profiles/generateProfilePhotoThumbnail.ts",
+    "functions/src/domain/safety/accountDeletion.ts",
     "functions/scripts/backfill-profile-thumbnails.cjs",
-    "functions/src/shared/profileProjection.ts",
-    "functions/src/profiles/updateUserProfile.ts",
+    "functions/src/platform/profiles/profileProjection.ts",
+    "functions/src/domain/profiles/updateUserProfile.ts",
     "contracts/firestore/users.schema.json",
     "contracts/firestore/public_profiles.schema.json"
   ],

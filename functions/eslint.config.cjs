@@ -23,7 +23,7 @@ module.exports = [
     ignores: [
       "lib/**",
       "generated/**",
-      "src/shared/generated/**",
+      "src/platform/generated/**",
     ],
   },
   ...compat.env({
@@ -40,6 +40,20 @@ module.exports = [
       "plugin:@typescript-eslint/recommended",
     )
     .map(withoutRemovedCoreRules),
+  {
+    rules: {
+      // Long enough for a full call; an import path, URL or message is read
+      // as one piece, so its length does not count.
+      "max-len": ["error", {
+        code: 120,
+        tabWidth: 2,
+        ignoreUrls: true,
+        ignoreStrings: true,
+        ignoreTemplateLiterals: true,
+        ignorePattern: "^(?:import\\b|export (?:type )?[{*]|\\} from\\b)",
+      }],
+    },
+  },
   {
     files: ["src/**/*.ts"],
     languageOptions: {
@@ -67,18 +81,18 @@ module.exports = [
   },
   {
     // Replay receipts have one document shape and one TTL policy, owned by
-    // src/shared/commandReceipts.ts (docs/data_contracts.md, "Command
+    // src/platform/records/commandReceipts.ts (docs/data_contracts.md, "Command
     // receipts"). Production code reads and writes them only through its
     // helpers (commandReceiptRef, readCommandReceipt, writeCommandReceipt,
     // claimCommandReceipt), never by naming the collection or building the
     // document itself.
     files: ["src/**/*.ts"],
-    ignores: ["src/**/*.test.ts", "src/shared/commandReceipts.ts"],
+    ignores: ["src/**/*.test.ts", "src/platform/records/commandReceipts.ts"],
     rules: {
       "no-restricted-syntax": ["error",
         {
           selector: "Literal[value='commandReceipts']",
-          message: "Use the src/shared/commandReceipts.ts helpers instead " +
+          message: "Use the src/platform/records/commandReceipts.ts helpers instead " +
             "of naming the commandReceipts collection.",
         },
         {

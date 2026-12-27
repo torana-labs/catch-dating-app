@@ -9,12 +9,12 @@ import {
   appCheckCallableOptions,
   appCheckCallableOptionsWithLimits,
   appCheckCallableOptionsWithSecrets,
-} from "../../shared/callableOptions";
+} from "./callableOptions";
 import {
   appCheckCallableOptionsForFormReview,
   appCheckCallableOptionsForFormUpload,
-} from "../../shared/organizerFormUploadIdentity";
-import {validateCallableWithAjv} from "../../shared/validation";
+} from "../media/organizerFormUploadIdentity";
+import {validateCallableWithAjv} from "./validation";
 import type {CallablePolicy, RequestPolicy} from "./policies";
 
 /**

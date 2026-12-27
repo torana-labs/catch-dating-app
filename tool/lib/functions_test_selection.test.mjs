@@ -44,29 +44,29 @@ test("contract files select the tests that read them as data", () => {
 });
 
 test("the entry point selects the tests that read its export list, though nothing imports it", () => {
-  const entryListed = ["scripts/functionExports.test.cjs", "lib/commands/catalog.test.js", "lib/b/other.test.js"];
+  const entryListed = ["scripts/functionExports.test.cjs", "lib/surfaces/website/commands/catalog.test.js", "lib/b/other.test.js"];
   const entryModules = [
     {source: "scripts/functionExports.test.cjs", dependencies: [dependency("scripts/functionExports.cjs")]},
     {source: "scripts/functionExports.cjs", dependencies: []},
-    {source: "src/commands/catalog.test.ts", dependencies: []},
+    {source: "src/surfaces/website/commands/catalog.test.ts", dependencies: []},
     {source: "src/b/other.test.ts", dependencies: [dependency("src/b/other.ts")]},
     {source: "src/b/other.ts", dependencies: []},
   ];
   const entrySources = {
     "scripts/functionExports.test.cjs": "require(\"./functionExports.cjs\");",
-    "src/commands/catalog.test.ts": "path.join(repo, \"functions/scripts/functionExports.cjs\")",
+    "src/surfaces/website/commands/catalog.test.ts": "path.join(repo, \"functions/scripts/functionExports.cjs\")",
   };
-  for (const changed of ["functions/src/index.ts", "functions/src/chats/functions.ts"]) {
+  for (const changed of ["functions/src/index.ts", "functions/src/entries/chats/functions.ts"]) {
     const result = selectEmulatorTests({changedPaths: [changed], listed: entryListed,
       modules: entryModules, readSource: (file) => entrySources[file] ?? ""});
     assert.deepEqual(result, {mode: "selected", reasons: [],
-      tests: ["scripts/functionExports.test.cjs", "lib/commands/catalog.test.js"]}, changed);
+      tests: ["scripts/functionExports.test.cjs", "lib/surfaces/website/commands/catalog.test.js"]}, changed);
   }
 });
 
 test("the action catalog contract selects the tests that reach its generated module", () => {
   const importer = {source: "src/b/other.ts", dependencies: [
-    {module: "../shared/generated/adminActionCatalog", couldNotResolve: true, coreModule: false}]};
+    {module: "../platform/generated/adminActionCatalog", couldNotResolve: true, coreModule: false}]};
   for (const changed of ["contracts/admin/admin_action_catalog.json", "contracts/admin/actions/sales.json"]) {
     const result = selectEmulatorTests({
       changedPaths: [changed], listed,
@@ -108,20 +108,20 @@ test("emulator shards: none for an empty selection, one for a small one, three o
 test("a contract change selects its readers, dynamic readers and generated-module importers only", () => {
   const listed = ["lib/a/reads.test.js", "lib/b/other.test.js", "lib/c/dynamic.test.js", "lib/d/validates.test.js"];
   const modules = [
-    {source: "src/a/reads.test.ts", dependencies: [dependency("src/shared/contractFixtures.ts")]},
-    {source: "src/shared/contractFixtures.ts", dependencies: []},
-    {source: "src/b/other.test.ts", dependencies: [dependency("src/shared/contractFixtures.ts")]},
+    {source: "src/a/reads.test.ts", dependencies: [dependency("src/platform/testing/contractFixtures.ts")]},
+    {source: "src/platform/testing/contractFixtures.ts", dependencies: []},
+    {source: "src/b/other.test.ts", dependencies: [dependency("src/platform/testing/contractFixtures.ts")]},
     {source: "src/c/dynamic.test.ts", dependencies: []},
     {source: "src/d/validates.test.ts", dependencies: [dependency("src/d/service.ts")]},
-    {source: "src/d/service.ts", dependencies: [dependency("src/shared/generated/schemas/organizerDocument.ts")]},
-    {source: "src/shared/generated/schemas/organizerDocument.ts", dependencies: []},
+    {source: "src/d/service.ts", dependencies: [dependency("src/platform/generated/schemas/organizerDocument.ts")]},
+    {source: "src/platform/generated/schemas/organizerDocument.ts", dependencies: []},
   ];
   const sources = {
-    "src/shared/contractFixtures.ts": 'const root = path.resolve(__dirname, "..", "..", "..", "contracts");',
+    "src/platform/testing/contractFixtures.ts": 'const root = path.resolve(__dirname, "..", "..", "..", "contracts");',
     "src/a/reads.test.ts": 'const doc = contractFixture("organizer_doc");',
     "src/b/other.test.ts": 'const doc = contractFixture("event_doc");',
     "src/c/dynamic.test.ts": 'readFileSync("../contracts/firestore/" + name + ".schema.json");',
-    "src/shared/generated/schemas/organizerDocument.ts":
+    "src/platform/generated/schemas/organizerDocument.ts":
       '{"$id": "https://catch.app/contracts/firestore/organizers.schema.json"}',
   };
   const run = (changed) => selectEmulatorTests({changedPaths: [changed], listed, modules,

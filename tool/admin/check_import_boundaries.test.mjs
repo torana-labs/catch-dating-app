@@ -147,7 +147,7 @@ test("existing feature and external escape boundaries remain enforced", (t) => {
 
 test("shared contract generated-type allowance remains narrow", (t) => {
   const files = fixture(t);
-  const generated = files.write("functions/src/shared/generated/value.ts");
+  const generated = files.write("functions/src/platform/generated/value.ts");
   const contractSource = files.write("admin/src/shared/contracts/value.ts");
   const sharedApiSource = files.write("admin/src/shared/api/value.ts");
   fs.writeFileSync(contractSource, importing(importPath(contractSource, generated)));

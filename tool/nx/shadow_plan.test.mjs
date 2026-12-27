@@ -175,7 +175,7 @@ const explanationFixtures = [
     sources: [source("backend.firestore-indexes", "contracts")], changedFiles: ["firestore.indexes.json"]},
   {rule: "planner-contract-propagation", commit: "197b8574e", lane: "operations", side: "planner",
     sources: [source("operations.contract-consumer", "operations", "affected")],
-    changedFiles: ["contracts/http/join_waitlist_request.schema.json", "functions/src/waitlist/joinWaitlist.ts"]},
+    changedFiles: ["contracts/http/join_waitlist_request.schema.json", "functions/src/domain/sales/waitlist/joinWaitlist.ts"]},
   {rule: "planner-contract-propagation", commit: "197b8574e", lane: "admin", side: "planner",
     sources: [source("contracts.source", "admin"), source("web.admin", "admin", "affected")],
     changedFiles: ["contracts/http/join_waitlist_request.schema.json", "website/src/content/site.ts"]},
@@ -197,7 +197,7 @@ const explanationFixtures = [
     nxTasks: ["lane-admin-design:lane", "catch_ui:analyze"],
     changedFiles: ["packages/catch_ui/lib/src/components/catch_avatar_initials_surface.dart"]},
   {rule: "lane-tools-coarse", commit: "4c927168", lane: "tools", side: "nx", nxTasks: ["lane-tools:lane"],
-    changedFiles: ["functions/src/shared/testing/fakeFirestore.ts"]},
+    changedFiles: ["functions/src/platform/testing/fakeFirestore.ts"]},
   {rule: "brand-guard-in-functions", commit: "29479d8a", lane: "functions", side: "nx",
     nxTasks: ["functions:test", "@catch/brand:check"], changedFiles: ["packages/brand/literal_allowlist.json"]},
 ];

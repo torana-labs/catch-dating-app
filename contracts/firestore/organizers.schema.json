@@ -759,7 +759,7 @@
     "publicProfile": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Visitor-facing organizer listing content derived from sources or owner edits. Operator evidence (fit rationale, evidence checklists, intake requests, claim and index state) and raw scrape snapshots belong in private intake and evidence collections; operator writes are checked by functions/src/organizers/organizerPublicContent.ts.",
+      "description": "Visitor-facing organizer listing content derived from sources or owner edits. Operator evidence (fit rationale, evidence checklists, intake requests, claim and index state) and raw scrape snapshots belong in private intake and evidence collections; operator writes are checked by functions/src/domain/organizers/organizerPublicContent.ts.",
       "properties": {
         "headline": {
           "type": [
@@ -874,7 +874,7 @@
     "ownerLinks": {
       "type": "array",
       "maxItems": 20,
-      "description": "Links the owner, or staff for them, put on the organizer page, in display order. Written only by adminUpdateOrganizerDetails after the owner-link URL policy in functions/src/organizers/organizerLinks.ts.",
+      "description": "Links the owner, or staff for them, put on the organizer page, in display order. Written only by adminUpdateOrganizerDetails after the owner-link URL policy in functions/src/domain/organizers/organizerLinks.ts.",
       "items": {"$ref": "../shared/public_page_common.schema.json#/definitions/ownerLink"},
       "x-catch-ownership": "callable-owned"
     },

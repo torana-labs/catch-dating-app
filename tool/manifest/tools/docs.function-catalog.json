@@ -7,7 +7,7 @@
     "docs/backend_operation_catalog/functions/**",
     "functions/scripts/functionExports.cjs",
     "functions/src/index.ts",
-    "functions/src/*/functions.ts"
+    "functions/src/entries/*/functions.ts"
   ],
   "command": "node tool/docs/function_catalog.mjs --check",
   "surface": "local-read",

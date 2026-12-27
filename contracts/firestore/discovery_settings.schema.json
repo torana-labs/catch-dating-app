@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/discovery_settings.schema.json",
   "title": "DiscoverySettingsDocument",
-  "description": "Where guests can find organisers, edited by the owner in Settings → Discovery: for each place guests browse, whether organisers on Catch (claimState claimed or verified) and organisers not on Catch yet (unclaimed or claimPending) appear; how many organisers a city needs before the homepage shows its organisers band; and whether the guest homepage offers the claim-your-page button. These rules only hide: no per-organiser switch can bring back an organiser they hide. Search-engine indexing and the app's Explore are not governed here. Absent means the defaults in functions/src/discovery/discoveryPolicy.ts.",
+  "description": "Where guests can find organisers, edited by the owner in Settings → Discovery: for each place guests browse, whether organisers on Catch (claimState claimed or verified) and organisers not on Catch yet (unclaimed or claimPending) appear; how many organisers a city needs before the homepage shows its organisers band; and whether the guest homepage offers the claim-your-page button. These rules only hide: no per-organiser switch can bring back an organiser they hide. Search-engine indexing and the app's Explore are not governed here. Absent means the defaults in functions/src/domain/discovery/discoveryPolicy.ts.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "discoverySettings",

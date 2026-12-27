@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Lists every cached schema contract output with its SHA-256, or with --remove
 # deletes those outputs so the generator renders them from scratch. Tracked
-# files in functions/src/shared/generated and other generators' outputs stay.
+# files in functions/src/platform/generated and other generators' outputs stay.
 set -euo pipefail
 shopt -s nullglob
 
@@ -11,9 +11,9 @@ dirs=(
   tool/contracts/generated
   admin/src/generated/contracts
   website/src/shared/contracts/generated
-  functions/src/shared/generated
+  functions/src/platform/generated
 )
-keep='^functions/src/shared/generated/(brand|notificationCopyEn|marketCatalog|adminActionCatalog)\.ts$'
+keep='^functions/src/platform/generated/(brand|notificationCopyEn|marketCatalog|adminActionCatalog)\.ts$'
 
 files=()
 for dir in "${dirs[@]}"; do

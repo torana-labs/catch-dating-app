@@ -1,6 +1,6 @@
 import {OperationsError} from "../platform/errors.mjs";
 
-// The Sales assistant API (functions/src/salesAssistant) as a registered
+// The Sales assistant API (functions/src/domain/sales/salesAssistant) as a registered
 // client calls it. An agent such as Claude signs in as its own non-admin
 // Firebase account (tool/firebase/assistant_id_token.mjs prints its ID
 // token), and every call names its client and delegation, so the server

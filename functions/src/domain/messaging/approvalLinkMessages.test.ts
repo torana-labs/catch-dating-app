@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {LinkTestDb} from "../../platform/links/linkTestDb";
 import {recordLinkOpen, type LinkMessageReaders} from "../../platform/links/siteLinks";
-import {contractValidator} from "../../shared/contractTestValidators";
+import {contractValidator} from "../../platform/testing/contractTestValidators";
 import {APPROVAL_SITE_LINKS_ENABLED, LINK_NOT_MADE_MESSAGE, approvalLinkMessage, approvalMessageUrl} from "./approvalLinkMessages";
-import {eventUrl, type Intent} from "../../events/approvalNotifications/model";
+import {eventUrl, type Intent} from "./approvalNotifications/model";
 
 const now = new Date("2026-12-25T10:00:00.000Z");
 const messageId = `outbox:${"a".repeat(64)}`;

@@ -1,0 +1,730 @@
+import crypto from "node:crypto";
+import * as admin from "firebase-admin";
+import * as logger from "firebase-functions/logger";
+import {defineBoolean, defineString} from "firebase-functions/params";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
+import {requireAuth} from "../../platform/access/auth";
+import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
+import type {RateLimitConfig} from "../../platform/callables/rateLimit";
+import {isAccountReadyUserProfile} from "../../platform/profiles/profileReadiness";
+import type {
+  OrganizerClaimInstagramCodeDocument,
+  OrganizerClaimVerificationDocument,
+  OrganizerDocument,
+  UserProfileDocument,
+} from "../../platform/generated/firestoreAdminTypes";
+import type {StartOrganizerClaimVerificationCallablePayload} from
+  "../../platform/generated/startOrganizerClaimVerificationCallablePayload";
+import type {StartOrganizerClaimVerificationCallableResponse} from
+  "../../platform/generated/startOrganizerClaimVerificationCallableResponse";
+import type {GetOrganizerClaimVerificationOptionsCallablePayload} from
+  "../../platform/generated/getOrganizerClaimVerificationOptionsCallablePayload";
+import type {OrganizerClaimVerificationOptionsCallableResponse} from
+  "../../platform/generated/organizerClaimVerificationOptionsCallableResponse";
+import type {OrganizerClaimInstagramMessageDocument} from
+  "../../platform/generated/organizerClaimInstagramMessageDocument";
+import {validateStartOrganizerClaimVerificationCallablePayload} from
+  "../../platform/generated/validators/startOrganizerClaimVerificationInput";
+import {validateGetOrganizerClaimVerificationOptionsCallablePayload} from
+  "../../platform/generated/validators/getOrganizerClaimVerificationOptionsInput";
+import {normalizeInstagramUsername} from "./organizerClaimSources";
+import {extractClaimCode} from "./instagramClaimProtocol";
+import type {InstagramInboundMessage} from "./instagramClaimProtocol";
+import type {InstagramMessagingProvider} from "./instagramMessagingProvider";
+import type {PrepareClaimStep} from "./organizerClaimApproval";
+import type {LumaClaimPageReader} from "./lumaClaimPage";
+import type {ConfirmOrganizerClaimVerificationCallablePayload} from
+  "../../platform/generated/confirmOrganizerClaimVerificationCallablePayload";
+import type {ConfirmOrganizerClaimVerificationCallableResponse} from
+  "../../platform/generated/confirmOrganizerClaimVerificationCallableResponse";
+import {validateConfirmOrganizerClaimVerificationCallablePayload} from
+  "../../platform/generated/validators/confirmOrganizerClaimVerificationInput";
+import {
+  VERIFICATION_METHODS,
+  verificationMethod,
+  type VerificationMethodEnvironment,
+} from "./identityVerification/methods";
+import {
+  verificationPurpose,
+  type VerificationPurpose,
+  type VerificationPurposeId,
+  type VerifiedProof,
+} from "./identityVerification/purposes";
+
+type ClaimMethod = StartOrganizerClaimVerificationCallablePayload["method"];
+// The receipt also records nomination replies (instagramInboundRouter.ts);
+// claim verification writes only these.
+type MessageOutcome = Exclude<OrganizerClaimInstagramMessageDocument["outcome"],
+  "nominationQueued" | "nominationWithoutLinks" | "nominationRateLimited" |
+  "nominationUnclear" | "shareWithoutProfile">;
+
+const minuteMillis = 60 * 1000;
+export const CLAIM_CODE_LIFETIME_MILLIS = 30 * minuteMillis;
+/** Starting again with less than this left issues a fresh code. */
+const CLAIM_CODE_REUSE_MIN_MILLIS = 5 * minuteMillis;
+const MESSAGE_RECEIPT_LIFETIME_MILLIS = 30 * 24 * 60 * minuteMillis;
+const hourMillis = 60 * minuteMillis;
+const startLimit: RateLimitConfig = {maxRequests: 10, windowMs: hourMillis};
+const optionsLimit: RateLimitConfig = {maxRequests: 30, windowMs: minuteMillis};
+const senderLimit: RateLimitConfig = {maxRequests: 10, windowMs: hourMillis};
+// Each Luma check spends one request of the month's page-fetch allowance.
+const confirmLimit: RateLimitConfig = {maxRequests: 6,
+  windowMs: 10 * minuteMillis};
+
+const collections = {
+  attempts: "organizerClaimVerifications",
+  codes: "organizerClaimInstagramCodes",
+  messages: "organizerClaimInstagramMessages",
+} as const;
+
+// The Instagram method stays hidden until the owner adds the Meta secrets and
+// sets CATCH_INSTAGRAM_CLAIMS_ENABLED for the environment.
+export const instagramClaimsEnabled = defineBoolean(
+  "CATCH_INSTAGRAM_CLAIMS_ENABLED", {default: false});
+export const catchInstagramAccountId = defineString(
+  "CATCH_INSTAGRAM_ACCOUNT_ID", {default: ""});
+const catchInstagramHandle = defineString("CATCH_INSTAGRAM_HANDLE",
+  {default: ""});
+// The one declaration; the webhook, token renewal and discovery share it.
+export const catchInstagramGraphVersion = defineString(
+  "CATCH_INSTAGRAM_GRAPH_VERSION", {default: "v26.0"});
+
+export interface ClaimVerificationConfig {
+  instagramEnabled: boolean;
+  /** Catch's Instagram username without @, or null when unset. */
+  catchInstagramHandle: string | null;
+}
+
+export interface ClaimVerificationDeps {
+  firestore: () => FirebaseFirestore.Firestore;
+  serverTimestamp: () => FirebaseFirestore.FieldValue;
+  now: () => number;
+  config: () => ClaimVerificationConfig;
+  randomCode: () => string;
+  /** Reads Luma calendar pages; hidden while page fetching is off. */
+  lumaPages: () => LumaClaimPageReader;
+  /** Sales records the claim as activity on the account. */
+  prepareSalesStep: PrepareClaimStep;
+  checkRateLimit?: (
+    db: FirebaseFirestore.Firestore,
+    key: string,
+    action: string,
+    limit: RateLimitConfig
+  ) => Promise<void>;
+}
+
+export interface InstagramClaimMessageDeps extends ClaimVerificationDeps {
+  provider: () => InstagramMessagingProvider;
+}
+
+export const claimVerificationPlatformDeps:
+Omit<ClaimVerificationDeps, "lumaPages" | "prepareSalesStep"> = {
+  firestore: () => admin.firestore(),
+  serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+  now: () => Date.now(),
+  config: () => {
+    const handle = normalizeInstagramUsername(catchInstagramHandle.value());
+    return {
+      instagramEnabled: instagramClaimsEnabled.value() && handle !== null &&
+        /^[0-9]{1,32}$/.test(catchInstagramAccountId.value().trim()),
+      catchInstagramHandle: handle,
+    };
+  },
+  randomCode: () => crypto.randomInt(0, 1_000_000).toString().padStart(6, "0"),
+  checkRateLimit: defaultCheckRateLimit,
+};
+
+/** The environment the method registry reads (issue #2096). */
+function methodEnvironment(deps: ClaimVerificationDeps):
+  VerificationMethodEnvironment {
+  const config = deps.config();
+  return {
+    instagramEnabled: config.instagramEnabled,
+    catchInstagramHandle: config.catchInstagramHandle,
+    lumaEnabled: () => deps.lumaPages().enabled(),
+  };
+}
+
+export async function getOrganizerClaimVerificationOptionsHandler(
+  request: CallableRequest<unknown>,
+  deps: ClaimVerificationDeps
+): Promise<OrganizerClaimVerificationOptionsCallableResponse> {
+  const uid = requireAuth(request);
+  const data = validateCallableWithAjv<
+    GetOrganizerClaimVerificationOptionsCallablePayload
+  >(request, validateGetOrganizerClaimVerificationOptionsCallablePayload,
+    normalizePayload);
+  const db = deps.firestore();
+  await deps.checkRateLimit?.(db, uid, "getOrganizerClaimVerificationOptions",
+    optionsLimit);
+  const snap = await db.collection("organizers").doc(data.organizerId).get();
+  if (!snap.exists) {
+    throw new HttpsError("not-found", "Organizer listing not found.");
+  }
+  const organizer = requireDoc<OrganizerDocument>(snap, "OrganizerDocument");
+  const purpose = verificationPurpose(data.purpose);
+  purpose.assertEligible(organizer, uid);
+  const config = deps.config();
+  const env = methodEnvironment(deps);
+  const methods = await Promise.all(VERIFICATION_METHODS.map(
+    async (method) => {
+      const offered = await method.offered(env);
+      const proofTarget = purpose.proofTarget(method, organizer);
+      return {
+        method: method.id,
+        available: offered && proofTarget !== null,
+        proofTarget,
+        unavailableReason: !offered ? "turnedOff" as const :
+          proofTarget === null ? "noSourceOnListing" as const : null,
+      };
+    }));
+  return {
+    organizerId: data.organizerId,
+    methods,
+    catchInstagramHandle: config.instagramEnabled ?
+      config.catchInstagramHandle : null,
+  };
+}
+
+export async function startOrganizerClaimVerificationHandler(
+  request: CallableRequest<unknown>,
+  deps: ClaimVerificationDeps
+): Promise<StartOrganizerClaimVerificationCallableResponse> {
+  const requesterUid = requireAuth(request);
+  const data = validateCallableWithAjv<
+    StartOrganizerClaimVerificationCallablePayload
+  >(request, validateStartOrganizerClaimVerificationCallablePayload,
+    normalizePayload);
+  const config = deps.config();
+  const method = verificationMethod(data.method);
+  const purpose = verificationPurpose(data.purpose);
+  const instagram = method.reservesCode;
+  if (!(await method.startable(methodEnvironment(deps)))) {
+    throw new HttpsError("failed-precondition",
+      "This way of checking is not switched on yet.");
+  }
+  const catchHandle = instagram ? config.catchInstagramHandle : null;
+  const db = deps.firestore();
+  await deps.checkRateLimit?.(db, requesterUid,
+    "startOrganizerClaimVerification", startLimit);
+  const attemptId = organizerClaimAttemptId(data.organizerId, requesterUid,
+    data.method, purpose.id);
+  const attemptRef = db.collection(collections.attempts).doc(attemptId);
+  // Several candidates make a clash with another live code a non-event.
+  const candidates = [...new Set(Array.from({length: 4}, deps.randomCode))];
+  const nowMillis = deps.now();
+
+  return db.runTransaction(async (tx) => {
+    const [organizerSnap, attemptSnap, userSnap, deletedUserSnap] =
+      await Promise.all([
+        tx.get(db.collection("organizers").doc(data.organizerId)),
+        tx.get(attemptRef),
+        tx.get(db.collection("users").doc(requesterUid)),
+        tx.get(db.collection("deletedUsers").doc(requesterUid)),
+      ]);
+    if (deletedUserSnap.exists) {
+      throw new HttpsError("failed-precondition",
+        "This account cannot claim organizer listings.");
+    }
+    if (!organizerSnap.exists) {
+      throw new HttpsError("not-found", "Organizer listing not found.");
+    }
+    const organizer = requireDoc<OrganizerDocument>(organizerSnap,
+      "OrganizerDocument");
+    purpose.assertEligible(organizer, requesterUid);
+    if (!userSnap.exists || !isAccountReadyUserProfile(
+      requireDoc<UserProfileDocument>(userSnap, "UserProfileDocument"))) {
+      throw new HttpsError("failed-precondition",
+        purpose.accountNotReadyMessage);
+    }
+    const proofTarget = purpose.proofTarget(method, organizer);
+    if (!proofTarget) {
+      throw new HttpsError("failed-precondition", method.noTargetMessage);
+    }
+    const existing = attemptSnap.exists ?
+      requireDoc<OrganizerClaimVerificationDocument>(attemptSnap,
+        "OrganizerClaimVerificationDocument") : null;
+    if (existing?.status === "awaitingProof" &&
+        existing.proofTarget === proofTarget &&
+        existing.expiresAt.toMillis() - nowMillis >
+          CLAIM_CODE_REUSE_MIN_MILLIS) {
+      return startResponse(existing, catchHandle);
+    }
+    // Only Instagram codes are looked up by value, so only they are
+    // reserved; a Luma code is checked on its own attempt.
+    const codesRef = db.collection(collections.codes);
+    const [previousCodeSnap, ...candidateSnaps] = instagram ?
+      await Promise.all([
+        existing ? tx.get(codesRef.doc(existing.code)) : Promise.resolve(null),
+        ...candidates.map((candidate) => tx.get(codesRef.doc(candidate))),
+      ]) : [null];
+    const code = instagram ? candidates.find((_candidate, index) => {
+      const snap = candidateSnaps[index];
+      return snap !== null && (!snap.exists ||
+        requireDoc<OrganizerClaimInstagramCodeDocument>(snap,
+          "OrganizerClaimInstagramCodeDocument").expiresAt.toMillis() <=
+          nowMillis);
+    }) : candidates[0];
+    if (!code) {
+      throw new HttpsError("unavailable", "Try again in a moment.");
+    }
+    const timestamp = deps.serverTimestamp();
+    const expiresAt = admin.firestore.Timestamp.fromMillis(
+      nowMillis + CLAIM_CODE_LIFETIME_MILLIS);
+    const attempt = {
+      attemptId,
+      organizerId: data.organizerId,
+      requesterUid,
+      method: data.method,
+      // A claim attempt is stored as before; another purpose names itself.
+      ...(purpose.id === "claim" ? {} : {purpose: purpose.id}),
+      status: "awaitingProof",
+      code,
+      proofTarget,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      expiresAt,
+      verifiedAt: null,
+      claimRequestId: null,
+      evidence: null,
+      lastRejection: null,
+    } as const;
+    tx.set(attemptRef, attempt);
+    if (instagram) {
+      tx.set(db.collection(collections.codes).doc(code), {
+        code, attemptId, organizerId: data.organizerId, expiresAt,
+        consumedAt: null,
+      });
+    }
+    // The superseded code keeps its reservation so a late send is told it
+    // was replaced rather than that it is unknown.
+    if (previousCodeSnap?.exists && previousCodeSnap.id !== code &&
+        previousCodeSnap.data()?.attemptId === attemptId) {
+      tx.update(previousCodeSnap.ref, {consumedAt: timestamp});
+    }
+    return startResponse({...attempt, expiresAt}, catchHandle);
+  });
+}
+
+/**
+ * Handles the claim codes in direct messages to Catch's Instagram account,
+ * one message at a time and at most once per message.
+ */
+export async function processInstagramClaimMessages(
+  messages: InstagramInboundMessage[],
+  deps: InstagramClaimMessageDeps
+): Promise<void> {
+  for (const message of messages) {
+    const outcome = await processInstagramClaimMessage(message, deps);
+    if (!outcome) continue;
+    logger.info("Instagram claim message handled", {outcome: outcome.outcome});
+    const reply = claimReplyText(outcome.outcome, outcome.proofTarget,
+      outcome.purpose);
+    if (!reply) continue;
+    try {
+      await deps.provider().sendReply(message.senderId, reply);
+    } catch {
+      // The outcome is already durable; a lost reply is not retried, and
+      // the claim page shows the same state.
+      logger.warn("Instagram claim reply failed", {outcome: outcome.outcome});
+    }
+  }
+}
+
+interface HandledMessage {
+  outcome: MessageOutcome;
+  proofTarget: string | null;
+  /** What the code was for, once the message reached a live attempt. */
+  purpose?: VerificationPurpose;
+}
+
+async function processInstagramClaimMessage(
+  message: InstagramInboundMessage,
+  deps: InstagramClaimMessageDeps
+): Promise<HandledMessage | null> {
+  const code = extractClaimCode(message.text);
+  // Without a code this is ordinary inbox traffic for Catch's team.
+  if (!code) return null;
+  const db = deps.firestore();
+  const receiptRef = db.collection(collections.messages)
+    .doc(message.messageKey);
+  if ((await receiptRef.get()).exists) return null;
+  try {
+    await deps.checkRateLimit?.(db, `instagram_${senderKey(message.senderId)}`,
+      "instagramClaimMessage", senderLimit);
+  } catch (error) {
+    if (error instanceof HttpsError && error.code === "resource-exhausted") {
+      return recordOutcome(db, deps, message, "rateLimited", null, null);
+    }
+    throw error;
+  }
+  const codeRef = db.collection(collections.codes).doc(code);
+  const reservation = await readReservation(codeRef);
+  const nowMillis = deps.now();
+  if (!reservation) {
+    return recordOutcome(db, deps, message, "unknownCode", null, null);
+  }
+  if (reservation.consumedAt) {
+    return recordOutcome(db, deps, message, "codeAlreadyUsed",
+      reservation.attemptId, null);
+  }
+  if (reservation.expiresAt.toMillis() <= nowMillis) {
+    return recordOutcome(db, deps, message, "expiredCode",
+      reservation.attemptId, null);
+  }
+  const attemptRef = db.collection(collections.attempts)
+    .doc(reservation.attemptId);
+  const attemptSnap = await attemptRef.get();
+  const attempt = attemptSnap.exists ?
+    requireDoc<OrganizerClaimVerificationDocument>(attemptSnap,
+      "OrganizerClaimVerificationDocument") : null;
+  if (!attempt || attempt.code !== code ||
+      attempt.status !== "awaitingProof") {
+    return recordOutcome(db, deps, message, "codeAlreadyUsed",
+      reservation.attemptId, null);
+  }
+  const username = await deps.provider().lookupUsername(message.senderId);
+  if (!username) {
+    return recordOutcome(db, deps, message, "senderUnknown",
+      attempt.attemptId, null);
+  }
+  if (username !== attempt.proofTarget) {
+    return recordOutcome(db, deps, message, "wrongSender",
+      attempt.attemptId, attempt.proofTarget);
+  }
+  return approveInstagramClaim(db, deps, message, code, username);
+}
+
+/** The verified path: same transaction shape as staff approval. */
+async function approveInstagramClaim(
+  db: FirebaseFirestore.Firestore,
+  deps: InstagramClaimMessageDeps,
+  message: InstagramInboundMessage,
+  code: string,
+  username: string
+): Promise<HandledMessage | null> {
+  const receiptRef = db.collection(collections.messages)
+    .doc(message.messageKey);
+  const codeRef = db.collection(collections.codes).doc(code);
+  const transitionId = crypto.randomUUID();
+  const recordedAt = new Date(deps.now()).toISOString();
+  return db.runTransaction(async (tx) => {
+    const [receiptSnap, codeSnap] = await Promise.all([
+      tx.get(receiptRef), tx.get(codeRef)]);
+    if (receiptSnap.exists) return null;
+    const nowMillis = deps.now();
+    const reservation = codeSnap.exists ?
+      requireDoc<OrganizerClaimInstagramCodeDocument>(codeSnap,
+        "OrganizerClaimInstagramCodeDocument") : null;
+    const attemptRef = reservation ?
+      db.collection(collections.attempts).doc(reservation.attemptId) : null;
+    const attemptSnap = attemptRef ? await tx.get(attemptRef) : null;
+    const attempt = attemptSnap?.exists ?
+      requireDoc<OrganizerClaimVerificationDocument>(attemptSnap,
+        "OrganizerClaimVerificationDocument") : null;
+    const stale: MessageOutcome | null = !reservation || !attempt ?
+      "unknownCode" : reservation.consumedAt ||
+      attempt.status !== "awaitingProof" || attempt.code !== code ?
+        "codeAlreadyUsed" :
+        reservation.expiresAt.toMillis() <= nowMillis ||
+        attempt.expiresAt.toMillis() <= nowMillis ? "expiredCode" : null;
+    if (stale || !attempt || !attemptRef) {
+      stageReceipt(tx, receiptRef, deps, message, stale ?? "unknownCode",
+        attempt?.attemptId ?? null);
+      return {outcome: stale ?? "unknownCode", proofTarget: null};
+    }
+    const purpose = attemptPurpose(attempt);
+    const verified = await stageVerified(tx, db, deps, attempt, {
+      source: "instagramMessage",
+      observedIdentity: username,
+      messageKey: message.messageKey,
+      decisionReason: `Verified by an Instagram message from @${username}.`,
+      proofUrl: `https://www.instagram.com/${username}/`,
+    }, transitionId, recordedAt);
+    if (!verified) {
+      // Already claimed, archived, or the account is gone: staff review is
+      // the way forward, so the code stays live for the page to explain.
+      stageReceipt(tx, receiptRef, deps, message, "claimUnavailable",
+        attempt.attemptId);
+      return {outcome: "claimUnavailable", proofTarget: null, purpose};
+    }
+    tx.update(codeRef, {consumedAt: deps.serverTimestamp()});
+    stageReceipt(tx, receiptRef, deps, message, "verified",
+      attempt.attemptId);
+    return {outcome: "verified", proofTarget: attempt.proofTarget, purpose};
+  });
+}
+
+/** What an attempt's proof is for. */
+function attemptPurpose(
+  attempt: OrganizerClaimVerificationDocument
+): VerificationPurpose {
+  return verificationPurpose((attempt as {purpose?: string | null}).purpose);
+}
+
+/**
+ * Stages what a verified proof unlocks, through the attempt's purpose (a
+ * claim approves ownership), and records the evidence on the attempt.
+ * Returns the outcome, or null when the purpose can no longer be met this
+ * way; nothing is written then. Call it after the caller's own reads.
+ */
+async function stageVerified(
+  tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore,
+  deps: ClaimVerificationDeps,
+  attempt: OrganizerClaimVerificationDocument,
+  proof: VerifiedProof,
+  transitionId: string,
+  recordedAt: string
+): Promise<{claimRequestId: string | null} | null> {
+  const outcome = await attemptPurpose(attempt).stageVerified(
+    tx, db, attempt, proof,
+    {serverTimestamp: deps.serverTimestamp, transitionId, recordedAt,
+      prepareSalesStep: deps.prepareSalesStep});
+  if (!outcome) return null;
+  const timestamp = deps.serverTimestamp();
+  tx.update(db.collection(collections.attempts).doc(attempt.attemptId), {
+    status: "verified",
+    verifiedAt: timestamp,
+    updatedAt: timestamp,
+    claimRequestId: outcome.claimRequestId,
+    evidence: {
+      source: proof.source,
+      observedIdentity: proof.observedIdentity,
+      messageKey: proof.messageKey,
+      observedAt: timestamp,
+    },
+    lastRejection: null,
+  });
+  return outcome;
+}
+
+/**
+ * The Luma check: reads the listing's calendar page for the attempt's
+ * marker and, when it is there, approves the claim. The marker may stay in
+ * the description afterwards; it only ever matches its own attempt.
+ */
+export async function confirmOrganizerClaimVerificationHandler(
+  request: CallableRequest<unknown>,
+  deps: ClaimVerificationDeps
+): Promise<ConfirmOrganizerClaimVerificationCallableResponse> {
+  const uid = requireAuth(request);
+  const data = validateCallableWithAjv<
+    ConfirmOrganizerClaimVerificationCallablePayload
+  >(request, validateConfirmOrganizerClaimVerificationCallablePayload,
+    normalizePayload);
+  const db = deps.firestore();
+  await deps.checkRateLimit?.(db, uid, "confirmOrganizerClaimVerification",
+    confirmLimit);
+  const attemptRef = db.collection(collections.attempts).doc(data.attemptId);
+  const attemptSnap = await attemptRef.get();
+  const attempt = attemptSnap.exists ?
+    requireDoc<OrganizerClaimVerificationDocument>(attemptSnap,
+      "OrganizerClaimVerificationDocument") : null;
+  if (!attempt || attempt.requesterUid !== uid) {
+    throw new HttpsError("not-found", "Claim attempt not found.");
+  }
+  const method = verificationMethod(attempt.method);
+  if (method.completion !== "pageCheck") {
+    throw new HttpsError("failed-precondition",
+      "An Instagram claim completes when your message arrives.");
+  }
+  const respond = (
+    status: ConfirmOrganizerClaimVerificationCallableResponse["status"],
+    lastRejection: ConfirmOrganizerClaimVerificationCallableResponse[
+      "lastRejection"] = null,
+    claimRequestId: string | null = attempt.claimRequestId
+  ) => ({attemptId: attempt.attemptId, status, claimRequestId,
+    lastRejection});
+  if (attempt.status === "verified") return respond("verified");
+  if (attempt.status !== "awaitingProof" ||
+      attempt.expiresAt.toMillis() <= deps.now()) return respond("expired");
+  const pages = deps.lumaPages();
+  if (!(await pages.enabled())) {
+    throw new HttpsError("failed-precondition",
+      "This way of checking is not switched on yet.");
+  }
+  const reading = await pages.read({
+    url: attempt.proofTarget,
+    marker: method.proofText(attempt.code),
+    runKey: `organizer-claim:${attempt.attemptId}:${deps.now()}`,
+  });
+  if (!reading.showsMarker) {
+    if (reading.outcome !== "fetched") {
+      return respond("awaitingProof", "pageUnavailable");
+    }
+    await db.runTransaction(async (tx) => {
+      const current = await tx.get(attemptRef);
+      if (current.data()?.status !== "awaitingProof") return;
+      const timestamp = deps.serverTimestamp();
+      tx.update(attemptRef, {updatedAt: timestamp,
+        lastRejection: {reason: "codeNotFound", at: timestamp}});
+    });
+    return respond("awaitingProof", "codeNotFound");
+  }
+  const transitionId = crypto.randomUUID();
+  const recordedAt = new Date(deps.now()).toISOString();
+  return db.runTransaction(async (tx) => {
+    const currentSnap = await tx.get(attemptRef);
+    const current = requireDoc<OrganizerClaimVerificationDocument>(
+      currentSnap, "OrganizerClaimVerificationDocument");
+    if (current.status === "verified") {
+      return respond("verified", null, current.claimRequestId);
+    }
+    if (current.status !== "awaitingProof" || current.code !== attempt.code ||
+        current.expiresAt.toMillis() <= deps.now()) return respond("expired");
+    const outcome = await stageVerified(tx, db, deps, current, {
+      source: "lumaDescription",
+      observedIdentity: reading.finalUrl ?? current.proofTarget,
+      messageKey: null,
+      decisionReason: `Verified by a code on the Luma calendar ${
+        current.proofTarget}.`,
+      proofUrl: current.proofTarget,
+    }, transitionId, recordedAt);
+    return outcome ? respond("verified", null, outcome.claimRequestId) :
+      respond("claimUnavailable");
+  });
+}
+
+/**
+ * Records a message that did not verify, once. A wrong sender also tells the
+ * waiting claim page what to fix.
+ */
+async function recordOutcome(
+  db: FirebaseFirestore.Firestore,
+  deps: ClaimVerificationDeps,
+  message: InstagramInboundMessage,
+  outcome: MessageOutcome,
+  attemptId: string | null,
+  proofTarget: string | null
+): Promise<HandledMessage | null> {
+  const receiptRef = db.collection(collections.messages)
+    .doc(message.messageKey);
+  const attemptRef = attemptId && outcome === "wrongSender" ?
+    db.collection(collections.attempts).doc(attemptId) : null;
+  return db.runTransaction(async (tx) => {
+    const [receiptSnap, attemptSnap] = await Promise.all([
+      tx.get(receiptRef),
+      attemptRef ? tx.get(attemptRef) : Promise.resolve(null),
+    ]);
+    if (receiptSnap.exists) return null;
+    stageReceipt(tx, receiptRef, deps, message, outcome, attemptId);
+    if (attemptRef && attemptSnap?.exists &&
+        attemptSnap.data()?.status === "awaitingProof") {
+      const timestamp = deps.serverTimestamp();
+      tx.update(attemptRef, {updatedAt: timestamp,
+        lastRejection: {reason: "wrongSender", at: timestamp}});
+    }
+    return {outcome, proofTarget};
+  });
+}
+
+function stageReceipt(
+  tx: FirebaseFirestore.Transaction,
+  receiptRef: FirebaseFirestore.DocumentReference,
+  deps: ClaimVerificationDeps,
+  message: InstagramInboundMessage,
+  outcome: MessageOutcome,
+  attemptId: string | null
+) {
+  tx.create(receiptRef, {
+    messageKey: message.messageKey,
+    outcome,
+    attemptId,
+    nominatorId: null,
+    receivedAt: deps.serverTimestamp(),
+    expiresAt: admin.firestore.Timestamp.fromMillis(
+      deps.now() + MESSAGE_RECEIPT_LIFETIME_MILLIS),
+  });
+}
+
+async function readReservation(ref: FirebaseFirestore.DocumentReference):
+  Promise<OrganizerClaimInstagramCodeDocument | null> {
+  const snap = await ref.get();
+  return snap.exists ? requireDoc<OrganizerClaimInstagramCodeDocument>(snap,
+    "OrganizerClaimInstagramCodeDocument") : null;
+}
+
+/**
+ * What Catch says back in the Instagram thread. Null sends nothing. Codes
+ * come from the claim page and from Host, so only a settled code, whose
+ * purpose is known, names a place.
+ */
+export function claimReplyText(
+  outcome: MessageOutcome,
+  proofTarget: string | null,
+  purpose: VerificationPurpose = verificationPurpose("claim")
+): string | null {
+  switch (outcome) {
+  case "verified":
+    return purpose.reply.verified;
+  case "wrongSender":
+    return `This code is for @${proofTarget}. Send it from that account ` +
+      "and it will go through.";
+  case "expiredCode":
+    return "That code has expired. Codes work for 30 minutes. " +
+      "Go back to where you got it for a new one.";
+  case "codeAlreadyUsed":
+    return "That code has been used or replaced. Go back to where you got " +
+      "it and use the one shown now.";
+  case "unknownCode":
+    return "We don't recognize that code. Check it against the one you " +
+      "were shown and send it again.";
+  case "senderUnknown":
+    return "We couldn't see which account sent this. Try again in a minute.";
+  case "claimUnavailable":
+    return purpose.reply.unavailable;
+  case "rateLimited":
+    return null;
+  }
+}
+
+function startResponse(
+  attempt: Pick<OrganizerClaimVerificationDocument, "attemptId" |
+    "organizerId" | "method" | "code" | "proofTarget" | "expiresAt">,
+  catchHandle: string | null
+): StartOrganizerClaimVerificationCallableResponse {
+  return {
+    attemptId: attempt.attemptId,
+    organizerId: attempt.organizerId,
+    method: attempt.method,
+    code: attempt.code,
+    proofText: verificationMethod(attempt.method).proofText(attempt.code),
+    proofTarget: attempt.proofTarget,
+    catchInstagramHandle: catchHandle,
+    expiresAt: attempt.expiresAt.toDate().toISOString(),
+  };
+}
+
+/**
+ * One attempt per listing, account, method and purpose; starting again
+ * renews it. A claim keeps the id it always had.
+ */
+export function organizerClaimAttemptId(
+  organizerId: string,
+  uid: string,
+  method: ClaimMethod,
+  purpose: VerificationPurposeId = "claim"
+): string {
+  const key = purpose === "claim" ? `${organizerId}:${uid}:${method}` :
+    `${organizerId}:${uid}:${method}:${purpose}`;
+  const hash = crypto.createHash("sha256")
+    .update(key).digest("hex").slice(0, 24);
+  return `claim_attempt_${hash}`;
+}
+
+function senderKey(senderId: string): string {
+  return crypto.createHash("sha256").update(senderId).digest("hex")
+    .slice(0, 32);
+}
+
+function normalizePayload(value: unknown): Record<string, unknown> {
+  const data = typeof value === "object" && value !== null &&
+    !Array.isArray(value) ? value as Record<string, unknown> : {};
+  return {
+    ...data,
+    ...(typeof data.organizerId === "string" ?
+      {organizerId: data.organizerId.trim()} : {}),
+  };
+}

@@ -2,8 +2,8 @@ import type {
   BlockDocument,
   ModerationFlagDocument,
   ReportDocument,
-} from "../../shared/generated/firestoreAdminTypes";
-import {blockDocId} from "../../safety/blocking";
+} from "../../platform/generated/firestoreAdminTypes";
+import {blockDocId} from "./blocking";
 
 // Safety-owned writes for the contexts where a guest meets another one: an
 // event room blocks, reports and flags inside its own message transaction.

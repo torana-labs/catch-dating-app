@@ -9,7 +9,7 @@
   "x-firestore-path": "publicPageBuilds/{organizerId}",
   "x-document-id-field": "organizerId",
   "x-catch-ownership": "server-only",
-  "x-owner": "functions/src/publicPages rebuild commits only. No client reads or writes.",
+  "x-owner": "functions/src/surfaces/website/publicPages rebuild commits only. No client reads or writes.",
   "required": ["schemaVersion", "organizerId", "sourceReadAt", "published", "eventPageCount"],
   "properties": {
     "schemaVersion": {

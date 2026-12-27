@@ -1690,7 +1690,7 @@ dependency-cruiser graph of `functions/src` and `functions/test`, plus index and
 fixture files a test names as a string path. A contract change selects only the
 tests that read that file (`tool/lib/contract_reads.mjs`: a whole-file path, a
 join of literal segments, or `contractFixture("name")` / `contractFile("dir/x.json")`
-from `functions/src/shared/contractFixtures.ts`), tests whose sources read
+from `functions/src/platform/testing/contractFixtures.ts`), tests whose sources read
 contracts dynamically, and importers of the generated modules whose schema `$id`
 names it; rules, `firebase.json`,
 Functions package, TypeScript config and script changes keep the full list.
@@ -1737,7 +1737,7 @@ reporting savings.
 
 ## Generated Contract Outputs
 
-The schema contract outputs are generated, not tracked: `packages/platform/lib/schema_contracts/generated`, `packages/catch_*/lib/data/generated`, `functions/src/shared/generated` (except `brand.ts` and `notificationCopyEn.ts`), `admin/src/generated/contracts`, `tool/contracts/generated` and `website/src/shared/contracts/generated`. Bootstrapping a worktree generates them. Run `npm run generate:contracts` after a pull that touches `contracts/**` or the generator, and the IDE analyzer needs the Dart tree present. The pre-commit hook regenerates them when you stage an input.
+The schema contract outputs are generated, not tracked: `packages/platform/lib/schema_contracts/generated`, `packages/catch_*/lib/data/generated`, `functions/src/platform/generated` (except `brand.ts` and `notificationCopyEn.ts`), `admin/src/generated/contracts`, `tool/contracts/generated` and `website/src/shared/contracts/generated`. Bootstrapping a worktree generates them. Run `npm run generate:contracts` after a pull that touches `contracts/**` or the generator, and the IDE analyzer needs the Dart tree present. The pre-commit hook regenerates them when you stage an input.
 
 Three more outputs are generated on demand, not tracked. Every workspace `flutter pub get` writes the Flutter localizations (`packages/l10n/lib/generated/app_localizations*.dart`) from `app_en.arb`; `node packages/l10n/generate.mjs` does the same alone. Run `flutter pub get` after a pull that removes them. The checks that read the route inventory and the widget inventory derive both from live source; `node tool/ui_capture/check_route_inventory.mjs --update` and `node tool/design/generate_widget_catalog.mjs --write` write copies to `build/generated/` for reading.
 

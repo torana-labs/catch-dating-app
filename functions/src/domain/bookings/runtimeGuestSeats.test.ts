@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
-import {FakeFirestore, type FakeData} from "../../shared/testing/fakeFirestore";
+import {FakeFirestore, type FakeData} from "../../platform/testing/fakeFirestore";
 import type {
   EventAttendeeDocument,
   EventDocument,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 import {deriveEventSeatPolicy} from "../events/eventSeatPolicy";
-import {seatIdentityAliasId} from "../../events/seatIdentityAuthority";
+import {seatIdentityAliasId} from "./seatIdentityAuthority";
 import {
   prepareApprovedRuntimeGuestSeat,
   prepareRuntimeGuestSeatEnrollment,

@@ -21,7 +21,7 @@ stay off.
 
 1. **The index.** `organizerPhoneLeads/{leadId}` maps one identity key to the
    organizers it was seen with. A key is a phone number or an email address,
-   normalized by `functions/src/organizers/phoneLeads/identityKeys.ts`.
+   normalized by `functions/src/domain/organizers/phoneLeads/identityKeys.ts`.
    - The id is a keyed hash of the key. No document stores the number or the
      address itself.
    - Only phone leads are read here, at sign-up. Email leads are read by Sales
@@ -90,7 +90,7 @@ stay off.
 
 ## Switching it on
 
-`functions/src/organizers/phoneLeads/policy.ts` holds the switches. Since
+`functions/src/domain/organizers/phoneLeads/policy.ts` holds the switches. Since
 18 Dec 2026 they read `enabled: true`, decision
 `owner-2026-12-18-prospect-chain-d2`, with `sales_crm_verified` and
 `staff_entered` on.

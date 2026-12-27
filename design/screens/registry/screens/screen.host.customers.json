@@ -253,7 +253,7 @@
       "source": "HostAudienceController save then exact preview",
       "tests": [
         "packages/catch_audience/test/domain/crm/host_crm_repository_test.dart",
-        "functions/src/organizers/organizerSavedAudiences.test.ts"
+        "functions/src/domain/audience/organizerSavedAudiences.test.ts"
       ],
       "nextAction": "Add a deterministic pending-state capture."
     },

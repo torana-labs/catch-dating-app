@@ -1,10 +1,10 @@
-import type {FollowOrganizerByPhoneCallablePayload} from "../../../../functions/src/shared/generated/followOrganizerByPhoneCallablePayload";
-import type {FollowOrganizerByPhoneCallableResponse} from "../../../../functions/src/shared/generated/followOrganizerByPhoneCallableResponse";
-import type {GetEventTicketCodeCallableResponse} from "../../../../functions/src/shared/generated/getEventTicketCodeCallableResponse";
-import type {ManageWebsiteAccountCallablePayload} from "../../../../functions/src/shared/generated/manageWebsiteAccountCallablePayload";
-import type {ManageWebsiteAccountCallableResponse} from "../../../../functions/src/shared/generated/manageWebsiteAccountCallableResponse";
-import type {WithdrawParticipantMessagingPermissionCallablePayload} from "../../../../functions/src/shared/generated/withdrawParticipantMessagingPermissionCallablePayload";
-import type {WithdrawParticipantMessagingPermissionCallableResponse} from "../../../../functions/src/shared/generated/withdrawParticipantMessagingPermissionCallableResponse";
+import type {FollowOrganizerByPhoneCallablePayload} from "../../../../functions/src/platform/generated/followOrganizerByPhoneCallablePayload";
+import type {FollowOrganizerByPhoneCallableResponse} from "../../../../functions/src/platform/generated/followOrganizerByPhoneCallableResponse";
+import type {GetEventTicketCodeCallableResponse} from "../../../../functions/src/platform/generated/getEventTicketCodeCallableResponse";
+import type {ManageWebsiteAccountCallablePayload} from "../../../../functions/src/platform/generated/manageWebsiteAccountCallablePayload";
+import type {ManageWebsiteAccountCallableResponse} from "../../../../functions/src/platform/generated/manageWebsiteAccountCallableResponse";
+import type {WithdrawParticipantMessagingPermissionCallablePayload} from "../../../../functions/src/platform/generated/withdrawParticipantMessagingPermissionCallablePayload";
+import type {WithdrawParticipantMessagingPermissionCallableResponse} from "../../../../functions/src/platform/generated/withdrawParticipantMessagingPermissionCallableResponse";
 import {claimFirebaseConfigured} from "./firebaseConfig";
 import {getFirebaseRuntime, invokeWebsiteCallable} from "./runtime";
 

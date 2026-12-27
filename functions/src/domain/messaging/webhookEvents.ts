@@ -1,5 +1,5 @@
 import type {OrganizerMessagingWebhookEventDocument} from
-  "../../shared/generated/organizerMessagingWebhookEventDocument";
+  "../../platform/generated/organizerMessagingWebhookEventDocument";
 
 /**
  * Saves how event assistance processed a queued webhook event. The caller

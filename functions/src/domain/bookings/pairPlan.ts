@@ -1,5 +1,5 @@
 import type {CrossPathsPairHoldDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 
 /*
  * What a booking through a Cross Paths pair hold needs from connections,

@@ -65,14 +65,14 @@ test("restore and save never touch tracked files in the generated folder", () =>
   assert.equal(paths.length, 2, "restore and save declare their paths");
   assert.equal(paths[0], paths[1], "restore and save cover the same outputs");
   for (const file of TRACKED) {
-    assert.ok(paths[0].includes(`!functions/src/shared/generated/${file}`), `${file} is excluded`);
+    assert.ok(paths[0].includes(`!functions/src/platform/generated/${file}`), `${file} is excluded`);
   }
   // actions/cache resolves paths without implicit descendants and hands each
   // match to tar, which archives a listed folder whole. An exclusion under a
   // listed folder is then ignored, and a restore overwrites the tracked file.
-  assert.doesNotMatch(paths[0], /^ {10}functions\/src\/shared\/generated\/?\n/mu,
+  assert.doesNotMatch(paths[0], /^ {10}functions\/src\/platform\/generated\/?\n/mu,
     "list the folder's entries (generated/*), not the folder, so the exclusions apply");
-  assert.match(paths[0], /^ {10}functions\/src\/shared\/generated\/\*\n/mu);
+  assert.match(paths[0], /^ {10}functions\/src\/platform\/generated\/\*\n/mu);
 });
 
 test("a cache hit skips only the generator; dependencies install as before", () => {
@@ -120,16 +120,16 @@ test("the digest lists generated outputs and --remove keeps tracked files", (con
   };
   write("packages/platform/lib/schema_contracts/generated/a.g.dart", "a");
   write("packages/catch_events/lib/data/generated/b.g.dart", "b");
-  write("functions/src/shared/generated/schemaPaths.ts", "c");
-  write("functions/src/shared/generated/adminActionCatalog.ts", "admin generator");
-  for (const file of TRACKED) write(`functions/src/shared/generated/${file}`, "tracked");
+  write("functions/src/platform/generated/schemaPaths.ts", "c");
+  write("functions/src/platform/generated/adminActionCatalog.ts", "admin generator");
+  for (const file of TRACKED) write(`functions/src/platform/generated/${file}`, "tracked");
   const run = (...args) => spawnSync("bash", [digest, ...args], {cwd: dir, encoding: "utf8"});
 
   const listed = run();
   assert.equal(listed.status, 0, listed.stderr);
   const files = listed.stdout.trim().split("\n").map((line) => line.split(/\s+/u)[1]);
   assert.deepEqual(files, [
-    "functions/src/shared/generated/schemaPaths.ts",
+    "functions/src/platform/generated/schemaPaths.ts",
     "packages/catch_events/lib/data/generated/b.g.dart",
     "packages/platform/lib/schema_contracts/generated/a.g.dart",
   ]);
@@ -137,7 +137,7 @@ test("the digest lists generated outputs and --remove keeps tracked files", (con
   assert.equal(run("--remove").status, 0);
   assert.equal(run().stdout, "");
   for (const file of [...TRACKED, "adminActionCatalog.ts"]) {
-    assert.ok(fs.existsSync(path.join(dir, "functions/src/shared/generated", file)), `${file} survives`);
+    assert.ok(fs.existsSync(path.join(dir, "functions/src/platform/generated", file)), `${file} survives`);
   }
 });
 

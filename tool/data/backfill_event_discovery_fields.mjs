@@ -202,11 +202,11 @@ function stringOrNull(value) {
 
 function loadEventDiscoveryProjection() {
   try {
-    return requireFromFunctions("./lib/events/eventDiscoveryProjection.js")
+    return requireFromFunctions("./lib/domain/events/eventDiscoveryProjection.js")
       .eventDiscoveryProjection;
   } catch (error) {
     throw new Error(
-      "Could not load functions/lib/events/eventDiscoveryProjection.js. " +
+      "Could not load functions/lib/domain/events/eventDiscoveryProjection.js. " +
       "Run `npm --prefix functions run build` before this repair tool. " +
       `Original error: ${error.message}`
     );

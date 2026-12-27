@@ -223,7 +223,7 @@ export function systemSignals({
         label: "Event intake crawl plan",
         runPlan: eventIntake.runPlan,
         owner: "Events intake",
-        runbook: "functions/src/admin/eventIntakeDashboard.ts",
+        runbook: "functions/src/surfaces/admin/eventIntakeDashboard.ts",
         // No Admin page sets this plan since the old Intake pages retired.
         path: null,
       })

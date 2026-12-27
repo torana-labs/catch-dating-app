@@ -15,7 +15,7 @@ const read = (file: string) => fs.readFileSync(path.resolve(__dirname, "../../..
 type Rewrite = {source?: string; function?: {functionId: string; region: string}};
 
 it("serves a page where the link redirect sends people, reading no record", async () => {
-  const target = /LINK_UNAVAILABLE_PATH = "([^"]+)"/u.exec(read("functions/src/publicPages/openLink.ts"))?.[1];
+  const target = /LINK_UNAVAILABLE_PATH = "([^"]+)"/u.exec(read("functions/src/surfaces/website/publicPages/openLink.ts"))?.[1];
   expect(target).toBe("/link-unavailable/");
   for (const path of ["/link-unavailable/", "/link-unavailable"]) {
     const route = await resolvePublicRoute(path);

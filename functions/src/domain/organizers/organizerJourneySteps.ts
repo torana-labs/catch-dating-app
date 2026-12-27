@@ -1,14 +1,14 @@
 import type {
   AdminGetOrganizerOverviewCallableResponse,
-} from "../../shared/generated/adminGetOrganizerOverviewCallableResponse";
+} from "../../platform/generated/adminGetOrganizerOverviewCallableResponse";
 import type {
   EventDocument,
   OrganizerClaimRequestDocument,
   OrganizerDocument,
   SupplyIntakeRequestsDocument,
-} from "../../shared/generated/firestoreAdminTypes";
-import {timestampIso, timestampMillis} from "../../shared/dates";
-import {catchEventTitle} from "../../shared/eventLabels";
+} from "../../platform/generated/firestoreAdminTypes";
+import {timestampIso, timestampMillis} from "../../platform/records/dates";
+import {catchEventTitle} from "../../platform/profiles/eventLabels";
 
 /**
  * An organizer's journey, read from the records each step already leaves:

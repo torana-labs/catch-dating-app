@@ -5,7 +5,7 @@
   "typescriptInterface": "AgentOAuthClientDocument",
   "dartModel": null,
   "rulesTestFile": "functions/test/agentDoor.rules.test.cjs",
-  "owner": "functions/src/commands/agentDoor/door.ts, the organizer door's settings for the agent-door OAuth server in functions/src/platform/agentAccess/oauth.ts",
+  "owner": "functions/src/surfaces/website/commands/agentDoor/door.ts, the organizer door's settings for the agent-door OAuth server in functions/src/platform/agentAccess/oauth.ts",
   "writerContext": "website",
   "read": "server only; no client reads it",
   "write": "server only",
@@ -25,14 +25,14 @@
       "getAgentConnection",
       "decideAgentConnection",
       "listAgentConnections",
-      "functions/src/commands/agentDoor/door.ts",
-      "functions/src/commands/agentDoor/mcp.ts",
+      "functions/src/surfaces/website/commands/agentDoor/door.ts",
+      "functions/src/surfaces/website/commands/agentDoor/mcp.ts",
       "functions/src/platform/agentAccess/oauth.ts",
-      "functions/src/commands/agentDoor/connections.ts",
+      "functions/src/surfaces/website/commands/agentDoor/connections.ts",
       "adminListAgentApps",
       "listAgentApprovals",
       "decideAgentApproval",
-      "functions/src/commands/agentDoor/staffApps.ts"
+      "functions/src/surfaces/admin/agentDoor/staffApps.ts"
     ]
   }
 }

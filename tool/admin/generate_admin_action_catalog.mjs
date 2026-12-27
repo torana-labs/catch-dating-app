@@ -9,7 +9,7 @@ const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDirectory, "..", "..");
 /** Where the Functions view lands. It is built on demand, never tracked. */
 export const functionsCatalogModule =
-  "functions/src/shared/generated/adminActionCatalog.ts";
+  "functions/src/platform/generated/adminActionCatalog.ts";
 /** The catalog the views are rendered from, relative to the repository root. */
 export const catalogSource = "contracts/admin/admin_action_catalog.json";
 /** The folder of per-workflow files that catalog adds up, relative to the repository root. */

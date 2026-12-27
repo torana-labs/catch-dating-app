@@ -97,7 +97,7 @@ test("script and contract file names say organizer; Flutter, generated and migra
   assert.deepEqual([...clubWirePaths([
     "packages/web-ui/src/components/ClubCover.tsx",
     "contracts/firestore/club_memberships.schema.json",
-    "functions/src/shared/generated/clubHosts.ts",
+    "functions/src/platform/generated/clubHosts.ts",
     "packages/catch_organizers/lib/parts/club_card.dart",
     "contracts/migrations/clubs_to_organizers.json",
     "functions/src/events/runClubFormat.ts",
@@ -110,15 +110,15 @@ test("script and contract file names say organizer; Flutter, generated and migra
 test("wire findings name contract names, script code names and club file names", () => {
   const findings = wireNameFindings(reader({
     "contracts/firestore/events.schema.json": JSON.stringify({properties: {clubId: {}, organizerType: {enum: ["club"]}}}),
-    "functions/src/shared/hosts.ts": "export const clubHostIds = []; const event_club_key = 'club';\n",
-    "functions/src/shared/clubHosts.ts": "export const ids = [];\n",
-    "functions/src/shared/generated/types.ts": "export const clubId = 1;\n",
+    "functions/src/platform/hosts.ts": "export const clubHostIds = []; const event_club_key = 'club';\n",
+    "functions/src/platform/clubHosts.ts": "export const ids = [];\n",
+    "functions/src/platform/generated/types.ts": "export const clubId = 1;\n",
     "tool/check_organizer_nomenclature.mjs": "const clubWord = 1;\n",
     "docs/migrations/clubs_to_organizers.md": "clubId",
   }));
   assert.deepEqual(findings.map(({path, detail}) => `${path}: ${detail}`), [
     "contracts/firestore/events.schema.json: The contract declares clubId; say organizer.",
-    "functions/src/shared/hosts.ts: clubHostIds names club in code; say organizer.",
-    "functions/src/shared/clubHosts.ts: The file name says club; it is functions/src/shared/organizerHosts.ts.",
+    "functions/src/platform/hosts.ts: clubHostIds names club in code; say organizer.",
+    "functions/src/platform/clubHosts.ts: The file name says club; it is functions/src/platform/access/organizerHosts.ts.",
   ]);
 });

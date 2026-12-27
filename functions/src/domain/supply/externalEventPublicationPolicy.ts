@@ -1,14 +1,14 @@
 import crypto from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {ExternalEventDocument} from
-  "../../shared/generated/externalEventDocument";
+  "../../platform/generated/externalEventDocument";
 import type {ExternalEventPublicationReceiptDocument} from
-  "../../shared/generated/externalEventPublicationReceiptDocument";
-import {marketForIdOrAlias} from "../../locations/marketConfig";
+  "../../platform/generated/externalEventPublicationReceiptDocument";
+import {marketForIdOrAlias} from "../../platform/locations/marketConfig";
 import {
   verifiedOrganizerSupplyCapabilities,
-} from "../../shared/organizerSupplyCapabilities";
-import {BRAND} from "../../shared/generated/brand";
+} from "../../platform/access/organizerSupplyCapabilities";
+import {BRAND} from "../../platform/generated/brand";
 
 export type ExternalEventPublicationAction =
   ExternalEventPublicationReceiptDocument["action"];

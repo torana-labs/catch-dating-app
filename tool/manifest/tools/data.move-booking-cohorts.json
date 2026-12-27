@@ -19,7 +19,7 @@
   ],
   "impactPaths": [
     "tool/data/move_booking_cohorts.test.mjs",
-    "functions/src/shared/bookingPrivateFacts.ts"
+    "functions/src/platform/profiles/bookingPrivateFacts.ts"
   ],
   "role": "generator",
   "runbook": "docs/data_contracts.md#booking-cohorts-stay-server-only"
