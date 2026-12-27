@@ -74,8 +74,7 @@ export interface OwnerViewData {
 export type OwnerPageCommand =
   | {organizerId: string; requestId: string; action: "setLinks"; links: OwnerLink[]}
   | {organizerId: string; requestId: string; action: "setPhotoOrder"; photoIds: string[]}
-  | {organizerId: string; requestId: string; action: "sendFollowerMessage"; text: string;
-    channels?: Array<"app" | "whatsapp">};
+  | {organizerId: string; requestId: string; action: "sendFollowerMessage"; text: string};
 
 export interface OwnerPageResult {
   /** The command that ran. The apps also send "preview"; this page never does. */
