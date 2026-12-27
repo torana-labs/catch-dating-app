@@ -108,6 +108,8 @@ export async function checkListingSuppression(reader: SuppressionReader, db: Fir
   return {state: "suppressed", match: matches[0]};
 }
 
+const MAX_SCREENED_CASES = 200;
+
 /** The active cases read once, to check many links and names against. */
 export interface SuppressionScreen {
   /** The case that names any of this, or null. */
@@ -118,7 +120,7 @@ export interface SuppressionScreen {
 export class SuppressionUnavailableError extends Error {
   readonly code = "LISTING_SUPPRESSION_UNAVAILABLE";
   constructor() {
-    super("The do-not-list check is unavailable (LISTING_SUPPRESSION_HMAC_KEY).");
+    super("The do-not-list check is unavailable (LISTING_SUPPRESSION_HMAC_KEY, or too many active cases).");
   }
 }
 
@@ -138,7 +140,10 @@ export class ListingSuppressedError extends Error {
  */
 export async function openSuppressionScreen(reader: SuppressionReader, db: FirebaseFirestore.Firestore,
   secret: () => string = listingSuppressionSecret): Promise<SuppressionScreen> {
-  const active = await reader.get(db.collection(LISTING_SUPPRESSIONS).where("active", "==", true));
+  const active = await reader.get(db.collection(LISTING_SUPPRESSIONS).where("active", "==", true)
+    .limit(MAX_SCREENED_CASES + 1));
+  // A case left out would let its organizer through, so too many stop the read.
+  if (active.size > MAX_SCREENED_CASES) throw new SuppressionUnavailableError();
   if (active.empty) return {match: () => null};
   const module = await suppressionModule();
   const key = secret();

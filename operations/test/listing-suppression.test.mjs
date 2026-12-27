@@ -57,7 +57,7 @@ test("a check finds a listed name inside longer names, addresses and handles", (
   for (const urls of ["https://www.district.in/events/lantern-trail-runners-sunday-5k-dec27-buy-tickets",
     "https://in.bookmyshow.com/sports/the-lantern-trail-runners/ET00000001",
     "https://shop.lantern-trail.example/products/tee",
-    "https://www.instagram.com/lanterntrailrunnersgoa/",
+    "https://links.example/lanterntrailrunnersgoa",
     "https://lanterntrailrunners.shop.example/"]) assert.ok(meets({urls}), urls);
   assert.ok(meets({handles: "@lantern.trail.runners.blr"}));
   assert.ok(meets({notes: "Photos: https://www.strava.com/clubs/lantern-trail-runners-goa"}));
