@@ -180,6 +180,27 @@ void main() {
     expect(find.textContaining('shared number'), findsNothing);
   });
 
+  testWidgets('Disconnect lines up with the card when it wraps', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      () => _setup(connection: _connection(), templates: const [_simplest]),
+      size: const Size(320, 844),
+      textScale: 2,
+    );
+    final words = tester.getRect(find.text('Disconnect'));
+    expect(
+      words.top,
+      greaterThan(tester.getRect(_button('sendTest')).bottom),
+      reason: 'the two buttons no longer wrap at this size',
+    );
+    expect(
+      words.left,
+      moreOrLessEquals(tester.getRect(find.text('Lantern Lane')).left),
+    );
+  });
+
   testWidgets('Disconnect says what stops and waits for a yes', (tester) async {
     final commands = await pump(
       tester,

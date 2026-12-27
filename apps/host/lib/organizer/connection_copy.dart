@@ -89,6 +89,12 @@ extension HostConnectionCopy on AppLocalizations {
   String get hostPaymentsInTitle => 'Guests pay you';
   String get hostPaymentsTransferNote =>
       'Guests pay you straight from their banking or wallet app';
+  String hostPaymentsNoProviderAccount({
+    required String providerLabel,
+    required String providerWebsite,
+  }) =>
+      'No $providerLabel account yet? Create one at $providerWebsite and '
+      'finish $providerLabel’s verification, then connect it here.';
   String get hostPaymentsLinkNote => 'A payment page you already use';
   String get hostPaymentQrTitle => 'Add your payment QR';
   String get hostPaymentQrEmpty =>
@@ -112,7 +118,7 @@ extension HostConnectionCopy on AppLocalizations {
   String get hostPaymentQrRemoveBody => 'Guests stop seeing it.';
   String get hostSalesEntryNone => 'No sales yet';
   String get hostOrganizerBillNoneNote =>
-      'After your free trial, ${Brand.name} bills you when each billing cycle '
-      'ends, for the sales in it.';
+      '${Brand.name} bills you when a billing cycle ends, for sales after your '
+      'free trial and any WhatsApp messages we send for you.';
   String get hostPaymentsOutTitle => 'What you pay ${Brand.name}';
 }

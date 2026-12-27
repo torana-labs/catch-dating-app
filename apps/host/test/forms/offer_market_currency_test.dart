@@ -25,6 +25,19 @@ void main() {
     );
   });
 
+  test('an empty time zone suggests the one the organizer is in', () {
+    expect(
+      organizerMarketTimeZone(
+        buildOrganizer(
+          locationCityId: 'np-p3-kathmandu',
+          locationMarketId: 'np-p3-kathmandu',
+        ),
+      ),
+      'Asia/Kathmandu',
+    );
+    expect(organizerMarketTimeZone(null), defaultTimeZone);
+  });
+
   test('the catalog default stands in without an organizer market', () {
     expect(organizerMarketCurrency(null), defaultCurrencyCode);
     expect(

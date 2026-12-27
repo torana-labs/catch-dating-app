@@ -209,6 +209,20 @@ void main() {
 
     expect(find.text('Not connected'), findsWidgets);
     expect(find.text('No bills yet'), findsOneWidget);
+    expect(
+      find.text(
+        '${Brand.name} bills you when a billing cycle ends, for sales after '
+        'your free trial and any WhatsApp messages we send for you.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'No Razorpay account yet? Create one at razorpay.com and finish '
+        'Razorpay’s verification, then connect it here.',
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey('payments-razorpay-connect')));
     expect(calls.connections, [
       (CatalogPaymentProvider.razorpay, HostPaymentConnectionAction.connect),

@@ -31,6 +31,7 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
     this.onCollectionMethods,
     this.unresolved = false,
     this.marketCurrency = defaultCurrencyCode,
+    this.marketTimeZone = defaultTimeZone,
   });
 
   final HostEventDefaultsState state;
@@ -48,6 +49,10 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
   /// The currency of the organizer's market, from `organizerMarketCurrency`:
   /// the currency field suggests it until the defaults name their own.
   final String marketCurrency;
+
+  /// The time zone of the organizer's market, from `organizerMarketTimeZone`:
+  /// the example an empty time zone shows.
+  final String marketTimeZone;
 
   static const durationChoices = <int>[
     15,
@@ -172,7 +177,7 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
                 contractExemption:
                     'Organizer event default saved by its command.',
                 initialValue: preferences.timezone ?? '',
-                inputHint: l10n.hostsPrivateEventTimezoneHint,
+                inputHint: marketTimeZone,
                 helperText: l10n.hostsEventDefaultsTimezoneHint,
                 inputMode: _inputMode,
                 maxLength: 100,

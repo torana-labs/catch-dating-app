@@ -239,6 +239,20 @@ void main() {
     expect(_currencyHint('INR'), findsOneWidget);
   });
 
+  testWidgets('an empty time zone shows the market’s as its example', (
+    tester,
+  ) async {
+    await _pump(tester, marketTimeZone: 'Asia/Kathmandu');
+    final field = find.byKey(
+      const ValueKey<String>('event-defaults-timezone-null'),
+    );
+    expect(
+      find.descendant(of: field, matching: find.text('Asia/Kathmandu')),
+      findsOneWidget,
+    );
+    expect(find.text('Asia/Kolkata'), findsNothing);
+  });
+
   testWidgets('a saved currency fills the field over the market', (
     tester,
   ) async {
@@ -431,6 +445,7 @@ Future<void> _pump(
   ValueChanged<OrganizerCollectionMethods>? onCollectionMethods,
   bool unresolved = false,
   String? marketCurrency,
+  String marketTimeZone = defaultTimeZone,
   Size size = const Size(390, 2400),
   double textScale = 1,
 }) async {
@@ -451,6 +466,7 @@ Future<void> _pump(
             onCollectionMethods: onCollectionMethods,
             unresolved: unresolved,
             marketCurrency: marketCurrency ?? defaultCurrencyCode,
+            marketTimeZone: marketTimeZone,
             onRetry: () {},
           ),
         ),

@@ -86,6 +86,9 @@ class HostConnectionCard extends StatelessWidget {
   /// Whether [command] is what this card is waiting for. Once connected it is
   /// only an extra, so it is drawn quieter.
   final bool mainCommand;
+
+  /// The commands drawn as plain words. None of them leaves the app: they
+  /// have no room for the arrow that says so.
   final List<HostConnectionCommand> quietCommands;
 
   @override
@@ -101,23 +104,24 @@ class HostConnectionCard extends StatelessWidget {
     final command = this.command;
     final accountName = this.accountName;
     final accountDetail = this.accountDetail;
+    Key? keyOf(HostConnectionCommand command) => switch (command.id) {
+      final id? => ValueKey<String>(id),
+      null => null,
+    };
+    CatchButtonStatus statusOf(HostConnectionCommand command) =>
+        command.running ? CatchButtonStatus.loading : CatchButtonStatus.idle;
     CatchButton button(
       HostConnectionCommand command,
       CatchButtonVariant variant,
     ) => CatchButton(
-      key: switch (command.id) {
-        final id? => ValueKey<String>(id),
-        null => null,
-      },
+      key: keyOf(command),
       label: command.label,
       variant: variant,
       size: CatchButtonSize.md,
       trailing: command.opensBrowser
           ? CatchIcon(CatchIcons.openExternal)
           : null,
-      status: command.running
-          ? CatchButtonStatus.loading
-          : CatchButtonStatus.idle,
+      status: statusOf(command),
       onPressed: command.running ? null : command.onPressed,
     );
     return CatchSurface(
@@ -165,7 +169,7 @@ class HostConnectionCard extends StatelessWidget {
           if (command != null || quietCommands.isNotEmpty)
             CatchStack(
               direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
+              gap: CatchStackGap.g16,
               wrap: true,
               children: [
                 if (command != null)
@@ -176,7 +180,16 @@ class HostConnectionCard extends StatelessWidget {
                         : CatchButtonVariant.secondary,
                   ),
                 for (final quiet in quietCommands)
-                  button(quiet, CatchButtonVariant.quiet),
+                  // Without the inset of a filled button, so its words line up
+                  // with the card's when it wraps under one.
+                  CatchButton.text(
+                    key: keyOf(quiet),
+                    label: quiet.label,
+                    status: statusOf(quiet),
+                    padding: EdgeInsets.zero,
+                    alignment: AlignmentDirectional.centerStart,
+                    onPressed: quiet.running ? null : quiet.onPressed,
+                  ),
               ],
             ),
         ],
