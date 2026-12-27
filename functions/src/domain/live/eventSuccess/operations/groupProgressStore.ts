@@ -60,7 +60,7 @@ export class EventGroupProgressStore {
     return transact(this.db, async (tx) => {
       const state = await this.read(tx, actorUid, scope.context,
         scope.groupId);
-      return response("read", state);
+      return groupProgressResponse("read", state);
     });
   }
 
@@ -97,7 +97,7 @@ export class EventGroupProgressStore {
       if (receipt !== null) {
         if (!state.progress || receipt.revision > state.progress.revision ||
             receipt.createdAt > state.now) throw conflict();
-        return response("replayed", state, receipt.revision);
+        return groupProgressResponse("replayed", state, receipt.revision);
       }
       const {target, selection, checkpointRequest} = prepareDepartureDecision({
         ...state.source, revision: state.progress?.revision ?? 0,
@@ -167,7 +167,7 @@ export class EventGroupProgressStore {
         assertCheckpointRequestDeadline(checkpointRequest, ownerValidUntil!,
           committedAt, state.source.endAt);
       }
-      const result = response("applied", {...state, progress},
+      const result = groupProgressResponse("applied", {...state, progress},
         progress.revision);
       tx.set(this.db.collection(GROUP_PROGRESS).doc(progress.progressId),
         progress);
@@ -217,7 +217,7 @@ export class EventGroupProgressStore {
             receipt.createdAt > state.now) {
           throw routeDecisionConflict();
         }
-        return response("replayed", state, receipt.revision);
+        return groupProgressResponse("replayed", state, receipt.revision);
       }
       const target = prepareRouteDecision({
         ...state.source, revision: state.progress?.revision ?? 0,
@@ -249,7 +249,7 @@ export class EventGroupProgressStore {
       if (committedAt >= state.source.endAt) {
         throw new HttpsError("failed-precondition", "This event has ended.");
       }
-      const result = response("applied", {...state, progress},
+      const result = groupProgressResponse("applied", {...state, progress},
         progress.revision);
       tx.set(this.db.collection(GROUP_PROGRESS).doc(progress.progressId),
         progress);
@@ -275,9 +275,11 @@ export class EventGroupProgressStore {
 }
 
 type State = Parameters<typeof projectGroupProgress>;
-function response(outcome: Response["outcome"], state: {
+/** One actor's progress response; readers outside this store reuse it. */
+export function groupProgressResponse(outcome: Response["outcome"], state: {
   source: State[0]; progress: State[1]; now: number;
-  access: Awaited<ReturnType<typeof requireGroupPermission>>; actorUid: string;
+  access: Pick<Awaited<ReturnType<typeof requireGroupPermission>>,
+    "role" | "validUntil" | "permissions">; actorUid: string;
 }, operationRevision: number | null = null): Response {
   const departureAuthority: Response["departureAuthority"] =
     state.access.permissions.includes("confirmDeparture") ? {

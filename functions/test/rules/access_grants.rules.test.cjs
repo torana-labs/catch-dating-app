@@ -215,6 +215,48 @@ describe("access grant rules", () => {
       await assertFails(roster("lapsed-1"));
     });
 
+  it("opens no guest, group or payment document to a live group duty",
+    async () => {
+      const {eventAccessGrantFromStaffGrant} = require("./rulesHarness.cjs");
+      const {Timestamp} = require("firebase/firestore");
+      const grant = (uid) => ({organizerId: "club-1", eventId: "event-1", uid,
+        displayName: "Casey", phoneLastFour: "3210", role: "eventOperator",
+        permissions: [], operatorExpiresAt: null, groupDuties: [{groupId: "g1",
+          duty: "lead", expiresAtMillis: future(2), sourceHash: "a".repeat(64),
+          grantedBy: "host-1", grantedAtMillis: Date.now()}],
+        status: "active", createdBy: "host-1", createdAt: Timestamp.now(),
+        expiresAt: Timestamp.fromMillis(future(2)), revokedBy: null,
+        revokedAt: null, updatedAt: Timestamp.now(), revision: 1});
+      for (const uid of ["lead-1", "lead-2"]) {
+        await seedRaw(["eventStaffGrants", `event-1__${uid}`], grant(uid));
+        await seedRaw(["accessGrants", `event__event-1__${uid}`],
+          eventAccessGrantFromStaffGrant(grant(uid)));
+      }
+      const row = {organizerId: "club-1", eventId: "event-1", groupId: "g1"};
+      // Their own group's documents too: staff read through
+      // getEventGroupDuties, which leaves the private fields out.
+      const closed = ["eventAttendees", "hostEventAccountabilityViews",
+        "hostEventMembershipViews", "hostEventGroupProgressViews",
+        "hostEventDepartureViews", "hostEventCheckpointViews",
+        "hostEventRuntimeViews", "hostEventCaseViews",
+        "hostEventDeliveryViews", "hostEventRequestViews",
+        "eventAssistanceMemberships", "eventAssistanceGuests",
+        "eventAssistanceDepartureRosters", "guestPayments", "eventParticipations",
+        "organizerFormResponses"];
+      const staff = authed("lead-1");
+      for (const name of closed) {
+        await seedRaw([name, "row-1"], row);
+        await assertFails(getDoc(doc(staff, name, "row-1")));
+        await assertFails(getDocs(query(collection(staff, name),
+          where("eventId", "==", "event-1"))));
+        await assertFails(setDoc(doc(staff, name, "row-1"), row));
+      }
+      await assertSucceeds(getDoc(doc(staff, "eventStaffGrants",
+        "event-1__lead-1")));
+      await assertFails(getDoc(doc(staff, "eventStaffGrants",
+        "event-1__lead-2")));
+    });
+
   it(
     "decides organiser management from the access grant, not the organiser fields or a team edge",
     async () => {

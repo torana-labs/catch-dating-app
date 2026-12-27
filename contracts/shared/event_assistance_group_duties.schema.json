@@ -1,0 +1,145 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/shared/event_assistance_group_duties.schema.json",
+  "title": "EventAssistanceGroupDutiesContracts",
+  "definitions": {
+    "ReadInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context"
+      ],
+      "properties": {
+        "context": {
+          "$ref": "event_assistance_guest.schema.json#/definitions/liveContext"
+        }
+      }
+    },
+    "Guest": {
+      "type": "object",
+      "description": "One checked-in guest of the group: a name and, for formats with a sweep, the visit review. Never a phone number, a payment or a form answer.",
+      "additionalProperties": false,
+      "required": [
+        "attendeeId",
+        "displayName",
+        "accountability"
+      ],
+      "properties": {
+        "attendeeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "accountability": {
+          "anyOf": [
+            {
+              "$ref": "event_assistance_accountability.schema.json#/definitions/Response"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "groupId",
+        "label",
+        "duty",
+        "validUntil",
+        "progress",
+        "checkpoint",
+        "guests"
+      ],
+      "properties": {
+        "groupId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duty": {
+          "enum": [
+            "lead",
+            "pacer",
+            "sweep"
+          ]
+        },
+        "validUntil": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "progress": {
+          "$ref": "event_assistance_progress.schema.json#/definitions/Response"
+        },
+        "checkpoint": {
+          "anyOf": [
+            {
+              "$ref": "event_assistance_checkpoint.schema.json#/definitions/Response"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "guests": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/definitions/Guest"
+          }
+        }
+      }
+    },
+    "Response": {
+      "type": "object",
+      "description": "The caller's own live group duties at one event, and nothing about any other group.",
+      "additionalProperties": false,
+      "required": [
+        "context",
+        "serverTime",
+        "groups"
+      ],
+      "properties": {
+        "context": {
+          "$ref": "event_assistance_guest.schema.json#/definitions/liveContext"
+        },
+        "serverTime": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/definitions/Group"
+          }
+        }
+      }
+    }
+  }
+}
