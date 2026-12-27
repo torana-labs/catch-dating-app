@@ -578,7 +578,6 @@ never the sender or the text.
 | `onGuestEventStatusOfferRecipientWritten` | `src/guestEvents/triggers.ts` | Rebuilds the recipient's `guestEventStatuses` row when an offer invitation changes |
 | `onGuestEventStatusParticipationWritten` | `src/guestEvents/triggers.ts` | Rebuilds the guest's `guestEventStatuses` row when their Catch booking status changes |
 | `onHostEventAttendanceReportDispositionWritten` | `src/hostReadModels/attendanceReportViewTriggers.ts` | Rebuilds the close-out attendance report view when a no-show is recorded or cleared. |
-| `onOrganizerProgramFunctionChanged` | `src/programs/organizerProgramViewTriggers.ts` | Rewrites the setup view of a function's programme when the function changes |
 | `onOrganizerProgramGuestCountChanged` | `src/programs/organizerProgramCountTriggers.ts` | Moves a programme view's guest and replied counts by a guest write's delta, once per event and only after the last recount |
 | `onOrganizerProgramPickupPointChanged` | `src/programs/organizerProgramViewTriggers.ts` | Rewrites the setup view of a pickup point's programme when the point changes |
 | `onOrganizerProgramTravelLegCountChanged` | `src/programs/organizerProgramCountTriggers.ts` | Moves a programme view's flying-in count when an inbound journey is added, removed or enters or leaves no-show |
@@ -586,10 +585,8 @@ never the sender or the text.
 | `onProgramAlertSendChanged` | `src/programs/programLiveBoardViewTriggers.ts` | Rewrites a live board alert when a staff attention send fires |
 | `onProgramArrivalPartyChanged` | `src/programs/programArrivalViewTriggers.ts` | Rewrites the rows of a travel party's journeys when its label or members change |
 | `onProgramDepartureStayChanged` | `src/programs/programArrivalViewTriggers.ts` | Rewrites a guest's departures row at a hotel when their stay's room or status changes |
-| `onProgramDoorFunctionChanged` | `src/programs/programDoorViewTriggers.ts` | Rewrites a function's door header, and its whole roster when the invitation list moves |
 | `onProgramDoorJoinChanged` | `src/programs/programDoorViewTriggers.ts` | Rewrites a guest's door row when their attendance or RSVP at a function changes |
 | `onProgramDoorJournalChanged` | `src/programs/programDoorViewTriggers.ts` | Rewrites a door journal entry's view when it appears or is anonymized |
-| `onProgramFunctionViewChanged` | `src/programs/programWorkViewTriggers.ts` | Rewrites a function's work shell label and counts when it changes |
 | `onProgramGuestDirectoryFunctionGuestChanged` | `src/programs/programGuestDirectoryViewTriggers.ts` | Rewrites the guest directory row of the guest a function RSVP or attendance row names |
 | `onProgramGuestDirectoryGroupChanged` | `src/programs/programGuestDirectoryViewTriggers.ts` | Rewrites a guest group's guest directory row |
 | `onProgramGuestWhatsappEndpointWritten` | `src/programs/programWhatsapp/endpointIndex.ts` | Keeps programWhatsappEndpointIndex current when a guest's phone or household changes. |
@@ -677,7 +674,6 @@ never the sender or the text.
 | `agentDoor` | `src/commands/agentDoor/http.ts` | The organizer agent door: through the website's Hosting rewrites, the MCP endpoint (`/mcp`) and OAuth server (`/oauth/*`, `/.well-known/*`) on the shared agent-door code in `src/platform/agentAccess/`. Its tools are the catalog commands that list the agent surface, run through their own handlers as the member who connected the agent (`src/commands/agentDoor/README.md`). |
 | `razorpayWebhook` | `src/payments/razorpayWebhook.ts` | Verifies Razorpay's signature and settles organizers' bills (`payment_link.paid`, `invoice.paid`). Other events are acknowledged and ignored. |
 | `stripeWebhook` | `src/payments/wiring/stripeWebhook.ts` | Verifies Stripe's signature and settles the guest payment or booking the event names. |
-
 <!-- fn-inventory:end -->
 
 ## Shared modules
