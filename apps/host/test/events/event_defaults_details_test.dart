@@ -7,6 +7,7 @@ import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -258,6 +259,41 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await pumpFeatureUi(tester);
     expect(saved.single.currency, isNull);
+  });
+
+  testWidgets('where guests scan the host’s own QR, it says whose it is and '
+      'can be removed', (tester) async {
+    await _pump(tester, marketCurrency: 'NPR');
+    expect(find.text('Payment QR'), findsOneWidget);
+    expect(find.textContaining('Guests scan it to pay you'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('event-defaults-payment-qr-remove')),
+      findsNothing,
+    );
+
+    final saved = <OrganizerCollectionMethods>[];
+    await _pump(
+      tester,
+      marketCurrency: 'NPR',
+      collectionMethods: OrganizerCollectionMethods(
+        localTransfer: LocalTransferMethod(
+          enabled: true,
+          rail: 'nepalQr',
+          payee: CatalogTransferRail.nepalQr.payeeExample,
+        ),
+      ),
+      onCollectionMethods: saved.add,
+    );
+    expect(find.text('Pays LANTERN LANE'), findsOneWidget);
+    // The text inside the code is never shown.
+    expect(find.textContaining('000201'), findsNothing);
+    final remove = find.byKey(
+      const ValueKey('event-defaults-payment-qr-remove'),
+    );
+    await ensureCentered(tester, remove);
+    await tester.tap(remove);
+    await pumpFeatureUi(tester);
+    expect(saved.single.localTransfer, LocalTransferMethod.off);
   });
 
   testWidgets('set defaults can go back to choosing on each event', (

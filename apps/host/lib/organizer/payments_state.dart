@@ -1,3 +1,4 @@
+import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
@@ -7,11 +8,20 @@ import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
+import 'package:catch_payments/domain/transfer_rails.dart';
 import 'package:flutter/foundation.dart';
 
 /// What a control on Payments and billing asks for, other than a provider
 /// connection's own commands ([HostPaymentConnectionAction]).
-enum OrganizerPaymentsAction { refunds, sales, retryBills, retryRefunds }
+enum OrganizerPaymentsAction {
+  refunds,
+
+  /// The organizer's own transfer address, QR and payment link.
+  guestMethods,
+  sales,
+  retryBills,
+  retryRefunds,
+}
 
 /// What a provider's connection card asks for. Every card sends it with its
 /// provider to the one connect entry point, which names no provider and
@@ -94,6 +104,7 @@ class OrganizerPaymentsState {
     this.refunds,
     this.refundsError,
     this.confirmingRefundId,
+    this.collectionMethods,
   });
 
   /// Only the owner sees money; everyone else sees why not.
@@ -151,6 +162,15 @@ class OrganizerPaymentsState {
 
   /// The payment whose refund is being confirmed; null when none is.
   final String? confirmingRefundId;
+
+  /// The ways guests can pay without a provider that the organizer turned
+  /// on; null while read or unreadable.
+  final OrganizerCollectionMethods? collectionMethods;
+
+  /// The transfer method guests use in the organizer's market, such as UPI:
+  /// the one to suggest beside a provider. Null where there is none.
+  CatalogTransferRail? get transferRail =>
+      onlyTransferRailForCurrency(currencyCode);
 
   /// The providers the organizer's market collects through, in catalog
   /// order; each gets its own connection card.

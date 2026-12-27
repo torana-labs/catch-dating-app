@@ -144,10 +144,10 @@ export function referenceLooksRight(rail: TransferRail,
 }
 
 /**
- * The text to encode in a payment QR for a rail whose QR Catch builds, or
- * null when the rail's QR is uploaded or absent, the payee does not fit, or
- * the currency is not in the market catalog.
- * @feature payment-method-suggestions
+ * The text to encode in a payment QR: built from the payee where the rail
+ * says how, or the organizer's own QR as it is, which names no amount. Null
+ * when the rail has no QR, the payee does not fit, or the currency is not
+ * in the market catalog.
  */
 export function transferQrPayload(rail: TransferRail, input: {
   payee: string; payeeName: string; amountMinor: number; currency: string;
@@ -155,6 +155,9 @@ export function transferQrPayload(rail: TransferRail, input: {
   const qr = paymentsCatalog.transferRails[rail].qr as
     {kind: string; uriTemplate?: string};
   const exponent = currencyMinorUnitExponent(input.currency);
+  if (qr.kind === "uploaded") {
+    return isTransferPayee(rail, input.payee) ? input.payee : null;
+  }
   if (qr.kind !== "generated" || !qr.uriTemplate || exponent === null ||
       !Number.isSafeInteger(input.amountMinor) || input.amountMinor <= 0 ||
       !isTransferPayee(rail, input.payee)) return null;

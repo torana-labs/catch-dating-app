@@ -7,12 +7,15 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 const _organizerId = 'organizer-1';
 const _uid = 'host-1';
@@ -20,16 +23,6 @@ const _uid = 'host-1';
 class _Commands extends Fake implements HostAudienceController {
   final calls = <String>[];
   Map<String, String>? testVariables;
-  String? testPhone;
-
-  @override
-  Future<HostMessagingSetup> syncWhatsappTemplates({
-    required String organizerId,
-    required String connectionId,
-  }) async {
-    calls.add('sync:$connectionId');
-    return _setup();
-  }
 
   @override
   Future<HostMessagingSetup> disconnectWhatsapp({
@@ -48,18 +41,36 @@ class _Commands extends Fake implements HostAudienceController {
     required String toE164,
     required Map<String, String> templateVariables,
   }) async {
-    calls.add('test:$templateId');
-    testPhone = toE164;
+    calls.add('test:$templateId:$toE164');
     testVariables = templateVariables;
     return _setup();
   }
 }
 
-void main() {
-  setUp(() => AppConfig.configureEntrypointRole(AppRole.host));
-  tearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
+Finder _button(String name) =>
+    find.byKey(ValueKey<String>('organizer-messaging-$name'));
 
-  Future<_Commands> pump(WidgetTester tester, HostMessagingSetup setup) async {
+void main() {
+  setUp(() {
+    AppConfig.configureEntrypointRole(AppRole.host);
+    AppConfig.configureEntrypointEnvironment(AppEnvironment.prod);
+  });
+  tearDown(() {
+    AppConfig.resetEntrypointRoleOverrideForTesting();
+    AppConfig.resetEntrypointEnvironmentOverrideForTesting();
+  });
+
+  final opened = <Uri>[];
+  Future<_Commands> pump(
+    WidgetTester tester,
+    HostMessagingSetup Function() setup, {
+    Size size = const Size(390, 844),
+    double textScale = 1,
+  }) async {
+    opened.clear();
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final commands = _Commands();
     await tester.pumpWidget(
       ProviderScope(
@@ -70,12 +81,23 @@ void main() {
           ),
           hostMessagingSetupProvider(
             _organizerId,
-          ).overrideWithValue(AsyncData(setup)),
+          ).overrideWith((_) async => setup()),
           hostAudienceControllerProvider.overrideWithValue(commands),
+          externalUrlLauncherProvider.overrideWithValue((
+            uri, {
+            mode = LaunchMode.platformDefault,
+          }) async {
+            opened.add(uri);
+            return true;
+          }),
         ],
         child: MaterialApp(
           theme: AppTheme.light,
-          builder: catchNoticeOverlayBuilder,
+          builder: (context, child) => MediaQuery.withClampedTextScaling(
+            minScaleFactor: textScale,
+            maxScaleFactor: textScale,
+            child: catchNoticeOverlayBuilder(context, child),
+          ),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const OrganizerMessagingScreen(organizerId: _organizerId),
@@ -86,74 +108,196 @@ void main() {
     return commands;
   }
 
-  testWidgets('offers nothing where the provider is not configured', (
-    tester,
-  ) async {
-    await pump(tester, _setup(providerConfigured: false));
-    expect(find.text('WhatsApp Business settings'), findsOneWidget);
-    expect(find.text('WhatsApp Business sender'), findsNothing);
-    expect(find.text('Connect WhatsApp Business'), findsNothing);
+  testWidgets('says so where no number can be connected', (tester) async {
+    await pump(tester, () => _setup(providerConfigured: false));
+    expect(find.text('WhatsApp'), findsOneWidget);
+    expect(find.text('Messages come from ${Brand.name}'), findsOneWidget);
+    expect(find.textContaining('right now'), findsOneWidget);
+    expect(_button('connect'), findsNothing);
   });
 
-  testWidgets('hides Connect where Embedded Signup is unavailable', (
-    tester,
-  ) async {
-    // Tests run without Meta Embedded Signup, like the native Host apps.
-    await pump(tester, _setup());
-    expect(find.text('WhatsApp Business sender'), findsNothing);
-    expect(find.text('Connect WhatsApp Business'), findsNothing);
+  testWidgets('on a phone, Connect opens this screen in the browser and the '
+      'number shows once the app is back', (tester) async {
+    HostWhatsappConnection? connection;
+    await pump(tester, () => _setup(connection: connection));
+    expect(find.text('Not connected'), findsOneWidget);
+    expect(find.textContaining('opens your browser'), findsOneWidget);
+
+    await tester.tap(_button('connect'));
+    await pumpFeatureUi(tester);
+    expect(opened.single.fragment, '/host/organizer/$_organizerId/messaging');
+    expect(opened.single.host, AppConfig.hostWebAppUrl!.host);
+
+    connection = _connection();
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await pumpFeatureUi(tester);
+    expect(find.text('Messages come from you'), findsOneWidget);
+    expect(find.text('Connected'), findsOneWidget);
   });
 
-  testWidgets('manages a connected sender without Embedded Signup', (
-    tester,
-  ) async {
-    final commands = await pump(tester, _setup(connection: _connection()));
-    expect(find.text('Catch Social'), findsOneWidget);
+  testWidgets('a development app never opens the live web app', (tester) async {
+    AppConfig.configureEntrypointEnvironment(AppEnvironment.dev);
+    await pump(tester, _setup);
+    expect(_button('connect'), findsNothing);
+    expect(find.textContaining('right now'), findsOneWidget);
+  });
+
+  testWidgets('a connected number shows whose it is and what it sent, with no '
+      'charge', (tester) async {
+    await pump(tester, () => _setup(connection: _connection(counts: true)));
+    expect(find.text('Lantern Lane'), findsOneWidget);
     expect(find.text('+91 98765 43210'), findsOneWidget);
-    expect(find.text('Active'), findsOneWidget);
-    expect(find.text('No approved templates'), findsOneWidget);
-    expect(find.text('Connect WhatsApp Business'), findsNothing);
-    expect(find.text('Send verification message'), findsNothing);
-
-    await tester.tap(find.text('Sync templates'));
-    await pumpFeatureUi(tester);
-    await tester.tap(find.text('Disconnect'));
-    await pumpFeatureUi(tester);
-    expect(commands.calls, ['sync:connection-1', 'disconnect:connection-1']);
+    expect(find.text('286'), findsOneWidget);
+    expect(find.text('279'), findsOneWidget);
+    expect(find.text('251'), findsOneWidget);
+    expect(find.textContaining('₹'), findsNothing);
+    expect(find.textContaining('emplate'), findsNothing);
+    expect(find.textContaining('shared number'), findsNothing);
   });
 
-  testWidgets('a sender in testing sends the verification message', (
-    tester,
-  ) async {
+  testWidgets('Disconnect says what stops and waits for a yes', (tester) async {
     final commands = await pump(
       tester,
-      _setup(
-        connection: _connection(status: 'testing'),
-        templates: const [_template],
-      ),
+      () => _setup(connection: _connection()),
     );
-    expect(find.text('Verification pending'), findsOneWidget);
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('organizer-messaging-phone')),
-      ' +919800000001 ',
-    );
-    await tester.tap(find.text('Send verification message'));
+    await tester.tap(_button('disconnect'));
     await pumpFeatureUi(tester);
-    expect(commands.calls, ['test:template-1']);
-    expect(commands.testPhone, '+919800000001');
-    expect(commands.testVariables, {
-      'name': '${Brand.name} test',
-      'invite_token': 'catch-test',
-      'invite_url': AppConfig.publicSiteUrl.toString(),
-    });
-    expect(
-      find.text(
-        'Meta accepted the test. The sender becomes active after the '
-        'delivered webhook arrives.',
+    expect(find.textContaining('stop coming from your number'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await pumpFeatureUi(tester);
+    expect(commands.calls, isEmpty);
+
+    await tester.tap(_button('disconnect'));
+    await pumpFeatureUi(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Disconnect'),
       ),
-      findsOneWidget,
     );
+    await pumpFeatureUi(tester);
+    expect(commands.calls, ['disconnect:connection-1']);
   });
+
+  testWidgets('a new number needs a card, and a test proves it was added', (
+    tester,
+  ) async {
+    var connection = _connection(status: 'testing', testStatus: 'notSent');
+    final commands = await pump(
+      tester,
+      () => _setup(
+        connection: connection,
+        templates: const [_template, _simplest, _withPicture],
+      ),
+    );
+    expect(find.text('One step left'), findsOneWidget);
+    await tester.tap(find.text('Add a card at Meta'));
+    await pumpFeatureUi(tester);
+    expect(opened.single.host, 'business.facebook.com');
+
+    await tester.tap(find.text('I’ve added it'));
+    await pumpFeatureUi(tester);
+    expect(
+      tester.widget<CatchButton>(_button('test')).onPressed,
+      isNull,
+      reason: 'no number yet',
+    );
+    await tester.enterText(_button('phone'), ' +91 98000-00001 ');
+    await tester.pump();
+    connection = _connection(status: 'testing', testStatus: 'pending');
+    await tester.tap(_button('test'));
+    await pumpFeatureUi(tester);
+    // The simplest approved message, never one that needs a picture.
+    expect(commands.calls, ['test:template-2:+919800000001']);
+    expect(commands.testVariables, {'name': '${Brand.name} test'});
+  });
+
+  testWidgets('a test on its way is checked again until it arrives', (
+    tester,
+  ) async {
+    var connection = _connection(status: 'testing', testStatus: 'pending');
+    await pump(
+      tester,
+      () => _setup(connection: connection, templates: const [_simplest]),
+    );
+    expect(find.text('Checking'), findsOneWidget);
+    connection = _connection();
+    await pumpFeatureUiFor(tester, hostWhatsappTestCheckEvery);
+    await pumpFeatureUi(tester);
+    expect(find.text('Connected'), findsOneWidget);
+  });
+
+  testWidgets('a test Meta refused for want of a card says so', (tester) async {
+    await pump(
+      tester,
+      () => _setup(
+        connection: _connection(
+          status: 'degraded',
+          testStatus: 'failed',
+          testFailure: 'paymentNeeded',
+        ),
+        templates: const [_simplest],
+      ),
+    );
+    expect(find.textContaining('still needs a payment card'), findsOneWidget);
+  });
+
+  testWidgets('with no approved message it opens Meta’s message page', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      () => _setup(
+        connection: _connection(status: 'testing', testStatus: 'notSent'),
+      ),
+    );
+    await tester.tap(find.text('Open WhatsApp Manager'));
+    await pumpFeatureUi(tester);
+    expect(opened.single.path, contains('message-templates'));
+  });
+
+  testWidgets('a number WhatsApp cut off offers Reconnect', (tester) async {
+    await pump(
+      tester,
+      () => _setup(connection: _connection(status: 'tokenRevoked')),
+    );
+    expect(find.text('Needs reconnecting'), findsOneWidget);
+    await tester.tap(find.text('Reconnect WhatsApp'));
+    await pumpFeatureUi(tester);
+    expect(opened, hasLength(1));
+  });
+
+  for (final status in [null, 'active', 'testing', 'tokenRevoked']) {
+    testWidgets('fits a 320 screen at double text: ${status ?? 'none'}', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        () => _setup(
+          connection: status == null
+              ? null
+              : _connection(
+                  status: status,
+                  testStatus: 'notSent',
+                  counts: true,
+                ),
+          templates: const [_simplest],
+        ),
+        size: const Size(320, 640),
+        textScale: 2,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
 
 const _template = HostWhatsappTemplate(
@@ -167,19 +311,49 @@ const _template = HostWhatsappTemplate(
   buttonKinds: [],
 );
 
-HostWhatsappConnection _connection({String status = 'active'}) =>
-    HostWhatsappConnection(
-      connectionId: 'connection-1',
-      status: status,
-      displayPhoneNumber: '+91 98765 43210',
-      verifiedName: 'Catch Social',
-      qualityRating: 'GREEN',
-      messagingLimitTier: 'TIER_1K',
-      templateSyncStatus: 'ready',
-      webhookStatus: 'healthy',
-      testStatus: 'verified',
-      revision: 1,
-    );
+const _simplest = HostWhatsappTemplate(
+  templateId: 'template-2',
+  name: 'hello',
+  language: 'en',
+  category: 'UTILITY',
+  status: 'APPROVED',
+  variableNames: ['name'],
+  hasMediaHeader: false,
+  buttonKinds: [],
+);
+
+const _withPicture = HostWhatsappTemplate(
+  templateId: 'template-3',
+  name: 'poster',
+  language: 'en',
+  category: 'MARKETING',
+  status: 'APPROVED',
+  variableNames: [],
+  hasMediaHeader: true,
+  buttonKinds: [],
+);
+
+HostWhatsappConnection _connection({
+  String status = 'active',
+  String testStatus = 'delivered',
+  String? testFailure,
+  bool counts = false,
+}) => HostWhatsappConnection(
+  connectionId: 'connection-1',
+  status: status,
+  displayPhoneNumber: '+91 98765 43210',
+  verifiedName: 'Lantern Lane',
+  qualityRating: 'GREEN',
+  messagingLimitTier: 'TIER_1K',
+  templateSyncStatus: 'ready',
+  webhookStatus: 'healthy',
+  testStatus: testStatus,
+  testFailure: testFailure,
+  messageCounts: counts
+      ? const HostWhatsappMessageCounts(sent: 286, delivered: 279, read: 251)
+      : null,
+  revision: 1,
+);
 
 HostMessagingSetup _setup({
   bool providerConfigured = true,

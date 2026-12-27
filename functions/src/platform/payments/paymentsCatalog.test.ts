@@ -5,6 +5,7 @@ import {collectionMethodsForCountry, formatSupport, isTransferPayee,
   providersForCountry, recommendProviders, referenceLooksRight,
   type TransferRail, transferQrPayload, transferRailsForCountry} from
   "./paymentsCatalog";
+import {paymentsCatalog} from "../generated/paymentsCatalog";
 
 test("a country's providers come from the providers' own countries", () => {
   assert.deepEqual(providersForCountry("IN"), ["razorpay"]);
@@ -65,4 +66,13 @@ test("references get a soft check where the rail has a pattern", () => {
   assert.equal(referenceLooksRight("payId", "anything"), null);
   assert.equal(isTransferPayee("payId", "payments@riverside.example"), true);
   assert.equal(isTransferPayee("nepalQr", "anything"), false);
+});
+
+test("an organizer's own QR is shown again as it is", () => {
+  const payee = paymentsCatalog.transferRails.nepalQr.payee.example;
+  const input = {payee, payeeName: "Lantern Lane", amountMinor: 50000,
+    currency: "NPR", note: "Trivia night"};
+  assert.equal(transferQrPayload("nepalQr", input), payee);
+  assert.equal(transferQrPayload("nepalQr",
+    {...input, payee: "https://pay.riverside.example"}), null);
 });

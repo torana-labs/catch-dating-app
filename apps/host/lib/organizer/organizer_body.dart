@@ -1,9 +1,8 @@
+import 'package:catch_host_app/organizer/connection_copy.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
-import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/parts/organizer_page_tile.dart';
-import 'package:catch_payments/parts/host_organizer_bill_row.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -18,9 +17,6 @@ class OrganizerBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final billMinor = state.billMinor;
-    final currency = state.billCurrencyCode;
     return CatchPageBody.screen(
       children: [
         CatchSection(
@@ -67,16 +63,17 @@ class OrganizerBody extends StatelessWidget {
               key: const ValueKey<String>('organizer-row-payments'),
               title: l10n.hostOrganizerRowPayments,
               subtitle: l10n.hostOrganizerRowPaymentsNote,
-              end: CatchRowEnd.value(
-                billMinor == null || currency == null
-                    ? null
-                    : hostOrganizerMoney(
-                        locale,
-                        currency,
-                      ).format(currencyMajorUnits(billMinor, currency)),
-              ),
+              end: const CatchRowEnd.opens(),
               density: CatchIndexRowSize.regular,
               onTap: () => onAction(OrganizerAction.payments),
+            ),
+            CatchIndexRow(
+              key: const ValueKey<String>('organizer-row-whatsapp'),
+              title: l10n.hostWhatsappTitle,
+              subtitle: l10n.hostWhatsappRowNote,
+              density: CatchIndexRowSize.regular,
+              end: const CatchRowEnd.opens(),
+              onTap: () => onAction(OrganizerAction.whatsapp),
             ),
             CatchIndexRow(
               key: const ValueKey<String>('organizer-row-team'),

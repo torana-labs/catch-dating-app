@@ -249,3 +249,22 @@ test("automatic checkout uses only a server-issued Catch fragment link", () => {
       .includes("paymentLinkInvalid"));
   }
 });
+
+test("an offer paid by transfer can also link to where to pay", () => {
+  const input = reviewed();
+  input.offer.organizerPaymentLink = null;
+  input.payment = {...input.payment, collectionMode: "manualInstructions",
+    reusablePaymentPageUrl: null, paymentInstructions: "Add your name."};
+  const plain = prepareOfferHandoff(input);
+  assert.equal(plain.kind === "prepared" &&
+    plain.editableText.includes("/offer#"), false);
+  const url = `${BRAND.web.origin}/offer#${"A".repeat(43)}`;
+  const linked = prepareOfferHandoff({...input, recipientCheckoutUrl: url});
+  assert.equal(linked.kind, "prepared");
+  if (linked.kind !== "prepared") return;
+  assert.ok(linked.editableText.includes("Add your name."));
+  assert.ok(linked.editableText.endsWith(`where to pay: ${url}`));
+  assert.deepEqual(blockers({...input,
+    recipientCheckoutUrl: "https://elsewhere.example/offer#x"}),
+  ["paymentLinkInvalid"]);
+});

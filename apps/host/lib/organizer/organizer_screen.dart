@@ -114,6 +114,11 @@ class OrganizerScreen extends ConsumerWidget {
             Routes.hostOrganizerPaymentsScreen.name,
             queryParameters: query,
           );
+        case OrganizerAction.whatsapp:
+          await context.pushNamed<void>(
+            Routes.hostOrganizerMessagingScreen.name,
+            pathParameters: {'organizerId': organizer.id},
+          );
         case OrganizerAction.startAnother:
           await context.pushNamed<void>(Routes.hostCreateOrganizerScreen.name);
         case OrganizerAction.team:

@@ -59,3 +59,22 @@ Widget doorPaymentPayeeSectionUseCase(BuildContext context) =>
         amountMinor: 50000,
       ),
     );
+
+@widgetbook.UseCase(
+  name: 'Where to pay, with the host’s own QR',
+  type: DoorPaymentPayeeSection,
+  path: _path,
+)
+Widget doorPaymentPayeeSectionOwnQrUseCase(BuildContext context) =>
+    CatchPageBody.screen(
+      child: DoorPaymentPayeeSection(
+        payee: DoorPayee(
+          rail: CatalogTransferRail.nepalQr,
+          payee: CatalogTransferRail.nepalQr.payeeExample!,
+          payeeName: 'Riverside Runners',
+          note: 'Harbor run',
+        ),
+        currency: 'NPR',
+        amountMinor: 50000,
+      ),
+    );

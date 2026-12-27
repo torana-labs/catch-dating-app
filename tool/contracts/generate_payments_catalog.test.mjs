@@ -60,6 +60,7 @@ test("transfer rails run in real countries and build QRs safely", () => {
   value.transferRails.payId.countries = ["AU", "ZZ"];
   value.transferRails.upi.qr.uriTemplate = "upi://pay?am={amount}&x={secret}";
   value.transferRails.upi.payee.example = "no-at-sign";
+  value.transferRails.nepalQr.payee = null;
   value.transferRails.nepalQr.qr = {kind: "generated",
     uriTemplate: "pay://{payee}"};
   assert.deepEqual(paymentsCatalogErrors(value).sort(), [

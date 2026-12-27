@@ -149,7 +149,11 @@ export const paymentsCatalog = {
       "countries": [
         "NP"
       ],
-      "payee": null,
+      "payee": {
+        "label": "Payment QR",
+        "pattern": "^000201.{20,238}6304[0-9A-Fa-f]{4}$",
+        "example": "00020101021129160012demo.example5802NP5912LANTERN LANE6304FA49"
+      },
       "reference": {
         "label": "Transaction ID",
         "pattern": "^[A-Za-z0-9-]{4,40}$",

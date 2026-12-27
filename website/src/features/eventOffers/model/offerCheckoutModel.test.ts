@@ -74,6 +74,11 @@ describe("offer response and authored schema", () => {
     expiresAtMillis: 9e12,
     cancellationPolicy: {refundDeadlineMillis: 0, eventStartsAtMillis: 9e12},
   };
+  const transfer = {
+    method: "UPI", payee: {label: "L".repeat(6), value: "lanternlane@okbank"},
+    payeeName: "Lantern Lane", qrText: "upi://pay?pa=lanternlane%40okbank",
+    reference: {label: "R".repeat(3), hint: "In your UPI app."}, instructions: null,
+  };
   const response = (fields: Record<string, unknown>) =>
     ({grant: null, payment: null, serverTimeMillis: 1000, ...fields});
   const description = "A".repeat(1);
@@ -87,6 +92,11 @@ describe("offer response and authored schema", () => {
   it.each([
     ["ordinary payment", response({payment}), true],
     ["ordinary grant", response({grant}), true],
+    ["grant paid by transfer", response({grant: {...grant, transfer}}), true],
+    ["transfer with an unknown field", response({grant: {...grant,
+      transfer: {...transfer, paid: true}}}), false],
+    ["transfer without a payee name", response({grant: {...grant,
+      transfer: {...transfer, payeeName: ""}}}), false],
     ["singleton array test mode", response({payment: {...payment, mode: ["test"]}}), false],
     ["singleton array live mode", response({payment: {...payment, mode: ["live"]}}), false],
     ["array mode with checkout", response({payment: {...payment, mode: ["test"],

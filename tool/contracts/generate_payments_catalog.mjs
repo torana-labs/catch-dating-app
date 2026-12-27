@@ -159,6 +159,7 @@ export function renderDartModule(catalog) {
     ] : []),
     ...(rail.qr.kind === "generated" ?
       [dartStringField("qrUriTemplate", rail.qr.uriTemplate, "    ")] : []),
+    ...(rail.qr.kind === "uploaded" ? ["    payeeIsQr: true,"] : []),
     "  )",
   ].join("\n"));
   return `// copy:allow-file(Generated payment provider brand names)
@@ -209,6 +210,7 @@ ${rails.join(",\n")};
     this.payeePattern,
     this.payeeExample,
     this.qrUriTemplate,
+    this.payeeIsQr = false,
   });
 
   /// The method's name, as guests know it.
@@ -230,8 +232,12 @@ ${rails.join(",\n")};
   final String? payeeExample;
 
   /// The text of a payment QR built for this method; null when its QR is the
-  /// organizer's own picture, or it has none.
+  /// organizer's own, or it has none.
   final String? qrUriTemplate;
+
+  /// Whether the organizer's address is the text inside their own payment
+  /// QR: shown as that QR again, and never as text.
+  final bool payeeIsQr;
 }
 `;
 }

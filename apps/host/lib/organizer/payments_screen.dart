@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
@@ -156,7 +157,8 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
             Routes.hostOrganizerSalesScreen.name,
             queryParameters: {'organizerId': organizer.id},
           );
-        case OrganizerPaymentsAction.refunds:
+        case OrganizerPaymentsAction.refunds ||
+            OrganizerPaymentsAction.guestMethods:
           await context.pushNamed<void>(
             Routes.hostOrganizerEventDefaultsScreen.name,
             queryParameters: {'organizerId': organizer.id},
@@ -231,6 +233,11 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
             )
           : null;
       final refundsState = refunds?.value;
+      final methods = isOwner
+          ? catchAsyncStateFromAsyncValue(
+              ref.watch(managerEventSetupDefaultsViewProvider(organizer.id)),
+            ).value?.collectionMethods
+          : null;
       final setupState = connection?.value;
       final state = OrganizerPaymentsState(
         isOwner: isOwner,
@@ -251,6 +258,7 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
         refunds: refundsState?.refunds,
         refundsError: refundsState?.error ?? refunds?.error,
         confirmingRefundId: refundsState?.confirmingPaymentId,
+        collectionMethods: methods,
       );
       // Route's Catch-collected payout (KYC) card stays hidden: its
       // organizerHostClaims precondition fails for new hosts, and the payout

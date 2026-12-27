@@ -45,7 +45,7 @@
         "label": {"type": "string", "minLength": 1, "maxLength": 40},
         "countries": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^[A-Z]{2}$"}},
         "payee": {
-          "description": "What the organizer enters so guests can pay them (a UPI ID, a PayID). Null when the organizer shares an uploaded QR instead.",
+          "description": "What the organizer gives so guests can pay them: a UPI ID, a PayID, or the text inside their own payment QR when qr.kind is uploaded. Null when the rail takes none.",
           "anyOf": [{"type": "null"}, {
             "type": "object", "additionalProperties": false,
             "required": ["label", "pattern", "example"],
@@ -67,7 +67,7 @@
           }
         },
         "qr": {
-          "description": "generated: Catch builds the QR from the payee with uriTemplate (placeholders {payee}, {payeeName}, {amount} in major units, {currency}, {note}). uploaded: the organizer uploads their own QR image. none: the rail has no QR.",
+          "description": "generated: Catch builds the QR from the payee with uriTemplate (placeholders {payee}, {payeeName}, {amount} in major units, {currency}, {note}). uploaded: the payee is the text inside the organizer's own QR, read from a picture or the camera, and is encoded again as it is. none: the rail has no QR.",
           "oneOf": [
             {"type": "object", "additionalProperties": false, "required": ["kind", "uriTemplate"],
               "properties": {"kind": {"const": "generated"}, "uriTemplate": {"type": "string", "minLength": 1, "maxLength": 300}}},

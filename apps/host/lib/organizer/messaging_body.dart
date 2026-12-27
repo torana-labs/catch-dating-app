@@ -1,176 +1,255 @@
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
+import 'package:catch_host_app/organizer/connection_card.dart';
+import 'package:catch_host_app/organizer/connection_copy.dart';
 import 'package:catch_host_app/organizer/messaging_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
-/// WhatsApp Business settings in order: why the organizer brings their own
-/// sender, then either Connect WhatsApp Business, or the connected sender
-/// (name, number, status), its message templates, Sync templates and
-/// Disconnect, and, until the sender is active, the verification message.
-/// Where this client cannot manage a sender, nothing is offered.
+/// The organizer's own WhatsApp number: one connection card that says who
+/// messages come from, where the number stands and what to do next, and what
+/// the number sent lately. Counts only: Meta bills the organizer for these
+/// messages, and the app shows no charge.
 class OrganizerMessagingBody extends StatelessWidget {
   const OrganizerMessagingBody({
     super.key,
     required this.state,
-    required this.testPhone,
     required this.onAction,
   });
 
   final OrganizerMessagingState state;
-
-  /// The verification message's recipient.
-  final TextEditingController testPhone;
   final ValueChanged<OrganizerMessagingAction> onAction;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final setup = state.setup;
-    final connection = state.connection;
-    final busy = state.busy;
-    final Widget content;
-    if (setup == null && state.error != null) {
-      content = CatchErrorState(
-        title: l10n.hostsHostAudienceWhatsappSender,
-        message: l10n.hostPeopleMessagesErrorBody,
-        retryLabel: l10n.hostOrganizerRetry,
-        onRetry: () => onAction(OrganizerMessagingAction.retry),
-        mode: CatchErrorStateMode.inline,
-      );
-    } else if (setup == null) {
-      content = const CatchLoadingIndicator();
-    } else if (!state.canManage) {
-      // As before, nothing is offered where the sender cannot be managed.
-      return const SizedBox.shrink();
-    } else if (connection == null) {
-      content = CatchButton(
-        key: const ValueKey<String>('organizer-messaging-connect'),
-        label: l10n.hostsHostAudienceConnectWhatsapp,
-        status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-        onPressed: busy
-            ? null
-            : () => onAction(OrganizerMessagingAction.connect),
-      );
-    } else {
-      content = CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CatchSection(
-            children: [
-              CatchIndexRow(
-                key: const ValueKey<String>('organizer-messaging-sender'),
-                title:
-                    connection.verifiedName ??
-                    l10n.hostsHostAudienceWhatsappSender,
-                subtitle: connection.displayPhoneNumber,
-                end: CatchRowEnd.value(
-                  organizerMessagingStatusLabel(l10n, connection),
-                ),
-                icon: CatchIcons.chat,
-                onTap: null,
-              ),
-              CatchIndexRow(
-                key: const ValueKey<String>('organizer-messaging-templates'),
-                title: l10n.hostsHostAudienceTemplates,
-                subtitle: l10n.hostsHostAudienceApprovedTemplates(
-                  count: setup.approvedTemplates.length,
-                ),
-                end: CatchRowEnd.value(connection.templateSyncStatus),
-                onTap: null,
-              ),
-            ],
-          ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            wrap: true,
-            children: [
-              CatchButton(
-                key: const ValueKey<String>('organizer-messaging-sync'),
-                label: l10n.hostsHostAudienceSyncTemplates,
-                variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.md,
-                status: busy
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: busy
-                    ? null
-                    : () => onAction(OrganizerMessagingAction.syncTemplates),
-              ),
-              CatchButton(
-                key: const ValueKey<String>('organizer-messaging-disconnect'),
-                label: l10n.hostsHostAudienceDisconnect,
-                variant: CatchButtonVariant.quiet,
-                size: CatchButtonSize.md,
-                onPressed: busy
-                    ? null
-                    : () => onAction(OrganizerMessagingAction.disconnect),
-              ),
-            ],
-          ),
-          if (state.canSendTest)
-            CatchStack(
-              gap: CatchStackGap.g8,
-              children: [
-                CatchFieldLanes.single(
-                  child: CatchField.input(
-                    key: const ValueKey<String>('organizer-messaging-phone'),
-                    copy: catchFieldCopy(l10n),
-                    title: l10n.hostsHostAudienceTestPhone,
-                    contract: CatchContractConstraints
-                        .sendOrganizerWhatsappTestCallablePayloadToE164,
-                    controller: testPhone,
-                    keyboardType: TextInputType.phone,
-                    placeholder: '+919876543210',
-                    helperText: l10n.hostsHostAudienceTestPhoneHelp,
-                    states: {if (busy) WidgetState.disabled},
-                  ),
-                ),
-                CatchButton(
-                  key: const ValueKey<String>('organizer-messaging-test'),
-                  label: l10n.hostsHostAudienceSendTest,
-                  status: busy
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: busy
-                      ? null
-                      : () => onAction(OrganizerMessagingAction.sendTest),
-                ),
-              ],
-            ),
-        ],
-      );
-    }
+    final stage = state.stage;
+    final counts = state.connection?.messageCounts;
     return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
       children: [
-        CatchText(
-          l10n.hostsHostAudienceWhatsappSender,
-          variant: CatchTextVariant.titleRow,
-        ),
-        CatchText(
-          l10n.hostsHostAudienceWhatsappOwnedSender,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-        content,
+        if (stage == null && state.error != null)
+          CatchErrorState(
+            title: l10n.hostWhatsappTitle,
+            message: l10n.hostPeopleMessagesErrorBody,
+            retryLabel: l10n.hostOrganizerRetry,
+            onRetry: () => onAction(OrganizerMessagingAction.refresh),
+            mode: CatchErrorStateMode.inline,
+          )
+        else if (stage == null)
+          HostConnectionCard.loading(title: l10n.hostWhatsappFromOutmore)
+        else
+          _WhatsappConnectionCard(
+            stage: stage,
+            state: state,
+            onAction: onAction,
+          ),
+        if (counts != null && counts.sent > 0) _MessageCountsTile(counts),
       ],
     );
   }
 }
 
-/// The sender's status: active, testing, degraded, needs attention, or the
-/// server's own word for anything newer.
-String organizerMessagingStatusLabel(
-  AppLocalizations l10n,
-  HostWhatsappConnection connection,
-) => switch (connection.status) {
-  'active' => l10n.hostsHostAudienceSenderActive,
-  'testing' => l10n.hostsHostAudienceSenderTesting,
-  'degraded' => l10n.hostsHostAudienceSenderDegraded,
-  'blocked' || 'tokenRevoked' => l10n.hostsHostAudienceSenderNeedsAttention,
-  _ => connection.status,
-};
+/// The WhatsApp connection in the card every connection uses.
+class _WhatsappConnectionCard extends StatelessWidget {
+  const _WhatsappConnectionCard({
+    required this.stage,
+    required this.state,
+    required this.onAction,
+  });
+
+  final OrganizerMessagingStage stage;
+  final OrganizerMessagingState state;
+  final ValueChanged<OrganizerMessagingAction> onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final connection = state.connection;
+    HostConnectionCommand command(
+      OrganizerMessagingAction action,
+      String label, {
+      bool opensBrowser = false,
+    }) => HostConnectionCommand(
+      id: 'organizer-messaging-${action.name}',
+      label: label,
+      opensBrowser: opensBrowser,
+      running: state.running == action,
+      onPressed: state.busy ? null : () => onAction(action),
+    );
+    final disconnect = command(
+      OrganizerMessagingAction.disconnect,
+      l10n.hostOrganizerPaymentAccountDisconnect,
+    );
+    final test = state.canSendTest
+        ? command(OrganizerMessagingAction.sendTest, switch (stage) {
+            OrganizerMessagingStage.cardNeeded => l10n.hostWhatsappCardAdded,
+            OrganizerMessagingStage.checking => l10n.hostWhatsappSendAgain,
+            _ => l10n.hostWhatsappSendTest,
+          })
+        : null;
+    final testWarnings = [
+      if (connection?.testStatus == 'failed')
+        connection?.testFailure == 'paymentNeeded'
+            ? l10n.hostWhatsappTestNeedsCard
+            : l10n.hostWhatsappTestFailed,
+    ];
+    return switch (stage) {
+      OrganizerMessagingStage.unavailable => HostConnectionCard(
+        title: l10n.hostWhatsappFromOutmore,
+        status: HostConnectionStatus.notConnected,
+        statusLabel: l10n.hostOrganizerPaymentAccountNotConnected,
+        lines: [l10n.hostWhatsappUnavailableBody],
+      ),
+      OrganizerMessagingStage.notConnected => HostConnectionCard(
+        title: l10n.hostWhatsappFromOutmore,
+        status: HostConnectionStatus.notConnected,
+        statusLabel: l10n.hostOrganizerPaymentAccountNotConnected,
+        lines: [
+          l10n.hostWhatsappNotConnectedBody,
+          l10n.hostWhatsappConnectBody,
+          l10n.hostWhatsappConnectAppNumberBody,
+          if (!state.embeddedSignupSupported)
+            l10n.hostWhatsappConnectBrowserBody,
+        ],
+        command: command(
+          OrganizerMessagingAction.connect,
+          l10n.hostWhatsappConnect,
+          opensBrowser: true,
+        ),
+      ),
+      OrganizerMessagingStage.connecting => HostConnectionCard(
+        title: connection == null
+            ? l10n.hostWhatsappFromOutmore
+            : l10n.hostWhatsappFromYou,
+        status: HostConnectionStatus.checking,
+        statusLabel: l10n.hostWhatsappChecking,
+        lines: [l10n.hostWhatsappConnectingBody],
+      ),
+      OrganizerMessagingStage.cardNeeded => HostConnectionCard(
+        title: l10n.hostWhatsappFromYou,
+        status: HostConnectionStatus.stepLeft,
+        statusLabel: l10n.hostWhatsappOneStepLeft,
+        accountName: connection?.verifiedName,
+        accountDetail: connection?.displayPhoneNumber,
+        lines: [l10n.hostWhatsappCardBody],
+        warnings: testWarnings,
+        command: command(
+          OrganizerMessagingAction.openManager,
+          l10n.hostWhatsappAddCard,
+          opensBrowser: true,
+        ),
+        quietCommands: [?test, disconnect],
+      ),
+      OrganizerMessagingStage.messageNeeded => HostConnectionCard(
+        title: l10n.hostWhatsappFromYou,
+        status: HostConnectionStatus.stepLeft,
+        statusLabel: l10n.hostWhatsappOneStepLeft,
+        accountName: connection?.verifiedName,
+        accountDetail: connection?.displayPhoneNumber,
+        lines: [l10n.hostWhatsappMessageNeededBody],
+        command: command(
+          OrganizerMessagingAction.openManager,
+          l10n.hostWhatsappOpenManager,
+          opensBrowser: true,
+        ),
+        quietCommands: [
+          command(
+            OrganizerMessagingAction.refresh,
+            l10n.hostOrganizerPaymentAccountRefresh,
+          ),
+          disconnect,
+        ],
+      ),
+      OrganizerMessagingStage.checking => HostConnectionCard(
+        title: l10n.hostWhatsappFromYou,
+        status: HostConnectionStatus.checking,
+        statusLabel: l10n.hostWhatsappChecking,
+        accountName: connection?.verifiedName,
+        accountDetail: connection?.displayPhoneNumber,
+        lines: [l10n.hostWhatsappCheckingBody],
+        quietCommands: [?test, disconnect],
+      ),
+      OrganizerMessagingStage.connected => HostConnectionCard(
+        title: l10n.hostWhatsappFromYou,
+        status: HostConnectionStatus.connected,
+        statusLabel: l10n.hostOrganizerPaymentAccountConnected,
+        accountName: connection?.verifiedName,
+        accountDetail: connection?.displayPhoneNumber,
+        lines: [l10n.hostWhatsappMetaBillsBody],
+        warnings: testWarnings,
+        command: test,
+        mainCommand: false,
+        quietCommands: [disconnect],
+      ),
+      OrganizerMessagingStage.needsReconnect => HostConnectionCard(
+        title: l10n.hostWhatsappFromYou,
+        status: HostConnectionStatus.broken,
+        statusLabel: l10n.hostOrganizerPaymentAccountNeedsReconnect,
+        accountName: connection?.verifiedName,
+        accountDetail: connection?.displayPhoneNumber,
+        lines: [l10n.hostWhatsappReconnectBody],
+        command: state.canConnect
+            ? command(
+                OrganizerMessagingAction.connect,
+                l10n.hostWhatsappReconnect,
+                opensBrowser: true,
+              )
+            : null,
+        quietCommands: [disconnect],
+      ),
+    };
+  }
+}
+
+/// What the organizer's own number sent over the last 30 days.
+class _MessageCountsTile extends StatelessWidget {
+  const _MessageCountsTile(this.counts);
+
+  final HostWhatsappMessageCounts counts;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final number = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toLanguageTag(),
+    );
+    return CatchSurface(
+      key: const ValueKey<String>('organizer-messaging-counts'),
+      child: CatchStack(
+        children: [
+          CatchStack(
+            gap: CatchStackGap.none,
+            children: [
+              CatchText(
+                l10n.hostWhatsappCountsTitle,
+                variant: CatchTextVariant.titleRow,
+              ),
+              CatchText(
+                l10n.hostWhatsappCountsNote,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            ],
+          ),
+          CatchStack(
+            direction: CatchStackDirection.row,
+            equal: true,
+            children: [
+              for (final (label, value) in [
+                (l10n.hostWhatsappSent, counts.sent),
+                (l10n.hostWhatsappDelivered, counts.delivered),
+                (l10n.hostWhatsappRead, counts.read),
+              ])
+                CatchMetricTile.stat(
+                  label: label,
+                  value: number.format(value),
+                  mode: CatchMetricTileMode.plain,
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

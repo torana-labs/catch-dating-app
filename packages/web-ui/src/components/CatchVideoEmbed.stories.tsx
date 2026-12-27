@@ -29,7 +29,8 @@ type Story = StoryObj<typeof meta>;
 
 /** Proposal WebEventVideo: the still with its source and running time, at an event page's main-column width and a phone's. */
 export const Contract: Story = {
-  parameters: {a11y: {test: "error"}},
+  // catchComponent names the website registry's entry (design/website/components.json).
+  parameters: {a11y: {test: "error"}, catchComponent: {id: "shared_video_embed", routeIds: ["organizer_listing_canonical"], states: ["still", "phone-size", "playing"]}},
   render: (args) => (
     <StoryPage>
       <CatchRoot size="expanded" theme="day">

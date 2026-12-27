@@ -128,6 +128,11 @@ enum CatalogTransferRail {
     countries: ['NP'],
     referenceLabel: 'Transaction ID',
     referenceHint: 'The transaction ID in the guest\'s banking or wallet app.',
+    payeeLabel: 'Payment QR',
+    payeePattern: '^000201.{20,238}6304[0-9A-Fa-f]{4}\$',
+    payeeExample:
+        '00020101021129160012demo.example5802NP5912LANTERN LANE6304FA49',
+    payeeIsQr: true,
   ),
   payId(
     label: 'PayID',
@@ -148,6 +153,7 @@ enum CatalogTransferRail {
     this.payeePattern,
     this.payeeExample,
     this.qrUriTemplate,
+    this.payeeIsQr = false,
   });
 
   /// The method's name, as guests know it.
@@ -169,6 +175,10 @@ enum CatalogTransferRail {
   final String? payeeExample;
 
   /// The text of a payment QR built for this method; null when its QR is the
-  /// organizer's own picture, or it has none.
+  /// organizer's own, or it has none.
   final String? qrUriTemplate;
+
+  /// Whether the organizer's address is the text inside their own payment
+  /// QR: shown as that QR again, and never as text.
+  final bool payeeIsQr;
 }

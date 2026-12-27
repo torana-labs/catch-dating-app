@@ -1,4 +1,6 @@
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
+import 'package:catch_host_app/organizer/connection_card.dart';
+import 'package:catch_host_app/organizer/connection_copy.dart';
 import 'package:catch_host_app/organizer/payments_sign_in_tile.dart';
 import 'package:catch_host_app/organizer/payments_state.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
@@ -9,15 +11,17 @@ import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
+import 'package:catch_payments/domain/transfer_rails.dart';
 import 'package:catch_payments/parts/host_organizer_bill_row.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// Payments and billing in board order: one connection card per provider
-/// the organizer's market offers, in catalog order, the refunds the
-/// organizer owes and makes by hand, the latest Catch bill's status, the
-/// plan, the bills and what to set up. Status only: the app shows no Catch prices and no way to pay Catch or
+/// Payments and billing in two groups. Guests pay you: one connection card
+/// per provider the organizer's market offers, in catalog order, the refunds
+/// the organizer owes and makes by hand, this month's sales, and the other
+/// ways guests can pay in that country. What you pay Catch: the latest
+/// bill's status, the plan and the bills. Status only: the app shows no Catch prices and no way to pay Catch or
 /// buy a plan (App Store guideline 3.1.3(f)); bills and plans are handled on
 /// the web.
 class OrganizerPaymentsBody extends StatelessWidget {
@@ -211,52 +215,13 @@ class OrganizerPaymentsBody extends StatelessWidget {
       final error = state.onboardedError;
       final pending = state.onboardedPending;
       final keyPrefix = 'payments-${onboarding.name}';
-      final title = CatchText(
-        l10n.hostPaymentConnectionAccountTitle(providerLabel: onboarding.label),
-        variant: CatchTextVariant.titleRow,
+      final title = l10n.hostPaymentConnectionAccountTitle(
+        providerLabel: onboarding.label,
       );
       void send(HostPaymentConnectionAction action) =>
           onConnection(onboarding, action);
-      final status = pending
-          ? CatchButtonStatus.loading
-          : CatchButtonStatus.idle;
-      // Onboarding opens, or resumes where the organizer left it, until the
-      // provider reports the account ready.
-      final onboard =
-          connection == null || connection == HostPaymentConnectionState.ready
-          ? null
-          : CatchButton(
-              key: ValueKey<String>('$keyPrefix-connect'),
-              label: l10n.hostKeyConnectionConnect(provider: onboarding.label),
-              size: CatchButtonSize.sm,
-              trailing: CatchIcon(CatchIcons.openExternal),
-              status: status,
-              onPressed: pending
-                  ? null
-                  : () => send(
-                      connection == HostPaymentConnectionState.notConnected
-                          ? HostPaymentConnectionAction.connect
-                          : HostPaymentConnectionAction.reconnect,
-                    ),
-            );
-      final check =
-          connection == null ||
-              connection == HostPaymentConnectionState.notConnected
-          ? null
-          : CatchButton(
-              key: ValueKey<String>('$keyPrefix-refresh'),
-              label: l10n.hostOrganizerPaymentAccountRefresh,
-              variant: CatchButtonVariant.quiet,
-              size: CatchButtonSize.sm,
-              status: onboard == null ? status : CatchButtonStatus.idle,
-              onPressed: pending
-                  ? null
-                  : () => send(HostPaymentConnectionAction.refresh),
-            );
       onboardingCard = switch (connection) {
-        null when error == null => CatchSkeleton.content(
-          child: CatchSurface(child: title),
-        ),
+        null when error == null => HostConnectionCard.loading(title: title),
         null => CatchNotice.inline(
           key: ValueKey<String>('$keyPrefix-unreadable'),
           body: l10n.hostPageProofFailed,
@@ -266,223 +231,224 @@ class OrganizerPaymentsBody extends StatelessWidget {
             onPressed: () => send(HostPaymentConnectionAction.retry),
           ),
         ),
-        final connection => CatchSurface(
+        final connection => HostConnectionCard(
           key: ValueKey<String>('$keyPrefix-card'),
-          child: CatchStack(
-            children: [
-              CatchStack(
-                direction: CatchStackDirection.row,
-                justify: CatchStackJustify.between,
-                align: CatchStackAlign.center,
-                children: [
-                  Flexible(child: title),
-                  switch (connection) {
-                    HostPaymentConnectionState.ready => CatchBadge(
-                      label: l10n.hostOrganizerPaymentAccountConnected,
-                      tone: CatchBadgeTone.success,
-                      dot: true,
-                    ),
-                    HostPaymentConnectionState.connecting => CatchBadge(
-                      label: l10n.hostOrganizerPaymentAccountConnecting,
-                      tone: CatchBadgeTone.warning,
-                      dot: true,
-                    ),
-                    HostPaymentConnectionState.needsReconnect => CatchBadge(
-                      label: l10n.hostOrganizerPaymentAccountNeedsReconnect,
-                      tone: CatchBadgeTone.warning,
-                      dot: true,
-                    ),
-                    HostPaymentConnectionState.notConnected => CatchBadge(
-                      label: l10n.hostPaymentConnectionNotConnected,
-                      dot: true,
-                    ),
-                  },
-                ],
-              ),
-              CatchStack(
-                direction: CatchStackDirection.row,
-                wrap: true,
-                children: [?onboard, ?check],
-              ),
-              if (error != null)
-                CatchNotice.inline(
-                  body: l10n.hostPageProofFailed,
-                  tone: CatchNoticeTone.warning,
+          title: title,
+          status: paymentsConnectionStatus(connection),
+          statusLabel: paymentsConnectionLabel(l10n, connection),
+          lines: [
+            connection == HostPaymentConnectionState.ready
+                ? l10n.hostOrganizerPaymentAccountReadyBody(
+                    providerLabel: onboarding.label,
+                  )
+                : l10n.hostOrganizerPaymentAccountConnectBody(
+                    providerLabel: onboarding.label,
+                  ),
+          ],
+          warnings: [if (error != null) l10n.hostPageProofFailed],
+          // Onboarding opens, or resumes where the organizer left it, until
+          // the provider reports the account ready.
+          command: connection == HostPaymentConnectionState.ready
+              ? null
+              : HostConnectionCommand(
+                  id: '$keyPrefix-connect',
+                  label: l10n.hostKeyConnectionConnect(
+                    provider: onboarding.label,
+                  ),
+                  opensBrowser: true,
+                  running: pending,
+                  onPressed: () => send(
+                    connection == HostPaymentConnectionState.notConnected
+                        ? HostPaymentConnectionAction.connect
+                        : HostPaymentConnectionAction.reconnect,
+                  ),
                 ),
-            ],
-          ),
-        ),
-      };
-    }
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        for (final provider in state.providers)
-          ?switch (hostPaymentConnectPath(provider)) {
-            HostPaymentConnectPath.signIn => PaymentsSignInTile(
-              provider: provider,
-              state: state,
-              onConnection: onConnection,
-            ),
-            HostPaymentConnectPath.secretKey => switch ((
-              keyConnection,
-              hostKeyPaymentProvider(provider),
-            )) {
-              (final card?, final keyProvider?) => card(keyProvider),
-              _ => null,
-            },
-            HostPaymentConnectPath.onboarding => onboardingCard,
-            // A provider the app cannot connect yet: its name and where it
-            // stands, with no command.
-            HostPaymentConnectPath.none => CatchSurface(
-              key: ValueKey<String>('payments-${provider.name}-card'),
-              child: CatchStack(
-                children: [
-                  CatchStack(
-                    direction: CatchStackDirection.row,
-                    justify: CatchStackJustify.between,
-                    align: CatchStackAlign.center,
-                    wrap: true,
-                    children: [
-                      CatchText(
-                        l10n.hostPaymentConnectionAccountTitle(
-                          providerLabel: provider.label,
-                        ),
-                        variant: CatchTextVariant.titleRow,
-                      ),
-                      CatchBadge(
-                        label: l10n.hostPaymentConnectionNotConnected,
-                        dot: true,
-                      ),
-                    ],
-                  ),
-                  CatchText(
-                    l10n.hostPaymentConnectionNotInApp(
-                      providerLabel: provider.label,
-                    ),
-                    variant: CatchTextVariant.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-          },
-        // Refunds that cannot be read are guests waiting on money, so the
-        // owner sees why and can retry; while loading or empty nothing shows.
-        if (state.refunds == null && state.refundsError != null)
-          CatchNotice.inline(
-            key: const ValueKey<String>('payments-refunds-unreadable'),
-            body: l10n.hostOrganizerRefundsFailed,
-            tone: CatchNoticeTone.warning,
-            action: CatchNoticeAction(
-              label: l10n.hostOrganizerRetry,
-              onPressed: () => onAction(OrganizerPaymentsAction.retryRefunds),
-            ),
-          )
-        else if (state.refunds?.isNotEmpty ?? false) ...[
-          refundsToMake,
-          if (state.refundsError != null)
-            CatchNotice.inline(
-              key: const ValueKey<String>('payments-refunds-failed'),
-              body: l10n.hostOrganizerRefundFailed,
-              tone: CatchNoticeTone.warning,
-            ),
-        ],
-        salesTile,
-        if (state.billsError != null && bills == null)
-          CatchNotice.inline(
-            body: l10n.hostOrganizerBillsFailed,
-            tone: CatchNoticeTone.warning,
-            action: CatchNoticeAction(
-              label: l10n.hostOrganizerRetry,
-              onPressed: () => onAction(OrganizerPaymentsAction.retryBills),
-            ),
-          )
-        else if (bills == null)
-          CatchSkeleton.content(
-            child: _BillSpotlight(
-              bill: null,
-              currencyCode: state.currencyCode,
-              now: state.now,
-            ),
-          )
-        else
-          _BillSpotlight(
-            bill: state.currentBill,
-            currencyCode: state.currencyCode,
-            now: state.now,
-          ),
-        CatchSurface(
-          key: const ValueKey<String>('payments-plan'),
-          child: CatchStack(
-            children: [
-              CatchText(
-                l10n.hostOrganizerPlanTitle,
-                variant: CatchTextVariant.titleRow,
-              ),
-              ?_TrialStatusLine.of(state.trial),
-              _PlanStatusLine(plan: state.plan),
-            ],
-          ),
-        ),
-        CatchSection(
-          title: l10n.hostOrganizerBillsTitle,
-          empty: bills == null ? null : l10n.hostOrganizerBillsEmpty,
-          children: [
-            for (final bill in bills ?? const <HostOrganizerBill>[])
-              HostOrganizerBillRow(
-                bill: bill,
-                currencyCode: state.currencyCode,
-                now: state.now,
+          quietCommands: [
+            if (connection != HostPaymentConnectionState.notConnected)
+              HostConnectionCommand(
+                id: '$keyPrefix-refresh',
+                label: l10n.hostOrganizerPaymentAccountRefresh,
+                running:
+                    pending && connection == HostPaymentConnectionState.ready,
+                onPressed: pending
+                    ? null
+                    : () => send(HostPaymentConnectionAction.refresh),
               ),
           ],
         ),
+      };
+    }
+    final methods = state.collectionMethods;
+    final rail = state.transferRail;
+    final transfer = methods?.localTransfer;
+    final transferOn =
+        transfer != null && transfer.enabled && transfer.rail == rail?.name;
+    String? onOff(bool on) => methods == null
+        ? null
+        : on
+        ? l10n.hostsHostOrganizerEditTabValueOn
+        : l10n.hostsHostOrganizerEditTabValueOff;
+    // What works in the organizer's country beside a provider, and what
+    // refunds follow. All of it is saved with the event defaults.
+    final guestMethods = CatchSection(
+      children: [
+        if (rail != null)
+          CatchIndexRow(
+            key: const ValueKey<String>('payments-row-transfer'),
+            title: rail.label,
+            subtitle: transferOn && transfer.payee != null
+                ? (rail.payeeIsQr
+                      ? transferQrOwner(transfer.payee!) ??
+                            l10n.hostPaymentsTransferNote
+                      : transfer.payee)
+                : l10n.hostPaymentsTransferNote,
+            density: CatchIndexRowSize.regular,
+            end: CatchRowEnd.value(onOff(transferOn)),
+            onTap: () => onAction(OrganizerPaymentsAction.guestMethods),
+          ),
+        CatchIndexRow(
+          key: const ValueKey<String>('payments-row-link'),
+          title: l10n.hostsEventDefaultsPaymentLink,
+          subtitle: l10n.hostPaymentsLinkNote,
+          density: CatchIndexRowSize.regular,
+          end: CatchRowEnd.value(onOff(methods?.paymentLink.enabled ?? false)),
+          onTap: () => onAction(OrganizerPaymentsAction.guestMethods),
+        ),
+        CatchIndexRow(
+          key: const ValueKey<String>('payments-row-refunds'),
+          title: l10n.hostOrganizerSetUpRefunds,
+          subtitle: l10n.hostOrganizerSetUpRefundsNote,
+          density: CatchIndexRowSize.regular,
+          end: const CatchRowEnd.opens(),
+          onTap: () => onAction(OrganizerPaymentsAction.refunds),
+        ),
+      ],
+    );
+    return CatchPageBody.screen(
+      children: [
         CatchSection(
-          title: l10n.hostOrganizerSetUpTitle,
+          key: const ValueKey<String>('payments-in'),
+          title: l10n.hostPaymentsInTitle,
+          dividers: CatchSectionPlacement.none,
           children: [
-            // The sign-in provider's account, and the command that fits
-            // where it stands.
-            for (final provider in state.providers)
-              if (hostPaymentConnectPath(provider) ==
-                  HostPaymentConnectPath.signIn)
-                CatchIndexRow(
-                  key: ValueKey<String>('payments-row-${provider.name}'),
-                  title: l10n.hostPaymentConnectionAccountTitle(
-                    providerLabel: provider.label,
-                  ),
-                  subtitle:
-                      state.connectionOf(provider) ==
-                          HostPaymentConnectionState.ready
-                      ? state.readyConnection?.accountId
-                      : l10n.hostOrganizerSetUpPaymentAccountNote,
-                  // Until the account is read, the row says nothing about it.
-                  end: CatchRowEnd.value(switch (state.connectionOf(provider)) {
-                    null => null,
-                    final connection => paymentsConnectionLabel(
-                      l10n,
-                      connection,
+            CatchStack(
+              children: [
+                for (final provider in state.providers)
+                  ?switch (hostPaymentConnectPath(provider)) {
+                    HostPaymentConnectPath.signIn => PaymentsSignInTile(
+                      provider: provider,
+                      state: state,
+                      onConnection: onConnection,
                     ),
-                  }),
-                  density: CatchIndexRowSize.regular,
-                  onTap:
-                      state.connectionPending || state.setup?.available != true
-                      ? null
-                      : () => onConnection(provider, switch (state.connectionOf(
-                          provider,
-                        )) {
-                          HostPaymentConnectionState.ready =>
-                            HostPaymentConnectionAction.disconnect,
-                          HostPaymentConnectionState.notConnected ||
-                          null => HostPaymentConnectionAction.connect,
-                          _ => HostPaymentConnectionAction.reconnect,
-                        }),
+                    HostPaymentConnectPath.secretKey => switch ((
+                      keyConnection,
+                      hostKeyPaymentProvider(provider),
+                    )) {
+                      (final card?, final keyProvider?) => card(keyProvider),
+                      _ => null,
+                    },
+                    HostPaymentConnectPath.onboarding => onboardingCard,
+                    // A provider the app cannot connect yet: its name and where it
+                    // stands, with no command.
+                    HostPaymentConnectPath.none => HostConnectionCard(
+                      key: ValueKey<String>('payments-${provider.name}-card'),
+                      title: l10n.hostPaymentConnectionAccountTitle(
+                        providerLabel: provider.label,
+                      ),
+                      status: HostConnectionStatus.notConnected,
+                      statusLabel: l10n.hostPaymentConnectionNotConnected,
+                      lines: [
+                        l10n.hostPaymentConnectionNotInApp(
+                          providerLabel: provider.label,
+                        ),
+                      ],
+                    ),
+                  },
+                // Refunds that cannot be read are guests waiting on money, so the
+                // owner sees why and can retry; while loading or empty nothing shows.
+                if (state.refunds == null && state.refundsError != null)
+                  CatchNotice.inline(
+                    key: const ValueKey<String>('payments-refunds-unreadable'),
+                    body: l10n.hostOrganizerRefundsFailed,
+                    tone: CatchNoticeTone.warning,
+                    action: CatchNoticeAction(
+                      label: l10n.hostOrganizerRetry,
+                      onPressed: () =>
+                          onAction(OrganizerPaymentsAction.retryRefunds),
+                    ),
+                  )
+                else if (state.refunds?.isNotEmpty ?? false) ...[
+                  refundsToMake,
+                  if (state.refundsError != null)
+                    CatchNotice.inline(
+                      key: const ValueKey<String>('payments-refunds-failed'),
+                      body: l10n.hostOrganizerRefundFailed,
+                      tone: CatchNoticeTone.warning,
+                    ),
+                ],
+                salesTile,
+                guestMethods,
+              ],
+            ),
+          ],
+        ),
+        CatchSection(
+          key: const ValueKey<String>('payments-out'),
+          title: l10n.hostPaymentsOutTitle,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchStack(
+              children: [
+                if (state.billsError != null && bills == null)
+                  CatchNotice.inline(
+                    body: l10n.hostOrganizerBillsFailed,
+                    tone: CatchNoticeTone.warning,
+                    action: CatchNoticeAction(
+                      label: l10n.hostOrganizerRetry,
+                      onPressed: () =>
+                          onAction(OrganizerPaymentsAction.retryBills),
+                    ),
+                  )
+                else if (bills == null)
+                  CatchSkeleton.content(
+                    child: _BillSpotlight(
+                      bill: null,
+                      currencyCode: state.currencyCode,
+                      now: state.now,
+                    ),
+                  )
+                else
+                  _BillSpotlight(
+                    bill: state.currentBill,
+                    currencyCode: state.currencyCode,
+                    now: state.now,
+                  ),
+                CatchSurface(
+                  key: const ValueKey<String>('payments-plan'),
+                  child: CatchStack(
+                    children: [
+                      CatchText(
+                        l10n.hostOrganizerPlanTitle,
+                        variant: CatchTextVariant.titleRow,
+                      ),
+                      ?_TrialStatusLine.of(state.trial),
+                      _PlanStatusLine(plan: state.plan),
+                    ],
+                  ),
                 ),
-            CatchIndexRow(
-              key: const ValueKey<String>('payments-row-refunds'),
-              title: l10n.hostOrganizerSetUpRefunds,
-              subtitle: l10n.hostOrganizerSetUpRefundsNote,
-              density: CatchIndexRowSize.regular,
-              end: const CatchRowEnd.opens(),
-              onTap: () => onAction(OrganizerPaymentsAction.refunds),
+                // The card above already says when there is no bill yet.
+                if (bills != null && bills.isNotEmpty)
+                  CatchSection(
+                    children: [
+                      for (final bill in bills)
+                        HostOrganizerBillRow(
+                          bill: bill,
+                          currencyCode: state.currencyCode,
+                          now: state.now,
+                        ),
+                    ],
+                  ),
+              ],
             ),
           ],
         ),
