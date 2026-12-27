@@ -4,6 +4,7 @@ import {
 } from "../../../domain/live/eventSuccessPlan";
 import {refreshOrganizerNextEvent} from
   "../../../domain/organizers/syncOrganizerNextEvent";
+import {announceNewEvent} from "../../../domain/messaging/newEventNews";
 import {eventHasBookingPayments} from "../../../domain/payments/bookingPayments";
 import {stageCancelledEventRefunds} from
   "../../../domain/payments/legacyRefunds/recovery";
@@ -32,6 +33,7 @@ export const eventMutationSteps: EventMutationSteps = {
   prepareNewPlan: prepareNewEventSuccessPlan,
   deletePlan: deleteEventSuccessPlan,
   hasBookingPayments: eventHasBookingPayments,
+  announceNewEvent: (event) => announceNewEvent(event),
 };
 
 const eventMutationDeps:

@@ -22,6 +22,7 @@ import {messageReachesApp, sendMessage, type Message, type SendToDevice}
 import {quietUntil} from "../../platform/messaging/quietHours";
 import {hasBlockingRelationship} from "../safety/blocking";
 import {isEventPubliclyAccessible} from "../events/eventPublicationAccess";
+import {sendDueNewEventNews} from "./newEventNews";
 import type {CreateOrganizerPostCallableResponse} from
   "../../platform/generated/createOrganizerPostCallableResponse";
 import {
@@ -710,6 +711,7 @@ export async function dispatchPendingOrganizerFollowerUpdatesHandler(
   for (const id of postIds) {
     await dispatchOrganizerPostDelivery(id, deps, 10);
   }
+  await sendDueNewEventNews(deps);
   // WhatsApp legs are sent by the campaign engine; mirror their counts.
   const sending = await db.collection("organizerPostDeliveryOperations")
     .where("whatsapp.status", "==", "sending").limit(20).get();

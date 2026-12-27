@@ -2,7 +2,6 @@ import {marketPricedCurrency} from "./eventMarketCurrency";
 import {eventCityForVenue} from "./eventVenueCity";
 import {normalizeEventItinerary, assertValidEventItinerary} from
   "./event_itinerary";
-import {eventDistanceLabel, eventTitleLabel} from "../../platform/profiles/eventLabels";
 import {assertPublicRegistrationTerms} from
   "./publicRegistrationTerms";
 import {CallableRequest, HttpsError} from
@@ -130,6 +129,10 @@ export interface EventMutationSteps {
   /** Payments: whether any booking payment names the event. */
   hasBookingPayments: (db: FirebaseFirestore.Firestore,
     tx: FirebaseFirestore.Transaction, eventId: string) => Promise<boolean>;
+  /** Messaging: tells the organizer's followers, in the morning if it is
+   * night where they live. */
+  announceNewEvent: (event: {eventId: string; organizerId: string;
+    authorUid: string}) => Promise<void>;
 }
 
 export interface EventMutationDeps extends EventMutationSteps {
@@ -217,11 +220,6 @@ type NotificationUserDocument = {
   prefsOrganizerUpdates?: boolean;
 };
 
-type OrganizerFollowNotificationDocument = {
-  uid?: string;
-  pushNotificationsEnabled?: boolean;
-};
-
 export const eventMutationPlatformDeps: Required<Omit<EventMutationDeps,
   keyof EventMutationSteps | "refreshOrganizerNextEvent" |
   "prepareCancellationRefunds" | "sendNotification">> = {
@@ -292,9 +290,6 @@ export async function createEventHandler(
       organizerEventVenueDocumentId(organizerId, sourceVenueId)
     ) : null;
 
-  let createdEvent: EventDocument | null = null;
-  let organizerName = "Your organizer";
-
   await db.runTransaction(async (tx) => {
     const [
       eventSnap,
@@ -349,7 +344,6 @@ export async function createEventHandler(
         meetingLocation: normalizeMeetingLocationForCreate(data),
       });
     }
-    organizerName = organizer.name;
     // The event is created published, with the same basics and setup
     // defaults a private first save resolves from the organizer.
     const basics = publishedEventBasics({
@@ -429,24 +423,14 @@ export async function createEventHandler(
       });
     }
     eventSuccessPlan?.create();
-    createdEvent = event;
   });
 
-  if (createdEvent) {
-    await deps.refreshOrganizerNextEvent?.(organizerId, {
-      firestore: deps.firestore,
-      nowTimestamp: () => admin.firestore.Timestamp.now(),
-    });
-    await notifyOrganizerMembersForNewEvent({
-      db,
-      deps,
-      eventId: eventRef.id,
-      organizerId,
-      hostUserId,
-      organizerName: organizerName,
-      event: createdEvent,
-    });
-  }
+  await deps.refreshOrganizerNextEvent?.(organizerId, {
+    firestore: deps.firestore,
+    nowTimestamp: () => admin.firestore.Timestamp.now(),
+  });
+  await deps.announceNewEvent({eventId: eventRef.id, organizerId,
+    authorUid: hostUserId});
 
   return {eventId: eventRef.id};
 }
@@ -1297,16 +1281,6 @@ function effectiveMeetingLocation(
 }
 
 /**
- * Returns the attendee-facing location name with legacy fallback.
- * @param {EventDocument} event Event document.
- * @return {string} Location name.
- */
-function eventLocationName(event: EventDocument): string {
-  return event.meetingLocation?.name ?? event.meetingPoint ??
-    "Location to be confirmed";
-}
-
-/**
  * Throws when a coordinate is outside the allowed range.
  * @param {unknown} value Raw coordinate.
  * @param {string} fieldName Error field name.
@@ -1726,95 +1700,6 @@ function assertStandalonePublicRegistrationPolicy(
 }
 
 /**
- * Fans out a new-event activity item to active club members.
- *
- * Notification delivery is intentionally best-effort: event creation should not
- * be reported as failed after the event document has already been committed.
- * @param {object} params Fan-out parameters.
- * @param {FirebaseFirestore.Firestore} params.db Firestore instance.
- * @param {EventMutationDeps} params.deps Injectable dependencies.
- * @param {string} params.eventId Created event id.
- * @param {string} params.organizerId Club id.
- * @param {string} params.hostUserId Host user id to exclude.
- * @param {string} params.organizerName Club display name.
- * @param {EventDocument} params.event Created event document.
- */
-async function notifyOrganizerMembersForNewEvent(params: {
-  db: FirebaseFirestore.Firestore;
-  deps: EventMutationDeps;
-  eventId: string;
-  organizerId: string;
-  hostUserId: string;
-  organizerName: string;
-  event: EventDocument;
-}) {
-  try {
-    const members = await params.db
-      .collection("organizerFollows")
-      .where("organizerId", "==", params.organizerId)
-      .where("status", "==", "active")
-      .get();
-    const memberEntries = members.docs
-      .map((doc) => doc.data() as OrganizerFollowNotificationDocument)
-      .filter((membership): membership is
-        Required<Pick<OrganizerFollowNotificationDocument, "uid">> &
-        OrganizerFollowNotificationDocument =>
-        typeof membership.uid === "string" &&
-        membership.uid !== params.hostUserId
-      );
-    if (memberEntries.length === 0) return;
-
-    const userSnaps = await Promise.all(
-      memberEntries.map((membership) =>
-        params.db.collection("users").doc(membership.uid).get()
-      )
-    );
-    const copy = newOrganizerEventNotificationCopy(params.organizerName,
-      params.event);
-
-    await Promise.all(userSnaps.map(async (snap, index) => {
-      const membership = memberEntries[index];
-      const uid = membership.uid;
-      const user = snap.data() as NotificationUserDocument | undefined;
-      if (!user) return;
-      await setActivityNotification(params.db, {
-        id: activityNotificationId(
-          "organizerUpdate",
-          params.eventId
-        ),
-        uid,
-        type: "organizerUpdate",
-        title: copy.title,
-        body: copy.body,
-        createdAt: params.deps.serverTimestamp?.() ??
-          admin.firestore.FieldValue.serverTimestamp(),
-        eventId: params.eventId,
-        organizerId: params.organizerId,
-      });
-      await sendMessage(params.db, {
-        type: "organizerNews",
-        uid,
-        person: {settings: user},
-        muted: membership.pushNotificationsEnabled !== true,
-        content: {
-          title: copy.title,
-          body: copy.body,
-          type: "organizerUpdate",
-          eventId: params.eventId,
-          organizerId: params.organizerId,
-        },
-      }, params.deps.sendNotification);
-    }));
-  } catch (error) {
-    logger.error("Failed to fan out new-event notifications", {
-      eventId: params.eventId,
-      organizerId: params.organizerId,
-      error,
-    });
-  }
-}
-
-/**
  * Fans out event update/cancellation activity to booked and waitlisted users.
  *
  * Delivery is best-effort after the canonical event write commits. A
@@ -1895,23 +1780,3 @@ async function notifyEventParticipants(params: {
   }
 }
 
-/**
- * Builds user-facing copy for a newly hosted club event.
- * @param {string} organizerName Club display name.
- * @param {EventDocument} event Created event.
- * @return {{title: string, body: string}} Notification copy.
- */
-function newOrganizerEventNotificationCopy(
-  organizerName: string,
-  event: EventDocument
-): {title: string; body: string} {
-  const distance = eventDistanceLabel(event);
-  return {
-    title: `${organizerName} posted an event`,
-    body:
-      distance ?
-        `${distance} from ` +
-        `${eventLocationName(event)}.` :
-        `${eventTitleLabel(event)} at ${eventLocationName(event)}.`,
-  };
-}
