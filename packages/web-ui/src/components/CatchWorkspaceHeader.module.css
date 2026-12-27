@@ -184,6 +184,8 @@
 
 .search:only-child { flex: 1 1 auto; margin-left: 0; }
 
+.search > svg { color: var(--catch-theme-ink2); }
+
 .search > input {
   flex: 1 1 auto;
   min-width: 0;

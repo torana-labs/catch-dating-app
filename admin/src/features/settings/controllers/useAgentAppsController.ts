@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {listAgentApps, setAgentAppBlock} from "../api/agentAppsRepository";
 
@@ -22,7 +23,7 @@ export function useAgentAppsController({enabled, onError}: {
       await change.mutateAsync(input);
       return true;
     } catch (error) {
-      onError(error instanceof Error ? error.message : "The change could not be saved.");
+      onError(errorText(error, "The change was not saved. Try again."));
       return false;
     } finally {
       await client.invalidateQueries({queryKey});

@@ -188,7 +188,7 @@ export function SystemScreen({
         filters={{
           chips: filterLabels.map(([value, label]) => ({
             label,
-            count: value === "everyone" ? undefined : counts[value],
+            count: value === "everyone" || (counts.everyone === 0 && (isActivityLoading || activityError)) ? undefined : counts[value],
             selected: filter === value,
             onPressed: () => onFilterChanged(value),
           })),

@@ -5,7 +5,7 @@ import {StoryPage} from "../stories/websiteV2Story";
 import {CatchAvatar, catchAvatarColors, catchAvatarSizes, type CatchAvatarColors, type CatchAvatarSize} from "./CatchAvatar";
 import {CatchSurface} from "./CatchSurface";
 import {CatchStack} from "./CatchStack";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchAvatar",
@@ -33,7 +33,7 @@ function State({children, label}: {children: ReactNode; label: string}) {
   return (
     <CatchStack align="center" gap={8}>
       {children}
-      <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
+      <CatchText tone="secondary" variant="body-meta">{label}</CatchText>
     </CatchStack>
   );
 }

@@ -6,9 +6,9 @@ import {
   CatchFlowLayout,
   CatchForm,
   CatchGroundCard,
-  CatchLoadingIndicator,
   CatchRoot,
   CatchSection,
+  CatchSkeleton,
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
@@ -55,10 +55,7 @@ export function AgentConnectView(props: AgentConnectController) {
       <PublicSiteHeader variant="minimal" />
       <WebsitePageMain id="agent-connect">
         <CatchFlowLayout {...head(props)}>
-          {phase === "loading" ? <CatchStack align="center" gap={8} role="status">
-            <CatchLoadingIndicator />
-            <CatchText tone="secondary" variant="body-small">{copy.loading}</CatchText>
-          </CatchStack> : null}
+          {phase === "loading" ? <CatchSkeleton count={4} label={copy.loading} shape="rows" /> : null}
           {phase === "signedOut" ? <CatchGroundCard ground="white" outlined>
             <CatchStack align="start">
               <SignInButton label={copy.signedOut.action} size="md" variant="primary" />

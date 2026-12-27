@@ -10,7 +10,7 @@ import {guestAppActionLabel} from "./site.ts";
 const appName = brand.stores.consumerAppName;
 
 export const homePageCopy = {
-  header: {nav: "Main", app: guestAppActionLabel,
+  header: {app: guestAppActionLabel,
     cityMenu: "Choose your city", allCities: "All cities", liveStatus: "{count} plans this week", liveStatusOne: "1 plan this week",
     /** A live city with no plans this week yet. */
     newStatus: "New", soonStatus: "Launching soon",
@@ -152,7 +152,6 @@ export const homePageCopy = {
     eyebrowNew: "New in {city}",
     lead: "Hosted plans across {areas}.",
     leadNoAreas: "Hosted plans across {city}.",
-    action: "See everything in {city}",
     filters: "Filter by format",
     everything: "Everything",
     note: "{shown} of {total} plans shown. Hosts set their own prices.",
@@ -164,7 +163,6 @@ export const homePageCopy = {
     upcomingEmptyFormat: "No {format} in the next two weeks. Try another format.",
     /** A thin city: fewer than five plans in the next two weeks, all of them shown, nearest first. */
     thinLead: `{city} is new on ${brand.name}, so plans are spread out for now. Here’s everything ahead, nearest first.`,
-    thinAction: "See all upcoming plans",
     thinNote: "{shown} of {total} plans in the next two weeks. Hosts set their own prices.",
     /** Nothing in the whole window: point to the organisers below, never a dead end. */
     emptyWindow: "No plans in {city} in the next two weeks yet. Follow the organisers below to hear about their next one first.",
@@ -180,7 +178,6 @@ export const homePageCopy = {
     detail: "{host} · {place}",
     spotsLeft: "{count} left",
     full: "Full",
-    free: "Free",
   },
   /** The plans band of a city that has not opened: the launch notice. */
   soon: {
@@ -304,22 +301,22 @@ export const homePageCopy = {
   },
 
   stores: {
-    appStore: {kicker: "Download on the", label: "App Store", accessibleLabel: "Download on the App Store",
+    appStore: {accessibleLabel: "Download on the App Store",
       /** A store with no link yet: a chip, not the store's badge. */
       comingSoon: {kicker: "Coming soon on the", store: "App Store"}},
-    googlePlay: {kicker: "Get it on", label: "Google Play", accessibleLabel: "Get it on Google Play",
+    googlePlay: {accessibleLabel: "Get it on Google Play",
       comingSoon: {kicker: "Coming soon on", store: "Google Play"}},
   },
 } as const;
 
 /** Each format's filter copy, in the board's order. */
 /** `coming` names the format in the launching-soon sentence, such as "Run clubs, supper clubs and game nights". */
-export const homeFormats: readonly {format: CatchFormat; name: string; line: string; poster: string; coming: string}[] = [
-  {format: "run", name: "Run clubs", line: "Pace groups and a first hello for every newcomer.", poster: "Run club", coming: "run clubs"},
-  {format: "dinner", name: "Dinners", line: "Long tables, good food and new people.", poster: "Supper club", coming: "supper clubs"},
-  {format: "games", name: "Games and quizzes", line: "Teams, rounds and a room that’s in it together.", poster: "Game night", coming: "game nights"},
-  {format: "courts", name: "Pickleball", line: "Courts and partners, rotated by level.", poster: "On court", coming: "pickleball"},
-  {format: "nightsOut", name: "Nights out", line: "Crawls and socials that move through the city.", poster: "Night out", coming: "nights out"},
+export const homeFormats: readonly {format: CatchFormat; name: string; poster: string; coming: string}[] = [
+  {format: "run", name: "Run clubs", poster: "Run club", coming: "run clubs"},
+  {format: "dinner", name: "Dinners", poster: "Supper club", coming: "supper clubs"},
+  {format: "games", name: "Games and quizzes", poster: "Game night", coming: "game nights"},
+  {format: "courts", name: "Pickleball", poster: "On court", coming: "pickleball"},
+  {format: "nightsOut", name: "Nights out", poster: "Night out", coming: "nights out"},
 ];
 
 /** The poster label for a plan outside the five formats. */

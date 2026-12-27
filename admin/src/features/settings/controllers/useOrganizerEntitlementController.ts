@@ -1,3 +1,4 @@
+import {randomId} from "@catch/web-config/randomId";
 import {useMutation} from "@tanstack/react-query";
 import {useCallback, useRef, useState} from "react";
 import type {AdminGrantOrganizerEntitlementCallablePayload} from
@@ -6,6 +7,7 @@ import type {AdminRevokeOrganizerEntitlementGrantCallablePayload} from
   "../../../generated/contracts/adminRevokeOrganizerEntitlementGrantCallablePayload";
 import type {OrganizerEntitlementCallableResponse} from
   "../../../generated/contracts/organizerEntitlementCallableResponse";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from
   "../../../shared/pendingOperation";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
@@ -194,9 +196,9 @@ export function useOrganizerEntitlementController({
     } catch (error) {
       if (generation !== ledgerRequestGeneration.current) return false;
       setEntitlement(null);
-      onError(messageFromError(
+      onError(errorText(
         error,
-        "Unable to load the organizer entitlement ledger."
+        "This organizer's plans could not be loaded. Try again."
       ));
       return false;
     }
@@ -268,9 +270,9 @@ export function useOrganizerEntitlementController({
       // This callable rejects invalid arguments before opening a transaction.
       // Only that definitive response can release a request for correction.
       if (isPrewriteGrantRejection(error)) clearGrant(payload.operationId);
-      onError(messageFromError(
+      onError(errorText(
         error,
-        "Unable to record the entitlement grant."
+        "The grant was not confirmed. Try again; it is recorded once."
       ));
       return false;
     } finally {
@@ -352,9 +354,9 @@ export function useOrganizerEntitlementController({
         "adminRevokeOrganizerEntitlementGrant")) {
         clearRevoke(payload.operationId);
       }
-      onError(messageFromError(
+      onError(errorText(
         error,
-        "Unable to revoke the entitlement grant."
+        "Taking the grant back was not confirmed. Try again; it is applied once."
       ));
       return false;
     } finally {
@@ -462,9 +464,7 @@ function revokeBlocker({
 }
 
 function createOperationId(prefix: string): string {
-  const entropy = globalThis.crypto?.randomUUID?.() ??
-    `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
-  return `${prefix}-${entropy}`.replace(/[^A-Za-z0-9_-]+/gu, "-");
+  return `${prefix}-${randomId()}`.replace(/[^A-Za-z0-9_-]+/gu, "-");
 }
 
 function readPending<T extends {operationId: string; organizerId: string}>(
@@ -526,13 +526,4 @@ function clearPending(key: string): void {
   } catch {
     // The completed server response is authoritative even if storage fails.
   }
-}
-
-function messageFromError(error: unknown, fallback: string): string {
-  if (error instanceof Error && error.message.trim()) return error.message;
-  if (error && typeof error === "object" && "message" in error) {
-    const message = (error as {message?: unknown}).message;
-    if (typeof message === "string" && message.trim()) return message;
-  }
-  return fallback;
 }

@@ -57,8 +57,10 @@ function Today({uid, ownWorkOnly, selectedId, onSelect, onOpenMessages, onError,
       ...(approvals.data?.approvals ?? [])]} : null;
   const messages = ownWorkOnly ? null : {approvals: toApprove,
     approvalsFailed: (approvals.isError && !approvals.data) || (proposals.isError && !proposals.data),
-    retryApprovals: () => { void approvals.refetch(); void proposals.refetch(); }, inHand: outreach.data?.inHand ?? [], onOpen: onOpenMessages};
-  return <SalesTodayScreen model={{...controller, account: controller.account.data ?? null, names, messages}}
+    retryApprovals: () => { void approvals.refetch(); void proposals.refetch(); }, inHand: outreach.data?.inHand ?? [],
+    inHandFailed: outreach.isError && !outreach.data, retryInHand: () => void outreach.refetch(), onOpen: onOpenMessages};
+  return <SalesTodayScreen model={{...controller, account: controller.account.data ?? null, accountFailed: controller.account.isError && !controller.account.data,
+    retryAccount: () => void controller.account.refetch(), names, messages}}
     onSelect={onSelect} selectedTaskId={selectedId} />;
 }
 
@@ -69,7 +71,7 @@ function HostOwnPage({uid, ownWorkOnly, isAdminOwner, selectedId, hostPage, onOp
   let body = null;
   if (hostPage === "fit") {
     if (ownWorkOnly) body = <CatchEmptyState title="Only the owner and admins can open this" />;
-    else if (!isLoading) body = <SalesIntelligenceWorkspace organizerId={organizerId} organizerName={name ?? ""} currentUserUid={uid ?? ""} isAdminOwner={isAdminOwner} />;
+    else if (!isLoading) body = <SalesIntelligenceWorkspace organizerId={organizerId} organizerName={name ?? "this host"} currentUserUid={uid ?? ""} isAdminOwner={isAdminOwner} />;
   } else if (!isAdminOwner) body = <CatchEmptyState title="Only the owner can open this" />;
   else if (!isLoading && hostPage === "demo") {
     body = <SalesDemoWorkspace key={`${uid}:${organizerId}`} organizerId={organizerId} organizerName={name ?? ""} isAdminOwner currentUserUid={uid ?? ""} />;
@@ -128,7 +130,10 @@ const areaTabs = [
 
 /** The owner's Sales tabs, with how many messages wait for approval. On a phone they take the bar's whole width. */
 function SalesTabs({area}: {area: SalesScreenArea}) {
-  const waiting = (useSalesApprovals({enabled: true}).data?.waiting ?? 0) + (useSalesProposals({enabled: true}).data?.waiting ?? 0);
+  const {data: approvals} = useSalesApprovals({enabled: true});
+  const {data: proposals} = useSalesProposals({enabled: true});
+  // Half the total would read as all of it, so a list that is not loaded leaves the count off.
+  const waiting = approvals && proposals ? approvals.waiting + proposals.waiting : 0;
   const {sizeClass} = useCatchViewport();
   const tabs = <CatchPageTabBar label="Sales" selected={area} size="sm" fill={false}
     options={areaTabs.map((tab) => tab.value === "messages" && waiting ? {...tab, count: waiting} : tab)} />;

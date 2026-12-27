@@ -31,8 +31,13 @@ Baselines live in `test/goldens/baseline/<name>.<light|dark>.png` and
 These tests are tagged `golden`. The Ubuntu Flutter CI unit/widget step, and
 the Linux "Catch UI package tests" job, run with `--exclude-tags=golden` because
 the committed baselines are macOS-rendered.
-The dedicated macOS lane uses `CatchGoldenFileComparator`. App goldens keep the
-0.30% pixel tolerance: their reviewed hosted-runner variance is at most 0.29%.
+The dedicated macOS lane uses `CatchGoldenFileComparator`
+(`packages/catch_goldens`). It reads each picture in blocks of 12 by 12 pixels
+and rejects one with more than 6 clearly changed pixels in any block: edge
+noise measured at most 4, and a real change, even one swapped icon, starts at
+8. A second limit, on the share of pixels that differ at all, catches a tint
+too faint for the first. App goldens keep it at
+0.30%: their reviewed hosted-runner variance is at most 0.29%.
 The larger, text-heavy Widgetbook corpus uses a separately checked 0.60%
 tolerance after its macOS 26 arm64 CI diffs measured at most 0.5188% against
 macOS 27 authoring baselines. The reviewed differences are confined to
@@ -98,7 +103,7 @@ flutter test test/primitive_goldens_test.dart # consecutive determinism check
 ```
 
 These tests reuse `matchCatchGolden`, `loadCatchTestFonts`, and
-`CatchGoldenFileComparator` with the reviewed Widgetbook-only 0.60% tolerance.
+`CatchGoldenFileComparator` with the reviewed Widgetbook-only 0.60% share.
 Run the same command with `--update-goldens` to regenerate and review the
 images. Every CI run renders the corpus once; the nightly full validation
 renders it a second time in sequence as a determinism check.
@@ -150,8 +155,8 @@ changes the display face, re-probe the emitted family names and update the loade
 Golden PNGs are **platform-specific** (font rasterization differs across macOS /
 Linux). The committed baselines were generated on **macOS**. Run golden tests on
 the pinned macOS CI platform; the narrow comparator tolerance handles rasterizer
-noise between developer and hosted macOS machines. Do not widen it to make a
-visual change pass. Treat a golden diff as "review the change," not "auto-fail"
+noise between developer and hosted macOS machines. Never raise either limit to
+make a visual change pass. Treat a golden diff as "review the change," not "auto-fail"
 — regenerate only when the change is intended.
 
 ## CI

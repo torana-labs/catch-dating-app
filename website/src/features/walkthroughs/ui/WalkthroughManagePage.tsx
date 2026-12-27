@@ -5,11 +5,11 @@ import {
   CatchForm,
   CatchGroundCard,
   CatchIndexRow,
-  CatchLoadingIndicator,
   CatchPageBody,
   CatchPaneLayout,
   CatchRoot,
   CatchSection,
+  CatchSkeleton,
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
@@ -90,10 +90,7 @@ function Move({controller, focus}: {controller: WalkthroughManageController; foc
             <CatchButton label={copy.retry} onPressed={controller.reloadSlots} size="sm" variant="secondary" />
           </CatchStack>
         ) : !controller.slots ? (
-          <CatchStack align="center" direction="row" gap={12} role="status">
-            <CatchLoadingIndicator label={copy.loading} />
-            <CatchText as="p" variant="body">{copy.loading}</CatchText>
-          </CatchStack>
+          <CatchSkeleton count={3} label={copy.loading} shape="rows" />
         ) : controller.slots.bookingOpen && controller.slots.days.length ? (
           walkthroughSlotGridNode({day: controller.day, onDay: controller.pickDay, onSlot: controller.pickSlot, slotStartAt: controller.slotStartAt,
             slots: controller.slots, timeZone: controller.timeZone})
@@ -149,10 +146,7 @@ function Body({controller, focus}: {controller: WalkthroughManageController; foc
       return (
         <CatchStack gap={16}>
           <Heading focus={focus} text={words.title} />
-          <CatchStack align="center" direction="row" gap={12} role="status">
-            <CatchLoadingIndicator label={words.loading} />
-            <CatchText as="p" variant="body">{words.loading}</CatchText>
-          </CatchStack>
+          <CatchSkeleton count={3} label={words.loading} shape="rows" />
         </CatchStack>
       );
     case "missing":

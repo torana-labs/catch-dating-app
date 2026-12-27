@@ -3,7 +3,6 @@
 import type {ReactNode} from "react";
 import {CatchAvatar} from "./CatchAvatar";
 import {CatchHeroImage} from "./CatchHeroImage";
-import {CatchLegacyText} from "./CatchLegacyText";
 import {CatchText} from "./CatchText";
 import {useCatch} from "./catchRootContext";
 import type {Ground, SharedGround} from "./palette";
@@ -111,7 +110,7 @@ export function CatchProfileHeader({
       <span className={styles.nameRow}>
         {hero ? <CatchText as={nameElement} trailing={seal} variant="display-hero">{name}</CatchText> : (
           <>
-            <CatchLegacyText as={nameElement} variant="displayM">{name}</CatchLegacyText>
+            <CatchText as={nameElement} tone="primary" variant="display-title">{name}</CatchText>
             {seal}
           </>
         )}
@@ -121,18 +120,18 @@ export function CatchProfileHeader({
   const copy = (
     <div className={styles.copy}>
       {headingInCover ? null : heading}
-      {tag ? hero ? <CatchText as="p" tone="secondary" variant="body-small">{tag}</CatchText> : <span className={styles.tag}><CatchLegacyText as="span" color="inherit" variant="statusLabel">{tag}</CatchLegacyText></span> : null}
+      {tag ? hero ? <CatchText as="p" tone="secondary" variant="body-small">{tag}</CatchText> : <span className={styles.tag}><CatchText variant="label-badge">{tag}</CatchText></span> : null}
       {badges ? <div className={styles.badges}>{badges}</div> : null}
-      {headline ? <CatchLegacyText variant="bodyL">{headline}</CatchLegacyText> : null}
-      {meta ? <CatchLegacyText color="ink2" variant="bodyM">{meta}</CatchLegacyText> : null}
+      {headline ? <CatchText as="p" tone="primary" variant="body-input">{headline}</CatchText> : null}
+      {meta ? <CatchText as="p" tone="secondary" variant="body-small">{meta}</CatchText> : null}
       {hero && stats.length ? (
         <CatchText as="p" variant="label-action">{stats.map((stat) => `${stat.value} ${stat.label}`.replaceAll(" ", "\u00a0")).join(" · ")}</CatchText>
       ) : stats.length ? (
         <p className={styles.stats}>
           {stats.map((stat) => (
-            <CatchLegacyText as="span" key={`${stat.value} ${stat.label}`} variant="bodyM">
+            <CatchText key={`${stat.value} ${stat.label}`} tone="primary" variant="body-small">
               <strong className={styles.value}>{stat.value}</strong>{` ${stat.label}`}
-            </CatchLegacyText>
+            </CatchText>
           ))}
         </p>
       ) : null}

@@ -73,10 +73,8 @@ describe("CatchButton", () => {
     expect(screen.getByText("Booked").closest("[data-static]")).toBeTruthy();
   });
 
-  it("gives the selection recipe its tooltip and the text recipe its tone", () => {
-    render(<><CatchButton label="Sunday Social Run" onPressed={() => undefined} recipe="selection" tooltip="Sunday Social Run, 6:30 AM" />
-      <CatchButton label="Delete" onPressed={() => undefined} recipe="text" tone="danger" /></>);
-    expect(screen.getByRole("button", {name: "Sunday Social Run"}).title).toBe("Sunday Social Run, 6:30 AM");
+  it("gives the text recipe its tone", () => {
+    render(<CatchButton label="Delete" onPressed={() => undefined} recipe="text" tone="danger" />);
     expect(screen.getByRole("button", {name: "Delete"}).dataset).toMatchObject({recipe: "text", tone: "danger"});
   });
 });

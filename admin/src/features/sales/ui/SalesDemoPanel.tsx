@@ -209,11 +209,15 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
   return <CatchSection title="Private workflow example" dividers="none">
     <CatchStack gap={28}>
       <CatchStack gap={12}>
-        <CatchText tone="secondary" as="p" variant="body-small">Build a private, synthetic example for {organizerName}. No real guests,
+        <CatchText tone="secondary" as="p" variant="body-small">Build a private, synthetic example for {organizerName || "this host"}. No real guests,
           messages, charges, membership, or publication are changed.</CatchText>
         {controller.capability.isPending ? <CatchText tone="secondary" as="p" variant="body-small">Checking supported example…</CatchText> : null}
-        {!capabilityReady ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">The supported demo capability is
-          unavailable. The demo has not been enabled for this environment.</CatchText> : null}
+        {controller.capability.isError ? <>
+          <CatchText tone="secondary" as="p" variant="body-small" role="alert">Whether demos are available could not be checked, so
+            examples can't be saved yet and their form templates may be missing.</CatchText>
+          <CatchButton {...small} label="Try again" onPressed={() => void controller.capability.refetch()} />
+        </> : controller.capability.data?.enabled === false ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">The
+          supported demo capability is unavailable. The demo has not been enabled for this environment.</CatchText> : null}
         {controller.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{controller.error}</CatchText> : null}
         {controller.notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{controller.notice}</CatchText> : null}
         {controller.pending ? <CatchButton {...small} label="Retry unchanged request" onPressed={controller.busy ? null : () => void controller.retry()} /> : null}
@@ -225,7 +229,7 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
         <CatchSection title="Saved examples" dividers="none"
           {...(controller.blueprintList.isError ? {empty: <CatchEmptyState title="Saved examples could not be loaded"
             actions={<CatchButton {...small} label="Try again" onPressed={() => void controller.blueprintList.refetch()} />} />} : {})}>
-          {controller.blueprintList.data?.rows.map((item) => <CatchIndexRow key={item.blueprintId} title={item.preview.headline} titleVariant="bodyM"
+          {controller.blueprintList.data?.rows.map((item) => <CatchIndexRow key={item.blueprintId} title={item.preview.headline} titleVariant="body-small"
             subtitle={`${item.state} · revision ${item.revision}`}
             trailing={<CatchButton {...small} label="Open" onPressed={locked ? null : () => selectBlueprint(item)} />} />)}
         </CatchSection>
@@ -288,7 +292,7 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
           {...(controller.invitationList.isLoading ? {note: "Loading invitations…"} :
             controller.invitationList.isError || controller.invitationList.data?.rows.length ? {} :
               {note: selected ? "Nobody has been invited to try this example." : "Save this example to invite someone to try it."})}>
-          {controller.invitationList.data?.rows.map((item) => <CatchIndexRow key={item.invitationId} titleVariant="bodyM"
+          {controller.invitationList.data?.rows.map((item) => <CatchIndexRow key={item.invitationId} titleVariant="body-small"
             title={item.revoked ? "Revoked invitation" : "Active invitation"}
             subtitle={`Expires ${new Date(item.expiresAt).toLocaleString()} · ${item.sessionCount}/${item.sessionCap} sessions`}
             {...(!item.revoked ? {trailing: <CatchButton {...small} label="Revoke" onPressed={locked ? null : () => void controller.revoke(item.invitationId, item.revision)} />} : {})} />)}
@@ -481,6 +485,8 @@ function SalesDemoPartnerSharePanel(props: {actorUid: string; organizerId: strin
   useEffect(() => {onPendingChange(c.busy || !!c.ticket);}, [c.busy, c.ticket, onPendingChange]);
   useEffect(() => () => {onPendingChange(false);}, [onPendingChange]);
   const value = c.data;
+  // The server refuses when there is no accepted partner or reviewed preview. Any other failure is only a failed read.
+  const refused = /^(?:functions\/)?(?:failed-precondition|permission-denied|not-found)$/u.test(String((c.query.error as {code?: unknown} | null)?.code));
   const key = value ? `${value.blueprintId}:${value.blueprintRevision}:${value.previewHash}:${value.partnerUid}:${value.assignmentRevision}:${value.sharingRevision}` : null;
   const expiry = Date.parse(`${expires}:00.000Z`);
   const expiryValid = value && Number.isFinite(expiry) && expiry > Date.now() && expiry <= Date.parse(value.maximumExpiresAt);
@@ -494,7 +500,10 @@ function SalesDemoPartnerSharePanel(props: {actorUid: string; organizerId: strin
       {c.notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText> : null}
       <CatchButton {...small} label="Refresh sharing scope" onPressed={operationPending || c.busy ? null : () => void c.refresh()} />
       {c.ticket ? <CatchButton {...small} label="Retry unchanged sharing action" onPressed={operationPending || c.busy || !value ? null : () => void c.retry()} /> : null}
-      {!value ? <CatchEmptyState title="A current accepted partner and reviewed canonical preview are required." /> : <>
+      {!value ? refused ? <CatchEmptyState title="A current accepted partner and reviewed canonical preview are required." /> :
+        c.query.isError ? <CatchEmptyState title="Partner sharing could not be loaded"
+          actions={<CatchButton {...small} label="Try again" onPressed={operationPending || c.busy ? null : () => void c.refresh()} />} /> :
+          <CatchText as="p" variant="body-small" role="status">Checking the assigned partner and preview…</CatchText> : <>
         <CatchMetaRow columns={2} entries={[
           {label: "Recipient account", value: value.partnerUid},
           {label: "Assignment revision", value: String(value.assignmentRevision)},

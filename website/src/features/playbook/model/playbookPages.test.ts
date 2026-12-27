@@ -9,7 +9,7 @@ import {shelvedResourcesPlaybookPages} from "@content/playbook/pages/resources/i
 import {publishedHostStories} from "@content/stories/hostStories";
 import {fixtureHostStoryPage} from "../../../stories/fixtures/hostStories";
 import {websiteCities} from "@content/markets";
-import {hostPricingFacts} from "@content/pricing";
+import {hostPricing, hostPricingFacts} from "@content/pricing";
 import {referralSignInCopy} from "@content/referral";
 import {
   forEachAction,
@@ -374,9 +374,9 @@ describe("playbook page indexes", () => {
     expect(page.meta.noindex).toBe(false);
     const text = JSON.stringify(raw);
     // Every trial length the page names is one pricing.ts states, and it names the referral, standard and founding trials.
-    const trialDays = new Set<number>([hostPricingFacts.trialDays, hostPricingFacts.foundingTrialDays, hostPricingFacts.referralTrialDays]);
+    const trialDays = new Set<number>([hostPricingFacts.trialDays, hostPricingFacts.foundingTrialDays, hostPricing.referralTrialDays]);
     for (const [, days] of text.matchAll(/\b(\d+) (?:free )?days\b/gu)) expect(trialDays.has(Number(days)), `${days} days`).toBe(true);
-    expect(text).toContain(`${hostPricingFacts.referralTrialDays} days free from their first event instead of ${hostPricingFacts.trialDays}`);
+    expect(text).toContain(`${hostPricing.referralTrialDays} days free from their first event instead of ${hostPricingFacts.trialDays}`);
     expect(text).toContain(`keep their ${hostPricingFacts.foundingTrialDays}`);
     // The old cash credit is gone: a month of fees, after the referred host's first paid bill.
     expect(text).not.toMatch(/\d+%|lapses|paid out\b/iu);

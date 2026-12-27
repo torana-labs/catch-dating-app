@@ -4,7 +4,7 @@ import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage, storyMapImage} from "../stories/websiteV2Story";
 import {CatchSurface} from "./CatchSurface";
 import {CatchStack} from "./CatchStack";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import {MapPreview} from "./MapPreview";
 
 const meta = {
@@ -23,7 +23,7 @@ function State({children, title}: {children: ReactNode; title: string}) {
   return (
     <CatchStack gap={12}>
       <span style={{display: "block", height: 160}}>{children}</span>
-      <CatchLegacyText as="span" color="ink2" variant="bodyS">{title}</CatchLegacyText>
+      <CatchText tone="secondary" variant="body-meta">{title}</CatchText>
     </CatchStack>
   );
 }

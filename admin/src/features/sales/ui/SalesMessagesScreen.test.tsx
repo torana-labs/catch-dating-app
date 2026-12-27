@@ -132,3 +132,13 @@ it("tells a failed read from an empty queue", async () => {
   fireEvent.click(button("Try again"));
   expect(await screen.findByText("Nothing to approve")).toBeTruthy();
 });
+
+it("says an open message could not be loaded, never that it was already decided", async () => {
+  repository.listSalesApprovals.mockRejectedValue(new Error("Offline"));
+  draw("draft-a");
+  expect(await screen.findByText("This message could not be loaded")).toBeTruthy();
+  expect(screen.queryByText(/isn't waiting any more|Pick a message/u)).toBeNull();
+  repository.listSalesApprovals.mockResolvedValue({approvals: waiting, waiting: 2, moreWaiting: false});
+  fireEvent.click(screen.getAllByRole("button", {name: "Try again"}).at(-1)!);
+  expect(await screen.findByText("https://example.com/a")).toBeTruthy();
+});

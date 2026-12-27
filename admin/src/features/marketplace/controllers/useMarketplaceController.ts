@@ -1,5 +1,6 @@
 import {useQuery} from "@tanstack/react-query";
 import {useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {
   loadMarketplace,
   type Marketplace,
@@ -23,7 +24,7 @@ export function useMarketplaceController(): MarketplaceController {
   const query = useQuery({queryKey: ["admin", "marketplace", rangeDays,
     marketId ?? "all"], queryFn: () => loadMarketplace(rangeDays, marketId)});
   return {rangeDays, marketId, data: query.data ?? null,
-    loadState: query.isPending ? "loading" : query.isError ? "error" : "ready",
-    loadError: query.error instanceof Error ? query.error.message : null,
+    loadState: query.data ? "ready" : query.isError ? "error" : "loading",
+    loadError: query.error ? errorText(query.error, "The marketplace could not be loaded. Try again.") : null,
     setRangeDays, setMarketId};
 }

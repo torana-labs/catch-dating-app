@@ -6,7 +6,7 @@ import {CatchSurface} from "./CatchSurface";
 import {CatchButton} from "./CatchButton";
 import {CatchDock} from "./CatchDock";
 import {CatchStack} from "./CatchStack";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchDock",
@@ -22,7 +22,7 @@ const noop = () => undefined;
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
     <CatchStack gap={12}>
-      <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
+      <CatchText tone="secondary" variant="body-meta">{label}</CatchText>
       <div style={{border: "var(--catch-stroke-hairline) dashed var(--catch-theme-line2)"}}>{children}</div>
     </CatchStack>
   );
@@ -64,12 +64,12 @@ function States() {
       <State label="custom">
         <CatchDock>
           <div style={{alignItems: "center", display: "flex", justifyContent: "space-between"}}>
-            <CatchLegacyText as="span" variant="sectionTitle">₹299</CatchLegacyText>
+            <CatchText tone="primary" variant="title-row">₹299</CatchText>
             <CatchButton label="Book" onPressed={noop} size="md" />
           </div>
         </CatchDock>
       </State>
-      <State label="custom-no-safe-area"><CatchDock includeSafeArea={false}><CatchLegacyText as="span" variant="bodyM">Tools</CatchLegacyText></CatchDock></State>
+      <State label="custom-no-safe-area"><CatchDock includeSafeArea={false}><CatchText tone="primary" variant="body-small">Tools</CatchText></CatchDock></State>
       <State label="embedded (primaryContent)"><CatchDock label="Continue" onPressed={noop} recipe="primaryContent" /></State>
       <State label="page action"><CatchDock label="Save changes" onPressed={noop} recipe="pageAction" /></State>
     </CatchStack>

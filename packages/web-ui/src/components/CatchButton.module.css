@@ -224,13 +224,6 @@
 .dots > span:nth-child(2) { opacity: 0.6; }
 .dots > span:nth-child(3) { opacity: 0.8; }
 
-/* Selection: one bounded line with a tooltip for the full value. */
-.button[data-recipe="selection"] .label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Command: an unboxed toolbar action with natural-height text. */
 .button[data-recipe="command"] {
   --catch-button-bg: transparent;

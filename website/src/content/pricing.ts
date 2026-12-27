@@ -88,10 +88,8 @@ export const hostPricingFacts = {
   rate: formatPricingRate(hostPricing.rateBasisPoints / 100),
   cap: formatPricingMoney(hostPricing.cap),
   capReachedAt: formatPricingMoney(hostFeeCapReachedAt),
-  cycleDays: hostPricing.cycleDays,
   trialDays: hostPricing.trialDays,
   foundingTrialDays: hostPricing.foundingTrialDays,
-  referralTrialDays: hostPricing.referralTrialDays,
   zero: formatPricingMoney(0),
 } as const;
 
@@ -193,8 +191,6 @@ export const hostPricingLines = {
     "Free for {trialDays} days from your first event · then {rate} of ticket sales, never more than {cap} a month · iPhone, Android and iPad",
     {trialDays: facts.trialDays, rate: facts.rate, cap: facts.cap},
   ),
-  /** Venues and companies pay the same. */
-  organisations: fill("Venues and companies pay the same {rate}, with the same {cap} monthly cap.", {rate: facts.rate, cap: facts.cap}),
 } as const;
 
 /** The /host/ pricing band's three worked examples. */

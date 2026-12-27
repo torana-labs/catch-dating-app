@@ -1,5 +1,6 @@
 import {useMutation} from "@tanstack/react-query";
 import {useCallback, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from
   "../../../shared/pendingOperation";
 import {
@@ -94,8 +95,7 @@ export function useAdMatchingOptOutController({
       onNotice(notice(answer));
       return true;
     } catch (error) {
-      onError(error instanceof Error && error.message ? error.message :
-        "Unable to update ad matching.");
+      onError(errorText(error, "Ad matching was not changed. Try again."));
       return false;
     } finally {
       endOperation(operation);

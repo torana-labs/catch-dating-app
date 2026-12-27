@@ -205,6 +205,8 @@ function sampleEventEditor(overrides: Partial<EventPageEditorController> = {}): 
   const event = sampleEventDetails["mumbai-padel-mixer-1"]!;
   return {
     event,
+    loadFailed: false,
+    retry: noop,
     form: {...formFromEventProfile(event), description: "Teams of up to six and five rounds."},
     update: noop,
     diffRows: [{field: "Description", before: event.description, after: "Teams of up to six and five rounds."}],

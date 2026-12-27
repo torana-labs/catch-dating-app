@@ -49,7 +49,7 @@ export function SalesPartnerAccessWorkspace({actorUid, organizerId, organizerNam
         <CatchButton label="Offer" variant="secondary" size="sm" onPressed={() => setSheet("offer")} />;
   return (
     <>
-      <CatchIndexRow title="Referral partner" titleVariant="bodyM"
+      <CatchIndexRow title="Referral partner" titleVariant="body-small"
         subtitle={access.loadError ?? state?.subtitle ?? "Loading"} {...(trailing ? {trailing} : {})} />
       {sheet === "offer" ? <OfferSheet offer={offer} organizerName={organizerName} onClose={() => setSheet(null)} /> : null}
       {sheet === "revoke" && access.access ? <RevokeSheet controller={access} access={access.access} organizerName={organizerName}

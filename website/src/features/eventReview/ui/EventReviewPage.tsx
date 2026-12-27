@@ -5,9 +5,9 @@ import {
   CatchForm,
   CatchGroundCard,
   CatchIndexRow,
-  CatchLoadingIndicator,
   CatchRoot,
   CatchSection,
+  CatchSkeleton,
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
@@ -52,10 +52,7 @@ export function EventReviewView(props: EventReviewController) {
       <PublicSiteHeader variant="minimal" />
       <WebsitePageMain id="event-review">
         <CatchFlowLayout {...head(props)}>
-          {phase === "loading" ? <CatchStack align="center" gap={8} role="status">
-            <CatchLoadingIndicator />
-            <CatchText tone="secondary" variant="body-small">{copy.loading}</CatchText>
-          </CatchStack> : null}
+          {phase === "loading" ? <CatchSkeleton count={4} label={copy.loading} shape="rows" /> : null}
           {phase === "signedOut" ? <CatchGroundCard ground="white" outlined>
             <CatchStack align="start">
               <SignInButton label={copy.signedOut.action} size="md" variant="primary" />

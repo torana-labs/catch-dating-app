@@ -126,7 +126,7 @@ function LinksSection({form, setForm}: {
           subtitle={[link.url, link.pinned ? "pinned to the top" : null,
             link.showUntil ? `shows until ${link.showUntil}` : null].filter(Boolean).join(" · ")}
           title={link.label.trim() || "New link"}
-          titleVariant="bodyM"
+          titleVariant="body-small"
           trailing={<RowAction label="Edit" onPressed={() => setEditing(index)} />}
         />
       ))}
@@ -162,7 +162,7 @@ function PictureRow({title, value, onChange}: {title: string; value: string; onC
         subtitle={value || "None we have the right to use. The page uses a lettermark."}
         title={title}
         titleMaxLines={2}
-        titleVariant="bodyM"
+        titleVariant="body-small"
         trailing={<RowAction label={value ? "Edit" : "Add"} onPressed={() => setOpen(true)} />}
       />
       <CatchDialog
@@ -337,18 +337,18 @@ function OrganizerPageEditorSide({editor}: {editor: OrganizerPageEditorControlle
   return (
     <CatchStack gap={32}>
       <CatchSection dividers="none" title="Checks">
-        {saveBlockers.length === 0 ? <CatchIndexRow title="Ready to save" titleVariant="bodyM" /> : null}
+        {saveBlockers.length === 0 ? <CatchIndexRow title="Ready to save" titleVariant="body-small" /> : null}
         {saveBlockers.map((issue) => (
-          <CatchIndexRow key={issue.id} subtitle={issue.detail} title={issue.label} titleMaxLines={2} titleVariant="bodyM" />
+          <CatchIndexRow key={issue.id} subtitle={issue.detail} title={issue.label} titleMaxLines={2} titleVariant="body-small" />
         ))}
-        {!publishIssues.some((issue) => issue.severity === "blocker") ? <CatchIndexRow title="Ready to publish" titleVariant="bodyM" /> : null}
+        {!publishIssues.some((issue) => issue.severity === "blocker") ? <CatchIndexRow title="Ready to publish" titleVariant="body-small" /> : null}
         {publishOnly.map((issue) => (
-          <CatchIndexRow key={issue.id} subtitle={`Before publishing: ${issue.detail}`} title={issue.label} titleMaxLines={2} titleVariant="bodyM" />
+          <CatchIndexRow key={issue.id} subtitle={`Before publishing: ${issue.detail}`} title={issue.label} titleMaxLines={2} titleVariant="body-small" />
         ))}
       </CatchSection>
       <CatchSection count={diffRows.length} dividers="none" empty="No changes yet." title="Your changes">
         {diffRows.length === 0 ? null : diffRows.slice(0, 12).map((row) => (
-          <CatchIndexRow key={row.field} subtitle={`${row.before} → ${row.after}`} title={row.field} titleVariant="bodyM" />
+          <CatchIndexRow key={row.field} subtitle={`${row.before} → ${row.after}`} title={row.field} titleVariant="body-small" />
         ))}
       </CatchSection>
       <CatchSection dividers="none" title="After you save">

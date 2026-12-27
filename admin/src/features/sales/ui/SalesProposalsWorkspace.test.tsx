@@ -125,4 +125,14 @@ it("a list that fails to load says so and offers another try", async () => {
   repository.listSalesProposals.mockRejectedValue(new Error("offline"));
   draw();
   expect(await screen.findByText("New hosts could not be loaded")).toBeTruthy();
+  // The open message may be one of the hosts that failed, and the count would miss them.
+  expect(await screen.findByText("This message could not be loaded")).toBeTruthy();
+  expect(screen.queryByText("This message isn't waiting any more")).toBeNull();
+  expect(screen.getByRole("button", {name: "To approve"})).toBeTruthy();
+});
+
+it("says new hosts are loading instead of leaving the page blank", () => {
+  repository.listSalesProposals.mockReturnValue(new Promise(() => {}));
+  draw();
+  expect(screen.getByLabelText("Loading new hosts")).toBeTruthy();
 });

@@ -70,12 +70,12 @@ function ChangeValueSheet({field, host, model, onClose}: {
 export function SalesHostDetailsWorkspace({host, model}: {host: SalesAccountDetail; model: SalesHostDetailsModel}) {
   const [changing, setChanging] = useState<SalesCustomFieldDefinition | null>(null);
   return (
-    <CatchSection title="Private details" count={model.privateFields.length} dividers="none"
+    <CatchSection title="Private details" {...(model.privateFieldsFailed || model.privateFieldsLoading ? {} : {count: model.privateFields.length})} dividers="none"
       empty={model.privateFieldsFailed ? <CatchEmptyState title="Private details could not be loaded"
         actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryPrivateFields} />} /> :
         model.privateFieldsLoading ? <CatchEmptyState title="Loading private details…" /> :
           <CatchEmptyState title="No private fields yet" message="Add them in Settings, under Sales." />}>
-      {model.privateFields.map((field) => <CatchIndexRow key={field.fieldId} title={field.label} titleVariant="bodyM"
+      {model.privateFields.map((field) => <CatchIndexRow key={field.fieldId} title={field.label} titleVariant="body-small"
         subtitle={valueLabel(host.customValues?.find((item) => item.fieldId === field.fieldId)?.value)}
         trailing={<CatchButton label="Change" variant="secondary" size="sm" onPressed={() => setChanging(field)} />} />)}
       {changing ? <ChangeValueSheet field={changing} host={host} model={model} onClose={() => setChanging(null)} /> : null}

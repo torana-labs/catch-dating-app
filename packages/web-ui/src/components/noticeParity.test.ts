@@ -48,7 +48,7 @@ describe("CatchNotice parity", () => {
     expect(notice).toContain("size: CatchSpacing.s12,");
     expect(noticeCss).toContain(`width: ${spacing("s12")}px;`);
     expect(notice).toContain("CatchTextStyles.titleS(");
-    expect(noticeTs).toContain('variant="titleS"');
+    expect(noticeTs).toContain('variant="label-action"');
   });
 });
 
@@ -133,7 +133,7 @@ describe("CatchErrorState parity", () => {
     expect(errorState).toContain("SizedBox(height: isCompact ? CatchSpacing.s3 : CatchSpacing.s4)");
     expect(errorCss).toContain(".medallion + * { margin-top: var(--catch-space-s4); }");
     expect(errorState).toContain("? CatchTextStyles.cardTitle(context)\n              : CatchTextStyles.titleL(context)");
-    expect(errorTs).toContain('variant={compact ? "sectionTitle" : "titleL"}');
+    expect(errorTs).toContain('variant={compact ? "title-row" : "title-top-bar"}');
     expect(errorState).toContain("maxLines: isCompact ? 4 : 8");
     expect(errorTs).toContain("maxLines={compact ? 4 : 8}");
     expect(errorState).toContain("size: isCompact ? CatchButtonSize.md : CatchButtonSize.lg");

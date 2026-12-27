@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   decideAssistantRequest, listAssistantRequests, type AssistantRequest,
@@ -7,11 +8,6 @@ import {
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 
 const requestsKey = adminQueryKeys.assistantRequests.waiting();
-
-function messageOf(error: unknown): string {
-  const message = typeof error === "object" && error !== null ? (error as {message?: unknown}).message : null;
-  return typeof message === "string" && message ? message : "Nothing was changed. Try again.";
-}
 
 /** One answer at a time, for the exact preview on screen. */
 export function useRequestsController({isSessionReady, selectedId, onSelect, onError, onNotice}: {
@@ -45,7 +41,7 @@ export function useRequestsController({isSessionReady, selectedId, onSelect, onE
       onNotice(status === "declined" ? "Declined. Nothing was changed." : approval.summary.headline);
       onSelect(next?.approvalId ?? null);
     } catch (error) {
-      onError(messageOf(error));
+      onError(errorText(error, "Nothing was changed. Try again."));
     } finally {
       endOperation(token);
       // Refused or not, what waits may be different now.

@@ -20,10 +20,11 @@ import type {SalesTodayController} from "../controllers/useSalesTodayController"
 
 export type SalesTodayModel = Pick<SalesTodayController,
   "scope" | "setScope" | "kind" | "setKind" | "rows" | "counts" | "loadState" | "selected" | "nextTask" | "position" |
-  "logAndComplete" | "snooze" | "complete" | "isSaving"> & {account: SalesAccountDetail | null; names: ReadonlyMap<string, string>;
+  "logAndComplete" | "snooze" | "complete" | "isSaving"> & Partial<Pick<SalesTodayController, "retry">> & {
+    account: SalesAccountDetail | null; accountFailed?: boolean; retryAccount?: () => void; names: ReadonlyMap<string, string>;
     /** The messages waiting on this person; null for a sales associate, who doesn't approve them. */
     messages: {approvals: {approvals: ReadonlyArray<{draftId: string; organizerName: string}>; waiting: number} | null; approvalsFailed: boolean; retryApprovals: () => void;
-      inHand: readonly SalesInHandOutreach[]; onOpen: (target: "approve" | "send" | {draftId: string}) => void} | null};
+      inHand: readonly SalesInHandOutreach[]; inHandFailed?: boolean; retryInHand?: () => void; onOpen: (target: "approve" | "send" | {draftId: string}) => void} | null};
 
 interface Row {
   key: string;
@@ -42,6 +43,7 @@ const columns: CatchTableColumn<Row>[] = [
 
 function inspector(model: SalesTodayModel, task: SalesTask, note: string, setNote: (value: string) => void, onClose: () => void) {
   const account = model.account;
+  const unread = model.accountFailed ? "Not loaded" : "…";
   const research = account ? researchLabels[account.account.researchStatus] : null;
   const due = dueLabel(task.dueAt);
   const deal = account?.opportunities[0];
@@ -60,11 +62,13 @@ function inspector(model: SalesTodayModel, task: SalesTask, note: string, setNot
       <CatchMetaRow columns={2} entries={[
         {label: "Task", value: task.title, wide: true},
         {label: "Due", value: due.text, ...(due.tone ? {tone: due.tone} : {})},
-        {label: "Stage", value: deal ? stageLabel(deal.stage) : account ? "No deal yet" : "…"},
-        {label: "Research", value: research?.text ?? "…", ...(research?.tone ? {tone: research.tone} : {})},
-        {label: "City", value: account ? account.organizerSummary.city ?? "Not set" : "…"},
+        {label: "Stage", value: deal ? stageLabel(deal.stage) : account ? "No deal yet" : unread},
+        {label: "Research", value: research?.text ?? unread, ...(research?.tone ? {tone: research.tone} : {})},
+        {label: "City", value: account ? account.organizerSummary.city ?? "Not set" : unread},
         ...(account?.account.summary ? [{label: "Summary", value: account.account.summary, wide: true}] : []),
       ]} />
+      {model.accountFailed ? <CatchEmptyState title="This host's history could not be loaded"
+        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryAccount ?? null} />} /> : null}
       <CatchSection title="How it got here" timeline={steps} dividers="none" />
       {task.status === "open" ? (
         <CatchDock recipe="pane"
@@ -85,16 +89,18 @@ function namedHosts(rows: ReadonlyArray<{organizerName: string}>, total: number)
 }
 
 /** The messages waiting for a yes, and the ones taken and not yet reported. Nothing waiting draws nothing. */
-function MessagesToday({approvals, approvalsFailed, retryApprovals, inHand, onOpen}: NonNullable<SalesTodayModel["messages"]>) {
+function MessagesToday({approvals, approvalsFailed, retryApprovals, inHand, inHandFailed, retryInHand, onOpen}: NonNullable<SalesTodayModel["messages"]>) {
   const waiting = approvals?.waiting ?? 0;
   const oldest = approvals?.approvals[0];
-  if (!approvalsFailed && !waiting && !inHand.length) return null;
+  if (!approvalsFailed && !inHandFailed && !waiting && !inHand.length) return null;
   return (
     <CatchSection title="Messages">
       {approvalsFailed ? <CatchIndexRow density="regular" title="Messages to approve could not be loaded"
         action={{label: "Try again", onPressed: retryApprovals}} /> : null}
       {waiting ? <CatchIndexRow density="regular" title={waiting === 1 ? "1 message to approve" : `${waiting} messages to approve`}
         subtitle={namedHosts(approvals?.approvals ?? [], waiting)} chevron onTap={() => onOpen(oldest ? {draftId: oldest.draftId} : "approve")} /> : null}
+      {inHandFailed ? <CatchIndexRow density="regular" title="Messages to send could not be loaded"
+        {...(retryInHand ? {action: {label: "Try again", onPressed: retryInHand}} : {})} /> : null}
       {inHand.length ? <CatchIndexRow density="regular" title={inHand.length === 1 ? "1 message to send and report" : `${inHand.length} messages to send and report`}
         subtitle={namedHosts(inHand, inHand.length)} chevron onTap={() => onOpen("send")} /> : null}
     </CatchSection>
@@ -108,6 +114,8 @@ export function SalesTodayScreen({model, selectedTaskId, onSelect}: {
   onSelect: (taskId: string | null) => void;
 }) {
   const [note, setNote] = useState("");
+  const loaded = model.loadState === "ready";
+  const retry = {actions: <CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retry ?? null} />};
   const rows: Row[] = model.rows.map((task) => {
     const due = dueLabel(task.dueAt);
     return {
@@ -119,28 +127,30 @@ export function SalesTodayScreen({model, selectedTaskId, onSelect}: {
     };
   });
   const scopes = (Object.keys(todayScopeLabels) as TodayScope[]).map((value) => ({value, label: todayScopeLabels[value],
-    ...(value !== "done" ? {count: model.counts[value]} : {})}));
+    ...(value !== "done" && loaded ? {count: model.counts[value]} : {})}));
   return (
     <CatchPaneLayout
       pattern="queue"
       detailOpen={selectedTaskId !== null}
       main={<>
-        <CatchWorkspaceHeader title="Today" count={model.counts.week}
+        <CatchWorkspaceHeader title="Today" {...(loaded ? {count: model.counts.week} : {})}
           note={[model.counts.due ? `${model.counts.due} due` : null].filter(Boolean).join(" · ") || null}
           views={{items: scopes, value: model.scope, label: "When", onChanged: (value) => model.setScope(value as TodayScope)}}
           filters={{chips: [
-            {label: "All", count: model.rows.length, selected: model.kind === null, onPressed: () => model.setKind(null)},
-            ...todayKinds.map((entry) => ({label: entry.label, count: model.counts.kinds[entry.value],
+            {label: "All", ...(loaded ? {count: model.rows.length} : {}), selected: model.kind === null, onPressed: () => model.setKind(null)},
+            ...todayKinds.map((entry) => ({label: entry.label, ...(loaded ? {count: model.counts.kinds[entry.value]} : {}),
               selected: model.kind === entry.value, onPressed: () => model.setKind(entry.value as TodayKind)})),
           ]}} />
         {model.messages ? <MessagesToday {...model.messages} /> : null}
         {rows.length ? <CatchTable columns={columns} rows={rows} label="Today" rowKey="key" selectedKey={selectedTaskId}
           onRowPressed={(row) => { setNote(""); onSelect(row.key); }} density="compact" /> :
           model.loadState === "loading" ? <CatchSkeleton label="Loading tasks" shape="rows" /> :
-            model.loadState === "error" ? <CatchEmptyState title="Tasks couldn't be loaded" /> :
+            model.loadState === "error" ? <CatchEmptyState title="Tasks could not be loaded" {...retry} /> :
               <CatchEmptyState title="Nothing due" message="Every task in this view is done." kind="done" />}
       </>}
       detail={model.selected && selectedTaskId ? inspector(model, model.selected, note, setNote, () => onSelect(null)) :
+        selectedTaskId && model.loadState === "error" ? <CatchEmptyState title="This task could not be loaded" {...retry} /> :
+        selectedTaskId && model.loadState === "loading" ? <CatchSkeleton label="Loading this task" shape="rows" /> :
         <CatchEmptyState title="Pick a task" message="Its host and what happened so far open here." />}
     />
   );

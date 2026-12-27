@@ -13,4 +13,16 @@ describe("useMarketplaceController", () => {
     await waitFor(() => expect(result.current.data?.cities.map((city) =>
       city.marketId)).toEqual(["indore"]));
   });
+
+  it("keeps what is on screen when a refresh fails", async () => {
+    const {client, wrapper} = createQueryHarness();
+    const {result} = renderHook(() => useMarketplaceController(), {wrapper});
+    await waitFor(() => expect(result.current.loadState).toBe("ready"));
+    await act(async () => {
+      await Promise.allSettled(client.getQueryCache().getAll().map((query) =>
+        query.fetch({...query.options, queryFn: () => Promise.reject(new Error("The connection dropped."))})));
+      await new Promise((done) => setTimeout(done));
+    });
+    expect(result.current.loadState).toBe("ready");
+  });
 });

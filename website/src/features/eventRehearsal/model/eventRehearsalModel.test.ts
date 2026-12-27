@@ -10,7 +10,7 @@ const bootstrap: EventRehearsalGuestBootstrap = {
   slotToken: "slot_1234567890123456_token_12345678901234567890",
   practiceBanner: "Practice",
   session: {
-    title: eventRehearsalCopy.brand,
+    title: eventRehearsalCopy.liveKicker,
     locationName: "Studio",
     status: "running",
     activeStepIndex: 1,

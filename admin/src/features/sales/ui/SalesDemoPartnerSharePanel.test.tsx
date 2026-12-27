@@ -99,3 +99,14 @@ it("loads pending partner wording as dirty edits and hides sharing without appro
   expect(screen.queryByRole("button", {name: "Share this preview"})).toBeNull();
   expect(reviewApi.share).not.toHaveBeenCalled(); expect(api.saveBlueprint).not.toHaveBeenCalled(); expect(api.reviewBlueprint).not.toHaveBeenCalled();
 });
+
+it("says a partner is required only when the server says so, not when the read failed", async () => {
+  fixture();
+  reviewApi.get.mockRejectedValue(Object.assign(new Error("internal"), {code: "functions/internal"}));
+  fireEvent.click(await screen.findByRole("button", {name: "Open"}));
+  expect(await screen.findByText("Partner sharing could not be loaded")).toBeTruthy();
+  expect(screen.queryByText(/current accepted partner/u)).toBeNull();
+  reviewApi.get.mockRejectedValue(Object.assign(new Error("Current assignment required."), {code: "functions/failed-precondition"}));
+  fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+  expect(await screen.findByText(/current accepted partner/u)).toBeTruthy();
+});

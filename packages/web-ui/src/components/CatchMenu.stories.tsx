@@ -6,7 +6,7 @@ import {StoryPage} from "../stories/websiteV2Story";
 import {CatchSurface} from "./CatchSurface";
 import {CatchStack} from "./CatchStack";
 import {CatchMenu, type CatchMenuItem} from "./CatchMenu";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchMenu",
@@ -30,7 +30,7 @@ const chevron = glyph("m6 9 6 6 6-6");
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
     <CatchStack gap={12}>
-      <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
+      <CatchText tone="secondary" variant="body-meta">{label}</CatchText>
       {children}
     </CatchStack>
   );
@@ -126,7 +126,7 @@ function FormatPicker() {
       recipe="anchored"
       builder={({triggerProps}) => (
         <button style={{...pillStyle, background: "var(--catch-theme-raised)", borderRadius: "var(--catch-radius-md)", height: 60}} type="button" {...triggerProps}>
-          <CatchLegacyText as="span" variant="displayXs">{formats.find((item) => item.value === format)?.label}</CatchLegacyText>
+          <CatchText tone="primary" variant="display-sm">{formats.find((item) => item.value === format)?.label}</CatchText>
           <span aria-hidden="true" style={iconStyle}>{chevron}</span>
         </button>
       )}

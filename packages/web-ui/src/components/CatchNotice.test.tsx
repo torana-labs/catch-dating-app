@@ -16,7 +16,7 @@ describe("CatchNotice", () => {
     fireEvent.click(screen.getByRole("button", {name: "Dismiss"}));
     expect(onAction).toHaveBeenCalledOnce();
     expect(onDismiss).toHaveBeenCalledOnce();
-    expect(screen.getByText("Review hidden").closest("[data-tone]")?.getAttribute("data-tone")).toBe("warning");
+    expect(screen.getByText("Review hidden").parentElement?.closest("[data-tone]")?.getAttribute("data-tone")).toBe("warning");
   });
 
   it("opens an arrival as a whole, dismissing it first, and dismisses it on Escape", () => {

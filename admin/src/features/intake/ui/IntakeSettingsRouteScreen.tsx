@@ -15,9 +15,12 @@ export function IntakeSettingsRouteScreen({onError, onNotice}: {
   const aiTest = useAiFallbackTestController({onError, onNotice});
   return (
     <IntakeSettingsWorkspace
-      program={{...program, isLoading: program.page.isPending, loadFailed: program.page.isError}}
-      nominators={{...nominators, isLoading: nominators.page.isPending, loadFailed: nominators.page.isError}}
-      policies={{...policies, isLoading: policies.page.isPending, loadFailed: policies.page.isError}}
+      program={{...program, isLoading: program.page.isPending, loadFailed: program.page.isError && !program.page.data,
+        retry: () => void program.page.refetch()}}
+      nominators={{...nominators, isLoading: nominators.page.isPending, loadFailed: nominators.page.isError && !nominators.page.data,
+        retry: () => void nominators.page.refetch()}}
+      policies={{...policies, isLoading: policies.page.isPending, loadFailed: policies.page.isError && !policies.page.data,
+        retry: () => void policies.page.refetch()}}
       aiTest={aiTest}
     />
   );
