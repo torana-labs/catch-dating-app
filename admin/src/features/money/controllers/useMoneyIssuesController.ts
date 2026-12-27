@@ -16,7 +16,9 @@ export interface MoneyIssuesController {
   view: IssuesView["view"];
   data: IssuesView | null;
   loadState: "loading" | "error" | "ready";
+  /** The server's own reason, when it gave one. */
   loadError: string | null;
+  retry: () => void;
   kind: IssueKindFilter;
   search: string;
   rows: MoneyIssue[];
@@ -101,7 +103,8 @@ export function useMoneyIssuesController({view: routedView, selectedIssueId =
   return {
     view, data: query.data ?? null,
     loadState: query.data ? "ready" : query.isError ? "error" : "loading",
-    loadError: query.error ? errorText(query.error, "Payment problems could not be loaded. Try again.") : null,
+    loadError: query.error ? errorText(query.error, "") || null : null,
+    retry: () => void query.refetch(),
     kind, search, rows, selected,
     next: position >= 0 ? rows[position + 1] ?? null : null,
     isActing: action.isPending,

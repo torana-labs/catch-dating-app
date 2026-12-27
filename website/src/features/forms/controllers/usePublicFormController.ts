@@ -1,3 +1,4 @@
+import {randomId} from "@catch/web-config/randomId";
 import {errorText} from "../../../shared/errors/errorText";
 import {type FormEvent, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState} from "react";
 import {useInfiniteQuery, useMutation} from "@tanstack/react-query";
@@ -129,8 +130,8 @@ export function usePublicFormController(publicFormId: string) {
   const verificationRef = useRef<PublicEventPhoneVerification | null>(null);
   const saveChainRef = useRef<Promise<void>>(Promise.resolve());
   const startPromiseRef = useRef<Promise<void> | null>(null);
-  const submitRequestIdRef = useRef(requestId());
-  const startRequestIdRef = useRef(requestId());
+  const submitRequestIdRef = useRef(randomId());
+  const startRequestIdRef = useRef(randomId());
   const showPayment = useCallback(() => setStage("payment"), []);
   const acceptReceipt = useCallback((submitted: PublicOrganizerFormReceipt) => {
     if (formRef.current && submitted.formId !== formRef.current.formId) return;
@@ -801,7 +802,7 @@ export function usePublicFormController(publicFormId: string) {
           draftId: current.draftId,
           draftToken: current.draftToken,
           questionId: question.questionId,
-          requestId: requestId(),
+          requestId: randomId(),
           originalFileName: file.name,
           contentType: requireSupportedContentType(file.blob.type),
           sizeBytes: file.blob.size,
@@ -919,7 +920,7 @@ export function usePublicFormController(publicFormId: string) {
       await withdrawOrganizerFormResponse({
         responseId: receipt.responseId,
         withdrawalToken: receipt.withdrawalToken,
-        requestId: requestId(),
+        requestId: randomId(),
       });
       clearReceipt(publicFormId);
       setConsentActivationResponseId(null);
@@ -933,7 +934,7 @@ export function usePublicFormController(publicFormId: string) {
     const result = await promoteFormCommunicationIntent({
       responseId: submitted.responseId,
       withdrawalToken: submitted.withdrawalToken,
-      requestId: requestId(),
+      requestId: randomId(),
     });
     persistReceipt(publicFormId, submitted, verifiedUser.uid);
     removeFormStorage("local", consentIntentHintKey(publicFormId));
@@ -971,12 +972,12 @@ export function usePublicFormController(publicFormId: string) {
     await actionMutation.mutateAsync(async () => {
       if (!await payments.restart()) return;
       removeFormStorage("session", `catch:form:${publicFormId}:start`);
-      startRequestIdRef.current = requestId();
+      startRequestIdRef.current = randomId();
       recoveringPaymentRef.current = false;
       setRecoveringPayment(false);
       clearReceipt(publicFormId);
       setConsentActivationResponseId(null);
-      submitRequestIdRef.current = requestId();
+      submitRequestIdRef.current = randomId();
       const current = await getPublicOrganizerForm({publicFormId, sourceToken});
       formRef.current = current;
       setForm(current);
@@ -1087,11 +1088,6 @@ function requireSupportedContentType(value: string) {
   if (value === "image/jpeg" || value === "image/png" ||
       value === "image/webp" || value === "application/pdf") return value;
   throw new Error("Choose a JPEG, PNG, WebP, or PDF file.");
-}
-
-function requestId() {
-  return globalThis.crypto?.randomUUID?.() ??
-    `request-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
 function stableStartRequestId(publicFormId: string, fallback: string) {

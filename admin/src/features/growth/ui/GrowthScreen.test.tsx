@@ -11,7 +11,7 @@ const credits = sampleNominatorCredits({action: "list", nominatorUid: null, note
 
 function controller(view: GrowthView, overrides: Partial<GrowthController> = {}): GrowthController {
   const selectedNominator = growth.nominators[0] ?? null;
-  return {view, range: "12m", data: growth, credits, creditsFailed: false, retryCredits: vi.fn(), loadState: "ready", loadError: null,
+  return {view, range: "12m", data: growth, credits, creditsFailed: false, retryCredits: vi.fn(), loadState: "ready", loadError: null, retry: vi.fn(),
     nominatorFilter: "all", bestFilter: "all", search: "", nominators: growth.nominators, best: growth.best,
     selectedNominator, selectedCredit: credits.nominators.find((row) => row.nominatorUid === selectedNominator?.uid) ?? null,
     isActing: false, actionError: null, setView: vi.fn(), setRange: vi.fn(), setNominatorFilter: vi.fn(),
@@ -92,5 +92,13 @@ describe("Growth", () => {
     expect(screen.queryByText("Paid on the 10th with the other partners")).toBeNull();
     fireEvent.click(screen.getByRole("button", {name: "Try again"}));
     expect(value.retryCredits).toHaveBeenCalled();
+  });
+
+  it("says it could not load, with a way to try again", () => {
+    const value = controller("cohorts", {data: null, loadState: "error"});
+    renderGrowth(value);
+    expect(screen.getByText("Growth could not be loaded")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    expect(value.retry).toHaveBeenCalled();
   });
 });

@@ -8,12 +8,21 @@ import {FinanceScreen} from "./FinanceScreen";
 afterEach(cleanup);
 
 function controller(overrides: Partial<FinanceMonthController> = {}): FinanceMonthController {
-  return {month: "2026-10", data: sampleFinanceMonth({month: "2026-10"}), loadState: "ready", loadError: null,
+  return {month: "2026-10", data: sampleFinanceMonth({month: "2026-10"}), loadState: "ready", loadError: null, retry: () => undefined,
     isSaving: false, isExporting: false, actionError: null, setMonth: vi.fn(),
     saveCost: vi.fn(async () => true), exportMonth: vi.fn(async () => null), ...overrides};
 }
 
 describe("Finance", () => {
+  it("offers Try again when the month fails to load", () => {
+    const retry = vi.fn();
+    render(<FinanceScreen controller={controller({data: null, loadState: "error", loadError: null, retry})}
+      latestMonth="2026-10" onExport={vi.fn()} onOpenBills={vi.fn()} />);
+    expect(screen.getByText("This month could not be loaded")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    expect(retry).toHaveBeenCalledOnce();
+  });
+
   it("states the month line by line, with GST off", () => {
     render(<FinanceScreen controller={controller()} latestMonth="2026-10" onExport={vi.fn()} onOpenBills={vi.fn()} />);
     expect(screen.getByText(`Ticket sales through ${brand.name}`)).toBeTruthy();

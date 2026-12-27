@@ -316,6 +316,27 @@ describe("an inbox that did not load", () => {
     expect(inbox.retryList).toHaveBeenCalled();
   });
 
+  it("says an item did not open, in the server's words when it has some, without guessing why", () => {
+    const inbox = {...model(), detail: null, detailError: true, detailErrorText: null, retryDetail: vi.fn()} as unknown as InboxScreenModel;
+    const {rerender} = draw(inbox, false);
+    expect(screen.getByText("This item could not be opened")).toBeTruthy();
+    expect(screen.queryByText(/already/u)).toBeNull();
+    fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    expect(inbox.retryDetail).toHaveBeenCalled();
+    rerender(<InboxScreen canFillIn={false} canSettleWalkthroughs onSelect={vi.fn()} selectedItemId={stuck.itemId} uid="uid-1"
+      model={{...inbox, detailErrorText: "This inbox item was not found."}} />);
+    expect(screen.getByText("This inbox item was not found.")).toBeTruthy();
+  });
+
+  it("tries the review that failed again", () => {
+    const inbox = {...model(), eventReviewFailed: true, retryListingReview: vi.fn(), retryEventReview: vi.fn()} as unknown as InboxScreenModel;
+    draw(inbox, false);
+    expect(screen.getByText("The review could not be opened")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    expect(inbox.retryEventReview).toHaveBeenCalled();
+    expect(inbox.retryListingReview).not.toHaveBeenCalled();
+  });
+
   it("says a failed host search failed", () => {
     const enquiry = {...stuck, itemId: "enquiry-1", type: "enquiry", sourceKind: "salesInboundIntent", sourceId: "1"};
     const inbox = {...model(), items: [enquiry], detail: {item: enquiry, journey: [], canWork: true, canDecideClaim: false},

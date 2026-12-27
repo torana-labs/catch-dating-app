@@ -15,10 +15,6 @@ import {listingApprovalId} from "../../domain/supply/listingApproval";
 import type {AdminApproveOrganizerListingCallableResponse} from
   "../../platform/generated/adminApproveOrganizerListingCallableResponse";
 import type {OrganizerDocument} from "../../platform/generated/organizerDocument";
-import type {OrganizerIntakeCurationDecisionDocument} from
-  "../../platform/generated/organizerIntakeCurationDecisionDocument";
-import type {OrganizerIntakeReviewDecisionDocument} from
-  "../../platform/generated/organizerIntakeReviewDecisionDocument";
 import {schemaErrorMessages} from "../../platform/generated/schemaValidationRuntime";
 import {discoveryFormatsForText} from "../../domain/discovery/discoveryFormats";
 import {contractValidator} from "../../platform/testing/contractTestValidators";
@@ -31,13 +27,9 @@ const validateAdminApproveOrganizerListingCallableResponse =
 const validateOrganizerDocument =
   contractValidator<OrganizerDocument>("OrganizerDocument");
 const validateOrganizerIntakeCurationDecisionDocument =
-  contractValidator<OrganizerIntakeCurationDecisionDocument>(
-    "OrganizerIntakeCurationDecisionDocument"
-  );
+  contractValidator("OrganizerIntakeCurationDecisionDocument");
 const validateOrganizerIntakeReviewDecisionDocument =
-  contractValidator<OrganizerIntakeReviewDecisionDocument>(
-    "OrganizerIntakeReviewDecisionDocument"
-  );
+  contractValidator("OrganizerIntakeReviewDecisionDocument");
 const validateOrganizerSalesAccountDocument =
   contractValidator("OrganizerSalesAccountDocument");
 const validateSalesActivityDocument =

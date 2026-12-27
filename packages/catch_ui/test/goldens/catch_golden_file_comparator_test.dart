@@ -27,14 +27,14 @@ void main() {
         await compare(_page([for (var x = 0; x < 240; x += 3) (x, 5, 255)])),
         isTrue,
       );
-      // Eight pixels in one block, 0.014% of the picture: a moved dot.
+      // Eight pixels in the first block, 0.014% of the picture: a moved dot.
       await expectLater(
         compare(_page([for (var x = 0; x < 8; x += 1) (x, 5, 255)])),
         throwsA(
           isA<FlutterError>().having(
             (error) => error.message,
             'message',
-            contains('8 pixels in one block > 6'),
+            contains('8 pixels in the block at 0,0 > 6'),
           ),
         ),
       );

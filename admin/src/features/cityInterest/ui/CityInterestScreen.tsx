@@ -1,4 +1,5 @@
 import {
+  CatchButton,
   CatchEmptyState,
   CatchStack,
   CatchMetricSection,
@@ -85,9 +86,9 @@ export function CityInterestScreen({controller}: {controller: CityInterestContro
       <>
         {header}
         <CatchPaneLayout
-          main={<CatchText as="p" tone={controller.loadState === "error" ? "danger" : "secondary"} variant="body-small">
-            {controller.loadState === "error" ? controller.loadError ?? "Interest by city could not load." : "Loading interest by city"}
-          </CatchText>}
+          main={controller.loadState === "error" ? <CatchEmptyState title="Interest by city could not be loaded" message={controller.loadError ?? undefined}
+            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} /> :
+            <CatchText as="p" tone="secondary" variant="body-small">Loading interest by city</CatchText>}
           pattern="feed"
         />
       </>

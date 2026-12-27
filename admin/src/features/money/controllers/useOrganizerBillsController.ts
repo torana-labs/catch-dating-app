@@ -41,7 +41,9 @@ export interface OrganizerBillsController {
   /** How its cycle bills go out: staff review, automatic, or held. */
   billReview: BillsMonth["billReview"];
   loadState: "loading" | "error" | "ready";
+  /** The server's own reason, when it gave one. */
   loadError: string | null;
+  retry: () => void;
   isActing: boolean;
   actionError: string | null;
   /** Holds or releases automatic sending for every bill of the organizer. */
@@ -113,7 +115,8 @@ export function useOrganizerBillsController(organizerId: string): OrganizerBills
     billingPlan: query.data?.billingPlan ?? null,
     billReview: query.data?.billReview ?? null,
     loadState: query.data ? "ready" : query.isError ? "error" : "loading",
-    loadError: query.error ? errorText(query.error, "Bills could not be loaded. Try again.") : null,
+    loadError: query.error ? errorText(query.error, "") || null : null,
+    retry: () => void query.refetch(),
     isActing: hold.isPending,
     actionError: hold.error ? errorText(hold.error, "The hold was not changed. Try again.") : null,
     setHold: async (action, note) => {

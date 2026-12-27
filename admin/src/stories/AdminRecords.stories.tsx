@@ -58,7 +58,7 @@ function organizerBills(): OrganizerBillsController {
     organizerId: "mumbai-padel-social", billId: null, expectedRevision: null, note: null});
   return {bills, summary: organizerMoneySummary(bills),
     latest: bills[0] ? organizerMonthBreakdown(bills[0]) : null, trial, billingPlan, billReview,
-    loadState: "ready", loadError: null, isActing: false, actionError: null, setHold: async () => true};
+    loadState: "ready", loadError: null, retry: () => undefined, isActing: false, actionError: null, setHold: async () => true};
 }
 
 const organizerLinks: OrganizerPageLinks = {

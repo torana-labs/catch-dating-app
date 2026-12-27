@@ -17,8 +17,6 @@ import {SUPPLY_NOMINATORS, instagramNominatorId, whatsappNominatorId} from "./no
 import {acceptPageFetch, notFoundTransport} from "./testPageFetch";
 import {processSupplyIntakeRequest, supplyIntakeCollections} from "./worker";
 import type {OrganizerDocument} from "../../../platform/generated/organizerDocument";
-import type {OrganizerIntakeReviewDecisionDocument} from
-  "../../../platform/generated/organizerIntakeReviewDecisionDocument";
 import {schemaErrorMessages} from
   "../../../platform/generated/schemaValidationRuntime";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
@@ -26,9 +24,7 @@ import {contractValidator} from "../../../platform/testing/contractTestValidator
 const validateOrganizerDocument =
   contractValidator<OrganizerDocument>("OrganizerDocument");
 const validateOrganizerIntakeReviewDecisionDocument =
-  contractValidator<OrganizerIntakeReviewDecisionDocument>(
-    "OrganizerIntakeReviewDecisionDocument"
-  );
+  contractValidator("OrganizerIntakeReviewDecisionDocument");
 const validateSalesActivityDocument =
   contractValidator("SalesActivityDocument");
 const validateSupplyIntakeRequestsDocument =

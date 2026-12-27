@@ -19,7 +19,9 @@ export interface BillsController {
   month: string | null;
   data: BillsMonth | null;
   loadState: "loading" | "error" | "ready";
+  /** The server's own reason, when it gave one. */
   loadError: string | null;
+  retry: () => void;
   filter: BillFilter;
   search: string;
   rows: Bill[];
@@ -97,7 +99,8 @@ export function useBillsController({month = null, selectedBillId = null,
   return {
     month, data: query.data ?? null,
     loadState: query.data ? "ready" : query.isError ? "error" : "loading",
-    loadError: query.error ? errorText(query.error, "Bills could not be loaded. Try again.") : null,
+    loadError: query.error ? errorText(query.error, "") || null : null,
+    retry: () => void query.refetch(),
     filter, search, rows, selected,
     isActing: action.isPending || generation.isPending,
     actionError: action.error ? errorText(action.error, "The bill was not changed. Try again.") :

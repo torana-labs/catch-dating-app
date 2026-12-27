@@ -226,7 +226,8 @@ export function MoneyScreen({
 function issuesMain(issues: MoneyIssuesController, view: MoneyView, nowMillis: number,
   onSelect: (issueId: string) => void) {
   if (issues.loadState === "loading") return <CatchText as="p" tone="secondary" variant="body-small">Loading payment issues</CatchText>;
-  if (issues.loadState === "error") return <CatchText as="p" tone="danger" variant="body-small">{issues.loadError ?? "Payment issues could not load."}</CatchText>;
+  if (issues.loadState === "error") return <CatchEmptyState title="Payment issues could not be loaded" message={issues.loadError ?? undefined}
+    actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={issues.retry} />} />;
   if (issues.rows.length === 0) {
     return view === "issues" && issues.data?.counts.all === 0 ?
       <CatchEmptyState kind="done" message="Every payment, refund and bill is where it should be." title="No payment issues" /> :
@@ -256,7 +257,8 @@ function issuesMain(issues: MoneyIssuesController, view: MoneyView, nowMillis: n
 
 function billsMain(bills: BillsController, nowMillis: number, onSelect: (billId: string) => void) {
   if (bills.loadState === "loading") return <CatchText as="p" tone="secondary" variant="body-small">Loading bills</CatchText>;
-  if (bills.loadState === "error") return <CatchText as="p" tone="danger" variant="body-small">{bills.loadError ?? "Bills could not load."}</CatchText>;
+  if (bills.loadState === "error") return <CatchEmptyState title="Bills could not be loaded" message={bills.loadError ?? undefined}
+    actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={bills.retry} />} />;
   if (bills.data && bills.data.counts.all === 0) {
     return (
       <CatchEmptyState
