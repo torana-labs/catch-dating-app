@@ -1,3 +1,4 @@
+import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/events/rehearsal_practice_state.dart';
 import 'package:catch_host_app/live/formats/formats_crawl_controller.dart';
 import 'package:catch_host_app/live/formats/formats_moving_night.dart';
@@ -87,6 +88,9 @@ HostRehearsalPracticeState hostRehearsalPracticeState(
       boards: false,
     ),
     scores: hostLiveScoresState(
+      outcome: EventSuccessActivityProfile.forFormat(
+        event.eventFormat,
+      ).unitOutcome,
       plan: plan,
       standings: projection.standings,
       assignments: projection.assignments,

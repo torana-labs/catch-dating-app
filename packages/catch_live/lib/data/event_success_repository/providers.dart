@@ -70,6 +70,13 @@ Stream<EventSuccessStandings?> watchEventSuccessStandings(
   String eventId,
 ) => ref.watch(eventSuccessRepositoryProvider).watchStandingsForEvent(eventId);
 
+/// The board of a night that records who finished; hosts only.
+@riverpod
+Stream<EventSuccessStandings?> watchEventSuccessCompletion(
+  Ref ref,
+  String eventId,
+) => ref.watch(eventSuccessRepositoryProvider).watchCompletionForEvent(eventId);
+
 @riverpod
 Stream<List<EventSuccessLayout>> watchOrganizerEventSuccessLayouts(
   Ref ref,
