@@ -3982,6 +3982,9 @@ service cloud.firestore {
     }
 
     match /eventSuccessUnitOutcomes/{eventId} {
+      // Results not saved yet read as missing to the host team.
+      allow get: if isAuthed() && resource == null
+        && isOrganizerHostForEvent(eventId);
       allow get: if isAuthed()
         && resource.data.eventId == eventId
         && isOrganizerHostForEvent(eventId);
