@@ -109,6 +109,16 @@ describe("Money", () => {
     expect(screen.getByText("−₹25")).toBeTruthy();
   });
 
+  it("states the WhatsApp messages a bill passes on, apart from the commission", () => {
+    const padel = month.bills.find((bill) => bill.organizerId === "sample-padel")!;
+    const charged = {...padel, periodKind: "cycle" as const, cycleNumber: 2, messages: {fromMillis: 0,
+      toMillis: 1, count: 1_200, amountMinor: 13_800, gstMinor: 0, totalMinor: 13_800, byCategory: []}};
+    renderMoney("bills", billsController("sample-padel", {selected: charged, rows: [charged]}), issuesController(0));
+    expect(screen.getByText("WhatsApp messages")).toBeTruthy();
+    expect(screen.getByText(/^1,200 delivered from .*Outside the cap and the free month$/u)).toBeTruthy();
+    expect(screen.getByText("₹138")).toBeTruthy();
+  });
+
   it("offers no decision on a paid bill", () => {
     renderMoney("bills", billsController("sample-moonmoth"), issuesController(0));
     expect(screen.queryByRole("button", {name: "Record a reminder"})).toBeNull();

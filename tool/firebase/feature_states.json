@@ -571,11 +571,7 @@
       "id": "web-loading-shapes",
       "title": "Grey shapes while a website or Admin page loads",
       "for": "everyone",
-      "state": "unfinished",
-      "why": "The apps and Admin show them. The website still shows a spinner.",
-      "next": "Use the shapes on the website's own loading pages.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
       "code": "packages/web-ui/src/components/CatchSkeleton.tsx"
     },

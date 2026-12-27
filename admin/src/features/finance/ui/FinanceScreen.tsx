@@ -182,6 +182,8 @@ export function FinanceScreen({
         ) : null}
         <Line amount={money(earned.billedMinor)} subtitle={`Billed this month · ${money(earned.paidMinor)} paid so far`} title="Earned" />
         {earned.writtenOffMinor > 0 ? <Line amount={money(-earned.writtenOffMinor)} title="Written off" /> : null}
+        {data.messages?.billedMinor ? <Line amount={money(data.messages.billedMinor)}
+          subtitle="On this month's bills at what WhatsApp charged. Not earned: it covers the WhatsApp cost below" title="Message charges passed on" /> : null}
       </CatchSection>
       <CatchSection title="What it cost">
         {costs.lines.map((line) => (
@@ -190,7 +192,8 @@ export function FinanceScreen({
             amount={money(line.amountMinor)}
             key={line.category}
             subtitle={line.category === "whatsapp" ?
-              `${costs.whatsappMessages.toLocaleString("en-IN")} messages${costs.whatsappIsEstimate ? " · estimated until the invoice is entered" : ""}` :
+              `${costs.whatsappMessages.toLocaleString("en-IN")} messages${line.source === "estimate" ? " · estimated until the invoice is entered" :
+                line.source === "recorded" ? " · recorded message by message until the invoice is entered" : ""}` :
               costSubtitle(line)}
             title={costTitles[line.category]}
           />
@@ -260,7 +263,7 @@ function CostDialog({line, month, isSaving, onSave, onClose}: {
   onSave: (rupees: number | null, note: string | null) => Promise<void>;
   onClose: () => void;
 }) {
-  const [amount, setAmount] = useState(line.source === "estimate" ? "" : String(Math.round(line.amountMinor / 100)));
+  const [amount, setAmount] = useState(line.source === "estimate" || line.source === "recorded" ? "" : String(Math.round(line.amountMinor / 100)));
   const [note, setNote] = useState(line.note ?? "");
   const value = amount.trim() === "" ? null : Number(amount.replace(homeSymbol, "").replace(/[,\s]/gu, ""));
   const invalid = value !== null && (!Number.isFinite(value) || value < 0);
@@ -269,7 +272,7 @@ function CostDialog({line, month, isSaving, onSave, onClose}: {
       cancel={{label: "Cancel", onPressed: onClose}}
       confirm={{label: value === null ? "Clear" : "Save", onPressed: isSaving || invalid ? null : () => void onSave(value, note)}}
       message={line.category === "whatsapp" ?
-        "Enter the invoice total. Until then Finance shows the reserved message cost, an upper bound." :
+        "Enter the invoice total. Until then Finance shows what was recorded for each message, or an upper bound for a month with none recorded." :
         "Enter the month's total from the provider's invoice. Leave it empty to clear it."}
       onClose={onClose}
       open
