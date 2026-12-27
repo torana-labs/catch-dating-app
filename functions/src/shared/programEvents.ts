@@ -158,6 +158,12 @@ export function programFunctionEvent(fn: ProgramFunction, timezone: string,
   };
 }
 
+/**
+ * More functions than any program has: a read of them all stops here, and one
+ * transaction, which can write 500 documents, can still change each of them.
+ */
+export const PROGRAM_FUNCTION_LIMIT = 400;
+
 /** What a program changes on a stored function outside its setup form. */
 type ProgramFunctionPatch = Partial<Pick<ProgramFunction, "invitationMode" |
   "expectedCount" | "checkedInCount" | "venueNotes" | "anonymizedAt">>;

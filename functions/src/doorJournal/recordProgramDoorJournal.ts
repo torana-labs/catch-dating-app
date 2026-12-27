@@ -35,8 +35,8 @@ import {
 } from "./journalPlan";
 import {programTeam} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
-import {programFunctionOf, programFunctionUpdate} from
-  "../shared/programEvents";
+import {programFunctionOf} from "../shared/programEvents";
+import {updateProgramEvent} from "../domain/events/programEventWrites";
 
 interface DoorJournalDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -346,8 +346,8 @@ export async function recordProgramDoorJournalHandler(
     let revision = fn.revision;
     if (appended > 0) {
       revision = nextRevision(fn.revision, now);
-      tx.update(functionRef, programFunctionUpdate(
-        {checkedInCount: checkedInHeads}, revision, now));
+      updateProgramEvent(tx, db, data.functionId,
+        {patch: {checkedInCount: checkedInHeads}, revision, now});
     }
     return {
       entityId: data.functionId,

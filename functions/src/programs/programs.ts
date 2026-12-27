@@ -7,10 +7,6 @@
   createdBy:ASCENDING,
   startsAt:DESCENDING
 ) */
-/* firestore-index: events (
-  organizerId:ASCENDING,
-  programId:ASCENDING
-) */
 /* firestore-index: programTravelLegs (
   programId:ASCENDING,
   kind:ASCENDING
@@ -69,11 +65,9 @@ import {
 import {organizerManagers, programManagers, programTeam} from
   "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
-import {programEventLocalStart, programFunctionOf} from
-  "../shared/programEvents";
-
-// More than any program holds; a transaction can write 500 documents.
-const FUNCTION_LIMIT = 400;
+import {
+  PROGRAM_FUNCTION_LIMIT, programEventLocalStart, programFunctionOf,
+} from "../shared/programEvents";
 
 interface ProgramDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -360,7 +354,8 @@ export async function updateOrganizerProgramHandler(
     if (timezone !== undefined && timezone !== program.timezone) {
       // Its functions are events, and each keeps its own local start.
       const events = await tx.get(db.collection("events")
-        .where("programId", "==", data.programId).limit(FUNCTION_LIMIT));
+        .where("programId", "==", data.programId)
+        .limit(PROGRAM_FUNCTION_LIMIT));
       for (const doc of events.docs) {
         const fn = programFunctionOf(doc.data());
         if (fn) {

@@ -69,8 +69,10 @@ import {reconcileTravelLegState} from "../transport/travelLegState";
 import {requireMutableTravelLeg} from "../transport/travelPartyPolicy";
 import {linkHolder, programTeam} from "../platform/callables/policies";
 import {callableWithSecrets} from "../platform/callables/callable";
-import {programFunctionOf, programFunctionUpdate, type ProgramFunction} from
-  "../shared/programEvents";
+import {
+  PROGRAM_FUNCTION_LIMIT, programFunctionOf, type ProgramFunction,
+} from "../shared/programEvents";
+import {updateProgramEvent} from "../domain/events/programEventWrites";
 
 export const householdRsvpSecret =
   defineSecret("PROGRAM_HOUSEHOLD_RSVP_SECRET");
@@ -224,9 +226,9 @@ async function loadHouseholdBundle(
   const memberIds = household.memberGuestIds;
   const [functionSnap, guestSnaps, rowSnaps] = await Promise.all([
     tx ? tx.get(db.collection("events")
-      .where("programId", "==", programId)) :
-      db.collection("events")
-        .where("programId", "==", programId).get(),
+      .where("programId", "==", programId).limit(PROGRAM_FUNCTION_LIMIT)) :
+      db.collection("events").where("programId", "==", programId)
+        .limit(PROGRAM_FUNCTION_LIMIT).get(),
     Promise.all(memberIds.map((id) =>
       read(db.collection("programGuests").doc(id)))),
     tx ? tx.get(db.collection("programFunctionGuests")
@@ -574,8 +576,8 @@ export async function submitProgramHouseholdRsvpHandler(
       const patch = functionCountPatch(
         functionLike(fn, functionId), fnRows);
       if (patch !== null) {
-        tx.update(db.collection("events").doc(functionId),
-          programFunctionUpdate(patch, nextRevision(fn.revision, now), now));
+        updateProgramEvent(tx, db, functionId,
+          {patch, revision: nextRevision(fn.revision, now), now});
       }
     }
     for (const [guestId, rollup] of guestRollups) {

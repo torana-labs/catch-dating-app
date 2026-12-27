@@ -43,8 +43,10 @@ import {
 import {functionCountPatch, rollupGuestRsvpForFunctions} from "./rsvpRollup";
 import {programTeam} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
-import {programFunctionOf, programFunctionUpdate, type ProgramFunction} from
-  "../shared/programEvents";
+import {
+  PROGRAM_FUNCTION_LIMIT, programFunctionOf, type ProgramFunction,
+} from "../shared/programEvents";
+import {updateProgramEvent} from "../domain/events/programEventWrites";
 
 interface ProgramRsvpDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -132,7 +134,7 @@ async function readProgramFunctions(
   programId: string,
 ): Promise<Map<string, ProgramFunction>> {
   const snap = await tx.get(db.collection("events")
-    .where("programId", "==", programId));
+    .where("programId", "==", programId).limit(PROGRAM_FUNCTION_LIMIT));
   return new Map(snap.docs.flatMap((doc) => {
     const fn = programFunctionOf(doc.data());
     return fn ? [[doc.id, fn]] : [];
@@ -284,9 +286,9 @@ export async function applyProgramFunctionInvitationsHandler(
           (rowsByGuest.get(guestId) ?? [])
             .filter((row) => row.functionId === data.functionId))));
     const revision = nextRevision(fn.revision, now);
-    tx.update(functionRef, programFunctionUpdate(
-      {invitationMode: data.invitationMode, ...(countPatch ?? {})},
-      revision, now));
+    updateProgramEvent(tx, db, data.functionId, {
+      patch: {invitationMode: data.invitationMode, ...(countPatch ?? {})},
+      revision, now});
     result = {
       entityId: functionRef.id,
       revision,
@@ -396,8 +398,8 @@ export async function recordProgramFunctionRsvpHandler(
     const countPatch = functionCountPatch(
       functionLike(fn, functionRef.id), nextFnRows);
     if (countPatch !== null) {
-      tx.update(functionRef, programFunctionUpdate(countPatch,
-        nextRevision(fn.revision, now), now));
+      updateProgramEvent(tx, db, data.functionId, {patch: countPatch,
+        revision: nextRevision(fn.revision, now), now});
     }
     const rollup = plan.guestRollup.rsvpStatus;
     if (rollup !== guest.rsvpStatus ||

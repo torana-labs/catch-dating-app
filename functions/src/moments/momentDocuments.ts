@@ -23,7 +23,8 @@ import {
   guestTravelLeadMinutes,
   type TravelEstimateContext,
 } from "./momentTravel";
-import {programFunctionOf} from "../shared/programEvents";
+import {PROGRAM_FUNCTION_LIMIT, programFunctionOf} from
+  "../shared/programEvents";
 
 /**
  * Document <-> domain boundary for the moments collections. Documents are
@@ -266,7 +267,8 @@ export async function loadAnchorFacts(
   const capabilities = Array.isArray(pdata.capabilities) ?
     pdata.capabilities : [];
   const functions = await db.collection("events")
-    .where("programId", "==", scope.programId).get();
+    .where("programId", "==", scope.programId)
+    .limit(PROGRAM_FUNCTION_LIMIT).get();
   const legs = await db.collection("programTravelLegs")
     .where("programId", "==", scope.programId).get();
   return {

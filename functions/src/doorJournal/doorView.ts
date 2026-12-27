@@ -26,8 +26,9 @@ import {journalIdFor} from "./journalPlan";
 import {requireDoorAuthority} from "./recordProgramDoorJournal";
 import {programTeam} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
-import {programFunctionOf, programFunctionUpdate, type ProgramFunction} from
+import {programFunctionOf, type ProgramFunction} from
   "../shared/programEvents";
+import {updateProgramEvent} from "../domain/events/programEventWrites";
 
 const WALK_IN_ID_PREFIX = "walkin_";
 
@@ -208,9 +209,9 @@ export async function createProgramWalkInHandler(
       if (row.programId !== data.programId) continue;
       checkedInHeads += row.partySize ?? 1;
     }
-    tx.update(db.collection("events").doc(data.functionId),
-      programFunctionUpdate({checkedInCount: checkedInHeads},
-        nextRevision(fn.revision, now), now));
+    updateProgramEvent(tx, db, data.functionId, {
+      patch: {checkedInCount: checkedInHeads},
+      revision: nextRevision(fn.revision, now), now});
 
     return {entityId: guestId, revision: 1, alreadyApplied: false};
   });
