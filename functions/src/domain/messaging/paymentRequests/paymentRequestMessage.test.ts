@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {createHmac} from "node:crypto";
 import test from "node:test";
 import {Timestamp, type Firestore} from "firebase-admin/firestore";
 import type {CatchTemplateName} from "../catchMessaging/catchTemplates";
@@ -12,6 +13,7 @@ import {organizerContactChannelStateId} from
 import {hashEndpoint} from "../../../platform/delivery/endpointHash";
 import {BRAND} from "../../../platform/generated/brand";
 import {whatsappStopId} from "../../../platform/contact/organizerWhatsappStops";
+import {ingestMetaWhatsappWebhook} from "../organizerWhatsappWebhook";
 import type {BridgeConfig} from "../transactional/config";
 import {prepareTransactionalMessages} from "../transactional/enqueue";
 import {messages, parseMessage} from "../transactional/model";
@@ -115,7 +117,7 @@ function harness(patches: Record<string, Row> = {}) {
     for (const id of queued) reasons.add((await worker.process(id)).reason);
     return [...reasons];
   };
-  return {send, emails, whatsapps};
+  return {db, send, emails, whatsapps};
 }
 
 test("a subject names one offer generation", () => {
@@ -175,6 +177,33 @@ test("a guest who stopped this organizer's WhatsApp still gets the email",
       assert.equal(emails.length, 1);
       assert.equal(whatsapps.length, 0);
     }
+  });
+
+test("a stop from a number nobody had yet holds once it is a guest's",
+  async () => {
+    const contact = `organizerContacts/${ids.contactId}`;
+    const stopThenOffer = async (words: string) => {
+      const {db, send, emails, whatsapps} = harness({
+        [contact]: {phoneE164: null},
+        "organizerSenderConnections/sender-1": {provider: "metaCloudApi",
+          phoneNumberId: "123456", wabaId: "700123", channel: "whatsapp",
+          status: "active", organizerId: ids.organizerId}});
+      const firestore = db as unknown as Firestore;
+      const rawBody = Buffer.from(JSON.stringify({entry: [{id: "700123",
+        changes: [{value: {metadata: {phone_number_id: "123456"},
+          messages: [{id: "wamid.in.1", from: phone.slice(1), type: "text",
+            timestamp: String((at - hour) / 1000), text: {body: words}}],
+        }}]}]}));
+      await ingestMetaWhatsappWebhook({db: firestore, rawBody, appSecret: "s",
+        signatureHeader: "sha256=" + createHmac("sha256", "s")
+          .update(rawBody).digest("hex"), now: Timestamp.fromMillis(at)});
+      db.write(contact, {...db.read(contact), phoneE164: phone});
+      await send();
+      return {emails: emails.length, whatsapps: whatsapps.length};
+    };
+    assert.deepEqual(await stopThenOffer("Is parking free?"),
+      {emails: 1, whatsapps: 1});
+    assert.deepEqual(await stopThenOffer("Stop"), {emails: 1, whatsapps: 0});
   });
 
 test("nothing goes out once the offer, event or guest has moved on",

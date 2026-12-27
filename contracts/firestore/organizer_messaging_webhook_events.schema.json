@@ -56,9 +56,27 @@
     },
     "deliveryStatus": {"type": ["string", "null"], "enum": [null, "sent", "delivered", "read", "failed"]},
     "endpointHash": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "senderPhoneE164": {
+      "type": ["string", "null"], "pattern": "^\\+[1-9][0-9]{7,14}$",
+      "description": "The number words or an attachment came from, kept only until the message is placed with a person or an unknown sender, then null. Null on taps, statuses and unmatched events; absent on events queued before it was kept."
+    },
     "isStop": {"type": "boolean"},
     "hasReply": {"type": "boolean"},
     "inboundBody": {"type": ["string", "null"], "minLength": 1, "maxLength": 4096},
+    "inboundMedia": {
+      "description": "What the sender attached, and the words under it. The file and its provider id are never kept. Null without an attachment; absent on events queued before it was recorded.",
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["kind", "caption"],
+          "properties": {
+            "kind": {"type": "string", "enum": ["photo", "video", "voiceNote", "file"]},
+            "caption": {"type": ["string", "null"], "minLength": 1, "maxLength": 4000}
+          }
+        }
+      ]
+    },
     "providerErrorCode": {"type": ["integer", "null"], "minimum": 0, "maximum": 999999999},
     "providerErrorEvidence": {
       "description": "Complete bounded error-code evidence from signed ingress. Missing legacy evidence is unknown, never proof of an error-free status. Error text and details are not retained.",

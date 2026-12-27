@@ -238,23 +238,25 @@ test("the starter messages are our four guest messages, with the " +
     ({name, body}) => [name, body])), {
     guest_payment_receipt: "Hi {{first_name}}, {{organizer_name}} received " +
       "your payment of {{amount}} for {{item_name}}. Reference: " +
-      "{{reference}}.",
+      "{{reference}}. Keep this message as your receipt.",
     guest_refund_receipt: "Hi {{first_name}}, {{organizer_name}} refunded " +
       "{{amount}} of your payment for {{item_name}} ({{refunded_total}} " +
       "refunded in all). Your bank or card provider decides when it " +
       "reaches your account.",
     host_membership_renewal_reminder: "Hi {{first_name}}, it's time to " +
       "renew your {{plan_name}} membership with {{organizer_name}} " +
-      "({{amount}}). Renewal date: {{renewal_date}}. Renew here: " +
-      "{{renew_link}}.",
+      "({{amount}}). Renewal date: {{renewal_date}}. Open " +
+      "{{renew_link}} to renew.",
     event_payment_request: "Hi {{first_name}}, {{organizer_name}} is " +
-      "offering you a spot at {{event_name}}. To take it, pay them " +
-      "{{amount}} by {{pay_by}}: {{pay_link}}.",
+      "offering you a spot at {{event_name}}. Pay them {{amount}} at " +
+      "{{pay_link}} by {{pay_by}} to take it.",
   });
   for (const {body, examples} of STARTER_MESSAGES) {
     assert.deepEqual([...body.matchAll(/\{\{([a-z_]+)\}\}/gu)]
       .map(([, name]) => name).sort(), Object.keys(examples).sort());
-    assert.doesNotMatch(body, /^\{\{|\}\}$/u);
+    // WhatsApp ignores punctuation when it refuses a variable at an edge.
+    assert.doesNotMatch(body,
+      /^[^\p{L}\p{N}]*\{\{|\}\}[^\p{L}\p{N}]*$/u);
   }
 });
 

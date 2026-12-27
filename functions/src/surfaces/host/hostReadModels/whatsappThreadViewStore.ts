@@ -9,6 +9,8 @@ import {
   organizerWhatsappThreadId,
   whatsappThreadSummary,
 } from "../../../domain/messaging/organizerWhatsappThreads";
+import {isUnknownWhatsappSender} from
+  "../../../domain/messaging/unknownWhatsappSender";
 
 export const hostWhatsappThreadViewsCollection = "hostWhatsappThreadViews";
 
@@ -42,6 +44,9 @@ export function hostWhatsappThreadView(threadId: string,
   }
   return {organizerId: thread.organizerId,
     ...whatsappThreadSummary(threadId, thread, contact),
+    // "Customer" would name someone this number may not belong to.
+    ...(isUnknownWhatsappSender(thread.contactId) ?
+      {displayName: "Unknown number"} : {}),
     expiresAtMillis: thread.expiresAt.toMillis(), version: 1};
 }
 

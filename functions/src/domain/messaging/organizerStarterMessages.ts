@@ -10,16 +10,29 @@ import {CATCH_TEMPLATES} from "./catchMessaging/catchTemplates";
 // The messages every connected WhatsApp number needs before it can carry
 // what we send guests: a receipt, a refund, a renewal, a payment request.
 // WhatsApp approves wording per account, so each is added to the organizer's
-// own. The wording is our catalog's, without the sentence that says we send
-// it for the organizer: here the organizer's own number is the sender.
+// own. They carry our catalog's variables and say what it says, but never
+// that we send it for the organizer: here the organizer's own number is the
+// sender. WhatsApp refuses a message that starts or ends with a variable,
+// punctuation or not, so each closes in words.
 
 /** The guest messages. The catalog's others are ours to hosts, never theirs. */
-const STARTER_NAMES = [
-  "guest_payment_receipt", "guest_refund_receipt",
-  "host_membership_renewal_reminder", "event_payment_request",
-] as const;
+const BODIES = {
+  guest_payment_receipt: "Hi {{first_name}}, {{organizer_name}} received " +
+    "your payment of {{amount}} for {{item_name}}. Reference: " +
+    "{{reference}}. Keep this message as your receipt.",
+  guest_refund_receipt: "Hi {{first_name}}, {{organizer_name}} refunded " +
+    "{{amount}} of your payment for {{item_name}} ({{refunded_total}} " +
+    "refunded in all). Your bank or card provider decides when it reaches " +
+    "your account.",
+  host_membership_renewal_reminder: "Hi {{first_name}}, it's time to renew " +
+    "your {{plan_name}} membership with {{organizer_name}} ({{amount}}). " +
+    "Renewal date: {{renewal_date}}. Open {{renew_link}} to renew.",
+  event_payment_request: "Hi {{first_name}}, {{organizer_name}} is offering " +
+    "you a spot at {{event_name}}. Pay them {{amount}} at {{pay_link}} by " +
+    "{{pay_by}} to take it.",
+} as const;
 
-export type StarterMessageName = typeof STARTER_NAMES[number];
+export type StarterMessageName = keyof typeof BODIES;
 
 /** What WhatsApp's reviewers read where each variable goes. */
 const EXAMPLES: Record<string, string> = {
@@ -37,28 +50,18 @@ const EXAMPLES: Record<string, string> = {
   renew_link: `${BRAND.web.origin}/renew/example`,
 };
 
-function ownNumberWording(name: StarterMessageName): MetaTemplateDraft {
-  const {snapshot, text} = CATCH_TEMPLATES[name];
-  const wording = text(Object.fromEntries(snapshot.variableNames.map(
-    (variable) => [variable, `{{${variable}}}`])));
-  const parts = wording.split(new RegExp(
-    ` ${BRAND.name} sends this [a-z]+ on their behalf\\.`, "u"));
-  if (parts.length !== 2) {
-    throw new Error(`${name} no longer says once who sends it.`);
-  }
-  // WhatsApp refuses a message that ends in a variable.
-  const body = parts.join("").replace(/\}\}$/u, "}}.");
-  return {name, language: snapshot.language, category: "UTILITY", body,
-    examples: Object.fromEntries(snapshot.variableNames.map(
-      (variable) => {
-        const example = EXAMPLES[variable];
-        if (!example) throw new Error(`${variable} has no sample value.`);
-        return [variable, example];
-      }))};
+function draft(name: StarterMessageName): MetaTemplateDraft {
+  const {language, variableNames} = CATCH_TEMPLATES[name].snapshot;
+  return {name, language, category: "UTILITY", body: BODIES[name],
+    examples: Object.fromEntries(variableNames.map((variable) => {
+      const example = EXAMPLES[variable];
+      if (!example) throw new Error(`${variable} has no sample value.`);
+      return [variable, example];
+    }))};
 }
 
 export const STARTER_MESSAGES: readonly MetaTemplateDraft[] =
-  STARTER_NAMES.map(ownNumberWording);
+  (Object.keys(BODIES) as StarterMessageName[]).map(draft);
 
 type StarterRecord =
   NonNullable<OrganizerSenderConnectionDocument["starterMessages"]>;

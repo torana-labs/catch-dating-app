@@ -31,6 +31,8 @@ import {grantFromReceipt, nextContactPermission,
 import {contactPermissionReceiptRef, organizerWhatsappKeys} from
   "../../platform/contact/contactPermissions";
 import {metaWhatsappAppSecret} from "./organizerMessagingSetup";
+import {contactWithWhatsappNumber, unknownWhatsappSenderId} from
+  "./unknownWhatsappSender";
 import {persistInboundWhatsappMessage} from "./organizerWhatsappThreads";
 import {prepareWhatsappStop} from "../../platform/contact/organizerWhatsappStops";
 import {organizerContactChannelStateId, recordInboundChannelState} from
@@ -42,6 +44,9 @@ export const metaWhatsappWebhookVerifyToken = defineSecret(
   "META_WHATSAPP_WEBHOOK_VERIFY_TOKEN"
 );
 const webhookRetentionMillis = 30 * 24 * 60 * 60 * 1000;
+
+type InboundMedia =
+  NonNullable<OrganizerMessagingWebhookEventDocument["inboundMedia"]>;
 
 interface ParsedWebhookEvent {
   providerEventId: string;
@@ -55,9 +60,11 @@ interface ParsedWebhookEvent {
   contextProviderMessageId: string | null;
   deliveryStatus: OrganizerMessagingWebhookEventDocument["deliveryStatus"];
   endpointHash: string | null;
+  senderPhoneE164: string | null;
   isStop: boolean;
   hasReply: boolean;
   inboundBody: string | null;
+  inboundMedia: InboundMedia | null;
   providerErrorCode: number | null;
   providerErrorEvidence: NonNullable<
     OrganizerMessagingWebhookEventDocument["providerErrorEvidence"]>;
@@ -107,9 +114,11 @@ export function parseMetaWhatsappWebhook(
           contextProviderMessageId: null,
           deliveryStatus,
           endpointHash: endpointHashFromProviderPhone(status.recipient_id),
+          senderPhoneE164: null,
           isStop: false,
           hasReply: false,
           inboundBody: null,
+          inboundMedia: null,
           providerErrorCode,
           providerErrorEvidence,
           providerOccurredAt: timestamp,
@@ -123,6 +132,7 @@ export function parseMetaWhatsappWebhook(
         const reply = parseNativeReply(message);
         const body = message.type === "text" ?
           stringValue(recordValue(message.text).body) ?? "" : "";
+        const media = parseMedia(message);
         events.push({
           providerEventId: `inbound:${providerMessageId}`,
           phoneNumberId,
@@ -135,9 +145,14 @@ export function parseMetaWhatsappWebhook(
             stringValue(recordValue(message.context).id),
           deliveryStatus: null,
           endpointHash: endpointHashFromProviderPhone(message.from),
-          isStop: isWhatsappStopCommand(body),
+          // What someone writes or attaches may have to be matched to them by
+          // number. A tap names the message it answers, so its is not kept.
+          senderPhoneE164: body.trim() || media ?
+            e164FromProviderPhone(message.from) : null,
+          isStop: isWhatsappStopCommand(media?.caption ?? body),
           hasReply: true,
           inboundBody: reply?.label ?? (body.trim().slice(0, 4096) || null),
+          inboundMedia: media,
           providerErrorCode: null,
           providerErrorEvidence: {kind: "none"},
           providerOccurredAt: timestampValue(message.timestamp),
@@ -234,9 +249,11 @@ export async function ingestMetaWhatsappWebhook(params: {
         inboundReply: event.inboundReply,
         deliveryStatus: event.deliveryStatus,
         endpointHash: event.endpointHash,
+        senderPhoneE164: connection ? event.senderPhoneE164 : null,
         isStop: event.isStop,
         hasReply: event.hasReply,
         inboundBody: event.inboundBody,
+        inboundMedia: event.inboundMedia,
         providerErrorCode: event.providerErrorCode,
         providerErrorEvidence: event.providerErrorEvidence,
         providerOccurredAt: event.providerOccurredAt,
@@ -288,12 +305,16 @@ export async function processOrganizerMessagingWebhookEvent(params: {
   const eventRef = params.db.collection("organizerMessagingWebhookEvents")
     .doc(params.eventId);
   if (params.event.processingStatus !== "pending") return;
+  // The sender's number is only for placing the message.
+  const forgetNumber = params.event.senderPhoneE164 ?
+    {senderPhoneE164: null} : {};
   try {
     if (!params.event.organizerId || !params.event.connectionId ||
         params.event.eventKind === "unmatched") {
       await eventRef.update({
         processingStatus: "unmatched",
         processedAt: now,
+        ...forgetNumber,
         attemptCount: admin.firestore.FieldValue.increment(1),
       });
       return;
@@ -306,16 +327,18 @@ export async function processOrganizerMessagingWebhookEvent(params: {
     await eventRef.update({
       processingStatus: "processed",
       processedAt: now,
+      ...forgetNumber,
       attemptCount: admin.firestore.FieldValue.increment(1),
     });
   } catch (error) {
+    const retry =
+      shouldRetryOrganizerWebhookEvent(params.eventTime, now.toMillis());
     await eventRef.update({
       processingStatus: "failed",
       attemptCount: admin.firestore.FieldValue.increment(1),
+      ...(retry ? {} : forgetNumber),
     });
-    if (shouldRetryOrganizerWebhookEvent(params.eventTime, now.toMillis())) {
-      throw error;
-    }
+    if (retry) throw error;
     logger.error("Organizer WhatsApp webhook event dropped after its retry " +
       "window; the reply, STOP or delivery receipt it carried was not applied.",
     {eventId: params.eventId, eventKind: params.event.eventKind,
@@ -440,11 +463,17 @@ async function processInbound(
       .limit(10).get()).docs : [];
   // Program recipients carry no CRM contactId; they skip channel-state
   // and contact writes entirely.
-  const contactIds = recipientDoc ?
+  let contactIds = recipientDoc ?
     [(recipientDoc.data() as OrganizerCampaignRecipientDocument).contactId]
       .filter((id): id is string => id !== null) :
     stateDocs.map((doc) =>
       (doc.data() as OrganizerContactChannelStateDocument).contactId);
+  // Receipts and payment requests leave no channel state to match on.
+  if (!recipientDoc && contactIds.length === 0 && event.senderPhoneE164) {
+    const contactId = await contactWithWhatsappNumber(
+      db, event.organizerId!, event.senderPhoneE164);
+    if (contactId) contactIds = [contactId];
+  }
   const uniqueContactIds = [...new Set(contactIds)];
   for (const contactId of uniqueContactIds) {
     const stateRef = db.collection("organizerContactChannelStates")
@@ -478,12 +507,19 @@ async function processInbound(
       });
     }
   }
-  if (uniqueContactIds.length === 1 && event.inboundBody &&
+  // A message from a number that is nobody's, or several people's, still reach
+  // the inbox. A STOP is already on record, and a tap belongs to its message.
+  const contactId = uniqueContactIds.length === 1 ? uniqueContactIds[0] :
+    !recipientDoc && !event.isStop && !event.inboundReply &&
+      event.endpointHash ? unknownWhatsappSenderId(event.endpointHash) : null;
+  const inboundBody = event.inboundBody ??
+    (event.inboundMedia ? attachmentLine(event.inboundMedia) : null);
+  if (contactId && inboundBody &&
       event.providerMessageId && event.connectionId && event.endpointHash) {
     await persistInboundWhatsappMessage({
       db,
-      event,
-      contactId: uniqueContactIds[0],
+      event: {...event, inboundBody},
+      contactId,
       recipient: recipientDoc?.data() as
         OrganizerCampaignRecipientDocument | undefined,
       now,
@@ -594,6 +630,33 @@ function parseNativeReply(message: Record<string, unknown>):
       description: boundedString(selected.description, 4096)};
 }
 
+/**
+ * What someone attached and the words under it. The file itself stays with
+ * WhatsApp: it is never fetched or stored here.
+ */
+function parseMedia(message: Record<string, unknown>): InboundMedia | null {
+  const type = stringValue(message.type);
+  const content = recordValue(message[type ?? ""]);
+  const kind: InboundMedia["kind"] | null = type === "image" ? "photo" :
+    type === "video" ? "video" :
+      type === "audio" && content.voice === true ? "voiceNote" :
+        type === "audio" || type === "document" ? "file" : null;
+  return kind && {kind,
+    caption: stringValue(content.caption)?.trim().slice(0, 4000) || null};
+}
+
+const ATTACHMENTS: Record<InboundMedia["kind"], string> = {
+  photo: "Sent a photo", video: "Sent a video",
+  voiceNote: "Sent a voice note", file: "Sent a file",
+};
+
+/** An attachment in the host's inbox: what it is, where to see it, its words. */
+function attachmentLine({kind, caption}: InboundMedia): string {
+  const line = `${ATTACHMENTS[kind]}. Open WhatsApp to ${
+    kind === "voiceNote" ? "hear" : "see"} it.`;
+  return caption ? `${line}\n${caption}` : line;
+}
+
 /** Identity and correlation are never truncated or normalized into a match. */
 function boundedString(value: unknown, maximum: number): string | null {
   return typeof value === "string" && value.length > 0 &&
@@ -605,9 +668,14 @@ function providerIdentity(value: unknown): string | null {
     value : null;
 }
 
-function endpointHashFromProviderPhone(value: unknown): string | null {
+function e164FromProviderPhone(value: unknown): string | null {
   const raw = stringValue(value)?.replace(/[^0-9]/g, "");
-  return raw && /^[1-9][0-9]{7,14}$/.test(raw) ? hashEndpoint(`+${raw}`) : null;
+  return raw && /^[1-9][0-9]{7,14}$/.test(raw) ? `+${raw}` : null;
+}
+
+function endpointHashFromProviderPhone(value: unknown): string | null {
+  const phone = e164FromProviderPhone(value);
+  return phone && hashEndpoint(phone);
 }
 
 function timestampValue(value: unknown): FirebaseFirestore.Timestamp | null {
