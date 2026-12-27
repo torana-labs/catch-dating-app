@@ -3393,9 +3393,7 @@ plan takes the format's defaults from
 Host app reads.
 
 `functions/scripts/backfill-event-plans.cjs` gives a plan to upcoming events
-published before that. With `--repair-since` it also writes again the plans one
-release made without the saved guide, court order or tables, and only those
-nobody has touched.
+published before that.
 
 #### Route-based event plan contract
 
