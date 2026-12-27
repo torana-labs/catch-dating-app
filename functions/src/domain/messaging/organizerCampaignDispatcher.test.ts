@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as admin from "firebase-admin";
+import {CampaignDeliveryWorker} from "./campaignDeliveryWorker";
 import {dispatchDueOrganizerCampaigns} from "./organizerCampaignDispatcher";
 import {FakeFirestore, type FakeData} from "../../platform/testing/programFirestore";
 import {readProgramGuestPhone} from "../programmes/campaignAudience";
@@ -188,4 +189,54 @@ test("a campaign at night waits for each person's morning", async () => {
   await dispatchDueOrganizerCampaigns(schedulerDeps(db, clock));
   assert.notEqual(campaign(db, "night").status, "scheduled",
     "in the morning it is sent like any other");
+});
+
+test("people asleep never hold up people who are awake", async () => {
+  // 7 pm in Mumbai is after 11 pm everywhere in Australia, where it is
+  // 8 am last in Brisbane.
+  const at = Date.parse("2026-12-10T19:00:00+05:30");
+  const row = (endpointE164: string) =>
+    recipient("wide", "pending", {endpointE164});
+  const seed: Record<string, FakeData> = {
+    "organizerCampaigns/wide": {...blockedCampaign(at),
+      status: "scheduled", scheduledAt: stamp(at)},
+  };
+  // 150 people asleep come before 130 who are awake.
+  for (let i = 0; i < 150; i++) {
+    seed[`organizerCampaignRecipients/a-${String(i).padStart(3, "0")}`] =
+      row("+61412345678");
+  }
+  for (let i = 0; i < 130; i++) {
+    seed[`organizerCampaignRecipients/b-${String(i).padStart(3, "0")}`] =
+      row("+919812345678");
+  }
+  const db = new FakeFirestore(seed);
+  const reached = new Set<string>();
+  const deps = schedulerDeps(db, {millis: at});
+  const enqueue = CampaignDeliveryWorker.prototype.enqueueRecipient;
+  const dispatch = CampaignDeliveryWorker.prototype.dispatch;
+  CampaignDeliveryWorker.prototype.enqueueRecipient = async ({recipientId: id}) => {
+    reached.add(id);
+    db.updateDoc(`organizerCampaignRecipients/${id}`, {status: "accepted"});
+    return id;
+  };
+  CampaignDeliveryWorker.prototype.dispatch = async () => ({}) as never;
+  try {
+    await dispatchDueOrganizerCampaigns(deps);
+    assert.equal(reached.size, 100, "one run sends to a page of people");
+    assert.ok([...reached].every((id) => id.startsWith("b-")));
+    assert.equal(campaign(db, "wide").status, "blocked",
+      "30 people are awake, so it carries on before any morning");
+
+    await dispatchDueOrganizerCampaigns(deps);
+    assert.equal(reached.size, 130);
+    const held = campaign(db, "wide");
+    assert.equal(held.status, "scheduled", "everyone left is asleep");
+    const resumesAt = timestampOf(held.scheduledAt);
+    assert.ok(resumesAt >= Date.parse("2026-12-11T08:00:00+10:00") &&
+      resumesAt <= Date.parse("2026-12-11T08:15:00+10:00"));
+  } finally {
+    CampaignDeliveryWorker.prototype.enqueueRecipient = enqueue;
+    CampaignDeliveryWorker.prototype.dispatch = dispatch;
+  }
 });
