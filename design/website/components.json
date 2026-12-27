@@ -4303,16 +4303,14 @@
         "packages/web-ui/src/components/CatchVideoEmbed.module.css"
       ],
       "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchVideoEmbed.stories.tsx",
-        "exportName": "Contract",
+        "status": "planned",
         "states": [
           "still",
           "phone-size",
           "playing"
         ]
       },
-      "notes": "One YouTube or Vimeo video as a still with a play button, its source and running time on the frame and its title under it. Pressing play swaps the still for the player in place; nothing loads from the video host before then. The organizer page plays the first of a claimed organizer's links that is one video."
+      "notes": "One YouTube or Vimeo video as a still with a play button, its source and running time on the frame and its title under it. Pressing play swaps the still for the player in place; nothing loads from the video host before then. The organizer page plays the first of a claimed organizer's links that is one video. The library's stories (packages/web-ui/src/components/CatchVideoEmbed.stories.tsx) have no reference pictures yet, so coverage stays planned."
     },
     {
       "id": "shared_qr_code",
