@@ -28,6 +28,7 @@ const growthStoryController: GrowthController = {
   retryCredits: noop,
   loadState: "ready",
   loadError: null,
+  retry: noop,
   nominatorFilter: "all",
   bestFilter: "all",
   search: "",

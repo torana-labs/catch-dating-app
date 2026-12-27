@@ -94,7 +94,9 @@ test("declared Functions runtime modules are imported by runtime code", () => {
     if (!file.endsWith(".ts")) continue;
     const source = fs.readFileSync(path.join(generated, file), "utf8");
     for (const match of source.matchAll(/^export (?:interface|type) (\w+)\b/gm)) {
-      if (!moduleOf.has(`types:${match[1]}`)) {
+      // firestoreAdminTypes.ts exports a Timestamp version under the same name;
+      // only the type's own module counts as a use of the declared one.
+      if (file !== "firestoreAdminTypes.ts") {
         moduleOf.set(`types:${match[1]}`, path.join(generated, file));
       }
     }

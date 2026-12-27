@@ -23,5 +23,5 @@ export const CityInterestRouteStory: Story = {
       states: ["by-city", "trends"],
     },
   },
-  render: () => <CityInterestScreen controller={{data: sampleCityInterest(), loadState: "ready", loadError: null}} />,
+  render: () => <CityInterestScreen controller={{data: sampleCityInterest(), loadState: "ready", loadError: null, retry: () => {}}} />,
 };

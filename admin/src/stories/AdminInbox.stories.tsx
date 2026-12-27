@@ -42,9 +42,9 @@ function model(selectedItemId: string | null, canDecideClaim = false, eventSheet
     nextItem: index >= 0 ? items[index + 1] ?? null : null,
     previousItem: index > 0 ? items[index - 1] ?? null : null,
     selectNext: noop, selectPrevious: noop,
-    openListingReview: noop, listingReview: null, listingReviewFailed: false, approveListing: done, isApproving: false,
-    claimEvidence: selectedItemId === "claim-brindle" ? sampleClaimEvidence.brindle : null, claimEvidenceFailed: false,
-    openEventReview: noop, eventReview: eventSheet ? sampleEventReviews["work-rooftop"] : null, eventReviewFailed: false,
+    openListingReview: noop, listingReview: null, listingReviewFailed: false, retryListingReview: noop, approveListing: done, isApproving: false,
+    claimEvidence: selectedItemId === "claim-brindle" ? sampleClaimEvidence.brindle : null, claimEvidenceFailed: false, retryClaimEvidence: noop,
+    openEventReview: noop, eventReview: eventSheet ? sampleEventReviews["work-rooftop"] : null, eventReviewFailed: false, retryEventReview: noop,
     publishEvent: done, isPublishingEvent: false,
     fillInByHand: done, isFillingIn: false,
     updateItem: done, recommendClaim: done, decideClaim: done, decideAccess: done, linkEnquiry: done, settleWalkthrough: done,
@@ -53,7 +53,7 @@ function model(selectedItemId: string | null, canDecideClaim = false, eventSheet
     hostMatches: selectedItemId === "enquiry-harbor" ? [{organizerId: "quayside-supper", name: "Quayside Supper Club", city: "Mumbai"}] : [],
     isWorking: false,
     detail: item ? {item, journey: sampleInboxJourneys[item.itemId] ?? [], canWork: true, canDecideClaim} : null,
-    detailError: false,
+    detailError: false, detailErrorText: null, retryDetail: noop,
   };
 }
 

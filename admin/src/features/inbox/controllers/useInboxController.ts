@@ -155,8 +155,10 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
     nextPage: () => { if (page.data?.nextCursor) setCursors((stack) => [...stack, page.data?.nextCursor ?? null]); },
     previousPage: () => setCursors((stack) => stack.length > 1 ? stack.slice(0, -1) : stack),
     detail,
+    retryDetail: () => void detail.refetch(),
     claimEvidence: claimRequestId !== null ? claimEvidence.data ?? null : null,
     claimEvidenceFailed: claimRequestId !== null && claimEvidence.isError,
+    retryClaimEvidence: () => void claimEvidence.refetch(),
     position: index >= 0 ? {index: index + 1, of: page.data?.totals.types.all ?? items.length} : null,
     nextItem,
     previousItem,
@@ -175,6 +177,7 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
     openListingReview: setReviewRequestId,
     listingReview: reviewRequestId !== null ? listingReview.data ?? null : null,
     listingReviewFailed: reviewRequestId !== null && listingReview.isError,
+    retryListingReview: () => void listingReview.refetch(),
     approveListing: async (input: Omit<ListingApprovalInput, "requestId">, requestId: string) => {
       const key = JSON.stringify(input);
       const approvalRequestId = approvalRequestIds.current.get(key) ?? crypto.randomUUID();
@@ -192,6 +195,7 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
     openEventReview: setEventRef,
     eventReview: eventRef !== null ? eventReview.data ?? null : null,
     eventReviewFailed: eventRef !== null && eventReview.isError,
+    retryEventReview: () => void eventReview.refetch(),
     publishEvent: async (request: ListingEventPublishRequest, title: string) => {
       const signature = JSON.stringify(request);
       const idempotencyKey = publishKeys.current.get(signature) ?? `admin:${crypto.randomUUID()}`;

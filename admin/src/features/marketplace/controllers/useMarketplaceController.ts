@@ -12,7 +12,9 @@ export interface MarketplaceController {
   marketId: string | null;
   data: Marketplace | null;
   loadState: "loading" | "error" | "ready";
+  /** The server's own reason, when it gave one. */
   loadError: string | null;
+  retry: () => void;
   setRangeDays: (range: MarketplaceRange) => void;
   setMarketId: (marketId: string | null) => void;
 }
@@ -25,6 +27,7 @@ export function useMarketplaceController(): MarketplaceController {
     marketId ?? "all"], queryFn: () => loadMarketplace(rangeDays, marketId)});
   return {rangeDays, marketId, data: query.data ?? null,
     loadState: query.data ? "ready" : query.isError ? "error" : "loading",
-    loadError: query.error ? errorText(query.error, "The marketplace could not be loaded. Try again.") : null,
+    loadError: query.error ? errorText(query.error, "") || null : null,
+    retry: () => void query.refetch(),
     setRangeDays, setMarketId};
 }

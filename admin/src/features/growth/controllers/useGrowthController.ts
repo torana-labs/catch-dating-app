@@ -24,7 +24,9 @@ export interface GrowthController {
   creditsFailed: boolean;
   retryCredits: () => void;
   loadState: "loading" | "error" | "ready";
+  /** The server's own reason, when it gave one. */
   loadError: string | null;
+  retry: () => void;
   nominatorFilter: NominatorFilter;
   bestFilter: BestFilter;
   search: string;
@@ -117,7 +119,8 @@ export function useGrowthController({initialView = "cohorts", view:
     creditsFailed: credits.isError && !credits.data,
     retryCredits: () => void credits.refetch(),
     loadState: growth.data ? "ready" : growth.isError ? "error" : "loading",
-    loadError: growth.error ? errorText(growth.error, "Growth figures could not be loaded. Try again.") : null,
+    loadError: growth.error ? errorText(growth.error, "") || null : null,
+    retry: () => void growth.refetch(),
     nominatorFilter, bestFilter, search, nominators, best, selectedNominator,
     selectedCredit: credits.data?.nominators.find((row) =>
       row.nominatorUid === selectedNominator?.uid) ?? null,
