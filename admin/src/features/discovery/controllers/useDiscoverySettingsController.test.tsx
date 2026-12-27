@@ -69,6 +69,6 @@ describe("useDiscoverySettingsController", () => {
         homeOrganizersMinimum: 30})).toBe(false);
     });
     expect(onError).toHaveBeenCalledWith(
-      "Choose a number of organisers from 1 to 24.");
+      "Choose a number of organizers from 1 to 24.");
   });
 });
