@@ -94,9 +94,16 @@ export async function buildEventDiscoveryProjectionRepairPlan(
   );
   const repairs = [];
   const warnings = [];
+  let notPublished = 0;
 
   for (const eventDoc of eventsSnap.docs) {
     const event = eventDoc.data();
+    // Explore lists published events only, and a private one may have no
+    // place yet.
+    if (event.publicationState !== "published") {
+      notPublished += 1;
+      continue;
+    }
     const {
       organizerLocation,
       organizerLocationMarketId,
@@ -123,6 +130,7 @@ export async function buildEventDiscoveryProjectionRepairPlan(
     repairs,
     summary: {
       eventsScanned: eventsSnap.size,
+      notPublished,
       organizersScanned: organizersSnap.size,
       repairsNeeded: repairs.length,
       warnings,
@@ -230,6 +238,7 @@ function compactSummary(summary) {
   ).length;
   return {
     eventsScanned: summary.eventsScanned,
+    notPublished: summary.notPublished,
     organizersScanned: summary.organizersScanned,
     repairsNeeded: summary.repairsNeeded,
     marketlessRepairs,

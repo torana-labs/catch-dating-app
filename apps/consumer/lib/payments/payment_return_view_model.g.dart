@@ -86,7 +86,7 @@ final class PaymentReturnProvider
   }
 }
 
-String _$paymentReturnHash() => r'25a0fdf82932559a4db996545ef23e8bab27eb19';
+String _$paymentReturnHash() => r'7f3ab3560ff7d7cd1bc9004833fa7bd985859b4f';
 
 /// The payment a return link names, as the server has it now. The link
 /// carries only our ledger id, so this works with the app cold, and one

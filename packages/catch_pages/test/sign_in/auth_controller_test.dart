@@ -5,9 +5,11 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/sign_in/auth_controller.dart';
 import 'package:catch_pages/sign_in/auth_input.dart';
+import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/push/fcm_service.dart';
+import 'package:catch_test_support/analytics_test_helpers.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -688,7 +690,11 @@ void main() {
             }) {
               verificationCompleted(credential);
             };
-      final container = _authControllerContainer(repository);
+      final analytics = RecordingAnalyticsReporter();
+      final container = _authControllerContainer(
+        repository,
+        analytics: analytics,
+      );
       addTearDown(repository.dispose);
       addTearDown(container.dispose);
       AuthController.sendOtpMutation.reset(container);
@@ -700,6 +706,7 @@ void main() {
 
       expect(repository.credential, same(credential));
       expect(repository.otpVerificationId, isNull);
+      expect(analytics.names, [AnalyticsEvents.phoneVerified]);
     });
   });
 
@@ -734,7 +741,11 @@ void main() {
             }) {
               codeSent('verification-id', 11);
             };
-      final container = _authControllerContainer(repository);
+      final analytics = RecordingAnalyticsReporter();
+      final container = _authControllerContainer(
+        repository,
+        analytics: analytics,
+      );
       addTearDown(repository.dispose);
       addTearDown(container.dispose);
       AuthController.sendOtpMutation.reset(container);
@@ -746,6 +757,7 @@ void main() {
 
       expect(repository.otpVerificationId, 'verification-id');
       expect(repository.otpSmsCode, '123456');
+      expect(analytics.names, [AnalyticsEvents.phoneVerified]);
     });
 
     test('rejects malformed OTP codes before repository sign-in', () async {
@@ -922,12 +934,15 @@ ProviderContainer _authControllerContainer(
   FakeAuthRepository repository, {
   String defaultCountryCode = '+91',
   FcmService? push,
+  RecordingAnalyticsReporter? analytics,
 }) {
   return ProviderContainer(
     overrides: [
       authRepositoryProvider.overrideWithValue(repository),
       authInitialCountryDialCodeProvider.overrideWithValue(defaultCountryCode),
       if (push != null) fcmServiceProvider.overrideWithValue(push),
+      if (analytics != null)
+        appAnalyticsProvider.overrideWithValue(analytics.guestAnalytics),
     ],
   );
 }

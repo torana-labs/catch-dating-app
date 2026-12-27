@@ -1,5 +1,5 @@
 import {
-  CatchButton, CatchDock, CatchEmptyState, CatchField, CatchIndexRow, CatchMetaRow, CatchSection, CatchStack, CatchTable, CatchText,
+  CatchButton, CatchDock, CatchEmptyState, CatchField, CatchIndexRow, CatchMetaRow, CatchSection, CatchSkeleton, CatchStack, CatchTable, CatchText,
   CatchWorkspaceHeader, type CatchTableColumn,
 } from "@catch/web-ui";
 import {useState} from "react";
@@ -31,7 +31,7 @@ export function SalesApprovalsWorkspace({controller, selectedDraftId, onSelect}:
     return <CatchEmptyState title="Messages could not be loaded" message="Nothing was approved or sent back."
       actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void approvals.refetch()} />} />;
   }
-  if (!approvals.data) return <CatchEmptyState title="Loading messages…" announce="polite" />;
+  if (!approvals.data) return <CatchSkeleton label="Loading messages" shape="rows" />;
   if (!rows.length) {
     return <CatchEmptyState kind="done" title="Nothing to approve" message="New messages wait here until someone approves them." />;
   }

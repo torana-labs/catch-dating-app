@@ -1,4 +1,5 @@
 import {marketPricedCurrency} from "./eventMarketCurrency";
+import {eventCityForVenue} from "./eventVenueCity";
 import {normalizeEventItinerary, assertValidEventItinerary} from
   "./event_itinerary";
 import {eventDistanceLabel, eventTitleLabel} from "../shared/eventLabels";
@@ -372,6 +373,8 @@ export async function createEventHandler(
       cancellationReason: null,
       genderCounts: {},
     };
+    Object.assign(eventBase,
+      eventCityForVenue(eventBase, eventBase.meetingLocation));
     const event: EventDocument = {
       ...eventBase,
       ...eventDiscoveryProjection({
@@ -1385,6 +1388,7 @@ function buildUpdateEventPatch(
   patch.startingPointLat = meetingLocation.latitude;
   patch.startingPointLng = meetingLocation.longitude;
   patch.locationDetails = meetingLocation.notes ?? null;
+  Object.assign(patch, eventCityForVenue(event, meetingLocation));
   if (fields.itinerary !== undefined) {
     patch.itinerary = normalizeEventItinerary(fields.itinerary);
   }

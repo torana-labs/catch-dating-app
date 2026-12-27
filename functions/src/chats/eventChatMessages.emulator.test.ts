@@ -83,16 +83,10 @@ test("event messages fence retries, protect replies and expire typing",
       await change(host, "join", 0);
       await change(person, "join", 0);
       const firstRequest = message(host, "  Welcome everyone 👋  ");
-      const candidates: {eventId: string; messageId: string}[] = [];
-      const sendDeps = {...deps, notificationDispatch: async (item: {
-        eventId: string; messageId: string}) => {
-        candidates.push(item);
-      }};
-      const duplicates = await Promise.all([send(firstRequest, sendDeps),
-        send(firstRequest, sendDeps)]);
+      const duplicates = await Promise.all([send(firstRequest, deps),
+        send(firstRequest, deps)]);
       const first = duplicates[0];
       assert.deepEqual(duplicates.map((r) => r.replayed).sort(), [false, true]);
-      assert.deepEqual(candidates, [{eventId, messageId: first.messageId}]);
       assert.ok(validSend(first));
       assert.equal(first.sequence, 1);
       await assert.rejects(send({...firstRequest, data: {

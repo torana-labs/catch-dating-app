@@ -383,17 +383,20 @@ class OnboardingController extends _$OnboardingController {
     if (existingRequest != null) return existingRequest;
 
     _setOperationPending(true);
+    final analytics = ref.read(appAnalyticsProvider);
     late final Future<void> trackedRequest;
     trackedRequest =
         _saveProfile(
-          socialIdentityOnly: socialIdentityOnly,
-          eventRequirements: eventRequirements,
-        ).whenComplete(() {
-          if (identical(_saveProfileInFlight, trackedRequest)) {
-            _saveProfileInFlight = null;
-            _setOperationPending(false);
-          }
-        });
+              socialIdentityOnly: socialIdentityOnly,
+              eventRequirements: eventRequirements,
+            )
+            .then((_) => analytics.logEvent(AnalyticsEvents.profileCompleted))
+            .whenComplete(() {
+              if (identical(_saveProfileInFlight, trackedRequest)) {
+                _saveProfileInFlight = null;
+                _setOperationPending(false);
+              }
+            });
     _saveProfileInFlight = trackedRequest;
     return trackedRequest;
   }

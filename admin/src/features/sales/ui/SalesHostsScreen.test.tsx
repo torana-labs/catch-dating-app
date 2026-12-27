@@ -311,7 +311,7 @@ const listed = [{organizerId: "harbor", name: "Harbor", researchStatus: "qualifi
 it("tells loading, a failed read and an empty list apart", () => {
   const retry = vi.fn();
   const drawn = render(listFor({isLoading: true}));
-  expect(screen.getByText("Loading hosts…")).toBeTruthy();
+  expect(screen.getByRole("progressbar", {name: "Loading hosts"})).toBeTruthy();
   drawn.rerender(listFor({isFailed: true, retry}));
   expect(screen.queryByText("No hosts yet")).toBeNull();
   fireEvent.click(screen.getByRole("button", {name: "Try again"}));
@@ -335,7 +335,7 @@ it("says which part of a longer list is on screen, and that a search is still ru
 it("a host that can't be read says so instead of showing the list", () => {
   const retryHost = vi.fn();
   const drawn = render(screenFor(model({host: null, rows: listed})));
-  expect(screen.getByText("Loading this host…")).toBeTruthy();
+  expect(screen.getByRole("progressbar", {name: "Loading this host"})).toBeTruthy();
   drawn.rerender(screenFor(model({host: null, rows: listed, hostFailed: true, retryHost})));
   expect(screen.getByText("This host could not be loaded")).toBeTruthy();
   expect(screen.queryByText("Harbor")).toBeNull();

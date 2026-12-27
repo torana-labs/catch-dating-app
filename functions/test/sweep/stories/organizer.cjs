@@ -263,10 +263,11 @@ module.exports = {
     const {step, backstage, db, put, lib, stamp, days, PEOPLE} = t;
     // Neither has been reported.
     for (const collection of ["reports", "moderationFlags"]) await t.without(collection);
-    // The pilot runs in one city only, so the organizer moves there.
+    // The pilot runs in one city only, so the organizer and the venue are there.
     const organizer = db.doc(`organizers/${ORGANIZER}`);
     await put(organizer.path, {...(await organizer.get()).data(), location: "in-mh-mumbai", locationMarketId: "in-mh-mumbai"});
-    const eventId = await openEvent(t);
+    const venue = {...PLACE, latitude: 19.07, longitude: 72.87};
+    const eventId = await openEvent(t, {meetingLocation: venue, startingPointLat: venue.latitude, startingPointLng: venue.longitude});
     await step("adminUpdateEventDetails", "staff", {eventId, reviewNote: "Pilot event", fields: {crossPathsDiscoveryEnabled: true}});
     // Two people whose full profiles match, saved by the app itself.
     const {crossPathsProfileFingerprint} = lib("crossPaths/showcaseEligibility.js");

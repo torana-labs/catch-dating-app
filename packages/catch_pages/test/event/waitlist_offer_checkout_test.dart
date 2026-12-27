@@ -1,17 +1,25 @@
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_bookings/domain/event_viewer_composition.dart';
 import 'package:catch_bookings/domain/event_viewer_state.dart';
+import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_events/data/event_callable_responses.dart';
 import 'package:catch_events/events.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_pages/event/event_book_sheet.dart';
 import 'package:catch_pages/event/event_detail_dock.dart';
+import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/event/event_detail_screen_state.dart';
+import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_pages/event/organizer_event_checkout_controller.dart';
 import 'package:catch_pages/event/widgets/organizer_payment_method_sheet.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_payments/data/razorpay_checkout.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
+import 'package:catch_platform/analytics/app_analytics.dart';
+import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_test_support/analytics_test_helpers.dart';
+import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/host_membership_fixtures.dart';
@@ -19,6 +27,7 @@ import 'package:catch_test_support/organizers_test_helpers.dart'
     show FakeOrganizersRepository;
 import 'package:catch_test_support/payments/payment_test_fakes.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -424,6 +433,103 @@ void main() {
         expect(payments.legacyCheckouts, isEmpty);
       },
     );
+
+    // The page once told a guest who closed the payment step that their
+    // booking was confirmed.
+    for (final (how, offered) in [
+      ('booking a place', false),
+      ('accepting an offer', true),
+    ]) {
+      testWidgets('$how: only a guest who has a place is told so', (
+        tester,
+      ) async {
+        replies['find'] = _response;
+        replies['quote'] = () => _response(quote: _quote());
+        replies['prepare'] = () => _response(payment: _payment());
+        final event = _organizerEvent();
+        final reporter = RecordingAnalyticsReporter();
+        final profile = buildUser();
+        await pumpEventsTestApp(
+          tester,
+          EventDetailScreen(
+            enableMapNetworkTiles: false,
+            organizerId: event.organizerId,
+            eventId: event.id,
+          ),
+          viewerState: viewerFixture(
+            route: offered ? 'catchWaitlistOffer' : 'catchCheckout',
+            waitlisted: offered,
+            price: event.priceInPaise,
+          ),
+          overrides: [
+            appClockProvider.overrideWithValue(AppClock.custom(() => _now)),
+            appAnalyticsProvider.overrideWithValue(reporter.guestAnalytics),
+            organizersRepositoryProvider.overrideWithValue(
+              FakeOrganizersRepository(),
+            ),
+            fetchOrganizerProvider(
+              event.organizerId,
+            ).overrideWith((ref) async => buildOrganizer()),
+            watchCrossPathsEventConsentProvider(
+              event.id,
+              profile.uid,
+            ).overrideWith((ref) => Stream.value(null)),
+            eventRepositoryProvider.overrideWith((ref) => eventRepository),
+            paymentRepositoryProvider.overrideWithValue(payments),
+            eventDetailViewModelProvider(event.id).overrideWith(
+              (ref) => AsyncData(
+                EventDetailViewModel(
+                  page: buildEventPage(event),
+                  event: event,
+                  userProfile: profile,
+                  reviews: const [],
+                  isAuthenticated: true,
+                  isHost: false,
+                  isSaved: false,
+                  participation: offered ? _offer(event) : null,
+                ),
+              ),
+            ),
+          ],
+        );
+        await pumpFeatureUi(tester);
+
+        Future<void> openPayment() async {
+          await tester.tap(find.text(offered ? _acceptAndPay : 'Book event'));
+          await tester.pump();
+          await pumpFeatureUi(tester);
+          if (offered) return;
+          await tester.tap(find.byKey(EventBookSheetKeys.confirm));
+          await tester.pump();
+          await pumpFeatureUi(tester);
+        }
+
+        await openPayment();
+        Navigator.of(
+          tester.element(find.byType(OrganizerPaymentMethodSheet)),
+        ).pop();
+        await pumpFeatureUi(tester);
+        expect(find.text('Booking confirmed!'), findsNothing);
+        expect(reporter.names, [
+          AnalyticsEvents.eventViewed,
+          AnalyticsEvents.eventBookingStarted,
+        ]);
+
+        replies['find'] = () => _response(payment: _payment());
+        replies['status'] = () => _response(
+          payment: _payment(status: 'admitted', checkout: false),
+          admitted: true,
+        );
+        await openPayment();
+        await tester.tap(find.text('Google Pay'));
+        await pumpFeatureUi(tester);
+        await completeRazorpay(tester);
+        expect(reporter.names.skip(2), [
+          AnalyticsEvents.eventBookingStarted,
+          AnalyticsEvents.eventBooked,
+        ]);
+      });
+    }
 
     testWidgets('an event without organizer checkout keeps the legacy route', (
       tester,

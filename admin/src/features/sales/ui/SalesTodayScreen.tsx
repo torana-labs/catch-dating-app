@@ -6,6 +6,7 @@ import {
   CatchMetaRow,
   CatchPaneLayout,
   CatchSection,
+  CatchSkeleton,
   CatchTable,
   CatchWorkspaceHeader,
   type CatchSectionStep,
@@ -135,7 +136,7 @@ export function SalesTodayScreen({model, selectedTaskId, onSelect}: {
         {model.messages ? <MessagesToday {...model.messages} /> : null}
         {rows.length ? <CatchTable columns={columns} rows={rows} label="Today" rowKey="key" selectedKey={selectedTaskId}
           onRowPressed={(row) => { setNote(""); onSelect(row.key); }} density="compact" /> :
-          model.loadState === "loading" ? <CatchEmptyState title="Loading tasks…" announce="polite" /> :
+          model.loadState === "loading" ? <CatchSkeleton label="Loading tasks" shape="rows" /> :
             model.loadState === "error" ? <CatchEmptyState title="Tasks couldn't be loaded" /> :
               <CatchEmptyState title="Nothing due" message="Every task in this view is done." kind="done" />}
       </>}
