@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:catch_host_app/programs/planner/inbox/program_inbox_body.dart';
+import 'package:catch_host_app/programs/planner/inbox/program_saved_reply_commands.dart';
 import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
@@ -279,6 +280,9 @@ class _HostProgramInboxScreenState
             _cannedReplyId = reply.cannedReplyId;
             _composer.text = reply.textFor(thread?.summary.language);
           },
+          onSavedReplies: () => unawaited(
+            manageHostProgramSavedReplies(context, programId: widget.programId),
+          ),
           onSend: (text) {
             if (thread != null) _send(thread, text);
           },

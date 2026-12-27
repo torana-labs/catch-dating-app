@@ -19,6 +19,9 @@ import {assertAcceptedExternalEventWaivers} from "../externalEventBlockerAuthori
 import {setAdminAuditLogInTransaction} from "../../../platform/access/adminAudit";
 import type {AdminContext} from "../../../platform/access/adminAuth";
 import {validateOperationWorkItem} from "../../../platform/operations/validation";
+import {eventIdentity} from "./runtime";
+import {openSuppressionScreen, SuppressionUnavailableError} from
+  "../../../platform/listingSuppressions/registry";
 import {supplyIntakeCollections} from "./worker";
 
 // Publishes events Supply Intake imported for an approved organizer listing
@@ -196,6 +199,10 @@ export async function publishListingEvents(input: {
   let organizerId: string | null = null;
   for (const eventWorkItemId of input.eventWorkItemIds) {
     const result = await db.runTransaction(async (tx) => {
+      const screen = await openSuppressionScreen(tx, db).catch((error: unknown) => {
+        if (!(error instanceof SuppressionUnavailableError)) throw error;
+        throw new HttpsError("unavailable", `${error.message} No events were published.`);
+      });
       const listing = await approvedListingInTransaction(tx, db, input.intakeRequestId);
       organizerId = listing.organizerId ?? organizerId;
       if (!listing.eventWorkItemIds.includes(eventWorkItemId)) {
@@ -203,6 +210,9 @@ export async function publishListingEvents(input: {
       }
       const event = listingEventFromWorkItem((await tx.get(db.collection("operationWorkItems")
         .doc(eventWorkItemId))).data(), eventWorkItemId, listing.listingId);
+      if (screen.match(eventIdentity(event))) {
+        return blocked(eventWorkItemId, null, ["do_not_list"]);
+      }
       if (!listing.organizer) {
         return blocked(eventWorkItemId, null, ["organizer_listing_pending"]);
       }

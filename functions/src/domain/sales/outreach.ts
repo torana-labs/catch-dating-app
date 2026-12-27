@@ -131,7 +131,7 @@ export type OutreachSuppressionCheck = (reader: SuppressionReader,
 export const checkOrganizerSuppression: OutreachSuppressionCheck = async (
   reader, db, organizer) => {
   const module = await suppressionModule();
-  const keys = module.suppressionKeysForIdentity({names: organizer.name,
+  const keys = module.suppressionKeysForCheck({names: organizer.name,
     handles: organizer.instagramHandle ? [organizer.instagramHandle] : [],
     urls: []});
   return checkListingSuppression(reader, db, keys);

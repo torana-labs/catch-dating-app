@@ -5781,6 +5781,14 @@ organiser's current managers (a query naming `scopeKind` and `eventId`).
 Organiser-scope automation moments have no row, and the organiser's WhatsApp
 sender stays on the callable.
 
+`programStaffInvites/{inviteId}` holds one staff invite, bound to a phone
+number, with the program's and organizer's names as they were when it was sent.
+While it is `pending`, two readers may see it: the account signed in with that
+number (a query naming `phoneE164` and `status`), which is how an invited
+person finds it in Host, and the program's administrators (a query naming
+`programId` and `status`). Expiry is a timestamp, so readers drop expired
+invites themselves. A claimed or canceled invite is server only.
+
 `programStaffViews/{programId}__{uid}` (#1339) is the administrators' staff
 list, written in the same transaction as the grant by `grantProgramStaff`,
 `revokeProgramStaff` and `claimProgramStaffInvite` (#2474), and created for

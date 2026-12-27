@@ -2,6 +2,7 @@ import 'package:catch_host_app/programs/planner/assistant_settings/program_assis
 import 'package:catch_host_app/programs/planner/inbox/program_inbox_screen.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_screen.dart';
 import 'package:catch_host_app/programs/planner/program_branding_screen.dart';
+import 'package:catch_host_app/programs/planner/program_details_screen.dart';
 import 'package:catch_host_app/programs/planner/program_function_screen.dart';
 import 'package:catch_host_app/programs/planner/program_household_screen.dart';
 import 'package:catch_host_app/programs/planner/program_id_tracker_screen.dart';
@@ -16,6 +17,7 @@ import 'package:catch_host_app/programs/planner/program_setup_state.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
+import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
@@ -42,6 +44,7 @@ enum HostProgramPage {
   inbox,
   assistant,
   lodging,
+  details,
 }
 
 /// The workspace route's screen for [uri]: the program on the view its
@@ -81,6 +84,8 @@ Widget hostProgramScreenForUri(String programId, Uri uri) {
     HostProgramPage.message => HostProgramMessageScreen(
       programId: programId,
       momentId: id,
+      functionId: query['function'],
+      template: ProgramMessageTemplate.fromKey(query['template']),
     ),
     HostProgramPage.liveBoard => HostProgramLiveBoardScreen(
       programId: programId,
@@ -103,6 +108,7 @@ Widget hostProgramScreenForUri(String programId, Uri uri) {
       programId: programId,
     ),
     HostProgramPage.lodging => HostProgramLodgingScreen(programId: programId),
+    HostProgramPage.details => HostProgramDetailsScreen(programId: programId),
     _ => HostProgramScreen(
       programId: programId,
       view:
@@ -125,10 +131,11 @@ void openHostProgramPage(
   String programId,
   HostProgramPage page, {
   String? id,
+  Map<String, String> query = const {},
 }) => context.pushNamed(
   Routes.hostProgramWorkspaceScreen.name,
   pathParameters: {'programId': programId},
-  queryParameters: {'view': page.name, 'id': ?id},
+  queryParameters: {...query, 'view': page.name, 'id': ?id},
 );
 
 /// Where the program workspace keeps its view: `view`, Schedule when the

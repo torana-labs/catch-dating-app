@@ -99,7 +99,7 @@ const FACTS = {
     storagePath: `users/${uid}/photo.jpg`, thumbnailStoragePath: `users/${uid}/photo-small.jpg`}))}),
   accessApplications: () => ({city: "in-mp-indore", inviteCode: "SAMPLE2026", instagramHandle: "sample.person"}),
   // A rule someone may switch on.
-  organizerMoments: (now, {action}) => ({action: {...action, kind: "push"}, sense: "audience", initiation: {kind: "manual"}, audience: {kind: "eventParticipants", statuses: ["signedUp"]}}),
+  organizerMoments: (now, {action, scopeKind}) => scopeKind === "program" ? {} : ({action: {...action, kind: "push"}, sense: "audience", initiation: {kind: "manual"}, audience: {kind: "eventParticipants", statuses: ["signedUp"]}}),
   adminInboxItems: (now) => {
     const at = now.toISOString();
     return {waitingSince: at, updatedAt: at, doneAt: null, snoozedUntil: null, nominatorUid: world.PEOPLE.staff,
@@ -262,6 +262,16 @@ function records(options) {
     organizerId: world.idFor("organizerId"), uid: world.PEOPLE.owner, role: "owner", status: "active", activeFromMillis: 0, expiresAtMillis: null});
   another(contractOf("programAccessViews"), `${programId}__${world.PEOPLE.owner}`, {programId, uid: world.PEOPLE.owner,
     ownerUid: world.PEOPLE.owner, role: "manager", status: "active", activeFromMillis: 0, expiresAtMillis: null, organizerManager: true});
+  // A message the program plans before one of its functions, still a draft.
+  const momentId = world.idFor("programMomentId");
+  const planned = {momentId, scope: {kind: "program", programId}, name: "Sangeet starts soon", sense: "audience",
+    initiation: {kind: "anchored", anchorKind: "functionStart", anchorId: world.idFor("functionId"), offsetMinutes: -120},
+    audience: {kind: "households", rsvpPendingOnly: false}, action: {kind: "sendTemplate",
+      connectionId: world.idFor("connectionId"), templateId: "program_function_starting", variables: {}},
+    status: "draft", approval: null, origin: "organizer", revision: 1};
+  another(contractOf("organizerMoments"), momentId, {...planned, scopeKind: "program", scopeId: programId});
+  another(contractOf("organizerMomentViews"), momentId, {momentId, scopeKind: "program", scopeId: programId, programId, eventId: null,
+    moment: planned, plan: {anchor: {kind: "function", id: world.idFor("functionId")}, sentCount: 0, nextRunAtMillis: null}});
   // Every guest at the event has their own place in its groups and counts.
   const first = world.idFor("attendeeId");
   const guests = [...placed.values()].filter(({path}) => path.startsWith("eventAttendees/")).map(({path}) => path.split("/")[1]);

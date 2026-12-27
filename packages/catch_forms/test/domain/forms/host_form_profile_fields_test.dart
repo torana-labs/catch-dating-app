@@ -7,6 +7,39 @@ void main() {
     kind: HostFormQuestionKind.shortText,
   ).copyWith(canonicalFieldId: 'givenName', label: 'First name');
 
+  test('an answer used for groups keeps its promise only while it can', () {
+    final college = HostFormQuestion.create(
+      questionId: 'college',
+      kind: HostFormQuestionKind.singleChoice,
+    ).copyWith(usedForGrouping: true);
+    expect(college.usedForGrouping, isTrue);
+    expect(college.groupingNeedsOwnYes, isFalse);
+    expect(college.copyWith(label: 'Your college').usedForGrouping, isTrue);
+    expect(
+      college.copyWith(kind: HostFormQuestionKind.shortText).usedForGrouping,
+      isFalse,
+    );
+    expect(
+      college
+          .copyWith(privacyClass: HostFormPrivacyClass.contact)
+          .usedForGrouping,
+      isFalse,
+    );
+    expect(
+      college
+          .copyWith(privacyClass: HostFormPrivacyClass.sensitive)
+          .groupingNeedsOwnYes,
+      isTrue,
+    );
+    expect(
+      college
+          .copyWith(usedForGrouping: false)
+          .toJson()
+          .containsKey('usedForGrouping'),
+      isFalse,
+    );
+  });
+
   test('legacy labels and CRM mappings never implicitly prepare a profile', () {
     final question = nameQuestion();
     expect(question.answerDestination, HostFormAnswerDestination.organizerOnly);

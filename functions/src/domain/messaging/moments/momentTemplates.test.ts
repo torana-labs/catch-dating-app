@@ -7,11 +7,8 @@ import {
 } from "./momentConditions";
 import {planRun, resolveFireDisposition} from "./momentPlanning";
 import {
-  dressReminder,
   flightDisruptionAlert,
-  functionStartReminder,
   lateArrivalGateAlert,
-  rsvpDeadlineChase,
   transportReadyNotice,
 } from "./momentTemplates";
 import type {AnchorFacts} from "./momentModel";
@@ -57,85 +54,7 @@ const haldi = {
   cancelled: true,
 };
 
-test("functionStartReminder defaults to T-15m for attending guests", () => {
-  const moment = functionStartReminder(
-    sangeet, {connectionId: "conn1", armedBy});
-  assert.ok(moment);
-  assert.deepEqual(moment, {
-    momentId: "prog_sangeet_function_start_reminder",
-    scope: {kind: "program", programId: "prog"},
-    name: "Sangeet starts soon",
-    initiation: {
-      kind: "anchored",
-      anchorKind: "functionStart",
-      anchorId: "sangeet",
-      offsetMinutes: -15,
-    },
-    audience: {
-      kind: "functionGuests",
-      functionId: "sangeet",
-      rsvp: ["attending"],
-      householdDedupe: true, travelTimeLead: false,
-    },
-    action: {
-      kind: "sendTemplate",
-      connectionId: "conn1",
-      templateId: "program_function_starting",
-      variables: {
-        programId: "prog",
-        functionId: "sangeet",
-        functionName: "Sangeet",
-      },
-    },
-    sense: "audience",
-    status: "armed",
-    approval: armedBy,
-    origin: "organizer",
-    revision: 1,
-  });
-  const result = planRun(moment, facts, 0);
-  assert.deepEqual(result.kind === "planned" && result.run, {
-    runId: "prog_sangeet_function_start_reminder_7_9100000",
-    momentId: "prog_sangeet_function_start_reminder",
-    dueAtMillis: 9_100_000,
-    nominalDueAtMillis: 9_100_000,
-    expiresAtMillis: 10_000_000,
-    occurrenceVersion: 2,
-    anchorRevision: 7,
-    status: "planned",
-  });
-});
-
-test("dressReminder defaults to T-60m with the get-ready template", () => {
-  const moment = dressReminder(sangeet, {connectionId: "conn1", armedBy});
-  assert.ok(moment);
-  assert.equal(moment.momentId, "prog_sangeet_dress_reminder");
-  assert.equal(moment.name, "Get ready for Sangeet");
-  assert.deepEqual(moment.initiation, {
-    kind: "anchored", anchorKind: "functionStart", anchorId: "sangeet",
-    offsetMinutes: -60,
-  });
-  assert.deepEqual(moment.audience, {
-    kind: "functionGuests", functionId: "sangeet", rsvp: ["attending"],
-    householdDedupe: true, travelTimeLead: false,
-  });
-  assert.deepEqual(moment.action, {
-    kind: "sendTemplate", connectionId: "conn1",
-    templateId: "program_get_ready",
-    variables: {
-      programId: "prog", functionId: "sangeet", functionName: "Sangeet",
-    },
-  });
-  const result = planRun(moment, facts, 0);
-  assert.equal(result.kind, "planned");
-  if (result.kind === "planned") {
-    assert.equal(result.run.dueAtMillis, 6_400_000);
-  }
-});
-
 test("function-scoped factories omit cancelled functions", () => {
-  assert.equal(functionStartReminder(haldi, {connectionId: "conn1"}), null);
-  assert.equal(dressReminder(haldi, {connectionId: "conn1"}), null);
   assert.equal(lateArrivalGateAlert(haldi), null);
   assert.equal(transportReadyNotice({
     programId: "prog", legId: "udrT1", functionId: "haldi",
@@ -204,31 +123,6 @@ test("transportReadyNotice without a function falls back to households", () => {
   assert.equal(result.kind, "planned");
   if (result.kind === "planned") {
     assert.equal(result.run.dueAtMillis, 1_100_000);
-  }
-});
-
-test("rsvpDeadlineChase chases pending households 24h early", () => {
-  const moment = rsvpDeadlineChase(
-    {programId: "prog", name: "Meera & Arjun"},
-    {connectionId: "conn1", armedBy});
-  assert.equal(moment.momentId, "prog_rsvp_deadline_chase");
-  assert.equal(moment.name, "Meera & Arjun RSVP deadline reminder");
-  assert.deepEqual(moment.initiation, {
-    kind: "anchored", anchorKind: "rsvpDeadline", anchorId: null,
-    offsetMinutes: -1_440,
-  });
-  assert.deepEqual(moment.audience,
-    {kind: "households", rsvpPendingOnly: true});
-  assert.deepEqual(moment.action, {
-    kind: "sendTemplate", connectionId: "conn1",
-    templateId: "program_rsvp_deadline_reminder",
-    variables: {programId: "prog", programName: "Meera & Arjun"},
-  });
-  const result = planRun(moment, facts, 0);
-  assert.equal(result.kind, "planned");
-  if (result.kind === "planned") {
-    assert.equal(result.run.dueAtMillis, 13_600_000);
-    assert.equal(result.run.anchorRevision, 3);
   }
 });
 
@@ -321,30 +215,28 @@ test("flightDisruptionAlert carries function context when supplied", () => {
 });
 
 test("options override offsets, audience, templates and status", () => {
-  const moment = functionStartReminder(sangeet, {
-    connectionId: "conn2",
-    offsetMinutes: -30,
-    templateId: "tpl_custom",
-    variables: {functionName: "The Big Sangeet", extra: "x"},
-    rsvp: ["attending", "maybe"],
-    householdDedupe: false, travelTimeLead: false,
-    name: "Custom reminder",
-  });
+  const moment = transportReadyNotice(
+    {programId: "prog", legId: "udrT1", functionId: "sangeet"}, {
+      connectionId: "conn2",
+      offsetMinutes: -30,
+      templateId: "tpl_custom",
+      variables: {legName: "The big bus", extra: "x"},
+      audience: {kind: "households", rsvpPendingOnly: true},
+      name: "Custom notice",
+    });
   assert.ok(moment);
   assert.equal(moment.status, "draft");
   assert.equal(moment.approval, null);
-  assert.equal(moment.name, "Custom reminder");
+  assert.equal(moment.name, "Custom notice");
   assert.deepEqual(moment.action, {
     kind: "sendTemplate", connectionId: "conn2", templateId: "tpl_custom",
     variables: {
-      programId: "prog", functionId: "sangeet",
-      functionName: "The Big Sangeet", extra: "x",
+      programId: "prog", legId: "udrT1", functionId: "sangeet",
+      legName: "The big bus", extra: "x",
     },
   });
-  assert.deepEqual(moment.audience, {
-    kind: "functionGuests", functionId: "sangeet",
-    rsvp: ["attending", "maybe"], householdDedupe: false, travelTimeLead: false,
-  });
+  assert.deepEqual(moment.audience,
+    {kind: "households", rsvpPendingOnly: true});
   // A draft template output is well-formed but never plans.
   assert.deepEqual(planRun(moment, facts, 0),
     {kind: "unplannable", reason: "notArmed"});
@@ -362,8 +254,9 @@ test("options override offsets, audience, templates and status", () => {
 });
 
 test("produced moments pass the fire-time disposition checks", () => {
-  const reminder = functionStartReminder(
-    sangeet, {connectionId: "conn1", armedBy});
+  const reminder = transportReadyNotice(
+    {programId: "prog", legId: "udrT1", functionId: "sangeet"},
+    {connectionId: "conn1", armedBy});
   assert.ok(reminder);
   const planned = planRun(reminder, facts, 0);
   assert.equal(planned.kind, "planned");
@@ -383,35 +276,30 @@ test("produced moments pass the fire-time disposition checks", () => {
 });
 
 test("factories are deterministic across calls", () => {
+  const leg = {programId: "prog", legId: "leg9"};
   assert.deepEqual(
-    functionStartReminder(sangeet, {connectionId: "conn1"}),
-    functionStartReminder(sangeet, {connectionId: "conn1"}));
-  assert.deepEqual(
-    flightDisruptionAlert({programId: "prog", legId: "leg9"}),
-    flightDisruptionAlert({programId: "prog", legId: "leg9"}));
-  const other = functionStartReminder(
-    {programId: "prog", functionId: "other"}, {connectionId: "conn1"});
-  assert.notEqual(other?.momentId,
-    functionStartReminder(sangeet, {connectionId: "conn1"})?.momentId);
+    transportReadyNotice(leg, {connectionId: "conn1"}),
+    transportReadyNotice(leg, {connectionId: "conn1"}));
+  assert.deepEqual(flightDisruptionAlert(leg), flightDisruptionAlert(leg));
+  assert.notEqual(
+    transportReadyNotice({programId: "prog", legId: "other"},
+      {connectionId: "conn1"})?.momentId,
+    transportReadyNotice(leg, {connectionId: "conn1"})?.momentId);
 });
 
 test("factories reject blank ids and fractional offsets", () => {
-  assert.throws(() => functionStartReminder(
-    {programId: "", functionId: "sangeet"}, {connectionId: "conn1"}),
-  RangeError);
-  assert.throws(() => functionStartReminder(sangeet,
+  const leg = {programId: "prog", legId: "udrT1"};
+  assert.throws(() => transportReadyNotice(leg,
     {connectionId: "  "}), RangeError);
-  assert.throws(() => dressReminder(sangeet,
+  assert.throws(() => transportReadyNotice(leg,
     {connectionId: "conn1", offsetMinutes: 1.5}), RangeError);
-  assert.throws(() => dressReminder(sangeet,
+  assert.throws(() => transportReadyNotice(leg,
     {connectionId: "conn1", offsetMinutes: NaN}), RangeError);
   assert.throws(() => transportReadyNotice(
     {programId: "prog", legId: ""}, {connectionId: "conn1"}),
   RangeError);
   assert.throws(() => transportReadyNotice(
     {programId: "prog", legId: "udrT1", functionId: " "},
-    {connectionId: "conn1"}), RangeError);
-  assert.throws(() => rsvpDeadlineChase({programId: ""},
     {connectionId: "conn1"}), RangeError);
   assert.throws(() => lateArrivalGateAlert(
     {programId: "prog", functionId: ""}), RangeError);

@@ -33,7 +33,9 @@ const LINK_PATH_PREFIX = "/go/";
 /** Personal links stop recording opens after this many days. */
 const LINK_LIFETIME_DAYS = 120;
 /** Each recorded open is deleted this many days after it happened. */
-const EVENT_RETENTION_DAYS = 180;
+// The privacy notice promises 180 days. The database deletes an expired record
+// up to about a day late, so it expires two days early.
+const EVENT_RETENTION_DAYS = 178;
 /** An anonymous link is kept at least this long after its last use. */
 const STANDING_LINK_DAYS = 400;
 /** Opens past this count per personal link are not recorded. */

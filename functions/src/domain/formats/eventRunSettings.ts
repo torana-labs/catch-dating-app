@@ -43,6 +43,20 @@ const ATTRIBUTE_SOURCES: ReadonlyMap<unknown, "activity" | "profile"> =
     ["gender", "profile"],
     ["ageBand", "profile"],
   ] as const);
+/** Whether someone has been to one of the organizer's events before. */
+export const ATTENDANCE_FACT = "returning";
+
+/**
+ * Whether the older activity lists can carry this rule. They know a few
+ * attributes at one strength; every other rule is scored as a fact.
+ */
+export function isActivityListRule(
+  {fact, mode, strength}: EventGroupingRule
+): boolean {
+  return strength === "medium" && mode !== "split" &&
+    ATTRIBUTE_SOURCES.get(fact.key) === fact.source;
+}
+
 const FORM_MODES = {
   preferSimilar: "together",
   preferDifferent: "split",
@@ -142,10 +156,11 @@ export function eventRunSettingsNotBuilt(settings: EventRunSettings):
   if (result.kind === "match" || result.kind === "judged") {
     reasons.push("Match results and judges' marks can't be recorded yet.");
   }
-  if (rules.some(({fact, mode, strength}) => mode === "split" ||
-      strength !== "medium" ||
-      ATTRIBUTE_SOURCES.get(fact.key) !== fact.source)) {
-    reasons.push("One of the grouping rules can't be used yet.");
+  for (const {fact} of rules) {
+    const known = fact.source === "form" || fact.source === "contactTag" ||
+      (fact.source === "attendance" ? fact.key === ATTENDANCE_FACT :
+        ATTRIBUTE_SOURCES.get(fact.key) === fact.source);
+    if (!known) reasons.push(`Groups can't use ${fact.key} yet.`);
   }
   return reasons;
 }

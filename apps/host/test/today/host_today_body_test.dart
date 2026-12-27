@@ -4,10 +4,13 @@ import 'package:catch_host_app/today/host_today_body.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_programmes/domain/program_staff_invite.dart';
 import 'package:catch_test_support/today/host_today_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../support/programs/staff_invite_fixtures.dart';
 
 final _tonight = todayEvent('tonight', start: DateTime(2026, 10, 27, 19, 30));
 final _run = todayEvent(
@@ -64,6 +67,7 @@ HostTodayState _content({
 );
 
 class _Calls {
+  final joined = <ProgramStaffInvite>[];
   final events = <Event>[];
   final attention = <HostAttentionItem>[];
   final requests = <HostTodayRequestFocus>[];
@@ -78,6 +82,7 @@ Future<_Calls> _pump(
   WidgetTester tester,
   HostTodayState state, {
   Size size = const Size(390, 1800),
+  List<ProgramStaffInvite> invites = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -100,6 +105,8 @@ Future<_Calls> _pump(
             onViewEvents: () => calls.viewEvents++,
             onOpenInsights: () => calls.insights++,
             onRetry: () => calls.retries++,
+            invites: invites,
+            onJoinInvite: calls.joined.add,
           ),
         ),
       ),
@@ -110,6 +117,27 @@ Future<_Calls> _pump(
 }
 
 void main() {
+  for (final size in const [Size(390, 1800), Size(1280, 1400)]) {
+    testWidgets('a staff invite sits above Needs you, ${size.width} wide', (
+      tester,
+    ) async {
+      final invite = staffInvite();
+      final calls = await _pump(
+        tester,
+        const HostTodayState(status: HostTodayStatus.empty),
+        size: size,
+        invites: [invite],
+      );
+      final title = find.text(invite.programTitle!);
+      expect(
+        tester.getTopLeft(title).dy,
+        lessThan(tester.getTopLeft(find.text('Needs you')).dy),
+      );
+      await tester.tap(find.text('Join'));
+      expect(calls.joined, [invite]);
+    });
+  }
+
   testWidgets('what an agent asks to approve leads Needs you', (tester) async {
     HostTodayState asking(int count) => HostTodayState(
       status: HostTodayStatus.empty,

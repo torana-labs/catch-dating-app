@@ -1,15 +1,22 @@
 import 'dart:async';
 
+import 'package:catch_host_app/programs/planner/program_controller.dart';
+import 'package:catch_host_app/programs/planner/program_reports_state.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_screen.dart';
+import 'package:catch_host_app/programs/planner/program_team_controller.dart';
 import 'package:catch_host_app/programs/planner/programs_home_screen.dart';
 import 'package:catch_host_app/programs/program_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_entitlement_repository.dart';
+import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
+import 'package:catch_programmes/data/program_staff_invites_repository.dart';
+import 'package:catch_programmes/data/program_staff_views_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/domain/program_staff_invite.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -20,9 +27,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/programs/planner_captures.dart';
 import '../../support/programs/planner_fixtures.dart';
+import '../../support/programs/staff_invite_fixtures.dart';
 
 // Restoring an archived program from the planner home, and canceling a
-// staff invite from the notice that says it was sent.
+// staff invite nobody has used yet from the team.
 
 OrganizerProgramListRow _archived(
   String id,
@@ -47,6 +55,8 @@ class _Writes {
   Completer<void>? gate;
   Object? failure;
   var inviteUsed = false;
+  final invited = <ProgramStaffDuty>[];
+  final shared = <String>[];
   final restored = <(String, int)>[];
   final canceled = <(String, String)>[];
 
@@ -85,11 +95,14 @@ class _Workspace extends ProgramWorkspaceController {
     required String displayName,
     required List<ProgramDutyAssignment> duties,
     required DateTime expiresAt,
-  }) async => const ProgramMutationResult(
-    entityId: 'invite-1',
-    revision: 1,
-    alreadyApplied: false,
-  );
+  }) async {
+    writes.invited.addAll([for (final duty in duties) duty.duty]);
+    return const ProgramMutationResult(
+      entityId: 'invite-1',
+      revision: 1,
+      alreadyApplied: false,
+    );
+  }
 
   @override
   Future<ProgramMutationResult> cancelStaffInvite({
@@ -101,10 +114,22 @@ class _Workspace extends ProgramWorkspaceController {
   }
 }
 
+final _pending = ProgramStaffInvite(
+  id: 'invite-1',
+  programId: plannerProgramId,
+  programTitle: 'Aditi and Kabir’s wedding',
+  organizerName: 'Lakeside Weddings',
+  phone: '+919800000003',
+  name: 'Dev Patel',
+  duties: const [ProgramStaffDuty.functionCheckIn],
+  expiresAt: plannerNow.add(const Duration(days: 14)),
+);
+
 Future<_Writes> _pump(
   WidgetTester tester,
   Widget home, {
   List<OrganizerProgramListRow>? rows,
+  List<ProgramStaffInvite>? invites = const [],
   Size size = const Size(390, 2400),
   double textScale = 1,
 }) async {
@@ -129,6 +154,22 @@ Future<_Writes> _pump(
         programWorkspaceControllerProvider.overrideWith(
           () => _Workspace(writes),
         ),
+        hostProgramTeamControllerProvider(plannerProgramId).overrideWithValue(
+          HostProgramReport(
+            program: plannerState,
+            value: (
+              staff: const ProgramStaffList(
+                programId: plannerProgramId,
+                members: [],
+              ),
+              invites: invites,
+            ),
+          ),
+        ),
+        externalShareLauncherProvider.overrideWithValue((params) async {
+          if (writes.failure case final failure?) throw failure;
+          writes.shared.add(params.text!);
+        }),
         errorLoggerProvider.overrideWithValue(ErrorLogger.silent()),
       ],
       child: MaterialApp(
@@ -157,34 +198,38 @@ Future<_Writes> _pumpHome(
   textScale: textScale,
 );
 
-/// Sends one invite from the team view and leaves its notice showing.
-Future<_Writes> _invite(WidgetTester tester) async {
-  final writes = await _pump(
+/// The team view, with [invites] waiting.
+Future<_Writes> _pumpTeam(
+  WidgetTester tester, {
+  List<ProgramStaffInvite>? invites = const [],
+  Size size = const Size(390, 1200),
+  double textScale = 1,
+}) => _pump(
+  tester,
+  const HostProgramScreen(
+    programId: plannerProgramId,
+    view: HostProgramView.team,
+  ),
+  invites: invites,
+  size: size,
+  textScale: textScale,
+);
+
+Future<_Writes> _openInvite(
+  WidgetTester tester, {
+  Size size = const Size(390, 1200),
+  double textScale = 1,
+}) async {
+  final writes = await _pumpTeam(
     tester,
-    const HostProgramScreen(
-      programId: plannerProgramId,
-      view: HostProgramView.team,
-    ),
-    size: const Size(390, 1200),
+    invites: [_pending],
+    size: size,
+    textScale: textScale,
   );
-  await tester.tap(find.byKey(const ValueKey('host-programme-team-invite')));
+  final row = find.text('Dev Patel');
+  await tester.ensureVisible(row);
+  await tester.tap(row);
   await pumpFeatureUi(tester);
-  for (final (key, text) in [
-    ('host-programme-invite-name', 'Dev Patel'),
-    ('host-programme-invite-phone', '+919800000003'),
-  ]) {
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(ValueKey(key)),
-        matching: find.byType(EditableText),
-      ),
-      text,
-    );
-  }
-  await tester.pump();
-  await tester.tap(find.byKey(const ValueKey('host-programme-invite-send')));
-  await pumpFeatureUi(tester);
-  expect(find.text('Dev Patel is invited'), findsOneWidget);
   return writes;
 }
 
@@ -264,15 +309,102 @@ void main() {
     });
   });
 
-  group('Cancel invite', () {
+  group('Invite', () {
     final cancel = find.text('Cancel invite');
+    final send = find.byKey(const ValueKey('host-programme-invite-send'));
 
-    testWidgets('cancels the invite just sent, once', (tester) async {
-      final writes = await _invite(tester);
-      writes.gate = Completer();
+    testWidgets('asks for a job, saves it and opens the share sheet', (
+      tester,
+    ) async {
+      final writes = await _pumpTeam(tester);
+      await tester.tap(
+        find.byKey(const ValueKey('host-programme-team-invite')),
+      );
+      await pumpFeatureUi(tester);
+      for (final (key, text) in [
+        ('host-programme-invite-name', 'Dev Patel'),
+        ('host-programme-invite-phone', '+919800000003'),
+      ]) {
+        await tester.enterText(
+          find.descendant(
+            of: find.byKey(ValueKey(key)),
+            matching: find.byType(EditableText),
+          ),
+          text,
+        );
+      }
+      await tester.pump();
+      // No job is assumed: Send waits for one.
+      await tester.tap(send);
+      await pumpFeatureUi(tester);
+      expect(writes.invited, isEmpty);
+      await tester.tap(find.text('Choose a job'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Hotel desk'));
+      await pumpFeatureUi(tester);
+      await tester.tap(send);
+      await pumpFeatureUi(tester);
+      expect(writes.invited, [ProgramStaffDuty.hotelDesk]);
+      expect(writes.shared.single, contains('+919800000003'));
+      expect(writes.shared.single, contains(plannerState.program!.title));
+      expect(find.text('Dev Patel is invited'), findsOneWidget);
+    });
+
+    testWidgets('invites that fail to load keep the team and say so', (
+      tester,
+    ) async {
+      final container = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          hostProgramControllerProvider(
+            plannerProgramId,
+          ).overrideWithValue(plannerState),
+          programStaffStreamProvider(
+            plannerProgramId,
+          ).overrideWithValue(AsyncData(plannerStaff)),
+          programStaffInvitesProvider(plannerProgramId).overrideWithValue(
+            AsyncError(StateError('denied'), StackTrace.empty),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final team = container.read(
+        hostProgramTeamControllerProvider(plannerProgramId),
+      );
+      expect(team.value?.staff.members, hasLength(2));
+      expect(team.value?.invites, isNull);
+
+      await _pumpTeam(tester, invites: null);
+      expect(find.text('Couldn’t check for invites'), findsOneWidget);
+      // How many people and invites there are is not known then.
+      expect(find.text('—'), findsNWidgets(2));
+    });
+
+    testWidgets('someone who has not joined shows as invited', (tester) async {
+      final writes = await _openInvite(tester);
+      expect(find.textContaining('+919800000003'), findsOneWidget);
+      await tester.tap(find.text('Share the invite'));
+      await pumpFeatureUi(tester);
+      expect(writes.shared, hasLength(1));
+      expect(writes.canceled, isEmpty);
+    });
+
+    testWidgets('a share that fails says how to try again', (tester) async {
+      final writes = await _openInvite(tester);
+      writes.failure = StateError('no share sheet');
+      await tester.tap(find.text('Share the invite'));
+      await pumpFeatureUi(tester);
+      expect(
+        find.text(
+          'Couldn’t open sharing. Tap their name under Team to try again.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('cancels an invite, once', (tester) async {
+      final writes = await _openInvite(tester);
       await _tapTwice(tester, cancel);
-      expect(cancel, findsNothing);
-      writes.gate!.complete();
       await pumpFeatureUi(tester);
       expect(writes.canceled, [(plannerProgramId, 'invite-1')]);
       expect(find.text('Dev Patel’s invite is canceled'), findsOneWidget);
@@ -281,7 +413,7 @@ void main() {
     testWidgets('an invite already accepted is not called canceled', (
       tester,
     ) async {
-      final writes = await _invite(tester);
+      final writes = await _openInvite(tester);
       writes.inviteUsed = true;
       await tester.tap(cancel);
       await pumpFeatureUi(tester);
@@ -291,51 +423,32 @@ void main() {
       );
     });
 
-    testWidgets('a refusal says so', (tester) async {
-      final writes = await _invite(tester);
+    testWidgets('a refusal says so, 320 wide at twice the text size', (
+      tester,
+    ) async {
+      final writes = await _openInvite(
+        tester,
+        size: const Size(320, 1200),
+        textScale: 2,
+      );
       writes.failure = FirebaseFunctionsException(
         code: 'permission-denied',
         message: 'denied',
       );
+      await tester.ensureVisible(cancel);
       await tester.tap(cancel);
       await pumpFeatureUi(tester);
       expect(writes.canceled, hasLength(1));
       expect(find.text('Dev Patel’s invite is canceled'), findsNothing);
-      // The reason shows now, not once the invited notice has timed out.
-      expect(find.text('Dev Patel is invited'), findsNothing);
-      expect(find.byType(CatchNotice), findsOneWidget);
-    });
-
-    testWidgets('can be tried again after a refusal, from another page, 320 '
-        'wide at twice the text size', (tester) async {
-      final writes = await _invite(tester);
-      writes.failure = StateError('offline');
-      await tester.tap(cancel);
-      await pumpFeatureUi(tester);
-      writes.failure = null;
-
-      Navigator.of(
-        tester.element(find.byType(HostProgramScreen)),
-      ).pushAndRemoveUntil(
-        MaterialPageRoute<void>(builder: (_) => const SizedBox()),
-        (_) => false,
+      // The team page's own notice, and the one saying it was refused.
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is CatchNotice &&
+              widget.notice.tone == CatchNoticeTone.danger,
+        ),
+        findsOneWidget,
       );
-      await pumpFeatureUi(tester);
-      tester.view.physicalSize = const Size(320, 1200);
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
-      await pumpFeatureUi(tester);
-      // The refusal goes first; the invite and its button come back.
-      for (var wait = 0; wait < 20 && cancel.evaluate().isEmpty; wait++) {
-        await pumpFeatureUiFor(tester, const Duration(seconds: 1));
-      }
-      await pumpFeatureUi(tester);
-      expect(find.byType(HostProgramScreen), findsNothing);
-      expect(cancel, findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await tester.tap(cancel);
-      await pumpFeatureUi(tester);
-      expect(writes.canceled, hasLength(2));
-      expect(find.text('Dev Patel’s invite is canceled'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

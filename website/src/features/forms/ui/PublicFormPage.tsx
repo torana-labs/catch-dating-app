@@ -30,6 +30,8 @@ import {publicFormsCopy, publicFormPaymentStatuses, formFeeLabel,
   formFeePayLabel} from "../../../content/forms";
 import {
   answerSummary,
+  groupingNeedsOwnYes,
+  shapesGroups,
   type PublicFormAnswer,
   type PublicFormQuestion as Question,
 } from "../model/publicFormModel";
@@ -413,6 +415,10 @@ function QuestionStage({controller}: {controller: Controller}) {
             answer={controller.answers[question.questionId]}
             cityOptions={controller.form?.cityOptions ?? []}
             error={controller.errors[question.questionId]}
+            grouping={shapesGroups(question) && groupingNeedsOwnYes(question) ? {
+              allowed: controller.groupingChoices.allowedQuestionIds.includes(question.questionId),
+              onChange: (allowed) => controller.updateGroupingAllowed(question, allowed),
+            } : undefined}
             key={question.questionId}
             onChange={(answer) => controller.updateAnswer(question.questionId, answer)}
             onBlur={() => controller.blurQuestion(question.questionId)}
@@ -571,8 +577,9 @@ function InlinePhoneVerification({controller, question}: {controller: Controller
  * its error. Fields carry the label themselves, hidden, so they keep their
  * names; choices and uploads are a labelled group.
  */
-function QuestionBlock({children, disclosure, error, help, label, requiredLabel}: {
-  children: ReactNode; disclosure?: string; error?: string; help?: string; label: string; requiredLabel: string;
+function QuestionBlock({children, disclosure, error, footer, help, label, note, requiredLabel}: {
+  children: ReactNode; disclosure?: string; error?: string; footer?: ReactNode; help?: string; label: string;
+  note?: string; requiredLabel: string;
 }) {
   const id = useId();
   return (
@@ -583,9 +590,11 @@ function QuestionBlock({children, disclosure, error, help, label, requiredLabel}
         </CatchText>
         {help ? <CatchText tone="secondary" variant="body-small">{help}</CatchText> : null}
         {disclosure ? <CatchText id={`${id}-disclosure`} tone="secondary" variant="body-small">{disclosure}</CatchText> : null}
+        {note ? <CatchText tone="secondary" variant="body-small">{note}</CatchText> : null}
       </CatchStack>
       {children}
       {error ? <CatchText role="alert" tone="danger" variant="body-small">{error}</CatchText> : null}
+      {footer}
     </CatchStack>
   );
 }
@@ -594,6 +603,7 @@ function QuestionField({
   answer,
   cityOptions,
   error,
+  grouping,
   onChange,
   onBlur,
   onUpload,
@@ -603,6 +613,8 @@ function QuestionField({
   answer: PublicFormAnswer | undefined;
   cityOptions: NonNullable<Controller["form"]>["cityOptions"];
   error?: string;
+  /** The guest's own yes, for an answer about them. */
+  grouping?: {allowed: boolean; onChange: (allowed: boolean) => void};
   onChange: (answer: PublicFormAnswer) => void;
   onBlur: () => void;
   onUpload: (files: Array<{blob: Blob; name: string}>) => Promise<void>;
@@ -617,7 +629,12 @@ function QuestionField({
   const common = {
     help: question.helpText ?? (question.kind === "multiChoice" ? publicFormsCopy.chooseAny : undefined),
     disclosure,
+    footer: grouping ? (
+      <CatchCheckboxInput label={publicFormsCopy.groupingAllow} onChanged={grouping.onChange}
+        value={grouping.allowed} />
+    ) : undefined,
     label: question.label,
+    note: shapesGroups(question) && !grouping ? publicFormsCopy.groupingUsed : undefined,
     requiredLabel,
   };
   const fieldId = `form-question-${question.questionId}`;
@@ -874,6 +891,11 @@ function ReviewStage({controller}: {controller: Controller}) {
             ) : null;
           })}
         </CatchSurface>
+      ) : null}
+      {questions.some((question) => shapesGroups(question) && !groupingNeedsOwnYes(question)) ? (
+        <CatchCheckboxInput label={publicFormsCopy.groupingOptOut}
+          onChanged={(checked) => controller.updateGroupingOptOut(checked)}
+          value={controller.groupingChoices.optedOut} />
       ) : null}
       <CatchStack gap={4}>
         <CatchButton fill label={controller.pending ? publicFormsCopy.submitting :

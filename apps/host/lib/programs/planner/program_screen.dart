@@ -46,9 +46,9 @@ import 'package:go_router/go_router.dart';
 /// to the share sheet. Add a guest, the guest groups and the answers of a
 /// guest with no household write through the shared guest commands. Team's
 /// Invite runs `inviteProgramStaff` with one job for up to 14 days (or to
-/// the day after the program), and its notice offers Cancel invite: the app
-/// cannot list invites nobody has accepted, so it knows one only then. An
-/// archived program reads only.
+/// the day after the program), then opens the share sheet with how to join;
+/// Team lists the person as invited until they do. An archived program reads
+/// only.
 class HostProgramScreen extends ConsumerStatefulWidget {
   const HostProgramScreen({
     super.key,
@@ -181,7 +181,7 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
     failed: context.l10n.hostProgramFamilySendFailed,
   );
 
-  Future<void> _invite(DateTime endsAt) async {
+  Future<void> _invite(OrganizerProgramSettings program) async {
     final invite = await showCatchBottomSheet<HostProgramInvite>(
       context: context,
       builder: (_) => const HostProgramInviteSheet(),
@@ -189,20 +189,17 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
     if (invite == null || !mounted) return;
     final now = ref.read(appClockProvider).now();
     final latest = now.add(const Duration(days: 14));
-    final after = endsAt.add(const Duration(days: 1));
+    final after = program.endsAt.add(const Duration(days: 1));
     final expiresAt = after.isBefore(latest) && after.isAfter(now)
         ? after
         : latest;
-    // Kept here: the screen may be gone when the invite is sent.
     final programId = _programId;
-    // The notice outlives this screen, and so does its Cancel invite.
-    final root = Navigator.of(context, rootNavigator: true).context;
-    ProgramMutationResult? sent;
     final ok = await runHostProgramCommand(
       context,
       programId: programId,
       reason: 'invite programme staff',
-      run: (controller) async => sent = await controller.inviteStaff(
+      done: context.l10n.hostProgramTeamInvited(name: invite.name),
+      run: (controller) => controller.inviteStaff(
         programId: programId,
         phoneNumber: invite.phone,
         displayName: invite.name,
@@ -218,14 +215,12 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
         ],
       ),
     );
-    if (!ok) return;
-    final inviteId = sent?.entityId;
-    if (inviteId == null || !root.mounted) return;
-    showHostProgramInvited(
-      root,
-      programId: programId,
-      inviteId: inviteId,
-      name: invite.name,
+    if (!ok || !mounted) return;
+    // Nothing else tells them: the planner sends it from their own phone.
+    await shareHostProgramInvite(
+      context,
+      programTitle: program.title,
+      phone: invite.phone,
     );
   }
 
@@ -280,11 +275,20 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                 CatchMenu<Object>.anchored(
                   items: [
                     ...guestItems,
+                    if (program != null && !archived)
+                      CatchMenuItem<Object>(
+                        value: HostProgramPage.details,
+                        label: l10n.hostProgramDetailsTitle,
+                        icon: CatchIcons.edit,
+                        startsSection: guestItems.isNotEmpty,
+                      ),
                     CatchMenuItem<Object>(
                       value: HostProgramPage.branding,
                       label: l10n.hostProgramBrandingTitle,
                       icon: CatchIcons.brand,
-                      startsSection: guestItems.isNotEmpty,
+                      startsSection:
+                          guestItems.isNotEmpty &&
+                          (program == null || archived),
                     ),
                     CatchMenuItem<Object>(
                       value: HostProgramPage.photos,
@@ -366,7 +370,7 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                   icon: CatchIcons.addPerson,
                   onPressed: program == null || archived
                       ? null
-                      : () => unawaited(_invite(program.endsAt)),
+                      : () => unawaited(_invite(program)),
                 ),
                 body: HostProgramTeamViewBody(programId: programId),
               ),
@@ -605,6 +609,16 @@ class _HostProgramTeamViewBodyState
     return HostProgramTeamBody(
       state: state,
       onRemove: archived ? null : (member) => unawaited(_remove(member)),
+      onInvite: archived
+          ? null
+          : (invite) => unawaited(
+              openHostProgramInvite(
+                context,
+                programId: programId,
+                programTitle: state.program.program?.title ?? '',
+                invite: invite,
+              ),
+            ),
       onRetry: () => ref
           .read(hostProgramReadActionsProvider)
           .refresh(hostProgramTeamReads(programId)),

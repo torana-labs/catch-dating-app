@@ -72,6 +72,8 @@ void main() {
         functions: plannerState.functions,
         onOpen: (message) => opened = message.momentId,
         onPlan: () => planned++,
+        onReadyMade: (_) {},
+        now: DateTime(2020),
         onRetry: () {},
       ),
     );

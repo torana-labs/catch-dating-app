@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/event_assignment_feature_consents.schema.json",
   "title": "EventAssignmentFeatureConsentDocument",
-  "description": "Private participant-owned decision for one event and immutable form answer. Not implied by form submission, profile sharing, messaging consent, or host configuration.",
+  "description": "Private participant-owned decision for one event and immutable form answer. Overrides whatever the form itself permits. Not implied by profile sharing, messaging consent, or host configuration.",
   "type": "object",
   "additionalProperties": false,
   "required": ["eventId", "organizerId", "uid", "responseId", "featureId", "formId", "versionId", "questionId", "transformVersion", "purpose", "status", "receiptId", "revision", "lastRequestId", "createdAt", "updatedAt"],

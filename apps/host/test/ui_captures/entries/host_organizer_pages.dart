@@ -30,6 +30,7 @@ import 'package:catch_payments/data/host_sales_repository.dart';
 import 'package:catch_payments/domain/host_membership_sales.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
+import 'package:catch_programmes/data/program_staff_invites_repository.dart';
 import 'package:catch_programmes/domain/host_work_assignment.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -289,6 +290,7 @@ HostCrmSummary _crm({required bool people}) => HostCrmSummary(
 const _startUid = 'capture-new-host';
 
 List<Object> _start() => [
+  myProgramStaffInvitesProvider.overrideWithValue(const AsyncData([])),
   ...hostShellCaptureOverrides(_startUid),
   uidProvider.overrideWithValue(const AsyncData<String?>(_startUid)),
   hostSignedInPhoneProvider.overrideWithValue('+91 98200 00000'),

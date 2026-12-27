@@ -4,6 +4,7 @@ import 'package:catch_host_app/programs/planner/inbox/program_inbox_screen.dart'
 import 'package:catch_host_app/programs/planner/program_branding_screen.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_create_screen.dart';
+import 'package:catch_host_app/programs/planner/program_details_screen.dart';
 import 'package:catch_host_app/programs/planner/program_function_screen.dart';
 import 'package:catch_host_app/programs/planner/program_household_screen.dart';
 import 'package:catch_host_app/programs/planner/program_id_tracker_screen.dart';
@@ -25,6 +26,8 @@ import 'package:catch_host_app/programs/program_create_state.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
+import 'package:catch_programmes/data/program_staff_invites_repository.dart';
+import 'package:catch_programmes/data/program_staff_views_repository.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -37,6 +40,7 @@ import 'planner_board_fixtures.dart';
 import 'planner_fixtures.dart';
 import 'planner_storage_fixtures.dart';
 import 'planner_whatsapp_fixtures.dart';
+import 'staff_invite_fixtures.dart';
 import 'staff_live_fixtures.dart';
 
 /// The window the desktop boards are drawn for.
@@ -83,6 +87,12 @@ List<Override> plannerCaptureOverrides() => [
   programMessageSenderProvider(
     plannerProgramId,
   ).overrideWith((ref) async => 'wa-meher'),
+  programStaffStreamProvider(
+    plannerProgramId,
+  ).overrideWithValue(AsyncData(plannerStaff)),
+  programStaffInvitesProvider(
+    plannerProgramId,
+  ).overrideWithValue(AsyncData([staffInvite()])),
   programArrivalsStreamProvider(
     plannerProgramId,
     null,
@@ -191,6 +201,9 @@ Widget plannerMessageCapture() =>
 
 Widget plannerLiveBoardCapture() =>
     const HostProgramLiveBoardScreen(programId: plannerProgramId);
+
+Widget plannerDetailsCapture() =>
+    const HostProgramDetailsScreen(programId: plannerProgramId);
 
 Widget plannerBrandingCapture() =>
     const HostProgramBrandingScreen(programId: plannerProgramId);

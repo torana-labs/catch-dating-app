@@ -46,14 +46,18 @@ import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
 import {loadEventSuccessRoster,
   loadEventSuccessRosterParticipant} from "./eventSuccessRoster";
-import {assignmentFeatureConsentId, assignmentFeatureRuleMatchesVersion,
-  authorizedAssignmentFeatureSnapshot,
+import {answerKey, assignmentFeatureConsentId,
+  assignmentFeatureRuleMatchesVersion,
+  authorizedAssignmentFeatureSnapshot, formNoticeDecision, isGroupingSource,
   loadAuthorizedAssignmentFeatures,
   readAssignmentFeatureConsent} from "./assignmentFeatureConsent";
 import {type AssignmentFeatureRule, type AssignmentFeatureValue,
   buildAssignmentFeatureScoringContext,
   normalizeAssignmentFeature,
   validateAssignmentFeatureRules} from "./assignmentFeatureScoring";
+import {resolveEventSuccessResourceCapacity} from
+  "../../formats/assignmentTopology";
+import {requireOneOnOneModes} from "./groupingPlan";
 import {eventManagers, recordOwner} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
 
@@ -92,6 +96,8 @@ export async function listEventAssignmentFeatureChoicesHandler(
           decision.featureId)) throw unavailable();
     return [decision.featureId, decision];
   }));
+  const refused = new Set([...decisions.values()].filter((decision) =>
+    decision.status === "withdrawn").map((item) => answerKey(uid, item)));
   const choices: ChoicesResult["choices"] = [];
   const phone = request.auth?.token.phone_number;
   const isPhoneVerified = typeof phone === "string" &&
@@ -125,6 +131,8 @@ export async function listEventAssignmentFeatureChoicesHandler(
             .where("formId", "==", formId)
             .where("respondentUid", "==", uid)
             .orderBy("submittedAt", "desc").limit(20).get();
+          const latest = responses.docs.find((snap) =>
+            snap.data().status === "submitted")?.id;
           for (const responseSnap of responses.docs) {
             const response = requireDoc<Response>(responseSnap,
               "OrganizerFormResponseDocument");
@@ -158,12 +166,18 @@ export async function listEventAssignmentFeatureChoicesHandler(
                 s.questions).find((q) => q.questionId === rule.questionId);
               if (!question) continue;
               const current = decisions.get(rule.featureId);
+              // Only the latest response speaks for the guest.
+              const allowed = responseSnap.id === latest &&
+                !refused.has(answerKey(uid, rule)) &&
+                formNoticeDecision({eventId: data.eventId, organizerId, uid,
+                  rule, responseId: responseSnap.id, response, version});
               choices.push({featureId: rule.featureId,
                 responseId: responseSnap.id, questionLabel: question.label,
                 answerLabel: ownAnswerLabel(snapshot.value,
                   question.options),
                 status: current?.responseId === responseSnap.id ?
-                  current.status : "notGranted",
+                  current.status : allowed && !current ?
+                    "granted" : "notGranted",
                 revision: current?.revision ?? 0, canGrant: true});
             }
           }
@@ -226,8 +240,7 @@ export async function previewEventAssignmentFeaturesHandler(
   const organizer = requireEventOrganizer(organizerSnap, event);
   if (!isEventOrganizerManager(organizer, event, uid)) throw unavailable();
   if (plan.eventId !== data.eventId || plan.organizerId !== event.organizerId ||
-      event.status === "cancelled" ||
-      plan.structureConfig?.topology === "sequence") {
+      event.status === "cancelled") {
     throw new HttpsError("failed-precondition",
       "Structured matching preview is unavailable for this event.");
   }
@@ -270,8 +283,7 @@ export async function previewEventAssignmentFeaturesHandler(
           version.organizerId !== organizerId) continue;
       const questions = version.definition.sections.flatMap((section) =>
         section.questions).filter((question) =>
-        question.privacyClass === "organizerCustom" &&
-        ["singleChoice", "multiChoice", "number"].includes(question.kind) &&
+        isGroupingSource(question) &&
         question.options.length <= 40).map((question) => ({
         questionId: question.questionId, label: question.label,
         kind: question.kind as "singleChoice" | "multiChoice" | "number",
@@ -341,11 +353,13 @@ export async function configureEventAssignmentFeaturesHandler(
     const organizer = requireEventOrganizer(organizerSnap, event);
     if (!isEventOrganizerManager(organizer, event, uid)) throw unavailable();
     if (event.status === "cancelled" || plan.eventId !== data.eventId ||
-        plan.organizerId !== event.organizerId || plan.status !== "setup" ||
-        plan.structureConfig?.topology === "sequence") {
+        plan.organizerId !== event.organizerId || plan.status !== "setup") {
       throw new HttpsError("failed-precondition",
         "This event cannot use structured matching configuration.");
     }
+    requireOneOnOneModes(plan.structureConfig?.topology,
+      resolveEventSuccessResourceCapacity(plan)?.seatsPerUnit,
+      rules.map((rule) => rule.mode));
     const revision = plan.assignmentFeatureRevision ?? 0;
     if (plan.assignmentFeatureRequestId === data.requestId) {
       if (plan.assignmentFeatureConfigHash !== digest) throw unavailable();
@@ -427,7 +441,10 @@ export async function setEventAssignmentFeatureConsentHandler(
     }
     const receiptId = "afcr_" + hash([data.eventId, uid,
       data.featureId, data.requestId].join("|")).slice(0, 48);
-    if (data.decision === "withdraw") {
+    // A yes the form gave has no record of its own until the guest changes
+    // it, so taking it back writes the first one.
+    const withdrawsFormYes = data.decision === "withdraw" && !previous;
+    if (data.decision === "withdraw" && !withdrawsFormYes) {
       if (!previous || previous.eventId !== data.eventId ||
           previous.uid !== uid ||
           previous.featureId !== data.featureId ||
@@ -451,7 +468,8 @@ export async function setEventAssignmentFeatureConsentHandler(
     if (plan.eventId !== data.eventId ||
         plan.organizerId !== event.organizerId ||
         event.status === "cancelled" || response.respondentUid !== uid ||
-        response.identity.phoneE164 !== phone ||
+        (data.decision === "grant" &&
+          response.identity.phoneE164 !== phone) ||
         response.status !== "submitted" || response.withdrawnAt !== null) {
       throw unavailable();
     }
@@ -470,6 +488,9 @@ export async function setEventAssignmentFeatureConsentHandler(
     if (!versionSnap.exists) throw unavailable();
     const version = requireDoc<Version>(versionSnap,
       "OrganizerFormVersionDocument");
+    if (withdrawsFormYes && !formNoticeDecision({eventId: data.eventId,
+      organizerId, uid, rule, responseId: data.responseId, response,
+      version})) throw unavailable();
     const candidate = {eventId: data.eventId, organizerId, uid,
       responseId: data.responseId, featureId: data.featureId,
       formId: source.formId, versionId: source.versionId,
@@ -486,12 +507,12 @@ export async function setEventAssignmentFeatureConsentHandler(
         !normalizeAssignmentFeature(rule, snapshot,
           {eventId: data.eventId, organizerId, uid})) throw unavailable();
     const now = deps.now();
-    const next: Consent = {...candidate, status: "granted",
+    const next: Consent = {...candidate, status: expectedStatus,
       revision: revision + 1, lastRequestId: data.requestId,
       createdAt: previous?.createdAt ?? now, updatedAt: now};
     tx.set(consentRef, next);
     return {eventId: data.eventId, featureId: data.featureId,
-      status: "granted", revision: revision + 1,
+      status: expectedStatus, revision: revision + 1,
       receiptId, replayed: false};
   });
 }

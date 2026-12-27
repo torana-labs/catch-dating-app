@@ -13,3 +13,12 @@ DateTime programCalendarDateInstant(DateTime date, String identifier) {
 DateTime programCalendarDateAtInstant(DateTime instant, String identifier) {
   return timeZoneCalendarDateAtInstant(instant, identifier);
 }
+
+/// The last minute of [date] in the program's timezone: when a program whose
+/// last day is [date] ends. Its first minute would leave a one-day program
+/// ending as it starts, which the server refuses.
+DateTime programLastDayEnd(DateTime date, String identifier) =>
+    programCalendarDateInstant(
+      DateTime(date.year, date.month, date.day + 1),
+      identifier,
+    ).subtract(const Duration(minutes: 1));
