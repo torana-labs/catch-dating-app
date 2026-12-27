@@ -181,6 +181,9 @@ function privilegedImport(specifier, sourceRelativePath, sourceLayer, source) {
 function allowedExternalImport(sourceRelativePath, targetAbsolutePath) {
   if (layerFor(sourceRelativePath).name === "next-entry" &&
       isInside(path.join(repoRoot, "website/app"), targetAbsolutePath)) return true;
+  // The guest page plays the reveal art the apps bundle: one copy for both.
+  if (sourceRelativePath === "features/eventRuntime/model/eventRuntimeMotion.ts" &&
+      isInside(path.join(repoRoot, "assets/motion/event_success"), targetAbsolutePath)) return true;
   // The app-capture records are bundled at build time from the one manifest
   // tool/marketing/sync_website_media.mjs writes beside the images.
   if (sourceRelativePath === "app/marketingCaptures.ts" &&
@@ -511,6 +514,10 @@ function runSelfTest() {
   assert.equal(browserFirebaseImport("firebase/auth", "shared/auth/claimAccountLinking.test.ts"), false);
   assert.equal(browserFirebaseImport("firebase-admin/firestore", "server/repositories/organizerRepository.ts"), false);
 
+  assert.equal(allowedExternalImport("features/eventRuntime/model/eventRuntimeMotion.ts",
+    path.join(repoRoot, "assets/motion/event_success/pulse.json")), true);
+  assert.equal(allowedExternalImport("features/eventRuntime/ui/EventRuntimePage.tsx",
+    path.join(repoRoot, "assets/motion/event_success/pulse.json")), false);
   assert.deepEqual(layerFor("server/publicCatalog.ts"), {name: "server"});
   assert.deepEqual(layerFor("../app/page.tsx"), {name: "next-entry"});
   for (const layer of ["app", "feature", "shared", "content", "service", "story"]) {
