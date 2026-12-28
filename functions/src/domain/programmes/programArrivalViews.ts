@@ -146,6 +146,11 @@ export function programDepartureView(legId: string,
       data.flightNumber : null,
     flightAtMillis: leg.flightAtMillis, leaveByMillis: departureLeaveBy(leg),
     roomLabel: context.room, state: departureState(leg, context.stayStatus),
+    partyId: typeof data.partyId === "string" ? data.partyId : null,
+    pickupPointId: leg.pickupPointId,
+    requiredCapabilities: Array.isArray(data.requiredCapabilities) ?
+      data.requiredCapabilities : [],
+    dedicatedVehicle: data.dedicatedVehicle === true,
     revision: typeof data.revision === "number" ? data.revision : 1,
     version: 1};
 }

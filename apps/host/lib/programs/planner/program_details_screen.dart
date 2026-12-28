@@ -17,7 +17,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Changes a program's name, days, time zone and travel timing. Save runs
+/// Changes a program's name, days, time zone, reply-by date and travel timing. Save runs
 /// `updateOrganizerProgram` with only what changed, fenced by the revision
 /// the page opened on.
 class HostProgramDetailsScreen extends ConsumerStatefulWidget {
@@ -68,6 +68,31 @@ class _HostProgramDetailsScreenState
     );
   }
 
+  Future<void> _pickReplyBy() async {
+    final draft = _draft!;
+    final l10n = context.l10n;
+    final now = programCalendarDateAtInstant(
+      ref.read(appClockProvider).now(),
+      draft.timezone,
+    );
+    final today = DateTime(now.year, now.month, now.day);
+    final day = await showCatchBottomSheet<DateTime>(
+      context: context,
+      builder: (_) => HostProgramDaySheet(
+        title: l10n.hostProgramDetailsReplyBy,
+        today: today,
+        value: draft.replyBy,
+        // A date that has passed stays pickable.
+        min: switch (draft.replyBy) {
+          final set? when set.isBefore(today) => set,
+          _ => today,
+        },
+      ),
+    );
+    if (day == null || !mounted) return;
+    setState(() => _draft = _draft!.withReplyBy(day));
+  }
+
   Future<void> _save() async {
     final program = _opened!;
     final saved = HostProgramDetailsDraft.of(program);
@@ -87,6 +112,9 @@ class _HostProgramDetailsScreenState
         days: draft.sameDays(saved)
             ? null
             : (first: draft.first, last: draft.last, timezone: draft.timezone),
+        replyBy: draft.sameReplyBy(saved)
+            ? null
+            : (day: draft.replyBy, timezone: draft.timezone),
         transportSettings: draft.timing == saved.timing
             ? null
             : draft.timing!.applyTo(program.transportSettings!),
@@ -150,6 +178,7 @@ class _HostProgramDetailsScreenState
                 onChanged: (next) => setState(() => _draft = next),
                 onFirstDay: () => unawaited(_pickDay(first: true)),
                 onLastDay: () => unawaited(_pickDay(first: false)),
+                onReplyBy: () => unawaited(_pickReplyBy()),
               ),
       ),
     );

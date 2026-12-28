@@ -12,6 +12,12 @@ import 'package:flutter/widgets.dart';
 /// The lead times a function or flight message offers, in minutes.
 const hostProgramMessageOffsets = [-1440, -120, -30, 0];
 
+/// The lead times a message tied to [kind] offers, in minutes.
+List<int> hostProgramMessageOffsetsFor(ProgramMessageAnchorKind kind) =>
+    kind == ProgramMessageAnchorKind.deadline
+    ? programDeadlineMessageOffsets
+    : hostProgramMessageOffsets;
+
 /// A planned message (RbProgMessage): what it is tied to and when, who
 /// gets it and what it says, with the quiet-hours notice.
 class HostProgramMessageBody extends StatelessWidget {
@@ -22,6 +28,7 @@ class HostProgramMessageBody extends StatelessWidget {
     required this.flights,
     this.flightsError,
     this.onRetryFlights,
+    this.hasReplyBy = false,
     required this.hostName,
     required this.hasSender,
     required this.onChanged,
@@ -38,6 +45,9 @@ class HostProgramMessageBody extends StatelessWidget {
   /// Why the arrivals could not be read; [flights] is empty then.
   final Object? flightsError;
   final VoidCallback? onRetryFlights;
+
+  /// Whether the program has a reply-by date to tie a message to.
+  final bool hasReplyBy;
   final String hostName;
 
   /// Whether the organiser has an active WhatsApp sender.
@@ -91,26 +101,43 @@ class HostProgramMessageBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostProgramMessageWhen,
-          dividers: CatchSectionPlacement.none,
+          dividers: CatchSectionPlacement.spaced,
           children: [
             CatchPageTabBar<ProgramMessageAnchorKind>.segmented(
               selected: draft.anchorKind,
               label: l10n.hostProgramMessageTiedToLabel,
-              onChanged: (kind) =>
-                  onChanged(_with(anchorKind: kind, clearAnchor: true)),
+              onChanged: (kind) => onChanged(
+                _with(
+                  anchorKind: kind,
+                  clearAnchor: true,
+                  // The lead times differ, so one that is not offered would
+                  // be saved without being shown.
+                  offsetMinutes:
+                      hostProgramMessageOffsetsFor(
+                        kind,
+                      ).contains(draft.offsetMinutes)
+                      ? null
+                      : hostProgramMessageOffsetsFor(kind).first,
+                ),
+              ),
               options: [
                 for (final kind in ProgramMessageAnchorKind.values)
-                  CatchOption(
-                    value: kind,
-                    label: switch (kind) {
-                      ProgramMessageAnchorKind.function =>
-                        l10n.hostProgramMessageTieFunction,
-                      ProgramMessageAnchorKind.flight =>
-                        l10n.hostProgramMessageTieFlight,
-                      ProgramMessageAnchorKind.date =>
-                        l10n.hostProgramMessageTieDate,
-                    },
-                  ),
+                  if (kind != ProgramMessageAnchorKind.deadline ||
+                      hasReplyBy ||
+                      draft.anchorKind == kind)
+                    CatchOption(
+                      value: kind,
+                      label: switch (kind) {
+                        ProgramMessageAnchorKind.function =>
+                          l10n.hostProgramMessageTieFunction,
+                        ProgramMessageAnchorKind.flight =>
+                          l10n.hostProgramMessageTieFlight,
+                        ProgramMessageAnchorKind.date =>
+                          l10n.hostProgramMessageTieDate,
+                        ProgramMessageAnchorKind.deadline =>
+                          l10n.hostProgramMessageTieDeadline,
+                      },
+                    ),
               ],
             ),
             if (tiedToFunction)
@@ -170,7 +197,9 @@ class HostProgramMessageBody extends StatelessWidget {
                 gap: CatchStackGap.g8,
                 wrap: true,
                 children: [
-                  for (final offset in hostProgramMessageOffsets)
+                  for (final offset in hostProgramMessageOffsetsFor(
+                    draft.anchorKind,
+                  ))
                     CatchChip.choice(
                       key: ValueKey<String>(
                         'host-programme-message-offset-$offset',

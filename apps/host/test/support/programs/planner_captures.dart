@@ -21,6 +21,7 @@ import 'package:catch_host_app/programs/planner/program_screen.dart';
 import 'package:catch_host_app/programs/planner/program_travel_controller.dart';
 import 'package:catch_host_app/programs/planner/program_trips_screen.dart';
 import 'package:catch_host_app/programs/planner/programs_home_screen.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_journey_sheet.dart';
 import 'package:catch_host_app/programs/program_create_controller.dart';
 import 'package:catch_host_app/programs/program_create_state.dart';
 import 'package:catch_platform/cache/app_clock.dart';
@@ -33,6 +34,7 @@ import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_whatsapp_models.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod/misc.dart' show Override;
@@ -185,6 +187,19 @@ Widget plannerTravelCapture() => const HostProgramScreen(
   view: HostProgramView.travel,
 );
 
+/// The sheet that adds how guests leave.
+Widget plannerDepartureCapture() => CatchScreen.fixed(
+  body: Align(
+    alignment: Alignment.bottomCenter,
+    child: HostProgramJourneySheet.departure(
+      firstDay: plannerState.program!.endsAt,
+      pickupPoints: plannerState.detail!.pickupPoints,
+      hotels: plannerState.detail!.hotels,
+      guests: plannerTravel.guestsWithoutDeparture.take(3).toList(),
+    ),
+  ),
+);
+
 Widget plannerRoomsCapture() =>
     const HostProgramRoomsScreen(programId: plannerProgramId);
 
@@ -199,6 +214,11 @@ Widget plannerMessagesCapture() =>
 
 Widget plannerMessageCapture() =>
     const HostProgramMessageScreen(programId: plannerProgramId);
+
+Widget plannerReplyMessageCapture() => const HostProgramMessageScreen(
+  programId: plannerProgramId,
+  template: ProgramMessageTemplate.rsvpReminder,
+);
 
 Widget plannerLiveBoardCapture() =>
     const HostProgramLiveBoardScreen(programId: plannerProgramId);

@@ -3,6 +3,7 @@ export const householdRsvpViewFixture = {
   programId: "fixture-program",
   programTitle: "Asha & Rohan's Wedding",
   timezone: "Asia/Kolkata",
+  rsvpDeadlineAtMillis: 1_800_300_000_000,
   householdId: "fixture-household",
   householdLabel: "Sharma family",
   messagingConsentGranted: false,

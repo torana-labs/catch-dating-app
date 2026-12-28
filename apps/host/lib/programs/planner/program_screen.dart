@@ -492,6 +492,9 @@ class HostProgramTravelViewBody extends ConsumerWidget {
         HostProgramTravelLink.addArrival => unawaited(
           addHostProgramArrivals(context, programId: programId, state: state),
         ),
+        HostProgramTravelLink.addDeparture => unawaited(
+          addHostProgramDepartures(context, programId: programId, state: state),
+        ),
         HostProgramTravelLink.addPickup => openHostProgramPage(
           context,
           programId,
@@ -530,6 +533,14 @@ class HostProgramTravelViewBody extends ConsumerWidget {
       ),
       onOpenDay: (day) => unawaited(
         openHostProgramArrivalDay(
+          context,
+          programId: programId,
+          state: state,
+          day: day,
+        ),
+      ),
+      onOpenDepartureDay: (day) => unawaited(
+        openHostProgramDepartureDay(
           context,
           programId: programId,
           state: state,

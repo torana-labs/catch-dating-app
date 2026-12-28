@@ -344,6 +344,7 @@ void main() {
         onOpenHotel: (_) {},
         onOpenArrival: (_) {},
         onOpenDay: (_) {},
+        onOpenDepartureDay: (_) {},
         onOpenVendor: (_) {},
         onOpenDesk: () {},
         onRetry: () {},

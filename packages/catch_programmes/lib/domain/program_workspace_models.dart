@@ -160,6 +160,7 @@ class OrganizerProgramSettings {
     required this.endsAt,
     required this.capabilities,
     required this.revision,
+    this.replyBy,
     this.transportSettings,
     this.branding = ProgramBranding.standard,
   });
@@ -172,6 +173,10 @@ class OrganizerProgramSettings {
   final ProgramStatus status;
   final DateTime startsAt;
   final DateTime endsAt;
+
+  /// When guests are asked to reply by; null when no date is set. Later
+  /// replies still count.
+  final DateTime? replyBy;
   final List<String> capabilities;
   final Map<String, Object?>? transportSettings;
   final int revision;
@@ -331,6 +336,7 @@ class OrganizerProgramDetail {
         ),
         startsAt: requiredDateTime(programMap, 'startsAtMillis'),
         endsAt: requiredDateTime(programMap, 'endsAtMillis'),
+        replyBy: nullableDateTime(programMap['rsvpDeadlineAtMillis']),
         capabilities: stringList(programMap['capabilities']),
         transportSettings:
             programMap['transportSettings'] as Map<String, Object?>?,

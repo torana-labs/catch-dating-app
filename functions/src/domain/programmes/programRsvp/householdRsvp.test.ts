@@ -189,6 +189,24 @@ test("view says when the programme collects IDs and how it is branded",
       {color: "rose", coverImagePath: null, creditLine: null});
   });
 
+test("view carries the reply-by date, and a reply after it still counts",
+  async () => {
+    const db = new FakeFirestore(seed());
+    const read = () => getProgramHouseholdRsvpViewHandler(
+      request({token: token()}, "anonymous"), deps(db));
+    assert.equal((await read()).rsvpDeadlineAtMillis, null);
+    const passed = now.toMillis() - 1000;
+    await db.doc("organizerPrograms/program-1").update({rsvpDeadlineAt:
+      admin.firestore.Timestamp.fromMillis(passed)});
+    assert.equal((await read()).rsvpDeadlineAtMillis, passed);
+    const out = await submitProgramHouseholdRsvpHandler(request({
+      token: token(), messagingConsent: false,
+      responses: [{guestId: "g-1", functionId: "fn-sangeet",
+        rsvpStatus: "attending", partySize: 1}],
+    }, "anonymous"), deps(db));
+    assert.equal(out.appliedCount, 1);
+  });
+
 test("submit lands member responses, rollups and explicit consent",
   async () => {
     const db = new FakeFirestore(seed());

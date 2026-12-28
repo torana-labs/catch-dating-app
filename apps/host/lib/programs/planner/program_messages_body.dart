@@ -24,6 +24,7 @@ class HostProgramMessagesBody extends StatelessWidget {
     required this.onLateArrivals,
     required this.onRetry,
     required this.now,
+    this.repliesOpen = false,
   });
 
   final HostProgramStatus status;
@@ -44,6 +45,10 @@ class HostProgramMessagesBody extends StatelessWidget {
 
   /// Functions that have started get no suggestions.
   final DateTime now;
+
+  /// Whether the ready-made message asking for replies goes before the
+  /// reply-by date.
+  final bool repliesOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +104,12 @@ class HostProgramMessagesBody extends StatelessWidget {
                           message.function,
                         ),
                   subtitle: message.function == null
-                      ? l10n.hostProgramMessagePickDate
+                      ? !repliesOpen
+                            ? l10n.hostProgramMessagePickDate
+                            : hostProgramMessageOffsetLabel(
+                                l10n,
+                                hostProgramReplyReminderOffset,
+                              )
                       : hostProgramMessageOffsetLabel(
                           l10n,
                           message.template.leadMinutes,
@@ -248,6 +258,7 @@ String hostProgramMessageTie(
   ),
   ProgramMessageAnchorKind.flight => l10n.hostProgramMessageTiedFlight,
   ProgramMessageAnchorKind.date => l10n.hostProgramMessageTieDate,
+  ProgramMessageAnchorKind.deadline => l10n.hostProgramMessageTiedDeadline,
 };
 
 /// What a planned message is called until the planner names it: after its
@@ -266,11 +277,26 @@ String hostProgramMessageName(
   _ => hostProgramMessageTemplateLabel(l10n, template),
 };
 
+/// When the ready-made message asking for replies goes out: three days before
+/// the reply-by date.
+const hostProgramReplyReminderOffset = -5159;
+
+/// Whether that message can still go out before [program]'s reply-by date.
+bool hostProgramRepliesOpen(OrganizerProgramSettings? program, DateTime now) =>
+    program?.replyBy
+        ?.add(const Duration(minutes: hostProgramReplyReminderOffset))
+        .isAfter(now) ??
+    false;
+
 String hostProgramMessageOffsetLabel(AppLocalizations l10n, int offset) =>
     switch (offset) {
       -1440 => l10n.hostProgramMessageDayBefore,
       -120 => l10n.hostProgramMessageTwoHours,
       -30 => l10n.hostProgramMessageHalfHour,
+      -10919 => l10n.hostProgramMessageWeekBefore,
+      -5159 => l10n.hostProgramMessageThreeDays,
+      -2279 => l10n.hostProgramMessageDayBefore,
+      -839 => l10n.hostProgramMessageOnTheDay,
       _ => l10n.hostProgramMessageWhenStarts,
     };
 

@@ -447,6 +447,7 @@ export async function getOrganizerProgramHandler(
         status: program.status,
         startsAtMillis: program.startsAt.toMillis(),
         endsAtMillis: program.endsAt.toMillis(),
+        rsvpDeadlineAtMillis: program.rsvpDeadlineAt?.toMillis() ?? null,
         capabilities: program.capabilities,
         transportSettings: program.transportSettings,
         archivedAtMillis: program.archivedAt?.toMillis() ?? null,
