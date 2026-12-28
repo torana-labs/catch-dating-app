@@ -2,6 +2,7 @@ import 'package:catch_host_app/programs/planner/program_reports_state.dart';
 import 'package:catch_host_app/programs/planner/program_rooms_state.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_travel_state.dart';
+import 'package:catch_programmes/domain/program_departures_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 
 /// The boards' wedding: Aditi and Kabir in Udaipur, 12 to 14 December,
@@ -19,6 +20,8 @@ final plannerProgram = OrganizerProgramSettings(
   status: ProgramStatus.active,
   startsAt: DateTime(2026, 12, 12),
   endsAt: DateTime(2026, 12, 14, 23),
+  // 11:59 PM where the wedding is.
+  replyBy: DateTime.utc(2026, 11, 20, 18, 29),
   capabilities: const [],
   transportSettings: const {
     'bandWindowMillis': 1800000,
@@ -344,8 +347,45 @@ ArrivalsRosterRow _leg(
   revision: 1,
 );
 
+ProgramDepartureRow _departure(
+  String id,
+  String guest,
+  DateTime? flightAt, {
+  String? flight,
+  ProgramDepartureState state = ProgramDepartureState.inRoom,
+}) => ProgramDepartureRow(
+  legId: id,
+  guestId: id,
+  hotelId: 'haveli',
+  guestDisplayName: guest,
+  partyLabel: null,
+  passengers: 2,
+  luggageUnits: 2,
+  flightNumber: flight,
+  flightAt: flightAt,
+  leaveBy: flightAt?.subtract(const Duration(hours: 3)),
+  roomLabel: null,
+  state: state,
+);
+
 final plannerTravel = HostProgramTravelState(
   program: plannerState,
+  departures: [
+    _departure(
+      'd1',
+      'Ananya Kapoor',
+      DateTime(2026, 12, 15, 14, 20),
+      flight: 'UK 610',
+    ),
+    _departure(
+      'd2',
+      'Dev Shah',
+      DateTime(2026, 12, 15, 9, 10),
+      flight: '6E 5012',
+      state: ProgramDepartureState.left,
+    ),
+    _departure('d3', 'Leela Khan', null),
+  ],
   roster: ProgramArrivalsRoster(
     programId: plannerProgramId,
     accessExpiresAt: null,

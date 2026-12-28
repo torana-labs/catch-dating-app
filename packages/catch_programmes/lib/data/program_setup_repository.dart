@@ -7,6 +7,7 @@ import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_programmes/data/program_guest_directory_repository.dart';
 import 'package:catch_programmes/domain/organizer_program_views.dart';
 import 'package:catch_programmes/domain/program_calendar.dart';
+import 'package:catch_programmes/domain/program_departures_models.dart';
 import 'package:catch_programmes/domain/program_guest_difference.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -73,32 +74,47 @@ class ProgramSetupRepository {
     },
   );
 
-  /// Changes what is given of the program's name, days, time zone and
-  /// transport settings. The days travel with the time zone they are in.
+  /// Changes what is given of the program's name, days, time zone, reply-by
+  /// date and transport settings. The days travel with the time zone they are
+  /// in; a [replyBy] with no day removes the date.
   Future<ProgramMutationResult> updateProgramSettings({
     required String programId,
     required int expectedRevision,
     String? title,
     ({DateTime first, DateTime last, String timezone})? days,
+    ({DateTime? day, String timezone})? replyBy,
     Map<String, Object?>? transportSettings,
   }) => _call(
     name: 'updateOrganizerProgram',
-    payload: UpdateOrganizerProgramCallableRequest(
-      programId: programId,
-      expectedRevision: expectedRevision,
-      title: title,
-      timezone: days?.timezone,
-      startsAtMillis: days == null
-          ? null
-          : programCalendarDateInstant(
-              days.first,
-              days.timezone,
-            ).millisecondsSinceEpoch,
-      endsAtMillis: days == null
-          ? null
-          : programLastDayEnd(days.last, days.timezone).millisecondsSinceEpoch,
-      transportSettings: transportSettings,
-    ).toJson(),
+    payload: {
+      ...UpdateOrganizerProgramCallableRequest(
+        programId: programId,
+        expectedRevision: expectedRevision,
+        title: title,
+        timezone: days?.timezone,
+        startsAtMillis: days == null
+            ? null
+            : programCalendarDateInstant(
+                days.first,
+                days.timezone,
+              ).millisecondsSinceEpoch,
+        endsAtMillis: days == null
+            ? null
+            : programLastDayEnd(
+                days.last,
+                days.timezone,
+              ).millisecondsSinceEpoch,
+        transportSettings: transportSettings,
+      ).toJson(),
+      if (replyBy != null)
+        'rsvpDeadlineAtMillis': switch (replyBy.day) {
+          final day? => programLastDayEnd(
+            day,
+            replyBy.timezone,
+          ).millisecondsSinceEpoch,
+          null => null,
+        },
+    },
     action: 'update the program',
     parse: ProgramMutationResult.fromCallableData,
   );
@@ -593,9 +609,8 @@ class ProgramSetupRepository {
   );
 
   /// Changes the details of the inbound [journey] that differ from it, and no
-  /// others; an emptied flight, time or pickup point is cleared. It names no
-  /// revision, because flight updates and greeters move the journey's on, and
-  /// one of theirs must not refuse a new flight number.
+  /// others; an emptied flight, time or pickup point is cleared. The server
+  /// refuses it when the journey has changed since the planner opened it.
   Future<ProgramMutationResult> updateArrival({
     required String programId,
     required ArrivalsRosterRow journey,
@@ -612,6 +627,7 @@ class ProgramSetupRepository {
     payload: {
       'programId': programId,
       'legId': journey.legId,
+      'expectedRevision': journey.revision,
       'guestId': journey.guestId,
       'kind': 'inbound',
       if (flightNumber != journey.flightNumber) 'flightNumber': flightNumber,
@@ -635,6 +651,43 @@ class ProgramSetupRepository {
       'dedicatedVehicle': journey.dedicatedVehicle,
     },
     action: 'save the travel leg',
+    parse: ProgramMutationResult.fromCallableData,
+  );
+
+  /// Changes the details of the outbound [departure] that differ from it, and
+  /// no others, as [updateArrival] does.
+  Future<ProgramMutationResult> updateDeparture({
+    required String programId,
+    required ProgramDepartureRow departure,
+    required String? flightNumber,
+    required DateTime? flightAt,
+    required String? pickupPointId,
+    required String hotelId,
+    required int passengers,
+    required int luggageUnits,
+  }) => _call(
+    name: 'upsertProgramTravelLeg',
+    payload: {
+      'programId': programId,
+      'legId': departure.legId,
+      'expectedRevision': departure.revision,
+      'guestId': departure.guestId,
+      'kind': 'outbound',
+      if (flightNumber != departure.flightNumber) 'flightNumber': flightNumber,
+      if (flightAt != departure.flightAt)
+        'scheduledArrivalAtMillis': flightAt?.millisecondsSinceEpoch,
+      if (pickupPointId != departure.pickupPointId)
+        'pickupPointId': pickupPointId,
+      if (hotelId != departure.hotelId) 'destinationHotelId': hotelId,
+      'passengers': passengers,
+      'luggageUnits': luggageUnits,
+      'requiredCapabilities': [
+        for (final capability in departure.requiredCapabilities)
+          capability.name,
+      ],
+      'dedicatedVehicle': departure.dedicatedVehicle,
+    },
+    action: 'save the departure',
     parse: ProgramMutationResult.fromCallableData,
   );
 

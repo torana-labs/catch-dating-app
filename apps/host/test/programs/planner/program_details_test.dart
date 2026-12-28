@@ -8,6 +8,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +22,7 @@ typedef _Sent = ({
   int revision,
   String? title,
   ({DateTime first, DateTime last, String timezone})? days,
+  ({DateTime? day, String timezone})? replyBy,
   Map<String, Object?>? transport,
 });
 
@@ -36,12 +38,14 @@ class _Workspace extends ProgramWorkspaceController {
     required int expectedRevision,
     String? title,
     ({DateTime first, DateTime last, String timezone})? days,
+    ({DateTime? day, String timezone})? replyBy,
     Map<String, Object?>? transportSettings,
   }) async {
     sent.add((
       revision: expectedRevision,
       title: title,
       days: days,
+      replyBy: replyBy,
       transport: transportSettings,
     ));
     if (failure() case final failure?) throw failure;
@@ -128,13 +132,37 @@ void main() {
     expect(sent.single.title, 'Aditi weds Kabir');
     expect(sent.single.revision, plannerState.program!.revision);
     expect(sent.single.days, isNull);
+    expect(sent.single.replyBy, isNull);
     expect(sent.single.transport, isNull);
     expect(find.text('Aditi weds Kabir'), findsOneWidget);
+
+    // The reply-by date is cleared, then another is picked.
+    final replyRow = find.byKey(const ValueKey('host-programme-details-reply'));
+    Future<void> pick() async {
+      await tester.tap(replyRow);
+      await pumpFeatureUi(tester);
+      tester.widget<CatchCalendar>(find.byType(CatchCalendar)).onChanged!(
+        DateTime(plannerNow.year, plannerNow.month, plannerNow.day),
+      );
+      await pumpFeatureUi(tester);
+      await tester.tap(find.byKey(const ValueKey('host-programme-day-use')));
+      await pumpFeatureUi(tester);
+    }
+
+    expect(find.text('Not set'), findsNothing);
+    await tester.tap(find.text('Clear'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Not set'), findsOneWidget);
+    await pick();
 
     failure = null;
     await tester.tap(save);
     await pumpUntilFound(tester, find.text('Open details'));
     expect(sent, hasLength(2));
+    expect(sent.last.replyBy, (
+      day: DateTime(plannerNow.year, plannerNow.month, plannerNow.day),
+      timezone: plannerState.program!.timezone,
+    ));
     expect(find.text('Open details'), findsOneWidget);
   });
 
@@ -152,5 +180,13 @@ void main() {
     expect(moved.sameAs(draft), isFalse);
     expect(draft.copyWith(title: ' Offsite ').sameAs(draft), isTrue);
     expect(draft.copyWith(title: ' ').titleReady, isFalse);
+
+    // The reply-by date ends with the day where the program is.
+    final asked = draft.withReplyBy(DateTime(2026, 11, 30));
+    expect(asked.sameAs(draft), isFalse);
+    expect(asked.copyWith(title: 'Retreat').replyBy, DateTime(2026, 11, 30));
+    expect(asked.copyWith(timezone: 'Asia/Dubai').sameReplyBy(asked), isFalse);
+    expect(draft.copyWith(timezone: 'Asia/Dubai').sameReplyBy(draft), isTrue);
+    expect(asked.withReplyBy(null).sameAs(draft), isTrue);
   });
 }

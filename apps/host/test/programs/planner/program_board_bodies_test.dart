@@ -59,6 +59,65 @@ void main() {
     expect(draft.anchorJson(), {'kind': 'function', 'id': 'sangeet'});
   });
 
+  test('a reminder follows the reply-by date and stays readable as a date', () {
+    const draft = ProgramMessageDraft(
+      anchorKind: ProgramMessageAnchorKind.deadline,
+      anchorId: null,
+      offsetMinutes: -5159,
+      scheduledAt: null,
+      audience: ProgramMessageAudience.notReplied,
+      template: ProgramMessageTemplate.rsvpReminder,
+      name: '',
+    );
+    expect(draft.isComplete, isTrue);
+    expect(draft.initiationJson(), {
+      'kind': 'anchored',
+      'anchorKind': 'rsvpDeadline',
+      'anchorId': null,
+      'offsetMinutes': -5159,
+    });
+    // App versions from before this kind read only function, flight and date.
+    expect(draft.anchorJson(), {'kind': 'date', 'id': null});
+    // The date ends at 11:59 PM, so every choice goes out at 10 AM.
+    for (final offset in programDeadlineMessageOffsets) {
+      final at = DateTime(2026, 12, 10, 23, 59).add(Duration(minutes: offset));
+      expect((at.hour, at.minute), (10, 0));
+    }
+  });
+
+  testWidgets('tying a message to the reply-by date fits its lead time', (
+    tester,
+  ) async {
+    ProgramMessageDraft? changed;
+    Future<void> pump({required bool hasReplyBy}) => pumpPlannerBody(
+      tester,
+      HostProgramMessageBody(
+        draft: const ProgramMessageDraft(
+          anchorKind: ProgramMessageAnchorKind.date,
+          anchorId: null,
+          offsetMinutes: -1440,
+          scheduledAt: null,
+          audience: ProgramMessageAudience.notReplied,
+          template: ProgramMessageTemplate.rsvpReminder,
+          name: '',
+        ),
+        functions: plannerState.functions,
+        flights: const [],
+        hostName: 'Meher',
+        hasSender: true,
+        hasReplyBy: hasReplyBy,
+        onChanged: (draft) => changed = draft,
+        onPickDate: () {},
+      ),
+    );
+    await pump(hasReplyBy: false);
+    expect(find.text('Reply by'), findsNothing);
+    await pump(hasReplyBy: true);
+    await tester.tap(find.text('Reply by'));
+    expect(changed?.anchorKind, ProgramMessageAnchorKind.deadline);
+    expect(programDeadlineMessageOffsets, contains(changed?.offsetMinutes));
+  });
+
   test('guests of a function never become every household', () {
     ProgramMessageDraft draft({
       ProgramMessageAnchorKind kind = ProgramMessageAnchorKind.flight,

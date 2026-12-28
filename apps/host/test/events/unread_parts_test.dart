@@ -208,6 +208,7 @@ void main() {
         onOpenHotel: (_) {},
         onOpenArrival: (_) {},
         onOpenDay: (_) {},
+        onOpenDepartureDay: (_) {},
         onOpenVendor: (_) {},
         onOpenDesk: () {},
         onRetry: () => retried++,
@@ -215,6 +216,37 @@ void main() {
     );
     await tester.ensureVisible(key('host-programme-cars-error'));
     await retry(tester, 'host-programme-cars-error');
+    expect(retried, 1);
+  });
+
+  testWidgets('Travel: departures that did not load are not none', (
+    tester,
+  ) async {
+    var retried = 0;
+    await pumpOrganizerBody(
+      tester,
+      HostProgramTravelBody(
+        state: HostProgramTravelState(
+          program: plannerTravel.program,
+          roster: plannerTravel.roster,
+          plan: plannerTravel.plan,
+          vendors: const [],
+          departuresError: offline,
+        ),
+        onLink: (_) {},
+        onOpenPickup: (_) {},
+        onOpenHotel: (_) {},
+        onOpenArrival: (_) {},
+        onOpenDay: (_) {},
+        onOpenDepartureDay: (_) {},
+        onOpenVendor: (_) {},
+        onOpenDesk: () {},
+        onRetry: () => retried++,
+      ),
+    );
+    expect(find.text('No departures yet.'), findsNothing);
+    await tester.ensureVisible(key('host-programme-departures-error'));
+    await retry(tester, 'host-programme-departures-error');
     expect(retried, 1);
   });
 
@@ -236,6 +268,7 @@ void main() {
         onOpenHotel: (_) {},
         onOpenArrival: (_) {},
         onOpenDay: (_) {},
+        onOpenDepartureDay: (_) {},
         onOpenVendor: (_) {},
         onOpenDesk: () {},
         onRetry: () => retried++,

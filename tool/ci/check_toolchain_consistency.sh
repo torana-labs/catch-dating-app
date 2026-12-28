@@ -113,18 +113,18 @@ for workflow in "${apple_native_workflows[@]}"; do
   fi
 done
 
-# Without git's low-speed limit a stalled download never ends, so checkout never
-# retries it and the job runs to its timeout. A called workflow does not inherit
+# Without git's low-speed limit a download on a bad connection crawls until the
+# job times out, and checkout never retries it. A called workflow does not inherit
 # its caller's env, so each workflow that checks out code sets the limit itself.
 for workflow in "$repo_root"/.github/workflows/*.yml; do
   grep -q "uses: actions/checkout@" "$workflow" || continue
   if ! awk '
     /^[^[:space:]#]/ { in_env = ($0 ~ /^env:/) }
-    in_env && /^  GIT_HTTP_LOW_SPEED_LIMIT: "1000"$/ { limit = 1 }
+    in_env && /^  GIT_HTTP_LOW_SPEED_LIMIT: "1000000"$/ { limit = 1 }
     in_env && /^  GIT_HTTP_LOW_SPEED_TIME: "60"$/ { time = 1 }
     END { exit !(limit && time) }
   ' "$workflow"; then
-    echo ".github/workflows/${workflow##*/} checks out code, so its top-level env must set GIT_HTTP_LOW_SPEED_LIMIT: \"1000\" and GIT_HTTP_LOW_SPEED_TIME: \"60\"."
+    echo ".github/workflows/${workflow##*/} checks out code, so its top-level env must set GIT_HTTP_LOW_SPEED_LIMIT: \"1000000\" and GIT_HTTP_LOW_SPEED_TIME: \"60\"."
     exit 1
   fi
 done

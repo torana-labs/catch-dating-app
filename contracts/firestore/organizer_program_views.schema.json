@@ -69,6 +69,14 @@
       "type": "integer",
       "minimum": 0
     },
+    "rsvpDeadlineAtMillis": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "When households are asked to reply by; null or absent when the planner set none."
+    },
     "capabilities": {
       "type": "array",
       "items": {

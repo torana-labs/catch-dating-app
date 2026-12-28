@@ -84,6 +84,10 @@ class HostProgramMessagesScreen extends ConsumerWidget {
           onLateArrivals: () =>
               openHostProgramPage(context, programId, HostProgramPage.alert),
           now: ref.watch(appClockProvider).now(),
+          repliesOpen: hostProgramRepliesOpen(
+            program.program,
+            ref.watch(appClockProvider).now(),
+          ),
           onRetry: () {
             ref
                 .read(hostProgramReadActionsProvider)

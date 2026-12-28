@@ -14,13 +14,14 @@ enum HostProgramTravelLink {
   trips,
   rooms,
   addArrival,
+  addDeparture,
   addPickup,
   addHotel,
   addVendor,
 }
 
 /// Travel in board order: three numbers, Needs you, the busiest day as a
-/// chart, arrivals by day, pickup points, hotels, car companies, suggested
+/// chart, arrivals and departures by day, pickup points, hotels, car companies, suggested
 /// cars and trips, and Open the live airport desk.
 class HostProgramTravelBody extends StatelessWidget {
   const HostProgramTravelBody({
@@ -31,6 +32,7 @@ class HostProgramTravelBody extends StatelessWidget {
     required this.onOpenHotel,
     required this.onOpenArrival,
     required this.onOpenDay,
+    required this.onOpenDepartureDay,
     required this.onOpenVendor,
     required this.onOpenDesk,
     required this.onRetry,
@@ -42,6 +44,9 @@ class HostProgramTravelBody extends StatelessWidget {
   final ValueChanged<ProgramHotel> onOpenHotel;
   final ValueChanged<ArrivalsRosterRow> onOpenArrival;
   final ValueChanged<DateTime> onOpenDay;
+
+  /// Null opens the departures with no time yet.
+  final ValueChanged<DateTime?> onOpenDepartureDay;
   final ValueChanged<ProgramVendorOption> onOpenVendor;
 
   /// Null when there is no pickup point yet.
@@ -76,7 +81,7 @@ class HostProgramTravelBody extends StatelessWidget {
             ),
             CatchMetricTile.stat(
               label: l10n.hostProgramTravelMissing,
-              value: '${state.missing}',
+              value: '${state.missing ?? '–'}',
               noteTone: CatchMetricTileTone.warning,
             ),
           ],
@@ -155,6 +160,50 @@ class HostProgramTravelBody extends StatelessWidget {
                   l10n.hostProgramPeople(count: day.people),
                 ),
                 onTap: () => onOpenDay(day.day),
+              ),
+          ],
+        ),
+        CatchSection(
+          title: l10n.hostProgramTravelLeavingByDay,
+          // A departure leaves from a hotel, and one added before the others
+          // are read could be a second one for the same guest.
+          action: detail.hotels.isEmpty || state.departures == null
+              ? null
+              : CatchSectionAction(
+                  label: l10n.hostProgramAdd,
+                  onPressed: () => onLink(HostProgramTravelLink.addDeparture),
+                ),
+          empty: state.departures == null
+              ? null
+              : detail.hotels.isEmpty
+              ? l10n.hostProgramTravelLeavingNoHotel
+              : l10n.hostProgramTravelLeavingEmpty,
+          children: [
+            if (state.departuresError case final error?)
+              CatchLocalizedErrorBanner(
+                error,
+                key: const ValueKey<String>('host-programme-departures-error'),
+                onRetry: onRetry,
+              )
+            else if (state.departures == null)
+              const CatchLoadingIndicator(),
+            for (final (:day, :people) in state.departureDays)
+              CatchIndexRow(
+                key: ValueKey<String>(
+                  'host-programme-travel-leaving-'
+                  '${day?.toIso8601String() ?? 'none'}',
+                ),
+                date: day == null
+                    ? null
+                    : CatchIndexRowDate(
+                        day: AppTimeFormatters.shortWeekday(day),
+                        date: '${day.day}',
+                      ),
+                title: day == null
+                    ? l10n.hostProgramTravelNoTimeYet
+                    : AppTimeFormatters.weekdayDayMonth(day),
+                end: CatchRowEnd.value(l10n.hostProgramPeople(count: people)),
+                onTap: () => onOpenDepartureDay(day),
               ),
           ],
         ),

@@ -1,5 +1,7 @@
 import 'package:catch_host_app/programs/planner/program_setup_state.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/planner/program_travel_state.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/programs/planner_fixtures.dart';
@@ -124,8 +126,72 @@ void main() {
     test('counts people, flights and the missing', () {
       expect(plannerTravel.flyingIn, 19);
       expect(plannerTravel.withFlight, 18);
-      expect(plannerTravel.missing, 1);
+      // One journey with no flight, and the 14 guests with no journey.
+      expect(plannerTravel.missing, 15);
       expect(plannerTravel.needsYou.map((r) => r.legId), ['l3', 'l5']);
+    });
+
+    test('a guest nobody has travel details for is missing', () {
+      ProgramGuestRow guest(
+        String id,
+        String? home, [
+        String rsvp = 'pending',
+      ]) => ProgramGuestRow(
+        guestId: id,
+        displayName: id,
+        householdId: home,
+        groupIds: const [],
+        invitationStatus: 'invited',
+        rsvpStatus: rsvp,
+        revision: 1,
+      );
+      HostProgramTravelState travel(ProgramGuestListPage? guests) =>
+          HostProgramTravelState(
+            program: HostProgramState(
+              status: HostProgramStatus.ready,
+              detail: plannerState.detail,
+              guests: guests,
+            ),
+            roster: ProgramArrivalsRoster(
+              programId: plannerProgramId,
+              accessExpiresAt: null,
+              pickupPointId: null,
+              generatedAt: plannerNow,
+              vehicleClasses: const [],
+              // The first arrival is for the four of the l1 family.
+              rows: [plannerTravel.rows.first],
+            ),
+          );
+      final page = ProgramGuestListPage(
+        programId: plannerProgramId,
+        guests: [
+          guest('l1', 'mehra'),
+          guest('m2', 'mehra'),
+          guest('m3', 'mehra'),
+          guest('alone', null),
+          guest('away', null, 'declined'),
+        ],
+        households: const [],
+        functionGuests: const [],
+        groups: const [],
+      );
+      expect(travel(page).missing, 1);
+      // Not a number until the guests are read.
+      expect(travel(null).missing, isNull);
+    });
+
+    test('departures are listed by the day guests leave their hotel', () {
+      expect(plannerTravel.departureDays, [
+        (day: DateTime(2026, 12, 15), people: 4),
+        (day: null, people: 2),
+      ]);
+      expect(
+        plannerTravel
+            .departuresOn(DateTime(2026, 12, 15))
+            .map((row) => row.legId),
+        ['d2', 'd1'],
+      );
+      expect(plannerTravel.departuresOn(null).single.legId, 'd3');
     });
 
     test('finds the busiest day and its two-hour windows', () {

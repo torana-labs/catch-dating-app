@@ -412,6 +412,9 @@ function RsvpReady({credential, screen, icsUrl, setResponse, setConsent, setTrav
         ) : null}
         <CatchText as="h1" id={titleId} variant="display-lg">{view.programTitle}</CatchText>
         <CatchText variant="body">{fill(copy.greeting, {household: view.householdLabel})}</CatchText>
+        {view.rsvpDeadlineAtMillis != null ? (
+          <CatchText variant="body">{fill(copy.replyBy, {day: formatDay(view.rsvpDeadlineAtMillis, view.timezone)})}</CatchText>
+        ) : null}
       </CatchSurface>
       {functions.map(({fn, members}) => (
         <FunctionTile fn={fn} key={fn.functionId} members={members} timezone={view.timezone}>

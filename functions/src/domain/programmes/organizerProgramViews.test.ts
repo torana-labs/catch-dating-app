@@ -24,6 +24,7 @@ test("the setup view is the callable's programme with no secrets", async () => {
     "organizerPrograms/program-1": {
       ...baseSeed()["organizerPrograms/program-1"]!,
       whatsappSenderConnectionId: "conn-secret",
+      rsvpDeadlineAt: at(1_799_000_000_000),
       branding: {color: "rani", coverImagePath: null,
         creditLine: "Planned by A"}},
     "events/sangeet": fn(),
@@ -34,6 +35,7 @@ test("the setup view is the callable's programme with no secrets", async () => {
   assert.equal(validate(view), true, JSON.stringify(validate.errors));
   assert.equal(view.createdBy, "manager-1");
   assert.equal(view.functionCount, 1);
+  assert.equal(view.rsvpDeadlineAtMillis, 1_799_000_000_000);
   const functions = view.functions as Record<string, unknown>[];
   assert.equal(functions[0].functionId, "sangeet");
   assert.equal(functions[0].invitationMode, "allGuests");
@@ -95,6 +97,8 @@ test("reconcile writes on change only and follows the sources", async () => {
   await reconcileOrganizerProgramView(db, "program-1");
   assert.equal((store.getDoc("organizerProgramViews/program-1")!
     .hotels as {receptionContact: unknown}[])[0].receptionContact, null);
+
+  assert.equal(archived.rsvpDeadlineAtMillis, null);
 
   store.deleteDoc("organizerPrograms/program-1");
   await reconcileOrganizerProgramView(db, "program-1");

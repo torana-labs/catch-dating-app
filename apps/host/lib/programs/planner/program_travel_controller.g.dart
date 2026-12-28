@@ -8,17 +8,17 @@ part of 'program_travel_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Travel across every pickup point: the program, the arrivals roster,
-/// the transport plan (a callable), the trips and the car companies, all but
-/// the plan through listeners.
+/// Travel across every pickup point: the program, the arrivals roster, each
+/// hotel's departures, the transport plan (a callable), the trips and the car
+/// companies, all but the plan through listeners.
 
 @ProviderFor(hostProgramTravelController)
 final hostProgramTravelControllerProvider =
     HostProgramTravelControllerFamily._();
 
-/// Travel across every pickup point: the program, the arrivals roster,
-/// the transport plan (a callable), the trips and the car companies, all but
-/// the plan through listeners.
+/// Travel across every pickup point: the program, the arrivals roster, each
+/// hotel's departures, the transport plan (a callable), the trips and the car
+/// companies, all but the plan through listeners.
 
 final class HostProgramTravelControllerProvider
     extends
@@ -28,9 +28,9 @@ final class HostProgramTravelControllerProvider
           HostProgramTravelState
         >
     with $Provider<HostProgramTravelState> {
-  /// Travel across every pickup point: the program, the arrivals roster,
-  /// the transport plan (a callable), the trips and the car companies, all but
-  /// the plan through listeners.
+  /// Travel across every pickup point: the program, the arrivals roster, each
+  /// hotel's departures, the transport plan (a callable), the trips and the car
+  /// companies, all but the plan through listeners.
   HostProgramTravelControllerProvider._({
     required HostProgramTravelControllerFamily super.from,
     required String super.argument,
@@ -85,11 +85,11 @@ final class HostProgramTravelControllerProvider
 }
 
 String _$hostProgramTravelControllerHash() =>
-    r'e33f7f8fe8b1895efac310a9890f27aa35cd42c5';
+    r'5df76a9e3b72183192e1f38bdffff166f860b108';
 
-/// Travel across every pickup point: the program, the arrivals roster,
-/// the transport plan (a callable), the trips and the car companies, all but
-/// the plan through listeners.
+/// Travel across every pickup point: the program, the arrivals roster, each
+/// hotel's departures, the transport plan (a callable), the trips and the car
+/// companies, all but the plan through listeners.
 
 final class HostProgramTravelControllerFamily extends $Family
     with $FunctionalFamilyOverride<HostProgramTravelState, String> {
@@ -102,9 +102,9 @@ final class HostProgramTravelControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Travel across every pickup point: the program, the arrivals roster,
-  /// the transport plan (a callable), the trips and the car companies, all but
-  /// the plan through listeners.
+  /// Travel across every pickup point: the program, the arrivals roster, each
+  /// hotel's departures, the transport plan (a callable), the trips and the car
+  /// companies, all but the plan through listeners.
 
   HostProgramTravelControllerProvider call(String programId) =>
       HostProgramTravelControllerProvider._(argument: programId, from: this);

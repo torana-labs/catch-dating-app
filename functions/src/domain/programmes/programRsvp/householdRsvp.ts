@@ -366,6 +366,8 @@ export async function getProgramHouseholdRsvpViewHandler(
     programId: identity.programId,
     programTitle: bundle.program.title,
     timezone: bundle.program.timezone,
+    rsvpDeadlineAtMillis: bundle.program.rsvpDeadlineAt ?
+      staffTimestampMillis(bundle.program.rsvpDeadlineAt) : null,
     householdId: identity.householdId,
     householdLabel: household.label,
     messagingConsentGranted: household.messagingConsent?.granted === true,

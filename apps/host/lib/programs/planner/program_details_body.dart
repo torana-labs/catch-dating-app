@@ -19,6 +19,7 @@ class HostProgramDetailsDraft {
     required this.last,
     required this.timezone,
     required this.timing,
+    this.replyBy,
   });
 
   /// [program] as it is saved, its days read in its own time zone.
@@ -34,6 +35,10 @@ class HostProgramDetailsDraft {
       last: day(program.endsAt),
       timezone: program.timezone,
       timing: ProgramTransportTiming.tryParse(program.transportSettings),
+      replyBy: switch (program.replyBy) {
+        final at? => day(at),
+        null => null,
+      },
     );
   }
 
@@ -44,6 +49,9 @@ class HostProgramDetailsDraft {
 
   /// Null when the program has no travel timing to change.
   final ProgramTransportTiming? timing;
+
+  /// The last day guests are asked to reply; null when none is set.
+  final DateTime? replyBy;
 
   bool get titleReady {
     final length = title.trim().runes.length;
@@ -57,9 +65,16 @@ class HostProgramDetailsDraft {
   bool sameDays(HostProgramDetailsDraft other) =>
       first == other.first && last == other.last && timezone == other.timezone;
 
+  /// The date ends with the day in the program's time zone, so it changes
+  /// with either.
+  bool sameReplyBy(HostProgramDetailsDraft other) =>
+      replyBy == other.replyBy &&
+      (replyBy == null || timezone == other.timezone);
+
   bool sameAs(HostProgramDetailsDraft other) =>
       title.trim() == other.title.trim() &&
       sameDays(other) &&
+      sameReplyBy(other) &&
       timing == other.timing;
 
   /// A first day after the last one takes the last one with it.
@@ -78,11 +93,23 @@ class HostProgramDetailsDraft {
       last: end.isBefore(start) ? start : end,
       timezone: timezone ?? this.timezone,
       timing: timing ?? this.timing,
+      replyBy: replyBy,
     );
   }
+
+  /// Null removes the date.
+  HostProgramDetailsDraft withReplyBy(DateTime? day) => HostProgramDetailsDraft(
+    title: title,
+    first: first,
+    last: last,
+    timezone: timezone,
+    timing: timing,
+    replyBy: day,
+  );
 }
 
-/// A program's own details: its name, days and time zone, then how long
+/// A program's own details: its name, days and time zone, the day guests are
+/// asked to reply by, then how long
 /// guests take at the airport and how their cars are grouped.
 class HostProgramDetailsBody extends StatelessWidget {
   const HostProgramDetailsBody({
@@ -92,6 +119,7 @@ class HostProgramDetailsBody extends StatelessWidget {
     required this.onChanged,
     required this.onFirstDay,
     required this.onLastDay,
+    required this.onReplyBy,
   });
 
   final HostProgramDetailsDraft saved;
@@ -99,6 +127,7 @@ class HostProgramDetailsBody extends StatelessWidget {
   final ValueChanged<HostProgramDetailsDraft> onChanged;
   final VoidCallback onFirstDay;
   final VoidCallback onLastDay;
+  final VoidCallback onReplyBy;
 
   @override
   Widget build(BuildContext context) {
@@ -177,6 +206,37 @@ class HostProgramDetailsBody extends StatelessWidget {
               onChanged: (String? value) {
                 if (value != null) onChanged(draft.copyWith(timezone: value));
               },
+            ),
+          ],
+        ),
+        CatchStack(
+          children: [
+            CatchSection(
+              title: l10n.hostProgramDetailsReplies,
+              action: draft.replyBy == null
+                  ? null
+                  : CatchSectionAction(
+                      label: l10n.hostProgramDetailsReplyByClear,
+                      onPressed: () => onChanged(draft.withReplyBy(null)),
+                    ),
+              children: [
+                CatchIndexRow(
+                  key: const ValueKey<String>('host-programme-details-reply'),
+                  icon: CatchIcons.date,
+                  title: l10n.hostProgramDetailsReplyBy,
+                  end: CatchRowEnd.value(
+                    draft.replyBy == null
+                        ? l10n.hostProgramDetailsReplyByNone
+                        : AppTimeFormatters.weekdayDayMonth(draft.replyBy!),
+                  ),
+                  onTap: onReplyBy,
+                ),
+              ],
+            ),
+            CatchText(
+              l10n.hostProgramDetailsReplyByNote,
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.secondary,
             ),
           ],
         ),

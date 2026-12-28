@@ -94,6 +94,13 @@ test("a departures row mirrors the desk row and its leave-by rule", () => {
   assert.equal(row.roomLabel, "412");
   assert.equal(row.state, "inRoom");
   assert.equal(row.leaveByMillis, 50_000_000 - 3 * 3_600_000);
+  // What a planner's edit has to send back unchanged.
+  const riding = programDepartureView("leg-2", outbound({partyId: "party-1",
+    pickupPointId: "pickup-1", requiredCapabilities: ["wheelchairAccessible"],
+    dedicatedVehicle: true}), noStay)!;
+  assert.deepEqual([riding.partyId, riding.pickupPointId,
+    riding.requiredCapabilities, riding.dedicatedVehicle],
+  ["party-1", "pickup-1", ["wheelchairAccessible"], true]);
   assert.equal(programDepartureView("leg-2", outbound({manualCurbAt:
     at(40_000_000)}), noStay)!.leaveByMillis, 40_000_000);
   assert.equal(programDepartureView("leg-2", outbound(), {...noStay,

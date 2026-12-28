@@ -78,7 +78,8 @@ class _HostProgramMessageScreenState
       );
     }
     final template = widget.template ?? ProgramMessageTemplate.functionStarting;
-    // Asking for replies goes by date, to whoever has not answered.
+    // Asking for replies goes before the reply-by date, or on a date the
+    // planner picks, to whoever has not answered.
     final asksReply = template == ProgramMessageTemplate.rsvpReminder;
     final function = asksReply
         ? null
@@ -86,12 +87,22 @@ class _HostProgramMessageScreenState
                   .where((function) => function.functionId == widget.functionId)
                   .firstOrNull ??
               program.functions.firstOrNull;
+    final byDeadline =
+        asksReply &&
+        hostProgramRepliesOpen(
+          program.program,
+          ref.read(appClockProvider).now(),
+        );
     return ProgramMessageDraft(
-      anchorKind: function == null
+      anchorKind: byDeadline
+          ? ProgramMessageAnchorKind.deadline
+          : function == null
           ? ProgramMessageAnchorKind.date
           : ProgramMessageAnchorKind.function,
       anchorId: function?.functionId,
-      offsetMinutes: template.leadMinutes,
+      offsetMinutes: byDeadline
+          ? hostProgramReplyReminderOffset
+          : template.leadMinutes,
       scheduledAt: null,
       audience: asksReply
           ? ProgramMessageAudience.notReplied
@@ -295,6 +306,7 @@ class _HostProgramMessageScreenState
                 onRetryFlights: () => ref.invalidate(
                   programArrivalsStreamProvider(widget.programId, null),
                 ),
+                hasReplyBy: program.program?.replyBy != null,
                 hostName: program.program?.title ?? '',
                 // Say there is no sender only once the read has answered.
                 hasSender: sender != null || senderRead.isLoading,
