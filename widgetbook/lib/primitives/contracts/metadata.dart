@@ -90,7 +90,6 @@ Widget catchBadgeContractStates(BuildContext context) {
       'on-dark',
       'privacy',
       'truncated',
-      'readable-status',
       'optional-field',
     ],
     children: [
