@@ -150,6 +150,7 @@
       }
     ],
     "states": [
+      "resting",
       "rows",
       "switch-with-settings",
       "intro-text",
@@ -158,7 +159,10 @@
       "single-field",
       "long-copy",
       "keyboard-focus",
-      "tile"
+      "tile",
+      "system-timeline",
+      "system-columns",
+      "system-kicker"
     ],
     "slots": [
       {

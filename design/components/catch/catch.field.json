@@ -787,7 +787,6 @@
       "select-disabled",
       "select-error",
       "add",
-      "read-only",
       "edit-counter-always"
     ],
     "slots": [
