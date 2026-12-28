@@ -17,6 +17,7 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -117,6 +118,8 @@ class _HostAgentsState extends ConsumerState<_HostAgents> {
                   CatchChoiceInput<AgentLimit>.described(
                     values: state.choices,
                     selected: {state.limit},
+                    contract: CatchContractConstraints
+                        .setOrganizerHostPermissionsCallablePayloadAgentPermissions,
                     itemKeyBuilder: (value) =>
                         ValueKey<String>('agent-limit-${value.name}'),
                     itemLabelBuilder: (value) => switch (value) {

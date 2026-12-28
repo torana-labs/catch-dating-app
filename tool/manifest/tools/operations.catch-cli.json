@@ -36,7 +36,8 @@
     "operations/test/command-tools.test.mjs",
     "operations/scripts/generate-agent-tools.mjs",
     "operations/test/agent-tools.test.mjs",
-    "functions/src/platform/generated/agentCommandTools.ts"
+    "functions/src/platform/generated/agentCommandTools.ts",
+    "functions/src/platform/generated/organizerPermissionMap.ts"
   ],
   "ciRequirements": {
     "repositoryView": "full",
