@@ -28,12 +28,6 @@ export type OrganizerNeed =
 export type OrganizerHostPermissions =
   Record<string, readonly OrganizerPermission[]>;
 
-type PermissionedOrganizer = OrganizerDocument & {
-  hostPermissions?: Record<string, readonly string[]> | null;
-  /** The most a host's agents may do; a host without an entry has no limit. */
-  hostAgentPermissions?: Record<string, readonly string[]> | null;
-};
-
 const known = new Set<string>(organizerPermissions);
 
 /**
@@ -59,7 +53,7 @@ export function organizerPermissionsOf(
   if (!uid) return [];
   if (organizerOwnerUserId(organizer) === uid) return [...organizerPermissions];
   if (!organizerManagerUserIds(organizer).includes(uid)) return [];
-  const stored = (organizer as PermissionedOrganizer).hostPermissions;
+  const stored = organizer.hostPermissions;
   if (!stored) return [...BEFORE_PERMISSIONS];
   return normalizeOrganizerPermissions(
     Object.hasOwn(stored, uid) ? stored[uid] : []);
@@ -75,7 +69,7 @@ export function agentPermissionsOf(
   uid: string
 ): OrganizerPermission[] {
   const held = organizerPermissionsOf(organizer, uid);
-  const limits = (organizer as PermissionedOrganizer).hostAgentPermissions;
+  const limits = organizer.hostAgentPermissions;
   if (!limits || !Object.hasOwn(limits, uid) ||
       organizerOwnerUserId(organizer) === uid) return held;
   const most = normalizeOrganizerPermissions(limits[uid]);
@@ -133,7 +127,7 @@ export function nextHostAgentPermissions(
 ): OrganizerHostPermissions {
   const owner = organizerOwnerUserId(after);
   const limits: Record<string, readonly string[] | null> = {
-    ...(before as PermissionedOrganizer).hostAgentPermissions, ...changes};
+    ...before.hostAgentPermissions, ...changes};
   return Object.fromEntries(organizerManagerUserIds(after)
     .filter((uid) => uid !== owner && Object.hasOwn(limits, uid))
     .flatMap((uid) => {

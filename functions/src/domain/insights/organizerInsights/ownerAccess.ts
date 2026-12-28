@@ -14,25 +14,24 @@ export type OwnerViewRole = OrganizerOwnerViewCallableResponse["role"];
 export type OwnerViewCapability =
   OrganizerOwnerViewCallableResponse["capabilities"][number];
 
+const pageCapabilities =
+  Object.keys(PAGE_CAPABILITY_NEEDS) as OwnerViewCapability[];
+
 /**
- * The most each role may do in the website owner view. An editor also needs
- * the permission PAGE_CAPABILITY_NEEDS names, which the owner sets for each host:
- * - about, photos, links and review replies need "page";
- * - follower updates (createOrganizerPost) need "messages";
- * - tracking settings accept managers on the server, but the owner view
- *   keeps the domain, Pixel and GA4 settings with the owner (a stricter
- *   page, never a looser one);
- * - an analyst reads insights only. No team command grants it yet; the
- *   role is reserved so the page and contract are ready when one does.
+ * What one account may do in the website's view of its own page: every part
+ * whose PAGE_CAPABILITY_NEEDS the organizer lets it meet. The domain and
+ * tracking settings stay with the owner.
+ * @param {OrganizerDocument} organizer The organiser.
+ * @param {string} uid The account.
+ * @return {OwnerViewCapability[]} Its parts, in the page's order.
  */
-export const ownerViewCapabilities: Record<OwnerViewRole,
-  readonly OwnerViewCapability[]> = {
-    owner: ["insights", "links", "about", "photos", "reviews",
-      "messageFollowers", "settings", "openInHost"],
-    editor: ["insights", "links", "about", "photos", "reviews", "messageFollowers",
-      "openInHost"],
-    analyst: ["insights", "openInHost"],
-  };
+export function ownerViewCapabilitiesOf(
+  organizer: OrganizerDocument,
+  uid: string
+): OwnerViewCapability[] {
+  return pageCapabilities.filter((capability) =>
+    organizerCan(organizer, uid, PAGE_CAPABILITY_NEEDS[capability]));
+}
 
 /**
  * The caller's owner-view role on this organiser, by the organiser's own
@@ -51,7 +50,7 @@ export function ownerViewRole(
 }
 
 /**
- * Throws unless the caller's role grants the capability.
+ * Throws unless the owner lets the caller use this part of the page.
  * @param {OrganizerDocument} organizer The organiser.
  * @param {string} uid Caller.
  * @param {OwnerViewCapability} capability What they are doing.
@@ -67,10 +66,9 @@ export function requireOwnerViewCapability(
     throw new HttpsError("permission-denied",
       "Only this organiser's team can manage the page.");
   }
-  if (!ownerViewCapabilities[role].includes(capability) ||
-      !organizerCan(organizer, uid, PAGE_CAPABILITY_NEEDS[capability])) {
+  if (!organizerCan(organizer, uid, PAGE_CAPABILITY_NEEDS[capability])) {
     throw new HttpsError("permission-denied",
-      "Your role on this page cannot do that.");
+      "The owner hasn't turned this on for you.");
   }
   return role;
 }

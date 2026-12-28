@@ -24,15 +24,6 @@ class CatchSection extends StatelessWidget {
     required this.children,
   });
 
-  /// Bridge for `event_defaults_details_body.dart`, which another change
-  /// holds. It draws the ordinary section; remove it when that file moves.
-  const CatchSection.fieldRows({
-    Key? key,
-    String? title,
-    bool first = false,
-    required List<Widget> children,
-  }) : this(key: key, title: title, children: children);
-
   final String? title;
   final String? kicker;
   final String? note;

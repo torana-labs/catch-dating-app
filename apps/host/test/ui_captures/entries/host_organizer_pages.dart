@@ -16,7 +16,6 @@ import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/onboarding/host_start_screen.dart';
 import 'package:catch_host_app/organizer/audience_screen.dart';
-import 'package:catch_host_app/organizer/event_policy_screen.dart';
 import 'package:catch_host_app/organizer/live_guide_screen.dart';
 import 'package:catch_host_app/organizer/messaging_screen.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
@@ -128,6 +127,7 @@ List<Object> _messaging(AsyncValue<HostMessagingSetup> setup) => [
 
 List<Object> _defaults(HostEventDefaultsState state) => [
   ..._signedIn(),
+  watchOrganizerProvider(_organizerId).overrideWithValue(AsyncData(_organizer)),
   hostEventDefaultsControllerProvider(_organizerId).overrideWithValue(state),
 ];
 
@@ -442,30 +442,6 @@ final hostOrganizerPageCaptures = <ScreenCaptureEntry>[
     disableAnimations: true,
     providerOverrides: _scope(error: StateError('Organizers could not load')),
     builder: (context) => OrganizerLiveGuideScreen(organizerId: _organizerId),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_organizer_event_policy',
-    routeIds: const <String>['hostOrganizerEventPolicyScreen'],
-    device: CaptureDevice.claudePhone390,
-    disableAnimations: true,
-    providerOverrides: _signedIn(),
-    builder: (context) => OrganizerEventPolicyScreen(organizerId: _organizerId),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_organizer_event_policy_loading',
-    routeIds: const <String>['hostOrganizerEventPolicyScreen'],
-    device: CaptureDevice.claudePhone390,
-    disableAnimations: true,
-    providerOverrides: _scope(),
-    builder: (context) => OrganizerEventPolicyScreen(organizerId: _organizerId),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_organizer_event_policy_error',
-    routeIds: const <String>['hostOrganizerEventPolicyScreen'],
-    device: CaptureDevice.claudePhone390,
-    disableAnimations: true,
-    providerOverrides: _scope(error: StateError('Organizers could not load')),
-    builder: (context) => OrganizerEventPolicyScreen(organizerId: _organizerId),
   ),
   ScreenCaptureEntry(
     id: 'host_organizer_sales',

@@ -2,7 +2,7 @@ import 'package:catch_platform/errors/backend_error_util.dart';
 
 /// Why someone could not be added.
 enum OrganizerInviteFailure {
-  /// Nobody with that number has an Outmore profile yet.
+  /// Nobody with that number has a profile yet.
   noProfile,
   alreadyHere,
   other;

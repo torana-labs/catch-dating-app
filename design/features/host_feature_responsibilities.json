@@ -879,18 +879,6 @@
           "role": "Actions: save_event_defaults, retry_event_defaults_save."
         },
         {
-          "id": "event_defaults_details",
-          "file": "apps/host/lib/events/event_defaults_details_screen.dart",
-          "symbol": "HostEventDefaultsDetailsScreen",
-          "role": "Structural owner."
-        },
-        {
-          "id": "event_policy",
-          "file": "apps/host/lib/organizer/event_policy_screen.dart",
-          "symbol": "OrganizerEventPolicyScreen",
-          "role": "Actions: save_event_defaults."
-        },
-        {
           "id": "live_guide",
           "file": "apps/host/lib/organizer/live_guide_screen.dart",
           "symbol": "OrganizerLiveGuideScreen",

@@ -1,3 +1,4 @@
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 
@@ -60,7 +61,7 @@ extension OrganizerAccessCopy on AppLocalizations {
       };
   String get hostOrganizerAccessOwnerOnly =>
       'Only you can invite people, change this, hand over ownership, make '
-      'refunds, pay your Outmore bill, or disconnect Razorpay and WhatsApp.';
+      'refunds, pay your ${Brand.name} bill, or disconnect Razorpay and WhatsApp.';
   String hostOrganizerAccessCheckTitle({required String name}) =>
       'Check what $name can do';
   String get hostOrganizerAccessCheckBody =>
@@ -92,8 +93,8 @@ extension OrganizerAccessCopy on AppLocalizations {
   String get hostOrganizerInviteAdd => 'Add to team';
   String get hostOrganizerInviteThem => 'them';
   String get hostOrganizerInviteNotFound =>
-      'No Outmore profile uses that number. Ask them to sign up in the '
-      'Outmore app first, then add them here.';
+      'No ${Brand.name} profile uses that number. Ask them to sign up in the '
+      '${Brand.name} app first, then add them here.';
   String get hostOrganizerInviteAlready =>
       'They’re already on your team. Tap them in Team to change what they can '
       'do.';

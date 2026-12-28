@@ -1,4 +1,3 @@
-import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/event_policy_defaults.dart';
 import 'package:catch_host_app/create/validators.dart';
 import 'package:catch_host_app/create/widgets/event_age_range_field.dart';
@@ -24,6 +23,7 @@ class OrganizerPolicyDefaultsCard extends StatefulWidget {
     this.activityKind,
     this.onActivityChanged,
     this.advancedOnly = false,
+    this.canPrice = true,
   }) : assert(
          (activityKind == null) == (onActivityChanged == null),
          'activityKind and onActivityChanged must be provided together',
@@ -35,6 +35,10 @@ class OrganizerPolicyDefaultsCard extends StatefulWidget {
   final ActivityKind? activityKind;
   final ValueChanged<ActivityKind>? onActivityChanged;
   final bool advancedOnly;
+
+  /// Whether this account may change prices; without it demand pricing is
+  /// left out.
+  final bool canPrice;
 
   @override
   State<OrganizerPolicyDefaultsCard> createState() =>
@@ -323,8 +327,9 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
             onChanged: (_) => setState(() => _numericErrors['maxWomen'] = null),
           ),
         ],
-        if (selectedAdmissionPreset ==
-            EventAdmissionDefaultPreset.balancedSingles) ...[
+        if (widget.canPrice &&
+            selectedAdmissionPreset ==
+                EventAdmissionDefaultPreset.balancedSingles) ...[
           CatchField.toggle(
             copy: catchFieldCopy(context.l10n),
             title:
@@ -444,26 +449,6 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
             onChangeEnd: (minAge, maxAge) => _emit(
               (current) => current.copyWith(minAge: minAge, maxAge: maxAge),
             ),
-          ),
-          CatchField<EventCancellationPolicyId>.optionCards(
-            copy: catchFieldCopy(context.l10n),
-            title: context
-                .l10n
-                .hostsOrganizerHostDefaultsStepLabelCancellationPolicy,
-            contract: CatchContractConstraints
-                .createOrganizerCallablePayloadHostDefaultsEventPolicyCancellationPolicyId,
-            contractValueBuilder: (value) => value.name,
-            values: EventCancellationPolicyId.values
-                .where((value) => value.isApplicable)
-                .toList(growable: false),
-            itemTitleBuilder: (policyId) => policyFor(policyId).title,
-            itemDescriptionBuilder: (policyId) =>
-                policyFor(policyId).attendeeSummary,
-            selected: defaults.cancellationPolicyId,
-            onChanged: (policyId) => _emit(
-              (current) => current.copyWith(cancellationPolicyId: policyId),
-            ),
-            icon: CatchIcons.rules,
           ),
         ],
       ],

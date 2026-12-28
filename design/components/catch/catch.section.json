@@ -249,8 +249,7 @@
     "symbol": "CatchSection",
     "file": "packages/catch_ui/lib/src/components/catch_section.dart",
     "constructors": [
-      "CatchSection",
-      "CatchSection.fieldRows"
+      "CatchSection"
     ]
   },
   "level": "L3",

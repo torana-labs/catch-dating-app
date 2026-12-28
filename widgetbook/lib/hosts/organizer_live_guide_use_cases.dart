@@ -3,13 +3,13 @@ import 'package:catch_host_app/events/event_defaults_screen.dart';
 import 'package:catch_host_app/organizer/audience_body.dart';
 import 'package:catch_host_app/organizer/audience_screen.dart';
 import 'package:catch_host_app/organizer/audience_state.dart';
-import 'package:catch_host_app/organizer/event_policy_body.dart';
-import 'package:catch_host_app/organizer/event_policy_screen.dart';
+import 'package:catch_host_app/organizer/event_policy_section.dart';
 import 'package:catch_host_app/organizer/live_guide_body.dart';
 import 'package:catch_host_app/organizer/live_guide_screen.dart';
 import 'package:catch_host_app/organizer/profile_preview_sheet.dart';
 import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -98,26 +98,18 @@ Widget organizerAudienceScreenUseCase(BuildContext context) =>
     ProviderScope(child: OrganizerAudienceScreen(organizerId: _organizer.id));
 
 @widgetbook.UseCase(
-  name: 'Owner edits the policy',
-  type: OrganizerEventPolicyBody,
+  name: 'Who can come',
+  type: OrganizerEventPolicySection,
   path: _path,
 )
-Widget organizerEventPolicyBodyUseCase(BuildContext context) =>
-    OrganizerEventPolicyBody(
-      city: _organizer.location,
-      defaults: _organizer.hostDefaults,
-      editable: true,
-      onChanged: (_) {},
+Widget organizerEventPolicySectionUseCase(BuildContext context) =>
+    CatchPageBody.screen(
+      child: OrganizerEventPolicySection(
+        city: _organizer.location,
+        defaults: _organizer.hostDefaults,
+        onChanged: (_) {},
+      ),
     );
-
-@widgetbook.UseCase(
-  name: 'Before the organizer loads',
-  type: OrganizerEventPolicyScreen,
-  path: _path,
-)
-Widget organizerEventPolicyScreenUseCase(BuildContext context) => ProviderScope(
-  child: OrganizerEventPolicyScreen(organizerId: _organizer.id),
-);
 
 @widgetbook.UseCase(
   name: 'Owner edits the policy',
@@ -125,7 +117,9 @@ Widget organizerEventPolicyScreenUseCase(BuildContext context) => ProviderScope(
   path: _path,
 )
 Widget organizerEventPolicyEditorUseCase(BuildContext context) => ProviderScope(
-  child: OrganizerEventPolicyEditor(organizer: _organizer, canEdit: true),
+  child: CatchPageBody.screen(
+    child: OrganizerEventPolicyEditor(organizer: _organizer),
+  ),
 );
 
 @widgetbook.UseCase(

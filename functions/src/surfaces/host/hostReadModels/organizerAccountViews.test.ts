@@ -10,7 +10,6 @@ import {getOrganizerBillingStatusHandler} from
   "../../../domain/payments/money/organizerBillingStatus";
 import {getOrganizerEntitlementHandler} from
   "../../../domain/payments/entitlements/organizerEntitlementRead";
-import {ownerViewCapabilities} from "../../../domain/insights/organizerInsights/ownerAccess";
 import {
   reconcileAllOrganizerBillingViews,
   reconcileOrganizerBillingView,
@@ -154,14 +153,13 @@ test("the owner view holds the page facts, the window is the reader's",
     assert.equal(validateOwner(view), true,
       JSON.stringify(validateOwner.errors));
     assert.equal(view.ownerUid, "owner");
-    assert.deepEqual(view.capabilitiesByRole, {
-      owner: [...ownerViewCapabilities.owner],
-      editor: [...ownerViewCapabilities.editor],
-      analyst: [...ownerViewCapabilities.analyst]});
-    const editor = (view.capabilitiesByRole as Record<string, string[]>)
-      .editor;
-    assert.equal(editor.includes("about"), false);
-    assert.equal(editor.includes("settings"), false);
+    // A host from before permissions edits the page; the owner's settings
+    // stay the owner's.
+    const parts = ["insights", "links", "about", "photos", "reviews",
+      "messageFollowers"];
+    assert.deepEqual(view.capabilitiesByMember, {
+      owner: [...parts, "settings", "openInHost"],
+      manager: [...parts, "openInHost"]});
     assert.deepEqual(view.links, []);
     // Always there, so the page knows the notes can be saved.
     assert.deepEqual(view.notes, []);
@@ -181,3 +179,23 @@ test("the owner view holds the page facts, the window is the reader's",
         links: [{linkId: "l1", clicks: 3}]},
     ]);
   });
+
+test("each host sees only the parts of the page the owner turned on",
+  async () => {
+    const fake = store();
+    const db = fake.asFirestore();
+    await db.collection("organizers").doc("org").update({
+      hostUserIds: ["owner", "manager", "writer", "seller"],
+      hostPermissions: {writer: ["messages"], seller: ["sales"]}});
+    await reconcileOrganizerOwnerView(db, "org");
+    const view = fake.get("hostOrganizerOwnerViews/org")!;
+    assert.equal(validateOwner(view), true,
+      JSON.stringify(validateOwner.errors));
+    const {owner, ...hosts} = view.capabilitiesByMember as
+      Record<string, string[]>;
+    assert.equal(owner.length, 8);
+    assert.deepEqual(hosts, {manager: ["openInHost"],
+      writer: ["messageFollowers", "openInHost"],
+      seller: ["insights", "openInHost"]});
+  });
+

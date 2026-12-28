@@ -782,12 +782,6 @@
       "reason": "The organizer page opens its all-time figures and audience by name with the organizer in the link. It reuses the page’s existing content owner."
     },
     {
-      "routeId": "hostOrganizerEventPolicyScreen",
-      "status": "excluded",
-      "priority": "P2",
-      "reason": "Event defaults open the organizer’s event policy by name with the organizer in the link. It reuses the page’s existing content owner."
-    },
-    {
       "routeId": "hostOrganizerMembershipsScreen",
       "status": "contracted",
       "priority": "P2",

@@ -57,7 +57,7 @@ void main() {
     expect(find.text('Due'), findsOneWidget);
     expect(find.text('Paid'), findsOneWidget);
     expect(find.text('Free'), findsOneWidget);
-    // App Store guideline 3.1.3(f): no Outmore price, cap, Pay or plan link.
+    // App Store guideline 3.1.3(f): no platform price, cap, Pay or plan link.
     expect(find.text('₹7,400'), findsNothing);
     expect(find.text('₹10,000'), findsNothing);
     expect(find.textContaining('cap.'), findsNothing);

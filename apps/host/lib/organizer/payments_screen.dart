@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/organizer/locked_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
+import 'package:catch_host_app/organizer/payment_details_section.dart';
 import 'package:catch_host_app/organizer/payments/host_key_connection_section.dart';
 import 'package:catch_host_app/organizer/payments/host_onboarded_connection_controller.dart';
 import 'package:catch_host_app/organizer/payments_body.dart';
@@ -17,10 +17,8 @@ import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Getting paid, for whoever may change it. It reads the payment connection
@@ -128,17 +126,6 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
       }
     }
 
-    Future<void> act(
-      BuildContext context,
-      Organizer organizer,
-      OrganizerPaymentsAction action,
-    ) => switch (action) {
-      OrganizerPaymentsAction.guestMethods => context.pushNamed<void>(
-        Routes.hostOrganizerEventDefaultsScreen.name,
-        queryParameters: {'organizerId': organizer.id},
-      ),
-    };
-
     final l10n = context.l10n;
     final read = ref.watch(
       hostOrganizerScopeProvider(organizerId: organizerId),
@@ -191,9 +178,6 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
             )
           : null;
       final onboardedState = onboarded?.value;
-      final methods = catchAsyncStateFromAsyncValue(
-        ref.watch(managerEventSetupDefaultsViewProvider(organizer.id)),
-      ).value?.collectionMethods;
       final setupState = connection?.value;
       final state = OrganizerPaymentsState(
         canDisconnect: member.isOwner,
@@ -206,14 +190,17 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
         onboarded: onboardedState?.connectionState,
         onboardedPending: onboardedState?.pending ?? false,
         onboardedError: onboardedState?.error ?? onboarded?.error,
-        collectionMethods: methods,
       );
       // Route's Catch-collected payout (KYC) card stays hidden: its
       // organizerHostClaims precondition fails for new hosts, and the payout
       // flow it serves is not pursued (#1125). The backend is kept.
       body = OrganizerPaymentsBody(
         state: state,
-        onAction: (action) => unawaited(act(context, organizer, action)),
+        details: OrganizerPaymentDetails(
+          key: ValueKey<String>(organizer.id),
+          organizerId: organizer.id,
+          marketCurrency: currencyCode,
+        ),
         onConnection: (provider, action) => unawaited(
           connectAccount(context, organizer, state, provider, action),
         ),

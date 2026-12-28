@@ -1,4 +1,3 @@
-import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/organizer/payments_body.dart';
 import 'package:catch_host_app/organizer/payments_state.dart';
@@ -16,7 +15,6 @@ import '../support/organizer/organizer_fixtures.dart';
 final _l10n = AppLocalizationsEn();
 
 class _Calls {
-  final actions = <OrganizerPaymentsAction>[];
   final connections = <(CatalogPaymentProvider, HostPaymentConnectionAction)>[];
 }
 
@@ -30,7 +28,10 @@ Future<_Calls> _pump(
     tester,
     OrganizerPaymentsBody(
       state: state,
-      onAction: calls.actions.add,
+      details: const CatchSection(
+        title: 'Your payment details',
+        children: [CatchText('details')],
+      ),
       onConnection: (provider, action) =>
           calls.connections.add((provider, action)),
       keyConnection: keyConnection,
@@ -102,11 +103,11 @@ void main() {
     );
   });
 
-  testWidgets('with no provider to connect, the payment QR still shows', (
+  testWidgets('with no provider to connect, the payment details still show', (
     tester,
   ) async {
     await _pump(tester, const _NoProviderState());
-    expect(find.byKey(const ValueKey('payments-row-transfer')), findsOneWidget);
+    expect(find.text('details'), findsOneWidget);
   });
 
   testWidgets('without a connection the tile offers Connect Razorpay', (
@@ -251,10 +252,9 @@ void main() {
       findsNothing,
     );
     expect(_card(CatalogPaymentProvider.razorpay), findsNothing);
-    final transfer = find.byKey(const ValueKey('payments-row-transfer'));
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('key-khalti'))).dy,
-      lessThan(tester.getTopLeft(transfer).dy),
+      lessThan(tester.getTopLeft(find.text('details')).dy),
     );
   });
 
@@ -409,41 +409,6 @@ void main() {
     });
   });
 
-  testWidgets('the other ways guests can pay follow the country', (
-    tester,
-  ) async {
-    final calls = await _pump(
-      tester,
-      OrganizerPaymentsState(
-        currencyCode: 'INR',
-        setup: razorpaySetup(),
-        collectionMethods: const OrganizerCollectionMethods(
-          localTransfer: LocalTransferMethod(
-            enabled: true,
-            rail: 'upi',
-            payee: 'lanternlane@okbank',
-          ),
-        ),
-      ),
-    );
-    expect(find.text('UPI'), findsOneWidget);
-    expect(find.text('lanternlane@okbank'), findsOneWidget);
-    expect(find.text('On'), findsOneWidget);
-    expect(find.text('Off'), findsOneWidget);
-    await tester.tap(find.text('UPI'));
-    expect(calls.actions, [OrganizerPaymentsAction.guestMethods]);
-
-    // Not read yet: the row suggests the method and says nothing about it.
-    await _pump(tester, _market('NPR'));
-    expect(find.text('Bank or wallet QR'), findsOneWidget);
-    expect(find.text('UPI'), findsNothing);
-    expect(find.text('Off'), findsNothing);
-
-    await _pump(tester, _market('USD'));
-    expect(find.byKey(const ValueKey('payments-row-transfer')), findsNothing);
-    expect(find.byKey(const ValueKey('payments-row-link')), findsOneWidget);
-  });
-
   testWidgets('every connection command carries its provider', (tester) async {
     final calls = await _pump(tester, _market('INR'));
 
@@ -451,7 +416,6 @@ void main() {
     expect(calls.connections, [
       (CatalogPaymentProvider.razorpay, HostPaymentConnectionAction.refresh),
     ]);
-    expect(calls.actions, isEmpty);
   });
 
   test('connect paths follow the catalog, one per provider', () {

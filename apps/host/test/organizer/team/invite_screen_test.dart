@@ -1,4 +1,5 @@
 import 'package:catch_host_app/organizer/team/invite_state.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,7 +47,7 @@ void main() {
   });
 
   for (final (code, says) in const [
-    ('not-found', 'No Outmore profile uses that number.'),
+    ('not-found', 'No ${Brand.name} profile uses that number.'),
     ('already-exists', 'They’re already on your team.'),
     ('unavailable', 'That didn’t go through.'),
   ]) {

@@ -1258,8 +1258,9 @@ The website owner view reads `hostOrganizerOwnerViews/{organizerId}` (see
 `docs/backend_operation_catalog/functions/hostReadModels.md`) and writes
 through `manageOrganizerOwnerPage` (preview, setLinks, setPhotoOrder,
 addNote, pinNote, removeNote, sendFollowerMessage). The command requires auth, App Check, generated payload
-validation and a per-user rate limit, and derives the role from the organiser
-document (owner, editor for managers and hosts; analyst reserved). The
+validation and a per-user rate limit, and checks the caller against the organiser
+document: the owner may do everything, a host what the owner turned on
+(`x-page-capabilities` in `contracts/shared/organizer_permissions.schema.json`). The
 `getOrganizerOwnerView` read callable was retired in Nov 2026 (#2174). setLinks reuses the owner-link policy of
 `adminUpdateOrganizerDetails`; setPhotoOrder only permutes stored photos;
 the note actions keep up to five short notes in `organizers.publicNotes`,

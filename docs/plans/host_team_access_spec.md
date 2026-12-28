@@ -101,8 +101,8 @@ callables:
 | `organizerTeamMemberships/{organizerId}_{uid}` | `role`, `status` active or removed | `listMyHostAssignments`, the assignment views, the Admin overview and account deletion. #2474 step 4 deletes it |
 | `hostProfiles/{uid}` | Name and avatar | The team list and guest-facing host credits |
 
-The website owner view maps owner to `owner` and manager to `editor`. It
-reserves an `analyst` role that no team command grants yet
+The website owner view maps owner to `owner` and a host to `editor`, and shows
+a host only the parts the owner turned on for them
 (`functions/src/domain/insights/organizerInsights/ownerAccess.ts`).
 
 Event and programme staff are narrower grants. They live in `eventStaffGrants`

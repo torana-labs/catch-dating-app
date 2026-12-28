@@ -1,5 +1,5 @@
+import 'package:catch_host_app/events/event_defaults_screen.dart';
 import 'package:catch_host_app/insights/host_insights_screen.dart';
-import 'package:catch_host_app/organizer/event_policy_screen.dart';
 import 'package:catch_host_app/organizer/help_screen.dart';
 import 'package:catch_host_app/organizer/journey_screen.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
@@ -204,8 +204,8 @@ void main() {
             screen('organizerId=club-1&tab=insights&editField=$field')
                 as HostOrganizerRouteScreen;
         final policy = route.builder(_NoContext(), route.organizerId!);
-        expect(policy, isA<OrganizerEventPolicyScreen>(), reason: field);
-        expect((policy as OrganizerEventPolicyScreen).organizerId, 'club-1');
+        expect(policy, isA<HostEventDefaultsScreen>(), reason: field);
+        expect((policy as HostEventDefaultsScreen).organizerId, 'club-1');
       }
       final page = screen(
         'organizerId=club-1&tab=insights&editField=description',

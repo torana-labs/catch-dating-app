@@ -1321,9 +1321,7 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     if (_isCatchFieldImplementationPath) return true;
     var current = node.parent;
     while (current != null) {
-      if (current is NamedArgument &&
-          (current.name.lexeme == 'fieldRows' ||
-              current.name.lexeme == 'fields')) {
+      if (current is NamedArgument && current.name.lexeme == 'fields') {
         return true;
       }
       if (current is InstanceCreationExpression) {

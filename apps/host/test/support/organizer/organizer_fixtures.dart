@@ -119,9 +119,12 @@ Future<void> pumpOrganizerBody(
   Widget body, {
   CatchDock? dock,
   Size size = const Size(390, 2400),
+  double textScale = 1,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(

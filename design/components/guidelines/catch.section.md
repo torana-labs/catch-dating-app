@@ -19,7 +19,6 @@ Static; rows animate in.
 
 `catch.section`:
 - `CatchSection`
-- `CatchSection.fieldRows`
 `catch.section_stack`:
 - `CatchSectionList`
 - `CatchSectionList.inset`

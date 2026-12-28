@@ -1,3 +1,4 @@
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 
@@ -73,7 +74,7 @@ extension OrganizerTabCopy on AppLocalizations {
   String hostOrganizerTabPlans({required int count}) =>
       count == 1 ? '1 plan' : '$count plans';
   String get hostOrganizerTabNone => 'None';
-  String get hostOrganizerTabBillTitle => 'Outmore plan and bill';
+  String get hostOrganizerTabBillTitle => '${Brand.name} plan and bill';
   String get hostOrganizerTabBillNote => 'Your plan, and each bill so far';
   String hostOrganizerTabBillDue({
     required String period,
@@ -106,7 +107,10 @@ extension OrganizerTabCopy on AppLocalizations {
   String hostOrganizerPaidOwnerDisconnects({required String owner}) =>
       'Only $owner can disconnect it.';
 
-  // Outmore plan and bill.
+  // Event defaults.
+  String get hostEventDefaultsPriceLocked => 'Needs “Change how you get paid”';
+
+  // Plan and bill.
   String get hostOrganizerBillsTitle => 'All bills';
   String get hostOrganizerBillsFailedTitle => 'Your bills didn’t load';
   String get hostOrganizerBillsFailedBody => 'Nothing about them has changed.';

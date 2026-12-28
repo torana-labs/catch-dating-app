@@ -68,8 +68,6 @@ Typed handoffs:
 | `OrganizerTeamScreen` | `apps/host/lib/organizer/team_screen.dart` | Actions: add_host, remove_host, transfer_organizer_ownership. |
 | `OrganizerPaymentsScreen` | `apps/host/lib/organizer/payments_screen.dart` | Actions: connect_razorpay, refresh_razorpay, disconnect_razorpay, pay_bill. |
 | `HostEventDefaultsScreen` | `apps/host/lib/events/event_defaults_screen.dart` | Actions: save_event_defaults, retry_event_defaults_save. |
-| `HostEventDefaultsDetailsScreen` | `apps/host/lib/events/event_defaults_details_screen.dart` | Structural owner. |
-| `OrganizerEventPolicyScreen` | `apps/host/lib/organizer/event_policy_screen.dart` | Actions: save_event_defaults. |
 | `OrganizerLiveGuideScreen` | `apps/host/lib/organizer/live_guide_screen.dart` | Actions: save_event_defaults. |
 | `HostTeamManagementController` | `apps/host/lib/organizer/team/host_team_management_controller.dart` | Actions: add_host, remove_host, transfer_organizer_ownership. |
 | `HostProfileController` | `apps/host/lib/organizer/host_profile_controller.dart` | Actions: create_host_profile, save_host_profile. |

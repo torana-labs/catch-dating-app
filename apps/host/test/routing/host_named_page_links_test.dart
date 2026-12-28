@@ -46,8 +46,6 @@ void main() {
           Routes.hostOrganizerAudienceScreen,
       '/host/organizers/bill?organizerId=club-1':
           Routes.hostOrganizerBillScreen,
-      '/host/organizers/event-policy?organizerId=club-1':
-          Routes.hostOrganizerEventPolicyScreen,
       '/host/organizers/team/invite?organizerId=club-1':
           Routes.hostOrganizerInviteScreen,
       '/host/organizers/team/hosts/host-1?organizerId=club-1':

@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:catch_account/data/force_update_provider.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/domain/collection_methods.dart';
+import 'package:catch_events/domain/manager_event_setup_preferences.dart';
+import 'package:catch_host_app/events/event_defaults_controller.dart';
+import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
@@ -203,6 +206,25 @@ List<Override> organizerCaptureOverrides({
         amountMinor: 7400000,
         refundedMinor: 150000,
         providerFeeMinor: 174600,
+      ),
+    ),
+  ),
+  hostEventDefaultsControllerProvider(
+    organizerCaptureOrganizer.id,
+  ).overrideWithValue(
+    const HostEventDefaultsState(
+      status: HostEventDefaultsStatus.ready,
+      preferences: ManagerEventSetupPreferences(
+        currency: 'INR',
+        collectionPreference: EventCollectionPreference.catchCheckout,
+        paymentInstructions: 'Pay by UPI, then show the receipt at the door.',
+      ),
+      collectionMethods: OrganizerCollectionMethods(
+        localTransfer: LocalTransferMethod(
+          enabled: true,
+          rail: 'upi',
+          payee: 'seafacesocial@okbank',
+        ),
       ),
     ),
   ),

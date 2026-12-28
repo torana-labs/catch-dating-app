@@ -1,5 +1,5 @@
 // The Organizer tab in each state a host meets, the screens its rows open
-// (Outmore plan and bill, Help, Your page so far), and what someone sees who
+// (Plan and bill, Help, Your page so far), and what someone sees who
 // may not use a screen.
 
 import 'package:catch_host_app/organizer/bill_screen.dart';

@@ -297,10 +297,6 @@ enum Routes {
     '/host/organizers/audience',
     AppRouteAudience.host,
   ),
-  hostOrganizerEventPolicyScreen(
-    '/host/organizers/event-policy',
-    AppRouteAudience.host,
-  ),
   hostOrganizerMembershipsScreen(
     '/host/organizers/memberships',
     AppRouteAudience.host,

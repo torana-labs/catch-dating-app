@@ -2,7 +2,7 @@ import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:flutter/foundation.dart';
 
-/// The organizer's Outmore plan, free trial and bills as plain values, for
+/// The organizer's plan, free trial and bills as plain values, for
 /// its owner only.
 @immutable
 class OrganizerBillState {

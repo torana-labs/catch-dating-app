@@ -79,7 +79,7 @@ test("extracts every current facade and semantic slot", () => {
   assert.ok(facades.find((entry) => entry.mode === "select").slots.includes("error"));
   assert.ok(facades.find((entry) => entry.mode === "read").slots.includes("actions"));
   assert.ok(facades.find((entry) => entry.mode === "inputActions").slots.includes("feedback"));
-  assert.deepEqual(extractCatchSectionVariants(sectionSource), ["section", "fieldRows"]);
+  assert.deepEqual(extractCatchSectionVariants(sectionSource), ["section"]);
   assert.deepEqual(extractCatchSectionContract(sectionSource).slots, [
     "title",
     "kicker",

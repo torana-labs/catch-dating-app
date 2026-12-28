@@ -14,7 +14,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Outmore plan and bill for one organizer. Only its owner reads them, so for
+/// The plan and bill for one organizer. Only its owner reads them, so for
 /// anyone else the screen says who to ask.
 class OrganizerBillScreen extends ConsumerWidget {
   const OrganizerBillScreen({super.key, required this.organizerId, this.now});

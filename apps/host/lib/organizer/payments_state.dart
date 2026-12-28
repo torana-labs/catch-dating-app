@@ -1,19 +1,10 @@
-import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_payments/domain/host_payment_account.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
-import 'package:catch_payments/domain/transfer_rails.dart';
 import 'package:flutter/foundation.dart';
-
-/// What a control on Getting paid asks for, other than a provider
-/// connection's own commands ([HostPaymentConnectionAction]).
-enum OrganizerPaymentsAction {
-  /// The organizer's own transfer address, QR and payment link.
-  guestMethods,
-}
 
 /// What a provider's connection card asks for. Every card sends it with its
 /// provider to the one connect entry point, which names no provider and
@@ -88,8 +79,7 @@ OrganizerKeyPaymentProvider? hostKeyPaymentProvider(
   CatalogPaymentProvider provider,
 ) => OrganizerKeyPaymentProvider.values.asNameMap()[provider.name];
 
-/// Getting paid as plain values: the organizer's payment connections and the
-/// other ways guests can pay.
+/// Getting paid as plain values: the organizer's payment connections.
 @immutable
 class OrganizerPaymentsState {
   const OrganizerPaymentsState({
@@ -103,7 +93,6 @@ class OrganizerPaymentsState {
     this.onboarded,
     this.onboardedPending = false,
     this.onboardedError,
-    this.collectionMethods,
   });
 
   final String currencyCode;
@@ -138,15 +127,6 @@ class OrganizerPaymentsState {
 
   /// The last read of that account, or the last onboarding link, failed.
   final Object? onboardedError;
-
-  /// The ways guests can pay without a provider that the organizer turned
-  /// on; null while read or unreadable.
-  final OrganizerCollectionMethods? collectionMethods;
-
-  /// The transfer method guests use in the organizer's market, such as UPI:
-  /// the one to suggest beside a provider. Null where there is none.
-  CatalogTransferRail? get transferRail =>
-      onlyTransferRailForCurrency(currencyCode);
 
   /// The providers the organizer can connect, best fit first; each gets its
   /// own connection card.

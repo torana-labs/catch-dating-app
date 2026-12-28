@@ -61,8 +61,7 @@
       "owner": "CatchSection",
       "source": "packages/catch_ui/lib/src/components/catch_section.dart",
       "variants": [
-        "section",
-        "fieldRows"
+        "section"
       ],
       "slots": [
         "title",

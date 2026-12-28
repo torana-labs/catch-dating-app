@@ -52,7 +52,6 @@
     {"name":"hostProgramMomentsScreen","path":"/host/programs/:programId/moments","parent":null,"shell":"stateful shell 0, branch 1 > shell 2"},
     {"name":"hostOrganizerEventDefaultsScreen","path":"/host/organizers/event-defaults","parent":null,"shell":"stateful shell 0, branch 1 > shell 2"},
     {"name":"hostOrganizerLiveGuideScreen","path":"/host/organizers/live-guide","parent":null,"shell":"stateful shell 0, branch 1 > shell 2"},
-    {"name":"hostOrganizerEventPolicyScreen","path":"/host/organizers/event-policy","parent":null,"shell":"stateful shell 0, branch 1 > shell 2"},
     {"name":"hostCreateEventScreen","path":"/host/organizers/:organizerId/create-event","parent":null,"shell":"stateful shell 0, branch 1 > shell 2"},
     {"name":"hostAppEventDetailScreen","path":"/host/organizers/:organizerId/events/:eventId","parent":null,"shell":"stateful shell 0, branch 1 > shell 2"},
     {"name":"hostAppEventManageScreen","path":"/host/organizers/:organizerId/events/:eventId/manage","parent":null,"shell":"stateful shell 0, branch 1 > shell 2"},

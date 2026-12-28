@@ -44,7 +44,6 @@ import 'package:catch_host_app/organizer/agent_activity_screen.dart';
 import 'package:catch_host_app/organizer/agents_screen.dart';
 import 'package:catch_host_app/organizer/audience_screen.dart';
 import 'package:catch_host_app/organizer/bill_screen.dart';
-import 'package:catch_host_app/organizer/event_policy_screen.dart';
 import 'package:catch_host_app/organizer/help_screen.dart';
 import 'package:catch_host_app/organizer/journey_screen.dart';
 import 'package:catch_host_app/organizer/live_guide_screen.dart';
@@ -155,7 +154,7 @@ Widget hostOrganizerScreenForUri(Uri uri) {
         ? HostOrganizerRouteScreen(
             organizerId: organizerId,
             builder: (context, organizerId) =>
-                OrganizerEventPolicyScreen(organizerId: organizerId),
+                HostEventDefaultsScreen(organizerId: organizerId),
           )
         : OrganizerPageEditScreen(initialOrganizerId: organizerId);
   }
@@ -861,15 +860,6 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     builder: hostOrganizerBuilder(
       (context, state, organizerId) =>
           OrganizerAudienceScreen(organizerId: organizerId),
-    ),
-  ),
-  HostWorkspaceDestination(
-    root: HostWorkspaceRoot.events,
-    path: Routes.hostOrganizerEventPolicyScreen.path,
-    name: Routes.hostOrganizerEventPolicyScreen.name,
-    builder: hostOrganizerBuilder(
-      (context, state, organizerId) =>
-          OrganizerEventPolicyScreen(organizerId: organizerId),
     ),
   ),
   HostWorkspaceDestination(

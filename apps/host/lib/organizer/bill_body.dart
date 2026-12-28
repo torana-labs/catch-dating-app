@@ -9,8 +9,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// What the organizer pays Outmore: the plan and free trial, the newest bill,
-/// then each bill so far. Status only: the app shows no Outmore prices and no
+/// What the organizer pays the platform: the plan and free trial, the newest bill,
+/// then each bill so far. Status only: the app shows none of its prices and no
 /// way to pay a bill or buy a plan (App Store guideline 3.1.3(f)); both are
 /// handled on the web.
 class OrganizerBillBody extends StatelessWidget {
