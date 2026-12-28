@@ -82,6 +82,7 @@ const approvedAlways = [
   "meta:tool-manifest",
   "operations:admin-action-catalog",
   "operations:boundaries",
+  "operations:event-assistance-runtime",
   "operations:workflow-manifest",
   "platform:app-package-graphs",
   "platform:app-targets",
