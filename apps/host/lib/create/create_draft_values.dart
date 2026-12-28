@@ -38,6 +38,9 @@ EventDraft createDraftFromSaved(
     customActivityLabel: format == null
         ? draft.customActivityLabel
         : format.customActivityLabel,
+    unitOutcome: format == null
+        ? draft.unitOutcome
+        : format.eventSuccessPrimitives['unitOutcome'] as String?,
     routePlan: format == null ? draft.routePlan : format.routePlan?.toJson(),
     itinerary: details.itinerary.isEmpty ? draft.itinerary : details.itinerary,
     capacity: terms?.capacityLimit.toString() ?? draft.capacity,
@@ -70,7 +73,8 @@ EventDraft createDraftFromSaved(
 /// six formats are a shorter choice than the activities an event can have,
 /// so a tennis or custom event keeps its own. [saved] is the event's format
 /// on the server: while the activity is the same it is the base, so its live
-/// format and settings this flow doesn't show stay.
+/// format and settings this flow doesn't show stay. An event of the host's
+/// own kind still takes its name, how it runs and what it records from here.
 EventFormatSnapshot? createFormatOf(
   EventDraft draft, {
   EventFormatSnapshot? saved,
@@ -79,9 +83,11 @@ EventFormatSnapshot? createFormatOf(
       .where((kind) => kind.name == draft.activityKind)
       .firstOrNull;
   if (activity == null) return null;
-  final base = saved != null && saved.activityKind == activity
-      ? saved
-      : _formatFromDraft(draft, activity);
+  final base = saved == null || saved.activityKind != activity
+      ? _formatFromDraft(draft, activity)
+      : activity == ActivityKind.openActivity
+      ? _ownKindOver(saved, _formatFromDraft(draft, activity))
+      : saved;
   // What is included and how accessible it is ride on the format.
   return base.withPublicDetails(
     accessibility: draft.accessibility,
@@ -96,6 +102,16 @@ EventFormatSnapshot _formatFromDraft(EventDraft draft, ActivityKind activity) {
           .firstOrNull ??
       activity.defaultInteractionModel;
   final label = (draft.customActivityLabel ?? '').trim();
+  final results = <String, Object?>{'unitOutcome': ?draft.unitOutcome};
+  final details = <String, Object?>{'routePlan': ?draft.routePlan};
+  if (activity == ActivityKind.openActivity && label.isNotEmpty) {
+    return EventFormatSnapshot.custom(
+      label: label,
+      interactionModel: interaction,
+      eventSuccessPrimitives: results,
+      activityDetails: details,
+    );
+  }
   return EventFormatSnapshot(
     activityKind: activity,
     interactionModel: interaction,
@@ -104,7 +120,36 @@ EventFormatSnapshot _formatFromDraft(EventDraft draft, ActivityKind activity) {
     defaultPlaybookId: interaction == activity.defaultInteractionModel
         ? activity.defaultPlaybookId
         : null,
-    activityDetails: {'routePlan': ?draft.routePlan},
+    eventSuccessPrimitives: results,
+    activityDetails: details,
+  );
+}
+
+/// The [saved] format of the host's own kind with what Create shows taken
+/// from [chosen]. Another way of running it drops the settings that belonged
+/// to the old one.
+EventFormatSnapshot _ownKindOver(
+  EventFormatSnapshot saved,
+  EventFormatSnapshot chosen,
+) {
+  final sameStyle = saved.interactionModel == chosen.interactionModel;
+  return EventFormatSnapshot(
+    version: saved.version,
+    activityKind: saved.activityKind,
+    interactionModel: chosen.interactionModel,
+    customActivityLabel: chosen.customActivityLabel,
+    defaultPlaybookId: sameStyle
+        ? saved.defaultPlaybookId
+        : chosen.defaultPlaybookId,
+    defaultModuleIds: sameStyle ? saved.defaultModuleIds : const [],
+    eventSuccessPrimitives: {
+      if (sameStyle)
+        for (final MapEntry(:key, :value)
+            in saved.eventSuccessPrimitives.entries)
+          if (key != 'unitOutcome') key: value,
+      ...chosen.eventSuccessPrimitives,
+    },
+    activityDetails: saved.activityDetails,
   );
 }
 
@@ -242,3 +287,21 @@ List<EventItineraryItem> createSequenced(List<EventItineraryItem> steps) {
       }(),
   ];
 }
+
+/// Another format starts plain; the one already chosen keeps its own
+/// activity, name and route.
+EventDraft createDraftWithFormat(EventDraft draft, CreateFormat format) =>
+    draft.copyWith(
+      activityKind: format.activityKind.name,
+      interactionModel: format.activityKind.defaultInteractionModel.name,
+      customActivityLabel: null,
+      unitOutcome: null,
+      routePlan: null,
+    );
+
+/// How an event of the host's own kind runs. What it records follows the
+/// new way until the host picks again.
+EventDraft createDraftWithRunStyle(
+  EventDraft draft,
+  EventInteractionModel style,
+) => draft.copyWith(interactionModel: style.name, unitOutcome: null);

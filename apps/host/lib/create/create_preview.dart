@@ -43,9 +43,12 @@ class CreatePreview {
         : int.tryParse(draft.capacity ?? '') ??
               (draft.price == null ? null : createDefaultPlaces);
     final format = state.format;
+    final ownName = (state.draft.customActivityLabel ?? '').trim();
     return CreatePreview(
       formatLabel: format == null
           ? null
+          : ownName.isNotEmpty
+          ? ownName
           : context.l10n.hostCreateFormatShort(format: format.name),
       when: when,
       place: place,

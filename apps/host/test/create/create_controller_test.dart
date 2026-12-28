@@ -9,6 +9,7 @@ import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_draft_controller.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_plan_body.dart';
+import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -94,6 +95,25 @@ void main() {
     await controller().next();
     expect(state().step, CreateStep.when);
     expect(commands.creates, isEmpty);
+  });
+
+  test('a new way of running it, or another format, clears the result', () {
+    controller()
+      ..setFormat(CreateFormat.other)
+      ..edit(
+        (draft) => draft.copyWith(
+          customActivityLabel: 'Relay night',
+          unitOutcome: 'rank',
+        ),
+      )
+      ..setRunStyle(EventInteractionModel.openFormat);
+    expect(state().draft.unitOutcome, 'rank');
+    controller().setRunStyle(EventInteractionModel.teamRotations);
+    expect(state().draft.interactionModel, 'teamRotations');
+    expect(state().draft.customActivityLabel, 'Relay night');
+    expect(state().draft.unitOutcome, isNull);
+    controller().setFormat(CreateFormat.quiz);
+    expect(state().draft.customActivityLabel, isNull);
   });
 
   test('the end crosses midnight as a duration', () {

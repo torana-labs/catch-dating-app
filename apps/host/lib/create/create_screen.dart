@@ -267,6 +267,11 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
       onStep: controller.goTo,
       onName: (value) => controller.edit((d) => d.copyWith(name: value)),
       onFormat: controller.setFormat,
+      onKindName: (value) =>
+          controller.edit((d) => d.copyWith(customActivityLabel: value)),
+      onRunStyle: controller.setRunStyle,
+      onResult: (value) =>
+          controller.edit((d) => d.copyWith(unitOutcome: value.name)),
       onDescription: (value) =>
           controller.edit((d) => d.copyWith(description: value)),
       onDistance: (value) =>
