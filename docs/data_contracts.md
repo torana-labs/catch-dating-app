@@ -5715,7 +5715,9 @@ scopes cover a journey together, as the roster's query scopes do; an assignment
 whose scopes would expand past 300 routes grants none. A scoped account lists
 one route at a time with a query naming `programId` and its pickup or hotel key.
 A departures row is one outbound journey to a hotel with the callable's row
-(guest, party, flight, leave-by, the guest's room and desk state); hotel desk
+(guest, party, flight, leave-by, the guest's room and desk state), plus the
+fields the planner's Travel page changes (`partyId`, `pickupPointId`,
+`requiredCapabilities`, `dedicatedVehicle`); hotel desk
 duty covering the hotel reads them by a query naming `programId` and `hotelId`,
 and the desk counts are computed on the phone from the rows and its clock. A
 vendor view is the vendor's id, name and active flag for one bound programme,
@@ -5844,7 +5846,10 @@ account's access views: the detail opens while the programme's view holds setup
 authority (creator, `organizerManager` or a live `programAdmin` duty), and the
 list shows only the rows whose programme's view is the creator's or carries
 `organizerManager`. Guest, household, journey and staff counts are not in
-it. The anonymiser's scrubs of hotel contacts and the programme's `anonymizedAt`
+it. `rsvpDeadlineAtMillis` is the end of the day guests are asked to reply by,
+in the programme's time zone, or null; the household reply page's view carries
+it too, and replies after it are still accepted. The anonymiser's scrubs of
+hotel contacts and the programme's `anonymizedAt`
 reach it through the same triggers.
 
 `organizerCampaigns.recipientSource` names where recipients resolve:
