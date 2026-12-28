@@ -1,0 +1,10 @@
+{
+  "description": "Which payment provider suits an organizer best, by what their type usually charges for in contracts/catalogs/payments.json: most formats fully supported, then fewest unsupported, then the order offered.",
+  "cases": [
+    {"why": "Khalti refunds by itself; eSewa refunds are made by hand", "organizerType": "club", "offered": ["esewa", "khalti"], "ranked": ["khalti", "esewa"]},
+    {"why": "Memberships renew by themselves only at Razorpay", "organizerType": "club", "offered": ["khalti", "razorpay"], "ranked": ["razorpay", "khalti"]},
+    {"why": "Someone who sells no memberships loses nothing with Khalti", "organizerType": "community", "offered": ["khalti", "razorpay"], "ranked": ["khalti", "razorpay"]},
+    {"why": "Equal fits keep the order offered", "organizerType": "venue", "offered": ["stripe", "razorpay"], "ranked": ["stripe", "razorpay"]},
+    {"why": "Three providers settle in one pass", "organizerType": "venue", "offered": ["esewa", "khalti", "stripe"], "ranked": ["stripe", "khalti", "esewa"]}
+  ]
+}

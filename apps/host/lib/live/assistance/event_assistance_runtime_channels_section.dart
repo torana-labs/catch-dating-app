@@ -1,100 +1,24 @@
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
-import 'package:catch_live/domain/event_assistance_runtime_draft.dart';
 import 'package:catch_live/domain/event_assistance_runtime_sender.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
-/// Explicit channel order with named, server-reviewed sender choices.
+/// How updates reach guests: the senders the server uses, in its order, and
+/// what still needs setup. There is nothing to pick here.
 class EventAssistanceRuntimeChannelsSection extends StatelessWidget {
   const EventAssistanceRuntimeChannelsSection({
     super.key,
-    required this.draft,
+    required this.routes,
     required this.choices,
-    required this.moreRoutes,
-    required this.enabled,
-    required this.onChanged,
-    required this.onMore,
-    this.loadingRoute,
   });
-  final AssistanceRuntimeDraft draft;
+  final List<AssistanceRuntimeRoute> routes;
   final List<AssistanceRuntimeSenderChoice> choices;
-  final Set<AssistanceMessageRoute> moreRoutes;
-  final AssistanceMessageRoute? loadingRoute;
-  final bool enabled;
-  final ValueChanged<AssistanceRuntimeDraft> onChanged;
-  final ValueChanged<AssistanceMessageRoute> onMore;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final channelFields = <Widget>[];
-    for (var index = 0; index < 3 && index <= draft.routes.length; index++) {
-      final saved = index < draft.routes.length ? draft.routes[index] : null;
-      final selected = saved == null
-          ? null
-          : choices
-                .where(
-                  (choice) =>
-                      choice.route == saved.route &&
-                      choice.senderId == saved.senderId,
-                )
-                .firstOrNull;
-      final options = <String, AssistanceRuntimeSenderChoice>{
-        for (final choice in choices)
-          if (choice.canSelect &&
-              !draft.routes.indexed.any(
-                (route) => route.$1 != index && route.$2.route == choice.route,
-              ))
-            '${choice.route.name}:${choice.senderId}': choice,
-      };
-      final selectedId = selected == null
-          ? null
-          : '${selected.route.name}:${selected.senderId}';
-      channelFields.add(
-        CatchFieldLanes.single(
-          child: CatchField<String>.select(
-            copy: catchFieldCopy(l),
-            key: ValueKey('runtime.channel.$index'),
-            title: [
-              l.eventAssistanceRuntimeFirst,
-              l.eventAssistanceRuntimeSecond,
-              l.eventAssistanceRuntimeThird,
-            ][index],
-            contractExemption:
-                'Maps reviewed eligible sender identities to a unique ordered runtime route list; labels never become sender IDs.',
-            values: ['off', ...options.keys],
-            value: saved == null
-                ? 'off'
-                : options.containsKey(selectedId)
-                ? selectedId
-                : null,
-            itemLabelBuilder: (value) => value == 'off'
-                ? l.eventAssistanceRuntimeNone
-                : runtimeSenderLabel(l, options[value]!),
-            helperText: saved == null
-                ? null
-                : selected == null || !selected.canSelect
-                ? l.eventAssistanceRuntimeSenderMissing
-                : selected.displayAddress,
-            onChanged: enabled
-                ? (value) {
-                    if (value != null) {
-                      onChanged(
-                        draft.withRoute(
-                          index,
-                          value == 'off' ? null : options[value]!,
-                        ),
-                      );
-                    }
-                  }
-                : null,
-            states: {if (!enabled) WidgetState.disabled},
-          ),
-        ),
-      );
-    }
     return CatchStack(
       children: [
         CatchStack(
@@ -111,11 +35,19 @@ class EventAssistanceRuntimeChannelsSection extends StatelessWidget {
             ),
           ],
         ),
-        CatchSection.fieldRows(first: true, children: channelFields),
-        if (choices.every((c) => !c.canSelect))
-          CatchNotice.inline(
-            tone: CatchNoticeTone.warning,
-            body: l.eventAssistanceRuntimeNoSenders,
+        if (routes.isNotEmpty)
+          CatchSection(
+            children: [
+              for (final (index, route) in routes.indexed)
+                CatchIndexRow(
+                  key: ValueKey('runtime.sender.$index'),
+                  title: runtimeOrderLabel(l, index),
+                  subtitle: _label(l, route),
+                  density: CatchIndexRowSize.compact,
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
+                ),
+            ],
           ),
         for (final c in choices.where((c) => !c.canSelect))
           CatchText(
@@ -123,31 +55,16 @@ class EventAssistanceRuntimeChannelsSection extends StatelessWidget {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
-        if (moreRoutes.isNotEmpty)
-          CatchStack(
-            gap: CatchStackGap.g4,
-            align: CatchStackAlign.start,
-            children: [
-              for (final route in moreRoutes)
-                CatchButton(
-                  key: ValueKey('runtime.more.${route.name}'),
-                  label: switch (route) {
-                    AssistanceMessageRoute.catchEventSms =>
-                      l.eventAssistanceRuntimeMoreSms,
-                    AssistanceMessageRoute.catchEventRcs =>
-                      l.eventAssistanceRuntimeMoreRcs,
-                    AssistanceMessageRoute.organizerEventWhatsapp =>
-                      l.eventAssistanceRuntimeMoreWhatsapp,
-                  },
-                  variant: CatchButtonVariant.quiet,
-                  onPressed: enabled && loadingRoute == null
-                      ? () => onMore(route)
-                      : null,
-                ),
-            ],
-          ),
-        if (loadingRoute != null) const CatchLoadingIndicator(),
       ],
     );
+  }
+
+  String _label(AppLocalizations l, AssistanceRuntimeRoute route) {
+    final choice = choices
+        .where((c) => c.route == route.route && c.senderId == route.senderId)
+        .firstOrNull;
+    return choice == null
+        ? runtimeRouteLabel(l, route.route)
+        : runtimeSenderLabel(l, choice);
   }
 }

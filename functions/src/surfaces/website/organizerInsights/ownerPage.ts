@@ -58,8 +58,8 @@ const defaultDeps: OwnerPageDeps = {
  * reorder, pin, schedule) through the same owner-link policy the admin
  * editor uses; the page read model rebuilds from the organiser write.
  * sendFollowerMessage sends one follower update through createOrganizerPost
- * after reserving one of the month's two sends; with channels it also goes
- * on WhatsApp, as the same message and the same monthly send.
+ * after reserving one of the month's two sends; the message module decides how
+ * it reaches each follower.
  * preview is the team's one read here: the page records as publishing now
  * would build them.
  * @param {CallableRequest<unknown>} request Callable request.
@@ -190,8 +190,6 @@ async function sendFollowerMessage(
       organizerId: data.organizerId,
       requestId: data.requestId,
       text: data.text,
-      ...(data.channels?.includes("whatsapp") ?
-        {channels: ["app", "whatsapp"]} : {}),
     }}) as Partial<CreateOrganizerPostCallableResponse> | null;
   } catch (error) {
     if (!reservation.replay) {

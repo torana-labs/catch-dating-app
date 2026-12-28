@@ -118,15 +118,22 @@
             fail(payload.data?.error_message || 'WhatsApp connection failed.');
             return;
           }
-          if (payload.event !== 'FINISH') return;
+          // A number that is already in the WhatsApp Business app finishes with
+          // its own event, which names the account and no phone number; the
+          // server looks the number up.
+          const fromBusinessApp =
+            payload.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING';
+          if (payload.event !== 'FINISH' && !fromBusinessApp) return;
           const data = payload.data || {};
-          if (!data.waba_id || !data.phone_number_id) {
+          if (!data.waba_id || (!data.phone_number_id && !fromBusinessApp)) {
             fail('Meta did not return the selected WhatsApp identifiers.');
             return;
           }
           signupData = {
             wabaId: String(data.waba_id),
-            phoneNumberId: String(data.phone_number_id),
+            phoneNumberId: data.phone_number_id
+              ? String(data.phone_number_id)
+              : null,
             businessId: data.business_id ? String(data.business_id) : null,
           };
           finish();
@@ -135,7 +142,7 @@
         self.addEventListener('message', onMessage);
         timeout = self.setTimeout(
           () => fail('WhatsApp connection timed out. Please try again.'),
-          3 * 60 * 1000,
+          15 * 60 * 1000,
         );
         self.FB.login((response) => {
           const code = response?.authResponse?.code;
@@ -149,7 +156,9 @@
           config_id: configuration.configId,
           response_type: 'code',
           override_default_response_type: true,
-          extras: { setup: {} },
+          // Embedded Signup v5 offers both a new number and one already in the
+          // WhatsApp Business app.
+          extras: { version: 'v5' },
         });
       });
     };

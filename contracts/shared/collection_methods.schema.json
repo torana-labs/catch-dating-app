@@ -98,7 +98,7 @@
           }
         },
         "localTransfer": {
-          "description": "A local transfer rail from the payments catalog that serves the organizer's country, and the organizer's payee on it. Turning it on needs a rail, and a payee when the rail takes one. The payee must fit the rail's payee pattern, and is null for a rail that takes no payee (one whose guests scan a QR the organizer uploads).",
+          "description": "A local transfer rail from the payments catalog that serves the organizer's country, and the organizer's payee on it. Turning it on needs a rail, and a payee when the rail takes one. The payee must fit the rail's payee pattern, which for a rail whose QR is uploaded is the text inside the organizer's own QR.",
           "type": "object",
           "additionalProperties": false,
           "required": [

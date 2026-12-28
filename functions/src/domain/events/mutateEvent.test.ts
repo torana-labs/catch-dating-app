@@ -236,13 +236,19 @@ function harness(initialDocs: Record<string, FakeData | undefined>) {
   const rateLimitCalls: string[] = [];
   const notifications: FcmParams[] = [];
   const deletedStoragePaths: string[] = [];
+  const announced: unknown[] = [];
   return {
     firestore,
+    announced,
     rateLimitCalls,
     notifications,
     deletedStoragePaths,
     deps: {
       ...eventMutationSteps,
+      announceNewEvent: async (event: {eventId: string}) => {
+        announced.push({...event, saved:
+          firestore.get(`events/${event.eventId}`) !== undefined});
+      },
       firestore: () =>
         firestore as unknown as FirebaseFirestore.Firestore,
       timestampFromMillis: (millis: number) =>
@@ -1076,76 +1082,18 @@ test("createEventHandler accepts an uploaded event photo URL", async () => {
   );
 });
 
-test("createEventHandler notifies active club members about a new event",
+test("createEventHandler announces an event once it is saved, by its host",
   async () => {
-    const h = harness({
-      "organizers/club-1": organizer({name: "Indore Striders"}),
-      "organizerFollows/club-1_host-1": {
-        organizerId: "club-1",
-        uid: "host-1",
-        status: "active",
-      },
-      "organizerFollows/club-1_runner-1": {
-        organizerId: "club-1",
-        uid: "runner-1",
-        status: "active",
-        pushNotificationsEnabled: true,
-      },
-      "organizerFollows/club-1_runner-2": {
-        organizerId: "club-1",
-        uid: "runner-2",
-        status: "active",
-        pushNotificationsEnabled: false,
-      },
-      "organizerFollows/club-1_runner-3": {
-        organizerId: "club-1",
-        uid: "runner-3",
-        status: "left",
-      },
-      "users/runner-1": {prefsOrganizerUpdates: true},
-      ...guestInstallation("runner-1", "token-1"),
-      "users/runner-2": {prefsOrganizerUpdates: true},
-      ...guestInstallation("runner-2", "token-2"),
-      "users/runner-3": {prefsOrganizerUpdates: true},
-      ...guestInstallation("runner-3", "token-3"),
-    });
-
+    const h = harness({"organizers/club-1": organizer()});
     await createEventHandler(request("host-1", payload()), h.deps);
+    assert.deepEqual(h.announced, [{eventId: "event-1",
+      organizerId: "club-1", authorUid: "host-1", saved: true}]);
 
-    const runner1Notification = h.firestore.get(
-      "notifications/runner-1/items/organizerUpdate_event-1"
-    );
-    const runner2Notification = h.firestore.get(
-      "notifications/runner-2/items/organizerUpdate_event-1"
-    );
-    const hostNotification = h.firestore.get(
-      "notifications/host-1/items/organizerUpdate_event-1"
-    );
-    const leftMemberNotification = h.firestore.get(
-      "notifications/runner-3/items/organizerUpdate_event-1"
-    );
-
-    assert.equal(runner1Notification?.uid, "runner-1");
-    assert.equal(runner1Notification?.type, "organizerUpdate");
-    assert.equal(runner1Notification?.title, "Indore Striders posted an event");
-    assert.equal(runner1Notification?.body, "5 km from Carter Road.");
-    assert.equal(runner1Notification?.eventId, "event-1");
-    assert.equal(runner1Notification?.organizerId, "club-1");
-    assert.equal(runner1Notification?.organizerId, "club-1");
-    assert.equal(runner1Notification?.readAt, null);
-    assert.equal(runner2Notification?.uid, "runner-2");
-    assert.equal(hostNotification, undefined);
-    assert.equal(leftMemberNotification, undefined);
-    assert.deepEqual(h.notifications, [{
-      token: "token-1",
-      title: "Indore Striders posted an event",
-      body: "5 km from Carter Road.",
-      type: "organizerUpdate",
-      eventId: "event-1",
-      organizerId: "club-1",
-    }]);
-  }
-);
+    await assert.rejects(
+      () => createEventHandler(request("host-1", payload()), h.deps),
+      (error) => assertHttpsCode(error, "already-exists"));
+    assert.equal(h.announced.length, 1, "a repeated request says nothing");
+  });
 
 test("createEventHandler rejects unsafe creation states", async () => {
   const h = harness({

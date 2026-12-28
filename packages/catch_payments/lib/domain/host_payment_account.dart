@@ -1,5 +1,3 @@
-import 'package:catch_payments/domain/payment_markets.dart';
-
 /// Where the provider's checks of a payout account stand.
 /// @feature payout-onboarding
 enum HostPaymentOnboardingStatus { notStarted, pending, complete, restricted }
@@ -7,21 +5,6 @@ enum HostPaymentOnboardingStatus { notStarted, pending, complete, restricted }
 /// The providers a [HostPaymentAccount] can hold. Key-connected providers
 /// (Khalti, eSewa) are organizer key connections, not host payment accounts.
 enum HostPaymentProvider { razorpay, stripe }
-
-/// The host payment account to suggest to an organizer in [country]: the
-/// first provider organizers there collect through, as the server suggests
-/// it, when that provider is one a [HostPaymentAccount] holds. Null where it
-/// is not, as in Nepal, whose organizers connect Khalti or eSewa by key and
-/// are never sent to Stripe. A country with no market falls to legacy Catch
-/// Stripe.
-/// @feature payment-method-suggestions
-HostPaymentProvider? defaultHostPaymentProviderForCountry(String country) {
-  final currency = currencyForCountry(country);
-  final suggested = currency == null
-      ? legacyCatchCollectedProvider
-      : organizerProvidersForCurrency(currency).first;
-  return HostPaymentProvider.values.asNameMap()[suggested.name];
-}
 
 enum RazorpayHostBusinessType {
   individual,

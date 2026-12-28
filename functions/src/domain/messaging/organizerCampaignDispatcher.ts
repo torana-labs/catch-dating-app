@@ -36,6 +36,8 @@ import {
 import {
   CampaignDeliveryWorker,
   campaignMessageIdFor,
+  campaignMessageType,
+  campaignRouteId,
   markRecipientFailed,
 } from "./campaignDeliveryWorker";
 import {assertOutboundContentAllowed} from
@@ -48,9 +50,12 @@ import {
   metaWhatsappGraphVersion,
 } from "../../platform/delivery/organizerWhatsappProvider";
 import type {ReadProgramGuestPhone} from "./programAudience";
+import {quietUntil} from "../../platform/messaging/quietHours";
 
 const campaignLeaseMillis = 3 * 60 * 1000;
 const dispatchPageSize = 100;
+/** How far one run reads past people who are asleep: 2,000 rows. */
+const maxPendingPages = 20;
 const recoveryPageSize = 100;
 
 export interface DispatcherDeps {
@@ -201,25 +206,50 @@ export async function dispatchCampaign(params: {
       ),
       updatedAt: params.deps.now(),
     });
-  const recipients = await params.db
-    .collection("organizerCampaignRecipients")
-    .where("campaignId", "==", params.campaignId)
-    .where("status", "==", "pending")
-    .orderBy(admin.firestore.FieldPath.documentId())
-    .limit(dispatchPageSize)
-    .get();
-  for (const recipientDoc of recipients.docs) {
-    await enqueueAndDispatch(worker, campaign,
-      params.campaignId, recipientDoc.id)
-      .catch((error) => {
-        logger.error("Organizer campaign recipient dispatch failed", {
-          organizerId: params.organizerId,
-          campaignId: params.campaignId,
-          recipientId: recipientDoc.id,
-          error,
+  // At night a person keeps their pending row until their own morning.
+  const night: NightHold = {people: 0, until: null};
+  const asleep = (recipient: OrganizerCampaignRecipientDocument) => {
+    const until = quietUntil(campaignMessageType(campaignRouteId(campaign)),
+      {phoneE164: recipient.endpointE164}, params.deps.now().toMillis());
+    if (until === null) return false;
+    night.people += 1;
+    night.until = Math.min(until, night.until ?? until);
+    return true;
+  };
+  // One run sends to a page of people, and reads past those asleep to find
+  // them. Whoever it doesn't reach is left for the next run.
+  let sent = 0;
+  let after: string | null = null;
+  for (let page = 0; page < maxPendingPages && sent < dispatchPageSize;
+    page += 1) {
+    let query = params.db
+      .collection("organizerCampaignRecipients")
+      .where("campaignId", "==", params.campaignId)
+      .where("status", "==", "pending")
+      .orderBy(admin.firestore.FieldPath.documentId())
+      .limit(dispatchPageSize);
+    if (after) query = query.startAfter(after);
+    const recipients = (await query.get()).docs;
+    for (const recipientDoc of recipients) {
+      if (sent === dispatchPageSize) break;
+      if (asleep(recipientDoc.data() as OrganizerCampaignRecipientDocument)) {
+        continue;
+      }
+      sent += 1;
+      await enqueueAndDispatch(worker, campaign,
+        params.campaignId, recipientDoc.id)
+        .catch((error) => {
+          logger.error("Organizer campaign recipient dispatch failed", {
+            organizerId: params.organizerId,
+            campaignId: params.campaignId,
+            recipientId: recipientDoc.id,
+            error,
+          });
         });
-      });
-    await refreshLease();
+      await refreshLease();
+    }
+    if (recipients.length < dispatchPageSize) break;
+    after = recipients[recipients.length - 1].id;
   }
   // Recovery: rows claimed by an interrupted executor sit `sending` with an
   // expired lease. The outbox record decides whether evidence, a retry, or
@@ -250,6 +280,11 @@ export async function dispatchCampaign(params: {
         recipientDoc.id, null, "unknown", params.deps.now().toMillis());
       continue;
     }
+    // A row WhatsApp may already have is only checked on. Any other may go
+    // out again, and that would ring.
+    const last = record.attempts.at(-1)?.state.kind;
+    if (!["unknown", "accepted", "delivered", "read"].includes(last ?? "") &&
+        asleep(recipient)) continue;
     await worker.dispatch(messageId).catch((error) =>
       logger.error("Organizer campaign recovery dispatch failed", {
         organizerId: params.organizerId,
@@ -264,6 +299,7 @@ export async function dispatchCampaign(params: {
     params.campaignId,
     (current) => current.leaseOwner === leaseOwner,
     params.deps.now(),
+    night,
   );
 }
 
@@ -279,9 +315,16 @@ async function enqueueAndDispatch(
   return worker.dispatch(messageId);
 }
 
+/** The people one run found asleep, and the first of their mornings. */
+interface NightHold {
+  people: number;
+  until: number | null;
+}
+
 /**
- * Settle a campaign from its recipient rows: `blocked` while any row is still
- * pending or sending, otherwise terminal. `owns` re-checks, inside the
+ * Settle a campaign from its recipient rows: `scheduled` for the morning when
+ * everyone left is asleep, `blocked` while any row is still pending or sending,
+ * otherwise terminal. `owns` re-checks, inside the
  * transaction, that the caller still controls the campaign.
  */
 async function finishDispatch(
@@ -289,6 +332,7 @@ async function finishDispatch(
   campaignId: string,
   owns: (campaign: OrganizerCampaignDocument) => boolean,
   now: FirebaseFirestore.Timestamp,
+  night: NightHold = {people: 0, until: null},
 ): Promise<void> {
   const [pending, failed] = await Promise.all([
     db
@@ -310,10 +354,13 @@ async function finishDispatch(
     const campaign = snap.data() as OrganizerCampaignDocument | undefined;
     if (!campaign || !owns(campaign)) return;
     const remaining = pending.data().count;
+    const held = remaining === night.people ? night.until : null;
     tx.update(campaignRef, {
+      ...(held === null ? {} : {scheduledAt:
+        admin.firestore.Timestamp.fromMillis(held)}),
       status:
         remaining > 0 ?
-          "blocked" :
+          held === null ? "blocked" : "scheduled" :
           failed.data().count > 0 ?
             "partiallyFailed" :
             "completed",

@@ -33,6 +33,16 @@ void main() {
     expect(isTransferPayee(CatalogTransferRail.nepalQr, 'anything'), isFalse);
   });
 
+  test('an own QR says whose account it pays', () {
+    expect(
+      transferQrOwner(CatalogTransferRail.nepalQr.payeeExample!),
+      'LANTERN LANE',
+    );
+    for (final odd in ['', '00', '0099', '00xx01', '000201', '0002015901 ']) {
+      expect(transferQrOwner(odd), isNull, reason: odd);
+    }
+  });
+
   test('a currency offers the transfer methods of its countries', () {
     for (final rail in CatalogTransferRail.values) {
       expect(rail.label, isNotEmpty);

@@ -276,6 +276,25 @@ void main() {
     expect(userRepository.updatedFields, {'prefsEventReminders': true});
   });
 
+  testWidgets('a guest can turn on the weekly round-up', (tester) async {
+    final userRepository = _FakeSettingsUserProfileRepository();
+    final container = _settingsContainer(
+      user: buildUser(),
+      userRepository: userRepository,
+      blockedUsers: const [],
+    );
+    addTearDown(container.dispose);
+
+    await _pumpSettings(tester, container);
+    final weekly = find.byKey(SettingsKeys.weeklyRoundupSwitch);
+    await tester.ensureVisible(weekly);
+    await tester.pump();
+    await tester.tap(weekly);
+    await pumpFeatureUi(tester);
+
+    expect(userRepository.updatedFields, {'prefsWeeklyDigest': true});
+  });
+
   testWidgets('profile answer switches live with the profile, not here', (
     tester,
   ) async {

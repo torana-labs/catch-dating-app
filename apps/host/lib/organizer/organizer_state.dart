@@ -31,6 +31,7 @@ enum OrganizerAction {
   insights,
   audience,
   payments,
+  whatsapp,
   team,
   memberships,
   eventDefaults,

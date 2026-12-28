@@ -1,4 +1,6 @@
+import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience.dart';
+import 'package:catch_host_app/people/people_filter_labels.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -6,8 +8,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A saved group in board order: the rule tile (Went to, At least N times,
-/// In the last N days), how many people match with the first few, and the
+/// A saved group in board order: the rule tile (Went to, the filters and tags,
+/// At least N times, In the last N days), how many people match with the first few, and the
 /// name field while the group is new. A hand-picked group lists everyone
 /// in it instead, a page at a time, with Show more under the list.
 class HostSavedGroupBody extends StatelessWidget {
@@ -100,6 +102,33 @@ class HostSavedGroupBody extends StatelessWidget {
                 ),
                 onTap: null,
               ),
+            for (final rule in state.filterRules) ...[
+              if (rule.tagIds.isNotEmpty)
+                CatchIndexRow(
+                  title: l10n.hostPeopleFilterTags,
+                  subtitle: hostPeopleAnyOf(l10n, [
+                    for (final id in rule.tagIds)
+                      if (state.tagLabels case final labels?)
+                        labels[id] ?? l10n.hostPeopleGroupTagGone
+                      else
+                        '…',
+                  ]),
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
+                ),
+              for (final group in HostAudienceFilterGroup.values)
+                if (group.segments.where(rule.segments.contains)
+                    case final chosen when chosen.isNotEmpty)
+                  CatchIndexRow(
+                    title: hostPeopleFilterGroupLabel(l10n, group),
+                    subtitle: hostPeopleAnyOf(l10n, [
+                      for (final segment in chosen)
+                        hostPeopleSegmentLabel(l10n, segment),
+                    ]),
+                    onTap: null,
+                    end: const CatchRowEnd.none(),
+                  ),
+            ],
             CatchIndexRow(
               key: const ValueKey<String>('host-group-at-least'),
               title: l10n.hostPeopleGroupAtLeast,

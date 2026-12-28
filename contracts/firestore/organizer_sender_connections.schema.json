@@ -9,6 +9,7 @@
   "x-firestore-path": "organizerSenderConnections/{connectionId}",
   "x-document-id-field": "connectionId",
   "x-owner": "organizer messaging sender onboarding and provider health sync",
+  "definitions": {"starterMessageState": {"type": "string", "enum": ["added", "kept", "failed"]}},
   "required": ["organizerId", "channel", "provider", "status", "wabaId", "phoneNumberId", "businessId", "displayPhoneNumber", "verifiedName", "secretVersionResource", "qualityRating", "messagingLimitTier", "templateSyncStatus", "webhookStatus", "testStatus", "testProviderMessageId", "testRecipientHash", "connectedByUid", "revision", "createdAt", "updatedAt", "disconnectedAt"],
   "properties": {
     "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
@@ -28,6 +29,9 @@
     "testStatus": {"type": "string", "enum": ["notSent", "pending", "delivered", "failed"]},
     "testProviderMessageId": {"type": ["string", "null"], "minLength": 1, "maxLength": 240},
     "testRecipientHash": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "testFailure": {"type": ["string", "null"], "enum": [null, "paymentNeeded", "other"], "description": "Why the last test message was not delivered. paymentNeeded: Meta has no payment method for the account. Absent on connections made before it."},
+    "starterMessages": {"type": "object", "additionalProperties": false, "description": "How each message we add to the organizer's account stands. added: ours is there, or was until they deleted it. kept: they already had other wording under its name, left alone. failed: WhatsApp did not take it, tried again an hour later. Absent until templates are first read.", "properties": {"guest_payment_receipt": {"$ref": "#/definitions/starterMessageState"}, "guest_refund_receipt": {"$ref": "#/definitions/starterMessageState"}, "host_membership_renewal_reminder": {"$ref": "#/definitions/starterMessageState"}, "event_payment_request": {"$ref": "#/definitions/starterMessageState"}}},
+    "starterMessagesTriedAt": {"$ref": "../shared/event_common.schema.json#/definitions/nullableTimestamp"},
     "connectedByUid": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
     "revision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
     "createdAt": {"$ref": "../shared/event_common.schema.json#/definitions/timestamp"},

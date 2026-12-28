@@ -205,16 +205,6 @@ class HostWhatsappRepository {
     parse: HostMessagingSetup.fromCallableData,
   );
 
-  Future<HostMessagingSetup> syncWhatsappTemplates(
-    String organizerId,
-    String connectionId,
-  ) => _messagingAction(
-    name: 'syncOrganizerWhatsappTemplates',
-    organizerId: organizerId,
-    connectionId: connectionId,
-    action: 'sync WhatsApp templates',
-  );
-
   Future<HostMessagingSetup> disconnectWhatsapp(
     String organizerId,
     String connectionId,

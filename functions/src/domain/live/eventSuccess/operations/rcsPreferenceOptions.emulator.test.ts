@@ -23,15 +23,14 @@ async function fixture(db?: Firestore) {
   const store = new RcsPreferenceOptionsStore(h.db, () => h.clock.now);
   const runtime = new EventAssistanceRuntimeConfigStore(h.db,
     () => h.clock.now);
-  const configure = async (senderId = h.rcsConfig.senderId) => {
+  const configure = async () => {
     const {view} = await runtime.get("host-1", {context: h.context});
     return runtime.set("host-1", {context: h.context, requestId: randomUUID(),
       expectedRevision: view.revision, expectedSourceHash: view.sourceHash,
       command: {kind: "configure", configuration: {
         expiresAt: h.clock.now + 3_600_000, maxEvaluations: 100,
-        options: {routes: [{routeId: "catchEventRcs", senderId}],
-          responseDeadline: null, deliveryPolicy: {maxAttempts: 3,
-            maxAttemptsPerRoute: 1, minimumRetrySeconds: 1}}}}});
+        options: {responseDeadline: null, deliveryPolicy: {maxAttempts: 3,
+          maxAttemptsPerRoute: 1, minimumRetrySeconds: 1}}}}});
   };
   return {...h, scope, store, runtime, configure,
     list: (cursor: string | null = null) => store.list(h.actor.uid,
@@ -80,7 +79,11 @@ test("changing senders preserves the earlier preference for separate review",
     const h = await fixture();
     await h.write(rcsConsentCollections.senders + "/replacement",
       {...h.rcsConfig, senderId: "replacement"});
-    await h.configure("replacement");
+    await h.configure();
+    assert.equal((await h.list()).configuredSenderId, h.rcsConfig.senderId,
+      "the saved sender stays while it works");
+    await h.write(h.rcsSenderPath, {...h.rcsConfig, status: "paused"});
+    await h.configure();
     h.fake.remove(rcsConsentCollections.senders + "/replacement");
     const result = await h.list();
     assert.equal(result.configuredSenderId, "replacement");

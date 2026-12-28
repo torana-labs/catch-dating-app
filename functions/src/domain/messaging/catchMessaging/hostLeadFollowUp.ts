@@ -22,7 +22,7 @@ import {
   WHATSAPP_REPLY_WINDOW_MS,
 } from "../supportInbox/whatsappReplies";
 import {claimSupportWhatsappTemplate} from "../supportInbox/whatsappTemplates";
-import type {CatchTemplateSender} from "./catchSender";
+import {noCatchSender, type CatchTemplateSender} from "./catchSender";
 import {CATCH_TEMPLATES, leadFirstName} from "./catchTemplates";
 import {deliverClaimedTemplate} from "./templateDelivery";
 import {supportRepliesConfigured, type SupportConversationReplyConfig} from
@@ -164,10 +164,7 @@ export async function sendHostLeadFollowUp(request: CallableRequest<unknown>,
   } catch {
     send = null;
   }
-  if (!send) {
-    throw new HttpsError("unavailable",
-      `${BRAND.name}'s WhatsApp sender isn't set up in this environment.`);
-  }
+  if (!send) throw await noCatchSender(db);
 
   const template = CATCH_TEMPLATES.host_lead_follow_up;
   const variables = {first_name: leadFirstName(intent.fullName)};

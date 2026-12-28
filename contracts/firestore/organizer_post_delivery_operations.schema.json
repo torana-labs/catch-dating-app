@@ -53,6 +53,7 @@
     "attemptCount": {"type": "integer", "minimum": 0, "x-catch-ownership": "server-only"},
     "leaseOwner": {"type": ["string", "null"], "minLength": 1, "maxLength": 180, "x-catch-ownership": "server-only"},
     "leaseExpiresAt": {"anyOf": [{"$ref": "../shared/event_common.schema.json#/definitions/timestamp"}, {"type": "null"}], "x-catch-ownership": "server-only"},
+    "heldUntil": {"anyOf": [{"$ref": "../shared/event_common.schema.json#/definitions/timestamp"}, {"type": "null"}], "description": "While follower pages are read at night: the first morning a sleeping follower waits for. Absent reads as null.", "x-catch-ownership": "server-only"},
     "createdAt": {"$ref": "../shared/event_common.schema.json#/definitions/timestamp", "x-catch-ownership": "server-only"},
     "updatedAt": {"$ref": "../shared/event_common.schema.json#/definitions/timestamp", "x-catch-ownership": "server-only"},
     "completedAt": {"anyOf": [{"$ref": "../shared/event_common.schema.json#/definitions/timestamp"}, {"type": "null"}], "x-catch-ownership": "server-only"},

@@ -110,7 +110,8 @@ void main() {
     expect(find.byType(HostPeopleFilterSheet), findsNothing);
     expect(searchField(tester).filterCount, 1);
     expect(find.bySemanticsLabel('Filter, 1 on'), findsOneWidget);
-    expect(find.text('Regulars · 1,284, most recent first'), findsOneWidget);
+    expect(find.text('1,284 people, most recent first'), findsOneWidget);
+    expect(find.text('Regulars'), findsOneWidget);
     expect(find.text('Rhea Kapoor'), findsOneWidget);
     expect(find.text('Dev Patel'), findsNothing);
   });
@@ -149,6 +150,10 @@ void main() {
         state: peopleState(),
         onFilter: filters.add,
         onOpenRemoved: () {},
+        onMore: (_) {},
+        onTag: (_) {},
+        onReset: () {},
+        onSaveAsGroup: () {},
         onOpenGroup: groups.add,
         onDone: () => done++,
       ),
@@ -191,6 +196,10 @@ void main() {
         ),
         onFilter: (_) {},
         onOpenRemoved: () {},
+        onMore: (_) {},
+        onTag: (_) {},
+        onReset: () {},
+        onSaveAsGroup: () {},
         onOpenGroup: (_) {},
         onDone: () {},
       ),

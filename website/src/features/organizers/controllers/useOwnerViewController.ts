@@ -93,14 +93,13 @@ export function useOwnerViewController({backends = ownerViewBackends, claimed, i
   const replyMutation = useMutation({retry: false, gcTime: 0,
     mutationFn: (input: {reviewId: string; message: string}) => backends.replyToReview(input.reviewId, input.message)});
 
-  // Message followers, in the feed and, when ticked, on WhatsApp too.
+  // Message followers. We pick the channel each follower gets it on.
   const [messageText, setMessageText] = useState("");
-  const [messageWhatsapp, setMessageWhatsapp] = useState(false);
   const [lastDelivery, setLastDelivery] = useState<OwnerFollowerMessages["delivery"] | null>(null);
   const messageMutation = useMutation({retry: false, gcTime: 0,
-    mutationFn: (input: {text: string; requestId: string; whatsapp: boolean}) =>
-      backends.manage({organizerId, requestId: input.requestId, action: "sendFollowerMessage", text: input.text,
-        ...(input.whatsapp ? {channels: ["app", "whatsapp"]} : {})})});
+    mutationFn: (input: {text: string; requestId: string}) =>
+      backends.manage({organizerId, requestId: input.requestId, action: "sendFollowerMessage",
+        text: input.text})});
 
   // Tracking settings.
   // Live, so a save elsewhere shows here without a reload.
@@ -114,7 +113,7 @@ export function useOwnerViewController({backends = ownerViewBackends, claimed, i
 
   useEffect(() => {
     setLinkDraft(null); setAboutDraft(null); setReplyTo(null); setReplyText(""); setMessageText("");
-    setMessageWhatsapp(false); setLastDelivery(null);
+    setLastDelivery(null);
     setPixelDraft(null); setGaDraft(null); setNotice(null);
   }, [organizerId, uid]);
 
@@ -210,19 +209,14 @@ export function useOwnerViewController({backends = ownerViewBackends, claimed, i
       limit: data?.followerMessages.limit ?? 2,
       usedUp: (data?.followerMessages.used ?? 0) >= (data?.followerMessages.limit ?? 2),
       busy: messageMutation.isPending,
-      /** WhatsApp shows only when the number and its follower template are ready. */
-      whatsappAvailable: data?.followerMessages.whatsappAvailable === true,
-      whatsapp: messageWhatsapp && data?.followerMessages.whatsappAvailable === true,
-      setWhatsapp: (value: boolean) => {setMessageWhatsapp(value); setNotice(null);},
       /** Counts from the last send, until the view changes. */
       delivery: lastDelivery,
       send: () => {
         const text = messageText.trim();
         if (!text) return;
-        const whatsapp = messageWhatsapp && data?.followerMessages.whatsappAvailable === true;
         setLastDelivery(null);
         void run("audience", "message", async () => {
-          const result = await messageMutation.mutateAsync({text, requestId: randomId(), whatsapp});
+          const result = await messageMutation.mutateAsync({text, requestId: randomId()});
           setLastDelivery(result.followerMessages?.delivery ?? null);
         }, () => setMessageText(""));
       },

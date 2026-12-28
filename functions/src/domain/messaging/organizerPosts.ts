@@ -34,6 +34,7 @@ import {
 } from "./organizerFollowerWhatsappLeg";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {usesChannel} from "../../platform/messaging/messageTypes";
 
 
 const weeklyQuota = 3;
@@ -48,6 +49,8 @@ interface CreateOrganizerPostDeps {
   dispatchDelivery?: (
     postId: string
   ) => Promise<CreateOrganizerPostCallableResponse | null>;
+  /** Whether updates may use WhatsApp; only tests replace it. */
+  whatsappOn?: boolean;
 }
 
 const defaultDeps: CreateOrganizerPostDeps = {
@@ -73,9 +76,10 @@ export async function createOrganizerPostHandler(
     [data.text],
     "This follower update contains language that cannot be delivered.",
   );
-  const channels: Array<"app" | "whatsapp"> =
-    data.channels?.includes("whatsapp") ? ["app", "whatsapp"] : ["app"];
-  const wantsWhatsapp = channels.includes("whatsapp");
+  // The message module decides how an update goes out; data.channels, which
+  // older apps still send, changes nothing.
+  const whatsappOn = deps.whatsappOn ??
+    usesChannel("organizerNews", "whatsapp");
   const db = deps.firestore();
   const postId = organizerPostId({
     organizerId: data.organizerId,
@@ -88,7 +92,6 @@ export async function createOrganizerPostHandler(
     text: data.text,
     photoPath: data.photoPath,
     eventId: data.eventId,
-    channels,
   });
   const operationRef = db.collection("organizerPostDeliveryOperations")
     .doc(postId);
@@ -136,7 +139,7 @@ export async function createOrganizerPostHandler(
       eventRef ? tx.get(eventRef) : Promise.resolve(null),
       tx.get(postsRef.where("createdAt", ">=", quotaWindowStart)),
       tx.get(operationRef),
-      wantsWhatsapp ?
+      whatsappOn ?
         findFollowerWhatsappSender(db, data.organizerId,
           (query) => tx.get(query)) :
         Promise.resolve(null),
@@ -189,11 +192,6 @@ export async function createOrganizerPostHandler(
         );
       }
     }
-    if (wantsWhatsapp && !whatsappSender) {
-      throw new HttpsError("failed-precondition",
-        "Connect WhatsApp and get the organizer_follower_update template " +
-        "approved before sending on WhatsApp.");
-    }
     // One allowance for the update whichever channels it uses: a WhatsApp
     // send is the same post, so the weekly (and owner-view monthly) caps
     // count it.
@@ -245,7 +243,7 @@ export async function createOrganizerPostHandler(
       createdAt,
       updatedAt: createdAt,
       completedAt: null,
-      ...(whatsappSender ? {channels,
+      ...(whatsappSender ? {channels: ["app", "whatsapp"],
         whatsapp: initialFollowerWhatsappLeg(campaignId)} : {}),
     };
     tx.create(operationRef, operation);
@@ -284,10 +282,14 @@ function requireMatchingReplay(
     data: CreateOrganizerPostCallablePayload;
   },
 ): void {
+  // A post made while hosts still picked WhatsApp has that in its hash.
+  const chosenHash = organizerPostPayloadHash({...params.data,
+    authorUid: params.authorUid, channels: ["app", "whatsapp"]});
   if (operation.organizerId !== params.data.organizerId ||
       operation.authorUid !== params.authorUid ||
       operation.requestId !== params.data.requestId ||
-      operation.payloadHash !== params.payloadHash) {
+      operation.payloadHash !== params.payloadHash &&
+        operation.payloadHash !== chosenHash) {
     throw new HttpsError(
       "already-exists",
       "This request id is already bound to different post content.",

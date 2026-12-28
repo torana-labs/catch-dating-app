@@ -18,14 +18,6 @@
       "senderSetup": {
         "choices": [
           {
-            "routeId": "catchEventSms",
-            "senderId": "fixture-sms",
-            "displayName": "Outmore",
-            "displayAddress": "CATCHS",
-            "availability": "eligible",
-            "reviewHash": "65434e6524278e97b68b47e4c125e6e4ab7c771b6c2a3e5c08a1914163b1bac4"
-          },
-          {
             "routeId": "organizerEventWhatsapp",
             "senderId": "sender-11111111-2222-4333-8444-555555555555",
             "displayName": "Fixture organizer",
@@ -40,6 +32,14 @@
             "displayAddress": null,
             "availability": "eligible",
             "reviewHash": "872fed5da63559ea37cd9ac70f4d5cd8211fe19f865d022b15d4f4045c8f420d"
+          },
+          {
+            "routeId": "catchEventSms",
+            "senderId": "fixture-sms",
+            "displayName": "Outmore",
+            "displayAddress": "CATCHS",
+            "availability": "eligible",
+            "reviewHash": "65434e6524278e97b68b47e4c125e6e4ab7c771b6c2a3e5c08a1914163b1bac4"
           }
         ],
         "nextCursors": {}
@@ -57,39 +57,8 @@
     "expectedSourceHash": "d0e766f5011ad1157d372e541e89e5ec74b5e6324f2aa33f94740404da5fcd83",
     "command": {
       "kind": "configure",
-      "senderReviews": [
-        {
-          "routeId": "catchEventSms",
-          "senderId": "fixture-sms",
-          "reviewHash": "65434e6524278e97b68b47e4c125e6e4ab7c771b6c2a3e5c08a1914163b1bac4"
-        },
-        {
-          "routeId": "organizerEventWhatsapp",
-          "senderId": "sender-11111111-2222-4333-8444-555555555555",
-          "reviewHash": "1f2cee9bc0f80f16dfe6c55f23ee50a1f7c3965eb641a9c7a9571b88db39ee91"
-        },
-        {
-          "routeId": "catchEventRcs",
-          "senderId": "fixture-rcs",
-          "reviewHash": "872fed5da63559ea37cd9ac70f4d5cd8211fe19f865d022b15d4f4045c8f420d"
-        }
-      ],
       "configuration": {
         "options": {
-          "routes": [
-            {
-              "routeId": "catchEventSms",
-              "senderId": "fixture-sms"
-            },
-            {
-              "routeId": "organizerEventWhatsapp",
-              "senderId": "sender-11111111-2222-4333-8444-555555555555"
-            },
-            {
-              "routeId": "catchEventRcs",
-              "senderId": "fixture-rcs"
-            }
-          ],
           "responseDeadline": null,
           "deliveryPolicy": {
             "maxAttempts": 3,
@@ -126,11 +95,13 @@
         "status": "enabled",
         "configuration": {
           "options": {
+            "responseDeadline": null,
+            "deliveryPolicy": {
+              "maxAttempts": 3,
+              "maxAttemptsPerRoute": 3,
+              "minimumRetrySeconds": 1
+            },
             "routes": [
-              {
-                "routeId": "catchEventSms",
-                "senderId": "fixture-sms"
-              },
               {
                 "routeId": "organizerEventWhatsapp",
                 "senderId": "sender-11111111-2222-4333-8444-555555555555"
@@ -138,14 +109,12 @@
               {
                 "routeId": "catchEventRcs",
                 "senderId": "fixture-rcs"
+              },
+              {
+                "routeId": "catchEventSms",
+                "senderId": "fixture-sms"
               }
-            ],
-            "responseDeadline": null,
-            "deliveryPolicy": {
-              "maxAttempts": 3,
-              "maxAttemptsPerRoute": 3,
-              "minimumRetrySeconds": 1
-            }
+            ]
           },
           "expiresAt": 1788786000000,
           "maxEvaluations": 100
@@ -186,11 +155,13 @@
         "status": "enabled",
         "configuration": {
           "options": {
+            "responseDeadline": null,
+            "deliveryPolicy": {
+              "maxAttempts": 3,
+              "maxAttemptsPerRoute": 3,
+              "minimumRetrySeconds": 1
+            },
             "routes": [
-              {
-                "routeId": "catchEventSms",
-                "senderId": "fixture-sms"
-              },
               {
                 "routeId": "organizerEventWhatsapp",
                 "senderId": "sender-11111111-2222-4333-8444-555555555555"
@@ -198,14 +169,12 @@
               {
                 "routeId": "catchEventRcs",
                 "senderId": "fixture-rcs"
+              },
+              {
+                "routeId": "catchEventSms",
+                "senderId": "fixture-sms"
               }
-            ],
-            "responseDeadline": null,
-            "deliveryPolicy": {
-              "maxAttempts": 3,
-              "maxAttemptsPerRoute": 3,
-              "minimumRetrySeconds": 1
-            }
+            ]
           },
           "expiresAt": 1788786000000,
           "maxEvaluations": 100
@@ -223,14 +192,6 @@
       "senderSetup": {
         "choices": [
           {
-            "routeId": "catchEventSms",
-            "senderId": "fixture-sms",
-            "displayName": "Outmore",
-            "displayAddress": "CATCHS",
-            "availability": "eligible",
-            "reviewHash": "65434e6524278e97b68b47e4c125e6e4ab7c771b6c2a3e5c08a1914163b1bac4"
-          },
-          {
             "routeId": "organizerEventWhatsapp",
             "senderId": "sender-11111111-2222-4333-8444-555555555555",
             "displayName": "Fixture organizer",
@@ -245,6 +206,14 @@
             "displayAddress": null,
             "availability": "eligible",
             "reviewHash": "872fed5da63559ea37cd9ac70f4d5cd8211fe19f865d022b15d4f4045c8f420d"
+          },
+          {
+            "routeId": "catchEventSms",
+            "senderId": "fixture-sms",
+            "displayName": "Outmore",
+            "displayAddress": "CATCHS",
+            "availability": "eligible",
+            "reviewHash": "65434e6524278e97b68b47e4c125e6e4ab7c771b6c2a3e5c08a1914163b1bac4"
           }
         ],
         "nextCursors": {}

@@ -53,14 +53,6 @@ class HostAudienceController {
     () => _whatsapp.completeWhatsappConnection(organizerId, result),
   );
 
-  Future<HostMessagingSetup> syncWhatsappTemplates({
-    required String organizerId,
-    required String connectionId,
-  }) => _changingMessagingSetup(
-    organizerId,
-    () => _whatsapp.syncWhatsappTemplates(organizerId, connectionId),
-  );
-
   Future<HostMessagingSetup> disconnectWhatsapp({
     required String organizerId,
     required String connectionId,

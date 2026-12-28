@@ -3,10 +3,8 @@ import {Timestamp} from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import {onRequest} from "firebase-functions/v2/https";
 import {verifyRazorpayWebhookSignature} from "../razorpay";
-import {resolveConversationPushTokens} from
-  "../../../platform/push/conversationPushTargets";
+import {sendMessage} from "../../../platform/messaging/sendMessage";
 import {notificationCopy} from "../../../platform/push/notificationCopy";
-import {buildFcmMessage} from "../../../platform/push/notifications";
 import {organizerOwnerUserId} from "../../../platform/access/organizerHosts";
 import type {
   OrganizerDocument,
@@ -156,14 +154,11 @@ async function pushOwner(db: Db, organizerId: string): Promise<void> {
     .data() as OrganizerDocument | undefined;
   const ownerUid = organizer ? organizerOwnerUserId(organizer) : null;
   if (!ownerUid) return;
-  const tokens = await resolveConversationPushTokens(db, ownerUid, "host");
   const copy = notificationCopy("organizerRazorpayRevoked",
     {organizerName: String(organizer?.name ?? "Your organiser")});
-  for (const token of tokens.slice(0, 20)) {
-    await admin.messaging().send(buildFcmMessage({token, title: copy.title,
-      body: copy.body, type: "organizerRazorpayRevoked", organizerId,
-      recipientUid: ownerUid, appRole: "host"})).catch(() => undefined);
-  }
+  await sendMessage(db, {type: "paymentsDisconnected", uid: ownerUid,
+    app: "host", content: {...copy, type: "organizerRazorpayRevoked",
+      organizerId, recipientUid: ownerUid, appRole: "host"}});
 }
 
 export interface PartnerWebhookDeps extends RevocationDeps {

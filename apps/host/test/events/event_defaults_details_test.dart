@@ -7,6 +7,7 @@ import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -238,6 +239,20 @@ void main() {
     expect(_currencyHint('INR'), findsOneWidget);
   });
 
+  testWidgets('an empty time zone shows the market’s as its example', (
+    tester,
+  ) async {
+    await _pump(tester, marketTimeZone: 'Asia/Kathmandu');
+    final field = find.byKey(
+      const ValueKey<String>('event-defaults-timezone-null'),
+    );
+    expect(
+      find.descendant(of: field, matching: find.text('Asia/Kathmandu')),
+      findsOneWidget,
+    );
+    expect(find.text('Asia/Kolkata'), findsNothing);
+  });
+
   testWidgets('a saved currency fills the field over the market', (
     tester,
   ) async {
@@ -258,6 +273,41 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await pumpFeatureUi(tester);
     expect(saved.single.currency, isNull);
+  });
+
+  testWidgets('where guests scan the host’s own QR, it says whose it is and '
+      'can be removed', (tester) async {
+    await _pump(tester, marketCurrency: 'NPR');
+    expect(find.text('Payment QR'), findsOneWidget);
+    expect(find.textContaining('Guests scan it to pay you'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('event-defaults-payment-qr-remove')),
+      findsNothing,
+    );
+
+    final saved = <OrganizerCollectionMethods>[];
+    await _pump(
+      tester,
+      marketCurrency: 'NPR',
+      collectionMethods: OrganizerCollectionMethods(
+        localTransfer: LocalTransferMethod(
+          enabled: true,
+          rail: 'nepalQr',
+          payee: CatalogTransferRail.nepalQr.payeeExample,
+        ),
+      ),
+      onCollectionMethods: saved.add,
+    );
+    expect(find.text('Pays LANTERN LANE'), findsOneWidget);
+    // The text inside the code is never shown.
+    expect(find.textContaining('000201'), findsNothing);
+    final remove = find.byKey(
+      const ValueKey('event-defaults-payment-qr-remove'),
+    );
+    await ensureCentered(tester, remove);
+    await tester.tap(remove);
+    await pumpFeatureUi(tester);
+    expect(saved.single.localTransfer, LocalTransferMethod.off);
   });
 
   testWidgets('set defaults can go back to choosing on each event', (
@@ -289,6 +339,20 @@ void main() {
     expect(saved[1].preferredVenueId, isNull);
     expect(saved[2].offerValidityMinutes, isNull);
     expect(saved[3].collectionPreference, isNull);
+  });
+
+  testWidgets('a venue shows only when one is saved', (tester) async {
+    await _pump(tester);
+    expect(find.text('Preferred venue'), findsNothing);
+    expect(find.textContaining('venue picker'), findsNothing);
+    await _pump(
+      tester,
+      preferences: const ManagerEventSetupPreferences(
+        preferredVenueId: 'venue-1',
+      ),
+    );
+    expect(find.text('Preferred venue'), findsOneWidget);
+    expect(find.text('Clear preferred venue'), findsOneWidget);
   });
 
   testWidgets('without a save handler the defaults are read-only', (
@@ -381,6 +445,7 @@ Future<void> _pump(
   ValueChanged<OrganizerCollectionMethods>? onCollectionMethods,
   bool unresolved = false,
   String? marketCurrency,
+  String marketTimeZone = defaultTimeZone,
   Size size = const Size(390, 2400),
   double textScale = 1,
 }) async {
@@ -401,6 +466,7 @@ Future<void> _pump(
             onCollectionMethods: onCollectionMethods,
             unresolved: unresolved,
             marketCurrency: marketCurrency ?? defaultCurrencyCode,
+            marketTimeZone: marketTimeZone,
             onRetry: () {},
           ),
         ),

@@ -111,7 +111,7 @@ test("message followers sends twice a month, replays reuse a slot",
       ["m1", "m2"]);
   });
 
-test("a WhatsApp message is the same send and reports both channels",
+test("a page that still picks WhatsApp sends the same message, and hears how",
   async () => {
     const {deps, sent, docs} = fixture(async (request) => {
       sent.push(request.data);
@@ -123,7 +123,7 @@ test("a WhatsApp message is the same send and reports both channels",
       organizerId: "org-1", requestId: "w1", action: "sendFollowerMessage",
       text: "New date", channels: ["app", "whatsapp"]}), deps);
     assert.deepEqual(sent[0], {organizerId: "org-1", requestId: "w1",
-      text: "New date", channels: ["app", "whatsapp"]});
+      text: "New date"});
     assert.equal(result.followerMessages?.used, 1);
     assert.deepEqual(result.followerMessages?.delivery, {
       appRecipientCount: 12, whatsapp: {status: "collecting", queuedCount: 4,

@@ -2,47 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as admin from "firebase-admin";
 import {FakeFirestore} from "../../../platform/testing/programFirestore";
-import {buildMomentRunnerDeps, quietEndWith} from "./momentWiring";
+import {buildMomentRunnerDeps} from "./momentWiring";
 import type {MomentDefinition} from "./momentModel";
 import type {ResolvedRecipient} from "./momentDocuments";
 import {programMomentSends} from "../../programmes/momentSends";
 
 const ts = (millis: number) => admin.firestore.Timestamp.fromMillis(millis);
 const IST = "Asia/Kolkata";
-
-function localMinute(ms: number, tz: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: tz, hour12: false, hour: "2-digit", minute: "2-digit",
-  }).formatToParts(new Date(ms));
-  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? 0) % 24;
-  return hour * 60 +
-    Number(parts.find((p) => p.type === "minute")?.value ?? 0);
-}
-
-const quiet = {startMinute: 21 * 60, endMinute: 8 * 60};
-
-test("quietEndWith returns a sendable boundary after quiet hours", () => {
-  // 22:30 IST is inside the 21:00-08:00 window.
-  const inside = Date.parse("2026-09-24T22:30:00+05:30");
-  const end = quietEndWith(quiet, IST, inside);
-  assert.ok(end !== null && end > inside);
-  const minute = localMinute(end, IST);
-  assert.ok(minute >= 480 && minute <= 495,
-    `expected ~08:00 IST, got minute ${minute}`);
-  // 12:00 IST is outside the window -> sendable.
-  const outside = Date.parse("2026-09-24T12:00:00+05:30");
-  assert.equal(quietEndWith(quiet, IST, outside), null);
-  // No quiet hours configured -> never deferred.
-  assert.equal(quietEndWith(null, IST, inside), null);
-});
-
-test("quietEndWith handles a wrap-midnight boundary at 02:00", () => {
-  const earlyMorning = Date.parse("2026-09-24T02:15:00+05:30");
-  const end = quietEndWith(quiet, IST, earlyMorning);
-  assert.ok(end !== null && end > earlyMorning);
-  const minute = localMinute(end, IST);
-  assert.ok(minute >= 480 && minute <= 495);
-});
 
 test("deps resolve local time and quiet hours from the scope doc",
   async () => {

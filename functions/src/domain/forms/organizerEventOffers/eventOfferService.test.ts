@@ -866,6 +866,42 @@ for (const free of [false, true]) {
     });
 }
 
+test("a transfer offer links to the organizer's address when it can",
+  async () => {
+    const store = new AtomicStore();
+    store.state.paymentTerms.set(row.eventId, {
+      ...store.state.paymentTerms.get(row.eventId)!,
+      preferredCollection: "manualInstructions",
+      paymentInstructions: "Add your name.",
+      expectedAmountMinor: 1800, currency: "INR"});
+    const preview = await previewEventOffers({
+      repository: store, actor, input});
+    await commitEventOffers({repository: store, actor,
+      input: {...input, requestId: "transfer-handoff-offer",
+        planDigest: preview.planDigest}});
+    const offer = [...store.state.offers.values()][0];
+    const prepare = async (address: boolean, refusal?: string) => {
+      const result = await prepareEventOfferHandoff({
+        repository: store, actor, organizerId: row.organizerId,
+        eventId: row.eventId, contactId: row.contactId,
+        expectedOfferRevision: offer.revision,
+        expectedGeneration: offer.generation,
+        hasTransferAddress: async () => address,
+        issueInvitation: async () => {
+          if (refusal) throw Object.assign(new Error(), {code: refusal});
+          return `${BRAND.web.origin}/offer#${"a".repeat(43)}`;
+        }});
+      assert.equal(result.kind, "prepared");
+      const text = result.kind === "prepared" ? result.copyText : "";
+      assert.ok(text.includes("Add your name."));
+      return text.includes("/offer#");
+    };
+    assert.equal(await prepare(true), true);
+    assert.equal(await prepare(false), false);
+    assert.equal(await prepare(true, "failed-precondition"), false);
+    await assert.rejects(prepare(true, "permission-denied"));
+  });
+
 /** Captures the structured warnings the currency rule logs. */
 function captureWarnings(context: TestContext): unknown[][] {
   const logger = createRequire(__filename)("firebase-functions/logger") as

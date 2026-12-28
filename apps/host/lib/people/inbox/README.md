@@ -70,7 +70,6 @@ Typed handoffs:
 - `contracts/callable_responses/send_organizer_whatsapp_reply_response.schema.json`
 - `contracts/callables/complete_organizer_whatsapp_connection_payload.schema.json`
 - `contracts/callables/create_organizer_post_payload.schema.json`
-- `contracts/callables/list_organizer_manual_send_tasks_payload.schema.json`
 - `contracts/callables/mark_organizer_manual_send_task_payload.schema.json`
 - `contracts/callables/open_organizer_manual_send_task_payload.schema.json`
 - `contracts/callables/organizer_campaign_action_payload.schema.json`

@@ -1,5 +1,6 @@
 import {runAssistanceTransaction as transact} from
   "../../../../platform/records/transactionCallback";
+import {openChannel} from "../../../../platform/messaging/openChannel";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {operationContentHash} from "../../../../platform/operations/durableActions";
 import {FirestoreMessageOutbox, PrepareDispatchResource} from
@@ -45,6 +46,11 @@ export class RcsDispatchStore {
     private readonly keys: GuestLinkSigningKeys,
     private readonly clock: () => number = Date.now) {
     requireDocumentId(senderId);
+  }
+
+  /** The channel, unless staff have stopped it. */
+  openChannel() {
+    return openChannel(this.db, "eventDayNotice", "rcs");
   }
 
   async sender(): Promise<RcsConfig | null> {

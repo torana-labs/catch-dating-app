@@ -7,6 +7,8 @@ import {
 import {reviewedDefaults} from "./testDefaults";
 import {defaultCollectionMethods} from "./collectionMethods";
 
+import {paymentsCatalog} from "../../../platform/generated/paymentsCatalog";
+
 type Row = Record<string, unknown>;
 
 function harness() {
@@ -472,13 +474,16 @@ test("collection methods the catalog or country does not allow are refused",
     assert.equal(h.writes, 0);
   });
 
-test("a rail without a payee takes none", async () => {
+test("a rail with its own QR takes the text inside it", async () => {
   const h = marketHarness("np-p3-kathmandu");
-  await assert.rejects(setMethods(h.deps, methods({localTransfer: {
-    enabled: true, rail: "nepalQr", payee: "riverside-qr"}})),
-  /Bank or wallet QR takes no payee/);
+  const refused = [["riverside-qr", /Enter a valid Payment QR/],
+    [null, /Add your Payment QR/]] as const;
+  for (const [payee, message] of refused) {
+    await assert.rejects(setMethods(h.deps, methods({localTransfer: {
+      enabled: true, rail: "nepalQr", payee}})), message);
+  }
   const value = methods({localTransfer: {enabled: true, rail: "nepalQr",
-    payee: null}});
+    payee: paymentsCatalog.transferRails.nepalQr.payee.example}});
   const saved = await setMethods(h.deps, value);
   assert.deepEqual(saved.current.preferences.collectionMethods, value);
 });

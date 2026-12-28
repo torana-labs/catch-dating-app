@@ -79,7 +79,7 @@ export function ownerViewStoryBackends(view: OwnerViewData): OwnerViewBackends {
     manage: async (command) => ({action: command.action, idempotentReplay: false, links: null, photoIds: null,
       followerMessages: command.action === "sendFollowerMessage" ? {...view.followerMessages,
         used: Math.min(2, view.followerMessages.used + 1), delivery: {appRecipientCount: 214,
-          whatsapp: command.channels?.includes("whatsapp") ? {status: "collecting", queuedCount: 61, skippedCount: 153,
+          whatsapp: view.followerMessages.whatsappAvailable ? {status: "collecting", queuedCount: 61, skippedCount: 153,
             sentCount: 0, deliveredCount: 0, failedCount: 0} : null}} : null}),
     saveAbout: async () => undefined,
     replyToReview: async () => undefined,

@@ -80,6 +80,24 @@ test("a planner reply carries its author's display name from the grant",
       JSON.stringify(validateMessage.errors));
   });
 
+test("a stop refuses a new reply but still answers for one that was sent",
+  async () => {
+    const ctx = await setup();
+    const sent = await sendProgramWhatsappText(ctx.deps, plannerReply());
+    const db = new FakeFirestore({...Object.fromEntries(ctx.db.docs),
+      "messagingStops/platform": {channels: ["whatsapp"]}});
+    const deps = {...ctx.deps, firestore: () => db as unknown as Firestore};
+    const replay = await sendProgramWhatsappText(deps, plannerReply());
+    assert.equal(replay.replayed, true);
+    assert.equal(replay.messageId, sent.messageId);
+    await assert.rejects(sendProgramWhatsappText(deps, plannerReply({
+      idempotencyKey: "reply-key-0009", text: "Another reply."})),
+    code("unavailable"));
+    assert.equal(ctx.sent.length, 1);
+    assert.equal([...db.docs.keys()].filter((path) =>
+      path.startsWith("programWhatsappReplyOperations/")).length, 1);
+  });
+
 test("a planner reply is reserved, sent with a correlation and recorded",
   async () => {
     const ctx = await setup();

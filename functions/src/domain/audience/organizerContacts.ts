@@ -1313,10 +1313,18 @@ export function buildContactTimeline(params: {
     occurredAtMillis: event.checkedInAtMillis ?? event.cancelledAtMillis ??
       event.registeredAtMillis ?? event.eventStartAtMillis ?? 0,
   }));
+  // A person merged from two contacts can hold one campaign twice, and each
+  // entry needs its own id.
+  const campaignCounts = new Map<string, number>();
+  const campaignSource = (campaignId: string) => {
+    const count = (campaignCounts.get(campaignId) ?? 0) + 1;
+    campaignCounts.set(campaignId, count);
+    return count === 1 ? campaignId : `${campaignId}:${count}`;
+  };
   const sends: ContactTimelineEntry[] = params.sends.map((send) =>
     send.kind === "campaign" ? {
       kind: "send",
-      timelineId: timelineEntryId("campaign", send.campaignId),
+      timelineId: timelineEntryId("campaign", campaignSource(send.campaignId)),
       sendKind: "campaign",
       name: send.name,
       status: send.deliveryStatus,
@@ -3302,6 +3310,16 @@ export const recordOrganizerContactOutreach = callableWithLimits(
     policy: organizerManagers,
     input: validateRecordOrganizerContactOutreachCallablePayload,
     handler: (request) => recordOrganizerContactOutreachHandler(request),
+  },
+);
+
+export const getOrganizerContactDetail = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "getOrganizerContactDetail",
+    policy: organizerManagers,
+    input: validateGetOrganizerContactDetailCallablePayload,
+    handler: (request) => getOrganizerContactDetailHandler(request),
   },
 );
 

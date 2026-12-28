@@ -86,11 +86,11 @@ function harness(overrides: {
     variables: Record<string, string>}> = [];
   let clock = now;
   const channels: Channels = {
-    email: async () => ({submit: async (message) => {
+    email: async () => async (message) => {
       sentEmail.push(message);
       return overrides.email ? overrides.email(message) :
         {kind: "accepted", providerMessageId: "email-" + sentEmail.length};
-    }}),
+    },
     whatsapp: async () => async (to, template, variables) => {
       sentWhatsapp.push({to, template, variables});
       return overrides.whatsapp ? overrides.whatsapp() :
@@ -316,6 +316,26 @@ test("a WhatsApp send with a lost answer is never repeated", async () => {
   await worker.process(message.messageId);
   assert.equal(sentWhatsapp.length, 1);
 });
+
+test("a receipt waits while staff have stopped its channel, then is sent",
+  async () => {
+    const {db, worker, sentEmail, sentWhatsapp, advance, at} = harness();
+    const [receiptId] = await record(db, null, publicEventPayment());
+    assert.ok(receiptId);
+    db.write("messagingStops/platform", {channels: ["email", "whatsapp"]});
+    for (const message of outbox(db)) {
+      const held = await worker.process(message.messageId);
+      assert.deepEqual([held.status, held.reason, held.dueAt],
+        ["retry", "channelStopped", at() + 5 * 60_000]);
+    }
+    assert.equal(sentEmail.length + sentWhatsapp.length, 0);
+    assert.ok(outbox(db).every((message) => message.attempts.length === 0));
+
+    db.write("messagingStops/platform", {channels: []});
+    advance(5 * 60_000);
+    assert.equal(await worker.processDue(), 2);
+    assert.deepEqual([sentEmail.length, sentWhatsapp.length], [1, 1]);
+  });
 
 test("STOP to the platform's number keeps WhatsApp receipts away",
   async () => {

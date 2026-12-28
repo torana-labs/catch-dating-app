@@ -139,6 +139,19 @@ test("customer timeline joins sources newest-first without overstating handoff",
     );
   });
 
+test("one campaign held twice after a merge is two entries", () => {
+  const send = {kind: "campaign" as const, campaignId: "campaign-1",
+    name: "Quiz night", messageClass: "organizerUpdate" as const,
+    deliveryStatus: "delivered" as const, createdAtMillis: 1_000,
+    sentAtMillis: 2_000, updatedAtMillis: 3_000};
+  const {timeline} = buildContactTimeline({forms: [], events: [],
+    sends: [send, send], manualSendTasks: [], whatsappMessages: [],
+    catchReplies: [], outreach: [], formsCoverage: "exact",
+    eventsCoverage: "exact", sendsCoverage: "exact", repliesCoverage: "exact",
+    repliesTruncated: false, outreachCoverage: "exact"});
+  assert.equal(new Set(timeline.map((entry) => entry.timelineId)).size, 2);
+});
+
 test("customer timeline renders asserted outreach without note internals",
   () => {
     const at = (millis: number) =>

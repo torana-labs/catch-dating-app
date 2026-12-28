@@ -9,3 +9,5 @@ export {processHostMembershipRenewals} from
   "../../domain/messaging/hostMembershipRenewals/triggers";
 export {sendEventOfferPaymentRequest} from
   "../../domain/messaging/paymentRequests/sendPaymentRequest";
+export {adminGetMessagingStops, adminUpdateMessagingStops} from
+  "../../domain/messaging/messagingStops";

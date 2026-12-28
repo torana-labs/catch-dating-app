@@ -43,6 +43,8 @@ import 'package:image_picker_platform_interface/image_picker_platform_interface.
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:riverpod/misc.dart' show ProviderListenable;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:url_launcher/url_launcher.dart' show LaunchMode;
 
 /// Opens every route of an app against the real backend, one test each, as
@@ -118,6 +120,8 @@ void sweepAppScreens({
     if (only != null && !address.contains(only)) continue;
     testWidgets(address, (tester) async {
       SharedPreferences.setMockInitialValues({});
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
       AppConfig.configureEntrypointRole(role);
       addTearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
       tester.view.devicePixelRatio = 1;

@@ -411,13 +411,13 @@
       "id": "follower_update_composer",
       "kind": "mutation",
       "status": "tested",
-      "source": "HostFollowerUpdateSheet shows the weekly quota, the 500-character counter and the WhatsApp switch, and keeps one request id until the copy changes.",
+      "source": "HostFollowerUpdateSheet shows the weekly quota and the 500-character counter, and keeps one request id until the copy changes.",
       "nextAction": "None.",
       "tests": [
         "apps/host/test/people/sends/follower_update_sheet_test.dart"
       ],
       "previewIds": [
-        "HostFollowerUpdateSheet/WhatsApp unavailable"
+        "HostFollowerUpdateSheet/Compose"
       ]
     },
     {

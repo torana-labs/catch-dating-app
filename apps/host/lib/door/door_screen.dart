@@ -223,6 +223,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
             format: format,
             onFilter: _session.setFilter,
             onSearch: _session.setQuery,
+            onLabel: _session.setLabel,
             onGuestAction: (guest) => unawaited(_act(guest)),
             onScan: _openScanner,
             onGuestPayment: access.checkIn && event != null

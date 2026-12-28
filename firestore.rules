@@ -1226,6 +1226,10 @@ service cloud.firestore {
     match /organizerGuestBlocks/{blockId} {
       allow read, write: if false;
     }
+    // Settings → Messages: the channels staff have stopped. Server only.
+    match /messagingStops/{stopId} {
+      allow read, write: if false;
+    }
     match /safetySettings/{settingsId} {
       allow read, write: if false;
     }
@@ -3231,6 +3235,11 @@ service cloud.firestore {
     }
 
     match /organizerPostDeliveryRecipients/{receiptId} {
+      allow read, write: if false;
+    }
+
+    // Followers who hear about a new event in the morning. Server-only.
+    match /newEventNews/{eventId} {
       allow read, write: if false;
     }
 

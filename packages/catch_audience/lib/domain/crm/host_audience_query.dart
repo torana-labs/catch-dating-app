@@ -30,6 +30,51 @@ enum HostAudienceSegment {
   }
 }
 
+/// The segments by what they are about. Choices from one group mean any of
+/// them; choices from different groups must all hold. The server applies the
+/// same groups to exports and saved groups (`organizerContactFilterGroups`).
+enum HostAudienceFilterGroup {
+  attendance([
+    HostAudienceSegment.newToOrganizer,
+    HostAudienceSegment.pastAttendee,
+    HostAudienceSegment.firstTimeAttendee,
+    HostAudienceSegment.repeatAttendee,
+    HostAudienceSegment.regular,
+    HostAudienceSegment.lapsedRegular,
+  ]),
+  reliability([
+    HostAudienceSegment.reliableAttendee,
+    HostAudienceSegment.needsConfirmation,
+  ]),
+  referrals([
+    HostAudienceSegment.advocate,
+    HostAudienceSegment.highImpactAdvocate,
+  ]),
+  reach([
+    HostAudienceSegment.whatsappReachable,
+    HostAudienceSegment.smsReachable,
+  ]),
+  membership([
+    HostAudienceSegment.activeMember,
+    HostAudienceSegment.lapsedMember,
+    HostAudienceSegment.memberNoRecentAttendance,
+    HostAudienceSegment.frequentNonMember,
+  ]);
+
+  const HostAudienceFilterGroup(this.segments);
+
+  final List<HostAudienceSegment> segments;
+
+  /// The chosen [segments] of each group that has any, in group order.
+  static List<List<HostAudienceSegment>> chosen(
+    Set<HostAudienceSegment> segments,
+  ) => [
+    for (final group in values)
+      if (group.segments.any(segments.contains))
+        group.segments.where(segments.contains).toList(growable: false),
+  ];
+}
+
 enum HostAudienceSort {
   lastSeen('lastSeen'),
   mostAttended('mostAttended'),
@@ -56,6 +101,12 @@ class HostAudienceQuery {
   final Set<HostAudienceSegment> segments;
   final Set<String> manualTagIds;
   final HostAudienceSort sort;
+
+  /// Every segment asked for.
+  Set<HostAudienceSegment> get allSegments => {...segments, ?segment};
+
+  /// Every tag asked for; a person needs any one of them.
+  Set<String> get allTagIds => {...manualTagIds, ?manualTagId};
 
   @override
   bool operator ==(Object other) =>

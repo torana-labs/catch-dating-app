@@ -73,7 +73,7 @@ class EventAssistanceLiveSettingsSection extends ConsumerWidget {
           title: runtimePending
               ? l10n.eventAssistanceRuntimePending
               : l10n.eventAssistanceRuntimeTitle,
-          body: l10n.eventAssistanceRuntimeEntryBody,
+          body: l10n.eventAssistanceRuntimeCustomize,
           onTap: () {
             final query = eventAssistanceRuntimeProvider(runtimeScope);
             if (ref.read(query.exists)) ref.read(query.notifier).reload();

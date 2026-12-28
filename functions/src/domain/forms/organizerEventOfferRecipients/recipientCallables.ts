@@ -36,6 +36,7 @@ import {offerCancellationPolicy} from
   "../offerPayments/offerCancellationPolicy";
 import {cancelPaidOfferForCancelledEvent} from
   "../offerPayments/offerPaymentCancellation";
+import {readTransferDetails} from "./transferDetails";
 import {recordOwner} from "../../../platform/callables/policies";
 import {callableWithSecrets} from "../../../platform/callables/callable";
 
@@ -49,6 +50,7 @@ export const recipientCallableDefaults = {
   project: projectOfferPayment, cancel: cancelPaidOfferForCancelledEvent,
   previewAdmission: previewOrganizerFormAdmission,
   commitAdmission: commitOrganizerFormAdmission,
+  readTransfer: readTransferDetails,
 };
 type Deps = typeof recipientCallableDefaults;
 
@@ -194,23 +196,32 @@ async function currentGrant(db: FirebaseFirestore.Firestore, uid: string,
     db, tx, grantId: grantId, uid, nowMillis: deps.now()}));
   const terms = source.offer.paymentSnapshot;
   const free = terms.expectedAmountMinor === 0;
-  if (!free && (offerCollectionMethod(terms) !== "providerCheckout" ||
-      !isCatchCheckoutCurrency(terms.currency) ||
-      typeof terms.expectedAmountMinor !== "number" ||
-      terms.expectedAmountMinor < 100)) unavailable();
+  const method = offerCollectionMethod(terms);
+  if (!free && (typeof terms.expectedAmountMinor !== "number" ||
+      terms.expectedAmountMinor < 100 ||
+      method !== "localTransfer" && (method !== "providerCheckout" ||
+        !isCatchCheckoutCurrency(terms.currency)))) unavailable();
   const preview = free ? await deps.previewAdmission({db, actorUid: uid,
     recipientGrantId: grantId, nowMillis: deps.now,
     payload: {organizerId: grant.organizerId, eventId: grant.eventId,
       responseId: grant.responseId, contactId: grant.contactId,
       offerId: grant.offerId}}) : null;
   if (preview && !preview.canCommit) unavailable();
-  return {grantId: grantId, eventId: source.offer.eventId,
-    eventName: (source.event.name?.trim() || "Your event").slice(0, 200),
+  const eventName = (source.event.name?.trim() || "Your event").slice(0, 200);
+  const currency = terms.currency ?? currencyFor({
+    currency: source.event.currency,
+    marketId: source.event.eventMarketId ?? source.event.discoveryMarketId});
+  const transfer = free || method !== "localTransfer" ? null :
+    await deps.readTransfer({db, organizerId: grant.organizerId,
+      organizerName: source.organizer.name.slice(0, 200), eventName,
+      amountMinor: terms.expectedAmountMinor!, currency,
+      instructions: terms.paymentInstructions});
+  if (!free && method === "localTransfer" && !transfer) unavailable();
+  return {grantId: grantId, eventId: source.offer.eventId, eventName,
     startTimeMillis: source.event.startTime.toMillis(),
     amountPaise: terms.expectedAmountMinor!,
-    currency: terms.currency ?? currencyFor({currency: source.event.currency,
-      marketId: source.event.eventMarketId ??
-        source.event.discoveryMarketId}),
+    currency,
+    ...(transfer ? {transfer} : {}),
     ...(preview ? {freeAdmission: {
       expectedOfferGeneration: preview.expectedOfferGeneration!,
       expectedOfferRevision: preview.expectedOfferRevision!,

@@ -105,7 +105,10 @@ async function parseProviderTemplate(raw: unknown) {
   async () => new Response(JSON.stringify({data: [raw]})));
   const [snapshot] = await provider.listTemplates({accessToken: "fixture-token",
     wabaId: "123456"});
-  return snapshot;
+  // As it is stored: the words are read to compare them and never kept.
+  const {bodyText, ...stored} = snapshot;
+  void bodyText;
+  return stored;
 }
 
 test("reviewed template retains all choices on web and maps native slots",

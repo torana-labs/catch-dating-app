@@ -8,6 +8,7 @@ import {RcsCapability, parseRcsCapability, RCS_CAPABILITY_MAX_AGE} from
 import type {GoogleRbmProvider} from "./googleRbmProvider";
 import {rbmSendBody, rbmTime} from "./googleRbmProtocol";
 import type {GoogleRbmSendOutcome} from "./googleRbmProtocol";
+import type {OpenChannel} from "../../../../platform/messaging/openChannel";
 import type {PermitResult} from "./messageOutbox";
 import type {PreparedMessageChannel, ChannelDispatchResult} from
   "./messageChannel";
@@ -59,8 +60,9 @@ export class EventRcsWorker {
 
   async prepareChannel(linkId: string):
     Promise<PreparedMessageChannel<GoogleRbmSendOutcome>> {
-    const config = await this.store.sender();
-    if (!config || config.status !== "ready") {
+    const [channel, config] = await Promise.all([
+      this.store.openChannel(), this.store.sender()]);
+    if (!channel || !config || config.status !== "ready") {
       return {kind: "unavailable", reason: "senderUnavailable"};
     }
     const checkedAt = this.clock();
@@ -89,7 +91,7 @@ export class EventRcsWorker {
         now, config, capability),
       dispatchReserved: (outbox, messageId, attemptId) =>
         this.dispatchReserved(outbox, messageId, attemptId, linkId, config,
-          credentials, capability)};
+          credentials, capability, channel)};
   }
 
   private async lookupCapability(config: RcsConfig,
@@ -119,8 +121,8 @@ export class EventRcsWorker {
 
   private async dispatchReserved(outbox: FirestoreMessageOutbox,
     messageId: string, attemptId: string, linkId: string, config: RcsConfig,
-    credentials: RcsCredentials, capability: RcsCapability | null):
-    Promise<ChannelDispatchResult<GoogleRbmSendOutcome>> {
+    credentials: RcsCredentials, capability: RcsCapability | null,
+    channel: OpenChannel<"rcs">): Promise<ChannelDispatchResult<GoogleRbmSendOutcome>> {
     const record = await outbox.get(messageId);
     const reserved = record?.attempts.find((a) => a.attemptId === attemptId);
     if (!reserved || reserved.mode !== "live" ||
@@ -162,7 +164,8 @@ export class EventRcsWorker {
           rendered.payloadHash) {
       throw new Error("RCS material does not match its dispatch permit");
     }
-    const outcome = await this.provider.sendText({agentId: config.agentId,
+    const outcome = await channel.sendText(this.provider, {
+      agentId: config.agentId,
       region: config.region, accessToken: credentials.accessToken,
       phoneE164: permission.phoneE164, deadline: permit.validUntil,
       messageId: rendered.providerMessageId,

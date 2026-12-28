@@ -1,5 +1,6 @@
 import {MetaWhatsappProvider} from
   "../../../platform/delivery/organizerWhatsappProvider";
+import type {OpenChannel} from "../../../platform/messaging/openChannel";
 import {assertCatchReplyEnabled} from "./whatsappReply";
 import type {CatchReplyConfig, PreparedCatchReply} from "./whatsappReply";
 
@@ -10,6 +11,8 @@ import type {CatchReplyConfig, PreparedCatchReply} from "./whatsappReply";
  */
 export async function prepareCatchReplyProvider(config: CatchReplyConfig,
   deps: {
+    /** Opens WhatsApp, or null while staff have stopped it. */
+    open: () => Promise<OpenChannel<"whatsapp"> | null>;
     readCredential: (version: string) => Promise<string>;
     fetch: typeof fetch;
     now: () => number;
@@ -19,6 +22,8 @@ export async function prepareCatchReplyProvider(config: CatchReplyConfig,
       !/^v[1-9][0-9]*\.[0-9]+$/u.test(config.graphVersion)) {
     throw new Error("Catch sender credential unavailable.");
   }
+  const whatsapp = await deps.open();
+  if (!whatsapp) throw new Error("WhatsApp is stopped.");
   let accessToken: string;
   try {
     accessToken = parseCatchSenderCredential(
@@ -36,8 +41,8 @@ export async function prepareCatchReplyProvider(config: CatchReplyConfig,
       if (consumed) throw new Error("Prepared Catch reply already consumed.");
       consumed = true;
       try {
-        return (await provider.sendText({accessToken, phoneNumberId,
-          toE164: recipientE164, body, deadline})).providerMessageId;
+        return (await whatsapp.sendText(provider, {accessToken,
+          phoneNumberId, toE164: recipientE164, body, deadline})).providerMessageId;
       } finally {
         accessToken = "";
       }

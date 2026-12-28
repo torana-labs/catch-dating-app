@@ -26,6 +26,7 @@ import {requireOrganizerManager} from "../../platform/access/organizerManagerAut
 import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {organizerFollowerReceiptId} from "./organizerPostDelivery";
+import {isUnknownWhatsappSender} from "./unknownWhatsappSender";
 
 const maxMessages = 200;
 const maxPerSource = 100;
@@ -105,6 +106,10 @@ async function resolvePerson(
   db: Firestore,
   data: ListOrganizerContactMessagesCallablePayload
 ): Promise<{contactId: string | null; uid: string | null}> {
+  // Nobody was sent anything under a number we cannot put a name to.
+  if (data.contactId && isUnknownWhatsappSender(data.contactId)) {
+    return {contactId: null, uid: null};
+  }
   const contacts = db.collection("organizerContacts");
   if (data.contactId) {
     const read = async (id: string) => {

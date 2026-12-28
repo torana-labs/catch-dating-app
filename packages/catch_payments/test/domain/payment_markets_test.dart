@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
+import 'package:catch_test_support/contract_schemas.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -45,8 +46,7 @@ void main() {
   });
 
   test("each market's providers come from the payments catalog", () {
-    Map<String, Object?> byCountry(String country) {
-      final currency = currencyForCountry(country) ?? 'GBP';
+    Map<String, Object?> byCurrency(String currency) {
       return {
         'providers': providersForCurrency(currency),
         'split': splitProviderForCurrency(currency),
@@ -54,28 +54,28 @@ void main() {
       };
     }
 
-    expect(byCountry('IN'), {
+    expect(byCurrency('INR'), {
       'providers': [razorpay],
       'split': razorpay,
       'legacyStripe': false,
     });
-    expect(byCountry('NP'), {
+    expect(byCurrency('NPR'), {
       'providers': [khalti, esewa],
       'split': null,
       'legacyStripe': true,
     });
-    expect(byCountry('US'), {
+    expect(byCurrency('USD'), {
       'providers': [stripe],
       'split': stripe,
       'legacyStripe': true,
     });
-    expect(byCountry('AU'), {
+    expect(byCurrency('AUD'), {
       'providers': [stripe],
       'split': stripe,
       'legacyStripe': true,
     });
     // Great Britain has no market, so no provider serves its currency.
-    expect(byCountry('GB'), {
+    expect(byCurrency('GBP'), {
       'providers': <CatalogPaymentProvider>[],
       'split': null,
       'legacyStripe': true,
@@ -110,10 +110,7 @@ void main() {
         contains(market.countryIsoCode),
         reason: market.marketId,
       );
-      expect(currencyForCountry(market.countryIsoCode), market.currencyCode);
     }
-    expect(currencyForCountry('in'), 'INR');
-    expect(currencyForCountry('GB'), isNull);
   });
 
   test("an organizer collects through its market's providers", () {
@@ -168,8 +165,28 @@ void main() {
     expect(providersForCountry('US'), [stripe]);
     expect(providersForCountry('AU'), [stripe]);
     expect(providersForCountry('GB'), isEmpty);
-    expect(offersProvider('IN', razorpay), isTrue);
-    expect(offersProvider('NP', razorpay), isFalse);
-    expect(offersProvider('NP', khalti), isTrue);
+  });
+
+  test('the provider that suits what an organizer charges for comes first', () {
+    final cases =
+        (contractSchemaAt('parity/provider_ranking_cases.json')['cases']!
+                as List)
+            .cast<Map<String, Object?>>();
+    expect(cases, isNotEmpty);
+    for (final item in cases) {
+      expect(
+        rankProviders([
+          for (final name in item['offered']! as List)
+            CatalogPaymentProvider.values.byName(name as String),
+        ], item['organizerType']! as String).map((provider) => provider.name),
+        item['ranked'],
+        reason: item['why']! as String,
+      );
+    }
+    // A type the catalog does not know keeps the catalog's order.
+    expect(organizerProvidersForCurrency('NPR', organizerType: 'other'), [
+      khalti,
+      esewa,
+    ]);
   });
 }

@@ -6,3 +6,4 @@ export {
   onDiscoverySettingsWritten,
   rebuildCityPlansHourly,
 } from "../../surfaces/website/cityPlans/triggers";
+export {sendWeeklyRoundup} from "../../domain/messaging/weeklyRoundup";
