@@ -12,6 +12,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/programmes.dart';
@@ -38,6 +39,18 @@ Future<bool> runHostProgramCommand(
   try {
     await run(container.read(programWorkspaceControllerProvider.notifier));
   } on Object catch (error, stackTrace) {
+    // Someone, or an earlier save, changed it after this planner opened it.
+    // The server keeps the newer one, which is an answer and not a fault.
+    if (backendCallableErrorIdentity(error)?.code == 'aborted') {
+      if (context.mounted) {
+        showCatchNotice(
+          context,
+          context.l10n.hostProgramChangedMeanwhile,
+          tone: CatchNoticeTone.danger,
+        );
+      }
+      return false;
+    }
     logger.logError(error, stackTrace, reason: reason);
     if (context.mounted) {
       showCatchNoticeError(context, error, errorContext: AppErrorContext.event);

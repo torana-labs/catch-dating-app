@@ -28358,5 +28358,7 @@
   "hostProgramDepartureLeavesAt": "Leave by {time}",
   "@hostProgramDepartureLeavesAt": {"description": "When a guest has to leave their hotel.", "placeholders": {"time": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramDepartureLeft": "Left",
-  "@hostProgramDepartureLeft": {"description": "A guest who has already left the hotel.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"}
+  "@hostProgramDepartureLeft": {"description": "A guest who has already left the hotel.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
+  "hostProgramChangedMeanwhile": "This changed since you opened it. Open it again, then save.",
+  "@hostProgramChangedMeanwhile": {"description": "Notice when a planner saves something that changed after they opened it.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"}
 }

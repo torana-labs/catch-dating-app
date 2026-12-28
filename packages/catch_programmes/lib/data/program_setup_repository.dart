@@ -609,9 +609,9 @@ class ProgramSetupRepository {
   );
 
   /// Changes the details of the inbound [journey] that differ from it, and no
-  /// others; an emptied flight, time or pickup point is cleared. It names no
-  /// revision, because flight updates and greeters move the journey's on, and
-  /// one of theirs must not refuse a new flight number.
+  /// others; an emptied flight, time or pickup point is cleared. The server
+  /// requires the revision the planner saw, and refuses when the journey has
+  /// moved on since.
   Future<ProgramMutationResult> updateArrival({
     required String programId,
     required ArrivalsRosterRow journey,
@@ -628,6 +628,7 @@ class ProgramSetupRepository {
     payload: {
       'programId': programId,
       'legId': journey.legId,
+      'expectedRevision': journey.revision,
       'guestId': journey.guestId,
       'kind': 'inbound',
       if (flightNumber != journey.flightNumber) 'flightNumber': flightNumber,
@@ -670,6 +671,7 @@ class ProgramSetupRepository {
     payload: {
       'programId': programId,
       'legId': departure.legId,
+      'expectedRevision': departure.revision,
       'guestId': departure.guestId,
       'kind': 'outbound',
       if (flightNumber != departure.flightNumber) 'flightNumber': flightNumber,

@@ -16,6 +16,7 @@ import 'package:catch_programmes/domain/program_departures_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -103,6 +104,29 @@ void main() {
       await _tap(tester, _key('host-program-journey-save'));
       expect(server.changed.single.legId, 'l5');
       expect(server.changed.single.flight, 'AI471');
+    });
+
+    testWidgets('a journey changed by someone else says so', (tester) async {
+      final server = _Server()..stale = true;
+      await _pump(tester, server, _travel);
+      await _tap(tester, _key('host-programme-travel-need-l5'));
+      await tester.enterText(
+        find.descendant(
+          of: _key('host-program-journey-flight'),
+          matching: find.byType(EditableText),
+        ),
+        'AI 471',
+      );
+      await pumpFeatureUi(tester);
+      await _tap(tester, _key('host-program-journey-save'));
+
+      expect(server.changed, isEmpty);
+      expect(
+        find.text(
+          'This changed since you opened it. Open it again, then save.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a day lists who lands, and opens their journey', (
@@ -475,6 +499,9 @@ class _Server extends Fake implements ProgramSetupRepository {
   /// The guest whose journey is turned down.
   String? refuse;
 
+  /// Whether every journey has changed since it was opened.
+  bool stale = false;
+
   static ProgramMutationResult _saved(String id) =>
       ProgramMutationResult(entityId: id, revision: 1, alreadyApplied: false);
 
@@ -522,6 +549,12 @@ class _Server extends Fake implements ProgramSetupRepository {
     required int passengers,
     required int luggageUnits,
   }) async {
+    if (stale) {
+      throw FirebaseFunctionsException(
+        code: 'aborted',
+        message: 'Record changed since you loaded it. Reload and retry.',
+      );
+    }
     changed.add((
       legId: journey.legId,
       guestId: journey.guestId,

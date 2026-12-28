@@ -120,6 +120,7 @@ void main() {
       expect(functions.payload, {
         'programId': 'program',
         'legId': 'leg',
+        'expectedRevision': 4,
         'guestId': 'guest',
         'kind': 'inbound',
         'scheduledArrivalAtMillis': DateTime(
@@ -171,6 +172,7 @@ void main() {
         'pickupPointId': 'airport',
         'requiredCapabilities': ['wheelchairAccessible'],
         'dedicatedVehicle': true,
+        'revision': 7,
       });
       await ProgramSetupRepository(functions).updateDeparture(
         programId: 'program',
@@ -185,6 +187,7 @@ void main() {
       expect(functions.payload, {
         'programId': 'program',
         'legId': 'leg',
+        'expectedRevision': 7,
         'guestId': 'guest',
         'kind': 'outbound',
         'pickupPointId': null,
