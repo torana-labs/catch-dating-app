@@ -213,6 +213,12 @@ uses the same projection as live late-join evaluation. Published instructions
 can refresh after the outreach cap is reached; dispatch separately rechecks
 that cap, cooldown and current actor state.
 
+Host's practice screen draws every one of these steps from
+`apps/host/lib/live/rehearsal/event_rehearsal_steps_section.dart`: checking the
+imported list, asking for missing details, suggesting then publishing a group
+change, and sending one guest's directions by hand with a chosen result. A hand
+send pauses that guest's automatic updates.
+
 Practice records live only in `eventRehearsalMessages`. A guest's
 `respondToAssistance` action validates the current anonymous slot and commits
 the message response and synthetic intention/help effect in one transaction.
@@ -3288,6 +3294,10 @@ The verified web and Consumer-app consent flows are implemented above. Audited
 provisioning, deployment and provider activation remain open.
 
 ## Format Mapping And Wiring
+
+A host can also name their own kind of event. Create's "Other" asks for an
+optional name, how it runs and what is recorded, and saves them through
+`EventFormatSnapshot.custom`; a published event keeps its kind.
 
 Event-success setup is driven by the saved `EventFormatSnapshot`, not by raw
 event names alone. The intended live path is:

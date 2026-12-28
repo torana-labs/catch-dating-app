@@ -153,6 +153,35 @@ void main() {
       expect(repository.writes, isEmpty);
     },
   );
+
+  test('an unconfirmed step is resent as it was, before any other', () async {
+    final controller = container.read(owner.notifier);
+    Future<EventRehearsalBootstrap> check() => controller.applyStep(
+      snapshot: _snapshot(roster: true),
+      change: (id) => RehearsalRosterChange(
+        snapshot: _snapshot(roster: true),
+        clientActionId: id,
+      ),
+    );
+    final pending = check();
+    await repository.waitForWrites(1);
+    final frozen = repository.writes.single.change;
+    final expected = expectLater(pending, throwsA(isA<NetworkException>()));
+    repository.writes.single.result.completeError(
+      const NetworkException('unavailable', 'Offline'),
+    );
+    await expected;
+    expect(container.read(owner).kind, RehearsalRuntimeOperationKind.step);
+    await expectLater(check(), throwsA(isA<ValidationException>()));
+    expect(repository.writes, hasLength(1));
+
+    final retry = controller.retry();
+    await repository.waitForWrites(2);
+    expect(repository.writes.last.change, same(frozen));
+    repository.writes.last.result.complete(_snapshot(roster: true));
+    await retry;
+    expect(container.read(owner).phase, RehearsalRuntimeOperationPhase.saved);
+  });
 }
 
 final class _Write {
@@ -194,6 +223,7 @@ EventRehearsalBootstrap _snapshot({
   int? pendingRound,
   int? startedAt,
   List<Map<String, Object?>> actions = const [],
+  bool roster = false,
 }) => EventRehearsalBootstrap.fromCallableData(
   _wire(
     runtimeRevision: runtimeRevision,
@@ -206,6 +236,7 @@ EventRehearsalBootstrap _snapshot({
     pendingRound: pendingRound,
     startedAt: startedAt,
     actions: actions,
+    roster: roster,
   ),
 );
 
@@ -220,6 +251,7 @@ Map<String, Object?> _wire({
   required int? pendingRound,
   required int? startedAt,
   required List<Map<String, Object?>> actions,
+  bool roster = false,
 }) {
   final wire = practiceBootstrap(
     runtimeRevision: runtimeRevision,
@@ -249,6 +281,23 @@ Map<String, Object?> _wire({
     'startedAt': startedAt,
     'countdownSeconds': 10,
   };
+  if (roster) {
+    wire['rosterReview'] = {
+      'sourceId': 'practice-roster:one',
+      'sourceRevision': 1,
+      'status': 'pending',
+      'reconciliationRevision': 0,
+      'reconciledAt': null,
+      'importedCount': 2,
+      'duplicateCount': 0,
+      'ambiguousCount': 0,
+      'failedCount': 0,
+      'rows': [
+        for (final id in ['actor-01', 'actor-02'])
+          {'rowId': 'source-row:$id', 'outcome': 'imported', 'actorId': id},
+      ],
+    };
+  }
   return wire;
 }
 

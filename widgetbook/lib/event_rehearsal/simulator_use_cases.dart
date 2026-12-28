@@ -1,7 +1,11 @@
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_steps_section.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_guest_link_section.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_simulator_body.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_steps_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -59,6 +63,18 @@ Widget rehearsalSimulatorBody(BuildContext context) => _RehearsalPreview(
 )
 Widget rehearsalRosterSection(BuildContext context) => _RehearsalPreview(
   builder: (rehearsal) => EventRehearsalRosterSection(rehearsal: rehearsal),
+);
+
+@widgetbook.UseCase(
+  name: 'List check, missing details and group changes',
+  type: EventRehearsalStepsSection,
+  path: _path,
+)
+Widget rehearsalStepsSection(BuildContext context) => ProviderScope(
+  overrides: [uidProvider.overrideWith((ref) => Stream.value('host-1'))],
+  child: CatchPageBody.screen(
+    child: EventRehearsalStepsSection(rehearsal: practiceStepsRehearsal()),
+  ),
 );
 
 @widgetbook.UseCase(

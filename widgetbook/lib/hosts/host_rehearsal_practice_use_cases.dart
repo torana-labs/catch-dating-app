@@ -1,5 +1,6 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_form.dart';
+import 'package:catch_host_app/events/rehearsal_late_join_message_section.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_section.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_sheet.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
@@ -192,6 +193,27 @@ Widget hostRehearsalLateJoinSheetUseCase(BuildContext context) =>
         );
       },
     );
+
+@widgetbook.UseCase(
+  name: 'Sending directions by hand',
+  type: HostRehearsalLateJoinMessageSection,
+  path: _path,
+)
+Widget hostRehearsalLateJoinMessageUseCase(BuildContext context) {
+  final guest = EventRehearsalBootstrap.fromCallableData(
+    practiceBootstrap(actors: [practiceActor(withAssistance: true)]),
+  ).actors.single;
+  return CatchPageBody.screen(
+    child: HostRehearsalLateJoinMessageSection(
+      canSend: true,
+      attempts: guest.assistanceDelivery!.attempts,
+      conflicting: false,
+      held: false,
+      onSend: (_) {},
+      onReport: (_, _) {},
+    ),
+  );
+}
 
 @widgetbook.UseCase(
   name: 'Practice moving someone to another table',

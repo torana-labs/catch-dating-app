@@ -70,6 +70,42 @@ void main() {
       expect(format.defaultPlaybookId, isNull);
     });
 
+    test('a kind the host names keeps its results and its other settings', () {
+      const saved = EventFormatSnapshot(
+        activityKind: ActivityKind.openActivity,
+        interactionModel: EventInteractionModel.teamRotations,
+        customActivityLabel: 'Trivia night',
+        eventSuccessPrimitives: {
+          'durationShape': 'rounds',
+          'unitOutcome': 'score',
+        },
+        activityDetails: {'formatSource': 'custom'},
+      );
+      final renamed = draft(
+        activity: ActivityKind.openActivity,
+        model: EventInteractionModel.teamRotations,
+        label: 'Relay night',
+      );
+      final places = createFormatOf(
+        renamed.copyWith(unitOutcome: 'rank'),
+        saved: saved,
+      )!;
+      expect(places.customActivityLabel, 'Relay night');
+      expect(places.eventSuccessPrimitives, {
+        'durationShape': 'rounds',
+        'unitOutcome': 'rank',
+      });
+      expect(places.activityDetails, {'formatSource': 'custom'});
+
+      // Another way of running it starts from that way's own settings.
+      final pairs = createFormatOf(
+        renamed.copyWith(interactionModel: 'pairedRotations'),
+        saved: saved,
+      )!;
+      expect(pairs.interactionModel, EventInteractionModel.pairedRotations);
+      expect(pairs.eventSuccessPrimitives, isEmpty);
+    });
+
     test('saving again keeps settings Create does not show', () {
       const saved = EventFormatSnapshot(
         activityKind: ActivityKind.tennis,
