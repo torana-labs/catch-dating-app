@@ -6,6 +6,7 @@ import 'package:catch_connections/domain/match.dart';
 import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/person_screen.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -72,7 +73,7 @@ void main() {
     await tester.pump();
     expect(opened, isNull);
     conversation.add(null);
-    await tester.pumpAndSettle();
+    await pumpFeatureUi(tester);
     expect(opened?.queryParameters, {
       'organizerId': 'org-1',
       'threadId': 'thread-1',

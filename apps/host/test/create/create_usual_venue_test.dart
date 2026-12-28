@@ -1,6 +1,5 @@
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/data/organizer_event_venue_repository.dart';
-import 'package:catch_events/data/read_models/host_event_setup_default_view_reads.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_meeting_location.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
