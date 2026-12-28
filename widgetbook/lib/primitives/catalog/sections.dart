@@ -1,52 +1,9 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/catalog_preview.dart';
-import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../support/widgetbook_harness.dart';
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CatchSectionHeader,
-  path: '[Core catalog]/Sections',
-)
-Widget catchSectionHeaderCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchSectionHeader',
-    catalogId: 'core.widgets.catch_section_header',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'plain / count / trailing',
-        child: Builder(
-          builder: (context) {
-            final ink = CatchTokens.of(context).ink;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                CatchSectionHeader.kicker(title: 'Host checklist', color: ink),
-                CatchSectionHeader.kicker(
-                  title: 'Guests',
-                  count: 24,
-                  color: ink,
-                ),
-                CatchSectionHeader.kicker(
-                  title: 'Upcoming events',
-                  color: ink,
-                  trailing: CatchButton.text(
-                    label: 'See all',
-                    onPressed: widgetbookNoop,
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    ],
-  );
-}
 
 @widgetbook.UseCase(
   name: 'Catalog states',

@@ -1,4 +1,5 @@
 import {marketPricedCurrency} from "./eventMarketCurrency";
+import {assertCanSetEventPrice, type EventPrice} from "./eventPriceAuthority";
 import {eventCityForVenue} from "./eventVenueCity";
 import {normalizeEventItinerary, assertValidEventItinerary} from
   "./event_itinerary";
@@ -75,8 +76,10 @@ import {
   normalizePolicy,
 } from "./eventPolicy";
 import {eventDiscoveryProjection} from "./eventDiscoveryProjection";
-import {isOrganizerManager, isOrganizerOwner} from
+import {isOrganizerOwner} from
   "../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../platform/access/organizerPermissions";
 import {hostEventWomenLed, hostWomenLedRole, womenLedLocked} from
   "./womenLed";
 import {
@@ -365,6 +368,10 @@ export async function createEventHandler(
       cancellationReason: null,
       genderCounts: {},
     };
+    assertCanSetEventPrice({organizer, actorUid: hostUserId,
+      next: eventPrice(eventBase), current: null,
+      usualPriceMinor: organizerDefaultsSnap.data()?.eventSetup
+        ?.startingPriceMinor});
     Object.assign(eventBase,
       eventCityForVenue(eventBase, eventBase.meetingLocation));
     const event: EventDocument = {
@@ -526,6 +533,8 @@ export async function updateEventHandler(
     let patch = buildUpdateEventPatch(event, data.fields, deps);
     patch = {...patch, ...publishedEventEditPatch(event,
       data.expectedSetupRevision, fieldsStartTimeMillis(event, data.fields))};
+    assertCanSetEventPrice({organizer, actorUid: hostUserId,
+      next: eventPrice({...event, ...patch}), current: eventPrice(event)});
     if (data.fields.womenLed !== undefined) {
       const womenLed = hostEventWomenLed(event.womenLed,
         data.fields.womenLed, womenLedLocked(organizer.womenLed),
@@ -1629,13 +1638,20 @@ function assertCanMutateOrganizerEntity(
     organizerSnap,
     "OrganizerDocument"
   );
-  if (!isOrganizerManager(organizer, hostUserId)) {
+  if (!organizerCan(organizer, hostUserId, "events")) {
     throw new HttpsError(
       "permission-denied",
       "Only organizer owners and managers can manage events."
     );
   }
   return organizer;
+}
+
+/** An event's price as its policy holds it, or its own field before that. */
+function eventPrice(event: Pick<EventDocument,
+  "eventPolicy" | "priceInPaise">): EventPrice {
+  return {...event.eventPolicy?.pricing,
+    basePriceInPaise: event.priceInPaise ?? 0};
 }
 
 function requireOrganizerId(event: EventDocument): string {

@@ -1,0 +1,286 @@
+// The Organizer tab in each state a host meets, the screens its rows open
+// (Outmore plan and bill, Help, Your page so far), and what someone sees who
+// may not use a screen.
+
+import 'package:catch_host_app/organizer/bill_screen.dart';
+import 'package:catch_host_app/organizer/help_screen.dart';
+import 'package:catch_host_app/organizer/journey_screen.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/organizer/organizer_state.dart';
+import 'package:catch_host_app/organizer/sales_screen.dart';
+import 'package:catch_host_app/people/people_screen.dart';
+import 'package:catch_kernel/brand.dart';
+import 'package:catch_organizers/data/organizer_journey_repository.dart';
+import 'package:catch_organizers/domain/organizer_journey.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
+import 'package:catch_payments/data/host_organizer_bills_repository.dart';
+import 'package:catch_payments/domain/host_organizer_bill.dart';
+import 'package:catch_payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_platform/app_config.dart';
+import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/organizer/organizer_captures.dart';
+import '../../support/organizer/organizer_fixtures.dart';
+import '../shared/host_routed_shell_capture.dart';
+
+final _organizer = organizerCaptureOrganizer;
+final _id = _organizer.id;
+
+List<Object> _with({OrganizerState? tab}) => [
+  ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
+  ...hostOperationsProviderOverrides(
+    hostedOrganizers: [_organizer],
+    ownedOrganizers: [_organizer],
+  ),
+  ...organizerCaptureOverrides(tab: tab),
+];
+
+/// The signed-in person as a host who can do only [can].
+List<Object> _asHost(Set<OrganizerPermission> can) => [
+  ..._with(),
+  organizerMemberProvider(
+    OrganizerTabRequest(
+      organizer: _organizer,
+      uid: HostOperationsFixtures.hostUid,
+    ),
+  ).overrideWithValue(
+    OrganizerMember(isOwner: false, can: can, ownerName: 'Mira'),
+  ),
+];
+
+Widget _tab() => HostRoutedShellCapture(
+  initialLocation: '/host/organizer',
+  activeIndex: 4,
+  child: organizerTabCapture(),
+);
+
+final _owner = organizerCaptureTab;
+
+OrganizerState _new({required bool started}) => OrganizerState(
+  organizer: _organizer,
+  isOwner: true,
+  can: OrganizerPermission.everything,
+  ownerName: 'Mira',
+  pageStep: started ? OrganizerPageStep.pictures : OrganizerPageStep.words,
+  pageStarted: started,
+  numbers: OrganizerNumbers.none,
+  payments: OrganizerConnection.missing,
+  paymentsProvider: 'Razorpay',
+  nothingSold: true,
+  memberCount: 0,
+  planCount: 0,
+  trial: const HostTrialStatus(
+    state: HostTrialState.notStarted,
+    startsAt: null,
+    endsAt: null,
+    daysLeft: null,
+  ),
+  now: organizerNow,
+  whatsapp: OrganizerConnection.missing,
+  agentCount: 0,
+  accountName: 'Mira',
+);
+
+OrganizerState _hostWith(Set<OrganizerPermission> can) => OrganizerState(
+  organizer: _organizer,
+  isOwner: false,
+  can: can,
+  ownerName: 'Mira',
+  pageLive: true,
+  hasLink: true,
+  numbers: can.contains(OrganizerPermission.events)
+      ? OrganizerNumbers.ready
+      : OrganizerNumbers.hidden,
+  stats: [
+    for (final stat in _owner.stats)
+      if (stat.kind != OrganizerStatKind.ticketSales) stat,
+  ],
+  whatsapp: OrganizerConnection.ready,
+  agentCount: 1,
+  accountName: 'Rishi',
+);
+
+final _toDo = OrganizerState(
+  organizer: _organizer,
+  isOwner: true,
+  can: OrganizerPermission.everything,
+  ownerName: 'Mira',
+  pageLive: true,
+  hasLink: true,
+  numbers: OrganizerNumbers.failed,
+  payments: OrganizerConnection.broken,
+  paymentsProvider: 'Razorpay',
+  refundsToMake: 2,
+  memberCount: 12,
+  planCount: 2,
+  bill: organizerBill(),
+  now: DateTime(2026, 11, 20),
+  whatsapp: OrganizerConnection.unfinished,
+  agentCount: 0,
+  accountName: 'Mira',
+);
+
+final _journey = OrganizerJourney(
+  organizerId: _id,
+  organizerName: _organizer.name,
+  waitingClaim: false,
+  steps: [
+    OrganizerJourneyStep(
+      kind: OrganizerJourneyStepKind.listed,
+      at: DateTime(2026, 10, 20),
+      detail: null,
+    ),
+    OrganizerJourneyStep(
+      kind: OrganizerJourneyStepKind.claimed,
+      at: DateTime(2026, 11, 2),
+      detail: null,
+    ),
+  ],
+  next: OrganizerJourneyNext.runYourPage,
+);
+
+Widget _bill() => OrganizerBillScreen(organizerId: _id, now: organizerNow);
+
+final hostOrganizerTabStateCaptures = <ScreenCaptureEntry>[
+  ScreenCaptureEntry(
+    id: 'host_organizer_tab_new',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _with(tab: _new(started: false)),
+    builder: (context) => _tab(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_tab_page_unfinished',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _with(tab: _new(started: true)),
+    builder: (context) => _tab(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_tab_to_do',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _with(tab: _toDo),
+    builder: (context) => _tab(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_tab_events_host',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _with(tab: _hostWith(OrganizerPermission.eventsPick)),
+    builder: (context) => _tab(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_tab_nothing_on',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _with(tab: _hostWith(const {})),
+    builder: (context) => _tab(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_journey',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: [
+      ..._with(),
+      organizerJourneysProvider(
+        _id,
+      ).overrideWith((ref) => Stream.value([_journey])),
+    ],
+    builder: (context) => OrganizerJourneyScreen(initialOrganizerId: _id),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_help',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _with(),
+    builder: (context) {
+      // A capture runs without the environment's own links.
+      AppConfig.overrideLegalUrlDefinesForTesting({
+        'CATCH_HELP_URL': '${Brand.webOrigin}/help/',
+        'CATCH_TERMS_URL': '${Brand.webOrigin}/terms/',
+        'CATCH_PRIVACY_POLICY_URL': '${Brand.webOrigin}/privacy/',
+      });
+      addTearDown(AppConfig.resetLegalUrlDefinesOverrideForTesting);
+      return OrganizerHelpScreen(initialOrganizerId: _id);
+    },
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_bill',
+    routeIds: const <String>['hostOrganizerBillScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _with(),
+    builder: (context) => _bill(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_bill_empty',
+    routeIds: const <String>['hostOrganizerBillScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: [
+      ..._with(),
+      hostOrganizerBillsProvider(
+        _id,
+      ).overrideWithValue(const AsyncData(<HostOrganizerBill>[])),
+    ],
+    builder: (context) => _bill(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_bill_loading',
+    routeIds: const <String>['hostOrganizerBillScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: [
+      ..._with(),
+      hostOrganizerBillsProvider(
+        _id,
+      ).overrideWithValue(const AsyncLoading<List<HostOrganizerBill>>()),
+    ],
+    builder: (context) => _bill(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_bill_error',
+    routeIds: const <String>['hostOrganizerBillScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: [
+      ..._with(),
+      hostOrganizerBillsProvider(_id).overrideWithValue(
+        AsyncError<List<HostOrganizerBill>>(
+          StateError('Bills could not load'),
+          StackTrace.empty,
+        ),
+      ),
+    ],
+    builder: (context) => _bill(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_bill_locked',
+    routeIds: const <String>['hostOrganizerBillScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _asHost(OrganizerPermission.eventsPick),
+    builder: (context) => _bill(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_sales_locked',
+    routeIds: const <String>['hostOrganizerSalesScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _asHost(OrganizerPermission.eventsPick),
+    builder: (context) => HostSalesScreen(organizerId: _id, now: organizerNow),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_people_locked',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _asHost(OrganizerPermission.doorPick),
+    builder: (context) => const HostRoutedShellCapture(
+      initialLocation: '/host/audience',
+      activeIndex: 2,
+      child: HostPeopleScreen(),
+    ),
+  ),
+];

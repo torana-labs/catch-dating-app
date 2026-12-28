@@ -30,8 +30,8 @@ export function useAgentAccessController({all, listKey, organizer, uid}: {
   const [saved, setSaved] = useState<string | null>(null);
   // Never the last account's agent, once another signs in.
   const agent = open && open.uid === uid ? open.agent : null;
-  const scopes = offeredScopes(all, organizer?.role);
-  // Only what is on the page: an owner-only scope kept from before is dropped on save.
+  const scopes = offeredScopes(all, organizer);
+  // Only what is on the page: a scope the member can no longer allow is dropped on save.
   const ticked = scopes.filter((scope) => choices.has(scope.id)).map((scope) => scope.id);
   // Set in the same tick as the first press, before React can draw the button disabled.
   const sending = useRef(false);

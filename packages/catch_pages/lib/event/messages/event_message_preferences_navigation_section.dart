@@ -13,7 +13,7 @@ class EventMessagePreferencesNavigationSection extends StatelessWidget {
   });
   final String eventId;
   @override
-  Widget build(BuildContext context) => CatchSection.fieldRows(
+  Widget build(BuildContext context) => CatchSection(
     children: [
       CatchField.nav(
         key: const ValueKey('event.messages.open'),

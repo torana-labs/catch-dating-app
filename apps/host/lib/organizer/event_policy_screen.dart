@@ -5,6 +5,7 @@ import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -32,6 +33,13 @@ class OrganizerEventPolicyScreen extends ConsumerWidget {
     );
     final scope = read.scope;
     final organizer = scope?.organizer;
+    final member = scope == null || organizer == null
+        ? null
+        : ref.watch(
+            organizerMemberProvider(
+              OrganizerTabRequest(organizer: organizer, uid: scope.uid),
+            ),
+          );
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-organizer-event-policy-screen'),
@@ -40,7 +48,7 @@ class OrganizerEventPolicyScreen extends ConsumerWidget {
           title: l10n.hostsHostOrganizerEditTabLabelEventDefaults,
           back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
-        body: scope == null || organizer == null
+        body: organizer == null || member == null
             ? HostOrganizerScopeBody(
                 gap: read.gap,
                 error: read.error,
@@ -50,7 +58,7 @@ class OrganizerEventPolicyScreen extends ConsumerWidget {
             : OrganizerEventPolicyEditor(
                 key: ValueKey<String>(organizer.id),
                 organizer: organizer,
-                isOwner: scope.isOwner,
+                canEdit: member.has(OrganizerPermission.events),
               ),
       ),
     );
@@ -59,16 +67,16 @@ class OrganizerEventPolicyScreen extends ConsumerWidget {
 
 /// The policy editor for one loaded organizer. It holds the defaults saver
 /// while the policy is open, so the screen keys it by organizer id and a new
-/// organizer starts a new saver. Only the owner edits; a manager reads.
+/// organizer starts a new saver. A host who can't change events only reads.
 class OrganizerEventPolicyEditor extends ConsumerStatefulWidget {
   const OrganizerEventPolicyEditor({
     super.key,
     required this.organizer,
-    required this.isOwner,
+    required this.canEdit,
   });
 
   final Organizer organizer;
-  final bool isOwner;
+  final bool canEdit;
 
   @override
   ConsumerState<OrganizerEventPolicyEditor> createState() =>
@@ -117,10 +125,10 @@ class _OrganizerEventPolicyEditorState
   @override
   Widget build(BuildContext context) => OrganizerEventPolicyBody(
     city: widget.organizer.location,
-    defaults: widget.isOwner
+    defaults: widget.canEdit
         ? _saver.optimistic
         : widget.organizer.hostDefaults,
-    editable: widget.isOwner,
+    editable: widget.canEdit,
     errorMessage: _saver.errorMessage,
     onChanged: _saver.apply,
   );

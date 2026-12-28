@@ -5,7 +5,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import type {EventDocument} from "../../../platform/generated/firestoreAdminTypes";
 import type {LoadRecipientAuth} from "../../../platform/access/recipientAuth";
 import {
-  isEventOrganizerManager,
+  canForEventOrganizer,
   eventOrganizerRef,
   requireEventOrganizer,
 } from "../../../platform/access/eventOrganizers";
@@ -106,7 +106,7 @@ export async function readRegistrationManager(input: {
     deleted.exists ||
     user.data()?.deleted === true ||
     user.data()?.deletedAt != null ||
-    !isEventOrganizerManager(source.organizer, source.event, actorUid)
+    !canForEventOrganizer(source.organizer, source.event, actorUid, "events")
   ) {
     throw new HttpsError("permission-denied", "Organizer access required.");
   }

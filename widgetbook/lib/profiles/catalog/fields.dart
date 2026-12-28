@@ -52,7 +52,7 @@ Widget profileFieldRowStates(BuildContext context) {
 )
 Widget profileFieldRowSectionStates(BuildContext context) {
   return WidgetbookProfileProfileCatalog(
-    title: 'CatchSection.fieldRows',
+    title: 'CatchSection',
     contractId: 'screen.profile.edit_tab.field_row_section',
     children: [
       WidgetbookProfileStateCard(
@@ -62,7 +62,7 @@ Widget profileFieldRowSectionStates(BuildContext context) {
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
-              CatchSection.fieldRows(
+              CatchSection(
                 title: 'Running',
                 children: [
                   CatchField.nav(
@@ -102,10 +102,9 @@ Widget profileFieldRowSectionStates(BuildContext context) {
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
-              CatchSection.fieldRows(
+              CatchSection(
                 title: 'Prompts',
-                count: '3 of 3 answered',
-                first: true,
+                note: '3 of 3 answered',
                 children: [
                   CatchField.nav(
                     copy: catchFieldCopy(context.l10n),
@@ -132,7 +131,7 @@ Widget profileFieldRowSectionStates(BuildContext context) {
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
-              CatchSection.fieldRows(
+              CatchSection(
                 title: 'Privacy & safety',
                 footer: const Text(
                   'Footer content stays below the field-row section.',

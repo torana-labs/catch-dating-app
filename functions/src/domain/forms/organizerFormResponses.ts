@@ -1022,7 +1022,7 @@ export async function createOrganizerFormShareLinkHandler(
   await deps.checkRateLimit(db, actorUid, "createOrganizerFormShareLink", {
     maxRequests: 30, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "events"});
   const formSnap = await db.collection("organizerForms").doc(data.formId).get();
   const form = requireOwnedPublishedForm(formSnap, data.organizerId);
   const linkId = deterministicId(

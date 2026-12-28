@@ -11,14 +11,23 @@ class EventAssistanceHelpEntrySection extends StatelessWidget {
   final VoidCallback onReview;
   final bool confirmationNeeded;
   @override
-  Widget build(BuildContext context) => CatchSection.action(
-    title: context.l10n.eventAssistanceHelpTitle,
-    message: confirmationNeeded
-        ? context.l10n.eventAssistanceHelpPendingBody
-        : context.l10n.eventAssistanceHelpBody,
-    actionLabel: confirmationNeeded
-        ? context.l10n.eventAssistanceHelpPending
-        : context.l10n.eventAssistanceHelpReview,
-    onAction: onReview,
+  Widget build(BuildContext context) => CatchSection(
+    children: [
+      CatchIndexRow(
+        title: context.l10n.eventAssistanceHelpTitle,
+        body: confirmationNeeded
+            ? context.l10n.eventAssistanceHelpPendingBody
+            : context.l10n.eventAssistanceHelpBody,
+        badge: confirmationNeeded
+            ? CatchIndexRowBadge(
+                label: context.l10n.eventAssistanceHelpPending,
+                tone: CatchBadgeTone.warning,
+              )
+            : null,
+        density: CatchIndexRowSize.regular,
+        end: const CatchRowEnd.opens(),
+        onTap: onReview,
+      ),
+    ],
   );
 }

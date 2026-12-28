@@ -4,6 +4,8 @@ import {organizerPageOff} from "../../../../domain/organizers/pageStatus";
 import type {OrganizerDocument} from
   "../../../../platform/generated/firestoreAdminTypes";
 import {isOrganizerManager} from "../../../../platform/access/organizerHosts";
+import {agentScopeAllowed} from
+  "../../../../platform/access/organizerPermissions";
 import {agentSubject, type AgentSubject} from "./door";
 import {AgentDoorRefusal} from "./refusal";
 
@@ -63,8 +65,8 @@ export async function requireLiveMember(params: {
     throw new AgentDoorRefusal(
       "What this agent may do has just changed. Try again.");
   }
-  await requireLiveOrganizer(params.db, subject.organizerId,
-    subject.memberUid);
+  const organizer = await requireLiveOrganizer(params.db,
+    subject.organizerId, subject.memberUid);
   const account = await params.accountOf(subject.memberUid);
   if (account.disabled) {
     throw new AgentDoorRefusal(
@@ -74,5 +76,8 @@ export async function requireLiveMember(params: {
     throw new AgentDoorRefusal(
       "The team member who connected this agent has no verified phone.");
   }
-  return {subject, phone: account.phone};
+  // What the owner has since turned off for the member is off for the agent.
+  const scope = subject.scope.split(" ").filter((item) =>
+    agentScopeAllowed(organizer, subject.memberUid, item)).join(" ");
+  return {subject: {...subject, scope}, phone: account.phone};
 }

@@ -3,7 +3,8 @@ import {expect, within} from "storybook/test";
 import catalog from "../../../contracts/commands/catalog.json";
 import {agentConnectCopy, connectedAgentsCopy} from "../content/agents";
 import {AgentConnectView} from "../features/agents/ui/AgentConnectPage";
-import type {AgentApproval, AgentConnection, AgentScope, ConnectedOrganizer} from "../features/agents/model/agentsModel";
+import {offeredScopes, type AgentApproval, type AgentConnection, type AgentOrganizer, type AgentScope, type ConnectedOrganizer}
+  from "../features/agents/model/agentsModel";
 import {ConnectedAgentsView} from "../features/agents/ui/ConnectedAgentsPage";
 import type {AgentAccessController} from "../features/agents/controllers/useAgentAccessController";
 import type {AgentActivityController} from "../features/agents/controllers/useAgentActivityController";
@@ -16,11 +17,12 @@ import type {ConnectedAgentsController} from "../features/agents/controllers/use
 // (/host/agents/): drawn from the system (no board) and reviewed at the
 // phone's 390 and a desktop's 1280. Every name is fictional.
 const noop = () => undefined;
-const harbor = {organizerId: "harbor", name: "Harbor Lane Runners", role: "owner"} as const;
-const lantern = {organizerId: "lantern", name: "Lantern Lane", role: "host"} as const;
 /** Every scope there is, in the catalog's order: the longest list a member can be asked. */
 const scopes: AgentScope[] = Object.entries(catalog.scopes).map(([id, scope]) =>
-  ({ownerOnly: false, id, ...scope}));
+  ({id, ...scope}));
+const harbor: AgentOrganizer = {organizerId: "harbor", name: "Harbor Lane Runners", role: "owner", allowed: scopes.map((scope) => scope.id)};
+const lantern: AgentOrganizer = {organizerId: "lantern", name: "Lantern Lane", role: "host",
+  allowed: harbor.allowed.filter((id) => id !== "money:read" && id !== "billing:read")};
 const connection: AgentConnection = {requestId: "synthetic-request-000001", clientName: "Example Agent",
   redirectHost: "agent.example", expiresAt: "2026-12-22T10:10:00Z", scopes, organizers: [harbor]};
 
@@ -94,11 +96,11 @@ export const ConnectDesktop: Story = {...desktop};
 export const ConnectSeveralOrganizers: Story = {args: {connection: {...connection, organizers: [harbor, lantern]}, organizer: null,
   canAllow: false}};
 export const ConnectSeveralOrganizersDesktop: Story = {...desktop, args: ConnectSeveralOrganizers.args};
-const memberScopes = scopes.filter((scope) => !scope.ownerOnly);
-/** On the team but not the owner: sales and bills aren't theirs to allow, and the page says so. */
+const memberScopes = offeredScopes(scopes, lantern);
+/** A host the owner hasn't let see sales: that and the bills aren't theirs to allow, and the page says so. */
 export const ConnectNotTheOwner: Story = {args: {connection: {...connection, organizers: [lantern]}, organizer: lantern, scopes: memberScopes}};
 export const ConnectNothingToAllow: Story = {args: {...ConnectNotTheOwner.args, scopes: [], ticked: [], canAllow: false,
-  connection: {...connection, organizers: [lantern], scopes: scopes.filter((scope) => scope.ownerOnly)}}};
+  connection: {...connection, organizers: [lantern], scopes: scopes.filter((scope) => !lantern.allowed.includes(scope.id))}}};
 export const ConnectSending: Story = {args: {deciding: "approve", canAllow: false}};
 export const ConnectAnswerFailed: Story = {args: {decideFailed: true}};
 export const ConnectSignedOut: Story = {args: {phase: "signedOut", connection: null, organizer: null}};

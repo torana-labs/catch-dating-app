@@ -121,7 +121,8 @@ import {
 } from "./engine";
 
 import {operationContentHash} from "../../../platform/operations/durableActions";
-import {isOrganizerManager} from "../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../platform/access/organizerPermissions";
 import {randomId} from "../../../platform/records/randomId";
 import {applyPracticeHostCommand, applyPracticeGuestReply,
   applyPracticeAutomations} from
@@ -185,6 +186,7 @@ export async function createEventRehearsalHandler(
     db,
     organizerId: data.organizerId,
     actorUid: uid,
+    need: ["events", "door"],
   });
   await assertActiveSessionLimit(db, uid);
   return createSession(db, requestViewer(request), data);
@@ -1583,7 +1585,7 @@ async function requireCurrentHostAuthority(db: Firestore,
   if (session.expiresAt.toMillis() <= Date.now()) {
     throw new HttpsError("not-found", "This dress rehearsal has expired.");
   }
-  if (!isOrganizerManager(organizer, uid)) {
+  if (!organizerCan(organizer, uid, ["events", "door"])) {
     throw new HttpsError("permission-denied", "Host authority changed.");
   }
   return organizer;
@@ -1599,6 +1601,7 @@ async function requireHostSession(
     db,
     organizerId: session.organizerId,
     actorUid: uid,
+    need: ["events", "door"],
   });
   return session;
 }

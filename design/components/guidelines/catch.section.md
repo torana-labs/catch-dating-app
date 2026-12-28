@@ -3,7 +3,7 @@ A titled group of rows, which owns the lines between them.
 **Registry:** `catch.section · catch.section_stack` · Flutter and React: `CatchSection` · In this system: `Catch.Section`
 
 ## When to use
-Wrap every list in a Section. Put rows straight inside; use `container="tile"` when the rows belong together as one block (settings, a set-up list).
+Wrap every list in a Section. Put rows straight inside; never wrap one in side padding, a card or an outline. In the apps, `container="tile"` is only for one small form that repeats down a page (a profile prompt, an imported guest).
 
 ## What you provide
 `title`, `kicker`, `count`, `action` (a quiet link such as "All 4") or `note` (grey text such as "3 before doors"), `dividers` (between, all, none), `container` (plain, tile), `timeline` (joins the rows’ leading markers with a line: a run of show, messages in order), `empty`, `footer`, `columns` (2 or 3: one long list flowing down into columns, with no lines; one column on phones), children. `SectionHeader` is exported for headers without a list.
@@ -19,18 +19,7 @@ Static; rows animate in.
 
 `catch.section`:
 - `CatchSection`
-- `CatchSection.divided`
 - `CatchSection.fieldRows`
-- `CatchSection.containedFieldRows`
-- `CatchSection.containedFieldGroups`
-- `CatchSection.contained`
-- `CatchSection.plain`
-- `CatchSection.rows`
-- `CatchSection.containedRows`
-- `CatchSection.containedLoadingRows`
-- `CatchSection.content`
-- `CatchSection.formRows`
-- `CatchSection.action`
 `catch.section_stack`:
 - `CatchSectionList`
 - `CatchSectionList.inset`

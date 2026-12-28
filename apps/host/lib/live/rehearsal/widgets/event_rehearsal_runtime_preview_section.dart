@@ -35,7 +35,8 @@ class EventRehearsalRuntimePreviewSection extends StatelessWidget {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
-          CatchSection.fieldRows(
+          gapH16,
+          CatchSection(
             children: [
               for (final (index, route) in draft.routes.indexed)
                 CatchField.content(
@@ -57,7 +58,8 @@ class EventRehearsalRuntimePreviewSection extends StatelessWidget {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
-          CatchSection.fieldRows(
+          gapH16,
+          CatchSection(
             children: [
               for (final item in draft.outcomes.indexed)
                 if (!enabled || item.$1 < consumedPrefix)

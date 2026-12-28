@@ -209,8 +209,7 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
           ),
         ),
         if (state.asksProfileDetails)
-          CatchSection.fieldRows(
-            first: true,
+          CatchSection(
             children: [
               CatchField.input(
                 copy: fieldCopy,

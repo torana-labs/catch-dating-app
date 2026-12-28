@@ -41,7 +41,8 @@ import {validateOrganizerFormAdmissionDocument} from
   "../../../platform/generated/validators/organizerFormAdmissionDocument";
 import {validateOrganizerFormAdmissionReceiptDocument} from
   "../../../platform/generated/validators/organizerFormAdmissionReceiptDocument";
-import {isOrganizerManager} from "../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../platform/access/organizerPermissions";
 import {organizerContactOriginId} from
   "../../../platform/contact/organizerContactOrigins";
 import {eventParticipationId} from "../../../platform/access/relationshipDocuments";
@@ -335,7 +336,7 @@ async function executeAdmission(
     const manager: AdmissionFacts["manager"] = {
       organizerId: payload.organizerId, actorUid,
       authorized: !!recipient ||
-        !!organizer && isOrganizerManager(organizer, actorUid),
+        !!organizer && organizerCan(organizer, actorUid, "guests"),
       accountDeleted: !!deletedActorRaw || !recipient && !actor ||
         actor?.deleted === true || actor?.deletedAt != null,
       organizerActive: !!organizer && organizer.archived !== true &&

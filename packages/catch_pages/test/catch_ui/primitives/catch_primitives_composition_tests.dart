@@ -329,8 +329,8 @@ void _registerCatchPrimitivesCompositionTests() {
       ),
     );
 
-    expect(find.text('MINE'), findsOneWidget);
-    await tester.tap(find.text('MINE'));
+    expect(find.text('Mine'), findsOneWidget);
+    await tester.tap(find.text('Mine'));
     expect(tapped, isTrue);
   });
 

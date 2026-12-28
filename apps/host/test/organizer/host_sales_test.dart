@@ -112,7 +112,6 @@ void main() {
         tester,
         HostSalesBody(
           state: HostSalesState(
-            isOwner: true,
             currencyCode: currency,
             month: month,
             currentMonth: month,

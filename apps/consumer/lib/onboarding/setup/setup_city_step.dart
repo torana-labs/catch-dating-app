@@ -120,7 +120,7 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
             ],
           ),
         ),
-        CatchSection.containedFieldRows(
+        CatchSection(
           children: [
             CatchField.toggle(
               copy: catchFieldCopy(l10n),

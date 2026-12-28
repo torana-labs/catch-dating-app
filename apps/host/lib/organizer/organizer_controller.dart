@@ -1,14 +1,33 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
+import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
+import 'package:catch_forms/domain/forms/host_form_payment.dart';
+import 'package:catch_host_app/forms/host_form_payment_controller.dart';
+import 'package:catch_host_app/organizer/memberships/host_memberships_controller.dart';
+import 'package:catch_host_app/organizer/messaging_state.dart';
+import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
+import 'package:catch_host_app/organizer/payments/host_key_connection_controller.dart';
+import 'package:catch_host_app/organizer/payments/host_onboarded_connection_controller.dart';
+import 'package:catch_host_app/organizer/payments_state.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
+import 'package:catch_host_app/organizer/team/access_state.dart';
 import 'package:catch_insights/data/host_analytics_repository.dart';
 import 'package:catch_kernel/city_catalog.dart';
+import 'package:catch_organizers/data/agent_connections_repository.dart';
 import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';
+import 'package:catch_payments/domain/host_membership_plan.dart';
+import 'package:catch_payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_payments/domain/payment_markets.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -133,6 +152,12 @@ class HostOrganizerReadActions {
     if (uid != null) hostOperableOrganizerReads(uid).forEach(_ref.invalidate);
   }
 
+  /// Reads the thirty-day report again after a failure.
+  void retryNumbers(Organizer organizer) {
+    final report = _report(_ref.read, organizer);
+    if (report != null) _ref.invalidate(report);
+  }
+
   /// Restarts the bills listener and the billing status read after a failure.
   void retryBills(String organizerId) {
     _ref
@@ -172,74 +197,268 @@ class OrganizerTabRequest {
   int get hashCode => Object.hash(organizer, uid);
 }
 
-/// The Organiser tab composed from its read owners: the organizer listener
-/// the screen already holds, the cached thirty-day host report Today also
-/// reads, the newest Catch bill for owners and the signed-in profile.
+/// What the signed-in person can do for one organizer.
+@immutable
+class OrganizerMember {
+  const OrganizerMember({
+    required this.isOwner,
+    required this.can,
+    required this.ownerName,
+    this.pending = false,
+  });
+
+  final bool isOwner;
+
+  /// Everything for the owner; for a host, what the owner turned on.
+  final Set<OrganizerPermission> can;
+
+  /// Who a host asks for more.
+  final String ownerName;
+
+  /// What a host can do is still being read, so [can] says nothing yet.
+  final bool pending;
+
+  bool has(OrganizerPermission permission) => can.contains(permission);
+
+  /// The answer is in, and it is no.
+  bool lacks(OrganizerPermission permission) => !pending && !has(permission);
+}
+
+/// What [OrganizerTabRequest.uid] can do for the organizer, so its screens
+/// show only what works. The server decides every request by the same
+/// permissions. When they can't be read, a host keeps what hosts had before
+/// permissions, which is less than any money or contact details.
 @riverpod
-OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
+OrganizerMember organizerMember(Ref ref, OrganizerTabRequest request) {
   final organizer = request.organizer;
-  final isOwner = organizer.isOwnedBy(request.uid);
-  final pageUri = organizerPageUri(organizer);
-  final currency = currencyCodeForCityName(organizer.location);
-  final stats = _stats(ref, organizer, currency);
-  final bills = isOwner
-      ? catchAsyncStateFromAsyncValue(
-          ref.watch(hostOrganizerBillsProvider(organizer.id)),
-        ).value
-      : null;
-  return OrganizerState(
-    organizer: organizer,
-    isOwner: isOwner,
-    pageLink: pageUri == null ? null : organizerPageLink(pageUri),
-    pageLive: organizer.publicPage?.isPublicWebsiteEnabled ?? false,
-    stats: stats ?? const <OrganizerStat>[],
-    statsPending: stats == null,
-    // Message charges are priced on the website only (3.1.3(f)).
-    billMinor: switch (bills?.firstOrNull) {
-      final bill? when !bill.hasMessageCharges => bill.billMinor,
-      _ => null,
+  final ownerName = organizerOwnerName(organizer);
+  if (organizer.isOwnedBy(request.uid)) {
+    return OrganizerMember(
+      isOwner: true,
+      can: OrganizerPermission.everything,
+      ownerName: ownerName,
+    );
+  }
+  final access = catchAsyncStateFromAsyncValue(
+    ref.watch(watchOrganizerAccessProvider(organizer.id)),
+  );
+  return OrganizerMember(
+    isOwner: false,
+    can: switch (access) {
+      CatchAsyncState(value: final access?) => access.hostCan(request.uid),
+      CatchAsyncState(hasError: true) => OrganizerPermission.beforePermissions,
+      _ => const {},
     },
-    billCurrencyCode: currency,
-    accountName: _firstName(
-      catchAsyncStateFromAsyncValue(ref.watch(watchUserProfileProvider)).value,
-    ),
-    helpAvailable: AppConfig.helpUrl != null,
+    ownerName: ownerName,
+    pending: !access.hasData && !access.hasError,
   );
 }
 
-/// The thirty-day stats, or null while the report is first read. A failed
-/// report keeps the followers figure, which the organizer itself carries.
-List<OrganizerStat>? _stats(Ref ref, Organizer organizer, String currency) {
-  final followers = OrganizerStat(
-    kind: OrganizerStatKind.followers,
-    value: organizer.followerCount,
+/// The Organizer tab composed from its read owners. Each row reads only what
+/// the signed-in person may see, and a row whose figure is missing still
+/// opens its screen.
+@riverpod
+OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
+  final organizer = request.organizer;
+  final id = organizer.id;
+  final member = ref.watch(organizerMemberProvider(request));
+  final currency = currencyCodeForCityName(organizer.location);
+  final live = organizer.publicPage?.isPublicWebsiteEnabled ?? false;
+  T? read<T>(ProviderListenable<AsyncValue<T?>> provider) =>
+      catchAsyncStateFromAsyncValue(ref.watch(provider)).value;
+
+  final owner = member.isOwner;
+  final bills = owner ? read(hostOrganizerBillsProvider(id)) : null;
+  final trial = owner ? read(hostOrganizerBillingStatusProvider(id)) : null;
+  // Only the owner's trial says whether there has been an event at all.
+  final noEventYet = trial?.trial.state == HostTrialState.notStarted;
+  final numbers = _numbers(ref, organizer, member, currency, noEventYet);
+
+  final money = member.has(OrganizerPermission.money);
+  final provider = hostConnectableProviders(
+    currency,
+    organizerType: organizer.organizerType,
+  ).firstOrNull;
+  // Few providers leave a refund to the organizer; the rest have none to ask
+  // about.
+  final refundsByHand = organizerProvidersForCurrency(
+    currency,
+  ).any((provider) => provider.abilities.refund == 'manual');
+  final memberships = money
+      ? read(hostMembershipsControllerProvider(id))
+      : null;
+
+  return OrganizerState(
+    organizer: organizer,
+    isOwner: owner,
+    can: member.can,
+    accessPending: member.pending,
+    ownerName: member.ownerName,
+    pageLive: live,
+    hasLink: organizerPageUri(organizer) != null,
+    pageStep: live ? null : _pageStep(organizer),
+    pageStarted: organizer.description.trim().isNotEmpty,
+    numbers: numbers.stage,
+    stats: numbers.stats,
+    payments: money && provider != null
+        ? _paymentConnection(ref, organizer, provider)
+        : null,
+    paymentsProvider: provider?.label,
+    refundsToMake: owner && refundsByHand
+        ? read(organizerRefundsControllerProvider(id))?.refunds.length ?? 0
+        : 0,
+    nothingSold: noEventYet && numbers.stage == OrganizerNumbers.none,
+    memberCount: memberships?.program.memberCount,
+    planCount: memberships?.plans
+        .where((plan) => plan.status != HostMembershipPlanStatus.archived)
+        .length,
+    bill: bills?.firstOrNull,
+    trial: trial?.trial,
+    now: ref.watch(appClockProvider).now(),
+    whatsapp: member.has(OrganizerPermission.messages)
+        ? _whatsappConnection(read(hostMessagingSetupProvider(id)))
+        : null,
+    agentCount: member.can.isEmpty
+        ? null
+        : read(agentConnectionsProvider(id))?.length,
+    accountName: _firstName(read(watchUserProfileProvider)),
   );
+}
+
+/// What an unseen page needs next, in the order the editor asks for it.
+OrganizerPageStep _pageStep(Organizer organizer) {
+  final words = [
+    organizer.name,
+    organizer.description,
+    organizer.location,
+    organizer.area,
+  ];
+  if (words.any((value) => value.trim().isEmpty)) {
+    return OrganizerPageStep.words;
+  }
+  return organizer.logoPhotoUrl == null || organizer.organizerPhotos.isEmpty
+      ? OrganizerPageStep.pictures
+      : OrganizerPageStep.show;
+}
+
+/// Where [provider]'s account stands; null while it is read.
+OrganizerConnection? _paymentConnection(
+  Ref ref,
+  Organizer organizer,
+  CatalogPaymentProvider provider,
+) {
+  final HostPaymentConnectionState? state;
+  switch (hostPaymentConnectPath(provider)) {
+    case HostPaymentConnectPath.signIn:
+      state = catchAsyncStateFromAsyncValue(
+        ref.watch(hostFormPaymentControllerProvider(organizer.id)),
+      ).value?.setup.connectionState;
+    case HostPaymentConnectPath.onboarding:
+      final account = hostOnboardedPaymentProvider(provider);
+      state = account == null
+          ? null
+          : catchAsyncStateFromAsyncValue(
+              ref.watch(
+                hostOnboardedConnectionControllerProvider(
+                  organizer.id,
+                  account,
+                ),
+              ),
+            ).value?.connectionState;
+    case HostPaymentConnectPath.secretKey:
+      final key = hostKeyPaymentProvider(provider);
+      final read = key == null
+          ? null
+          : catchAsyncStateFromAsyncValue(
+              ref.watch(hostKeyConnectionControllerProvider(organizer.id, key)),
+            ).value;
+      state = read == null
+          ? null
+          : read.ready
+          ? HostPaymentConnectionState.ready
+          : read.needsNewKey
+          ? HostPaymentConnectionState.needsReconnect
+          : read.live.isEmpty
+          ? HostPaymentConnectionState.notConnected
+          : HostPaymentConnectionState.connecting;
+    case HostPaymentConnectPath.none:
+      state = null;
+  }
+  return switch (state) {
+    null => null,
+    HostPaymentConnectionState.ready => OrganizerConnection.ready,
+    HostPaymentConnectionState.connecting => OrganizerConnection.unfinished,
+    HostPaymentConnectionState.needsReconnect => OrganizerConnection.broken,
+    HostPaymentConnectionState.notConnected => OrganizerConnection.missing,
+  };
+}
+
+/// Where the organizer's WhatsApp number stands; null while it is read.
+OrganizerConnection? _whatsappConnection(HostMessagingSetup? setup) =>
+    switch (OrganizerMessagingState(setup: setup).stage) {
+      null => null,
+      OrganizerMessagingStage.connected => OrganizerConnection.ready,
+      OrganizerMessagingStage.needsReconnect => OrganizerConnection.broken,
+      OrganizerMessagingStage.unavailable ||
+      OrganizerMessagingStage.notConnected => OrganizerConnection.missing,
+      OrganizerMessagingStage.connecting ||
+      OrganizerMessagingStage.cardNeeded ||
+      OrganizerMessagingStage.approvalWaiting ||
+      OrganizerMessagingStage.messageNeeded ||
+      OrganizerMessagingStage.checking => OrganizerConnection.unfinished,
+    };
+
+/// The cached thirty-day report Today also reads; null until the session is
+/// known. [look] watches while the tab builds and only reads for a retry.
+HostAnalyticsProvider? _report(
+  T Function<T>(ProviderListenable<T> provider) look,
+  Organizer organizer,
+) {
   final session = catchAsyncStateFromAsyncValue(
-    ref.watch(authenticatedSessionProvider),
+    look(authenticatedSessionProvider),
   ).value;
   if (session == null) return null;
   final timezone =
       catchAsyncStateFromAsyncValue(
-        ref.watch(hostAnalyticsDeviceTimezoneProvider),
+        look(hostAnalyticsDeviceTimezoneProvider),
       ).value ??
       marketForCityName(organizer.location).timeZone;
-  final report = catchAsyncStateFromAsyncValue(
-    ref.watch(
-      hostAnalyticsProvider(
-        HostAnalyticsRead(
-          session,
-          HostAnalyticsQuery(
-            organizerId: organizer.id,
-            granularity: HostAnalyticsGranularity.week,
-            timezone: timezone,
-          ),
-        ),
+  return hostAnalyticsProvider(
+    HostAnalyticsRead(
+      session,
+      HostAnalyticsQuery(
+        organizerId: organizer.id,
+        granularity: HostAnalyticsGranularity.week,
+        timezone: timezone,
       ),
     ),
   );
+}
+
+/// The thirty-day figures the person may see. Bookings, visits and followers
+/// are about events; ticket sales are sales.
+({OrganizerNumbers stage, List<OrganizerStat> stats}) _numbers(
+  Ref ref,
+  Organizer organizer,
+  OrganizerMember member,
+  String currency,
+  bool noEventYet,
+) {
+  const empty = <OrganizerStat>[];
+  final events = member.has(OrganizerPermission.events);
+  final sales = member.has(OrganizerPermission.sales);
+  if (!events && !sales) return (stage: OrganizerNumbers.hidden, stats: empty);
+  final provider = _report(ref.watch, organizer);
+  if (provider == null) return (stage: OrganizerNumbers.loading, stats: empty);
+  final report = catchAsyncStateFromAsyncValue(ref.watch(provider));
   final cards = report.value?.data.summaryCards;
   if (cards == null) {
-    return report.hasError ? [followers] : null;
+    return (
+      stage: report.hasError
+          ? OrganizerNumbers.failed
+          : OrganizerNumbers.loading,
+      stats: empty,
+    );
   }
   OrganizerStat? stat(String id, OrganizerStatKind kind, {String? currency}) {
     final card = cards.where((card) => card.id == id).firstOrNull;
@@ -254,16 +473,27 @@ List<OrganizerStat>? _stats(Ref ref, Organizer organizer, String currency) {
     );
   }
 
-  return List<OrganizerStat>.unmodifiable([
-    ?stat(HostAnalyticsMetricIds.bookings, OrganizerStatKind.bookings),
-    ?stat(
-      HostAnalyticsMetricIds.revenue,
-      OrganizerStatKind.ticketSales,
-      currency: currency,
-    ),
-    followers,
-    ?stat(HostAnalyticsMetricIds.listingViews, OrganizerStatKind.pageVisits),
+  final stats = List<OrganizerStat>.unmodifiable([
+    if (events)
+      ?stat(HostAnalyticsMetricIds.bookings, OrganizerStatKind.bookings),
+    if (sales)
+      ?stat(
+        HostAnalyticsMetricIds.revenue,
+        OrganizerStatKind.ticketSales,
+        currency: currency,
+      ),
+    if (events) ...[
+      ?stat(HostAnalyticsMetricIds.listingViews, OrganizerStatKind.pageVisits),
+      OrganizerStat(
+        kind: OrganizerStatKind.followers,
+        value: organizer.followerCount,
+      ),
+    ],
   ]);
+  final nothing = stats.every((stat) => stat.value == 0);
+  return stats.isEmpty || (noEventYet && nothing)
+      ? (stage: OrganizerNumbers.none, stats: empty)
+      : (stage: OrganizerNumbers.ready, stats: stats);
 }
 
 String? _firstName(UserProfile? profile) {

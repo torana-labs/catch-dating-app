@@ -87,12 +87,15 @@ void main() {
   group('hostOrganizerPaymentsRouteFromMessageData', () {
     tearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
 
-    for (final type in ['organizerBillIssued', 'organizerRazorpayRevoked']) {
-      test('a $type notice opens Payments in the Host app', () {
+    for (final (type, screen) in [
+      ('organizerBillIssued', 'bill'),
+      ('organizerRazorpayRevoked', 'payments'),
+    ]) {
+      test('a $type notice opens the $screen screen in the Host app', () {
         AppConfig.configureEntrypointRole(AppRole.host);
         expect(
           routeFromMessageData({'type': type, 'organizerId': 'club-1'}),
-          '/host/organizers/payments?organizerId=club-1',
+          '/host/organizers/$screen?organizerId=club-1',
         );
       });
 

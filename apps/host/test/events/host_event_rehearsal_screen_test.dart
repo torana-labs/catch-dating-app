@@ -188,7 +188,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('VIRTUAL EVENT'), findsOneWidget);
+    expect(find.text('Virtual event'), findsOneWidget);
     expect(find.text('Pause'), findsOneWidget);
     expect(find.text('Next moment'), findsOneWidget);
     expect(find.text('+15 min'), findsOneWidget);

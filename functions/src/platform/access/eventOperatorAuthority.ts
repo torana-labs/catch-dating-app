@@ -6,7 +6,7 @@ import type {
 } from "../generated/firestoreAdminTypes";
 import {
   EventOrganizerDocument,
-  isEventOrganizerManager,
+  canForEventOrganizer,
 } from "./eventOrganizers";
 
 export type EventOperatorPermission =
@@ -51,8 +51,9 @@ export async function requireEventOperatorPermission(params: {
   transaction?: FirebaseFirestore.Transaction;
 }): Promise<{role: "manager" | "operator";
   grant: EventStaffGrantDocument | null}> {
-  if (isEventOrganizerManager(
-    params.organizer, params.event, params.actorUid
+  // Every one of these is work at the door.
+  if (canForEventOrganizer(
+    params.organizer, params.event, params.actorUid, "door"
   )) {
     return {role: "manager", grant: null};
   }

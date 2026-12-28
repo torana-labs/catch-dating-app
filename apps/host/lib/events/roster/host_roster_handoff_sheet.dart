@@ -34,8 +34,7 @@ class HostRosterHandoffSheet extends StatelessWidget {
             ),
             gapH12,
           ],
-          CatchSection.fieldRows(
-            first: true,
+          CatchSection(
             children: [
               CatchField.read(
                 copy: catchFieldCopy(context.l10n),

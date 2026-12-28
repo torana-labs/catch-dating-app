@@ -20,7 +20,7 @@ import {
 } from "../../platform/generated/validators/createEventVenueSessionInput";
 import {
   eventOrganizerRef,
-  isEventOrganizerManager,
+  canForEventOrganizer,
   requireEventOrganizer,
 } from
   "../../platform/access/eventOrganizers";
@@ -129,7 +129,7 @@ export async function createEventVenueSessionHandler(
   }
   const organizerSnap = await eventOrganizerRef(db, event).get();
   const organizer = requireEventOrganizer(organizerSnap, event);
-  if (!isEventOrganizerManager(organizer, event, uid)) {
+  if (!canForEventOrganizer(organizer, event, uid, ["events", "door"])) {
     throw new HttpsError(
       "permission-denied",
       "Only an organizer manager can display the live venue QR."

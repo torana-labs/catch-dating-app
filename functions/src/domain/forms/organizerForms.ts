@@ -346,7 +346,7 @@ export async function createOrganizerFormHandler(
   await deps.checkRateLimit(db, actorUid, "createOrganizerForm", {
     maxRequests: 20, windowMs: 60 * 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "events"});
 
   const formId = deterministicFormId(
     "create",
@@ -383,7 +383,7 @@ export async function updateOrganizerFormDraftHandler(
   await deps.checkRateLimit(db, actorUid, "updateOrganizerFormDraft", {
     maxRequests: 120, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "events"});
   const formRef = db.collection("organizerForms").doc(data.formId);
   const draftRef = db.collection("organizerFormDrafts").doc(data.formId);
   const result = await db.runTransaction(async (tx) => {
@@ -469,7 +469,7 @@ export async function validateOrganizerFormDraftHandler(
   await deps.checkRateLimit(db, actorUid, "validateOrganizerFormDraft", {
     maxRequests: 120, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "events"});
   if (data.formId) {
     const formSnap = await db.collection("organizerForms")
       .doc(data.formId).get();
@@ -495,7 +495,7 @@ export async function publishOrganizerFormHandler(
   await deps.checkRateLimit(db, actorUid, "publishOrganizerForm", {
     maxRequests: 20, windowMs: 60 * 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "events"});
   const formRef = db.collection("organizerForms").doc(data.formId);
   const draftRef = db.collection("organizerFormDrafts").doc(data.formId);
   const form = await db.runTransaction(async (tx) => {
@@ -663,7 +663,7 @@ export async function setOrganizerFormLifecycleHandler(
   await deps.checkRateLimit(db, actorUid, "setOrganizerFormLifecycle", {
     maxRequests: 30, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "events"});
   const formRef = db.collection("organizerForms").doc(data.formId);
   const form = await db.runTransaction(async (tx) => {
     await authorizeFormMutation({db, tx, actorUid,
@@ -738,7 +738,7 @@ export async function duplicateOrganizerFormHandler(
   await deps.checkRateLimit(db, actorUid, "duplicateOrganizerForm", {
     maxRequests: 20, windowMs: 60 * 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "events"});
   const formId = deterministicFormId(
     "duplicate",
     data.organizerId,
@@ -840,7 +840,7 @@ export async function deleteOrganizerFormDraftHandler(
   await deps.checkRateLimit(db, actorUid, "deleteOrganizerFormDraft", {
     maxRequests: 20, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "events"});
   const formRef = db.collection("organizerForms").doc(data.formId);
   const draftRef = db.collection("organizerFormDrafts").doc(data.formId);
   await db.runTransaction(async (tx) => {

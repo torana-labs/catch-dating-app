@@ -166,7 +166,7 @@ Widget hostFormAvailabilitySectionPreview(BuildContext context) => _withEditor(
 
 @widgetbook.UseCase(name: 'Date', type: HostFormDateField, path: _path)
 Widget hostFormDateFieldPreview(BuildContext context) => _frame(
-  CatchSection.fieldRows(
+  CatchSection(
     children: [
       HostFormDateField(
         title: 'Opens',
@@ -376,7 +376,7 @@ Widget hostFormPreviewBodyPreview(BuildContext context) =>
   path: _path,
 )
 Widget hostFormPreviewFieldPreview(BuildContext context) => _frame(
-  CatchSection.fieldRows(
+  CatchSection(
     children: [
       for (final question
           in hostFormPreviewState.editor.definition.sections.first.questions)

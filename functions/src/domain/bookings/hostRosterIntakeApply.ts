@@ -9,7 +9,7 @@ import type {ImportEventAttendeesCallablePayload} from
   "../../platform/generated/importEventAttendeesCallablePayload";
 import {
   eventOrganizerRef,
-  isEventOrganizerManager,
+  canForEventOrganizer,
   requireEventOrganizer,
 } from "../../platform/access/eventOrganizers";
 import {requireDoc} from "../../platform/callables/validation";
@@ -201,7 +201,7 @@ function managerAuthorizer(db: Firestore): AuthorizeHostRosterSession {
     }
     const organizerSnap = await tx.get(eventOrganizerRef(db, event));
     const organizer = requireEventOrganizer(organizerSnap, event);
-    if (!isEventOrganizerManager(organizer, event, hostUid)) {
+    if (!canForEventOrganizer(organizer, event, hostUid, ["events", "door"])) {
       throw new HttpsError("permission-denied",
         "Only an organizer manager can review this roster intake.");
     }

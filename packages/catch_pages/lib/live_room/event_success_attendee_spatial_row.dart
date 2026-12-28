@@ -22,36 +22,30 @@ class EventSuccessAttendeeSpatialRow extends StatelessWidget {
   final Future<void> Function(EventSuccessAssignment assignment) onSelect;
   @override
   Widget build(BuildContext context) {
-    final row = CatchSection.containedRows(
-      children: [
-        CatchField.navigate(
-          onActivate: () => unawaited(onSelect(assignment)),
-          states: {
-            if (pending) WidgetState.disabled,
-            if (selected) WidgetState.selected,
-          },
-          content: CatchPersonLayout(
-            name: profile?.name ?? assignment.displayTitle,
-            imageUrl: profile?.primaryPhotoThumbnailUrl,
-            supportingText: unitLabel,
-            badges: [
-              if (!(assignment.layoutUnitId == null))
-                CatchRowBadge(
-                  label:
-                      assignment.confirmedLayoutUnitId ==
-                          assignment.layoutUnitId
-                      ? context.l10n.eventSuccessRoomMapConfirmed
-                      : context.l10n.eventSuccessRoomMapAssigned,
-                  tone:
-                      assignment.confirmedLayoutUnitId ==
-                          assignment.layoutUnitId
-                      ? CatchBadgeTone.success
-                      : CatchBadgeTone.brand,
-                ),
-            ],
-          ),
-        ),
-      ],
+    final placed = assignment.layoutUnitId != null;
+    final confirmed =
+        assignment.confirmedLayoutUnitId == assignment.layoutUnitId;
+    final name = profile?.name ?? assignment.displayTitle;
+    final row = CatchIndexRow(
+      leading: CatchAvatar.system(
+        size: CatchAvatarSize.md,
+        name: name,
+        imageUrl: profile?.primaryPhotoThumbnailUrl,
+      ),
+      title: name,
+      subtitle: unitLabel,
+      badge: placed
+          ? CatchIndexRowBadge(
+              label: confirmed
+                  ? context.l10n.eventSuccessRoomMapConfirmed
+                  : context.l10n.eventSuccessRoomMapAssigned,
+              tone: confirmed ? CatchBadgeTone.success : CatchBadgeTone.brand,
+            )
+          : null,
+      selected: selected,
+      density: CatchIndexRowSize.regular,
+      end: const CatchRowEnd.opens(),
+      onTap: pending ? null : () => unawaited(onSelect(assignment)),
     );
     return CatchDragSurface<String>(
       data: assignment.uid,

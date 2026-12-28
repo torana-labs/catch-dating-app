@@ -129,7 +129,7 @@ class OrganizerMembershipsBody extends StatelessWidget {
                     : l10n.hostMembershipsPayoutNotReady,
               ),
               density: CatchIndexRowSize.regular,
-              onTap: !program.routeAccountReady && state.isOwner
+              onTap: !program.routeAccountReady
                   ? () => onAction(OrganizerMembershipsAction.setUpPayouts)
                   : null,
             ),

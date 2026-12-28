@@ -6,6 +6,11 @@
 // same mapping as functions/src/domain/access/organizerAccessGrants.ts.
 const {collection, deleteDoc, doc, getDocs, query, setDoc, where} =
   require("firebase/firestore");
+const permissionDocument = require(
+  "../../../contracts/shared/organizer_permissions.schema.json");
+
+const all = permissionDocument.definitions.permissions.items.enum;
+const beforePermissions = permissionDocument["x-before-permissions"];
 
 /**
  * uid to role for an organiser's manager fields: the owner (ownerUserId,
@@ -31,12 +36,15 @@ function organizerAccessHolders(organizer) {
  * @param {string} organizerId The organiser.
  * @param {string} uid The holder.
  * @param {string} role owner or manager.
+ * @param {string[]} [permissions] What the owner lets it do; the ones an
+ *   organizer that has not chosen yet leaves its hosts, unless named.
  * @return {object} The accessGrants document.
  */
-function organizerAccessGrant(organizerId, uid, role) {
+function organizerAccessGrant(organizerId, uid, role,
+  permissions = role === "owner" ? all : beforePermissions) {
   return {scopeType: "organizer", scopeId: organizerId, uid, organizerId,
     role, status: "active", activeFromMillis: 0, expiresAtMillis: null,
-    reach: {}, assignments: [], grantedBy: null, revision: 0,
+    reach: {organizerPermissions: permissions}, assignments: [], grantedBy: null, revision: 0,
     updatedAt: new Date(), version: 1};
 }
 
@@ -59,7 +67,9 @@ async function writeOrganizerWithAccess(firestore, organizerId, organizer) {
   for (const [uid, role] of holders) {
     await setDoc(doc(firestore, "accessGrants",
       `organizer__${organizerId}__${uid}`),
-    organizerAccessGrant(organizerId, uid, role));
+    organizerAccessGrant(organizerId, uid, role, role === "manager" &&
+      organizer.hostPermissions ? organizer.hostPermissions[uid] ?? [] :
+      undefined));
   }
 }
 

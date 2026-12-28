@@ -140,7 +140,10 @@ Widget catchShareCardSheetCatalogStates(BuildContext context) {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CatchKickerText(label: 'Tonight'),
+                  const CatchText(
+                    'Tonight',
+                    variant: CatchTextVariant.labelKicker,
+                  ),
                   gapH8,
                   Text(
                     'Bandra easy 5K',

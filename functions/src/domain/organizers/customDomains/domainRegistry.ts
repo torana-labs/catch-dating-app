@@ -26,6 +26,7 @@ export type OrganizerAuthority = (params: {
   db: firestore.Firestore;
   organizerId: string;
   actorUid: string;
+  need: "page";
   transaction?: firestore.Transaction;
 }) => Promise<unknown>;
 
@@ -143,7 +144,7 @@ export async function reserveCustomDomain(
   return db.runTransaction(async (tx) => {
     if (input.actor.authority) {
       if (!input.actor.uid) throw new Error("An acting user is required");
-      await input.actor.authority({db, organizerId,
+      await input.actor.authority({db, need: "page", organizerId,
         actorUid: input.actor.uid, transaction: tx});
     }
     /* firestore-index: customDomains (
@@ -223,7 +224,7 @@ async function mutate(
     }
     if (options.actor.authority) {
       if (!options.actor.uid) throw new Error("An acting user is required");
-      await options.actor.authority({db,
+      await options.actor.authority({db, need: "page",
         organizerId: current.target.organizerId, actorUid: options.actor.uid,
         transaction: tx});
     }
@@ -598,7 +599,7 @@ export async function assertFormCustomDomainBinding(
         !statuses.includes(current.status)) {
       throw new Error("Domain reservation changed");
     }
-    await assertManager({db, organizerId: current.target.organizerId,
+    await assertManager({db, need: "page", organizerId: current.target.organizerId,
       actorUid, transaction: tx});
     // Removal and provider cleanup remain possible after unpublication.
     if (!statuses.includes("removed")) {

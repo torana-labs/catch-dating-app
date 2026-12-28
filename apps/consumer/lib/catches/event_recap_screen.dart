@@ -413,8 +413,7 @@ class EventRecapReadyBody extends StatelessWidget {
               onRetry: onRetryPeople,
               mode: CatchErrorStateMode.inline,
             ),
-            EventRecapProfileLookupStatus.ready => CatchSection.divided(
-              first: true,
+            EventRecapProfileLookupStatus.ready => CatchSection(
               children: [
                 for (final row in people.rows)
                   CatchIndexRow(
@@ -483,8 +482,7 @@ class EventRecapReadyBody extends StatelessWidget {
           ],
         ),
         if (chat != null)
-          CatchSection.divided(
-            first: true,
+          CatchSection(
             children: [
               CatchIndexRow(
                 key: SwipeKeys.afterEventGroupChat,
@@ -501,13 +499,10 @@ class EventRecapReadyBody extends StatelessWidget {
             photos: hostPhotos,
             onOpen: (index) => onOpenHostPhoto?.call(index),
           ),
-        CatchSection.divided(
+        CatchSection(
           title: l10n.afterEventStayInTouchTitle,
-          first: true,
-          trailing: CatchButton(
+          action: CatchSectionAction(
             label: l10n.afterEventFilters,
-            variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.sm,
             onPressed: onFilters,
           ),
           children: [

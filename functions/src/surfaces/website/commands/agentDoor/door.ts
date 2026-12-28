@@ -9,7 +9,8 @@ import {AGENT_SCOPES, type AgentScope} from
 import {BRAND} from "../../../../platform/generated/brand";
 import type {OrganizerDocument} from
   "../../../../platform/generated/firestoreAdminTypes";
-import {isOrganizerOwner} from "../../../../platform/access/organizerHosts";
+import {agentScopeAllowed} from
+  "../../../../platform/access/organizerPermissions";
 import {requireOrganizerManager} from "../../../../platform/access/organizerManagerAuthority";
 import {AGENT_DOOR_COLLECTIONS, agentAppBlocked} from
   "../../../../platform/agentAccess/appBlocks";
@@ -81,16 +82,15 @@ export async function readAgentConnection(deps: OAuthDeps,
       .map((scope) => ({...scope}))};
 }
 
-/**
- * The ticked scopes as a grant stores them. An owner-only one is refused for
- * anybody else: its reads would refuse them on every call.
- */
+/** The ticked scopes as a grant stores them; the member must hold each. */
 export function grantableScope(ticked: ReadonlySet<string>,
   organizer: OrganizerDocument, memberUid: string): string {
-  if (!isOrganizerOwner(organizer, memberUid) && AGENT_SCOPES.some((scope) =>
-    scope.ownerOnly && ticked.has(scope.id))) {
+  const beyond = [...ticked].filter((scope) =>
+    !agentScopeAllowed(organizer, memberUid, scope));
+  if (beyond.length) {
     throw new OAuthError(400, "invalid_scope",
-      "Only the organizer's owner can let an agent see sales or bills.");
+      "You can only let an agent do what the owner lets you and your " +
+      "agents do.");
   }
   return AGENT_OAUTH_DOOR.scopes.filter((scope) => ticked.has(scope))
     .join(" ");
@@ -127,7 +127,7 @@ export async function decideAgentConnection(deps: OAuthDeps,
           "Grant only what this agent asked for.");
       }
       await requireOrganizerManager({db: deps.db, organizerId,
-        actorUid: memberUid, transaction: tx});
+        actorUid: memberUid, need: "member", transaction: tx});
       const organizer = await tx.get(
         deps.db.collection("organizers").doc(organizerId));
       if (organizerPageOff(organizer.data())) {

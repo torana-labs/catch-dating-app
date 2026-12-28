@@ -118,8 +118,8 @@
       "id": "repo.chat-list-tile-tests",
       "kind": "repo",
       "status": "available",
-      "path": "packages/platform/test/catch_ui/components/catch_person_row_test.dart",
-      "notes": "Catch person row tests cover unread semantics, timestamp/preview row behavior, and row visual states shared by Host Inbox."
+      "path": "packages/catch_ui/test/components/catch_index_row_unread_test.dart",
+      "notes": "The unread row's weight, dot, count and spoken label, shared by the Host inbox."
     },
     {
       "id": "claude.host-inbox",

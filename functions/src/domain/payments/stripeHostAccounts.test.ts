@@ -261,7 +261,8 @@ function deps(
 
 function organizerDoc(): Record<string, unknown> {
   return {ownerUserId: "host-1", hostUserId: "host-1",
-    hostUserIds: ["host-1", "host-2"]};
+    hostUserIds: ["host-1", "host-2"],
+    hostPermissions: {"host-2": ["money"]}};
 }
 
 function buildRequest({

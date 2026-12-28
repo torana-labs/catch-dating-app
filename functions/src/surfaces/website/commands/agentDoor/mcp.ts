@@ -12,6 +12,7 @@ import {
   type AgentReadTool,
 } from "../../../../platform/generated/agentCommandTools";
 import {BRAND} from "../../../../platform/generated/brand";
+import {asAgentOf} from "../../../../platform/access/agentActor";
 import {appName} from "../../../../platform/agentAccess/appBlocks";
 import type {CommandSummary} from "../../../../platform/commands/envelope";
 import {requireLiveMember, type AccountOf} from "./access";
@@ -234,7 +235,7 @@ function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
     if (options.mode === "apply" && tool.effect !== "draft") {
       throw new AgentDoorRefusal("Only a person can approve this.");
     }
-    return handler({
+    return asAgentOf(subject.memberUid, () => handler({
       auth: {uid: subject.memberUid, token: {uid: subject.memberUid,
         phone_number: caller.phone, firebase: {sign_in_provider: "phone"}}},
       data: {mode: options.mode,
@@ -247,7 +248,7 @@ function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
         input: forOrganizer ?
           {...input, organizerId: subject.organizerId} : input},
       rawRequest: {headers: {}}, acceptsStreaming: false,
-    } as unknown as CallableRequest<unknown>) as Promise<Data>;
+    } as unknown as CallableRequest<unknown>)) as Promise<Data>;
   };
 
   const preview = async (tool: AgentCommandTool, input: unknown,
@@ -327,9 +328,10 @@ function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
           agentName: String(client?.clientName ?? "") || "Unnamed agent"});
       }});
     try {
-      return await handler({db: deps.db, now: deps.now(), organizerId,
-        memberUid, scopes: new Set(scope.split(" ")), meter,
-        personIds: personIds(deps.personIdSecret(), organizerId)}, input);
+      return await asAgentOf(memberUid, () => handler({db: deps.db,
+        now: deps.now(), organizerId,
+        memberUid, scopes: new Set(caller.subject.scope.split(" ")), meter,
+        personIds: personIds(deps.personIdSecret(), organizerId)}, input));
     } finally {
       trace.people = used.people;
       trace.files = used.files;
@@ -346,6 +348,10 @@ function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
       // First, so a refused agent that keeps calling can't fill the log.
       await chargeCall(deps, grant.familyId);
       const caller = await member();
+      if (tool.scope && !caller.subject.scope.split(" ").includes(tool.scope)) {
+        throw new AgentDoorRefusal("The team member who connected this agent " +
+          "can't do this for the organizer. Its owner can turn it on.");
+      }
       result = await work(caller, trace);
     } catch (error) {
       if (error instanceof AgentRateRefusal) throw error;
@@ -383,8 +389,7 @@ function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
 
   return {
     listTools: async () => {
-      await member();
-      return toolsFor(scope);
+      return toolsFor((await member()).subject.scope);
     },
     callTool: async (name, args) => {
       const tools = grantedTools(scope);

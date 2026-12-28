@@ -191,7 +191,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        CatchSection.fieldRows(
+        CatchSection(
           children: [
             CatchField.input(copy: _copy, title: 'Name'),
             CatchField.input(copy: _copy, title: 'Venue'),
@@ -203,7 +203,7 @@ void main() {
 
     await tester.pumpWidget(
       _wrap(
-        CatchSection.fieldRows(
+        CatchSection(
           children: [
             CatchField.read(copy: _copy, title: 'Name', body: 'Trivia'),
             CatchField.read(copy: _copy, title: 'Venue', body: 'Harbour'),
@@ -216,7 +216,7 @@ void main() {
 
     await tester.pumpWidget(
       _wrap(
-        CatchSection.fieldRows(
+        CatchSection(
           children: [CatchField.input(copy: _copy, title: 'Name')],
         ),
       ),

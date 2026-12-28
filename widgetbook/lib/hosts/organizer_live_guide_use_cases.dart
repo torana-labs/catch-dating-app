@@ -125,7 +125,7 @@ Widget organizerEventPolicyScreenUseCase(BuildContext context) => ProviderScope(
   path: _path,
 )
 Widget organizerEventPolicyEditorUseCase(BuildContext context) => ProviderScope(
-  child: OrganizerEventPolicyEditor(organizer: _organizer, isOwner: true),
+  child: OrganizerEventPolicyEditor(organizer: _organizer, canEdit: true),
 );
 
 @widgetbook.UseCase(
@@ -134,7 +134,7 @@ Widget organizerEventPolicyEditorUseCase(BuildContext context) => ProviderScope(
   path: _path,
 )
 Widget organizerLiveGuideEditorUseCase(BuildContext context) => ProviderScope(
-  child: OrganizerLiveGuideEditor(organizer: _organizer, isOwner: false),
+  child: OrganizerLiveGuideEditor(organizer: _organizer, canEdit: false),
 );
 
 @widgetbook.UseCase(

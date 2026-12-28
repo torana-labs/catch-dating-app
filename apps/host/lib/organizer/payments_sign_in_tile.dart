@@ -1,6 +1,7 @@
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/organizer/connection_card.dart';
 import 'package:catch_host_app/organizer/payments_state.dart';
+import 'package:catch_host_app/organizer/tab_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -143,7 +144,12 @@ class PaymentsSignInTile extends StatelessWidget {
           ? state.readyConnection?.accountId
           : null,
       lines: setup.available
-          ? card.lines
+          ? [
+              ...card.lines,
+              if (!state.canDisconnect &&
+                  connection != HostPaymentConnectionState.notConnected)
+                l10n.hostOrganizerPaidOwnerDisconnects(owner: state.ownerName),
+            ]
           : [l10n.hostOrganizerPaymentAccountUnavailable(providerLabel: name)],
       warnings: [
         // Nobody is charged in test mode, so the organizer must know.
@@ -161,6 +167,7 @@ class PaymentsSignInTile extends StatelessWidget {
             running: pending,
           ),
         if (setup.available &&
+            state.canDisconnect &&
             connection != HostPaymentConnectionState.notConnected)
           command(
             HostPaymentConnectionAction.disconnect,

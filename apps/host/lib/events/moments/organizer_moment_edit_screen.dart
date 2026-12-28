@@ -191,7 +191,7 @@ class _OrganizerMomentEditScreenState
                       variant: CatchTextVariant.bodySmall,
                       tone: CatchTextTone.danger,
                     ),
-                  CatchSection.fieldRows(
+                  CatchSection(
                     children: [
                       CatchField.input(
                         copy: catchFieldCopy(l),
@@ -204,7 +204,7 @@ class _OrganizerMomentEditScreenState
                       ),
                     ],
                   ),
-                  CatchSection.fieldRows(
+                  CatchSection(
                     title: l.hostMomentWhen,
                     children: [
                       CatchField<OrganizerMomentInitiationKind>.select(
@@ -313,7 +313,7 @@ class _OrganizerMomentEditScreenState
                       ],
                     ],
                   ),
-                  CatchSection.fieldRows(
+                  CatchSection(
                     title: l.hostMomentAudienceSection,
                     children: [
                       CatchField<OrganizerMomentSense>.select(
@@ -468,7 +468,7 @@ class _OrganizerMomentEditScreenState
                       ],
                     ],
                   ),
-                  CatchSection.fieldRows(
+                  CatchSection(
                     title: l.hostMomentActionSection,
                     children: [
                       CatchField<OrganizerMomentActionKind>.select(

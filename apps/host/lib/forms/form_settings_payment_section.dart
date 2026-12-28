@@ -373,7 +373,7 @@ class HostFormFeeSheet extends StatefulWidget {
   /// Catch collects instead of an organizer account.
   final bool collectThroughCatch;
 
-  /// The organizer's own merchant account from Payments and billing collects;
+  /// The organizer's own merchant account from Getting paid collects;
   /// the server binds it, so the sheet offers no account choice.
   final bool collectThroughOwnMerchant;
   final HostFormPaymentMode? collectionMode;

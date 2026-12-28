@@ -235,7 +235,9 @@ function fileName(name: unknown, startsAt: string, report: string): string {
 const spec = (deps: ExportEventReportDeps):
   CallableSpec<Payload, OrganizerManagerActor, Result> => ({
   name: "exportEventReport",
-  policy: organizerManager<Payload>((data) => data.organizerId, deps.db),
+  policy: organizerManager<Payload>((data) => data.organizerId,
+    // Sales has its own words for a refusal, below.
+    (data) => data.report === "sales" ? "member" : "guests", deps.db),
   input: validateExportEventReportCallablePayload,
   handle: async ({data, actor}) => {
     const db = deps.db();

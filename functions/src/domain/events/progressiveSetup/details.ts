@@ -22,6 +22,7 @@ import {eventSetupDefaultsDependencies} from
   "../../formats/eventSetupDefaults/dependencies";
 import {eventCityForVenue} from "../eventVenueCity";
 import {assertPrivateEventBasicsEditable} from "./commitments";
+import {assertCanSetEventPrice} from "../eventPriceAuthority";
 import {eventListingTermsPatch, listingTermsCurrency,
   preparePrivateListingTerms, privateListingInviteCode} from "./listingTerms";
 import {authorizeSetupManager, hashRequest, receiptFor,
@@ -199,6 +200,13 @@ export async function updatePrivateEventDetails(params: {
         terms});
       const termsPatch = eventListingTermsPatch(
         event as unknown as EventDocument, terms, currency);
+      const priced = event as unknown as EventDocument;
+      assertCanSetEventPrice({organizer, actorUid,
+        next: {...termsPatch.eventPolicy?.pricing,
+          basePriceInPaise: terms.priceInPaise},
+        current: {...priced.eventPolicy?.pricing,
+          basePriceInPaise: priced.priceInPaise ?? 0},
+        usualPriceMinor: defaults.preferences.startingPriceMinor});
       for (const [key, value] of Object.entries(termsPatch)) set(key, value);
     }
     const durationDecision = command.details.durationMinutes;

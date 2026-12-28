@@ -1,10 +1,16 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_baseline_overhang_layout.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
+import 'package:catch_ui/src/components/catch_divided_field_interaction_scope.dart';
+import 'package:catch_ui/src/components/catch_divided_field_interaction_scope_mode.dart';
+import 'package:catch_ui/src/components/catch_field_geometry_scope.dart';
+import 'package:catch_ui/src/components/catch_field_geometry_scope_mode.dart';
+import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_step_rows_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +20,12 @@ import 'package:material_ui/material_ui.dart';
 /// [spaced] draws none and sets the children 12 px apart: separate cards, each
 /// with its own box, such as choice cards.
 enum CatchSectionPlacement { between, all, none, spaced }
+
+/// What a section sits on. [plain] is the page itself, and what almost every
+/// section uses. [tile] sets it in the system's filled block, for one small
+/// form that repeats down a page (each imported guest, each profile question),
+/// where nothing else tells one person's fields from the next.
+enum CatchSectionVariant { plain, tile }
 
 /// The quiet action at the end of a section's title: "All events", "Insights".
 @immutable
@@ -26,8 +38,8 @@ class CatchSectionAction {
   final VoidCallback? onPressed;
 }
 
-/// The system Section's layout, which the unnamed `CatchSection` constructor
-/// places; product code calls that constructor.
+/// The system Section's layout, which `CatchSection` places; product code
+/// calls that.
 ///
 /// The section title, with the [action] as a quiet small button or else the
 /// [note] as muted text at its end, sits 8 px above the rows. The section owns
@@ -45,6 +57,11 @@ class CatchSectionAction {
 /// scoreboard), which separate the rows instead of lines, and folds back to
 /// one column on compact windows.
 ///
+/// The page owns the side margin and the section adds none, so its title, rows
+/// and fields share the page's edge. A field that draws its own edge, such as
+/// an outlined box, gets no line beside it. [footer] is support text or a
+/// control under the rows.
+///
 /// A long list (a wedding's guests) builds its rows in steps as the page
 /// scrolls toward them, so opening it and changing it stay quick.
 class CatchListSection extends StatelessWidget {
@@ -59,6 +76,8 @@ class CatchListSection extends StatelessWidget {
     this.empty,
     this.timeline = false,
     this.columns,
+    this.container = CatchSectionVariant.plain,
+    this.footer,
   }) : assert(columns == null || columns == 2 || columns == 3);
 
   final List<Widget> children;
@@ -77,9 +96,16 @@ class CatchListSection extends StatelessWidget {
   final String? empty;
   final bool timeline;
   final int? columns;
+  final CatchSectionVariant container;
+  final Widget? footer;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => switch (container) {
+    CatchSectionVariant.plain => _section(context),
+    CatchSectionVariant.tile => CatchSurface(child: Builder(builder: _section)),
+  };
+
+  Widget _section(BuildContext context) {
     final title = this.title;
     final empty = this.empty;
     final columns = this.columns;
@@ -215,49 +241,60 @@ class CatchListSection extends StatelessWidget {
               ],
             );
     }
-    return CatchOverhangStack(
-      direction: Axis.vertical,
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: CatchSpacing.s2,
-      children: [
-        ?header,
-        if (children.isEmpty && empty != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: CatchSpacing.s3),
-            child: CatchText(
-              empty,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-          )
-        else if (split)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: CatchSpacing.s6,
-            children: [
-              for (var start = 0; start < rows.length; start += perColumn)
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: spaced ? CatchStepRowsLayout.cardGap : 0,
-                    children: rows.sublist(
-                      start,
-                      (start + perColumn).clamp(0, rows.length),
+    // The page or tile already sets the margin, so a field adds none.
+    return CatchFieldGeometryScope(
+      gutterOwnership: CatchFieldGeometryScopeMode.container,
+      interactionShape:
+          container == CatchSectionVariant.plain &&
+              CatchDividedFieldInteractionScope.interactionOf(context) ==
+                  CatchDividedFieldInteractionScopeMode.fullBleed
+          ? CatchFieldGeometryScopeVariant.fullBleedBand
+          : CatchFieldGeometryScopeVariant.roundedTile,
+      child: CatchOverhangStack(
+        direction: Axis.vertical,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: CatchSpacing.s2,
+        children: [
+          ?header,
+          if (children.isEmpty && empty != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: CatchSpacing.s3),
+              child: CatchText(
+                empty,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            )
+          else if (split)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: CatchSpacing.s6,
+              children: [
+                for (var start = 0; start < rows.length; start += perColumn)
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: spaced ? CatchStepRowsLayout.cardGap : 0,
+                      children: rows.sublist(
+                        start,
+                        (start + perColumn).clamp(0, rows.length),
+                      ),
                     ),
                   ),
-                ),
-            ],
-          )
-        else if (rows.isNotEmpty)
-          CatchStepRowsLayout(
-            dividers: columns != null && !spaced
-                ? CatchSectionPlacement.none
-                : dividers,
-            children: rows,
-          ),
-      ],
+              ],
+            )
+          else if (rows.isNotEmpty)
+            CatchStepRowsLayout(
+              dividers: columns != null && !spaced
+                  ? CatchSectionPlacement.none
+                  : dividers,
+              children: rows,
+            ),
+          ?footer,
+        ],
+      ),
     );
   }
 

@@ -6,6 +6,6 @@
   "description": "Reported section titles drawn twice, a section header placed next to an untitled section, and feature classes that rebuilt a titled section by hand.",
   "role": "finder",
   "retiredOn": "2026-12-22",
-  "reason": "No app or page code uses CatchSectionHeader directly any more; it is drawn inside the kit. docs/ui_rules.md holds the rule that a section does not repeat a title, and the catch_use_named_catch_section_constructor lint holds the choice of section. The duplicate-title pattern has no lint; it had no findings on 22 Dec 2026.",
+  "reason": "No app or page code uses CatchSectionHeader directly any more; it is drawn inside the kit. docs/ui_rules.md holds the rule that a section does not repeat a title, and CatchSection has one shape since 28 Dec 2026. The duplicate-title pattern has no lint; it had no findings on 22 Dec 2026.",
   "lastCommit": "e6e2145681b4198f222eafb7a8e6e08bb71b5233"
 }

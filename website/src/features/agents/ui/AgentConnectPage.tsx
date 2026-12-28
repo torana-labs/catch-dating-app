@@ -170,7 +170,7 @@ function RequestSections(props: AgentConnectController & {connection: AgentConne
           </CatchStack>
         </CatchGroundCard> : null}
         {scopes.length < connection.scopes.length ? <CatchText as="p" tone="secondary" variant="body-small">
-          {scopes.length ? copy.ownerOnly : `${copy.ownerOnly} ${copy.nothingToAllow}`}
+          {scopes.length ? copy.notYours : copy.nothingToAllow}
         </CatchText> : null}
       </CatchSection>
       <CatchStack gap={4}>

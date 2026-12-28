@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_platform/riverpod_ui/pending_write_observer.dart';
 import 'package:catch_test_support/practice_backend/practice_backend.dart';
+import 'package:catch_test_support/section_edges.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -458,6 +459,7 @@ class ScreenSweep {
   }
 
   void judge() {
+    sectionsOffTheirEdge(tester).forEach(note);
     for (final text in _brokenWords) {
       note('breaks a word in two: $text');
     }

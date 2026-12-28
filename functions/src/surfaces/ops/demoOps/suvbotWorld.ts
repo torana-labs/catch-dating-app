@@ -48,6 +48,8 @@ import {catchUidSeatKey, seatIdentityAliasId, seatIdentityValueHash,
 import {suvbotWorldBundle} from "./generated/suvbotDemoWorlds";
 import {organizerAccessGrant, organizerAccessGrantId} from
   "../../../domain/access/organizerAccessGrants";
+import {organizerPermissions} from
+  "../../../platform/access/organizerPermissions";
 
 export const SUVBOT_DEMO_MOMENTS = [
   {
@@ -372,6 +374,7 @@ export function buildSuvbotWorldPlan(
       worldHostUid)}`,
     data: {...organizerAccessGrant({organizerId: ids.organizer,
       uid: worldHostUid, role: "owner", grantedBy: null,
+      permissions: [...organizerPermissions],
       updatedAt: ts(new Date(clock.at(firstMoment).getTime() -
         30 * 24 * HOUR_MS))}), ...marker},
   });

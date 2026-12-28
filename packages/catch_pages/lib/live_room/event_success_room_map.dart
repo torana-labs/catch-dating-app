@@ -266,22 +266,24 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
       gap: CatchSpacing.s3,
       children: [
         if (widget.showHeader)
-          CatchSection.plain(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CatchText(
-                  context.l10n.eventSuccessRoomMapTitle,
-                  variant: CatchTextVariant.titleBar,
-                ),
-                gapH4,
-                CatchText(
-                  context.l10n.eventSuccessRoomMapSubtitle,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-              ],
-            ),
+          CatchSection(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CatchText(
+                    context.l10n.eventSuccessRoomMapTitle,
+                    variant: CatchTextVariant.titleBar,
+                  ),
+                  gapH4,
+                  CatchText(
+                    context.l10n.eventSuccessRoomMapSubtitle,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                ],
+              ),
+            ],
           ),
         if (widget.interactive && _error != null)
           CatchLocalizedErrorBanner(_error!, context: AppErrorContext.event),
@@ -342,7 +344,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
           },
         ),
         if (widget.interactive) ...[
-          CatchSection.fieldRows(
+          CatchSection(
             title: context.l10n.eventSuccessRoomMapSelectAttendee,
             children: [
               for (final assignment in widget.assignments)

@@ -3,21 +3,22 @@ import type {OrganizerDocument} from "../../../platform/generated/firestoreAdmin
 import type {
   OrganizerOwnerViewCallableResponse,
 } from "../../../platform/generated/organizerOwnerViewCallableResponse";
-import {isOrganizerManager, isOrganizerOwner} from "../../../platform/access/organizerHosts";
+import {isOrganizerManager, isOrganizerOwner} from
+  "../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../platform/access/organizerPermissions";
+import {PAGE_CAPABILITY_NEEDS} from
+  "../../../platform/generated/organizerPermissionMap";
 
 export type OwnerViewRole = OrganizerOwnerViewCallableResponse["role"];
 export type OwnerViewCapability =
   OrganizerOwnerViewCallableResponse["capabilities"][number];
 
 /**
- * What each role may do in the website owner view. Each capability mirrors
- * the server command behind it, so the page never offers a control the
- * server refuses:
- * - about and the accent go through updateOrganizer, which only the owner
- *   may call for identity fields; managers may change photos only;
- * - review replies (setReviewResponse), follower updates
- *   (createOrganizerPost) and owner links (manageOrganizerOwnerPage) accept
- *   owners and managers;
+ * The most each role may do in the website owner view. An editor also needs
+ * the permission PAGE_CAPABILITY_NEEDS names, which the owner sets for each host:
+ * - about, photos, links and review replies need "page";
+ * - follower updates (createOrganizerPost) need "messages";
  * - tracking settings accept managers on the server, but the owner view
  *   keeps the domain, Pixel and GA4 settings with the owner (a stricter
  *   page, never a looser one);
@@ -28,7 +29,7 @@ export const ownerViewCapabilities: Record<OwnerViewRole,
   readonly OwnerViewCapability[]> = {
     owner: ["insights", "links", "about", "photos", "reviews",
       "messageFollowers", "settings", "openInHost"],
-    editor: ["insights", "links", "photos", "reviews", "messageFollowers",
+    editor: ["insights", "links", "about", "photos", "reviews", "messageFollowers",
       "openInHost"],
     analyst: ["insights", "openInHost"],
   };
@@ -66,7 +67,8 @@ export function requireOwnerViewCapability(
     throw new HttpsError("permission-denied",
       "Only this organiser's team can manage the page.");
   }
-  if (!ownerViewCapabilities[role].includes(capability)) {
+  if (!ownerViewCapabilities[role].includes(capability) ||
+      !organizerCan(organizer, uid, PAGE_CAPABILITY_NEEDS[capability])) {
     throw new HttpsError("permission-denied",
       "Your role on this page cannot do that.");
   }

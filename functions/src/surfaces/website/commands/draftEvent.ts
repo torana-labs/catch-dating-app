@@ -13,6 +13,7 @@ import {updatePrivateEventDetails, type UpdatePrivateEventDetailsCommand} from "
 import {eventPublicationReadiness} from "../../../domain/events/progressiveSetup/publicationReadiness";
 import {authorizeSetupManager, createPrivateEventSetup, updatePrivateEventBasics,
   type ProgressiveSetupDependencies} from "../../../domain/events/progressiveSetup/service";
+import {assertCanSetEventPrice} from "../../../domain/events/eventPriceAuthority";
 import {eventPolicyFromEvent} from "../../../domain/events/eventPolicy";
 import {isEventPolicyTerms} from "../../../domain/events/configuredEvent";
 import {projectManagerEventSetupDefaults} from "../../../domain/formats/eventSetupDefaults/service";
@@ -259,6 +260,12 @@ async function planDraft(tx: FirebaseFirestore.Transaction, db: FirebaseFirestor
     if (priceMinor !== null && !cancellationPolicy) reasons.push("cancellation_policy_needed");
     const changed = capacity !== before?.capacity || priceMinor !== before?.price?.amountMinor ||
       cancellationPolicy !== before?.cancellationPolicy;
+    if (priceMinor !== null) {
+      // Refused here, before apply makes the event it would price.
+      assertCanSetEventPrice({organizer, actorUid: uid, next: {basePriceInPaise: priceMinor},
+        current: event ? {basePriceInPaise: event.priceInPaise ?? 0} : null,
+        usualPriceMinor: defaults.preferences.startingPriceMinor});
+    }
     if (changed && capacity !== null && priceMinor !== null && cancellationPolicy) {
       details.admissionTerms = {capacityLimit: capacity, priceInPaise: priceMinor, currency,
         cancellationPolicyId: cancellationPolicy};

@@ -1,4 +1,4 @@
-import 'package:catch_host_app/organizer/payments_body.dart';
+import 'package:catch_host_app/organizer/bill_body.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:flutter/widgets.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;

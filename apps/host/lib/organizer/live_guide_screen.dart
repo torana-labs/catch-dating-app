@@ -5,6 +5,7 @@ import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -16,8 +17,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// It reads the organizer through [watchHostOrganizerScope] and saves each
 /// change through the existing organizer update as host defaults, queued
-/// and reconciled by [HostOrganizerDefaultsSaver]. Only the owner changes
-/// it; a manager sees whether it is on.
+/// and reconciled by [HostOrganizerDefaultsSaver]. Someone
+/// who can't change events sees whether it is on.
 class OrganizerLiveGuideScreen extends ConsumerWidget {
   const OrganizerLiveGuideScreen({super.key, required this.organizerId});
 
@@ -31,6 +32,13 @@ class OrganizerLiveGuideScreen extends ConsumerWidget {
     );
     final scope = read.scope;
     final organizer = scope?.organizer;
+    final member = scope == null || organizer == null
+        ? null
+        : ref.watch(
+            organizerMemberProvider(
+              OrganizerTabRequest(organizer: organizer, uid: scope.uid),
+            ),
+          );
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-organizer-live-guide-screen'),
@@ -39,7 +47,7 @@ class OrganizerLiveGuideScreen extends ConsumerWidget {
           title: l10n.hostsHostOrganizerEditTabLabelLiveEventGuide,
           back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
-        body: scope == null || organizer == null
+        body: organizer == null || member == null
             ? HostOrganizerScopeBody(
                 gap: read.gap,
                 error: read.error,
@@ -49,7 +57,7 @@ class OrganizerLiveGuideScreen extends ConsumerWidget {
             : OrganizerLiveGuideEditor(
                 key: ValueKey<String>(organizer.id),
                 organizer: organizer,
-                isOwner: scope.isOwner,
+                canEdit: member.has(OrganizerPermission.events),
               ),
       ),
     );
@@ -58,16 +66,16 @@ class OrganizerLiveGuideScreen extends ConsumerWidget {
 
 /// The guide editor for one loaded organizer. It holds the defaults saver
 /// while the guide is open, so the screen keys it by organizer id and a new
-/// organizer starts a new saver. Only the owner edits; a manager reads.
+/// organizer starts a new saver. A host who can't change events only reads.
 class OrganizerLiveGuideEditor extends ConsumerStatefulWidget {
   const OrganizerLiveGuideEditor({
     super.key,
     required this.organizer,
-    required this.isOwner,
+    required this.canEdit,
   });
 
   final Organizer organizer;
-  final bool isOwner;
+  final bool canEdit;
 
   @override
   ConsumerState<OrganizerLiveGuideEditor> createState() =>
@@ -115,10 +123,10 @@ class _OrganizerLiveGuideEditorState
 
   @override
   Widget build(BuildContext context) => OrganizerLiveGuideBody(
-    defaults: widget.isOwner
+    defaults: widget.canEdit
         ? _saver.optimistic
         : widget.organizer.hostDefaults,
-    editable: widget.isOwner,
+    editable: widget.canEdit,
     errorMessage: _saver.errorMessage,
     onChanged: (update) => _saver.apply(
       (current) => current.copyWithEventSuccessForActivity(

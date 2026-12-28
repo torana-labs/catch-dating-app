@@ -20,7 +20,7 @@ class CrossPathsEventConsentSection extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!state.visible) return const SizedBox.shrink();
 
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: context.l10n.crossPathsEventConsentSectionTitleCrossPaths,
       children: [
         CatchField.toggle(

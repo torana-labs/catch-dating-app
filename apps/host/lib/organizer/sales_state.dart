@@ -1,6 +1,7 @@
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_payments/domain/host_membership_sales.dart';
 import 'package:catch_payments/domain/host_sales.dart';
+import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 
@@ -12,14 +13,14 @@ enum HostSalesAction {
   showRefunds,
   showMore,
   retry,
+  retryRefunds,
 }
 
 /// Sales as plain values: one month's totals, the months before it, and the
-/// month's payments, for the organizer's owner only.
+/// month's payments, for whoever may see sales.
 @immutable
 class HostSalesState {
   const HostSalesState({
-    required this.isOwner,
     required this.currencyCode,
     required this.month,
     required this.currentMonth,
@@ -29,10 +30,12 @@ class HostSalesState {
     this.memberships,
     this.page,
     this.error,
+    this.refunds,
+    this.refundsError,
+    this.confirmingRefundId,
+    this.now,
   });
 
-  /// Only the owner sees money; everyone else sees why not.
-  final bool isOwner;
   final String currencyCode;
 
   /// The month on screen.
@@ -58,6 +61,20 @@ class HostSalesState {
 
   /// The last read failed.
   final Object? error;
+
+  /// The refunds the organizer still makes by hand, oldest due first. Only
+  /// the owner can make one, so it is null for anyone else, while it is
+  /// first read and when it can't be read.
+  final List<OrganizerRefund>? refunds;
+
+  /// The last refunds read or confirm failed.
+  final Object? refundsError;
+
+  /// The payment whose refund is being recorded; null when none is.
+  final String? confirmingRefundId;
+
+  /// The clock a refund's wait is counted to.
+  final DateTime? now;
 
   bool get isCurrentMonth => month == currentMonth;
   bool get canGoNext => month.compareTo(currentMonth) < 0;

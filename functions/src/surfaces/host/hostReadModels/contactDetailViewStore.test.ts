@@ -160,3 +160,27 @@ test("a payer's contacts and an event's contacts are re-evaluated",
       Array<{displayName: string}>}).events;
     assert.equal(events[0].displayName, "New Supper");
   });
+
+test("guest detail leaves out money and contact details a host can't see",
+  async () => {
+    const store = world();
+    Object.assign(store.docs["organizerContacts/person"],
+      {phoneE164: "+15555550101", email: "ananya@example.com"});
+    const detail = async (permissions: string[]) => {
+      Object.assign(store.docs["organizers/org-1"], {ownerUserId: "owner",
+        hostPermissions: {"host-1": permissions}});
+      return JSON.stringify(await getOrganizerContactDetailHandler({
+        auth: {uid: "host-1"},
+        data: {organizerId: "org-1", contactId: "person"},
+      } as unknown as CallableRequest<unknown>, {
+        firestore: () => store.asFirestore(),
+        checkRateLimit: async () => undefined, identitySecret: () => "unused",
+      }));
+    };
+    const names = await detail(["guests"]);
+    assert.match(names, /Ananya Rao/u);
+    assert.doesNotMatch(names, /5555550101|example\.com|80000|50000/u);
+    const all = await detail(["contacts", "sales"]);
+    assert.match(all, /5555550101/u);
+    assert.match(all, /80000/u);
+  });

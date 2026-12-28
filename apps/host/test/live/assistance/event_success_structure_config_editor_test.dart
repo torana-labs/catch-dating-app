@@ -194,7 +194,7 @@ void main() {
       ),
     );
 
-    expect(find.text('HOW THE ROOM IS GROUPED'), findsOneWidget);
+    expect(find.text('How the room is grouped'), findsOneWidget);
     expect(_field('Group people into'), findsOneWidget);
     expect(_field('Attendance target'), findsNothing);
     expect(_field('Group count'), findsNothing);

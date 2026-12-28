@@ -58,7 +58,7 @@ void main() {
     final opened = <int>[];
     await _pump(tester, _section(onOpen: opened.add));
 
-    expect(find.text('PHOTOS FROM THE HOST'), findsOneWidget);
+    expect(find.text('Photos from the host'), findsOneWidget);
     expect(find.text('Shared with everyone who came.'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Photo 2 of 3. Opens full screen.'),
@@ -73,7 +73,7 @@ void main() {
   ) async {
     await _pump(tester, _section(count: 6), textScale: 2);
     expect(tester.takeException(), isNull);
-    expect(find.text('PHOTOS FROM THE HOST'), findsOneWidget);
+    expect(find.text('Photos from the host'), findsOneWidget);
   });
 
   testWidgets('the viewer starts on the tapped photo, swipes and closes', (

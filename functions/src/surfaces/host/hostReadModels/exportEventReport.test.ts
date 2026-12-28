@@ -5,6 +5,7 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import {AFTER_END, attendee, BEFORE_END, checkedIn, EVENT, eventWithGuests,
   MANAGER, ORGANIZER, OWNER, recordNoShow, STARTS} from
   "../../../domain/live/eventGuestReportTestFixtures";
+import {contractFixture} from "../../../platform/testing/contractFixtures";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
 import type {FakeData, FakeFirestore} from "../../../platform/testing/fakeFirestore";
 import {exportEventReportHandler} from "./exportEventReport";
@@ -162,13 +163,26 @@ test("the team gets the guest list, the owner alone gets the payments",
     assert.equal((await run(db, "sales", {uid: OWNER})).rowCount, 1);
     const limits: string[] = [];
     await assert.rejects(run(db, "sales", {uid: MANAGER, limits}),
-      {code: "permission-denied", message: /Only the organizer's owner/u});
+      {code: "permission-denied", message: /owner to let you see sales/u});
     for (const report of ["guests", "sales"] as const) {
       await assert.rejects(run(db, report, {uid: "stranger-uid", limits}),
         {code: "permission-denied"});
     }
     assert.deepEqual(limits, []);
   });
+
+test("a door host can't take the guest list away", async () => {
+  const db = eventWithGuests({one: attendee()});
+  for (const [can, allowed] of [[["door"], false], [["guests"], true]]) {
+    db.put(`organizers/${ORGANIZER}`,
+      {...contractFixture("organizer_doc"), hostUserId: OWNER,
+        ownerUserId: OWNER, hostUserIds: [OWNER, MANAGER],
+        hostPermissions: {[MANAGER]: can}});
+    const read = run(db, "guests", {uid: MANAGER});
+    if (allowed) assert.equal((await read).rowCount, 1);
+    else await assert.rejects(read, {code: "permission-denied"});
+  }
+});
 
 test("another organizer's event isn't found", async () => {
   const db = eventWithGuests({});

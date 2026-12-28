@@ -197,7 +197,8 @@ export async function manageOrganizerFormPaymentConnectionHandler(
   await deps.rateLimit(db, uid, "manageOrganizerFormPaymentConnection", {
     maxRequests: 30, windowMs: 60 * 1000,
   });
-  await deps.requireManager({db, organizerId: data.organizerId, actorUid: uid});
+  await deps.requireManager({db, organizerId: data.organizerId, actorUid: uid,
+    need: data.action === "disconnect" ? "owner" : "money"});
   const available = await deps.configured();
   const result: ManageOrganizerFormPaymentConnectionCallableResponse = {
     available, authorizationUrl: null, connectionId: null,

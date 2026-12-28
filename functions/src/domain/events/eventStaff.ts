@@ -24,7 +24,7 @@ import {
 import {
   EventOrganizerDocument,
   eventOrganizerRef,
-  isEventOrganizerManager,
+  canForEventOrganizer,
   requireEventOrganizer,
 } from "../../platform/access/eventOrganizers";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
@@ -89,7 +89,7 @@ export async function grantEventStaffHandler(
     deps.getUserByPhoneNumber,
     phone.value
   );
-  if (isEventOrganizerManager(organizer, event, authUser.uid)) {
+  if (canForEventOrganizer(organizer, event, authUser.uid, "member")) {
     throw new HttpsError(
       "failed-precondition",
       "Organizer managers already have event access."
@@ -102,7 +102,7 @@ export async function grantEventStaffHandler(
   await db.runTransaction(async (tx) => {
     const fresh = await requireEventManager(db, data.eventId, actorUid, tx);
     if ((fresh.event.organizerId) !== organizerId ||
-        isEventOrganizerManager(fresh.organizer, fresh.event, authUser.uid)) {
+        canForEventOrganizer(fresh.organizer, fresh.event, authUser.uid, "member")) {
       throw new HttpsError("aborted", "Event staff authority changed.");
     }
     const now = deps.now();
@@ -280,7 +280,7 @@ async function requireEventManager(
   const organizerRef = eventOrganizerRef(db, event);
   const organizer = requireEventOrganizer(transaction ?
     await transaction.get(organizerRef) : await organizerRef.get(), event);
-  if (!isEventOrganizerManager(organizer, event, actorUid)) {
+  if (!canForEventOrganizer(organizer, event, actorUid, "events")) {
     throw new HttpsError(
       "permission-denied",
       "Only organizer managers can manage event staff."

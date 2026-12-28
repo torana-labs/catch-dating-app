@@ -83,7 +83,7 @@ class HostFormQuestionTile extends StatelessWidget {
               ],
             ),
           if (open) ...[
-            CatchSection.fieldRows(
+            CatchSection(
               children: [
                 CatchField.input(
                   key: ValueKey(

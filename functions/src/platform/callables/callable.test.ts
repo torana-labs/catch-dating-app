@@ -78,7 +78,7 @@ test("adminRoles admits only the listed role claims", async () => {
 test("organizerManager reads the organiser the payload names", async () => {
   const fake = new FakeFirestore({"organizers/org-1": {ownerUserId: "owner",
     hostUserIds: ["owner", "manager"], name: "Lantern Lane"}});
-  const policy = organizerManager<Payload>((data) => data.organizerId,
+  const policy = organizerManager<Payload>((data) => data.organizerId, "events",
     () => fake as unknown as FirebaseFirestore.Firestore);
   const seen: unknown[] = [];
   await runCallable(spec(policy, seen), request({uid: "manager"}));
@@ -88,6 +88,13 @@ test("organizerManager reads the organiser the payload names", async () => {
   assert.equal(actor.organizerId, "org-1");
   await assert.rejects(runCallable(spec(policy), request({uid: "visitor"})),
     code("permission-denied"));
+  // What the action needs may depend on what it was asked to do.
+  const ownersOnly = organizerManager<Payload>((data) => data.organizerId,
+    () => "owner", () => fake as unknown as FirebaseFirestore.Firestore);
+  await assert.rejects(runCallable(spec(ownersOnly),
+    request({uid: "manager"})), code("permission-denied"));
+  assert.equal(await runCallable(spec(ownersOnly), request({uid: "owner"})),
+    "done");
   await assert.rejects(runCallable(spec(policy),
     request({uid: "manager"}, {organizerId: "missing"})), code("not-found"));
   await assert.rejects(runCallable(spec(policy), request(null)),

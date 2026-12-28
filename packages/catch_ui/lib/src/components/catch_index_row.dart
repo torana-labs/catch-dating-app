@@ -39,7 +39,7 @@ import 'package:material_ui/material_ui.dart';
 /// own, because the enclosing [CatchSection] owns the lines between rows.
 ///
 /// The [end] never squeezes the text: it drops under it when it would take
-/// more than half the width, and the title may take a second line. Pressing
+/// more than half the width (a quarter at large text), and the title may take a second line. Pressing
 /// the row paints the band under the end too; pressing an action or a control
 /// leaves the row alone.
 ///
@@ -513,6 +513,9 @@ class CatchIndexRow extends StatelessWidget {
                 ? null
                 : catchIndexRowTitleWidth(context, title, titleStyle),
             endSlack: chip != null ? CatchButtonTokens.rowTargetSlack : 0,
+            // Beside large text a wide end would break the title inside a
+            // word, so it drops sooner, as it does in a field row.
+            endShare: largeText ? 0.25 : 0.5,
             leading: lead == null || !separateEnd
                 ? lead
                 : ExcludeSemantics(child: lead),

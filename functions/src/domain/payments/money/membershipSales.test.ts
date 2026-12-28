@@ -74,7 +74,7 @@ test("a payment it cannot read stops the total", async () => {
   /could not be read/u);
 });
 
-test("only the owner may ask, and no member is named", async () => {
+test("only the owner and hosts given sales may ask, and no member is named", async () => {
   const db = store([charge()]);
   const answer = await ask(db, "owner-uid");
   const matches = new Ajv({strict: false, validateSchema: false})
@@ -84,8 +84,8 @@ test("only the owner may ask, and no member is named", async () => {
   assert.equal(matches(answer), true);
   assert.deepEqual(Object.keys(answer.totals[0]).sort(),
     ["chargeCount", "currency", "paidMinor", "receivedMinor"]);
-  await assert.rejects(ask(db, "manager-uid"), /Only the organizer's owner/u);
-  await assert.rejects(ask(db, "stranger"), /Only the organizer's owner/u);
+  await assert.rejects(ask(db, "manager-uid"), /let you see sales/u);
+  await assert.rejects(ask(db, "stranger"), /let you see sales/u);
   await assert.rejects(ask(db, null));
   await assert.rejects(ask(db, "owner-uid", "2026-13"));
 });

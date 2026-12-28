@@ -80,8 +80,9 @@ const total = (counts: Record<string, number>): number =>
   Object.values(counts).reduce((sum, count) => sum + count, 0);
 
 /**
- * One event's guest report, for someone who manages its organizer. Refuses
- * anyone else, and a guest list past the attendance report's limit
+ * One event's guest report, for someone who runs its organizer's door or
+ * may see its guests; a caller that shows more than names asks for guests
+ * itself. Refuses anyone else, and a guest list past the attendance report's limit
  * ("resource-exhausted").
  * @param {Firestore} db Firestore.
  * @param {object} input The actor, the organizer, the event and the time.
@@ -98,7 +99,7 @@ export async function readEventGuestReport(db: Firestore, input: {
       db.collection("organizers").doc(organizerId),
       db.collection("eventSuccessPlans").doc(eventId));
     const authority = attendanceEventAuthority(actorUid, context, eventSnap,
-      organizerSnap, planSnap);
+      organizerSnap, planSnap, ["door", "guests"]);
     const report = await buildEventAttendanceReport(db, tx, authority,
       nowMillis);
     // The same rows in the same snapshot, for what the report leaves out.

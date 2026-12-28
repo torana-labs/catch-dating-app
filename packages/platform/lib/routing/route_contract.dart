@@ -275,10 +275,23 @@ enum Routes {
     AppRouteAudience.host,
   ),
   hostOrganizerTeamScreen('/host/organizers/team', AppRouteAudience.host),
+  hostOrganizerInviteScreen(
+    '/host/organizers/team/invite',
+    AppRouteAudience.host,
+  ),
+  hostOrganizerHostAccessScreen(
+    '/host/organizers/team/hosts/:hostId',
+    AppRouteAudience.host,
+  ),
+  hostOrganizerHostAgentsScreen(
+    '/host/organizers/team/hosts/:hostId/agents',
+    AppRouteAudience.host,
+  ),
   hostOrganizerPaymentsScreen(
     '/host/organizers/payments',
     AppRouteAudience.host,
   ),
+  hostOrganizerBillScreen('/host/organizers/bill', AppRouteAudience.host),
   hostOrganizerSalesScreen('/host/organizers/sales', AppRouteAudience.host),
   hostOrganizerAudienceScreen(
     '/host/organizers/audience',

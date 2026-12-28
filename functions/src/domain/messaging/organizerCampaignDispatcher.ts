@@ -99,6 +99,7 @@ export async function dispatchOrganizerCampaignHandler(
     db,
     organizerId: data.organizerId,
     actorUid,
+    need: "messages",
   });
   await dispatchCampaign({
     db,

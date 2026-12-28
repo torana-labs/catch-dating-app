@@ -115,7 +115,7 @@ class _EventProfileIdentitySectionState
             message: l.eventProfileEmptyBody,
           ),
         if (profile.coreFields.isNotEmpty)
-          CatchSection.fieldRows(
+          CatchSection(
             title: l.eventProfileCore,
             children: [
               for (final field in profile.coreFields)
@@ -126,7 +126,7 @@ class _EventProfileIdentitySectionState
             ],
           ),
         if (profile.cardFields.isNotEmpty)
-          CatchSection.fieldRows(
+          CatchSection(
             title: l.eventProfileSelectedAnswers,
             children: [
               for (final field in profile.cardFields)

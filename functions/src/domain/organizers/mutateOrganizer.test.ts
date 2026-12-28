@@ -151,6 +151,43 @@ test("managers may set women-led but still not organizer identity",
     assert.equal(store.rows["organizers/club-1"].womenLed, undefined);
   });
 
+test("a host edits the page only while the owner lets them", async () => {
+  const edit = (hostPermissions: Record<string, string[]>, fields: Row) => {
+    const store = organizerStore({"organizers/club-1":
+      teamOrganizer({hostPermissions})});
+    return updateOrganizerHandler(hostRequest("manager-1", {
+      organizerId: "club-1", fields}), store.deps).then(() => store);
+  };
+  const words = {description: "Slow social runs."};
+  const store = await edit({"manager-1": ["page"]}, words);
+  assert.equal(store.rows["organizers/club-1"].description, words.description);
+  await rejectsWith(edit({"manager-1": ["events"]}, words),
+    "permission-denied");
+  await rejectsWith(edit({}, words), "permission-denied");
+  // Its name and whether it is public stay with the owner.
+  await rejectsWith(edit({"manager-1": ["page"]},
+    {publicListingEnabled: false}), "permission-denied");
+});
+
+test("event defaults need events, and new prices need money too",
+  async () => {
+    const save = (can: string[], eventPolicy: Row) => {
+      const store = organizerStore({"organizers/club-1":
+        teamOrganizer({hostPermissions: {"manager-1": can}})});
+      return updateOrganizerHandler(hostRequest("manager-1", {
+        organizerId: "club-1", fields: {hostDefaults: {eventPolicy}}}),
+      store.deps).then(() => store);
+    };
+    const ages = {admissionPreset: "openCapacity", minAge: 25, maxAge: 40};
+    const prices = {...ages, dynamicPricingEnabled: true,
+      dynamicPricingStepInPaise: 5000, dynamicPricingMaxInPaise: 20000};
+    const store = await save(["events"], ages);
+    assert.ok(store.rows["organizers/club-1"].hostDefaults);
+    await rejectsWith(save(["page", "money"], ages), "permission-denied");
+    await rejectsWith(save(["events"], prices), "permission-denied");
+    await save(["events", "money"], prices);
+  });
+
 test("people outside the organizer team cannot declare women-led",
   async () => {
     const store = organizerStore({"organizers/club-1": teamOrganizer()});

@@ -353,11 +353,9 @@ class _ProfileInlinePromptEntryEditorState
     final selectedDefinition = profilePromptDefinition(_selectedPromptId);
     final questionSaving = _questionStatus == CatchFieldStatus.saving;
     final answerSaving = _answerStatus == CatchFieldStatus.saving;
-    return CatchSection.containedFieldRows(
+    return CatchSection(
       key: ValueKey('profile-prompt-card-${widget.promptIndex}'),
-      states: {
-        if (_validationError != null || saveError != null) WidgetState.error,
-      },
+      container: CatchSectionVariant.tile,
       children: [
         CatchField<String>.choices(
           copy: catchFieldCopy(context.l10n),

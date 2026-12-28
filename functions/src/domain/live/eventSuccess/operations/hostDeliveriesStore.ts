@@ -2,7 +2,8 @@ import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import {operationCollections} from "../../../../platform/operations/collections";
 import {operationContentHash} from "../../../../platform/operations/durableActions";
-import {isOrganizerManager} from "../../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../../platform/access/organizerPermissions";
 import type {OrganizerDocument} from
   "../../../../platform/generated/firestoreAdminTypes";
 import type {EventAssistanceDeliveryCallableResponse as Response} from
@@ -141,7 +142,7 @@ export class EventAssistanceDeliveriesStore {
     const data = (await tx.get(this.db.collection("organizers")
       .doc(context.organizerId))).data();
     if (!validateOrganizerDocument(data) ||
-        !isOrganizerManager(data as unknown as OrganizerDocument, actorUid)) {
+        !organizerCan(data as unknown as OrganizerDocument, actorUid, "door")) {
       throw new HttpsError("permission-denied",
         "Only organizer managers can review event deliveries.");
     }

@@ -21,6 +21,7 @@ export {followOrganizerByPhone} from "../../domain/organizers/followOrganizerByP
 export {
   addOrganizerManager,
   removeOrganizerManager,
+  setOrganizerHostPermissions,
   transferOrganizerOwnership,
 } from "../../domain/organizers/manageOrganizerTeam";
 export {createOrganizerPost} from "../../domain/messaging/organizerPosts";

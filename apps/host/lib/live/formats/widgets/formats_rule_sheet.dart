@@ -149,8 +149,7 @@ class _HostFormatsRuleSheetState extends State<HostFormatsRuleSheet> {
       child: CatchStack(
         gap: CatchStackGap.g16,
         children: [
-          CatchSection.fieldRows(
-            first: true,
+          CatchSection(
             children: [
               CatchField<FormatsQuestionChoice>.select(
                 copy: catchFieldCopy(l10n),

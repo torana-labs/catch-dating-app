@@ -7,7 +7,8 @@ import {
 } from "../access/adminAuth";
 import type {OrganizerDocument} from
   "../generated/firestoreAdminTypes";
-import {isOrganizerManager} from "../access/organizerHosts";
+import {assertOrganizerCan} from "../access/organizerManagerAuthority";
+import type {OrganizerNeed} from "../access/organizerPermissions";
 import {requireDoc} from "./validation";
 
 /**
@@ -187,14 +188,17 @@ export interface OrganizerManagerActor {
 }
 
 /**
- * An owner or manager of the organiser [select] reads from the payload, by
- * the organiser's own authority fields (`isOrganizerManager`). A check that
- * must share a transaction with the write stays a customPolicy.
+ * Someone on the team of the organiser [select] reads from the payload who
+ * can do what the action needs, by the organiser's own permissions. A check
+ * that must share a transaction with the write stays a customPolicy.
  * @param {Function} select The organiser id in the validated payload.
+ * @param {OrganizerNeed} need What the action needs, or how to read it from
+ *   the payload. Required, so no callable forgets to say.
  * @param {Function} firestore Firestore, injectable for tests.
  * @return {CallablePolicy} The policy.
  */
 export function organizerManager<P>(select: (data: P) => string,
+  need: OrganizerNeed | ((data: P) => OrganizerNeed),
   firestore: () => FirebaseFirestore.Firestore = () => admin.firestore()):
   CallablePolicy<P, OrganizerManagerActor> {
   return {
@@ -210,10 +214,8 @@ export function organizerManager<P>(select: (data: P) => string,
       }
       const organizer = requireDoc<OrganizerDocument>(snap,
         "OrganizerDocument");
-      if (!isOrganizerManager(organizer, actor.uid)) {
-        throw new HttpsError("permission-denied",
-          "Only organizer owners and managers can access this organizer.");
-      }
+      assertOrganizerCan(organizer, actor.uid,
+        typeof need === "function" ? need(data) : need);
       return {uid: actor.uid, organizerId, organizer};
     },
   };

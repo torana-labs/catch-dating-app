@@ -574,6 +574,30 @@ describe("storage.rules", () => {
       );
     });
 
+    it("lets a host change page and event photos only while the owner does", async () => {
+      // Its own paths: the emulator's clearStorage keeps earlier objects
+      // visible to rules, which would turn a create into an overwrite.
+      const page = (n) => `organizers/organizer-team/logo/${n}.jpg`;
+      const event = (n) => `events/event-team/photos/0_${n}.jpg`;
+      await seedFirestore(["organizers", "organizer-team"], {
+        hostUserId: "owner-1", ownerUserId: "owner-1",
+        hostUserIds: ["owner-1", "page-1", "events-1", "door-1", "new-1"],
+        hostPermissions: {"page-1": ["page"], "events-1": ["events"],
+          "door-1": ["door", "money"]},
+      });
+      await seedFirestore(["events", "event-team"], {organizerId: "organizer-team"});
+      let n = 100;
+      for (const [uid, onPage, onEvent] of [["owner-1", true, true],
+        ["page-1", true, true], ["events-1", false, true],
+        ["door-1", false, false], ["new-1", false, false]]) {
+        n += 1;
+        await (onPage ? assertSucceeds : assertFails)(
+          uploadImage(authedStorage(uid), page(n)));
+        await (onEvent ? assertSucceeds : assertFails)(
+          uploadImage(authedStorage(uid), event(n)));
+      }
+    });
+
     it("allows organizer managers to upload canonical organizer media", async () => {
       await seedFirestore(["organizers", "organizer-1"], {
         hostUserId: "owner-1",

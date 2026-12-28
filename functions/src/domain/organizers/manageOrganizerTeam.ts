@@ -4,6 +4,8 @@ import {requireAuth} from "../../platform/access/auth";
 import type {OrganizerDocument} from "../../platform/generated/firestoreAdminTypes";
 import type {AddOrganizerManagerCallablePayload} from
   "../../platform/generated/addOrganizerManagerCallablePayload";
+import type {SetOrganizerHostPermissionsCallablePayload} from
+  "../../platform/generated/setOrganizerHostPermissionsCallablePayload";
 import type {RemoveOrganizerManagerCallablePayload} from
   "../../platform/generated/removeOrganizerManagerCallablePayload";
 import type {TransferOrganizerOwnershipCallablePayload} from
@@ -14,6 +16,10 @@ import {
 import {
   validateRemoveOrganizerManagerCallablePayload,
 } from "../../platform/generated/validators/removeOrganizerManagerInput";
+import {
+  validateSetOrganizerHostPermissionsCallablePayload,
+} from
+  "../../platform/generated/validators/setOrganizerHostPermissionsInput";
 import {
   validateTransferOrganizerOwnershipCallablePayload,
 } from
@@ -29,6 +35,9 @@ import {
   organizerHostProfiles,
   organizerManagerUserIds,
 } from "../../platform/access/organizerHosts";
+import {nextHostAgentPermissions, nextHostPermissions,
+  type OrganizerPermission} from
+  "../../platform/access/organizerPermissions";
 import {
   professionalHostSnapshot,
 } from "../../platform/access/hostProfiles";
@@ -98,6 +107,13 @@ export async function addOrganizerManagerHandler(
       organizerSnap,
       "OrganizerDocument"
     );
+    const isNew = !organizerManagerUserIds(organizer).includes(targetUid);
+    // What a host can do changes only on their own screen: an invite with
+    // nothing on must never clear someone who is already here.
+    if (!isNew && data.permissions) {
+      throw new HttpsError("already-exists",
+        "They're already on your team.");
+    }
     const ids = uniqueStrings([
       ...organizerManagerUserIds(organizer),
       targetUid,
@@ -115,7 +131,11 @@ export async function addOrganizerManagerHandler(
         .filter((host) => host.uid !== targetUid),
       profile,
     ].sort((a, b) => ids.indexOf(a.uid) - ids.indexOf(b.uid));
-    const patch = {hostUserIds: ids, hostProfiles: profiles};
+    const team = {hostUserIds: ids, hostProfiles: profiles};
+    // Someone new starts with nothing on but what the owner chose.
+    const patch = {...team, hostPermissions: nextHostPermissions(organizer,
+      {...organizer, ...team},
+      isNew ? {[targetUid]: data.permissions ?? []} : {})};
     tx.update(organizerRef, patch);
     // The new manager's access commits with the organiser (#2474 step 3).
     stageOrganizerAccessGrants(tx, db, {organizerId: data.organizerId,
@@ -166,12 +186,16 @@ export async function removeOrganizerManagerHandler(
         "Transfer ownership before removing the organizer owner."
       );
     }
-    const patch = {
+    const team = {
       hostUserIds: organizerManagerUserIds(organizer)
         .filter((uid) => uid !== data.uid),
       hostProfiles: organizerHostProfiles(organizer)
         .filter((host) => host.uid !== data.uid),
     };
+    const after = {...organizer, ...team};
+    const patch = {...team,
+      hostPermissions: nextHostPermissions(organizer, after),
+      hostAgentPermissions: nextHostAgentPermissions(organizer, after)};
     tx.update(organizerRef, patch);
     // The removal is in force for rules the moment it commits (#2474).
     stageOrganizerAccessGrants(tx, db, {organizerId: data.organizerId,
@@ -186,6 +210,60 @@ export async function removeOrganizerManagerHandler(
     }
   });
   return {removed: true};
+}
+
+/**
+ * Replaces what one host can do, and what that host's agents may do of it
+ * (null for all of it). Only the owner may, and never for itself.
+ */
+export async function setOrganizerHostPermissionsHandler(
+  request: CallableRequest<unknown>,
+  deps: ManageOrganizerTeamDeps = defaultDeps
+): Promise<{permissions: OrganizerPermission[];
+  agentPermissions: OrganizerPermission[] | null}> {
+  const callerUid = requireAuth(request);
+  const data = validateCallableWithAjv<
+    SetOrganizerHostPermissionsCallablePayload
+  >(
+    request,
+    validateSetOrganizerHostPermissionsCallablePayload,
+    normalizeTeamPayload
+  );
+  const db = deps.firestore();
+  await deps.checkRateLimit?.(db, callerUid, "setOrganizerHostPermissions", {
+    maxRequests: 30, windowMs: 60 * 1000,
+  });
+  return db.runTransaction(async (tx) => {
+    const organizerRef = db.collection("organizers").doc(data.organizerId);
+    const [organizerSnap, callerDeletedSnap] = await Promise.all([
+      tx.get(organizerRef),
+      tx.get(db.collection("deletedUsers").doc(callerUid)),
+    ]);
+    assertOwner(organizerSnap, callerDeletedSnap, callerUid);
+    const organizer = requireDoc<OrganizerDocument>(
+      organizerSnap,
+      "OrganizerDocument"
+    );
+    if (isOrganizerOwner(organizer, data.uid)) {
+      throw new HttpsError("failed-precondition",
+        "The owner can already do everything.");
+    }
+    if (!organizerManagerUserIds(organizer).includes(data.uid)) {
+      throw new HttpsError("not-found", "That host is no longer on the team.");
+    }
+    const patch = {hostPermissions: nextHostPermissions(organizer, organizer,
+      {[data.uid]: data.permissions}),
+    hostAgentPermissions: nextHostAgentPermissions(organizer, organizer,
+      {[data.uid]: data.agentPermissions})};
+    tx.update(organizerRef, patch);
+    // Rules read the same list from the moment this commits.
+    stageOrganizerAccessGrants(tx, db, {organizerId: data.organizerId,
+      before: organizer, after: {...organizer, ...patch},
+      grantedBy: callerUid, updatedAt: admin.firestore.Timestamp.now()});
+    const limit = patch.hostAgentPermissions[data.uid];
+    return {permissions: [...patch.hostPermissions[data.uid]],
+      agentPermissions: limit ? [...limit] : null};
+  });
 }
 
 export async function transferOrganizerOwnershipHandler(
@@ -265,7 +343,14 @@ export async function transferOrganizerOwnershipHandler(
       callerUid,
       ...organizerManagerUserIds(organizer),
     ]);
+    // The previous owner stays on the team with everything on, until the new
+    // owner changes it.
+    const after = {...organizer, ownerUserId: data.uid, hostUserId: data.uid,
+      hostUserIds: ids};
+    const hostPermissions = nextHostPermissions(organizer, after);
     const patch = {
+      hostPermissions,
+      "hostAgentPermissions": nextHostAgentPermissions(organizer, after),
       "ownerUserId": data.uid,
       "hostUserId": data.uid,
       "hostName": targetProfile.displayName,
@@ -285,7 +370,7 @@ export async function transferOrganizerOwnershipHandler(
     // Both roles change in the transfer's own commit (#2474 step 3).
     stageOrganizerAccessGrants(tx, db, {organizerId: data.organizerId,
       before: organizer, after: {...organizer, ownerUserId: data.uid,
-        hostUserId: data.uid, hostUserIds: ids},
+        hostUserId: data.uid, hostUserIds: ids, hostPermissions},
       grantedBy: callerUid, updatedAt: admin.firestore.Timestamp.now()});
     tx.set(previousTeamRef, activeOrganizerTeamMembershipPatch({
       organizerId: data.organizerId,
@@ -392,6 +477,12 @@ export const removeOrganizerManager = callable({
   policy: organizerOwner,
   input: validateRemoveOrganizerManagerCallablePayload,
   handler: (request) => removeOrganizerManagerHandler(request),
+});
+export const setOrganizerHostPermissions = callable({
+  name: "setOrganizerHostPermissions",
+  policy: organizerOwner,
+  input: validateSetOrganizerHostPermissionsCallablePayload,
+  handler: (request) => setOrganizerHostPermissionsHandler(request),
 });
 export const transferOrganizerOwnership = callable({
   name: "transferOrganizerOwnership",

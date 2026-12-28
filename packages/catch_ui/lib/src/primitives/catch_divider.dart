@@ -1,7 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum CatchDividerVariant { section, fieldSection, fieldRow }
+enum CatchDividerVariant { section, fieldRow }
 
 /// One token-backed separator for sections and field rows.
 ///
@@ -37,7 +37,6 @@ class CatchDivider extends StatelessWidget {
   static Color colorFor(CatchTokens tokens, CatchDividerVariant variant) {
     return switch (variant) {
       CatchDividerVariant.section => tokens.line,
-      CatchDividerVariant.fieldSection => tokens.line,
       CatchDividerVariant.fieldRow => tokens.line.withValues(
         // `line` already carries the theme-specific alpha (8% in light,
         // 13% in dark). Replacing it with 38% made every row rule much darker

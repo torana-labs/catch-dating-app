@@ -5,8 +5,11 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {normalizePayloadStrings} from
   "../../platform/callables/callablePayloadNormalization";
 import {requireAuth} from "../../platform/access/auth";
-import {requireOrganizerManager} from
+import {requireOrganizerAccess} from
   "../../platform/access/organizerManagerAuthority";
+import {asksForContactDetails, withoutContactDetails} from
+  "../../platform/access/contactDetails";
+import {organizerCan} from "../../platform/access/organizerPermissions";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
 import type {ListOrganizerFormResponsesCallablePayload} from
@@ -96,7 +99,9 @@ export async function listOrganizerFormResponsesHandler(
   await deps.checkRateLimit(db, actorUid, "listOrganizerFormResponses", {
     maxRequests: 60, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  const organizer = await requireOrganizerAccess({db,
+    organizerId: data.organizerId, actorUid, need: "guests"});
+  const contactDetails = organizerCan(organizer, actorUid, "contacts");
   const answerFilters = data.answerFilters ?? [];
   const sortDirection = data.sortDirection ?? "desc";
   const versions = new Map<string, OrganizerFormVersionDocument>();
@@ -174,9 +179,10 @@ export async function listOrganizerFormResponsesHandler(
   if (data.includeApplications) {
     const result = await listUnifiedResponses({db, data, filterHash,
       answerFilterOptions,
-      project: (docs) => responseRows(db, docs),
+      project: async (docs) => (await responseRows(db, docs))
+        .map((row) => visibleRow(row, contactDetails)),
       matches: async (response) => {
-        if (!matchesResponse(response, data)) return false;
+        if (!matchesResponse(response, data, contactDetails)) return false;
         if (!answerFilters.length) return true;
         if (response.versionId !== filterVersionId) return false;
         let version = versions.get(response.versionId);
@@ -228,7 +234,7 @@ export async function listOrganizerFormResponsesHandler(
         doc,
         "OrganizerFormResponseDocument"
       );
-      if (matchesResponse(response, data)) {
+      if (matchesResponse(response, data, contactDetails)) {
         let matches = true;
         if (answerFilters.length > 0) {
           matches = response.versionId === filterVersionId;
@@ -254,7 +260,8 @@ export async function listOrganizerFormResponsesHandler(
     }
     if (page.size < responseScanPageSize) break;
   }
-  const items = await responseRows(db, matched);
+  const items = (await responseRows(db, matched))
+    .map((row) => visibleRow(row, contactDetails));
   return Object.assign({
     organizerId: data.organizerId,
     items,
@@ -289,7 +296,9 @@ export async function getOrganizerFormResponseDetailHandler(
   await deps.checkRateLimit(db, actorUid, "getOrganizerFormResponseDetail", {
     maxRequests: 60, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  const organizer = await requireOrganizerAccess({db,
+    organizerId: data.organizerId, actorUid, need: "guests"});
+  const contactDetails = organizerCan(organizer, actorUid, "contacts");
   const responseSnap = await db.collection("organizerFormResponses")
     .doc(data.responseId).get();
   if (!responseSnap.exists) {
@@ -368,8 +377,11 @@ export async function getOrganizerFormResponseDetailHandler(
       applicationId : null,
     contactId: origin?.organizerId === data.organizerId ?
       origin.currentContactId : null,
-    response: row,
-    answers: response.answerSnapshots.map((snapshot) => {
+    response: visibleRow(row, contactDetails),
+    answers: response.answerSnapshots.filter((snapshot) => {
+      const question = questions.get(snapshot.questionId);
+      return contactDetails || !question || !asksForContactDetails(question);
+    }).map((snapshot) => {
       const question = questions.get(snapshot.questionId);
       if (!question) {
         throw new HttpsError(
@@ -486,9 +498,16 @@ export function formSourceFunnels(
   });
 }
 
+/** A response row without the guest's number or email, unless allowed. */
+function visibleRow(row: ResponseRow, contactDetails: boolean): ResponseRow {
+  return contactDetails ? row :
+    {...row, identity: withoutContactDetails(row.identity)};
+}
+
 function matchesResponse(
   response: OrganizerFormResponseDocument,
-  data: ListOrganizerFormResponsesCallablePayload
+  data: ListOrganizerFormResponsesCallablePayload,
+  contactDetails: boolean
 ): boolean {
   if (data.formId && response.formId !== data.formId) return false;
   if (data.versionId && response.versionId !== data.versionId) return false;
@@ -506,8 +525,9 @@ function matchesResponse(
   const query = data.query?.trim().toLowerCase();
   if (query && ![
     response.identity.displayName,
-    response.identity.email,
-    response.identity.phoneE164,
+    // Or a search would confirm a number its host may not see.
+    ...(contactDetails ?
+      [response.identity.email, response.identity.phoneE164] : []),
     response.identity.searchName,
   ].some((value) => value?.toLowerCase().includes(query))) return false;
   return true;

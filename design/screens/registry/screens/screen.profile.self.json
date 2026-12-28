@@ -284,7 +284,7 @@
       "id": "photo_grid",
       "kind": "populated",
       "status": "tested",
-      "source": "ProfilePhotosSection composes PhotoGrid inside CatchSection.fieldRows so the Photos title/count use the canonical full-width header rule and 12 px rule-to-grid gap; upload loading indices, delete, reorder, and slot-edit callbacks remain parent-owned.",
+      "source": "ProfilePhotosSection composes PhotoGrid inside a CatchSection titled Photos, with the count as its note; upload loading indices, delete, reorder, and slot-edit callbacks remain parent-owned.",
       "tests": [
         "apps/consumer/test/profile/profile_widgets_test.dart",
         "apps/consumer/test/profile/shared/photo_grid_test.dart"
@@ -328,7 +328,7 @@
       "id": "inline_prompt_edit",
       "kind": "mutation",
       "status": "tested",
-      "source": "ProfileInlinePromptEntryEditor renders each prompt as a CatchSection.containedFieldRows question/answer pair. CatchField.choices stages the question behind Cancel/Done, while a separate multiline CatchField.input saves the answer on blur through serialized profile patches. The focused child field is the sole ordinary focus-chrome owner; the outer card remains neutral unless section focus or error is explicit.",
+      "source": "ProfileInlinePromptEntryEditor renders each prompt as one CatchSection tile holding the question and its answer. CatchField.choices stages the question behind Cancel/Done, while a separate multiline CatchField.input saves the answer on blur through serialized profile patches. The focused field owns the focus chrome; the tile stays neutral.",
       "tests": [
         "apps/consumer/test/profile/profile_widgets_test.dart"
       ],

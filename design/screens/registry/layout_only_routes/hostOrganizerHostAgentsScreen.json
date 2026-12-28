@@ -1,0 +1,16 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "hostOrganizerHostAgentsScreen"
+      ],
+      "file": "apps/host/lib/organizer/team/host_agents_screen.dart",
+      "symbol": "_HostAgentsState",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "The owner limits one host's AI agents, on a page of its own opened from what that host can do."
+}

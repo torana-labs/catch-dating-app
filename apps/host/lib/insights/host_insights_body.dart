@@ -19,6 +19,7 @@ class HostInsightsBody extends StatelessWidget {
     required this.onRangeChanged,
     required this.onOpenNight,
     this.onRetryRefresh,
+    this.onOpenAudience,
   });
 
   final HostInsightsState state;
@@ -28,6 +29,9 @@ class HostInsightsBody extends StatelessWidget {
   /// Refreshes the report again after a refresh failed; the kept report
   /// stays on screen meanwhile.
   final VoidCallback? onRetryRefresh;
+
+  /// Opens the counts that cover all time: followers, past guests and events.
+  final VoidCallback? onOpenAudience;
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +140,20 @@ class HostInsightsBody extends StatelessWidget {
       ],
     );
 
+    final audience = onOpenAudience == null
+        ? null
+        : CatchSection(
+            children: [
+              CatchIndexRow(
+                key: const ValueKey<String>('host-insights-audience'),
+                title: l10n.hostsHostOrganizerCrmTitle,
+                density: CatchIndexRowSize.regular,
+                end: const CatchRowEnd.opens(),
+                onTap: onOpenAudience,
+              ),
+            ],
+          );
+
     if (CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded) {
       return CatchPageBody(
         child: CatchPaneLayout(
@@ -145,7 +163,10 @@ class HostInsightsBody extends StatelessWidget {
               gap: CatchStackGap.g28,
               children: [period, ?refreshFailed, ?stats, bookings],
             ),
-            CatchStack(gap: CatchStackGap.g28, children: [?sources, nights]),
+            CatchStack(
+              gap: CatchStackGap.g28,
+              children: [?sources, nights, ?audience],
+            ),
           ],
         ),
       );
@@ -153,7 +174,15 @@ class HostInsightsBody extends StatelessWidget {
     return CatchPageBody(
       child: CatchStack(
         gap: CatchStackGap.section,
-        children: [period, ?refreshFailed, ?stats, bookings, ?sources, nights],
+        children: [
+          period,
+          ?refreshFailed,
+          ?stats,
+          bookings,
+          ?sources,
+          nights,
+          ?audience,
+        ],
       ),
     );
   }

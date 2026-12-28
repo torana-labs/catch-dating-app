@@ -36,7 +36,7 @@ class EventSuccessStructureConfigEditor extends StatelessWidget {
               .l10n
               .eventSuccessEventSuccessStructureConfigEditorTextOneSharedGroupFor;
 
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: sectionTitle,
       children: [
         CatchField<EventSuccessUnitKind>.optionCards(

@@ -37,6 +37,7 @@ class HostAnalyticsMetricTile extends StatelessWidget {
     this.figure,
     this.note,
     this.noteTone = CatchMetricTileTone.secondary,
+    this.onPress,
   });
 
   final String label;
@@ -48,6 +49,9 @@ class HostAnalyticsMetricTile extends StatelessWidget {
   final HostAnalyticsFigure? figure;
   final String? note;
   final CatchMetricTileTone noteTone;
+
+  /// Opens what the figure is about.
+  final VoidCallback? onPress;
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +105,7 @@ class HostAnalyticsMetricTile extends StatelessWidget {
           : change != null && change > 0
           ? CatchMetricTileTone.success
           : CatchMetricTileTone.secondary,
+      onPress: onPress,
     );
   }
 }

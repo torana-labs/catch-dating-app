@@ -52,21 +52,23 @@ class _EventAssistanceHelpQueueSheetState
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (pending.isNotEmpty)
-            CatchSection.containedRows(
+          if (pending.isNotEmpty) ...[
+            CatchSection(
               children: [
                 for (final scope in pending)
-                  CatchField.navigate(
+                  CatchIndexRow(
                     key: ValueKey('help.pending.${scope.caseId}'),
-                    content: CatchRecordLayout(
-                      icon: CatchIcons.refresh,
-                      title: context.l10n.eventAssistanceHelpPending,
-                      metadata: context.l10n.eventAssistanceHelpPendingBody,
-                    ),
-                    onActivate: () => review(scope),
+                    icon: CatchIcons.refresh,
+                    title: context.l10n.eventAssistanceHelpPending,
+                    subtitle: context.l10n.eventAssistanceHelpPendingBody,
+                    density: CatchIndexRowSize.regular,
+                    end: const CatchRowEnd.opens(),
+                    onTap: () => review(scope),
                   ),
               ],
             ),
+            const SizedBox(height: CatchGaps.section),
+          ],
           CatchAsyncBoundary<EventAssistanceCasesSession>(
             value: ref.watch(provider),
             initialLoadTimeout: null,

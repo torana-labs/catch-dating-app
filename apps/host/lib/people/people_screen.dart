@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_host_app/forms/forms_screen.dart';
+import 'package:catch_host_app/organizer/locked_body.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
@@ -24,6 +26,7 @@ import 'package:catch_host_app/people/widgets/people_scope_body.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_menu.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -109,6 +112,23 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
           );
           final organizer = scope.organizer;
           final uid = scope.uid;
+          final member = organizer == null || uid == null
+              ? null
+              : ref.watch(
+                  organizerMemberProvider(
+                    OrganizerTabRequest(organizer: organizer, uid: uid),
+                  ),
+                );
+          // A host the owner has not let see guests keeps the tab and reads
+          // who to ask. Nothing behind it is read.
+          if (member != null && !member.has(OrganizerPermission.guests)) {
+            return OrganizerLockedTab(
+              key: const ValueKey<String>('host-people-locked'),
+              title: l10n.hostPeopleTitle,
+              member: member,
+              permission: OrganizerPermission.guests,
+            );
+          }
           final topBar = CatchTopBar(
             variant: CatchTopBarVariant.tabHome,
             title: l10n.hostPeopleTitle,

@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/set_organizer_host_permissions_payload.schema.json",
+  "title": "SetOrganizerHostPermissionsCallablePayload",
+  "description": "Callable payload accepted by setOrganizerHostPermissions. Both lists for one host replace the ones before them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["organizerId", "uid", "permissions", "agentPermissions"],
+  "properties": {
+    "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "uid": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "permissions": {"$ref": "../shared/organizer_permissions.schema.json#/definitions/permissions"},
+    "agentPermissions": {
+      "description": "The most this host's agents may do, never more than the host. An empty list switches them off; null lets them do all the host can. It stays when the host connects an agent again.",
+      "anyOf": [
+        {"$ref": "../shared/organizer_permissions.schema.json#/definitions/permissions"},
+        {"type": "null"}
+      ]
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import 'package:catch_host_app/organizer/settings_state.dart';
+import 'package:catch_host_app/organizer/tab_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -7,8 +8,8 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Settings in board order: Tell me when, Account, Help, Sign out and the
-/// version line.
+/// Settings: your profile, what to tell you about, the organizers you run,
+/// your account, then Sign out.
 class OrganizerSettingsBody extends StatelessWidget {
   const OrganizerSettingsBody({
     super.key,
@@ -30,10 +31,8 @@ class OrganizerSettingsBody extends StatelessWidget {
     final l10n = context.l10n;
     final messagesOn = state.messagesOn;
     final organizers = state.organizerNames;
-    final version = state.version;
     final busy = state.busy;
     return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
       children: [
         if (state.accountError case final error?)
           CatchLocalizedErrorBanner(
@@ -42,13 +41,45 @@ class OrganizerSettingsBody extends StatelessWidget {
             context: AppErrorContext.profile,
             onRetry: onRetry,
           ),
+        CatchSection(
+          title: l10n.hostOrganizerSettingsProfileTitle,
+          children: [
+            CatchIndexRow(
+              key: const ValueKey<String>('settings-row-name'),
+              title: l10n.hostOrganizerSettingsNameAndBio,
+              end: CatchRowEnd.value(state.name),
+              density: CatchIndexRowSize.regular,
+              onTap: busy || !state.profileRead
+                  ? null
+                  : () => onAction(OrganizerSettingsAction.editName),
+            ),
+            if (state.hasProfile)
+              CatchIndexRow(
+                key: const ValueKey<String>('settings-row-profile-preview'),
+                title: l10n.hostOrganizerSettingsSeeProfile,
+                subtitle: l10n.hostOrganizerSettingsSeeProfileNote,
+                density: CatchIndexRowSize.regular,
+                end: const CatchRowEnd.opens(),
+                onTap: busy
+                    ? null
+                    : () => onAction(OrganizerSettingsAction.previewProfile),
+              ),
+            if (state.phone case final phone?)
+              CatchIndexRow(
+                title: l10n.hostOrganizerSettingsPhone,
+                end: CatchRowEnd.value(phone),
+                density: CatchIndexRowSize.regular,
+                onTap: null,
+              ),
+          ],
+        ),
         if (messagesOn != null)
           CatchSection(
             title: l10n.hostOrganizerSettingsNotifyTitle,
-            kicker: l10n.hostOrganizerSettingsNotifyKicker,
             children: [
               CatchIndexRow(
                 title: l10n.hostOrganizerSettingsNotifyMessages,
+                subtitle: l10n.hostOrganizerSettingsNotifyKicker,
                 density: CatchIndexRowSize.regular,
                 end: CatchRowEnd.control(
                   CatchToggleInput(
@@ -64,55 +95,37 @@ class OrganizerSettingsBody extends StatelessWidget {
               ),
             ],
           ),
+        if (organizers.isNotEmpty)
+          CatchSection(
+            title: l10n.hostOrganizerSettingsOrganizersTitle,
+            children: [
+              CatchIndexRow(
+                key: const ValueKey<String>('settings-row-organizers'),
+                title: l10n.hostOrganizerSwitch,
+                subtitle: l10n.hostOrganizerSettingsSwitchNote,
+                end: CatchRowEnd.value('${organizers.length}'),
+                density: CatchIndexRowSize.regular,
+                onTap: busy
+                    ? null
+                    : () => onAction(OrganizerSettingsAction.switchOrganizer),
+              ),
+            ],
+          ),
         CatchSection(
           title: l10n.hostOrganizerSettingsAccountTitle,
           children: [
-            CatchIndexRow(
-              key: const ValueKey<String>('settings-row-name'),
-              title: l10n.hostOrganizerSettingsName,
-              end: CatchRowEnd.value(state.name),
-              density: CatchIndexRowSize.regular,
-              onTap: busy || !state.profileRead
-                  ? null
-                  : () => onAction(OrganizerSettingsAction.editName),
-            ),
-            if (state.hasProfile)
+            // The Organizer tab has its own Help row; without an organizer
+            // this is the only way to the guides, terms and privacy.
+            if (organizers.isEmpty)
               CatchIndexRow(
-                key: const ValueKey<String>('settings-row-profile-preview'),
-                title: l10n.hostsHostOrganizerTeamScreenLabelPreview,
+                key: const ValueKey<String>('settings-row-help'),
+                title: l10n.hostOrganizerRowHelp,
+                subtitle: l10n.hostOrganizerTabHelpNote,
                 density: CatchIndexRowSize.regular,
                 end: const CatchRowEnd.opens(),
                 onTap: busy
                     ? null
-                    : () => onAction(OrganizerSettingsAction.previewProfile),
-              ),
-            if (state.phone case final phone?)
-              CatchIndexRow(
-                title: l10n.hostOrganizerSettingsPhone,
-                end: CatchRowEnd.value(phone),
-                density: CatchIndexRowSize.regular,
-                onTap: null,
-              ),
-            CatchIndexRow(
-              key: const ValueKey<String>('settings-row-organizers'),
-              title: l10n.hostOrganizerSettingsOrganizers,
-              subtitle: organizers.isEmpty ? null : organizers.join(', '),
-              end: CatchRowEnd.value('${organizers.length}'),
-              density: CatchIndexRowSize.regular,
-              onTap: organizers.length > 1 && !busy
-                  ? () => onAction(OrganizerSettingsAction.switchOrganizer)
-                  : null,
-            ),
-            // Agents connect to an organizer, so there are none without one.
-            if (organizers.isNotEmpty)
-              CatchIndexRow(
-                key: const ValueKey<String>('settings-row-agents'),
-                title: l10n.hostOrganizerSettingsAgents,
-                density: CatchIndexRowSize.regular,
-                end: const CatchRowEnd.opens(),
-                onTap: busy
-                    ? null
-                    : () => onAction(OrganizerSettingsAction.connectedAgents),
+                    : () => onAction(OrganizerSettingsAction.help),
               ),
             CatchIndexRow(
               key: const ValueKey<String>('settings-row-delete'),
@@ -127,39 +140,6 @@ class OrganizerSettingsBody extends StatelessWidget {
             ),
           ],
         ),
-        if (state.hasHelp)
-          CatchSection(
-            title: l10n.hostOrganizerSettingsHelpTitle,
-            children: [
-              if (state.guidesAvailable)
-                CatchIndexRow(
-                  title: l10n.hostOrganizerSettingsGuides,
-                  density: CatchIndexRowSize.regular,
-                  end: const CatchRowEnd.opens(),
-                  onTap: busy
-                      ? null
-                      : () => onAction(OrganizerSettingsAction.guides),
-                ),
-              if (state.termsAvailable)
-                CatchIndexRow(
-                  title: l10n.hostOrganizerSettingsTerms,
-                  density: CatchIndexRowSize.regular,
-                  end: const CatchRowEnd.opens(),
-                  onTap: busy
-                      ? null
-                      : () => onAction(OrganizerSettingsAction.terms),
-                ),
-              if (state.privacyAvailable)
-                CatchIndexRow(
-                  title: l10n.hostOrganizerSettingsPrivacy,
-                  density: CatchIndexRowSize.regular,
-                  end: const CatchRowEnd.opens(),
-                  onTap: busy
-                      ? null
-                      : () => onAction(OrganizerSettingsAction.privacy),
-                ),
-            ],
-          ),
         CatchButton(
           key: const ValueKey<String>('settings-sign-out'),
           label: l10n.hostOrganizerSettingsSignOut,
@@ -172,13 +152,6 @@ class OrganizerSettingsBody extends StatelessWidget {
               ? null
               : () => onAction(OrganizerSettingsAction.signOut),
         ),
-        if (version != null)
-          CatchText(
-            l10n.hostOrganizerSettingsVersion(version: version),
-            variant: CatchTextVariant.bodyMeta,
-            tone: CatchTextTone.tertiary,
-            align: TextAlign.center,
-          ),
       ],
     );
   }

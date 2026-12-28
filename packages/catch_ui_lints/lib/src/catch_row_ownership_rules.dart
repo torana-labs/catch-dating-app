@@ -3,8 +3,8 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 
 import 'flutter_libraries.dart';
@@ -24,14 +24,9 @@ class CatchRowOwnershipRules extends MultiAnalysisRule {
     'Row paint, viewport and form-adapter internals may only be used by their exact Catch UI owners.',
     severity: DiagnosticSeverity.WARNING,
   );
-  static const sectionContent = LintCode(
-    'catch_section_content_is_passive',
-    'Structured Fields require rows or containedRows. Non-row content cannot contain ordinary Fields.',
-    severity: DiagnosticSeverity.WARNING,
-  );
-  static const outerInset = LintCode(
-    'catch_row_section_fills_viewport',
-    'Remove the outer row-section inset. Section owns its content gutter; use containedRows for a rounded inset group.',
+  static const sectionMargin = LintCode(
+    'catch_section_adds_no_side_margin',
+    'Remove the side padding around this section. The page body or the sheet sets the margin, so every section starts on the same edge.',
     severity: DiagnosticSeverity.WARNING,
   );
 
@@ -46,8 +41,7 @@ class CatchRowOwnershipRules extends MultiAnalysisRule {
   @override
   List<DiagnosticCode> get diagnosticCodes => const [
     internalGeometry,
-    sectionContent,
-    outerInset,
+    sectionMargin,
     interactionOwner,
   ];
   @override
@@ -97,12 +91,8 @@ class _RowVisitor extends SimpleAstVisitor<void> {
         '/lib/src/patterns/catch_navigation_viewport.dart',
         '/lib/src/patterns/catch_screen.dart',
       },
-      'CatchRowSection' => const {'/lib/src/components/catch_section.dart'},
       'CatchRowViewportScope' => const {
         '/lib/src/patterns/catch_row_viewport.dart',
-      },
-      'CatchSection' when element?.name == 'formRows' => const {
-        '/lib/src/patterns/catch_form_list.dart',
       },
       _ => null,
     };
@@ -124,135 +114,117 @@ class _RowVisitor extends SimpleAstVisitor<void> {
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     final element = node.constructorName.element;
     checkInternal(node, element);
-    if (isUi(element, 'CatchField')) {
-      final structured = node.argumentList.arguments
-          .whereType<NamedArgument>()
-          .any((argument) => argument.name.lexeme == 'content');
-      var hasBoundary = owns(const {'/lib/src/components/catch_field.dart'});
-      // Section builds its own loading rows inside its private constructors.
-      final sectionOwnsRows = owns(const {
-        '/lib/src/components/catch_section.dart',
-      });
-      for (
-        var ancestor = node.parent;
-        ancestor != null;
-        ancestor = ancestor.parent
-      ) {
-        if (ancestor is InstanceCreationExpression &&
-            isUi(ancestor.constructorName.element, 'CatchSection')) {
-          hasBoundary = true;
-          final section = ancestor.constructorName.element?.name;
-          if (!sectionOwnsRows && section == 'content' ||
-              !sectionOwnsRows &&
-                  structured &&
-                  !const {'rows', 'containedRows'}.contains(section)) {
-            rule.reportAtNode(
-              node,
-              diagnosticCode: CatchRowOwnershipRules.sectionContent,
-            );
-          }
-          break;
-        }
-        if (library?.path.startsWith('catch_ui/') != true &&
-            ancestor is InstanceCreationExpression) {
-          final parent = ancestor.constructorName.element;
-          final type = parent?.enclosingElement.name;
-          final flutter = isFlutterLibraryUri(parent?.library.uri.toString());
-          final statePaint =
-              const {'ColoredBox', 'DecoratedBox'}.contains(type) ||
-              type == 'Container' &&
-                  ancestor.argumentList.arguments
-                      .whereType<NamedArgument>()
-                      .any(
-                        (a) => const {
-                          'color',
-                          'decoration',
-                          'foregroundDecoration',
-                        }.contains(a.name.lexeme),
-                      );
-          if (flutter &&
-              (statePaint ||
-                  const {
-                    'GestureDetector',
-                    'InkWell',
-                    'InkResponse',
-                    'MouseRegion',
-                    'Listener',
-                    'Focus',
-                  }.contains(type))) {
-            rule.reportAtNode(
-              node,
-              diagnosticCode: CatchRowOwnershipRules.interactionOwner,
-            );
-            break;
-          }
-        }
-        if (ancestor is FunctionDeclaration || ancestor is MethodDeclaration) {
-          final returnType = switch (ancestor) {
-            FunctionDeclaration() =>
-              ancestor.declaredFragment?.element.returnType,
-            MethodDeclaration() =>
-              ancestor.declaredFragment?.element.returnType,
-            _ => null,
-          };
-          // Typed factories retain the closed row contract at their call site.
-          hasBoundary =
-              hasBoundary ||
-              returnType is InterfaceType &&
-                  returnType.element.name == 'CatchField' &&
-                  returnType.element.library.uri.toString().startsWith(
-                    'package:catch_ui/',
-                  );
-          break;
-        }
-      }
-      if (structured && !hasBoundary) {
+    if (isUi(element, 'CatchField')) _checkRowInteraction(node);
+    if (isUi(element, 'CatchSection')) _checkSectionMargin(node);
+  }
+
+  /// A feature may not wrap a Field in its own recognizer or fill.
+  void _checkRowInteraction(InstanceCreationExpression node) {
+    if (library?.path.startsWith('catch_ui/') == true) return;
+    for (
+      var ancestor = node.parent;
+      ancestor != null &&
+          ancestor is! FunctionDeclaration &&
+          ancestor is! MethodDeclaration;
+      ancestor = ancestor.parent
+    ) {
+      if (ancestor is! InstanceCreationExpression) continue;
+      final parent = ancestor.constructorName.element;
+      if (isUi(parent, 'CatchSection')) return;
+      if (!isFlutterLibraryUri(parent?.library.uri.toString())) continue;
+      final type = parent?.enclosingElement.name;
+      final statePaint =
+          const {'ColoredBox', 'DecoratedBox'}.contains(type) ||
+          type == 'Container' &&
+              ancestor.argumentList.arguments.whereType<NamedArgument>().any(
+                (a) => const {
+                  'color',
+                  'decoration',
+                  'foregroundDecoration',
+                }.contains(a.name.lexeme),
+              );
+      if (statePaint ||
+          const {
+            'GestureDetector',
+            'InkWell',
+            'InkResponse',
+            'MouseRegion',
+            'Listener',
+            'Focus',
+          }.contains(type)) {
         rule.reportAtNode(
           node,
-          diagnosticCode: CatchRowOwnershipRules.sectionContent,
+          diagnosticCode: CatchRowOwnershipRules.interactionOwner,
         );
+        return;
       }
     }
-    if (isUi(element, 'CatchSection') && element?.name == 'rows') {
-      for (
-        var ancestor = node.parent;
-        ancestor != null;
-        ancestor = ancestor.parent
-      ) {
-        if (ancestor is InstanceCreationExpression) {
-          final parent = ancestor.constructorName.element;
-          final type = parent?.enclosingElement.name;
-          if (isUi(parent, 'CatchSection') ||
-              isUi(parent, 'CatchSectionList') ||
-              isUi(parent, 'CatchNavigationViewport')) {
-            break;
-          }
-          if (const {'Padding', 'SliverPadding'}.contains(type) &&
-              isFlutterLibraryUri(parent?.library.uri.toString())) {
-            final padding = ancestor.argumentList.arguments
-                .whereType<NamedArgument>()
-                .where((argument) => argument.name.lexeme == 'padding')
-                .firstOrNull
-                ?.argumentExpression;
-            if (padding != null && !_verticalOnly(padding)) {
-              rule.reportAtNode(
-                node,
-                diagnosticCode: CatchRowOwnershipRules.outerInset,
-              );
-              break;
-            }
-          }
-        }
-        if (ancestor is FunctionDeclaration || ancestor is MethodDeclaration) {
-          break;
-        }
+  }
+
+  /// A section starts on the edge its page body, sheet or tile set. Side
+  /// padding between the two pushes it in from its neighbours.
+  void _checkSectionMargin(InstanceCreationExpression node) {
+    for (
+      var ancestor = node.parent;
+      ancestor != null &&
+          ancestor is! FunctionDeclaration &&
+          ancestor is! MethodDeclaration;
+      ancestor = ancestor.parent
+    ) {
+      if (ancestor is! InstanceCreationExpression) continue;
+      final parent = ancestor.constructorName.element;
+      if (const {
+        'CatchPageBody',
+        'CatchSection',
+        'CatchSheet',
+        'CatchSurface',
+      }.any((owner) => isUi(parent, owner))) {
+        return;
+      }
+      if (!const {
+            'Padding',
+            'SliverPadding',
+            'Container',
+          }.contains(parent?.enclosingElement.name) ||
+          !isFlutterLibraryUri(parent?.library.uri.toString())) {
+        continue;
+      }
+      final padding = ancestor.argumentList.arguments
+          .whereType<NamedArgument>()
+          .where((argument) => argument.name.lexeme == 'padding')
+          .firstOrNull
+          ?.argumentExpression;
+      if (padding != null && !_verticalOnly(padding)) {
+        rule.reportAtNode(
+          node,
+          diagnosticCode: CatchRowOwnershipRules.sectionMargin,
+        );
+        return;
       }
     }
   }
 
   bool _verticalOnly(Expression padding) {
     if (padding.toSource().endsWith('EdgeInsets.zero')) return true;
-    if (padding is! InstanceCreationExpression) return false;
+    // A named inset, such as CatchInsets.fieldSectionChildTop, by its value.
+    final named = switch (padding) {
+      PrefixedIdentifier(:final element) => element,
+      PropertyAccess(:final propertyName) => propertyName.element,
+      SimpleIdentifier(:final element) => element,
+      _ => null,
+    };
+    final variable = named is PropertyAccessorElement ? named.variable : named;
+    if (variable is VariableElement) {
+      final value = variable.computeConstantValue();
+      if (value == null) return true;
+      return const [
+        'left',
+        'right',
+        'start',
+        'end',
+      ].every((side) => _side(value, side) == 0);
+    }
+    if (padding is! InstanceCreationExpression) return true;
     final element = padding.constructorName.element;
     if (!const {
       'EdgeInsets',
@@ -265,4 +237,9 @@ class _RowVisitor extends SimpleAstVisitor<void> {
       (a) => const {'top', 'bottom', 'vertical'}.contains(a.name.lexeme),
     );
   }
+
+  double _side(DartObject inset, String side) =>
+      (inset.getField(side) ?? inset.getField('(super)')?.getField(side))
+          ?.toDoubleValue() ??
+      0;
 }

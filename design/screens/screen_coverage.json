@@ -738,17 +738,41 @@
       "screenId": "screen.host.clubs"
     },
     {
+      "routeId": "hostOrganizerInviteScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "The owner adds someone to the team by phone, choosing what they can do first, on a page of its own opened from Team."
+    },
+    {
+      "routeId": "hostOrganizerHostAccessScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "The owner sets what one host can do, hands the organizer over or removes them, on a page of its own opened from Team."
+    },
+    {
+      "routeId": "hostOrganizerHostAgentsScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "The owner limits one host's AI agents, on a page of its own opened from what that host can do."
+    },
+    {
       "routeId": "hostOrganizerPaymentsScreen",
       "status": "contracted",
       "priority": "P2",
-      "reason": "Covered by screen.host.clubs as the owner-only Payments spoke reached from Club settings.",
+      "reason": "Covered by screen.host.clubs as the Getting paid page reached from the Organizer tab.",
       "screenId": "screen.host.clubs"
+    },
+    {
+      "routeId": "hostOrganizerBillScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "The owner reads the platform plan, trial and bills, status only, on a page of its own opened from the Organizer tab."
     },
     {
       "routeId": "hostOrganizerSalesScreen",
       "status": "contracted",
       "priority": "P2",
-      "reason": "Covered by screen.host.clubs as the owner-only Sales spoke reached from Payments: the organizer's own takings by month and each payment.",
+      "reason": "Covered by screen.host.clubs as the Sales page reached from the Organizer tab: the organizer's own takings by month and each payment.",
       "screenId": "screen.host.clubs"
     },
     {

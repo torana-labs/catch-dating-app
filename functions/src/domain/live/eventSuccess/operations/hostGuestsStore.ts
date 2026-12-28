@@ -5,7 +5,8 @@ import type {DocumentSnapshot, Firestore} from
   "firebase-admin/firestore";
 import {operationCollections} from "../../../../platform/operations/collections";
 import {operationContentHash} from "../../../../platform/operations/durableActions";
-import {isOrganizerManager} from "../../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../../platform/access/organizerPermissions";
 import type {OrganizerDocument} from
   "../../../../platform/generated/firestoreAdminTypes";
 import type {EventAssistanceHostGuestsCallableResponse as Response} from
@@ -45,8 +46,8 @@ export class EventAssistanceHostGuestsStore {
       const organizer = (await tx.get(this.db.collection("organizers")
         .doc(input.context.organizerId))).data();
       if (!validateOrganizerDocument(organizer) ||
-          !isOrganizerManager(organizer as unknown as OrganizerDocument,
-            actorUid)) {
+          !organizerCan(organizer as unknown as OrganizerDocument,
+            actorUid, "door")) {
         throw new HttpsError("permission-denied",
           "Only an organizer manager can review guest assistance.");
       }

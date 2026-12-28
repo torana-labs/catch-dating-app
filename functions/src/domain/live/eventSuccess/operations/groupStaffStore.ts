@@ -5,7 +5,8 @@ import {runAssistanceTransaction as transact} from
 import {HttpsError} from "firebase-functions/v2/https";
 import {Firestore, Timestamp, Transaction} from "firebase-admin/firestore";
 import {operationContentHash} from "../../../../platform/operations/durableActions";
-import {isOrganizerManager} from "../../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../../platform/access/organizerPermissions";
 import {eventOperatorExpiryMillis, eventStaffGrantId, staffTimestampMillis} from
   "../../../../platform/access/eventOperatorAuthority";
 import type {EventStaffGrantDocument as Staff} from
@@ -156,7 +157,7 @@ export class EventGroupStaffStore {
   private async source(tx: Transaction, actorUid: string, scope: StaffScope) {
     const state = await readGroupDutySource(this.db, tx, scope.context,
       scope.groupId, this.clock);
-    if (!isOrganizerManager(state.organizer, actorUid)) {
+    if (!organizerCan(state.organizer, actorUid, ["events", "door"])) {
       throw new HttpsError("permission-denied",
         "Only organizer managers can assign group duties.");
     }
@@ -166,7 +167,7 @@ export class EventGroupStaffStore {
   private async read(tx: Transaction, actorUid: string, target: StaffIdentity,
     scope: StaffScope) {
     const state = await this.source(tx, actorUid, scope);
-    if (isOrganizerManager(state.organizer, target.uid)) {
+    if (organizerCan(state.organizer, target.uid, "member")) {
       throw new HttpsError("failed-precondition",
         "Organizer managers already have group authority.");
     }

@@ -58,7 +58,7 @@ class HostSaleSheet extends StatelessWidget {
               label: l10n.hostSaleCopyPaymentId,
               onPressed: () => _copy(context, paymentId),
             ),
-      child: CatchSection.containedRows(
+      child: CatchSection(
         key: const ValueKey<String>('host-sale-money'),
         children: [
           CatchField.read(

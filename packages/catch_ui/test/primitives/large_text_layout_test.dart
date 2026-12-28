@@ -93,24 +93,17 @@ void main() {
     expect(top('Households'), top('Trips'));
   });
 
-  testWidgets('a badge drops under a name it would cut', (tester) async {
+  testWidgets('a badge never cuts the name beside it', (tester) async {
     const name = 'Extraordinarily Longname';
-    final person = Builder(
-      builder: (context) => const CatchField.read(
-        content: CatchPersonLayout(
-          name: name,
-          badges: [
-            CatchRowBadge(label: 'Expired', tone: CatchBadgeTone.warning),
-          ],
-        ),
-      ),
+    const person = CatchIndexRow(
+      title: name,
+      badge: CatchIndexRowBadge(label: 'Expired', tone: CatchBadgeTone.warning),
+      onTap: null,
+      end: CatchRowEnd.none(),
     );
     await _pump(tester, person, scale: 1, width: 260);
     expect(_cutsAWord(tester, name), isFalse);
-    expect(
-      tester.getTopLeft(find.text('Expired')).dy,
-      greaterThan(tester.getTopLeft(find.text(name)).dy + 10),
-    );
+    expect(find.text('Expired'), findsOneWidget);
   });
 
   testWidgets('a section note that would squeeze its title drops under it', (

@@ -106,7 +106,7 @@ export async function upsertOrganizerSavedAudienceHandler(
   await deps.checkRateLimit(db, actorUid, "upsertOrganizerSavedAudience", {
     maxRequests: 30, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "guests"});
   const definition = canonicalSavedAudienceDefinition(data.definition);
   await assertManualTagsExist(db, data.organizerId, definition);
   await assertSavedAudienceSources(db, data.organizerId, definition);
@@ -180,7 +180,7 @@ export async function previewOrganizerSavedAudienceHandler(
   await deps.checkRateLimit(db, actorUid, "previewOrganizerSavedAudience", {
     maxRequests: 20, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "guests"});
   const ref = db.collection("organizerSavedAudiences").doc(data.audienceId);
   const snap = await ref.get();
   const audience = snap.data() as OrganizerSavedAudienceDocument | undefined;
@@ -281,7 +281,7 @@ export async function archiveOrganizerSavedAudienceHandler(
   await deps.checkRateLimit(db, actorUid, "archiveOrganizerSavedAudience", {
     maxRequests: 20, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "guests"});
   const ref = db.collection("organizerSavedAudiences").doc(data.audienceId);
   const now = deps.now();
   await db.runTransaction(async (tx) => {

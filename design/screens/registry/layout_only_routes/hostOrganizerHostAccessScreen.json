@@ -1,0 +1,16 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "hostOrganizerHostAccessScreen"
+      ],
+      "file": "apps/host/lib/organizer/team/access_screen.dart",
+      "symbol": "_HostAccessState",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "The owner sets what one host can do, hands the organizer over or removes them, on a page of its own opened from Team."
+}

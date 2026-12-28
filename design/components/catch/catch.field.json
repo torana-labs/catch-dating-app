@@ -8,8 +8,6 @@
       "catch_field_divider_is_section_owned",
       "catch_no_tokens_prop_drilling",
       "catch_row_geometry_is_internal",
-      "catch_section_content_is_passive",
-      "catch_row_section_fills_viewport",
       "catch_no_positional_widget_finder",
       "catch_field_owns_row_interaction"
     ],
@@ -617,22 +615,6 @@
         "notes": "Native editing, focus and selection permissions for direct text inputs. Non-actionable display-only fields use inactiveWithoutSelection; date-picker triggers use readOnly with onTap. Explicit-save inputs derive native permissions from their open state."
       },
       {
-        "name": "content",
-        "type": "object",
-        "required": false,
-        "dartType": "CatchFieldLayout",
-        "tsType": "CatchFieldLayout",
-        "notes": "Required by navigate; accepted by read exclusively from legacy content slots. Sealed passive Record, Person or Conversation layout; no Widget, callback, hover, typography or geometry slot."
-      },
-      {
-        "name": "onActivate",
-        "type": "callback",
-        "required": false,
-        "dartType": "VoidCallback",
-        "tsType": "() => void",
-        "notes": "Required by navigate. Field states own whether it is enabled."
-      },
-      {
         "name": "secondaryAction",
         "type": "object",
         "required": false,
@@ -805,18 +787,7 @@
       "select-disabled",
       "select-error",
       "add",
-      "directory",
-      "directory-large-text",
-      "roster",
-      "roster-trailing",
-      "contact-identity-only",
-      "contact-navigable",
-      "contact-message-enabled",
-      "contact-verified",
       "read-only",
-      "navigable",
-      "multiline",
-      "facts",
       "edit-counter-always"
     ],
     "slots": [
@@ -943,7 +914,6 @@
     "file": "packages/catch_ui/lib/src/components/catch_field.dart",
     "constructors": [
       "CatchField.read",
-      "CatchField.navigate",
       "CatchField.content",
       "CatchField.nav",
       "CatchField.action",
@@ -1063,18 +1033,7 @@
             "content-row-2-3-clamp",
             "value-line",
             "chevron",
-            "navigable",
-            "multiline",
-            "facts",
-            "add",
-            "directory",
-            "directory-large-text",
-            "roster",
-            "roster-trailing",
-            "contact-identity-only",
-            "contact-navigable",
-            "contact-message-enabled",
-            "contact-verified"
+            "add"
           ],
           "component": "catch.index_row"
         },

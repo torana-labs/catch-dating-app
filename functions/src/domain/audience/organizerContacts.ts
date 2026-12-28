@@ -94,8 +94,11 @@ import {
   validateRecordOrganizerContactOutreachCallablePayload,
 } from
   "../../platform/generated/validators/recordOrganizerContactOutreachInput";
-import {requireOrganizerManager} from
+import {assertOrganizerCan, requireOrganizerAccess, requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
+import {withoutContactDetails} from "../../platform/access/contactDetails";
+import {organizerCan} from
+  "../../platform/access/organizerPermissions";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {organizerContactChannelStateId} from
@@ -187,10 +190,11 @@ export async function listOrganizerContactsHandler(
   await deps.checkRateLimit(db, actorUid, "listOrganizerContacts", {
     maxRequests: 60, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({
+  const organizer = await requireOrganizerAccess({
     db,
     organizerId: data.organizerId,
     actorUid,
+    need: "guests",
   });
   const filters = contactFilterSelection(data);
   const filterKey = data.segmentIds?.length || data.manualTagIds?.length ?
@@ -218,6 +222,11 @@ export async function listOrganizerContactsHandler(
   );
   const limit = data.limit ?? defaultContactPageSize;
   const search = normalizeSearch(data.query ?? null);
+  // A guest without a name is found by their number or address, so a search
+  // for one would say whether it is on the list.
+  if (search && /@|\d{4}/u.test(search)) {
+    assertOrganizerCan(organizer, actorUid, "contacts");
+  }
   const cursor = decodeContactCursor(data.cursor ?? null);
   const sort = data.sort ?? "lastSeen";
   const exactMatchCountPromise = filterKey ? Promise.resolve(null) :
@@ -298,7 +307,8 @@ export async function listOrganizerContactsHandler(
 
   return {
     organizerId: data.organizerId,
-    contacts: pageRows,
+    contacts: organizerCan(organizer, actorUid, "contacts") ? pageRows :
+      pageRows.map(withoutContactDetails),
     nextCursor,
     ...countResult,
     manualTagVocabulary,
@@ -385,7 +395,7 @@ export async function createOrganizerContactHandler(
   const db = deps.firestore();
   await deps.checkRateLimit(db, actorUid, "mutateOrganizerContact",
     mutateContactRateLimit);
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "contacts"});
   return createOrganizerContactRecord({
     db,
     organizerId: data.organizerId,
@@ -631,10 +641,11 @@ export async function getOrganizerContactDetailHandler(
   await deps.checkRateLimit(db, actorUid, "getOrganizerContactDetail", {
     maxRequests: 60, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({
+  const organizer = await requireOrganizerAccess({
     db,
     organizerId: data.organizerId,
     actorUid,
+    need: "guests",
   });
   const contactRef = db.collection("organizerContacts").doc(data.contactId);
   const traitRef = db.collection("organizerContactTraits").doc(data.contactId);
@@ -919,15 +930,19 @@ export async function getOrganizerContactDetailHandler(
       data: document.data() as OrganizerContactMergeReceiptDocument,
     })),
   });
+  const contactDetails = organizerCan(organizer, actorUid, "contacts");
+  const sales = organizerCan(organizer, actorUid, "sales");
+  const visible = organizerContactVisibleFields(contact);
   return {
     historyLoaded: includeHistory,
     organizerId: data.organizerId,
     contactId: data.contactId,
-    ...organizerContactVisibleFields(contact),
+    ...(contactDetails ? visible : withoutContactDetails(visible)),
     linkedAccount: contact.linkedUid !== null,
     identityState: activeIdentityState(contact.identityState),
     identityConfidence: contact.identityConfidence,
-    contactDetailsEditable: manualContactDetailsEditable(contact),
+    contactDetailsEditable: contactDetails &&
+      manualContactDetailsEditable(contact),
     ambiguousCandidateContactIds: contact.ambiguousCandidateContactIds,
     whatsappAdminSuppressed:
       (channelSnap.data() as OrganizerContactChannelStateDocument | undefined)
@@ -936,8 +951,10 @@ export async function getOrganizerContactDetailHandler(
     origins: provenance.origins,
     originsTruncated: (originSnap?.size ?? 0) > maxDetailOrigins,
     traits: contactDetailTraits(traits),
-    revenue: revenueResult.revenue,
-    events,
+    revenue: sales ? revenueResult.revenue :
+      {coverage: "unavailable", amounts: []},
+    events: sales ? events : events.map((event) =>
+      ({...event, revenues: []})),
     eventsTruncated: eventSnap.size > maxDetailEvents,
     manualTags: manualTagsForContact(contact, manualTagsById),
     manualTagVocabulary: tagVocabulary,
@@ -1679,7 +1696,7 @@ export async function addExistingOrganizerContactTag(params: {
   actorUid: string;
   now: FirebaseFirestore.Timestamp;
 }): Promise<void> {
-  await requireOrganizerManager(params);
+  await requireOrganizerManager({...params, need: "guests"});
   const contactRef = params.db
     .collection("organizerContacts")
     .doc(params.contactId);
@@ -1739,7 +1756,11 @@ export async function mutateOrganizerContactHandler(
   const db = deps.firestore();
   await deps.checkRateLimit(db, actorUid, "mutateOrganizerContact",
     mutateContactRateLimit);
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "guests"});
+  if (Object.hasOwn(data, "phoneE164") || Object.hasOwn(data, "email")) {
+    await requireOrganizerManager({db, organizerId: data.organizerId, actorUid,
+      need: "contacts"});
+  }
   const contactRef = db.collection("organizerContacts").doc(data.contactId);
   const channelRef = db.collection("organizerContactChannelStates").doc(
     organizerContactChannelStateId(data.organizerId, data.contactId)
@@ -1947,7 +1968,7 @@ export async function createOrganizerContactNoteHandler(
   await deps.checkRateLimit(db, actorUid, "createOrganizerContactNote", {
     maxRequests: 30, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "guests"});
   const contactRef = db.collection("organizerContacts").doc(data.contactId);
   const noteRef = db.collection("organizerContactNotes").doc();
   const now = admin.firestore.Timestamp.now();
@@ -1987,7 +2008,7 @@ export async function mutateOrganizerContactNoteHandler(
   await deps.checkRateLimit(db, actorUid, "mutateOrganizerContactNote", {
     maxRequests: 60, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "guests"});
   const contactRef = db.collection("organizerContacts").doc(data.contactId);
   const noteRef = db.collection("organizerContactNotes").doc(data.noteId);
   return db.runTransaction(async (tx) => {
@@ -2047,7 +2068,7 @@ export async function recordOrganizerContactOutreachHandler(
   await deps.checkRateLimit(db, actorUid, "recordOrganizerContactOutreach", {
     maxRequests: 60, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "messages"});
   const contactRef = db.collection("organizerContacts").doc(data.contactId);
   const outreachRef = db.collection("organizerContactOutreach").doc();
   const now = admin.firestore.Timestamp.now();
@@ -2095,7 +2116,7 @@ export async function exportOrganizerContactsHandler(
   await deps.checkRateLimit(db, actorUid, "exportOrganizerContacts", {
     maxRequests: 10, windowMs: 60 * 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "contacts"});
   const filters = contactFilterSelection(data);
   const [page, summarySnap] = await Promise.all([
     listSortedContactDocuments({

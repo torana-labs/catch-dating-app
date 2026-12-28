@@ -29,7 +29,7 @@ import {
 } from "../events/inviteLinks";
 import {
   eventOrganizerRef,
-  isEventOrganizerManager,
+  canForEventOrganizer,
   requireEventOrganizer,
 } from "../../platform/access/eventOrganizers";
 import {
@@ -125,7 +125,7 @@ export async function markEventAttendanceHandler(
 
   const organizerSnap = await eventOrganizerRef(db, event).get();
   const organizer = requireEventOrganizer(organizerSnap, event);
-  if (!isEventOrganizerManager(organizer, event, uid)) {
+  if (!canForEventOrganizer(organizer, event, uid, "door")) {
     throw new HttpsError(
       "permission-denied",
       "Only an organizer manager can mark attendance."

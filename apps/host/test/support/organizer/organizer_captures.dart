@@ -11,17 +11,21 @@ import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_host_app/organizer/page_edit_screen.dart';
 import 'package:catch_host_app/organizer/payments_screen.dart';
 import 'package:catch_host_app/organizer/settings_screen.dart';
+import 'package:catch_host_app/organizer/team/access_screen.dart';
 import 'package:catch_host_app/organizer/team_screen.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_kernel/brand.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_authority.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';
 import 'package:catch_payments/data/host_sales_repository.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/domain/host_sales.dart';
+import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:flutter/widgets.dart';
@@ -73,11 +77,15 @@ final List<HostOrganizerBill> _bills = [
   ),
 ];
 
-final OrganizerState _tab = OrganizerState(
+/// The tab once everything is set up, as its owner sees it.
+final OrganizerState organizerCaptureTab = OrganizerState(
   organizer: organizerCaptureOrganizer,
   isOwner: true,
-  pageLink: '${Brand.webDomain}/seafacesocial',
+  can: OrganizerPermission.everything,
+  ownerName: 'Mira',
   pageLive: true,
+  hasLink: true,
+  numbers: OrganizerNumbers.ready,
   stats: const [
     OrganizerStat(
       kind: OrganizerStatKind.bookings,
@@ -90,25 +98,40 @@ final OrganizerState _tab = OrganizerState(
       previousValue: 13300000,
       currencyCode: 'INR',
     ),
-    OrganizerStat(kind: OrganizerStatKind.followers, value: 428),
     OrganizerStat(
       kind: OrganizerStatKind.pageVisits,
       value: 1240,
       previousValue: 1010,
     ),
+    OrganizerStat(kind: OrganizerStatKind.followers, value: 428),
   ],
-  billMinor: 740000,
-  billCurrencyCode: 'INR',
+  payments: OrganizerConnection.ready,
+  paymentsProvider: 'Razorpay',
+  memberCount: 12,
+  planCount: 2,
+  bill: _bills.first,
+  now: organizerNow,
+  whatsapp: OrganizerConnection.ready,
+  agentCount: 2,
   accountName: 'Mira',
-  helpAvailable: true,
 );
 
-/// No refunds to make by hand, as for an organizer whose provider refunds
-/// by itself.
-class _CaptureNoRefunds extends OrganizerRefundsController {
+/// The refunds a capture's organizer still has to make.
+Override organizerCaptureRefunds(List<OrganizerRefund> refunds) =>
+    organizerRefundsControllerProvider.overrideWith2(
+      (_) => _CaptureRefunds(refunds),
+    );
+
+/// The refunds left to make by hand: none by default, as for an organizer
+/// whose provider refunds by itself.
+class _CaptureRefunds extends OrganizerRefundsController {
+  _CaptureRefunds(this._refunds);
+
+  final List<OrganizerRefund> _refunds;
+
   @override
   Future<OrganizerRefundsState> build(String organizerId) =>
-      Future.value(const OrganizerRefundsState(refunds: []));
+      Future.value(OrganizerRefundsState(refunds: _refunds));
 }
 
 class _CapturePaymentSetup extends HostFormPaymentController {
@@ -138,17 +161,33 @@ final organizerCapturePaymentReady = AsyncData(
 /// still loading, failed, or mid-connect for the payout state captures.
 List<Override> organizerCaptureOverrides({
   AsyncValue<HostFormPaymentSetupState>? payment,
+  OrganizerState? tab,
+  List<OrganizerRefund> refunds = const [],
+  OrganizerAccess access = const OrganizerAccess(
+    hosts: {
+      HostOperationsFixtures.coHostUid: [
+        'events',
+        'door',
+        'page',
+        'guests',
+        'messages',
+      ],
+    },
+  ),
 }) => [
+  watchOrganizerAccessProvider(
+    organizerCaptureOrganizer.id,
+  ).overrideWithValue(AsyncData(access)),
   organizerTabControllerProvider(
     OrganizerTabRequest(
       organizer: organizerCaptureOrganizer,
       uid: HostOperationsFixtures.hostUid,
     ),
-  ).overrideWithValue(_tab),
+  ).overrideWithValue(tab ?? organizerCaptureTab),
   hostFormPaymentControllerProvider.overrideWith2(
     (_) => _CapturePaymentSetup(payment ?? organizerCapturePaymentReady),
   ),
-  organizerRefundsControllerProvider.overrideWith2((_) => _CaptureNoRefunds()),
+  organizerCaptureRefunds(refunds),
   hostOrganizerBillsProvider.overrideWith(
     (ref, organizerId) => Stream.value(_bills),
   ),
@@ -205,13 +244,17 @@ Widget organizerTabCapture() =>
 Widget organizerPageEditCapture() =>
     OrganizerPageEditScreen(initialOrganizerId: organizerCaptureOrganizer.id);
 
-Widget organizerPaymentsCapture() => OrganizerPaymentsScreen(
-  organizerId: organizerCaptureOrganizer.id,
-  now: organizerNow,
-);
+Widget organizerPaymentsCapture() =>
+    OrganizerPaymentsScreen(organizerId: organizerCaptureOrganizer.id);
 
 Widget organizerTeamCapture() =>
     OrganizerTeamScreen(organizerId: organizerCaptureOrganizer.id);
+
+/// What the owner set for the co-host in the captures.
+Widget organizerHostAccessCapture() => OrganizerHostAccessScreen(
+  organizerId: organizerCaptureOrganizer.id,
+  hostId: HostOperationsFixtures.coHostUid,
+);
 
 Widget organizerSettingsCapture() =>
     OrganizerSettingsScreen(initialOrganizerId: organizerCaptureOrganizer.id);

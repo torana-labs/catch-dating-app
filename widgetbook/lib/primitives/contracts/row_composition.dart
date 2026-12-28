@@ -2,13 +2,13 @@
 // catch_row_geometry_is_internal still forbids direct renderer construction.
 // ignore_for_file: implementation_imports
 
+import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 // Internal types identify the rendered owner for corpus coverage. Public
 // Section and Field APIs construct every specimen below.
-import 'package:catch_ui/src/components/catch_content_section.dart';
 import 'package:catch_ui/src/components/catch_field_activity_notification.dart';
 import 'package:catch_ui/src/components/catch_row_end_layout.dart';
-import 'package:catch_ui/src/components/catch_row_section.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,39 +19,28 @@ import 'package:widgetbook_workspace/support/contract_preview.dart';
 Widget _fieldGroup(BuildContext context) => WidgetbookContractFrame(
   title: 'Section owns the perimeter; Field owns interaction',
   contractId: 'catch.section',
-  states: const ['resting', 'hovered', 'disabled', 'contained'],
+  states: const ['resting'],
   children: [
-    CatchSection.containedRows(
+    CatchSection(
       title: 'People',
       children: [
-        CatchField.navigate(
-          content: const CatchPersonLayout(
-            name: 'Riya',
-            supportingText: '2 events',
-          ),
-          onActivate: () {},
-          states: const {WidgetState.hovered},
+        CatchField.nav(
+          copy: catchFieldCopy(context.l10n),
+          title: 'Riya',
+          body: '2 events',
+          onTap: () {},
         ),
-        CatchField.navigate(
-          content: const CatchPersonLayout(
-            name: 'Manan',
-            supportingText: 'New',
-          ),
-          onActivate: () {},
-          states: const {WidgetState.disabled},
+        CatchField.nav(
+          copy: catchFieldCopy(context.l10n),
+          title: 'Manan',
+          body: 'New',
+          onTap: () {},
         ),
-        const CatchField.read(content: CatchPersonLayout(name: 'Suvrat')),
+        CatchField.read(copy: catchFieldCopy(context.l10n), title: 'Suvrat'),
       ],
     ),
   ],
 );
-
-@widgetbook.UseCase(
-  name: 'Typed row boundaries',
-  type: CatchRowSection,
-  path: '[Core primitives]/Layout',
-)
-Widget catchRowSectionContract(BuildContext context) => _fieldGroup(context);
 
 @widgetbook.UseCase(
   name: 'Field active handoff',
@@ -86,32 +75,6 @@ Widget catchRowViewportContract(BuildContext context) =>
 Widget catchRowViewportScopeContract(BuildContext context) =>
     CatchNavigationViewport(
       panes: [CatchWorkspacePane(id: 'people', child: _fieldGroup(context))],
-    );
-
-@widgetbook.UseCase(
-  name: 'Content-width rule',
-  type: CatchContentSectionHeader,
-  path: '[Core primitives]/Layout',
-)
-Widget catchSectionHeaderContract(BuildContext context) =>
-    catchContentSectionContract(context);
-
-@widgetbook.UseCase(
-  name: 'Non-row section header',
-  type: CatchContentSection,
-  path: '[Core primitives]/Layout',
-)
-Widget catchContentSectionContract(BuildContext context) =>
-    WidgetbookContractFrame(
-      title: 'Content uses the same header rule',
-      contractId: 'catch.section',
-      states: const ['titled'],
-      children: [
-        CatchSection.content(
-          title: 'Media',
-          child: const Text('Photos and supporting content'),
-        ),
-      ],
     );
 
 @widgetbook.UseCase(

@@ -44,8 +44,16 @@ void main() {
       '$rehearsal/practice/tools': Routes.hostEventRehearsalPracticeToolsScreen,
       '/host/organizers/audience?organizerId=club-1':
           Routes.hostOrganizerAudienceScreen,
+      '/host/organizers/bill?organizerId=club-1':
+          Routes.hostOrganizerBillScreen,
       '/host/organizers/event-policy?organizerId=club-1':
           Routes.hostOrganizerEventPolicyScreen,
+      '/host/organizers/team/invite?organizerId=club-1':
+          Routes.hostOrganizerInviteScreen,
+      '/host/organizers/team/hosts/host-1?organizerId=club-1':
+          Routes.hostOrganizerHostAccessScreen,
+      '/host/organizers/team/hosts/host-1/agents?organizerId=club-1':
+          Routes.hostOrganizerHostAgentsScreen,
       '/host/organizers/live-guide?organizerId=club-1':
           Routes.hostOrganizerLiveGuideScreen,
       // Its organizer is in the path, not a query parameter.

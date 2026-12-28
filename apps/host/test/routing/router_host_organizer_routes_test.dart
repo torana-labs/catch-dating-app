@@ -1,5 +1,7 @@
 import 'package:catch_host_app/insights/host_insights_screen.dart';
 import 'package:catch_host_app/organizer/event_policy_screen.dart';
+import 'package:catch_host_app/organizer/help_screen.dart';
+import 'package:catch_host_app/organizer/journey_screen.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/page_edit_screen.dart';
 import 'package:catch_host_app/organizer/settings_screen.dart';
@@ -162,6 +164,7 @@ void main() {
         Routes.hostOrganizerPaymentsScreen.path,
         '/host/organizers/payments',
       );
+      expect(Routes.hostOrganizerBillScreen.path, '/host/organizers/bill');
       expect(
         Routes.hostEventRehearsalStartScreen.path,
         '/host/organizers/:organizerId/rehearsals/new',
@@ -180,6 +183,7 @@ void main() {
         Routes.hostOrganizerLiveGuideScreen,
         Routes.hostOrganizerTeamScreen,
         Routes.hostOrganizerPaymentsScreen,
+        Routes.hostOrganizerBillScreen,
         Routes.hostOrganizerMessagingScreen,
       ]) {
         expect(route.audience, AppRouteAudience.host);
@@ -211,6 +215,8 @@ void main() {
       expect(screen('tab=edit'), isA<OrganizerPageEditScreen>());
       expect(screen('tab=page'), isA<OrganizerPageEditScreen>());
       expect(screen('tab=settings'), isA<OrganizerSettingsScreen>());
+      expect(screen('tab=help'), isA<OrganizerHelpScreen>());
+      expect(screen('tab=journey'), isA<OrganizerJourneyScreen>());
       final insights = screen('organizerId=club-1&tab=insights');
       expect(insights, isA<HostInsightsScreen>());
       expect((insights as HostInsightsScreen).initialOrganizerId, 'club-1');

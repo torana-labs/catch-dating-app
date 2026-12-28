@@ -34,17 +34,18 @@ Widget catchSheetContractStates(BuildContext context) {
           title: 'Filters',
           closeLabel: 'Close',
           onClose: widgetbookNoop,
-          child: CatchSection.choiceGroup(
-            first: true,
+          child: CatchSection(
             title: 'Purpose',
-            child: CatchChoiceInput<String>(
-              values: const ['Application', 'Registration', 'Intake'],
-              selected: const {'Application', 'Intake'},
-              itemLabelBuilder: (value) => value,
-              mode: CatchChipMode.multiple,
-              allowEmptySelection: true,
-              onChanged: (_) {},
-            ),
+            children: [
+              CatchChoiceInput<String>(
+                values: const ['Application', 'Registration', 'Intake'],
+                selected: const {'Application', 'Intake'},
+                itemLabelBuilder: (value) => value,
+                mode: CatchChipMode.multiple,
+                allowEmptySelection: true,
+                onChanged: (_) {},
+              ),
+            ],
           ),
         ),
       ),

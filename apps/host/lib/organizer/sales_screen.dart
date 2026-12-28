@@ -1,12 +1,15 @@
 import 'dart:async';
 
+import 'package:catch_host_app/organizer/locked_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/sale_sheet.dart';
 import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/data/host_membership_sales_repository.dart';
 import 'package:catch_payments/data/host_sales_repository.dart';
 import 'package:catch_payments/domain/host_sales.dart';
@@ -17,7 +20,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// The organizer's own sales, a month at a time: what guests paid, what was
 /// refunded, the provider's fees and the net, the six months before, and each
-/// payment with who made it. Owners only. Catch's charges stay off the app
+/// payment with who made it, for whoever may see sales. Above them, the
+/// refunds the owner still has to make by hand. Catch's charges stay off the app
 /// (App Store guideline 3.1.3(f)).
 class HostSalesScreen extends ConsumerStatefulWidget {
   const HostSalesScreen({super.key, required this.organizerId, this.now});
@@ -49,24 +53,24 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
     );
     final scope = read.scope;
     final organizer = scope?.organizer;
+    final member = scope == null || organizer == null
+        ? null
+        : ref.watch(
+            organizerMemberProvider(
+              OrganizerTabRequest(organizer: organizer, uid: scope.uid),
+            ),
+          );
     final Widget body;
-    if (scope == null || organizer == null) {
+    if (organizer == null || member == null) {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
-    } else if (!scope.isOwner) {
-      body = HostSalesBody(
-        state: HostSalesState(
-          isOwner: false,
-          currencyCode: currencyCodeForCityName(organizer.location),
-          month: _month,
-          currentMonth: _currentMonth,
-          filter: _filter,
-        ),
-        onAction: (_) {},
-        onOpenSale: (_) {},
+    } else if (!member.has(OrganizerPermission.sales)) {
+      body = OrganizerLockedBody(
+        member: member,
+        permission: OrganizerPermission.sales,
       );
     } else {
       final organizerId = organizer.id;
@@ -108,8 +112,18 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
         ),
       );
       final currencyCode = currencyCodeForCityName(organizer.location);
+      // Only the owner makes refunds, and only the owner may read them.
+      final refundsRead = member.isOwner
+          ? catchAsyncStateFromAsyncValue(
+              ref.watch(organizerRefundsControllerProvider(organizerId)),
+            )
+          : null;
+      final refunds = refundsRead?.value;
       final state = HostSalesState(
-        isOwner: true,
+        now: widget.now ?? DateTime.now(),
+        refunds: refunds?.refunds,
+        refundsError: refunds?.error ?? refundsRead?.error,
+        confirmingRefundId: refunds?.confirmingPaymentId,
         currencyCode: currencyCode,
         month: _month,
         currentMonth: _currentMonth,
@@ -123,6 +137,11 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
       body = HostSalesBody(
         state: state,
         onAction: (action) => _act(action, organizerId),
+        onConfirmRefund: (refund) => unawaited(
+          ref
+              .read(organizerRefundsControllerProvider(organizerId).notifier)
+              .confirm(refund),
+        ),
         onOpenSale: (sale) => unawaited(
           showHostSaleSheet(context, sale: sale, currencyCode: currencyCode),
         ),
@@ -168,6 +187,8 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
         setState(() => _limit += HostSalesRepository.pageSize);
       case HostSalesAction.retry:
         _retry(organizerId);
+      case HostSalesAction.retryRefunds:
+        ref.invalidate(organizerRefundsControllerProvider(organizerId));
     }
   }
 

@@ -80,6 +80,16 @@ added this number.
 
 ### How organiser membership is modelled
 
+> Since 28 Dec 2026 a host holds only what the owner turned on for them.
+> `contracts/shared/organizer_permissions.schema.json` is the one document
+> that lists the permissions, what each agent scope needs and what each part
+> of the website's owner view needs. The owner's choices are stored on the
+> organizer (`hostPermissions`), and the same transaction copies them to
+> `accessGrants` for security rules. Nothing else decides what a host or
+> their agent can do. The owner can also keep some or all of a host's
+> permissions from that host's agents (`hostAgentPermissions`); an agent
+> never has more than its host.
+
 There are two roles, `owner` and `manager`. The UI calls a manager a "Host".
 The roles live in four places, all written in one transaction by the team
 callables:

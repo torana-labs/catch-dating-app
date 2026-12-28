@@ -174,16 +174,16 @@ class _HostMembershipPlanEditorSheetState
             ? () => _run((c) => c.savePlan(draft: draft, existing: plan))
             : null,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: CatchSectionList(
+        emptyStateOmitted: true,
+        mainAxisSize: MainAxisSize.min,
         children: [
           if (mutation.hasError)
             CatchLocalizedErrorBanner.mutation(
               mutation: mutation,
               context: AppErrorContext.payments,
             ),
-          CatchSection.fieldRows(
-            first: true,
+          CatchSection(
             children: [
               CatchField.input(
                 copy: catchFieldCopy(l10n),
@@ -228,7 +228,7 @@ class _HostMembershipPlanEditorSheetState
               ),
             ],
           ),
-          CatchSection.fieldRows(
+          CatchSection(
             title: l10n.hostMembershipsBenefitsTitle,
             children: [
               CatchField.input(
@@ -272,7 +272,7 @@ class _HostMembershipPlanEditorSheetState
               ),
             ],
           ),
-          CatchSection.fieldRows(
+          CatchSection(
             title: l10n.hostMembershipsLimitsTitle,
             children: [
               CatchField.input(
@@ -306,7 +306,7 @@ class _HostMembershipPlanEditorSheetState
               ),
             ],
           ),
-          CatchSection.fieldRows(
+          CatchSection(
             title: l10n.hostMembershipsPricingHintTitle,
             children: [
               CatchField.input(
@@ -339,30 +339,34 @@ class _HostMembershipPlanEditorSheetState
             ],
           ),
           if (plan != null && plan.status == HostMembershipPlanStatus.draft)
-            CatchSection.fieldRows(
-              child: CatchField.action(
-                copy: catchFieldCopy(l10n),
-                key: const ValueKey('host-membership-plan-publish'),
-                title: l10n.hostMembershipsPublishPlan,
-                body: l10n.hostMembershipsPublishPlanBody,
-                icon: CatchIcons.announce,
-                onTap: mutation.isPending
-                    ? null
-                    : () => _run((c) => c.publishPlan(plan.id)),
-              ),
+            CatchSection(
+              children: [
+                CatchField.action(
+                  copy: catchFieldCopy(l10n),
+                  key: const ValueKey('host-membership-plan-publish'),
+                  title: l10n.hostMembershipsPublishPlan,
+                  body: l10n.hostMembershipsPublishPlanBody,
+                  icon: CatchIcons.announce,
+                  onTap: mutation.isPending
+                      ? null
+                      : () => _run((c) => c.publishPlan(plan.id)),
+                ),
+              ],
             ),
           if (plan != null && plan.status != HostMembershipPlanStatus.archived)
-            CatchSection.fieldRows(
-              child: CatchField.action(
-                copy: catchFieldCopy(l10n),
-                title: l10n.hostMembershipsArchivePlan,
-                body: l10n.hostMembershipsArchivePlanBody,
-                tone: CatchFieldTone.danger,
-                icon: CatchIcons.archive,
-                onTap: mutation.isPending
-                    ? null
-                    : () => _run((c) => c.archivePlan(plan.id)),
-              ),
+            CatchSection(
+              children: [
+                CatchField.action(
+                  copy: catchFieldCopy(l10n),
+                  title: l10n.hostMembershipsArchivePlan,
+                  body: l10n.hostMembershipsArchivePlanBody,
+                  tone: CatchFieldTone.danger,
+                  icon: CatchIcons.archive,
+                  onTap: mutation.isPending
+                      ? null
+                      : () => _run((c) => c.archivePlan(plan.id)),
+                ),
+              ],
             ),
         ],
       ),

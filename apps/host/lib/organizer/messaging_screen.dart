@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
+import 'package:catch_host_app/organizer/locked_body.dart';
 import 'package:catch_host_app/organizer/messaging_body.dart';
 import 'package:catch_host_app/organizer/messaging_state.dart';
 import 'package:catch_host_app/organizer/messaging_test_sheet.dart';
@@ -11,6 +12,7 @@ import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/data/host_whatsapp_embedded_signup.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -74,13 +76,26 @@ class _OrganizerMessagingScreenState
     final read = ref.watch(
       hostOrganizerScopeProvider(organizerId: widget.organizerId),
     );
-    final organizer = read.scope?.organizer;
+    final scope = read.scope;
+    final organizer = scope?.organizer;
+    final member = scope == null || organizer == null
+        ? null
+        : ref.watch(
+            organizerMemberProvider(
+              OrganizerTabRequest(organizer: organizer, uid: scope.uid),
+            ),
+          );
     final Widget body;
-    if (organizer == null) {
+    if (organizer == null || member == null) {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
+      );
+    } else if (!member.has(OrganizerPermission.messages)) {
+      body = OrganizerLockedBody(
+        member: member,
+        permission: OrganizerPermission.messages,
       );
     } else {
       final setup = catchAsyncStateFromAsyncValue(

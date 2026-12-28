@@ -246,7 +246,7 @@ export async function reportGuestHandler(
     });
   } else {
     await requireOrganizerManager({db, organizerId: data.organizerId,
-      actorUid: reporterUserId});
+      actorUid: reporterUserId, need: "member"});
   }
   await fileSafetyReport(deps, {
     reporterUserId,

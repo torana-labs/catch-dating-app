@@ -17,8 +17,6 @@
     "CatchReviewItem"
   ],
   "absorbs": [
-    "CatchRecordLayout",
-    "CatchPersonLayout",
     "CatchAttributionRow",
     "NotificationRow"
   ],

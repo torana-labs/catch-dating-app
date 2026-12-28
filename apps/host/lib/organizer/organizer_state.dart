@@ -1,8 +1,11 @@
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
+import 'package:catch_payments/domain/host_organizer_bill.dart';
+import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:flutter/foundation.dart';
 
 /// The figures under Last 30 days, in board order.
-enum OrganizerStatKind { bookings, ticketSales, followers, pageVisits }
+enum OrganizerStatKind { bookings, ticketSales, pageVisits, followers }
 
 @immutable
 class OrganizerStat {
@@ -23,69 +26,135 @@ class OrganizerStat {
   final String? currencyCode;
 }
 
-/// What a row or button on the Organiser tab asks for.
+/// Where Last 30 days stands.
+enum OrganizerNumbers {
+  /// The host may see neither events nor sales, so there are none to show.
+  hidden,
+  loading,
+  ready,
+  failed,
+
+  /// The organizer has not run an event yet.
+  none,
+}
+
+/// Where something the organizer connects stands: a payment provider or a
+/// WhatsApp number.
+enum OrganizerConnection { missing, unfinished, ready, broken }
+
+/// What the page still needs before guests can see it.
+enum OrganizerPageStep {
+  /// A name, a city, an area and a few words: the server asks for all four.
+  words,
+  pictures,
+
+  /// Only the switch is left, and only the owner has it.
+  show,
+}
+
+/// What a row or button on the Organizer tab asks for.
 enum OrganizerAction {
   editPage,
-  viewPage,
-  sharePage,
-  insights,
-  audience,
-  payments,
-  whatsapp,
-  team,
-  memberships,
-  eventDefaults,
-  liveGuide,
+  copyLink,
   journey,
-  tracking,
-  rehearse,
+  insights,
+  retryNumbers,
+  createEvent,
+  payments,
+  sales,
+  memberships,
+  bill,
+  team,
+  whatsapp,
+  agents,
   settings,
-  startAnother,
   help,
 }
 
-/// Everything the Organiser tab shows, as plain values.
+/// Everything the Organizer tab shows, as plain values. A figure still being
+/// read, or that could not be read, is null: its row then says what the
+/// screen is for and claims nothing.
 @immutable
 class OrganizerState {
   const OrganizerState({
     required this.organizer,
     required this.isOwner,
-    this.pageLink,
+    this.can = const {},
+    this.accessPending = false,
+    this.ownerName = '',
     this.pageLive = false,
+    this.hasLink = false,
+    this.pageStep,
+    this.pageStarted = true,
+    this.numbers = OrganizerNumbers.hidden,
     this.stats = const <OrganizerStat>[],
-    this.statsPending = false,
-    this.billMinor,
-    this.billCurrencyCode,
+    this.payments,
+    this.paymentsProvider,
+    this.refundsToMake = 0,
+    this.nothingSold = false,
+    this.memberCount,
+    this.planCount,
+    this.bill,
+    this.trial,
+    this.now,
+    this.whatsapp,
+    this.agentCount,
     this.accountName,
-    this.helpAvailable = false,
   });
 
   final Organizer organizer;
 
-  /// Owners see money: the bill on the Payments row.
+  /// The owner can do everything here, and alone sees the platform bill.
   final bool isOwner;
 
-  /// The public page address without its scheme, such as
-  /// `<web domain>/lanternlane` (see `Brand.webDomain`); null until the page
-  /// has a route.
-  final String? pageLink;
+  /// What the signed-in person can do; everything for the owner.
+  final Set<OrganizerPermission> can;
 
-  /// The public page is published on the website.
+  /// What they can do has not been read yet.
+  final bool accessPending;
+
+  /// Who to ask for more.
+  final String ownerName;
+
+  /// The public page is on the website.
   final bool pageLive;
+
+  /// The page has an address to copy.
+  final bool hasLink;
+
+  /// What the page needs next; null once guests can see it.
+  final OrganizerPageStep? pageStep;
+
+  /// The page already says something about the organizer.
+  final bool pageStarted;
+
+  final OrganizerNumbers numbers;
   final List<OrganizerStat> stats;
 
-  /// The thirty-day report is still being read.
-  final bool statsPending;
+  /// The provider the organizer sells tickets through, and its name; null
+  /// where the app connects none.
+  final OrganizerConnection? payments;
+  final String? paymentsProvider;
 
-  /// The newest Catch bill, owners only; null while unread or when none.
-  final int? billMinor;
-  final String? billCurrencyCode;
+  /// Refunds only the owner can make, by hand.
+  final int refundsToMake;
+  final bool nothingSold;
+  final int? memberCount;
+  final int? planCount;
 
-  /// The signed-in host, for the Settings row.
+  /// The newest platform bill, the trial and the clock that says whether the
+  /// bill is overdue; the owner's only.
+  final HostOrganizerBill? bill;
+  final HostTrialStatus? trial;
+  final DateTime? now;
+
+  final OrganizerConnection? whatsapp;
+  final int? agentCount;
+
+  /// The signed-in person's first name, for the Settings row.
   final String? accountName;
 
-  /// A help page is configured for this build.
-  final bool helpAvailable;
-
   int get teamCount => organizer.displayHostProfiles.length;
+
+  bool has(OrganizerPermission permission) => can.contains(permission);
 }

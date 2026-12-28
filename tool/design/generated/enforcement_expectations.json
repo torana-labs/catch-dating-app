@@ -164,9 +164,6 @@
     "catch_row_geometry_is_internal": [
       "catch.field"
     ],
-    "catch_row_section_fills_viewport": [
-      "catch.field"
-    ],
     "catch_screen_gutter_uses_semantic_insets": [
       "catch.screen_body"
     ],
@@ -188,8 +185,8 @@
     "catch_screen_top_bar_conformance": [
       "catch.top_bar"
     ],
-    "catch_section_content_is_passive": [
-      "catch.field"
+    "catch_section_adds_no_side_margin": [
+      "catch.section"
     ],
     "catch_section_list_requires_empty_policy": [
       "catch.section_stack"
@@ -211,9 +208,6 @@
     ],
     "catch_use_named_catch_field_constructor": [
       "catch.field"
-    ],
-    "catch_use_named_catch_section_constructor": [
-      "catch.section"
     ],
     "catch_use_section_list": [
       "catch.section"

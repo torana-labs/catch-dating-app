@@ -68,7 +68,7 @@ void main() {
       );
       expect(offline, findsOneWidget);
       expect(find.byType(CatchNotice), findsNothing);
-      expect(find.text("YOU'RE OFFLINE"), findsOneWidget);
+      expect(find.text("You're offline"), findsOneWidget);
       expect(
         tester
             .widget<CatchBanner>(

@@ -106,7 +106,7 @@ async function openServer({shard, person}) {
   server.keepAliveTimeout = 600_000;
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   // Route parameters that go by another name in the records.
-  const ids = {...Object.fromEntries(PARAMETERS.map((name) => [name, idFor(name)])), participantUid: PEOPLE.guest, connectionId: CONNECTION_ID, uid: PEOPLE.owner,
+  const ids = {...Object.fromEntries(PARAMETERS.map((name) => [name, idFor(name)])), participantUid: PEOPLE.guest, hostId: PEOPLE.host, connectionId: CONNECTION_ID, uid: PEOPLE.owner,
     paymentId: PAYMENT_ID};
   return {origin: `http://127.0.0.1:${server.address().port}`, documents, uid: PEOPLE[person], phone: PHONES[person], people: PEOPLE, ids};
 }

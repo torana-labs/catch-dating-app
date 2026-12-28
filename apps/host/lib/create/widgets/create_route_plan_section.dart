@@ -90,7 +90,7 @@ class _CreateRoutePlanSectionState extends State<CreateRoutePlanSection> {
   Widget build(BuildContext context) {
     final plan = widget.plan;
     final accent = ActivityPalette.resolve(context, widget.activityKind).accent;
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: context.l10n.hostsRouteEventPlanSectionTitle,
       children: [
         CatchField.toggle(
@@ -124,7 +124,7 @@ class _CreateRoutePlanSectionState extends State<CreateRoutePlanSection> {
                 'Disclosure for nested routePlan fields with generated bindings.',
             icon: CatchIcons.route,
             iconColor: accent,
-            child: CatchSection.containedFieldRows(
+            child: CatchSection(
               children: [
                 CatchField<RouteMovementMode>.choices(
                   copy: catchFieldCopy(context.l10n),

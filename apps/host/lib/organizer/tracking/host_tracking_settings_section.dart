@@ -28,16 +28,18 @@ class HostTrackingSettingsSection extends ConsumerWidget {
     final session = auth.isSettledData ? auth.value : null;
     final accountId = session?.uid;
     if (session == null || accountId == null || accountId.isEmpty) {
-      return CatchSection.content(
+      return CatchSection(
         title: context.l10n.hostsTrackingSettingsTitle,
-        child: auth.isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : CatchLocalizedErrorState(
-                auth.error ??
-                    const SignInRequiredException('read tracking settings'),
-                context: AppErrorContext.organizer,
-                onRetry: () => ref.invalidate(uidProvider),
-              ),
+        children: [
+          auth.isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : CatchLocalizedErrorState(
+                  auth.error ??
+                      const SignInRequiredException('read tracking settings'),
+                  context: AppErrorContext.organizer,
+                  onRetry: () => ref.invalidate(uidProvider),
+                ),
+        ],
       );
     }
     final scope = (
@@ -67,17 +69,19 @@ class HostTrackingSettingsSection extends ConsumerWidget {
     return CatchAsyncBoundary<HostTrackingSettings>(
       value: privateSettings,
       onRetry: () => ref.invalidate(hostTrackingSettingsProvider(organizerId)),
-      loadingBuilder: (_) => CatchSection.content(
+      loadingBuilder: (_) => CatchSection(
         title: context.l10n.hostsTrackingSettingsTitle,
-        child: const Center(child: CircularProgressIndicator()),
+        children: const [Center(child: CircularProgressIndicator())],
       ),
-      errorBuilder: (_, error, _, retry) => CatchSection.content(
+      errorBuilder: (_, error, _, retry) => CatchSection(
         title: context.l10n.hostsTrackingSettingsTitle,
-        child: CatchLocalizedErrorState(
-          error,
-          context: AppErrorContext.organizer,
-          onRetry: retry,
-        ),
+        children: [
+          CatchLocalizedErrorState(
+            error,
+            context: AppErrorContext.organizer,
+            onRetry: retry,
+          ),
+        ],
       ),
       builder: (_, current) => HostTrackingSettingsInputSection(
         key: ValueKey((scope: scope, revision: current.revision)),

@@ -14,10 +14,10 @@ const requestId = "synthetic-request-000001";
 const redirectUrl = "https://agent.example/callback?code=synthetic-code";
 const connection: AgentConnection = {requestId, clientName: "Example Agent", redirectHost: "agent.example",
   expiresAt: "2026-12-22T10:10:00Z",
-  organizers: [{organizerId: "harbor", name: "Harbor Lane Runners", role: "owner"}, {organizerId: "lantern", name: "Lantern Lane", role: "host"}],
+  organizers: [{organizerId: "harbor", name: "Harbor Lane Runners", role: "owner", allowed: ["events:read", "events:write", "guests:read", "money:read"]}, {organizerId: "lantern", name: "Lantern Lane", role: "host", allowed: ["events:read", "events:write", "guests:read"]}],
   scopes: [
-    {id: "events:read", title: "See events", description: "Dates and places.", sensitive: false, ownerOnly: false},
-    {id: "guests:read", title: "See guests", description: "Names and phone numbers.", sensitive: true, ownerOnly: false},
+    {id: "events:read", title: "See events", description: "Dates and places.", sensitive: false},
+    {id: "guests:read", title: "See guests", description: "Names and phone numbers.", sensitive: true},
   ]};
 
 let signIn: (user: User | null) => void = () => undefined;

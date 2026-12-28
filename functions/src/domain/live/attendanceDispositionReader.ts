@@ -1,7 +1,8 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {DocumentSnapshot} from "firebase-admin/firestore";
 import {operationContentHash as hash} from "../../platform/operations/durableActions";
-import {isOrganizerManager} from "../../platform/access/organizerHosts";
+import {organizerCan, type OrganizerNeed} from
+  "../../platform/access/organizerPermissions";
 import type {OrganizerDocument} from
   "../../platform/generated/firestoreAdminTypes";
 import type {GetEventAttendanceDispositionCallablePayload as Scope} from
@@ -25,14 +26,19 @@ import {DispositionSource, dispositionIdentity} from
 export const dispositionCollections = {records: "eventAttendanceDispositions",
   receipts: "eventAttendanceDispositionReceipts"} as const;
 
-/** Shared authority and source validation for individual and roster reviews. */
+/**
+ * Shared authority and source validation for individual and roster reviews.
+ * Running the door covers marking who came; a report that is only read may
+ * ask for something else.
+ */
 export function attendanceEventAuthority(actorUid: string,
   context: Scope["context"], eventSnap: DocumentSnapshot,
-  organizerSnap: DocumentSnapshot, planSnap: DocumentSnapshot) {
+  organizerSnap: DocumentSnapshot, planSnap: DocumentSnapshot,
+  need: OrganizerNeed = "door") {
   const source = attendanceEventSource(context, eventSnap, organizerSnap,
     planSnap);
-  if (!isOrganizerManager(
-    organizerSnap.data() as unknown as OrganizerDocument, actorUid)) {
+  if (!organizerCan(
+    organizerSnap.data() as unknown as OrganizerDocument, actorUid, need)) {
     throw new HttpsError("permission-denied",
       "Only an organizer manager can review attendance closeout.");
   }

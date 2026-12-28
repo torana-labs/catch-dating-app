@@ -15,8 +15,8 @@ const agent = (connectionId: string, agentName: string): ConnectedAgent => ({con
   mine: true, connectedAt: "2026-12-12T12:00:00Z", lastActiveAt: "2026-12-22T12:00:00Z", blocked: false, scopes: []});
 const first = agent("synthetic-connection-0001", "Example Agent");
 const second = agent("synthetic-connection-0002", "Sample Helper");
-const harbor: ConnectedOrganizer = {organizerId: "harbor", name: "Harbor Lane Runners", role: "owner", agents: [first]};
-const lantern: ConnectedOrganizer = {organizerId: "lantern", name: "Lantern Lane", role: "host", agents: [second]};
+const harbor: ConnectedOrganizer = {organizerId: "harbor", name: "Harbor Lane Runners", role: "owner", allowed: ["events:read", "events:write", "guests:read", "money:read"], agents: [first]};
+const lantern: ConnectedOrganizer = {organizerId: "lantern", name: "Lantern Lane", role: "host", allowed: ["events:read", "events:write", "guests:read"], agents: [second]};
 
 let signIn: (user: User | null) => void = () => undefined;
 
