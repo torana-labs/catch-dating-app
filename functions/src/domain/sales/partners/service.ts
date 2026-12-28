@@ -520,6 +520,19 @@ export async function getPartnerAccess(
       revision: member.revision,
       expiresAt: member.expiresAt,
     } : null,
+    permissions: member?.uid === row.partnerUid ?
+      (member.marketingGrants ?? [])
+        .filter((grant) => grant.organizerId === organizerId)
+        .map((grant) => ({
+          grantId: grant.grantId,
+          revision: grant.revision,
+          state: grant.status === "active" && !current(grant.expiresAt) ?
+            "expired" : grant.status,
+          campaignId: grant.campaignId,
+          channel: grant.channel,
+          assetIds: grant.assetIds,
+          expiresAt: grant.expiresAt,
+        })) : [],
     evaluatedAt: now.toISOString(),
   };
 }
@@ -604,6 +617,17 @@ export async function getPartnerWorkspace(
       },
       leads,
       submissions: ownSubmissions,
+      permissions: (membership.marketingGrants ?? [])
+        .filter((grant) => grant.status === "active" &&
+          Date.parse(grant.expiresAt) > deps.now().getTime())
+        .map((grant) => ({
+          grantId: grant.grantId,
+          revision: grant.revision,
+          organizerId: grant.organizerId,
+          campaignId: grant.campaignId,
+          channel: grant.channel,
+          expiresAt: grant.expiresAt,
+        })),
       nextCursor: page.size > 25 ? page.docs[24].id : null,
       sendAuthority: false,
     };
@@ -754,7 +778,6 @@ function marketingTimeFence(deps: PartnerDeps, deadline: string): void {
 
 /**
  * Campaign is a reviewed capability scope, not another CRM or delivery job.
- * @feature partner-name-permission
  */
 export async function previewPartnerMarketingGrant(
   deps: PartnerDeps, actor: PartnerActor,
@@ -780,7 +803,6 @@ export async function previewPartnerMarketingGrant(
   });
 }
 
-/** @feature partner-name-permission */
 export async function reviewPartnerMarketingGrant(
   deps: PartnerDeps, actor: PartnerActor,
   payload: unknown): Promise<Record<string, unknown>> {
@@ -877,7 +899,6 @@ export async function reviewPartnerMarketingGrant(
 
 /**
  * Revocation works after expiry, suppression or membership revocation too.
- * @feature partner-name-permission
  */
 export async function revokePartnerMarketingGrant(
   deps: PartnerDeps, actor: PartnerActor,
@@ -942,7 +963,6 @@ export async function revokePartnerMarketingGrant(
 /**
  * Grants return exact approved wording only; no recipients, guests or live
  * authority.
- * @feature partner-name-permission
  */
 export async function getPartnerMarketingAssets(
   deps: PartnerDeps, actor: PartnerActor,

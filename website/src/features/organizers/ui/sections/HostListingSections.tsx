@@ -2,7 +2,7 @@ import {CatchStack, CatchSurface} from "@catch/web-ui";
 import {Fragment, type ReactNode} from "react";
 import {organizerPageLayout, type OrganizerPageSection} from "../../../../shared/pages/generated/publicPageLayout";
 import type {OrganizerPageController} from "../../controllers/useOrganizerPageController";
-import {OrganizerAboutSection, OrganizerClaimSection, OrganizerCreditsSection} from "./organizerPage/OrganizerAboutSections";
+import {OrganizerAboutSection, OrganizerClaimSection, OrganizerCreditsSection, OrganizerNotesSection} from "./organizerPage/OrganizerAboutSections";
 import {OrganizerEventsSection, OrganizerPhotosSection} from "./organizerPage/OrganizerEventsSections";
 import {OrganizerFollowActions, OrganizerFollowPanels, OrganizerIdentitySection} from "./organizerPage/OrganizerIdentitySection";
 import {OrganizerLinksSection, OrganizerNextUpSection} from "./organizerPage/OrganizerRailSections";
@@ -30,6 +30,7 @@ export function HostListingSections({controller, owner, ownerFooter}: {
     follow: null,
     nextUp: <OrganizerNextUpSection controller={controller} />,
     links: view.links.length || view.video ? <OrganizerLinksSection controller={controller} /> : null,
+    notes: view.notes.length ? <OrganizerNotesSection notes={view.notes} /> : null,
     moreDates: view.moreDates.length ? <OrganizerEventsSection controller={controller} /> : null,
     photos: view.photos.length ? <OrganizerPhotosSection photos={view.photos} /> : null,
     reviews: view.reviews.items.length || controller.review ? <OrganizerReviewsSection controller={controller} /> : null,

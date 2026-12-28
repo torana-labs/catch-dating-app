@@ -26,10 +26,13 @@ function world() {
   return {db, failures, make, message, open, history: () => db.under("trackedLinkEvents")};
 }
 
-test("approval links are off, and an approval then shows the event page and stores nothing", async () => {
-  assert.equal(APPROVAL_SITE_LINKS_ENABLED, false);
+test("approval links are on", () => {
+  assert.equal(APPROVAL_SITE_LINKS_ENABLED, true);
+});
+
+test("with links off, an approval shows the event page and stores nothing", async () => {
   const {db} = world();
-  assert.equal(await approvalMessageUrl(db.firestore, messageId, intent(), APPROVAL_SITE_LINKS_ENABLED, now), eventUrl("event-1"));
+  assert.equal(await approvalMessageUrl(db.firestore, messageId, intent(), false, now), eventUrl("event-1"));
   assert.equal(db.docs.size, 0);
 });
 

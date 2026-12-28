@@ -32,6 +32,8 @@ export interface OwnerViewRow {
   capabilitiesByRole: Record<OwnerRole, OwnerCapability[]>;
   insightDays: InsightDay[];
   links: OwnerViewData["links"];
+  /** Missing from rows written before notes existed. */
+  notes?: OwnerViewData["notes"];
   about: string | null;
   photos: OwnerViewData["photos"];
   followerMessageLimit: number;
@@ -96,6 +98,7 @@ export function ownerViewFromRow(row: OwnerViewRow, uid: string, nowMillis: numb
     capabilities: [...row.capabilitiesByRole[role]],
     insights: insightsWindow(nowMillis, row.insightDays),
     links: row.links,
+    notes: row.notes ?? [],
     about: row.about,
     photos: row.photos,
     followerMessages: {month, limit: 2, used: Math.min(row.followerMessageLimit, used),

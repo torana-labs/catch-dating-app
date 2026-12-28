@@ -25,6 +25,8 @@ export function ownerTabsFor(capabilities: readonly OwnerCapability[]): OwnerTab
 
 type Notice = {panel: OwnerTab; text: "saved" | "failed"; what: string} | null;
 
+/** The server holds the same number (organizerNotes.ts). */
+const maxPageNotes = 5;
 const newLinkId = () => `link-${randomId().slice(0, 24)}`;
 
 /**
@@ -82,6 +84,20 @@ export function useOwnerViewController({backends = ownerViewBackends, claimed, i
   const photosMutation = useMutation({retry: false, gcTime: 0,
     mutationFn: (photoIds: string[]) => backends.manage({organizerId, requestId: randomId(), action: "setPhotoOrder", photoIds})});
 
+  // Notes on the page. A retry of the same words is the same note, so a lost answer never posts it twice.
+  const [noteText, setNoteText] = useState("");
+  const [notePinned, setNotePinned] = useState(false);
+  const [noteRequest, setNoteRequest] = useState(() => randomId());
+  const noteMutation = useMutation({retry: false, gcTime: 0,
+    mutationFn: (input: {text: string; pinned: boolean; requestId: string}) =>
+      backends.manage({organizerId, action: "addNote", ...input})});
+  const noteChangeMutation = useMutation({retry: false, gcTime: 0,
+    mutationFn: (input: {action: "pinNote"; noteId: string; pinned: boolean} | {action: "removeNote"; noteId: string}) =>
+      backends.manage({organizerId, requestId: randomId(), ...input})});
+  const draftNote = (text: string, pinned: boolean) => {
+    setNoteText(text); setNotePinned(pinned); setNoteRequest(randomId()); setNotice(null);
+  };
+
   // Reviews and replies: the page's own reviews, with replies sent here shown
   // at once until the page's next read carries them.
   const [replies, setReplies] = useState<Record<string, string>>({});
@@ -113,7 +129,7 @@ export function useOwnerViewController({backends = ownerViewBackends, claimed, i
 
   useEffect(() => {
     setLinkDraft(null); setAboutDraft(null); setReplyTo(null); setReplyText(""); setMessageText("");
-    setLastDelivery(null);
+    setLastDelivery(null); setNoteText(""); setNotePinned(false);
     setPixelDraft(null); setGaDraft(null); setNotice(null);
   }, [organizerId, uid]);
 
@@ -184,6 +200,26 @@ export function useOwnerViewController({backends = ownerViewBackends, claimed, i
       busy: photosMutation.isPending,
       makeCover: (id: string) => void run("page", "photos",
         () => photosMutation.mutateAsync([id, ...photoIds.filter((photoId) => photoId !== id)])),
+    },
+    notes: {
+      items: data?.notes ?? [],
+      full: (data?.notes.length ?? 0) >= maxPageNotes,
+      text: noteText,
+      pinned: notePinned,
+      change: (value: string) => draftNote(value, notePinned),
+      changePinned: (value: boolean) => draftNote(noteText, value),
+      busy: noteMutation.isPending,
+      changing: noteChangeMutation.isPending,
+      add: () => {
+        const text = noteText.trim();
+        if (!text) return;
+        void run("page", "note", () => noteMutation.mutateAsync({text, pinned: notePinned, requestId: noteRequest}),
+          () => {setNoteText(""); setNotePinned(false); setNoteRequest(randomId());});
+      },
+      pin: (noteId: string, pinned: boolean) => void run("page", "noteChange",
+        () => noteChangeMutation.mutateAsync({action: "pinNote", noteId, pinned})),
+      remove: (noteId: string) => void run("page", "noteChange",
+        () => noteChangeMutation.mutateAsync({action: "removeNote", noteId})),
     },
     reviews: {
       items: reviewItems,

@@ -6,11 +6,14 @@ import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/page_edit_body.dart';
 import 'package:catch_host_app/organizer/page_edit_preview.dart';
 import 'package:catch_host_app/organizer/page_edit_state.dart';
+import 'package:catch_host_app/organizer/page_note_sheet.dart';
+import 'package:catch_host_app/organizer/page_notes_controller.dart';
 import 'package:catch_host_app/organizer/page_proof_sheet.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_page_proof_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -66,6 +69,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
       mutations: [
         HostOrganizerEditController.updateOrganizerMutation,
         HostOrganizerEditController.updateMediaMutation,
+        OrganizerPageNotesController.changeMutation,
       ],
       errorContext: AppErrorContext.organizer,
     );
@@ -98,6 +102,9 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
         isOwner: scope.isOwner,
         saving: saving,
         mediaPending: _mediaPending,
+        notePending: ref
+            .watch(OrganizerPageNotesController.changeMutation)
+            .isPending,
         pageLink: pageUri == null ? null : organizerPageLink(pageUri),
         uploads: [
           for (final MapEntry(:key, :value) in _uploads.entries)
@@ -126,6 +133,8 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
         onPhoto: (index) => unawaited(_photoOptions(organizer, index)),
         onRetryUpload: (_) => unawaited(_sendUploads(organizer)),
         onDropUpload: (id) => unawaited(_dropUpload(id)),
+        onAddNote: () => unawaited(_addNote(organizer)),
+        onNote: (note) => unawaited(_noteOptions(organizer, note)),
         onRemoveLogo: organizer.logoPhotoUrl == null
             ? null
             : () => unawaited(_removeLogo(organizer)),
@@ -421,6 +430,67 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
     );
   }
 
+  Future<void> _addNote(Organizer organizer) async {
+    final added = await showCatchBottomSheet<bool>(
+      context: context,
+      builder: (_) => OrganizerPageNoteSheet(organizerId: organizer.id),
+    );
+    if ((added ?? false) && mounted) {
+      showCatchNotice(
+        context,
+        context.l10n.hostOrganizerPageNoteAdded,
+        tone: CatchNoticeTone.success,
+      );
+    }
+  }
+
+  /// Pins a note, unpins it or takes it off the page.
+  Future<void> _noteOptions(Organizer organizer, OrganizerNote note) async {
+    final l10n = context.l10n;
+    final action = await showCatchBottomSheet<_NoteAction>(
+      context: context,
+      builder: (context) => CatchSheet.standard(
+        title: l10n.hostOrganizerPageNoteOptions,
+        child: CatchStack(
+          gap: CatchStackGap.none,
+          children: [
+            for (final (action, label) in [
+              if (note.pinned)
+                (_NoteAction.unpin, l10n.hostOrganizerPageNoteUnpin)
+              else
+                (_NoteAction.pin, l10n.hostOrganizerPageNotePinAction),
+              (_NoteAction.remove, l10n.hostOrganizerPageNoteRemove),
+            ])
+              CatchMenuRow<_NoteAction>.sheet(
+                key: ValueKey<String>('page-edit-note-${action.name}'),
+                item: CatchMenuItem<_NoteAction>(
+                  value: action,
+                  label: label,
+                  danger: action == _NoteAction.remove,
+                ),
+                onSelected: (value, _) => Navigator.of(context).pop(value),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (action == null || !mounted) return;
+    try {
+      await OrganizerPageNotesController.changeMutation.run(ref, (tx) {
+        final notes = tx.get(organizerPageNotesControllerProvider.notifier);
+        return action == _NoteAction.remove
+            ? notes.remove(organizerId: organizer.id, noteId: note.id)
+            : notes.pin(
+                organizerId: organizer.id,
+                noteId: note.id,
+                pinned: action == _NoteAction.pin,
+              );
+      });
+    } on Object {
+      // The mutation listener shows the error.
+    }
+  }
+
   Future<void> _removeLogo(Organizer organizer) async => _runMedia(
     () => ref
         .read(hostOrganizerEditControllerProvider)
@@ -495,3 +565,6 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
 
 /// What a host picked for one photo.
 enum _PhotoAction { cover, earlier, later, remove }
+
+/// What a host picked for one note.
+enum _NoteAction { pin, unpin, remove }

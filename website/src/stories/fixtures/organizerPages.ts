@@ -115,6 +115,12 @@ export const claimedOrganizerPage: OrganizerPageRecord = {
     {id: "youtube", label: "YouTube", subtitle: null, url: "https://www.youtube.com/@lanternlaneruns", icon: "social",
       pinned: false, showUntil: null},
   ],
+  notes: [
+    {id: "note-lights", text: "Bring a light on Wednesdays: the jetty path is dark after seven.", pinned: true,
+      createdAt: "2026-10-12T06:30:00.000Z"},
+    {id: "note-coffee", text: "This Sunday’s coffee is on the terrace, so stay after your run.", pinned: false,
+      createdAt: "2026-10-26T06:30:00.000Z"},
+  ],
   upcomingEvents: upcoming,
   pastMoments: past,
   reviewSummary: {readState: "enabled", rating: 4.8, count: 186, verifiedCount: 120, distribution: {"1": 1, "2": 3, "3": 8, "4": 32, "5": 142}},
@@ -177,6 +183,7 @@ export const generatedOrganizerPage: OrganizerPageRecord = {
     formats: ["Social runs", "Sunset runs"],
   },
   links: [],
+  notes: [],
   upcomingEvents: [
     lumaEvent("harbour-sun-1", "Sunday Social Run", "2026-11-01T06:30:00", "Harbour walk, Colaba", "Free"),
     lumaEvent("harbour-sunset-14", "Sunset Run: Harbour Edition", "2026-11-14T17:30:00", "Gateway promenade", "₹799"),

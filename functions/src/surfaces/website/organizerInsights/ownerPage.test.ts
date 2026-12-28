@@ -169,3 +169,85 @@ test("photos reorder in place and the first becomes the cover", async () => {
     organizerId: "org-1", requestId: "p", action: "setPhotoOrder",
     photoIds: ["b"]}), deps), {code: "failed-precondition"});
 });
+
+test("the team keeps up to five notes on the page, with one pinned",
+  async () => {
+    const {docs, deps} = fixture();
+    let minute = 0;
+    const timed: OwnerPageDeps = {...deps,
+      now: () => new Date(Date.UTC(2026, 11, 1, 9, minute))};
+    const run = (fields: Record<string, unknown>, uid = "owner") =>
+      manageOrganizerOwnerPageHandler(ownerViewRequest({
+        organizerId: "org-1", requestId: "n0", ...fields}, uid), timed);
+    const texts = (result: {notes?: Array<{text: string}>}) =>
+      result.notes?.map((note) => note.text);
+
+    const first = await run({action: "addNote",
+      text: "  Bring a light layer.  "}, "manager");
+    assert.deepEqual(first.notes?.map(({text, pinned, createdAt}) =>
+      ({text, pinned, createdAt})), [{text: "Bring a light layer.",
+      pinned: false, createdAt: "2026-12-01T09:00:00.000Z"}]);
+    // A retry keeps the one note, even after its page changed.
+    minute = 5;
+    const retry = await run({action: "addNote",
+      text: "Bring a light layer."});
+    assert.equal(retry.idempotentReplay, true);
+    assert.deepEqual(retry.notes, first.notes);
+
+    minute = 10;
+    await run({action: "addNote", requestId: "n1", text: "We start late.",
+      pinned: true});
+    minute = 20;
+    const third = await run({action: "addNote", requestId: "n2",
+      text: "Parking is full.", pinned: true});
+    assert.deepEqual(texts(third), ["Parking is full.", "We start late.",
+      "Bring a light layer."]);
+    assert.deepEqual(third.notes?.map((note) => note.pinned),
+      [true, false, false]);
+    const oldest = third.notes![2].id;
+    const moved = await run({action: "pinNote", noteId: oldest,
+      pinned: true});
+    assert.deepEqual(texts(moved), ["Bring a light layer.",
+      "Parking is full.", "We start late."]);
+    assert.equal((await run({action: "pinNote", noteId: oldest,
+      pinned: false})).notes?.some((note) => note.pinned), false);
+
+    for (const requestId of ["n3", "n4"]) {
+      await run({action: "addNote", requestId, text: `Note ${requestId}.`});
+    }
+    await assert.rejects(run({action: "addNote", requestId: "n5",
+      text: "One too many."}), {code: "failed-precondition"});
+    const left = await run({action: "removeNote", noteId: oldest});
+    assert.equal(left.notes?.length, 4);
+    // Removing it again is the same answer, not an error.
+    assert.equal((await run({action: "removeNote", noteId: oldest}))
+      .notes?.length, 4);
+    await assert.rejects(run({action: "pinNote", noteId: oldest,
+      pinned: true}), {code: "not-found"});
+
+    const stored = docs["organizers/org-1"].publicNotes as Array<
+      Record<string, unknown>>;
+    assert.deepEqual(Object.keys(stored[0]).sort(),
+      ["createdAt", "id", "pinned", "text"]);
+  });
+
+test("a note is refused for its words, its shape or who sent it",
+  async () => {
+    const {docs, deps} = fixture();
+    const add = (fields: Record<string, unknown>, uid = "owner") =>
+      manageOrganizerOwnerPageHandler(ownerViewRequest({
+        organizerId: "org-1", requestId: "n", action: "addNote",
+        text: "See you Sunday.", ...fields}, uid), deps);
+    await assert.rejects(add({text: "you should kill yourself"}),
+      {code: "invalid-argument"});
+    await assert.rejects(add({text: "Seed listing for owner review"}),
+      {code: "failed-precondition"});
+    await assert.rejects(add({text: "x".repeat(501)}),
+      {code: "invalid-argument"});
+    await assert.rejects(add({text: "   "}), {code: "invalid-argument"});
+    await assert.rejects(add({}, "visitor"), {code: "permission-denied"});
+    await assert.rejects(manageOrganizerOwnerPageHandler(ownerViewRequest({
+      organizerId: "org-1", requestId: "n", action: "pinNote",
+      noteId: "note-1"}), deps), {code: "invalid-argument"});
+    assert.equal(docs["organizers/org-1"].publicNotes, undefined);
+  });

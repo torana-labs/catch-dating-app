@@ -328,7 +328,9 @@ of this public repository.
 - **Functions errors** and **Functions OOM**: log-match alerts on any
   production Function (gen 1 or gen 2) that logs at `ERROR` or reports running
   out of memory. The errors alert leaves out memory events, so one event
-  alerts once. At most one email an hour per alert; each closes itself after
+  alerts once, and Google's record of admin actions, so a release that has to
+  retry a Function's update doesn't alert. A release that fails is reported by
+  its own workflow. At most one email an hour per alert; each closes itself after
   30 minutes. Both were made by hand in the console and are adopted with
   `import` blocks.
 - **Website origin uptime**: Google checks

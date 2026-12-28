@@ -17,6 +17,13 @@ import {
   validateManageOrganizerOwnerPageCallableResponse,
 } from "../../../platform/generated/validators/manageOrganizerOwnerPageOutput";
 import {adminOwnerLinks, storedOwnerLinks} from "../../../domain/organizers/organizerLinks";
+import {
+  organizerNoteViews,
+  withOrganizerNote,
+  withoutOrganizerNotes,
+  withPinnedOrganizerNote,
+  type StoredOrganizerNote,
+} from "../../../domain/organizers/organizerNotes";
 import {createOrganizerPostHandler} from "../../../domain/messaging/organizerPosts";
 import type {CreateOrganizerPostCallableResponse} from
   "../../../platform/generated/createOrganizerPostCallableResponse";
@@ -27,8 +34,11 @@ import {
   releaseFollowerMessage,
   reserveFollowerMessage,
 } from "../../../domain/insights/organizerInsights/followerMessages";
-import {stageOrganizerOwnerLinks, stageOrganizerPhotoOrder} from
-  "../../../domain/organizers/organizerPageWrites";
+import {
+  stageOrganizerNotes,
+  stageOrganizerOwnerLinks,
+  stageOrganizerPhotoOrder,
+} from "../../../domain/organizers/organizerPageWrites";
 import {organizerManagers} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
 
@@ -57,6 +67,7 @@ const defaultDeps: OwnerPageDeps = {
  * setLinks lets the organiser's team edit the page's owner links (add,
  * reorder, pin, schedule) through the same owner-link policy the admin
  * editor uses; the page read model rebuilds from the organiser write.
+ * addNote, pinNote and removeNote keep the page's short notes.
  * sendFollowerMessage sends one follower update through createOrganizerPost
  * after reserving one of the month's two sends; the message module decides how
  * it reaches each follower.
@@ -80,17 +91,30 @@ export async function manageOrganizerOwnerPageHandler(
     "previewOrganizerPage" : "manageOrganizerOwnerPage", {
     maxRequests: 20, windowMs: 60 * 1000,
   });
-  const response = data.action === "setLinks" ?
-    await setLinks(db, uid, data, deps) :
-    data.action === "setPhotoOrder" ?
-      await setPhotoOrder(db, uid, data) :
-      data.action === "preview" ?
-        await previewPage(db, uid, data, deps) :
-        await sendFollowerMessage(db, uid, data, request, deps);
+  const response = await runAction(db, uid, data, request, deps);
   if (!validateManageOrganizerOwnerPageCallableResponse(response)) {
     throw new HttpsError("internal", "The page change needs review.");
   }
   return response;
+}
+
+function runAction(
+  db: FirebaseFirestore.Firestore,
+  uid: string,
+  data: ManageOrganizerOwnerPageCallablePayload,
+  request: CallableRequest<unknown>,
+  deps: OwnerPageDeps
+): Promise<ManageOrganizerOwnerPageCallableResponse> {
+  switch (data.action) {
+  case "setLinks": return setLinks(db, uid, data, deps);
+  case "setPhotoOrder": return setPhotoOrder(db, uid, data);
+  case "preview": return previewPage(db, uid, data, deps);
+  case "sendFollowerMessage":
+    return sendFollowerMessage(db, uid, data, request, deps);
+  case "addNote":
+  case "pinNote":
+  case "removeNote": return changeNotes(db, uid, data, deps);
+  }
 }
 
 /** Anyone on the organizer's team may look; nobody else learns it exists. */
@@ -132,6 +156,39 @@ async function setLinks(
   });
   return {action: "setLinks", idempotentReplay: false,
     links: adminOwnerLinks(saved), photoIds: null, followerMessages: null};
+}
+
+/** Adds, pins or removes one note. Whoever sets the links keeps the notes. */
+async function changeNotes(
+  db: FirebaseFirestore.Firestore,
+  uid: string,
+  data: ManageOrganizerOwnerPageCallablePayload,
+  deps: OwnerPageDeps
+): Promise<ManageOrganizerOwnerPageCallableResponse> {
+  const ref = db.collection("organizers").doc(data.organizerId);
+  const noteId = data.noteId ?? "";
+  const {notes, replay} = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) throw new HttpsError("not-found", "Organizer not found.");
+    const organizer = requireDoc<OrganizerDocument>(snap, "OrganizerDocument");
+    requireOwnerViewCapability(organizer, uid, "links");
+    const current = organizer.publicNotes;
+    const next = data.action === "addNote" ? withOrganizerNote(current, {
+      requestId: data.requestId, text: data.text ?? "",
+      pinned: data.pinned ?? false,
+      createdAt: deps.timestampFromDate(deps.now()) as
+        StoredOrganizerNote["createdAt"],
+    }) : {replay: false, notes: data.action === "pinNote" ?
+      withPinnedOrganizerNote(current, noteId, data.pinned ?? false) :
+      withoutOrganizerNotes(current, [noteId])};
+    if (!next.replay) {
+      stageOrganizerNotes(tx, db, data.organizerId,
+        next.notes);
+    }
+    return next;
+  });
+  return {action: data.action, idempotentReplay: replay, links: null,
+    photoIds: null, followerMessages: null, notes: organizerNoteViews(notes)};
 }
 
 /**
