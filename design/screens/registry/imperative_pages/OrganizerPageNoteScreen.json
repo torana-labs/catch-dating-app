@@ -2,7 +2,7 @@
   "owners": [
     {
       "file": "apps/host/lib/organizer/page_note_screen.dart",
-      "symbol": "OrganizerPageNoteScreen",
+      "symbol": "_OrganizerPageNoteScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",
