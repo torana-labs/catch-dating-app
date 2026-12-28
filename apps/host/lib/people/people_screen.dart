@@ -147,7 +147,10 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   onSignIn: () => context.go(Routes.authScreen.path),
                 );
           final organizerId = organizer?.id;
-          final peopleButton = organizerId == null
+          final contacts = member?.has(OrganizerPermission.contacts) ?? false;
+          final messages =
+              member == null || member.has(OrganizerPermission.messages);
+          final peopleButton = organizerId == null || !contacts
               ? null
               : CatchTopBarButton(
                   key: const ValueKey<String>('host-people-add'),
@@ -155,7 +158,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   onPressed: () => unawaited(_add(organizerId)),
                 );
           final peopleActions = [
-            if (organizerId != null) ...[
+            if (organizerId != null && contacts) ...[
               CatchIconAction.icon(
                 key: const ValueKey<String>('host-people-export'),
                 icon: CatchIcons.download,
@@ -187,7 +190,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   setState(() => _selectedContactId = next);
                 },
               );
-          final messagesButton = organizerId == null
+          final messagesButton = organizerId == null || !messages
               ? null
               : CatchTopBarButton(
                   key: const ValueKey<String>('host-messages-compose'),
@@ -196,11 +199,18 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   onPressed: () => openHostSendChooser(context, organizerId),
                 );
           final messagesActions = [
-            if (organizerId != null)
+            if (organizerId != null && messages)
               HostMessagesMenu(organizerId: organizerId, now: widget.now),
           ];
           final messagesBody =
               pending ??
+              (messages
+                  ? null
+                  : OrganizerLockedBody(
+                      key: const ValueKey<String>('host-messages-locked'),
+                      member: member,
+                      permission: OrganizerPermission.messages,
+                    )) ??
               HostMessagesInboxBody(
                 organizerId: organizerId!,
                 threadId: widget.threadId,
@@ -240,7 +250,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   actions: peopleActions,
                   body: peopleBody,
                 ),
-              if (ready && HostMessagesInboxBody.splitOf(context))
+              if (ready && messages && HostMessagesInboxBody.splitOf(context))
                 CatchScreenView.fixed(
                   value: HostAudienceView.messages,
                   label: l10n.hostPeopleViewMessages,
@@ -500,9 +510,13 @@ class HostPeopleListBody extends ConsumerWidget {
     void loadMore() => unawaited(
       ref.read(hostPeopleDirectoryProvider(request).notifier).loadMore(),
     );
-    final duplicates = ref.watch(
-      hostPeopleDuplicateSummaryProvider(organizerId),
+    // Comparing two people shows how to reach both.
+    final contacts = ref.watch(
+      hostCanProvider(organizerId, OrganizerPermission.contacts),
     );
+    final duplicates = contacts
+        ? ref.watch(hostPeopleDuplicateSummaryProvider(organizerId))
+        : null;
     void openDuplicates() => context.pushNamed(
       Routes.hostPeopleDuplicatesScreen.name,
       queryParameters: {'organizerId': organizerId},
@@ -539,6 +553,7 @@ class HostPeopleListBody extends ConsumerWidget {
           ? null
           : HostPersonMenu(
               detail: detail,
+              contacts: contacts,
               removing: ref
                   .watch(HostCustomersController.removeMutation)
                   .isPending,

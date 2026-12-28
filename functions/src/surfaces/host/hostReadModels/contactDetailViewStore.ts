@@ -14,6 +14,7 @@ import {
   maxDetailEvents,
   readActiveContactMerges,
 } from "../../../domain/audience/organizerContacts";
+import {stageWithReducedCopies} from "./reducedCopies";
 
 export const hostContactDetailViewsCollection = "hostContactDetailViews";
 
@@ -119,8 +120,9 @@ export async function reconcileHostContactDetailView(
       return;
     }
     if (isDeepStrictEqual(old.data() ?? null, next)) return;
-    if (next) tx.set(ref, next);
-    else if (old.exists) tx.delete(ref);
+    if (next || old.exists) {
+      stageWithReducedCopies(tx, db, hostContactDetailViewsCollection, contactId, next);
+    }
   });
 }
 

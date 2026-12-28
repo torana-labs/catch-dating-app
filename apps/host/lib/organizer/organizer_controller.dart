@@ -254,6 +254,27 @@ OrganizerMember organizerMember(Ref ref, OrganizerTabRequest request) {
   );
 }
 
+/// Whether the signed-in person can do [permission] for the organizer, for a
+/// screen that knows only its id. The records they read already leave out
+/// what they may not see; this hides what would be refused. True until the
+/// organizer is known, when there is nothing to act on.
+@riverpod
+bool hostCan(Ref ref, String organizerId, OrganizerPermission permission) {
+  final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
+  if (uid == null) return true;
+  final organizer = catchAsyncStateFromAsyncValue(
+    ref.watch(hostOperableOrganizersProvider(uid)),
+  ).value?.where((organizer) => organizer.id == organizerId).firstOrNull;
+  if (organizer == null) return true;
+  return ref
+      .watch(
+        organizerMemberProvider(
+          OrganizerTabRequest(organizer: organizer, uid: uid),
+        ),
+      )
+      .has(permission);
+}
+
 /// The Organizer tab composed from its read owners. Each row reads only what
 /// the signed-in person may see, and a row whose figure is missing still
 /// opens its screen.

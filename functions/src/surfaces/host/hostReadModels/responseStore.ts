@@ -8,6 +8,7 @@ import type {HostResponseSummaryDocument, OrganizerApplicationDocument,
   OrganizerFormVersionDocument} from "../../../platform/generated/firestoreAdminTypes";
 import {responseSummaryId} from "../../../domain/forms/responseSummaryIds";
 import {emptyDirectory} from "./contactStore";
+import {stageWithReducedCopies} from "./reducedCopies";
 
 type Kind = "response" | "application";
 type Entry = HostResponseSummaryDocument["row"];
@@ -155,8 +156,9 @@ export async function reconcileResponseSummary(db: FirebaseFirestore.Firestore,
     const [old, view] = await Promise.all([tx.get(ref),
       project(db, tx, kind, id)]);
     if (isDeepStrictEqual(old.data() ?? null, view)) return;
-    if (view) tx.set(ref, view);
-    else if (old.exists) tx.delete(ref);
+    if (view || old.exists) {
+      stageWithReducedCopies(tx, db, "hostResponseSummaries", ref.id, view);
+    }
   });
 }
 

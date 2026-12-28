@@ -8,6 +8,7 @@ import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/listener_first_value.dart';
 import 'package:catch_platform/firebase/live_paged_query.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
+import 'package:catch_platform/firebase/reduced_copies.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:crypto/crypto.dart';
 
@@ -222,7 +223,8 @@ class ScopedReadModelReader {
   /// [LivePagedQuery]), so asking for more reads only the new page, up to
   /// [maxWindow] rows. With a [marker], the first page opens once the owner's
   /// readiness document says that read model is active; a missing marker is
-  /// a server fault to retry.
+  /// a server fault to retry. A reader refused the rows reads the first of
+  /// their reduced [copies] they may.
   LivePager<Map<String, dynamic>> watchPages({
     required String collection,
     required String scopeId,
@@ -237,10 +239,11 @@ class ScopedReadModelReader {
     String? arrayField,
     List<String> arrayValues = const [],
     String? prefix,
+    List<ReducedLevel> copies = const [],
   }) {
     _actor();
-    final query = _ordered(
-      collection: collection,
+    Query<Map<String, dynamic>> queryOf(String path) => _ordered(
+      collection: path,
       scopeId: scopeId,
       orderField: orderField,
       descending: descending,
@@ -252,22 +255,27 @@ class ScopedReadModelReader {
       arrayValues: arrayValues,
       prefix: prefix,
     );
-    return LivePagedQuery<Map<String, dynamic>, Map<String, dynamic>>(
-      query: query,
-      pageSize: pageSize.clamp(1, maxWindow),
-      maxRows: maxWindow,
-      beforeOpen: marker == null
-          ? null
-          : () => activatedReadiness(scopeId, marker),
-      convert: (doc) => switch (doc.data()) {
-        final value when _isRow(value, scopeId) => value,
-        _ => throw const FormatException('Unsupported read model row.'),
-      },
-      errorContext: BackendErrorContext(
-        service: BackendService.firestore,
-        action: 'watch read model rows',
-        resource: collection,
-      ),
+    return pageFullOrReduced(
+      collection: collection,
+      levels: copies,
+      read: (path) =>
+          LivePagedQuery<Map<String, dynamic>, Map<String, dynamic>>(
+            query: queryOf(path),
+            pageSize: pageSize.clamp(1, maxWindow),
+            maxRows: maxWindow,
+            beforeOpen: marker == null
+                ? null
+                : () => activatedReadiness(scopeId, marker),
+            convert: (doc) => switch (doc.data()) {
+              final value when _isRow(value, scopeId) => value,
+              _ => throw const FormatException('Unsupported read model row.'),
+            },
+            errorContext: BackendErrorContext(
+              service: BackendService.firestore,
+              action: 'watch read model rows',
+              resource: collection,
+            ),
+          ),
     );
   }
 
@@ -423,27 +431,37 @@ class ScopedReadModelReader {
     List<String> arrayValues = const [],
     String? prefix,
     String? cursor,
+    List<ReducedLevel> copies = const [],
   }) async {
     final actor = _actor();
     final scope = ReadModelCursor.scope(actor, scopeId, collection, queryKey);
     final position = ReadModelCursor.decode(cursor, scope);
     final boundedLimit = limit.clamp(1, 100);
-    var query = _ordered(
-      collection: collection,
-      scopeId: scopeId,
-      orderField: orderField,
-      descending: descending,
-      equalities: equalities,
-      inFilters: inFilters,
-      lowerInclusive: lowerInclusive,
-      upperExclusive: upperExclusive,
-      arrayField: arrayField,
-      arrayValues: arrayValues,
-      prefix: prefix,
-    );
-    if (position != null) query = query.startAfter(position);
+    Query<Map<String, dynamic>> queryOf(String path) {
+      final query = _ordered(
+        collection: path,
+        scopeId: scopeId,
+        orderField: orderField,
+        descending: descending,
+        equalities: equalities,
+        inFilters: inFilters,
+        lowerInclusive: lowerInclusive,
+        upperExclusive: upperExclusive,
+        arrayField: arrayField,
+        arrayValues: arrayValues,
+        prefix: prefix,
+      );
+      return (position == null ? query : query.startAfter(position)).limit(
+        boundedLimit + 1,
+      );
+    }
+
     final snapshot = await withBackendErrorContext(
-      () => query.limit(boundedLimit + 1).get(),
+      () => fetchFullOrReduced(
+        collection: collection,
+        levels: copies,
+        read: (path) => queryOf(path).get(),
+      ),
       context: BackendErrorContext(
         service: BackendService.firestore,
         action: 'load read model rows',

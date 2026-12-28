@@ -2,6 +2,7 @@ import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_audience/domain/crm/host_crm_summary.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
+import 'package:catch_platform/firebase/reduced_copies.dart';
 import 'package:catch_platform/firebase/scoped_read_models.dart';
 
 /// The organizer's contact directory document: everyone's summary and the
@@ -71,6 +72,7 @@ class HostContactSummaryReads {
           arrayField: spec.arrayField,
           arrayValues: spec.arrayValues,
           prefix: spec.search,
+          copies: const [ReducedLevel.namesOnly],
         )
         .map((doc) => HostAudienceContact.fromMap(doc['row'] as Map));
     final others = spec.otherGroups;

@@ -181,16 +181,19 @@ Future<void> whatsappHostPersonByHand(
 }
 
 /// Changes the name the team sees and, for a person with no account, their
-/// number and email. Only what changed is sent.
+/// number and email. Only what changed is sent. Without [contacts] the host
+/// may not see how to reach them, so only the name can change.
 Future<void> changeHostPersonDetails(
   BuildContext context,
-  HostAudienceContactDetail detail,
-) async {
+  HostAudienceContactDetail detail, {
+  required bool contacts,
+}) async {
   final container = ProviderScope.containerOf(context, listen: false);
   await showCatchBottomSheet<bool>(
     context: context,
     builder: (_) => HostPersonDetailsSheet(
       detail: detail,
+      contacts: contacts,
       onSave: (draft) => _ran(
         container,
         HostCustomersController.detailsMutation,

@@ -16,37 +16,73 @@ bool isPermissionDenied(Object error) =>
 /// events) pairs with a public copy anyone may read; the fallback reads the
 /// copy, so call sites never need to know whether the reader is on the team.
 /// Any other error, or an error from the fallback, is forwarded.
+///
+/// Offline there is no server to refuse the primary: Firestore answers with
+/// whatever the device saved, which is nothing for a reader who was always
+/// refused. [nothingSaved] recognizes that answer; the fallback's saved copy
+/// is shown meanwhile, until the server answers for the primary.
 Stream<T> watchWithPermissionFallback<T>({
   required Stream<T> Function() primary,
   required Stream<T> Function() fallback,
-}) {
-  StreamSubscription<T>? subscription;
-  late final StreamController<T> controller;
-  void listen(Stream<T> source, {required bool canFallBack}) {
-    subscription = source.listen(
-      controller.add,
-      onError: (Object error, StackTrace stackTrace) {
-        if (canFallBack && isPermissionDenied(error)) {
-          unawaited(subscription?.cancel());
-          listen(fallback(), canFallBack: false);
-          return;
-        }
-        controller.addError(error, stackTrace);
-      },
+  bool Function(T value)? nothingSaved,
+}) => Stream.multi((controller) {
+  StreamSubscription<T>? primarySubscription;
+  StreamSubscription<T>? fallbackSubscription;
+  var primaryDone = false;
+  var fallbackDone = false;
+  void closeWhenDone() {
+    if (primaryDone && (fallbackSubscription == null || fallbackDone)) {
+      controller.closeSync();
+    }
+  }
+
+  void openFallback() {
+    if (fallbackSubscription != null) return;
+    fallbackDone = false;
+    fallbackSubscription = fallback().listen(
+      controller.addSync,
+      onError: controller.addErrorSync,
       onDone: () {
-        if (!controller.isClosed) unawaited(controller.close());
+        fallbackDone = true;
+        closeWhenDone();
       },
     );
   }
 
-  controller = StreamController<T>(
-    onListen: () => listen(primary(), canFallBack: true),
-    onPause: () => subscription?.pause(),
-    onResume: () => subscription?.resume(),
-    onCancel: () => subscription?.cancel(),
+  primarySubscription = primary().listen(
+    (value) {
+      if (nothingSaved?.call(value) ?? false) return openFallback();
+      unawaited(fallbackSubscription?.cancel());
+      fallbackSubscription = null;
+      controller.addSync(value);
+    },
+    onError: (Object error, StackTrace stackTrace) {
+      if (!isPermissionDenied(error)) {
+        return controller.addErrorSync(error, stackTrace);
+      }
+      primaryDone = true;
+      unawaited(primarySubscription?.cancel());
+      openFallback();
+    },
+    onDone: () {
+      primaryDone = true;
+      closeWhenDone();
+    },
   );
-  return controller.stream;
-}
+  controller
+    ..onPause = () {
+      primarySubscription?.pause();
+      fallbackSubscription?.pause();
+    }
+    ..onResume = () {
+      primarySubscription?.resume();
+      fallbackSubscription?.resume();
+    }
+    ..onCancel = () => Future.wait([
+      ?primarySubscription?.cancel(),
+      ?fallbackSubscription?.cancel(),
+    ]);
+});
 
 /// Reads [primary]; if rules deny it, reads [fallback] instead.
 Future<T> fetchWithPermissionFallback<T>({
@@ -55,7 +91,7 @@ Future<T> fetchWithPermissionFallback<T>({
 }) async {
   try {
     return await primary();
-  } on FirebaseException catch (error) {
+  } on Object catch (error) {
     if (!isPermissionDenied(error)) rethrow;
     return fallback();
   }

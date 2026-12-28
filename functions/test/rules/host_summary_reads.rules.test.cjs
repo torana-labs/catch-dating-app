@@ -27,6 +27,7 @@ const {
   useRulesEnvironment,
   where,
 } = require("./rulesHarness.cjs");
+const {everyPermission} = require("./organizerAccessGrantFixture.cjs");
 
 let testEnv;
 
@@ -37,7 +38,8 @@ describe("firestore.rules", () => {
 
   describe("Host summary reads", () => {
     const summaryOrganizer = (overrides = {}) =>
-      organizer({status: "active", archived: false, ...overrides});
+      organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
     async function setup() {
       await seed(["organizers", "org"], summaryOrganizer({hostUserIds: ["manager"]}));
       await seed(["organizers", "other"], summaryOrganizer({hostUserId: "other-host"}));

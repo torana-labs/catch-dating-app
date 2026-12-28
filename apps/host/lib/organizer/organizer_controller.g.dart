@@ -360,6 +360,106 @@ final class OrganizerMemberFamily extends $Family
   String toString() => r'organizerMemberProvider';
 }
 
+/// Whether the signed-in person can do [permission] for the organizer, for a
+/// screen that knows only its id. The records they read already leave out
+/// what they may not see; this hides what would be refused. True until the
+/// organizer is known, when there is nothing to act on.
+
+@ProviderFor(hostCan)
+final hostCanProvider = HostCanFamily._();
+
+/// Whether the signed-in person can do [permission] for the organizer, for a
+/// screen that knows only its id. The records they read already leave out
+/// what they may not see; this hides what would be refused. True until the
+/// organizer is known, when there is nothing to act on.
+
+final class HostCanProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether the signed-in person can do [permission] for the organizer, for a
+  /// screen that knows only its id. The records they read already leave out
+  /// what they may not see; this hides what would be refused. True until the
+  /// organizer is known, when there is nothing to act on.
+  HostCanProvider._({
+    required HostCanFamily super.from,
+    required (String, OrganizerPermission) super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostCanProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostCanHash();
+
+  @override
+  String toString() {
+    return r'hostCanProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    final argument = this.argument as (String, OrganizerPermission);
+    return hostCan(ref, argument.$1, argument.$2);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostCanProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostCanHash() => r'345db6e9d875ea3c80d910c10b5c7f102d1ec32b';
+
+/// Whether the signed-in person can do [permission] for the organizer, for a
+/// screen that knows only its id. The records they read already leave out
+/// what they may not see; this hides what would be refused. True until the
+/// organizer is known, when there is nothing to act on.
+
+final class HostCanFamily extends $Family
+    with $FunctionalFamilyOverride<bool, (String, OrganizerPermission)> {
+  HostCanFamily._()
+    : super(
+        retry: null,
+        name: r'hostCanProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Whether the signed-in person can do [permission] for the organizer, for a
+  /// screen that knows only its id. The records they read already leave out
+  /// what they may not see; this hides what would be refused. True until the
+  /// organizer is known, when there is nothing to act on.
+
+  HostCanProvider call(String organizerId, OrganizerPermission permission) =>
+      HostCanProvider._(argument: (organizerId, permission), from: this);
+
+  @override
+  String toString() => r'hostCanProvider';
+}
+
 /// The Organizer tab composed from its read owners. Each row reads only what
 /// the signed-in person may see, and a row whose figure is missing still
 /// opens its screen.

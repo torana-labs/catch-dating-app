@@ -74,6 +74,7 @@ async function writeOrganizerWithAccess(firestore, organizerId, organizer) {
 }
 
 module.exports = {
+  everyPermission: all,
   organizerAccessGrant,
   organizerAccessHolders,
   writeOrganizerWithAccess,

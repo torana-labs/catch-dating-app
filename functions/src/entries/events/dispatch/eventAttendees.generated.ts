@@ -19,6 +19,8 @@ import {hostGuestViewAttendeeProjections} from
   "../../../surfaces/host/hostReadModels/guestViewTriggers";
 import {hostMovementViewAttendeeProjections} from
   "../../../surfaces/host/hostReadModels/movementViewTriggers";
+import {hostReducedCopyAttendeeProjections} from
+  "../../../surfaces/host/hostReadModels/reducedCopies";
 import {hostRosterInsightAttendeeProjections} from
   "../../../surfaces/host/hostReadModels/rosterInsightViewTriggers";
 
@@ -34,5 +36,6 @@ export const dispatchEventAttendees = dispatchTrigger(
     hostEventSetupViewAttendeeProjections,
     hostGuestViewAttendeeProjections,
     hostMovementViewAttendeeProjections,
+    hostReducedCopyAttendeeProjections,
     hostRosterInsightAttendeeProjections,
   ]);

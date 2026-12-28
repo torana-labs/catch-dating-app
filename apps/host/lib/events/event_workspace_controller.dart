@@ -4,10 +4,12 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/data/read_models/host_event_setup_view_reads.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/event_workspace_state.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_insights/data/host_analytics_repository.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_organizers/domain/organizer_tags.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -114,7 +116,12 @@ HostEventWorkspaceState hostEventWorkspaceController(
           if (member.status == HostEventStaffStatus.active) member.displayName,
       ],
     ),
-    ticketSalesMinor: facts?.grossMinor ?? _ticketSales(ref, event),
+    ticketSalesMinor:
+        ref.watch(
+          hostCanProvider(request.organizerId, OrganizerPermission.sales),
+        )
+        ? facts?.grossMinor ?? _ticketSales(ref, event)
+        : null,
     ticketsSold: facts?.ticketsSold,
     arrivalReady: facts?.arrivalReady,
   );

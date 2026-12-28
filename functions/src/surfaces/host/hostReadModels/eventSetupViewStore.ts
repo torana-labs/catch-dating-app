@@ -22,6 +22,7 @@ import {
   ViewOutcomeCounts,
 } from "./support/viewWrite";
 import {withoutProgramEvents} from "../../../platform/records/programEvents";
+import {stageWithReducedCopies} from "./reducedCopies";
 
 export const eventSetupViewsCollection = "hostEventSetupViews";
 
@@ -105,7 +106,9 @@ export async function reconcileEventSetupView(
         !documentIdPattern.test(organizerId)) {
       // Without a usable organizer id no manager could be authorized, and a
       // stale view must not stay readable by a previous organizer.
-      if (viewSnap.exists) tx.delete(viewRef);
+      if (viewSnap.exists) {
+        stageWithReducedCopies(tx, db, eventSetupViewsCollection, eventId, null);
+      }
       return {kind: "removed", existed: viewSnap.exists};
     }
     const [organizerSnap, preferencesSnap, paymentsSnap, checkoutSnap,
@@ -158,7 +161,10 @@ export async function reconcileEventSetupView(
     };
     const plan = planViewWrite(previous, {schemaVersion: 1 as const, eventId,
       ...next}, deps.now());
-    if (!plan.unchanged) tx.set(viewRef, plan.document);
+    if (!plan.unchanged) {
+      stageWithReducedCopies(tx, db, eventSetupViewsCollection, eventId,
+        plan.document);
+    }
     if (invalid !== null) {
       return {kind: "invalidSource", source: invalid.source,
         detail: invalid.detail, revision: plan.revision,

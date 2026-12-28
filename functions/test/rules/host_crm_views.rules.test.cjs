@@ -23,6 +23,7 @@ const {
   useRulesEnvironment,
   where,
 } = require("./rulesHarness.cjs");
+const {everyPermission} = require("./organizerAccessGrantFixture.cjs");
 
 let testEnv;
 
@@ -37,7 +38,8 @@ describe("firestore.rules", () => {
     // (requireOrganizerManager): exactly those read the views.
     async function seedOrganizers() {
       await seed(["organizers", "org"], organizer({status: "active",
-        archived: false, hostUserIds: ["manager"]}));
+        archived: false, hostUserIds: ["manager"],
+        hostPermissions: {manager: everyPermission}}));
       await seed(["organizers", "other"], organizer({status: "active",
         archived: false, hostUserId: "other-host"}));
     }
