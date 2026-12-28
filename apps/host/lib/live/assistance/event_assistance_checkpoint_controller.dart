@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_provider.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_group_duty_reads.dart';
 import 'package:catch_live/data/event_assistance_checkpoint_repository.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint_change.dart';
@@ -305,6 +306,7 @@ class EventAssistanceCheckpointController
         throw checkpointSessionChanged;
       }
       change.requireResult(result);
+      refreshGroupDuty(ref, change.snapshot.scope.group);
       _clearPending();
       _publish(
         form._after(CheckpointPhase.saved, change: change, result: result),

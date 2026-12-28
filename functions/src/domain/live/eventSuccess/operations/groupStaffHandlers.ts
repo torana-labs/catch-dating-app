@@ -21,7 +21,8 @@ interface Dependencies {
   rateLimit: typeof checkRateLimit;
   lookup: (phone: string) => Promise<UserRecord>;
   store: (db: ReturnType<typeof getFirestore>) =>
-    Pick<EventGroupStaffStore, "authorizeManager" | "get" | "set">;
+    Pick<EventGroupStaffStore,
+      "authorizeManager" | "knownStaff" | "get" | "set">;
 }
 const defaults: Dependencies = {db: getFirestore, rateLimit: checkRateLimit,
   lookup: (phone) => getAuth().getUserByPhoneNumber(phone),
@@ -29,12 +30,21 @@ const defaults: Dependencies = {db: getFirestore, rateLimit: checkRateLimit,
 
 async function prepare(request: CallableRequest<unknown>, action: string,
   limit: RateLimitConfig, deps: Dependencies,
-  input: Pick<Data, "context" | "groupId" | "phoneNumber">) {
+  input: Pick<Data, "context" | "groupId" | "phoneNumber"> &
+    {uid?: string}) {
   const actor = requireAuth(request);
   const db = deps.db();
   await deps.rateLimit(db, actor, action, limit);
   const scope = {context: input.context, groupId: input.groupId};
   const store = deps.store(db);
+  if (input.phoneNumber === null) {
+    if (!input.uid) {
+      throw new HttpsError("invalid-argument",
+        "Name the staff member or enter their phone number.");
+    }
+    return {actor, store, scope,
+      target: await store.knownStaff(actor, input.uid, scope)};
+  }
   await store.authorizeManager(actor, scope);
   const phone = normalizeRosterPhone(input.phoneNumber);
   if (!phone.value || phone.issue) {
@@ -74,7 +84,7 @@ export async function setEventAssistanceGroupStaffHandler(
   }
   const {actor, store, target} = await prepare(request,
     "setEventAssistanceGroupStaff", {maxRequests: 30, windowMs: 60_000},
-    deps, request.data);
+    deps, {...request.data, uid: request.data.expectedUid});
   return store.set(actor, target, request.data);
 }
 

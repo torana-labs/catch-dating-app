@@ -126,17 +126,20 @@ export function checkpointSourceHash(s: CheckpointState) {
   return operationContentHash([s.scope, s.progress.source.sourceHash,
     s.roster, s.report, s.visits]);
 }
+/** The stop a departure headed for, or null when it has no count. */
+export function destinationCheckpointId(
+  destination: Roster["destination"] | null): string | null {
+  return destination?.kind === "itineraryStop" ? destination.stopId :
+    destination?.kind === "groupCheckpoint" ? destination.checkpointId : null;
+}
 export function checkpointRequestView(s: CheckpointState):
   Response["view"]["request"] {
   const original = s.roster?.checkpointRequest;
   const request = original ? {...original, responsibleOperatorId:
     s.requestWork?.payload.reassignment?.responsibleOperatorId ??
       original.responsibleOperatorId} : null;
-  const destination = s.roster?.destination;
-  const checkpointId = destination?.kind === "itineraryStop" ?
-    destination.stopId : destination?.kind === "groupCheckpoint" ?
-      destination.checkpointId : null;
-  if (!request || checkpointId !== s.scope.checkpointId) return null;
+  if (!request || destinationCheckpointId(s.roster?.destination) !==
+      s.scope.checkpointId) return null;
   const complete = s.report !== null &&
     s.report.accountedFor.length === s.roster!.members.length;
   if (complete) {

@@ -1,4 +1,5 @@
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_group_duty_reads.dart';
 import 'package:catch_live/data/event_assistance_checkpoint_repository.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -73,6 +74,7 @@ class EventAssistanceCheckpoint extends _$EventAssistanceCheckpoint {
 
   /// Restarts the listener only after it ended in an error.
   void reload() {
+    refreshGroupDuty(ref, scope.group);
     final auth = ref.read(authenticatedSessionProvider);
     final authState = catchAsyncStateFromAsyncValue(auth);
     if (!authState.isSettledData || authState.value == null) {
@@ -104,15 +106,22 @@ Stream<EventAssistanceCheckpointSession> eventAssistanceCheckpointForAccount(
   requireCheckpointAccount(ref, account);
   EventAssistanceCheckpointSession? latest;
   ref.onDispose(() => latest?._current = false);
-  return ref
-      .watch(eventAssistanceCheckpointRepositoryProvider)
-      .watch(scope, actorUid: account.uid)
-      .map((view) {
-        requireCheckpointAccount(ref, account);
-        if (view.scope != scope) {
-          throw const FormatException('Foreign checkpoint review.');
-        }
-        latest?._current = false;
-        return latest = EventAssistanceCheckpointSession._(account, view);
-      });
+  final views = scope.group.asStaff
+      ? watchGroupDuty(
+          ref,
+          scope.group,
+          account,
+          (duty) => duty.checkpoint?.scope == scope ? duty.checkpoint : null,
+        )
+      : ref
+            .watch(eventAssistanceCheckpointRepositoryProvider)
+            .watch(scope, actorUid: account.uid);
+  return views.map((view) {
+    requireCheckpointAccount(ref, account);
+    if (view.scope != scope) {
+      throw const FormatException('Foreign checkpoint review.');
+    }
+    latest?._current = false;
+    return latest = EventAssistanceCheckpointSession._(account, view);
+  });
 }

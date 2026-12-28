@@ -153,6 +153,8 @@ describe("EventRuntimePage conversation graph", () => {
     expect(screen.getByRole("progressbar", {
       name: eventRuntimeCopy.revealMeterLabel,
     }).getAttribute("aria-valuenow")).toBe("50");
+    expect(container.querySelector("[data-phase='anticipation'] [aria-hidden='true']:empty"))
+      .toBeTruthy();
     expect(screen.getByText(eventRuntimeCopy.checkedInCount(18)))
       .toBeTruthy();
   });

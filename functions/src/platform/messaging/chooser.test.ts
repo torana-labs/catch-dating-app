@@ -71,11 +71,10 @@ test("marketing uses only channels the person agreed to", () => {
     given({permission: {email: "granted"}})).legs, [["email"]]);
 });
 
-test("STOP, the country and an off channel each win on their own", () => {
+test("STOP and an off channel each win on their own", () => {
   for (const rule of [cancelled, receipt, reminder, marketing]) {
     for (const [on, input, reason] of [
       [rule, {permission: {whatsapp: "stopped"}}, "stopped"],
-      [rule, {country: without("whatsapp")}, "country"],
       [{...rule, off: ["whatsapp"]}, {}, "switchedOff"],
     ] as const) {
       const choice = chooseChannels(on, given(input));
@@ -83,6 +82,18 @@ test("STOP, the country and an off channel each win on their own", () => {
       assert.equal(choice.skipped.whatsapp, reason);
     }
   }
+});
+
+test("the country decides only for someone who has not chosen WhatsApp", () => {
+  const abroad = {country: without("whatsapp")};
+  const unasked = {...cancelled, whatsappBeforeAnswer: true} as const;
+  assert.equal(chooseChannels(unasked, given({...abroad, permission: {}}))
+    .skipped.whatsapp, "country");
+  assert.ok(chooseChannels(cancelled, given(abroad)).legs.flat()
+    .includes("whatsapp"));
+  // A yes doesn't give us a text sender where we have none.
+  assert.equal(chooseChannels(cancelled, given({country: without("sms"),
+    permission: {sms: "granted"}})).skipped.sms, "country");
 });
 
 test("agreed channels stay off until someone switches them on", () => {

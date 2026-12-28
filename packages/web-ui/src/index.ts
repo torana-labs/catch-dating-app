@@ -414,6 +414,7 @@ export type {
   CatchTextVariant,
   CatchThemeMode,
 } from "./components/catchCoreVocabulary";
+export {LottieAnimationControl} from "./motion";
 export type {LottieAnimationControlProps} from "./motion";
 // The components the website boards pull (redesign P4): the system's Marker,
 // Meter, Slider (CatchRangeInput), EventCard, IconButton (CatchIconAction),

@@ -8,6 +8,8 @@
 
 import {inQuietHours, reachedDailyLimit, type QuietHours} from
   "../../../platform/messaging/quietHours";
+import {channelRefusal, permissionFrom} from
+  "../../../platform/messaging/channelRefusal";
 import type {MomentDefinition} from "./momentModel";
 
 /** The longest before a function that a cars message still counts as now. */
@@ -115,6 +117,23 @@ export type PolicyDecision = {
   reason: SuppressionReason;
 };
 
+/**
+ * What the message module says about this phone: a contact needs a yes to the
+ * organizer's messages; a program's guest only has to not have said no.
+ */
+function phoneRefusal(e164: string, consent: ConsentFacts):
+  "optedOut" | "noConsent" | null {
+  const contact = consent.communicationPermission;
+  const household = consent.householdConsentGranted;
+  const refusal = channelRefusal(
+    contact ? "organizerAutomation" : "programReminder", "whatsapp", {
+      phoneE164: e164, reachable: true,
+      permission: contact ? permissionFrom(contact) :
+        household === false ? "stopped" : household ? "granted" : "unknown"});
+  return refusal && (refusal === "stopped" && contact ? "optedOut" :
+    "noConsent");
+}
+
 export function evaluateRecipientPolicy(input: PolicyInput): PolicyDecision {
   const {endpoint, consent} = input;
   if (endpoint.kind === "uid") {
@@ -131,17 +150,9 @@ export function evaluateRecipientPolicy(input: PolicyInput): PolicyDecision {
     if (consent.endpointSuppressed === true) {
       return {kind: "suppress", reason: "endpointSuppressed"};
     }
-    if (consent.communicationPermission === "optedOut") {
-      return {kind: "suppress", reason: "optedOut"};
-    }
-    if (input.explicitConsentRequired) {
-      // Explicit household decline or unresolved CRM permission suppresses;
-      // an absent consent record does not — service messages precede the
-      // first consent opportunity (mirrors the shipped campaign dispatcher).
-      if (consent.householdConsentGranted === false ||
-          consent.communicationPermission === "unknown") {
-        return {kind: "suppress", reason: "noConsent"};
-      }
+    const reason = phoneRefusal(endpoint.e164, consent);
+    if (reason && (input.explicitConsentRequired || reason !== "noConsent")) {
+      return {kind: "suppress", reason};
     }
   }
   if (input.timeCritical) return {kind: "send"};

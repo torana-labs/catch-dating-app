@@ -33,7 +33,6 @@ import {
 } from "../../platform/generated/validators/upsertOrganizerCampaignInput";
 import {
   contactPermissionRef,
-  contactPermissionStatus,
   readContactPermission,
   type ContactPermission,
 } from "../../platform/contact/contactPermissions";
@@ -54,10 +53,11 @@ import {
   emptyCampaignAudienceCounts,
   emptyCampaignDeliveryCounts,
   organizerCampaignAudienceLimit,
-  organizerCampaignFrequencyCapMillis,
   organizerCampaignId,
   organizerCampaignRecipientId,
 } from "./organizerCampaignModel";
+import {contactIdentitySuppression, contactReachSuppression} from
+  "./contactSuppression";
 import {hashEndpoint} from "../../platform/delivery/endpointHash";
 import {
   effectiveOrganizerAudienceCoverage,
@@ -1064,55 +1064,20 @@ export function evaluateAudienceRows(
   const seenEndpoints = new Set<string>();
   return inputs.map((input): AudienceRow => {
     const {contact, trait, permission, channelState} = input;
-    let reason: ExclusionReason = null;
-    if (!contact || !trait || contact.deletedAt !== null ||
-        contact.hiddenAt != null) reason = "deleted";
-    else if (
-      contact.identityState !== "verified" ||
-      contact.identityConfidence !== "verified" ||
-      !contact.linkedUid
-    ) {
-      reason = "identityUnresolved";
-    } else if (
-      segmentIds !== null &&
-      !trait.segmentIds.some((id) =>
-        segmentIds.includes(
-          id as OrganizerCampaignDocument["segmentIds"][number],
-        ),
-      )
-    ) {
+    let reason: ExclusionReason = trait ?
+      contactIdentitySuppression(contact) : "deleted";
+    if (!reason && segmentIds !== null &&
+        !trait?.segmentIds.some((id) => segmentIds.includes(
+          id as OrganizerCampaignDocument["segmentIds"][number]))) {
       reason = "deleted";
-    } else if (
-      !contact.phoneE164 ||
-      !/^\+[1-9][0-9]{7,14}$/.test(contact.phoneE164)
-    ) {
+    }
+    if (!reason && !/^\+[1-9][0-9]{7,14}$/.test(contact?.phoneE164 ?? "")) {
       reason = "noVerifiedEndpoint";
-    } else if (
-      !permission ||
-      permission.senderId !== contact.organizerId ||
-      contactPermissionStatus(permission, "whatsapp:marketing",
-        contact.phoneE164) === "unknown"
-    ) {
-      reason = "unknownPermission";
-    } else if (
-      contactPermissionStatus(permission, "whatsapp:marketing",
-        contact.phoneE164) === "optedOut"
-    ) reason = "optedOut";
-    else if (channelState?.suppressionStatus === "optedOut") {
-      reason = "optedOut";
-    } else if (channelState?.suppressionStatus === "providerBlocked") {
-      reason = "providerBlocked";
-    } else if (channelState?.suppressionStatus === "invalidEndpoint") {
-      reason = "invalidEndpoint";
-    } else if (channelState?.adminSuppressed === true ||
-        channelState?.suppressionStatus === "adminSuppressed") {
-      reason = "providerBlocked";
-    } else if (
-      channelState?.lastCampaignAcceptedAt &&
-      now.toMillis() - channelState.lastCampaignAcceptedAt.toMillis() <
-        organizerCampaignFrequencyCapMillis
-    ) {
-      reason = "frequencyCapped";
+    }
+    if (!reason && contact) {
+      reason = contactReachSuppression({type: "organizerCampaign",
+        organizerId: contact.organizerId, contact, permission, channelState,
+        now});
     }
     const endpointHash = contact?.phoneE164 ?
       hashEndpoint(contact.phoneE164) :

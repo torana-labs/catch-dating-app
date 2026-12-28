@@ -2749,6 +2749,22 @@ If a `Deploy backend` run fails, fix forward: merge the fix or re-run the
 workflow. The `deploy:backend` record only moves after success, so the next run
 redeploys everything since the last successful deploy.
 
+### Stalled checkouts
+
+A git download from GitHub can freeze partway. Git waits forever by default, so
+the job sits in its checkout step until its own timeout. From 25 to 27 December
+2026, 17 of about 7,500 CI checkouts took ten minutes or more; a normal one
+takes 16 seconds.
+
+Every workflow that uses `actions/checkout` therefore sets
+`GIT_HTTP_LOW_SPEED_LIMIT: "1000"` and `GIT_HTTP_LOW_SPEED_TIME: "60"` in its
+top-level `env`. Git stops a transfer that stays below 1,000 bytes a second for a
+minute, and checkout then retries it, up to three attempts in all. Other git
+downloads in those jobs stop the same way, but nothing retries them. A called
+workflow does not inherit its caller's `env`, so each file sets the limit itself;
+`tool/ci/check_toolchain_consistency.sh` fails when one does not. A download that
+is slow but still moving is not stopped.
+
 ### Main CI alert
 
 A red main is noticed within one run (owner decision, 12 Nov 2026: alert,

@@ -41,12 +41,12 @@ import type {AutomationWhatsappDispatchDocument} from
   "../../platform/generated/automationWhatsappDispatchDocument";
 import {
   contactPermissionRef,
-  contactPermissionStatus,
   readContactPermission,
   type ContactPermission,
 } from "../../platform/contact/contactPermissions";
 import {isOrganizerManager} from "../../platform/access/organizerHosts";
-import {organizerCampaignFrequencyCapMillis} from "./organizerCampaignModel";
+import {contactIdentitySuppression, contactReachSuppression,
+  organizerWhatsappReady, type ContactSuppression} from "./contactSuppression";
 import {hashEndpoint} from "../../platform/delivery/endpointHash";
 import {
   organizerAutomationDueMillis, readOrganizerAutomationEventTx,
@@ -71,9 +71,7 @@ export type AutomationSubmissionOutcome =
  * outcomes. The moments journal maps these onto its own reason enum.
  */
 export type AutomationSuppression =
-  "deleted" | "identityUnresolved" | "invalidEndpoint" |
-    "unknownPermission" | "optedOut" | "providerBlocked" | "frequencyCapped" |
-    "audienceExcluded" | "inviteRevoked";
+  ContactSuppression | "audienceExcluded" | "inviteRevoked";
 
 export type AutomationDispatchResult =
   | {kind: "suppressed"; reason: AutomationSuppression}
@@ -287,12 +285,7 @@ interface AutomationFactSnapshot {
   endpointHash: string;
 }
 
-/**
- * Contact-policy gate shared in shape with the campaign recipient mirror:
- * deletion, identity, endpoint, permission, suppression, frequency cap,
- * then the sender/template/invite chain. There is no frozen recipient row
- * — the live contact supplies the endpoint hash.
- */
+/** Who it goes to, then the sender, template and invite it goes with. */
 function automationSuppressionReason(params: {
   organizerId: string;
   contact: OrganizerContactDocument | undefined;
@@ -307,89 +300,19 @@ function automationSuppressionReason(params: {
   intentInviteLinkId: string | null;
   now: FirebaseFirestore.Timestamp;
 }): AutomationSuppression | null {
-  if (!params.contact || params.contact.deletedAt !== null ||
-      params.contact.hiddenAt != null) return "deleted";
-  if (
-    params.contact.identityState !== "verified" ||
-    params.contact.identityConfidence !== "verified" ||
-    !params.contact.linkedUid
-  ) {
-    return "identityUnresolved";
-  }
-  if (!params.contact.phoneE164) {
-    return "invalidEndpoint";
-  }
-  if (!params.permission ||
-      params.permission.senderId !== params.organizerId) {
-    return "unknownPermission";
-  }
-  const permissionStatus = contactPermissionStatus(params.permission,
-    "whatsapp:marketing", params.contact.phoneE164);
-  if (permissionStatus === "unknown") return "unknownPermission";
-  if (permissionStatus === "optedOut") return "optedOut";
-  if (params.channelState?.adminSuppressed === true) {
-    return "providerBlocked";
-  }
-  if (
-    params.channelState?.suppressionStatus !== undefined &&
-    params.channelState.suppressionStatus !== "none"
-  ) {
-    return params.channelState.suppressionStatus === "invalidEndpoint" ?
-      "invalidEndpoint" :
-      params.channelState.suppressionStatus === "optedOut" ?
-        "optedOut" :
-        "providerBlocked";
-  }
-  if (
-    params.channelState?.lastCampaignAcceptedAt &&
-    params.now.toMillis() -
-      params.channelState.lastCampaignAcceptedAt.toMillis() <
-      organizerCampaignFrequencyCapMillis
-  ) {
-    return "frequencyCapped";
-  }
-  return automationSenderGate(params);
-}
-
-/** Sender connection, template, event, and invite checks — identity-free. */
-function automationSenderGate(params: {
-  organizerId: string;
-  connection: OrganizerSenderConnectionDocument | undefined;
-  template: OrganizerMessageTemplateDocument | undefined;
-  recipe: OrganizerCampaignDocument;
-  event: EventDocument | undefined;
-  inviteLink: EventInviteLinkDocument | undefined;
-  inviteToken: string | null;
-  intentInviteLinkId: string | null;
-}): AutomationSuppression | null {
-  if (
-    !params.connection ||
-    params.connection.organizerId !== params.organizerId ||
-    params.connection.status !== "active" ||
-    !params.connection.secretVersionResource ||
-    !params.connection.phoneNumberId
-  ) {
-    return "providerBlocked";
-  }
-  if (
-    !params.template ||
-    params.template.organizerId !== params.organizerId ||
-    (params.template.connectionId !== params.connection.phoneNumberId &&
-      params.template.connectionId !== params.recipe.connectionId) ||
-    params.template.status !== "APPROVED"
-  ) {
-    return "providerBlocked";
-  }
-  if (params.recipe.eventId) {
-    if (!params.event ||
-        (params.event.organizerId) !==
-          params.organizerId ||
-        params.event.status !== "active") {
-      return "providerBlocked";
-    }
+  const {organizerId, contact, recipe} = params;
+  const person = contactIdentitySuppression(contact) ??
+    contactReachSuppression({...params, type: "organizerAutomation",
+      contact: contact!});
+  if (person) return person;
+  if (!organizerWhatsappReady({...params,
+    connectionId: recipe.connectionId})) return "providerBlocked";
+  if (recipe.eventId) {
+    if (params.event?.organizerId !== organizerId ||
+        params.event.status !== "active") return "providerBlocked";
     if (!params.intentInviteLinkId || !params.inviteLink ||
         params.inviteLink.disabledAt != null ||
-        params.inviteLink.organizerId !== params.organizerId ||
+        params.inviteLink.organizerId !== organizerId ||
         !params.inviteToken) {
       return "inviteRevoked";
     }

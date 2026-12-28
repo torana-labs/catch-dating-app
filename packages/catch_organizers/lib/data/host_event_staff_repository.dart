@@ -129,6 +129,7 @@ class HostOwnEventStaffGrant {
     required this.expiresAt,
     required this.hasOperatorExpiry,
     required this.operatorExpiresAt,
+    this.groupDutiesExpireAt,
   });
 
   factory HostOwnEventStaffGrant.fromData(Map<String, dynamic> data) {
@@ -154,7 +155,21 @@ class HostOwnEventStaffGrant {
       expiresAt: expiresAt.toDate(),
       hasOperatorExpiry: data.containsKey('operatorExpiresAt'),
       operatorExpiresAt: (operatorExpiresAt as Timestamp?)?.toDate(),
+      groupDutiesExpireAt: _latestDutyExpiry(data['groupDuties']),
     );
+  }
+
+  static DateTime? _latestDutyExpiry(Object? duties) {
+    if (duties is! List<Object?>) return null;
+    DateTime? latest;
+    for (final duty in duties) {
+      final expiry = _requiredDateTime(
+        _requiredMap(duty, 'group duty'),
+        'expiresAtMillis',
+      );
+      if (latest == null || expiry.isAfter(latest)) latest = expiry;
+    }
+    return latest;
   }
 
   final String eventId;
@@ -168,6 +183,16 @@ class HostOwnEventStaffGrant {
   /// Whether the document carries `operatorExpiresAt`, even as null.
   final bool hasOperatorExpiry;
   final DateTime? operatorExpiresAt;
+
+  /// When the last group duty ends; null without one.
+  final DateTime? groupDutiesExpireAt;
+
+  /// Whether this person looks after a group at [now]. The server decides
+  /// which groups, and what they may do there.
+  bool hasGroupDutyAt(DateTime now) =>
+      status == 'active' &&
+      expiresAt.isAfter(now) &&
+      (groupDutiesExpireAt?.isAfter(now) ?? false);
 
   /// When event-wide permissions end. Group duties never prolong them: a
   /// missing legacy value uses `expiresAt` for check-in operators only, and

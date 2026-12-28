@@ -512,16 +512,9 @@
       "id": "event-day-staff-duties",
       "title": "Give event staff duties by group",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "The server side exists, but the staff given a duty have no live screen of their own.",
-      "next": "Decide whether event staff get a live screen, then add both.",
-      "waitingOn": "owner",
-      "review": "2027-02-28",
-      "issue": 2243,
-      "gates": [
-        "callable:getEventAssistanceGroupStaff",
-        "callable:setEventAssistanceGroupStaff"
-      ]
+      "state": "on",
+      "gates": [],
+      "code": "apps/host/lib/programs/staff/staff_groups_screen.dart"
     },
     {
       "id": "payment-method-suggestions",
@@ -645,13 +638,9 @@
       "id": "practice-controls",
       "title": "Practice group changes, missing guest details and message delivery",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "Moving seats in practice works. The other practice steps have a server side but no screen.",
-      "next": "Add the ones hosts ask for.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
-      "code": "apps/host/lib/live/rehearsal/event_rehearsal_controller.dart"
+      "code": "apps/host/lib/live/rehearsal/event_rehearsal_steps_section.dart"
     },
     {
       "id": "hand-sent-tasks",
@@ -794,9 +783,9 @@
       "title": "Hosts choose what event-day help does at each step",
       "for": "hosts",
       "state": "unfinished",
-      "why": "The steps and rules exist, but no screen or worker uses them.",
-      "next": "The owner decides whether to finish it.",
-      "waitingOn": "owner",
+      "why": "Event-day messages need a connected WhatsApp number or a text provider, and their workers are off.",
+      "next": "Switch the workers on in dev once an organizer connects a number, then build the screen for the steps that work.",
+      "waitingOn": "organizer",
       "review": "2027-01-31",
       "gates": [],
       "code": "functions/src/domain/live/eventSuccess/operations/catalog.ts"
@@ -846,11 +835,7 @@
       "id": "event-reveal-animation",
       "title": "Reveal moments play an animation on the live event page",
       "for": "guests",
-      "state": "unfinished",
-      "why": "The animations exist, but the page does not play them.",
-      "next": "The owner decides whether to use them.",
-      "waitingOn": "owner",
-      "review": "2027-01-31",
+      "state": "on",
       "gates": [],
       "code": "website/src/features/eventRuntime/model/eventRuntimeMotion.ts"
     },
@@ -914,13 +899,9 @@
       "id": "custom-event-kind",
       "title": "Name your own kind of event and choose how it runs",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "The old Create page had it; Other now saves a plain open activity.",
-      "next": "Decide whether hosts name their own kind of event, then add it to Create.",
-      "waitingOn": "owner",
-      "review": "2027-01-31",
+      "state": "on",
       "gates": [],
-      "code": "packages/kernel/lib/activity_taxonomy.dart"
+      "code": "apps/host/lib/create/widgets/create_kind_section.dart"
     },
     {
       "id": "organizer-page-live-preview",
