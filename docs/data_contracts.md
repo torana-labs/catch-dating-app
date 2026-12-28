@@ -6312,8 +6312,14 @@ Event creation generation and saved group configuration bind authority; ordinary
 attendance/progress updates do not revoke it. Managers can remove obsolete
 group duties. Direct staff/receipt reads and writes remain denied. These grants
 authorize scoped progress and membership reads, lead/pacer departures and
-acknowledged transfers. Checkpoint/accountability commands and staff UI remain
-integration work.
+acknowledged transfers, checkpoint counts and visit records.
+
+`getEventGroupDuties` is the staff member's own read. It takes only the event:
+the caller's staff record decides the groups, so no input can name another
+person or group. It returns each group whose duty is in force now, with its
+progress and its checked-in guests by name, and never payments, contact details
+or form answers. Someone with no live duty is refused. Each command checks the
+duty again in its own transaction.
 
 The Host attendance outbox is local client state, not Firestore authority. It
 contains no names, phones or emails: only account/event/attendee ids, absolute
