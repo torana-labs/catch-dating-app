@@ -12,6 +12,8 @@ import {validateEventAssignmentFeatureConsentDocument} from
 import type {AssignmentFeatureRule, AssignmentFeatureValue,
   EventAssignmentFeatureSnapshot} from "./assignmentFeatureScoring";
 import {validateAssignmentFeatureRules} from "./assignmentFeatureScoring";
+import {typedAnswerMatcher, type TypedAnswerGroup, type TypedAnswerOption}
+  from "./typedAnswerGroups";
 
 /** A participant decision is bound to one event and one immutable answer. */
 export interface AssignmentFeatureConsentDecision {
@@ -152,10 +154,28 @@ export function assignmentFeatureRuleMatchesVersion(
   if (rule.kind === "number") return question.kind === "number";
   if (rule.kind === "set" ? question.kind !== "multiChoice" :
     question.kind !== "singleChoice") return false;
-  const expected = question.options.map((option) => option.optionId).sort();
+  const typed = rule.typedAnswerGroups ?? [];
+  if (typed.length > 0 && !typedGroupsFit(question.options, typed)) {
+    return false;
+  }
+  const expected = [...new Set([
+    ...question.options.map((option) => option.optionId),
+    ...typed.map((group) => group.groupId)])].sort();
   const configured = [...(rule.optionIds ?? [])].sort();
   return expected.length > 0 && expected.length === configured.length &&
     expected.every((id, index) => id === configured[index]);
+}
+
+/** Whether these typed answer groups agree with the question's options. */
+function typedGroupsFit(
+  options: TypedAnswerOption[], groups: TypedAnswerGroup[]
+): boolean {
+  try {
+    typedAnswerMatcher(options, groups);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** A question groups may use, once the guest has said yes to it. */
@@ -402,6 +422,9 @@ function answerFeatureValue(
     return null;
   }
   const optionId = question.options.find((option) =>
-    option.value === answer)?.optionId;
+    option.value === answer)?.optionId ??
+    (rule.kind === "category" && rule.typedAnswerGroups?.length ?
+      typedAnswerMatcher(question.options, rule.typedAnswerGroups)(answer) :
+      null);
   return optionId ? {kind: rule.kind, optionId} : null;
 }

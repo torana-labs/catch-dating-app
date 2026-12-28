@@ -103,3 +103,20 @@ test("balance is about whole groups, so it never scores a pair", () => {
   const b = {kind: "category" as const, value: "b"};
   assert.equal(assignmentFeaturePairScore(balance, a, b), 0);
 });
+
+test("typed answer groups need a category rule that lists them", () => {
+  const sorted: AssignmentFeatureRule = {...lineage, kind: "category",
+    mode: "preferSimilar", weight: 3, optionIds: ["easy", "typed-walk"],
+    typedAnswerGroups: [
+      {groupId: "typed-walk", label: "Walking", answers: ["walk only"]}]};
+  assert.deepEqual(validateAssignmentFeatureRules([sorted]), [sorted]);
+  assert.throws(() => validateAssignmentFeatureRules([
+    {...sorted, optionIds: ["easy"]}]), /typed answer groups/);
+  assert.throws(() => validateAssignmentFeatureRules([
+    {...sorted, kind: "set"}]), /typed answer groups/);
+  assert.throws(() => validateAssignmentFeatureRules([{...sorted,
+    optionIds: ["easy", "a", "b"], typedAnswerGroups: [
+      {groupId: "a", label: "Walking", answers: ["slow"]},
+      {groupId: "b", label: "Running", answers: ["Slow"]}]}]),
+  /two typed answer groups/);
+});
