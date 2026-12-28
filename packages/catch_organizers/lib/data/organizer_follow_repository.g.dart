@@ -261,4 +261,4 @@ final class CurrentUserFollowedOrganizerIdsProvider
 }
 
 String _$currentUserFollowedOrganizerIdsHash() =>
-    r'168a8d1c805405fa318f5cc301bbe056ba3bbd93';
+    r'df41e9d408d5d5e1aac6d0acf2e5531a60c1e7ca';

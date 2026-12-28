@@ -7207,6 +7207,11 @@ stopped; one that cannot be read stops everything. Work with its own record
 (campaigns, automations, approvals, programs, event-day messages, bills and
 receipts) waits and can still expire; app notifications are skipped.
 
+A sender that keeps its own record of each send asks
+`platform/messaging/channelRefusal.ts` whether a person may get that message on
+that channel, and holds no rule of its own. `oneChoice.test.ts` fails when a
+new file reaches a provider without asking.
+
 ## Event Discovery Projection
 
 Explore queries `events` directly through callable-owned projection fields
@@ -7399,6 +7404,12 @@ definitions in `contracts/shared/public_page_common.schema.json`.
   public, and a list would name link-only events. The website server reads
   them with the Admin SDK; the apps get the same document. The build markers
   are server-only.
+- Organizer notes are up to five short lines in `organizers/{id}.publicNotes`,
+  written only by callables. The organizer's team adds, pins and removes them
+  through `manageOrganizerOwnerPage` (`addNote`, `pinNote`, `removeNote`), and
+  staff can take one off through `adminUpdateOrganizerDetails`.
+  `functions/src/domain/organizers/organizerNotes.ts` checks the text before it
+  is stored. The page shows them at once, the pinned one first, then the newest.
 - A draft has no record. `manageOrganizerOwnerPage` with `action: "preview"`
   returns the page, and one event's page with `eventId`, as publishing now
   would build them (`functions/src/surfaces/website/publicPages/pagePreview.ts`), to the
@@ -8641,7 +8652,7 @@ Function follows it, uncached and noindex. Hosting sends `/go/**` to it.
   the restriction that comes first stops new opens, each plan lists the opens
   before their link, and opens past one plan's limit wait for the next.
 - An approval message can carry a link to the event's page
-  (`functions/src/domain/messaging/approvalLinkMessages.ts`, off until
+  (`functions/src/domain/messaging/approvalLinkMessages.ts`, on through
   `APPROVAL_SITE_LINKS_ENABLED`). A WhatsApp message and the SMS sent after it
   fails share one link; the email has its own. A link that can't be made within
   two seconds is left out and the message shows the plain address.

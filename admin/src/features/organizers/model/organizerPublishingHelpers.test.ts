@@ -47,6 +47,7 @@ const courtsideForm: OrganizerPublishingFormState = {
   sourceSummary: "Official source identifies Courtside in Mumbai.",
   formatsText: "Padel socials\nCommunity play",
   ownerLinks: [],
+  removedNoteIds: [],
   reviewNote: "",
 };
 
@@ -193,6 +194,14 @@ describe("organizerPublishingHelpers", () => {
       before: "Diwali night run tickets (pinned), Join the WhatsApp community",
       after: "Community chat, Diwali night run tickets",
     }]);
+  });
+
+  it("sends the notes to take off, and shows them as a change", () => {
+    const organizer = sampleOrganizerDetails.moonmoth;
+    const form = {...formFromOrganizerProfile(organizer), removedNoteIds: ["note-lights"]};
+    expect(buildOrganizerSavePayload(organizer, form).fields).toEqual({removeNoteIds: ["note-lights"]});
+    expect(diffOrganizerProfile(organizer, form)).toEqual([
+      {field: "Notes on the page", before: "shown", after: "1 note removed"}]);
   });
 
   it("keeps each tag and format apart in the one-line fields", () => {

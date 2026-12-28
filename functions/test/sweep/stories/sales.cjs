@@ -133,6 +133,24 @@ module.exports = {
     await step("copySalesPartnerOutreachDraft", "stranger", {requestId: newId("copy"), ...draft, expectedContentHash: contentHash});
     await step("recordSalesPartnerManualSend", "stranger", {requestId: newId("sent"), ...draft, expectedContentHash: contentHash, channel: "email", occurredAt: new Date().toISOString(), attestation: "i_manually_sent_this_reviewed_draft"});
   },
+  "a partner may use approved wording for a while": async (t) => {
+    const {step, days, PEOPLE} = t;
+    const host = await qualifiedHost(t);
+    const ids = await approvedClauses(t, host.evidence.evidenceId);
+    await partnerAccess(t);
+    const scope = {partnerUid: PEOPLE.stranger, organizerId: ORGANIZER, campaignId: "spring-launch", channel: "email", assetIds: [...ids.capability, ...ids.cta]};
+    const seen = await step("adminPreviewSalesPartnerMarketing", "staff", scope);
+    await step("adminApproveSalesPartnerMarketing", "staff", {...scope, requestId: newId("allow"), expectedMembershipRevision: seen.expectedMembershipRevision,
+      expectedGrantRevision: seen.expectedGrantRevision, sourceHash: seen.sourceHash, expiresAt: days(5), reason: "They asked"});
+    const {permissions: [grant]} = await step("getSalesPartnerWorkspace", "stranger", {});
+    const {assets} = await step("getSalesPartnerMarketingAssets", "stranger", {grantId: grant.grantId, expectedGrantRevision: grant.revision});
+    if (assets.length !== 2) throw new Error(`the partner sees ${assets.length} pieces of wording`);
+    const access = await step("adminGetSalesPartnerAccess", "staff", {organizerId: ORGANIZER});
+    await step("adminRevokeSalesPartnerMarketing", "staff", {requestId: newId("end"), partnerUid: PEOPLE.stranger, grantId: grant.grantId,
+      expectedMembershipRevision: access.membership.revision, expectedGrantRevision: grant.revision, reason: "It ended"});
+    const after = await step("getSalesPartnerWorkspace", "stranger", {});
+    if (after.permissions.length) throw new Error("the partner still sees wording that ended");
+  },
   "a host tries a demo and keeps the form": async (t) => {
     const {step, days} = t;
     const gate = await step("adminGetSalesDemoCapability", "staff", {});

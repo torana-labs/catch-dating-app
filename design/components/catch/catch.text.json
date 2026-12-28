@@ -404,6 +404,10 @@
     {
       "entry": "website:shared_video_embed",
       "reason": "One video as a still that becomes a player in place: a frame, a play button, the source and running time, and the title under it. It sets the title and caption with catch.text; it is a media player, not a text style."
+    },
+    {
+      "entry": "website:shared_note_card",
+      "reason": "One note from an organizer's team on their public page. It sets the date and the note with catch.text roles; the card is their arrangement on a tile, not a text role."
     }
   ],
   "system": {

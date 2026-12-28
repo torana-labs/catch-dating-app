@@ -23,6 +23,7 @@ void main() {
         'composition:collapsedRead.value',
         'action:actionRead.value',
         'composition:ref.watch(watched).value',
+        'unheldStream:ref.read(liveNumbers.future)',
         'composition:widgetRead.asData',
         'action:widgetRead.requireValue',
         'action:listenRead.value',

@@ -4,6 +4,7 @@ import {useAdminOperationPending} from "../../../shared/pendingOperation";
 import type {PartnerAccess} from "../api/salesPartnerAccess";
 import {useSalesPartnerAccessController, type PartnerRevokeScope} from "../controllers/useSalesPartnerAccessController";
 import {useSalesPartnerOfferController} from "../controllers/useSalesPartnerOfferController";
+import {SalesPartnerWordingWorkspace} from "./SalesPartnerWordingWorkspace";
 
 const day = (value: string) => new Date(value).toLocaleDateString("en-IN", {day: "numeric", month: "short"});
 
@@ -51,6 +52,8 @@ export function SalesPartnerAccessWorkspace({actorUid, organizerId, organizerNam
     <>
       <CatchIndexRow title="Referral partner" titleVariant="body-small"
         subtitle={access.loadError ?? state?.subtitle ?? "Loading"} {...(trailing ? {trailing} : {})} />
+      {access.access ? <SalesPartnerWordingWorkspace actorUid={actorUid} access={access.access}
+        partnerName={partnerName(access.access)} organizerName={organizerName} /> : null}
       {sheet === "offer" ? <OfferSheet offer={offer} organizerName={organizerName} onClose={() => setSheet(null)} /> : null}
       {sheet === "revoke" && access.access ? <RevokeSheet controller={access} access={access.access} organizerName={organizerName}
         onClose={() => setSheet(null)} /> : null}

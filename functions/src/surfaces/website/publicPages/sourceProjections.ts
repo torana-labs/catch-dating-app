@@ -8,6 +8,8 @@ import {
 } from "./publicOrganizer";
 import {publicEventAuthorized} from "./publicReadPolicy";
 import {projectPublicReview} from "./publicReview";
+import {pageOwnerLinks} from "../../../domain/organizers/organizerLinks";
+import {pageOrganizerNotes} from "../../../domain/organizers/organizerNotes";
 import {organizerWomenLed, womenLedLocked} from "../../../domain/events/womenLed";
 import {
   organizerTrackingEventPolicyReason,
@@ -48,6 +50,9 @@ export function organizerContribution(
     // Only the page's identity carries the photos; the listing has the logo.
     photos: publicOrganizerPhotos(listing, data),
     ...publicOrganizerPlace(listing, data),
+    // Every link, whenever it ends: readers hide the ones that have.
+    links: pageOwnerLinks(data.ownerLinks, 0),
+    notes: pageOrganizerNotes(data.publicNotes),
     womenLed: organizerWomenLed(data),
     womenLedLocked: womenLedLocked(data.womenLed),
     // Whether the pages carry an advertising-tag projection at all.

@@ -43,6 +43,10 @@
     },
     "expectedActorUid": {
       "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "countExistingOffers": {
+      "type": "boolean",
+      "description": "Review only: also say how many offers for the event are already open. Saving ignores it."
     }
   }
 }

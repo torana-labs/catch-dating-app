@@ -1,6 +1,8 @@
+import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
+import 'package:catch_pages/organizer/widgets/organizer_notes_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_rail_section.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:material_ui/material_ui.dart';
@@ -277,6 +279,42 @@ Widget organizerQuietSectionStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'follower',
         child: OrganizerQuietSection(follows: true),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Notes states',
+  type: OrganizerNotesSection,
+  path: '[Club Detail]/Sections',
+)
+Widget organizerNotesSectionStates(BuildContext context) {
+  final gate = OrganizerNote(
+    id: 'gate',
+    text: 'We meet at the north gate this week.',
+    pinned: true,
+    createdAt: DateTime(2026, 11, 2),
+  );
+  final light = OrganizerNote(
+    id: 'light',
+    text:
+        'Bring a light on Wednesdays. The jetty path is dark after seven, '
+        'and we wait for everyone at the steps before we set off.',
+    pinned: false,
+    createdAt: DateTime(2026, 10, 24),
+  );
+  return WidgetbookScrollCatalogFrame(
+    title: 'OrganizerNotesSection',
+    catalogId: 'section.club.notes',
+    children: [
+      WidgetbookPageStateCard(
+        label: 'pinned, then a longer one',
+        child: OrganizerNotesSection(notes: [gate, light]),
+      ),
+      WidgetbookPageStateCard(
+        label: 'one note',
+        child: OrganizerNotesSection(notes: [light]),
       ),
     ],
   );

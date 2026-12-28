@@ -9,6 +9,9 @@ export type OrganizerPageReview = PageDocument["latestReviews"][number];
 /** An owner link; `showUntil` is an ISO time once it leaves the server. */
 export type OrganizerPageLink = Omit<PageDocument["links"][number], "showUntil"> & {showUntil: string | null};
 
+/** A note; `createdAt` is an ISO time once it leaves the server. */
+export type OrganizerPageNote = Omit<NonNullable<PageDocument["notes"]>[number], "createdAt"> & {createdAt: string};
+
 /**
  * What the organiser page renders: the `organizerPublicPage` read model's
  * sections, plus the facts, sources and host that only its listing payload
@@ -20,6 +23,8 @@ export interface OrganizerPageRecord {
   path: string;
   identity: PageDocument["identity"];
   links: OrganizerPageLink[];
+  /** The team's notes, pinned first. */
+  notes: OrganizerPageNote[];
   upcomingEvents: OrganizerPageEvent[];
   pastMoments: OrganizerPageEvent[];
   reviewSummary: PageDocument["reviewSummary"];
@@ -44,6 +49,7 @@ export function organizerPageRecord(page: PageDocument, readAt: number): Organiz
     path: page.path,
     identity: page.identity,
     links: page.links.map((link) => ({...link, showUntil: link.showUntil ? isoTime(link.showUntil) : null})),
+    notes: (page.notes ?? []).map((note) => ({...note, createdAt: isoTime(note.createdAt)})),
     upcomingEvents: page.upcomingEvents,
     pastMoments: page.pastMoments,
     reviewSummary: page.reviewSummary,

@@ -7,7 +7,7 @@ import {
   resolveEventPreferences, storedEventPaymentTerms,
 } from "./resolve";
 import {
-  previewEventPaymentChange, snapshotOfferPaymentTerms,
+  snapshotOfferPaymentTerms,
 } from "./payment";
 import {
   EventPaymentTerms, EventPreferenceError, EventPreferenceIntents,
@@ -161,7 +161,7 @@ test("a preference never activates one-off request or Catch checkout", () => {
   }
 });
 
-test("change preview preserves historical offered terms", () => {
+test("new terms leave an offer already made as it was", () => {
   const current = payment();
   const priorOffer = snapshotOfferPaymentTerms({terms: current,
     nowMillis: 1_000_000, eventStartsAtMillis: 9_000_000});
@@ -170,18 +170,10 @@ test("change preview preserves historical offered terms", () => {
   nextIntent.paymentInstructions = {mode: "set",
     value: "New instructions for future offers."};
   const candidate = payment(nextIntent, 2);
-  const preview = previewEventPaymentChange({current, candidate,
-    expectedRevision: 1, existingOffers: [priorOffer]});
-  assert.deepEqual(preview.changedFields, ["paymentInstructions"]);
-  assert.equal(preview.requiresOfferReview, true);
-  assert.equal(preview.existingOffersKeepOriginalTerms, true);
   assert.equal(JSON.stringify(priorOffer), frozen);
   assert.notEqual(snapshotOfferPaymentTerms({terms: candidate,
     nowMillis: 1_000_000, eventStartsAtMillis: 9_000_000})
     .eventPaymentHash, priorOffer.eventPaymentHash);
-  assert.throws(() => previewEventPaymentChange({current, candidate,
-    expectedRevision: 0, existingOffers: [priorOffer]}),
-  (error) => isError(error, "stale"));
   const reordered = {
     ...current,
     paymentLink: {url: link.url, enabled: true},

@@ -4,6 +4,7 @@ import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/widgets/organizer_about_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_events_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
+import 'package:catch_pages/organizer/widgets/organizer_notes_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_rail_section.dart';
 import 'package:catch_pages/public_page_layout.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -177,6 +178,7 @@ class OrganizerDetailSection extends StatelessWidget {
         onLinkSelected: body.onLinkSelected,
         onActionSelected: body.onContactSelected,
       ),
+      OrganizerPageSection.notes => OrganizerNotesSection(notes: page.notes),
       OrganizerPageSection.moreDates => OrganizerEventsSection(
         organizerWomenLed: page.womenLed,
         events: state.laterEvents,

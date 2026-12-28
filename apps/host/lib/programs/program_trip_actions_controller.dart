@@ -1,4 +1,5 @@
 import 'package:catch_platform/device/external_share.dart';
+import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -52,7 +53,9 @@ class ProgramTripActions extends _$ProgramTripActions {
     required String subject,
   }) async {
     final share = ref.read(externalShareControllerProvider);
-    final ledger = await ref.read(programTripsStreamProvider(programId).future);
+    final ledger = await ref.readFirstValue(
+      programTripsStreamProvider(programId).future,
+    );
     final trips = ledger.trips;
     final export = buildProgramTripLedgerExport(
       programId: programId,

@@ -56,6 +56,32 @@ function validateCommand(command: ConfigureEventOfferPreferencesCommand) {
   }
 }
 
+/** An event with more offers than this is reviewed without the counts. */
+const OFFERS_COUNTED = 1000;
+
+/**
+ * Who already has an offer when its terms are about to change: the guests who
+ * keep the terms they were offered, and the drafts that new terms make stale.
+ * An expired offer, and one the host says is paid, is neither.
+ */
+async function countExistingOffers(tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore, {organizerId, eventId}:
+    {organizerId: string; eventId: string}, nowMillis: number,
+): Promise<PreviewEventOfferPreferencesCallableResponse["existingOffers"]> {
+  const offers = await tx.get(db.collection("organizerEventOffers")
+    .where("organizerId", "==", organizerId).where("eventId", "==", eventId)
+    .select("status", "expiresAtMillis", "manualPayment.status")
+    .limit(OFFERS_COUNTED + 1));
+  if (offers.size > OFFERS_COUNTED) return undefined;
+  const open = offers.docs.map((offer) => offer.data())
+    .filter((offer) => offer.expiresAtMillis > nowMillis);
+  return {
+    offered: open.filter((offer) => offer.status === "offered" &&
+      offer.manualPayment?.status !== "hostAttestedReceived").length,
+    drafts: open.filter((offer) => offer.status === "draft").length,
+  };
+}
+
 function digest(value: unknown): string {
   return createHash("sha256").update(canonicalJson(value)).digest("hex");
 }
@@ -77,11 +103,12 @@ export async function configureEventOfferPreferences(params:
   ConfigurationParams & {previewOnly?: boolean}
 ): Promise<EventOfferConfigurationResult |
   PreviewEventOfferPreferencesCallableResponse> {
-  const {actorUid, command, deps} = params;
+  const {actorUid, deps} = params;
+  const {countExistingOffers: countOffers, ...command} = params.command;
   if (!ID.test(actorUid)) {
     throw new HttpsError("unauthenticated", "Sign in first.");
   }
-  validateCommand(command);
+  validateCommand(params.command);
   if (command.expectedActorUid && command.expectedActorUid !== actorUid) {
     throw new HttpsError("permission-denied", "The signed-in account changed.");
   }
@@ -193,11 +220,14 @@ export async function configureEventOfferPreferences(params:
       preferences, paymentTerms}, command.organizerId, command.eventId);
     if (!candidate) throw new HttpsError("internal", "Missing candidate.");
     if (params.previewOnly) {
+      const existingOffers = countOffers ? await countExistingOffers(
+        tx, db, command, deps.nowMillis()) : undefined;
       return {organizerId: command.organizerId, eventId: command.eventId,
         requestId: command.requestId,
         eventSourceRevision: currentSourceRevision, current: saved,
         candidate,
-        existingOffersKeepOriginalTerms: true};
+        existingOffersKeepOriginalTerms: true,
+        ...(existingOffers ? {existingOffers} : {})};
     }
     stageEventSetupPreferences(tx, db, {organizerId: command.organizerId,
       eventId: command.eventId, revision: revision + 1, preferences,

@@ -96,6 +96,9 @@ enum OrganizerPageSection {
   /// The links they chose, then their profiles: a row each.
   links,
 
+  /// Short notes from the team: the pinned one, then the newest.
+  notes,
+
   /// The dates after the next one.
   moreDates,
 
@@ -128,6 +131,7 @@ class OrganizerPageLayout {
     hero: [OrganizerPageSection.heading, OrganizerPageSection.follow],
     rail: [OrganizerPageSection.nextUp, OrganizerPageSection.links],
     main: [
+      OrganizerPageSection.notes,
       OrganizerPageSection.moreDates,
       OrganizerPageSection.memberships,
       OrganizerPageSection.photos,

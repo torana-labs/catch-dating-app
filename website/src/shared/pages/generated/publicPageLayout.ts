@@ -77,6 +77,7 @@ export type OrganizerPageSection =
   | "follow"
   | "nextUp"
   | "links"
+  | "notes"
   | "moreDates"
   | "photos"
   | "reviews"
@@ -96,6 +97,7 @@ export const organizerPageLayout = {
       "links"
     ],
     "main": [
+      "notes",
       "moreDates",
       "photos",
       "reviews",
@@ -112,6 +114,7 @@ export const organizerPageHeadings = {
     "next": "Next up",
     "none": "Nothing on the calendar yet"
   },
+  "notes": "Notes",
   "moreDates": "More dates",
   "photos": "What it’s like",
   "reviews": "What people say",

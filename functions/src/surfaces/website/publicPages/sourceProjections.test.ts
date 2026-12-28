@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
+import {buildOrganizerScope} from "./pageModel";
 import {
   FixtureTimestamp,
   parityCase,
@@ -140,4 +141,66 @@ test("review moderation and edits rebuild; unrelated fields do not", () => {
   assert.notEqual(reviewContribution(id, {...data,
     moderationStatus: "removed"}), before);
   assert.equal(reviewContribution(id, undefined), null);
+});
+
+const fixedReviews = {count: 0, verifiedCount: 0, verifiedAverage: null,
+  distribution: {"1": 0, "2": 0, "3": 0, "4": 0, "5": 0}};
+
+/** The pages one organizer and its events build. */
+function pages(organizer: Record<string, unknown>,
+  events: {catchEvents?: typeof parity.catchEvents;
+    externalEvents?: typeof parity.externalEvents} = {}): string {
+  return JSON.stringify(buildOrganizerScope({
+    organizerId: parity.organizer.id,
+    organizer: {id: parity.organizer.id, data: organizer},
+    pathConflict: false, catchEvents: events.catchEvents ?? [],
+    externalEvents: events.externalEvents ?? [], ambiguousEventIds: new Set(),
+    reviews: [], reviewCounts: fixedReviews, recommendationCandidates: [],
+    liveMarkets: markets, now}));
+}
+
+/** The fields whose loss changes the pages but would not rebuild them. */
+function missedFields(full: Record<string, unknown>,
+  build: (data: Record<string, unknown>) => string,
+  contribution: (data: Record<string, unknown>) => string | null): string[] {
+  assert.notEqual(build(full), build({}));
+  return Object.keys(full).filter((field) => {
+    const edited = {...full};
+    delete edited[field];
+    return build(edited) !== build(full) &&
+      contribution(edited) === contribution(full);
+  });
+}
+
+test("an organizer edit that changes the page always rebuilds it", () => {
+  const {id, data} = parity.organizer;
+  const link = {id: "supper", label: "Supper", subtitle: null,
+    url: "https://lantern.example.com/supper", icon: null, pinned: false,
+    showUntil: null};
+  const note = {id: "note-1", text: "Bring a light layer.", pinned: false,
+    createdAt: new FixtureTimestamp(Math.floor(now / 1000), 0)};
+  const full: Record<string, unknown> = {...data, ownerLinks: [link],
+    publicNotes: [note]};
+  // Follower counts reach the page in batches, not on every follow.
+  assert.deepEqual(missedFields(full, pages, (organizer) =>
+    organizerContribution(id, organizer, markets))
+    .filter((field) => field !== "followerCount"), []);
+  assert.notEqual(pages({...full, ownerLinks: []}), pages(full));
+  assert.notEqual(pages({...full, publicNotes: []}), pages(full));
+});
+
+test("an event edit that changes a page always rebuilds it", () => {
+  const {data: organizer} = parity.organizer;
+  for (const {id, data} of parity.catchEvents) {
+    if (!catchEventContribution(id, data, now)) continue;
+    assert.deepEqual(missedFields(data, (event) => pages(organizer,
+      {catchEvents: [{id, data: event}]}),
+    (event) => catchEventContribution(id, event, now)), [], id);
+  }
+  for (const {id, data} of parity.externalEvents) {
+    if (!externalEventContribution(id, data)) continue;
+    assert.deepEqual(missedFields(data, (event) => pages(organizer,
+      {externalEvents: [{id, data: event}]}),
+    (event) => externalEventContribution(id, event)), [], id);
+  }
 });

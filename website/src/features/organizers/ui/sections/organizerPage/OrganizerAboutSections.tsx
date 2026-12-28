@@ -4,6 +4,7 @@ import {
   CatchButton,
   CatchGroundCard,
   CatchIndexRow,
+  CatchNoteCard,
   CatchSection,
   CatchStack,
   CatchText,
@@ -12,6 +13,17 @@ import {useId, type ReactNode} from "react";
 import {unclaimedListingCopy as unclaimed} from "../../../../../content/organizerPage";
 import {organizerPageHeadings as headings} from "../../../../../shared/pages/generated/publicPageLayout";
 import type {OrganizerPageView} from "../../../model/organizerPageView";
+
+/** The team's short notes: the pinned one first, then the newest. */
+export function OrganizerNotesSection({notes}: {notes: OrganizerPageView["notes"]}) {
+  return (
+    <CatchSection dividers="none" title={headings.notes}>
+      <CatchStack gap={12} id="notes">
+        {notes.map((note) => <CatchNoteCard body={note.body} key={note.key} pinned={note.pinned} when={note.when} />)}
+      </CatchStack>
+    </CatchSection>
+  );
+}
 
 /** About: their own words, then a row for each fact and who runs it. */
 export function OrganizerAboutSection({about}: {about: OrganizerPageView["about"]}) {

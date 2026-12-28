@@ -1973,6 +1973,10 @@ function applySampleOrganizerDetailsPatch(
   if (fields.ownerLinks) {
     organizer.ownerLinks = fields.ownerLinks.map((link) => ({...link}));
   }
+  if (fields.removeNoteIds) {
+    const removed = new Set(fields.removeNoteIds);
+    organizer.publicNotes = organizer.publicNotes?.filter((note) => !removed.has(note.id));
+  }
 }
 
 function applySampleEventDetailsPatch(

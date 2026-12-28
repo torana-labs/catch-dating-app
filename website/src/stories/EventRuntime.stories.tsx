@@ -161,7 +161,9 @@ const revealAt = (elapsed: number, state: string): Story => ({
       revealStartedAtMillis: roundNow - elapsed, revealStatus: "countingDown"}}}} />,
   play: async ({canvasElement}) => {
     await expect(within(canvasElement).getByRole("progressbar", {name: eventRuntimeCopy.revealMeterLabel})).toBeVisible();
-    await waitFor(() => expect(canvasElement.querySelector("[data-phase] [aria-hidden='true'] path[d]")).toBeTruthy());
+    // The drawing loads after the countdown shows, which takes longer on a busy machine.
+    await waitFor(() => expect(canvasElement.querySelector("[data-phase] [aria-hidden='true'] path[d]")).toBeTruthy(),
+      {timeout: 10_000});
   },
 });
 

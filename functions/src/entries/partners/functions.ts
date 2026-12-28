@@ -9,5 +9,8 @@ export {generateSalesPartnerOutreach, getSalesPartnerOutreachJob,
   updateSalesPartnerAssignment, adminAssignSalesPartner,
   adminRevokeSalesPartnerAccess, adminGetSalesPartnerAccess} from
   "../../domain/sales/partners/callables";
+export {adminPreviewSalesPartnerMarketing, adminApproveSalesPartnerMarketing,
+  adminRevokeSalesPartnerMarketing, getSalesPartnerMarketingAssets} from
+  "../../domain/sales/partners/callables";
 export {getSalesPartnerDemoReviews,
   proposeSalesPartnerDemoWording} from "../../domain/sales/partners/callables";

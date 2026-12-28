@@ -129,7 +129,7 @@ final class HostTrackingSettingsProvider
 }
 
 String _$hostTrackingSettingsHash() =>
-    r'52ca878883d5206f64177630839aeda55f618dc9';
+    r'3d838342ba62ab7d5b48b18fb85ca1a134236c1f';
 
 /// The organizer's tracking settings listener. It is a Firestore listener:
 /// saves never invalidate it, the new revision arrives on its own. Whether

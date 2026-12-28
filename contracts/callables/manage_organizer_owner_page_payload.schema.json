@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callables/manage_organizer_owner_page_payload.schema.json",
   "title": "ManageOrganizerOwnerPageCallablePayload",
-  "description": "Callable payload accepted by manageOrganizerOwnerPage, the website owner view's writes that no existing command covers, and the one read the organizer's team needs before publishing: preview returns the page records as publishing now would build them, with eventId the page of that event too, private events included. It stores nothing. setLinks replaces the page's owner links (add, reorder, pin, schedule) through the same owner-link policy as adminUpdateOrganizerDetails. setPhotoOrder reorders the page's existing photos (the first becomes the cover); it never adds or removes one. sendFollowerMessage sends one follower update through createOrganizerPost, at most twice a calendar month per organiser. About goes through updateOrganizer, review replies through setReviewResponse and tracking through setOrganizerTrackingSettings.",
+  "description": "Callable payload accepted by manageOrganizerOwnerPage, the website owner view's writes that no existing command covers, and the one read the organizer's team needs before publishing: preview returns the page records as publishing now would build them, with eventId the page of that event too, private events included. It stores nothing. setLinks replaces the page's owner links (add, reorder, pin, schedule) through the same owner-link policy as adminUpdateOrganizerDetails. setPhotoOrder reorders the page's existing photos (the first becomes the cover); it never adds or removes one. sendFollowerMessage sends one follower update through createOrganizerPost, at most twice a calendar month per organiser. addNote puts a short note on the page, pinNote pins one (unpinning any other) or unpins it, and removeNote takes one off; the page holds five. About goes through updateOrganizer, review replies through setReviewResponse and tracking through setOrganizerTrackingSettings.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -47,6 +47,37 @@
           "const": "preview"
         }
       }
+    },
+    {
+      "properties": {
+        "action": {
+          "const": "addNote"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    {
+      "properties": {
+        "action": {
+          "const": "pinNote"
+        }
+      },
+      "required": [
+        "noteId",
+        "pinned"
+      ]
+    },
+    {
+      "properties": {
+        "action": {
+          "const": "removeNote"
+        }
+      },
+      "required": [
+        "noteId"
+      ]
     }
   ],
   "properties": {
@@ -62,7 +93,10 @@
         "setLinks",
         "setPhotoOrder",
         "sendFollowerMessage",
-        "preview"
+        "preview",
+        "addNote",
+        "pinNote",
+        "removeNote"
       ]
     },
     "eventId": {
@@ -93,6 +127,14 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 500
+    },
+    "noteId": {
+      "$ref": "../shared/public_page_common.schema.json#/definitions/publicDocumentId",
+      "description": "pinNote and removeNote only."
+    },
+    "pinned": {
+      "type": "boolean",
+      "description": "pinNote: whether the note leads the page. addNote: pin it straight away."
     },
     "channels": {
       "type": "array",
