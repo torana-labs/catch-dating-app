@@ -610,8 +610,7 @@ class ProgramSetupRepository {
 
   /// Changes the details of the inbound [journey] that differ from it, and no
   /// others; an emptied flight, time or pickup point is cleared. The server
-  /// requires the revision the planner saw, and refuses when the journey has
-  /// moved on since.
+  /// refuses it when the journey has changed since the planner opened it.
   Future<ProgramMutationResult> updateArrival({
     required String programId,
     required ArrivalsRosterRow journey,
