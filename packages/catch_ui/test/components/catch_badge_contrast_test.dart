@@ -42,7 +42,6 @@ void main() {
           for (final tone in CatchBadgeTone.values) ...[
             CatchBadge(label: 'standard $tone', tone: tone),
             CatchBadge.functional(label: 'functional $tone', tone: tone),
-            CatchBadge.status(label: 'status $tone', tone: tone),
           ],
           CatchBadge.privacy(label: 'privacy', icon: CatchIcons.locked),
           const CatchBadge.optional(label: 'optional'),

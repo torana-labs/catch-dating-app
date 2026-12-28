@@ -155,7 +155,6 @@ void main() {
           roles = {
             // The D19 display steps track in em; the next test pins them.
             'kicker': CatchTextStyles.kicker(context, color: color),
-            'sectionCount': CatchTextStyles.sectionCount(context, color: color),
             'monoLabel': CatchTextStyles.monoLabel(context, color: color),
             'monoLabelS': CatchTextStyles.monoLabelS(context, color: color),
             'meta': CatchTextStyles.meta(context, color: color),

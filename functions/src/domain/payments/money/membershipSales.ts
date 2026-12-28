@@ -2,7 +2,7 @@ import * as admin from "firebase-admin";
 import {FieldPath} from "firebase-admin/firestore";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {callableWithLimits} from "../../../platform/callables/callable";
-import {organizerOwner} from "../../../platform/callables/policies";
+import {organizerManagers} from "../../../platform/callables/policies";
 import {requireAuth} from "../../../platform/access/auth";
 import type {HostMembershipChargeDocument, OrganizerDocument} from
   "../../../platform/generated/firestoreAdminTypes";
@@ -115,7 +115,7 @@ export const getHostMembershipSales = callableWithLimits(
   {timeoutSeconds: 60, maxInstances: 20},
   {
     name: "getHostMembershipSales",
-    policy: organizerOwner,
+    policy: organizerManagers,
     input: validateGetHostMembershipSalesCallablePayload,
     handler: (request) => getHostMembershipSalesHandler(request),
   },

@@ -105,9 +105,8 @@ export function organizerAccessHolders(organizer: {
 /**
  * Stages the organiser's access documents on the caller's transaction or
  * batch so they match its manager fields after the command: set for every
- * holder (idempotent, so a holder written before these writers existed is
- * repaired too), deleted for everyone who held access before and holds none
- * now. Call it after every read, with the fields as
+ * holder but a host whose permissions predate the setting and did not change,
+ * deleted for everyone who held access before and holds none now. Call it after every read, with the fields as
  * they were read and as they will be written.
  * @param {AccessGrantWriter} writer The caller's transaction or batch.
  * @param {FirebaseFirestore.Firestore} db Firestore.
@@ -136,22 +135,19 @@ export function stageOrganizerAccessGrants(writer: AccessGrantWriter,
   const held = (organizer: typeof params.after, uid: string) =>
     organizerPermissionsOf(organizer as unknown as OrganizerDocument, uid);
   for (const [uid, role] of after) {
-    const grant = organizerAccessGrant({organizerId: params.organizerId,
-      uid, role, grantedBy: params.grantedBy, updatedAt: params.updatedAt,
-      permissions: held(params.after, uid)});
     if (role === "manager" && before.get(uid) === role &&
         isDeepStrictEqual(held(params.before, uid), [...BEFORE_PERMISSIONS]) &&
         isDeepStrictEqual(held(params.after, uid), [...BEFORE_PERMISSIONS])) {
-      // Nobody changed this host, so a document from before permissions keeps
-      // naming none: the Host app from then (1.0.9 and older) reads only
-      // whole records, and the rules allow that until the document names
-      // some. apply_host_permissions.mjs --step grants names them later.
-      const unchanged: Partial<AccessGrantDocument> = {...grant};
-      delete unchanged.reach;
-      tx.set(ref(uid), unchanged, {merge: true});
-    } else {
-      tx.set(ref(uid), grant);
+      // Nobody changed this host, so their document stays as it is. One from
+      // before permissions keeps naming none: the Host app from then (1.0.9
+      // and older) reads only whole records, and the rules allow that until
+      // the document names some. apply_host_permissions.mjs --step grants
+      // names them, and writes any that are missing.
+      continue;
     }
+    tx.set(ref(uid), organizerAccessGrant({organizerId: params.organizerId,
+      uid, role, grantedBy: params.grantedBy, updatedAt: params.updatedAt,
+      permissions: held(params.after, uid)}));
   }
   for (const uid of before.keys()) {
     if (!after.has(uid)) tx.delete(ref(uid));

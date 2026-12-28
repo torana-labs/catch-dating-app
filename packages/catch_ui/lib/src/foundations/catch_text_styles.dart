@@ -266,12 +266,6 @@ abstract final class CatchTextStyles {
     color: color ?? CatchTokens.of(context).ink2,
   );
 
-  /// Compact count paired with a section kicker (`label-badge`).
-  static TextStyle sectionCount(BuildContext context, {Color? color}) => _label(
-    GeneratedCatchTypeRoleTokens.labelBadge,
-    color: color ?? CatchTokens.of(context).ink3,
-  );
-
   /// Ticket meta, counts and compact phrases (`label-kicker`).
   static TextStyle monoLabel(BuildContext context, {Color? color}) => _label(
     GeneratedCatchTypeRoleTokens.labelKicker,

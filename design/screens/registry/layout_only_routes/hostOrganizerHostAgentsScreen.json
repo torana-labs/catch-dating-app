@@ -5,7 +5,7 @@
         "hostOrganizerHostAgentsScreen"
       ],
       "file": "apps/host/lib/organizer/team/host_agents_screen.dart",
-      "symbol": "_HostAgentsState",
+      "symbol": "_OrganizerHostAgentsFormState",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",

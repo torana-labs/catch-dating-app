@@ -51,20 +51,6 @@ void main() {
     expect(bill.salesMinor, 16000000);
   });
 
-  test('a written-off or free bill charges nothing', () {
-    for (final status in ['writtenOff', 'free']) {
-      final bill = HostOrganizerBill.fromJson(_bill(status: status));
-      expect(bill.billMinor, 0, reason: status);
-    }
-  });
-
-  test('a paid bill counts what was actually paid', () {
-    final bill = HostOrganizerBill.fromJson(
-      _bill(status: 'paid', paid: 600000),
-    );
-    expect(bill.billMinor, 600000);
-  });
-
   test('a bill says it has message charges, and none from an older server', () {
     expect(HostOrganizerBill.fromJson(_bill()).hasMessageCharges, isFalse);
     expect(
@@ -111,7 +97,6 @@ void main() {
           entry['bill']! as Map<String, Object?>,
         );
         expect(bill.salesMinor, expected['salesMinor']);
-        expect(bill.billMinor, expected['billMinor']);
       });
     }
   });

@@ -7,14 +7,6 @@ enum CatchDividerVariant { section, fieldRow }
 ///
 /// Field rows keep a quieter ink and the text-lane inset.
 class CatchDivider extends StatelessWidget {
-  const CatchDivider({
-    super.key,
-    this.variant = CatchDividerVariant.fieldRow,
-    this.indent = 0,
-    this.endIndent = 0,
-    this.color,
-  });
-
   const CatchDivider.section({
     super.key,
     this.indent = 0,

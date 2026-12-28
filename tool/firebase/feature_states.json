@@ -691,6 +691,18 @@
       "code": "functions/src/domain/payments/money"
     },
     {
+      "id": "organizer-tracking",
+      "title": "Organizers connect their own Meta Pixel and Google Analytics",
+      "for": "hosts",
+      "state": "off",
+      "why": "Nothing would be tracked yet: its policy review isn't finished.",
+      "next": "Finish the review's checks, then add its row to the Organizer tab, opening a full screen.",
+      "waitingOn": "owner",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "apps/host/lib/organizer/tracking"
+    },
+    {
       "id": "location-check-in",
       "title": "Check a guest is at the venue at check-in",
       "for": "guests",

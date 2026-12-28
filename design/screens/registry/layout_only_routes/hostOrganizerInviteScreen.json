@@ -5,7 +5,7 @@
         "hostOrganizerInviteScreen"
       ],
       "file": "apps/host/lib/organizer/team/invite_screen.dart",
-      "symbol": "_InviteState",
+      "symbol": "_OrganizerInviteFormState",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",

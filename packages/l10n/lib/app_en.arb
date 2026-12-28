@@ -28288,7 +28288,7 @@
   "@hostOrganizerBillsTitle": {"description": "Organizer tab and team: Plan and bill. Text: BillsTitle.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerBillsFailedTitle": "Your bills didn’t load",
   "@hostOrganizerBillsFailedTitle": {"description": "Organizer tab and team: Plan and bill. Text: BillsFailedTitle.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostOrganizerBillsFailedBody": "Nothing about them has changed.",
+  "hostOrganizerBillsFailedBody": "Try again in a moment.",
   "@hostOrganizerBillsFailedBody": {"description": "Organizer tab and team: Plan and bill. Text: BillsFailedBody.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerBillTrialEnds": "Free trial ends on {date}",
   "@hostOrganizerBillTrialEnds": {"description": "Organizer tab and team: Plan and bill. Text: BillTrialEnds.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer", "placeholders": {"date": {"type": "String"}}},

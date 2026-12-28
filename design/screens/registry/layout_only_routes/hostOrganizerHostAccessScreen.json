@@ -5,7 +5,7 @@
         "hostOrganizerHostAccessScreen"
       ],
       "file": "apps/host/lib/organizer/team/access_screen.dart",
-      "symbol": "_HostAccessState",
+      "symbol": "_OrganizerHostAccessFormState",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",

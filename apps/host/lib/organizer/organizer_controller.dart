@@ -219,9 +219,6 @@ class OrganizerMember {
   final bool pending;
 
   bool has(OrganizerPermission permission) => can.contains(permission);
-
-  /// The answer is in, and it is no.
-  bool lacks(OrganizerPermission permission) => !pending && !has(permission);
 }
 
 /// What [OrganizerTabRequest.uid] can do for the organizer, so its screens

@@ -147,13 +147,6 @@ class HostOrganizerBill {
   /// Ticket sales after refunds. Commission may be charged on another base.
   int get salesMinor => grossMinor - refundedMinor;
 
-  /// What the organizer pays Catch for the month; nothing once written off.
-  int get billMinor => switch (status) {
-    HostOrganizerBillStatus.sent => totalMinor,
-    HostOrganizerBillStatus.paid => paidMinor ?? totalMinor,
-    HostOrganizerBillStatus.writtenOff || HostOrganizerBillStatus.free => 0,
-  };
-
   bool isOverdueAt(DateTime now) =>
       status == HostOrganizerBillStatus.sent &&
       dueAt != null &&

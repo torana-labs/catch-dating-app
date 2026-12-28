@@ -108,16 +108,6 @@ Widget catchBadgeContractStates(BuildContext context) {
           ],
         ),
       ),
-      const WidgetbookContractStateCard(
-        label: 'readable-status',
-        child: WidgetbookContractWrap(
-          children: [
-            CatchBadge.status(label: 'Regular', tone: CatchBadgeTone.affinity),
-            CatchBadge.status(label: 'New', tone: CatchBadgeTone.success),
-            CatchBadge.status(label: 'At risk', tone: CatchBadgeTone.warning),
-          ],
-        ),
-      ),
       WidgetbookContractStateCard(
         label: 'metadata / sentence case',
         child: WidgetbookContractWrap(

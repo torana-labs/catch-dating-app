@@ -133,7 +133,6 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
           CatchPageBody(
             padding: CatchInsets.pageHorizontal,
             child: ProfilePhotosSection(
-              first: true,
               state: editState.photoGrid,
               onSlotTapped: (index) => widget.onEditPhoto(
                 photoActions.editorRequest(
@@ -365,14 +364,12 @@ class ProfilePromptRow extends StatelessWidget {
 class ProfilePhotosSection extends StatelessWidget {
   const ProfilePhotosSection({
     super.key,
-    required this.first,
     required this.state,
     required this.onSlotTapped,
     required this.onDeletePhoto,
     required this.onReorderPhoto,
   });
 
-  final bool first;
   final SelfProfilePhotoGridState state;
   final void Function(int index) onSlotTapped;
   final void Function(int index) onDeletePhoto;

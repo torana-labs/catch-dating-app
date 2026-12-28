@@ -8,7 +8,7 @@ import test from "node:test";
 import {deleteApp, initializeApp} from "firebase-admin/app";
 import {syncOrganizerHostProfile} from "./syncPublicProfile";
 import {addOrganizerManagerHandler, removeOrganizerManagerHandler,
-  transferOrganizerOwnershipHandler} from "../organizers/manageOrganizerTeam";
+  setOrganizerHostPermissionsHandler, transferOrganizerOwnershipHandler} from "../organizers/manageOrganizerTeam";
 import {updateManagerEventSetupDefaults} from
   "../formats/eventSetupDefaults/service";
 import {eventSetupDefaultsDependencies} from
@@ -166,6 +166,11 @@ test("removal and transfer fence stale sync and callable/rules access",
         // A deliberate team add still restores the seat through its writer.
         await addOrganizerManagerHandler(request(owner, manager), deps);
         assert.equal((await teamRef(manager).get()).data()?.status, "active");
+        // They come back with nothing on until the owner turns it on.
+        assert.equal(await canManage(manager), false);
+        await setOrganizerHostPermissionsHandler({auth: {uid: owner},
+          data: {organizerId, uid: manager, permissions: ["events"],
+            agentPermissions: null}} as never, deps);
         assert.equal(await canManage(manager), true);
         await assertSucceeds(directRead(manager));
       }

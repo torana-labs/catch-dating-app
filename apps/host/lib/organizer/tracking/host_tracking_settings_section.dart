@@ -14,8 +14,10 @@ import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings remain in the organiser Insights workspace. The settings document
-/// is read through a listener; saves stay on the revision-fenced callable.
+/// An organizer's own Meta Pixel and Google Analytics ids. The settings
+/// document is read through a listener; saves stay on the revision-fenced
+/// callable. No screen opens it until tracking can be turned on.
+/// @feature organizer-tracking
 class HostTrackingSettingsSection extends ConsumerWidget {
   const HostTrackingSettingsSection({super.key, required this.organizerId});
   final String organizerId;
