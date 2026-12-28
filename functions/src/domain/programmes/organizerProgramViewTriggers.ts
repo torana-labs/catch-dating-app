@@ -62,7 +62,8 @@ export const organizerProgramViewProjections = defineProjections(
     id: "organizerProgramView", kind: "projection",
     when: ({before, after}) =>
       !(unchanged(before, after, ["organizerId", "createdBy", "kind", "title",
-        "timezone", "status", "startsAt", "endsAt", "capabilities",
+        "timezone", "status", "startsAt", "endsAt",
+        "rsvpDeadlineAt", "capabilities",
         "transportSettings", "branding", "archivedAt", "anonymizeAt",
         "anonymizedAt", "revision"])),
     run: (change, ctx) => reconcileProgramSetupView(ctx.db, change.documentId),

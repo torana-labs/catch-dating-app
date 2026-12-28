@@ -1,4 +1,5 @@
 import 'package:catch_programmes/data/program_setup_repository.dart';
+import 'package:catch_programmes/domain/program_departures_models.dart';
 import 'package:catch_programmes/domain/program_guest_difference.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -119,6 +120,7 @@ void main() {
       expect(functions.payload, {
         'programId': 'program',
         'legId': 'leg',
+        'expectedRevision': 4,
         'guestId': 'guest',
         'kind': 'inbound',
         'scheduledArrivalAtMillis': DateTime(
@@ -154,6 +156,68 @@ void main() {
           containsPair('pickupPointId', null),
           containsPair('destinationHotelId', null),
           containsPair('destinationLabel', 'Family home'),
+        ),
+      );
+    });
+
+    test('a departure keeps its car details and sends what changed', () async {
+      final departure = ProgramDepartureRow.fromMap({
+        'legId': 'leg',
+        'guestId': 'guest',
+        'hotelId': 'hotel',
+        'passengers': 2,
+        'luggageUnits': 1,
+        'flightAtMillis': 5000,
+        'state': 'inRoom',
+        'pickupPointId': 'airport',
+        'requiredCapabilities': ['wheelchairAccessible'],
+        'dedicatedVehicle': true,
+        'revision': 7,
+      });
+      await ProgramSetupRepository(functions).updateDeparture(
+        programId: 'program',
+        departure: departure,
+        flightNumber: null,
+        flightAt: departure.flightAt,
+        pickupPointId: null,
+        hotelId: 'hotel',
+        passengers: 2,
+        luggageUnits: 1,
+      );
+      expect(functions.payload, {
+        'programId': 'program',
+        'legId': 'leg',
+        'expectedRevision': 7,
+        'guestId': 'guest',
+        'kind': 'outbound',
+        'pickupPointId': null,
+        'passengers': 2,
+        'luggageUnits': 1,
+        'requiredCapabilities': ['wheelchairAccessible'],
+        'dedicatedVehicle': true,
+      });
+    });
+
+    test('a reply-by date is left alone, set or removed', () async {
+      Future<void> save(({DateTime? day, String timezone})? replyBy) =>
+          ProgramSetupRepository(functions).updateProgramSettings(
+            programId: 'program',
+            expectedRevision: 1,
+            replyBy: replyBy,
+          );
+      await save(null);
+      expect(
+        (functions.payload! as Map).containsKey('rsvpDeadlineAtMillis'),
+        isFalse,
+      );
+      await save((day: null, timezone: 'Asia/Kolkata'));
+      expect(functions.payload, containsPair('rsvpDeadlineAtMillis', null));
+      await save((day: DateTime(2026, 12), timezone: 'Asia/Kolkata'));
+      expect(
+        functions.payload,
+        containsPair(
+          'rsvpDeadlineAtMillis',
+          DateTime.utc(2026, 12, 1, 18, 29).millisecondsSinceEpoch,
         ),
       );
     });

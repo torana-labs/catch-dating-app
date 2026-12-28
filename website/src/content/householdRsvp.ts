@@ -27,6 +27,7 @@ export const householdRsvpCopy = {
   // coming to each function, then the footer line.
   dates: "{first} to {last}",
   greeting: "Hi {household}! Say who’s coming to each function. You can change it any time before the event.",
+  replyBy: "Please reply by {day}.",
   madeWith: `Made with ${brand.name}`,
   madeWithCredit: (credit: string) => `Made with ${brand.name} · ${credit}`,
   // Onward links: the household's weekend after a reply, and its ID page

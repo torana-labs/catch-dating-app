@@ -1,5 +1,6 @@
 import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/data/program_travel_party_repository.dart';
+import 'package:catch_programmes/domain/program_departures_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -68,12 +69,14 @@ class ProgramWorkspaceController extends _$ProgramWorkspaceController {
     required int expectedRevision,
     String? title,
     ({DateTime first, DateTime last, String timezone})? days,
+    ({DateTime? day, String timezone})? replyBy,
     Map<String, Object?>? transportSettings,
   }) => _repository.updateProgramSettings(
     programId: programId,
     expectedRevision: expectedRevision,
     title: title,
     days: days,
+    replyBy: replyBy,
     transportSettings: transportSettings,
   );
 
@@ -295,16 +298,61 @@ class ProgramWorkspaceController extends _$ProgramWorkspaceController {
     luggageUnits: luggageUnits,
   );
 
-  /// Takes [journey]'s guest out of the car party they ride with.
+  /// Adds how one guest leaves the hotel [hotelId]. The server keeps the
+  /// flight's time and the hotel in the fields an arrival uses.
+  Future<ProgramMutationResult> addDeparture({
+    required String programId,
+    required String guestId,
+    required String? flightNumber,
+    required DateTime? flightAt,
+    required String? pickupPointId,
+    required String hotelId,
+    required int passengers,
+    required int luggageUnits,
+  }) => _repository.upsertTravelLeg(
+    programId: programId,
+    guestId: guestId,
+    kind: 'outbound',
+    flightNumber: flightNumber,
+    scheduledArrivalAt: flightAt,
+    pickupPointId: pickupPointId,
+    destinationHotelId: hotelId,
+    passengers: passengers,
+    luggageUnits: luggageUnits,
+  );
+
+  Future<ProgramMutationResult> updateDeparture({
+    required String programId,
+    required ProgramDepartureRow departure,
+    required String? flightNumber,
+    required DateTime? flightAt,
+    required String? pickupPointId,
+    required String hotelId,
+    required int passengers,
+    required int luggageUnits,
+  }) => _repository.updateDeparture(
+    programId: programId,
+    departure: departure,
+    flightNumber: flightNumber,
+    flightAt: flightAt,
+    pickupPointId: pickupPointId,
+    hotelId: hotelId,
+    passengers: passengers,
+    luggageUnits: luggageUnits,
+  );
+
+  /// Takes the guest on the journey [legId] out of the car party they ride
+  /// with.
   Future<void> leaveCar({
     required String programId,
-    required ArrivalsRosterRow journey,
+    required String legId,
+    required int revision,
   }) => ref
       .read(programTravelPartyRepositoryProvider)
       .detachLeg(
         programId: programId,
-        legId: journey.legId,
-        expectedRevision: journey.revision,
+        legId: legId,
+        expectedRevision: revision,
       );
 
   /// Keeps the journeys [legIds] in one car.

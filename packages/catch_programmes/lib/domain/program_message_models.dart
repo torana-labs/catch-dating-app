@@ -1,7 +1,14 @@
 import 'package:catch_programmes/domain/program_models.dart';
 
 /// What a planned program message is tied to on the planner board.
-enum ProgramMessageAnchorKind { function, flight, date }
+/// The server stores [deadline] as a date whose send time follows the
+/// program's reply-by date, which every app version can read.
+enum ProgramMessageAnchorKind { function, flight, date, deadline }
+
+/// When a message tied to the reply-by date goes out, in minutes. The reply-by
+/// date ends at 11:59 PM, so these are 10 AM a week, three days and one day
+/// before it, and on the day.
+const programDeadlineMessageOffsets = [-10919, -5159, -2279, -839];
 
 /// The planner board's state for one planned message.
 /// `on` is a staff alert that is waiting for something to happen, so it has
@@ -267,7 +274,9 @@ ProgramPlannedMessage _message(
     momentId: requiredString(moment, 'momentId'),
     name: requiredString(moment, 'name'),
     revision: requiredInt(moment, 'revision'),
-    anchorKind: nullableEnum(anchor['kind'], ProgramMessageAnchorKind.values)!,
+    anchorKind: initiation['anchorKind'] == 'rsvpDeadline'
+        ? ProgramMessageAnchorKind.deadline
+        : nullableEnum(anchor['kind'], ProgramMessageAnchorKind.values)!,
     anchorId: anchor['id'] as String?,
     state: state,
     sentCount: requiredInt(plan, 'sentCount'),
@@ -309,7 +318,7 @@ class ProgramMessageDraft {
 
   final ProgramMessageAnchorKind anchorKind;
 
-  /// The function or travel leg; null for a date.
+  /// The function or travel leg; null for a date or the reply-by date.
   final String? anchorId;
   final int offsetMinutes;
 
@@ -352,6 +361,7 @@ class ProgramMessageDraft {
       (!goesToFunctionGuests || guestsFunctionId != null) &&
       switch (anchorKind) {
         ProgramMessageAnchorKind.date => scheduledAt != null,
+        ProgramMessageAnchorKind.deadline => true,
         _ => anchorId != null,
       };
 
@@ -371,6 +381,12 @@ class ProgramMessageDraft {
       'kind': 'anchored',
       'anchorKind': 'travelLegTime',
       'anchorId': anchorId,
+      'offsetMinutes': offsetMinutes,
+    },
+    ProgramMessageAnchorKind.deadline => {
+      'kind': 'anchored',
+      'anchorKind': 'rsvpDeadline',
+      'anchorId': null,
       'offsetMinutes': offsetMinutes,
     },
   };
@@ -393,9 +409,12 @@ class ProgramMessageDraft {
           'rsvpPendingOnly': audience == ProgramMessageAudience.notReplied,
         };
 
-  Map<String, Object?> anchorJson() => {
-    'kind': anchorKind.name,
-    'id': anchorKind == ProgramMessageAnchorKind.date ? null : anchorId,
+  Map<String, Object?> anchorJson() => switch (anchorKind) {
+    ProgramMessageAnchorKind.date || ProgramMessageAnchorKind.deadline => {
+      'kind': ProgramMessageAnchorKind.date.name,
+      'id': null,
+    },
+    _ => {'kind': anchorKind.name, 'id': anchorId},
   };
 }
 

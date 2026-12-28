@@ -32,6 +32,12 @@ void main() {
     ('host_programme_messages_phone', (_) => plannerMessagesCapture(), phone),
     ('host_programme_message_phone', (_) => plannerMessageCapture(), phone),
     (
+      'host_programme_reply_message_phone',
+      (_) => plannerReplyMessageCapture(),
+      phone,
+    ),
+    ('host_programme_departure_phone', (_) => plannerDepartureCapture(), phone),
+    (
       'host_programme_live_board_phone',
       (_) => plannerLiveBoardCapture(),
       phone,

@@ -12,9 +12,11 @@ import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_access_view.dart';
+import 'package:catch_programmes/domain/program_departures_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -104,6 +106,29 @@ void main() {
       expect(server.changed.single.flight, 'AI471');
     });
 
+    testWidgets('a journey changed by someone else says so', (tester) async {
+      final server = _Server()..stale = true;
+      await _pump(tester, server, _travel);
+      await _tap(tester, _key('host-programme-travel-need-l5'));
+      await tester.enterText(
+        find.descendant(
+          of: _key('host-program-journey-flight'),
+          matching: find.byType(EditableText),
+        ),
+        'AI 471',
+      );
+      await pumpFeatureUi(tester);
+      await _tap(tester, _key('host-program-journey-save'));
+
+      expect(server.changed, isEmpty);
+      expect(
+        find.text(
+          'This changed since you opened it. Open it again, then save.',
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a day lists who lands, and opens their journey', (
       tester,
     ) async {
@@ -144,6 +169,63 @@ void main() {
       expect(_key('host-program-journey-hotel'), findsNothing);
       await _tap(tester, _key('host-program-journey-leave-car'));
       expect(draft?.leaveCar, isTrue);
+    });
+  });
+
+  group('departures', () {
+    testWidgets('a couple leaves their hotel for one flight, in one car', (
+      tester,
+    ) async {
+      final server = _Server();
+      await _pump(tester, server, _travel);
+      await _tap(tester, _addTo('Departures by day'));
+      expect(find.text('International flight'), findsNothing);
+      await _search(tester, 'mehra');
+      await _tap(tester, _key('host-program-journey-guest-raj'));
+      await _tap(tester, _key('host-program-journey-guest-neha'));
+      await tester.enterText(
+        find.descendant(
+          of: _key('host-program-journey-flight'),
+          matching: find.byType(EditableText),
+        ),
+        'ai 472',
+      );
+      await pumpFeatureUi(tester);
+      await _chooseHotel(tester);
+      await _tap(tester, _key('host-program-journey-save'));
+
+      expect(server.kinds, ['outbound', 'outbound']);
+      expect(server.added.map((leg) => leg.guestId), ['neha', 'raj']);
+      expect(server.added.map((leg) => leg.flight), ['AI472', 'AI472']);
+      expect(server.added.map((leg) => leg.hotelId), ['haveli', 'haveli']);
+    });
+
+    testWidgets('a day opens a departure to change; one who left stays', (
+      tester,
+    ) async {
+      final server = _Server();
+      await _pump(tester, server, _travel);
+      await _tap(
+        tester,
+        _key(
+          'host-programme-travel-leaving-'
+          '${DateTime(2026, 12, 15).toIso8601String()}',
+        ),
+      );
+      await _tap(tester, _key('host-program-departure-d2'));
+      expect(find.byType(HostProgramJourneySheet), findsNothing);
+      await _tap(tester, _key('host-program-departure-d1'));
+      await tester.enterText(
+        find.descendant(
+          of: _key('host-program-journey-flight'),
+          matching: find.byType(EditableText),
+        ),
+        'UK 612',
+      );
+      await pumpFeatureUi(tester);
+      await _tap(tester, _key('host-program-journey-save'));
+      expect(server.changed.single.legId, 'd1');
+      expect(server.changed.single.flight, 'UK612');
     });
   });
 
@@ -399,6 +481,7 @@ typedef _Leg = ({
 class _Server extends Fake implements ProgramSetupRepository {
   final added = <_Leg>[];
   final changed = <_Leg>[];
+  final kinds = <String>[];
   final cars = <List<String>>[];
   final links = <(ProgramWebLinkKind, String)>[];
   final shared = <String>[];
@@ -415,6 +498,9 @@ class _Server extends Fake implements ProgramSetupRepository {
 
   /// The guest whose journey is turned down.
   String? refuse;
+
+  /// Whether every journey has changed since it was opened.
+  bool stale = false;
 
   static ProgramMutationResult _saved(String id) =>
       ProgramMutationResult(entityId: id, revision: 1, alreadyApplied: false);
@@ -439,6 +525,7 @@ class _Server extends Fake implements ProgramSetupRepository {
     bool dedicatedVehicle = false,
   }) async {
     if (guestId == refuse) throw StateError('refused');
+    kinds.add(kind);
     added.add((
       legId: 'leg-$guestId',
       guestId: guestId,
@@ -462,6 +549,12 @@ class _Server extends Fake implements ProgramSetupRepository {
     required int passengers,
     required int luggageUnits,
   }) async {
+    if (stale) {
+      throw FirebaseFunctionsException(
+        code: 'aborted',
+        message: 'Record changed since you loaded it. Reload and retry.',
+      );
+    }
     changed.add((
       legId: journey.legId,
       guestId: journey.guestId,
@@ -470,6 +563,27 @@ class _Server extends Fake implements ProgramSetupRepository {
       passengers: passengers,
     ));
     return _saved(journey.legId);
+  }
+
+  @override
+  Future<ProgramMutationResult> updateDeparture({
+    required String programId,
+    required ProgramDepartureRow departure,
+    required String? flightNumber,
+    required DateTime? flightAt,
+    required String? pickupPointId,
+    required String hotelId,
+    required int passengers,
+    required int luggageUnits,
+  }) async {
+    changed.add((
+      legId: departure.legId,
+      guestId: departure.guestId,
+      flight: flightNumber,
+      hotelId: hotelId,
+      passengers: passengers,
+    ));
+    return _saved(departure.legId);
   }
 
   @override

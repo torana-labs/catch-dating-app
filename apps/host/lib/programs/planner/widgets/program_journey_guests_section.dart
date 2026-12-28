@@ -4,7 +4,7 @@ import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Picks who arrives together, by name, with a search once the list is long.
+/// Picks who travels together, by name, with a search once the list is long.
 /// Rows stay where they are while someone picks; clearing the search brings
 /// everyone picked so far to the top.
 class HostProgramJourneyGuestsSection extends StatefulWidget {
@@ -13,11 +13,15 @@ class HostProgramJourneyGuestsSection extends StatefulWidget {
     required this.guests,
     required this.picked,
     required this.onChanged,
+    this.leaving = false,
   });
 
   final List<ProgramGuestRow> guests;
   final Set<String> picked;
   final void Function(String guestId, bool picked) onChanged;
+
+  /// Whether they are leaving rather than arriving.
+  final bool leaving;
 
   @override
   State<HostProgramJourneyGuestsSection> createState() =>
@@ -51,7 +55,9 @@ class _HostProgramJourneyGuestsSectionState
               : picked;
         });
     return CatchSection(
-      title: l10n.hostProgramJourneyWho,
+      title: widget.leaving
+          ? l10n.hostProgramDepartureWho
+          : l10n.hostProgramJourneyWho,
       note: widget.picked.isEmpty
           ? null
           : l10n.hostProgramPeople(count: widget.picked.length),
@@ -73,7 +79,9 @@ class _HostProgramJourneyGuestsSectionState
         if (matches.isEmpty)
           CatchText(
             widget.guests.isEmpty
-                ? l10n.hostProgramJourneyNobody
+                ? widget.leaving
+                      ? l10n.hostProgramDepartureNobody
+                      : l10n.hostProgramJourneyNobody
                 : l10n.hostProgramHouseholdNoMatch,
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
