@@ -163,6 +163,15 @@
         "$ref": "../shared/public_page_common.schema.json#/definitions/ownerLink"
       }
     },
+    "notes": {
+      "type": "array",
+      "description": "The team's notes from organizers/{id}.publicNotes: the pinned one first, then the newest. Left out when there are none.",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "$ref": "../shared/public_page_common.schema.json#/definitions/organizerNote"
+      }
+    },
     "upcomingEvents": {
       "type": "array",
       "description": "Events from every source that had not ended when the page was built, soonest first. Readers move events that have since ended into past moments.",

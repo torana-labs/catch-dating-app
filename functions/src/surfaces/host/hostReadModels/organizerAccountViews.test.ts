@@ -163,6 +163,8 @@ test("the owner view holds the page facts, the window is the reader's",
     assert.equal(editor.includes("about"), false);
     assert.equal(editor.includes("settings"), false);
     assert.deepEqual(view.links, []);
+    // Always there, so the page knows the notes can be saved.
+    assert.deepEqual(view.notes, []);
     assert.equal(view.about, "  Runs every Sunday.  ");
     assert.deepEqual(view.photos, [{id: "p1",
       url: "https://example.com/p1.jpg", thumbnailUrl: null}]);

@@ -201,6 +201,33 @@ module.exports = {
     const {docs: [action]} = await db.collection("accountSafetyActions").where("uid", "==", PEOPLE.stranger).get();
     await step("submitSafetyAppeal", "stranger", {actionId: action.id, text: "I think there was a mix-up."});
   },
+  "the team's links and notes reach the public page": async (t) => {
+    const {step, db, check, lib} = t;
+    const {organizerContribution} = lib("surfaces/website/publicPages/sourceProjections.js");
+    const {liveMarkets, rebuildOrganizerScope} = lib("surfaces/website/publicPages/rebuild.js");
+    const organizer = async () => (await db.doc(`organizers/${ORGANIZER}`).get()).data();
+    const seen = async () => (await db.doc(`organizerPublicPage/${ORGANIZER}`).get()).data();
+    const contribution = async () => organizerContribution(ORGANIZER, await organizer(), liveMarkets);
+    /** Saves, and expects the page to be rebuilt for it, as the trigger decides. */
+    const save = async (what, payload, person = "owner") => {
+      const before = await contribution();
+      const answer = await step("manageOrganizerOwnerPage", person, {...at, requestId: newId("page"), ...payload});
+      check(before && before !== await contribution(), `${what} never reached the public page`);
+      await rebuildOrganizerScope(db, ORGANIZER, {fanOut: false});
+      return answer;
+    };
+    await save("a link", {action: "setLinks", links: [{id: "shop", label: "Tote bags", url: "https://example.com/shop", icon: "shop", pinned: false, subtitle: null, showUntil: null}]});
+    check((await seen()).links.some((link) => link.id === "shop"), "a saved link is not on the page");
+    // The sample organizer comes with notes of its own.
+    for (const note of (await organizer()).publicNotes ?? []) await save("a removed note", {action: "removeNote", noteId: note.id});
+    const {notes: [first]} = await save("a note", {action: "addNote", text: "We meet at the north gate.", pinned: true});
+    const {notes: both} = await save("a second note", {action: "addNote", text: "Bring a light."});
+    check(both.length === 2 && both[0].id === first.id, `the pinned note does not lead: ${JSON.stringify(both)}`);
+    check((await seen()).notes.map((note) => note.text).join("|") === "We meet at the north gate.|Bring a light.", "guests see other notes than the team wrote");
+    await save("an unpinned note", {action: "pinNote", noteId: first.id, pinned: false});
+    await save("a removed note", {action: "removeNote", noteId: first.id});
+    check((await seen()).notes.length === 1, "a removed note is still on the page");
+  },
   "a visitor reviews an unclaimed organizer once an event is over": async (t) => {
     const {step, db, days, check} = t;
     const listing = (await db.doc(`organizers/${ORGANIZER}`).get()).data();

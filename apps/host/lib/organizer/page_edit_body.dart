@@ -1,8 +1,10 @@
 import 'package:catch_host_app/organizer/edit/host_organizer_publication_state.dart';
 import 'package:catch_host_app/organizer/page_edit_state.dart';
+import 'package:catch_host_app/organizer/page_notes_section.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -17,8 +19,8 @@ enum PageEditField { name, about, area, instagram, phone, email }
 /// change goes back to the screen, which keeps it until Save changes.
 ///
 /// Only the owner changes the page details; a manager sees them read-only
-/// with a note saying so, and still changes the logo and photos, as the
-/// organizer update allows.
+/// with a note saying so, and still changes the logo, photos and notes, as
+/// the server allows.
 class OrganizerPageEditBody extends StatelessWidget {
   const OrganizerPageEditBody({
     super.key,
@@ -33,10 +35,14 @@ class OrganizerPageEditBody extends StatelessWidget {
     required this.onPhoto,
     required this.onRetryUpload,
     required this.onDropUpload,
+    required this.onAddNote,
+    required this.onNote,
     this.onRemoveLogo,
   });
 
   final OrganizerPageEditState state;
+  final VoidCallback onAddNote;
+  final ValueChanged<OrganizerNote> onNote;
   final void Function(PageEditField field, String value) onField;
   final ValueChanged<OrganizerType> onType;
 
@@ -342,6 +348,12 @@ class OrganizerPageEditBody extends StatelessWidget {
               ],
             ),
           ],
+        ),
+        OrganizerPageNotesSection(
+          notes: organizerNotesInOrder(organizer.notes),
+          busy: state.notePending,
+          onAdd: onAddNote,
+          onNote: onNote,
         ),
         CatchSection(
           title: l10n.hostOrganizerPageLinks,

@@ -78,6 +78,38 @@ describe("useOwnerViewController", () => {
     await waitFor(() => expect(result.current.notice).toMatchObject({panel: "links", text: "saved"}));
   });
 
+  it("adds a note once however often it is retried, then pins and removes it", async () => {
+    const view = ownerViewFixture("owner");
+    const manage = vi.fn(ownerViewStoryBackends(view).manage).mockRejectedValueOnce(new Error("offline"));
+    const {result} = render({backends: {...ownerViewStoryBackends(view), manage}});
+    await waitFor(() => expect(result.current.data).not.toBeNull());
+    act(() => result.current.notes.change("  Meet at the north gate.  "));
+    act(() => result.current.notes.changePinned(true));
+    act(() => result.current.notes.add());
+    await waitFor(() => expect(result.current.notice).toMatchObject({what: "note", text: "failed"}));
+    expect(result.current.notes.text).toBe("  Meet at the north gate.  ");
+    act(() => result.current.notes.add());
+    await waitFor(() => expect(result.current.notice).toMatchObject({what: "note", text: "saved"}));
+    const [first, second] = manage.mock.calls.map(([command]) => command);
+    expect(second).toMatchObject({action: "addNote", text: "Meet at the north gate.", pinned: true});
+    expect(second.requestId).toBe(first.requestId);
+    expect(result.current.notes.text).toBe("");
+    act(() => result.current.notes.pin("note-coffee", true));
+    await waitFor(() => expect(manage).toHaveBeenLastCalledWith(
+      expect.objectContaining({action: "pinNote", noteId: "note-coffee", pinned: true})));
+    act(() => result.current.notes.remove("note-lights"));
+    await waitFor(() => expect(manage).toHaveBeenLastCalledWith(
+      expect.objectContaining({action: "removeNote", noteId: "note-lights"})));
+  });
+
+  it("stops at the five notes a page holds", async () => {
+    const view = ownerViewFixture("editor");
+    const notes = Array.from({length: 5}, (_, index) => ({...view.notes[0], id: `note-${index}`}));
+    const {result} = render({backends: ownerViewStoryBackends({...view, notes})});
+    await waitFor(() => expect(result.current.data).not.toBeNull());
+    expect(result.current.notes.full).toBe(true);
+  });
+
   it("sends to followers without naming a channel, and shows where it went", async () => {
     const view = ownerViewFixture("owner");
     const backends = {...ownerViewStoryBackends(view), manage: vi.fn(ownerViewStoryBackends(view).manage)};

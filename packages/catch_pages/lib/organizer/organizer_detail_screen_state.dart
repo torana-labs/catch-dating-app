@@ -225,6 +225,7 @@ class OrganizerDetailBodyState {
     OrganizerPageSection.about => true,
     OrganizerPageSection.follow => followState != null,
     OrganizerPageSection.links => links.isNotEmpty || contactActions.isNotEmpty,
+    OrganizerPageSection.notes => page.notes.isNotEmpty,
     OrganizerPageSection.moreDates => upcomingEvents.length > 1,
     OrganizerPageSection.memberships => hasMemberships,
     OrganizerPageSection.photos => page.moments.isNotEmpty,

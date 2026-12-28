@@ -624,6 +624,35 @@ test("adminUpdateOrganizerDetailsHandler replaces the organizer page links",
       [null, "2026-11-14T12:00:00.000Z"]);
   });
 
+test("staff take a note off a page, and the reason and the note are kept",
+  async () => {
+    const id = "moonmoth-run-club-indore";
+    const at = (seconds: number) => ({_seconds: seconds, _nanoseconds: 0});
+    const h = harness({[`organizers/${id}`]: {...organizerDoc(),
+      publicNotes: [
+        {id: "note-2", text: "Second note", pinned: false,
+          createdAt: at(1_797_000_060)},
+        {id: "note-1", text: "First note", pinned: true,
+          createdAt: at(1_797_000_000)},
+      ]}});
+    const read = () => adminGetOrganizerDetailsHandler(
+      callableRequest("admin-1", {organizerId: id}, {support: true}), h.deps);
+    assert.deepEqual((await read()).organizer.publicNotes.map((n) => n.id),
+      ["note-1", "note-2"]);
+    const remove = (fields: Record<string, unknown>) =>
+      adminUpdateOrganizerDetailsHandler(callableRequest("admin-1",
+        {organizerId: id, fields: {removeNoteIds: ["note-1"]}, ...fields},
+        {admin: true}), h.deps);
+    await assert.rejects(remove({}), (error) =>
+      assertHttpsCode(error, "invalid-argument"));
+    await remove({reviewNote: "It named a guest."});
+    assert.deepEqual((await read()).organizer.publicNotes.map((n) => n.id),
+      ["note-2"]);
+    const [log] = h.firestore.auditLogs();
+    assert.equal(log.note, "It named a guest.");
+    assert.match(JSON.stringify(log.before), /First note/u);
+  });
+
 test("adminUpdateOrganizerDetailsHandler refuses links the page may not show",
   async () => {
     const before = organizerDoc();

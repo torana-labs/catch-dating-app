@@ -54,6 +54,8 @@ void main() {
               onPhoto: (_) {},
               onRetryUpload: (_) {},
               onDropUpload: (_) {},
+              onAddNote: () {},
+              onNote: (_) {},
             ),
           ),
         ),

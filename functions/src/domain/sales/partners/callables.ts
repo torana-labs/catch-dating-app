@@ -64,6 +64,18 @@ import {
 import {
   validateAdminGetSalesPartnerAccessCallablePayload,
 } from "../../../platform/generated/validators/adminGetSalesPartnerAccessInput";
+import {
+  validateAdminPreviewSalesPartnerMarketingCallablePayload,
+} from "../../../platform/generated/validators/adminPreviewSalesPartnerMarketingInput";
+import {
+  validateAdminApproveSalesPartnerMarketingCallablePayload,
+} from "../../../platform/generated/validators/adminApproveSalesPartnerMarketingInput";
+import {
+  validateAdminRevokeSalesPartnerMarketingCallablePayload,
+} from "../../../platform/generated/validators/adminRevokeSalesPartnerMarketingInput";
+import {
+  validateGetSalesPartnerMarketingAssetsCallablePayload,
+} from "../../../platform/generated/validators/getSalesPartnerMarketingAssetsInput";
 import * as admin from "firebase-admin";
 import {
   CallableRequest,
@@ -81,10 +93,14 @@ import {
   assignPartner,
   decideAssignment,
   getPartnerAccess,
+  getPartnerMarketingAssets,
   getPartnerWorkspace,
   nominateOrganizer,
+  previewPartnerMarketingGrant,
   registerPartner,
+  reviewPartnerMarketingGrant,
   revokePartnerAccess,
+  revokePartnerMarketingGrant,
   updateAssignment,
 } from "./service";
 
@@ -243,3 +259,26 @@ export const proposeSalesPartnerDemoWording = callableWithLimits(
     "proposeSalesPartnerDemoWording", "demo.wording.propose", approvedPartner,
     validateProposeSalesPartnerDemoWordingCallablePayload,
     proposePartnerDemoWording, 20));
+
+// Letting a partner use approved wording about one organizer. Staff approve the
+// exact words; the partner reads and copies them.
+export const adminPreviewSalesPartnerMarketing = callableWithLimits(
+  limits, partner(
+    "adminPreviewSalesPartnerMarketing", "marketing.preview", staff,
+    validateAdminPreviewSalesPartnerMarketingCallablePayload,
+    previewPartnerMarketingGrant, 60));
+export const adminApproveSalesPartnerMarketing = callableWithLimits(
+  limits, partner(
+    "adminApproveSalesPartnerMarketing", "marketing.approve", staff,
+    validateAdminApproveSalesPartnerMarketingCallablePayload,
+    reviewPartnerMarketingGrant, 20));
+export const adminRevokeSalesPartnerMarketing = callableWithLimits(
+  limits, partner(
+    "adminRevokeSalesPartnerMarketing", "marketing.revoke", staff,
+    validateAdminRevokeSalesPartnerMarketingCallablePayload,
+    revokePartnerMarketingGrant, 20));
+export const getSalesPartnerMarketingAssets = callableWithLimits(
+  limits, partner(
+    "getSalesPartnerMarketingAssets", "marketing.assets", approvedPartner,
+    validateGetSalesPartnerMarketingAssetsCallablePayload,
+    getPartnerMarketingAssets, 60));

@@ -34,6 +34,10 @@ describe("organizerPageView", () => {
     ]);
   });
 
+  it("dates each note in the order the page keeps them", () => {
+    expect(view(claimedOrganizerPage).notes.map((note) => [note.pinned, note.when])).toEqual([[true, "12 Oct"], [false, "26 Oct"]]);
+  });
+
   it("heads a generated page with its tag and who is waiting", () => {
     const {header} = view(generatedOrganizerPage);
     expect(header).toMatchObject({verified: false, coverUrl: null,

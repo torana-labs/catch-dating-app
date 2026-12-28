@@ -132,7 +132,8 @@ async function offered(t, {ahead, priceInPaise, collection}) {
   const {contactId, applicationId, responseId} = await applied(t, eventId);
   const settings = {...on, requestId: newId("settings"), expectedPreferencesRevision: 0, expectedEventSourceRevision: 1, reviewedDefaultsHash: (await defaults(t, ORGANIZER)).preferencesHash,
     intents: {...INTENTS, collectionPreference: collection ? set(collection) : {mode: "clear"}, offerValidityMinutes: set(1440), expectedAmountMinor: set(priceInPaise)}};
-  await step("previewEventOfferPreferences", "owner", settings);
+  const review = await step("previewEventOfferPreferences", "owner", {...settings, countExistingOffers: true});
+  if (review.existingOffers.offered !== 0) throw new Error("a review counts offers no one has");
   await step("configureEventOfferPreferences", "owner", settings);
   const who = {...on, contactId, applicationId, sourceKind: "application"};
   const offers = {...on, mode: "draft", rows: [{...who, expiresAtMillis: now.getTime() + 20 * 3600000, organizerPaymentLink: null}]};

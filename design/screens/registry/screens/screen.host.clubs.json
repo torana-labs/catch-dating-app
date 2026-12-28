@@ -93,6 +93,10 @@
         "symbol": "OrganizerPageEditScreen"
       },
       {
+        "file": "apps/host/lib/organizer/page_note_screen.dart",
+        "symbol": "OrganizerPageNoteScreen"
+      },
+      {
         "file": "apps/host/lib/organizer/settings_screen.dart",
         "symbol": "OrganizerSettingsScreen"
       },

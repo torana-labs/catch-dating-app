@@ -1154,3 +1154,36 @@ test("access read and revoke receipts satisfy their response contracts",
       assert.equal(revoke(value), true, JSON.stringify(revoke.errors));
     }
   });
+
+test("staff and the partner see a wording permission while it lasts",
+  async () => {
+    const f = await marketingFixture();
+    const staffView = async () => (await getPartnerAccess(f.deps, employee,
+      {organizerId: "organizer-one"})).permissions as Array<
+        Record<string, unknown>>;
+    const partnerView = async () => (await getPartnerWorkspace(f.deps, partner,
+      {})).permissions as Array<Record<string, unknown>>;
+    assert.deepEqual(await staffView(), []);
+    assert.deepEqual(await partnerView(), []);
+
+    const saved = await reviewPartnerMarketingGrant(f.deps, employee, f.review);
+    const shown = {grantId: saved.grantId, revision: 1,
+      campaignId: marketingScope.campaignId, channel: "email",
+      expiresAt: f.review.expiresAt};
+    assert.deepEqual(await staffView(),
+      [{...shown, state: "active", assetIds: ["asset-one"]}]);
+    assert.deepEqual(await partnerView(),
+      [{...shown, organizerId: "organizer-one"}]);
+
+    // Past its end it is still listed for staff, and gone for the partner.
+    f.advance(4.5 * 86_400_000);
+    assert.equal((await staffView())[0].state, "expired");
+    assert.deepEqual(await partnerView(), []);
+
+    await revokePartnerMarketingGrant(f.deps, employee, {
+      requestId: "marketing-revoke-one", partnerUid: partner.uid,
+      grantId: saved.grantId, reason: "The campaign ended.",
+      expectedMembershipRevision: saved.membershipRevision,
+      expectedGrantRevision: 1});
+    assert.equal((await staffView())[0].state, "revoked");
+  });

@@ -102,6 +102,7 @@ export function organizerPageFromListing(listing: HostListing, readAt: number): 
       indexing: listing.indexing,
     },
     links: [],
+    notes: [],
     upcomingEvents: events,
     pastMoments: [],
     reviewSummary: reviewSummaryOf(readable, reviews),

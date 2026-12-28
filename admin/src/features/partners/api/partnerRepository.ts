@@ -7,10 +7,16 @@ export interface PartnerLead {
     relationshipContext: string | null; channel: string | null};
   organizer: {organizerId: string; name: string; city: string | null; claimState: string};
 }
+export interface PartnerWordingGrant {
+  grantId: string; revision: number; organizerId: string; campaignId: string;
+  channel: "email" | "whatsapp" | "other"; expiresAt: string;
+}
 export interface PartnerWorkspace {
   membership: {uid: string; displayName: string; termsVersion: "referral-preview-v1"; expiresAt: string};
   leads: PartnerLead[];
   submissions: Array<{intentId: string; status: string; name: string; organizerId: string | null}>;
+  /** Missing until the server that lists them is out. */
+  permissions?: PartnerWordingGrant[];
   nextCursor: string | null; sendAuthority: false;
 }
 export async function readPartnerWorkspace(cursor: string | null, actorUid: string): Promise<PartnerWorkspace> {

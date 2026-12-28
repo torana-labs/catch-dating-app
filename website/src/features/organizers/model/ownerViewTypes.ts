@@ -31,6 +31,15 @@ export interface OwnerLink {
   showUntil: string | null;
 }
 
+/** A short note on the page, as the page orders them. */
+export interface OwnerNote {
+  id: string;
+  text: string;
+  pinned: boolean;
+  /** ISO date-time. */
+  createdAt: string;
+}
+
 /** A follower message's WhatsApp leg so far (route organizerFollowerWhatsapp). */
 export interface OwnerWhatsappCounts {
   status: "collecting" | "sending" | "completed";
@@ -66,6 +75,7 @@ export interface OwnerViewData {
     links: Array<{linkId: string; clicks: number}>;
   };
   links: OwnerLink[];
+  notes: OwnerNote[];
   about: string | null;
   photos: Array<{id: string; url: string; thumbnailUrl: string | null}>;
   followerMessages: OwnerFollowerMessages;
@@ -74,6 +84,9 @@ export interface OwnerViewData {
 export type OwnerPageCommand =
   | {organizerId: string; requestId: string; action: "setLinks"; links: OwnerLink[]}
   | {organizerId: string; requestId: string; action: "setPhotoOrder"; photoIds: string[]}
+  | {organizerId: string; requestId: string; action: "addNote"; text: string; pinned: boolean}
+  | {organizerId: string; requestId: string; action: "pinNote"; noteId: string; pinned: boolean}
+  | {organizerId: string; requestId: string; action: "removeNote"; noteId: string}
   | {organizerId: string; requestId: string; action: "sendFollowerMessage"; text: string};
 
 export interface OwnerPageResult {

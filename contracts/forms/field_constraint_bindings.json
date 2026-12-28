@@ -216,6 +216,10 @@
       "plan.prices.monthly.amountPaise",
       "plan.trialDays"
     ],
+    "manageOrganizerOwnerPageCallablePayload": [
+      "pinned",
+      "text"
+    ],
     "mobileFormState": [
       "authOtpCode",
       "chatsInboxSearchQuery",

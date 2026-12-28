@@ -197,6 +197,10 @@ Widget hostOfferPaymentReviewSheetPreview(BuildContext context) {
                 ),
                 current: current,
                 candidate: candidate,
+                existingOffers: const EventOffersAlreadyMade(
+                  offered: 3,
+                  drafts: 1,
+                ),
               ),
               summary: '₹1,500 · personal request · 48h',
             ),

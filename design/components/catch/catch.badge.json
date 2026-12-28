@@ -407,5 +407,11 @@
         "required": false
       }
     ]
-  }
+  },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_note_card",
+      "reason": "One note from an organizer's team on their public page. It composes catch.badge to say the note is pinned; the card itself is the note's date, words, optional photo and optional link on a tile, not a status label."
+    }
+  ]
 }
