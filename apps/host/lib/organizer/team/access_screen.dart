@@ -35,7 +35,7 @@ class OrganizerHostAccessScreen extends StatelessWidget {
   Widget build(BuildContext context) => OrganizerTeamHostScope(
     organizerId: organizerId,
     hostId: hostId,
-    builder: (context, organizer, host, access) => _HostAccess(
+    builder: (context, organizer, host, access) => OrganizerHostAccessForm(
       key: ValueKey<String>('organizer-host-access-$hostId'),
       organizer: organizer,
       host: host,
@@ -44,8 +44,9 @@ class OrganizerHostAccessScreen extends StatelessWidget {
   );
 }
 
-class _HostAccess extends ConsumerStatefulWidget {
-  const _HostAccess({
+/// The switches for one host, saved together, and handing over or removing.
+class OrganizerHostAccessForm extends ConsumerStatefulWidget {
+  const OrganizerHostAccessForm({
     super.key,
     required this.organizer,
     required this.host,
@@ -57,10 +58,12 @@ class _HostAccess extends ConsumerStatefulWidget {
   final OrganizerAccess access;
 
   @override
-  ConsumerState<_HostAccess> createState() => _HostAccessState();
+  ConsumerState<OrganizerHostAccessForm> createState() =>
+      _OrganizerHostAccessFormState();
 }
 
-class _HostAccessState extends ConsumerState<_HostAccess> {
+class _OrganizerHostAccessFormState
+    extends ConsumerState<OrganizerHostAccessForm> {
   /// The switches as the owner left them; null until one moves.
   Set<OrganizerPermission>? _picked;
   bool _failed = false;

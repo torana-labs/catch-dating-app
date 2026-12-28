@@ -25,20 +25,23 @@ class OrganizerInviteScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => OrganizerTeamOwnerScope(
     organizerId: organizerId,
-    builder: (context, organizer, _) => _Invite(organizer: organizer),
+    builder: (context, organizer, _) =>
+        OrganizerInviteForm(organizer: organizer),
   );
 }
 
-class _Invite extends ConsumerStatefulWidget {
-  const _Invite({required this.organizer});
+/// The new host's phone number and switches, sent together.
+class OrganizerInviteForm extends ConsumerStatefulWidget {
+  const OrganizerInviteForm({super.key, required this.organizer});
 
   final Organizer organizer;
 
   @override
-  ConsumerState<_Invite> createState() => _InviteState();
+  ConsumerState<OrganizerInviteForm> createState() =>
+      _OrganizerInviteFormState();
 }
 
-class _InviteState extends ConsumerState<_Invite> {
+class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
   String _phone = '';
   Set<OrganizerPermission> _can = const {};
   OrganizerInviteFailure? _failure;

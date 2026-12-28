@@ -100,202 +100,208 @@ class CatchListSection extends StatelessWidget {
   final Widget? footer;
 
   @override
-  Widget build(BuildContext context) => switch (container) {
-    CatchSectionVariant.plain => _section(context),
-    CatchSectionVariant.tile => CatchSurface(child: Builder(builder: _section)),
-  };
-
-  Widget _section(BuildContext context) {
-    final title = this.title;
-    final empty = this.empty;
-    final columns = this.columns;
-    final split =
-        columns != null &&
-        CatchRootScope.sizeClassOf(context) != CatchWindowSize.compact;
-    final rows = timeline ? _joined() : children;
-    final spaced = dividers == CatchSectionPlacement.spaced;
-    final perColumn = split ? (rows.length / columns).ceil() : rows.length;
-    // The kicker over the title, with the action or note on the title's
-    // baseline. At large text the action takes its own line under the title,
-    // so the title wraps only between words.
-    Widget? header;
-    if (title == null && kicker != null) {
-      header = Semantics(
-        header: true,
-        child: CatchText(
-          kicker!,
-          variant: CatchTextVariant.labelKicker,
-          tone: CatchTextTone.secondary,
-        ),
-      );
-    }
-    if (title != null) {
-      final kicker = this.kicker;
-      final action = this.action;
-      final note = this.note;
-      final heading = Semantics(
-        header: true,
-        child: CatchText(title, variant: CatchTextVariant.sectionTitle),
-      );
-      final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
-      // The section's link reads underlined, as the system Section draws
-      // it, at the small button's size. On the title's line its label ends
-      // at the section's edge, in line with the rows under it, so all of its
-      // side padding sits on the title's side and the target keeps its width.
-      final button = action == null
-          ? null
-          : CatchButton.text(
-              label: action.label,
-              onPressed: action.onPressed,
-              textStyle: CatchTextStyles.sectionAction(context),
-              padding: largeText
-                  ? const EdgeInsets.symmetric(
-                      horizontal: CatchButtonTokens.smallPaddingX,
-                    )
-                  : const EdgeInsetsDirectional.only(
-                      start: CatchButtonTokens.smallPaddingX * 2,
-                    ),
-              minimumSize: const Size(0, CatchButtonTokens.smallHeight),
-            );
-      final Widget? trailing = button != null
-          // The quiet action's label sits on the title's baseline. Its 48 px
-          // target overhangs the title line instead of making it taller, so a
-          // section with an action starts where any other section does.
-          ? largeText
-                // At large text the action drops under the title, moved
-                // back by its own leading padding so its label lines up with
-                // the title; its target extends outward instead.
-                ? Transform.translate(
-                    offset: Offset(
-                      Directionality.of(context) == TextDirection.rtl
-                          ? CatchButtonTokens.smallPaddingX
-                          : -CatchButtonTokens.smallPaddingX,
-                      0,
-                    ),
-                    child: button,
-                  )
-                : CatchBaselineOverhangLayout(child: button)
-          : note != null
-          ? CatchText(
-              note,
+  Widget build(BuildContext context) {
+    // Inside a tile the section reads the tile's own context.
+    final section = Builder(
+      builder: (context) {
+        final title = this.title;
+        final empty = this.empty;
+        final columns = this.columns;
+        final split =
+            columns != null &&
+            CatchRootScope.sizeClassOf(context) != CatchWindowSize.compact;
+        final rows = timeline ? _joined() : children;
+        final spaced = dividers == CatchSectionPlacement.spaced;
+        final perColumn = split ? (rows.length / columns).ceil() : rows.length;
+        // The kicker over the title, with the action or note on the title's
+        // baseline. At large text the action takes its own line under the title,
+        // so the title wraps only between words.
+        Widget? header;
+        if (title == null && kicker != null) {
+          header = Semantics(
+            header: true,
+            child: CatchText(
+              kicker!,
               variant: CatchTextVariant.labelKicker,
               tone: CatchTextTone.secondary,
-            )
-          : null;
-      final under = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        spacing: CatchSpacing.s1,
-        children: [heading, ?trailing],
-      );
-      final Widget? beside = trailing == null
-          ? null
-          : CatchOverhangStack(
-              direction: Axis.horizontal,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              spacing: CatchSpacing.s3,
-              children: [
-                Expanded(child: heading),
-                trailing,
-              ],
-            );
-      final Widget titleLine = trailing == null || beside == null
-          ? heading
-          : largeText
-          ? under
-          : note == null || action != null
-          ? beside
-          // A long note drops under the title before it squeezes it.
-          : LayoutBuilder(
-              builder: (context, constraints) =>
-                  CatchText.lineWidth(
-                            context,
-                            title,
-                            CatchTextVariant.sectionTitle,
-                          ) +
-                          CatchSpacing.s3 +
-                          CatchText.lineWidth(
-                            context,
-                            note,
-                            CatchTextVariant.labelKicker,
-                          ) <=
-                      constraints.maxWidth
-                  ? beside
-                  : under,
-            );
-      header = kicker == null
-          ? titleLine
-          : CatchOverhangStack(
-              direction: Axis.vertical,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              spacing: CatchSpacing.s1,
-              children: [
-                CatchText(
-                  kicker,
+            ),
+          );
+        }
+        if (title != null) {
+          final kicker = this.kicker;
+          final action = this.action;
+          final note = this.note;
+          final heading = Semantics(
+            header: true,
+            child: CatchText(title, variant: CatchTextVariant.sectionTitle),
+          );
+          final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+          // The section's link reads underlined, as the system Section draws
+          // it, at the small button's size. On the title's line its label ends
+          // at the section's edge, in line with the rows under it, so all of its
+          // side padding sits on the title's side and the target keeps its width.
+          final button = action == null
+              ? null
+              : CatchButton.text(
+                  label: action.label,
+                  onPressed: action.onPressed,
+                  textStyle: CatchTextStyles.sectionAction(context),
+                  padding: largeText
+                      ? const EdgeInsets.symmetric(
+                          horizontal: CatchButtonTokens.smallPaddingX,
+                        )
+                      : const EdgeInsetsDirectional.only(
+                          start: CatchButtonTokens.smallPaddingX * 2,
+                        ),
+                  minimumSize: const Size(0, CatchButtonTokens.smallHeight),
+                );
+          final Widget? trailing = button != null
+              // The quiet action's label sits on the title's baseline. Its 48 px
+              // target overhangs the title line instead of making it taller, so a
+              // section with an action starts where any other section does.
+              ? largeText
+                    // At large text the action drops under the title, moved
+                    // back by its own leading padding so its label lines up with
+                    // the title; its target extends outward instead.
+                    ? Transform.translate(
+                        offset: Offset(
+                          Directionality.of(context) == TextDirection.rtl
+                              ? CatchButtonTokens.smallPaddingX
+                              : -CatchButtonTokens.smallPaddingX,
+                          0,
+                        ),
+                        child: button,
+                      )
+                    : CatchBaselineOverhangLayout(child: button)
+              : note != null
+              ? CatchText(
+                  note,
                   variant: CatchTextVariant.labelKicker,
                   tone: CatchTextTone.secondary,
-                ),
-                titleLine,
-              ],
-            );
-    }
-    // The page or tile already sets the margin, so a field adds none.
-    return CatchFieldGeometryScope(
-      gutterOwnership: CatchFieldGeometryScopeMode.container,
-      interactionShape:
-          container == CatchSectionVariant.plain &&
-              CatchDividedFieldInteractionScope.interactionOf(context) ==
-                  CatchDividedFieldInteractionScopeMode.fullBleed
-          ? CatchFieldGeometryScopeVariant.fullBleedBand
-          : CatchFieldGeometryScopeVariant.roundedTile,
-      child: CatchOverhangStack(
-        direction: Axis.vertical,
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: CatchSpacing.s2,
-        children: [
-          ?header,
-          if (children.isEmpty && empty != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: CatchSpacing.s3),
-              child: CatchText(
-                empty,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-            )
-          else if (split)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: CatchSpacing.s6,
-              children: [
-                for (var start = 0; start < rows.length; start += perColumn)
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: spaced ? CatchStepRowsLayout.cardGap : 0,
-                      children: rows.sublist(
-                        start,
-                        (start + perColumn).clamp(0, rows.length),
-                      ),
+                )
+              : null;
+          final under = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            spacing: CatchSpacing.s1,
+            children: [heading, ?trailing],
+          );
+          final Widget? beside = trailing == null
+              ? null
+              : CatchOverhangStack(
+                  direction: Axis.horizontal,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  spacing: CatchSpacing.s3,
+                  children: [
+                    Expanded(child: heading),
+                    trailing,
+                  ],
+                );
+          final Widget titleLine = trailing == null || beside == null
+              ? heading
+              : largeText
+              ? under
+              : note == null || action != null
+              ? beside
+              // A long note drops under the title before it squeezes it.
+              : LayoutBuilder(
+                  builder: (context, constraints) =>
+                      CatchText.lineWidth(
+                                context,
+                                title,
+                                CatchTextVariant.sectionTitle,
+                              ) +
+                              CatchSpacing.s3 +
+                              CatchText.lineWidth(
+                                context,
+                                note,
+                                CatchTextVariant.labelKicker,
+                              ) <=
+                          constraints.maxWidth
+                      ? beside
+                      : under,
+                );
+          header = kicker == null
+              ? titleLine
+              : CatchOverhangStack(
+                  direction: Axis.vertical,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: CatchSpacing.s1,
+                  children: [
+                    CatchText(
+                      kicker,
+                      variant: CatchTextVariant.labelKicker,
+                      tone: CatchTextTone.secondary,
                     ),
+                    titleLine,
+                  ],
+                );
+        }
+        // The page or tile already sets the margin, so a field adds none.
+        return CatchFieldGeometryScope(
+          gutterOwnership: CatchFieldGeometryScopeMode.container,
+          interactionShape:
+              container == CatchSectionVariant.plain &&
+                  CatchDividedFieldInteractionScope.interactionOf(context) ==
+                      CatchDividedFieldInteractionScopeMode.fullBleed
+              ? CatchFieldGeometryScopeVariant.fullBleedBand
+              : CatchFieldGeometryScopeVariant.roundedTile,
+          child: CatchOverhangStack(
+            direction: Axis.vertical,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: CatchSpacing.s2,
+            children: [
+              ?header,
+              if (children.isEmpty && empty != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: CatchSpacing.s3,
                   ),
-              ],
-            )
-          else if (rows.isNotEmpty)
-            CatchStepRowsLayout(
-              dividers: columns != null && !spaced
-                  ? CatchSectionPlacement.none
-                  : dividers,
-              children: rows,
-            ),
-          ?footer,
-        ],
-      ),
+                  child: CatchText(
+                    empty,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                )
+              else if (split)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: CatchSpacing.s6,
+                  children: [
+                    for (var start = 0; start < rows.length; start += perColumn)
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: spaced ? CatchStepRowsLayout.cardGap : 0,
+                          children: rows.sublist(
+                            start,
+                            (start + perColumn).clamp(0, rows.length),
+                          ),
+                        ),
+                      ),
+                  ],
+                )
+              else if (rows.isNotEmpty)
+                CatchStepRowsLayout(
+                  dividers: columns != null && !spaced
+                      ? CatchSectionPlacement.none
+                      : dividers,
+                  children: rows,
+                ),
+              ?footer,
+            ],
+          ),
+        );
+      },
     );
+    return switch (container) {
+      CatchSectionVariant.plain => section,
+      CatchSectionVariant.tile => CatchSurface(child: section),
+    };
   }
 
   /// Each row marked as a timeline step; all but the last draw the line

@@ -39,7 +39,7 @@ class OrganizerHostAgentsScreen extends StatelessWidget {
   Widget build(BuildContext context) => OrganizerTeamHostScope(
     organizerId: organizerId,
     hostId: hostId,
-    builder: (context, organizer, host, access) => _HostAgents(
+    builder: (context, organizer, host, access) => OrganizerHostAgentsForm(
       key: ValueKey<String>('organizer-host-agents-$hostId'),
       organizer: organizer,
       host: host,
@@ -48,8 +48,9 @@ class OrganizerHostAgentsScreen extends StatelessWidget {
   );
 }
 
-class _HostAgents extends ConsumerStatefulWidget {
-  const _HostAgents({
+/// The limit on one host's agents, and the agents they connected.
+class OrganizerHostAgentsForm extends ConsumerStatefulWidget {
+  const OrganizerHostAgentsForm({
     super.key,
     required this.organizer,
     required this.host,
@@ -61,10 +62,12 @@ class _HostAgents extends ConsumerStatefulWidget {
   final OrganizerAccess access;
 
   @override
-  ConsumerState<_HostAgents> createState() => _HostAgentsState();
+  ConsumerState<OrganizerHostAgentsForm> createState() =>
+      _OrganizerHostAgentsFormState();
 }
 
-class _HostAgentsState extends ConsumerState<_HostAgents> {
+class _OrganizerHostAgentsFormState
+    extends ConsumerState<OrganizerHostAgentsForm> {
   /// The choice as the owner left it; null until it moves.
   HostAgentsState? _picked;
   bool _failed = false;
@@ -193,7 +196,7 @@ class _HostAgentsState extends ConsumerState<_HostAgents> {
                           ? null
                           : (on) => _pick(state.turnOn(on)),
                     ),
-              _ConnectedAgents(
+              OrganizerHostAgentsSection(
                 organizerId: widget.organizer.id,
                 hostId: widget.host.uid,
                 name: name,
@@ -256,8 +259,9 @@ class _HostAgentsState extends ConsumerState<_HostAgents> {
 
 /// The agents one host connected. Shows nothing while they load, or when the
 /// server can't say whose each one is.
-class _ConnectedAgents extends ConsumerWidget {
-  const _ConnectedAgents({
+class OrganizerHostAgentsSection extends ConsumerWidget {
+  const OrganizerHostAgentsSection({
+    super.key,
     required this.organizerId,
     required this.hostId,
     required this.name,

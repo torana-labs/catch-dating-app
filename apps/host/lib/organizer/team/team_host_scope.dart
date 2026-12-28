@@ -42,7 +42,7 @@ class OrganizerTeamOwnerScope extends ConsumerWidget {
     final scope = read.scope;
     final organizer = scope?.organizer;
     if (scope == null || organizer == null) {
-      return _TeamFrame(
+      return OrganizerTeamScaffold(
         body: HostOrganizerScopeBody(
           gap: read.gap,
           error: read.error,
@@ -52,7 +52,7 @@ class OrganizerTeamOwnerScope extends ConsumerWidget {
       );
     }
     if (!scope.isOwner) {
-      return _TeamFrame(
+      return OrganizerTeamScaffold(
         body: CatchPageBody.screen(
           child: CatchEmptyState(
             icon: CatchIcons.locked,
@@ -69,7 +69,7 @@ class OrganizerTeamOwnerScope extends ConsumerWidget {
     final access = value.value;
     final error = value.error;
     if (access != null) return builder(context, organizer, access);
-    return _TeamFrame(
+    return OrganizerTeamScaffold(
       body: error != null && !value.isLoading
           ? CatchLocalizedErrorState(
               error,
@@ -82,8 +82,8 @@ class OrganizerTeamOwnerScope extends ConsumerWidget {
 }
 
 /// Team's own bar over a [body] that is not a ready screen yet.
-class _TeamFrame extends StatelessWidget {
-  const _TeamFrame({required this.body});
+class OrganizerTeamScaffold extends StatelessWidget {
+  const OrganizerTeamScaffold({super.key, required this.body});
 
   final Widget body;
 
@@ -132,7 +132,7 @@ class OrganizerTeamHostScope extends StatelessWidget {
           !organizer.isOwnedBy(hostId)) {
         return builder(context, organizer, host, access);
       }
-      return _TeamFrame(
+      return OrganizerTeamScaffold(
         body: CatchPageBody.screen(
           child: CatchEmptyState(
             icon: CatchIcons.people,

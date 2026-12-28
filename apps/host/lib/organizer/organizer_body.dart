@@ -24,20 +24,20 @@ class OrganizerBody extends StatelessWidget {
     final state = this.state;
     final notices = [
       if (!state.isOwner && !state.accessPending && state.can.isEmpty)
-        _NothingOnNotice(state: state)
+        OrganizerNothingOnNotice(state: state)
       else if (state.pageStep != null && state.has(OrganizerPermission.page))
-        _PageNotice(state: state, onAction: onAction),
+        OrganizerPageNotice(state: state, onAction: onAction),
     ];
     final numbers = state.numbers == OrganizerNumbers.hidden
         ? null
-        : _NumbersSection(state: state, onAction: onAction);
+        : OrganizerNumbersSection(state: state, onAction: onAction);
     final money =
         state.has(OrganizerPermission.money) ||
             state.has(OrganizerPermission.sales)
-        ? _MoneySection(state: state, onAction: onAction)
+        ? OrganizerMoneySection(state: state, onAction: onAction)
         : null;
-    final team = _TeamSection(state: state, onAction: onAction);
-    final you = _YouSection(state: state, onAction: onAction);
+    final team = OrganizerTeamSection(state: state, onAction: onAction);
+    final you = OrganizerYouSection(state: state, onAction: onAction);
     if (CatchRootScope.sizeClassOf(context) != CatchWindowSize.expanded) {
       return CatchPageBody.screen(
         children: [...notices, ?numbers, ?money, team, you],
@@ -69,8 +69,9 @@ class OrganizerBody extends StatelessWidget {
   }
 }
 
-class _NothingOnNotice extends StatelessWidget {
-  const _NothingOnNotice({required this.state});
+/// Tells a host with every switch off who can turn one on.
+class OrganizerNothingOnNotice extends StatelessWidget {
+  const OrganizerNothingOnNotice({super.key, required this.state});
 
   final OrganizerState state;
 
@@ -88,8 +89,12 @@ class _NothingOnNotice extends StatelessWidget {
 }
 
 /// The page guests can't see yet, and what it needs next.
-class _PageNotice extends StatelessWidget {
-  const _PageNotice({required this.state, required this.onAction});
+class OrganizerPageNotice extends StatelessWidget {
+  const OrganizerPageNotice({
+    super.key,
+    required this.state,
+    required this.onAction,
+  });
 
   final OrganizerState state;
   final ValueChanged<OrganizerAction> onAction;
@@ -141,27 +146,13 @@ class _PageNotice extends StatelessWidget {
   }
 }
 
-/// A notice's one small button, no wider than its words.
-class _NoticeButton extends StatelessWidget {
-  const _NoticeButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: CatchButton(
-      label: label,
-      variant: CatchButtonVariant.secondary,
-      size: CatchButtonSize.sm,
-      onPressed: onPressed,
-    ),
-  );
-}
-
-class _NumbersSection extends StatelessWidget {
-  const _NumbersSection({required this.state, required this.onAction});
+/// The last thirty days, or why there are no figures yet.
+class OrganizerNumbersSection extends StatelessWidget {
+  const OrganizerNumbersSection({
+    super.key,
+    required this.state,
+    required this.onAction,
+  });
 
   final OrganizerState state;
   final ValueChanged<OrganizerAction> onAction;
@@ -180,9 +171,17 @@ class _NumbersSection extends StatelessWidget {
             title: l10n.hostOrganizerTabNumbersFailedTitle,
             body: l10n.hostOrganizerTabNumbersFailedBody,
             tone: CatchNoticeTone.warning,
-            footer: _NoticeButton(
-              label: l10n.hostOrganizerRetry,
-              onPressed: () => onAction(OrganizerAction.retryNumbers),
+            footer: CatchStack(
+              direction: CatchStackDirection.row,
+              wrap: true,
+              children: [
+                CatchButton(
+                  label: l10n.hostOrganizerRetry,
+                  variant: CatchButtonVariant.secondary,
+                  size: CatchButtonSize.sm,
+                  onPressed: () => onAction(OrganizerAction.retryNumbers),
+                ),
+              ],
             ),
           ),
           OrganizerNumbers.none => CatchNotice.inline(
@@ -191,14 +190,22 @@ class _NumbersSection extends StatelessWidget {
             body: l10n.hostOrganizerTabNumbersNoneBody,
             tone: CatchNoticeTone.neutral,
             footer: events
-                ? _NoticeButton(
-                    label: l10n.hostOrganizerTabNumbersNoneAction,
-                    onPressed: () => onAction(OrganizerAction.createEvent),
+                ? CatchStack(
+                    direction: CatchStackDirection.row,
+                    wrap: true,
+                    children: [
+                      CatchButton(
+                        label: l10n.hostOrganizerTabNumbersNoneAction,
+                        variant: CatchButtonVariant.secondary,
+                        size: CatchButtonSize.sm,
+                        onPressed: () => onAction(OrganizerAction.createEvent),
+                      ),
+                    ],
                   )
                 : null,
           ),
           OrganizerNumbers.loading => CatchSkeleton.content(
-            child: _StatGrid(
+            child: OrganizerStatGrid(
               stats: [
                 for (final kind in OrganizerStatKind.values)
                   if (kind == OrganizerStatKind.ticketSales
@@ -208,7 +215,8 @@ class _NumbersSection extends StatelessWidget {
               ],
             ),
           ),
-          OrganizerNumbers.hidden || OrganizerNumbers.ready => _StatGrid(
+          OrganizerNumbers.hidden ||
+          OrganizerNumbers.ready => OrganizerStatGrid(
             stats: state.stats,
             onOpen: () => onAction(OrganizerAction.insights),
           ),
@@ -220,8 +228,8 @@ class _NumbersSection extends StatelessWidget {
 
 /// The figures two to a row in equal widths; a lone one takes the row. Each
 /// opens Insights.
-class _StatGrid extends StatelessWidget {
-  const _StatGrid({required this.stats, this.onOpen});
+class OrganizerStatGrid extends StatelessWidget {
+  const OrganizerStatGrid({super.key, required this.stats, this.onOpen});
 
   final List<OrganizerStat> stats;
   final VoidCallback? onOpen;
@@ -264,8 +272,9 @@ class _StatGrid extends StatelessWidget {
 }
 
 /// One door out of the tab: what it is, how it stands, and a short value.
-class _Row extends StatelessWidget {
-  const _Row({
+class OrganizerDoorRow extends StatelessWidget {
+  const OrganizerDoorRow({
+    super.key,
     required this.id,
     required this.title,
     required this.note,
@@ -316,8 +325,13 @@ CatchRowEnd _connectionEnd(
   ),
 };
 
-class _MoneySection extends StatelessWidget {
-  const _MoneySection({required this.state, required this.onAction});
+/// Getting paid, sales, memberships and the plan, for those who see money.
+class OrganizerMoneySection extends StatelessWidget {
+  const OrganizerMoneySection({
+    super.key,
+    required this.state,
+    required this.onAction,
+  });
 
   final OrganizerState state;
   final ValueChanged<OrganizerAction> onAction;
@@ -334,7 +348,7 @@ class _MoneySection extends StatelessWidget {
       title: l10n.hostOrganizerTabMoneyTitle,
       children: [
         if (money)
-          _Row(
+          OrganizerDoorRow(
             id: 'payments',
             title: l10n.hostOrganizerTabPaidTitle,
             note: provider == null
@@ -355,7 +369,7 @@ class _MoneySection extends StatelessWidget {
             onTap: () => onAction(OrganizerAction.payments),
           ),
         if (state.has(OrganizerPermission.sales))
-          _Row(
+          OrganizerDoorRow(
             id: 'sales',
             title: l10n.hostSalesTitle,
             note: state.refundsToMake > 0
@@ -369,7 +383,7 @@ class _MoneySection extends StatelessWidget {
             onTap: () => onAction(OrganizerAction.sales),
           ),
         if (money)
-          _Row(
+          OrganizerDoorRow(
             id: 'memberships',
             title: l10n.hostOrganizerRowMemberships,
             note: members == null || members == 0
@@ -384,7 +398,7 @@ class _MoneySection extends StatelessWidget {
                   ),
             onTap: () => onAction(OrganizerAction.memberships),
           ),
-        if (state.isOwner) _BillRow(state: state, onAction: onAction),
+        if (state.isOwner) OrganizerBillRow(state: state, onAction: onAction),
       ],
     );
   }
@@ -392,8 +406,12 @@ class _MoneySection extends StatelessWidget {
 
 /// The platform plan and bill, without an amount: what the bill is for and
 /// when it is due.
-class _BillRow extends StatelessWidget {
-  const _BillRow({required this.state, required this.onAction});
+class OrganizerBillRow extends StatelessWidget {
+  const OrganizerBillRow({
+    super.key,
+    required this.state,
+    required this.onAction,
+  });
 
   final OrganizerState state;
   final ValueChanged<OrganizerAction> onAction;
@@ -408,7 +426,7 @@ class _BillRow extends StatelessWidget {
     final day = DateFormat.MMMd(l10n.localeName);
     final open = bill?.status == HostOrganizerBillStatus.sent;
     final overdue = open && now != null && bill!.isOverdueAt(now);
-    return _Row(
+    return OrganizerDoorRow(
       id: 'bill',
       title: l10n.hostOrganizerTabBillTitle,
       note: open && dueAt != null
@@ -436,8 +454,13 @@ class _BillRow extends StatelessWidget {
   }
 }
 
-class _TeamSection extends StatelessWidget {
-  const _TeamSection({required this.state, required this.onAction});
+/// The team, WhatsApp and connected agents.
+class OrganizerTeamSection extends StatelessWidget {
+  const OrganizerTeamSection({
+    super.key,
+    required this.state,
+    required this.onAction,
+  });
 
   final OrganizerState state;
   final ValueChanged<OrganizerAction> onAction;
@@ -450,7 +473,7 @@ class _TeamSection extends StatelessWidget {
     return CatchSection(
       title: l10n.hostOrganizerTabTeamTitle,
       children: [
-        _Row(
+        OrganizerDoorRow(
           id: 'team',
           title: l10n.hostOrganizerRowTeam,
           note: !state.isOwner
@@ -466,7 +489,7 @@ class _TeamSection extends StatelessWidget {
           onTap: () => onAction(OrganizerAction.team),
         ),
         if (state.has(OrganizerPermission.messages))
-          _Row(
+          OrganizerDoorRow(
             id: 'whatsapp',
             title: l10n.hostWhatsappTitle,
             note: switch (state.whatsapp) {
@@ -481,7 +504,7 @@ class _TeamSection extends StatelessWidget {
             onTap: () => onAction(OrganizerAction.whatsapp),
           ),
         if (state.can.isNotEmpty)
-          _Row(
+          OrganizerDoorRow(
             id: 'agents',
             title: l10n.hostOrganizerSettingsAgents,
             note: l10n.hostOrganizerTabAgentsNote,
@@ -497,8 +520,13 @@ class _TeamSection extends StatelessWidget {
   }
 }
 
-class _YouSection extends StatelessWidget {
-  const _YouSection({required this.state, required this.onAction});
+/// The person's own settings, and help.
+class OrganizerYouSection extends StatelessWidget {
+  const OrganizerYouSection({
+    super.key,
+    required this.state,
+    required this.onAction,
+  });
 
   final OrganizerState state;
   final ValueChanged<OrganizerAction> onAction;
@@ -509,14 +537,14 @@ class _YouSection extends StatelessWidget {
     return CatchSection(
       title: l10n.hostOrganizerYouTitle,
       children: [
-        _Row(
+        OrganizerDoorRow(
           id: 'settings',
           title: l10n.hostOrganizerRowSettings,
           note: l10n.hostOrganizerTabSettingsNote,
           end: CatchRowEnd.value(state.accountName),
           onTap: () => onAction(OrganizerAction.settings),
         ),
-        _Row(
+        OrganizerDoorRow(
           id: 'help',
           title: l10n.hostOrganizerRowHelp,
           note: l10n.hostOrganizerTabHelpNote,

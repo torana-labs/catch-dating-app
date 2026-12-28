@@ -10,6 +10,9 @@
  * organiser owner and manager. Team edges grant nothing on their own.
  */
 
+import {isDeepStrictEqual} from "node:util";
+import {BEFORE_PERMISSIONS} from
+  "../../platform/generated/organizerPermissionMap";
 import type {
   AccessGrantDocument,
   OrganizerDocument,
@@ -130,11 +133,25 @@ export function stageOrganizerAccessGrants(writer: AccessGrantWriter,
   const tx = writer as FirebaseFirestore.Transaction;
   const ref = (uid: string) => db.collection(accessGrantsCollection)
     .doc(organizerAccessGrantId(params.organizerId, uid));
+  const held = (organizer: typeof params.after, uid: string) =>
+    organizerPermissionsOf(organizer as unknown as OrganizerDocument, uid);
   for (const [uid, role] of after) {
-    tx.set(ref(uid), organizerAccessGrant({organizerId: params.organizerId,
+    const grant = organizerAccessGrant({organizerId: params.organizerId,
       uid, role, grantedBy: params.grantedBy, updatedAt: params.updatedAt,
-      permissions: organizerPermissionsOf(
-        params.after as unknown as OrganizerDocument, uid)}));
+      permissions: held(params.after, uid)});
+    if (role === "manager" && before.get(uid) === role &&
+        isDeepStrictEqual(held(params.before, uid), [...BEFORE_PERMISSIONS]) &&
+        isDeepStrictEqual(held(params.after, uid), [...BEFORE_PERMISSIONS])) {
+      // Nobody changed this host, so a document from before permissions keeps
+      // naming none: the Host app from then (1.0.9 and older) reads only
+      // whole records, and the rules allow that until the document names
+      // some. apply_host_permissions.mjs --step grants names them later.
+      const unchanged: Partial<AccessGrantDocument> = {...grant};
+      delete unchanged.reach;
+      tx.set(ref(uid), unchanged, {merge: true});
+    } else {
+      tx.set(ref(uid), grant);
+    }
   }
   for (const uid of before.keys()) {
     if (!after.has(uid)) tx.delete(ref(uid));

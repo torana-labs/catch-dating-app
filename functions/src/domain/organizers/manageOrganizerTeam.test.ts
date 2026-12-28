@@ -70,6 +70,27 @@ test("the owner changes one host, and rules see it at once", async () => {
   assert.deepEqual(await f.rules("host"), []);
 });
 
+test("a team change leaves an untouched host's older app working", async () => {
+  const f = team({hostUserIds: ["owner", "host", "leaving"]});
+  // Adding and removing others writes everyone's list, but the rules' record
+  // of an untouched host still names none, so their app still reads guests.
+  await f.call(addOrganizerManagerHandler, "owner", {uid: "new"});
+  await f.call(removeOrganizerManagerHandler, "owner", {uid: "leaving"});
+  assert.deepEqual((await f.held() as Row).host,
+    ["events", "door", "page", "guests", "messages"]);
+  assert.equal(await f.rules("host"), undefined);
+  assert.deepEqual(await f.rules("new"), []);
+  // The owner's own choice for that host is named at once, and stays named.
+  await f.call(setOrganizerHostPermissionsHandler, "owner",
+    {uid: "host", permissions: ["door"], agentPermissions: null});
+  assert.deepEqual(await f.rules("host"), ["door"]);
+  const back = ["events", "door", "page", "guests", "messages"];
+  await f.call(setOrganizerHostPermissionsHandler, "owner",
+    {uid: "host", permissions: back, agentPermissions: null});
+  await f.call(removeOrganizerManagerHandler, "owner", {uid: "new"});
+  assert.deepEqual(await f.rules("host"), back);
+});
+
 test("no host changes permissions, not even their own", async () => {
   const f = team({hostPermissions: {host: everything}});
   const change = (uid: string, target: string, permissions = ["door"]) =>
