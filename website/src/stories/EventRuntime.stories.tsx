@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {expect, within} from "storybook/test";
+import {expect, waitFor, within} from "storybook/test";
 import {eventRuntimeCopy} from "../content/eventRuntime";
 import {EventRehearsalPreview} from "../features/eventRehearsal/ui/EventRehearsalPage";
 import {EventRuntimeView, type EventRuntimeController} from "../features/eventRuntime/ui/EventRuntimePage";
@@ -31,9 +31,9 @@ const minute = 60_000;
 // The round sits 92 minutes into the night: round two, Mumbai food.
 const roundNow = startMillis + 92 * minute;
 // The runtime clock never runs behind the wall clock, so pin it: the demo night is a fixed date.
-const pinRoundClock = () => {
+const pinClock = (now: number) => () => {
   const realNow = Date.now;
-  Date.now = () => roundNow;
+  Date.now = () => now;
   return () => { Date.now = realNow; };
 };
 
@@ -143,7 +143,7 @@ export const JoinCode: Story = {
 /** The round: the Now spotlight, the first hello, Tonight and the help button. */
 export const Round: Story = {
   parameters: {catchComponent: {id: "event_runtime_view", routeIds: ["event_runtime"], states: ["round"]}},
-  beforeEach: pinRoundClock,
+  beforeEach: pinClock(roundNow),
   render: () => <EventRuntimeView controller={controller} />,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
@@ -151,6 +151,25 @@ export const Round: Story = {
     await expect(canvas.getByRole("heading", {name: eventRuntimeCopy.runOfShowTitle})).toBeVisible();
   },
 };
+
+/** One instant of the shared reveal, [elapsed] after a ten-second countdown began. */
+const revealAt = (elapsed: number, state: string): Story => ({
+  parameters: {catchComponent: {id: "event_runtime_view", routeIds: ["event_runtime"], states: [state]}},
+  beforeEach: pinClock(roundNow),
+  render: () => <EventRuntimeView controller={{...controller, liveState: {...liveState,
+    plan: {...liveState.plan!, activeRevealRoundIndex: 1, revealCountdownSeconds: 10,
+      revealStartedAtMillis: roundNow - elapsed, revealStatus: "countingDown"}}}} />,
+  play: async ({canvasElement}) => {
+    await expect(within(canvasElement).getByRole("progressbar", {name: eventRuntimeCopy.revealMeterLabel})).toBeVisible();
+    await waitFor(() => expect(canvasElement.querySelector("[data-phase] [aria-hidden='true'] path[d]")).toBeTruthy());
+  },
+});
+
+/** Teams on their way: the countdown's art, mid-pulse. */
+export const RevealCountdown: Story = revealAt(4_000, "reveal-countdown");
+
+/** Time's up: the sunrise. */
+export const RevealSunrise: Story = revealAt(10_600, "reveal-sunrise");
 
 /** The round after round one's scores are out: the ranked rows, yours selected. */
 export const RoundScores: Story = {

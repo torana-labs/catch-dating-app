@@ -807,7 +807,9 @@
     "GetHostMembershipSalesCallablePayload",
     "GetOrganizerMessageChargesCallablePayload",
     "GetOrganizerMessageChargesCallableResponse",
-    "OrganizerMessageChargeDocument"
+    "OrganizerMessageChargeDocument",
+    "GetEventGroupDutiesCallablePayload",
+    "EventGroupDutiesCallableResponse"
   ],
   "types": [
     "ActOnEventChatMessageCallableResponse",

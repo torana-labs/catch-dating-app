@@ -4,6 +4,7 @@
   "priority": "P2",
   "captureIds": [
     "host_event_door_access",
+    "host_event_door_access_groups",
     "host_event_door_access_staff",
     "host_event_door_access_staff_empty",
     "host_event_door_access_staff_loading",

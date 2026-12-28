@@ -1,13 +1,9 @@
-import {
-  eventSuccessMomentPresentationFor,
-  type EventRuntimeLiveState,
-  type EventSuccessMomentPresentationContract,
-} from "../../../shared/firebase/firebase";
+import type {EventRuntimeLiveState} from "../../../shared/firebase/firebase";
 import type {EventRuntimeCeremony} from "./eventRuntimeModel";
 
-export const eventRuntimeCeremonyTickMs = 100;
+export const eventRuntimeCeremonyTickMs = 50;
 
-export type EventRuntimeVisualAssetId = "theatrical" | "pulse" | "sunrise";
+export type EventRuntimeVisualAssetId = "pulse" | "sunrise";
 export type EventRuntimeMarqueePhase =
   | "idle"
   | "anticipation"
@@ -33,50 +29,36 @@ export interface EventRuntimeMarqueeFrame {
   particles: EventRuntimeMarqueeParticle[];
 }
 
-const motifBindings: Record<string, EventRuntimeVisualAssetId> = {
-  path: "theatrical",
-  gate: "theatrical",
-  spark: "theatrical",
-  signal: "theatrical",
-  rhythm: "pulse",
-  orbit: "pulse",
-  reveal: "pulse",
-  afterglow: "sunrise",
+/** The checked-in art the apps play too; each loads only when it is shown. */
+export const eventRuntimeVisualAssets: Record<
+  EventRuntimeVisualAssetId,
+  () => Promise<unknown>
+> = {
+  pulse: async () =>
+    (await import("../../../../../assets/motion/event_success/pulse.json")).default,
+  sunrise: async () =>
+    (await import("../../../../../assets/motion/event_success/sunrise.json")).default,
 };
 
+const countdownPulses = 3;
+
 /**
- * The reveal animation a moment's motif plays.
- *
- * @feature event-reveal-animation
+ * What the reveal plays at this frame, with the app's art for each phase: the
+ * pulse through the countdown, then one sunrise across the climax and settle.
  */
-export function eventRuntimeVisualAssetForMotif(
-  motifId: string
-): EventRuntimeVisualAssetId {
-  const assetId = motifBindings[motifId];
-  if (!assetId) throw new Error(`Unsupported Event Success motif: ${motifId}`);
-  return assetId;
-}
-
-function resolveEventRuntimeStagePresentation(
-  liveState: EventRuntimeLiveState
-): EventSuccessMomentPresentationContract {
-  const momentKind = liveState.plan?.status === "complete" ? "postEvent" :
-    liveState.plan?.revealStartedAtMillis !== null &&
-      liveState.plan?.revealStartedAtMillis !== undefined ? "liveReveal" :
-    liveState.mission?.status === "active" ? "firstHelloCheckIn" :
-    liveState.assignments.length ? "assignment" : "liveStepContext";
-  return eventSuccessMomentPresentationFor(momentKind);
-}
-
-function eventRuntimeActivityIdForPresentation(
-  presentation: EventSuccessMomentPresentationContract,
-  revealStatus: EventRuntimeRevealStatus
-): string | null {
-  const paletteTokenId = presentation.accentPalettePolicyId === "secondary" ||
-      (presentation.accentPalettePolicyId === "secondaryUntilReveal" &&
-        revealStatus !== "revealed") ?
-    presentation.accentPaletteTokenId : presentation.paletteTokenId;
-  return activityIdForPaletteToken(paletteTokenId);
+export function eventRuntimeRevealAnimation(
+  frame: Pick<EventRuntimeMarqueeFrame, "phase" | "phaseProgress">
+): {assetId: EventRuntimeVisualAssetId; progress: number} | null {
+  switch (frame.phase) {
+    case "idle":
+      return null;
+    case "anticipation":
+      return {assetId: "pulse", progress: (frame.phaseProgress * countdownPulses) % 1};
+    case "climax":
+      return {assetId: "sunrise", progress: frame.phaseProgress * 0.55};
+    case "settle":
+      return {assetId: "sunrise", progress: 0.55 + frame.phaseProgress * 0.45};
+  }
 }
 
 export function resolveEventRuntimeMarqueeFrame(
@@ -165,12 +147,4 @@ function seededUnit(seed: number, index: number, salt: number): number {
   value = Math.imul(value ^ (value >>> 15), 0x846ca68b) >>> 0;
   value = (value ^ (value >>> 16)) >>> 0;
   return value / 0xffff_ffff;
-}
-
-function activityIdForPaletteToken(paletteTokenId: string | null): string | null {
-  return paletteTokenId === null || paletteTokenId === "editorial.dark" ? null :
-    paletteTokenId.replace("activity.", "").replace(
-      /[A-Z]/gu,
-      (letter) => `-${letter.toLowerCase()}`
-    );
 }

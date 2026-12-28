@@ -24,11 +24,15 @@ import 'package:catch_host_app/events/rehearsal_controller.dart';
 import 'package:catch_host_app/events/rehearsal_screen.dart';
 import 'package:catch_host_app/events/rehearsal_state.dart';
 import 'package:catch_host_app/insights/host_event_reviews_screen.dart';
+import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_live/data/event_assistance_group_staff_repository.dart';
 import 'package:catch_live/data/event_success_repository.dart';
+import 'package:catch_live/domain/event_assistance_group_staff.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
@@ -217,6 +221,40 @@ HostEventStaffList _doorStaff() => HostEventStaffList(
       ),
   ],
 );
+
+/// The same event as a run, which moves: its access screen also has group staff.
+List<Object> _runDoor() {
+  final event = events_fixtures.tonightEvent.copyWith(
+    eventFormat: EventFormatSnapshot.fromActivityKind(ActivityKind.socialRun),
+  );
+  return [
+    ..._door(() async => _doorStaff()),
+    appClockProvider.overrideWithValue(
+      AppClock.custom(() => events_fixtures.eventsDoors),
+    ),
+    watchEventProvider(event.id).overrideWithValue(AsyncData(event)),
+    eventGroupStaffProvider(
+      organizerId: _request.organizerId,
+      eventId: _request.eventId,
+    ).overrideWithValue(
+      AsyncData([
+        for (final (index, duty) in const [
+          AssistanceGroupDuty.lead,
+          AssistanceGroupDuty.sweep,
+        ].indexed)
+          EventGroupStaffDuty(
+            uid: 'staff-$index',
+            displayName: _guestNames[index],
+            groupId: 'event:whole',
+            duty: duty,
+            expiresAt: event.endTime
+                .add(const Duration(hours: 1))
+                .millisecondsSinceEpoch,
+          ),
+      ]),
+    ),
+  ];
+}
 
 final _doorStaffField = find.byKey(
   const ValueKey<String>('host_event_staff_access_field'),
@@ -471,6 +509,14 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
     providerOverrides: _door(() async => _doorStaff()),
+    builder: (context) => const HostEventDoorScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_door_access_groups',
+    routeIds: const <String>['hostEventDoorAccessScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _runDoor(),
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(

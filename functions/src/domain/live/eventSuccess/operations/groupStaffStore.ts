@@ -44,6 +44,23 @@ export class EventGroupStaffStore {
     });
   }
 
+  /** Someone already on this event's staff, for a manager without their phone. */
+  async knownStaff(actorUid: string, uid: string,
+    scope: StaffScope): Promise<StaffIdentity> {
+    return transact(this.db, async (tx) => {
+      const state = await this.source(tx, actorUid, scope);
+      const staff = parseStaff((await tx.get(this.db
+        .collection("eventStaffGrants").doc(eventStaffGrantId(
+          scope.context.eventId, uid)))).data(), scope.context, uid, state.now);
+      if (!staff) {
+        throw new HttpsError("not-found",
+          "This person is not on the event's staff.");
+      }
+      return {uid, displayName: staff.displayName,
+        phoneLastFour: staff.phoneLastFour};
+    });
+  }
+
   async get(actorUid: string, target: StaffIdentity,
     scope: StaffScope): Promise<Response> {
     return transact(this.db, async (tx) => {

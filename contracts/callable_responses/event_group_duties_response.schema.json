@@ -1,0 +1,6 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/event_group_duties_response.schema.json",
+  "title": "EventGroupDutiesCallableResponse",
+  "$ref": "../shared/event_assistance_group_duties.schema.json#/definitions/Response"
+}

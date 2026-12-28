@@ -20,6 +20,7 @@ import {
   CatchSurface,
   CatchText,
   CatchTopBar,
+  LottieAnimationControl,
 } from "@catch/web-ui";
 import {publicSiteCopy} from "@content/site";
 import {useEffect, useState, type ReactNode} from "react";
@@ -50,6 +51,8 @@ import {
 } from "../model/eventRuntimeModel";
 import {
   eventRuntimeCeremonyTickMs,
+  eventRuntimeRevealAnimation,
+  eventRuntimeVisualAssets,
   resolveEventRuntimeMarqueeFrame,
 } from "../model/eventRuntimeMotion";
 import {phoneFieldCopy} from "@content/phoneField";
@@ -459,6 +462,7 @@ function NowSpotlight({controller, format}: {controller: EventRuntimeController;
   const plan = controller.liveState.plan;
   const nowMillis = useClock(event.serverTimeMillis);
   const frame = useCeremonyFrame(resolveEventRuntimeCeremony(event.eventId, plan), plan?.revealStatus ?? "idle");
+  const animation = eventRuntimeRevealAnimation(frame);
   const itinerary = sortedItinerary(event);
   const currentIndex = currentItineraryIndex(event, itinerary, nowMillis);
   const current = currentIndex >= 0 ? itinerary[currentIndex] : null;
@@ -482,8 +486,11 @@ function NowSpotlight({controller, format}: {controller: EventRuntimeController;
         {timed ? (
           <CatchMeter fill="format" label={copy.stepMeterLabel} max={endsAt - startsAt} value={nowMillis - startsAt} />
         ) : null}
-        {frame.phase !== "idle" ? (
-          <CatchMeter fill="format" label={copy.revealMeterLabel} value={Math.round(frame.phaseProgress * 100)} />
+        {animation ? (
+          <>
+            <LottieAnimationControl progress={animation.progress} source={eventRuntimeVisualAssets[animation.assetId]} />
+            <CatchMeter fill="format" label={copy.revealMeterLabel} value={Math.round(frame.phaseProgress * 100)} />
+          </>
         ) : null}
       </CatchStack>
     </CatchSurface>

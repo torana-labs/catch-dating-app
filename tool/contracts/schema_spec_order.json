@@ -388,6 +388,8 @@
   "GetEventAssistanceGroupStaffCallablePayload",
   "SetEventAssistanceGroupStaffCallablePayload",
   "EventAssistanceGroupStaffCallableResponse",
+  "GetEventGroupDutiesCallablePayload",
+  "EventGroupDutiesCallableResponse",
   "EventAttendanceReportCallableResponse",
   "GetEventAttendanceDispositionCallablePayload",
   "RecordEventNoShowCallablePayload",
