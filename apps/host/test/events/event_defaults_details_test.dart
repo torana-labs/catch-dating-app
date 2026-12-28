@@ -1,5 +1,7 @@
 import 'package:catch_events/domain/collection_methods.dart';
+import 'package:catch_events/domain/event_meeting_location.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
+import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_details_body.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
@@ -341,18 +343,61 @@ void main() {
     expect(saved[3].collectionPreference, isNull);
   });
 
-  testWidgets('a venue shows only when one is saved', (tester) async {
-    await _pump(tester);
-    expect(find.text('Preferred venue'), findsNothing);
-    expect(find.textContaining('venue picker'), findsNothing);
+  testWidgets('a host chooses their usual venue from their saved places', (
+    tester,
+  ) async {
+    final saved = <ManagerEventSetupPreferences>[];
     await _pump(
       tester,
-      preferences: const ManagerEventSetupPreferences(
-        preferredVenueId: 'venue-1',
-      ),
+      venues: [_venue('mill', 'Mill Hall'), _venue('pier', 'Pier Court')],
+      onChange: saved.add,
     );
-    expect(find.text('Preferred venue'), findsOneWidget);
-    expect(find.text('Clear preferred venue'), findsOneWidget);
+    expect(find.text('Usual venue'), findsOneWidget);
+    final field = find.byKey(const ValueKey<String>('event-defaults-venue'));
+    await tester.ensureVisible(field);
+    await tester.tap(find.text('Usual venue'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Pier Court'));
+    await pumpFeatureUi(tester);
+    expect(saved.single.preferredVenueId, 'pier');
+  });
+
+  testWidgets('the usual venue shows by name and can be cleared', (
+    tester,
+  ) async {
+    const chosen = ManagerEventSetupPreferences(preferredVenueId: 'mill');
+    await _pump(
+      tester,
+      preferences: chosen,
+      venues: [_venue('mill', 'Mill Hall')],
+    );
+    expect(find.text('Mill Hall'), findsWidgets);
+    expect(
+      find.byKey(const ValueKey<String>('event-defaults-clear-venue')),
+      findsOneWidget,
+    );
+    // A place since removed can still be cleared.
+    await _pump(tester, preferences: chosen, venues: const []);
+    expect(find.text('Chosen'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('event-defaults-clear-venue')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('with no saved places it says where to save one', (tester) async {
+    await _pump(tester, venues: const []);
+    expect(
+      find.text(AppLocalizationsEn().hostEventsDefaultsVenueNone),
+      findsOneWidget,
+    );
+    // Not while they are still being read.
+    await _pump(tester);
+    expect(
+      find.text(AppLocalizationsEn().hostEventsDefaultsVenueNone),
+      findsNothing,
+    );
+    expect(find.text('Usual venue'), findsOneWidget);
   });
 
   testWidgets('without a save handler the defaults are read-only', (
@@ -435,6 +480,18 @@ Widget _app(Widget home, {double textScale = 1}) => MaterialApp(
   home: home,
 );
 
+OrganizerEventVenue _venue(String id, String name) => OrganizerEventVenue(
+  organizerId: 'organizer-1',
+  venueId: id,
+  label: name,
+  meetingLocation: EventMeetingLocation(
+    name: name,
+    latitude: 19.05,
+    longitude: 72.83,
+  ),
+  status: OrganizerEventVenueStatus.active,
+);
+
 Future<void> _pump(
   WidgetTester tester, {
   ManagerEventSetupPreferences preferences =
@@ -444,6 +501,7 @@ Future<void> _pump(
       OrganizerCollectionMethods.allOff,
   ValueChanged<OrganizerCollectionMethods>? onCollectionMethods,
   bool unresolved = false,
+  List<OrganizerEventVenue>? venues,
   String? marketCurrency,
   String marketTimeZone = defaultTimeZone,
   Size size = const Size(390, 2400),
@@ -465,6 +523,7 @@ Future<void> _pump(
             onChange: onChange,
             onCollectionMethods: onCollectionMethods,
             unresolved: unresolved,
+            venues: venues,
             marketCurrency: marketCurrency ?? defaultCurrencyCode,
             marketTimeZone: marketTimeZone,
             onRetry: () {},

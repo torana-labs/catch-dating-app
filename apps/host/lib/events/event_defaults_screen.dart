@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_journal.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
+import 'package:catch_events/data/organizer_event_venue_repository.dart';
 import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
@@ -179,6 +180,9 @@ class _HostEventDefaultsScreenState
         body: HostEventDefaultsBody(
           state: state,
           saving: saving,
+          venues: catchAsyncStateFromAsyncValue(
+            ref.watch(watchOrganizerEventVenuesProvider(organizerId)),
+          ).value,
           marketCurrency: marketCurrency,
           onCollection: (option) => saveDefaults(
             (preferences) => preferences.copyWith(collectionPreference: option),

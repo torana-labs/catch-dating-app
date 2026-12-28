@@ -1,5 +1,6 @@
 import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
+import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where event defaults are: reading, showing them, not written by the
@@ -31,3 +32,10 @@ class HostEventDefaultsState {
   final OrganizerCollectionMethods collectionMethods;
   final Object? error;
 }
+
+/// The saved place an organizer's defaults name, or null when none is named,
+/// the places are not read yet, or it was removed from them.
+OrganizerEventVenue? usualVenue(
+  List<OrganizerEventVenue>? venues,
+  String? venueId,
+) => venues?.where((venue) => venue.venueId == venueId).firstOrNull;
