@@ -16,6 +16,7 @@ import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_policy_fields.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/create_saved_event.dart';
+import 'package:catch_host_app/create/create_usual_venue.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/event_photos.dart';
 import 'package:catch_host_app/create/event_publication_controller.dart';
@@ -29,6 +30,7 @@ import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/errors/refusal_reason.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -38,7 +40,7 @@ part 'create_controller.g.dart';
 /// basics and the date are in, and the details, preferences and publication
 /// commands after it. The event's setup view reaches it through the three
 /// setup controllers, which follow their listeners; nothing here polls.
-// provider-graph: high-fan-out:createControllerProvider accepted -- The ten dependencies form one create flow: the local draft and the organizer's saved drafts, the setup defaults and their view, the details, preferences and publication step controllers it drives, a resumed private event's saved policy, Firebase Functions for the series callable and the error logger.
+// provider-graph: high-fan-out:createControllerProvider accepted -- The eleven dependencies form one create flow: the local draft and the organizer's saved drafts, the setup defaults and their view, the saved places a usual venue comes from, the details, preferences and publication step controllers it drives, a resumed private event's saved policy, Firebase Functions for the series callable and the error logger.
 @riverpod
 class CreateController extends _$CreateController with CreatePolicyFields {
   late String _requestId;
@@ -101,18 +103,18 @@ class CreateController extends _$CreateController with CreatePolicyFields {
     );
   }
 
-  /// The organizer's event defaults fill an untouched price and places, and
-  /// set the refund policy a paid event starts with; a fresh draft took the
-  /// organizer's event policy defaults in [build]. They are a convenience:
+  /// The organizer's event defaults fill an untouched price, places and venue,
+  /// and set the refund policy a paid event starts with; a fresh draft took
+  /// the organizer's event policy defaults in [build]. They are a convenience:
   /// without the defaults view the flow keeps its own starting values.
   Future<void> _prefillFromDefaults({required bool fresh}) =>
       // Future.sync still turns a synchronous read failure into an error the
       // handler below ignores, without the timer the Future constructor runs.
       Future<ManagerEventSetupDefaultsView>.sync(
-        () => ref.read(
+        () => ref.readFirstValue(
           managerEventSetupDefaultsViewProvider(args.organizer.id).future,
         ),
-      ).then<void>((view) {
+      ).then<void>((view) async {
         final defaults = view.defaults?.preferences;
         if (defaults == null || !ref.mounted) return;
         _refundPolicy = defaults.refundPolicy ?? _refundPolicy;
@@ -129,6 +131,9 @@ class CreateController extends _$CreateController with CreatePolicyFields {
             currencyCode: _currency,
           ),
         );
+        final place = await readUsualPlace(ref, args.organizer.id, defaults);
+        if (place == null || !ref.mounted) return;
+        if ((state.draft.meetingPoint ?? '').trim().isEmpty) setPlace(place);
       }, onError: (Object _) {});
 
   /// The saved event's setup controllers, waited for.

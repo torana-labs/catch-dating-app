@@ -4,10 +4,11 @@ import {atReadTime, organizerPageRecord} from "./organizerPage";
 import type {OrganizerPublicPageDocument} from "./types";
 
 function readModel(): OrganizerPublicPageDocument {
-  const {profile, links, ...page} = claimedOrganizerPage;
+  const {profile, links, notes, ...page} = claimedOrganizerPage;
   return {
     ...page, schemaVersion: 1, legacyPaths: [], builtAt: {_seconds: 1_790_000_000, _nanoseconds: 0}, contentHash: "hash",
     links: links.map((link) => ({...link, showUntil: link.showUntil ? {_seconds: Date.parse(link.showUntil) / 1000, _nanoseconds: 0} : null})),
+    notes: notes.map((note) => ({...note, createdAt: {_seconds: Date.parse(note.createdAt) / 1000, _nanoseconds: 0}})),
     recommendable: true, recommendedOrganizers: [],
     listing: {...organizerStoryListing(claimedOrganizerPage), facts: profile.facts, host: profile.host},
   };
@@ -22,6 +23,12 @@ describe("organizerPageRecord", () => {
     expect(record.profile).toMatchObject({listingVariant: "appCreatedOrganizer", host: {name: "Kabir Rao"}});
     expect(record).not.toHaveProperty("listing");
     expect(record).not.toHaveProperty("recommendedOrganizers");
+  });
+
+  it("carries the team's notes, and none from a page built before them", () => {
+    expect(organizerPageRecord(readModel(), organizerPageReadAt).notes).toEqual(claimedOrganizerPage.notes);
+    const {notes: _omitted, ...before} = readModel();
+    expect(organizerPageRecord(before, organizerPageReadAt).notes).toEqual([]);
   });
 
   it("carries the read model's women-led label and reads an absent one as false", () => {

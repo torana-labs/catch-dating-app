@@ -296,7 +296,7 @@ The queue lives in `functions/src/domain/supply/acquisition/adConversions/`: the
 `onAdConversionGrowthFactsWritten` trigger enqueues host conversions into
 `adConversionDeliveries`, and the `sendAdConversions` worker sends them every
 five minutes. `AD_CONVERSIONS_MODE` controls both: `off` (the default, and the
-setting in dev) enqueues and sends nothing; `validate` sends Meta
+setting in dev) enqueues and sends nothing; production runs `live`; `validate` sends Meta
 test events, only when `AD_CONVERSIONS_META_TEST_EVENT_CODE` is set, and
 Google validate-only requests, and leaves records pending; `live` records real
 conversions. The Meta token is read at send time from the pinned version in

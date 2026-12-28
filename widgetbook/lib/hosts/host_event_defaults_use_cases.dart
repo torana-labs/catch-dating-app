@@ -1,6 +1,8 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/domain/collection_methods.dart';
+import 'package:catch_events/domain/event_meeting_location.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
+import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/events/event_defaults_details_body.dart';
 import 'package:catch_host_app/events/event_defaults_details_screen.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
@@ -38,6 +40,38 @@ Widget hostEventDefaultsDetailsBodyUseCase(BuildContext context) =>
       ),
       onChange: (_) {},
       onCollectionMethods: (_) {},
+      onRetry: () {},
+    );
+
+@widgetbook.UseCase(
+  name: 'A usual venue among saved places',
+  type: HostEventDefaultsDetailsBody,
+  path: _path,
+)
+Widget hostEventDefaultsDetailsBodyVenueUseCase(BuildContext context) =>
+    HostEventDefaultsDetailsBody(
+      state: const HostEventDefaultsState(
+        status: HostEventDefaultsStatus.ready,
+        preferences: ManagerEventSetupPreferences(preferredVenueId: 'mill'),
+      ),
+      venues: [
+        for (final (id, name) in [
+          ('mill', 'Mill Hall'),
+          ('pier', 'Pier Court'),
+        ])
+          OrganizerEventVenue(
+            organizerId: HostOperationsFixtures.primaryOrganizer.id,
+            venueId: id,
+            label: name,
+            meetingLocation: EventMeetingLocation(
+              name: name,
+              latitude: 19.05,
+              longitude: 72.83,
+            ),
+            status: OrganizerEventVenueStatus.active,
+          ),
+      ],
+      onChange: (_) {},
       onRetry: () {},
     );
 

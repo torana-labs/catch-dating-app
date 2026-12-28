@@ -47,6 +47,8 @@ export interface OrganizerPublishingFormState {
   sourceSummary: string;
   formatsText: string;
   ownerLinks: OrganizerOwnerLinkDraft[];
+  /** Notes on the page this save takes off. */
+  removedNoteIds: string[];
   reviewNote: string;
 }
 
@@ -284,6 +286,7 @@ export function formFromOrganizerProfile(
     sourceSummary: organizer.publicProfile.sourceSummary ?? "",
     formatsText: listToText(organizer.publicProfile.formats),
     ownerLinks: organizer.ownerLinks.map(ownerLinkDraft),
+    removedNoteIds: [],
     reviewNote: "",
   };
 }
@@ -460,6 +463,7 @@ export function buildOrganizerSavePayload(
       JSON.stringify(ownerLinksFromDrafts(original.ownerLinks))) {
     fields.ownerLinks = ownerLinks;
   }
+  if (form.removedNoteIds.length > 0) fields.removeNoteIds = form.removedNoteIds;
 
   return {
     organizerId: form.organizerId.trim(),
@@ -822,6 +826,14 @@ function diffFields(
           before: ownerLinksSummary(beforeLinks),
           after: ownerLinksSummary(afterLinks),
         });
+      }
+      continue;
+    }
+    if (key === "removedNoteIds") {
+      const removed = after.removedNoteIds.length;
+      if (removed) {
+        rows.push({field: "Notes on the page", before: "shown",
+          after: removed === 1 ? "1 note removed" : `${removed} notes removed`});
       }
       continue;
     }

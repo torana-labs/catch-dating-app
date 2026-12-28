@@ -178,6 +178,14 @@
         "$ref": "../shared/public_page_common.schema.json#/definitions/ownerLinkInput"
       }
     },
+    "notes": {
+      "description": "The page's notes, as the page orders them.",
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "$ref": "../shared/public_page_common.schema.json#/definitions/organizerNoteView"
+      }
+    },
     "about": {
       "description": "The organiser description the page shows under About.",
       "type": [

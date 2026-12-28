@@ -600,6 +600,10 @@
     {
       "entry": "website:shared_story_section",
       "reason": "One customer story as a website band (the kit's story): the teller's avatar, name and line, their quote, measured results as metric tiles with sources and footnote marks, a photo and a link. It composes catch.person_avatar, catch.metric_strip, catch.button and catch.text on catch.stack in a catch.surface band; it is a story band, not any of those parts."
+    },
+    {
+      "entry": "website:shared_note_card",
+      "reason": "One note from an organizer's team on their public page. It composes catch.button for the note's optional link; the card itself is not pressed and has no button states."
     }
   ],
   "system": {

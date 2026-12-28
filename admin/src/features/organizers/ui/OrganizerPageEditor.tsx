@@ -16,7 +16,9 @@ import {
   type CatchTopBarProps,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
+import {shortDateLabel} from "../../../shared/domain/recordDates";
 import type {
+  AdminOrganizerNote,
   OrganizerAppVisibility,
   OrganizerPublishStatus,
   OrganizerSourceConfidence,
@@ -154,6 +156,34 @@ function LinksSection({form, setForm}: {
   );
 }
 
+/** What the organizer's team wrote on the page. Staff only take a note off; the save keeps why. */
+function NotesSection({form, notes, setForm}: {
+  form: OrganizerPublishingFormState;
+  notes: readonly AdminOrganizerNote[];
+  setForm: (form: OrganizerPublishingFormState) => void;
+}) {
+  return (
+    <CatchSection note="Written by the organizer's team, who aren't told when you remove one" title="Notes on the page">
+      {notes.map((note) => {
+        const removed = form.removedNoteIds.includes(note.id);
+        const toggle = () => setForm({...form, removedNoteIds: removed ?
+          form.removedNoteIds.filter((id) => id !== note.id) : [...form.removedNoteIds, note.id]});
+        return (
+          <CatchIndexRow
+            key={note.id}
+            subtitle={removed ? "Comes off when you save" :
+              [shortDateLabel(note.createdAt), note.pinned ? "pinned to the top" : null].filter(Boolean).join(" · ")}
+            title={note.text}
+            titleVariant="body-small"
+            trailing={<RowAction label={removed ? "Keep" : "Remove"} onPressed={toggle} />}
+            wrap
+          />
+        );
+      })}
+    </CatchSection>
+  );
+}
+
 function PictureRow({title, value, onChange}: {title: string; value: string; onChange: (value: string) => void}) {
   const [open, setOpen] = useState(false);
   return (
@@ -278,6 +308,8 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
         <PictureRow onChange={(value) => update("profileImageUrl", value)} title="Logo" value={form.profileImageUrl} />
       </CatchSection>
       <LinksSection form={form} setForm={setForm} />
+      {organizer.publicNotes?.length ?
+        <NotesSection form={form} notes={organizer.publicNotes} setForm={setForm} /> : null}
       <CatchSection dividers="none" title="Address and search">
         <CatchStack gap={28}>
           <CatchField

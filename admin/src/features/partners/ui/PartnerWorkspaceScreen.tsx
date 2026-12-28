@@ -11,6 +11,7 @@ import {useAdminOperationPending} from "../../../shared/pendingOperation";
 import {usePartnerWorkspaceController} from "../controllers/usePartnerWorkspaceController";
 import {PartnerDemoReviewWorkspace} from "./PartnerDemoReviewWorkspace";
 import {PartnerOutreachWorkspace} from "./PartnerOutreachWorkspace";
+import {PartnerWordingWorkspace} from "./PartnerWordingWorkspace";
 import type {PartnerLead} from "../api/partnerRepository";
 
 export function PartnerWorkspaceScreen({actorUid, isCurrentSession, onSignOut}: {actorUid: string;
@@ -104,8 +105,10 @@ export function PartnerWorkspaceScreen({actorUid, isCurrentSession, onSignOut}: 
         {data.submissions.length ? data.submissions.map((s) => <CatchIndexRow key={s.intentId} title={s.name} value={s.status.replaceAll("_", " ")} />) :
           <CatchEmptyState title="No nominations yet. Start with one organizer you can introduce." variant="inline" />}
       </CatchSection>
-
     </>}
+    {/* Stays open while access is checked again each minute, and goes the moment that check is refused. */}
+    {retained && !c.workspace.isError && <PartnerWordingWorkspace actorUid={actorUid} grants={retained.permissions ?? []}
+      leads={retained.leads} isCurrentSession={isCurrentSession} />}
     {retained && <CatchSection dividers="none" title="Assigned leads"><CatchStack gap={28}>
         {retained.leads.length ? retained.leads.map((lead) => renderLead(lead, pending, c.save, actorUid, isCurrentSession, retained.membership.expiresAt, !!data, reportRecovery)) :
           <CatchEmptyState title={`No current assignments. A ${brand.name} lead owner will review identity and offer eligible leads here.`} variant="inline" />}

@@ -7,7 +7,7 @@ import {accountCopy} from "../content/account";
 import type {WebsiteAccountController} from "../features/account/controllers/useWebsiteAccountController";
 import {HostListingPage} from "../features/organizers/ui/HostListingPage";
 import type {OrganizerPageRecord} from "../features/organizers/model/organizerPage";
-import {OrganizerAboutSection, OrganizerClaimSection, OrganizerCreditsSection} from "../features/organizers/ui/sections/organizerPage/OrganizerAboutSections";
+import {OrganizerAboutSection, OrganizerClaimSection, OrganizerCreditsSection, OrganizerNotesSection} from "../features/organizers/ui/sections/organizerPage/OrganizerAboutSections";
 import {OrganizerEventsSection, OrganizerPhotosSection} from "../features/organizers/ui/sections/organizerPage/OrganizerEventsSections";
 import {OrganizerFollowActions, OrganizerFollowPanels, OrganizerIdentitySection} from "../features/organizers/ui/sections/organizerPage/OrganizerIdentitySection";
 import {
@@ -314,6 +314,12 @@ export const ReviewForm: Story = {
     await userEvent.click(canvas.getByRole("button", {name: "Post review"}));
     await expect(canvas.getByRole("alert")).toHaveTextContent("Choose a star rating");
   },
+};
+
+/** The team's short notes: the pinned one, then the newest. */
+export const Notes: Story = {
+  parameters: {catchComponent: {id: "organizer_notes_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["pinned-and-recent"]}},
+  render: () => <SectionStory column="main" pages={[claimedOrganizerPage]} render={(controller) => <OrganizerNotesSection notes={controller.view.notes} />} />,
 };
 
 /** Their own words, a row for each fact, and who runs it. */

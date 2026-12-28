@@ -44,6 +44,11 @@ import {
   storedOwnerLinks,
   type OwnerLinkInput,
 } from "../../domain/organizers/organizerLinks";
+import {
+  organizerNoteViews,
+  withoutOrganizerNotes,
+  type OrganizerNoteView,
+} from "../../domain/organizers/organizerNotes";
 import {adminOrganizerWomenLed} from "../../domain/events/womenLed";
 import type {AdminContext} from "../../platform/access/adminAuth";
 import {
@@ -126,6 +131,8 @@ export interface AdminOrganizerDetailsSnapshot {
   };
   /** Organizer page links, expired ones included, in display order. */
   ownerLinks: OwnerLinkInput[];
+  /** The notes on the page, as it orders them. */
+  publicNotes: OrganizerNoteView[];
   /** The women-led declaration and its audit fields, or null if never set. */
   womenLed: {
     value: boolean;
@@ -423,6 +430,10 @@ async function adminUpdateOrganizerDetailsWork(
       deps.serverTimestamp(),
       "adminUpdateOrganizerDetails"
     );
+    if (data.fields.removeNoteIds !== undefined) {
+      patch.publicNotes = withoutOrganizerNotes(before.publicNotes,
+        data.fields.removeNoteIds);
+    }
     if (data.fields.womenLed !== undefined) {
       // release keeps the current value, so it resolves against `before`.
       patch.womenLed = adminOrganizerWomenLed(before.womenLed,
@@ -627,6 +638,7 @@ function publicOrganizerDetails(
       formats: organizer.publicProfile?.formats ?? [],
     },
     ownerLinks: adminOwnerLinks(organizer.ownerLinks),
+    publicNotes: organizerNoteViews(organizer.publicNotes),
     womenLed: organizer.womenLed ? {
       value: organizer.womenLed.value,
       lockedByAdmin: organizer.womenLed.lockedByAdmin,
@@ -800,6 +812,8 @@ function buildFirestorePatch(
     patch.ownerLinks = storedOwnerLinks(fields.ownerLinks,
       (date) => Timestamp.fromDate(date));
   }
+  // Counted here; the handler removes them from the stored notes.
+  if (fields.removeNoteIds !== undefined) patch.publicNotes = [];
   if (fields.womenLed !== undefined) {
     // Counted here; the handler resolves it against the stored declaration.
     patch.womenLed = adminOrganizerWomenLed(undefined, fields.womenLed,
@@ -938,6 +952,7 @@ function normalizeOrganizerDetailsFields(
       normalizePublicProfile
     ),
     ownerLinks: normalizeOwnerLinks(fields.ownerLinks),
+    removeNoteIds: fields.removeNoteIds,
   };
 }
 

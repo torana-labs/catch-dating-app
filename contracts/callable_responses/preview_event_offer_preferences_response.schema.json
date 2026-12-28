@@ -83,6 +83,29 @@
     "existingOffersKeepOriginalTerms": {
       "type": "boolean",
       "const": true
+    },
+    "existingOffers": {
+      "type": "object",
+      "description": "Sent only when the request set countExistingOffers, and left out when the event has more offers than one review counts.",
+      "additionalProperties": false,
+      "required": [
+        "offered",
+        "drafts"
+      ],
+      "properties": {
+        "offered": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Open offers guests hold and haven't paid for. They keep the terms they were made with."
+        },
+        "drafts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Unsent offers. New terms make each one need a fresh draft before it is sent."
+        }
+      }
     }
   }
 }

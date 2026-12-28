@@ -51,7 +51,7 @@ final class ProgramTripActionsProvider
 }
 
 String _$programTripActionsHash() =>
-    r'5a69f45b9a6ba73dee59bddf617851d39ed319eb';
+    r'dcc4aaf7bb070e3eb468b38d0e84d99808511e7b';
 
 /// Trip-lifecycle mutations for the hotel desk and ledger surfaces.
 /// Widgets go through this controller rather than reaching into

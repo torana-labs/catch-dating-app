@@ -9,10 +9,9 @@ import {eventUrl, messages, type Intent, type Message} from
 
 /**
  * Whether approval messages go out with a site link (`/go/<token>`). Off,
- * they show the event page's own address. Turning it on is a reviewed change
- * to this line.
+ * they show the event page's own address.
  */
-export const APPROVAL_SITE_LINKS_ENABLED = false;
+export const APPROVAL_SITE_LINKS_ENABLED = true;
 
 /** How long making a link may hold an approval message up. */
 const LINK_LIMIT_MS = 2000;

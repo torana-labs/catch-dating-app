@@ -304,7 +304,7 @@ final class EventGuestsAwayProvider
   }
 }
 
-String _$eventGuestsAwayHash() => r'0354a29e7e28f969c5e452b61be047be8bdbf96d';
+String _$eventGuestsAwayHash() => r'7624e0c4f5ec9b613a2cd36ae433458ab16b7c9d';
 
 /// The checked-in guests of one event who are on a break or gone, by
 /// attendee id. It reads the guest list as it is when it loads, so an

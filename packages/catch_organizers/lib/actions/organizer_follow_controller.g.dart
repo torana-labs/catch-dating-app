@@ -54,7 +54,7 @@ final class OrganizerFollowControllerProvider
 }
 
 String _$organizerFollowControllerHash() =>
-    r'314999749db4c7662231b91e331867da553678eb';
+    r'e61b8adde02f10408064327e3812bc023666b467';
 
 /// **Pattern A: Action controller + static Mutations**
 ///

@@ -174,8 +174,9 @@ export const ADMIN_AGENT_CALLABLES: AdminCallables = {
     "adminDecideOrganizerClaim",
   ]),
   ...from(() => import("../../../domain/sales/partners/callables.js"), [
-    "adminAssignSalesPartner", "adminGetSalesPartnerAccess",
-    "adminRevokeSalesPartnerAccess",
+    "adminApproveSalesPartnerMarketing", "adminAssignSalesPartner",
+    "adminGetSalesPartnerAccess", "adminPreviewSalesPartnerMarketing",
+    "adminRevokeSalesPartnerAccess", "adminRevokeSalesPartnerMarketing",
   ]),
   ...from(() => import("../../../domain/payments/managePaymentRoutingPolicy.js"), [
     "managePaymentRoutingPolicy",

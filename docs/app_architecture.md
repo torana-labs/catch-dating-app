@@ -2134,6 +2134,13 @@ yet" while the plan is still loading.
   through `ref.retryFailedReads`. A healthy read that gets invalidated keeps
   showing its value while it reloads.
 
+#### Reading a stream once
+
+A controller or an action that needs one value from a stream provider calls
+`ref.readFirstValue(provider.future)`. `ref.read(provider.future)` does not
+listen, so a stream nothing else watches is disposed while it loads and the read
+fails. `tool/architecture/check_async_value_reads.dart` refuses it.
+
 #### No raw composed reads
 
 `dart run tool/architecture/check_async_value_reads.dart --check`

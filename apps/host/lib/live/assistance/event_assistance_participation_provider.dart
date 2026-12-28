@@ -6,6 +6,7 @@ import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_participation_provider.g.dart';
@@ -123,7 +124,9 @@ Future<Map<String, EventAssistanceParticipation>> eventGuestsAway(
 }) async {
   ref.providesTags({EventBreaksTag(eventId)});
   // Read, not watched: see above. The screen showing this watches the list.
-  final guests = await ref.read(watchEventAttendeesProvider(eventId).future);
+  final guests = await ref.readFirstValue(
+    watchEventAttendeesProvider(eventId).future,
+  );
   return ref
       .read(eventAssistanceParticipationRepositoryProvider)
       .fetchAway(

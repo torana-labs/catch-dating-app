@@ -46,6 +46,23 @@ void main() {
     expect(event.localStartTime.minute, 30);
   });
 
+  test('notes come from the record, and an older one has none', () {
+    final data = _record()..remove('notes');
+    expect(OrganizerPage.fromPage(data).notes, isEmpty);
+    data['notes'] = [
+      {
+        'id': 'note-gate',
+        'text': 'We meet at the north gate.',
+        'pinned': true,
+        'createdAt': Timestamp.fromDate(DateTime.utc(2026, 11, 2)),
+      },
+    ];
+    final note = OrganizerPage.fromPage(data).notes.single;
+    expect(note.text, 'We meet at the north gate.');
+    expect(note.pinned, isTrue);
+    expect(note.createdAt.toUtc(), DateTime.utc(2026, 11, 2));
+  });
+
   test('women-led comes from the record, and is off in an older one', () {
     final data = _record();
     expect(OrganizerPage.fromPage(data..remove('womenLed')).womenLed, isFalse);

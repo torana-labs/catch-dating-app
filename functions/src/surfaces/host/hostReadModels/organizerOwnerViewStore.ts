@@ -6,6 +6,7 @@ import type {OrganizerInsightsDocument} from
   "../../../platform/generated/organizerInsightsDocument";
 import {organizerOwnerUserId} from "../../../platform/access/organizerHosts";
 import {adminOwnerLinks} from "../../../domain/organizers/organizerLinks";
+import {organizerNoteViews} from "../../../domain/organizers/organizerNotes";
 import {findFollowerWhatsappSender} from
   "../../../domain/messaging/organizerFollowerWhatsappLeg";
 import {
@@ -105,6 +106,7 @@ export async function readOrganizerOwnerView(db: Db, tx: Tx,
     },
     insightDays,
     links: adminOwnerLinks(organizer.ownerLinks),
+    notes: organizerNoteViews(organizer.publicNotes),
     about: typeof organizer.description === "string" &&
       organizer.description.trim() ? organizer.description : null,
     photos: (organizer.organizerPhotos ?? []).slice(0, 30).map((photo) => ({

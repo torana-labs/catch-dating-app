@@ -1,6 +1,7 @@
 import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
+import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/events/payment_qr_sheet.dart';
 import 'package:catch_kernel/business_rules.dart';
@@ -29,6 +30,7 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
     this.onChange,
     this.onCollectionMethods,
     this.unresolved = false,
+    this.venues,
     this.marketCurrency = defaultCurrencyCode,
     this.marketTimeZone = defaultTimeZone,
   });
@@ -44,6 +46,9 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
   /// A save this phone could not confirm waits on Event defaults; the
   /// editor says so and stays read-only until it goes through.
   final bool unresolved;
+
+  /// The organizer's saved places, for the usual venue; null until read.
+  final List<OrganizerEventVenue>? venues;
 
   /// The currency of the organizer's market, from `organizerMarketCurrency`:
   /// the currency field suggests it until the defaults name their own.
@@ -102,6 +107,9 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
     final change = onChange;
     final duration = preferences.usualDurationMinutes;
     final validity = preferences.offerValidityMinutes;
+    final venueId = preferences.preferredVenueId;
+    final places = venues ?? const <OrganizerEventVenue>[];
+    final venue = usualVenue(venues, venueId);
     final link = state.collectionMethods.paymentLink;
     final linkUrl = link.enabled ? link.url : null;
     // The server takes the methods of the organizer's country, and only one
@@ -192,15 +200,45 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
                         );
                       },
               ),
-              // Nothing here can choose a venue yet, so only one already saved
-              // shows, to be cleared.
-              if (preferences.preferredVenueId != null) ...[
+              if (places.isEmpty)
                 CatchField.read(
                   copy: copy,
-                  title: l10n.hostsEventDefaultsPreferredVenue,
-                  body: l10n.hostsEventDefaultsVenueSaved,
+                  title: l10n.hostEventsDefaultsVenue,
+                  body: venueId == null && venues != null
+                      ? l10n.hostEventsDefaultsVenueNone
+                      : _venueValue(l10n, venue, venueId),
                   icon: CatchIcons.location,
+                )
+              else
+                CatchField<String>.control(
+                  copy: copy,
+                  key: const ValueKey<String>('event-defaults-venue'),
+                  title: l10n.hostEventsDefaultsVenue,
+                  contractExemption:
+                      'Organizer event default saved by its command.',
+                  body: _venueValue(l10n, venue, venueId),
+                  icon: CatchIcons.location,
+                  child: CatchChoiceInput<String>(
+                    values: [for (final place in places) place.venueId],
+                    itemLabelBuilder: (id) => usualVenue(places, id)!.label,
+                    selected: venue == null
+                        ? const <String>{}
+                        : {venue.venueId},
+                    mode: CatchChipMode.single,
+                    autoClose: true,
+                    onChanged: change == null
+                        ? null
+                        : (selection) {
+                            if (selection.isEmpty) return;
+                            change(
+                              preferences.copyWith(
+                                preferredVenueId: selection.single,
+                              ),
+                            );
+                          },
+                  ),
                 ),
+              if (venueId != null)
                 CatchField.action(
                   copy: copy,
                   key: const ValueKey<String>('event-defaults-clear-venue'),
@@ -212,7 +250,6 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
                           preferences.copyWith(preferredVenueId: null),
                         ),
                 ),
-              ],
             ],
           ),
           CatchSection.fieldRows(
@@ -558,6 +595,16 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
   CatchTextInputMode get _inputMode => onChange == null
       ? CatchTextInputMode.inactive
       : CatchTextInputMode.editable;
+
+  static String _venueValue(
+    AppLocalizations l10n,
+    OrganizerEventVenue? venue,
+    String? venueId,
+  ) =>
+      venue?.label ??
+      (venueId == null
+          ? l10n.hostsEventDefaultsChooseEachEvent
+          : l10n.hostEventsDefaultsVenueSet);
 
   static final _currency = RegExp(r'^[A-Z]{3}$');
 

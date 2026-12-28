@@ -441,7 +441,7 @@ class HostOfferSettingsReviewSheet extends StatelessWidget {
         children: [
           CatchNotice.inline(
             title: l10n.hostOfferPaymentReviewBody,
-            body: l10n.hostsEventPreferencePublishedHint,
+            body: _existingOffersText(l10n),
             icon: CatchIcons.info,
           ),
           CatchSection(
@@ -467,6 +467,18 @@ class HostOfferSettingsReviewSheet extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Who the change leaves as they are, and which drafts it makes stale.
+  String _existingOffersText(AppLocalizations l10n) {
+    final existing = review.existingOffers;
+    if (existing == null) return l10n.hostsEventPreferencePublishedHint;
+    final EventOffersAlreadyMade(:offered, :drafts) = existing;
+    return [
+      if (offered > 0 || drafts == 0)
+        l10n.hostOfferPaymentReviewOffered(count: offered),
+      if (drafts > 0) l10n.hostOfferPaymentReviewDrafts(count: drafts),
+    ].join(' ');
   }
 
   static bool _same(Object? a, Object? b) {

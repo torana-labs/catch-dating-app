@@ -1,4 +1,5 @@
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
+import 'package:catch_events/data/organizer_event_venue_repository.dart';
 import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
@@ -6,6 +7,7 @@ import 'package:catch_host_app/events/event_defaults_controller.dart';
 import 'package:catch_host_app/events/event_defaults_details_body.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,6 +66,9 @@ class HostEventDefaultsDetailsScreen extends ConsumerWidget {
           marketCurrency: marketCurrency,
           marketTimeZone: marketTimeZone,
           unresolved: unresolved,
+          venues: catchAsyncStateFromAsyncValue(
+            ref.watch(watchOrganizerEventVenuesProvider(organizerId)),
+          ).value,
           onChange: save.isPending || unresolved ? null : onChange,
           onCollectionMethods: save.isPending || unresolved
               ? null

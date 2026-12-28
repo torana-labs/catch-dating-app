@@ -124,7 +124,7 @@ final class OrganizerEntitlementStreamProvider
 }
 
 String _$organizerEntitlementStreamHash() =>
-    r'63231a7ece1f533c006f1820a7d6bb4fd7496a34';
+    r'472425463de56b6f6cef22884c9436689240e58b';
 
 /// The signed-in manager's view of one organiser's plan grants, live.
 

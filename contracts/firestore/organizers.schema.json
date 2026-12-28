@@ -878,6 +878,15 @@
       "items": {"$ref": "../shared/public_page_common.schema.json#/definitions/ownerLink"},
       "x-catch-ownership": "callable-owned"
     },
+    "publicNotes": {
+      "type": "array",
+      "maxItems": 5,
+      "description": "Notes the organizer's team put on their page, newest first. Added, pinned and removed by manageOrganizerOwnerPage after the text check in functions/src/domain/organizers/organizerNotes.ts; staff remove one through adminUpdateOrganizerDetails.",
+      "items": {
+        "$ref": "../shared/public_page_common.schema.json#/definitions/organizerNote"
+      },
+      "x-catch-ownership": "callable-owned"
+    },
     "publicSources": {
       "type": "array",
       "maxItems": 20,

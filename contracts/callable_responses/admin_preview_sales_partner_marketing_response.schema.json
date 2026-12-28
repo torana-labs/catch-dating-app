@@ -1,0 +1,126 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/admin_preview_sales_partner_marketing_response.schema.json",
+  "title": "AdminPreviewSalesPartnerMarketingResponse",
+  "description": "The exact approved wording a partner would be allowed to use, and what an approval must name. Reading it grants nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "partnerUid",
+    "organizerId",
+    "campaignId",
+    "channel",
+    "assetIds",
+    "grantId",
+    "expectedMembershipRevision",
+    "expectedGrantRevision",
+    "sourceHash",
+    "expiresBefore",
+    "assets",
+    "sendAuthority",
+    "publicationAuthority"
+  ],
+  "properties": {
+    "partnerUid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "organizerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "campaignId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "channel": {
+      "enum": [
+        "email",
+        "whatsapp",
+        "other"
+      ]
+    },
+    "assetIds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      }
+    },
+    "grantId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "expectedMembershipRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "expectedGrantRevision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sourceHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "expiresBefore": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "kind",
+          "text",
+          "validUntil"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "kind": {
+            "enum": [
+              "capability",
+              "reference",
+              "cta"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "sendAuthority": {
+      "const": false
+    },
+    "publicationAuthority": {
+      "const": false
+    }
+  },
+  "x-callable-aliases": [
+    "adminPreviewSalesPartnerMarketing"
+  ]
+}
