@@ -1,4 +1,3 @@
-import 'package:catch_host_app/organizer/team/access_copy.dart';
 import 'package:catch_host_app/organizer/team/access_state.dart';
 import 'package:catch_host_app/organizer/team_state.dart';
 import 'package:catch_l10n/l10n.dart';

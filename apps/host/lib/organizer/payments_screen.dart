@@ -9,7 +9,6 @@ import 'package:catch_host_app/organizer/payments/host_key_connection_section.da
 import 'package:catch_host_app/organizer/payments/host_onboarded_connection_controller.dart';
 import 'package:catch_host_app/organizer/payments_body.dart';
 import 'package:catch_host_app/organizer/payments_state.dart';
-import 'package:catch_host_app/organizer/tab_copy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';

@@ -1,4 +1,4 @@
-import 'package:catch_host_app/organizer/team/access_copy.dart';
+import 'package:catch_host_app/organizer/team/permission_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -49,7 +49,7 @@ List<Widget> organizerAccessSections(
         OrganizerPermission.page,
       ],
       on: can,
-      detailOf: l10n.hostOrganizerAccessDetail,
+      detailOf: (permission) => permission.switchDetail(l10n),
       onChanged: onChanged,
     ),
     OrganizerAccessGroup(
@@ -60,14 +60,14 @@ List<Widget> organizerAccessSections(
         OrganizerPermission.messages,
       ],
       on: can,
-      detailOf: l10n.hostOrganizerAccessDetail,
+      detailOf: (permission) => permission.switchDetail(l10n),
       onChanged: onChanged,
     ),
     OrganizerAccessGroup(
       title: l10n.hostOrganizerAccessMoneyGroup,
       permissions: const [OrganizerPermission.sales, OrganizerPermission.money],
       on: can,
-      detailOf: l10n.hostOrganizerAccessDetail,
+      detailOf: (permission) => permission.switchDetail(l10n),
       onChanged: onChanged,
     ),
   ];
@@ -104,7 +104,7 @@ class OrganizerAccessGroup extends StatelessWidget {
         for (final permission in permissions)
           CatchIndexRow(
             key: ValueKey<String>('access-${permission.name}'),
-            title: l10n.hostOrganizerAccessName(permission),
+            title: permission.switchName(l10n),
             titleMaxLines: 3,
             subtitle: detailOf(permission),
             density: CatchIndexRowSize.regular,
@@ -113,7 +113,7 @@ class OrganizerAccessGroup extends StatelessWidget {
                 : () => _set(permission, !on.contains(permission)),
             end: CatchRowEnd.control(
               CatchToggleInput(
-                semanticLabel: l10n.hostOrganizerAccessName(permission),
+                semanticLabel: permission.switchName(l10n),
                 contractExemption:
                     'One name in the permissions list; the list is the field.',
                 value: on.contains(permission),

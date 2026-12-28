@@ -1,5 +1,4 @@
 import 'package:catch_host_app/organizer/bill_state.dart';
-import 'package:catch_host_app/organizer/tab_copy.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';

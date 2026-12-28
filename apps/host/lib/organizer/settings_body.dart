@@ -1,5 +1,4 @@
 import 'package:catch_host_app/organizer/settings_state.dart';
-import 'package:catch_host_app/organizer/tab_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';

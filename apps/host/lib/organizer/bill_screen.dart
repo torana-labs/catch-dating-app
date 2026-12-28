@@ -3,7 +3,6 @@ import 'package:catch_host_app/organizer/bill_state.dart';
 import 'package:catch_host_app/organizer/locked_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
-import 'package:catch_host_app/organizer/tab_copy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';

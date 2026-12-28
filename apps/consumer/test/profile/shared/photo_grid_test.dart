@@ -39,7 +39,7 @@ void main() {
 
     expect(tappedSlots, isEmpty);
     expect(find.bySemanticsLabel('Photo 1 uploading'), findsOneWidget);
-    expect(find.text('PHOTO 01'), findsOneWidget);
+    expect(find.text('Photo 01'), findsOneWidget);
     expect(find.bySemanticsLabel('Photo slot 2 unavailable'), findsOneWidget);
   });
 

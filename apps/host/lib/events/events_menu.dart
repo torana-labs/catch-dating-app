@@ -1,4 +1,3 @@
-import 'package:catch_host_app/organizer/tab_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';

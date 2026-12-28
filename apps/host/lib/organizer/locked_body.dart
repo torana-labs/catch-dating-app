@@ -1,6 +1,5 @@
 import 'package:catch_host_app/organizer/organizer_controller.dart';
-import 'package:catch_host_app/organizer/tab_copy.dart';
-import 'package:catch_host_app/organizer/team/access_copy.dart';
+import 'package:catch_host_app/organizer/team/permission_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -27,12 +26,12 @@ class OrganizerLockedBody extends StatelessWidget {
               icon: CatchIcons.locked,
               title: permission == null
                   ? l10n.hostOrganizerLockedOwnerTitle
-                  : l10n.hostOrganizerLockedTitle(permission),
+                  : permission.lockedTitle(l10n),
               message: permission == null
                   ? l10n.hostOrganizerLockedOwnerBody(owner: member.ownerName)
                   : l10n.hostOrganizerLockedBody(
                       owner: member.ownerName,
-                      permission: l10n.hostOrganizerAccessName(permission),
+                      permission: permission.switchName(l10n),
                     ),
             ),
     );

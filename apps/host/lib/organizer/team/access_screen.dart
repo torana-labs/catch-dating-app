@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_host_app/organizer/team/access_copy.dart';
 import 'package:catch_host_app/organizer/team/access_sections.dart';
 import 'package:catch_host_app/organizer/team/access_state.dart';
 import 'package:catch_host_app/organizer/team/host_team_management_controller.dart';

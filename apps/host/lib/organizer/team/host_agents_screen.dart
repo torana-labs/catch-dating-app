@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:catch_host_app/organizer/agents_body.dart';
-import 'package:catch_host_app/organizer/team/access_copy.dart';
 import 'package:catch_host_app/organizer/team/access_sections.dart';
 import 'package:catch_host_app/organizer/team/access_state.dart';
 import 'package:catch_host_app/organizer/team/host_agents_state.dart';
 import 'package:catch_host_app/organizer/team/host_team_management_controller.dart';
+import 'package:catch_host_app/organizer/team/permission_copy.dart';
 import 'package:catch_host_app/organizer/team/team_host_scope.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/agent_connections_repository.dart';
@@ -185,10 +185,7 @@ class _HostAgentsState extends ConsumerState<_HostAgents> {
                       ],
                       on: state.on,
                       detailOf: (permission) =>
-                          l10n.hostOrganizerAgentLimitDetail(
-                            permission,
-                            name: name,
-                          ),
+                          permission.agentLimitDetail(l10n, name: name),
                       onChanged: _saving
                           ? null
                           : (on) => _pick(state.turnOn(on)),

@@ -2,7 +2,6 @@ import 'package:catch_host_app/organizer/host_organizer_journey_section.dart';
 import 'package:catch_host_app/organizer/locked_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
-import 'package:catch_host_app/organizer/tab_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_journey_repository.dart';
 import 'package:catch_organizers/domain/organizer_journey.dart';

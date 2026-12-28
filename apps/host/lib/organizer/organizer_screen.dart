@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_host_app/organizer/organizer_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
-import 'package:catch_host_app/organizer/tab_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';

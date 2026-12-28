@@ -7,7 +7,6 @@ import 'package:catch_host_app/events/event_defaults_controller.dart';
 import 'package:catch_host_app/events/event_defaults_saving.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/events/payment_qr_sheet.dart';
-import 'package:catch_host_app/organizer/tab_copy.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';

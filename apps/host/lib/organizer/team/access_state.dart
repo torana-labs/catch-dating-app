@@ -1,4 +1,3 @@
-import 'package:catch_host_app/organizer/team/access_copy.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';

@@ -1,6 +1,5 @@
 import 'package:catch_host_app/organizer/agent_approvals_section.dart';
 import 'package:catch_host_app/organizer/agents_state.dart';
-import 'package:catch_host_app/organizer/team/access_copy.dart';
 import 'package:catch_host_app/organizer/team/access_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/agent_approval.dart';

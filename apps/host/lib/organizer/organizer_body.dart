@@ -1,5 +1,4 @@
 import 'package:catch_host_app/organizer/organizer_state.dart';
-import 'package:catch_host_app/organizer/tab_copy.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
