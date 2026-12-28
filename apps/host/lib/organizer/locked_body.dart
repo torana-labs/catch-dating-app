@@ -40,8 +40,8 @@ class OrganizerLockedBody extends StatelessWidget {
 
 /// A bottom tab a host can't use yet: the tab stays where it is and says who
 /// to ask.
-class OrganizerLockedTab extends StatelessWidget {
-  const OrganizerLockedTab({
+class OrganizerLockedTabBody extends StatelessWidget {
+  const OrganizerLockedTabBody({
     super.key,
     required this.title,
     required this.member,

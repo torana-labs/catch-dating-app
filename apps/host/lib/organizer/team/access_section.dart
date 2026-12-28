@@ -41,7 +41,7 @@ List<Widget> organizerAccessSections(
         ),
       ],
     ),
-    OrganizerAccessGroup(
+    OrganizerAccessSection(
       title: l10n.hostOrganizerAccessEventsGroup,
       permissions: const [
         OrganizerPermission.events,
@@ -52,7 +52,7 @@ List<Widget> organizerAccessSections(
       detailOf: (permission) => permission.switchDetail(l10n),
       onChanged: onChanged,
     ),
-    OrganizerAccessGroup(
+    OrganizerAccessSection(
       title: l10n.hostOrganizerAccessGuestsGroup,
       permissions: const [
         OrganizerPermission.guests,
@@ -63,7 +63,7 @@ List<Widget> organizerAccessSections(
       detailOf: (permission) => permission.switchDetail(l10n),
       onChanged: onChanged,
     ),
-    OrganizerAccessGroup(
+    OrganizerAccessSection(
       title: l10n.hostOrganizerAccessMoneyGroup,
       permissions: const [OrganizerPermission.sales, OrganizerPermission.money],
       on: can,
@@ -74,8 +74,8 @@ List<Widget> organizerAccessSections(
 }
 
 /// One group of switches, a row each.
-class OrganizerAccessGroup extends StatelessWidget {
-  const OrganizerAccessGroup({
+class OrganizerAccessSection extends StatelessWidget {
+  const OrganizerAccessSection({
     super.key,
     required this.title,
     required this.permissions,
@@ -129,8 +129,8 @@ class OrganizerAccessGroup extends StatelessWidget {
 }
 
 /// What the owner alone can do, under the switches.
-class OrganizerAccessNote extends StatelessWidget {
-  const OrganizerAccessNote(this.text, {super.key});
+class OrganizerAccessText extends StatelessWidget {
+  const OrganizerAccessText(this.text, {super.key});
 
   final String text;
 
@@ -182,8 +182,8 @@ Future<bool> confirmOrganizerAccessLeave(BuildContext context) async {
 }
 
 /// Asks before Back drops switches the owner moved but did not save.
-class OrganizerAccessLeaveGuard extends StatelessWidget {
-  const OrganizerAccessLeaveGuard({
+class OrganizerAccessScope extends StatelessWidget {
+  const OrganizerAccessScope({
     super.key,
     required this.unsaved,
     required this.child,

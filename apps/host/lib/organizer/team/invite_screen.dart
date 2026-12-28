@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_host_app/organizer/team/access_sections.dart';
+import 'package:catch_host_app/organizer/team/access_section.dart';
 import 'package:catch_host_app/organizer/team/host_team_management_controller.dart';
 import 'package:catch_host_app/organizer/team/invite_state.dart';
 import 'package:catch_host_app/organizer/team/team_host_scope.dart';
@@ -51,7 +51,7 @@ class _InviteState extends ConsumerState<_Invite> {
     final l10n = context.l10n;
     final dialCode = marketForCityName(widget.organizer.location).dialCode;
     final ready = organizerInvitePhoneReady(_phone);
-    return OrganizerAccessLeaveGuard(
+    return OrganizerAccessScope(
       unsaved: (_phone.isNotEmpty || _can.isNotEmpty) && !_sending,
       child: CatchRoot(
         child: CatchScreen(
@@ -107,7 +107,7 @@ class _InviteState extends ConsumerState<_Invite> {
                           _failure = null;
                         }),
                       ),
-                      OrganizerAccessNote(
+                      OrganizerAccessText(
                         _can.isEmpty
                             ? l10n.hostOrganizerInviteOffNote
                             : l10n.hostOrganizerInviteOnNote,
@@ -123,7 +123,7 @@ class _InviteState extends ConsumerState<_Invite> {
                     ? null
                     : (next) => setState(() => _can = next),
               ),
-              OrganizerAccessNote(l10n.hostOrganizerAccessOwnerOnly),
+              OrganizerAccessText(l10n.hostOrganizerAccessOwnerOnly),
             ],
           ),
         ),

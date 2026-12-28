@@ -18,12 +18,12 @@ const _path = '[P1 product surfaces]/Host/Organizer';
 
 @widgetbook.UseCase(
   name: 'An owner’s payment details',
-  type: OrganizerPaymentDetailsSections,
+  type: OrganizerPaymentDetailsSectionList,
   path: _path,
 )
 Widget organizerPaymentDetailsUseCase(BuildContext context) =>
     CatchPageBody.screen(
-      child: OrganizerPaymentDetailsSections(
+      child: OrganizerPaymentDetailsSectionList(
         state: const HostEventDefaultsState(
           status: HostEventDefaultsStatus.ready,
           preferences: ManagerEventSetupPreferences(
@@ -89,14 +89,14 @@ Widget hostEventDefaultsBodySavingUseCase(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Before the details load',
-  type: OrganizerPaymentDetails,
+  type: OrganizerPaymentDetailsSection,
   path: _path,
 )
 Widget organizerPaymentDetailsLoadingUseCase(BuildContext context) =>
     ProviderScope(
       overrides: [uidProvider.overrideWith((ref) => Stream.value(null))],
       child: CatchPageBody.screen(
-        child: OrganizerPaymentDetails(
+        child: OrganizerPaymentDetailsSection(
           organizerId: HostOperationsFixtures.primaryOrganizer.id,
         ),
       ),

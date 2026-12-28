@@ -195,7 +195,7 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
       // flow it serves is not pursued (#1125). The backend is kept.
       body = OrganizerPaymentsBody(
         state: state,
-        details: OrganizerPaymentDetails(
+        details: OrganizerPaymentDetailsSection(
           key: ValueKey<String>(organizer.id),
           organizerId: organizer.id,
           marketCurrency: currencyCode,

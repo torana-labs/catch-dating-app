@@ -346,7 +346,7 @@ class HostRuntimeClaimList extends StatelessWidget {
                 density: CatchIndexRowSize.regular,
                 end: const CatchRowEnd.none(),
                 onTap: null,
-                footer: HostRuntimeClaimActions(
+                footer: HostRuntimeClaimRow(
                   claim: indexed.$2,
                   attendeesById: attendeesById,
                   pending: pendingUid == indexed.$2.uid,
@@ -364,8 +364,8 @@ class HostRuntimeClaimList extends StatelessWidget {
 
 /// What a host can answer a waiting guest: approve or choose who they are, or
 /// reject. Both sit under the guest's name.
-class HostRuntimeClaimActions extends StatelessWidget {
-  const HostRuntimeClaimActions({
+class HostRuntimeClaimRow extends StatelessWidget {
+  const HostRuntimeClaimRow({
     super.key,
     required this.claim,
     required this.attendeesById,

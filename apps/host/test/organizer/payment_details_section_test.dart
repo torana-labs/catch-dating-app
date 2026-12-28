@@ -304,7 +304,7 @@ void main() {
     await pumpOrganizerBody(
       tester,
       CatchPageBody.screen(
-        child: OrganizerPaymentDetailsSections(
+        child: OrganizerPaymentDetailsSectionList(
           state: const HostEventDefaultsState(
             status: HostEventDefaultsStatus.error,
           ),
@@ -339,7 +339,7 @@ Future<void> _pump(
 }) => pumpOrganizerBody(
   tester,
   CatchPageBody.screen(
-    child: OrganizerPaymentDetailsSections(
+    child: OrganizerPaymentDetailsSectionList(
       state: HostEventDefaultsState(
         status: HostEventDefaultsStatus.ready,
         preferences: preferences,

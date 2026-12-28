@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_host_app/organizer/agents_body.dart';
-import 'package:catch_host_app/organizer/team/access_sections.dart';
+import 'package:catch_host_app/organizer/team/access_section.dart';
 import 'package:catch_host_app/organizer/team/access_state.dart';
 import 'package:catch_host_app/organizer/team/host_agents_state.dart';
 import 'package:catch_host_app/organizer/team/host_team_management_controller.dart';
@@ -86,7 +86,7 @@ class _HostAgentsState extends ConsumerState<_HostAgents> {
     final state = _picked ?? _stored;
     final changed = state != _stored;
     final offered = HostAgentsState.offered(state.can);
-    return OrganizerAccessLeaveGuard(
+    return OrganizerAccessScope(
       unsaved: changed && !_saving,
       child: CatchRoot(
         child: CatchScreen(
@@ -138,7 +138,7 @@ class _HostAgentsState extends ConsumerState<_HostAgents> {
                         ? null
                         : (value) => _pick(state.choose(value.single)),
                   ),
-                  OrganizerAccessNote(
+                  OrganizerAccessText(
                     offered.isEmpty
                         ? l10n.hostOrganizerAgentLimitNothingNote(name: name)
                         : switch (state.limit) {
@@ -177,7 +177,7 @@ class _HostAgentsState extends ConsumerState<_HostAgents> {
                   ),
                 ])
                   if (permissions.any(offered.contains))
-                    OrganizerAccessGroup(
+                    OrganizerAccessSection(
                       title: title,
                       permissions: [
                         for (final permission in permissions)
@@ -295,7 +295,7 @@ class _ConnectedAgents extends ConsumerWidget {
         if (agent.memberUid == hostId) agent,
     ];
     if (theirs.isEmpty) {
-      return OrganizerAccessNote(l10n.hostOrganizerAgentLimitNone(name: name));
+      return OrganizerAccessText(l10n.hostOrganizerAgentLimitNone(name: name));
     }
     final now = ref.watch(appClockProvider).now();
     return CatchSection(

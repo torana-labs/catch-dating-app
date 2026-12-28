@@ -122,7 +122,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
           // A host the owner has not let see guests keeps the tab and reads
           // who to ask. Nothing behind it is read.
           if (member != null && !member.has(OrganizerPermission.guests)) {
-            return OrganizerLockedTab(
+            return OrganizerLockedTabBody(
               key: const ValueKey<String>('host-people-locked'),
               title: l10n.hostPeopleTitle,
               member: member,

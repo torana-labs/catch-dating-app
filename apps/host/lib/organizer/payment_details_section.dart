@@ -20,8 +20,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// The organizer's own payment details on Getting paid. It reads them with
 /// the event defaults they are stored in, and saves through the same command.
-class OrganizerPaymentDetails extends ConsumerStatefulWidget {
-  const OrganizerPaymentDetails({
+class OrganizerPaymentDetailsSection extends ConsumerStatefulWidget {
+  const OrganizerPaymentDetailsSection({
     super.key,
     required this.organizerId,
     this.marketCurrency = defaultCurrencyCode,
@@ -35,12 +35,12 @@ class OrganizerPaymentDetails extends ConsumerStatefulWidget {
   final ManagerEventSetupDefaultsJournal journal;
 
   @override
-  ConsumerState<OrganizerPaymentDetails> createState() =>
-      _OrganizerPaymentDetailsState();
+  ConsumerState<OrganizerPaymentDetailsSection> createState() =>
+      _OrganizerPaymentDetailsSectionState();
 }
 
-class _OrganizerPaymentDetailsState
-    extends ConsumerState<OrganizerPaymentDetails>
+class _OrganizerPaymentDetailsSectionState
+    extends ConsumerState<OrganizerPaymentDetailsSection>
     with HostEventDefaultsSaving {
   @override
   String get defaultsOrganizerId => widget.organizerId;
@@ -56,7 +56,7 @@ class _OrganizerPaymentDetailsState
       mutations: [HostEventCommands.defaultsMutation],
       errorContext: AppErrorContext.organizer,
     );
-    return OrganizerPaymentDetailsSections(
+    return OrganizerPaymentDetailsSectionList(
       state: ref.watch(hostEventDefaultsControllerProvider(widget.organizerId)),
       marketCurrency: widget.marketCurrency,
       saving: ref.watch(HostEventCommands.defaultsMutation).isPending,
@@ -77,8 +77,8 @@ class _OrganizerPaymentDetailsState
 /// the rest can only be read.
 ///
 /// A new address or link is only saved after the host reads it back.
-class OrganizerPaymentDetailsSections extends StatelessWidget {
-  const OrganizerPaymentDetailsSections({
+class OrganizerPaymentDetailsSectionList extends StatelessWidget {
+  const OrganizerPaymentDetailsSectionList({
     super.key,
     required this.state,
     required this.onRetry,

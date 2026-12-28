@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_host_app/organizer/team/access_sections.dart';
+import 'package:catch_host_app/organizer/team/access_section.dart';
 import 'package:catch_host_app/organizer/team/access_state.dart';
 import 'package:catch_host_app/organizer/team/host_team_management_controller.dart';
 import 'package:catch_host_app/organizer/team/team_host_scope.dart';
@@ -93,7 +93,7 @@ class _HostAccessState extends ConsumerState<_HostAccess> {
       ],
       errorContext: AppErrorContext.organizer,
     );
-    return OrganizerAccessLeaveGuard(
+    return OrganizerAccessScope(
       unsaved: changed && !busy,
       child: CatchRoot(
         child: CatchScreen(
@@ -156,7 +156,7 @@ class _HostAccessState extends ConsumerState<_HostAccess> {
                   ),
                 ],
               ),
-              OrganizerAccessNote(l10n.hostOrganizerAccessOwnerOnly),
+              OrganizerAccessText(l10n.hostOrganizerAccessOwnerOnly),
               CatchSection(
                 title: host.displayName,
                 children: [
