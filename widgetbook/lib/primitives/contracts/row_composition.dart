@@ -36,7 +36,7 @@ Widget _fieldGroup(BuildContext context) => WidgetbookContractFrame(
           body: 'New',
           onTap: () {},
         ),
-        CatchField.read(copy: catchFieldCopy(context.l10n), title: 'Suvrat'),
+        CatchField.read(copy: catchFieldCopy(context.l10n), title: 'Asha'),
       ],
     ),
   ],
