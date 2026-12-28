@@ -15,6 +15,7 @@ import 'package:catch_host_app/people/widgets/person_menu.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -153,7 +154,9 @@ Future<void> messageHostPerson(
           .get(hostPeopleCommandsProvider)
           .startConversation(organizerId: organizerId, contactId: contactId),
     );
-    final match = await container.read(matchStreamProvider(matchId).future);
+    final match = await container.readFirstValue(
+      matchStreamProvider(matchId).future,
+    );
     if (!context.mounted) return;
     final eventIds = match?.eventIds ?? const <String>[];
     context.goNamed(

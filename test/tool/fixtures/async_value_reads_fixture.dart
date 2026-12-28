@@ -27,6 +27,17 @@ int helperOutsideComposition(AsyncValue<int> actionRead) =>
 int? helperThatWatches(Ref ref, ProviderListenable<AsyncValue<int>> watched) =>
     ref.watch(watched).value;
 
+final liveNumbers = StreamProvider.autoDispose<int>((ref) => Stream.value(1));
+final oneNumber = FutureProvider.autoDispose<int>((ref) async => 1);
+
+/// A stream read once without a listener fails; a request finishes, and
+/// watching holds the stream.
+Future<List<int>> readsOnce(Ref ref) async => [
+  await ref.read(liveNumbers.future),
+  await ref.read(oneNumber.future),
+  await ref.watch(liveNumbers.future),
+];
+
 class FixtureView extends StatelessWidget {
   const FixtureView({
     super.key,

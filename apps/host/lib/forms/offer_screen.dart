@@ -27,6 +27,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -238,18 +239,12 @@ class _HostOfferScreenState extends ConsumerState<HostOfferScreen> {
         isResponseReviewed: (detail) async {
           final id = detail.applicationId;
           if (id == null) return true;
-          // The review is a listener on the application's read model:
-          // hold it open for this read, whichever screen opened the offer.
-          final review = hostApplicationDetailProvider(widget.organizerId, id);
-          final open = ref.listenManual(review, (_, _) {});
-          try {
-            final application = await ref.read(review.future);
-            return application.reviewStatus ==
-                    HostApplicationReviewStatus.approved &&
-                application.dataAccessState != 'revokedParticipantGrant';
-          } finally {
-            open.close();
-          }
+          final application = await ref.readFirstValue(
+            hostApplicationDetailProvider(widget.organizerId, id).future,
+          );
+          return application.reviewStatus ==
+                  HostApplicationReviewStatus.approved &&
+              application.dataAccessState != 'revokedParticipantGrant';
         },
         openResponseForConversion: (id) => context.pushNamed<void>(
           Routes.hostResponseOfferReviewScreen.name,

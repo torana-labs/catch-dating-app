@@ -18,6 +18,7 @@ import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,7 +63,7 @@ class _HostEventDefaultsScreenState
     unawaited(_loadUnresolved());
   }
 
-  Future<String?> _uid() => ref.read(uidProvider.future);
+  Future<String?> _uid() => ref.readFirstValue(uidProvider.future);
 
   Future<void> _loadUnresolved() async {
     try {

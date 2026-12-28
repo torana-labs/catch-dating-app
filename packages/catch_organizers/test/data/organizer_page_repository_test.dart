@@ -106,6 +106,61 @@ void main() {
     expect(none, isNull);
   });
 
+  test('notes are added, pinned and removed one change at a time', () async {
+    final functions = _FakeFunctions(null);
+    final repository = OrganizerPageRepository(
+      FakeFirebaseFirestore(),
+      functions,
+      const AppClock(),
+    );
+    await repository.addNote(
+      organizerId: 'next-proof',
+      requestId: 'request-1',
+      text: 'New courts from March.',
+      pinned: true,
+    );
+    await repository.pinNote(
+      organizerId: 'next-proof',
+      requestId: 'request-2',
+      noteId: 'note-1',
+      pinned: false,
+    );
+    await repository.removeNote(
+      organizerId: 'next-proof',
+      requestId: 'request-3',
+      noteId: 'note-1',
+    );
+
+    expect(functions.calls.map((call) => call.$1).toSet(), {
+      'manageOrganizerOwnerPage',
+    });
+    expect(
+      [for (final call in functions.calls) call.$2],
+      [
+        {
+          'organizerId': 'next-proof',
+          'requestId': 'request-1',
+          'action': 'addNote',
+          'text': 'New courts from March.',
+          'pinned': true,
+        },
+        {
+          'organizerId': 'next-proof',
+          'requestId': 'request-2',
+          'action': 'pinNote',
+          'noteId': 'note-1',
+          'pinned': false,
+        },
+        {
+          'organizerId': 'next-proof',
+          'requestId': 'request-3',
+          'action': 'removeNote',
+          'noteId': 'note-1',
+        },
+      ],
+    );
+  });
+
   test("reads an event's page the same two ways", () async {
     final record = _fixture('event_public_page_doc');
     final firestore = FakeFirebaseFirestore();

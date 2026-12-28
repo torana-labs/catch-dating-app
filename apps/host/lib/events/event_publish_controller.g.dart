@@ -155,7 +155,7 @@ final class HostEventPublishCommandsProvider
 }
 
 String _$hostEventPublishCommandsHash() =>
-    r'4bff5c5eab27eb751edd6b39a76fd578ac881711';
+    r'69854c958083f237c73cb167f77641ecdc61e99c';
 
 /// The commands the publication screen commits beyond publishing: who can
 /// find the event, its guest settings, and who can book. None invalidates a

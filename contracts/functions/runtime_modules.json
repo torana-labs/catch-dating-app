@@ -809,7 +809,11 @@
     "GetOrganizerMessageChargesCallableResponse",
     "OrganizerMessageChargeDocument",
     "GetEventGroupDutiesCallablePayload",
-    "EventGroupDutiesCallableResponse"
+    "EventGroupDutiesCallableResponse",
+    "AdminPreviewSalesPartnerMarketingCallablePayload",
+    "AdminApproveSalesPartnerMarketingCallablePayload",
+    "AdminRevokeSalesPartnerMarketingCallablePayload",
+    "GetSalesPartnerMarketingAssetsCallablePayload"
   ],
   "types": [
     "ActOnEventChatMessageCallableResponse",
