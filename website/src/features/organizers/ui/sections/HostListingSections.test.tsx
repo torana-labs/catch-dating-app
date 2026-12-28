@@ -42,7 +42,7 @@ describe("HostListingSections", () => {
     const follow = screen.getByRole("button", {name: "Follow"});
     const nextUp = screen.getByRole("link", {name: /Next up · in 2 days/u});
     const links = screen.getByRole("navigation", {name: "Links"});
-    const order = [name, follow, nextUp, links, ...["More dates", "What it’s like", "What people say", "About"]
+    const order = [name, follow, nextUp, links, ...["Notes", "More dates", "What it’s like", "What people say", "About"]
       .map((heading) => screen.getByRole("heading", {name: heading})), container.querySelector("footer")!];
     for (let index = 1; index < order.length; index += 1) expect(follows(order[index - 1], order[index])).toBe(true);
     expect(within(links).getAllByRole("link")[0].textContent).toContain("Lantern Night · Sat 14 Nov");
@@ -60,6 +60,15 @@ describe("HostListingSections", () => {
     expect(footer.getByText("We reply on WhatsApp, usually within an hour.")).toBeTruthy();
     expect(screen.getByRole("link", {name: "Make a page like this"}).getAttribute("href")).toBe("/host/");
   }, 20_000);
+
+  it("shows the team's notes with their dates, and no heading when there are none", () => {
+    renderPage(claimedOrganizerPage);
+    expect(screen.getByText("Bring a light on Wednesdays: the jetty path is dark after seven.")).toBeTruthy();
+    expect(screen.getByText("Pinned")).toBeTruthy();
+    cleanup();
+    renderPage({...claimedOrganizerPage, notes: []});
+    expect(screen.queryByRole("heading", {name: "Notes"})).toBeNull();
+  });
 
   it("says each fact once", () => {
     renderPage(claimedOrganizerPage);

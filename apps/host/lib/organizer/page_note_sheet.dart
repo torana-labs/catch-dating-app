@@ -109,19 +109,21 @@ class _OrganizerPageNoteSheetState
                   setState(() => _requestId = hostEventRequestId()),
             ),
           ),
-          CatchField.toggle(
-            key: const ValueKey<String>('page-note-pin'),
-            copy: catchFieldCopy(l10n),
-            title: l10n.hostOrganizerPageNotePin,
-            contract: CatchContractConstraints
-                .manageOrganizerOwnerPageCallablePayloadPinned,
-            value: _pinned,
-            onChanged: adding.isPending
-                ? null
-                : (pinned) => setState(() {
-                    _pinned = pinned;
-                    _requestId = hostEventRequestId();
-                  }),
+          CatchFieldLanes.single(
+            child: CatchField.toggle(
+              key: const ValueKey<String>('page-note-pin'),
+              copy: catchFieldCopy(l10n),
+              title: l10n.hostOrganizerPageNotePin,
+              contract: CatchContractConstraints
+                  .manageOrganizerOwnerPageCallablePayloadPinned,
+              value: _pinned,
+              onChanged: adding.isPending
+                  ? null
+                  : (pinned) => setState(() {
+                      _pinned = pinned;
+                      _requestId = hostEventRequestId();
+                    }),
+            ),
           ),
           if (adding.hasError)
             CatchBanner.error(

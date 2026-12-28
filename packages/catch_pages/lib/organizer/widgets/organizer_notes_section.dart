@@ -27,7 +27,7 @@ class OrganizerNotesSection extends StatelessWidget {
                 child: CatchStack(
                   gap: CatchStackGap.g4,
                   children: [
-                    CatchText(note.text, variant: CatchTextVariant.body),
+                    CatchText(note.text),
                     CatchText(
                       organizerNoteDetail(note, l10n),
                       variant: CatchTextVariant.bodySmall,

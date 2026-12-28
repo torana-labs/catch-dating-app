@@ -972,7 +972,7 @@
           "editor-photos-only"
         ]
       },
-      "notes": "About (owner, through updateOrganizer) and the photo order with the cover first (owner and editors, through manageOrganizerOwnerPage). Uploads and removals stay in Catch Host."
+      "notes": "About (owner, through updateOrganizer), the short notes and the photo order with the cover first (owner and editors, through manageOrganizerOwnerPage). Uploads and removals stay in Catch Host."
     },
     {
       "id": "owner_audience_panel",
@@ -1037,6 +1037,31 @@
         ]
       },
       "notes": "The page address and custom domain (coming), Meta Pixel and GA4 through the existing tracking settings (owner only), and upcoming Catch events with Open in Catch Host."
+    },
+    {
+      "id": "organizer_notes_section",
+      "kind": "section",
+      "routeIds": [
+        "organizer_listing_canonical",
+        "organizer_listing_legacy"
+      ],
+      "owner": "features/organizers/ui/sections",
+      "source": "website/src/features/organizers/ui/sections/organizerPage/OrganizerAboutSections.tsx",
+      "exportName": "OrganizerNotesSection",
+      "css": [
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchNoteCard.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/OrganizerPage.stories.tsx",
+        "exportName": "Notes",
+        "states": [
+          "pinned-and-recent"
+        ]
+      },
+      "notes": "Up to five short notes from the organizer's team: the pinned one, then the newest, each with its date. The section is left out when there are none."
     },
     {
       "id": "organizer_about_section",

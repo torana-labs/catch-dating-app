@@ -1257,11 +1257,14 @@ activity. These exports do not establish deployment or production enablement.
 The website owner view reads `hostOrganizerOwnerViews/{organizerId}` (see
 `docs/backend_operation_catalog/functions/hostReadModels.md`) and writes
 through `manageOrganizerOwnerPage` (preview, setLinks, setPhotoOrder,
-sendFollowerMessage). The command requires auth, App Check, generated payload
+addNote, pinNote, removeNote, sendFollowerMessage). The command requires auth, App Check, generated payload
 validation and a per-user rate limit, and derives the role from the organiser
 document (owner, editor for managers and hosts; analyst reserved). The
 `getOrganizerOwnerView` read callable was retired in Nov 2026 (#2174). setLinks reuses the owner-link policy of
 `adminUpdateOrganizerDetails`; setPhotoOrder only permutes stored photos;
+the note actions keep up to five short notes in `organizers.publicNotes`,
+checking a new note's wording before it is stored (`organizerNotes.ts`), and
+staff take one off through `adminUpdateOrganizerDetails`;
 sendFollowerMessage reserves one of two monthly sends in a transaction, then
 calls `createOrganizerPost` (whose weekly quota still applies) and releases the
 slot if that fails. `rollupOrganizerInsightsDaily` runs at 03:30 IST and writes
