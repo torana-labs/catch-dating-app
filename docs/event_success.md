@@ -1814,11 +1814,15 @@ visible to managers for removal. `eventAssistanceStaff` command receipts (in
 duty and basic staff identity, not full phone numbers or the event guest roster.
 
 The duty permission map now authorizes progress, departure, membership and
-accountability and checkpoint commands. Delegated staff controls and receipt
-retention remain implementation work. Group duties alone do not grant the existing event-wide live-location publishing permission.
+accountability and checkpoint commands. Group duties alone do not grant the existing event-wide live-location publishing permission.
 
-The live Host app has no control for assigning group staff today; the first one
-was retired with the old host event screen. Rehearsal keeps the same decisions
+Hosts assign and remove these duties in the Group staff section of an event's
+Door access screen, shown only for events that move. A duty can start up to 14
+days ahead and ends an hour after the event. Known staff are changed without
+their phone number. Staff open the event from their work list and see only
+their own groups, read through `getEventGroupDuties`: checked-in guests by
+name, with the actions their duty allows. They cannot hand a guest over, and
+see no payments, other groups or form answers. Rehearsal keeps the same decisions
 through `event_rehearsal_staff_controller.dart` and the
 `event_assistance_group_staff.dart` model.
 
@@ -4485,8 +4489,11 @@ Web retains the metadata for parity and ships no per-attendee audio.
 
 - **Portable marquee assets.** Three checked-in Lottie vector documents under
   `assets/motion/event_success/` own theatrical, pulse, and sunrise art for the
-  Flutter companion and React guest runtime. The generated motif id selects
-  one asset, and the catalog's idle-pulse period drives playback. The former
+  Flutter companion and React guest runtime. In the app the generated motif id selects
+  one asset, and the catalog's idle-pulse period drives playback. The guest
+  event page plays pulse through the reveal countdown, then sunrise as groups
+  are revealed, and holds a still frame for reduced motion. Every keyframe
+  carries its easing, because the web player draws nothing without it. The former
   stage, arrival-ring, and reveal `CustomPainter` implementations are deleted;
   they are not retained as a parallel path.
 - **Idle pulse.** `CompanionStageMotifImage` plays the motif's vector art at the

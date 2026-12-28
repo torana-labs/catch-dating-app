@@ -118,6 +118,8 @@ export {getEventAssistanceGroupStaff, setEventAssistanceGroupStaff} from
   "../../domain/live/eventSuccess/operations/groupStaffHandlers";
 export {transferEventAssistanceGroup} from
   "../../domain/live/eventSuccess/operations/membershipHandlers";
+export {getEventGroupDuties} from
+  "../../domain/live/eventSuccess/operations/groupDutyBoardHandlers";
 export {getEventAssistanceDepartureRoster} from
   "../../domain/live/eventSuccess/operations/departureRosterHandlers";
 export {reassignEventAssistanceCheckpointReporter} from

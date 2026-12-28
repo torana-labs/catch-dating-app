@@ -17,9 +17,9 @@ import {validateEventAssistanceMembershipDocument} from
   "../../../../platform/generated/validators/eventAssistanceMembershipDocument";
 import {operationContentHash} from "../../../../platform/operations/durableActions";
 import {isOrganizerManager} from "../../../../platform/access/organizerHosts";
-import {eventStaffGrantId, staffTimestampMillis} from
+import {eventStaffGrantId} from
   "../../../../platform/access/eventOperatorAuthority";
-import {groupDutySource, GroupPermission, GROUP_DUTY_PERMISSIONS,
+import {currentGroupDuty, groupDutySource, GroupPermission,
   parseStaff} from "./groupStaffAuthority";
 import {guestCollections, guestIdentity, parseGuest, currentGuest,
   guestSourceFactsFromSnapshots} from "./guestRecords";
@@ -162,13 +162,8 @@ export function memberAccess(s: MembershipState, groupId: string,
   const group = s.groups.find((g) => g.groupId === groupId);
   if (!group) return false;
   if (s.manager) return true;
-  const duty = s.staff?.groupDuties?.find((d) => d.groupId === groupId);
-  const allowed: readonly GroupPermission[] = duty ?
-    GROUP_DUTY_PERMISSIONS[duty.duty] : [];
-  return !!duty && s.staff?.status === "active" &&
-    duty.sourceHash === group.sourceHash &&
-    s.now < Math.min(duty.expiresAtMillis,
-      staffTimestampMillis(s.staff.expiresAt)) && allowed.includes(permission);
+  return currentGroupDuty(s.staff, groupId, group.sourceHash, s.now)
+    ?.permissions.includes(permission) ?? false;
 }
 export function canReadMembership(s: MembershipState): boolean {
   if (s.manager) return true;

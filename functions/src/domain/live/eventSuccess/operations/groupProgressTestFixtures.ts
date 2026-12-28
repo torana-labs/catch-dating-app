@@ -6,6 +6,9 @@ import type {ProgressContext} from "./groupProgressSource";
 import {EventGroupProgressStore} from "./groupProgressStore";
 import {contractFixture} from "../../../../platform/testing/contractFixtures";
 
+type FakeQuery =
+  ReturnType<ReturnType<FakeFirestore["collection"]>["where"]>;
+
 /** The generic fake has no SDK creation metadata. Keep it explicit here. */
 export class ProgressFirestore extends FakeFirestore {
   generation = Timestamp.fromMillis(1);
@@ -22,7 +25,24 @@ export class ProgressFirestore extends FakeFirestore {
       };
       return ref;
     };
+    const where = collection.where.bind(collection);
+    collection.where = (...filter) => this.dated(where(...filter));
     return collection;
+  }
+
+  /** Query results carry creation times too, as the SDK's do. */
+  private dated(query: FakeQuery): FakeQuery {
+    const {where, limit, get} = query;
+    query.where = (...filter) => this.dated(where.apply(query, filter));
+    query.limit = (count) => this.dated(limit.call(query, count));
+    query.get = async () => {
+      const found = await get.call(query);
+      for (const doc of found.docs) {
+        Object.assign(doc, {createTime: this.generation});
+      }
+      return found;
+    };
+    return query;
   }
 }
 

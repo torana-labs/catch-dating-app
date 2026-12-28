@@ -199,6 +199,11 @@ module.exports = {
       await step("setEventAssistanceGroupStaff", "owner", {context, groupId, phoneNumber: PHONES[person], expectedUid: duty.uid, expectedRevision: duty.revision, expectedSourceHash: duty.sourceHash,
         requestId: newId("duty"), decision: {kind: "assign", duty: "pacer", expiresAtMillis: Date.now() + 60 * MINUTE}});
     }
+    // Each opens the event and finds only the group they were given.
+    for (const [groupId, person] of Object.entries(crew)) {
+      const {groups} = await step("getEventGroupDuties", person, {context});
+      if (groups.map((group) => group.groupId).join() !== groupId) throw new Error(`${person} should see only the ${groupId} group.`);
+    }
 
     // Latecomers get told where to join.
     await enroll(t, context, attendeeId, await textLatecomers(t, {context, groupId: "easy", setting: await see.setting({context, groupId: "easy", workflowKind: "lateJoin"})}));

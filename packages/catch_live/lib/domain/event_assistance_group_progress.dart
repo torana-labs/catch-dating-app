@@ -8,6 +8,7 @@ final class EventAssistanceGroupScope {
     required this.organizerId,
     required this.eventId,
     required this.groupId,
+    this.asStaff = false,
   }) {
     assistanceText(organizerId);
     if (organizerId.contains('/')) {
@@ -20,6 +21,11 @@ final class EventAssistanceGroupScope {
   final String organizerId;
   final String eventId;
   final String groupId;
+
+  /// Whether the group is read as its assigned staff, who see only their own
+  /// groups, instead of as a manager. It chooses the read; the server decides
+  /// what either may do.
+  final bool asStaff;
 
   Map<String, Object?> get context => {
     'mode': 'live',
@@ -46,9 +52,10 @@ final class EventAssistanceGroupScope {
       other is EventAssistanceGroupScope &&
       other.organizerId == organizerId &&
       other.eventId == eventId &&
-      other.groupId == groupId;
+      other.groupId == groupId &&
+      other.asStaff == asStaff;
   @override
-  int get hashCode => Object.hash(organizerId, eventId, groupId);
+  int get hashCode => Object.hash(organizerId, eventId, groupId, asStaff);
 }
 
 enum AssistanceCheckpointReporter { selfOnly, anyAuthorizedOperator }

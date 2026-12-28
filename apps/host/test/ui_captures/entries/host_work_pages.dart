@@ -28,7 +28,11 @@ import 'package:catch_host_app/programs/planner/widgets/program_household_sheet.
 import 'package:catch_host_app/programs/program_hotel_rooms_screen.dart';
 import 'package:catch_host_app/programs/staff/staff_event_screen.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_screen.dart';
+import 'package:catch_live/data/event_group_duty_repository.dart';
+import 'package:catch_live/domain/event_assistance_group_staff.dart';
+import 'package:catch_live/domain/event_group_duties.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_programmes/data/phone_contact_picker.dart';
@@ -41,6 +45,8 @@ import 'package:catch_programmes/domain/phone_contact.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
 import 'package:catch_programmes/domain/program_guest_difference.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_test_support/event_success/event_assistance_departure_fixtures.dart';
+import 'package:catch_test_support/event_success/event_group_duty_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
@@ -532,6 +538,52 @@ List<Object> _workEvent(AsyncValue<HostEventOperatorAccess> access) => [
   hostEventOperatorAccessProvider(doorEvent.id).overrideWithValue(access),
 ];
 
+/// The person who looks after two groups on a run, as staff read them.
+class _Groups extends Fake implements EventGroupDutyRepository {
+  @override
+  Future<EventGroupDuties> read(EventGroupDutyRead read) async => groupDuties(
+    groups: [
+      groupDutyWire(guests: const {'g1': 'Asha Menon', 'g2': 'Dev Patel'}),
+      groupDutyWire(
+        groupId: 'easy',
+        label: 'Easy pace',
+        duty: AssistanceGroupDuty.sweep,
+        guests: const {'g3': 'Rhea Kapoor'},
+      ),
+    ],
+  );
+}
+
+final _groupsNow = DateTime.fromMillisecondsSinceEpoch(departureNow);
+
+List<Object> _workGroups() => [
+  appClockProvider.overrideWithValue(AppClock.custom(() => _groupsNow)),
+  uidProvider.overrideWith((ref) => Stream.value(groupDutyStaff)),
+  hostEventOperatorAccessProvider('event-1').overrideWith(
+    (ref) async => throw const PermissionException('No door access.'),
+  ),
+  hostOwnEventStaffGrantProvider(
+    eventId: 'event-1',
+    uid: groupDutyStaff,
+  ).overrideWith(
+    (ref) => Stream.value(
+      HostOwnEventStaffGrant(
+        eventId: 'event-1',
+        organizerId: 'org-1',
+        uid: groupDutyStaff,
+        role: 'eventOperator',
+        status: 'active',
+        permissions: const {},
+        expiresAt: _groupsNow.add(const Duration(hours: 1)),
+        hasOperatorExpiry: true,
+        operatorExpiresAt: null,
+        groupDutiesExpireAt: _groupsNow.add(const Duration(hours: 1)),
+      ),
+    ),
+  ),
+  eventGroupDutyRepositoryProvider.overrideWithValue(_Groups()),
+];
+
 final hostWorkPageCaptures = <ScreenCaptureEntry>[
   ScreenCaptureEntry(
     id: 'host_work_hotel_rooms',
@@ -910,6 +962,14 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
     disableAnimations: true,
     providerOverrides: _workEvent(AsyncData(_operator())),
     builder: (context) => StaffEventScreen(eventId: doorEvent.id),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_work_event_groups',
+    routeIds: const <String>['hostWorkEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _workGroups(),
+    builder: (context) => const StaffEventScreen(eventId: 'event-1'),
   ),
   ScreenCaptureEntry(
     id: 'host_work_event_cancelled',

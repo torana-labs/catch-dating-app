@@ -2,6 +2,7 @@ import type {EventAssistanceMessageIntent as MessageIntent} from
   "../../../../platform/generated/eventAssistanceMessageIntent";
 import type {EventAssistanceDeliveryAttempt as DeliveryAttempt} from
   "../../../../platform/generated/eventAssistanceDeliveryAttempt";
+import {eventDayRoutes} from "./eventDayRoutes";
 
 export type EventServiceRouteId = MessageIntent["permittedRoutes"][number];
 export type LiveSenderBinding = Extract<
@@ -122,7 +123,9 @@ export function evaluateMessageDelivery(input: DeliveryEvaluationInput):
     const route = attemptRouteId(attempt);
     counts.set(route, (counts.get(route) ?? 0) + 1);
   }
-  const candidates = intent.permittedRoutes.map((id) =>
+  // The message module's order, whatever order a saved setup lists them in.
+  const candidates = eventDayRoutes.filter((id) =>
+    intent.permittedRoutes.includes(id)).map((id) =>
     input.routes.find((route) => route.routeId === id)).filter(
     (route): route is RouteReadiness => route !== undefined
   );

@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_accountability_provider.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_group_duty_reads.dart';
 import 'package:catch_live/data/event_assistance_accountability_repository.dart';
 import 'package:catch_live/domain/event_assistance_accountability.dart';
 import 'package:catch_live/domain/event_assistance_accountability_change.dart';
@@ -296,6 +297,7 @@ class EventAssistanceAccountabilityController
         throw accountabilitySessionChanged;
       }
       change.requireResult(result);
+      refreshGroupDuty(ref, change.snapshot.scope.group);
       _clearPending();
       _publish(
         form._after(AccountabilityPhase.saved, change: change, result: result),

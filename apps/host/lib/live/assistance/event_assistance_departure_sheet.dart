@@ -25,10 +25,15 @@ class EventAssistanceDepartureSheet extends ConsumerWidget {
     required this.scope,
     required this.eventEnd,
     required this.groupLabel,
+    this.staffGuests,
   });
   final EventAssistanceGroupScope scope;
   final DateTime eventEnd;
   final String groupLabel;
+
+  /// The group's checked-in guests when its own staff open the sheet; they
+  /// cannot read the event's guest list. Null for a manager.
+  final List<({String id, String name})>? staffGuests;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final query = eventAssistanceDepartureProvider(scope);
@@ -37,7 +42,9 @@ class EventAssistanceDepartureSheet extends ConsumerWidget {
     final state = ref.watch(owner);
     final controller = ref.read(owner.notifier);
     final form = state is EventDepartureForm ? state : null;
-    final attendees = ref.watch(watchEventAttendeesProvider(scope.eventId));
+    final attendees = staffGuests == null
+        ? ref.watch(watchEventAttendeesProvider(scope.eventId))
+        : const AsyncData(<EventAttendee>[]);
     final attendeesState = catchAsyncStateFromAsyncValue(attendees);
     final routeChange = ref.watch(
       EventAssistanceDepartureController.routeMutation(scope),
@@ -118,11 +125,13 @@ class EventAssistanceDepartureSheet extends ConsumerWidget {
                           context.l10n.eventAssistanceDepartureSourceChanged,
                 sourceChanged:
                     view.freshness == AssistanceProgressFreshness.sourceChanged,
-                guests: [
-                  for (final a
-                      in attendeesState.value ?? const <EventAttendee>[])
-                    if (a.isCheckedIn) (id: a.id, name: a.displayName),
-                ],
+                guests:
+                    staffGuests ??
+                    [
+                      for (final a
+                          in attendeesState.value ?? const <EventAttendee>[])
+                        if (a.isCheckedIn) (id: a.id, name: a.displayName),
+                    ],
                 rosterLoading:
                     (attendeesState.isLoading ||
                     attendeesState.isRefreshing ||
@@ -204,7 +213,9 @@ class EventAssistanceDepartureSheet extends ConsumerWidget {
                   } else {
                     ref.read(query.notifier).reload();
                   }
-                  ref.invalidate(watchEventAttendeesProvider(scope.eventId));
+                  if (staffGuests == null) {
+                    ref.invalidate(watchEventAttendeesProvider(scope.eventId));
+                  }
                 },
                 onDone: () => Navigator.of(context).pop(),
               );

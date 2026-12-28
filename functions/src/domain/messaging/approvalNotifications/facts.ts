@@ -26,6 +26,8 @@ import {
 import {contactPermissionRef, readContactPermission} from
   "../../../platform/contact/contactPermissions";
 import {hashEndpoint} from "../../../platform/delivery/endpointHash";
+import {channelRefusal} from "../../../platform/messaging/channelRefusal";
+import type {ChannelOf} from "../../../platform/messaging/messageTypes";
 import {settings} from "./preferences";
 import {readBookingUpdatesPreference} from "./contactGrants";
 import {readApplication, type LoadIdentity} from "./source";
@@ -202,9 +204,14 @@ export async function readFacts(
       endpointStopRecord.stoppedAt < preference.updatedAtMillis) &&
     !withdrawn(grants["whatsapp:eventOperations"]);
   const smsAllowed = whatsappAllowed && !withdrawn(grants["sms:marketing"]);
+  // The guest chose these updates for this event, so what is left is a STOP.
+  const mayUse = (channel: ChannelOf<"applicationApproved">,
+    address: string | null, allowed: boolean) =>
+    channelRefusal("applicationApproved", channel, {phoneE164: phone,
+      permission: allowed ? "granted" : "stopped",
+      reachable: address !== null}) === null;
   const readyWhatsapp = Boolean(
-    phone &&
-      whatsappAllowed &&
+    mayUse("whatsapp", phone, whatsappAllowed) &&
       config.whatsapp &&
       connection?.organizerId === c.organizerId &&
       connection.status === "active" &&
@@ -231,11 +238,12 @@ export async function readFacts(
   const routes = intent.permittedRoutes.map((routeId) => {
     const eligible =
       routeId === "approvalEmail" ?
-        email && config.email :
+        mayUse("email", email, true) && config.email :
         routeId === "approvalWhatsapp" ?
           readyWhatsapp :
           phone &&
-            smsAllowed &&
+            mayUse("sms", phone, smsAllowed) &&
+            // Our text sender reaches Indian mobiles only.
             /^\+91[6-9][0-9]{9}$/.test(phone) &&
             config.sms;
     const senderId =

@@ -9,7 +9,8 @@ import {
 import {
   deriveEventRuntimeMarqueeParticles,
   eventRuntimeCeremonyTickMs,
-  eventRuntimeVisualAssetForMotif,
+  eventRuntimeRevealAnimation,
+  eventRuntimeVisualAssets,
   resolveEventRuntimeMarqueeFrame,
 } from "./eventRuntimeMotion";
 
@@ -18,7 +19,6 @@ const manifest = JSON.parse(readFileSync(
   "utf8"
 )) as {
   assets: Record<string, {path: string; roles: string[]}>;
-  motifBindings: Record<string, string>;
   parityFixture: {
     activeRevealRoundIndex: number;
     atMillis: number;
@@ -30,18 +30,28 @@ const manifest = JSON.parse(readFileSync(
 };
 
 describe("event runtime marquee contract", () => {
-  it("binds every generated motif to exactly one of the three portable assets", () => {
-    expect(Object.keys(manifest.assets)).toEqual([
-      "theatrical",
-      "pulse",
-      "sunrise",
-    ]);
-    for (const [motifId, expected] of Object.entries(manifest.motifBindings)) {
-      expect(eventRuntimeVisualAssetForMotif(motifId)).toBe(expected);
+  it("plays the art the shared manifest gives each reveal phase", async () => {
+    const roleOf = {
+      anticipation: "revealAnticipation",
+      climax: "revealClimax",
+      settle: "revealSettle",
+    } as const;
+    for (const phase of ["anticipation", "climax", "settle"] as const) {
+      const {assetId} = eventRuntimeRevealAnimation({phase, phaseProgress: 0})!;
+      expect(manifest.assets[assetId]?.roles).toContain(roleOf[phase]);
+      expect(await eventRuntimeVisualAssets[assetId]()).toEqual(JSON.parse(
+        readFileSync(resolve(process.cwd(), "..", manifest.assets[assetId]!.path), "utf8")
+      ));
     }
-    expect(() => eventRuntimeVisualAssetForMotif("unknown")).toThrow(
-      "Unsupported Event Success motif"
-    );
+    expect(eventRuntimeRevealAnimation({phase: "idle", phaseProgress: 0})).toBeNull();
+  });
+
+  it("runs the sunrise once across the climax and the settle", () => {
+    const progressAt = (phase: "climax" | "settle", phaseProgress: number) =>
+      eventRuntimeRevealAnimation({phase, phaseProgress})!.progress;
+    expect(progressAt("climax", 0)).toBe(0);
+    expect(progressAt("climax", 1)).toBe(progressAt("settle", 0));
+    expect(progressAt("settle", 1)).toBe(1);
   });
 
   it("resolves the cross-runtime fixture from the server timeline and seed", () => {
@@ -65,7 +75,7 @@ describe("event runtime marquee contract", () => {
     );
 
     expect(seed).toBe(fixture.expected.seed);
-    expect(eventRuntimeVisualAssetForMotif(presentation.motifId))
+    expect(eventRuntimeRevealAnimation(frame)?.assetId)
       .toBe(fixture.expected.visualAssetId);
     expect(frame.phase).toBe(fixture.expected.phase);
     expect(frame.phaseProgress).toBe(fixture.expected.progress);

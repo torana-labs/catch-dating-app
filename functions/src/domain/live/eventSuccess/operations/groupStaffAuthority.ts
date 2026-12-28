@@ -96,15 +96,23 @@ export async function requireGroupPermission(db: Firestore, tx: Transaction,
   const now = clock();
   if (!Number.isSafeInteger(now) || now < state.now) throw invalidSource();
   const staff = parseStaff(snap.data(), context, actorUid, now);
-  const duty = staff?.groupDuties?.find((d) => d.groupId === groupId);
-  const permissions: readonly GroupPermission[] = duty ?
-    GROUP_DUTY_PERMISSIONS[duty.duty] : [];
-  const validUntil = staff && duty ? Math.min(duty.expiresAtMillis,
-    staffTimestampMillis(staff.expiresAt)) : 0;
-  if (!staff || !duty || staff.status !== "active" || now >= validUntil ||
-      duty.sourceHash !== state.source.hash ||
-      !permissions.includes(permission)) throw denied();
-  return {role: "groupLead" as const, validUntil, permissions};
+  const duty = currentGroupDuty(staff, groupId, state.source.hash, now);
+  if (!duty?.permissions.includes(permission)) throw denied();
+  return {role: "groupLead" as const, validUntil: duty.validUntil,
+    permissions: duty.permissions};
+}
+
+/** One person's duty for one group while it is in force, else null. */
+export function currentGroupDuty(staff: Staff | null, groupId: string,
+  sourceHash: string, now: number) {
+  const saved = staff?.groupDuties?.find((d) => d.groupId === groupId);
+  if (!staff || !saved || staff.status !== "active" ||
+      saved.sourceHash !== sourceHash) return null;
+  const validUntil = Math.min(saved.expiresAtMillis,
+    staffTimestampMillis(staff.expiresAt));
+  const permissions: readonly GroupPermission[] =
+    GROUP_DUTY_PERMISSIONS[saved.duty];
+  return now < validUntil ? {duty: saved.duty, validUntil, permissions} : null;
 }
 
 export function denied(): HttpsError {

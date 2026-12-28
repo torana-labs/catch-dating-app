@@ -20,6 +20,7 @@ import {readMembership, currentMembership} from "./membershipReader";
 import {AccountabilityScope as Scope, readAccountabilityCheckpoint} from
   "./accountabilityCheckpoint";
 import {
+  AccountabilityEvidence,
   accountabilityAvailability,
   accountabilityCheckInHash,
   accountabilityEpisodeId,
@@ -57,7 +58,7 @@ export class EventAccountabilityStore {
    */
   async get(actorUid: string, scope: Scope): Promise<Response> {
     return runAssistanceTransaction(this.db, async (tx) =>
-      response("read", await this.read(tx, actorUid, scope)));
+      accountabilityResponse("read", await this.read(tx, actorUid, scope)));
   }
 
   async resolve(actorUid: string, input: unknown): Promise<Response> {
@@ -111,7 +112,7 @@ export class EventAccountabilityStore {
             receipt.revision > revision || receipt.createdAt > now) {
           throw conflict();
         }
-        return response("replayed", state, receipt.revision);
+        return accountabilityResponse("replayed", state, receipt.revision);
       }
       if (accountabilityAvailability(state).kind !== "ready") {
         throw new HttpsError("failed-precondition",
@@ -135,7 +136,7 @@ export class EventAccountabilityStore {
         revision: fields.accountabilityRevision, createdAt: now,
         checkpointHash};
       if (!validReceipt(saved)) throw invalidSource();
-      const result = response("applied", {...state,
+      const result = accountabilityResponse("applied", {...state,
         member: {...state.member, attendee}}, saved.revision);
       resolution.apply(tx);
       writeAssistanceReceipt(tx, receiptRef, {
@@ -173,7 +174,9 @@ type State = {
     access: Awaited<ReturnType<typeof requireGroupPermission>>;
     checkpoint: Awaited<ReturnType<typeof readAccountabilityCheckpoint>>;
 };
-function response(outcome: Response["outcome"], s: State,
+/** One visit's response; the staff duty read reuses it. */
+export function accountabilityResponse(outcome: Response["outcome"],
+  s: AccountabilityEvidence & {member: Pick<State["member"], "now">},
   operationRevision: number | null = null): Response {
   const value: Response = {outcome, operationRevision, view: {
     ...s.scope, serverTime: s.member.now, ...accountabilityState(s)}};

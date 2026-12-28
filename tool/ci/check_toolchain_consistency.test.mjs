@@ -75,3 +75,21 @@ for (const firebase of [undefined, "not-a-version"]) {
     assert.match(result.stdout + result.stderr, /valid Firebase Apple SDK version/);
   });
 }
+
+for (const [name, edit] of [
+  ["without the limit", (text) => text.replace(/^  GIT_HTTP_LOW_SPEED_TIME: .*\n/m, "")],
+  ["with the limit on one job only", (text) => text
+    .replace(/^  GIT_HTTP_LOW_SPEED_TIME: .*\n/m, "")
+    .replace(/^jobs:\n/m, "jobs:\n  GIT_HTTP_LOW_SPEED_TIME: \"60\"\n")],
+]) {
+  test(`a workflow that checks out code ${name} is rejected`, (t) => {
+    const root = fixture(t, {firebase: "12.18.0", xcode: "26.10.0"});
+    const workflow = path.join(root, ".github/workflows/mobile-production.yml");
+    const before = fs.readFileSync(workflow, "utf8");
+    fs.writeFileSync(workflow, edit(before));
+    assert.notEqual(fs.readFileSync(workflow, "utf8"), before);
+    const result = check(root);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stdout, /mobile-production\.yml checks out code/);
+  });
+}

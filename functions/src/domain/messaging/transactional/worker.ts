@@ -16,6 +16,7 @@ import {
   readContactPermission,
 } from "../../../platform/contact/contactPermissions";
 import {CATCH_ENDPOINT_STOPS} from "../catchMessaging/whatsappEndpointStops";
+import {channelRefusal} from "../../../platform/messaging/channelRefusal";
 import {stoppedChannels} from "../../../platform/messaging/stop";
 import {catchEndpointHash, catchStopId} from
   "../catchMessaging/whatsappReply";
@@ -329,10 +330,15 @@ export class TransactionalMessageWorker {
       // number and a withdrawal of all its WhatsApp, not marketing choices.
       const permission = permissionSnap ?
         readContactPermission(permissionSnap.data(), sender) : null;
-      if (stopSnap.exists || (permission &&
-          await catchWithdrewAllWhatsapp((ref) => tx.get(ref), this.db,
-            permission))) {
-        return blocked("recipientStopped");
+      const stopped = stopSnap.exists || (permission !== null &&
+        await catchWithdrewAllWhatsapp((ref) => tx.get(ref), this.db,
+          permission));
+      const refusal = channelRefusal(context.messageType, "whatsapp", {
+        phoneE164: to, reachable: true,
+        permission: stopped ? "stopped" : "unknown"});
+      // config.lanes has already applied what the row leaves switched off.
+      if (refusal && refusal !== "switchedOff") {
+        return blocked(refusal === "stopped" ? "recipientStopped" : refusal);
       }
       snapshot = {content: resolved.content, endpoint: to, email: null,
         whatsapp: scope};

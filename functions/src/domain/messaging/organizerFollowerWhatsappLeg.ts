@@ -13,6 +13,9 @@ import {contactPermissionRef, readContactPermission} from
   "../../platform/contact/contactPermissions";
 import {WHATSAPP_ENDPOINT_STOPS, whatsappStopId} from
   "../../platform/contact/organizerWhatsappStops";
+import {channelRefusal, permissionFrom} from
+  "../../platform/messaging/channelRefusal";
+import {suppressionFrom} from "./contactSuppression";
 import {organizerRelationshipId} from "../../platform/access/relationshipDocuments";
 import {emptyCampaignAudienceCounts} from "./organizerCampaignModel";
 import {hashEndpoint} from "../../platform/delivery/endpointHash";
@@ -401,12 +404,12 @@ export async function followerRecipientSuppression(params: {
       whatsappStopId(params.organizerId, params.recipient.endpointHash))),
   ]);
   if (followSnap.data()?.status !== "active") return "optedOut";
-  const permission = readContactPermission(permissionSnap.data(), sender);
-  if (!permission) return "unknownPermission";
   const stoppedAt = stopSnap.data()?.stoppedAt;
-  const status = effectiveFollowerWhatsappStatus(permission,
-    params.recipient.endpointE164,
-    typeof stoppedAt === "number" ? stoppedAt : null);
-  return status === "optedIn" ? null :
-    status === "optedOut" ? "optedOut" : "unknownPermission";
+  const refusal = channelRefusal("followerUpdate", "whatsapp", {
+    phoneE164: params.recipient.endpointE164, reachable: true,
+    permission: permissionFrom(effectiveFollowerWhatsappStatus(
+      readContactPermission(permissionSnap.data(), sender),
+      params.recipient.endpointE164,
+      typeof stoppedAt === "number" ? stoppedAt : null))});
+  return refusal && suppressionFrom(refusal);
 }

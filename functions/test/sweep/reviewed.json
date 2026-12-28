@@ -102,6 +102,7 @@
     "getEventAssistanceDepartureRoster",
     "getEventAssistanceGuestView",
     "getEventChatProfile",
+    "getEventGroupDuties",
     "getEventMessageWithdrawal",
     "getEventRehearsalBootstrap",
     "getEventRehearsalGuestBootstrap",

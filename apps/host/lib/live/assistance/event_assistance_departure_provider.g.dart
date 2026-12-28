@@ -117,7 +117,7 @@ final class EventAssistanceDepartureProvider
 }
 
 String _$eventAssistanceDepartureHash() =>
-    r'559c14e604e241bf8f4f586106451bccda84c582';
+    r'0cecbe53fb093cd9acd814c3cd10f68e3f5da3ab';
 
 final class EventAssistanceDepartureFamily extends $Family
     with
@@ -259,7 +259,7 @@ final class EventAssistanceDepartureForAccountProvider
 }
 
 String _$eventAssistanceDepartureForAccountHash() =>
-    r'd0bce46e4da19d4a62345878a9379c599dab3f54';
+    r'b4eeea46c3a6179808773ffe0107c3b2696eb432';
 
 /// The group's departure view for one sign-in period. It is a Firestore
 /// listener: it declares no cache tags or lifetime and writes never
