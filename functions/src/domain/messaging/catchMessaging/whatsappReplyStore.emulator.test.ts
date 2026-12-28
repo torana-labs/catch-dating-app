@@ -65,6 +65,8 @@ import {
   persistCatchStopReceipt,
 } from "./whatsappEndpointStops";
 import {consumeCatchReplyStatus} from "./whatsappReceiptConsumer";
+import {FakeFirestore} from "../../../platform/testing/programFirestore";
+import {openChannel} from "../../../platform/messaging/openChannel";
 import {prepareCatchReplyProvider} from "./whatsappReplyProvider";
 
 // Match the existing CJS rules lane: load the client-only rules harness at
@@ -892,6 +894,8 @@ test(
       ...f.service,
       prepare: (controlled: CatchReplyConfig) =>
         prepareCatchReplyProvider(controlled, {
+          open: () => openChannel(new FakeFirestore({}) as unknown as Firestore,
+            "conversationReply", "whatsapp"),
           readCredential: async (version) => {
             assert.equal(version, config.credentialVersionResource);
             return JSON.stringify({

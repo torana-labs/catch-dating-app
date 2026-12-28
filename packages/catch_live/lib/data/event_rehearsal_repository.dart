@@ -32,8 +32,6 @@ class EventRehearsalRepository {
   /// Whether the organizer has completed a dress rehearsal: its server-written
   /// milestone document exists for this organizer. Failures stay errors
   /// rather than a false "not yet".
-  ///
-  /// @internal Waiting for the owner: should Today show a new host's setup steps again, with a practice run as one of them?
   Stream<bool> watchRehearsalCompletion(String organizerId) {
     final db = firestore;
     if (db == null) {

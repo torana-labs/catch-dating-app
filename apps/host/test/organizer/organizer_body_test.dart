@@ -64,7 +64,8 @@ void main() {
     expect(find.text('1,284'), findsOneWidget);
     expect(find.text('Page visits'), findsOneWidget);
     expect(find.text('Running Lantern Lane Social'), findsOneWidget);
-    expect(find.text('₹7,400'), findsOneWidget);
+    // App Store guideline 3.1.3(f): what the organizer owes stays off the app.
+    expect(find.text('₹7,400'), findsNothing);
     expect(find.text('2 people'), findsOneWidget);
     expect(find.text('Meher'), findsOneWidget);
 
@@ -79,6 +80,7 @@ void main() {
     await tester.tap(find.text('All insights'));
     await tester.tap(find.byKey(const ValueKey('organizer-row-audience')));
     await tester.tap(find.text('Payments and billing'));
+    await tester.tap(find.text('WhatsApp'));
     await tester.tap(find.text('Team'));
     await tester.tap(find.text('Memberships'));
     await tester.tap(find.text('Event defaults'));
@@ -95,6 +97,7 @@ void main() {
       OrganizerAction.insights,
       OrganizerAction.audience,
       OrganizerAction.payments,
+      OrganizerAction.whatsapp,
       OrganizerAction.team,
       OrganizerAction.memberships,
       OrganizerAction.eventDefaults,
@@ -113,13 +116,6 @@ void main() {
     expect(find.text('Not live'), findsOneWidget);
     expect(find.text('No link yet'), findsOneWidget);
     expect(find.byKey(const ValueKey('organizer-page-share')), findsNothing);
-  });
-
-  testWidgets('a host who is not the owner sees no bill', (tester) async {
-    await _pump(tester, _state(isOwner: false));
-
-    expect(find.text('₹7,400'), findsNothing);
-    expect(find.text('Payments and billing'), findsOneWidget);
   });
 
   testWidgets('the stats show their loading shape while the report is read', (

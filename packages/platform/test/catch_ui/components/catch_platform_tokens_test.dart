@@ -54,49 +54,57 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
-    testWidgets('scaled tab rail reserves its actual height on $platform', (
-      tester,
-    ) async {
-      debugDefaultTargetPlatformOverride = platform;
-      addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: const TextScaler.linear(2)),
-            child: child!,
-          ),
-          home: CatchRoot(
-            child: CatchScreen.fixed(
-              topBar: CatchTopBar(
-                variant: CatchTopBarVariant.tool,
-                title: 'Customers',
-                navigation: CatchPageTabBar<int>.segmented(
-                  selected: 0,
-                  options: const [
-                    CatchOption(value: 0, label: 'Overview'),
-                    CatchOption(value: 1, label: 'History'),
-                  ],
+    testWidgets(
+      'scaled tab rail holds its labels above the page on $platform',
+      (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const TextScaler.linear(2)),
+              child: child!,
+            ),
+            home: CatchRoot(
+              child: CatchScreen.fixed(
+                topBar: CatchTopBar(
+                  variant: CatchTopBarVariant.tool,
+                  title: 'Customers',
+                  navigation: CatchPageTabBar<int>.segmented(
+                    selected: 0,
+                    options: const [
+                      CatchOption(value: 0, label: 'Overview'),
+                      CatchOption(value: 1, label: 'History'),
+                    ],
+                  ),
+                ),
+                body: const SizedBox.expand(
+                  key: ValueKey('scaled-header-body'),
                 ),
               ),
-              body: const SizedBox.expand(key: ValueKey('scaled-header-body')),
             ),
           ),
-        ),
-      );
-      expect(tester.takeException(), isNull);
-      final rail = find.byType(CatchPageTabBar<int>);
-      expect(tester.getSize(rail).height, CatchPageTabBarSize.md.extent);
-      expect(
-        tester.getRect(rail).bottom,
-        lessThanOrEqualTo(
-          tester.getRect(find.byKey(const ValueKey('scaled-header-body'))).top,
-        ),
-      );
-      debugDefaultTargetPlatformOverride = null;
-    });
+        );
+        expect(tester.takeException(), isNull);
+        final rail = find.byType(CatchPageTabBar<int>);
+        // The rail grows for its labels, and the page starts below it.
+        final label = tester.getRect(find.text('Overview'));
+        expect(label.top, greaterThanOrEqualTo(tester.getRect(rail).top));
+        expect(label.bottom, lessThanOrEqualTo(tester.getRect(rail).bottom));
+        expect(
+          tester.getRect(rail).bottom,
+          lessThanOrEqualTo(
+            tester
+                .getRect(find.byKey(const ValueKey('scaled-header-body')))
+                .top,
+          ),
+        );
+        debugDefaultTargetPlatformOverride = null;
+      },
+    );
 
     for (final direction in TextDirection.values) {
       testWidgets(

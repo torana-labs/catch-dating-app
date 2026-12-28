@@ -19,6 +19,7 @@ import {
 import {CATCH_RECEIPTS, persistCatchStopReceipt} from "./whatsappEndpointStops";
 import {parseCatchWhatsappWebhook, WEBHOOK_RETENTION_MILLIS} from
   "./whatsappWebhookProtocol";
+import {openChannel} from "../../../platform/messaging/openChannel";
 import {prepareCatchReplyProvider} from "./whatsappReplyProvider";
 import {processCatchWhatsappReceipt} from "./whatsappReceiptConsumer";
 import {createSyntheticCatchAuthority} from "./whatsappAuthorityTestHarness";
@@ -82,14 +83,15 @@ function fixture(realDb?: Firestore) {
       await checkRateLimit(db, uid, action, limit);
     },
     prepare: (controlled: CatchReplyConfig) => prepareCatchReplyProvider(
-      controlled, {readCredential: async () => {
-        credentialReads++;
-        return JSON.stringify({schema: "catch.whatsapp-sender-token/v1",
-          wabaId: "123", phoneNumberId: "456", accessToken: "mock-only"});
-      }, now: () => time + 1000, fetch: async () => {
-        sends++;
-        return new Response(JSON.stringify({messages: [{id: "wamid.sent"}]}));
-      }}),
+      controlled, {open: () => openChannel(db, "conversationReply", "whatsapp"),
+        readCredential: async () => {
+          credentialReads++;
+          return JSON.stringify({schema: "catch.whatsapp-sender-token/v1",
+            wabaId: "123", phoneNumberId: "456", accessToken: "mock-only"});
+        }, now: () => time + 1000, fetch: async () => {
+          sends++;
+          return new Response(JSON.stringify({messages: [{id: "wamid.sent"}]}));
+        }}),
   };
   const handlers = createCatchReplyHandlers(deps);
   const request = (data: unknown) => ({auth: {uid: "agent", token: {

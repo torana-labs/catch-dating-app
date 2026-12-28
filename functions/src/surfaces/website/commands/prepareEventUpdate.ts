@@ -3,7 +3,7 @@ import {type CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {
   type BroadcastClaimReview,
   type BroadcastTarget,
-  broadcastPushToken,
+  announcementRings,
   finishedBroadcast,
   mapWithConcurrency,
   normalizeSendEventBroadcastPayload,
@@ -206,9 +206,9 @@ function eventState(event: EventDocument) {
 async function preview(db: FirebaseFirestore.Firestore, deps: PrepareEventUpdateDeps,
   input: Input, uid: string): Promise<Response> {
   const evaluation = await evaluate(db, deps.now(), input, uid);
-  const tokens = evaluation.audience && await mapWithConcurrency(evaluation.audience.recipients,
-    PUSH_READ_CONCURRENCY, (recipient) => broadcastPushToken(db, recipient));
-  return previewResponse(input, evaluation, tokens && tokens.filter(Boolean).length);
+  const rings = evaluation.audience && await mapWithConcurrency(evaluation.audience.recipients,
+    PUSH_READ_CONCURRENCY, (recipient) => announcementRings(db, recipient));
+  return previewResponse(input, evaluation, rings && rings.filter(Boolean).length);
 }
 
 async function apply(db: FirebaseFirestore.Firestore, deps: PrepareEventUpdateDeps,

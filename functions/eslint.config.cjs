@@ -109,4 +109,13 @@ module.exports = [
       ],
     },
   },
+  {
+    // Messages leave only through src/platform/messaging. No file is excused.
+    files: ["src/**/*.ts"],
+    ignores: ["src/**/*.test.ts", "src/platform/push/notifications.ts"],
+    plugins: {catch: {rules: {"no-direct-message-send": require("./scripts/lint/no-direct-message-send.cjs")}}},
+    rules: {
+      "catch/no-direct-message-send": "error",
+    },
+  },
 ];

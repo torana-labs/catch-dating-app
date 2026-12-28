@@ -94,9 +94,6 @@ class HostAttendanceOutboxSummary {
 
   final List<HostAttendanceOutboxEntry> entries;
 
-  int get pendingCount => entries
-      .where((entry) => entry.status == HostAttendanceOutboxStatus.pending)
-      .length;
   int get needsReviewCount => entries
       .where((entry) => entry.status == HostAttendanceOutboxStatus.needsReview)
       .length;

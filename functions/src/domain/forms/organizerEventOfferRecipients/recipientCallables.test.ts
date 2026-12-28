@@ -250,3 +250,46 @@ test("a stored collectionMethod decides whether an offer is checkout",
     assert.equal((stored.paymentSnapshot as Record<string, unknown>)
       .collectionMethod, "providerCheckout");
   });
+
+test("an offer paid by transfer shows where to pay and opens no checkout",
+  async () => {
+    const h = await harness();
+    const snapshot = h.store.get(`organizerEventOffers/${offerId}`)!
+      .paymentSnapshot as Record<string, unknown>;
+    snapshot.collectionMethod = "localTransfer";
+    for (const [path, row] of h.store.rows) {
+      if (path.startsWith("organizers/")) row.name = "Lantern Lane";
+    }
+    const transfer = {method: "UPI",
+      payee: {label: "UPI ID", value: "lanternlane@okbank"},
+      payeeName: "Lantern Lane", qrText: "upi://pay?pa=lanternlane%40okbank",
+      reference: {label: "UPI reference (UTR)", hint: "In your UPI app."},
+      instructions: null};
+    let asked = 0;
+    const readTransfer = (value: typeof transfer | null) => ({...h.deps,
+      readTransfer: async (input: {amountMinor: number; currency: string}) => {
+        asked++;
+        assert.equal(input.amountMinor, 10000);
+        assert.equal(input.currency, "INR");
+        return value;
+      }});
+    const find = request({action: "find", grantId: h.invitation.grantId});
+    const found = await manageEventOfferCheckoutHandler(find,
+      readTransfer(transfer));
+    assert.deepEqual(found.grant?.transfer, transfer);
+    assert.equal(asked, 1);
+    await assert.rejects(manageEventOfferCheckoutHandler(find,
+      readTransfer(null)));
+    // Another account never learns the address.
+    await assert.rejects(manageEventOfferCheckoutHandler(request({
+      action: "find", grantId: h.invitation.grantId}, "other"),
+    readTransfer(transfer)));
+    assert.equal(asked, 2);
+    await assert.rejects(manageEventOfferCheckoutHandler(request({
+      action: "prepare", grantId: h.invitation.grantId,
+      requestId: "checkout_request1", cancellationPolicy:
+        offerCancellationPolicy(
+          h.store.get(`events/${eventId}`) as unknown as EventDocument)}),
+    readTransfer(transfer)));
+    assert.equal(h.routes(), 0);
+  });

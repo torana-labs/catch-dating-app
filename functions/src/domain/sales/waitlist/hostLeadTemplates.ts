@@ -387,7 +387,7 @@ export const defaultHostLeadTemplateDeps: HostLeadTemplateDeps = {
   },
   db: getFirestore,
   nowMillis: Date.now,
-  sender: catchReplyTemplateSender,
+  sender: catchReplyTemplateSender("hostLeadReply"),
   findUidByPhone: defaultSupportInboxDeps.findUidByPhone,
   warn: (message, fields) => logger.warn(message, fields),
 };

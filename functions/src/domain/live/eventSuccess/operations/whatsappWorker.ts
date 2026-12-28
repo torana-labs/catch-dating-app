@@ -1,6 +1,7 @@
 import {operationContentHash} from "../../../../platform/operations/durableActions";
 import {MetaProviderError, MetaWhatsappProvider, OrganizerTokenStore} from
   "../../../../platform/delivery/organizerWhatsappProvider";
+import type {OpenChannel} from "../../../../platform/messaging/openChannel";
 import type {PermitResult} from "./messageOutbox";
 import type {PreparedMessageChannel, ChannelDispatchResult} from
   "./messageChannel";
@@ -53,8 +54,11 @@ export class EventWhatsappWorker {
   /** All slow secret I/O finishes before the shared route reservation. */
   async prepareChannel(linkId: string):
     Promise<PreparedMessageChannel<WhatsappSubmissionOutcome>> {
-    const config = await this.store.sender();
-    if (!config) return {kind: "unavailable", reason: "senderUnavailable"};
+    const [channel, config] = await Promise.all([
+      this.store.openChannel(), this.store.sender()]);
+    if (!channel || !config) {
+      return {kind: "unavailable", reason: "senderUnavailable"};
+    }
     if (!await this.store.spendingAvailable(linkId, config, this.clock())) {
       return {kind: "ready", routeId: "organizerEventWhatsapp",
         readFacts: (tx, intent, now) =>
@@ -79,12 +83,13 @@ export class EventWhatsappWorker {
         this.store.readFacts(tx, intent, linkId, now, config),
       dispatchReserved: (outbox, messageId, attemptId) =>
         this.dispatchReserved(outbox, messageId, attemptId, linkId, config,
-          accessToken)};
+          accessToken, channel)};
   }
 
   private async dispatchReserved(outbox: FirestoreMessageOutbox,
     messageId: string, attemptId: string, linkId: string,
-    config: WhatsappSenderConfig, accessToken: string):
+    config: WhatsappSenderConfig, accessToken: string,
+    channel: OpenChannel<"whatsapp">):
     Promise<ChannelDispatchResult<WhatsappSubmissionOutcome>> {
     const record = await outbox.get(messageId);
     const reserved = record?.attempts.find((a) => a.attemptId === attemptId);
@@ -103,7 +108,7 @@ export class EventWhatsappWorker {
     const {connection, permission, rendered, replies} = claim.resource;
     let providerMessageId: string;
     try {
-      ({providerMessageId} = await this.provider.sendTemplate({accessToken,
+      ({providerMessageId} = await channel.sendTemplate(this.provider, {accessToken,
         phoneNumberId: connection.phoneNumberId!,
         toE164: permission.phoneE164, template: rendered.template,
         variables: rendered.variables, quickReplyPayloads: replies,

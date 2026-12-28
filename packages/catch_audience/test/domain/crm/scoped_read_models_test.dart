@@ -1,5 +1,4 @@
 import 'package:catch_audience/data/read_models/host_contact_summary_reads.dart';
-import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_kernel/read_model_family.dart';
 import 'package:catch_platform/firebase/scoped_read_models.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -102,35 +101,4 @@ void main() {
       await expectLater(reads.watchDirectory('org'), emitsError(isStateError));
     },
   );
-
-  test('the directory serves one segment, never segments with tags', () {
-    expect(
-      HostContactSummaryReads.supports(
-        const HostAudienceQuery(segment: HostAudienceSegment.newToOrganizer),
-      ),
-      isTrue,
-    );
-    expect(
-      HostContactSummaryReads.supports(
-        const HostAudienceQuery(
-          segment: HostAudienceSegment.newToOrganizer,
-          manualTagId: 'tag',
-        ),
-      ),
-      isFalse,
-    );
-    // Segments from different filter groups mean "all of" on the server; one
-    // array-contains-any can only read "any of".
-    expect(
-      HostContactSummaryReads.supports(
-        const HostAudienceQuery(
-          segments: {
-            HostAudienceSegment.regular,
-            HostAudienceSegment.whatsappReachable,
-          },
-        ),
-      ),
-      isFalse,
-    );
-  });
 }

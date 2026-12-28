@@ -16,6 +16,7 @@ import 'package:catch_host_app/door/door_controller.dart';
 import 'package:catch_host_app/door/door_scan_state.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
+import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -177,6 +178,7 @@ void main() {
       expect(guests.first.firstTime, isTrue);
       expect(guests.first.paidMinor, 99800);
       expect(guests[1].priorNights, 4);
+      expect(guests[1].insight?.attendeeId, 'as');
       expect(guests[2].waitlistPosition, 1);
       expect(guests[2].canAct, isTrue);
     });
@@ -415,6 +417,13 @@ void main() {
         ..setQuery('')
         ..setFilter(DoorFilter.checkedIn);
       expect(sub.read().shown.map((guest) => guest.name), ['Aanya Sharma']);
+
+      // Nobody here is a member, until the label is put back.
+      session.setLabel(HostRosterInsightFilter.member);
+      expect(sub.read().label, HostRosterInsightFilter.member);
+      expect(sub.read().shown, isEmpty);
+      session.setLabel(HostRosterInsightFilter.all);
+      expect(sub.read().shown, hasLength(1));
     });
 
     test('a scanned ticket checks its guest in through the outbox and the '

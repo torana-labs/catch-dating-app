@@ -10,22 +10,26 @@ part of 'person_controller.dart';
 // ignore_for_file: type=lint, type=warning
 /// One person from five listeners: the directory row (name, tags,
 /// revision), the contact detail read model (attendance, revenue, nights),
-/// the team's newest note, the calls it logged and the organizer, whose
+/// the team's notes, the calls it logged and the organizer, whose
 /// market currency spend is shown in. A write reaches the page through them.
 /// An organizer read that fails does not fail the page: spend falls back to
 /// the catalog default currency. Nor do the calls, which arrive after the
-/// page and say so when they cannot be read.
+/// page and say so when they cannot be read. Where they came from, their
+/// WhatsApp answers and their messages have no listener: the server reads
+/// them once each time the page opens, and they arrive after it too.
 
 @ProviderFor(hostPersonController)
 final hostPersonControllerProvider = HostPersonControllerFamily._();
 
 /// One person from five listeners: the directory row (name, tags,
 /// revision), the contact detail read model (attendance, revenue, nights),
-/// the team's newest note, the calls it logged and the organizer, whose
+/// the team's notes, the calls it logged and the organizer, whose
 /// market currency spend is shown in. A write reaches the page through them.
 /// An organizer read that fails does not fail the page: spend falls back to
 /// the catalog default currency. Nor do the calls, which arrive after the
-/// page and say so when they cannot be read.
+/// page and say so when they cannot be read. Where they came from, their
+/// WhatsApp answers and their messages have no listener: the server reads
+/// them once each time the page opens, and they arrive after it too.
 
 final class HostPersonControllerProvider
     extends
@@ -33,11 +37,13 @@ final class HostPersonControllerProvider
     with $Provider<HostPersonState> {
   /// One person from five listeners: the directory row (name, tags,
   /// revision), the contact detail read model (attendance, revenue, nights),
-  /// the team's newest note, the calls it logged and the organizer, whose
+  /// the team's notes, the calls it logged and the organizer, whose
   /// market currency spend is shown in. A write reaches the page through them.
   /// An organizer read that fails does not fail the page: spend falls back to
   /// the catalog default currency. Nor do the calls, which arrive after the
-  /// page and say so when they cannot be read.
+  /// page and say so when they cannot be read. Where they came from, their
+  /// WhatsApp answers and their messages have no listener: the server reads
+  /// them once each time the page opens, and they arrive after it too.
   HostPersonControllerProvider._({
     required HostPersonControllerFamily super.from,
     required (String, String) super.argument,
@@ -90,15 +96,17 @@ final class HostPersonControllerProvider
 }
 
 String _$hostPersonControllerHash() =>
-    r'00ea94020b3b3ca965561456172891056c8762ba';
+    r'dd5369e3139878bd778c28303628ef8a17f6b306';
 
 /// One person from five listeners: the directory row (name, tags,
 /// revision), the contact detail read model (attendance, revenue, nights),
-/// the team's newest note, the calls it logged and the organizer, whose
+/// the team's notes, the calls it logged and the organizer, whose
 /// market currency spend is shown in. A write reaches the page through them.
 /// An organizer read that fails does not fail the page: spend falls back to
 /// the catalog default currency. Nor do the calls, which arrive after the
-/// page and say so when they cannot be read.
+/// page and say so when they cannot be read. Where they came from, their
+/// WhatsApp answers and their messages have no listener: the server reads
+/// them once each time the page opens, and they arrive after it too.
 
 final class HostPersonControllerFamily extends $Family
     with $FunctionalFamilyOverride<HostPersonState, (String, String)> {
@@ -113,11 +121,13 @@ final class HostPersonControllerFamily extends $Family
 
   /// One person from five listeners: the directory row (name, tags,
   /// revision), the contact detail read model (attendance, revenue, nights),
-  /// the team's newest note, the calls it logged and the organizer, whose
+  /// the team's notes, the calls it logged and the organizer, whose
   /// market currency spend is shown in. A write reaches the page through them.
   /// An organizer read that fails does not fail the page: spend falls back to
   /// the catalog default currency. Nor do the calls, which arrive after the
-  /// page and say so when they cannot be read.
+  /// page and say so when they cannot be read. Where they came from, their
+  /// WhatsApp answers and their messages have no listener: the server reads
+  /// them once each time the page opens, and they arrive after it too.
 
   HostPersonControllerProvider call(String organizerId, String contactId) =>
       HostPersonControllerProvider._(

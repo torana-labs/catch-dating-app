@@ -77,6 +77,48 @@
                 }
               }
             },
+            "transfer": {
+              "description": "Present when the guest pays the organizer directly: the organizer's own address, a QR to scan and their instructions. The organizer confirms the payment; nothing here says it arrived.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["method", "payee", "payeeName", "qrText", "reference", "instructions"],
+              "properties": {
+                "method": {
+                  "description": "The transfer method's name, as guests know it; null when the organizer only wrote instructions.",
+                  "type": ["string", "null"], "minLength": 1, "maxLength": 40
+                },
+                "payee": {
+                  "description": "The address to type, with its name; null when the guest scans the organizer's own QR, or there is no address.",
+                  "anyOf": [{"type": "null"}, {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["label", "value"],
+                    "properties": {
+                      "label": {"type": "string", "minLength": 1, "maxLength": 40},
+                      "value": {"type": "string", "minLength": 1, "maxLength": 256}
+                    }
+                  }]
+                },
+                "payeeName": {"type": "string", "minLength": 1, "maxLength": 200},
+                "qrText": {
+                  "description": "The text of the QR to draw; null when the method has none.",
+                  "type": ["string", "null"], "minLength": 1, "maxLength": 2048
+                },
+                "reference": {
+                  "description": "What the guest's app calls the payment's reference, and where to find it.",
+                  "anyOf": [{"type": "null"}, {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["label", "hint"],
+                    "properties": {
+                      "label": {"type": "string", "minLength": 1, "maxLength": 40},
+                      "hint": {"type": "string", "minLength": 1, "maxLength": 120, "description": "What the guest sends their host after paying, written to the guest to follow \"send your host the\"."}
+                    }
+                  }]
+                },
+                "instructions": {"type": ["string", "null"], "minLength": 1, "maxLength": 1000}
+              }
+            },
             "freeAdmission": {
               "type": "object",
               "additionalProperties": false,

@@ -717,6 +717,10 @@
       "handling": "kept",
       "reason": "The other participant keeps the closed conversation: queueMatchCleanup marks the match blocked by the deleted account and clears unread counts. participantIds stays so the peer's history and any safety review still resolve; the profile behind it is gone."
     },
+    "messagingStops": {
+      "handling": "kept",
+      "reason": "Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."
+    },
     "moderationFlags": {
       "handling": "kept",
       "reason": "Safety case record kept 180 days after the deletion of the account it is about: retainSafetyRecordsForDeletedAccount sets retainUntil and purgeRetainedSafetyRecords purges it (safetyRetention.ts); an earlier clock is never extended (#2468)."
@@ -728,6 +732,10 @@
     "moneySettings": {
       "handling": "kept",
       "reason": "Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."
+    },
+    "newEventNews": {
+      "handling": "kept",
+      "reason": "Names the host who created the event, so that they and anyone they have a block with are left out of its news. Holds no guest data, and is deleted by the time the event starts."
     },
     "nominatorCredits": {
       "handling": "kept",

@@ -457,6 +457,35 @@ void main() {
     expect(state.listOf(HostEventGuestList.cancelled).single.id, 'a-old');
     expect(state.firstTime, 1);
     expect(state.placesLeft, 28);
+    expect(state.labels, HostEventGuestLabels.ready);
+  });
+
+  test('guests still list when their labels cannot be read', () async {
+    final container = _container([
+      watchEventProvider(
+        tonightEvent.id,
+      ).overrideWith((ref) => Stream.value(tonightEvent)),
+      watchEventAttendeesProvider(
+        tonightEvent.id,
+      ).overrideWith((ref) => Stream.value(_attendees)),
+      watchEventParticipationsForEventProvider(
+        tonightEvent.id,
+      ).overrideWith((ref) => Stream.value(const [])),
+      hostEventRosterInsightsProvider(
+        tonightEvent.id,
+      ).overrideWith((ref) => Stream.error(StateError('no labels'))),
+    ]);
+    container.listen(
+      hostEventGuestsControllerProvider(eventsRequest),
+      (_, _) {},
+    );
+    await flushTestEventQueue();
+    final state = container.read(
+      hostEventGuestsControllerProvider(eventsRequest),
+    );
+    expect(state.status, HostEventGuestsStatus.ready);
+    expect(state.labels, HostEventGuestLabels.unavailable);
+    expect(state.listOf(HostEventGuestList.booked), hasLength(2));
   });
 
   test('the plan lists its steps from the doors and its options', () async {

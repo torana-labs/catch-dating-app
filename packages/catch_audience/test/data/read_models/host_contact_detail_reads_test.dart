@@ -106,23 +106,35 @@ void main() {
     );
   });
 
-  test('the newest note is read, older ones only counted', () async {
-    final db = FakeFirebaseFirestore();
-    final notes = db.collection(HostContactDetailReads.notes);
-    await notes.doc('note-1').set(_note('First visit', 1000));
-    await notes.doc('note-2').set(_note('Brings friends', 2000));
-    await notes.doc('note-other').set({
-      ..._note('Not this contact', 3000),
-      'contactId': 'contact-2',
-    });
-    final latest = await HostContactDetailReads(
-      db,
-    ).watchNotes('org-1', 'contact-1').first;
-    expect(latest.notes.single.noteId, 'note-2');
-    expect(latest.notes.single.body, 'Brings friends');
-    expect(latest.notes.single.authorUid, 'host-1');
-    expect(latest.truncated, isTrue);
-  });
+  test(
+    'one person’s notes come newest first, up to the page’s limit',
+    () async {
+      final db = FakeFirebaseFirestore();
+      final notes = db.collection(HostContactDetailReads.notes);
+      await notes.doc('note-1').set(_note('First visit', 1000));
+      await notes.doc('note-2').set(_note('Brings friends', 2000));
+      await notes.doc('note-other').set({
+        ..._note('Not this contact', 3000),
+        'contactId': 'contact-2',
+      });
+      final latest = await HostContactDetailReads(
+        db,
+      ).watchNotes('org-1', 'contact-1').first;
+      expect(latest.notes.map((note) => note.noteId), ['note-2', 'note-1']);
+      expect(latest.notes.first.body, 'Brings friends');
+      expect(latest.notes.first.authorUid, 'host-1');
+      expect(latest.truncated, isFalse);
+
+      for (var i = 0; i < HostContactDetailReads.shownNotes; i++) {
+        await notes.doc('more-$i').set(_note('More $i', 4000 + i));
+      }
+      final full = await HostContactDetailReads(
+        db,
+      ).watchNotes('org-1', 'contact-1').first;
+      expect(full.notes, hasLength(HostContactDetailReads.shownNotes));
+      expect(full.truncated, isTrue);
+    },
+  );
 
   test('the calls logged with one person come newest first', () async {
     final db = FakeFirebaseFirestore();

@@ -87,7 +87,7 @@ void main() {
       offline: true,
     );
 
-    expect(summary.pendingCount, 1);
+    expect(_pending(summary), 1);
     expect(mutator.calls, isEmpty);
     final json = (await store.load('staff-1')).single.toJson();
     expect(json.keys, {
@@ -136,7 +136,7 @@ void main() {
       eventId: 'event-1',
     );
 
-    expect(summary.pendingCount, 1);
+    expect(_pending(summary), 1);
     expect(summary.needsReviewCount, 0);
   });
 
@@ -160,7 +160,7 @@ void main() {
       eventId: 'event-1',
     );
 
-    expect(summary.pendingCount, 0);
+    expect(_pending(summary), 0);
     expect(summary.needsReviewCount, 1);
     expect(summary.entries.single.lastErrorCode, 'aborted');
   });
@@ -237,3 +237,8 @@ void main() {
     },
   );
 }
+
+/// The changes still waiting to be sent.
+int _pending(HostAttendanceOutboxSummary summary) => summary.entries
+    .where((entry) => entry.status == HostAttendanceOutboxStatus.pending)
+    .length;

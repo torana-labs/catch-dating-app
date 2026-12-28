@@ -1,5 +1,4 @@
 import * as admin from "firebase-admin";
-import {SecretManagerServiceClient} from "@google-cloud/secret-manager";
 import * as logger from "firebase-functions/logger";
 import {onDocumentCreated} from "firebase-functions/v2/firestore";
 import {onSchedule} from "firebase-functions/v2/scheduler";
@@ -7,16 +6,16 @@ import {
   assertTransactionalEmail,
   type EmailSubmission,
   type TransactionalEmail,
+  type TransactionalEmailProvider,
 } from "../../../platform/email/emailProvider";
-import {ResendEmailProvider} from "../../../platform/email/resendEmailProvider";
+import {platformEmailProvider} from "../../../platform/email/platformEmailProvider";
 import {formatMinorAmount, HOME_CURRENCY} from "../../../platform/locations/marketConfig";
 import {BRAND, brandWebUrl} from "../../../platform/generated/brand";
-import {resolveConversationPushTokens} from
-  "../../../platform/push/conversationPushTargets";
 import {organizerOwnerUserId} from "../../../platform/access/organizerHosts";
 import {notificationCopy} from "../../../platform/push/notificationCopy";
-import {buildFcmMessage} from "../../../platform/push/notifications";
-import {SecretVersionReferenceGuard} from "../../../platform/services/secretVersionReference";
+import {openChannel} from "../../../platform/messaging/openChannel";
+import {sendMessage, type SendToDevice} from
+  "../../../platform/messaging/sendMessage";
 import type {
   BillingNoticeSettingsDocument,
   OrganizerBillDocument,
@@ -53,17 +52,12 @@ export interface NoticeDeps {
   now: () => number;
   /** The owner's verified email, or null when Auth has none verified. */
   verifiedEmail: (uid: string) => Promise<string | null>;
-  /** Host-app push tokens for a user. */
-  hostTokens: (uid: string) => Promise<string[]>;
-  sendPush: (message: admin.messaging.Message) => Promise<void>;
-  /** The email sender for these settings, or null when unusable. */
-  emailSender: (settings: NonNullable<Settings["email"]>) =>
-    Promise<{submit: (message: TransactionalEmail) =>
-      Promise<EmailSubmission>} | null>;
+  /** Hands one push to one device. Only tests replace it. */
+  sendToDevice?: SendToDevice;
+  /** The email provider for these settings, or null when unusable. */
+  emailProvider: (settings: NonNullable<Settings["email"]>) =>
+    Promise<Pick<TransactionalEmailProvider, "submit"> | null>;
 }
-
-const secrets = new SecretManagerServiceClient();
-const references = new SecretVersionReferenceGuard();
 
 export const defaultNoticeDeps: NoticeDeps = {
   db: () => admin.firestore(),
@@ -72,25 +66,7 @@ export const defaultNoticeDeps: NoticeDeps = {
     const user = await admin.auth().getUser(uid).catch(() => null);
     return user?.email && user.emailVerified ? user.email : null;
   },
-  hostTokens: async (uid) =>
-    resolveConversationPushTokens(admin.firestore(), uid, "host"),
-  sendPush: async (message) => {
-    await admin.messaging().send(message);
-  },
-  emailSender: async (settings) => {
-    await references.assert(settings.credentialVersion, /^[A-Za-z0-9_-]+$/u);
-    const [result] = await secrets.accessSecretVersion({
-      name: settings.credentialVersion});
-    const data = result.payload?.data;
-    if (!data || data.length > 8192) return null;
-    const secret = JSON.parse(data.toString("utf8")) as
-      Record<string, unknown>;
-    if (secret.schema !== "catch.transactional-email-credential/v1" ||
-        secret.provider !== settings.provider ||
-        secret.accountId !== settings.accountId ||
-        typeof secret.apiKey !== "string") return null;
-    return new ResendEmailProvider(secret.apiKey);
-  },
+  emailProvider: platformEmailProvider,
 };
 
 /**
@@ -280,6 +256,13 @@ type EmailState = Notice["email"];
 
 async function deliverEmail(deps: NoticeDeps, bill: Bill, notice: Notice,
   ownerUid: string | null, now: number): Promise<EmailState> {
+  const channel = await openChannel(deps.db(), "organizerBill", "email");
+  // While staff have stopped email the bill waits for the hourly sweep, and
+  // no attempt is used up.
+  if (!channel) {
+    return {...notice.email, state: "deferred",
+      nextAttemptAtMillis: now + 60 * 60_000, atMillis: now};
+  }
   const attempts = notice.email.attempts + 1;
   const done = (state: EmailState["state"],
     extra: Partial<EmailState> = {}): EmailState => ({state, attempts,
@@ -289,15 +272,15 @@ async function deliverEmail(deps: NoticeDeps, bill: Bill, notice: Notice,
   if (!settings?.email) return done("notConfigured");
   const to = ownerUid ? await deps.verifiedEmail(ownerUid) : null;
   if (!to) return done("noAddress");
-  const sender = await deps.emailSender(settings.email).catch((error) => {
+  const provider = await deps.emailProvider(settings.email).catch((error) => {
     logger.error("Billing email credential is unusable.",
       {error: error instanceof Error ? error.message : String(error)});
     return null;
   });
-  if (!sender) return done("notConfigured");
+  if (!provider) return done("notConfigured");
   let result: EmailSubmission;
   try {
-    result = await sender.submit(billNoticeEmail({bill, notice,
+    result = await channel.submit(provider, billNoticeEmail({bill, notice,
       from: settings.email.from, to, nowMillis: now}));
   } catch (error) {
     // A thrown send (network or provider fault) is retried by the hourly
@@ -327,30 +310,19 @@ async function deliverEmail(deps: NoticeDeps, bill: Bill, notice: Notice,
 
 async function deliverPush(deps: NoticeDeps, bill: Bill, notice: Notice,
   ownerUid: string | null, now: number): Promise<Notice["push"]> {
-  const tokens = ownerUid ? await deps.hostTokens(ownerUid) : [];
-  if (tokens.length === 0) {
-    return {state: "noDevices", sentCount: 0,
-      atMillis: now};
-  }
+  const done = (state: Notice["push"]["state"]): Notice["push"] =>
+    ({state, sentCount: state === "sent" ? 1 : 0, atMillis: now});
+  if (!ownerUid) return done("noDevices");
   const copy = notificationCopy(notice.kind === "issued" ?
     "organizerBillIssued" : "organizerBillReminder",
   {period: billPeriodText(bill)});
-  let sent = 0;
-  for (const token of tokens.slice(0, 50)) {
-    try {
-      await deps.sendPush(buildFcmMessage({token, title: copy.title,
-        body: copy.body, type: "organizerBillIssued",
-        organizerId: bill.organizerId, recipientUid: ownerUid ?? undefined,
-        appRole: "host"}));
-      sent++;
-    } catch (error) {
-      logger.warn("Bill push was not sent to one device.", {
-        billId: bill.billId,
-        error: error instanceof Error ? error.message : String(error)});
-    }
-  }
-  return {state: sent > 0 ? "sent" : "failed", sentCount: sent,
-    atMillis: now};
+  const outcome = await sendMessage(deps.db(), {type: "organizerBill",
+    uid: ownerUid, app: "host", content: {title: copy.title, body: copy.body,
+      type: "organizerBillIssued", organizerId: bill.organizerId,
+      recipientUid: ownerUid, appRole: "host"}}, deps.sendToDevice);
+  if (outcome.status === "accepted") return done("sent");
+  return done(outcome.status === "notSent" &&
+    outcome.reason === "unreachable" ? "noDevices" : "failed");
 }
 
 /**

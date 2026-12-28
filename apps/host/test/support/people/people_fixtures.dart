@@ -9,6 +9,7 @@ import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience_definition.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
+import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/compose_state.dart';
@@ -123,6 +124,37 @@ HostPeopleState peopleState({
   canLoadMore: status == HostPeopleStatus.ready,
 );
 
+/// Regulars who carry either of two tags and reliably come.
+HostPeopleState peopleFilteredState({
+  List<HostAudienceContact>? people,
+  bool canLoadMore = false,
+  bool loadingMore = false,
+}) => HostPeopleState(
+  status: HostPeopleStatus.ready,
+  filter: HostPeopleFilter.regulars,
+  filters: peopleState().filters,
+  groups: peopleState().groups,
+  more: const {HostAudienceSegment.reliableAttendee},
+  moreCounts: const {
+    HostAudienceSegment.reliableAttendee: 212,
+    HostAudienceSegment.needsConfirmation: 9,
+    HostAudienceSegment.advocate: 31,
+    HostAudienceSegment.activeMember: 46,
+    HostAudienceSegment.whatsappReachable: 640,
+  },
+  tags: const [
+    HostManualTag(tagId: 'crew', label: 'Core crew'),
+    HostManualTag(tagId: 'snacks', label: 'Brings snacks'),
+    HostManualTag(tagId: 'photos', label: 'Takes photos'),
+  ],
+  tagIds: const {'crew', 'snacks'},
+  people: people ?? [peopleContacts.first],
+  matchCount: people?.length ?? 1,
+  atLeast: canLoadMore,
+  canLoadMore: canLoadMore,
+  loadingMore: loadingMore,
+);
+
 HostAudienceEventFact peopleNight(
   String id,
   String title,
@@ -148,6 +180,9 @@ HostAudienceContactDetail peopleDetail({
   List<HostAudienceEventFact>? events,
   int nights = 6,
   int missed = 0,
+  List<HostCustomerNote>? notes,
+  bool notesTruncated = false,
+  bool whatsappPaused = false,
 }) => HostAudienceContactDetail(
   organizerId: peopleOrganizer.id,
   contactId: 'rk',
@@ -160,7 +195,7 @@ HostAudienceContactDetail peopleDetail({
   identityState: HostAudienceIdentityState.verified,
   identityConfidence: 'verified',
   ambiguousCandidateCount: 0,
-  whatsappAdminSuppressed: false,
+  whatsappAdminSuppressed: whatsappPaused,
   whatsappPermission: const HostCustomerWhatsappPermission(
     status: HostAudiencePermissionStatus.optedIn,
     evidenceStatus: HostCustomerPermissionEvidenceStatus.complete,
@@ -205,18 +240,21 @@ HostAudienceContactDetail peopleDetail({
       ],
   eventsTruncated: false,
   manualTags: tags,
-  notes: [
-    HostCustomerNote(
-      noteId: 'n1',
-      body:
-          'Loves the food round. Asked whether she could write one of the '
-          'rounds in December.',
-      authorUid: HostOperationsFixtures.hostUid,
-      createdAt: DateTime(2026, 10, 20),
-      updatedAt: DateTime(2026, 10, 20),
-      revision: 1,
-    ),
-  ],
+  notesTruncated: notesTruncated,
+  notes:
+      notes ??
+      [
+        HostCustomerNote(
+          noteId: 'n1',
+          body:
+              'Loves the food round. Asked whether she could write one of the '
+              'rounds in December.',
+          authorUid: HostOperationsFixtures.hostUid,
+          createdAt: DateTime(2026, 10, 20),
+          updatedAt: DateTime(2026, 10, 20),
+          revision: 1,
+        ),
+      ],
   timeline: const [],
   timelineTruncated: false,
   timelineCoverage: const HostCustomerTimelineCoverage(
@@ -229,11 +267,141 @@ HostAudienceContactDetail peopleDetail({
   revision: 3,
 );
 
-HostPersonState personState({HostAudienceContactDetail? detail}) =>
-    HostPersonState(
-      status: HostPersonStatus.ready,
-      detail: detail ?? peopleDetail(),
-    );
+HostPersonState personState({
+  HostAudienceContactDetail? detail,
+  HostPersonHistory? history,
+}) => HostPersonState(
+  status: HostPersonStatus.ready,
+  detail: detail ?? peopleDetail(),
+  history: history ?? personHistory(),
+);
+
+/// Rhea's history: two sources, a yes given in a form for news and offers
+/// and a no for event messages, and four messages, one still to be shown.
+HostPersonHistory personHistory() => HostPersonHistory(
+  status: HostPersonHistoryStatus.ready,
+  origins: [
+    HostCustomerOrigin(
+      originId: 'form',
+      sourceKind: HostCustomerOriginSourceKind.hostForm,
+      sourceEntityKind: 'hostFormResponse',
+      formId: 'supper',
+      formTitle: 'Supper club sign-up',
+      eventId: null,
+      eventTitle: null,
+      observedAt: DateTime(2026, 9, 14),
+    ),
+    HostCustomerOrigin(
+      originId: 'booking',
+      sourceKind: HostCustomerOriginSourceKind.catchBooking,
+      sourceEntityKind: 'eventAttendee',
+      formId: null,
+      formTitle: null,
+      eventId: 'e5',
+      eventTitle: 'Tuesday Trivia',
+      observedAt: DateTime(2026, 3, 3),
+    ),
+  ],
+  permission: HostCustomerWhatsappPermission(
+    status: HostAudiencePermissionStatus.optedIn,
+    evidenceStatus: HostCustomerPermissionEvidenceStatus.complete,
+    receiptId: 'receipt',
+    source: 'organizerForm',
+    sourceFormId: 'supper',
+    sourceFormTitle: 'Supper club sign-up',
+    decisionAt: DateTime(2026, 9, 14),
+    identityStrength: 'verifiedPhone',
+    purposes: {
+      'marketing': HostCustomerWhatsappPurposePermission(
+        status: HostAudiencePermissionStatus.optedIn,
+        evidenceStatus: HostCustomerPermissionEvidenceStatus.complete,
+        receiptId: 'receipt',
+        decisionAt: DateTime(2026, 9, 14),
+        deliveryAvailable: true,
+      ),
+      'eventOperations': HostCustomerWhatsappPurposePermission(
+        status: HostAudiencePermissionStatus.optedOut,
+        evidenceStatus: HostCustomerPermissionEvidenceStatus.complete,
+        receiptId: 'receipt-2',
+        decisionAt: DateTime(2026, 10, 2),
+        deliveryAvailable: false,
+      ),
+    },
+  ),
+  messages: [
+    personReply(
+      'm1',
+      'Running 20 late, save me a seat!',
+      DateTime(2026, 10, 27, 18, 2),
+    ),
+    personReply(
+      'm2',
+      'Your table is by the window. See you at 8.',
+      DateTime(2026, 10, 26, 12),
+      mine: true,
+    ),
+    personSend('m3', 'Tuesday Trivia', DateTime(2026, 10, 19, 11)),
+    personSend(
+      'm4',
+      'October dates',
+      DateTime(2026, 10, 1, 10),
+      kind: HostCustomerTimelineSendKind.campaign,
+      status: 'failed',
+    ),
+  ],
+);
+
+HostCustomerReplyTimelineEntry personReply(
+  String id,
+  String text,
+  DateTime at, {
+  bool mine = false,
+}) => HostCustomerReplyTimelineEntry(
+  timelineId: id,
+  occurredAt: at,
+  transport: HostCustomerReplyTransport.catchChat,
+  direction: mine
+      ? HostWhatsappMessageDirection.outbound
+      : HostWhatsappMessageDirection.inbound,
+  bodyPreview: text,
+  threadId: 'thread',
+);
+
+HostCustomerSendTimelineEntry personSend(
+  String id,
+  String name,
+  DateTime at, {
+  HostCustomerTimelineSendKind kind = HostCustomerTimelineSendKind.announcement,
+  String status = 'available',
+  HostCustomerTimelineObservation observation =
+      HostCustomerTimelineObservation.catchActivity,
+}) => HostCustomerSendTimelineEntry(
+  timelineId: id,
+  occurredAt: at,
+  sendKind: kind,
+  name: name,
+  status: status,
+  deliveryMode: HostCustomerTimelineDeliveryMode.inCatch,
+  observation: observation,
+  referenceId: id,
+);
+
+/// Notes on Rhea, newest first.
+List<HostCustomerNote> personNotes(int count) => [
+  for (var i = 0; i < count; i++)
+    HostCustomerNote(
+      noteId: 'note-$i',
+      body: const [
+        'Loves the food round. Sits near the front.',
+        'Asked about a team table for work.',
+        'Came with her cousin the first time.',
+      ][i % 3],
+      authorUid: 'manager-1',
+      createdAt: DateTime(2026, 10, 20 - i),
+      updatedAt: DateTime(2026, 10, 20 - i),
+      revision: 1,
+    ),
+];
 
 final messagesThreads = [
   HostMessageThread(
@@ -505,6 +673,39 @@ final savedGroupState = HostSavedGroupState(
     ],
     evaluatedAt: DateTime(2026, 10, 27),
   ),
+);
+
+/// Regulars who carry either of two tags, one of them since removed, and
+/// reliably come: a group saved from the People list's filters.
+final filterGroupState = HostSavedGroupState(
+  status: HostSavedGroupStatus.ready,
+  audience: HostSavedAudience(
+    organizerId: savedGroupAudience.organizerId,
+    audienceId: 'crew-regulars',
+    name: 'Crew regulars',
+    status: 'active',
+    definition: const HostSavedAudienceDefinition(
+      join: HostSavedAudienceJoin.all,
+      predicates: [
+        HostSavedAudienceDirectoryFilters(
+          segments: {
+            HostAudienceSegment.regular,
+            HostAudienceSegment.reliableAttendee,
+          },
+          manualTagIds: {'crew', 'gone'},
+        ),
+      ],
+    ),
+    definitionHash: 'hash',
+    definitionVersion: 1,
+    revision: 1,
+    lastPreviewMatchCount: savedGroupAudience.lastPreviewMatchCount,
+    lastPreviewAt: savedGroupAudience.lastPreviewAt,
+    createdAt: savedGroupAudience.createdAt,
+    updatedAt: savedGroupAudience.updatedAt,
+  ),
+  preview: savedGroupState.preview,
+  tagLabels: const {'crew': 'Core crew'},
 );
 
 /// A hand-picked group of [count] people, ids p0, p1 and on.

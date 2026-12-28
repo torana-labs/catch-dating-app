@@ -7,7 +7,6 @@ import type {
   UserProfileDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {requireAuth} from "../../platform/access/auth";
-import {readConsumerPushToken} from "../../platform/push/consumerPushToken";
 import {loadVerifiedRosterPhone, participationAfterPatch,
   readCatchBookingRoster, writeCatchBookingRoster} from "./catchBookingRoster";
 import {
@@ -25,11 +24,10 @@ import {
 import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
 import {
   activityNotificationId,
-  allowsPushPreference,
-  FcmParams,
-  sendFcmNotification,
   setActivityNotificationInTransaction,
 } from "../../platform/push/notifications";
+import {sendMessage, type Message, type SendToDevice} from
+  "../../platform/messaging/sendMessage";
 import {
   eventParticipationId,
   eventParticipationPatch,
@@ -64,7 +62,7 @@ interface DecideEventJoinRequestDeps {
   checkRateLimit: typeof checkRateLimit;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   signUpForEvent: typeof signUpUserForEvent;
-  sendNotification: typeof sendFcmNotification;
+  sendNotification?: SendToDevice;
 }
 
 type DecisionResult = {
@@ -77,7 +75,6 @@ const defaultDeps: DecideEventJoinRequestDeps = {
   checkRateLimit,
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   signUpForEvent: signUpUserForEvent,
-  sendNotification: sendFcmNotification,
 };
 
 /**
@@ -111,7 +108,7 @@ export async function decideEventJoinRequestHandler(
     .collection("eventBookings")
     .doc(eventParticipationId(eventId, userId));
   const requesterRef = db.collection("users").doc(userId);
-  const pushNotifications: FcmParams[] = [];
+  let notice: Message | null = null;
   let shouldBookApprovedFreeRequest = false;
   let result: DecisionResult = {
     decision: decision === "approve" ? "approved" : "declined",
@@ -119,12 +116,12 @@ export async function decideEventJoinRequestHandler(
   };
 
   await db.runTransaction(async (tx) => {
-    const [eventSnap, participationSnap, requesterSnap, requesterPushToken,
-      rosterSlot] = await Promise.all([
+    // Only the attempt that commits may leave a message to send.
+    notice = null;
+    const [eventSnap, participationSnap, requesterSnap, rosterSlot] = await Promise.all([
       tx.get(eventRef),
       tx.get(participationRef),
       tx.get(requesterRef),
-      readConsumerPushToken(db, userId, tx),
       readCatchBookingRoster({db, tx, eventId, uid: userId,
         verifiedPhone: () => loadVerifiedRosterPhone(userId)}),
     ]);
@@ -220,16 +217,14 @@ export async function decideEventJoinRequestHandler(
       };
       tx.set(participationRef, declined, {merge: true});
       writeRoster(declined);
-      queueRequestDecisionNotification({
+      notice = recordRequestDecision({
         tx,
         db,
         event,
         eventId,
         userId,
         requester,
-        requesterPushToken,
         decision: "declined",
-        pushNotifications,
       });
       result = {decision: "declined", booked: false};
       return;
@@ -292,16 +287,14 @@ export async function decideEventJoinRequestHandler(
       return;
     }
 
-    queueRequestDecisionNotification({
+    notice = recordRequestDecision({
       tx,
       db,
       event,
       eventId,
       userId,
       requester,
-      requesterPushToken,
       decision: "approved",
-      pushNotifications,
     });
     result = {decision: "approved", booked: false};
   });
@@ -312,27 +305,25 @@ export async function decideEventJoinRequestHandler(
     });
   }
 
-  await Promise.all(pushNotifications.map((push) =>
-    deps.sendNotification(push)));
+  if (notice) await sendMessage(db, notice, deps.sendNotification);
 
   return result;
 }
 
 /**
- * Queues a durable in-app notification, plus push when user prefs allow it.
+ * Records the decision in the guest's activity.
  * @param {object} params Notification inputs.
+ * @return {Message} The message to send once the decision is saved.
  */
-function queueRequestDecisionNotification(params: {
+function recordRequestDecision(params: {
   tx: FirebaseFirestore.Transaction;
   db: FirebaseFirestore.Firestore;
   event: EventDocument;
   eventId: string;
   userId: string;
   requester: UserProfileDocument;
-  requesterPushToken: string | null;
   decision: "approved" | "declined";
-  pushNotifications: FcmParams[];
-}) {
+}): Message {
   const copy = requestDecisionCopy(params.event, params.decision);
   setActivityNotificationInTransaction(params.tx, params.db, {
     id: activityNotificationId(
@@ -347,17 +338,18 @@ function queueRequestDecisionNotification(params: {
     eventId: params.eventId,
     organizerId: params.event.organizerId,
   });
-  if (allowsPushPreference(params.requester, "eventStatusUpdates") &&
-      params.requesterPushToken) {
-    params.pushNotifications.push({
-      token: params.requesterPushToken,
+  return {
+    type: "joinRequestDecision",
+    uid: params.userId,
+    person: {settings: params.requester},
+    content: {
       title: copy.title,
       body: copy.body,
       type: "eventUpdated",
       eventId: params.eventId,
       organizerId: params.event.organizerId,
-    });
-  }
+    },
+  };
 }
 
 /**

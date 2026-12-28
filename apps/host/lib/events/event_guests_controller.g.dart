@@ -180,7 +180,7 @@ final class HostEventGuestsControllerProvider
 }
 
 String _$hostEventGuestsControllerHash() =>
-    r'b72c7ff06abba901cd599b9d00066cbc871f8bec';
+    r'7d1fc31e485e482441c65a8c77550d11782df808';
 
 /// The guest lists, composed from the event, its attendees, its
 /// participations (for the guests who asked) and the roster insight view,

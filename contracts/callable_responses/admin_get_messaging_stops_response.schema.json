@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/admin_get_messaging_stops_response.schema.json",
+  "title": "AdminGetMessagingStopsCallableResponse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "channels",
+    "updatedAtMillis",
+    "updatedByUid"
+  ],
+  "properties": {
+    "channels": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "enum": [
+          "app",
+          "whatsapp",
+          "rcs",
+          "sms",
+          "email"
+        ]
+      }
+    },
+    "updatedAtMillis": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "updatedByUid": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    }
+  }
+}

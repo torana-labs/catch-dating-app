@@ -21,12 +21,12 @@ class HostContactDirectory {
       HostContactSummaryReads.searchPrefix(query) == null &&
       query.manualTagIds.isEmpty &&
       query.manualTagId == null &&
-      {...query.segments, ?query.segment}.length <= 1;
+      query.allSegments.length <= 1;
 
   /// The exact count of [query], or null when the directory cannot count it.
   int? count(HostAudienceQuery query) {
     if (!countable(query)) return null;
-    final segments = {...query.segments, ?query.segment};
+    final segments = query.allSegments;
     return segments.isEmpty
         ? (data['summary'] as Map)['contactCount'] as int
         : ((data['segmentCounts'] as Map)[segments.single.wireValue] as int? ??
@@ -35,14 +35,14 @@ class HostContactDirectory {
 }
 
 /// The contact directory from `hostContactSummaries` and the organizer's
-/// directory document. It serves everyone, one segment or any of up to 20
+/// directory document. It serves everyone, any mix of segments and up to 20
 /// manual tags, with or without a name search. A name search is a prefix
 /// match on `searchName` and lists its matches by name, whatever the sort.
 ///
-/// Two segments are not served: the server reads segments from different
-/// filter groups as "all of", and one `array-contains-any` can only read
-/// them as "any of". Segments with tags are not served either, because a
-/// query holds one `array-contains-any`.
+/// A query holds one `array-contains-any`, which reads "any of": the tags,
+/// else one filter group's segments. The other groups chosen are matched on
+/// the rows as they arrive, by the rule the server applies to exports and
+/// saved groups, so such a list may read rows it does not show.
 class HostContactSummaryReads {
   const HostContactSummaryReads(this.reader);
   final ScopedReadModelReader reader;
@@ -61,7 +61,7 @@ class HostContactSummaryReads {
     required int pageSize,
   }) {
     final spec = _ContactQuerySpec(query);
-    return reader
+    final rows = reader
         .watchPages(
           collection: 'hostContactSummaries',
           scopeId: organizerId,
@@ -73,15 +73,18 @@ class HostContactSummaryReads {
           prefix: spec.search,
         )
         .map((doc) => HostAudienceContact.fromMap(doc['row'] as Map));
+    final others = spec.otherGroups;
+    return others.isEmpty
+        ? rows
+        : rows.where(
+            (contact) =>
+                others.every((group) => group.any(contact.segments.contains)),
+            pageSize: pageSize,
+          );
   }
 
-  static bool supports(HostAudienceQuery query) {
-    final segments = {...query.segments, ?query.segment};
-    final tags = {...query.manualTagIds, ?query.manualTagId};
-    return segments.length <= 1 &&
-        tags.length <= 20 &&
-        (segments.isEmpty || tags.isEmpty);
-  }
+  /// Whether the tags fit one query; an organizer has at most 20.
+  static bool supports(HostAudienceQuery query) => query.allTagIds.length <= 20;
 
   /// The search as `searchName` stores names (trimmed, lower case), or null.
   static String? searchPrefix(HostAudienceQuery query) {
@@ -96,11 +99,13 @@ class _ContactQuerySpec {
     if (!HostContactSummaryReads.supports(query)) {
       throw ArgumentError('The contact directory cannot serve this query.');
     }
-    final segments = {
-      ...query.segments,
-      ?query.segment,
-    }.map((item) => item.wireValue).toList()..sort();
-    final tags = {...query.manualTagIds, ?query.manualTagId}.toList()..sort();
+    final tags = query.allTagIds.toList()..sort();
+    final groups = HostAudienceFilterGroup.chosen(query.allSegments);
+    final served = tags.isEmpty ? groups.firstOrNull : null;
+    final segments = [
+      for (final item in served ?? const <HostAudienceSegment>[])
+        item.wireValue,
+    ]..sort();
     final search = HostContactSummaryReads.searchPrefix(query);
     final sort = search == null ? query.sort : HostAudienceSort.name;
     return _ContactQuerySpec._(
@@ -116,6 +121,7 @@ class _ContactQuerySpec {
           ? 'manualTagIds'
           : null,
       arrayValues: segments.isNotEmpty ? segments : tags,
+      otherGroups: served == null ? groups : groups.sublist(1),
       search: search,
     );
   }
@@ -125,6 +131,7 @@ class _ContactQuerySpec {
     required this.descending,
     required this.arrayField,
     required this.arrayValues,
+    required this.otherGroups,
     required this.search,
   });
 
@@ -132,5 +139,8 @@ class _ContactQuerySpec {
   final bool descending;
   final String? arrayField;
   final List<String> arrayValues;
+
+  /// The filter groups the query cannot hold as well.
+  final List<List<HostAudienceSegment>> otherGroups;
   final String? search;
 }

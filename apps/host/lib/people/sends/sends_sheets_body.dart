@@ -198,18 +198,13 @@ String hostManualReplanBody(
       };
 
 /// Posts a follower update; resolves once the callable accepts it, with
-/// the WhatsApp messages queued (null when WhatsApp was not asked for).
+/// the WhatsApp messages queued (null when it goes out in the app only).
 typedef HostFollowerUpdateSubmit =
-    Future<int?> Function({
-      required String requestId,
-      required String text,
-      required bool whatsapp,
-    });
+    Future<int?> Function({required String requestId, required String text});
 
-/// A follower update: the weekly quota, where it appears, the update
-/// (500 characters), and the WhatsApp switch when the organizer's number
-/// and its follower update template are ready. Pops the post response
-/// once the callable accepts it.
+/// A follower update: the weekly quota, where it appears, and the update
+/// (500 characters). The server decides how it reaches each follower. Pops
+/// the post response once the callable accepts it.
 class HostFollowerUpdateSheet extends StatefulWidget {
   const HostFollowerUpdateSheet({
     super.key,
@@ -217,7 +212,6 @@ class HostFollowerUpdateSheet extends StatefulWidget {
     required this.weeklyQuota,
     required this.requestIdFactory,
     required this.onSubmit,
-    this.whatsappAvailable = false,
   });
 
   final int remainingQuota;
@@ -226,7 +220,6 @@ class HostFollowerUpdateSheet extends StatefulWidget {
   final int weeklyQuota;
   final String Function() requestIdFactory;
   final HostFollowerUpdateSubmit onSubmit;
-  final bool whatsappAvailable;
 
   @override
   State<HostFollowerUpdateSheet> createState() =>
@@ -237,7 +230,6 @@ class _HostFollowerUpdateSheetState extends State<HostFollowerUpdateSheet> {
   final _controller = TextEditingController();
   Object? _error;
   bool _pending = false;
-  bool _whatsapp = false;
   late String _requestId;
 
   @override
@@ -304,28 +296,6 @@ class _HostFollowerUpdateSheetState extends State<HostFollowerUpdateSheet> {
                   setState(() => _requestId = widget.requestIdFactory()),
             ),
           ),
-          CatchIndexRow(
-            title: l10n.hostFollowerUpdateWhatsappToggle,
-            subtitle: widget.whatsappAvailable
-                ? l10n.hostFollowerUpdateWhatsappToggleBody
-                : l10n.hostFollowerUpdateWhatsappUnavailable,
-            onTap: null,
-            end: CatchRowEnd.control(
-              CatchToggleInput(
-                key: const ValueKey<String>('host-follower-update-whatsapp'),
-                value: widget.whatsappAvailable && _whatsapp,
-                semanticLabel: l10n.hostFollowerUpdateWhatsappToggle,
-                contractExemption:
-                    'Adds whatsapp to the channels array sent with the post.',
-                onChanged: widget.whatsappAvailable && !_pending
-                    ? (value) => setState(() {
-                        _whatsapp = value;
-                        _requestId = widget.requestIdFactory();
-                      })
-                    : null,
-              ),
-            ),
-          ),
           if (_error != null)
             CatchText(
               l10n.hostsHostOrganizerToolsTextCouldNotPostThis,
@@ -344,11 +314,7 @@ class _HostFollowerUpdateSheetState extends State<HostFollowerUpdateSheet> {
       _error = null;
     });
     try {
-      final queued = await widget.onSubmit(
-        requestId: _requestId,
-        text: text,
-        whatsapp: widget.whatsappAvailable && _whatsapp,
-      );
+      final queued = await widget.onSubmit(requestId: _requestId, text: text);
       if (mounted) {
         Navigator.of(context).pop(HostFollowerUpdatePosted(queued));
       }
@@ -371,7 +337,6 @@ Future<bool> showHostFollowerUpdateSheet({
   required int weeklyQuota,
   required String Function() requestIdFactory,
   required HostFollowerUpdateSubmit onSubmitPost,
-  bool whatsappAvailable = false,
 }) async {
   final posted = await showCatchBottomSheet<HostFollowerUpdatePosted>(
     context: context,
@@ -379,7 +344,6 @@ Future<bool> showHostFollowerUpdateSheet({
       remainingQuota: remainingQuota,
       weeklyQuota: weeklyQuota,
       requestIdFactory: requestIdFactory,
-      whatsappAvailable: whatsappAvailable,
       onSubmit: onSubmitPost,
     ),
   );
@@ -399,6 +363,6 @@ Future<bool> showHostFollowerUpdateSheet({
 final class HostFollowerUpdatePosted {
   const HostFollowerUpdatePosted(this.whatsappQueued);
 
-  /// WhatsApp messages queued; null when WhatsApp was not asked for.
+  /// WhatsApp messages queued; null when it went out in the app only.
   final int? whatsappQueued;
 }

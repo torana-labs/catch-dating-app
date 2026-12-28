@@ -230,6 +230,20 @@ it("accepts a free invitation without opening payment and links event access", a
   expect(api.open).not.toHaveBeenCalled();
   expect(api.call.mock.calls.at(-1)?.[0]).toMatchObject({action: "acceptFree", grantId: grant.grantId, ...freeAdmission});
 });
+it("shows an offer paid directly to the host how to pay, with no checkout of ours", async () => {
+  const transfer = {method: "UPI", payee: {label: "UPI ID", value: "lanternlane@okbank"}, payeeName: "Lantern Lane",
+    qrText: "upi://pay?pa=lanternlane%40okbank", reference: {label: "UTR", hint: "12-digit UPI reference"}, instructions: null};
+  api.call.mockResolvedValue({grant: {...grant, transfer}, payment: null, serverTimeMillis: 1000});
+  render(<EventOfferPage credential={credential} />, {wrapper});
+  await screen.findByRole("heading", {name: "Pay Lantern Lane"});
+  screen.getByText(/Pay your host directly to take it/u);
+  screen.getByText("lanternlane@okbank");
+  const buttons = screen.getAllByRole("button").map((button) => button.textContent);
+  expect(buttons.filter((label) => /₹|100/u.test(label ?? ""))).toEqual([]);
+  expect(screen.queryByText(/Full cash refund/u)).toBeNull();
+  expect(api.open).not.toHaveBeenCalled();
+  expect(api.call.mock.calls.every(([input]) => input.action === "claim")).toBe(true);
+});
 it("recovered paid receipts link event access without a current grant", async () => {
   api.call.mockResolvedValue(response({...ready, eventId: "event1", status: "admitted", checkout: null}));
   render(<EventOfferPage credential={{paymentId: ready.paymentId, instance: "recovered"}} />, {wrapper});

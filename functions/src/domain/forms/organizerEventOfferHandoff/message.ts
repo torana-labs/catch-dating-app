@@ -158,6 +158,10 @@ function renderMessage(
   if (mode === "free" && values.paymentLink) {
     rendered += `\nVerify your phone and accept: ${values.paymentLink}`;
   }
+  if (mode === "manualInstructions" && values.paymentLink) {
+    rendered += `\nVerify your phone to see where to pay: ${
+      values.paymentLink}`;
+  }
   if (rendered.length > 2000) return null;
   return rendered;
 }
@@ -239,6 +243,11 @@ export function prepareOfferHandoff(
     } else {
       instructions = nonblank(payment.paymentInstructions ?? "");
       if (!instructions) blockers.push("paymentInstructionsMissing");
+      if (input.recipientCheckoutUrl) {
+        if (!checkoutUrlPattern.test(input.recipientCheckoutUrl)) {
+          blockers.push("paymentLinkInvalid");
+        } else link = input.recipientCheckoutUrl;
+      }
       if (offer.organizerPaymentLink) blockers.push("paymentLinkMismatch");
     }
   } else if (payment.collectionMode === "catchCheckout") {

@@ -7,6 +7,7 @@ export const eventOfferCopy = {
   eventAccess: "View your booking and event access",
   "invitationTitle": "Your event invitation",
   "invitationBody": "You’ve been offered a place. Start checkout when you’re ready; an invitation alone doesn’t reserve a seat.",
+  transferInvitationBody: "You’ve been offered a place. Pay your host directly to take it; the invitation alone doesn’t reserve a seat.",
   "loading": "Opening your invitation",
   "phoneTitle": "Let’s verify your phone",
   "phoneBody": "Use the number you shared with the host to see your private invitation.",

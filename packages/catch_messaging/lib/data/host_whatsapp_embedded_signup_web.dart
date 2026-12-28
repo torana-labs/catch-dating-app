@@ -20,7 +20,7 @@ extension type _HostWhatsappSignupJsConfig._(JSObject _) implements JSObject {
 extension type _HostWhatsappSignupJsResult._(JSObject _) implements JSObject {
   external String get authorizationCode;
   external String get wabaId;
-  external String get phoneNumberId;
+  external JSString? get phoneNumberId;
   external JSString? get businessId;
 }
 
@@ -43,7 +43,7 @@ Future<HostWhatsappSignupResult> startHostWhatsappEmbeddedSignup(
   return HostWhatsappSignupResult(
     authorizationCode: result.authorizationCode,
     wabaId: result.wabaId,
-    phoneNumberId: result.phoneNumberId,
+    phoneNumberId: result.phoneNumberId?.toDart,
     businessId: result.businessId?.toDart,
   );
 }

@@ -7,6 +7,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
+import '../support/host_preview.dart';
+
 const _path = '[P1 product surfaces]/Host/Door';
 
 Future<DoorPaymentReceipt> _record(DoorPaymentEntry entry) async =>
@@ -59,3 +61,23 @@ Widget doorPaymentPayeeSectionUseCase(BuildContext context) =>
         amountMinor: 50000,
       ),
     );
+
+@widgetbook.UseCase(
+  name: 'Where to pay, with the host’s own QR',
+  type: DoorPaymentPayeeSection,
+  path: _path,
+)
+Widget doorPaymentPayeeSectionOwnQrUseCase(BuildContext context) => hostPreview(
+  CatchPageBody.screen(
+    child: DoorPaymentPayeeSection(
+      payee: DoorPayee(
+        rail: CatalogTransferRail.nepalQr,
+        payee: CatalogTransferRail.nepalQr.payeeExample!,
+        payeeName: 'Riverside Runners',
+        note: 'Harbor run',
+      ),
+      currency: 'NPR',
+      amountMinor: 50000,
+    ),
+  ),
+);

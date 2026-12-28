@@ -110,9 +110,13 @@ class HostWorkspaceIndexScreen extends StatelessWidget {
       ),
       // The rebuilt organizer screens sit in a task workspace so a pushed
       // organizer destination takes the pane, as the legacy screen did.
-      Routes.hostOrganizerScreen => HostNavigationWorkspace(
-        spec: HostTaskWorkspace(content: hostOrganizerScreenForUri(uri)),
-      ),
+      // The page editor brings its own, with the guest page beside it.
+      Routes.hostOrganizerScreen => switch (hostOrganizerScreenForUri(uri)) {
+        final OrganizerPageEditScreen editor => editor,
+        final content => HostNavigationWorkspace(
+          spec: HostTaskWorkspace(content: content),
+        ),
+      },
       _ => throw StateError('Not a Host workspace root: $root'),
     };
   }

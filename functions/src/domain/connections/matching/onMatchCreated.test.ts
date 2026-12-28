@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type {sendFcmNotification} from "../../../platform/push/notifications";
+import type {FcmParams} from "../../../platform/push/notifications";
 import {FakeFirestore} from "../../../platform/testing/fakeFirestore";
+import {guestInstallation} from
+  "../../../platform/testing/pushInstallationFixture";
 import {onMatchCreatedHandler} from "./onMatchCreated";
 
-type Notification = Parameters<typeof sendFcmNotification>[0];
+type Notification = FcmParams;
 
 function event() {
   return {
@@ -46,6 +48,9 @@ function harness() {
     "users/runner-2": {},
     "publicProfiles/runner-1": {name: "Runner One"},
     "publicProfiles/runner-2": {name: "Runner Two"},
+    ...guestInstallation("runner-1", "token-1"),
+    ...guestInstallation("runner-1", "host-token", "host"),
+    ...guestInstallation("runner-2", "token-2"),
   });
   const notifications: Notification[] = [];
 
@@ -60,12 +65,6 @@ function harness() {
         ({kind: "serverTimestamp"}) as unknown as FirebaseFirestore.FieldValue,
       sendNotification: async (notification: Notification) => {
         notifications.push(notification);
-      },
-      resolvePushTokens: async (
-        _db: FirebaseFirestore.Firestore, uid: string, role: string
-      ) => {
-        assert.equal(role, "consumer");
-        return [`token-${uid.slice(-1)}`];
       },
     },
   };
