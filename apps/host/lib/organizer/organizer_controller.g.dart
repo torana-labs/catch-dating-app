@@ -530,7 +530,7 @@ final class OrganizerTabControllerProvider
 }
 
 String _$organizerTabControllerHash() =>
-    r'59a4163dcf9b47d5eb412ae6005ec2f695545c99';
+    r'0ac05d3125489075c99d5ae6d5a308ef201ba40c';
 
 /// The Organizer tab composed from its read owners. Each row reads only what
 /// the signed-in person may see, and a row whose figure is missing still

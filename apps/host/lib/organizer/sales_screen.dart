@@ -188,9 +188,12 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
       case HostSalesAction.retry:
         _retry(organizerId);
       case HostSalesAction.retryRefunds:
-        ref.invalidate(organizerRefundsControllerProvider(organizerId));
+        _retryRefunds(organizerId);
     }
   }
+
+  void _retryRefunds(String organizerId) =>
+      ref.invalidate(organizerRefundsControllerProvider(organizerId));
 
   void _retry(String organizerId) => ref
     ..invalidate(

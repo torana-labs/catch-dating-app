@@ -275,6 +275,7 @@ bool hostCan(Ref ref, String organizerId, OrganizerPermission permission) {
       .has(permission);
 }
 
+// provider-graph: high-fan-out:organizerTabControllerProvider accepted -- One route read model for the Organizer tab: who is signed in and what the owner lets them do, then one figure for each row (payments, refunds, memberships, the bill, WhatsApp, agents, numbers). A row the person may not see is not read, and each figure keeps its own read owner.
 /// The Organizer tab composed from its read owners. Each row reads only what
 /// the signed-in person may see, and a row whose figure is missing still
 /// opens its screen.
@@ -285,12 +286,14 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
   final member = ref.watch(organizerMemberProvider(request));
   final currency = currencyCodeForCityName(organizer.location);
   final live = organizer.publicPage?.isPublicWebsiteEnabled ?? false;
-  T? read<T>(ProviderListenable<AsyncValue<T?>> provider) =>
-      catchAsyncStateFromAsyncValue(ref.watch(provider)).value;
+  T? read<T>(AsyncValue<T?> value) =>
+      catchAsyncStateFromAsyncValue(value).value;
 
   final owner = member.isOwner;
-  final bills = owner ? read(hostOrganizerBillsProvider(id)) : null;
-  final trial = owner ? read(hostOrganizerBillingStatusProvider(id)) : null;
+  final bills = owner ? read(ref.watch(hostOrganizerBillsProvider(id))) : null;
+  final trial = owner
+      ? read(ref.watch(hostOrganizerBillingStatusProvider(id)))
+      : null;
   // Only the owner's trial says whether there has been an event at all.
   final noEventYet = trial?.trial.state == HostTrialState.notStarted;
   final numbers = _numbers(ref, organizer, member, currency, noEventYet);
@@ -306,7 +309,7 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
     currency,
   ).any((provider) => provider.abilities.refund == 'manual');
   final memberships = money
-      ? read(hostMembershipsControllerProvider(id))
+      ? read(ref.watch(hostMembershipsControllerProvider(id)))
       : null;
 
   return OrganizerState(
@@ -326,7 +329,10 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
         : null,
     paymentsProvider: provider?.label,
     refundsToMake: owner && refundsByHand
-        ? read(organizerRefundsControllerProvider(id))?.refunds.length ?? 0
+        ? read(
+                ref.watch(organizerRefundsControllerProvider(id)),
+              )?.refunds.length ??
+              0
         : 0,
     nothingSold: noEventYet && numbers.stage == OrganizerNumbers.none,
     memberCount: memberships?.program.memberCount,
@@ -337,12 +343,12 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
     trial: trial?.trial,
     now: ref.watch(appClockProvider).now(),
     whatsapp: member.has(OrganizerPermission.messages)
-        ? _whatsappConnection(read(hostMessagingSetupProvider(id)))
+        ? _whatsappConnection(read(ref.watch(hostMessagingSetupProvider(id))))
         : null,
     agentCount: member.can.isEmpty
         ? null
-        : read(agentConnectionsProvider(id))?.length,
-    accountName: _firstName(read(watchUserProfileProvider)),
+        : read(ref.watch(agentConnectionsProvider(id)))?.length,
+    accountName: _firstName(read(ref.watch(watchUserProfileProvider))),
   );
 }
 

@@ -39,11 +39,11 @@ Widget organizerLockedBodyUseCase(BuildContext context) => const CatchRoot(
 
 @widgetbook.UseCase(
   name: 'People, for a door host',
-  type: OrganizerLockedTabBody,
+  type: OrganizerLockedTabScreen,
   path: _path,
 )
 Widget organizerLockedTabUseCase(BuildContext context) => const CatchRoot(
-  child: OrganizerLockedTabBody(
+  child: OrganizerLockedTabScreen(
     title: 'People',
     member: _host,
     permission: OrganizerPermission.guests,
