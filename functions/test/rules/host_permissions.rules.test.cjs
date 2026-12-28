@@ -75,9 +75,20 @@ describe("what each host may read", () => {
   });
 
   it("every need in the rules is a permission", () => {
-    const named = [...firestoreRules.matchAll(
-      /(?:Can|ReadsWhole)\((?:[^()[\]]|\([^()]*\)|\((?:[^()]|\([^()]*\))*\))*,\s*\[([^\]]+)\]\)/gu)]
-      .flatMap((match) => match[1].match(/\w+/gu));
+    // Each call's text, up to its closing bracket, ends in its needs.
+    const callText = (from) => {
+      let depth = 1;
+      let end = from;
+      for (; depth > 0 && end < firestoreRules.length; end += 1) {
+        if (firestoreRules[end] === "(") depth += 1;
+        if (firestoreRules[end] === ")") depth -= 1;
+      }
+      return firestoreRules.slice(from, end - 1);
+    };
+    const named = [...firestoreRules.matchAll(/(?:Can|ReadsWhole)\(/gu)]
+      .map((match) => callText(match.index + match[0].length).trim())
+      .filter((call) => call.endsWith("]"))
+      .flatMap((call) => call.slice(call.lastIndexOf("[")).match(/\w+/gu));
     assert.ok(named.length > 80, `${named.length} needs found`);
     for (const need of named) assert.ok(everything.includes(need), need);
   });
