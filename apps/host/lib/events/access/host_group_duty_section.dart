@@ -16,6 +16,7 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -50,9 +51,19 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
 
   @override
   Widget build(BuildContext context) {
-    final event = ref.watch(watchEventProvider(eventId)).value;
+    final read = catchAsyncStateFromAsyncValue(
+      ref.watch(watchEventProvider(eventId)),
+    );
+    final event = read.value;
     if (event == null || hostMovingNightView(event) == null) {
-      return const SizedBox.shrink();
+      // Most events have no groups to staff, so nothing shows while it loads.
+      return switch (read.error) {
+        final error? when event == null => CatchLocalizedErrorBanner(
+          error,
+          context: AppErrorContext.event,
+        ),
+        _ => const SizedBox.shrink(),
+      };
     }
     final l10n = context.l10n;
     final staff = eventGroupStaffProvider(

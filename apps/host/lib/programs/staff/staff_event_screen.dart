@@ -45,7 +45,8 @@ class StaffEventScreen extends ConsumerWidget {
     final manager = access.value?.actorRole == HostEventOperatorRole.manager;
     var checkingDuties = false;
     if (!door && !cancelled && !manager) {
-      final uid = ref.watch(uidProvider).value;
+      final account = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
+      final uid = account.value;
       final own = uid == null
           ? null
           : catchAsyncStateFromAsyncValue(
@@ -56,7 +57,8 @@ class StaffEventScreen extends ConsumerWidget {
       final grant = own?.value;
       // Group staff cannot read a private event, so its refusal can arrive
       // before their grant does; wait for the grant before showing it.
-      checkingDuties = access.error != null && (own?.isLoading ?? false);
+      checkingDuties =
+          access.error != null && (own?.isLoading ?? account.isLoading);
       if (grant != null &&
           grant.hasGroupDutyAt(ref.watch(appClockProvider).now())) {
         return StaffGroupsScreen(

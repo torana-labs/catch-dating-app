@@ -78,6 +78,7 @@ Future<void> _pump(
   _Staff staff, {
   Event? event,
   Duration beforeEnd = const Duration(hours: 2),
+  Object? eventFailure,
 }) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
@@ -97,7 +98,11 @@ Future<void> _pump(
       appClockProvider.overrideWithValue(
         AppClock.custom(() => shown.endTime.subtract(beforeEnd)),
       ),
-      watchEventProvider(shown.id).overrideWith((ref) => Stream.value(shown)),
+      watchEventProvider(shown.id).overrideWith(
+        (ref) => eventFailure == null
+            ? Stream.value(shown)
+            : Stream.error(eventFailure),
+      ),
       eventAssistanceGroupStaffRepositoryProvider.overrideWithValue(staff),
     ],
     signedInUid: 'host-1',
@@ -197,6 +202,16 @@ void main() {
         eventFormat: EventFormatSnapshot.fromActivityKind(ActivityKind.pubQuiz),
       ),
     );
+    expect(find.text('Group staff'), findsNothing);
+  });
+
+  testWidgets('says so when the event did not load', (tester) async {
+    await _pump(
+      tester,
+      _Staff(),
+      eventFailure: const NetworkException('offline', 'No connection.'),
+    );
+    expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
     expect(find.text('Group staff'), findsNothing);
   });
 }

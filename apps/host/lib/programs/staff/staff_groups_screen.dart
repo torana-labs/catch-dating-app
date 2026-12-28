@@ -8,6 +8,7 @@ import 'package:catch_platform/cache/cache_policies.dart';
 import 'package:catch_platform/cache/callable_read.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -35,7 +36,10 @@ class StaffGroupsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final session = ref.watch(authenticatedSessionProvider).value;
+    final account = catchAsyncStateFromAsyncValue(
+      ref.watch(authenticatedSessionProvider),
+    );
+    final session = account.value;
     final board = session == null
         ? null
         : eventGroupDutyBoardProvider(
@@ -45,16 +49,23 @@ class StaffGroupsScreen extends ConsumerWidget {
               eventId: eventId,
             ),
           );
-    final AsyncValue<CachedRead<EventGroupDuties>> duties = board == null
-        ? const AsyncLoading()
-        : ref.watch(board);
+    final AsyncValue<CachedRead<EventGroupDuties>> duties = board != null
+        ? ref.watch(board)
+        : switch (account.error) {
+            final error? => AsyncError(
+              error,
+              account.stackTrace ?? StackTrace.empty,
+            ),
+            null => const AsyncLoading(),
+          };
+    final shown = catchAsyncStateFromAsyncValue(duties).value;
     return CatchRoot(
       theme: CatchThemeMode.night,
       child: CatchScreen(
         key: const ValueKey<String>('staff-groups-screen'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.live,
-          title: duties.value?.data.eventTitle ?? l10n.staffGroupsTitle,
+          title: shown?.data.eventTitle ?? l10n.staffGroupsTitle,
           back: CatchTopBarBack(
             label: l10n.hostStaffBackToJobs,
             onPressed: () => hostWorkspaceBack(
@@ -69,7 +80,8 @@ class StaffGroupsScreen extends ConsumerWidget {
             value: duties,
             errorContext: AppErrorContext.event,
             initialLoadTimeout: CachePolicies.liveOperations.firstLoad,
-            onRetry: board == null ? null : () => ref.invalidate(board),
+            onRetry: () =>
+                ref.invalidate(board ?? authenticatedSessionProvider),
             builder: (context, read) => CatchStack(
               gap: CatchStackGap.section,
               children: [

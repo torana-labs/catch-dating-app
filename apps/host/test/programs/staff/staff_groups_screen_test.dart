@@ -77,6 +77,9 @@ Future<void> _pump(
   required _Board board,
   _Visits? visits,
   DateTime? dutiesUntil,
+  Stream<String?>? account,
+  Widget home = const StaffEventScreen(eventId: _eventId),
+  bool loading = false,
 }) async {
   tester.view.physicalSize = const Size(390, 1600);
   tester.view.devicePixelRatio = 1;
@@ -86,7 +89,9 @@ Future<void> _pump(
       retry: (_, _) => null,
       overrides: [
         appClockProvider.overrideWithValue(AppClock.custom(() => _now)),
-        uidProvider.overrideWith((ref) => Stream.value(groupDutyStaff)),
+        uidProvider.overrideWith(
+          (ref) => account ?? Stream.value(groupDutyStaff),
+        ),
         // The rules close every group, guest and payment document to staff.
         firebaseFirestoreProvider.overrideWith(
           (ref) => throw StateError('Group staff read no documents.'),
@@ -109,14 +114,17 @@ Future<void> _pump(
           visits ?? _Visits(),
         ),
       ],
-      child: const MaterialApp(
+      child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: StaffEventScreen(eventId: _eventId),
+        home: home,
       ),
     ),
   );
-  await pumpFeatureUi(tester);
+  // A loading indicator never stops moving.
+  await (loading
+      ? pumpFeatureUiFor(tester, const Duration(milliseconds: 200))
+      : pumpFeatureUi(tester));
 }
 
 void main() {
@@ -221,6 +229,42 @@ void main() {
     );
 
     expect(find.byType(StaffGroupsScreen), findsNothing);
+    expect(find.byType(CatchLocalizedErrorState), findsOneWidget);
+    expect(board.reads, 0);
+  });
+
+  testWidgets('a slow sign-in is not shown as a refusal', (tester) async {
+    final account = StreamController<String?>();
+    addTearDown(account.close);
+    await _pump(
+      tester,
+      board: _Board(groupDuties),
+      account: account.stream,
+      loading: true,
+    );
+    expect(find.byType(CatchLocalizedErrorState), findsNothing);
+
+    account.add(groupDutyStaff);
+    await pumpFeatureUi(tester);
+    expect(find.byType(StaffGroupsScreen), findsOneWidget);
+  });
+
+  testWidgets('a failed sign-in shows an error, not endless loading', (
+    tester,
+  ) async {
+    final board = _Board(groupDuties);
+    await _pump(
+      tester,
+      board: board,
+      account: Stream.error(
+        const NetworkException('offline', 'No connection.'),
+      ),
+      home: const StaffGroupsScreen(
+        organizerId: 'org-1',
+        eventId: _eventId,
+        hasDoor: false,
+      ),
+    );
     expect(find.byType(CatchLocalizedErrorState), findsOneWidget);
     expect(board.reads, 0);
   });
