@@ -7,11 +7,19 @@ import {MarketplaceScreen} from "./MarketplaceScreen";
 afterEach(cleanup);
 
 function controller(data: Marketplace | null, overrides: Partial<MarketplaceController> = {}): MarketplaceController {
-  return {rangeDays: 30, marketId: null, data, loadState: data ? "ready" : "loading", loadError: null,
+  return {rangeDays: 30, marketId: null, data, loadState: data ? "ready" : "loading", loadError: null, retry: vi.fn(),
     setRangeDays: vi.fn(), setMarketId: vi.fn(), ...overrides};
 }
 
 describe("Marketplace", () => {
+  it("says it could not load, with a way to try again", () => {
+    const failed = controller(null, {loadState: "error"});
+    render(<MarketplaceScreen controller={failed} onOpenOrganizer={vi.fn()} />);
+    expect(screen.getByText("The marketplace could not be loaded")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    expect(failed.retry).toHaveBeenCalled();
+  });
+
   it("shows each city, with an unlaunched one dashed", () => {
     render(<MarketplaceScreen controller={controller(sampleMarketplace({rangeDays: 30, marketId: null}))} onOpenOrganizer={vi.fn()} />);
     expect(screen.getByText("51 organizers live")).toBeTruthy();

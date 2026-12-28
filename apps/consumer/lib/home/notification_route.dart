@@ -24,5 +24,8 @@ String? notificationRoute(ActivityNotification notification) {
       organizerId,
     );
   }
-  return null;
+  // An update from no organizer is the weekly round-up of a city's plans.
+  return notification.type == ActivityNotificationType.organizerUpdate
+      ? Routes.exploreScreen.path
+      : null;
 }

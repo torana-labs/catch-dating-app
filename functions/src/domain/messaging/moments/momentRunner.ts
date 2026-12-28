@@ -27,13 +27,13 @@ import {
   runFromDocument,
   type ResolvedRecipient,
 } from "./momentDocuments";
+import type {QuietHours} from "../../../platform/messaging/quietHours";
 import {
   evaluateRecipientPolicy,
   isTimeCriticalMoment,
   rollupPolicy,
   type ConsentFacts,
   type PolicyDecision,
-  type QuietHours,
   type SuppressionReason,
 } from "./momentPolicy";
 import {

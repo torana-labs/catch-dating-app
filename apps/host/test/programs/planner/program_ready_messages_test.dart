@@ -17,15 +17,18 @@ void main() {
     tester,
   ) async {
     ProgramReadyMessage? opened;
+    var late = 0;
     Future<void> pump({VoidCallback? onPlan}) => pumpPlannerBody(
       tester,
       HostProgramMessagesBody(
         status: HostProgramStatus.ready,
         messages: const ProgramPlannedMessages(messages: []),
         functions: plannerState.functions,
+        hotels: const [ProgramHotel(hotelId: 'lake', name: 'Lake Palace')],
         onOpen: (_) {},
         onPlan: onPlan,
         onReadyMade: (message) => opened = message,
+        onLateArrivals: () => late++,
         onRetry: () {},
         now: DateTime(2020),
       ),
@@ -35,6 +38,10 @@ void main() {
     await tester.tap(find.text('Sangeet starts soon'));
     expect(opened?.template, ProgramMessageTemplate.functionStarting);
     expect(opened?.function?.functionId, 'sangeet');
+    await tester.tap(find.text('Cars for Sangeet'));
+    expect(opened?.template, ProgramMessageTemplate.transportReady);
+    await tester.tap(find.text('Late arrivals'));
+    expect(late, 1);
 
     // Someone who cannot plan messages is offered none.
     await pump();

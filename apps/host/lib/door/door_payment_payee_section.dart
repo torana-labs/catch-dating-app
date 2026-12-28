@@ -56,10 +56,15 @@ class DoorPaymentPayeeSection extends StatelessWidget {
             ),
           ),
         CatchText(
-          l10n.doorPaymentPayTo(
-            method: payee.rail.payeeLabel ?? payee.rail.label,
-            payee: payee.payee,
-          ),
+          payee.rail.payeeIsQr
+              ? l10n.doorPaymentPayTo(
+                  method: payee.rail.label,
+                  payee: transferQrOwner(payee.payee) ?? payee.payeeName,
+                )
+              : l10n.doorPaymentPayTo(
+                  method: payee.rail.payeeLabel ?? payee.rail.label,
+                  payee: payee.payee,
+                ),
           align: TextAlign.center,
         ),
         CatchText(

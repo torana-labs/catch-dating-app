@@ -2,31 +2,23 @@ import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
 import 'package:catch_live/domain/event_assistance_runtime_sender.dart';
 import 'package:catch_live/domain/event_assistance_runtime_setting.dart';
 
-enum AssistanceRuntimeDraftIssue {
-  eventClosed,
-  noChannels,
-  senderUnavailable,
-  expiry,
-  deadline,
-}
+enum AssistanceRuntimeDraftIssue { eventClosed, noSender, expiry, deadline }
 
-/// A local proposal. Opening the form never grants permission or picks a sender.
+/// A local proposal of timing and limits. Opening the form never grants
+/// permission, and the server picks the senders.
 final class AssistanceRuntimeDraft {
   AssistanceRuntimeDraft({
-    required List<AssistanceRuntimeRoute> routes,
     required this.expiresAt,
     required this.responseDeadline,
     required this.deliveryPolicy,
     required this.maxEvaluations,
     required List<AssistanceLaterJoiningChoice>? laterChoices,
-  }) : routes = List.unmodifiable(routes),
-       laterChoices = laterChoices == null
+  }) : laterChoices = laterChoices == null
            ? null
            : List.unmodifiable(laterChoices);
   factory AssistanceRuntimeDraft.fromView(AssistanceRuntimeView view) {
     final saved = view.runtime?.configuration;
     return AssistanceRuntimeDraft(
-      routes: saved?.routes ?? [],
       expiresAt: saved?.expiresAt ?? view.eventEnd,
       responseDeadline: saved?.responseDeadline,
       deliveryPolicy:
@@ -40,46 +32,14 @@ final class AssistanceRuntimeDraft {
       laterChoices: saved?.laterChoices,
     );
   }
-  final List<AssistanceRuntimeRoute> routes;
   final int expiresAt;
   final int? responseDeadline;
   final AssistanceDeliveryPolicy deliveryPolicy;
   final int maxEvaluations;
   final List<AssistanceLaterJoiningChoice>? laterChoices;
 
-  AssistanceRuntimeDraft withRoute(
-    int index,
-    AssistanceRuntimeSenderChoice? choice,
-  ) {
-    if (index < 0 || index > routes.length || index >= 3) {
-      throw RangeError.index(index, routes);
-    }
-    final next = [...routes];
-    if (choice == null) {
-      if (index < next.length) next.removeAt(index);
-    } else {
-      if (!choice.canSelect ||
-          next.indexed.any(
-            (r) => r.$1 != index && r.$2.route == choice.route,
-          )) {
-        throw const FormatException('Choose an available, unused channel.');
-      }
-      final route = AssistanceRuntimeRoute(
-        route: choice.route,
-        senderId: choice.senderId,
-      );
-      if (index == next.length) {
-        next.add(route);
-      } else {
-        next[index] = route;
-      }
-    }
-    return _copy(routes: next);
-  }
-
   AssistanceRuntimeDraft withExpiry(int at) => _copy(expiresAt: at);
   AssistanceRuntimeDraft withDeadline(int? at) => AssistanceRuntimeDraft(
-    routes: routes,
     expiresAt: expiresAt,
     responseDeadline: at,
     deliveryPolicy: deliveryPolicy,
@@ -89,11 +49,9 @@ final class AssistanceRuntimeDraft {
   AssistanceRuntimeDraft withDelivery(AssistanceDeliveryPolicy policy) =>
       _copy(deliveryPolicy: policy);
   AssistanceRuntimeDraft _copy({
-    List<AssistanceRuntimeRoute>? routes,
     int? expiresAt,
     AssistanceDeliveryPolicy? deliveryPolicy,
   }) => AssistanceRuntimeDraft(
-    routes: routes ?? this.routes,
     expiresAt: expiresAt ?? this.expiresAt,
     responseDeadline: responseDeadline,
     deliveryPolicy: deliveryPolicy ?? this.deliveryPolicy,
@@ -101,26 +59,21 @@ final class AssistanceRuntimeDraft {
     laterChoices: laterChoices,
   );
 
+  List<AssistanceRuntimeSenderChoice> _senders(
+    AssistanceRuntimeView view,
+    List<AssistanceRuntimeSenderChoice> choices,
+  ) => platformRuntimeSenders([
+    for (final choice in choices)
+      if (choice.scope == view.scope) choice,
+  ], saved: view.runtime?.configuration?.routes ?? const []);
+
   AssistanceRuntimeDraftIssue? issueFor(
     AssistanceRuntimeView view,
     List<AssistanceRuntimeSenderChoice> choices,
   ) {
     if (!view.canConfigure) return AssistanceRuntimeDraftIssue.eventClosed;
-    if (routes.isEmpty) return AssistanceRuntimeDraftIssue.noChannels;
-    if (routes.any(
-      (r) =>
-          choices
-              .where(
-                (c) =>
-                    c.scope == view.scope &&
-                    c.route == r.route &&
-                    c.senderId == r.senderId &&
-                    c.canSelect,
-              )
-              .length !=
-          1,
-    )) {
-      return AssistanceRuntimeDraftIssue.senderUnavailable;
+    if (_senders(view, choices).isEmpty) {
+      return AssistanceRuntimeDraftIssue.noSender;
     }
     if (expiresAt <= view.serverTime || expiresAt > view.eventEnd) {
       return AssistanceRuntimeDraftIssue.expiry;
@@ -141,7 +94,13 @@ final class AssistanceRuntimeDraft {
       throw StateError('Review the automation choices.');
     }
     return AssistanceRuntimeConfiguration(
-      routes: routes,
+      routes: [
+        for (final sender in _senders(view, choices))
+          AssistanceRuntimeRoute(
+            route: sender.route,
+            senderId: sender.senderId,
+          ),
+      ],
       responseDeadline: responseDeadline,
       deliveryPolicy: deliveryPolicy,
       expiresAt: expiresAt,

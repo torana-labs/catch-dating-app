@@ -1,9 +1,8 @@
 import {
   WHATSAPP_DISPATCHES, prepareWhatsappDispatch,
 } from "../../platform/delivery/whatsappDispatches";
-import * as admin from "firebase-admin";
-import type {ProgramFcmSender} from
-  "../messaging/programMomentSends";
+import {openChannel, type HandPush, type OpenChannel} from
+  "../../platform/messaging/openChannel";
 import {prepareProgramActivityChannel} from "./programActivityChannel";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {operationContentHash} from "../../platform/operations/durableActions";
@@ -203,7 +202,7 @@ interface PreparedWhatsappSender {
  * claim transaction re-reads the complete sender/consent snapshot.
  */
 export async function prepareProgramWhatsappChannel(
-  db: Firestore, intent: MessageIntent,
+  db: Firestore, intent: MessageIntent, channel: OpenChannel<"whatsapp">,
   provider: Pick<MetaWhatsappProvider, "sendTemplate">,
   credentials: Pick<OrganizerTokenStore, "accessBound">,
   clock: () => number = Date.now
@@ -305,13 +304,13 @@ export async function prepareProgramWhatsappChannel(
   return {kind: "ready", routeId: "organizerProgramWhatsapp", readFacts,
     dispatchReserved: (outbox, messageId, attemptId) =>
       dispatchProgramWhatsapp(db, outbox, messageId, attemptId, intent,
-        sender, provider, clock)};
+        sender, channel, provider, clock)};
 }
 
 async function dispatchProgramWhatsapp(
   db: Firestore, outbox: ProgramDeliveryOutbox,
   messageId: string, attemptId: string, intent: MessageIntent,
-  sender: PreparedWhatsappSender,
+  sender: PreparedWhatsappSender, channel: OpenChannel<"whatsapp">,
   provider: Pick<MetaWhatsappProvider, "sendTemplate">,
   clock: () => number
 ): Promise<ProgramChannelDispatchResult> {
@@ -383,7 +382,7 @@ async function dispatchProgramWhatsapp(
   const attempt = claim.permit.attempt as LiveAttempt;
   let providerMessageId: string;
   try {
-    ({providerMessageId} = await provider.sendTemplate({
+    ({providerMessageId} = await channel.sendTemplate(provider, {
       accessToken: sender.accessToken,
       phoneNumberId: sender.connection.phoneNumberId!,
       toE164: claim.resource.e164,
@@ -427,8 +426,8 @@ export class ProgramDeliveryWorker {
     private readonly credentials:
       Pick<OrganizerTokenStore, "accessBound"> | null,
     private readonly clock: () => number = Date.now,
-    private readonly sendFcm: ProgramFcmSender =
-    (message) => admin.messaging().send(message)) {}
+    /** Tests only: hands a push to Google. */
+    private readonly handPush?: HandPush) {}
 
   async dispatch(messageId: string,
     executionDeadline = Number.MAX_SAFE_INTEGER):
@@ -452,14 +451,27 @@ export class ProgramDeliveryWorker {
       return {kind: "waiting", decision: {kind: "stop",
         reason: message.lifecycle}};
     }
+    const routes = message.intent.permittedRoutes;
+    const [app, whatsapp] = await Promise.all([
+      routes.includes("catchProgramActivity") ?
+        openChannel(this.db, "staffTask", "app") : null,
+      routes.includes("organizerProgramWhatsapp") ?
+        openChannel(this.db, "programReminder", "whatsapp") : null,
+    ]);
+    // Nothing is reserved while every route is stopped, so the message is
+    // still there to send once the stop is lifted.
+    if (!app && !whatsapp) {
+      return {kind: "withheld", reason: "senderUnavailable"};
+    }
     const channels = new Map<string, PreparedProgramChannel>();
     await Promise.all(message.intent.permittedRoutes.map(async (routeId) => {
-      const channel = routeId === "catchProgramActivity" ?
-        prepareProgramActivityChannel(this.db, message.intent, this.sendFcm,
-          this.clock) : routeId === "organizerProgramWhatsapp" &&
+      const channel = routeId === "catchProgramActivity" && app ?
+        prepareProgramActivityChannel(this.db, message.intent,
+          this.handPush ? {...app, ring: this.handPush} : app, this.clock) :
+        routeId === "organizerProgramWhatsapp" && whatsapp &&
             this.provider && this.credentials ?
           await prepareProgramWhatsappChannel(this.db, message.intent,
-            this.provider, this.credentials, this.clock) :
+            whatsapp, this.provider, this.credentials, this.clock) :
           {kind: "unavailable" as const,
             reason: "senderUnavailable" as const};
       if (channel.kind === "ready" && channel.routeId !== routeId) {

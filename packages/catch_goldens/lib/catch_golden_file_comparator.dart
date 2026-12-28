@@ -80,12 +80,12 @@ class CatchGoldenFileComparator extends LocalFileComparator {
       change = '${(result.diffPercent * 100).toStringAsFixed(4)}%';
       allowed = allowedPercent;
     } else {
-      final densest = await _densestBlock(imageBytes, baseline);
-      if (densest <= allowedChangedPixelsPerBlock) {
+      final (:pixels, :x, :y) = await _densestBlock(imageBytes, baseline);
+      if (pixels <= allowedChangedPixelsPerBlock) {
         result.dispose();
         return true;
       }
-      change = '$densest pixels in one block';
+      change = '$pixels pixels in the block at $x,$y';
       allowed = '$allowedChangedPixelsPerBlock';
     }
 
@@ -113,16 +113,19 @@ class CatchGoldenFileComparator extends LocalFileComparator {
   }
 }
 
-/// The most clearly changed pixels any one block holds. The two pictures have
-/// the same size: [GoldenFileComparator.compareLists] gives two sizes a
-/// difference of 100%.
-Future<int> _densestBlock(Uint8List actual, Uint8List baseline) async {
+/// The block with the most clearly changed pixels: how many, and its top left
+/// corner in the picture. The two pictures have the same size, because
+/// [GoldenFileComparator.compareLists] gives two sizes a difference of 100%.
+Future<({int pixels, int x, int y})> _densestBlock(
+  Uint8List actual,
+  Uint8List baseline,
+) async {
   final (pixels, width) = await _decode(actual);
   final (expected, _) = await _decode(baseline);
   const size = CatchGoldenFileComparator.blockSize;
   final columns = (width / size).ceil();
   final changed = <int, int>{};
-  var densest = 0;
+  var densest = (pixels: 0, x: 0, y: 0);
   for (var offset = 0; offset < pixels.length; offset += 4) {
     var delta = 0;
     for (var channel = offset; channel < offset + 4; channel += 1) {
@@ -130,11 +133,16 @@ Future<int> _densestBlock(Uint8List actual, Uint8List baseline) async {
     }
     if (delta <= CatchGoldenFileComparator._channelTolerance) continue;
     final pixel = offset ~/ 4;
-    final block = pixel ~/ width ~/ size * columns + pixel % width ~/ size;
-    densest = math.max(
-      densest,
-      changed.update(block, (count) => count + 1, ifAbsent: () => 1),
+    final column = pixel % width ~/ size;
+    final row = pixel ~/ width ~/ size;
+    final count = changed.update(
+      row * columns + column,
+      (count) => count + 1,
+      ifAbsent: () => 1,
     );
+    if (count > densest.pixels) {
+      densest = (pixels: count, x: column * size, y: row * size);
+    }
   }
   return densest;
 }

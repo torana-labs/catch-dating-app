@@ -57,7 +57,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('each size keeps its reserved height at large text', (
+  testWidgets('each size keeps its reserved height, and more for large text', (
     tester,
   ) async {
     for (final scale in [1.0, 2.0]) {
@@ -75,7 +75,9 @@ void main() {
         await pumpFeatureUi(tester);
         expect(
           tester.getSize(find.byType(CatchPageTabBar<String>)).height,
-          bar.preferredSize.height,
+          scale == 1
+              ? bar.preferredSize.height
+              : greaterThanOrEqualTo(bar.preferredSize.height),
         );
         expect(tester.takeException(), isNull);
       }

@@ -15,13 +15,14 @@ import {
   ActivityNotificationParams,
   allowsPushPreference,
   createActivityForActiveUserIfAbsent,
-  FcmParams,
   NotificationPreferenceDocument,
-  sendFcmNotification,
 } from "../../platform/push/notifications";
-import {readConsumerPushToken} from "../../platform/push/consumerPushToken";
+import {messageReachesApp, sendMessage, type Message, type SendToDevice}
+  from "../../platform/messaging/sendMessage";
+import {quietUntil} from "../../platform/messaging/quietHours";
 import {hasBlockingRelationship} from "../safety/blocking";
 import {isEventPubliclyAccessible} from "../events/eventPublicationAccess";
+import {sendDueNewEventNews} from "./newEventNews";
 import type {CreateOrganizerPostCallableResponse} from
   "../../platform/generated/createOrganizerPostCallableResponse";
 import {
@@ -39,11 +40,15 @@ const pageSize = 100;
 const leaseDurationMs = 5 * 60 * 1000;
 const receiptRetentionMs = 90 * 24 * 60 * 60 * 1000;
 
-type OrganizerFollowerUser = NotificationPreferenceDocument;
+/** Holds a delivery until morning, when the scheduler takes it up again. */
+const nightLease = "quiet-hours";
+
+type OrganizerFollowerUser = NotificationPreferenceDocument &
+  {city?: string | null};
 
 export interface OrganizerFollowerDelivery {
   activity: Omit<ActivityNotificationParams, "createdAt">;
-  push: FcmParams | null;
+  message: Message;
 }
 
 type ActivityStatus = OrganizerPostDeliveryRecipientDocument["activityStatus"];
@@ -69,7 +74,7 @@ export interface OrganizerPostDeliveryDeps {
     db: FirebaseFirestore.Firestore,
     params: ActivityNotificationParams
   ) => Promise<ActiveUserActivityCreationResult>;
-  sendNotification: (params: FcmParams) => Promise<void>;
+  sendNotification?: SendToDevice;
   hasBlockingRelationship: typeof hasBlockingRelationship;
   pageSize: number;
   /** The WhatsApp leg's reads, used only when the update includes it. */
@@ -89,7 +94,6 @@ export const defaultOrganizerPostDeliveryDeps: OrganizerPostDeliveryDeps = {
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   increment: (value) => admin.firestore.FieldValue.increment(value),
   createActivityNotification: createActivityForActiveUserIfAbsent,
-  sendNotification: sendFcmNotification,
   hasBlockingRelationship,
   pageSize,
   whatsappPage: {verifiedPhones: verifiedPhonesFromAuth,
@@ -111,8 +115,8 @@ export function organizerPostId(params: {
 }
 
 /**
- * Binds a request id to exact post content. Channels join the hash only when
- * they add WhatsApp, so app-only hashes are unchanged from before channels.
+ * Binds a request id to exact post content. Hosts no longer pick channels;
+ * they join the hash only to recognise a post made when hosts could.
  */
 export function organizerPostPayloadHash(params: {
   organizerId: string;
@@ -145,12 +149,11 @@ export function organizerFollowerReceiptId(
     .digest("hex");
 }
 
-/** Builds the durable Activity route and its independently gated push. */
+/** Builds the lasting Activity entry and the message that announces it. */
 export function buildOrganizerFollowerDelivery(params: {
   uid: string;
   followPushNotificationsEnabled?: boolean;
   user: OrganizerFollowerUser;
-  pushToken: string | null;
   organizerId: string;
   authorUid: string;
   organizerName: string;
@@ -171,21 +174,22 @@ export function buildOrganizerFollowerDelivery(params: {
     actorUid: params.authorUid,
     actorName: params.organizerName,
   };
-  const token = params.pushToken;
-  const canPush = params.followPushNotificationsEnabled === true &&
-    typeof token === "string" && token.length > 0 &&
-    allowsPushPreference(params.user, "organizerUpdates");
   return {
     activity,
-    push: canPush && token ? {
-      token,
-      title,
-      body: params.text,
-      type: "organizerUpdate",
-      eventId: params.eventId,
-      organizerId: params.organizerId,
-      postId: params.postId,
-    } : null,
+    message: {
+      type: "organizerNews",
+      uid: params.uid,
+      person: {settings: params.user},
+      muted: params.followPushNotificationsEnabled !== true,
+      content: {
+        title,
+        body: params.text,
+        type: "organizerUpdate",
+        eventId: params.eventId,
+        organizerId: params.organizerId,
+        postId: params.postId,
+      },
+    },
   };
 }
 
@@ -253,8 +257,9 @@ async function dispatchOrganizerPostDeliveryPage(
     const decideWhatsapp = await whatsappDecider({db, deps,
       operation: claimed, suppressLinkedEvent,
       follows: batch.map((doc) => doc.data() as OrganizerFollowDocument)});
+    let heldUntil: number | null = null;
     for (const followSnap of batch) {
-      await deliverRecipient({
+      const until = await deliverRecipient({
         decideWhatsapp,
         db,
         deps,
@@ -265,6 +270,7 @@ async function dispatchOrganizerPostDeliveryPage(
         suppressLinkedEvent,
         follow: followSnap.data() as OrganizerFollowDocument,
       });
+      heldUntil = earlier(heldUntil, until);
     }
     const hasMore = snapshot.docs.length > deps.pageSize;
     const cursorFollowId = batch.length > 0 ? batch[batch.length - 1].id :
@@ -274,6 +280,7 @@ async function dispatchOrganizerPostDeliveryPage(
       leaseOwner,
       cursorFollowId,
       hasMore,
+      heldUntil,
       deps,
     });
   } catch (error) {
@@ -290,6 +297,10 @@ async function dispatchOrganizerPostDeliveryPage(
     });
     return null;
   }
+}
+
+function earlier(a: number | null, b: number | null): number | null {
+  return a === null ? b : b === null ? a : Math.min(a, b);
 }
 
 // The WhatsApp leg decides each follower while its pages are collected; a
@@ -366,6 +377,7 @@ async function claimOperation(params: {
   });
 }
 
+/** Delivers to one follower, or returns the morning they must wait for. */
 async function deliverRecipient(params: {
   db: FirebaseFirestore.Firestore;
   deps: OrganizerPostDeliveryDeps;
@@ -376,20 +388,20 @@ async function deliverRecipient(params: {
   suppressLinkedEvent: boolean;
   follow: OrganizerFollowDocument;
   decideWhatsapp: WhatsappDecider | null;
-}): Promise<void> {
+}): Promise<number | null> {
   const receiptId = organizerFollowerReceiptId(
     params.operation.postId,
     params.follow.uid,
   );
   const receiptRef = params.db.collection("organizerPostDeliveryRecipients")
     .doc(receiptId);
-  if ((await receiptRef.get()).exists) return;
-  // A phone-only follower has no profile, so WhatsApp is decided before
-  // (and independently of) the app checks below.
-  const whatsapp = params.decideWhatsapp ?
-    await params.decideWhatsapp(params.follow) : null;
-  const record = (evidence: RecipientEvidence) =>
-    recordRecipient(params, receiptRef, evidence, whatsapp);
+  if ((await receiptRef.get()).exists) return null;
+  // WhatsApp is for a follower the app can't reach, so an update never comes
+  // twice. A phone-only follower has no profile and is one of them.
+  const record = async (evidence: RecipientEvidence, appMissed = false) =>
+    recordRecipient(params, receiptRef, evidence, !params.decideWhatsapp ?
+      null : appMissed ? await params.decideWhatsapp(params.follow) :
+        {kind: "skipped"});
   const notificationId = activityNotificationId(
     "organizerUpdate",
     params.operation.postId,
@@ -402,7 +414,7 @@ async function deliverRecipient(params: {
       excluded: true,
       errorCode: "linked-event-not-public",
     });
-    return;
+    return null;
   }
   if (params.follow.uid === params.operation.authorUid) {
     await record({
@@ -412,11 +424,10 @@ async function deliverRecipient(params: {
       excluded: true,
       errorCode: "author-excluded",
     });
-    return;
+    return null;
   }
-  const [userSnap, pushToken, blocked] = await Promise.all([
+  const [userSnap, blocked] = await Promise.all([
     params.db.collection("users").doc(params.follow.uid).get(),
-    readConsumerPushToken(params.db, params.follow.uid),
     params.deps.hasBlockingRelationship(
       params.db,
       params.operation.authorUid,
@@ -430,14 +441,14 @@ async function deliverRecipient(params: {
       activityNotificationId: notificationId,
       excluded: true,
       errorCode: blocked ? "blocked-relationship" : "recipient-unavailable",
-    });
-    return;
+    }, !blocked && !userSnap.exists);
+    return null;
   }
+  const settings = userSnap.data() as OrganizerFollowerUser;
   const delivery = buildOrganizerFollowerDelivery({
     uid: params.follow.uid,
     followPushNotificationsEnabled: params.follow.pushNotificationsEnabled,
-    user: userSnap.data() as OrganizerFollowerUser,
-    pushToken,
+    user: settings,
     organizerId: params.operation.organizerId,
     authorUid: params.operation.authorUid,
     organizerName: params.organizer.name,
@@ -445,6 +456,13 @@ async function deliverRecipient(params: {
     text: params.post.text,
     eventId: params.post.eventId ?? undefined,
   });
+  // At night the phone stays silent: the follower gets no receipt, so the
+  // morning pass reaches them. A phone that wouldn't ring needs no wait.
+  const until = quietUntil("organizerNews", settings,
+    params.deps.now().toMillis());
+  if (until !== null && await messageReachesApp(params.db, delivery.message)) {
+    return until;
+  }
   const activityResult = await params.deps.createActivityNotification(
     params.db,
     {...delivery.activity, createdAt: params.deps.serverTimestamp()},
@@ -457,21 +475,24 @@ async function deliverRecipient(params: {
       excluded: true,
       errorCode: "recipient-deleted",
     });
-    return;
+    return null;
   }
   let pushStatus: PushStatus = "ineligible";
   let errorCode: string | null = null;
-  if (delivery.push && activityResult === "created") {
-    try {
-      await params.deps.sendNotification(delivery.push);
-      pushStatus = "accepted";
-    } catch (error) {
-      pushStatus = "failed";
-      errorCode = deliveryErrorCode(error);
+  let appMissed = false;
+  if (activityResult === "created") {
+    const outcome = await sendMessage(
+      params.db, delivery.message, params.deps.sendNotification);
+    if (outcome.status === "notSent") appMissed = outcome.reason !== "paused";
+    else pushStatus = outcome.status;
+    if (outcome.status === "failed") {
+      errorCode = deliveryErrorCode(outcome.error);
     }
-  } else if (delivery.push && activityResult === "existing") {
+  } else if (await messageReachesApp(params.db, delivery.message)) {
     pushStatus = "unknown";
     errorCode = "push-outcome-unknown-after-retry";
+  } else {
+    appMissed = true;
   }
   await record({
     activityStatus: activityResult,
@@ -479,7 +500,10 @@ async function deliverRecipient(params: {
     activityNotificationId: notificationId,
     excluded: false,
     errorCode,
-  });
+    // A push that failed may still have rung, so it isn't repeated on
+    // WhatsApp. Turning organizer updates off stops them everywhere.
+  }, appMissed && allowsPushPreference(settings, "organizerUpdates"));
+  return null;
 }
 
 async function recordRecipient(
@@ -543,6 +567,8 @@ async function finishPage(params: {
   leaseOwner: string;
   cursorFollowId: string | null;
   hasMore: boolean;
+  /** The first morning a follower on this page waits for. */
+  heldUntil: number | null;
   deps: OrganizerPostDeliveryDeps;
 }): Promise<CreateOrganizerPostCallableResponse | null> {
   return params.operationRef.firestore.runTransaction(async (tx) => {
@@ -550,10 +576,27 @@ async function finishPage(params: {
     if (!snap.exists) return null;
     const operation = snap.data() as OrganizerPostDeliveryOperationDocument;
     if (operation.leaseOwner !== params.leaseOwner) return null;
+    const heldUntil = earlier(operation.heldUntil?.toMillis() ?? null,
+      params.heldUntil);
+    if (!params.hasMore && heldUntil !== null) {
+      // Followers without a receipt are asleep. Read everyone again then;
+      // those already told have receipts.
+      tx.update(params.operationRef, {
+        status: "processing",
+        cursorFollowId: null,
+        heldUntil: null,
+        leaseOwner: nightLease,
+        leaseExpiresAt: params.deps.timestampFromMillis(heldUntil),
+        updatedAt: params.deps.serverTimestamp(),
+      });
+      return operationResponse({...operation, status: "processing"}, false);
+    }
     if (params.hasMore) {
       tx.update(params.operationRef, {
         status: "pending",
         cursorFollowId: params.cursorFollowId,
+        heldUntil: heldUntil === null ? null :
+          params.deps.timestampFromMillis(heldUntil),
         leaseOwner: null,
         leaseExpiresAt: null,
         updatedAt: params.deps.serverTimestamp(),
@@ -668,6 +711,7 @@ export async function dispatchPendingOrganizerFollowerUpdatesHandler(
   for (const id of postIds) {
     await dispatchOrganizerPostDelivery(id, deps, 10);
   }
+  await sendDueNewEventNews(deps);
   // WhatsApp legs are sent by the campaign engine; mirror their counts.
   const sending = await db.collection("organizerPostDeliveryOperations")
     .where("whatsapp.status", "==", "sending").limit(20).get();

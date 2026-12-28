@@ -1,4 +1,6 @@
 import * as admin from "firebase-admin";
+import {openChannel, type OpenChannel, WHATSAPP_PAUSED} from
+  "../../../platform/messaging/openChannel";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {
   OrganizerProgramDocument,
@@ -125,6 +127,7 @@ export interface ProgramReplyResult {
 
 interface Reservation {
   kind: "reserved";
+  whatsapp: OpenChannel<"whatsapp">;
   connection: OrganizerSenderConnectionDocument;
   connectionId: string;
   toE164: string;
@@ -137,6 +140,7 @@ export async function sendProgramWhatsappText(deps: ProgramReplyDeps,
   assertOutboundContentAllowed([input.text],
     "This WhatsApp reply contains language that cannot be delivered.");
   const db = deps.firestore();
+  const whatsapp = await openChannel(db, "conversationReply", "whatsapp");
   const now = deps.now();
   const operationId = programWhatsappReplyOperationId(input.programId,
     input.threadId, input.idempotencyKey);
@@ -179,6 +183,7 @@ export async function sendProgramWhatsappText(deps: ProgramReplyDeps,
             "before deciding whether to send a new reply." :
           "This WhatsApp reply is already being delivered.");
     }
+    if (!whatsapp) throw new HttpsError("unavailable", WHATSAPP_PAUSED);
     const program = programSnap.data() as OrganizerProgramDocument |
       undefined;
     const thread = readThread(threadSnap, input.programId);
@@ -269,8 +274,8 @@ export async function sendProgramWhatsappText(deps: ProgramReplyDeps,
     };
     setWhatsappDispatch(db, tx, dispatch);
     tx.create(operationRef, replyOperation);
-    return {kind: "reserved", connection, connectionId: thread.connectionId,
-      toE164, callbackData};
+    return {kind: "reserved", whatsapp, connection,
+      connectionId: thread.connectionId, toE164, callbackData};
   });
   if (reservation.kind === "replay") return reservation.result;
 
@@ -289,7 +294,8 @@ export async function sendProgramWhatsappText(deps: ProgramReplyDeps,
   }
   let providerMessageId: string;
   try {
-    ({providerMessageId} = await deps.provider().sendText({accessToken,
+    ({providerMessageId} = await reservation.whatsapp.sendText(deps.provider(), {
+      accessToken,
       phoneNumberId: reservation.connection.phoneNumberId!,
       toE164: reservation.toE164, body: input.text,
       callbackData: reservation.callbackData}));

@@ -30,3 +30,16 @@ test("a template without quick-reply buttons is sent and accepted",
     assert.equal((await h.outbox.get(h.messageId))!.attempts[0].state.kind,
       "accepted");
   });
+
+test("a stopped channel sends nothing and reserves no attempt", async () => {
+  const h = await harness();
+  await h.write("messagingStops/platform", {channels: ["whatsapp"]});
+  let calls = 0;
+  await worker(h, async () => {
+    calls++;
+    return Response.json({messages: [{id: "wamid.held"}]});
+  }).dispatch(h.messageId, h.link.linkId);
+  assert.equal(calls, 0);
+  assert.equal((await h.outbox.get(h.messageId))!.attempts.some((attempt) =>
+    ["accepted", "unknown"].includes(attempt.state.kind)), false);
+});

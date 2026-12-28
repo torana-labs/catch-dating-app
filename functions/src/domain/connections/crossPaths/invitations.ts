@@ -1,7 +1,6 @@
 import {currencyFor} from "../../../platform/locations/marketConfig";
 import {preparePairSeatTransition} from "../../bookings/pairSeatTransition";
 import * as admin from "firebase-admin";
-import * as logger from "firebase-functions/logger";
 import {onDocumentCreated, onDocumentWritten} from
   "firebase-functions/v2/firestore";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
@@ -56,11 +55,9 @@ import {
   "../../../platform/generated/validators/sendCrossPathsInvitationOutput";
 import {
   activityNotificationId,
-  allowsPushPreference,
-  sendFcmNotification,
   setActivityNotificationInTransaction,
 } from "../../../platform/push/notifications";
-import {readConsumerPushToken} from "../../../platform/push/consumerPushToken";
+import {sendMessage} from "../../../platform/messaging/sendMessage";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import {isReciprocallyEligible} from
   "../../../platform/access/relationshipEligibility";
@@ -328,7 +325,7 @@ export async function sendCrossPathsInvitationHandler(
     });
   });
 
-  void deliverPush({
+  await deliverPush({
     db,
     uid: data.recipientUid,
     type: "crossPathsInvitation",
@@ -774,7 +771,7 @@ export async function respondCrossPathsInvitationHandler(
     title: "Invitation update",
     body: "Your Cross Paths invitation was declined.",
   } as const;
-  void deliverPush({
+  await deliverPush({
     db,
     uid: senderUid,
     ...copy,
@@ -924,7 +921,7 @@ export async function cancelCrossPathsInvitationOrPlanHandler(
   });
   if (!response) throw unavailable();
   if (response.status === "invalidated") {
-    void deliverPush({
+    await deliverPush({
       db,
       uid: notifyUid,
       type: "crossPathsPlanCancelled",
@@ -1322,31 +1319,8 @@ async function deliverPush(params: {
   invitationId: string;
   matchId?: string;
 }): Promise<void> {
-  try {
-    const [snap, token] = await Promise.all([
-      params.db.collection("users").doc(params.uid).get(),
-      readConsumerPushToken(params.db, params.uid),
-    ]);
-    const user = snap.data() as UserProfileDocument | undefined;
-    if (!token || !allowsPushPreference(user, "crossPathsInvitations")) {
-      return;
-    }
-    await sendFcmNotification({
-      token,
-      type: params.type,
-      title: params.title,
-      body: params.body,
-      eventId: params.eventId,
-      invitationId: params.invitationId,
-      matchId: params.matchId,
-    });
-  } catch (error) {
-    logger.warn("Cross Paths invitation push failed", {
-      uid: params.uid,
-      invitationId: params.invitationId,
-      error,
-    });
-  }
+  const {db, uid, ...content} = params;
+  await sendMessage(db, {type: "crossPathsInvitation", uid, content});
 }
 
 function normalizeSendPayload(value: unknown): unknown {

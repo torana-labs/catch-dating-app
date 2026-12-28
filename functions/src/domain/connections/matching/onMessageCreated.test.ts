@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type {sendFcmNotification} from "../../../platform/push/notifications";
+import type {FcmParams} from "../../../platform/push/notifications";
+import {guestInstallation} from
+  "../../../platform/testing/pushInstallationFixture";
 import {onMessageCreatedHandler} from "./onMessageCreated";
 import {buildChatSignalFacts} from "../../insights/marketplace/signalBuilders";
 
 type FakeData = Record<string, unknown>;
-type Notification = Parameters<typeof sendFcmNotification>[0];
+type Notification = FcmParams;
 
 class FakeDocRef {
   constructor(readonly firestore: FakeFirestore, readonly path: string) {}
@@ -45,6 +47,12 @@ class FakeFirestore {
         this,
         `${collectionPath}/${docId}`
       ),
+      limit: () => ({get: async () => ({
+        docs: Object.entries(this.docs)
+          .filter(([path, data]) =>
+            data && path.startsWith(`${collectionPath}/`))
+          .map(([, data]) => ({data: () => structuredClone(data)})),
+      })}),
     };
   }
 
@@ -181,18 +189,19 @@ function harness({
       displayName: "Professional Host",
       avatarUrl: "https://example.com/host.png",
     },
+    ...Object.assign({}, ...["runner-1", "runner-2"].flatMap((uid) => [
+      guestInstallation(uid, `${uid}-guest`),
+      guestInstallation(uid, `${uid}-host`, "host")])),
   });
   const notifications: Notification[] = [];
   const scorecardRefreshes: string[] = [];
   const signalFactBatches: unknown[] = [];
-  const pushRequests: Array<{uid: string; role: string}> = [];
 
   return {
     firestore,
     notifications,
     scorecardRefreshes,
     signalFactBatches,
-    pushRequests,
     deps: {
       firestore: () =>
         firestore as unknown as FirebaseFirestore.Firestore,
@@ -200,12 +209,6 @@ function harness({
         ({kind: "serverTimestamp"}) as unknown as FirebaseFirestore.FieldValue,
       sendNotification: async (notification: Notification) => {
         notifications.push(notification);
-      },
-      resolvePushTokens: async (
-        _db: FirebaseFirestore.Firestore, uid: string, role: string
-      ) => {
-        pushRequests.push({uid, role});
-        return [`${role}-token`];
       },
       refreshScorecard: async (eventId: string) => {
         scorecardRefreshes.push(eventId);
@@ -359,7 +362,7 @@ test(
     await onMessageCreatedHandler(event("event-1"), h.deps);
 
     assert.equal(h.notifications.length, 1);
-    assert.deepEqual(h.pushRequests, [{uid: "runner-2", role: "host"}]);
+    assert.equal(h.notifications[0]?.token, "runner-2-host");
     assert.equal(h.notifications[0]?.appRole, "host");
     assert.equal(h.notifications[0]?.recipientUid, "runner-2");
     assert.equal(h.notifications[0]?.messageId, "message-1");
@@ -376,7 +379,7 @@ test("Host-only recipients need no Consumer profile", async () => {
   const h = harness({conversationType: "organizerHostInquiry"});
   h.firestore.set("users/runner-2", undefined);
   await onMessageCreatedHandler(event("host-only"), h.deps);
-  assert.equal(h.notifications[0]?.token, "host-token");
+  assert.equal(h.notifications[0]?.token, "runner-2-host");
 });
 
 test("Host replies target Consumer and use professional identity", async () => {
@@ -390,7 +393,7 @@ test("Host replies target Consumer and use professional identity", async () => {
   // The stored message is the Host's reply.
   h.firestore.set("matches/match-1/messages/message-1", reply.data.data());
   await onMessageCreatedHandler(reply, h.deps);
-  assert.deepEqual(h.pushRequests, [{uid: "runner-1", role: "consumer"}]);
+  assert.equal(h.notifications[0]?.token, "runner-1-guest");
   assert.equal(h.notifications[0]?.title, "Professional Host");
   assert.equal(
     h.notifications[0]?.actorAvatarUrl, "https://example.com/host.png"
@@ -403,15 +406,18 @@ for (const conversationType of ["match", "organizerHostInquiry"] as const) {
     h.firestore.set("users/runner-2", {prefsMessages: false});
     await onMessageCreatedHandler(event("disabled"), h.deps);
     assert.equal(h.notifications.length, 0);
-    assert.equal(h.pushRequests.length, 0);
   });
 }
 
 test("one failed installation does not block another", async () => {
   const h = harness();
+  for (const [path, row] of Object.entries({
+    ...guestInstallation("runner-2", "expired"),
+    ...guestInstallation("runner-2", "valid")})) h.firestore.set(path, row);
+  h.firestore.set(
+    "users/runner-2/pushInstallations/consumer-runner-2-guest", undefined);
   await onMessageCreatedHandler(event("multi"), {
     ...h.deps,
-    resolvePushTokens: async () => ["expired", "valid"],
     sendNotification: async (notification) => {
       if (notification.token === "expired") throw new Error("expired token");
       h.notifications.push(notification);

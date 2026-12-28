@@ -49,6 +49,7 @@ class HostProgramMessageBody extends StatelessWidget {
   ProgramMessageDraft _with({
     ProgramMessageAnchorKind? anchorKind,
     String? anchorId,
+    String? audienceFunctionId,
     bool clearAnchor = false,
     int? offsetMinutes,
     ProgramMessageAudience? audience,
@@ -61,6 +62,9 @@ class HostProgramMessageBody extends StatelessWidget {
     audience: audience ?? draft.audience,
     template: template ?? draft.template,
     name: draft.name,
+    // The guests stay the same function's when the message is tied to
+    // something else.
+    audienceFunctionId: audienceFunctionId ?? draft.guestsFunctionId,
   );
 
   @override
@@ -185,19 +189,44 @@ class HostProgramMessageBody extends StatelessWidget {
           dividers: CatchSectionPlacement.spaced,
           children: [
             for (final audience in ProgramMessageAudience.values)
-              if (tiedToFunction ||
-                  audience == ProgramMessageAudience.everyone ||
-                  audience == ProgramMessageAudience.notReplied)
-                CatchChoiceTile(
-                  key: ValueKey<String>(
-                    'host-programme-message-who-${audience.name}',
-                  ),
-                  variant: CatchChoiceTileVariant.row,
-                  contractExemption: 'Planned message audience.',
-                  title: hostProgramMessageAudienceLabel(l10n, audience),
-                  selected: draft.audience == audience,
-                  onTap: () => onChanged(_with(audience: audience)),
+              CatchChoiceTile(
+                key: ValueKey<String>(
+                  'host-programme-message-who-${audience.name}',
                 ),
+                variant: CatchChoiceTileVariant.row,
+                contractExemption: 'Planned message audience.',
+                title: switch (audience) {
+                  ProgramMessageAudience.coming when !tiedToFunction =>
+                    l10n.hostProgramMessageWhoFunction,
+                  ProgramMessageAudience.comingOrMaybe when !tiedToFunction =>
+                    l10n.hostProgramMessageWhoFunctionMaybe,
+                  _ => hostProgramMessageAudienceLabel(l10n, audience),
+                },
+                selected: draft.audience == audience,
+                onTap: () => onChanged(_with(audience: audience)),
+              ),
+            if (!tiedToFunction && draft.goesToFunctionGuests)
+              CatchField.select(
+                key: const ValueKey<String>('host-programme-message-guests-of'),
+                copy: copy,
+                title: l10n.hostProgramMessageFunction,
+                contractExemption: 'A function of this programme.',
+                values: functionIds,
+                value: functionIds.contains(draft.guestsFunctionId)
+                    ? draft.guestsFunctionId
+                    : null,
+                itemLabelBuilder: (id) => functions
+                    .firstWhere((function) => function.functionId == id)
+                    .name,
+                onChanged: (id) => onChanged(_with(audienceFunctionId: id)),
+              ),
+            if (draft.leavesByHotel)
+              CatchNotice.inline(
+                key: const ValueKey<String>('host-programme-message-by-hotel'),
+                tone: CatchNoticeTone.neutral,
+                icon: CatchIcons.hotel,
+                body: l10n.hostProgramMessageCarsTiming,
+              ),
           ],
         ),
         CatchSection(
@@ -229,7 +258,9 @@ class HostProgramMessageBody extends StatelessWidget {
           tone: CatchNoticeTone.neutral,
           icon: CatchIcons.night,
           title: l10n.hostProgramMessageQuietTitle,
-          body: l10n.hostProgramMessageQuietBody,
+          body: draft.goesOutAtNight
+              ? l10n.hostProgramMessageCarsNight
+              : l10n.hostProgramMessageQuietBody,
         ),
       ],
     );

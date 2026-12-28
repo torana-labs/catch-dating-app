@@ -10,6 +10,7 @@ import {
   shouldRetryOrganizerWebhookEvent,
 } from "./organizerWhatsappWebhook";
 import {programWhatsappSteps} from "../programmes/whatsappSteps";
+import {FakeFirestore} from "../../platform/testing/fakeFirestore";
 
 const NOW = Date.parse("2026-12-17T12:00:00.000Z");
 
@@ -81,3 +82,31 @@ test("a transient failure is rethrown so the trigger retries, and a stale " +
   assert.equal(stale.updates.length, 1);
   assert.equal(stale.updates[0].data.processingStatus, "failed");
 });
+
+test("a test message that did not arrive says whether Meta needs a card",
+  async () => {
+    const path = "organizerSenderConnections/connection-1";
+    const run = async (change: Record<string, unknown>) => {
+      const db = new FakeFirestore({
+        [path]: {organizerId: "organizer-1", status: "testing", revision: 1,
+          testProviderMessageId: "wamid.1"},
+        "organizerMessagingWebhookEvents/event-1": {},
+      });
+      await processOrganizerMessagingWebhookEvent({
+        programs: programWhatsappSteps,
+        db: db as unknown as FirebaseFirestore.Firestore, eventId: "event-1",
+        event: {...statusEvent(), ...change},
+        now: admin.firestore.Timestamp.fromMillis(NOW),
+      });
+      const {status, testStatus, testFailure} = db.get(path)!;
+      return {status, testStatus, testFailure};
+    };
+    assert.deepEqual(await run({deliveryStatus: "failed",
+      providerErrorCode: 131042}), {status: "degraded", testStatus: "failed",
+      testFailure: "paymentNeeded"});
+    assert.deepEqual(await run({deliveryStatus: "failed",
+      providerErrorCode: 131026}), {status: "degraded", testStatus: "failed",
+      testFailure: "other"});
+    assert.deepEqual(await run({deliveryStatus: "delivered"}),
+      {status: "active", testStatus: "delivered", testFailure: null});
+  });

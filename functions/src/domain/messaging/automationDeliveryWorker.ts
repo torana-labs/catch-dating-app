@@ -1,6 +1,8 @@
 import {
   WHATSAPP_DISPATCHES, prepareWhatsappDispatch,
 } from "../../platform/delivery/whatsappDispatches";
+import {openChannel, type OpenChannel} from
+  "../../platform/messaging/openChannel";
 import {inviteAddressToken} from "../events/inviteLinkStore";
 import * as admin from "firebase-admin";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
@@ -411,6 +413,7 @@ async function dispatchAutomationWhatsapp(
   db: Firestore, outbox: AutomationDeliveryOutbox,
   messageId: string, attemptId: string, intent: MessageIntent,
   sender: PreparedWhatsappSender, liveContactId: string,
+  channel: OpenChannel<"whatsapp">,
   provider: Pick<MetaWhatsappProvider, "sendTemplate">,
   clock: () => number
 ): Promise<AutomationDispatchResult> {
@@ -477,7 +480,7 @@ async function dispatchAutomationWhatsapp(
   const attempt = claim.permit.attempt as LiveAttempt;
   let providerMessageId: string;
   try {
-    ({providerMessageId} = await provider.sendTemplate({
+    ({providerMessageId} = await channel.sendTemplate(provider, {
       accessToken: sender.accessToken,
       phoneNumberId: sender.connection.phoneNumberId!,
       toE164: claim.resource.e164,
@@ -571,6 +574,11 @@ export class AutomationDeliveryWorker {
           "recipientNeedsReview" as const : "providerFailed" as const;
       return {kind: "terminal", reason};
     }
+    // Nothing is reserved while the channel is stopped, so the message is
+    // still there to send once the stop is lifted.
+    const channel = await openChannel(this.db, "organizerAutomation",
+      "whatsapp");
+    if (!channel) return {kind: "withheld", reason: "resourceUnavailable"};
     let lastSuppression: AutomationSuppression | null = null;
     let liveContactId: string | null = null;
     let notBefore: number | null = null;
@@ -685,7 +693,7 @@ export class AutomationDeliveryWorker {
     }
     return dispatchAutomationWhatsapp(this.db, reserving, messageId,
       attempt.attemptId, intent,
-      {connection, template, accessToken}, liveContactId,
+      {connection, template, accessToken}, liveContactId, channel,
       this.provider, this.clock);
   }
 }

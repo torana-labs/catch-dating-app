@@ -15,6 +15,7 @@ class HostProgramSetupBody extends StatelessWidget {
     required this.draft,
     required this.revision,
     required this.onChanged,
+    this.onPickPlace,
     this.vendors,
   });
 
@@ -24,6 +25,9 @@ class HostProgramSetupBody extends StatelessWidget {
   /// Changes when a saved record is loaded into the form.
   final int revision;
   final ValueChanged<HostProgramSetupDraft> onChanged;
+
+  /// Finds the hotel on the map (hotel page only).
+  final VoidCallback? onPickPlace;
 
   /// The vendors already on the program (vendor page only); null until they
   /// are read.
@@ -63,12 +67,23 @@ class HostProgramSetupBody extends StatelessWidget {
           (v) => draft.copyWith(name: v),
           icon: CatchIcons.hotel,
         ),
+        CatchIndexRow(
+          key: const ValueKey<String>('host-programme-setup-map'),
+          icon: CatchIcons.map,
+          title: l10n.hostProgramFunctionMap,
+          subtitle:
+              draft.pin?.address ??
+              draft.pin?.name ??
+              l10n.hostProgramFunctionMapEmpty,
+          end: const CatchRowEnd.opens(),
+          onTap: onPickPlace,
+        ),
         field(
           'address',
           l10n.hostProgramSetupAddress,
           draft.address,
           (v) => draft.copyWith(address: v),
-          maxLength: 240,
+          maxLength: 300,
         ),
         field(
           'contact',

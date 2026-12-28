@@ -64,8 +64,14 @@ export class FakeDocRef {
   async set(data: FakeData) {
     this.firestore.setDoc(this.path, data);
   }
+  async create(data: FakeData) {
+    this.firestore.createDoc(this.path, data);
+  }
   async update(data: FakeData) {
     this.firestore.updateDoc(this.path, data);
+  }
+  async delete() {
+    this.firestore.deleteDoc(this.path);
   }
 }
 

@@ -149,6 +149,12 @@ String? organizerRouteFromMessageData(Map<String, Object?> data) {
   return '/organizers/$organizerId';
 }
 
+/// The weekly round-up opens Explore, where the week's plans are.
+String? exploreRouteFromMessageData(Map<String, Object?> data) =>
+    !AppConfig.appRole.isHost && data['type'] == 'weeklyRoundup'
+    ? Routes.exploreScreen.path
+    : null;
+
 String? routeFromMessageData(Map<String, Object?> data) {
   if (data['type'] == 'eventChatMessage') {
     return eventChatRouteFromMessageData(data);
@@ -159,7 +165,8 @@ String? routeFromMessageData(Map<String, Object?> data) {
       chatRouteFromMessageData(data) ??
       eventCompanionRouteFromMessageData(data) ??
       eventDetailRouteFromMessageData(data) ??
-      organizerRouteFromMessageData(data);
+      organizerRouteFromMessageData(data) ??
+      exploreRouteFromMessageData(data);
 }
 
 void navigateToMessageRoute(GoRouter router, Map<String, Object?> data) {

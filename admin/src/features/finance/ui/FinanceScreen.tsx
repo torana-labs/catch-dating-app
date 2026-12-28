@@ -3,6 +3,7 @@ import {
   CatchBarIndicator,
   CatchButton,
   CatchDialog,
+  CatchEmptyState,
   CatchField,
   CatchStack,
   CatchIndexRow,
@@ -138,9 +139,9 @@ export function FinanceScreen({
       <>
         {header}
         <CatchPaneLayout
-          main={<CatchText as="p" tone={controller.loadState === "error" ? "danger" : "secondary"} variant="body-small">
-            {controller.loadState === "error" ? controller.loadError ?? "Finance could not load." : "Loading the month"}
-          </CatchText>}
+          main={controller.loadState === "error" ? <CatchEmptyState title="This month could not be loaded" message={controller.loadError ?? undefined}
+            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} /> :
+            <CatchText as="p" tone="secondary" variant="body-small">Loading the month</CatchText>}
           pattern="feed"
         />
       </>

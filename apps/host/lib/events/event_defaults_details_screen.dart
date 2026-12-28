@@ -26,12 +26,14 @@ class HostEventDefaultsDetailsScreen extends ConsumerWidget {
     required this.onChange,
     required this.onCollectionMethods,
     this.marketCurrency = defaultCurrencyCode,
+    this.marketTimeZone = defaultTimeZone,
   });
 
   final String organizerId;
 
   /// The organizer's market currency: the hint while no currency is saved.
   final String marketCurrency;
+  final String marketTimeZone;
 
   /// Saves the defaults with one change; null while a save cannot be made.
   final ValueChanged<ManagerEventSetupPreferences>? onChange;
@@ -60,6 +62,7 @@ class HostEventDefaultsDetailsScreen extends ConsumerWidget {
         body: HostEventDefaultsDetailsBody(
           state: state,
           marketCurrency: marketCurrency,
+          marketTimeZone: marketTimeZone,
           unresolved: unresolved,
           onChange: save.isPending || unresolved ? null : onChange,
           onCollectionMethods: save.isPending || unresolved

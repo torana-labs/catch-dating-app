@@ -23,6 +23,7 @@ const marketplaceController: MarketplaceController = {
   data: sampleMarketplace({rangeDays: 30, marketId: null}),
   loadState: "ready",
   loadError: null,
+  retry: noop,
   setRangeDays: noop,
   setMarketId: noop,
 };

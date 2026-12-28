@@ -112,7 +112,8 @@ export const programHotelsProjections = defineProjections("programHotels", [
     run: async (change) => {
       const {before, after} = change;
       if (unchanged(before, after, ["programId", "organizerId", "name",
-        "address", "receptionContact", "active", "revision"])) return;
+        "address", "latitude", "longitude", "receptionContact", "active",
+        "revision"])) return;
       await reconcilePrograms(before, after);
     },
   },

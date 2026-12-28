@@ -828,6 +828,15 @@ describe("firestore.rules", () => {
       }
     });
 
+    it("keeps news of a new event server-only", async () => {
+      const news = {organizerId: "organizer-1", authorUid: "host-1"};
+      await seed(["newEventNews", "event-1"], news);
+      const db = authedDb("host-1");
+      await assertFails(getDoc(doc(db, "newEventNews", "event-1")));
+      await assertFails(getDocs(collection(db, "newEventNews")));
+      await assertFails(setDoc(doc(db, "newEventNews", "event-2"), news));
+    });
+
     it("keeps event broadcast receipts and organizer summaries server-only", async () => {
       await seed(["eventBroadcasts", "broadcast-1"], {
         eventId: "event-1",

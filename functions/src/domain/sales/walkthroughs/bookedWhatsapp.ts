@@ -229,7 +229,7 @@ export const defaultWalkthroughBookedDeps: WalkthroughBookedDeps = {
     phoneNumberId: phoneNumberId.value().trim()}),
   db: getFirestore,
   nowMillis: Date.now,
-  sender: catchReplyTemplateSender,
+  sender: catchReplyTemplateSender("hostLeadReply"),
   findUidByPhone: defaultSupportInboxDeps.findUidByPhone,
   warn: (message, fields) => logger.warn(message, fields),
 };

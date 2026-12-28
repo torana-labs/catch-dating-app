@@ -35,6 +35,9 @@ class HostContactDetailReads {
   static const notes = 'organizerContactNotes';
   static const outreach = 'organizerContactOutreach';
 
+  /// The notes a person's page can show, newest first.
+  static const shownNotes = ReadLimitPolicy.historyPage;
+
   /// The calls a person's page shows.
   static const shownCalls = 10;
 
@@ -117,8 +120,8 @@ class HostContactDetailReads {
     ),
   );
 
-  /// The newest note on the contact (the person page shows one) and
-  /// whether there are older ones.
+  /// The newest notes on the contact, latest first, and whether there are
+  /// more than [shownNotes].
   // firestore-index: organizerContactNotes (organizerId:ASCENDING, contactId:ASCENDING, createdAt:DESCENDING, __name__:DESCENDING)
   Stream<HostContactNotes> watchNotes(String organizerId, String contactId) =>
       withBackendErrorStream(
@@ -128,17 +131,17 @@ class HostContactDetailReads {
             .where('contactId', isEqualTo: contactId)
             .orderBy('createdAt', descending: true)
             .orderBy(FieldPath.documentId, descending: true)
-            .limit(ReadLimitPolicy.lookup + 1)
+            .limit(shownNotes + 1)
             .snapshots()
             .map((snapshot) {
               final rows = snapshot.docs
-                  .take(ReadLimitPolicy.lookup)
+                  .take(shownNotes)
                   .map(_note)
                   .nonNulls
                   .toList(growable: false);
               return (
                 notes: rows,
-                truncated: snapshot.docs.length > ReadLimitPolicy.lookup,
+                truncated: snapshot.docs.length > shownNotes,
               );
             }),
         context: const BackendErrorContext(

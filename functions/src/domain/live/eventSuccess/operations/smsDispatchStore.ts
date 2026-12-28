@@ -1,4 +1,5 @@
 import type {Firestore, Transaction} from "firebase-admin/firestore";
+import {openChannel} from "../../../../platform/messaging/openChannel";
 import type {EventAssistanceSmsPermissionDocument as Permission} from
   "../../../../platform/generated/eventAssistanceSmsPermissionDocument";
 import type {EventAssistanceSmsBudgetDocument as Budget} from
@@ -88,6 +89,11 @@ export class SmsDispatchStore {
     private readonly keys: GuestLinkSigningKeys,
     private readonly clock: () => number = Date.now) {
     requireDocumentId(senderId);
+  }
+
+  /** The channel, unless staff have stopped it. */
+  openChannel() {
+    return openChannel(this.db, "eventDayNotice", "sms");
   }
 
   async sender(): Promise<SmsConfig | null> {

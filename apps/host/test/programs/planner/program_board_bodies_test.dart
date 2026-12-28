@@ -59,6 +59,84 @@ void main() {
     expect(draft.anchorJson(), {'kind': 'function', 'id': 'sangeet'});
   });
 
+  test('guests of a function never become every household', () {
+    ProgramMessageDraft draft({
+      ProgramMessageAnchorKind kind = ProgramMessageAnchorKind.flight,
+      ProgramMessageAudience audience = ProgramMessageAudience.coming,
+      String? guestsOf,
+    }) => ProgramMessageDraft(
+      anchorKind: kind,
+      anchorId: 'leg-1',
+      offsetMinutes: 0,
+      scheduledAt: DateTime(2026, 12, 12, 10),
+      audience: audience,
+      template: ProgramMessageTemplate.transportReady,
+      name: '',
+      audienceFunctionId: guestsOf,
+    );
+    // Without a function it cannot be saved.
+    expect(draft().isComplete, isFalse);
+    expect(draft(kind: ProgramMessageAnchorKind.date).isComplete, isFalse);
+    final sangeet = draft(guestsOf: 'sangeet');
+    expect(sangeet.isComplete, isTrue);
+    expect(sangeet.audienceJson(), {
+      'kind': 'functionGuests',
+      'functionId': 'sangeet',
+      'rsvp': ['attending'],
+      'householdDedupe': true,
+      'travelTimeLead': false,
+    });
+    expect(draft(audience: ProgramMessageAudience.everyone).isComplete, isTrue);
+    // Tied to its function, the cars message follows each hotel's distance.
+    expect(
+      draft(
+        kind: ProgramMessageAnchorKind.function,
+      ).audienceJson()['travelTimeLead'],
+      isTrue,
+    );
+  });
+
+  testWidgets('a flight message asks whose guests get it', (tester) async {
+    ProgramMessageDraft? changed;
+    Future<void> pump(ProgramMessageDraft draft) => pumpPlannerBody(
+      tester,
+      HostProgramMessageBody(
+        draft: draft,
+        functions: plannerState.functions,
+        flights: const [('leg-1', '6E 204 · Shah family')],
+        hostName: 'Aditi and Kabir',
+        hasSender: true,
+        onChanged: (draft) => changed = draft,
+        onPickDate: () {},
+      ),
+    );
+    await pump(
+      const ProgramMessageDraft(
+        anchorKind: ProgramMessageAnchorKind.function,
+        anchorId: 'sangeet',
+        offsetMinutes: -30,
+        scheduledAt: null,
+        audience: ProgramMessageAudience.coming,
+        template: ProgramMessageTemplate.transportReady,
+        name: '',
+      ),
+    );
+    expect(
+      find.byKey(const ValueKey('host-programme-message-by-hotel')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('goes out even at night'), findsOneWidget);
+    await tester.tap(find.text('A flight'));
+    // The guests stay the Sangeet's.
+    expect(changed?.guestsFunctionId, 'sangeet');
+    await pump(changed!);
+    expect(find.text('Guests coming to a function'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('host-programme-message-guests-of')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('planned messages show state badges and open a message', (
     tester,
   ) async {
@@ -70,9 +148,11 @@ void main() {
         status: HostProgramStatus.ready,
         messages: plannerMessages,
         functions: plannerState.functions,
+        hotels: const [],
         onOpen: (message) => opened = message.momentId,
         onPlan: () => planned++,
         onReadyMade: (_) {},
+        onLateArrivals: () {},
         now: DateTime(2020),
         onRetry: () {},
       ),

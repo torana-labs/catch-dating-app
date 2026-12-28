@@ -173,6 +173,39 @@
         ]
       },
       "notes": "What an assistant may do: four permissions, on every Sales host. Limiting it to certain hosts is a second step that opens a search. Shared by approving a connection and by Change access."
+    },
+    {
+      "id": "route_messaging_stops_live_controller",
+      "kind": "route",
+      "owner": "features/settings",
+      "source": "admin/src/features/settings/ui/MessagingStopsRouteScreen.tsx",
+      "exportName": "MessagingStopsRouteScreen",
+      "css": [],
+      "preview": {
+        "status": "not-required",
+        "states": [
+          "live-query-wrapper"
+        ]
+      },
+      "notes": "Lazy live wrapper owns the message stop controller for the Settings → Messages page; deterministic visual coverage remains on workspace_messaging_stops."
+    },
+    {
+      "id": "workspace_messaging_stops",
+      "kind": "workspace",
+      "owner": "features/settings",
+      "source": "admin/src/features/settings/ui/MessagingStopsWorkspace.tsx",
+      "exportName": "MessagingStopsWorkspace",
+      "css": [],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminRoutesMessagingStops.stories.tsx",
+        "exportName": "MessagingStopsWorkspaceStory",
+        "states": [
+          "one-stopped",
+          "support-reads"
+        ]
+      },
+      "notes": "Settings → Messages: a switch per channel (app, WhatsApp, text, RCS, email). Off stops every message on it, weddings included; the owner and Admin change it, Support reads it."
     }
   ]
 }

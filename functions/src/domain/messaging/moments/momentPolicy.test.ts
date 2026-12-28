@@ -3,11 +3,11 @@ import test from "node:test";
 import {eventFeedbackPrompt, eventStartReminder} from "./momentTemplates";
 import {
   evaluateRecipientPolicy,
-  inQuietHours,
   isTimeCriticalMoment,
   rollupPolicy,
   type PolicyInput,
 } from "./momentPolicy";
+import type {MomentDefinition} from "./momentModel";
 
 const base: PolicyInput = {
   endpoint: {kind: "phone", e164: "+919876543210"},
@@ -22,10 +22,6 @@ const base: PolicyInput = {
 
 test("quiet hours wrap midnight and defer rather than suppress", () => {
   const quiet = {startMinute: 1260, endMinute: 480};
-  assert.ok(inQuietHours(quiet, 1400));
-  assert.ok(inQuietHours(quiet, 100));
-  assert.ok(!inQuietHours(quiet, 720));
-  assert.ok(!inQuietHours({startMinute: 600, endMinute: 600}, 600));
   assert.deepEqual(
     evaluateRecipientPolicy({...base, quietHours: quiet,
       localMinuteOfDay: 100}),
@@ -138,4 +134,36 @@ test("only the system start reminder is time-critical", () => {
       anchorId: null, offsetMinutes: 0, offsetDays: -1}}));
   assert.ok(!isTimeCriticalMoment({...reminder,
     initiation: {kind: "scheduled", atMillis: 1}}));
+});
+
+test("cars leaving and late arrivals go out at night, nothing else", () => {
+  const common = {scope: {kind: "program", programId: "p1"},
+    sense: "audience", status: "armed",
+    approval: {approvedByUid: "mgr", approvedAtMillis: 1},
+    origin: "organizer", revision: 1} as const;
+  const cars: MomentDefinition = {...common, momentId: "cars", name: "Cars",
+    initiation: {kind: "anchored", anchorKind: "functionStart",
+      anchorId: "sangeet", offsetMinutes: -30},
+    audience: {kind: "functionGuests", functionId: "sangeet",
+      rsvp: ["attending"], householdDedupe: true, travelTimeLead: true},
+    action: {kind: "sendTemplate", connectionId: "c1",
+      templateId: "program_transport_ready", variables: {}}};
+  assert.ok(isTimeCriticalMoment(cars));
+  // The day before, to every household, or with other words, it can wait.
+  assert.ok(!isTimeCriticalMoment({...cars, initiation: {kind: "anchored",
+    anchorKind: "functionStart", anchorId: "sangeet",
+    offsetMinutes: -1440}}));
+  assert.ok(!isTimeCriticalMoment({...cars,
+    audience: {kind: "households", rsvpPendingOnly: false}}));
+  assert.ok(!isTimeCriticalMoment({...cars, action: {kind: "sendTemplate",
+    connectionId: "c1", templateId: "program_get_ready", variables: {}}}));
+  const late: MomentDefinition = {...common, momentId: "late", name: "Late",
+    initiation: {kind: "triggered", triggerKind: "lateArrivalAtHotel",
+      functionId: null},
+    audience: {kind: "staffDuty", duty: "functionCheckIn", scopeIds: null},
+    action: {kind: "staffAttention", duty: "functionCheckIn",
+      severity: "warning", titleTemplate: "Late arrival"}};
+  assert.ok(isTimeCriticalMoment(late));
+  assert.ok(!isTimeCriticalMoment({...late, initiation: {kind: "scheduled",
+    atMillis: 1}}));
 });

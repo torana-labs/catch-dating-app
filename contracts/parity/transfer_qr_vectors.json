@@ -6,6 +6,7 @@
     {"rail": "upi", "payee": "not a upi id", "payeeName": "Riverside", "amountMinor": 100, "currency": "INR", "note": "", "payload": null},
     {"rail": "upi", "payee": "riverside@okbank", "payeeName": "Riverside", "amountMinor": 0, "currency": "INR", "note": "", "payload": null},
     {"rail": "nepalQr", "payee": "riverside", "payeeName": "Riverside", "amountMinor": 100, "currency": "NPR", "note": "", "payload": null},
+    {"rail": "nepalQr", "payee": "00020101021129160012demo.example5802NP5912LANTERN LANE6304FA49", "payeeName": "Lantern Lane", "amountMinor": 50000, "currency": "NPR", "note": "Trivia night", "payload": "00020101021129160012demo.example5802NP5912LANTERN LANE6304FA49"},
     {"rail": "payId", "payee": "payments@riverside.example", "payeeName": "Riverside", "amountMinor": 100, "currency": "AUD", "note": "", "payload": null}
   ]
 }

@@ -2182,6 +2182,7 @@
             "responseDeadline": null,
             "routes": [
               "organizerEventWhatsapp",
+              "catchEventRcs",
               "catchEventSms"
             ],
             "deliveryPolicy": {
@@ -2969,6 +2970,7 @@
             "responseDeadline": null,
             "routes": [
               "organizerEventWhatsapp",
+              "catchEventRcs",
               "catchEventSms"
             ],
             "deliveryPolicy": {
@@ -3770,6 +3772,7 @@
             "responseDeadline": null,
             "routes": [
               "organizerEventWhatsapp",
+              "catchEventRcs",
               "catchEventSms"
             ],
             "deliveryPolicy": {
@@ -4554,6 +4557,7 @@
             "responseDeadline": null,
             "routes": [
               "organizerEventWhatsapp",
+              "catchEventRcs",
               "catchEventSms"
             ],
             "deliveryPolicy": {
@@ -5365,6 +5369,7 @@
             "responseDeadline": null,
             "routes": [
               "organizerEventWhatsapp",
+              "catchEventRcs",
               "catchEventSms"
             ],
             "deliveryPolicy": {
@@ -6164,6 +6169,7 @@
             "responseDeadline": null,
             "routes": [
               "organizerEventWhatsapp",
+              "catchEventRcs",
               "catchEventSms"
             ],
             "deliveryPolicy": {

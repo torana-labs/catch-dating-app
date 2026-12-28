@@ -225,6 +225,17 @@ class AppConfig {
     ),
   );
 
+  /// The Host app in the browser. [hostAppUrl] is its page on the website.
+  /// Null in a build whose own web app this app does not know, so a
+  /// development app never opens the live one.
+  static Uri? get hostWebAppUrl {
+    const configured = String.fromEnvironment('CATCH_HOST_WEB_APP_URL');
+    if (configured.isNotEmpty) return Uri.parse(configured);
+    return environment.isProduction
+        ? Uri.https('catchdates-host.web.app')
+        : null;
+  }
+
   /// Public marketing/guest site origin — household RSVP links resolve at
   /// `${publicSiteUrl}/rsvp/<token>`.
   static final Uri publicSiteUrl = Uri.parse(

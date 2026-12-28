@@ -111,6 +111,100 @@ final class HostOrganizerScopeFamily extends $Family
   String toString() => r'hostOrganizerScopeProvider';
 }
 
+/// While watched, reads the guest page again each time the organizer's saved
+/// details change, since what was saved is on that page now.
+
+@ProviderFor(organizerPagePreviewRefresh)
+final organizerPagePreviewRefreshProvider =
+    OrganizerPagePreviewRefreshFamily._();
+
+/// While watched, reads the guest page again each time the organizer's saved
+/// details change, since what was saved is on that page now.
+
+final class OrganizerPagePreviewRefreshProvider
+    extends $FunctionalProvider<void, void, void>
+    with $Provider<void> {
+  /// While watched, reads the guest page again each time the organizer's saved
+  /// details change, since what was saved is on that page now.
+  OrganizerPagePreviewRefreshProvider._({
+    required OrganizerPagePreviewRefreshFamily super.from,
+    required String? super.argument,
+  }) : super(
+         retry: null,
+         name: r'organizerPagePreviewRefreshProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$organizerPagePreviewRefreshHash();
+
+  @override
+  String toString() {
+    return r'organizerPagePreviewRefreshProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<void> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  void create(Ref ref) {
+    final argument = this.argument as String?;
+    return organizerPagePreviewRefresh(ref, organizerId: argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is OrganizerPagePreviewRefreshProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$organizerPagePreviewRefreshHash() =>
+    r'37022e00c17971eea4902efce558a775db67a338';
+
+/// While watched, reads the guest page again each time the organizer's saved
+/// details change, since what was saved is on that page now.
+
+final class OrganizerPagePreviewRefreshFamily extends $Family
+    with $FunctionalFamilyOverride<void, String?> {
+  OrganizerPagePreviewRefreshFamily._()
+    : super(
+        retry: null,
+        name: r'organizerPagePreviewRefreshProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// While watched, reads the guest page again each time the organizer's saved
+  /// details change, since what was saved is on that page now.
+
+  OrganizerPagePreviewRefreshProvider call({String? organizerId}) =>
+      OrganizerPagePreviewRefreshProvider._(argument: organizerId, from: this);
+
+  @override
+  String toString() => r'organizerPagePreviewRefreshProvider';
+}
+
 /// The organizer screens' commands on their reads.
 
 @ProviderFor(hostOrganizerReadActions)

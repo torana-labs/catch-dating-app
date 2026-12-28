@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:catch_account/data/force_update_provider.dart';
+import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
+import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
@@ -16,8 +18,10 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_authority.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';
+import 'package:catch_payments/data/host_sales_repository.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:flutter/widgets.dart';
@@ -147,6 +151,38 @@ List<Override> organizerCaptureOverrides({
   organizerRefundsControllerProvider.overrideWith2((_) => _CaptureNoRefunds()),
   hostOrganizerBillsProvider.overrideWith(
     (ref, organizerId) => Stream.value(_bills),
+  ),
+  hostSalesSummaryProvider(
+    organizerId: organizerCaptureOrganizer.id,
+    month: HostSalesMonth.of(organizerNow),
+  ).overrideWithValue(
+    AsyncData(
+      HostSalesSummary(
+        month: HostSalesMonth.of(organizerNow),
+        paymentCount: 96,
+        placeCount: 148,
+        amountMinor: 7400000,
+        refundedMinor: 150000,
+        providerFeeMinor: 174600,
+      ),
+    ),
+  ),
+  managerEventSetupDefaultsViewProvider(
+    organizerCaptureOrganizer.id,
+  ).overrideWithValue(
+    AsyncData(
+      ManagerEventSetupDefaultsView(
+        organizerId: organizerCaptureOrganizer.id,
+        sourceCoverage: ManagerEventSetupDefaultsCoverage.complete,
+        collectionMethods: const OrganizerCollectionMethods(
+          localTransfer: LocalTransferMethod(
+            enabled: true,
+            rail: 'upi',
+            payee: 'seafacesocial@okbank',
+          ),
+        ),
+      ),
+    ),
   ),
   hostOrganizerBillingStatusProvider.overrideWith(
     (ref, organizerId) async => HostOrganizerBillingStatus(

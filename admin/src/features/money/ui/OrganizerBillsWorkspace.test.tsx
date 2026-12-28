@@ -29,6 +29,7 @@ function renderMonth(status: typeof sample.status, trial: Trial = null, extra: P
         billReview: null,
         loadState: "ready",
         loadError: null,
+        retry: () => undefined,
         isActing: false,
         actionError: null,
         setHold: async () => true,
@@ -48,6 +49,15 @@ function catchBillRow(): string {
 }
 
 describe("OrganizerBillsWorkspace", () => {
+  it("offers Try again when the bills fail to load", () => {
+    const retry = vi.fn();
+    renderMonth("sent", null, {loadState: "error", loadError: "Your access changed.", retry});
+    expect(screen.getByText("Bills could not be loaded")).toBeTruthy();
+    expect(screen.getByText("Your access changed.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    expect(retry).toHaveBeenCalledOnce();
+  });
+
   it("says how the organizer's bills go out while staff review its first cycles", () => {
     renderMonth("sent", null, {billReview: {reviewedCycles: 1, reviewRequiredCycles: 2, hold: null, canHold: true}});
     expect(screen.getByText("Staff review: 1 of the first 2 cycles sent")).toBeTruthy();

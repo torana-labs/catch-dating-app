@@ -15,6 +15,7 @@ import 'package:catch_host_app/door/door_scan_state.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
+import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
 import 'package:catch_platform/errors/backend_error_util.dart';
@@ -30,7 +31,7 @@ part 'door_controller.g.dart';
 /// in the participation listener.
 enum DoorAwaiting { letIn, offer }
 
-/// The door's own state for one event: the filter, the search, the local
+/// The door's own state for one event: the filters, the search, the local
 /// attendance outbox, check-ins in flight and roster commands not yet seen
 /// by the listeners. None of it is server data.
 @immutable
@@ -38,6 +39,7 @@ class DoorSessionState {
   const DoorSessionState({
     this.filter = DoorFilter.arriving,
     this.query = '',
+    this.label = HostRosterInsightFilter.all,
     this.outbox = const HostAttendanceOutboxSummary([]),
     this.flips = const <String, bool>{},
     this.awaiting = const <String, DoorAwaiting>{},
@@ -46,6 +48,7 @@ class DoorSessionState {
 
   final DoorFilter filter;
   final String query;
+  final HostRosterInsightFilter label;
   final HostAttendanceOutboxSummary outbox;
 
   /// Check-ins in flight, by attendee id: where each row is going until the
@@ -63,6 +66,7 @@ class DoorSessionState {
   DoorSessionState copyWith({
     DoorFilter? filter,
     String? query,
+    HostRosterInsightFilter? label,
     HostAttendanceOutboxSummary? outbox,
     Map<String, bool>? flips,
     Map<String, DoorAwaiting>? awaiting,
@@ -71,6 +75,7 @@ class DoorSessionState {
   }) => DoorSessionState(
     filter: filter ?? this.filter,
     query: query ?? this.query,
+    label: label ?? this.label,
     outbox: outbox ?? this.outbox,
     flips: flips ?? this.flips,
     awaiting: awaiting ?? this.awaiting,
@@ -129,6 +134,10 @@ class DoorSession extends _$DoorSession {
         decision: decision,
         attendeeId: attendeeId,
       );
+
+  /// Narrows the list to one label, or back to everyone.
+  void setLabel(HostRosterInsightFilter label) =>
+      state = state.copyWith(label: label);
 
   void setQuery(String query) => state = state.copyWith(query: query);
 
@@ -414,6 +423,7 @@ DoorState doorController(Ref ref, String eventId, {bool manage = true}) {
     ),
     filter: session.filter,
     query: session.query,
+    label: session.label,
     needsReview: session.outbox.needsReviewCount,
     requests: participations.whenData((_) {}),
     scannedAttendeeId: session.scannedAttendeeId,
@@ -522,6 +532,7 @@ List<HostDoorGuest> doorGuests({
         firstTime:
             label?.signals.contains(HostRosterInsightSignal.firstTime) ?? false,
         priorNights: label?.priorAttendedEventCount,
+        insight: label,
         paidMinor: attendee.revenueAmountMinor,
         paidCurrency: attendee.revenueCurrency,
         partySize: attendee.partySize,

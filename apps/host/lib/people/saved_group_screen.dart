@@ -166,8 +166,8 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
   Future<void> _save(HostSavedGroupState state, int atLeast) async {
     final audience = state.audience;
     final requestId = audience == null
-        ? _createRequestId ??= _newRequestId()
-        : _newRequestId();
+        ? _createRequestId ??= newHostSavedGroupRequestId()
+        : newHostSavedGroupRequestId();
     try {
       final saved = await HostSavedGroupCommands.saveMutation.run(
         ref,
@@ -214,6 +214,3 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
     }
   }
 }
-
-String _newRequestId() =>
-    '${DateTime.now().microsecondsSinceEpoch}-people-saved-group';

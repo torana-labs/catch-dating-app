@@ -1,6 +1,7 @@
 import {Timestamp, type Firestore} from "firebase-admin/firestore";
 import type {EmailSubmission, TransactionalEmail,
   TransactionalEmailProvider} from "../../../platform/email/emailProvider";
+import {openChannel} from "../../../platform/messaging/openChannel";
 import type {
   BillingNoticeSettingsDocument,
   HostOperatorAlertDocument,
@@ -103,6 +104,8 @@ function windowRow(current: Window | undefined, windowId: string,
 
 async function submitOnce(deps: OperatorAlertDeps, config: OperatorAlertConfig,
   build: () => TransactionalEmail, label: string): Promise<EmailSubmission> {
+  const channel = await openChannel(deps.db(), "operatorAlert", "email");
+  if (!channel) return {kind: "rejected", reason: "senderUnavailable"};
   const sender = await deps.emailSender(config.email).catch(() => null);
   if (!sender) {
     deps.warn?.("Operator alert email credential is unusable.", {label});
@@ -113,7 +116,7 @@ async function submitOnce(deps: OperatorAlertDeps, config: OperatorAlertConfig,
   for (let attempt = 0; ; attempt++) {
     let result: EmailSubmission;
     try {
-      result = await sender.submit(build());
+      result = await channel.submit(sender, build());
     } catch {
       result = {kind: "unknown"};
     }

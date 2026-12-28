@@ -2,9 +2,8 @@
 // Source: contracts/catalogs/payments.json
 // DO NOT EDIT DIRECTLY.
 
-/** Payment providers, the ways organizers charge, local bank-transfer rails,
- * and what each organizer type usually wants. Countries and currencies live
- * in the market catalog. */
+/** Payment providers and local bank-transfer rails. Countries and currencies
+ * live in the market catalog. */
 export const paymentsCatalog = {
   "providers": {
     "razorpay": {
@@ -77,52 +76,6 @@ export const paymentsCatalog = {
       }
     }
   },
-  "formats": {
-    "ticket": {
-      "label": "Tickets",
-      "purpose": "eventAdmission",
-      "built": true,
-      "needs": {
-        "refund": [
-          "api",
-          "manual"
-        ]
-      }
-    },
-    "paidForm": {
-      "label": "Paid forms",
-      "purpose": "formFee",
-      "built": true,
-      "needs": {
-        "refund": [
-          "api",
-          "manual"
-        ]
-      }
-    },
-    "membership": {
-      "label": "Memberships",
-      "purpose": "hostMembership",
-      "built": true,
-      "needs": {
-        "recurring": [
-          "native",
-          "prepaid"
-        ]
-      }
-    },
-    "classPack": {
-      "label": "Class packs",
-      "purpose": null,
-      "built": false,
-      "needs": {
-        "refund": [
-          "api",
-          "manual"
-        ]
-      }
-    }
-  },
   "transferRails": {
     "upi": {
       "label": "UPI",
@@ -137,7 +90,8 @@ export const paymentsCatalog = {
       "reference": {
         "label": "UPI reference (UTR)",
         "pattern": "^[0-9]{12}$",
-        "hint": "The 12-digit reference in the guest's UPI app."
+        "hint": "The 12-digit reference in the guest's UPI app.",
+        "guestHint": "12-digit UPI reference (UTR) from your UPI app"
       },
       "qr": {
         "kind": "generated",
@@ -149,11 +103,16 @@ export const paymentsCatalog = {
       "countries": [
         "NP"
       ],
-      "payee": null,
+      "payee": {
+        "label": "Payment QR",
+        "pattern": "^000201.{20,238}6304[0-9A-Fa-f]{4}$",
+        "example": "00020101021129160012demo.example5802NP5912LANTERN LANE6304FA49"
+      },
       "reference": {
         "label": "Transaction ID",
         "pattern": "^[A-Za-z0-9-]{4,40}$",
-        "hint": "The transaction ID in the guest's banking or wallet app."
+        "hint": "The transaction ID in the guest's banking or wallet app.",
+        "guestHint": "transaction ID from your bank or wallet app"
       },
       "qr": {
         "kind": "uploaded"
@@ -172,38 +131,12 @@ export const paymentsCatalog = {
       "reference": {
         "label": "Payment reference",
         "pattern": null,
-        "hint": "The reference shown in the guest's banking app."
+        "hint": "The reference shown in the guest's banking app.",
+        "guestHint": "payment reference from your banking app"
       },
       "qr": {
         "kind": "none"
       }
     }
-  },
-  "organizerTypes": {
-    "club": [
-      "membership",
-      "ticket"
-    ],
-    "community": [
-      "ticket",
-      "paidForm"
-    ],
-    "individual": [
-      "classPack",
-      "ticket"
-    ],
-    "eventProducer": [
-      "ticket",
-      "paidForm"
-    ],
-    "venue": [
-      "ticket",
-      "classPack",
-      "membership"
-    ],
-    "brand": [
-      "ticket",
-      "paidForm"
-    ]
   }
 } as const;

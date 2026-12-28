@@ -8,6 +8,7 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_section.d
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
+import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
 import 'package:catch_live/domain/event_rehearsal_settings_change.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -80,7 +81,7 @@ void main() {
         final original = repository.writes.single.change;
         expect(
           (original.decision as RehearsalConfigureUpdates).configuration.routes,
-          hasLength(2),
+          platformMessageRoutes,
         );
         expect(
           (original.decision as RehearsalConfigureUpdates)

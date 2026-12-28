@@ -16,6 +16,8 @@ import {smsProviderCorrelation} from
 import {smsSegments} from "../../../platform/delivery/smsSegments";
 import {whatsappStatusCorrelation} from
   "../../../platform/delivery/whatsappDeliveryProtocol";
+import {openChannel, type OpenChannel} from
+  "../../../platform/messaging/openChannel";
 import type {Snapshot} from "./facts";
 import {approvalEmailText, type Binding, type Intent} from "./model";
 export type Submission =
@@ -41,9 +43,26 @@ export interface PreparedTransport {
     url: string;
   }): Promise<Submission>;
 }
+/** The channel behind each route, or null while it is stopped. */
+export interface ApprovalChannels {
+  approvalWhatsapp: OpenChannel<"whatsapp"> | null;
+  approvalSms: OpenChannel<"sms"> | null;
+  approvalEmail: OpenChannel<"email"> | null;
+}
+export async function openApprovalChannels(
+  db: FirebaseFirestore.Firestore,
+): Promise<ApprovalChannels> {
+  const [approvalWhatsapp, approvalSms, approvalEmail] = await Promise.all([
+    openChannel(db, "applicationApproved", "whatsapp"),
+    openChannel(db, "applicationApproved", "sms"),
+    openChannel(db, "applicationApproved", "email"),
+  ]);
+  return {approvalWhatsapp, approvalSms, approvalEmail};
+}
 export type PrepareTransport = (
   route: Binding["routeId"],
   source: Snapshot,
+  channels: ApprovalChannels,
 ) => Promise<PreparedTransport>;
 /** Composition root only: replacing email requires another implementation of
  * TransactionalEmailProvider, never a change to approval or booking policy. */
@@ -68,9 +87,11 @@ export class ApprovalNotificationTransports {
     }
     return JSON.parse(data.toString("utf8")) as Record<string, unknown>;
   }
-  readonly prepare: PrepareTransport = async (route, snapshot) => {
+  readonly prepare: PrepareTransport = async (route, snapshot, channels) => {
     const config = snapshot.settings;
     if (route === "approvalEmail") {
+      const channel = channels.approvalEmail;
+      if (!channel) throw new Error("Email is stopped");
       const email = config.email!;
       const secret = await this.credential(email.credentialVersion);
       if (
@@ -87,7 +108,7 @@ export class ApprovalNotificationTransports {
       }
       return {
         submit: async ({intent, endpoint, deadline, url}) => {
-          const result = await provider.submit({
+          const result = await channel.submit(provider, {
             from: email.from,
             to: endpoint,
             subject: "Your event application is approved",
@@ -105,6 +126,8 @@ export class ApprovalNotificationTransports {
       };
     }
     if (route === "approvalWhatsapp") {
+      const channel = channels.approvalWhatsapp;
+      if (!channel) throw new Error("WhatsApp is stopped");
       const connection = snapshot.connection!;
       const token = await new OrganizerTokenStore().accessBound({
         versionResource: connection.secretVersionResource!,
@@ -127,7 +150,7 @@ export class ApprovalNotificationTransports {
           url,
         }) => {
           try {
-            const result = await provider.sendTemplate({
+            const result = await channel.sendTemplate(provider, {
               accessToken: token,
               phoneNumberId: connection.phoneNumberId!,
               toE164: endpoint,
@@ -152,6 +175,8 @@ export class ApprovalNotificationTransports {
         },
       };
     }
+    const channel = channels.approvalSms;
+    if (!channel) throw new Error("Texts are stopped");
     const sms = config.sms!;
     const credentials = parseSmsCredentials(
       await this.credential(sms.credentialVersion),
@@ -180,7 +205,7 @@ export class ApprovalNotificationTransports {
           dltTemplateId: sms.dltTemplateId,
           msg_id: smsProviderCorrelation(attemptId),
         });
-        const result = await transport.submit(form, endpoint, deadline);
+        const result = await channel.submit(transport, form, endpoint, deadline);
         if (result.kind === "accepted") return result;
         if (result.kind === "withheld") return {kind: "notSent"};
         if (result.kind === "rejected") {

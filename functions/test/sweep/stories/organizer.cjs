@@ -242,6 +242,7 @@ module.exports = {
       [waba]: {id: waba, owner_business_info: {id: business}},
       [`${waba}/phone_numbers`]: {data: [{id: phone}]},
       [`${waba}/subscribed_apps`]: {success: true},
+      [`${phone}/register`]: {success: true},
       [phone]: {id: phone, display_phone_number: "+91 90000 00061", verified_name: "Sample Club", quality_rating: "GREEN", messaging_limit_tier: "TIER_250"},
       [`${waba}/message_templates`]: {data: [{id: "200000000000001", name: "event_reminder", language: "en", status: "APPROVED", category: "UTILITY", parameter_format: "POSITIONAL", components: [{type: "BODY", text: "Hi {{1}}, see you soon.", example: {body_text: [["Asha"]]}}]}]},
       [`${phone}/messages`]: {messages: [{id: "wamid.sample0001"}]},

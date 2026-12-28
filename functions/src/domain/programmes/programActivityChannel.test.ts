@@ -17,7 +17,7 @@ function reservedChannel() {
   const h = activityHarness();
   const intent = programActivityIntent(activityRequest);
   const channel = prepareProgramActivityChannel(h.db as unknown as Firestore,
-    intent, h.send, () => h.clock.now);
+    intent, {encode: buildFcmMessage, ring: h.send}, () => h.clock.now);
   assert.equal(channel.kind, "ready");
   if (channel.kind !== "ready") throw new Error("Expected ready channel");
   const outbox = new FirestoreDeliveryOutbox(h.db as unknown as Firestore,
@@ -73,6 +73,37 @@ for (const [user, device, reason] of [
       assert.equal(activityItems(h.db)[0][1].title, activityRequest.copy.title);
     });
 }
+
+test("staff hear on their next device when the newest one is gone",
+  async () => {
+    const h = activityHarness();
+    h.db.setDoc("users/staff/pushInstallations/old", {appRole: "host",
+      token: "old", updatedAt: {toMillis: () => 1}});
+    h.db.setDoc("users/staff/pushInstallations/host-token-1", {
+      appRole: "host", token: "new", updatedAt: {toMillis: () => 2}});
+    const rung: string[] = [];
+    const result = await deliverProgramActivity({...activityRequest,
+      db: h.db as unknown as Firestore, now: () => h.clock.now,
+      send: async (push) => {
+        const {token} = push as {token: string};
+        rung.push(token);
+        if (token === "old") return "projects/test/messages/1";
+        throw Object.assign(new Error("gone"),
+          {code: "messaging/registration-token-not-registered"});
+      }});
+    assert.deepEqual(rung, ["new", "old"]);
+    assert.equal(result.kind === "sent" && result.deliveryState, "accepted");
+    assert.equal(activityRecord(h.db).attempts.length, 1);
+  });
+
+test("a stopped app holds a staff notice without using up its attempt",
+  async () => {
+    const h = activityHarness();
+    h.db.setDoc("messagingStops/platform", {channels: ["app"]});
+    assert.deepEqual(await h.deliver(), {kind: "retry", reason: "withheld"});
+    assert.equal(h.messages.length, 0);
+    assert.equal(activityRecord(h.db).attempts.length, 0);
+  });
 
 test("SDK failure stays unknown forever, including after the original window",
   async () => {
@@ -332,7 +363,7 @@ for (const change of ["accepted", "laterUnknown", "binding", "intent",
     const reserved = await h.outbox.reserve(h.messageId);
     let expected: unknown;
     const channel = prepareProgramActivityChannel(h.db as unknown as Firestore,
-      h.intent, async () => {
+      h.intent, {encode: buildFcmMessage, ring: async () => {
         const record = structuredClone(activityRecord(h.db));
         const attempt = record.attempts[0];
         if (change === "accepted") {
@@ -352,7 +383,7 @@ for (const change of ["accepted", "laterUnknown", "binding", "intent",
         expected = record;
         h.db.setDoc(`deliveryMessages/${record.messageId}`, {...record});
         throw new Error("SDK settled without acceptance evidence");
-      }, () => h.clock.now);
+      }}, () => h.clock.now);
     assert.equal(channel.kind, "ready");
     if (channel.kind !== "ready") throw new Error("Expected channel");
     await channel.dispatchReserved(h.outbox, h.messageId,
@@ -394,7 +425,8 @@ test("stronger accepted receipt advances settled unknown without another send",
     const reserved = await h.outbox.reserve(h.messageId);
     const attempt = reserved.record.attempts[0];
     const channel = prepareProgramActivityChannel(h.db as unknown as Firestore,
-      h.intent, async () => "", () => h.clock.now);
+      h.intent, {encode: buildFcmMessage, ring: async () => ""},
+      () => h.clock.now);
     if (channel.kind !== "ready") throw new Error("Expected channel");
     await channel.dispatchReserved(h.outbox, h.messageId, attempt.attemptId);
     const state = activityRecord(h.db).attempts[0].state;

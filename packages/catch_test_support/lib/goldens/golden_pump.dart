@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
@@ -34,6 +35,17 @@ Future<void> _warmImage(ImageProvider<Object> provider, AssetBundle bundle) {
   return completer.future;
 }
 
+/// Empties the engine's store of measured text, so a picture never depends on
+/// the pictures drawn before it.
+///
+/// The engine reuses the layout of an earlier, equal piece of text. A reused
+/// layout can sit a hair higher or lower, and where a baseline falls on half a
+/// pixel that moves the text by a whole one: a lone "4" did, depending on which
+/// tests had run. Adding a font empties the store; these bytes are no font, so
+/// nothing is added.
+Future<void> _forgetTextLayouts() =>
+    ui.loadFontFromList(Uint8List(4), fontFamily: 'catch-golden-no-font');
+
 /// Pumps [builder] inside the real Catch theme on a fixed surface and asserts
 /// the golden in BOTH light and dark: `baseline/<name>.light.png` and
 /// `baseline/<name>.dark.png`. Use [textScale] for Dynamic-Type variants and
@@ -57,6 +69,7 @@ Future<void> matchCatchGolden(
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
   final assetBundle = _GoldenAssetBundle();
+  await tester.runAsync(_forgetTextLayouts);
 
   if (precache.isNotEmpty) {
     await tester.runAsync(() async {

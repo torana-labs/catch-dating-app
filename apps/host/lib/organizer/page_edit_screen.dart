@@ -4,8 +4,10 @@ import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dar
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/page_edit_body.dart';
+import 'package:catch_host_app/organizer/page_edit_preview.dart';
 import 'package:catch_host_app/organizer/page_edit_state.dart';
 import 'package:catch_host_app/organizer/page_proof_sheet.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_page_proof_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -23,6 +25,9 @@ import 'package:material_ui/material_ui.dart';
 /// existing organizer update; a new, moved or removed logo or photo is sent
 /// straight away through the existing media update. The organizer listener
 /// brings the result back.
+///
+/// A wide window shows the guest page beside it, with the draft's words on
+/// it; a phone opens the page from the bar instead.
 class OrganizerPageEditScreen extends ConsumerStatefulWidget {
   const OrganizerPageEditScreen({super.key, this.initialOrganizerId});
 
@@ -63,6 +68,12 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
         HostOrganizerEditController.updateMediaMutation,
       ],
       errorContext: AppErrorContext.organizer,
+    );
+
+    ref.watch(
+      organizerPagePreviewRefreshProvider(
+        organizerId: widget.initialOrganizerId,
+      ),
     );
 
     final Widget body;
@@ -121,46 +132,67 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
       );
     }
 
-    final ready = state != null;
-    final dirty = state?.dirty ?? false;
-    return CatchRoot(
-      child: CatchScreen(
-        key: const ValueKey<String>('host-organizer-page-edit-screen'),
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          title: l10n.hostOrganizerPageTitle,
-          kicker: state?.pageLink,
-          back: CatchTopBarBack(
-            label: l10n.hostOrganizerBack,
-            onPressed: () => _close(organizer),
+    final shown = state;
+    final dirty = shown?.dirty ?? false;
+    return HostNavigationWorkspace(
+      spec: HostEditorWorkspace(
+        editor: Builder(
+          builder: (context) => CatchRoot(
+            child: CatchScreen(
+              key: const ValueKey<String>('host-organizer-page-edit-screen'),
+              topBar: CatchTopBar(
+                variant: CatchTopBarVariant.tool,
+                title: l10n.hostOrganizerPageTitle,
+                kicker: shown?.pageLink,
+                back: CatchTopBarBack(
+                  label: l10n.hostOrganizerBack,
+                  onPressed: () => _close(organizer),
+                ),
+                // Beside the editor the page is in view already.
+                action:
+                    organizer == null ||
+                        !(context
+                                .dependOnInheritedWidgetOfExactType<
+                                  CatchWorkspacePaneScope
+                                >()
+                                ?.isSinglePane ??
+                            true)
+                    ? null
+                    : CatchTopBarAction(
+                        label: l10n.hostOrganizerPagePreview,
+                        onPressed: () => context.pushNamed(
+                          Routes.hostOrganizerDetailScreen.name,
+                          pathParameters: {'organizerId': organizer.id},
+                          extra: organizer,
+                        ),
+                      ),
+              ),
+              body: body,
+              dock: shown == null
+                  ? null
+                  : CatchDock(
+                      primary: CatchDockAction(
+                        label: l10n.hostOrganizerPageSave,
+                        loading: saving,
+                        onPressed: dirty && shown.draft.valid && !saving
+                            ? () => unawaited(_save(shown))
+                            : null,
+                      ),
+                      secondary: CatchDockAction(
+                        label: l10n.hostOrganizerPageDiscard,
+                        onPressed: dirty && !saving ? _discard : null,
+                      ),
+                    ),
+            ),
           ),
-          action: organizer == null
-              ? null
-              : CatchTopBarAction(
-                  label: l10n.hostOrganizerPagePreview,
-                  onPressed: () => context.pushNamed(
-                    Routes.hostOrganizerDetailScreen.name,
-                    pathParameters: {'organizerId': organizer.id},
-                    extra: organizer,
-                  ),
-                ),
         ),
-        body: body,
-        dock: ready
-            ? CatchDock(
-                primary: CatchDockAction(
-                  label: l10n.hostOrganizerPageSave,
-                  loading: saving,
-                  onPressed: dirty && state.draft.valid && !saving
-                      ? () => unawaited(_save(state!))
-                      : null,
-                ),
-                secondary: CatchDockAction(
-                  label: l10n.hostOrganizerPageDiscard,
-                  onPressed: dirty && !saving ? _discard : null,
-                ),
-              )
-            : null,
+        showPreview: shown != null,
+        preview: shown == null
+            ? const SizedBox.shrink()
+            : OrganizerPageEditPreview(
+                organizer: shown.organizer,
+                draft: shown.draft,
+              ),
       ),
     );
   }

@@ -16,6 +16,7 @@ import {
   readContactPermission,
 } from "../../../platform/contact/contactPermissions";
 import {CATCH_ENDPOINT_STOPS} from "../catchMessaging/whatsappEndpointStops";
+import {stoppedChannels} from "../../../platform/messaging/stop";
 import {catchEndpointHash, catchStopId} from
   "../catchMessaging/whatsappReply";
 import {
@@ -98,7 +99,7 @@ export class TransactionalMessageWorker {
     if (!snap.exists) return {status: "done", reason: "missing", dueAt: null};
     let outcome: Outcome;
     try {
-      outcome = await this.dispatch(messageId);
+      outcome = await this.dispatch(messageId, parseMessage(snap.data()));
     } catch (error) {
       // Nothing was sent unrecorded: a claim is recorded before any send.
       // Back off so one failing message never holds the sweep's page.
@@ -156,8 +157,16 @@ export class TransactionalMessageWorker {
     return results.length;
   }
 
-  private async dispatch(messageId: string): Promise<Outcome> {
+  private async dispatch(messageId: string, message: Message): Promise<Outcome> {
     const config = this.deps.config();
+    // A stop holds the message without using up an attempt; past its
+    // lifetime it goes on to end as expired.
+    const {lane, expiresAt} = message.intent;
+    if (this.deps.now() < expiresAt &&
+        (await stoppedChannels(this.db, this.deps.now())).has(lane)) {
+      return {status: "retry", reason: "channelStopped",
+        dueAt: Math.min(expiresAt, this.deps.now() + 5 * RETRY_MS)};
+    }
     let snapshot: Snapshot | null = null;
     const outbox: Outbox = new FirestoreDeliveryOutbox(this.db, adapter,
       async (tx, intent, at) => {
@@ -214,14 +223,15 @@ export class TransactionalMessageWorker {
     }
     const route = claim.permit.attempt.binding.routeId;
     const resource = claim.resource;
+    const type = claim.permit.intent.context.messageType;
     let result: Submission;
     try {
       result = route === "catchEmail" ?
-        await submitEmail({channels: this.deps.channels,
+        await submitEmail({channels: this.deps.channels, type,
           settings: resource.email!, content: resource.content.email!,
           to: resource.endpoint, idempotencyKey: claim.permit.intent.intentId,
           deadline: claim.permit.validUntil}) :
-        await submitWhatsapp({channels: this.deps.channels,
+        await submitWhatsapp({channels: this.deps.channels, type,
           scope: resource.whatsapp!, content: resource.content.whatsapp!,
           to: resource.endpoint});
     } catch {

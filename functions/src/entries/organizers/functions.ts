@@ -30,6 +30,7 @@ export {
   createOrganizerContact,
   createOrganizerContactNote,
   exportOrganizerContacts,
+  getOrganizerContactDetail,
   mutateOrganizerContact,
   mutateOrganizerContactNote,
   recordOrganizerContactOutreach,

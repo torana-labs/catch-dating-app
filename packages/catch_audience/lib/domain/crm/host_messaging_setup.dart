@@ -32,6 +32,8 @@ class HostWhatsappConnection {
     required this.webhookStatus,
     required this.testStatus,
     required this.revision,
+    this.testFailure,
+    this.messageCounts,
   });
 
   factory HostWhatsappConnection.fromMap(Map<Object?, Object?> map) =>
@@ -46,6 +48,12 @@ class HostWhatsappConnection {
         webhookStatus: crmRequiredString(map, 'webhookStatus'),
         testStatus: crmRequiredString(map, 'testStatus'),
         revision: crmRequiredInt(map, 'revision'),
+        testFailure: crmNullableString(map['testFailure']),
+        messageCounts: map['messageCounts'] == null
+            ? null
+            : HostWhatsappMessageCounts.fromMap(
+                crmRequiredMap(map['messageCounts'], 'messageCounts'),
+              ),
       );
 
   final String connectionId;
@@ -59,7 +67,35 @@ class HostWhatsappConnection {
   final String testStatus;
   final int revision;
 
+  /// Why the last test did not arrive: `paymentNeeded` when Meta has no
+  /// payment card for the number, else `other`. Null when none failed, and
+  /// from a server older than the field.
+  final String? testFailure;
+
+  /// What this number sent over the last 30 days; null when unknown.
+  final HostWhatsappMessageCounts? messageCounts;
+
   bool get isActive => status == 'active';
+}
+
+/// How many messages a number sent, and how far they got.
+class HostWhatsappMessageCounts {
+  const HostWhatsappMessageCounts({
+    required this.sent,
+    required this.delivered,
+    required this.read,
+  });
+
+  factory HostWhatsappMessageCounts.fromMap(Map<Object?, Object?> map) =>
+      HostWhatsappMessageCounts(
+        sent: crmRequiredInt(map, 'sent'),
+        delivered: crmRequiredInt(map, 'delivered'),
+        read: crmRequiredInt(map, 'read'),
+      );
+
+  final int sent;
+  final int delivered;
+  final int read;
 }
 
 class HostWhatsappTemplate {
@@ -97,6 +133,11 @@ class HostWhatsappTemplate {
 
   bool get isApproved => status == 'APPROVED';
 }
+
+/// How often a test message on its way is looked up again, and how many times
+/// before the host is left to ask: a minute in all.
+const hostWhatsappTestCheckEvery = Duration(seconds: 5);
+const hostWhatsappTestChecks = 12;
 
 class HostMessagingSetup {
   const HostMessagingSetup({
@@ -173,12 +214,15 @@ class HostWhatsappSignupResult {
   const HostWhatsappSignupResult({
     required this.authorizationCode,
     required this.wabaId,
-    required this.phoneNumberId,
+    this.phoneNumberId,
     this.businessId,
   });
 
   final String authorizationCode;
   final String wabaId;
-  final String phoneNumberId;
+
+  /// Null when the number is already in the WhatsApp Business app: Meta then
+  /// names the account alone, and the server finds its number.
+  final String? phoneNumberId;
   final String? businessId;
 }

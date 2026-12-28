@@ -122,6 +122,22 @@ test("a program reminder reserves, claims, submits and receipts durably",
     assert.equal(doc.intent.recipient.recipientKey, "hh1");
   });
 
+test("a stopped channel holds a program reminder until it is lifted",
+  async () => {
+    const db = new FakeFirestore({});
+    seedProgram(db);
+    db.setDoc("messagingStops/platform", {channels: ["whatsapp"]});
+    const h = harness(db);
+    assert.equal((await h.deliver()).kind, "retry");
+    assert.equal(h.calls.length, 0);
+    assert.deepEqual(record(db).attempts, []);
+    const later = new FakeFirestore(Object.fromEntries(
+      [...db.docs].filter(([path]) => !path.startsWith("messagingStops/"))));
+    const lifted = harness(later);
+    assert.equal((await lifted.deliver()).kind, "sent");
+    assert.equal(lifted.calls.length, 1);
+  });
+
 test("a re-fired sweep reconciles the existing attempt, never resends",
   async () => {
     const db = new FakeFirestore({});

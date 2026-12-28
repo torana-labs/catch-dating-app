@@ -9,6 +9,8 @@ import {practiceMovementSource} from "./movementSource";
 import {practiceMembershipSource} from "./membershipSource";
 import {parsePracticeMovement} from "./movementRecords";
 import {bindPolicyTemplate} from "../eventSuccess/operations/policySettings";
+import {eventDayRoutes} from
+  "../eventSuccess/operations/runtimeSenderSetup";
 import {operationContentHash as hash} from "../../../platform/operations/durableActions";
 import {practiceSettingsGroup, practiceSettingsState, PracticeRuntime} from
   "./assistanceSettings";
@@ -80,7 +82,9 @@ function resolveRecipe(session: Session, actor: Actor,
     guidance: {revision: progress.progressRevision, destination: target,
       materialKey: hash([source.sourceHash, target]), text: destination.text,
       validUntil: source.endAt}, departureConfirmed: true,
-    responseDeadline: config.responseDeadline, routes: config.routes,
+    responseDeadline: config.responseDeadline,
+    // The practice tries the real order, whatever an older app saved.
+    routes: [...eventDayRoutes],
     deliveryPolicy: config.deliveryPolicy,
     ...(config.laterChoices === undefined ? {} : {laterChoices:
       config.laterChoices.filter((c) => source.destinations.some((d) =>
