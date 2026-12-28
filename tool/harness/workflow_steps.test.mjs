@@ -97,6 +97,16 @@ test("an unmapped target resolves to nothing so callers can fail closed", () => 
   assert.deepEqual(workflowForTarget("nonexistent", ["flutter-ci.yml"], new Map()), []);
 });
 
+test("git's stall limit alone leaves steps runnable; any other workflow env does not", () => {
+  const limit = "  # why\n  GIT_HTTP_LOW_SPEED_LIMIT: \"1000\"\n  GIT_HTTP_LOW_SPEED_TIME: \"60\"\n";
+  const steps = (env) => extractSteps(`${env}\njobs:\n  one:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n`);
+  assert.equal(steps(`env:\n${limit}`)[0].runnable, true);
+  for (const env of [`env:\n${limit}  OTHER: "1"\n`, "env:\n  OTHER: \"1\"\n", "env: {OTHER: 1}\n",
+    `env:\n${limit}defaults:\n  run:\n    shell: bash\n`]) {
+    assert.match(steps(env)[0].skipReason, /workflow env\/defaults/, env);
+  }
+});
+
 // --- Anti-vacuity: assert against the real workflows, not just fixtures. ---
 // A parser that silently returns zero steps would pass every test above.
 
