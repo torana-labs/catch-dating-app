@@ -944,9 +944,9 @@ is registered separately with shell, top-bar, and state policies and validated
 with analyzer resolution.
 
 Structural labels and status badges are separate semantic families. Use
-`catch.typography` (`CatchKickerText` in Flutter, `CatchText`'s
-`label-kicker` in React) for eyebrows and
-compact hierarchy context. Use `catch.badge` (`CatchBadge` in both) for status,
+`catch.text` (`CatchText`) in sentence case for titles, labels and compact
+hierarchy context; small capitals stay on the organizer share card and the
+photo card only. Use `catch.badge` (`CatchBadge` in both) for status,
 state, counts, and alerts. The lexicon gate pins these mappings so a
 shared visual treatment cannot erase their different meanings.
 

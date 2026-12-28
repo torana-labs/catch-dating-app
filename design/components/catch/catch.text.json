@@ -1,8 +1,17 @@
 {
   "id": "catch.text",
-  "verification": {
-    "vehicle": "widgetbook-contract",
-    "reason": "The 25 roles, tones, alignment, line clamp and tabular figures render in the generated Widgetbook contract; text_roles goldens and coreLibraryParity pin the roles to GeneratedCatchTypeRoleTokens and the web vocabulary."
+  "enforcement": {
+    "code": "catch_text_requires_style",
+    "codes": [
+      "catch_no_raw_color",
+      "catch_no_raw_text_style",
+      "catch_no_raw_font_drift",
+      "catch_no_direct_font_builder",
+      "catch_no_raw_letter_spacing",
+      "catch_no_low_level_typography_role"
+    ],
+    "vehicle": "plugin",
+    "probeSeed": "Text('unstyled')"
   },
   "name": "CatchText",
   "status": "active",
@@ -15,10 +24,13 @@
     "HeadingText",
     "TextBlock",
     "CatchMetadataText",
-    "CatchCountText"
-  ],
-  "absorbs": [
-    "CatchKickerText"
+    "CatchCountText",
+    "CatchKickerText",
+    "Eyebrow",
+    "EyebrowText",
+    "OverlineText",
+    "SectionLabel",
+    "Kicker"
   ],
   "summary": "Every piece of text, in one of the 22 generated type roles or the three responsive ones, coloured by its ground unless a tone is set.",
   "dart": {
@@ -239,7 +251,7 @@
     "notes": [
       "Pick the role that says what the text is, never a size; colour comes from the ground unless a tone is set.",
       "Family and optical sizing follow CatchTextStyles: Archivo for the display roles through CatchFonts.voice, the platform function family through CatchFonts.sans for the rest.",
-      "CatchKickerText is absorbed and stays until its last caller is redrawn. A header count and a line of metadata are plain CatchText. The web-only as and htmlFor props have no Dart counterpart."
+      "A header count and a line of metadata are plain CatchText. The web-only as and htmlFor props have no Dart counterpart."
     ]
   },
   "governance": {
@@ -260,9 +272,9 @@
   "naming": {
     "useCase": "",
     "comparedWith": [
-      "catch.typography"
+      "catch.linked_text"
     ],
-    "reason": "The base text role renders the function-family CatchTextStyles roles in sentence case. KickerText forces uppercase editorial eyebrows and stays a specialised member of catch.typography."
+    "reason": "The base text role renders every CatchTextStyles role in sentence case. Linked text adds tappable spans on top of it."
   },
   "surfaceComparisons": [
     {

@@ -80,7 +80,6 @@ const _copyConstructors = <String>{
   'CatchBanner',
   'CatchErrorState',
   'CatchFieldLabelText',
-  'CatchKickerText',
   'CatchNoticeData',
   'CatchPageHeader',
   'CatchSectionHeader',
