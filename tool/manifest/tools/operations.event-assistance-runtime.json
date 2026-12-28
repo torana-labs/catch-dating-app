@@ -1,0 +1,28 @@
+{
+  "id": "operations:event-assistance-runtime",
+  "category": "operations",
+  "path": "operations/scripts/generate-event-assistance-runtime.mjs",
+  "command": "node operations/scripts/generate-event-assistance-runtime.mjs --check",
+  "surface": "local-read",
+  "status": "active",
+  "role": "gate",
+  "alsoEnforces": [
+    "OPERATIONS-PLATFORM-001"
+  ],
+  "description": "The late-join policy the event assistance workflow runs is a current copy of the backend's, which imports no code at run time. It runs on every PR because the source is in functions/ and the copy in operations/.",
+  "checks": [
+    "node --check operations/scripts/generate-event-assistance-runtime.mjs",
+    "node operations/scripts/generate-event-assistance-runtime.mjs --check"
+  ],
+  "impactPaths": [
+    "functions/src/domain/live/eventSuccess/operations/lateJoinPolicy.ts",
+    "operations/src/workflows/event-assistance/generated/**"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "queueGate": "always"
+}
