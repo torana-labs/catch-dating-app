@@ -1,13 +1,12 @@
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_copy.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
 import 'package:catch_live/domain/event_rehearsal_delivery_outcome.dart';
 import 'package:catch_live/domain/event_rehearsal_runtime_draft.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Practice choices carry route kinds and synthetic receipts, never sender IDs.
+/// The channels a practice tries, as a fact, and its synthetic receipts.
 class EventRehearsalRuntimePreviewSection extends StatelessWidget {
   const EventRehearsalRuntimePreviewSection({
     super.key,
@@ -38,63 +37,12 @@ class EventRehearsalRuntimePreviewSection extends StatelessWidget {
           ),
           CatchSection.fieldRows(
             children: [
-              for (var i = 0; i < 3 && i <= draft.routes.length; i++)
-                if (!enabled)
-                  CatchField.content(
-                    copy: catchFieldCopy(l),
-                    title: [
-                      l.eventAssistanceRuntimeFirst,
-                      l.eventAssistanceRuntimeSecond,
-                      l.eventAssistanceRuntimeThird,
-                    ][i],
-                    body: i < draft.routes.length
-                        ? runtimeRouteLabel(l, draft.routes[i])
-                        : l.eventAssistanceRuntimeNone,
-                  )
-                else
-                  CatchField<String>.select(
-                    copy: catchFieldCopy(l),
-                    key: ValueKey('practice.channel.$i'),
-                    title: [
-                      l.eventAssistanceRuntimeFirst,
-                      l.eventAssistanceRuntimeSecond,
-                      l.eventAssistanceRuntimeThird,
-                    ][i],
-                    contractExemption:
-                        'A unique ordered list of synthetic route kinds; no sender identity or live capability is inferred.',
-                    values: [
-                      'off',
-                      for (final r in AssistanceMessageRoute.values)
-                        if (!draft.routes.indexed.any(
-                          (v) => v.$1 != i && v.$2 == r,
-                        ))
-                          r.name,
-                    ],
-                    value: i < draft.routes.length
-                        ? draft.routes[i].name
-                        : 'off',
-                    itemLabelBuilder: (r) => r == 'off'
-                        ? l.eventAssistanceRuntimeNone
-                        : runtimeRouteLabel(
-                            l,
-                            AssistanceMessageRoute.values.byName(r),
-                          ),
-                    onChanged: enabled
-                        ? (r) {
-                            if (r != null) {
-                              onChanged(
-                                draft.withRoute(
-                                  i,
-                                  r == 'off'
-                                      ? null
-                                      : AssistanceMessageRoute.values.byName(r),
-                                ),
-                              );
-                            }
-                          }
-                        : null,
-                    states: {if (!enabled) WidgetState.disabled},
-                  ),
+              for (final (index, route) in draft.routes.indexed)
+                CatchField.content(
+                  copy: catchFieldCopy(l),
+                  title: runtimeOrderLabel(l, index),
+                  body: runtimeRouteLabel(l, route),
+                ),
             ],
           ),
         ],

@@ -195,6 +195,7 @@ class _HostEventDefaultsScreenState
                 builder: (_) => HostEventDefaultsDetailsScreen(
                   organizerId: organizerId,
                   marketCurrency: marketCurrency,
+                  marketTimeZone: organizerMarketTimeZone(organizer.value),
                   onChange: (next) => saveDefaults((_) => next),
                   onCollectionMethods: saveCollectionMethods,
                 ),

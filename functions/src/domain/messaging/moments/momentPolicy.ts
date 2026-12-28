@@ -6,22 +6,30 @@
  * same rules cover phone-record guests and signed-in app users.
  */
 
+import {inQuietHours, reachedDailyLimit, type QuietHours} from
+  "../../../platform/messaging/quietHours";
 import type {MomentDefinition} from "./momentModel";
 
+/** The longest before a function that a cars message still counts as now. */
+const CARS_LEAVING_WINDOW_MINUTES = 180;
+
 /**
- * A time-critical moment is worthless once late, and is something the
- * recipient asked for by booking, so it skips quiet hours and the daily
- * cap (consent and preference opt-outs still apply). Today that is the
- * system start reminder: a system-default `eventReminder` push anchored
- * before the event start.
+ * A time-critical moment is worthless once late, so it skips quiet hours and
+ * the daily cap (consent and preference opt-outs still apply). There are
+ * three: the system start reminder, a program's "your car is ready" shortly
+ * before its function, and a late arrival alert to the staff on duty.
  *
- * The class is derived from the moment's shape, not stored, so start
- * reminders provisioned before this rule existed get it too, and an
- * organizer-authored push can never opt itself out of quiet hours.
+ * The class is derived from the moment's shape, not stored, so moments saved
+ * before a rule existed get it too, and no other organizer-authored message
+ * can opt itself out of quiet hours.
  */
 export function isTimeCriticalMoment(moment: MomentDefinition): boolean {
-  const {initiation, action} = moment;
-  return moment.origin === "systemDefault" &&
+  return isStartReminder(moment) || isCarsLeaving(moment) ||
+    isLateArrivalAlert(moment);
+}
+
+function isStartReminder({initiation, action, origin}: MomentDefinition) {
+  return origin === "systemDefault" &&
     action.kind === "push" &&
     action.notificationType === "eventReminder" &&
     initiation.kind === "anchored" &&
@@ -29,6 +37,26 @@ export function isTimeCriticalMoment(moment: MomentDefinition): boolean {
     initiation.offsetMinutes <= 0 &&
     (initiation.offsetDays ?? 0) === 0 &&
     (initiation.offsetMonths ?? 0) === 0;
+}
+
+function isCarsLeaving({initiation, action, audience}: MomentDefinition) {
+  return action.kind === "sendTemplate" &&
+    action.templateId === "program_transport_ready" &&
+    audience.kind === "functionGuests" &&
+    initiation.kind === "anchored" &&
+    initiation.anchorKind === "functionStart" &&
+    initiation.anchorId === audience.functionId &&
+    initiation.offsetMinutes <= 0 &&
+    initiation.offsetMinutes >= -CARS_LEAVING_WINDOW_MINUTES &&
+    (initiation.offsetDays ?? 0) === 0 &&
+    (initiation.offsetMonths ?? 0) === 0;
+}
+
+function isLateArrivalAlert({initiation, action, audience}: MomentDefinition) {
+  return action.kind === "staffAttention" &&
+    audience.kind === "staffDuty" &&
+    initiation.kind === "triggered" &&
+    initiation.triggerKind === "lateArrivalAtHotel";
 }
 
 export type RecipientEndpoint = {
@@ -51,14 +79,6 @@ export interface ConsentFacts {
   communicationPermission?: "optedIn" | "optedOut" | "unknown";
   /** CRM path: provider/admin suppression on the endpoint. */
   endpointSuppressed?: boolean;
-}
-
-export interface QuietHours {
-  /** Local minute-of-day when sends pause (e.g. 21:00 = 1260). */
-  startMinute: number;
-  /** Local minute-of-day when sends resume (e.g. 08:00 = 480). May wrap
-   *  past midnight — the paused span is [start, end) in local time. */
-  endMinute: number;
 }
 
 export interface PolicyInput {
@@ -95,19 +115,6 @@ export type PolicyDecision = {
   reason: SuppressionReason;
 };
 
-export function inQuietHours(
-  quietHours: QuietHours,
-  localMinuteOfDay: number,
-): boolean {
-  const {startMinute, endMinute} = quietHours;
-  if (startMinute === endMinute) return false;
-  if (startMinute < endMinute) {
-    return localMinuteOfDay >= startMinute && localMinuteOfDay < endMinute;
-  }
-  // Wraps midnight: e.g. 21:00–08:00 pauses [1260, 1440) and [0, 480).
-  return localMinuteOfDay >= startMinute || localMinuteOfDay < endMinute;
-}
-
 export function evaluateRecipientPolicy(input: PolicyInput): PolicyDecision {
   const {endpoint, consent} = input;
   if (endpoint.kind === "uid") {
@@ -138,7 +145,7 @@ export function evaluateRecipientPolicy(input: PolicyInput): PolicyDecision {
     }
   }
   if (input.timeCritical) return {kind: "send"};
-  if (input.dailyCap > 0 && input.sentTodayForEndpoint >= input.dailyCap) {
+  if (reachedDailyLimit(input.dailyCap, input.sentTodayForEndpoint)) {
     return {kind: "suppress", reason: "dailyCap"};
   }
   if (input.quietHours !== null &&

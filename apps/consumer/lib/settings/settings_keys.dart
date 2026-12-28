@@ -18,6 +18,7 @@ abstract final class SettingsKeys {
   static const organizerUpdatesSwitch = ValueKey(
     'settings.organizerUpdates.switch',
   );
+  static const weeklyRoundupSwitch = ValueKey('settings.weeklyRoundup.switch');
   static const whatsAppRow = ValueKey('settings.whatsApp.row');
   static const filtersRow = ValueKey('settings.filters.row');
   static const blockedRow = ValueKey('settings.blocked.row');

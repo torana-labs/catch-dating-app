@@ -13,31 +13,11 @@ import 'package:catch_test_support/event_success/event_assistance_runtime_sender
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-AssistanceRuntimeView _page({
-  String? cursor = 'page-1',
-  String? name,
-  String? hash,
-  String? sourceHash,
-  int? now,
-}) {
+AssistanceRuntimeView _page({String? sourceHash}) {
   final f = fixtures.fixture();
   final raw = (f['initial']! as Map).cast<String, Object?>();
   final view = (raw['view']! as Map).cast<String, Object?>();
-  final setup = (view['senderSetup']! as Map).cast<String, Object?>();
-  setup['nextCursors'] = {'catchEventRcs': ?cursor};
-  if (name != null) {
-    setup['choices'] = [
-      for (final c in setup['choices']! as List)
-        {
-          ...c as Map,
-          if (c['routeId'] == 'catchEventRcs') 'senderId': name,
-          'reviewHash': ?hash,
-        },
-    ];
-  }
-  view['senderSetup'] = setup;
   if (sourceHash != null) view['sourceHash'] = sourceHash;
-  if (now != null) view['serverTime'] = now;
   return AssistanceRuntimeView.fromJson(
     view,
     expectedScope: fixtures.fixtureScope(f),
@@ -62,12 +42,8 @@ void main() {
   late AssistanceRuntimeSession review;
   final scope = fixtures.readFixture(fixtures.fixture()).scope;
   final pageProvider = eventAssistanceRuntimeProvider(scope);
-  const rcs = AssistanceMessageRoute.catchEventRcs;
   AssistanceRuntimeSenderDirectory directory() =>
       container.read(eventAssistanceRuntimeSendersProvider(review));
-  Future<void> more() => container
-      .read(eventAssistanceRuntimeSendersProvider(review).notifier)
-      .loadMore(rcs);
   setUp(() async {
     repository = _Repository();
     auth = StreamController.broadcast();
@@ -94,142 +70,79 @@ void main() {
     await container.pump();
     review = await loaded.future.timeout(const Duration(seconds: 10));
     container.listen(eventAssistanceRuntimeSendersProvider(review), (_, _) {});
-    expect(directory().loadingFirstPage, isTrue);
+    expect(directory().loading, isTrue);
     expect(directory().isCurrent, isFalse);
     await container.pump();
     expect(repository.cursors.single, isEmpty);
-    repository.pages.single.complete(_page());
-    await container.pump();
-    await container.pump();
-    repository.pages.clear();
-    repository.cursors.clear();
   });
+  Future<void> answer(AssistanceRuntimeView page) async {
+    repository.pages.single.complete(page);
+    await container.pump();
+    await container.pump();
+  }
+
   tearDown(() async {
     container.dispose();
     await auth.close();
   });
 
   test(
-    'the listened automation reads its first sender page from the picker',
-    () {
+    'the listened automation reads its senders and saves as shown',
+    () async {
+      await answer(_page());
       expect(review.view.senderSetup, isNull);
-      expect(directory().loadingFirstPage, isFalse);
+      expect(directory().loading, isFalse);
       expect(directory().isCurrent, isTrue);
       expect(directory().choices, hasLength(3));
-      expect(directory().cursors, {rcs: 'page-1'});
-    },
-  );
-
-  test(
-    'explicit pages merge only their channel and become reviewed commands',
-    () async {
-      final first = directory();
-      final load = more();
-      expect(first.isCurrent, isFalse);
-      expect(directory().loadingRoute, rcs);
-      await more();
-      expect(repository.pages, hasLength(1));
-      expect(repository.cursors.single, {rcs: 'page-1'});
-      repository.pages.single.complete(
-        _page(cursor: null, name: 'later-sender'),
-      );
-      await load;
-      expect(directory().choices, hasLength(4));
-      expect(directory().cursors, isEmpty);
-      final selected = directory().choices.singleWhere(
-        (c) => c.senderId == 'later-sender',
-      );
+      expect(() => directory().choices.clear(), throwsUnsupportedError);
       final editor = eventAssistanceRuntimeEditorProvider(scope);
       container.listen(editor, (_, _) {});
-      final owner = container.read(editor.notifier)..open(review);
-      final oldConfig = fixtures.fixtureConfiguration(fixtures.fixture());
-      owner.select(
-        AssistanceRuntimeConfigure(
-          AssistanceRuntimeConfiguration(
-            routes: [
-              AssistanceRuntimeRoute(route: rcs, senderId: selected.senderId),
-            ],
-            responseDeadline: oldConfig.responseDeadline,
-            deliveryPolicy: oldConfig.deliveryPolicy,
-            expiresAt: oldConfig.expiresAt,
-            maxEvaluations: oldConfig.maxEvaluations,
+      container.read(editor.notifier)
+        ..open(review)
+        ..select(
+          AssistanceRuntimeConfigure(
+            fixtures.fixtureConfiguration(fixtures.fixture()),
           ),
-        ),
-        senders: directory(),
-      );
+          senders: directory(),
+        );
       final form = container.read(editor) as AssistanceRuntimeForm;
       expect(form.canSubmit, isTrue);
-      expect(form.change!.senderReviews!.single, same(selected));
-      expect(() => directory().choices.clear(), throwsUnsupportedError);
+      expect(form.change!.senders, directory().choices);
     },
   );
-  for (final fault in ['source', 'time', 'cursor', 'sender', 'permission']) {
-    test('a $fault change clears choices and requires a full review', () async {
+  for (final fault in ['source', 'permission']) {
+    test('a $fault change clears the senders and requires a reload', () async {
       final old = directory();
-      final load = more();
       if (fault == 'permission') {
         repository.pages.single.completeError(StateError('Read denied'));
+        await container.pump();
+        await container.pump();
       } else {
-        final originalId = old.choices
-            .singleWhere((c) => c.route == rcs)
-            .senderId;
-        repository.pages.single.complete(
-          _page(
-            cursor: fault == 'cursor' ? 'page-1' : 'page-2',
-            sourceHash: fault == 'source' ? 'f' * 64 : null,
-            now: fault == 'time' ? review.view.serverTime - 1 : null,
-            name: fault == 'sender' ? originalId : null,
-            hash: fault == 'sender' ? 'e' * 64 : null,
-          ),
-        );
+        await answer(_page(sourceHash: 'f' * 64));
       }
-      await load;
       expect(directory().needsRefresh, isTrue);
       expect(directory().choices, isEmpty);
       expect(old.isCurrent, isFalse);
     });
   }
-  test('an empty filtered page retains its advancing continuation', () async {
-    final load = more();
-    final f = fixtures.fixture();
-    final raw = ((f['initial']! as Map)['view']! as Map)
-        .cast<String, Object?>();
-    raw['senderSetup'] = {
-      'choices': [],
-      'nextCursors': {'catchEventRcs': 'page-2'},
-    };
-    repository.pages.single.complete(
-      AssistanceRuntimeView.fromJson(raw, expectedScope: scope),
-    );
-    await load;
-    expect(directory().choices, hasLength(3));
-    expect(directory().cursors[rcs], 'page-2');
-  });
   for (final transition in ['delivery', 'signOut', 'sameUidReturn']) {
-    test(
-      '$transition retires the directory and ignores delayed pages',
-      () async {
-        final old = directory();
-        final load = more();
-        if (transition == 'delivery') {
-          repository.listeners.last.add(_listened());
-        } else {
-          auth.add(null);
-        }
+    test('$transition retires the directory and ignores a late page', () async {
+      final old = directory();
+      if (transition == 'delivery') {
+        repository.listeners.last.add(_listened());
+      } else {
+        auth.add(null);
+      }
+      await container.pump();
+      if (transition == 'sameUidReturn') {
+        auth.add('host-1');
         await container.pump();
-        if (transition == 'sameUidReturn') {
-          auth.add('host-1');
-          await container.pump();
-        }
-        repository.pages.single.complete(
-          _page(cursor: null, name: 'private-old'),
-        );
-        await load;
-        expect(old.isCurrent, isFalse);
-        expect(directory().choices, isEmpty);
-        expect(directory().needsRefresh, isTrue);
-      },
-    );
+      }
+      await answer(_page());
+      expect(old.isCurrent, isFalse);
+      expect(directory().choices, isEmpty);
+      expect(directory().needsRefresh, isTrue);
+    });
   }
 }
 

@@ -42,7 +42,7 @@
       "required": ["state", "sentCount", "atMillis"],
       "properties": {
         "state": {"enum": ["pending", "sent", "noDevices", "failed"]},
-        "sentCount": {"type": "integer", "minimum": 0, "maximum": 50},
+        "sentCount": {"type": "integer", "minimum": 0, "maximum": 50, "description": "1 once a device rang. Notices from before 2027 counted every device."},
         "atMillis": {"$ref": "#/definitions/nullableMillis"}
       }
     },

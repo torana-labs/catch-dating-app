@@ -14,7 +14,8 @@
     "WEBSITE_AUTO_ROLLBACK": "A release safeguard.",
     "grantProgramStaff": "Staff invites replaced it. Kept for older installed Host apps.",
     "markEventAttendance": "The guest list's check-in replaced it. Kept for older installed Host apps.",
-    "markEventAttendeeAttendance": "The guest list's check-in replaced it. Kept for older installed Host apps."
+    "markEventAttendeeAttendance": "The guest list's check-in replaced it. Kept for older installed Host apps.",
+    "syncOrganizerWhatsappTemplates": "Opening Messages setup now reads the templates again itself. Kept for reading them again at once."
   },
   "features": [
     {
@@ -526,14 +527,21 @@
       "id": "payment-method-suggestions",
       "title": "Payment methods suggested by country, with a transfer QR code at checkout",
       "for": "hosts",
+      "state": "on",
+      "gates": [],
+      "code": "website/src/features/eventOffers/ui/TransferPaymentPanel.tsx"
+    },
+    {
+      "id": "venue-suggestions",
+      "title": "Hosts choose a usual venue, and new events suggest it",
+      "for": "hosts",
       "state": "unfinished",
-      "why": "Hosts can save a UPI ID and show its QR code at the door. Payment setup and guest checkout don't use it yet.",
-      "next": "Add it to payment setup and checkout, and let hosts upload a Nepal QR code.",
+      "why": "An event can already use a saved venue, but nothing in the app lets a host choose one. The venue rows stay hidden unless one is saved, so it can be cleared.",
+      "next": "Add a venue picker to event defaults, then show the rows to everyone.",
       "waitingOn": "engineering",
       "review": "2027-02-28",
-      "issue": 2986,
       "gates": [],
-      "code": "functions/src/platform/payments/paymentsCatalog.ts"
+      "code": "apps/host/lib/events/event_defaults_details_body.dart"
     },
     {
       "id": "profile-tips",
@@ -615,15 +623,11 @@
     },
     {
       "id": "weekly-digest",
-      "title": "A weekly digest for guests",
+      "title": "A weekly round-up of what is on in a guest's city",
       "for": "guests",
-      "state": "unfinished",
-      "why": "A setting was shown for a digest nobody sends, so it is hidden.",
-      "next": "Write and send a digest, then show the setting again.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
-      "code": "packages/catch_profiles/lib/domain/user_profile.dart"
+      "code": "functions/src/domain/messaging/weeklyRoundup.ts"
     },
     {
       "id": "show-on-map",
@@ -886,37 +890,25 @@
       "id": "person-history",
       "title": "A person's full history: where they came from, messages, notes and WhatsApp permission",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "The old person page showed it; the new page in December 2026 left it out. The server still keeps the facts.",
-      "next": "Decide which parts return, then add them to the person page.",
-      "waitingOn": "owner",
-      "review": "2027-01-31",
+      "state": "on",
       "gates": [],
-      "code": "packages/catch_audience/lib/domain/crm/host_customer_timeline.dart"
+      "code": "apps/host/lib/people/widgets/person_history_section.dart"
     },
     {
       "id": "guest-list-labels",
       "title": "Labels and filters on an event's guest list, such as Regular and Member",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "The guest list that showed them was replaced; the server still works out every label, and only first-timers are shown.",
-      "next": "Put the labels and filters on the new guest list and the door.",
-      "waitingOn": "owner",
-      "review": "2027-01-31",
+      "state": "on",
       "gates": [],
-      "code": "apps/host/lib/events/roster/host_operational_roster_section.dart"
+      "code": "apps/host/lib/events/roster/host_roster_label_rail.dart"
     },
     {
       "id": "people-tags-and-segments",
       "title": "Filter People by tag and save groups",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "The People page was rebuilt without them.",
-      "next": "Decide whether tags, combined filters and saved groups return.",
-      "waitingOn": "owner",
-      "review": "2027-01-31",
+      "state": "on",
       "gates": [],
-      "code": "apps/host/lib/people/host_customers_screen_state.dart"
+      "code": "apps/host/lib/people/people_filter_sheet.dart"
     },
     {
       "id": "custom-event-kind",
@@ -934,13 +926,9 @@
       "id": "organizer-page-live-preview",
       "title": "See the guest page beside the editor on wide screens",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "The page editor moved to a new layout without the preview; View page opens it instead.",
-      "next": "Put the preview back on wide screens, or remove its layout.",
-      "waitingOn": "owner",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
-      "code": "apps/host/lib/routing/host_navigation_workspace.dart"
+      "code": "apps/host/lib/organizer/page_edit_preview.dart"
     },
     {
       "id": "round-places",
@@ -954,13 +942,9 @@
       "id": "today-setup-steps",
       "title": "Setup steps on Today for a new host",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "The new Today page left them out.",
-      "next": "Decide whether Today shows a new host what to set up first.",
-      "waitingOn": "owner",
-      "review": "2027-01-31",
+      "state": "on",
       "gates": [],
-      "code": "packages/catch_insights/lib/domain/host_today_preference.dart"
+      "code": "apps/host/lib/today/host_today_setup_controller.dart"
     }
   ]
 }

@@ -1,7 +1,7 @@
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import type {MetaWhatsappProvider, OrganizerTokenStore} from
   "../../platform/delivery/organizerWhatsappProvider";
-import type {Message} from "firebase-admin/messaging";
+import type {HandPush} from "../../platform/messaging/openChannel";
 import type {ResolvedRecipient} from "./moments/momentDocuments";
 import type {AnchorFacts, MomentAction, MomentDefinition, RunRecord} from
   "./moments/momentModel";
@@ -43,8 +43,6 @@ export interface ProgramReminderRequest {
   action: Extract<MomentAction, {kind: "sendTemplate"}>;
 }
 
-export type ProgramFcmSender = (message: Message) => Promise<string>;
-
 /** Reconciles a run's journal with the programme's delivery records. */
 export interface ProgramActivityJournals {
   /** Repairs the journal from committed delivery receipts. */
@@ -70,7 +68,8 @@ export interface ProgramMomentSends {
   deliverActivity: (params: ProgramActivityRequest & {
     db: Firestore;
     now: () => number;
-    send: ProgramFcmSender;
+    /** Tests only: how a push is handed to Google. */
+    send?: HandPush;
   }) => Promise<ProgramActivityOutcome>;
   journals: ProgramActivityJournals;
 }

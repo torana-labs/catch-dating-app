@@ -84,11 +84,11 @@ function harness(config: BridgeConfig) {
   const sentWhatsapp: Array<{to: string; template: CatchTemplateName;
     variables: Record<string, string>}> = [];
   const channels: Channels = {
-    email: async () => ({submit: async (message) => {
+    email: async () => async (message) => {
       sentEmail.push(message);
       return {kind: "accepted", providerMessageId: "email-1"} as
         EmailSubmission;
-    }}),
+    },
     whatsapp: async () => async (to, template, variables) => {
       sentWhatsapp.push({to, template, variables});
       return "wamid-" + sentWhatsapp.length;

@@ -82,7 +82,7 @@ void main() {
     expect(find.text('Rhea Kapoor'), findsOneWidget);
     expect(find.text('Load more'), findsOneWidget);
     // Unknown setup keeps WhatsApp settings on offer.
-    expect(find.text('WhatsApp Business settings'), findsOneWidget);
+    expect(find.text('WhatsApp'), findsOneWidget);
     await tester.tap(find.text('Tuesday Trivia Night'));
     await tester.tap(find.text('Check options'));
     expect(opened.single, same(_announcement));
@@ -188,7 +188,7 @@ void main() {
     expect(find.text('Continue a conversation'), findsOneWidget);
     // A provider that is not configured hides the campaign and settings.
     expect(find.text('Message a saved audience'), findsNothing);
-    expect(find.text('WhatsApp Business settings'), findsNothing);
+    expect(find.text('WhatsApp'), findsNothing);
     expect(find.text('3 selected'), findsOneWidget);
     expect(find.text('Weekly limit reached'), findsOneWidget);
     await tester.tap(find.text('Send an event announcement'));

@@ -106,7 +106,7 @@ These are schema declarations, not independent proof of runtime limits.
 
 - Source: [functions/src/domain/audience/organizerSavedAudiences.ts](../../../../../functions/src/domain/audience/organizerSavedAudiences.ts)
 - Source: [functions/src/platform/contact/contactPermissions.ts](../../../../../functions/src/platform/contact/contactPermissions.ts)
-- Source: [apps/host/lib/people/host_customers_screen_state.dart](../host_customers_screen_state.dart)
+- Source: [apps/host/lib/people/people_state.dart](../people_state.dart)
 - Source: [apps/host/lib/people/people_screen.dart](../people_screen.dart)
 - Source: [tool/architecture/check_host_crm_boundaries.mjs](../../../../../tool/architecture/check_host_crm_boundaries.mjs)
 - Example: [functions/src/domain/audience/organizerSavedAudienceMembership.test.ts](../../../../../functions/src/domain/audience/organizerSavedAudienceMembership.test.ts) — static lists reject foreign identities, cycles and mixed rules
@@ -213,9 +213,7 @@ Typed handoffs:
 - `contracts/callables/create_organizer_contact_payload.schema.json`
 - `contracts/callables/export_organizer_contacts_payload.schema.json`
 - `contracts/callables/get_organizer_contact_detail_payload.schema.json`
-- `contracts/callables/list_organizer_contact_merge_candidates_payload.schema.json`
 - `contracts/callables/list_organizer_contacts_payload.schema.json`
-- `contracts/callables/list_organizer_saved_audiences_payload.schema.json`
 - `contracts/callables/merge_organizer_contacts_payload.schema.json`
 - `contracts/callables/mutate_organizer_contact_note_payload.schema.json`
 - `contracts/callables/mutate_organizer_contact_payload.schema.json`
@@ -246,7 +244,7 @@ Typed handoffs:
 
 ## Focused tests
 
-- `apps/host/test/people/host_customers_screen_state_test.dart`
+- `apps/host/test/people/people_tags_and_filters_test.dart`
 - `apps/host/test/people/duplicates/duplicates_controller_test.dart`
 - `apps/host/test/people/duplicates/duplicates_body_test.dart`
 - `apps/host/test/people/duplicates/duplicates_flow_test.dart`

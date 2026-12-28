@@ -4,6 +4,7 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {decideEventJoinRequestHandler} from "./decideEventJoinRequest";
 import type {FcmParams} from "../../platform/push/notifications";
+import {guestInstallation} from "../../platform/testing/pushInstallationFixture";
 
 type FakeData = Record<string, unknown>;
 
@@ -12,6 +13,10 @@ class FakeDocRef {
 
   get id(): string {
     return this.path.split("/").at(-1)!;
+  }
+
+  async get() {
+    return new FakeSnapshot(this.firestore, this.path);
   }
 
   collection(collectionPath: string) {
@@ -235,6 +240,23 @@ test("decideEventJoinRequestHandler books approved free requests", async () => {
     userId: "runner-2",
     options: {hasHostApproval: true},
   }]);
+});
+
+test("an approval stands when the guest's phone can't be reached", async () => {
+  const h = harness({
+    "events/event-1": event({priceInPaise: 25000}),
+    "eventBookings/event-1_runner-2": participation("runner-2"),
+    ...guestInstallation("runner-2", "gone"),
+  });
+  const result = await decideEventJoinRequestHandler(
+    request({eventId: "event-1", userId: "runner-2", decision: "approve"}),
+    {...h.deps, sendNotification: async (push) => {
+      h.notifications.push(push);
+      throw Object.assign(new Error("gone"),
+        {code: "messaging/registration-token-not-registered"});
+    }});
+  assert.deepEqual(result, {decision: "approved", booked: false});
+  assert.equal(h.notifications.length, 1);
 });
 
 test("decideEventJoinRequestHandler declines active requests", async () => {

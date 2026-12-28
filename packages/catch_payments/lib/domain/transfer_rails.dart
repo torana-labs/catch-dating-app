@@ -30,8 +30,9 @@ bool isTransferPayee(CatalogTransferRail rail, String payee) {
 
 final _placeholder = RegExp(r'\{([A-Za-z]+)\}');
 
-/// The text of a payment QR on [rail], or null when the app builds none for
-/// it, the payee does not fit or there is nothing to pay. The backend builds
+/// The text of a payment QR on [rail]: built from the payee, or the
+/// organizer's own QR as it is, which names no amount. Null when the method
+/// has none, the payee does not fit or there is nothing to pay. The backend builds
 /// the same text (`functions/src/platform/payments/paymentsCatalog.ts`).
 String? transferQrPayload(
   CatalogTransferRail rail, {
@@ -41,6 +42,7 @@ String? transferQrPayload(
   required String currency,
   required String note,
 }) {
+  if (rail.payeeIsQr) return isTransferPayee(rail, payee) ? payee : null;
   final template = rail.qrUriTemplate;
   if (template == null || amountMinor <= 0 || !isTransferPayee(rail, payee)) {
     return null;
@@ -65,4 +67,21 @@ String _majorAmount(int amountMinor, String currency) {
   if (factor == 1) return '$whole';
   final digits = '$factor'.length - 1;
   return '$whole.${'${amountMinor % factor}'.padLeft(digits, '0')}';
+}
+
+/// Whose account the organizer's own payment QR pays, as the bank wrote it in
+/// the code (its merchant name, field 59), or null when it names nobody. For
+/// the organizer to check before guests pay it.
+String? transferQrOwner(String payee) {
+  var at = 0;
+  while (at + 4 <= payee.length) {
+    final length = int.tryParse(payee.substring(at + 2, at + 4));
+    if (length == null || at + 4 + length > payee.length) return null;
+    if (payee.substring(at, at + 2) == '59') {
+      final name = payee.substring(at + 4, at + 4 + length).trim();
+      return name.isEmpty ? null : name;
+    }
+    at += 4 + length;
+  }
+  return null;
 }

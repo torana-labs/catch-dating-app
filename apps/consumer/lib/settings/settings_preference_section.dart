@@ -97,6 +97,12 @@ class SettingsNotificationsSection extends StatelessWidget {
             SettingsPreference.organizerUpdates,
           ),
           (
+            SettingsKeys.weeklyRoundupSwitch,
+            CatchContractConstraints.updateUserProfilePatchPrefsWeeklyDigest,
+            l10n.safetySettingsScreenTitleWeeklyRoundup,
+            SettingsPreference.weeklyDigest,
+          ),
+          (
             SettingsKeys.crossPathsInvitationsSwitch,
             CatchContractConstraints
                 .updateUserProfilePatchPrefsCrossPathsInvitations,

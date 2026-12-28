@@ -2,28 +2,6 @@ import 'package:catch_payments/domain/host_payment_account.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('the suggested host account follows the payments catalog', () {
-    expect(
-      defaultHostPaymentProviderForCountry('in'),
-      HostPaymentProvider.razorpay,
-    );
-    expect(
-      defaultHostPaymentProviderForCountry('US'),
-      HostPaymentProvider.stripe,
-    );
-    expect(
-      defaultHostPaymentProviderForCountry('AU'),
-      HostPaymentProvider.stripe,
-    );
-    // Nepal organizers connect Khalti or eSewa by key, never Stripe.
-    expect(defaultHostPaymentProviderForCountry('NP'), isNull);
-    // A country with no market falls to legacy Catch Stripe, as before.
-    expect(
-      defaultHostPaymentProviderForCountry('GB'),
-      HostPaymentProvider.stripe,
-    );
-  });
-
   test('legacy host account documents remain Stripe-compatible', () {
     final account = HostPaymentAccount.fromJson({
       'userId': 'host-1',

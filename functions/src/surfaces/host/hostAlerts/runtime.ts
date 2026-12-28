@@ -1,5 +1,4 @@
 import * as admin from "firebase-admin";
-import {SecretManagerServiceClient} from "@google-cloud/secret-manager";
 import * as logger from "firebase-functions/logger";
 import {onDocumentCreated} from "firebase-functions/v2/firestore";
 import {onSchedule} from "firebase-functions/v2/scheduler";
@@ -8,8 +7,7 @@ import {
   sendHostAppLinkForLead,
   sendHostLeadWelcomeForLead,
 } from "../../../domain/sales/waitlist/hostLeadTemplates";
-import {ResendEmailProvider} from "../../../platform/email/resendEmailProvider";
-import {SecretVersionReferenceGuard} from "../../../platform/services/secretVersionReference";
+import {platformEmailProvider} from "../../../platform/email/platformEmailProvider";
 import {
   alertOnSalesIntent,
   alertOnSupportMessage,
@@ -25,26 +23,10 @@ import {
  * pinned catch.transactional-email-credential/v1 version that settings
  * document already names for bill notices.
  */
-const secrets = new SecretManagerServiceClient();
-const references = new SecretVersionReferenceGuard();
-
 export const defaultOperatorAlertDeps: OperatorAlertDeps = {
   db: () => admin.firestore(),
   now: Date.now,
-  emailSender: async (settings) => {
-    await references.assert(settings.credentialVersion, /^[A-Za-z0-9_-]+$/u);
-    const [result] = await secrets.accessSecretVersion({
-      name: settings.credentialVersion});
-    const data = result.payload?.data;
-    if (!data || data.length > 8192) return null;
-    const secret = JSON.parse(data.toString("utf8")) as
-      Record<string, unknown>;
-    if (secret.schema !== "catch.transactional-email-credential/v1" ||
-        secret.provider !== settings.provider ||
-        secret.accountId !== settings.accountId ||
-        typeof secret.apiKey !== "string") return null;
-    return new ResendEmailProvider(secret.apiKey);
-  },
+  emailSender: platformEmailProvider,
   warn: (message, fields) => logger.warn(message, fields),
 };
 

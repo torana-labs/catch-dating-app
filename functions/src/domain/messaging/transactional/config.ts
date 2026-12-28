@@ -1,10 +1,13 @@
 import {defineBoolean, defineString} from "firebase-functions/params";
+import {usesChannel} from "../../../platform/messaging/messageTypes";
 import {messageTypes} from "./messageTypes";
 import type {Lane, MessageType} from "./model";
 
 /**
  * Which lanes each message type sends in, and the platform's WhatsApp
- * number. Every lane is off until the owner turns it on for an environment:
+ * number. platform/messaging/messageTypes.ts says which channels a type has
+ * and which are off everywhere; these switches turn the rest on one
+ * environment at a time:
  * email also needs the transactional email credential in
  * billingNoticeSettings/platform, and WhatsApp needs the platform number's
  * replies switched on and the type's templates approved by Meta.
@@ -51,6 +54,9 @@ const wabaId = defineString("CATCH_WHATSAPP_WABA_ID", {default: ""});
 const phoneNumberId = defineString("CATCH_WHATSAPP_PHONE_NUMBER_ID",
   {default: ""});
 
+const on = (type: MessageType, lane: Lane, param: {value(): boolean}) =>
+  usesChannel(type, lane) && param.value();
+
 export function bridgeConfig(): BridgeConfig {
   const waba = wabaId.value().trim();
   const number = phoneNumberId.value().trim();
@@ -59,16 +65,16 @@ export function bridgeConfig(): BridgeConfig {
   return {
     lanes: {
       guestPaymentReceipt: {
-        email: receiptEmail.value(),
-        whatsapp: receiptWhatsapp.value(),
+        email: on("guestPaymentReceipt", "email", receiptEmail),
+        whatsapp: on("guestPaymentReceipt", "whatsapp", receiptWhatsapp),
       },
       hostMembershipRenewalReminder: {
-        email: renewalEmail.value(),
-        whatsapp: renewalWhatsapp.value(),
+        email: on("hostMembershipRenewalReminder", "email", renewalEmail),
+        whatsapp: on("hostMembershipRenewalReminder", "whatsapp", renewalWhatsapp),
       },
       paymentRequest: {
-        email: paymentRequestEmail.value(),
-        whatsapp: paymentRequestWhatsapp.value(),
+        email: on("paymentRequest", "email", paymentRequestEmail),
+        whatsapp: on("paymentRequest", "whatsapp", paymentRequestWhatsapp),
       },
     },
     catchWhatsapp: whatsappReady ?

@@ -4,10 +4,11 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {logger} from "firebase-functions";
 import {requireDoc} from "../../../platform/callables/validation";
 import {activityNotificationId, activityNotificationRef,
-  allowsPushPreference, sendFcmNotification,
-  setActivityNotificationInTransaction, type FcmParams} from
+  setActivityNotificationInTransaction} from
   "../../../platform/push/notifications";
-import {conversationPushTokens} from "../../../platform/push/conversationPushTargets";
+import {pushInstallationsQuery} from "../../../platform/push/consumerPushToken";
+import {chooseDevices, sendToDevices, type AppContent, type SendToDevice} from
+  "../../../platform/messaging/sendMessage";
 import {hasBlockingRelationshipInTransaction} from "../../safety/blocking";
 import type {EventChatMessageDocument as Message} from
   "../../../platform/generated/firestoreAdminTypes";
@@ -32,10 +33,10 @@ const bodies: Record<AlertKind, string> = {
 export interface EventChatAlertDeps {
   db: () => FirebaseFirestore.Firestore;
   nowMillis: () => number;
-  send: (params: FcmParams) => Promise<void>;
+  send?: SendToDevice;
 }
 const defaults: EventChatAlertDeps = {db: () => admin.firestore(),
-  nowMillis: () => Date.now(), send: sendFcmNotification};
+  nowMillis: () => Date.now()};
 
 /**
  * Tells the people in an event's room about a new message. An announcement
@@ -115,29 +116,26 @@ async function alertMember({db, message, messageId, uid, kind, deps}: {
   uid: string; kind: AlertKind; deps: EventChatAlertDeps;
 }): Promise<boolean> {
   const notificationId = receiptId(message, messageId, kind);
-  const pushes = await db.runTransaction(async (tx) => {
+  const alert = await db.runTransaction(async (tx) => {
     const recipient = await roomMember(db, tx, message.eventId, uid);
     const sender = await roomMember(db, tx, message.eventId, message.uid!);
     if (!recipient || !sender || recipient.member?.notificationsMuted ||
         recipient.view.organizerId !== message.organizerId ||
         sender.view.organizerId !== message.organizerId ||
         await hasBlockingRelationshipInTransaction(tx, db, uid,
-          [message.uid!])) return [];
+          [message.uid!])) return null;
     const [current, receipt, installations] = await Promise.all([
       tx.get(db.collection("eventChatMessages").doc(messageId)),
       tx.get(activityNotificationRef(db, uid, notificationId)),
-      tx.get(db.collection("users").doc(uid).collection("pushInstallations")
-        .limit(20)),
+      tx.get(pushInstallationsQuery(db, uid)),
     ]);
     if (current.data()?.status !== "visible" ||
-        !isDue(receipt, kind, deps.nowMillis())) return [];
+        !isDue(receipt, kind, deps.nowMillis())) return null;
     const role = recipient.view.canManage ? "host" : "consumer";
-    // A host can post with no profile of their own yet, and hears by default.
-    if (role === "host" ? recipient.user?.prefsMessages === false :
-      !allowsPushPreference(recipient.user ?? undefined, "messages")) return [];
-    const tokens = conversationPushTokens(
-      installations.docs.map((row) => row.data()), role);
-    if (tokens.length === 0) return [];
+    const {tokens} = chooseDevices({type: "eventChatMessage", app: role,
+      settings: recipient.user ?? undefined,
+      devices: installations.docs.map((row) => row.data())});
+    if (tokens.length === 0) return null;
     const words = {title: recipient.view.title || "Event chat",
       body: bodies[kind]};
     setActivityNotificationInTransaction(tx, db, {
@@ -146,13 +144,15 @@ async function alertMember({db, message, messageId, uid, kind, deps}: {
       eventId: message.eventId, organizerId: message.organizerId,
       actorUid: message.uid!,
     });
-    return tokens.map((token): FcmParams => ({token, ...words,
-      type: "eventChatMessage", eventId: message.eventId,
-      organizerId: message.organizerId, messageId, notificationId,
-      recipientUid: uid, appRole: role}));
+    const content: AppContent = {...words, type: "eventChatMessage",
+      eventId: message.eventId, organizerId: message.organizerId, messageId,
+      notificationId, recipientUid: uid, appRole: role};
+    return {tokens, content};
   });
-  await Promise.allSettled(pushes.map((push) => deps.send(push)));
-  return pushes.length > 0;
+  if (!alert) return false;
+  await sendToDevices(db, {type: "eventChatMessage", uid,
+    content: alert.content}, alert.tokens, deps.send);
+  return true;
 }
 
 /** Someone who can read the room now, or null once they no longer can. */

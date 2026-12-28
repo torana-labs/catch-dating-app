@@ -134,22 +134,32 @@ test("message, delivery work, quota and receipt share one commit", async () => {
   assert.equal(published.ordinal, 1);
 });
 
-test("execution policy rejects a sender that is not currently eligible",
+test("the server picks a notice's sender, and needs one that is ready",
   async () => {
     const f = await setup(2);
-    const view = (await f.settings.get("host-1", f.settingScope)).view;
-    await assert.rejects(f.settings.set("host-1", {...f.settingScope,
-      requestId: randomUUID(), expectedRevision: view.ownRevision,
-      expectedSourceHash: view.sourceHash,
-      preference: {kind: "configured", template: {
-        kind: "planChangeCommunication", version: 1,
-        setting: {kind: "enabled", authority: "executeWithinPolicy"},
-        config: {templateIntent: "planChange", audience: "affectedGuests",
-          maximumPerGuest: 2, expiryMinutes: 30, delivery: {
-            routes: [{routeId: "catchEventRcs", senderId: "missing-sender"}],
-            policy: {maxAttempts: 2, maxAttemptsPerRoute: 1,
-              minimumRetrySeconds: 1}}}}}}),
-    {code: "failed-precondition"});
+    const save = async () => {
+      const view = (await f.settings.get("host-1", f.settingScope)).view;
+      return f.settings.set("host-1", {...f.settingScope,
+        requestId: randomUUID(), expectedRevision: view.ownRevision,
+        expectedSourceHash: view.sourceHash,
+        preference: {kind: "configured", template: {
+          kind: "planChangeCommunication", version: 1,
+          setting: {kind: "enabled", authority: "executeWithinPolicy"},
+          config: {templateIntent: "planChange", audience: "affectedGuests",
+            maximumPerGuest: 2, expiryMinutes: 30, delivery: {
+              routes: [{routeId: "catchEventRcs",
+                senderId: "missing-sender"}],
+              policy: {maxAttempts: 2, maxAttemptsPerRoute: 1,
+                minimumRetrySeconds: 1}}}}}});
+    };
+    const saved = (await save()).view.own!.preference;
+    assert.ok(saved.kind === "configured" &&
+      saved.template.kind === "planChangeCommunication");
+    assert.deepEqual(saved.template.config.delivery.routes, [
+      {routeId: "catchEventRcs", senderId: f.h.rcsConfig.senderId}]);
+    const path = "eventAssistanceRcsSenders/" + f.h.rcsConfig.senderId;
+    await f.h.write(path, {...await f.h.read(path), status: "disabled"});
+    await assert.rejects(save(), {code: "failed-precondition"});
   });
 
 test("a source adapter cannot redirect a notice to another guest", async () => {

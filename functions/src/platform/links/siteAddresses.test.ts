@@ -41,6 +41,7 @@ const SENT_UNWRAPPED: Listed = {
 const NOT_SENT: Listed = {
   "platform/links/siteLinks.ts": [2, "The shared link system itself."],
   "domain/sales/outreachLinks.ts": [1, "Finds our own links in a draft's text."],
+  "domain/messaging/organizerStarterMessages.ts": [2, "Sample links for WhatsApp's reviewers. No guest gets them."],
   "domain/payments/stripe.ts": [3, "Where the payment provider returns the browser."],
   "domain/forms/offerPayments/offerPaymentRuntime.ts": [2, "Where the payment provider returns the browser."],
   "domain/forms/formPayments/formPaymentRoutingRuntime.ts": [2, "Where the payment provider returns the browser."],

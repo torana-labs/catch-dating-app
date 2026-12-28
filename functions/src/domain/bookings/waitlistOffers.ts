@@ -34,13 +34,11 @@ import {
 } from "../../platform/access/eventOrganizers";
 import {
   activityNotificationId,
-  allowsPushPreference,
   eventActivityNotificationCopy,
-  FcmParams,
-  sendFcmNotification,
   setActivityNotificationInTransaction,
 } from "../../platform/push/notifications";
-import {readConsumerPushToken} from "../../platform/push/consumerPushToken";
+import {sendMessage, type Message, type SendToDevice} from
+  "../../platform/messaging/sendMessage";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {
   eventParticipationId,
@@ -89,7 +87,7 @@ interface WaitlistOfferDeps {
   nowMillis: () => number;
   timestampFromMillis: (millis: number) => FirebaseFirestore.Timestamp;
   signUpForEvent: typeof signUpUserForEvent;
-  sendNotification: typeof sendFcmNotification;
+  sendNotification?: SendToDevice;
 }
 
 interface OfferActionRow {
@@ -118,7 +116,6 @@ const defaultDeps: WaitlistOfferDeps = {
   timestampFromMillis: (millis) =>
     admin.firestore.Timestamp.fromMillis(millis),
   signUpForEvent: signUpUserForEvent,
-  sendNotification: sendFcmNotification,
 };
 
 export async function createEventWaitlistOffersHandler(
@@ -146,14 +143,13 @@ export async function createEventWaitlistOffersHandler(
 
   const nowMillis = deps.nowMillis();
   const now = deps.timestampFromMillis(nowMillis);
-  const pushNotifications: QueuedOfferPush[] = [];
-  const result: CreateOffersResult = {
-    createdCount: 0,
-    skippedCount: 0,
-    offers: [],
-  };
+  let messages: Message[] = [];
+  let result: CreateOffersResult;
 
   await db.runTransaction(async (tx) => {
+    // Only the attempt that commits may leave counts and messages behind.
+    messages = [];
+    result = {createdCount: 0, skippedCount: 0, offers: []};
     const eventRef = db.collection("events").doc(eventId);
     const eventSnap = await tx.get(eventRef);
     if (!eventSnap.exists) {
@@ -357,7 +353,7 @@ export async function createEventWaitlistOffersHandler(
       tx.set(row.participationRef, offered, {merge: true});
       writeOfferRoster(db, tx, row.rosterSlot, row.participationSnap.data(),
         offered);
-      queueOfferNotification({
+      messages.push(recordOfferNotice({
         tx,
         db,
         event,
@@ -367,8 +363,7 @@ export async function createEventWaitlistOffersHandler(
         user,
         type: "waitlistOffer",
         createdAt: now,
-        pushNotifications,
-      });
+      }));
       projectedRoster = {
         ...projectedRoster,
         totalBooked: projectedRoster.totalBooked + 1,
@@ -386,8 +381,8 @@ export async function createEventWaitlistOffersHandler(
     }
   });
 
-  await sendQueuedPushes(db, pushNotifications, deps);
-  return result;
+  await sendOfferMessages(db, messages, deps);
+  return result!;
 }
 
 export async function acceptEventWaitlistOfferHandler(
@@ -626,7 +621,7 @@ export async function expireEventWaitlistOffersHandler(
   const expiringCutoff = deps.timestampFromMillis(
     nowMillis + 60 * 60 * 1000
   );
-  const pushNotifications: QueuedOfferPush[] = [];
+  const messages: Message[] = [];
   let expiredCount = 0;
   let expiringNotifiedCount = 0;
 
@@ -639,14 +634,14 @@ export async function expireEventWaitlistOffersHandler(
       .limit(200)
       .get();
     for (const doc of expiringSnap.docs) {
-      if (await notifyOfferExpiringIfCurrent({
+      const message = await noteOfferExpiringIfCurrent({
         db,
-        deps,
         offerRef: doc.ref,
         now,
         nowMillis,
-        pushNotifications,
-      })) {
+      });
+      if (message) {
+        messages.push(message);
         expiringNotifiedCount += 1;
       }
     }
@@ -658,32 +653,28 @@ export async function expireEventWaitlistOffersHandler(
       .limit(200)
       .get();
     for (const doc of expiredSnap.docs) {
-      if (await expireOfferIfCurrent({
+      const {expired, message} = await expireOfferIfCurrent({
         db,
         offerRef: doc.ref,
         now,
         nowMillis,
-        pushNotifications,
-      })) {
-        expiredCount += 1;
-      }
+      });
+      if (expired) expiredCount += 1;
+      if (message) messages.push(message);
     }
   }
 
-  await sendQueuedPushes(db, pushNotifications, deps);
+  await sendOfferMessages(db, messages, deps);
   return {expiredCount, expiringNotifiedCount};
 }
 
-async function notifyOfferExpiringIfCurrent(params: {
+async function noteOfferExpiringIfCurrent(params: {
   db: FirebaseFirestore.Firestore;
-  deps: WaitlistOfferDeps;
   offerRef: FirebaseFirestore.DocumentReference;
   now: FirebaseFirestore.Timestamp;
   nowMillis: number;
-  pushNotifications: QueuedOfferPush[];
-}): Promise<boolean> {
-  let notified = false;
-  await params.db.runTransaction(async (tx) => {
+}): Promise<Message | null> {
+  return params.db.runTransaction(async (tx) => {
     const offerSnap = await tx.get(params.offerRef);
     const offer = offerSnap.data();
     if (
@@ -691,14 +682,14 @@ async function notifyOfferExpiringIfCurrent(params: {
       !isLiveOffer(offer, params.nowMillis) ||
       offer?.expiringNotifiedAt != null
     ) {
-      return;
+      return null;
     }
     const liveOffer = offer as FirebaseFirestore.DocumentData;
     const [eventSnap, userSnap] = await Promise.all([
       tx.get(params.db.collection("events").doc(String(liveOffer.eventId))),
       tx.get(params.db.collection("users").doc(String(liveOffer.uid))),
     ]);
-    if (!eventSnap.exists || !userSnap.exists) return;
+    if (!eventSnap.exists || !userSnap.exists) return null;
     const event = requireDoc<EventDocument>(
       eventSnap,
       "EventDocument (waitlist expiring)"
@@ -711,7 +702,7 @@ async function notifyOfferExpiringIfCurrent(params: {
       expiringNotifiedAt: params.now,
       updatedAt: params.now,
     }, {merge: true});
-    queueOfferNotification({
+    return recordOfferNotice({
       tx,
       db: params.db,
       event,
@@ -721,11 +712,8 @@ async function notifyOfferExpiringIfCurrent(params: {
       user,
       type: "waitlistOfferExpiring",
       createdAt: params.now,
-      pushNotifications: params.pushNotifications,
     });
-    notified = true;
   });
-  return notified;
 }
 
 async function expireOfferIfCurrent(params: {
@@ -733,14 +721,14 @@ async function expireOfferIfCurrent(params: {
   offerRef: FirebaseFirestore.DocumentReference;
   now: FirebaseFirestore.Timestamp;
   nowMillis: number;
-  pushNotifications: QueuedOfferPush[];
-}): Promise<boolean> {
-  let expired = false;
-  await params.db.runTransaction(async (tx) => {
+}): Promise<{expired: boolean; message?: Message}> {
+  return params.db.runTransaction(async (tx) => {
     const offerSnap = await tx.get(params.offerRef);
     const offer = offerSnap.data();
-    if (!offerSnap.exists || !isOpenOfferStatus(offer?.status)) return;
-    if (timestampMillis(offer?.expiresAt) > params.nowMillis) return;
+    if (!offerSnap.exists || !isOpenOfferStatus(offer?.status) ||
+        timestampMillis(offer?.expiresAt) > params.nowMillis) {
+      return {expired: false};
+    }
     const openOffer = offer as FirebaseFirestore.DocumentData;
     const eventId = String(openOffer.eventId ?? "");
     const uid = String(openOffer.uid ?? "");
@@ -768,8 +756,10 @@ async function expireOfferIfCurrent(params: {
       writeOfferRoster(params.db, tx, rosterSlot, participationSnap.data(),
         expired);
     }
-    if (eventSnap.exists && userSnap.exists) {
-      queueOfferNotification({
+    if (!eventSnap.exists || !userSnap.exists) return {expired: true};
+    return {
+      expired: true,
+      message: recordOfferNotice({
         tx,
         db: params.db,
         event: requireDoc<EventDocument>(
@@ -785,15 +775,13 @@ async function expireOfferIfCurrent(params: {
         ),
         type: "waitlistOfferExpired",
         createdAt: params.now,
-        pushNotifications: params.pushNotifications,
-      });
-    }
-    expired = true;
+      }),
+    };
   });
-  return expired;
 }
 
-function queueOfferNotification(params: {
+/** Records the notice in the guest's activity; returns what to send. */
+function recordOfferNotice(params: {
   tx: FirebaseFirestore.Transaction;
   db: FirebaseFirestore.Firestore;
   event: EventDocument;
@@ -803,8 +791,7 @@ function queueOfferNotification(params: {
   user: UserProfileDocument;
   type: WaitlistOfferNotificationType;
   createdAt: FirebaseFirestore.Timestamp;
-  pushNotifications: QueuedOfferPush[];
-}) {
+}): Message {
   const copy = eventActivityNotificationCopy(params.type, params.event);
   setActivityNotificationInTransaction(params.tx, params.db, {
     id: activityNotificationId(params.type, params.offerId),
@@ -816,39 +803,27 @@ function queueOfferNotification(params: {
     eventId: params.eventId,
     organizerId: params.event.organizerId,
   });
-  if (allowsPushPreference(params.user, "eventStatusUpdates")) {
-    params.pushNotifications.push({
-      uid: params.uid,
+  return {
+    type: "waitlistPlace",
+    uid: params.uid,
+    person: {settings: params.user},
+    content: {
       title: copy.title,
       body: copy.body,
       type: params.type,
       eventId: params.eventId,
       organizerId: params.event.organizerId,
-    });
-  }
+    },
+  };
 }
 
-/** An offer push awaiting its recipient's device token after commit. */
-type QueuedOfferPush = Omit<FcmParams, "token"> & {uid: string};
-
-async function sendQueuedPushes(
+async function sendOfferMessages(
   db: FirebaseFirestore.Firestore,
-  pushes: QueuedOfferPush[],
+  messages: Message[],
   deps: WaitlistOfferDeps
-) {
-  const results = await Promise.allSettled(
-    pushes.map(async ({uid, ...push}) => {
-      const token = await readConsumerPushToken(db, uid);
-      if (token) await deps.sendNotification({...push, token});
-    })
-  );
-  for (const result of results) {
-    if (result.status === "rejected") {
-      logger.error("Failed to send waitlist offer notification", {
-        error: result.reason,
-      });
-    }
-  }
+): Promise<void> {
+  await Promise.all(messages.map((message) =>
+    sendMessage(db, message, deps.sendNotification)));
 }
 
 function normalizeCreateOffersPayload(data: unknown): unknown {

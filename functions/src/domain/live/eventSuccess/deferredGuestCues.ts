@@ -1,12 +1,9 @@
 import * as admin from "firebase-admin";
 import type {EventDocument} from "../../../platform/generated/firestoreAdminTypes";
-import {
-  allowsPushPreference,
-  eventCompanionReadyNotificationCopy,
-  NotificationPreferenceDocument,
-  sendFcmNotification,
-} from "../../../platform/push/notifications";
-import {readConsumerPushToken} from "../../../platform/push/consumerPushToken";
+import {eventCompanionReadyNotificationCopy} from
+  "../../../platform/push/notifications";
+import {sendMessage, type SendToDevice} from
+  "../../../platform/messaging/sendMessage";
 
 /**
  * A guest cue the event's phone rule held back, sent at the next moment the
@@ -82,8 +79,8 @@ export function deferredCuesReleasedBy(action: {
 }
 
 /**
- * Sends and clears every held cue for an event. Each guest's push
- * preference and token are read again at send time.
+ * Sends and clears every held cue for an event. Each guest's settings and
+ * devices are read at send time, and one failed send never stops the rest.
  * @param {FirebaseFirestore.Firestore} db Firestore.
  * @param {object} params Inputs.
  * @param {string} params.eventId Event.
@@ -96,10 +93,9 @@ export async function releaseDeferredGuestCues(
   params: {
     eventId: string;
     event: EventDocument;
-    sendNotification?: typeof sendFcmNotification;
+    sendNotification?: SendToDevice;
   }
 ): Promise<number> {
-  const send = params.sendNotification ?? sendFcmNotification;
   const snap = await db.collection(EVENT_SUCCESS_DEFERRED_CUES_COLLECTION)
     .where("eventId", "==", params.eventId)
     .get();
@@ -113,24 +109,17 @@ export async function releaseDeferredGuestCues(
     if (cue.kind !== "companionReady" || typeof cue.uid !== "string") {
       continue;
     }
-    const [userSnap, token] = await Promise.all([
-      db.collection("users").doc(cue.uid).get(),
-      readConsumerPushToken(db, cue.uid),
-    ]);
-    const user = userSnap.data() as NotificationPreferenceDocument | undefined;
-    if (!token || !allowsPushPreference(user, "eventStatusUpdates")) {
-      continue;
-    }
-    const copy = eventCompanionReadyNotificationCopy(params.event);
-    await send({
-      token,
-      title: copy.title,
-      body: copy.body,
-      type: "eventCompanionReady",
-      eventId: params.eventId,
-      organizerId: params.event.organizerId,
-    });
-    sent++;
+    const outcome = await sendMessage(db, {
+      type: "companionReady",
+      uid: cue.uid,
+      content: {
+        ...eventCompanionReadyNotificationCopy(params.event),
+        type: "eventCompanionReady",
+        eventId: params.eventId,
+        organizerId: params.event.organizerId,
+      },
+    }, params.sendNotification);
+    if (outcome.status === "accepted") sent++;
   }
   return sent;
 }

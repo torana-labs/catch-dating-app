@@ -3704,9 +3704,9 @@ write. Current managers
 get the view by id and list one contact's notes under rules; a view not
 written yet reads as missing, which the page shows as an error to retry, never
 a callable fallback. The person page lists the active merges with Undo
-merge (`unmergeOrganizerContacts`). Permission evidence, provenance, sends and
-the timeline are not read models: the person page does not show them, and
-`getOrganizerContactDetail` stays deployed for older Host builds. The
+merge (`unmergeOrganizerContacts`). Messages, sources, older notes and WhatsApp
+answers are not read models: the person page asks `getOrganizerContactDetail`
+for them and shows its own error with retry when that fails. The
 `host-contact-detail-views` copy-forward migration writes views for contacts
 shown before the triggers.
 
@@ -4260,8 +4260,12 @@ reported configured only when `META_WHATSAPP_ENABLED=true` and the real Meta
 app/config credentials are present. Webhook receipts are signature-verified,
 deduplicated and monotonic;
 STOP updates the same organizer-scoped preference/suppression boundary without
-creating analytics content. For one unambiguously resolved organizer contact,
-the bounded inbound body is also copied into
+creating analytics content. The sender's number stays on the queued event only
+until the message is placed: with the campaign's guest, else with the one
+person in the organizer's people who has that number, else with a stand-in id
+for an unknown sender (`unknown_…`). A photo, voice note, video or file is
+recorded as one line that names it, never fetched or stored. For a placed
+message, the bounded inbound body is also copied into
 `organizerWhatsappMessages/{messageId}` and summarized by
 `organizerWhatsappThreads/{threadId}`. Both carry a rolling 12-month
 `expiresAt`; the queue copy expires after 30 days. The thread stays
@@ -7184,6 +7188,18 @@ bundle invariant. Bundle version 2 couples pricing and cancellation semantics:
 Backend event create/update normalization derives this relationship rather than
 trusting a client-supplied cancellation value. Version 1 remains readable for
 legacy event documents.
+
+### Message stop
+
+`messagingStops/platform` lists the channels staff have stopped (`app`,
+`whatsapp`, `rcs`, `sms`, `email`), for every message we send, programs
+included. Admin Settings → Messages writes it through
+`adminUpdateMessagingStops` (owner and Admin, audited); clients never read it.
+Every sender opens its channel through `platform/messaging/openChannel.ts`,
+which reads the stop at most ten seconds old. No document means nothing is
+stopped; one that cannot be read stops everything. Work with its own record
+(campaigns, automations, approvals, programs, event-day messages, bills and
+receipts) waits and can still expire; app notifications are skipped.
 
 ## Event Discovery Projection
 

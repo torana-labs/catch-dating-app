@@ -54,7 +54,7 @@ class EventAssistanceRuntimeSheet extends ConsumerWidget {
       } else {
         ref.read(pageProvider.notifier).reload();
       }
-      // Sender choices come from the picker callable, not the listener.
+      // The senders come from their own callable, not the listener.
       ref.invalidate(eventAssistanceRuntimeSendersProvider);
     }
 
@@ -120,7 +120,7 @@ class EventAssistanceRuntimeSheet extends ConsumerWidget {
                   final pending =
                       phase == EventAssistanceRuntimePhase.submitting ||
                       phase == EventAssistanceRuntimePhase.retryRequired;
-                  if (directory.loadingFirstPage &&
+                  if (directory.loading &&
                       phase == EventAssistanceRuntimePhase.ready) {
                     return const CatchLoadingIndicator();
                   }
@@ -129,18 +129,16 @@ class EventAssistanceRuntimeSheet extends ConsumerWidget {
                     view: view,
                     choices: saved
                         ? fresh?.view.senderSetup?.choices ??
-                              form?.change?.senderReviews ??
+                              form?.change?.senders ??
                               review.view.senderSetup?.choices ??
                               []
                         : pending
-                        ? form?.change?.senderReviews ??
+                        ? form?.change?.senders ??
                               review.view.senderSetup?.choices ??
                               []
                         : directory.choices,
-                    moreRoutes: directory.cursors.keys.toSet(),
-                    loadingRoute: directory.loadingRoute,
                     phase: phase,
-                    canChooseSenders: directory.isCurrent,
+                    sendersKnown: directory.isCurrent,
                     submitted:
                         form?.phase == AssistanceRuntimeEditorPhase.choosing
                         ? null
@@ -162,9 +160,6 @@ class EventAssistanceRuntimeSheet extends ConsumerWidget {
                       reviewController.select(const AssistanceRuntimePause());
                       return reviewController.submit();
                     }),
-                    onMore: (route) => run(
-                      () => ref.read(sendersProvider.notifier).loadMore(route),
-                    ),
                     onRetry: () => run(reviewController.retry),
                     onReload: reload,
                     onDone: () => Navigator.of(context).pop(),

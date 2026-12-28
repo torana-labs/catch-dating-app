@@ -61,12 +61,37 @@ class _Whatsapp extends Fake implements HostWhatsappRepository {
   }
 }
 
+/// The guest's WhatsApp thread, written to last a day after the app's.
+HostWhatsappThreadDetail _whatsappThread({
+  String uid = 'guest',
+  bool open = true,
+}) => HostWhatsappThreadDetail(
+  organizerId: 'org',
+  threadId: 'wa-id',
+  contactId: 'contact',
+  linkedUid: uid,
+  displayName: 'Same name',
+  lastInboundAt: DateTime(2026, 9, 11),
+  serviceWindowExpiresAt: DateTime.now().add(const Duration(hours: 1)),
+  serviceWindowOpen: open,
+  messagesTruncated: false,
+  messages: [
+    HostWhatsappMessage(
+      messageId: 'same',
+      direction: HostWhatsappMessageDirection.inbound,
+      body: 'WhatsApp history',
+      occurredAt: DateTime(2026, 9, 11),
+    ),
+  ],
+);
+
 void main() {
   Widget screen(
     _Conversations conversations,
     _Whatsapp whatsapp, {
     String detailUid = 'guest',
     bool validCatch = true,
+    Stream<HostWhatsappThreadDetail>? whatsappThread,
     AsyncValue<HostContactMessages> received = const AsyncData(
       HostContactMessages(messages: [], partial: false),
     ),
@@ -120,30 +145,9 @@ void main() {
             ),
           ]),
         ),
-        hostPersonWhatsappDetailProvider('org', 'wa-id').overrideWithValue(
-          AsyncData(
-            HostWhatsappThreadDetail(
-              organizerId: 'org',
-              threadId: 'wa-id',
-              contactId: 'contact',
-              linkedUid: detailUid,
-              displayName: 'Same name',
-              lastInboundAt: DateTime.now(),
-              serviceWindowExpiresAt: DateTime.now().add(
-                const Duration(hours: 1),
-              ),
-              serviceWindowOpen: true,
-              messagesTruncated: false,
-              messages: [
-                HostWhatsappMessage(
-                  messageId: 'same',
-                  direction: HostWhatsappMessageDirection.inbound,
-                  body: 'WhatsApp history',
-                  occurredAt: DateTime(2026, 9, 11),
-                ),
-              ],
-            ),
-          ),
+        hostPersonWhatsappDetailProvider('org', 'wa-id').overrideWith(
+          (ref) =>
+              whatsappThread ?? Stream.value(_whatsappThread(uid: detailUid)),
         ),
       ],
     );
@@ -167,50 +171,70 @@ void main() {
     );
   }
 
-  Finder route(String label) =>
-      find.byWidgetPredicate((w) => w is CatchChip && w.label == label);
+  String? replyVia(WidgetTester tester) => tester
+      .widgetList<CatchText>(
+        find.byKey(const ValueKey('host-conversation-route')),
+      )
+      .firstOrNull
+      ?.data;
   CatchComposerInput composer(WidgetTester tester) =>
       tester.widget<CatchComposerInput>(find.byType(CatchComposerInput));
 
-  testWidgets(
-    'person transcript retains source identity and sends on only the selected route',
-    (tester) async {
-      final conversations = _Conversations();
-      final whatsapp = _Whatsapp();
-      await tester.pumpWidget(screen(conversations, whatsapp));
-      await pumpFeatureUi(tester);
-      expect(
-        find.byKey(const ValueKey('catch:source-id/same')),
-        findsOneWidget,
-      );
-      expect(find.byKey(const ValueKey('whatsapp:wa-id/same')), findsOneWidget);
-      expect(composer(tester).onSend, isNull);
-      await tester.tap(route(Brand.name));
-      await pumpFeatureUi(tester);
-      await tester.enterText(find.byType(EditableText), 'Catch draft');
-      await tester.tap(route('WhatsApp'));
-      await pumpFeatureUi(tester);
-      expect(composer(tester).controller!.text, isEmpty);
-      await tester.enterText(find.byType(EditableText), 'WhatsApp draft');
-      await tester.tap(route(Brand.name));
-      await pumpFeatureUi(tester);
-      expect(composer(tester).controller!.text, 'Catch draft');
-      await tester.tap(findByTooltip('Send message'));
-      await tester.pump();
-      expect(conversations.sent.single.endpoint, 'source-id');
-      expect(conversations.sent.single.body, 'Catch draft');
-      expect(conversations.sent.single.operation, isNotEmpty);
-      expect(whatsapp.sent, isEmpty);
-      expect(composer(tester).onSend, isNull);
-      conversations.completion.complete();
-      await pumpFeatureUi(tester);
-      expect(composer(tester).controller!.text, isEmpty);
-      await tester.tap(route('WhatsApp'));
-      await pumpFeatureUi(tester);
-      expect(composer(tester).controller!.text, 'WhatsApp draft');
-      await tester.pumpWidget(const SizedBox.shrink());
-    },
-  );
+  testWidgets('a reply goes where the guest last wrote, and the host is told '
+      'where', (tester) async {
+    final conversations = _Conversations();
+    final whatsapp = _Whatsapp();
+    await tester.pumpWidget(screen(conversations, whatsapp));
+    await pumpFeatureUi(tester);
+    expect(find.byKey(const ValueKey('catch:source-id/same')), findsOneWidget);
+    expect(find.byKey(const ValueKey('whatsapp:wa-id/same')), findsOneWidget);
+    expect(replyVia(tester), 'WhatsApp');
+    expect(find.byType(CatchChip), findsNothing);
+    // Only the app takes a photo, and their app thread is open.
+    expect(
+      find.byKey(const ValueKey('host-conversation-photo')),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byType(EditableText), 'See you there');
+    await tester.pump();
+    await tester.tap(findByTooltip('Send message'));
+    await pumpFeatureUi(tester);
+    expect(whatsapp.sent, ['wa-id']);
+    expect(conversations.sent, isEmpty);
+    expect(composer(tester).controller!.text, isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a draft stays when the reply has to go another way', (
+    tester,
+  ) async {
+    final conversations = _Conversations();
+    final whatsapp = _Whatsapp();
+    final thread = StreamController<HostWhatsappThreadDetail>();
+    addTearDown(thread.close);
+    await tester.pumpWidget(
+      screen(conversations, whatsapp, whatsappThread: thread.stream),
+    );
+    thread.add(_whatsappThread());
+    await pumpFeatureUi(tester);
+    expect(replyVia(tester), 'WhatsApp');
+    await tester.enterText(find.byType(EditableText), 'See you there');
+    thread.add(_whatsappThread(open: false));
+    await pumpFeatureUi(tester);
+    expect(replyVia(tester), Brand.name);
+    expect(composer(tester).controller!.text, 'See you there');
+    await tester.tap(findByTooltip('Send message'));
+    await tester.pump();
+    expect(conversations.sent.single.endpoint, 'source-id');
+    expect(conversations.sent.single.body, 'See you there');
+    expect(conversations.sent.single.operation, isNotEmpty);
+    expect(whatsapp.sent, isEmpty);
+    expect(composer(tester).onSend, isNull);
+    conversations.completion.complete();
+    await pumpFeatureUi(tester);
+    expect(composer(tester).controller!.text, isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('what they were sent with others sits in the conversation by '
       'time, and does not change who a reply goes to', (tester) async {
@@ -242,8 +266,7 @@ void main() {
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(top('Catch history'), lessThan(top('Doors open at 7:30.')));
     expect(top('Doors open at 7:30.'), lessThan(top('WhatsApp history')));
-    expect(route(Brand.name), findsOneWidget);
-    expect(route('WhatsApp'), findsOneWidget);
+    expect(replyVia(tester), 'WhatsApp');
     expect(
       find.textContaining('Some conversations are still loading'),
       findsNothing,
@@ -283,8 +306,7 @@ void main() {
       await pumpFeatureUi(tester);
       expect(find.text('Catch history'), findsNothing);
       expect(find.text('WhatsApp history'), findsNothing);
-      expect(route(Brand.name), findsNothing);
-      expect(route('WhatsApp'), findsNothing);
+      expect(replyVia(tester), isNull);
       expect(composer(tester).onSend, isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },

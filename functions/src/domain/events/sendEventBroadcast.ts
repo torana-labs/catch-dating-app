@@ -30,14 +30,12 @@ import {
 import {moderateText} from "../safety/moderation/textFilter";
 import {
   activityNotificationId,
-  allowsPushPreference,
   ActivityNotificationParams,
   ActiveUserActivityCreationResult,
   createActivityForActiveUserIfAbsent,
-  FcmParams,
-  sendFcmNotification,
 } from "../../platform/push/notifications";
-import {readConsumerPushToken} from "../../platform/push/consumerPushToken";
+import {messageReachesApp, sendMessage, type SendToDevice} from
+  "../../platform/messaging/sendMessage";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {blockDocIdsForPairs} from "../safety/blocking";
 import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
@@ -97,7 +95,7 @@ interface SendEventBroadcastDeps {
     db: FirebaseFirestore.Firestore,
     params: ActivityNotificationParams
   ) => Promise<ActiveUserActivityCreationResult>;
-  sendNotification: (params: FcmParams) => Promise<void>;
+  sendNotification?: SendToDevice;
 }
 
 const defaultDeps: SendEventBroadcastDeps = {
@@ -108,7 +106,6 @@ const defaultDeps: SendEventBroadcastDeps = {
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   checkRateLimit: defaultCheckRateLimit,
   createActivityNotification: createActivityForActiveUserIfAbsent,
-  sendNotification: sendFcmNotification,
 };
 
 interface BroadcastClaim {
@@ -878,13 +875,13 @@ export async function resolveRecipients(params: {
   };
 }
 
-/** The guest's newest Guest-app device, when they allow this push. */
-export async function broadcastPushToken(
+/** Whether an announcement would ring this guest's phone now. */
+export function announcementRings(
   db: FirebaseFirestore.Firestore,
   recipient: Recipient
-): Promise<string | null> {
-  return allowsPushPreference(recipient.user, "eventStatusUpdates") ?
-    readConsumerPushToken(db, recipient.uid) : null;
+): Promise<boolean> {
+  return messageReachesApp(db, {type: "eventAnnouncement",
+    uid: recipient.uid, person: {settings: recipient.user}});
 }
 
 /**
@@ -946,45 +943,29 @@ async function deliverToRecipient(params: {
         },
       };
     }
-    const token = await broadcastPushToken(params.db, params.recipient);
-    if (!token) {
-      return {
-        key,
-        evidence: {
-          activityStatus,
-          pushStatus: "ineligible",
-          activityNotificationId: notificationId,
-        },
-      };
-    }
-    try {
-      await params.deps.sendNotification({
-        token,
+    const outcome = await sendMessage(params.db, {
+      type: "eventAnnouncement",
+      uid: params.recipient.uid,
+      person: {settings: params.recipient.user},
+      content: {
         title: params.claim.title,
         body: params.data.body,
         type: "eventUpdated",
         eventId: params.data.eventId,
         organizerId: params.claim.event.organizerId,
-      });
-      return {
-        key,
-        evidence: {
-          activityStatus,
-          pushStatus: "accepted",
-          activityNotificationId: notificationId,
-        },
-      };
-    } catch (error) {
-      return {
-        key,
-        evidence: {
-          activityStatus,
-          pushStatus: "failed",
-          activityNotificationId: notificationId,
-          errorCode: stableErrorCode(error),
-        },
-      };
-    }
+      },
+    }, params.deps.sendNotification);
+    return {
+      key,
+      evidence: {
+        activityStatus,
+        pushStatus: outcome.status === "notSent" ? "ineligible" :
+          outcome.status,
+        activityNotificationId: notificationId,
+        ...(outcome.status === "failed" ?
+          {errorCode: stableErrorCode(outcome.error)} : {}),
+      },
+    };
   } catch (error) {
     logger.error("Failed to create event broadcast activity", {
       broadcastId: params.claim.broadcastId,

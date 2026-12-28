@@ -17,6 +17,7 @@ import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/event_success/event_assistance_runtime_ui_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,13 +38,11 @@ void main() {
               reviewIdentity: Object(),
               view: view,
               choices: view.senderSetup!.choices,
-              moreRoutes: const {},
               phase: EventAssistanceRuntimePhase.saved,
-              canChooseSenders: false,
+              sendersKnown: false,
               submitted: const AssistanceRuntimePause(),
               onConfigure: (_) {},
               onPause: () {},
-              onMore: (_) {},
               onRetry: () {},
               onReload: () {},
               onDone: () {},
@@ -60,7 +59,7 @@ void main() {
   });
   for (final scale in [1.0, 2.0]) {
     testWidgets(
-      'channels, optional limits and exact retry remain usable at $scale',
+      'senders as facts, optional limits and exact retry remain usable at $scale',
       (tester) async {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = const Size(430, 932);
@@ -104,13 +103,20 @@ void main() {
         expect(find.byType(EventAssistanceRuntimeLimitsSection), findsNothing);
         expect(repository.writes, isEmpty);
         await capture('initial');
-        await tap(find.byKey(const ValueKey('runtime.channel.0')));
-        final choice = repository.view.senderSetup!.choices.first;
-        await tap(
-          find
-              .text(runtimeSenderLabel(AppLocalizationsEn(), choice))
-              .hitTestable(),
-        );
+        final senders = repository.view.senderSetup!.choices;
+        expect(senders, hasLength(3));
+        for (final (index, sender) in senders.indexed) {
+          expect(
+            find.descendant(
+              of: find.byKey(ValueKey('runtime.sender.$index')),
+              matching: find.text(
+                runtimeSenderLabel(AppLocalizationsEn(), sender),
+              ),
+            ),
+            findsOneWidget,
+          );
+        }
+        expect(find.byType(CatchField<String>), findsNothing);
         await tap(find.byKey(const ValueKey('runtime.customize')));
         expect(
           find.byType(EventAssistanceRuntimeLimitsSection),
@@ -124,8 +130,10 @@ void main() {
         final original = repository.writes.single.change;
         final configuration =
             (original.command as AssistanceRuntimeConfigure).configuration;
-        expect(configuration.routes.single.senderId, choice.senderId);
-        expect(original.senderReviews!.single.reviewHash, choice.reviewHash);
+        expect(configuration.routes.map((r) => r.senderId), [
+          for (final sender in senders) sender.senderId,
+        ]);
+        expect(original.toJson().toString(), isNot(contains('routes')));
         expect(configuration.responseDeadline, isNull);
         repository.writes.single.result.completeError(
           const NetworkException('unavailable', 'Lost reply'),
@@ -167,7 +175,7 @@ void main() {
       repository.writes.single.change.command,
       isA<AssistanceRuntimePause>(),
     );
-    expect(repository.writes.single.change.senderReviews, isNull);
+    expect(repository.writes.single.change.senders, isNull);
     repository.confirm();
     await pumpFeatureUi(tester);
     expect(find.text('Paused'), findsOneWidget);

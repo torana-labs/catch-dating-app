@@ -171,6 +171,43 @@ class OrganizerPage {
   final List<PageReview> latestReviews;
   final int followerCount;
 
+  /// This page with other words on it, as the Host app's editor shows it
+  /// before they are saved.
+  OrganizerPage withWords({
+    required String name,
+    required String description,
+    required String city,
+    required String? area,
+    required String? category,
+    required String? instagramHandle,
+  }) => OrganizerPage(
+    organizerId: organizerId,
+    path: path,
+    name: name,
+    description: description,
+    city: city,
+    verified: verified,
+    claim: claim,
+    claimable: claimable,
+    ownerMade: ownerMade,
+    womenLed: womenLed,
+    category: category,
+    headline: headline,
+    area: area,
+    instagramHandle: instagramHandle,
+    mainActivity: mainActivity,
+    logoUrl: logoUrl,
+    photos: photos,
+    formats: formats,
+    facts: facts,
+    links: links,
+    upcomingEvents: upcomingEvents,
+    pastEvents: pastEvents,
+    reviewSummary: reviewSummary,
+    latestReviews: latestReviews,
+    followerCount: followerCount,
+  );
+
   /// The record keeps this many ended events.
   static const int pastEventLimit = 24;
 

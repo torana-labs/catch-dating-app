@@ -19,9 +19,9 @@ void main() {
       final f = fixture();
       final view = readFixture(f);
       expect(view.senderSetup!.choices.map((c) => c.displayName), [
-        Brand.name,
         'Fixture organizer',
         '${Brand.name} event updates',
+        Brand.name,
       ]);
       expect(view.senderSetup!.choices.every((c) => c.canSelect), isTrue);
       final change = view.prepareChange(
@@ -40,7 +40,7 @@ void main() {
       );
       saved.requireChange(change, actorUid: 'host-1');
       expect(saved.view.status, AssistanceRuntimeStatus.configured);
-      expect(() => change.senderReviews!.clear(), throwsUnsupportedError);
+      expect(() => change.senders!.clear(), throwsUnsupportedError);
       expect(() => view.senderSetup!.choices.clear(), throwsUnsupportedError);
     },
   );
@@ -93,6 +93,95 @@ void main() {
     },
   );
 
+  test('the server may use other senders than those shown', () {
+    final f = fixture();
+    final view = readFixture(f);
+    final change = view.prepareChange(
+      requestId: 'reviewed-senders',
+      command: AssistanceRuntimeConfigure(fixtureConfiguration(f)),
+    );
+    Map<String, Object?> applied(String field, Object? value) {
+      final answer = assistanceObject(fixture()['applied']);
+      final saved = assistanceObject(answer['view']);
+      final runtime = assistanceObject(saved['runtime']);
+      final configuration = assistanceObject(runtime['configuration']);
+      final options = assistanceObject(configuration['options']);
+      options[field] = value;
+      return {
+        ...answer.cast<String, Object?>(),
+        'view': {
+          ...saved,
+          'runtime': {
+            ...runtime,
+            'configuration': {...configuration, 'options': options},
+          },
+        },
+      };
+    }
+
+    AssistanceRuntimeResult read(Map<String, Object?> answer) =>
+        AssistanceRuntimeResult.fromCallableData(
+          answer,
+          expectedScope: view.scope,
+          expectedChange: change,
+        );
+    final other = {'routeId': 'catchEventSms', 'senderId': 'other-sender'};
+    expect(
+      read(
+        applied('routes', [other]),
+      ).view.runtime!.configuration!.routes.single.senderId,
+      'other-sender',
+    );
+    // Everything else must be what the manager asked for.
+    expect(
+      () => read(applied('responseDeadline', view.serverTime + 1)),
+      throwsFormatException,
+    );
+  });
+
+  test('each channel keeps its saved sender while it works', () {
+    final f = fixture();
+    final view = readFixture(f);
+    final raw =
+        assistanceObject(
+              assistanceObject(
+                assistanceObject(f['initial'])['view'],
+              )['senderSetup'],
+            )['choices']!
+            as List;
+    AssistanceRuntimeSenderChoice choice(
+      Object? value, {
+      String? senderId,
+      String availability = 'eligible',
+    }) => AssistanceRuntimeSenderChoice.fromJson({
+      ...assistanceObject(value),
+      'senderId': ?senderId,
+      'availability': availability,
+    }, view.scope);
+    final whatsapp = choice(raw[0]);
+    final spare = choice(raw[0], senderId: 'spare');
+    final sms = choice(raw[2]);
+    final saved = [
+      AssistanceRuntimeRoute(route: spare.route, senderId: 'spare'),
+    ];
+    expect(platformRuntimeSenders([sms, whatsapp, spare]), [whatsapp, sms]);
+    expect(platformRuntimeSenders([whatsapp, spare, sms], saved: saved), [
+      spare,
+      sms,
+    ]);
+    expect(
+      platformRuntimeSenders([
+        whatsapp,
+        choice(raw[0], senderId: 'spare', availability: 'approvalExpired'),
+      ], saved: saved),
+      [whatsapp],
+    );
+    expect(
+      platformRuntimeSenders([choice(raw[2], availability: 'setupRequired')]),
+      isEmpty,
+    );
+  });
+
   test('unavailable or foreign sender cannot become an enabling command', () {
     for (final availability in AssistanceRuntimeSenderAvailability.values) {
       if (availability == AssistanceRuntimeSenderAvailability.eligible) {
@@ -123,7 +212,7 @@ void main() {
         requestId: 'pause',
         command: const AssistanceRuntimePause(),
       );
-      expect(pause.senderReviews, isNull);
+      expect(pause.senders, isNull);
     }
     final f = fixture();
     final view = readFixture(f);

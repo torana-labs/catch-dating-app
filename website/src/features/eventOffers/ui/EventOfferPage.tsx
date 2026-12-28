@@ -28,6 +28,7 @@ import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shar
 import type {OfferCredential} from "../model/offerCredential";
 import {useOfferCheckoutController} from "../controllers/useOfferCheckoutController";
 import {formatOfferAmount, paymentCopy} from "../model/offerCheckoutModel";
+import {TransferPaymentPanel} from "./TransferPaymentPanel";
 import {phoneFieldCopy} from "@content/phoneField";
 import {activePhoneCountry} from "@content/markets";
 
@@ -175,7 +176,7 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
     body: cancellationReview.refundAmountPaise > 0 ?
       offerCancellationRefund(formatOfferAmount(cancellationReview.refundAmountPaise, currency)) : text.noRefund} : payment ? paymentCopy(payment) : {
     title: page.placeTitle,
-    body: grant?.freeAdmission ? text.freeInvitationBody : text.invitationBody,
+    body: grant?.freeAdmission ? text.freeInvitationBody : grant?.transfer ? text.transferInvitationBody : text.invitationBody,
   };
   const eventId = admission?.eventId ?? (payment?.status === "admitted" ? payment.eventId || grant?.eventId : undefined);
   const holdEnds = canPay(payment) ? payment.expiresAtMillis : !payment && !admission && grant ? grant.expiresAtMillis : null;
@@ -192,7 +193,10 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
       {card ? <UnsplitOnly>{card}</UnsplitOnly> : null}
       <CatchText variant="body">{copy.body}</CatchText>
       {payment?.mode === "test" ? <CatchText role="status" tone="secondary" variant="body-small">{text.testMode}</CatchText> : null}
-      {policy && !cancellationReview ? (
+      {grant?.transfer && !payment && !admission ? (
+        <TransferPaymentPanel amount={formatOfferAmount(grant.amountPaise, currency)} transfer={grant.transfer} />
+      ) : null}
+      {policy && !grant?.transfer && !cancellationReview ? (
         <CatchStack gap={4}>
           <CatchText variant="label-action">{text.cancellationTerms}</CatchText>
           <CatchText tone="secondary" variant="body-small">
@@ -209,7 +213,7 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
               variant="secondary" />
           </CatchStack>
         </> : <>
-          {!admission && (!payment || canPay(payment)) ? (
+          {!admission && !grant?.transfer && (!payment || canPay(payment)) ? (
             <CatchButton fill label={takeLabel} onPressed={() => void controller.pay()} status={pending ? "loading" : "idle"} />
           ) : null}
           {eventId ? <CatchButton fill href={`/booking/${encodeURIComponent(eventId)}/`} label={text.eventAccess}

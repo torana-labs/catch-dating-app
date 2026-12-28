@@ -183,6 +183,9 @@ export const ADMIN_AGENT_CALLABLES: AdminCallables = {
   ...from(() => import("../../safety/wiring/accountActions.js"), [
     "adminListAccountSafetyActions",
   ]),
+  ...from(() => import("../../../domain/messaging/messagingStops.js"), [
+    "adminGetMessagingStops",
+  ]),
   ...from(() => import("../../../domain/safety/safetySettings.js"), [
     "adminGetSafetySettings",
   ]),

@@ -1,10 +1,7 @@
-import 'dart:convert';
-
 import 'package:catch_payments/data/organizer_key_connection_repository.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/payments/payment_test_fakes.dart';
-import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _callable = 'manageOrganizerKhaltiConnection';
@@ -161,27 +158,5 @@ void main() {
         reason: '$data',
       );
     }
-  });
-
-  test('each key-based provider serves the countries the payments catalog '
-      'names', () {
-    final catalog =
-        jsonDecode(
-              repoFile('contracts/catalogs/payments.json').readAsStringSync(),
-            )
-            as Map<String, Object?>;
-    final providers = catalog['providers']! as Map<String, Object?>;
-    for (final provider in OrganizerKeyPaymentProvider.values) {
-      final entry = providers[provider.name]! as Map<String, Object?>;
-      expect(
-        provider.countries,
-        (entry['countries']! as List<Object?>).cast<String>().toSet(),
-        reason: provider.name,
-      );
-    }
-    expect(OrganizerKeyPaymentProvider.forCountry('NP'), [
-      OrganizerKeyPaymentProvider.khalti,
-    ]);
-    expect(OrganizerKeyPaymentProvider.forCountry('IN'), isEmpty);
   });
 }

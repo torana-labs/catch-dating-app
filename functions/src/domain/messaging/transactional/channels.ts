@@ -4,19 +4,19 @@ import {
   type EmailSubmission,
   type TransactionalEmail,
 } from "../../../platform/email/emailProvider";
-import {defaultNoticeDeps} from "../../payments/money/billNotices";
+import {platformEmailProvider, type EmailSettings} from
+  "../../../platform/email/platformEmailProvider";
+import {openChannel} from "../../../platform/messaging/openChannel";
 import {MetaProviderError} from
   "../../../platform/delivery/organizerWhatsappProvider";
-import type {BillingNoticeSettingsDocument} from
-  "../../../platform/generated/firestoreAdminTypes";
 import {
   catchReplyTemplateSender,
   type CatchTemplateSender,
 } from "../catchMessaging/catchSender";
+import type {MessageType} from "./model";
 import type {RenderedMessage, LoadAccountContact} from "./registry";
 
-/** The platform's email sender settings (billingNoticeSettings/platform). */
-export type EmailSettings = NonNullable<BillingNoticeSettingsDocument["email"]>;
+export type {EmailSettings};
 
 /** What one send came to, in the delivery core's terms. */
 export type Submission =
@@ -27,16 +27,22 @@ export type Submission =
 
 /** The senders behind each route. Tests replace them. */
 export interface Channels {
-  email(settings: EmailSettings): Promise<{
-    submit(message: TransactionalEmail): Promise<EmailSubmission>;
-  } | null>;
-  whatsapp(scope: {wabaId: string; phoneNumberId: string}):
+  email(settings: EmailSettings, type: MessageType):
+    Promise<((message: TransactionalEmail) => Promise<EmailSubmission>) |
+      null>;
+  whatsapp(scope: {wabaId: string; phoneNumberId: string}, type: MessageType):
     Promise<CatchTemplateSender | null>;
 }
 
 export const defaultChannels: Channels = {
-  email: (settings) => defaultNoticeDeps.emailSender(settings),
-  whatsapp: (scope) => catchReplyTemplateSender(scope),
+  email: async (settings, type) => {
+    const [email, provider] = await Promise.all([
+      openChannel(admin.firestore(), type, "email"),
+      platformEmailProvider(settings)]);
+    return email && provider &&
+      ((message) => email.submit(provider, message));
+  },
+  whatsapp: (scope, type) => catchReplyTemplateSender(type)(scope),
 };
 
 /** Firebase Auth's view of a recipient's account. */
@@ -66,14 +72,16 @@ export const loadAccountContact: LoadAccountContact = async (uid) => {
  */
 export async function submitEmail(input: {
   channels: Channels;
+  type: MessageType;
   settings: EmailSettings;
   content: NonNullable<RenderedMessage["email"]>;
   to: string;
   idempotencyKey: string;
   deadline: number;
 }): Promise<Submission> {
-  const sender = await input.channels.email(input.settings).catch(() => null);
-  if (!sender) return {kind: "notSent"};
+  const send = await input.channels.email(input.settings, input.type)
+    .catch(() => null);
+  if (!send) return {kind: "notSent"};
   const message: TransactionalEmail = {
     from: input.settings.from,
     to: input.to,
@@ -86,7 +94,7 @@ export async function submitEmail(input: {
   assertTransactionalEmail(message);
   let result: EmailSubmission;
   try {
-    result = await sender.submit(message);
+    result = await send(message);
   } catch {
     // The idempotency key makes a resend safe, so a thrown send is retried.
     return {kind: "failed", classification: "technical"};
@@ -113,11 +121,13 @@ export async function submitEmail(input: {
  */
 export async function submitWhatsapp(input: {
   channels: Channels;
+  type: MessageType;
   scope: {wabaId: string; phoneNumberId: string};
   content: NonNullable<RenderedMessage["whatsapp"]>;
   to: string;
 }): Promise<Submission> {
-  const send = await input.channels.whatsapp(input.scope).catch(() => null);
+  const send = await input.channels.whatsapp(input.scope, input.type)
+    .catch(() => null);
   if (!send) return {kind: "notSent"};
   try {
     const providerMessageId = await send(input.to, input.content.template,

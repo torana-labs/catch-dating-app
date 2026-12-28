@@ -4,6 +4,7 @@ import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_insights/data/host_analytics_repository.dart';
 import 'package:catch_kernel/city_catalog.dart';
+import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';
@@ -99,6 +100,20 @@ HostOrganizerScopeRead hostOrganizerScope(Ref ref, {String? organizerId}) {
     error: null,
   );
 }
+
+/// While watched, reads the guest page again each time the organizer's saved
+/// details change, since what was saved is on that page now.
+@riverpod
+void organizerPagePreviewRefresh(Ref ref, {String? organizerId}) => ref.listen(
+  hostOrganizerScopeProvider(organizerId: organizerId),
+  (previous, next) {
+    final was = previous?.scope?.organizer;
+    final saved = next.scope?.organizer;
+    if (was != null && saved != null && was != saved) {
+      ref.invalidate(organizerPagePreviewProvider(saved.id));
+    }
+  },
+);
 
 /// The organizer screens' commands on their reads.
 @riverpod

@@ -45,7 +45,6 @@ final class HostDirectoryWorkspace<T extends Object> extends HostWorkspaceSpec {
 }
 
 /// A form with a live preview of the page it edits beside it.
-/// @feature organizer-page-live-preview
 final class HostEditorWorkspace extends HostWorkspaceSpec {
   const HostEditorWorkspace({
     required this.editor,
@@ -314,7 +313,6 @@ class HostWorkspaceRecordScope extends InheritedWidget {
 
 /// A routed editor contributes its preview to the enclosing strip. It never
 /// starts a second horizontal viewport inside an existing navigation pane.
-/// @feature organizer-page-live-preview
 class HostWorkspaceEditorLayout extends StatefulWidget {
   const HostWorkspaceEditorLayout({
     super.key,

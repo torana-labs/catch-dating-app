@@ -62,10 +62,11 @@ class HostConversationRoute {
     required this.channel,
     required this.sourceId,
     required this.available,
+    this.lastInboundAt,
     this.date,
   });
 
-  /// `catch:<conversationId>` or `whatsapp:<threadId>`; drafts are kept by it.
+  /// `catch:<conversationId>` or `whatsapp:<threadId>`.
   final String key;
   final HostConversationChannel channel;
 
@@ -75,6 +76,9 @@ class HostConversationRoute {
   /// The source can take a reply now: the Catch conversation is open, or
   /// the WhatsApp 24-hour window is.
   final bool available;
+
+  /// When the person last wrote here, if they have.
+  final DateTime? lastInboundAt;
 
   /// When the person has more than one source on this channel, the date
   /// that tells them apart.
@@ -156,6 +160,31 @@ class HostConversationState {
   /// When the soonest open WhatsApp window closes.
   final DateTime? nextWindowClose;
   final Object? error;
+
+  /// Where a reply goes: where the person last wrote, among the routes that
+  /// can take one. The app comes first when they have not written.
+  HostConversationRoute? get replyRoute => _latestOpen(routes);
+
+  /// Where a photo goes: the app, the only route that takes one.
+  HostConversationRoute? get photoRoute => _latestOpen(
+    routes.where((route) => route.channel == HostConversationChannel.catchApp),
+  );
+
+  static HostConversationRoute? _latestOpen(
+    Iterable<HostConversationRoute> routes,
+  ) {
+    HostConversationRoute? latest;
+    for (final route in routes) {
+      if (!route.available) continue;
+      final at = route.lastInboundAt;
+      final before = latest?.lastInboundAt;
+      if (latest == null ||
+          (at != null && (before == null || at.isAfter(before)))) {
+        latest = route;
+      }
+    }
+    return latest;
+  }
 
   HostConversationRoute? route(String? key) {
     for (final route in routes) {

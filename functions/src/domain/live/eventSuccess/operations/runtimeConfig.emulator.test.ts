@@ -78,9 +78,6 @@ test("runtime configuration rejects invalid scope, stale review and bad limits",
       {...r.configuration, maxEvaluations: 0},
       {...r.configuration, options: {...h.options, responseDeadline:
         r.configuration.expiresAt + 1}},
-      {...r.configuration, options: {...h.options,
-        routes: [...h.options.routes, {...h.options.routes[0],
-          senderId: "different"}]}},
     ];
     for (const configuration of configurations) {
       const before = h.fake.entries();

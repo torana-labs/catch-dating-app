@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/components/catch_primary_rail.dart';
@@ -295,7 +297,9 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
       container: true,
       label: label,
       child: SizedBox(
-        height: size.extent,
+        // At large text the track grows with its labels instead of cutting
+        // them; a parent of fixed height still wins.
+        height: math.max(size.extent, _labelHeight(context) + _inset * 2),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: ground == CatchGround.tile || ground == CatchGround.nested
@@ -307,6 +311,15 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// The height of a label's line at the reader's text size.
+  static double _labelHeight(BuildContext context) {
+    final style = CatchTextVariant.labelAction.style(
+      CatchRootScope.sizeClassOf(context),
+    );
+    return MediaQuery.textScalerOf(context).scale(style.fontSize ?? 0) *
+        (style.height ?? 1);
   }
 
   /// A count after its label, at 66% of the item's ink.

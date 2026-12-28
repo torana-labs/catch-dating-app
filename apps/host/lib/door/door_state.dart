@@ -1,5 +1,6 @@
 import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:flutter/foundation.dart';
@@ -85,6 +86,7 @@ class DoorState {
     this.guests = const <HostDoorGuest>[],
     this.filter = DoorFilter.arriving,
     this.query = '',
+    this.label = HostRosterInsightFilter.all,
     this.needsReview = 0,
     this.scannedAttendeeId,
     this.team = const <String>[],
@@ -107,6 +109,9 @@ class DoorState {
   /// The search over the loaded guests.
   final String query;
 
+  /// The one label the list is narrowed to.
+  final HostRosterInsightFilter label;
+
   /// Attendance changes on this phone the server refused; the host looks
   /// at them before they are dropped.
   final int needsReview;
@@ -128,10 +133,19 @@ class DoorState {
   final Object? error;
   final StackTrace? stackTrace;
 
-  /// The guests under [filter] that match [query].
+  /// The guests under [filter], whatever the search and label.
+  Iterable<HostDoorGuest> get listed =>
+      guests.where((guest) => guest.status == filter.guestStatus);
+
+  /// The guests under [filter] that match [query], or [label] while nothing
+  /// is typed. A search looks past the label: somebody at the door must
+  /// never seem missing because of a filter left on.
   List<HostDoorGuest> get shown => [
-    for (final guest in guests)
-      if (guest.status == filter.guestStatus && guest.matches(query)) guest,
+    for (final guest in listed)
+      if (query.trim().isEmpty
+          ? hostRosterInsightMatches(label, guest.insight)
+          : guest.matches(query))
+        guest,
   ];
 
   /// How many guests are under [filter], whatever the search.

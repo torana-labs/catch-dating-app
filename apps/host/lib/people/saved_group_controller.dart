@@ -1,5 +1,6 @@
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/data/crm/host_saved_audience_repository.dart';
+import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience_definition.dart';
 import 'package:catch_events/data/event_repository.dart';
@@ -65,7 +66,8 @@ Stream<List<HostSavedGroupMember>> hostSavedGroupMembers(
 const int hostSavedGroupMemberPage = ReadLimitPolicy.multiIdChunk;
 
 /// A saved group, composed from the group read, its preview and the
-/// organizer's events (for a Went to rule's event). No [audienceId] means
+/// organizer's events (for a Went to rule's event) and tags (for a rule that
+/// names some). No [audienceId] means
 /// a new group. A hand-picked group also lists its first [memberPages]
 /// pages of people.
 @riverpod
@@ -101,10 +103,18 @@ HostSavedGroupState hostSavedGroupController(
     previewFailed: preview.hasError && preview.value == null,
   );
   final eventId = state.attendedEventId;
-  if (eventId == null) return state;
-  final events = catchAsyncStateFromAsyncValue(
-    ref.watch(watchEventsForOrganizerProvider(organizerId)),
-  ).value;
+  final namesTags = state.filterRules.any((rule) => rule.tagIds.isNotEmpty);
+  if (eventId == null && !namesTags) return state;
+  final events = eventId == null
+      ? null
+      : catchAsyncStateFromAsyncValue(
+          ref.watch(watchEventsForOrganizerProvider(organizerId)),
+        ).value;
+  final tags = namesTags
+      ? catchAsyncStateFromAsyncValue(
+          ref.watch(hostSavedAudienceFilterOptionsStreamProvider(organizerId)),
+        ).value?.tags
+      : null;
   return HostSavedGroupState(
     status: state.status,
     audience: audience,
@@ -114,6 +124,9 @@ HostSavedGroupState hostSavedGroupController(
         ?.where((event) => event.id == eventId)
         .firstOrNull
         ?.title,
+    tagLabels: tags == null
+        ? null
+        : {for (final tag in tags) tag.tagId: tag.label},
   );
 }
 
@@ -166,6 +179,11 @@ class HostSavedGroupCommands {
   static final saveMutation = Mutation<HostSavedAudience>();
   static final deleteMutation = Mutation<HostSavedAudience>();
 
+  /// Saves the People list's filters as a new group. Apart from
+  /// [saveMutation], as the People list stays under an open group's page and
+  /// would repeat its errors.
+  static final saveFiltersMutation = Mutation<HostSavedAudience>();
+
   /// People shown under the match count.
   static const int sample = 4;
 
@@ -207,6 +225,29 @@ class HostSavedGroupCommands {
     );
   }
 
+  /// Saves the People list's [filters] as a new group called [name]. The
+  /// group holds whoever matches them from then on; a search is not part of
+  /// it. The server reads the filters by the rule the list uses.
+  Future<HostSavedAudience> saveFilters({
+    required String organizerId,
+    required String requestId,
+    required String name,
+    required HostAudienceQuery filters,
+  }) => _groups.upsertSavedAudience(
+    organizerId: organizerId,
+    requestId: requestId,
+    name: name,
+    definition: HostSavedAudienceDefinition(
+      join: HostSavedAudienceJoin.all,
+      predicates: [
+        HostSavedAudienceDirectoryFilters(
+          segments: filters.allSegments,
+          manualTagIds: filters.allTagIds,
+        ),
+      ],
+    ),
+  );
+
   Future<HostSavedAudience> delete({
     required String organizerId,
     required HostSavedAudience audience,
@@ -236,3 +277,7 @@ class HostSavedGroupReadActions {
       ..invalidate(hostAllSavedAudienceSummariesProvider(organizerId));
   }
 }
+
+/// One id per group being saved, so a retry saves it once.
+String newHostSavedGroupRequestId() =>
+    '${DateTime.now().microsecondsSinceEpoch}-people-saved-group';

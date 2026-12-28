@@ -10,27 +10,33 @@ import {
   OrganizerTokenStore,
   metaWhatsappGraphVersion,
 } from "../../../platform/delivery/organizerWhatsappProvider";
+import {messageTypeForSetting} from
+  "../../../platform/messaging/messageTypes";
+import type {HandPush} from "../../../platform/messaging/openChannel";
+import {
+  localDay,
+  localMinute,
+  quietHoursEnd,
+  sendingLimits,
+  type SendingLimits,
+} from "../../../platform/messaging/quietHours";
+import {sendMessage, type Message, type SendToDevice} from
+  "../../../platform/messaging/sendMessage";
 import {
   activityNotificationId,
-  allowsPushPreference,
   createActivityNotificationIfAbsent,
-  sendFcmNotification,
   type ActivityNotificationType,
-  type NotificationPreference,
 } from "../../../platform/push/notifications";
-import {readPushToken} from "../../../platform/push/consumerPushToken";
 import type {
   OrganizerContactChannelStateDocument,
   OrganizerContactDocument,
-  UserProfileDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {MomentScope} from "./momentModel";
 import {ACTIVITY_TYPES, momentPushCopy} from "./momentPushCopy";
 import type {ResolvedRecipient} from "./momentDocuments";
-import type {ConsentFacts, QuietHours} from "./momentPolicy";
+import type {ConsentFacts} from "./momentPolicy";
 import type {MomentRunnerDeps} from "./momentRunner";
-import type {ProgramFcmSender, ProgramMomentSends} from
-  "../programMomentSends";
+import type {ProgramMomentSends} from "../programMomentSends";
 import {deliverAutomationMessage} from
   "../automationMomentDelivery";
 import {contactPermissionRef, contactPermissionStatus,
@@ -44,34 +50,21 @@ import {organizerContactChannelStateId} from
  * intents dispatched by the shared delivery core, FCM + activity items
  * go through platform/notifications, and consent facts come from household
  * consent or user notification preferences.
- *
- * Quiet hours default to 21:00-08:00 local in the scope's timezone; a scope
- * doc may override with `messagingQuietHours {startMinute,endMinute}` and
- * `messagingDailyCap` (per-endpoint sends per local day; default 4).
  */
-
-const DEFAULT_TIMEZONE = "Asia/Kolkata";
-const DEFAULT_QUIET_HOURS: QuietHours = {startMinute: 21 * 60, endMinute: 480};
-const DEFAULT_DAILY_CAP = 4;
 
 // Activity items carry only types every shipped Consumer build can decode
 // (an unknown type fails the whole activity list there). Other push types,
 // such as eventFeedback, keep their own push type and copy, while the item
 // falls back to organizerUpdate and still opens the event from its ids.
-const PREFERENCE_KEYS: ReadonlySet<string> = new Set([
-  "matches", "messages", "eventReminders", "eventStatusUpdates",
-  "organizerUpdates", "crossPathsInvitations",
-]);
 
 export function buildMomentRunnerDeps(
   programs: ProgramMomentSends,
   overrides?: Partial<MomentRunnerDeps> & {
-    sendNotification?: typeof sendFcmNotification;
-    sendProgramFcm?: ProgramFcmSender;
+    sendNotification?: SendToDevice;
+    sendProgramFcm?: HandPush;
   },
 ): MomentRunnerDeps {
   const firestore = overrides?.firestore ?? (() => admin.firestore());
-  const sendNotification = overrides?.sendNotification ?? sendFcmNotification;
   const tokenStore = new OrganizerTokenStore();
   const provider = () => new MetaWhatsappProvider({
     appId: metaWhatsappAppId.value(),
@@ -79,29 +72,31 @@ export function buildMomentRunnerDeps(
     configId: metaWhatsappConfigId.value(),
     graphVersion: metaWhatsappGraphVersion.value(),
   });
-  const timezoneCache = new Map<string, Promise<string>>();
-  const timezoneFor = (scope: MomentScope): Promise<string> => {
+  const timeZones = new Map<string, Promise<string>>();
+  const timeZoneFor = (scope: MomentScope): Promise<string> => {
     const key = `${scope.kind}:${scopeIdOf(scope)}`;
-    if (!timezoneCache.has(key)) {
-      timezoneCache.set(key, loadScopeTimezone(firestore(), scope));
+    if (!timeZones.has(key)) {
+      timeZones.set(key, loadLimits(firestore(), scope)
+        .then((limits) => limits.timeZone));
     }
-    return timezoneCache.get(key)!;
+    return timeZones.get(key)!;
   };
 
   const deps: MomentRunnerDeps = {
     firestore,
     nowMillis: () => Date.now(),
     quietEndMillis: async (scope, nowMillis) => {
-      const tz = await timezoneFor(scope);
-      const quiet = await loadQuietHours(firestore(), scope);
-      return quietEndWith(quiet, tz, nowMillis);
+      const {quietHours, timeZone} = await loadLimits(firestore(), scope);
+      return quietHoursEnd(quietHours, timeZone, nowMillis);
     },
     localDayKey: async (scope, nowMillis) =>
-      localDayKeyAt(nowMillis, await timezoneFor(scope)),
+      localDay(nowMillis, await timeZoneFor(scope)),
     localMinuteOfDay: async (scope, nowMillis) =>
-      localMinuteAt(nowMillis, await timezoneFor(scope)),
-    quietHoursFor: (scope) => loadQuietHours(firestore(), scope),
-    dailyCapFor: (scope) => loadDailyCap(firestore(), scope),
+      localMinute(nowMillis, await timeZoneFor(scope)),
+    quietHoursFor: async (scope) =>
+      (await loadLimits(firestore(), scope)).quietHours,
+    dailyCapFor: async (scope) =>
+      (await loadLimits(firestore(), scope)).dailyLimit,
     pushCopyFor: (moment) => momentPushCopy(firestore(), moment),
     deliverProgramReminder: (params) => programs.deliverReminder({
       db: firestore(),
@@ -112,8 +107,7 @@ export function buildMomentRunnerDeps(
     }),
     deliverProgramActivity: (params) => programs.deliverActivity({
       db: firestore(), now: overrides?.nowMillis ?? Date.now,
-      send: overrides?.sendProgramFcm ??
-        ((message) => admin.messaging().send(message)), ...params,
+      send: overrides?.sendProgramFcm, ...params,
     }),
     programActivityJournals: programs.journals,
     deliverAutomationMessage: (params) => deliverAutomationMessage({
@@ -123,9 +117,10 @@ export function buildMomentRunnerDeps(
       now: () => Date.now(),
       ...params,
     }),
-    sendPushToUid: (params) => sendPush(firestore(), params, sendNotification),
+    sendPushToUid: (params) =>
+      sendPush(firestore(), params, overrides?.sendNotification),
     writeStaffAttention: (params) =>
-      staffAttention(firestore(), params, sendNotification),
+      staffAttention(firestore(), params, overrides?.sendNotification),
     loadConsentFacts: (recipient) =>
       consentFacts(firestore(), recipient),
     ...overrides,
@@ -148,92 +143,9 @@ function scopeDocRef(db: Firestore, scope: MomentScope) {
       db.collection("organizers").doc(scope.organizerId);
 }
 
-async function loadScopeTimezone(
-  db: Firestore,
-  scope: MomentScope,
-): Promise<string> {
-  const snap = await scopeDocRef(db, scope).get();
-  const tz = (snap.data() as Record<string, unknown> | undefined)?.timezone;
-  return typeof tz === "string" && tz.length > 0 ? tz : DEFAULT_TIMEZONE;
-}
-
-async function loadQuietHours(
-  db: Firestore,
-  scope: MomentScope,
-): Promise<QuietHours | null> {
-  const snap = await scopeDocRef(db, scope).get();
-  const raw = (snap.data() as Record<string, unknown> | undefined)
-    ?.messagingQuietHours;
-  if (typeof raw === "object" && raw !== null) {
-    const row = raw as Record<string, unknown>;
-    if (Number.isSafeInteger(row.startMinute) &&
-        Number.isSafeInteger(row.endMinute)) {
-      return {
-        startMinute: row.startMinute as number,
-        endMinute: row.endMinute as number,
-      };
-    }
-  }
-  return DEFAULT_QUIET_HOURS;
-}
-
-async function loadDailyCap(
-  db: Firestore,
-  scope: MomentScope,
-): Promise<number> {
-  const snap = await scopeDocRef(db, scope).get();
-  const raw = (snap.data() as Record<string, unknown> | undefined)
-    ?.messagingDailyCap;
-  return Number.isSafeInteger(raw) && (raw as number) >= 0 ?
-    raw as number : DEFAULT_DAILY_CAP;
-}
-
-// --- Local-time helpers ------------------------------------------------------
-
-function localMinuteAt(nowMillis: number, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone, hour12: false, hour: "2-digit", minute: "2-digit",
-  }).formatToParts(new Date(nowMillis));
-  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? 0) % 24;
-  const minute = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
-  return hour * 60 + minute;
-}
-
-function localDayKeyAt(nowMillis: number, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone, year: "numeric", month: "2-digit", day: "2-digit",
-  }).formatToParts(new Date(nowMillis));
-  const get = (type: string) =>
-    parts.find((p) => p.type === type)?.value ?? "";
-  return `${get("year")}-${get("month")}-${get("day")}`;
-}
-
-/** Ms timestamp when the quiet window ends, or null when now is sendable.
- *  Exported for tests; walks forward in bounded 15-minute steps so a
- *  malformed window can never loop. */
-export function quietEndWith(
-  quiet: QuietHours | null,
-  timeZone: string,
-  nowMillis: number,
-): number | null {
-  if (quiet === null) return null;
-  if (quiet.startMinute === quiet.endMinute) return null;
-  const inQuiet = (ms: number) => {
-    const minute = localMinuteAt(ms, timeZone);
-    if (quiet.startMinute < quiet.endMinute) {
-      return minute >= quiet.startMinute && minute < quiet.endMinute;
-    }
-    return minute >= quiet.startMinute || minute < quiet.endMinute;
-  };
-  if (!inQuiet(nowMillis)) return null;
-  // Walk forward in 15-minute steps until outside quiet hours; bounded to
-  // 97 steps (>24h) so a malformed window can never loop forever.
-  let candidate = nowMillis;
-  for (let i = 0; i < 97; i += 1) {
-    candidate += 15 * 60_000;
-    if (!inQuiet(candidate)) return candidate;
-  }
-  return nowMillis + 24 * 60 * 60_000;
+async function loadLimits(db: Firestore, scope: MomentScope):
+  Promise<SendingLimits> {
+  return sendingLimits((await scopeDocRef(db, scope).get()).data());
 }
 
 // --- Delivery seams ----------------------------------------------------------
@@ -259,7 +171,7 @@ async function sendPush(
     runId: string;
     recipientKey: string;
   },
-  sendNotification: typeof sendFcmNotification,
+  sendToDevice?: SendToDevice,
 ): Promise<void> {
   const type = ACTIVITY_TYPES.has(params.notificationType) ?
     params.notificationType as ActivityNotificationType : "organizerUpdate";
@@ -290,25 +202,29 @@ async function sendPush(
     ...eventContext,
   });
   if (consumerEvent && organizerId === undefined) return;
-  const userSnap = await db.collection("users").doc(params.uid).get();
-  const user = userSnap.data() as UserProfileDocument | undefined;
-  const preferenceKey = PREFERENCE_KEYS.has(params.preferenceKey) ?
-    params.preferenceKey as NotificationPreference : null;
-  if (preferenceKey === null || !allowsPushPreference(user, preferenceKey)) {
-    return;
-  }
-  const token = await readPushToken(db, params.uid, params.appRole);
-  if (!token) return;
-  await sendNotification({
-    token,
-    title: params.title,
-    body: params.body,
-    type: params.notificationType,
-    notificationId: activityNotificationId(type, `${params.runId}`),
-    recipientUid: params.uid,
-    appRole: params.appRole,
-    ...eventContext,
-  });
+  const messageType = messageTypeForSetting(params.preferenceKey);
+  if (!messageType) return;
+  await ring(db, {
+    type: messageType,
+    uid: params.uid,
+    app: params.appRole,
+    content: {
+      title: params.title,
+      body: params.body,
+      type: params.notificationType,
+      notificationId: activityNotificationId(type, `${params.runId}`),
+      recipientUid: params.uid,
+      appRole: params.appRole,
+      ...eventContext,
+    },
+  }, sendToDevice);
+}
+
+/** Throws when the push failed, so the runner tries the recipient again. */
+async function ring(db: Firestore, message: Message,
+  sendToDevice?: SendToDevice): Promise<void> {
+  const outcome = await sendMessage(db, message, sendToDevice);
+  if (outcome.status === "failed") throw outcome.error;
 }
 
 async function staffAttention(
@@ -322,7 +238,7 @@ async function staffAttention(
     scope: MomentScope;
     runId: string;
   },
-  sendNotification: typeof sendFcmNotification,
+  sendToDevice?: SendToDevice,
 ): Promise<void> {
   // Attention-item projection ownership lives in organizerAttention; the
   // durable signal to the staff member is an activity item + push.
@@ -340,17 +256,19 @@ async function staffAttention(
   });
   const userSnap = await db.collection("users").doc(params.uid).get();
   if (!userSnap.exists) return;
-  const token = await readPushToken(db, params.uid, "host");
-  if (!token) return;
-  await sendNotification({
-    token,
-    title: params.title,
-    body: params.title,
-    type: "organizerUpdate",
-    notificationId: id,
-    recipientUid: params.uid,
-    appRole: "host",
-  });
+  await ring(db, {
+    type: "staffTask",
+    uid: params.uid,
+    app: "host",
+    content: {
+      title: params.title,
+      body: params.title,
+      type: "organizerUpdate",
+      notificationId: id,
+      recipientUid: params.uid,
+      appRole: "host",
+    },
+  }, sendToDevice);
 }
 
 // --- Consent facts ---------------------------------------------------------

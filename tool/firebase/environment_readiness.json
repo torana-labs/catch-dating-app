@@ -1192,36 +1192,22 @@
       "recordReferences": false
     },
     {
-      "id": "functions.reference.billing-notice",
+      "id": "functions.reference.platform-email",
       "sourcePaths": [
-        "functions/src/domain/payments/money/billNotices.ts"
+        "functions/src/platform/email/platformEmailProvider.ts"
       ],
-      "owner": "payments",
+      "owner": "messaging",
       "credentialClass": "provider-envelope",
       "consumers": [
         "deliverOrganizerBillNotice",
-        "retryOrganizerBillNoticesHourly"
-      ],
-      "binding": {
-        "kind": "record",
-        "exactReference": "same-project-numeric",
-        "identity": "observed-function-service-account"
-      },
-      "activationPolicy": "per-record-runtime-authority",
-      "rotationCompatibility": "provider-overlap",
-      "recordReferences": true
-    },
-    {
-      "id": "functions.reference.operator-alerts",
-      "sourcePaths": [
-        "functions/src/surfaces/host/hostAlerts/runtime.ts"
-      ],
-      "owner": "host-acquisition",
-      "credentialClass": "provider-envelope",
-      "consumers": [
+        "retryOrganizerBillNoticesHourly",
         "alertOperatorOnSupportMessage",
         "alertOperatorOnSalesLead",
-        "summariseOperatorAlertOverflow"
+        "summariseOperatorAlertOverflow",
+        "deliverGuestReceipt",
+        "retryTransactionalMessages",
+        "processHostMembershipRenewals",
+        "sendEventOfferPaymentRequest"
       ],
       "binding": {
         "kind": "record",

@@ -2,26 +2,9 @@ import 'package:meta/meta.dart';
 
 /// A payment provider the organizer connects by pasting a secret key from
 /// their own merchant dashboard, rather than through OAuth: Khalti now, eSewa
-/// next (#2716). Guests pay the organizer's account directly.
-enum OrganizerKeyPaymentProvider {
-  khalti(countries: {'NP'});
-
-  const OrganizerKeyPaymentProvider({required this.countries});
-
-  /// The ISO countries the provider serves, exactly as the provider's
-  /// `countries` in `contracts/catalogs/payments.json`; a test keeps the two
-  /// equal.
-  final Set<String> countries;
-
-  /// The key-based providers an organizer in [countryIsoCode] can connect,
-  /// in display order.
-  /// @feature payment-method-suggestions
-  static List<OrganizerKeyPaymentProvider> forCountry(String countryIsoCode) =>
-      [
-        for (final provider in values)
-          if (provider.countries.contains(countryIsoCode)) provider,
-      ];
-}
+/// next (#2716). Guests pay the organizer's account directly. A provider's
+/// name is its id in the payments catalog, which says where it works.
+enum OrganizerKeyPaymentProvider { khalti }
 
 /// What a connection callable is asked to do.
 enum OrganizerKeyConnectionAction { connect, list, check, disconnect }

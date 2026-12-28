@@ -27,6 +27,8 @@ import {
   prepareEventOfferHandoff as prepareHandoff,
 } from "./eventOfferService";
 
+import {organizerHasTransferAddress} from
+  "../organizerEventOfferRecipients/transferDetails";
 import {validatePrepareEventOfferHandoffCallablePayload} from
   "../../../platform/generated/validators/prepareEventOfferHandoffInput";
 import {validateEventOfferHandoffCallableResponse} from
@@ -47,6 +49,8 @@ export interface OfferCallableDependencies {
   repository: (db: FirebaseFirestore.Firestore) => OfferRepository;
   checkRateLimit: typeof checkRateLimit;
   issueInvitation?: Parameters<typeof prepareHandoff>[0]["issueInvitation"];
+  hasTransferAddress?:
+    Parameters<typeof prepareHandoff>[0]["hasTransferAddress"];
 }
 const defaultDeps: OfferCallableDependencies = {
   firestore: () => admin.firestore(),
@@ -61,6 +65,8 @@ const defaultDeps: OfferCallableDependencies = {
       expectedOfferRevision: input.expectedOfferRevision});
     return `${BRAND.web.origin}/offer#${invitation.token}`;
   },
+  hasTransferAddress: (organizerId, currency) =>
+    organizerHasTransferAddress(admin.firestore(), organizerId, currency),
 };
 
 async function execute<T>(params: {
@@ -157,7 +163,8 @@ export async function prepareEventOfferHandoffHandler(
   return execute({uid, action: "prepareEventOfferHandoff", deps,
     limit: {maxRequests: 30, windowMs: 60 * 1000},
     run: (repository) => prepareHandoff({repository, actor: {uid}, ...input,
-      issueInvitation: deps.issueInvitation}),
+      issueInvitation: deps.issueInvitation,
+      hasTransferAddress: deps.hasTransferAddress}),
     validate: validateEventOfferHandoffCallableResponse});
 }
 export const prepareEventOfferHandoff = callable({

@@ -2,6 +2,7 @@ import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
+import 'package:catch_host_app/events/payment_qr_sheet.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -29,6 +30,7 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
     this.onCollectionMethods,
     this.unresolved = false,
     this.marketCurrency = defaultCurrencyCode,
+    this.marketTimeZone = defaultTimeZone,
   });
 
   final HostEventDefaultsState state;
@@ -46,6 +48,10 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
   /// The currency of the organizer's market, from `organizerMarketCurrency`:
   /// the currency field suggests it until the defaults name their own.
   final String marketCurrency;
+
+  /// The time zone of the organizer's market, from `organizerMarketTimeZone`:
+  /// the example an empty time zone shows.
+  final String marketTimeZone;
 
   static const durationChoices = <int>[
     15,
@@ -170,7 +176,7 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
                 contractExemption:
                     'Organizer event default saved by its command.',
                 initialValue: preferences.timezone ?? '',
-                inputHint: l10n.hostsPrivateEventTimezoneHint,
+                inputHint: marketTimeZone,
                 helperText: l10n.hostsEventDefaultsTimezoneHint,
                 inputMode: _inputMode,
                 maxLength: 100,
@@ -186,15 +192,15 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
                         );
                       },
               ),
-              CatchField.read(
-                copy: copy,
-                title: l10n.hostsEventDefaultsPreferredVenue,
-                body: preferences.preferredVenueId == null
-                    ? l10n.hostsEventDefaultsVenueUnavailable
-                    : l10n.hostsEventDefaultsVenueSaved,
-                icon: CatchIcons.location,
-              ),
-              if (preferences.preferredVenueId != null)
+              // Nothing here can choose a venue yet, so only one already saved
+              // shows, to be cleared.
+              if (preferences.preferredVenueId != null) ...[
+                CatchField.read(
+                  copy: copy,
+                  title: l10n.hostsEventDefaultsPreferredVenue,
+                  body: l10n.hostsEventDefaultsVenueSaved,
+                  icon: CatchIcons.location,
+                ),
                 CatchField.action(
                   copy: copy,
                   key: const ValueKey<String>('event-defaults-clear-venue'),
@@ -206,6 +212,7 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
                           preferences.copyWith(preferredVenueId: null),
                         ),
                 ),
+              ],
             ],
           ),
           CatchSection.fieldRows(
@@ -386,7 +393,36 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
                     ? null
                     : (value) => _submitPaymentLink(context, value),
               ),
-              if (rail != null)
+              if (rail != null && rail.payeeIsQr) ...[
+                CatchField.action(
+                  copy: copy,
+                  key: const ValueKey<String>('event-defaults-payment-qr'),
+                  title: rail.payeeLabel!,
+                  body: payee == null
+                      ? l10n.hostPaymentQrEmpty
+                      : switch (transferQrOwner(payee)) {
+                          final name? => l10n.hostPaymentQrPays(name: name),
+                          null => l10n.hostPaymentQrAdded,
+                        },
+                  icon: CatchIcons.scanQr,
+                  onTap: onCollectionMethods == null
+                      ? null
+                      : () => _scanPayee(context, rail),
+                ),
+                if (payee != null)
+                  CatchField.action(
+                    copy: copy,
+                    key: const ValueKey<String>(
+                      'event-defaults-payment-qr-remove',
+                    ),
+                    title: l10n.hostPaymentQrRemove,
+                    body: l10n.hostPaymentQrRemoveBody,
+                    icon: CatchIcons.delete,
+                    onTap: onCollectionMethods == null
+                        ? null
+                        : () => _submitPayee(context, rail, ''),
+                  ),
+              ] else if (rail != null)
                 CatchField.input(
                   copy: copy,
                   key: ValueKey<String>('event-defaults-payee-$payee'),
@@ -459,6 +495,16 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
     save(methods.withPaymentLink(PaymentLink.on(trimmed)));
   }
 
+  /// Reads the organizer's own payment QR and saves the text inside it.
+  Future<void> _scanPayee(
+    BuildContext context,
+    CatalogTransferRail rail,
+  ) async {
+    final text = await showHostPaymentQrSheet(context, rail);
+    if (text == null || !context.mounted) return;
+    await _submitPayee(context, rail, text);
+  }
+
   /// Saves the organizer's own address on [rail]. Guests' money goes there
   /// and cannot be called back, so a new one is read back first.
   Future<void> _submitPayee(
@@ -488,7 +534,11 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
     final confirmed = await showCatchAdaptiveDialog<bool>(
       context: context,
       title: l10n.hostsEventDefaultsPayeeConfirmTitle(method: rail.payeeLabel!),
-      message: l10n.hostsEventDefaultsPayeeConfirmBody(payee: trimmed),
+      message: l10n.hostsEventDefaultsPayeeConfirmBody(
+        payee: rail.payeeIsQr
+            ? transferQrOwner(trimmed) ?? l10n.hostPaymentQrOwnerUnnamed
+            : trimmed,
+      ),
       actions: [
         CatchDialogAction(
           label: l10n.hostsEventDefaultsReusableConfirmCancel,

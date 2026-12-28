@@ -154,11 +154,6 @@ abstract final class CatchInsets {
     right: CatchSpacing.s5,
   );
 
-  /// Repeated section/list item separation owned by the outer item wrapper.
-  static const EdgeInsets sectionItemBottomGap = EdgeInsets.only(
-    bottom: CatchSpacing.s3,
-  );
-
   /// Vertical rhythm for one Profile information skeleton row.
   static const EdgeInsets profileInfoSkeletonRow = EdgeInsets.symmetric(
     vertical: CatchSpacing.micro14,

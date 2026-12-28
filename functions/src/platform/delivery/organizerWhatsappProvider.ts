@@ -1,4 +1,5 @@
 import {fromOutside} from "../callables/outsideService";
+import {randomInt} from "node:crypto";
 import {SecretManagerServiceClient} from "@google-cloud/secret-manager";
 import * as admin from "firebase-admin";
 import {SecretVersionReferenceGuard} from "../services/secretVersionReference";
@@ -52,6 +53,19 @@ export interface MetaTemplateSnapshot {
   parameterFormat?: "NAMED" | "POSITIONAL" | "UNKNOWN";
   buttonUrls?: Array<string | null>;
   contentHash?: string;
+  /** The body as WhatsApp has it. Compared when read, never stored. */
+  bodyText?: string | null;
+}
+
+/** A text-only message to add to an account, with its variables by name. */
+export interface MetaTemplateDraft {
+  name: string;
+  language: string;
+  category: "UTILITY" | "MARKETING";
+  /** The text, with {{variable_name}} where each variable goes. */
+  body: string;
+  /** One sample value per variable. WhatsApp's reviewers read them. */
+  examples: Record<string, string>;
 }
 
 export interface MetaQuickReplyPayload {
@@ -199,10 +213,19 @@ export class MetaWhatsappProvider {
     return accessToken;
   }
 
+  /**
+   * Checks the account and number an organizer signed in to, turns on their
+   * messages to us, and registers a number that is new to the Cloud API.
+   *
+   * WhatsApp names no number for one that is already in the WhatsApp
+   * Business app, so `phoneNumberId` may be null: the account's number is
+   * looked up here. Such a number stays in the app and is never registered,
+   * which would take it out of the app.
+   */
   async verifyAndSubscribe(params: {
     accessToken: string;
     wabaId: string;
-    phoneNumberId: string;
+    phoneNumberId: string | null;
     businessId?: string | null;
   }): Promise<MetaPhoneMetadata> {
     const waba = await this.authorizedRequest(
@@ -229,26 +252,22 @@ export class MetaWhatsappProvider {
       params.accessToken,
       {
         method: "GET",
-        query: {fields: "id", limit: "100"},
+        query: {fields: "id,is_on_biz_app,platform_type", limit: "100"},
       },
     );
-    const phoneIds = arrayValue(phoneList.data).map((item) =>
-      stringValue(recordValue(item).id),
+    const selected = selectPhone(
+      arrayValue(phoneList.data).map(recordValue), params.phoneNumberId,
     );
-    if (!phoneIds.includes(params.phoneNumberId)) {
-      throw new HttpsError(
-        "failed-precondition",
-        "The selected phone number does not belong to the selected " +
-          "WhatsApp account.",
-      );
-    }
     await this.authorizedRequest(
       `${params.wabaId}/subscribed_apps`,
       params.accessToken,
       {method: "POST"},
     );
+    if (!selected.onBusinessApp && !selected.onCloudApi) {
+      await this.registerPhone(params.accessToken, selected.id);
+    }
     const phone = await this.authorizedRequest(
-      params.phoneNumberId,
+      selected.id,
       params.accessToken,
       {
         method: "GET",
@@ -260,13 +279,47 @@ export class MetaWhatsappProvider {
       },
     );
     return {
-      id: params.phoneNumberId,
+      id: selected.id,
       businessId: ownerBusinessId ?? params.businessId ?? null,
       displayPhoneNumber: stringValue(phone.display_phone_number),
       verifiedName: stringValue(phone.verified_name),
       qualityRating: stringValue(phone.quality_rating),
       messagingLimitTier: stringValue(phone.messaging_limit_tier),
     };
+  }
+
+  /**
+   * A number new to the Cloud API cannot send until it is registered. The PIN
+   * WhatsApp asks for turns on two-step verification; the organizer can set
+   * their own in WhatsApp Manager, so it is not kept.
+   */
+  private async registerPhone(
+    accessToken: string,
+    phoneNumberId: string,
+  ): Promise<void> {
+    try {
+      await this.authorizedRequest(
+        `${phoneNumberId}/register`,
+        accessToken,
+        {
+          method: "POST",
+          body: {
+            messaging_product: "whatsapp",
+            pin: String(randomInt(0, 1_000_000)).padStart(6, "0"),
+          },
+        },
+      );
+    } catch (error) {
+      if (error instanceof MetaProviderError &&
+          error.providerCode === PIN_MISMATCH_CODE) {
+        throw new HttpsError(
+          "failed-precondition",
+          "This number has a two-step PIN. Turn the PIN off in WhatsApp " +
+            "Manager, then connect again.",
+        );
+      }
+      throw error;
+    }
   }
 
   async listTemplates(params: {
@@ -298,6 +351,45 @@ export class MetaWhatsappProvider {
       next = nextValue ? this.safePagingUrl(nextValue) : null;
     }
     return templates.slice(0, 200);
+  }
+
+  /** Adds one message to an account. WhatsApp then decides on it. */
+  async createTemplate(params: {
+    accessToken: string;
+    wabaId: string;
+    template: MetaTemplateDraft;
+  }): Promise<MetaTemplateSnapshot> {
+    const {name, language, category, body, examples} = params.template;
+    const content = {
+      name,
+      language,
+      category,
+      parameter_format: "NAMED",
+      components: [{
+        type: "BODY",
+        text: body,
+        example: {
+          body_text_named_params: Object.entries(examples).map(
+            ([variable, example]) => ({param_name: variable, example}),
+          ),
+        },
+      }],
+    };
+    const answer = await this.authorizedRequest(
+      `${params.wabaId}/message_templates`,
+      params.accessToken,
+      {method: "POST", body: content},
+    );
+    const created = parseTemplate({
+      ...content,
+      id: answer.id,
+      status: answer.status,
+      category: stringValue(answer.category) ?? category,
+    });
+    if (!created) {
+      throw new MetaProviderError("Meta returned no template id.", null, null);
+    }
+    return created;
   }
 
   async sendTemplate(params: {
@@ -488,6 +580,67 @@ export class MetaWhatsappProvider {
   }
 }
 
+/** The number is registered elsewhere with a PIN we do not have. */
+const PIN_MISMATCH_CODE = 133005;
+
+interface SelectedPhone {
+  id: string;
+  onBusinessApp: boolean;
+  onCloudApi: boolean;
+}
+
+function selectPhone(
+  phones: Array<Record<string, unknown>>,
+  phoneNumberId: string | null,
+): SelectedPhone {
+  const known = phones.flatMap((phone): SelectedPhone[] => {
+    const id = stringValue(phone.id);
+    return id ? [{
+      id,
+      onBusinessApp: phone.is_on_biz_app === true,
+      onCloudApi: phone.platform_type === "CLOUD_API",
+    }] : [];
+  });
+  if (phoneNumberId) {
+    const named = known.find((phone) => phone.id === phoneNumberId);
+    if (!named) {
+      throw new HttpsError(
+        "failed-precondition",
+        "The selected phone number does not belong to the selected " +
+          "WhatsApp account.",
+      );
+    }
+    return named;
+  }
+  // Only the WhatsApp Business app path leaves the number out.
+  const onApp = known.filter((phone) => phone.onBusinessApp);
+  const candidates = onApp.length > 0 ? onApp : known;
+  if (candidates.length !== 1) {
+    throw new HttpsError(
+      "failed-precondition",
+      candidates.length === 0 ?
+        "This WhatsApp account has no phone number yet. Add one, then " +
+          "connect again." :
+        "This WhatsApp account has more than one phone number. Connect " +
+          "again and choose one.",
+    );
+  }
+  return candidates[0];
+}
+
+/**
+ * Whether WhatsApp refused because the organizer's sign-in no longer lets us
+ * use their account: an expired or withdrawn token, or a removed permission.
+ * @param {unknown} error What a call to WhatsApp threw.
+ * @return {boolean} True when only signing in again can fix it.
+ */
+export function whatsappAccessRemoved(error: unknown): boolean {
+  return error instanceof MetaProviderError &&
+    (error.httpStatus === 401 || error.providerCode === 190 ||
+      error.providerCode === 10 || (error.providerCode !== null &&
+        error.providerCode >= 200 && error.providerCode < 300));
+}
+
 export function metaTemplateFromDocument(
   template: OrganizerMessageTemplateDocument,
 ): MetaTemplateSnapshot {
@@ -547,6 +700,7 @@ function parseTemplate(
   const buttonLabels: Array<string | null> = [];
   const buttonUrls: Array<string | null> = [];
   let hasMediaHeader = false;
+  let bodyText: string | null = null;
   for (const rawComponent of arrayValue(item.components)) {
     const component = recordValue(rawComponent);
     const type = (stringValue(component.type) ?? "").toUpperCase();
@@ -578,6 +732,7 @@ function parseTemplate(
       continue;
     }
     if (type !== "HEADER" && type !== "BODY") continue;
+    if (type === "BODY") bodyText = stringValue(component.text);
     const componentName = type.toLocaleLowerCase("en") as "header" | "body";
     const names = namedParameters(component.example, componentName);
     names.forEach((variableName, position) =>
@@ -608,6 +763,7 @@ function parseTemplate(
     parameterFormat: item.parameter_format === "NAMED" ||
       item.parameter_format === "POSITIONAL" ? item.parameter_format :
       "UNKNOWN",
+    bodyText,
   };
 }
 

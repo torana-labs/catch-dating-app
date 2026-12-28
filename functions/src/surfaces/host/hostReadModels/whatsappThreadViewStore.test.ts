@@ -10,6 +10,8 @@ import type {
   OrganizerContactDocument,
   OrganizerWhatsappThreadDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
+import {unknownWhatsappSenderId} from
+  "../../../domain/messaging/unknownWhatsappSender";
 import {
   contactWhatsappThreadIds,
   hostWhatsappThreadView,
@@ -79,6 +81,17 @@ test("an unverified, foreign or missing contact keeps the callable fallbacks",
     assert.equal(foreign?.linkedUid, null);
     assert.equal(hostWhatsappThreadView(threadId, thread(), undefined, now)
       ?.displayName, "Customer");
+  });
+
+test("a number that is nobody's is shown as unknown, never as a customer",
+  () => {
+    const contactId = unknownWhatsappSenderId("a".repeat(64));
+    const id = organizerWhatsappThreadId("org", contactId);
+    const view = hostWhatsappThreadView(id,
+      thread({threadId: id, contactId}), undefined, now);
+    assert.equal(view?.displayName, "Unknown number");
+    assert.equal(view?.linkedUid, null);
+    assert.equal(view?.lastMessageBody, "See you at 7?");
   });
 
 test("a missing, ownerless or expired thread has no view", () => {

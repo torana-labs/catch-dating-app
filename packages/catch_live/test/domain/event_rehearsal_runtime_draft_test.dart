@@ -20,9 +20,7 @@ void main() {
       );
       expect(capped.canConfigure(settingsSnapshot('initial')), isTrue);
       expect(capped.configuration().deliveryPolicy.maxAttempts, 1);
-      final noRoutes = draft.withRoute(0, null).withRoute(0, null);
-      expect(noRoutes.canConfigure(settingsSnapshot('initial')), isFalse);
-      expect(draft.withRoute(0, draft.routes[1]), same(draft));
+      expect(draft.configuration().routes, platformMessageRoutes);
     },
   );
   test('used outcomes and source choices survive edits', () {
