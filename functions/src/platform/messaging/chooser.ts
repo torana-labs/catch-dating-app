@@ -16,6 +16,11 @@ export interface ChannelRule {
   readonly legs: readonly (readonly Channel[])[];
   /** Channels in the legs that are built but not switched on. */
   readonly off: readonly Channel[];
+  /**
+   * WhatsApp may go out before the person has answered; a no still stops it.
+   * For answers to them, and news of something they are already part of.
+   */
+  readonly whatsappBeforeAnswer?: true;
 }
 
 /** What the person said about a channel; nothing is ever inferred. */
@@ -74,20 +79,28 @@ export function chooseChannels(rule: ChannelRule, input: ChoiceInput): Choice {
   return {legs, skipped};
 }
 
-function skipReason(rule: ChannelRule, input: ChoiceInput, channel: Channel):
-  SkipReason | null {
+/** Why one channel is not used, or null when it is. */
+export function skipReason(rule: ChannelRule, input: ChoiceInput,
+  channel: Channel): SkipReason | null {
   const mustKnow = MUST_KNOW.has(rule.purpose);
   const permission = input.permission[channel] ?? "unknown";
+  // A no comes before everything, so no caller can take another reason for
+  // the only one.
+  if (permission === "stopped") return "stopped";
   if (rule.off.includes(channel)) return "switchedOff";
-  if (!input.country.has(channel)) return "country";
+  // The country says what we pick unasked. A yes to WhatsApp counts anywhere,
+  // and so does a message that has no other way to travel.
+  const chosen = channel === "whatsapp" &&
+    (permission === "granted" || rule.legs.flat().length === 1);
+  if (!chosen && !input.country.has(channel)) return "country";
   // Turning a kind off stops it everywhere, except what a person must know:
   // that only leaves the phone notification out.
   if (input.settingOff && (!mustKnow || channel === "app")) return "setting";
-  if (permission === "stopped") return "stopped";
-  // WhatsApp always needs a yes; other channels need one unless the person
-  // must know. The app is governed by its settings above.
-  if (permission !== "granted" && channel !== "app" &&
-      (channel === "whatsapp" || !mustKnow)) return "noPermission";
+  // WhatsApp needs a yes unless the rule says otherwise; other channels need
+  // one unless the person must know. The app has its settings above.
+  const needsYes = channel === "whatsapp" ? !rule.whatsappBeforeAnswer :
+    channel !== "app" && !mustKnow;
+  if (needsYes && permission !== "granted") return "noPermission";
   if (!input.reachable.has(channel)) return "unreachable";
   return null;
 }

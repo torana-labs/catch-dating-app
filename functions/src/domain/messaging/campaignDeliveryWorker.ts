@@ -42,12 +42,14 @@ import type {CampaignWhatsappDispatchDocument} from
   "../../platform/generated/campaignWhatsappDispatchDocument";
 import {
   contactPermissionRef,
-  contactPermissionStatus,
   readContactPermission,
   type ContactPermission,
 } from "../../platform/contact/contactPermissions";
+import {channelRefusal} from "../../platform/messaging/channelRefusal";
 import {classifyMetaError, organizerCampaignFrequencyCapMillis} from
   "./organizerCampaignModel";
+import {contactIdentitySuppression, contactReachSuppression,
+  organizerWhatsappReady, suppressionFrom} from "./contactSuppression";
 import {hashEndpoint} from "../../platform/delivery/endpointHash";
 import {campaignVariables} from "./organizerCampaigns";
 import {followerRecipientSuppression} from "./organizerFollowerWhatsappLeg";
@@ -386,24 +388,8 @@ function senderGateReason(params: {
   event: EventDocument | undefined;
   inviteToken: string | null;
 }): OrganizerCampaignRecipientDocument["exclusionReason"] {
-  if (
-    !params.connection ||
-    params.connection.organizerId !== params.organizerId ||
-    params.connection.status !== "active" ||
-    !params.connection.secretVersionResource ||
-    !params.connection.phoneNumberId
-  ) {
-    return "providerBlocked";
-  }
-  if (
-    !params.template ||
-    params.template.organizerId !== params.organizerId ||
-    (params.template.connectionId !== params.connection.phoneNumberId &&
-      params.template.connectionId !== params.campaign.connectionId) ||
-    params.template.status !== "APPROVED"
-  ) {
-    return "providerBlocked";
-  }
+  if (!organizerWhatsappReady({...params,
+    connectionId: params.campaign.connectionId})) return "providerBlocked";
   if (
     params.campaign.eventId &&
     (!params.event ||
@@ -430,52 +416,17 @@ export function finalSuppressionReason(params: {
   inviteToken: string | null;
   now: FirebaseFirestore.Timestamp;
 }): OrganizerCampaignRecipientDocument["exclusionReason"] {
-  if (!params.contact || params.contact.deletedAt !== null ||
-      params.contact.hiddenAt != null) return "deleted";
-  if (
-    params.contact.identityState !== "verified" ||
-    params.contact.identityConfidence !== "verified" ||
-    !params.contact.linkedUid
-  ) {
-    return "identityUnresolved";
-  }
-  if (
-    !params.contact.phoneE164 ||
-    hashEndpoint(params.contact.phoneE164) !== params.recipient.endpointHash
-  ) {
+  const unnamed = contactIdentitySuppression(params.contact);
+  if (unnamed) return unnamed;
+  const contact = params.contact!;
+  // The row was approved for one number; a new one needs a new approval.
+  if (!contact.phoneE164 ||
+      hashEndpoint(contact.phoneE164) !== params.recipient.endpointHash) {
     return "invalidEndpoint";
   }
-  if (!params.permission ||
-      params.permission.senderId !== params.organizerId) {
-    return "unknownPermission";
-  }
-  const permissionStatus = contactPermissionStatus(params.permission,
-    "whatsapp:marketing", params.contact.phoneE164);
-  if (permissionStatus === "unknown") return "unknownPermission";
-  if (permissionStatus === "optedOut") return "optedOut";
-  if (
-    params.channelState?.adminSuppressed === true
-  ) {
-    return "providerBlocked";
-  }
-  if (
-    params.channelState?.suppressionStatus !== undefined &&
-    params.channelState.suppressionStatus !== "none"
-  ) {
-    return params.channelState.suppressionStatus === "invalidEndpoint" ?
-      "invalidEndpoint" :
-      params.channelState.suppressionStatus === "optedOut" ?
-        "optedOut" :
-        "providerBlocked";
-  }
-  if (
-    params.channelState?.lastCampaignAcceptedAt &&
-    params.now.toMillis() -
-      params.channelState.lastCampaignAcceptedAt.toMillis() <
-      organizerCampaignFrequencyCapMillis
-  ) {
-    return "frequencyCapped";
-  }
+  const unreached = contactReachSuppression({...params,
+    type: "organizerCampaign", contact});
+  if (unreached) return unreached;
   return senderGateReason(params);
 }
 
@@ -513,9 +464,12 @@ export function programSuppressionReason(params: {
   ) {
     return "invalidEndpoint";
   }
-  if (params.household?.messagingConsent?.granted === false) {
-    return "optedOut";
-  }
+  const consent = params.household?.messagingConsent;
+  const refusal = channelRefusal("programAnnouncement", "whatsapp", {
+    phoneE164: params.endpointGuest.phoneE164, reachable: true,
+    permission: !consent ? "unknown" : consent.granted ? "granted" :
+      "stopped"});
+  if (refusal) return suppressionFrom(refusal);
   for (const prior of params.endpointHistory) {
     if (prior.optedOutAt) return "optedOut";
     if (
