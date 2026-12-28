@@ -9,8 +9,7 @@ import {practiceMovementSource} from "./movementSource";
 import {practiceMembershipSource} from "./membershipSource";
 import {parsePracticeMovement} from "./movementRecords";
 import {bindPolicyTemplate} from "../eventSuccess/operations/policySettings";
-import {eventDayRoutes} from
-  "../eventSuccess/operations/runtimeSenderSetup";
+import {eventDayRoutes} from "../eventSuccess/operations/eventDayRoutes";
 import {operationContentHash as hash} from "../../../platform/operations/durableActions";
 import {practiceSettingsGroup, practiceSettingsState, PracticeRuntime} from
   "./assistanceSettings";

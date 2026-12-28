@@ -13,7 +13,8 @@ import {
   planMessageDelivery, prepareDeliveryAttempt, resolveGuestChoice,
   ResolvedGuestScope,
 } from "./messageProtocol";
-import type {DeliveryEvaluationInput, RouteReadiness} from "./messagingPolicy";
+import {evaluateMessageDelivery, type DeliveryEvaluationInput,
+  type RouteReadiness} from "./messagingPolicy";
 import {mergeDeliveryReceipt, VerifiedDeliveryReceipt} from
   "./deliveryReceipts";
 import {evaluateLateJoin} from "./lateJoin";
@@ -136,6 +137,19 @@ function firstAttempt(): Extract<Attempt, {mode: "live"}> {
   assert.ok(attempt && attempt.mode === "live");
   return attempt;
 }
+
+test("a saved setup's order doesn't change which channel is tried first",
+  () => {
+    const value = delivery();
+    value.intent = {...value.intent,
+      permittedRoutes: [...value.intent.permittedRoutes].reverse()};
+    value.routes = [...value.routes].reverse();
+    const decision = evaluateMessageDelivery(value);
+    assert.ok(decision.kind === "dispatch" &&
+      decision.candidate.mode === "live");
+    assert.equal(decision.candidate.binding.routeId,
+      "organizerEventWhatsapp");
+  });
 
 function receipt(state: VerifiedDeliveryReceipt[
   "state"]): VerifiedDeliveryReceipt {

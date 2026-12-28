@@ -16,8 +16,7 @@ import type {EventMessageRouteSelection, MessagePurpose} from
 import type {RuntimeConfiguration, RuntimeContext} from
   "./runtimeConfigRecords";
 import {BRAND} from "../../../../platform/generated/brand";
-import {messageRules, usesChannel, type ChannelOf} from
-  "../../../../platform/messaging/messageTypes";
+import {eventDayRoutes} from "./eventDayRoutes";
 
 type Setup = NonNullable<Response["view"]["senderSetup"]>;
 export type RuntimeSenderChoice = Setup["choices"][number];
@@ -30,16 +29,6 @@ export type MessageSenderChoice =
   Omit<RuntimeSenderChoice, "availability"> & {
     availability: MessageSenderAvailability;
   };
-const routeOf: Record<ChannelOf<"eventDayNotice">, Route> = {
-  whatsapp: "organizerEventWhatsapp",
-  rcs: "catchEventRcs",
-  sms: "catchEventSms",
-};
-/** The order the message module tries event-day channels in. */
-export const eventDayRoutes: readonly Route[] =
-  messageRules.eventDayNotice.legs.flat()
-    .filter((channel) => usesChannel("eventDayNotice", channel))
-    .map((channel) => routeOf[channel as keyof typeof routeOf]);
 const collections: Record<Route, string> = {
   catchEventSms: smsCollections.senders,
   organizerEventWhatsapp: "organizerSenderConnections",

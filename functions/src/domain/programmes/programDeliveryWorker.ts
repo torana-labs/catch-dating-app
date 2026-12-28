@@ -3,6 +3,7 @@ import {
 } from "../../platform/delivery/whatsappDispatches";
 import {openChannel, type HandPush, type OpenChannel} from
   "../../platform/messaging/openChannel";
+import {channelRefusal} from "../../platform/messaging/channelRefusal";
 import {prepareProgramActivityChannel} from "./programActivityChannel";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {operationContentHash} from "../../platform/operations/durableActions";
@@ -155,6 +156,13 @@ async function readRecipientEndpoint(
   return {e164: null, endpointId: null, consent: null, withdrawn: true};
 }
 
+/** What the message module says about reminding this household or guest. */
+const reminderRefusal = ({e164, consent}: RecipientEndpointFacts) =>
+  channelRefusal("programReminder", "whatsapp", {
+    phoneE164: e164, reachable: e164 !== null,
+    permission: !consent ? "unknown" : consent.granted ? "granted" :
+      "stopped"});
+
 /**
  * The domain gate for program reminders: the program must still be live,
  * the producing moment's revision must still match the intent's frozen
@@ -258,12 +266,11 @@ export async function prepareProgramWhatsappChannel(
         OrganizerSenderConnectionDocument | undefined;
       const tpl = liveTemplateSnap.data() as
         OrganizerMessageTemplateDocument | undefined;
-      // Explicit decline suppresses the route; an absent consent record
-      // does not — service messages precede the first consent opportunity
-      // (mirrors the shipped campaign/policy semantics).
-      if (recipient.consent !== null && !recipient.consent.granted) {
+      const refusal = reminderRefusal(recipient);
+      if (refusal || !recipient.endpointId) {
         routes.push({routeId: "organizerProgramWhatsapp",
-          state: {kind: "blocked", reason: "suppressed"}});
+          state: {kind: "blocked", reason: refusal === "stopped" ?
+            "suppressed" : "notProvisioned"}});
         return {gate, routes};
       }
       if (!conn || conn.status !== "active" || !conn.phoneNumberId ||
@@ -275,11 +282,6 @@ export async function prepareProgramWhatsappChannel(
       if (!tpl || tpl.status !== "APPROVED") {
         routes.push({routeId: "organizerProgramWhatsapp",
           state: {kind: "blocked", reason: "templateUnavailable"}});
-        return {gate, routes};
-      }
-      if (!recipient.endpointId) {
-        routes.push({routeId: "organizerProgramWhatsapp",
-          state: {kind: "blocked", reason: "notProvisioned"}});
         return {gate, routes};
       }
       routes.push({routeId: "organizerProgramWhatsapp",
@@ -342,7 +344,7 @@ async function dispatchProgramWhatsapp(
         OrganizerMessageTemplateDocument | undefined;
         const endpointHash = recipient.e164 ?
           whatsappEndpointHash(recipient.e164) : null;
-        if (recipient.withdrawn || recipient.consent?.granted === false ||
+        if (recipient.withdrawn || reminderRefusal(recipient) ||
           !recipient.e164 || !endpointHash || recipient.endpointId !==
           liveAttempt.binding.recipientEndpointId ||
           !conn || conn.status !== "active" || !conn.phoneNumberId ||

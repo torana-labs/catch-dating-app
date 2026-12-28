@@ -53,7 +53,11 @@ const rules = {
   eventReminder: {purpose: "reminder", setting: "eventReminders",
     legs: [["app", "whatsapp"]], off: ["whatsapp"], devices: "newest"},
   programReminder: {purpose: "service", setting: null,
-    legs: [["whatsapp"]], off: [], devices: "newest"},
+    legs: [["whatsapp"]], off: [], devices: "newest",
+    whatsappBeforeAnswer: true},
+  programAnnouncement: {purpose: "service", setting: null,
+    legs: [["whatsapp"]], off: [], devices: "newest",
+    whatsappBeforeAnswer: true, waitsAtNight: true},
   // From an organizer's own WhatsApp number, to people who agreed to it.
   organizerCampaign: {purpose: "marketing", setting: null,
     legs: [["whatsapp"]], off: [], devices: "newest", waitsAtNight: true},
@@ -63,10 +67,12 @@ const rules = {
     legs: [["whatsapp"]], off: [], devices: "newest", waitsAtNight: true},
   // An answer to someone who wrote, on the channel they wrote on.
   conversationReply: {purpose: "service", setting: null,
-    legs: [["whatsapp"]], off: [], devices: "newest"},
+    legs: [["whatsapp"]], off: [], devices: "newest",
+    whatsappBeforeAnswer: true},
   // A host's own check that their number can send.
   senderTest: {purpose: "service", setting: null,
-    legs: [["whatsapp"]], off: [], devices: "newest"},
+    legs: [["whatsapp"]], off: [], devices: "newest",
+    whatsappBeforeAnswer: true},
   // About a place at an event, for someone who may not have the app.
   applicationApproved: {purpose: "service", setting: null,
     legs: [["whatsapp", "sms"], ["email"]], off: [], devices: "newest"},
@@ -85,15 +91,18 @@ const rules = {
     legs: [["app"], ["email"]], off: [], devices: "every"},
   // From our own number and address. Money goes out on both.
   guestPaymentReceipt: {purpose: "billing", setting: null,
-    legs: [["whatsapp"], ["email"]], off: ["whatsapp"], devices: "newest"},
+    legs: [["whatsapp"], ["email"]], off: ["whatsapp"], devices: "newest",
+    whatsappBeforeAnswer: true},
   paymentRequest: {purpose: "billing", setting: null,
-    legs: [["whatsapp"], ["email"]], off: ["whatsapp"], devices: "newest"},
+    legs: [["whatsapp"], ["email"]], off: ["whatsapp"], devices: "newest",
+    whatsappBeforeAnswer: true},
   hostMembershipRenewalReminder: {purpose: "billing", setting: null,
     legs: [["whatsapp"], ["email"]], off: ["whatsapp", "email"],
-    devices: "newest"},
+    devices: "newest", whatsappBeforeAnswer: true},
   // To a host who asked to hear from us.
   hostLeadReply: {purpose: "service", setting: null,
-    legs: [["whatsapp"]], off: [], devices: "newest"},
+    legs: [["whatsapp"]], off: [], devices: "newest",
+    whatsappBeforeAnswer: true},
   // To us.
   operatorAlert: {purpose: "service", setting: null,
     legs: [["email"]], off: [], devices: "newest"},
