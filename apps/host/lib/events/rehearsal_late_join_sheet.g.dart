@@ -16,7 +16,8 @@ part of 'rehearsal_late_join_sheet.dart';
 /// assistance editor ([EventRehearsalAssistanceEditor]), which sends
 /// `controlEventRehearsal` assistance commands: `publish` (Publish
 /// directions), `configureAutomation` (Save update settings),
-/// `pauseAutomation` and `resumeAutomation`. The editor keeps one
+/// `pauseAutomation`, `resumeAutomation`, `dispatch` (Send in practice)
+/// and `receipt` (a later report for one attempt). The editor keeps one
 /// unresolved command per rehearsal and retries it unchanged.
 
 @ProviderFor(hostRehearsalLateJoinActions)
@@ -31,7 +32,8 @@ final hostRehearsalLateJoinActionsProvider =
 /// assistance editor ([EventRehearsalAssistanceEditor]), which sends
 /// `controlEventRehearsal` assistance commands: `publish` (Publish
 /// directions), `configureAutomation` (Save update settings),
-/// `pauseAutomation` and `resumeAutomation`. The editor keeps one
+/// `pauseAutomation`, `resumeAutomation`, `dispatch` (Send in practice)
+/// and `receipt` (a later report for one attempt). The editor keeps one
 /// unresolved command per rehearsal and retries it unchanged.
 
 final class HostRehearsalLateJoinActionsProvider
@@ -50,7 +52,8 @@ final class HostRehearsalLateJoinActionsProvider
   /// assistance editor ([EventRehearsalAssistanceEditor]), which sends
   /// `controlEventRehearsal` assistance commands: `publish` (Publish
   /// directions), `configureAutomation` (Save update settings),
-  /// `pauseAutomation` and `resumeAutomation`. The editor keeps one
+  /// `pauseAutomation`, `resumeAutomation`, `dispatch` (Send in practice)
+  /// and `receipt` (a later report for one attempt). The editor keeps one
   /// unresolved command per rehearsal and retries it unchanged.
   HostRehearsalLateJoinActionsProvider._()
     : super(

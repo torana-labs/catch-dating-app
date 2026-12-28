@@ -148,18 +148,14 @@ class CreateController extends _$CreateController with CreatePolicyFields {
     );
   }
 
-  /// Another format starts plain; the one already chosen keeps its own
-  /// activity, name and route.
   void setFormat(CreateFormat format) {
     if (format == state.format) return;
-    edit(
-      (draft) => draft.copyWith(
-        activityKind: format.activityKind.name,
-        interactionModel: format.activityKind.defaultInteractionModel.name,
-        customActivityLabel: null,
-        routePlan: null,
-      ),
-    );
+    edit((draft) => createDraftWithFormat(draft, format));
+  }
+
+  void setRunStyle(EventInteractionModel style) {
+    if (style.name == state.draft.interactionModel) return;
+    edit((draft) => createDraftWithRunStyle(draft, style));
   }
 
   /// The event's format as the server holds it.

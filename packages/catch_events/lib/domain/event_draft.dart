@@ -49,6 +49,8 @@ abstract class EventDraft with _$EventDraft {
     String? activityKind,
     String? customActivityLabel,
     String? interactionModel,
+    // What an event of the host's own kind records; null follows how it runs.
+    @JsonKey(includeIfNull: false) String? unitOutcome,
     String? paceName,
     Map<String, dynamic>? routePlan,
     @JsonKey(includeIfNull: false) bool? routePlanEnabled,
@@ -119,6 +121,7 @@ extension EventDraftX on EventDraft {
       (activityKind == null || activityKind == 'socialRun') &&
       customActivityLabel == null &&
       interactionModel == null &&
+      unitOutcome == null &&
       paceName == null &&
       _routePlanIsDefault &&
       itinerary.isEmpty &&

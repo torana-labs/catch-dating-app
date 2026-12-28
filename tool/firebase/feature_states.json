@@ -645,13 +645,9 @@
       "id": "practice-controls",
       "title": "Practice group changes, missing guest details and message delivery",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "Moving seats in practice works. The other practice steps have a server side but no screen.",
-      "next": "Add the ones hosts ask for.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
-      "code": "apps/host/lib/live/rehearsal/event_rehearsal_controller.dart"
+      "code": "apps/host/lib/live/rehearsal/event_rehearsal_steps_section.dart"
     },
     {
       "id": "hand-sent-tasks",
@@ -914,13 +910,9 @@
       "id": "custom-event-kind",
       "title": "Name your own kind of event and choose how it runs",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "The old Create page had it; Other now saves a plain open activity.",
-      "next": "Decide whether hosts name their own kind of event, then add it to Create.",
-      "waitingOn": "owner",
-      "review": "2027-01-31",
+      "state": "on",
       "gates": [],
-      "code": "packages/kernel/lib/activity_taxonomy.dart"
+      "code": "apps/host/lib/create/widgets/create_kind_section.dart"
     },
     {
       "id": "organizer-page-live-preview",
