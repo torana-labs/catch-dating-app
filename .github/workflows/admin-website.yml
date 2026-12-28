@@ -83,6 +83,12 @@ permissions:
   actions: read
   contents: read
 
+env:
+  # A stalled git download stops after a minute, so checkout can retry it
+  # (docs/release_operations.md, "Stalled checkouts").
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
+
 jobs:
   queue-validation:
     name: Find merge queue validation

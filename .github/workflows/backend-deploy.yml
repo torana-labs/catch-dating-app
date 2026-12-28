@@ -57,6 +57,12 @@ permissions:
   deployments: write
   id-token: write
 
+env:
+  # A stalled git download stops after a minute, so checkout can retry it
+  # (docs/release_operations.md, "Stalled checkouts").
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
+
 jobs:
   # A scheduled run is the fallback: it skips when the on-time dispatch for
   # its cron occurrence already started.
