@@ -80,7 +80,6 @@ sealed class RehearsalOperationChange {
   }
 }
 
-/// @feature practice-controls
 final class RehearsalRequiredDataChange extends RehearsalOperationChange {
   RehearsalRequiredDataChange({
     required super.snapshot,
@@ -315,7 +314,6 @@ sealed class RehearsalAllocationDecision {
   Map<String, Object?> toJson(RehearsalAllocationReview review);
 }
 
-/// @feature practice-controls
 final class RehearsalProposeAllocation extends RehearsalAllocationDecision {
   const RehearsalProposeAllocation(this.attendeeIds, this.targetUnitId);
   final List<String> attendeeIds;
@@ -331,7 +329,6 @@ final class RehearsalProposeAllocation extends RehearsalAllocationDecision {
   };
 }
 
-/// @feature practice-controls
 final class RehearsalPublishAllocation extends RehearsalAllocationDecision {
   const RehearsalPublishAllocation(this.proposalId, this.decisionId);
   final String proposalId;
@@ -346,7 +343,6 @@ final class RehearsalPublishAllocation extends RehearsalAllocationDecision {
   };
 }
 
-/// @feature practice-controls
 final class RehearsalAllocationChange extends RehearsalOperationChange {
   RehearsalAllocationChange({
     required super.snapshot,
@@ -464,7 +460,6 @@ final class RehearsalAllocationChange extends RehearsalOperationChange {
   }
 }
 
-/// @feature practice-controls
 final class RehearsalRosterChange extends RehearsalOperationChange {
   RehearsalRosterChange({
     required super.snapshot,
