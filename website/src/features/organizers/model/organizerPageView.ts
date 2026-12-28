@@ -114,6 +114,8 @@ export interface OrganizerPageView {
   links: OrganizerLinkView[];
   /** Drawn above the links, which then leave it out. */
   video: OrganizerVideoView | null;
+  /** Short notes from the team, pinned first. */
+  notes: {key: string; when: string; body: string; pinned: boolean}[];
   photos: OrganizerPhotoView[];
   reviews: {
     readable: boolean;
@@ -211,6 +213,8 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
     upcoming,
     links: links.filter((link) => link !== videoLink),
     video: videoLink && video ? {...video, link: videoLink, stillUrl: hostCover ?? eventCover} : null,
+    notes: record.notes.map((note) => ({key: note.id, body: note.text, pinned: note.pinned,
+      when: formatDate(new Date(note.createdAt), defaultZone, {day: "numeric", month: "short"})})),
     photos: generated ? [] : photosOf(record, hostCover ?? eventCover),
     reviews: {
       readable,

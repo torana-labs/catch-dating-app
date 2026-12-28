@@ -154,11 +154,7 @@
       "id": "ad-conversions",
       "title": "Real sign-ups count toward Meta and Google ads",
       "for": "staff",
-      "state": "test",
-      "why": "Runs in test mode.",
-      "next": "Check the test results, then set the mode to live.",
-      "waitingOn": "engineering",
-      "review": "2027-01-08",
+      "state": "on",
       "gates": [
         "param:AD_CONVERSIONS_MODE"
       ]
@@ -201,11 +197,7 @@
       "id": "approval-site-links",
       "title": "Approval messages use our own short links",
       "for": "guests",
-      "state": "off",
-      "why": "Approval messages show the event page's plain address, as before.",
-      "next": "Finish the log exclusions and publish the privacy line, then the owner says yes and the constant flips.",
-      "waitingOn": "owner",
-      "review": "2027-01-15",
+      "state": "on",
       "gates": [
         "constant:functions/src/domain/messaging/approvalLinkMessages.ts#APPROVAL_SITE_LINKS_ENABLED"
       ]
@@ -528,11 +520,7 @@
       "id": "venue-suggestions",
       "title": "Hosts choose a usual venue, and new events suggest it",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "An event can already use a saved venue, but nothing in the app lets a host choose one. The venue rows stay hidden unless one is saved, so it can be cleared.",
-      "next": "Add a venue picker to event defaults, then show the rows to everyone.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
       "code": "apps/host/lib/events/event_defaults_details_body.dart"
     },
@@ -572,11 +560,7 @@
       "id": "public-page-video-notes",
       "title": "Organizer notes on public pages",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "A YouTube or Vimeo link already plays on the organizer page. Notes are built, but hosts have nowhere to write them.",
-      "next": "Decide how notes are checked before they show.",
-      "waitingOn": "owner",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
       "code": "packages/web-ui/src/components/CatchNoteCard.tsx"
     },
@@ -770,11 +754,7 @@
       "id": "payment-change-preview",
       "title": "Hosts see who is affected before payment terms change",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "The server can work it out, but no screen asks.",
-      "next": "The owner decides whether Host shows it.",
-      "waitingOn": "owner",
-      "review": "2027-01-31",
+      "state": "on",
       "gates": [],
       "code": "functions/src/domain/formats/eventSetupPreferences/payment.ts"
     },
@@ -794,11 +774,7 @@
       "id": "partner-name-permission",
       "title": "Partners get permission to use an organizer in a campaign",
       "for": "staff",
-      "state": "unfinished",
-      "why": "The review steps exist, but no screen calls them.",
-      "next": "Add them to the Partners area in Admin.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "on",
       "gates": [],
       "code": "functions/src/domain/sales/partners/service.ts"
     },

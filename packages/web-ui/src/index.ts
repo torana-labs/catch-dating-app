@@ -430,6 +430,7 @@ export {CatchMetricTile} from "./components/CatchMetricTile";
 export type {CatchMetricTileLayout, CatchMetricTileProps, CatchMetricTileTone} from "./components/CatchMetricTile";
 export {CatchVideoEmbed} from "./components/CatchVideoEmbed";
 export type {CatchVideoEmbedProps, CatchVideoEmbedStill} from "./components/CatchVideoEmbed";
+export {CatchNoteCard} from "./components/CatchNoteCard";
 export type {CatchNoteCardAction, CatchNoteCardPhoto, CatchNoteCardProps} from "./components/CatchNoteCard";
 export {
   /** @internal The website's playbook test measures the phone's fold with it. */

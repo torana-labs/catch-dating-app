@@ -20,6 +20,10 @@ import 'check_ui_composition_contracts.dart' show analysisDartSdkPath;
 /// `ref.watch(...)`, which only composes wherever the helper holding it sits.
 /// None is allowed. Reads in actions and mutation methods are counted, not
 /// refused: a value read once is often correct there.
+///
+/// `ref.read(streamProvider.future)` is refused everywhere. It does not listen,
+/// so a stream nobody else watches is disposed while it loads and the read
+/// fails. `ref.readFirstValue` holds a listener until the value arrives.
 const _scanRoots = <String>[
   'lib',
   'apps/consumer/lib',
@@ -37,7 +41,7 @@ const _ownerPaths = <String>{
 
 const _rawReads = <String>{'value', 'asData', 'requireValue'};
 
-enum ReadKind { composition, action }
+enum ReadKind { composition, action, unheldStream }
 
 class AsyncValueRead {
   const AsyncValueRead(
@@ -85,26 +89,40 @@ Future<void> main(List<String> arguments) async {
     );
     return;
   }
-  final actions = reads.length - composed.length;
+  final unheld = [
+    for (final read in reads)
+      if (read.kind == ReadKind.unheldStream) read,
+  ];
+  final actions = reads.length - composed.length - unheld.length;
   stdout.writeln(
     'AsyncValue reads: ${composed.length} composition read(s), '
-    '$actions action read(s).',
+    '$actions action read(s), ${unheld.length} unheld stream read(s).',
   );
-  if (composed.isEmpty) {
+  if (composed.isEmpty && unheld.isEmpty) {
     stdout.writeln('Async value read check passed.');
     return;
   }
-  for (final read in composed) {
+  for (final read in [...composed, ...unheld]) {
     stdout.writeln(
       '- ${read.path}:${read.line} .${read.member}  ${read.source}',
     );
   }
   if (arguments.contains('--check')) {
-    stdout.writeln(
-      'Async value read check failed. Convert each read with '
-      'catchAsyncStateFromAsyncValue and decide loading and failure '
-      'explicitly (docs/app_architecture.md, "Composing several reads").',
-    );
+    stdout.writeln('Async value read check failed.');
+    if (composed.isNotEmpty) {
+      stdout.writeln(
+        'Convert each composed read with catchAsyncStateFromAsyncValue and '
+        'decide loading and failure explicitly (docs/app_architecture.md, '
+        '"Composing several reads").',
+      );
+    }
+    if (unheld.isNotEmpty) {
+      stdout.writeln(
+        'Read a stream once with ref.readFirstValue(provider.future), which '
+        'holds it until its value arrives (docs/app_architecture.md, "Reading '
+        'a stream once").',
+      );
+    }
     exit(1);
   }
 }
@@ -191,6 +209,23 @@ class _AsyncValueReadVisitor extends RecursiveAstVisitor<void> {
     super.visitPrefixedIdentifier(node);
   }
 
+  /// `ref.read(streamProvider.future)`.
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    super.visitMethodInvocation(node);
+    if (node.methodName.name != 'read') return;
+    final argument = node.argumentList.arguments.firstOrNull;
+    final (Expression? provider, String? member) = switch (argument) {
+      PropertyAccess() => (argument.realTarget, argument.propertyName.name),
+      PrefixedIdentifier() => (argument.prefix, argument.identifier.name),
+      _ => (null, null),
+    };
+    if (member != 'future' || !isStreamProviderType(provider?.staticType)) {
+      return;
+    }
+    _add(node, 'future', ReadKind.unheldStream);
+  }
+
   void _check(AstNode node, Expression target, String member) {
     if (!_rawReads.contains(member)) return;
     final type = target.staticType;
@@ -198,18 +233,18 @@ class _AsyncValueReadVisitor extends RecursiveAstVisitor<void> {
     // AsyncData always holds its value; the risky step is the read that
     // produced it, such as `.asData`.
     if (type is InterfaceType && type.element.name == 'AsyncData') return;
+    _add(
+      node,
+      member,
+      _isRefWatch(target) ? ReadKind.composition : readKind(node),
+    );
+  }
+
+  void _add(AstNode node, String member, ReadKind kind) {
     final line = result.lineInfo.getLocation(node.offset).lineNumber;
     var source = node.toSource();
     if (source.length > 100) source = '${source.substring(0, 97)}...';
-    reads.add(
-      AsyncValueRead(
-        path,
-        line,
-        member,
-        _isRefWatch(target) ? ReadKind.composition : readKind(node),
-        source,
-      ),
-    );
+    reads.add(AsyncValueRead(path, line, member, kind, source));
   }
 }
 
@@ -218,12 +253,22 @@ bool _isRefWatch(Expression target) =>
     target is MethodInvocation && target.methodName.name == 'watch';
 
 /// Whether [type] is Riverpod's `AsyncValue` or one of its subclasses.
-bool isAsyncValueType(DartType? type) {
+bool isAsyncValueType(DartType? type) => _isRiverpodType(type, {'AsyncValue'});
+
+/// Whether [type] is a provider fed by a stream, generated or written by hand.
+bool isStreamProviderType(DartType? type) => _isRiverpodType(type, {
+  r'$StreamProvider',
+  r'$StreamNotifierProvider',
+  'StreamProvider',
+  'StreamNotifierProvider',
+});
+
+bool _isRiverpodType(DartType? type, Set<String> names) {
   if (type is! InterfaceType) return false;
   for (final candidate in [type, ...type.allSupertypes]) {
     final element = candidate.element;
     final uri = element.library.uri.toString();
-    if (element.name == 'AsyncValue' &&
+    if (names.contains(element.name) &&
         (uri.startsWith('package:riverpod/') ||
             uri.startsWith('package:flutter_riverpod/'))) {
       return true;

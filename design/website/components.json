@@ -972,7 +972,7 @@
           "editor-photos-only"
         ]
       },
-      "notes": "About (owner, through updateOrganizer) and the photo order with the cover first (owner and editors, through manageOrganizerOwnerPage). Uploads and removals stay in Catch Host."
+      "notes": "About (owner, through updateOrganizer), the short notes and the photo order with the cover first (owner and editors, through manageOrganizerOwnerPage). Uploads and removals stay in Catch Host."
     },
     {
       "id": "owner_audience_panel",
@@ -1037,6 +1037,31 @@
         ]
       },
       "notes": "The page address and custom domain (coming), Meta Pixel and GA4 through the existing tracking settings (owner only), and upcoming Catch events with Open in Catch Host."
+    },
+    {
+      "id": "organizer_notes_section",
+      "kind": "section",
+      "routeIds": [
+        "organizer_listing_canonical",
+        "organizer_listing_legacy"
+      ],
+      "owner": "features/organizers/ui/sections",
+      "source": "website/src/features/organizers/ui/sections/organizerPage/OrganizerAboutSections.tsx",
+      "exportName": "OrganizerNotesSection",
+      "css": [
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchNoteCard.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/OrganizerPage.stories.tsx",
+        "exportName": "Notes",
+        "states": [
+          "pinned-and-recent"
+        ]
+      },
+      "notes": "Up to five short notes from the organizer's team: the pinned one, then the newest, each with its date. The section is left out when there are none."
     },
     {
       "id": "organizer_about_section",
@@ -4363,6 +4388,30 @@
         ]
       },
       "notes": "One YouTube or Vimeo video as a still with a play button, its source and running time on the frame and its title under it. Pressing play swaps the still for the player in place; nothing loads from the video host before then. The organizer page plays the first of a claimed organizer's links that is one video."
+    },
+    {
+      "id": "shared_note_card",
+      "kind": "supporting-component",
+      "routeIds": [
+        "organizer_listing_canonical",
+        "organizer_listing_legacy"
+      ],
+      "owner": "shared/parts",
+      "source": "packages/web-ui/src/components/CatchNoteCard.tsx",
+      "exportName": "CatchNoteCard",
+      "css": [
+        "packages/web-ui/src/components/CatchNoteCard.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "packages/web-ui/src/components/CatchNoteCard.stories.tsx",
+        "exportName": "Contract",
+        "states": [
+          "pinned",
+          "plain"
+        ]
+      },
+      "notes": "One note from an organizer's team on their page: when it was posted, whether it is pinned, and the note, with an optional photo and link. The Host app shows the same notes with its own rows."
     },
     {
       "id": "shared_qr_code",

@@ -5,6 +5,8 @@ import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
+import {validatePreviewEventOfferPreferencesCallableResponse} from
+  "../../../platform/generated/validators/previewEventOfferPreferencesOutput";
 import {reviewedDefaults} from
   "../../formats/eventSetupDefaults/testDefaults";
 import {configureEventOfferPreferences,
@@ -50,14 +52,27 @@ async function setup(event = richEvent()) {
     revision: 1, eventSetup: {currency: "INR", offerValidityMinutes: 60,
       paymentInstructions: "Pay the organizer", timezone: "Asia/Kolkata"}});
   rows.set("events/event1", event);
+  /** The offers query: equality filters, then the first rows up to a limit. */
+  const query = (name: string, filters: [string, unknown][] = [],
+    most = Infinity): object => ({
+    where: (field: string, _op: string, value: unknown) =>
+      query(name, [...filters, [field, value]], most),
+    select: () => query(name, filters, most),
+    limit: (count: number) => query(name, filters, count),
+    rows: () => [...rows].filter(([path, row]) =>
+      path.startsWith(`${name}/`) &&
+      filters.every(([field, value]) => row[field] === value))
+      .slice(0, most).map(([, row]) => ({data: () => row})),
+  });
   const db = {
-    collection: (name: string) => ({doc: (id: string) =>
+    collection: (name: string) => ({...query(name), doc: (id: string) =>
       ({path: `${name}/${id}`})}),
     runTransaction: async <T>(fn: (tx: unknown) => Promise<T>) => {
       const pending: Array<() => void> = [];
       const result = await fn({
-        get: async (ref: {path: string}) => {
+        get: async (ref: {path: string; rows?: () => unknown[]}) => {
           assert.equal(pending.length, 0, "all reads precede writes");
+          if (ref.rows) return {size: ref.rows().length, docs: ref.rows()};
           readPaths.push(ref.path);
           return {exists: rows.has(ref.path), data: () => rows.get(ref.path)};
         },
@@ -293,6 +308,38 @@ test("settings preview resolves inherited changes without writing or reissuing",
       preview.candidate.preferences);
     assert.deepEqual(h.rows.get("organizerEventOffers/issued"), issued);
   });
+
+test("a review counts who has an offer only when asked", async () => {
+  const h = await setup();
+  const offer = (id: string, row: Row = {}) => h.rows.set(
+    `organizerEventOffers/${id}`, {organizerId: "org1", eventId: "event1",
+      status: "offered", expiresAtMillis: 60,
+      manualPayment: {status: "none"}, ...row});
+  const review = (overrides = {}) => configureEventOfferPreferences({
+    actorUid: "host1", deps: h.deps, previewOnly: true,
+    command: {...h.command, countExistingOffers: true, ...overrides}});
+  assert.deepEqual((await review()).existingOffers, {offered: 0, drafts: 0});
+  offer("waiting");
+  offer("says-they-paid", {manualPayment: {status: "evidenceSubmitted"}});
+  offer("paid", {manualPayment: {status: "hostAttestedReceived"}});
+  offer("ran-out", {expiresAtMillis: 50});
+  offer("withdrawn", {status: "withdrawn"});
+  offer("unsent", {status: "draft"});
+  offer("another-event", {eventId: "event2"});
+  offer("another-organizer", {organizerId: "org2"});
+  const counted = await review();
+  assert.deepEqual(counted.existingOffers, {offered: 2, drafts: 1});
+  assert.ok(validatePreviewEventOfferPreferencesCallableResponse(counted));
+  // Installed apps refuse a review with a field they don't know.
+  const unasked = await review({countExistingOffers: undefined});
+  assert.equal("existingOffers" in unasked, false);
+  for (let i = 0; i < 1000; i++) offer(`more-${i}`);
+  assert.equal("existingOffers" in await review(), false);
+  assert.deepEqual(await h.save({countExistingOffers: true}),
+    {eventId: "event1", preferencesRevision: 1, replayed: false});
+  assert.equal((await h.save()).replayed, true,
+    "asking for the count doesn't make it another request");
+});
 
 test("preview cannot bypass current authority or stale review fences",
   async () => {

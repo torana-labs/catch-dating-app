@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/admin_revoke_sales_partner_marketing_response.schema.json",
+  "title": "AdminRevokeSalesPartnerMarketingResponse",
+  "description": "The permission as ended. A retried request returns the same receipt.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "partnerUid",
+    "grantId",
+    "revision",
+    "membershipRevision",
+    "status"
+  ],
+  "properties": {
+    "partnerUid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "grantId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "membershipRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "const": "revoked"
+    }
+  },
+  "x-callable-aliases": [
+    "adminRevokeSalesPartnerMarketing"
+  ]
+}

@@ -549,6 +549,12 @@ export const sampleOrganizerDetails: Record<string, AdminOrganizerDetails> =
           showUntil: null,
         },
       ],
+      publicNotes: [
+        {id: "note-lights", text: "Bring a light: the lake path is dark after seven.", pinned: true,
+          createdAt: "2026-10-20T06:30:00.000Z"},
+        {id: "note-coffee", text: "Coffee after Sunday's run is on the terrace.", pinned: false,
+          createdAt: "2026-10-24T06:30:00.000Z"},
+      ],
     }),
     sampleOrganizer({
       organizerId: "brindle",
@@ -934,6 +940,7 @@ function sampleOrganizer(config: {
   verificationStatus: AdminOrganizerDetails["provenance"]["verificationStatus"];
   formats: string[];
   ownerLinks?: AdminOrganizerDetails["ownerLinks"];
+  publicNotes?: AdminOrganizerDetails["publicNotes"];
 }): AdminOrganizerDetails {
   const market = sampleMarketsBySlug[config.citySlug] ?? {
     cityId: config.citySlug,
@@ -999,6 +1006,7 @@ function sampleOrganizer(config: {
       formats: config.formats,
     },
     ownerLinks: config.ownerLinks ?? [],
+    publicNotes: config.publicNotes ?? [],
   };
 }
 

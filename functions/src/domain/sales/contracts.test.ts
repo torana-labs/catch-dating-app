@@ -3,6 +3,24 @@ import {readdirSync, readFileSync} from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {
+  adminPreviewSalesPartnerMarketingCallablePayloadSchema,
+} from "../../platform/generated/schemas/adminPreviewSalesPartnerMarketingInput";
+import {
+  validateAdminPreviewSalesPartnerMarketingCallablePayload,
+} from "../../platform/generated/validators/adminPreviewSalesPartnerMarketingInput";
+import {
+  adminApproveSalesPartnerMarketingCallablePayloadSchema,
+} from "../../platform/generated/schemas/adminApproveSalesPartnerMarketingInput";
+import {
+  validateAdminApproveSalesPartnerMarketingCallablePayload,
+} from "../../platform/generated/validators/adminApproveSalesPartnerMarketingInput";
+import {
+  adminRevokeSalesPartnerMarketingCallablePayloadSchema,
+} from "../../platform/generated/schemas/adminRevokeSalesPartnerMarketingInput";
+import {
+  validateAdminRevokeSalesPartnerMarketingCallablePayload,
+} from "../../platform/generated/validators/adminRevokeSalesPartnerMarketingInput";
+import {
   adminAssignSalesPartnerCallablePayloadSchema,
 } from "../../platform/generated/schemas/adminAssignSalesPartnerInput";
 import {
@@ -85,6 +103,18 @@ const PARTNER_VALIDATORS: Record<string, {
   adminRevokeSalesPartnerAccess: {
     schema: adminRevokeSalesPartnerAccessCallablePayloadSchema,
     validate: validateAdminRevokeSalesPartnerAccessCallablePayload,
+  },
+  adminPreviewSalesPartnerMarketing: {
+    schema: adminPreviewSalesPartnerMarketingCallablePayloadSchema,
+    validate: validateAdminPreviewSalesPartnerMarketingCallablePayload,
+  },
+  adminApproveSalesPartnerMarketing: {
+    schema: adminApproveSalesPartnerMarketingCallablePayloadSchema,
+    validate: validateAdminApproveSalesPartnerMarketingCallablePayload,
+  },
+  adminRevokeSalesPartnerMarketing: {
+    schema: adminRevokeSalesPartnerMarketingCallablePayloadSchema,
+    validate: validateAdminRevokeSalesPartnerMarketingCallablePayload,
   },
 };
 

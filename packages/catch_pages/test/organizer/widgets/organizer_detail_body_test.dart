@@ -1,5 +1,6 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_action_keys.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
@@ -7,6 +8,7 @@ import 'package:catch_pages/organizer/widgets/organizer_about_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
 import 'package:catch_pages/organizer/widgets/organizer_events_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
+import 'package:catch_pages/organizer/widgets/organizer_notes_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_rail_section.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
@@ -139,11 +141,41 @@ void main() {
 
     expect(find.byType(OrganizerNextUpSection), findsNothing);
     expect(find.byType(OrganizerLinksSection), findsNothing);
+    expect(find.byType(OrganizerNotesSection), findsNothing);
     expect(find.byType(OrganizerEventsSection), findsNothing);
     expect(find.byType(OrganizerPhotosSection), findsNothing);
     expect(find.byType(OrganizerReviewsSection), findsNothing);
     // What's next always says something.
     expect(find.text('Nothing on the calendar yet'), findsOneWidget);
+  });
+
+  testWidgets('notes come before the later dates, with when they went up', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _state(
+        page: buildOrganizerPage(
+          _organizer(),
+          events: _events(),
+          notes: [
+            OrganizerNote(
+              id: 'gate',
+              text: 'We meet at the north gate.',
+              pinned: true,
+              createdAt: DateTime(2026, 6, 20),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text('We meet at the north gate.'), findsOneWidget);
+    expect(find.textContaining('Pinned · '), findsOneWidget);
+    expect(
+      _top(tester, OrganizerNotesSection),
+      lessThan(_top(tester, OrganizerEventsSection)),
+    );
   });
 
   testWidgets('one line of numbers, each only with data behind it', (

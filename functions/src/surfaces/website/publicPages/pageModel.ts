@@ -14,6 +14,7 @@ import {
   type PublicExternalEvent,
 } from "./publicExternalEvent";
 import {pageOwnerLinks} from "../../../domain/organizers/organizerLinks";
+import {pageOrganizerNotes} from "../../../domain/organizers/organizerNotes";
 import {
   projectPublicOrganizer,
   publicOrganizerPhotos,
@@ -167,6 +168,8 @@ export function buildOrganizerScope(
   const tracking = trackingInputs(sources);
 
   const photos = publicOrganizerPhotos(listing, organizer.data);
+  const notes = pageOrganizerNotes(
+    (organizer.data as {publicNotes?: unknown} | null)?.publicNotes);
   const upcomingEvents = upcoming.slice(0, pageLimits.upcomingEvents);
   const pastMoments = past.slice(0, pageLimits.pastMoments);
   const activityKind = mainActivity([...upcomingEvents, ...pastMoments]);
@@ -196,6 +199,8 @@ export function buildOrganizerScope(
     },
     links: pageOwnerLinks(
       (organizer.data as {ownerLinks?: unknown} | null)?.ownerLinks, now),
+    // The contract leaves the notes out when there are none.
+    ...(notes.length ? {notes} : {}),
     upcomingEvents,
     pastMoments,
     reviewSummary,

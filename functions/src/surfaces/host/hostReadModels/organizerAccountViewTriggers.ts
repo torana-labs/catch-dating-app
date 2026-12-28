@@ -33,14 +33,14 @@ function organizerIds(before: Data, after: Data): string[] {
 
 /**
  * An organizer appearing or vanishing: its billing view. Its owner, owner
- * links, about text or photos changing: its owner view.
+ * links, notes, about text or photos changing: its owner view.
  */
 async function reconcileOrganizerAccountViews(
   db: FirebaseFirestore.Firestore, id: string, before: Data, after: Data
 ): Promise<void> {
   if (!before || !after) await reconcileOrganizerBillingView(db, id);
   if (same(before, after, ["ownerUserId", "hostUserId", "ownerLinks",
-    "description", "organizerPhotos"])) return;
+    "publicNotes", "description", "organizerPhotos"])) return;
   await reconcileOrganizerOwnerView(db, id);
 }
 

@@ -457,8 +457,8 @@ fields, the same ones every organiser command checks: the owner
 "Open in Catch Host" only) until a team command grants it. The view stores
 each role's capabilities, and each capability mirrors its
 command: about through `updateOrganizer` (owner only, as that command
-requires), the photo order and owner links through `manageOrganizerOwnerPage`
-(owner and editors), review replies through `setReviewResponse`, Pixel and GA4
+requires), the photo order, owner links and short notes through
+`manageOrganizerOwnerPage` (owner and editors), review replies through `setReviewResponse`, Pixel and GA4
 through `get/setOrganizerTrackingSettings` (the page keeps them with the
 owner, although the command accepts managers), and "Message followers"
 through `manageOrganizerOwnerPage`, which reserves one of two sends per

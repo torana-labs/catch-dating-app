@@ -1320,6 +1320,14 @@ revokes this host only, or the partner's whole membership, through
 `adminRevokeSalesPartnerAccess` at the revision just read. Both are admin and
 owner only, and an unconfirmed revoke retries its frozen request.
 
+The same row lets the reserved partner use approved wording about this host.
+Staff choose the pieces, the campaign, the channel and an end date;
+`adminPreviewSalesPartnerMarketing` shows the exact words, and
+`adminApproveSalesPartnerMarketing` accepts them only while they and the
+partner's reservation are unchanged. The partner reads and copies them in the
+Partners area through `getSalesPartnerMarketingAssets` until the date passes
+or staff end it. Nothing is sent or published.
+
 The marketing `/demo/:invitationId` route is a lazy transactional surface. Its
 fragment grant is removed after capture and retained only in page memory.
 Route keys, hash scrolling, marketing analytics and the consent banner exclude

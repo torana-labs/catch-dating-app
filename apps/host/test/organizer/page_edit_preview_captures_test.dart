@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/page_edit_screen.dart';
 import 'package:catch_organizers/data/organizer_page_repository.dart';
+import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
@@ -22,7 +23,23 @@ void main() {
   const tablet = CaptureDevice(id: 'page-tablet', size: Size(1024, 900));
   const wide = CaptureDevice(id: 'page-wide', size: Size(1440, 1500));
   const large = CaptureDevice(id: 'page-large-text', size: Size(1440, 2600));
-  final organizer = HostOperationsFixtures.primaryOrganizer;
+  final notes = [
+    OrganizerNote(
+      id: 'gate',
+      text: 'We meet at the north gate this week.',
+      pinned: true,
+      createdAt: DateTime(2030, 6, 18),
+    ),
+    OrganizerNote(
+      id: 'light',
+      text: 'Bring a light. The jetty path is dark after seven.',
+      pinned: false,
+      createdAt: DateTime(2030, 6, 12),
+    ),
+  ];
+  final organizer = HostOperationsFixtures.primaryOrganizer.copyWith(
+    notes: notes,
+  );
   setUpAll(() {
     CatchRoot.defaultRegister = CatchRegister.quiet;
     return loadCatchTestFonts();
@@ -73,6 +90,7 @@ void main() {
           organizerPagePreviewProvider(organizer.id).overrideWith(
             (ref) async => buildOrganizerPage(
               organizer,
+              notes: notes,
               events:
                   HostOperationsFixtures.eventsByOrganizer[organizer.id] ??
                   const [],

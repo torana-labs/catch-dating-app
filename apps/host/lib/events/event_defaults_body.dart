@@ -1,5 +1,6 @@
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
+import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -23,6 +24,7 @@ class HostEventDefaultsBody extends StatelessWidget {
     this.onChange,
     this.onRetryUpdate,
     this.saving = false,
+    this.venues,
     this.marketCurrency = defaultCurrencyCode,
   });
 
@@ -46,6 +48,9 @@ class HostEventDefaultsBody extends StatelessWidget {
 
   /// A defaults save is on its way.
   final bool saving;
+
+  /// The organizer's saved places, to name the usual one; null until read.
+  final List<OrganizerEventVenue>? venues;
 
   /// The currency of the organizer's market, from `organizerMarketCurrency`:
   /// the starting price is in it until the defaults name their own.
@@ -337,13 +342,19 @@ class HostEventDefaultsBody extends StatelessWidget {
                 end: CatchRowEnd.value(preferences.timezone ?? notSet),
                 onTap: onEdit,
               ),
-              // Only a venue already saved shows, so it can be cleared.
-              if (preferences.preferredVenueId != null)
-                CatchIndexRow(
-                  title: l10n.hostEventsDefaultsVenue,
-                  end: CatchRowEnd.value(l10n.hostEventsDefaultsVenueSet),
-                  onTap: onEdit,
+              CatchIndexRow(
+                title: l10n.hostEventsDefaultsVenue,
+                end: CatchRowEnd.value(
+                  preferences.preferredVenueId == null
+                      ? notSet
+                      : usualVenue(
+                              venues,
+                              preferences.preferredVenueId,
+                            )?.label ??
+                            l10n.hostEventsDefaultsVenueSet,
                 ),
+                onTap: onEdit,
+              ),
             ],
           ),
           CatchSection(

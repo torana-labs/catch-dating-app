@@ -17,6 +17,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
+import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -127,12 +128,12 @@ class _HostFormatsCourtsScreenState
     final List<EventSuccessAssignment> assignments;
     final List<PublicProfile> profiles;
     try {
-      final rotations = await ref.read(
+      final rotations = await ref.readFirstValue(
         watchEventSuccessRotationAssignmentsProvider(event.id).future,
       );
       // The editor opens on this screen: once it is gone, stop reading.
       if (!mounted) return;
-      final preferences = await ref.read(
+      final preferences = await ref.readFirstValue(
         watchEventSuccessPreferencesProvider(event.id).future,
       );
       final optedOut = {
