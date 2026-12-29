@@ -219,6 +219,7 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
       showCatchNotice(context, context.l10n.hostOnboardingLogoNotAdded);
     }
     ref.read(hostSetupControllerProvider.notifier).created(created.organizerId);
+    final logger = ref.read(errorLoggerProvider);
     unawaited(
       CreateOrganizerDraftController.deleteDraftMutation
           .run(
@@ -227,7 +228,14 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
                 .get(createOrganizerDraftControllerProvider.notifier)
                 .deleteDraft(),
           )
-          .catchError((Object _) {}),
+          .catchError(
+            // The organizer exists, so a draft left behind stops nothing.
+            (Object error, StackTrace stackTrace) => logger.logError(
+              error,
+              stackTrace,
+              reason: 'delete the organizer draft',
+            ),
+          ),
     );
   }
 

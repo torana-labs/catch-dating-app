@@ -128,13 +128,17 @@ class OrganizerPageEditBody extends StatelessWidget {
             ],
           ),
         ),
-      CatchChoiceTile(
-        key: const ValueKey<String>('page-edit-add-photo'),
-        variant: CatchChoiceTileVariant.add,
-        title: l10n.hostOrganizerPagePhotoAdd,
-        contract: CatchContractConstraints
-            .updateOrganizerCallablePayloadFieldsOrganizerPhotos,
-        onTap: busy ? null : onAddPhotos,
+      // As tall as the photos beside it.
+      AspectRatio(
+        aspectRatio: CatchAspectRatio.square,
+        child: CatchChoiceTile(
+          key: const ValueKey<String>('page-edit-add-photo'),
+          variant: CatchChoiceTileVariant.add,
+          title: l10n.hostOrganizerPagePhotoAdd,
+          contract: CatchContractConstraints
+              .updateOrganizerCallablePayloadFieldsOrganizerPhotos,
+          onTap: busy ? null : onAddPhotos,
+        ),
       ),
     ];
     final revision = '${organizer.id}-${state.revision}';
@@ -267,7 +271,7 @@ class OrganizerPageEditBody extends StatelessWidget {
             values: [for (final (id, _) in cities) id],
             itemLabelBuilder: (id) =>
                 cities.firstWhere((city) => city.$1 == id).$2,
-            value: draft.city,
+            value: _cityId(draft.city),
             onChanged: editable
                 ? (city) {
                     if (city != null) onCity(city);
@@ -376,15 +380,20 @@ class OrganizerPageEditBody extends StatelessWidget {
     );
   }
 
+  /// The id [city] has in the list: older organizers hold its name.
+  static String _cityId(String city) =>
+      cityOptionByName(city)?.effectiveMarketId ?? city;
+
   /// The cities a host can pick, with the organizer own city kept even when
   /// it is not one of them.
   static List<(String, String)> _cityOptions(String current) => [
     for (final city in defaultCityOptions.where((city) => city.hostCreatable))
       (city.effectiveMarketId, city.label),
     if (!defaultCityOptions.any(
-      (city) => city.hostCreatable && city.effectiveMarketId == current,
+      (city) =>
+          city.hostCreatable && city.effectiveMarketId == _cityId(current),
     ))
-      (current, cityLabel(current)),
+      (_cityId(current), cityLabel(current)),
   ];
 
   static const _placeholders = [

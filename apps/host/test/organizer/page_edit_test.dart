@@ -5,6 +5,7 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_profiles/domain/image_upload_job.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -171,6 +172,27 @@ void main() {
         CatchFormat.run,
         (PageEditField.name, 'Lantern Lane'),
       ]);
+    });
+
+    testWidgets('an organizer whose city was saved by name has it listed '
+        'once', (tester) async {
+      final organizer = lanternLane().copyWith(location: 'Mumbai');
+      await pump(
+        tester,
+        OrganizerPageEditState(
+          organizer: organizer,
+          draft: PageEditDraft.of(organizer),
+          revision: 1,
+          isOwner: true,
+        ),
+      );
+      expect(find.text('Mumbai'), findsOneWidget);
+      await tester.ensureVisible(find.text('Mumbai'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Mumbai'));
+      await pumpFeatureUi(tester);
+      // The field, and one row of the menu.
+      expect(find.text('Mumbai'), findsNWidgets(2));
     });
 
     testWidgets('a host who is not the owner has no listing switch', (
