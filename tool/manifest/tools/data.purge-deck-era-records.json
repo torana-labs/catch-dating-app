@@ -2,10 +2,27 @@
   "id": "data:purge-deck-era-records",
   "category": "data",
   "path": "tool/data/purge_deck_era_records.mjs",
-  "status": "retired",
-  "role": "operator",
+  "command": "node tool/data/purge_deck_era_records.mjs --env <dev|prod>",
+  "surface": "remote-destructive",
+  "guard": "apply-and-prod-flag",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
   "description": "One-off purge of the retired swipe deck's likes, passes, comments and the chats and signal facts derived from them; dry run by default.",
-  "retiredOn": "2026-12-29",
-  "reason": "Finished in production on 17 Nov 2026. A dry run on 29 Dec 2026 found nothing left there, and the analytics export holds no row from a deck like. Dev keeps 11 synthetic decisions. deckEraDecision.ts stays, because the live matching code reads it.",
-  "lastCommit": "b0b380e030bcafefb05a9539af39dd1656798bdb"
+  "checks": [
+    "node --check tool/data/purge_deck_era_records.mjs",
+    "npm --prefix functions run build && node --test tool/data/purge_deck_era_records.test.mjs"
+  ],
+  "impactPaths": [
+    "tool/data/purge_deck_era_records.test.mjs",
+    "tool/data/fixtures/deck_era_purge/fake_firestore.mjs",
+    "tool/data/fixtures/deck_era_purge/world.mjs",
+    "functions/src/domain/connections/matching/deckEraDecision.ts"
+  ],
+  "role": "generator",
+  "runbook": "docs/release_operations.md#finished-one-off-data-scripts"
 }
