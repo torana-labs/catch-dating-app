@@ -206,6 +206,40 @@
         ]
       },
       "notes": "Settings → Messages: a switch per channel (app, WhatsApp, text, RCS, email). Off stops every message on it, weddings included; the owner and Admin change it, Support reads it."
+    },
+    {
+      "id": "route_web_addresses_live_controller",
+      "kind": "route",
+      "owner": "features/settings",
+      "source": "admin/src/features/settings/ui/WebAddressesRouteScreen.tsx",
+      "exportName": "WebAddressesRouteScreen",
+      "css": [],
+      "preview": {
+        "status": "not-required",
+        "states": [
+          "live-query-wrapper"
+        ]
+      },
+      "notes": "Lazy live wrapper owns the web address controller for the Settings → Web addresses page; deterministic visual coverage remains on workspace_web_addresses."
+    },
+    {
+      "id": "workspace_web_addresses",
+      "kind": "workspace",
+      "owner": "features/settings",
+      "source": "admin/src/features/settings/ui/WebAddressesWorkspace.tsx",
+      "exportName": "WebAddressesWorkspace",
+      "css": [],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminWebAddresses.stories.tsx",
+        "exportName": "WebAddressesStory",
+        "states": [
+          "held-failed-suspended-live",
+          "empty",
+          "load-error"
+        ]
+      },
+      "notes": "Settings → Web addresses: the addresses organizers use for their own page, the held ones first. Approve, Suspend and Bring back each confirm in a CatchDialog; suspending and bringing back ask why."
     }
   ]
 }

@@ -1,11 +1,9 @@
 import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
-import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {afterEach, describe, expect, it, vi} from "vitest";
 import {createQueryHarness} from "../../../shared/test/queryHarness";
-import {resetSampleWebAddresses} from "../api/webAddressesRepository";
 import {WebAddressesRouteScreen} from "./WebAddressesRouteScreen";
 
 describe("Settings → Web addresses", () => {
-  beforeEach(() => resetSampleWebAddresses());
   afterEach(cleanup);
 
   const open = async () => {

@@ -22,22 +22,14 @@ export interface WebAddressDecision {
 const name = "adminManageCustomDomains";
 const day = 86_400_000;
 
-function sampleAddresses(): WebAddress[] {
-  const base = {generation: 1, reviewReason: null, suspensionReason: null, providerErrors: [],
-    reservedAtMillis: Date.now() - 2 * day, activatedAtMillis: null, lastCheckedAtMillis: Date.now()};
-  return [
-    {...base, hostname: "www.harbor-payments.example", organizerId: "sample-one", organizerName: "Harbor Lane Runners",
-      status: "verified", reviewState: "held", reviewReason: "Contains the word payments"},
-    {...base, hostname: "www.moonmoth.example", organizerId: "sample-two", organizerName: "Moonmoth",
-      status: "active", reviewState: "none", activatedAtMillis: Date.now() - day},
-  ];
-}
-let samples = sampleAddresses();
-
-/** Puts the sample addresses back, for tests. */
-export function resetSampleWebAddresses(): void {
-  samples = sampleAddresses();
-}
+const base = {generation: 1, reviewReason: null, suspensionReason: null, providerErrors: [],
+  reservedAtMillis: Date.now() - 2 * day, activatedAtMillis: null, lastCheckedAtMillis: Date.now()};
+let samples: WebAddress[] = [
+  {...base, hostname: "www.harbor-payments.example", organizerId: "sample-one", organizerName: "Harbor Lane Runners",
+    status: "verified", reviewState: "held", reviewReason: "Contains the word payments"},
+  {...base, hostname: "www.moonmoth.example", organizerId: "sample-two", organizerName: "Moonmoth",
+    status: "active", reviewState: "none", activatedAtMillis: Date.now() - day},
+];
 
 function decideSample({action, hostname, note}: WebAddressDecision): void {
   samples = samples.map((item) => item.hostname !== hostname ? item :
