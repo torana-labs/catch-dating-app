@@ -265,10 +265,10 @@
       "count",
       "monogram",
       "monogram-display",
+      "editable",
       "status-checked-in",
       "system-sizes",
-      "system-colors",
-      "editable"
+      "system-colors"
     ],
     "slots": [],
     "tokens": [
