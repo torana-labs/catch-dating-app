@@ -58,10 +58,7 @@ export function scheduleContests({
   const placed: PlacedContest[] = [];
   while (waiting.length > 0) {
     const pending = new Set(waiting.map(({id}) => id));
-    // The first unit to come free; the organizer's order breaks a tie.
-    const [resourceUnitId, free] = resourceUnitIds
-      .map((id) => [id, unitFree.get(id)!] as const)
-      .reduce((best, next) => next[1] < best[1] ? next : best);
+    const free = Math.min(...resourceUnitIds.map((id) => unitFree.get(id)!));
     let chosen = -1;
     let startsAt = Infinity;
     waiting.forEach(({entryIds, after}, index) => {
@@ -78,6 +75,9 @@ export function scheduleContests({
     });
     if (chosen < 0) throw new Error("Contests wait on each other in a circle.");
     const [contest] = waiting.splice(chosen, 1);
+    // The organizer lists the main court first, so it is used when it can be.
+    const resourceUnitId = resourceUnitIds
+      .find((id) => unitFree.get(id)! <= startsAt)!;
     const place = {
       id: contest.id, resourceUnitId, startsAt, endsAt: startsAt + contestMs,
     };

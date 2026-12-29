@@ -143,9 +143,15 @@ export function planContests(input: ContestPlanInput): ContestPlan {
     progression);
     const settled = new Map<string, Draft>();
     const poolIds = drafts.map((contest) => contest.id);
+    // Third place is settled first, so everyone can watch the final.
+    const thirdPlace = bracket.find((match) => match.isThirdPlace);
     for (const match of bracket) {
       const contest = settle(knockoutContest(
         match, known ? knockoutSeeds : null, settled, poolIds));
+      if (thirdPlace !== undefined && match !== thirdPlace &&
+          match.roundIndex === thirdPlace.roundIndex) {
+        contest.after.push(thirdPlace.id);
+      }
       settled.set(contest.id, contest);
       drafts.push(contest);
     }

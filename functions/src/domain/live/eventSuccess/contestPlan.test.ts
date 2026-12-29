@@ -172,6 +172,11 @@ test("the knockout is on the timetable before anyone knows who is in it", () => 
   const poolsEnd = Math.max(...plan.contests
     .filter(({stage}) => stage === "pool").map((contest) => contest.endsAt!));
   assert.ok(knockout.every((contest) => contest.startsAt! >= poolsEnd));
+  // The final comes last, by itself, on the main court.
+  const final = knockout.find((contest) => contest.id === "knockout-1-0")!;
+  assert.equal(final.resourceUnitId, "court-1");
+  assert.ok(knockout.every((contest) =>
+    contest === final || contest.endsAt! <= final.startsAt!));
 });
 
 test("a team that leaves frees its turn, and later teams move up", () => {
