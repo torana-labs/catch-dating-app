@@ -143,17 +143,20 @@ void main() {
   });
 
   group('Memberships', () {
-    HostMembershipProgramView program({bool enabled = false}) =>
-        HostMembershipProgramView(
-          enabled: enabled,
-          testMode: false,
-          billingPause: HostMembershipBillingPauseState.active,
-          memberCount: enabled ? 12 : 0,
-          routeAccountReady: true,
-          feeConfigured: true,
-          exists: enabled,
-          paymentMode: HostMembershipPaymentMode.hostCollected,
-        );
+    HostMembershipProgramView program({
+      bool enabled = false,
+      HostMembershipUnavailableReason? unavailableReason,
+    }) => HostMembershipProgramView(
+      enabled: enabled,
+      testMode: false,
+      billingPause: HostMembershipBillingPauseState.active,
+      memberCount: enabled ? 12 : 0,
+      routeAccountReady: true,
+      feeConfigured: true,
+      exists: enabled,
+      paymentMode: HostMembershipPaymentMode.hostCollected,
+      unavailableReason: unavailableReason,
+    );
 
     Future<(List<OrganizerMembershipsAction>, List<HostMembershipPlan>)> pump(
       WidgetTester tester,
@@ -187,6 +190,28 @@ void main() {
         OrganizerMembershipsAction.enable,
         OrganizerMembershipsAction.newPlan,
       ]);
+    });
+
+    testWidgets('without a payment account, it says to connect one', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        OrganizerMembershipsState(
+          program: program(
+            unavailableReason:
+                HostMembershipUnavailableReason.accountNotConnected,
+          ),
+        ),
+      );
+
+      expect(
+        find.text(
+          'Connect a payment account in Payments and billing to sell '
+          'memberships. Members pay you directly.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a live programme pauses billing and opens its plans', (
