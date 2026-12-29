@@ -295,6 +295,13 @@
       "reason": "A prepaid membership renewal reminder's /app/memberships link redirects to My memberships."
     },
     {
+      "routeId": "eventTeamLinkScreen",
+      "status": "alias",
+      "priority": "P3",
+      "canonicalRouteId": "eventDetailScreen",
+      "reason": "An invite to a pair or team at an event reads the event, then opens its page."
+    },
+    {
       "routeId": "hostHomeScreen",
       "status": "alias",
       "priority": "P1",

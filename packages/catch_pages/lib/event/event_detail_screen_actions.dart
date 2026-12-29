@@ -1,6 +1,16 @@
 part of 'event_detail_screen.dart';
 
 mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
+  /// This page's own address, with every invite it was opened with, so a
+  /// detour through sign-in or the profile comes back to the same page.
+  String get _ownLocation => AppDeepLinks.inAppEventPath(
+    organizerId: widget.organizerId,
+    eventId: widget.eventId,
+    inviteCode: widget.inviteCode,
+    inviteLinkId: widget.inviteLinkId,
+    entryId: widget.invitedTo,
+  );
+
   void _toggleSavedEvent(
     BuildContext context, {
     required Event event,
@@ -13,13 +23,9 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
     if (!isAuthenticated ||
         !eventDetailHasBookingReadyProfile(userProfile, now: now)) {
       if (!isAuthenticated) {
-        _openEventSignIn(context, organizerId: organizerId, eventId: event.id);
+        _openEventSignIn(context, from: _ownLocation);
       } else {
-        _openEventProfileCompletion(
-          context,
-          organizerId: organizerId,
-          eventId: event.id,
-        );
+        _openEventProfileCompletion(context, from: _ownLocation);
       }
       return;
     }
@@ -121,32 +127,18 @@ bool _showsEventDetailBottomNavigation({
   return true;
 }
 
-void _openEventSignIn(
-  BuildContext context, {
-  required String organizerId,
-  required String eventId,
-  String? inviteCode,
-  String? inviteLinkId,
-}) {
+void _openEventSignIn(BuildContext context, {required String from}) {
   context.go(
     Uri(
       path: Routes.authScreen.path,
-      queryParameters: {
-        'from': AppDeepLinks.inAppEventPath(
-          organizerId: organizerId,
-          eventId: eventId,
-          inviteCode: inviteCode,
-          inviteLinkId: inviteLinkId,
-        ),
-      },
+      queryParameters: {routeFromQueryParam: from},
     ).toString(),
   );
 }
 
 void _openEventProfileCompletion(
   BuildContext context, {
-  required String organizerId,
-  required String eventId,
+  required String from,
   Event? event,
 }) {
   unawaited(
@@ -156,10 +148,7 @@ void _openEventProfileCompletion(
           if (event?.requiresAgeDetails == true) 'ageRestricted',
           if (event?.requiresCohortDetails == true) 'cohortRestricted',
         ],
-        from: AppDeepLinks.inAppEventPath(
-          organizerId: organizerId,
-          eventId: eventId,
-        ),
+        from: from,
       ),
     ),
   );

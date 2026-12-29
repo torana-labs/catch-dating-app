@@ -1,0 +1,7 @@
+{
+  "routeId": "eventTeamLinkScreen",
+  "status": "alias",
+  "priority": "P3",
+  "canonicalRouteId": "eventDetailScreen",
+  "reason": "An invite to a pair or team at an event reads the event, then opens its page; the screen is captured there."
+}

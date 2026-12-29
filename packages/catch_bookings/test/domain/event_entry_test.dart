@@ -1,4 +1,4 @@
-import 'package:catch_bookings/data/event_entry_repository.dart';
+import 'package:catch_bookings/domain/event_entry.dart';
 import 'package:catch_kernel/event_entry_kind.dart';
 import 'package:flutter_test/flutter_test.dart';
 

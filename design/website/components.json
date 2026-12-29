@@ -3757,6 +3757,68 @@
       "notes": "Authenticated guest status and next actions from the canonical viewer contract: a state the guest cannot book from here says what it means and links to its next step. No consumer profile is required."
     },
     {
+      "id": "event_entry_panel",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_detail_canonical",
+        "event_booking"
+      ],
+      "owner": "features/events",
+      "source": "website/src/features/events/ui/EventEntryPanel.tsx",
+      "exportName": "EventEntryPanel",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "not-required",
+        "states": [
+          "choose",
+          "invited",
+          "gone",
+          "mine",
+          "closed",
+          "failed"
+        ]
+      },
+      "notes": "A booked guest's pair or team, on events where friends can sign up as one. Reads and changes it, and draws event_entry_panel_view, whose story covers every state."
+    },
+    {
+      "id": "event_entry_panel_view",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_detail_canonical",
+        "event_booking"
+      ],
+      "owner": "features/events",
+      "source": "website/src/features/events/ui/EventEntryPanel.tsx",
+      "exportName": "EventEntryPanelView",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/GuestEventEntry.stories.tsx",
+        "exportName": "Teams",
+        "states": [
+          "choose",
+          "invited",
+          "gone",
+          "mine",
+          "closed",
+          "failed"
+        ]
+      },
+      "notes": "The panel's states: join the pair or team from a link, start one, see who is in it and share its link, or do nothing and be placed."
+    },
+    {
       "id": "route_weddings",
       "kind": "route",
       "routeIds": [
