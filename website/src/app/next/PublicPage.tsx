@@ -36,6 +36,7 @@ const ListingRequest = dynamic(() => import("../../features/listingRequests/ui/L
 const ListingPolicy = dynamic(() => import("../../features/listingRequests/ui/ListingPolicyPage").then(m => m.ListingPolicyPage));
 const Legal = dynamic(() => import("../../features/legal/ui/LegalPage").then(m => m.LegalPage));
 const AppMemberships = dynamic(() => import("../../features/appMemberships/ui/AppMembershipsPage").then(m => m.AppMembershipsPage));
+const MembershipCheckout = dynamic(() => import("../../features/appMemberships/ui/AppMembershipsPage").then(m => m.MembershipCheckoutPage));
 const LinkUnavailable = dynamic(() => import("../../features/linkUnavailable/ui/LinkUnavailablePage").then(m => m.LinkUnavailablePage));
 const Missing = dynamic(() => import("../../features/notFound/ui/NotFoundPage").then(m => m.NotFoundPage));
 
@@ -94,6 +95,8 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
       path === "/listings/notice-and-takedown" ? <ListingPolicy policy="takedownPolicy" /> : <ListingRequest />;
   } else if (page === "app_memberships") {
     content = <AppMemberships />;
+  } else if (page === "membership_checkout") {
+    content = <MembershipCheckout />;
   } else if (page === "link_unavailable") {
     content = <LinkUnavailable />;
   } else if (isLegalPageKey(page)) {

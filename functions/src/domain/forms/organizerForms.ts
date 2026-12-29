@@ -7,6 +7,7 @@ import {createHash} from "crypto";
 import {authorizeFormMutation, requireOrganizerFormEventTarget} from
   "./organizerFormTarget";
 import {validateFormCapabilities} from "./organizerFormCapabilities";
+import {canOfferOther} from "./formTypedAnswers";
 import {requireReadyFormPaymentConnection,
   requireReadyFormKhaltiCollection, requireReadyFormStripeCollection} from
   "../payments/formPayments/formPaymentConnectionPolicy";
@@ -124,6 +125,7 @@ export interface FormTemplateQuestion {
   canonicalFieldId: Question["canonicalFieldId"];
   privacyClass: Question["privacyClass"];
   options?: Array<{label: string; value: string}>;
+  allowsOther?: true;
 }
 
 export interface FormTemplate {
@@ -524,7 +526,8 @@ export async function publishOrganizerFormHandler(
     if (error) {
       throw new HttpsError(
         "failed-precondition",
-        `${error.message} (${error.path})`
+        error.message,
+        {path: error.path}
       );
     }
     await requireOrganizerFormEventTarget({db, tx,
@@ -1103,6 +1106,11 @@ function validateQuestion(
     add("unexpectedOptions", `${path}.options`,
       "Only choice questions can have options.");
   }
+  if (question.allowsOther === true && !canOfferOther(question)) {
+    add("otherUnsupported", `${path}.allowsOther`,
+      "Only a question with one answer to pick, that fills no field about " +
+      "the person, can offer Other.");
+  }
   const optionIds = new Set<string>();
   const optionValues = new Set<string>();
   for (const option of question.options) {
@@ -1315,6 +1323,7 @@ function materializeTemplate(params: {
           label: option.label,
           value: option.value,
         })),
+        ...(question.allowsOther ? {allowsOther: true} : {}),
         canonicalFieldId: question.canonicalFieldId,
         privacyClass: question.privacyClass,
         prefillPolicy: question.canonicalFieldId ?

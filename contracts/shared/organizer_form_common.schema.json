@@ -132,6 +132,10 @@
           "enum": ["organizerOnly", "catchProfile", "organizerCard"]
         },
         "answerAudience": {"$ref": "#/definitions/answerAudience"},
+        "allowsOther": {
+          "description": "A single-choice question also offers Other, where the guest types an answer of up to 160 characters. The typed text is the answer. Omitted means no.",
+          "type": "boolean"
+        },
         "usedForGrouping": {
           "description": "The answer may shape who the guest is grouped with at an event, and the form says so beside the question. Omitted means no.",
           "type": "boolean"

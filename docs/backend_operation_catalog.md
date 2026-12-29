@@ -121,6 +121,7 @@ Functions exports in step. The commands so far are `workspace.ensure`
 (`importOrganizerFromLink`), `guests.import-list` (`importGuestList`),
 `event.import-from-link` (`importEventFromLink`), `event.draft`
 (`draftEvent`), `message.event-update` (`prepareEventUpdate`),
+`groups.sort-answers` (`sortTypedAnswers`),
 `promotion.create-kit`
 (`createPromotionKit`), `form.import-from-link` (`importFormFromLink`),
 `night.plan` (`planNight`) and `sales.import-past` (`importPastSales`), all below. The try-it link commands that read organizer and event pages share one
@@ -834,8 +835,11 @@ server-owned; clients write nothing.
   `reconcileHostMembershipPrepaidPayments` schedule recovers payments due by
   `recoveryDueAtMillis` with one single-field range. These payments are not a
   checkout purpose: bills read their charge (NPR is fee-waived), and sales,
-  payment issues, organizer refunds and the Stripe ledger webhook skip them;
-  guest receipts read them by name, live mode only.
+  organizer refunds and the Stripe ledger webhook skip them; guest receipts
+  read them by name, live mode only. Admin's payment issues list the ones not
+  applied, not refunded or needing review. The provider returns the member to
+  `/membership/checkout`, which claims no result and sends them back to the
+  app.
 - `processHostMembershipRenewals` (`domain/payments/hostMemberships/renewals.ts`, scheduled
   from `domain/messaging/hostMembershipRenewals/triggers.ts` because payments may
   not import messaging) is the daily prepaid renewal job. It runs at the top

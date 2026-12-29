@@ -1,5 +1,6 @@
 import type {OrganizerFormVersionDocument, ParticipantIntakeProfileDocument,
   UserProfileDocument} from "../../platform/generated/firestoreAdminTypes";
+import {acceptsSingleChoice} from "./formTypedAnswers";
 import {canonicalMarkets, marketForIdOrAlias} from "../../platform/locations/marketConfig";
 
 type Definition = OrganizerFormVersionDocument["definition"];
@@ -126,7 +127,7 @@ function matchesQuestion(question: Question, value: unknown): value is Answer {
   case "number": return typeof value === "number" && Number.isFinite(value);
   case "boolean": case "acknowledgement": return typeof value === "boolean";
   case "singleChoice": return typeof value === "string" &&
-    question.options.some((option) => option.value === value);
+    acceptsSingleChoice(question, value);
   case "multiChoice": return Array.isArray(value) && value.every((item) =>
     typeof item === "string" && question.options.some((option) =>
       option.value === item));
@@ -190,6 +191,7 @@ export function organizerFormAnswerSuggestions(params: {
         question.helpText !== previous.helpText ||
         question.canonicalFieldId !== previous.canonicalFieldId ||
         question.privacyClass !== previous.privacyClass ||
+        (question.allowsOther === true) !== (previous.allowsOther === true) ||
         JSON.stringify(question.options) !== JSON.stringify(previous.options)) {
       continue;
     }

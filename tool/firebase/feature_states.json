@@ -211,13 +211,9 @@
     },
     {
       "id": "host-usage-measurement",
-      "title": "Staff see how hosts use the Host app",
-      "for": "staff",
-      "state": "off",
-      "why": "Off in code, even for hosts who agreed.",
-      "next": "Check the privacy wording, then ask the owner.",
-      "waitingOn": "engineering",
-      "review": "2027-01-15",
+      "title": "A person can share how they use the Host app",
+      "for": "hosts",
+      "state": "on",
       "gates": [
         "constant:packages/platform/lib/analytics/app_analytics.dart#hostProductMeasurementEnabled"
       ]
@@ -681,9 +677,9 @@
       "title": "Organizers connect their own Meta Pixel and Google Analytics",
       "for": "hosts",
       "state": "off",
-      "why": "Nothing would be tracked yet: its policy review isn't finished.",
-      "next": "Finish the review's checks, then add its row to the Organizer tab, opening a full screen.",
-      "waitingOn": "owner",
+      "why": "Built, and its policy is signed off. No test event has been received yet.",
+      "next": "Allow one test organizer on the test site, then test with the owner's test accounts.",
+      "waitingOn": "engineering",
       "review": "2027-02-28",
       "gates": [],
       "code": "apps/host/lib/organizer/tracking"
@@ -900,6 +896,15 @@
       "state": "on",
       "gates": [],
       "code": "apps/host/lib/today/host_today_setup_controller.dart"
+    },
+    {
+      "id": "assistant-typed-answers",
+      "title": "An assistant suggests how to sort answers guests typed",
+      "for": "hosts",
+      "state": "on",
+      "gates": [
+        "callable:sortTypedAnswers"
+      ]
     }
   ]
 }

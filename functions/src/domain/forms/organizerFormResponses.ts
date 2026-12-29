@@ -108,6 +108,7 @@ import {prepareReusableIntakeFields} from
 import {logHiddenCause} from "../../platform/callables/hiddenCause";
 import {linkHolder, organizerManagers, publicCallable} from
   "../../platform/callables/policies";
+import {acceptsSingleChoice} from "./formTypedAnswers";
 import {callableAsFormUploader, callableWithLimits} from
   "../../platform/callables/callable";
 
@@ -1428,9 +1429,8 @@ function validateQuestionAnswer(
           question.kind === "acknowledgement") throw invalidType();
     return;
   case "singleChoice": {
-    if (typeof answer !== "string") throw invalidType();
-    const allowed = new Set(question.options.map((option) => option.value));
-    if (!allowed.has(answer)) throw invalidType();
+    if (typeof answer !== "string" ||
+        !acceptsSingleChoice(question, answer)) throw invalidType();
     return;
   }
   case "multiChoice": {

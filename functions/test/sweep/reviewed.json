@@ -193,6 +193,7 @@
     "setEventAttendeeAttendance",
     "setEventChatReaction",
     "signUpForFreeEvent",
+    "sortTypedAnswers",
     "startOrganizerClaimVerification",
     "startOrganizerContactConversation",
     "startOrganizerConversation",

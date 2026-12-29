@@ -3,7 +3,8 @@ import test from "node:test";
 import type {OrganizerFormResponseDocument as Response,
   OrganizerFormVersionDocument as Version} from
   "../../../platform/generated/firestoreAdminTypes";
-import {authorizedAssignmentFeatureSnapshot,
+import {assignmentFeatureRuleMatchesVersion,
+  authorizedAssignmentFeatureSnapshot,
   type AssignmentFeatureConsentDecision} from "./assignmentFeatureConsent";
 import type {AssignmentFeatureRule} from "./assignmentFeatureScoring";
 
@@ -65,4 +66,38 @@ test("unmapped, missing and sensitive answers remain absent", () => {
     ...version.definition, sections: [{...version.definition.sections[0],
       questions: [{...version.definition.sections[0].questions[0],
         privacyClass: "sensitive"}]}]}}}), null);
+});
+
+test("a typed answer counts only once the organizer has sorted it", () => {
+  const options = [{optionId: "option-slow", value: "slow", label: "Slow"},
+    {optionId: "option-fast", value: "fast", label: "Fast"}];
+  const typedVersion = {...version, definition: {...version.definition,
+    sections: [{...version.definition.sections[0], questions: [{
+      ...version.definition.sections[0].questions[0], options}]}]}};
+  const sorted: AssignmentFeatureRule = {...rule,
+    optionIds: ["option-slow", "option-fast", "typed-walk"],
+    typedAnswerGroups: [
+      {groupId: "typed-walk", label: "Walking", answers: ["walk only"]},
+      {groupId: "option-slow", label: "Slow", answers: ["easy"]}]};
+  const typed = (answer: string, use = sorted) => resolve({rule: use,
+    version: typedVersion, response: {...response,
+      answers: {question: answer}}})?.value ?? null;
+  assert.deepEqual(typed("Walk-only"),
+    {kind: "category", optionId: "typed-walk"});
+  assert.deepEqual(typed("EASY"), {kind: "category", optionId: "option-slow"});
+  assert.deepEqual(typed("fast"), {kind: "category", optionId: "option-fast"});
+  assert.equal(typed("jogging"), null);
+  assert.equal(typed("walk only", rule), null);
+  assert.equal(resolve({rule: sorted, version: typedVersion, decision:
+    {...decision, status: "withdrawn"}, response: {...response,
+    answers: {question: "walk only"}}}), null);
+
+  const fits = (use: AssignmentFeatureRule) =>
+    assignmentFeatureRuleMatchesVersion(use, "version", typedVersion,
+      "organizer");
+  assert.equal(fits(sorted), true);
+  assert.equal(fits(rule), true);
+  assert.equal(fits({...sorted, optionIds: rule.optionIds}), false);
+  assert.equal(fits({...sorted, typedAnswerGroups: [{groupId: "typed-walk",
+    label: "Walking", answers: ["Fast"]}]}), false);
 });

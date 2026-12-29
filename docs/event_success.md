@@ -3597,7 +3597,7 @@ category, multi-select set, bounded number, and explicit ordinal option-score
 values, with `preferSimilar`, `preferDifferent`, or
 `balanceAcrossGroups` modes. The Host preview reads the published version,
 shows saved mappings and aggregate current-roster usable/missing coverage,
-and does not show another person's answer. Coverage is a planning estimate;
+and shows no answers except the typed ones described below. Coverage is a planning estimate;
 the eligible runtime pool can differ. Host configuration never grants answer
 use. One-on-one rounds take only the similar and different modes and refuse
 the others with the reason; other unsupported engines and invalid mappings fail
@@ -3613,6 +3613,25 @@ response. No `groupingChoices` means the guest was never told, so that answer
 still needs the separate grant below. A saved grant or withdrawal always wins
 over the form, and a refusal outlives the rule being removed and added again.
 `functions/src/domain/forms/formGroupingUse.ts` decides what a form permits.
+
+A single-choice question can offer "Other" with room to type (`allowsOther`).
+Typed answers count towards groups only once the organizer says what they mean:
+one of the question's own choices, or a new group. Spelling, capitals and
+punctuation are ignored; nothing else is guessed
+(`functions/src/domain/live/eventSuccess/typedAnswerGroups.ts`). Until then the
+guest counts as having no usable answer, and the preview says how many are
+waiting. Only a host with the `guests` permission sees typed answers, sorted or
+not, and the preview never says who gave one. Another host can still change the
+rule, which leaves its sorting alone.
+
+The sorting quotes guests, and guests can read `eventSuccessPlans`, so it lives
+in `eventTypedAnswerSortings/{eventId}`, which no client can read. It expires 90
+days after the event. The plan's rule lists only the question's own choices;
+`typedAnswerSortings.ts` adds the groups back when the server loads a rule.
+
+A connected assistant can read the waiting answers (`groups.answers`) and
+suggest a sorting (`groups.sort-answers`), which a person approves before it is
+saved. Its preview never says whether anyone gave an answer.
 
 Saved run settings hold every grouping rule in one shape: a fact, a mode, a
 strength. The fact can be a form answer, an activity or profile attribute, one

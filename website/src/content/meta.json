@@ -161,6 +161,13 @@
       "twitterDescription": "Renew your membership in the Outmore app.",
       "robots": "noindex, follow"
     },
+    "membership_checkout": {
+      "title": "Your membership payment | Outmore",
+      "description": "Go back to the Outmore app to see your membership.",
+      "canonicalPath": "/membership/checkout/",
+      "twitterDescription": "See your membership in the Outmore app.",
+      "robots": "noindex, follow"
+    },
     "link_unavailable": {
       "title": "This link didn’t open | Outmore",
       "description": "The link may have expired. Try it again, or ask whoever sent it for a new one.",

@@ -11,6 +11,18 @@ import {
 } from "./publicFormModel";
 
 describe("public form model", () => {
+  it("takes a typed answer only where the question offers Other", () => {
+    const college = question("college", "College", "singleChoice", true);
+    college.options = ["north"].map((value) => ({optionId: value, value, label: value}));
+    const errors = (answer: string) => validatePublicFormAnswers([college], {college: answer});
+    expect(errors("Lakeside").college).toBe("College is invalid.");
+    college.allowsOther = true;
+    expect(errors("Lakeside")).toEqual({});
+    expect(errors("  ").college).toBe("College is invalid.");
+    expect(errors("").college).toBe("College is required.");
+    expect(answerSummary(college, "Lakeside")).toBe("Lakeside");
+  });
+
   it("applies matching question and section visibility rules", () => {
     const value = definition();
     value.logicRules = [

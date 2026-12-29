@@ -53,9 +53,7 @@
 		<string>$(FLUTTER_TARGET)</string>
 		<key>FirebaseCrashlyticsCollectionEnabled</key>
 		<false/>
-		<!-- Release hold: overrides persisted SDK grants before Dart starts. -->
-		<key>FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED</key>
-		<true/>
+		<!-- Off until the host shares usage in Settings; the app denies and clears at every start without that choice. -->
 		<key>GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED</key>
 		<false/>
 		<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>

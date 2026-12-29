@@ -1,14 +1,12 @@
 import 'dart:async';
 
 import 'package:catch_account/data/force_update_provider.dart';
-import 'package:catch_consumer_app/settings/host_analytics_consent_dialog.dart';
 import 'package:catch_consumer_app/settings/settings_account_state.dart';
 import 'package:catch_consumer_app/settings/settings_account_view_model.dart';
 import 'package:catch_consumer_app/settings/settings_keys.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/account/settings_controller.dart';
-import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
@@ -46,7 +44,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool get _operationPending =>
       _pendingExternalLink != null ||
       ref.read(SettingsController.savePreferenceMutation).isPending ||
-      ref.read(SettingsController.saveHostAnalyticsMutation).isPending ||
       ref.read(SettingsController.requestAccountDeletionMutation).isPending ||
       ref.read(AuthSessionController.signOutMutation).isPending ||
       ref.read(SettingsController.unblockUserMutation).isPending;
@@ -104,22 +101,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       );
     } catch (_) {
       // listenToCatchMutationErrors owns user-facing error display.
-    }
-  }
-
-  Future<void> _chooseHostAnalytics() async {
-    if (_operationPending) return;
-    final granted = await showHostAnalyticsConsentDialog(context);
-    if (granted == null || !mounted || _operationPending) return;
-    try {
-      await SettingsController.saveHostAnalyticsMutation.run(
-        ref,
-        (tx) => tx
-            .get(settingsControllerProvider.notifier)
-            .saveHostAnalytics(granted),
-      );
-    } catch (_) {
-      // The mutation listener owns the localized failure message.
     }
   }
 
@@ -224,13 +205,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     );
     final operationPending =
-        state.mutations.operationPending ||
-        _pendingExternalLink != null ||
-        ref.watch(SettingsController.saveHostAnalyticsMutation).isPending;
+        state.mutations.operationPending || _pendingExternalLink != null;
     final preferenceChangesBlocked =
         operationPending ||
         state.profile.status != SettingsProfileStatus.loaded;
-    final isHost = AppConfig.appRole.isHost;
 
     ref.listen(SettingsController.unblockUserMutation, (previous, current) {
       if (previous?.isPending == true && current.isSuccess) {
@@ -246,7 +224,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         SettingsController.savePreferenceMutation,
         SettingsController.requestAccountDeletionMutation,
         SettingsController.unblockUserMutation,
-        SettingsController.saveHostAnalyticsMutation,
       ],
     );
     VoidCallback? open(String routeName) =>
@@ -282,13 +259,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 preferenceChangesBlocked: preferenceChangesBlocked,
                 enabled: !operationPending,
                 onSave: _savePref,
-                hostAnalyticsValue: isHost
-                    ? (ref.read(appAnalyticsProvider).hostAnalyticsChoiceGranted
-                          ? l10n.hostAnalyticsPrivacyOn
-                          : l10n.hostAnalyticsPrivacyOff)
-                    : null,
-                onHostAnalytics: operationPending ? null : _chooseHostAnalytics,
-                onOpenFilters: isHost ? null : open(Routes.filtersScreen.name),
+                onOpenFilters: () =>
+                    context.pushNamed(Routes.filtersScreen.name),
                 onRetryBlocked: operationPending
                     ? null
                     : () => ref.invalidate(watchBlockedUsersProvider),

@@ -322,6 +322,13 @@ const guidance: Record<MoneyIssue["kind"], string> = {
   bill: "Remind the organizer or mark the bill paid from Bills.",
 };
 
+/** What to do about an issue; a membership payment has no booking to confirm. */
+function issueGuidance(issue: MoneyIssue): string {
+  return issue.source === "membership" && issue.kind === "payment" ?
+    "Checking asks the payment provider again: it adds the period the member paid for, or starts their refund." :
+    guidance[issue.kind];
+}
+
 /** How each resolution reads in the issue's history. */
 const resolutionTitles: Record<NonNullable<MoneyIssue["resolution"]>["action"], string> = {
   confirmedBooking: "Booking confirmed",
@@ -379,11 +386,12 @@ function MoneyIssueInspector({
   const steps = [
     {title: `${issueKindLabels[issue.kind]} issue opened`, subtitle: issueSourceLabels[issue.source], meta: dayDate(issue.waitingSinceMillis), state: "done" as const},
     ...(issue.resolution ? [{
-      title: resolutionTitles[issue.resolution.action],
+      title: issue.source === "membership" && issue.resolution.action === "confirmedBooking" ?
+        "Membership updated" : resolutionTitles[issue.resolution.action],
       subtitle: issue.resolution.note ?? undefined,
       meta: dayDate(issue.resolution.resolvedAtMillis),
       state: "done" as const,
-    }] : [{title: "Waiting for you", subtitle: guidance[issue.kind], meta: "Now", state: "current" as const, tone: waitingTone(issue.waitingSinceMillis, nowMillis) === "warning" ? "warning" as const : "neutral" as const}]),
+    }] : [{title: "Waiting for you", subtitle: issueGuidance(issue), meta: "Now", state: "current" as const, tone: waitingTone(issue.waitingSinceMillis, nowMillis) === "warning" ? "warning" as const : "neutral" as const}]),
   ];
   const dock = resolved ? null : issue.kind === "bill" ? (
     <CatchDock
@@ -400,7 +408,7 @@ function MoneyIssueInspector({
       note={{label: "Note", placeholder: issue.canRecordRefund ? "What you did, or how the organizer refunded the guest" : "What you did", value: note,
         onChanged: setNote, required: !issue.canConfirmBooking && !issue.canSendRefund}}
       primary={issue.canConfirmBooking ?
-        {label: "Confirm the booking", isLoading: isActing, onPressed: isActing ? null : () => void run(onConfirmBooking)} :
+        {label: issue.source === "membership" ? "Check the payment" : "Confirm the booking", isLoading: isActing, onPressed: isActing ? null : () => void run(onConfirmBooking)} :
         issue.canSendRefund ?
           {label: "Send the refund", isLoading: isActing, onPressed: isActing ? null : () => void run(onSendRefund)} :
           {label: "Close", isLoading: isActing, onPressed: isActing || note.trim() === "" ? null : () => void run(onCloseIssue)}}

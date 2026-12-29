@@ -72,6 +72,9 @@ HostFormatsRulesState hostFormatsRulesState(
           question: questionFor(rule) ?? rule.questionId,
           formTitle: formFor(rule),
           coverage: coverage[rule.featureId],
+          typedAnswers: preview.savedTypedAnswers == null
+              ? null
+              : preview.savedTypedAnswers![rule.featureId] ?? const [],
         ),
     ]),
     sources: preview.sources,

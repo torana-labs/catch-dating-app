@@ -63,11 +63,13 @@ class EventSuccessController extends _$EventSuccessController {
         );
   }
 
+  /// [typedAnswers] is every rule's sorting; null leaves the saved one alone.
   Future<EventSuccessAssignmentFeatureSaveResult> configureAssignmentFeatures({
     required String eventId,
     required int expectedRevision,
     required String requestId,
     required List<EventSuccessAssignmentFeatureRule> rules,
+    Map<String, List<EventSuccessTypedAnswerGroup>>? typedAnswers,
   }) async {
     requireSignedInUid(ref, action: 'save event matching preferences');
     return ref
@@ -77,6 +79,7 @@ class EventSuccessController extends _$EventSuccessController {
           expectedRevision: expectedRevision,
           requestId: requestId,
           rules: rules,
+          typedAnswers: typedAnswers,
         );
   }
 

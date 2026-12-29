@@ -68,6 +68,7 @@ export const issueKindLabels: Record<MoneyIssue["kind"], string> = {
 export const issueSourceLabels: Record<MoneyIssue["source"], string> = {
   publicEvent: "Website checkout",
   offer: "Offer checkout",
+  membership: "Membership payment",
   payments: "App booking",
   organizerBills: `${brand.name} bill`,
 };

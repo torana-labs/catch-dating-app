@@ -338,8 +338,8 @@ module.exports = {
     await step("submitEventRehearsalGuestAction", "nobody", {publicRehearsalId, slotToken: phone.slotToken, clientActionId: newId("guest"), action: "checkIn"});
     await step("completeEventRehearsal", "owner", {sessionId});
   },
-  "a guest lets an answer help choose their group": async (t) => {
-    const {step} = t;
+  "a guest types their own answer, the host sorts it, and the guest lets it help choose their group": async (t) => {
+    const {step, check} = t;
     const at = {organizerId: ORGANIZER};
     const eventId = await openEvent(t, {startsIn: 600, format: {activityKind: "singlesMixer", interactionModel: "freeFormMixer"}});
     await step("signUpForFreeEvent", "guest", {eventId});
@@ -348,7 +348,7 @@ module.exports = {
     const [{questions}] = definition.sections;
     const [name, phone, why] = questions;
     const options = ["Books", "Music"].map((label, index) => ({optionId: `option_story${index}`, label, value: label.toLowerCase()}));
-    const taste = {...structuredClone(why), questionId: "question_storytaste", key: "taste", label: "What do you talk about?", kind: "singleChoice", required: false, options};
+    const taste = {...structuredClone(why), questionId: "question_storytaste", key: "taste", label: "What do you talk about?", kind: "singleChoice", required: false, options, allowsOther: true};
     taste.validation.maxLength = null;
     questions.push(taste);
     const drafted = await step("updateOrganizerFormDraft", "owner", {...at, formId, expectedRevision: form.draftRevision, definition});
@@ -360,8 +360,12 @@ module.exports = {
     const draft = await step("beginOrganizerFormResponse", "guest", {publicFormId, sourceToken: null, requestId: newId("begin-answers")});
     const on = {draftId: draft.draftId, draftToken: draft.draftToken ?? null};
     const saved = await step("saveOrganizerFormResponseDraft", "guest", {...on, expectedRevision: draft.revision, consentAccepted: true,
-      answers: {[name.questionId]: "Sample Guest", [phone.questionId]: PHONES.guest, [why.questionId]: "To meet people", [taste.questionId]: options[0].value}});
+      answers: {[name.questionId]: "Sample Guest", [phone.questionId]: PHONES.guest, [why.questionId]: "To meet people", [taste.questionId]: "Board games"}});
     await step("submitOrganizerFormResponse", "guest", {...on, expectedRevision: saved.revision, requestId: newId("submit-answers")});
+    const sorting = {surface: "catch_host", idempotencyKey: newId("sort-answers"), input: {eventId, questions: [{featureId: "taste", groups: [{name: "Games", answers: ["Board games"]}]}]}};
+    const {previewHash} = await step("sortTypedAnswers", "owner", {...sorting, mode: "preview"});
+    const {status} = await step("sortTypedAnswers", "owner", {...sorting, mode: "apply", confirm: {commandId: "groups.sort-answers", previewHash}});
+    check(status === "applied", `the typed answer was not sorted: ${status}`);
     const {choices: [choice]} = await step("listEventAssignmentFeatureChoices", "guest", {eventId});
     if (!choice?.canGrant) throw new Error(`The guest's answer is not offered: ${JSON.stringify(choice)}`);
     for (const [expectedRevision, decision] of ["grant", "withdraw"].entries()) {

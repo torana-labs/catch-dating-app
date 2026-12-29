@@ -12,12 +12,17 @@ class HostFormatsRule {
     required this.question,
     required this.formTitle,
     this.coverage,
+    this.typedAnswers,
   });
 
   final EventSuccessAssignmentFeatureRule rule;
   final String question;
   final String formTitle;
   final EventSuccessAssignmentFeatureCoverage? coverage;
+
+  /// What guests' typed answers were sorted into. Null when this host may not
+  /// read guests' answers.
+  final List<EventSuccessTypedAnswerGroup>? typedAnswers;
 }
 
 /// Everything grouping shows, as plain values.

@@ -1,0 +1,22 @@
+{
+  "id": "eventTypedAnswerSortings",
+  "path": "eventTypedAnswerSortings/{eventId}",
+  "rulesMatch": "/eventTypedAnswerSortings/{eventId}",
+  "typescriptInterface": "EventTypedAnswerSortingDocument",
+  "rulesTestFile": "functions/test/rules/event_success.rules.test.cjs",
+  "owner": "configureEventAssignmentFeatures; private server read",
+  "writerContext": "live",
+  "read": "server only; hosts who may read guests' answers get it from previewEventAssignmentFeatures",
+  "write": "server only",
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "The sorting quotes what guests typed. Its natural home, eventSuccessPlans, is readable by the event's guests, and Firestore rules cannot hide one field of a document. eventAssignmentFeatureConsents holds one guest's decision per document, not one record per event.",
+    "readers": [
+      "previewEventAssignmentFeatures",
+      "configureEventAssignmentFeatures",
+      "listEventAssignmentFeatureChoices",
+      "setEventAssignmentFeatureConsent",
+      "functions/src/domain/live/eventSuccess/groupingPlan.ts",
+      "functions/src/domain/live/eventSuccess/liveControl.ts"
+    ]
+  }
+}

@@ -40,6 +40,22 @@ void main() {
     );
   });
 
+  test('only a made-up question with one answer to pick keeps Other', () {
+    final college = HostFormQuestion.create(
+      questionId: 'college',
+      kind: HostFormQuestionKind.singleChoice,
+    ).copyWith(allowsOther: true);
+    expect(college.toJson()['allowsOther'], isTrue);
+    expect(college.copyWith(label: 'Your college').allowsOther, isTrue);
+    for (final changed in [
+      college.copyWith(kind: HostFormQuestionKind.multiChoice),
+      college.copyWith(canonicalFieldId: 'gender'),
+      college.copyWith(allowsOther: false),
+    ]) {
+      expect(changed.toJson().containsKey('allowsOther'), isFalse);
+    }
+  });
+
   test('legacy labels and CRM mappings never implicitly prepare a profile', () {
     final question = nameQuestion();
     expect(question.answerDestination, HostFormAnswerDestination.organizerOnly);

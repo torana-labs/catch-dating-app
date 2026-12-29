@@ -79,7 +79,8 @@ test("an agent's tools come from the catalog and run its commands as the member"
   const listed = await mcp(f, tokens.access_token, "tools/list");
   const tools = listed.result?.tools as Array<{name: string}>;
   assert.deepEqual(tools.map((tool) => tool.name),
-    [...AGENT_COMMAND_TOOLS.filter((tool) => tool.scope === "drafts:write")
+    [...AGENT_COMMAND_TOOLS.filter((tool) => tool.scope === "drafts:write" &&
+      tool.alsoNeeds.length === 0)
       .map((tool) => tool.name), APPLY_DRAFT, REPORT_MISSING_FEATURE]);
 
   const input = {eventId: "event-one", links: [{label: "Instagram"}]};
@@ -112,6 +113,28 @@ test("an agent's tools come from the catalog and run its commands as the member"
   assert.deepEqual(second.confirm, {commandId: "promotion.create-kit",
     previewHash: HASH});
   assert.ok(validateCreatePromotionKitCallablePayload(second));
+});
+
+test("only an agent that may read answers can suggest a sorting", async () => {
+  const f = fixture();
+  const names = async (scopes: string[]) => ((await mcp(f,
+    (await connect(f, scopes)).access_token, "tools/list"))
+    .result?.tools as Array<{name: string}>).map((tool) => tool.name);
+  assert.ok(!(await names(["drafts:write"])).includes("groups_sort_answers"));
+  assert.ok(!(await names(["forms:read"])).includes("groups_sort_answers"));
+  const both = await connect(f, ["drafts:write", "forms:read"]);
+  const input = {eventId: "event-one", questions: [{featureId: "feature-1",
+    groups: [{name: "Lakeside", answers: ["lake side"]}]}]};
+  const preview = await mcp(f, both.access_token, "tools/call",
+    {name: "groups_sort_answers", arguments: input});
+  assert.match(String((preview.result?.structuredContent as Data).nextStep),
+    /ask_for_approval/u);
+  const applied = await mcp(f, both.access_token, "tools/call",
+    {name: APPLY_DRAFT, arguments: {tool: "groups_sort_answers", input,
+      previewHash: HASH}});
+  assert.match(toolText(applied), /needs the person's approval/u);
+  assert.ok(f.requests.every((request) =>
+    (request.data as Data).mode === "preview"));
 });
 
 test("an agent works only on its organizer's events, and stops when the member leaves the team", async () => {
@@ -447,8 +470,8 @@ test("event reads refuse other organizers' events, odd input and a missing scope
 
 test("members see their own agents, and the owner sees the whole team's", async () => {
   const f = fixture();
-  await connect(f, ["events:read"]);
-  await connect(f, ["drafts:write"], "owner-uid");
+  const connected = [await connect(f, ["events:read"]),
+    await connect(f, ["drafts:write"], "owner-uid")];
   f.db.put("organizers/org-one", {hostUserId: "owner-uid",
     ownerUserId: "owner-uid", hostUserIds: ["owner-uid", "member-uid"],
     name: "Harbor Lane Runners", hostProfiles: [
@@ -469,7 +492,13 @@ test("members see their own agents, and the owner sees the whole team's", async 
   await assert.rejects(listAgentConnections(f.deps, "stranger-uid", "org-one"),
     /owners and managers/u);
   // No token or token hash reaches a client.
-  assert.doesNotMatch(JSON.stringify(owner), /oa_|grantId|codeChallenge/u);
+  // Ids are random, so one may contain "oa_": look for whole tokens.
+  const reply = JSON.stringify(owner);
+  for (const tokens of connected) {
+    assert.equal(reply.includes(tokens.access_token), false);
+    assert.equal(reply.includes(tokens.refresh_token), false);
+  }
+  assert.doesNotMatch(reply, /"oa_[a-z]{2}_|grantId|codeChallenge/u);
 });
 
 test("disconnecting ends an agent on its next call, by its member or the owner only", async () => {

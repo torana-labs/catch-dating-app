@@ -17,6 +17,7 @@ import {agentEvent, count, iso, memberRequest, only, pageLimit, text,
   type AgentReadContext, type AgentReadHandler, type Data} from "./readKit";
 import {getMoneySummary} from "./readMoney";
 import {exportPeople, getPerson, searchPeople} from "./readPeople";
+import {getTypedAnswers} from "./readTypedAnswers";
 import {AgentDoorRefusal} from "./refusal";
 
 // What a connected agent may look up (contracts/commands/catalog.json
@@ -232,4 +233,5 @@ export const AGENT_READ_HANDLERS: Readonly<Record<string, AgentReadHandler>> =
     "people.search": searchPeople, "people.get": getPerson,
     "people.export": exportPeople, "forms.list": listForms,
     "forms.responses": listFormResponses, "forms.export": exportFormResponses,
+    "groups.answers": getTypedAnswers,
     "money.summary": getMoneySummary};
