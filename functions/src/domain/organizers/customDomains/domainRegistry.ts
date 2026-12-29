@@ -85,8 +85,8 @@ export interface DnsLookups {
   address: (name: string) => Promise<string[]>;
 }
 
-const systemDns: DnsLookups = {txt: resolveTxt, cname: resolveCname,
-  address: resolve4};
+const systemDns: DnsLookups = {txt: (name) => resolveTxt(name),
+  cname: (name) => resolveCname(name), address: (name) => resolve4(name)};
 
 /** No such record is an answer; a resolver that failed is not. */
 async function orNone<T>(lookup: Promise<T[]>): Promise<T[]> {

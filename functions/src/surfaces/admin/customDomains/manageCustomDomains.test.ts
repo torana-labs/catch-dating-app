@@ -12,7 +12,7 @@ import {reserveCustomDomain} from
 import {adminManageCustomDomainsHandler} from "./manageCustomDomains";
 
 // The screening holds a name that asks for payments.
-const held = "www.example-payments.test";
+const held = "www.sunday-payments.test";
 
 async function kit() {
   const {db, store, world, deps} = domainWorld();
@@ -58,7 +58,8 @@ describe("staff and organizers' web addresses", () => {
     assert.equal(record().review.state, "approved");
     await assert.rejects(call("suspend", target), /Say why/u);
     const suspended = await call("suspend", {...target, note: "Reported"});
-    assert.equal(suspended.domains[1].suspensionReason, "Reported");
+    assert.equal(suspended.domains.find((item) => item.hostname === held)
+      ?.suspensionReason, "Reported");
     const owner = await getOrganizerDomainHandler(asUser("owner-1",
       {organizerId: "organizer-1"}), deps);
     // The owner learns that it is paused, never staff's words.
