@@ -21,7 +21,8 @@ describe("CatchIndexRow parity", () => {
     expect(css).toContain("border-bottom: var(--catch-stroke-hairline) solid var(--catch-theme-line);");
     expect(css).toContain("margin-inline-end: var(--catch-space-s4);");
     // In the apps the lead keeps a 12px lane before the copy, and an end 12px after it.
-    expect(row).toContain("leadGap: CatchSpacing.s3,");
+    // Only Host's Android rows widen the lead's lane, to 16px, as Android's own lists do.
+    expect(row).toContain("leadGap: android ? CatchSpacing.s4 : CatchSpacing.s3,");
     expect(rowLayout).toContain("lead.size.width + _spec.leadGap");
     expect(row).toContain("endGap: CatchSpacing.s3,");
     expect(css).toContain("margin-inline-start: var(--catch-space-s3);");
