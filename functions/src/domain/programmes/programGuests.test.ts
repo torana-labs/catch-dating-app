@@ -254,7 +254,7 @@ test("changed related guest ownership causes a transaction retry and rejection",
       db.updateDoc("programGuests/guest-2", {programId: "foreign-program"});
     };
     await assert.rejects(householdEdit(db, {memberGuestIds: ["guest-2"]}),
-      /reconciliation/);
+      /guest list has a mistake/u);
     assert.deepEqual(members(db, "first"), ["guest-1"]);
     assert.deepEqual(members(db, "second"), ["guest-2"]);
   });
@@ -291,7 +291,7 @@ test("removing a stale member cannot clear another household's guest pointer",
     const db = new FakeFirestore(seed());
     db.updateDoc("programGuests/guest-1", {householdId: "second"});
     const before = new Map(db.docs);
-    await assert.rejects(householdEdit(db, {memberGuestIds: []}), /disagree/);
+    await assert.rejects(householdEdit(db, {memberGuestIds: []}), /guest list has a mistake/u);
     assert.deepEqual(db.docs, before);
   });
 
@@ -318,7 +318,7 @@ test("household inventory reports overflow instead of silently dropping rows",
     }
     await assert.rejects(listProgramHouseholdsHandler(request({
       programId: "program-1",
-    }, "manager-1"), deps(db)), /500-record limit/);
+    }, "manager-1"), deps(db)), /more than 500 households/u);
   });
 
 const guestDeskGrant = (uid: string, duty: string): FakeData => ({
@@ -429,7 +429,7 @@ test("missing previous households cannot be silently replaced by guest edits",
     db.updateDoc("programGuests/guest-1", {householdId: "missing"});
     const before = new Map(db.docs);
     await assert.rejects(guestEdit(db, {householdId: "second"}),
-      /ownership needs reconciliation/);
+      /This household isn’t in this program any more/u);
     assert.deepEqual(db.docs, before);
   });
 
@@ -439,7 +439,7 @@ test("invalid household membership fails before loading an unbounded roster",
     db.updateDoc("programHouseholds/first", {
       memberGuestIds: Array.from({length: 51}, (_, i) => `guest-${i}`),
     });
-    await assert.rejects(householdEdit(db), /membership needs reconciliation/);
+    await assert.rejects(householdEdit(db), /guest list has a mistake/u);
     assert.equal(db.transactionCommits, 0);
   });
 

@@ -214,12 +214,13 @@ export async function upsertOrganizerCampaignHandler(
       );
     }
     if (existing && existing.organizerId !== data.organizerId) {
-      throw new HttpsError("already-exists", "Campaign id collision.");
+      throw new HttpsError("already-exists",
+        "This message couldn’t be saved. Try again.");
     }
     if (existing && !["draft", "previewed"].includes(existing.status)) {
       throw new HttpsError(
         "failed-precondition",
-        "Approved campaigns are immutable.",
+        "This message is approved, so it can’t be changed.",
       );
     }
     if (
@@ -326,7 +327,7 @@ export async function validateAutomationCampaignRecipe(
   ) {
     throw new HttpsError(
       "failed-precondition",
-      "Choose the current revision of an unscheduled draft message.",
+      "This draft changed or was scheduled. Refresh and choose it again.",
     );
   }
   const blockers = campaignBlockers(context, now).filter(

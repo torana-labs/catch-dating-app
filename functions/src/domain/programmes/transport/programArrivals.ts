@@ -213,7 +213,7 @@ export async function getProgramTransportPlanHandler(
   }
   if (result.groups.length > 200) {
     throw new HttpsError("resource-exhausted",
-      "This plan exceeds 200 groups. Narrow the station scope.");
+      "There are more than 200 groups here. Choose one station.");
   }
   return {
     programId: data.programId,

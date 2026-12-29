@@ -51,7 +51,7 @@ export function programMembershipProjection(
   };
   if (!validateMembershipFields(fields)) {
     throw new HttpsError("failed-precondition",
-      "Membership evidence pointers need reconciliation.");
+      "This guest’s details couldn’t be read. Contact support.");
   }
   const groupIds = [...fields.groupIds];
   const selections = structuredClone(fields.membershipSelections);
@@ -59,7 +59,7 @@ export function programMembershipProjection(
   for (const pointers of [selections, suggestions]) {
     if (new Set(pointers.map((p) => p.assertionId)).size !== pointers.length) {
       throw new HttpsError("failed-precondition",
-        "Membership evidence pointers need reconciliation.");
+        "This guest’s details couldn’t be read. Contact support.");
     }
   }
   if (new Set(selections.map((p) => p.groupId)).size !== selections.length) {
@@ -117,7 +117,7 @@ export async function planManualMembership(params: {
   if (!Number.isSafeInteger(params.nextRevision) ||
       params.nextRevision <= params.currentRevision) {
     throw new HttpsError("failed-precondition",
-      "Invalid next membership revision.");
+      "This guest’s details couldn’t be saved. Contact support.");
   }
   let projection = programMembershipProjection(params.guest);
   const selected = [...new Set(params.groupIds)].sort();
@@ -135,7 +135,7 @@ export async function planManualMembership(params: {
         !membershipAssertionMatches(assertion, pointer.assertionId, context) ||
         assertion.included !== projection.groupIds.includes(pointer.groupId)) {
       throw new HttpsError("failed-precondition",
-        "Selected membership evidence needs reconciliation.");
+        "This guest’s details couldn’t be read. Contact support.");
     }
   }
   const affected = [...new Set([...projection.groupIds, ...selected,
