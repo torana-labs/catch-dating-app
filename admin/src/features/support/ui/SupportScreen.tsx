@@ -69,14 +69,13 @@ function row(item: SupportSummary, nowMs: number): SupportRow {
  * WhatsApp, Instagram and logged email, longest waiting first, with the
  * conversation beside them. A WhatsApp reply is sent from Catch's number
  * inside the 24-hour window when sending is on; any other reply is recorded
- * here. The WhatsApp reply trial stays one link away.
+ * here.
  */
 export function SupportScreen({
   adMatching,
   detailOpen,
   inbox,
   nowMs,
-  onOpenTrial,
   onSelect,
   userUid,
 }: {
@@ -86,7 +85,6 @@ export function SupportScreen({
   detailOpen: boolean;
   inbox: SupportInboxController;
   nowMs: number;
-  onOpenTrial: () => void;
   onSelect: (conversationId: string) => void;
   userUid: string | null;
 }) {
@@ -110,8 +108,6 @@ export function SupportScreen({
       main={
         <>
           <CatchWorkspaceHeader
-            actions={<CatchButton label="WhatsApp reply trial"
-              onPressed={onOpenTrial} size="sm" variant="secondary" />}
             count={counts?.open}
             filters={{chips: audiences.map((chip) => ({label: chip.label,
               selected: inbox.audience === chip.value,

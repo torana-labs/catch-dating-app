@@ -239,7 +239,6 @@
     }
   ],
   "unreached": {
-    "adminReviewCatchWhatsappInbound": "Stops at: failed-precondition: platform replies are disabled.",
     "adminSendCatchWhatsappReply": "Stops at: failed-precondition: Sending from our own WhatsApp number is switched off."
   }
 }

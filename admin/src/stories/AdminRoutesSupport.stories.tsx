@@ -61,6 +61,6 @@ export const SupportRouteStory: Story = {
   },
   render: () => (
     <SupportScreen adMatching={storyAdMatching} detailOpen inbox={storySupportInbox} nowMs={Date.parse("2026-11-01T12:00:00Z")}
-      onOpenTrial={noop} onSelect={noop} userUid="sample-owner" />
+      onSelect={noop} userUid="sample-owner" />
   ),
 };

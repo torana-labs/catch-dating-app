@@ -124,39 +124,6 @@
       "handling": "deleted",
       "how": "queueBlockCleanup deletes block edges in both directions."
     },
-    "catchWhatsappAppAuthorities": {
-      "handling": "kept",
-      "reason": "Capability authority bound to the Catch WhatsApp operator's account; Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."
-    },
-    "catchWhatsappOperatorSetupAudits": {
-      "handling": "kept",
-      "reason": "Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."
-    },
-    "catchWhatsappOperatorSetupOperations": {
-      "handling": "kept",
-      "reason": "Permanent, never-reset operator setup slot; Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."
-    },
-    "catchWhatsappReadinessApprovals": {
-      "handling": "kept",
-      "reason": "Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."
-    },
-    "catchWhatsappReadinessAudits": {
-      "handling": "kept",
-      "reason": "Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."
-    },
-    "catchWhatsappReadinessPublications": {
-      "handling": "kept",
-      "reason": "Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."
-    },
-    "catchWhatsappReplyOperations": {
-      "handling": "kept",
-      "reason": "recipientUid is a required part of the one-reply-per-inbound claim and its evidence hashes, so clearing it needs a schema change; the sender is source-only and disabled, so no claim is written yet. Revisit with the sender's activation (#2468)."
-    },
-    "catchWhatsappReplyReadiness": {
-      "handling": "kept",
-      "needsDecision": true,
-      "reason": "Reviewed STOP clearance for one Catch sender and recipient endpoint, naming the recipient account. Proposed: keep as opt-out evidence (see OQ-C2) or clear recipientUid."
-    },
     "commercialTerms": {
       "handling": "kept",
       "reason": "Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."

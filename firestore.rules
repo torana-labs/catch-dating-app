@@ -2430,36 +2430,7 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Source-only permanent setup state and immutable phase/dispatch receipts.
-    match /catchWhatsappOperatorSetupOperations/{operationId} {
-      allow read, write: if false;
-    }
-
-    match /catchWhatsappOperatorSetupAudits/{auditId} {
-      allow read, write: if false;
-    }
-
-    match /catchWhatsappReplyOperations/{operationId} {
-      allow read, write: if false;
-    }
-
     match /catchWhatsappEndpointStops/{stopId} {
-      allow read, write: if false;
-    }
-
-    match /catchWhatsappReadinessApprovals/{approvalId} {
-      allow read, write: if false;
-    }
-
-    match /catchWhatsappReadinessIngress/{ingressId} {
-      allow read, write: if false;
-    }
-
-    match /catchWhatsappReadinessAudits/{auditId} {
-      allow read, write: if false;
-    }
-
-    match /catchWhatsappReplyReadiness/{readinessId} {
       allow read, write: if false;
     }
 
@@ -4542,9 +4513,6 @@ service cloud.firestore {
     match /adminRoleAssignments/{privateDocument=**} {
       allow read, write: if false;
     }
-    match /catchWhatsappAppAuthorities/{privateDocument=**} {
-      allow read, write: if false;
-    }
     match /catchWhatsappAutoReplies/{privateDocument=**} {
       allow read, write: if false;
     }
@@ -4552,9 +4520,6 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /catchWhatsappIngressEvidence/{privateDocument=**} {
-      allow read, write: if false;
-    }
-    match /catchWhatsappReadinessPublications/{privateDocument=**} {
       allow read, write: if false;
     }
     match /eventRosterHandoffs/{privateDocument=**} {
