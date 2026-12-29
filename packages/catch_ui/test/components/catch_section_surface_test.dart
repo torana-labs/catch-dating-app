@@ -60,14 +60,23 @@ void main() {
     Radius bottom(int at) => boxes[at].corners!.bottomLeft;
     expect((top(0).x, bottom(2).x), (16, 16));
     expect((bottom(0).x, top(1).x, bottom(1).x, top(2).x), (4, 4, 4, 4));
+    Rect piece(String title) =>
+        tester.getRect(find.ancestor(of: find.text(title), matching: _boxes));
     expect(
-      tester.getTopLeft(_boxes.at(1)).dy -
-          tester.getBottomLeft(_boxes.at(0)).dy,
+      piece('Long Table Supper').top - piece('Salt Air Social Run').bottom,
       2,
     );
     expect(find.byIcon(CatchIcons.disclosure), findsNothing);
-    final value = tester.getCenter(find.text('8 left').first).dy;
-    expect(value, closeTo(tester.getCenter(_boxes.first).dy, 1));
+    for (final box in tester.widgetList(_boxes)) {
+      final value = find.descendant(
+        of: find.byWidget(box),
+        matching: find.text('8 left'),
+      );
+      expect(
+        tester.getCenter(value).dy,
+        closeTo(tester.getCenter(find.byWidget(box)).dy, 1),
+      );
+    }
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('a switch in a list has the same title as the rows', (
@@ -110,6 +119,50 @@ void main() {
       ),
     );
     expect(_boxes, findsNothing);
+  }, variant: TargetPlatformVariant.mobile());
+
+  testWidgets('a guest app menu keeps its box inside a tile, and a Host one '
+      'draws none', (tester) async {
+    final menu = CatchSurface(
+      child: CatchSection(
+        container: CatchSectionVariant.menu,
+        children: [
+          CatchIndexRow(
+            title: 'Payments',
+            onTap: () {},
+            end: const CatchRowEnd.opens(),
+          ),
+        ],
+      ),
+    );
+    await _pump(tester, menu, register: CatchRegister.app);
+    expect(_boxes, findsOneWidget);
+    await _pump(tester, menu);
+    expect(_boxes, findsNothing);
+  });
+
+  testWidgets('a guest app menu adds no room around a message, and a row '
+      'keeps its arrow while it cannot be pressed', (tester) async {
+    await _pump(
+      tester,
+      const CatchSection(
+        container: CatchSectionVariant.menu,
+        children: [
+          SizedBox(height: 40, key: ValueKey('message')),
+          CatchIndexRow(
+            title: 'Payments',
+            onTap: null,
+            end: CatchRowEnd.opens(),
+          ),
+        ],
+      ),
+      register: CatchRegister.app,
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('message'))).dy,
+      tester.getTopLeft(_boxes).dy,
+    );
+    expect(find.byIcon(CatchIcons.disclosure), findsOneWidget);
   }, variant: TargetPlatformVariant.mobile());
 
   testWidgets('a guest app list stays on the page', (tester) async {

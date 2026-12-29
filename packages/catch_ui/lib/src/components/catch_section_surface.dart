@@ -4,6 +4,7 @@ import 'package:catch_ui/src/components/catch_field_geometry_scope.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope_mode.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
 import 'package:catch_ui/src/components/catch_section_surface_layout.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:flutter/widgets.dart';
 
@@ -31,7 +32,10 @@ class CatchSectionSurface extends StatelessWidget {
         interactionOutsets: const EdgeInsets.symmetric(horizontal: inset),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: inset),
-          child: CatchSectionSurfaceLayout(child: child),
+          // The guest app's menus keep the room they had.
+          child: CatchRootScope.registerOf(context) == CatchRegister.quiet
+              ? CatchSectionSurfaceLayout(child: child)
+              : child,
         ),
       ),
     ),

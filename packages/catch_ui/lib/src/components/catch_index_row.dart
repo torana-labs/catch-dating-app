@@ -490,9 +490,11 @@ class CatchIndexRow extends StatelessWidget {
           CatchRowEndOpens(busy: true) => CatchLoadingIndicator.inline(
             color: t.ink2,
           ),
-          CatchRowEndOpens() || CatchRowEndValue()
-              when onTap != null && CatchDisclosureIcon.shownIn(context) =>
-            const CatchDisclosureIcon(),
+          _ when !CatchDisclosureIcon.shownIn(context) => null,
+          // It keeps its arrow while it can't be pressed, so a save in
+          // progress doesn't move the row.
+          CatchRowEndOpens() => const CatchDisclosureIcon(),
+          CatchRowEndValue() when onTap != null => const CatchDisclosureIcon(),
           _ => null,
         };
         // The chevron keeps the far edge of the title's line whatever the value

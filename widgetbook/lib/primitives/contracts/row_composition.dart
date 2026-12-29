@@ -427,14 +427,18 @@ Widget catchBoxScopeContractStates(BuildContext context) =>
           child: WidgetbookContractFieldWidth(
             child: CatchRoot(
               register: CatchRegister.quiet,
-              child: CatchSection(
-                children: [
-                  CatchIndexRow(
-                    title: 'Sales',
-                    onTap: widgetbookNoop,
-                    end: const CatchRowEnd.opens(),
-                  ),
-                ],
+              // The card stands for the page here.
+              child: CatchBoxScope(
+                inBox: false,
+                child: CatchSection(
+                  children: [
+                    CatchIndexRow(
+                      title: 'Sales',
+                      onTap: widgetbookNoop,
+                      end: const CatchRowEnd.opens(),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
