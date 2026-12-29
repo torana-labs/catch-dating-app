@@ -160,6 +160,7 @@ export const agentActionLabels: Readonly<Record<string, string>> = {
   "promotion.create-kit": "Made tracked links",
   "guests.import-list": "Added a guest list",
   "message.event-update": "Wrote a message to guests",
+  "groups.sort-answers": "Suggested how to sort typed answers",
   "approvals.status": "Checked its requests",
   "events.list": "Listed your events",
   "events.get": "Read an event",

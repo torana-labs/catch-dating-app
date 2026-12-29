@@ -62,17 +62,20 @@ export interface AgentDoorDeps extends OAuthDeps {
 
 type Data = Record<string, unknown>;
 
+const holds = (granted: ReadonlySet<string>,
+  tool: {scope: string; alsoNeeds: string[]}) =>
+  [tool.scope, ...tool.alsoNeeds].every((needed) => granted.has(needed));
+
 /** The catalog tools a grant's scopes allow. */
 export function grantedTools(scope: string): AgentCommandTool[] {
   const granted = new Set(scope.split(" ").filter(Boolean));
-  return AGENT_COMMAND_TOOLS.filter((tool) => granted.has(tool.scope));
+  return AGENT_COMMAND_TOOLS.filter((tool) => holds(granted, tool));
 }
 
 /** The catalog reads a grant's scopes allow. */
 export function grantedReads(scope: string): AgentReadTool[] {
   const granted = new Set(scope.split(" ").filter(Boolean));
-  return AGENT_READ_TOOLS.filter((tool) =>
-    [tool.scope, ...tool.alsoNeeds].every((needed) => granted.has(needed)));
+  return AGENT_READ_TOOLS.filter((tool) => holds(granted, tool));
 }
 
 function describe(tool: AgentCommandTool): string {
@@ -297,7 +300,7 @@ function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
     trace.outcome = "asked";
     return {approvalId: view.approvalId, status: view.status,
       approveBy: view.approveBy, approveUrl: approveUrl(view.approvalId),
-      nextStep: "Give the person approveUrl. Nothing is sent until they " +
+      nextStep: "Give the person approveUrl. Nothing happens until they " +
         `approve it there. ${APPROVALS_STATUS} says what they decided.`};
   };
 

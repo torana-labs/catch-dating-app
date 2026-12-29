@@ -7,6 +7,7 @@ export {importEventFromLink} from "../../surfaces/website/commands/importEventFr
 export {draftEvent} from "../../surfaces/website/commands/draftEvent";
 export {createPromotionKit} from "../../surfaces/website/commands/createPromotionKit";
 export {prepareEventUpdate} from "../../surfaces/website/commands/prepareEventUpdate";
+export {sortTypedAnswers} from "../../surfaces/website/commands/sortTypedAnswers";
 export {importFormFromLink} from "../../surfaces/website/commands/importFormFromLink";
 export {planNight} from "../../surfaces/website/commands/planNight";
 export {expireTryItWorkspaces} from "../../surfaces/website/commands/workspaceExpiry";
