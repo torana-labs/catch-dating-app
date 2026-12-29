@@ -73,6 +73,7 @@ class _Calls {
   final requests = <HostTodayRequestFocus>[];
   final actions = <HostTodayAction>[];
   int agentApprovals = 0;
+  int applications = 0;
   int viewEvents = 0;
   int insights = 0;
   int retries = 0;
@@ -101,6 +102,7 @@ Future<_Calls> _pump(
             onOpenAttention: calls.attention.add,
             onOpenRequests: calls.requests.add,
             onOpenAgentApprovals: () => calls.agentApprovals++,
+            onOpenApplications: () => calls.applications++,
             onAction: calls.actions.add,
             onViewEvents: () => calls.viewEvents++,
             onOpenInsights: () => calls.insights++,

@@ -26,6 +26,7 @@ Widget _newHost(BuildContext context) => CatchRoot(
       onOpenAttention: (_) {},
       onOpenRequests: (_) {},
       onOpenAgentApprovals: () {},
+      onOpenApplications: () {},
       onAction: (_) {},
       onViewEvents: () {},
       onOpenInsights: () {},

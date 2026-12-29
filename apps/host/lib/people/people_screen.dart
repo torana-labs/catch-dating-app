@@ -17,6 +17,7 @@ import 'package:catch_host_app/people/people_body.dart';
 import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/people_desktop_body.dart';
 import 'package:catch_host_app/people/people_filter_sheet.dart';
+import 'package:catch_host_app/people/people_menu.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_actions.dart';
 import 'package:catch_host_app/people/person_controller.dart';
@@ -154,20 +155,17 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
               ? null
               : CatchTopBarButton(
                   key: const ValueKey<String>('host-people-add'),
-                  label: l10n.hostPeopleAdd,
+                  label: l10n.hostPeopleAddPerson,
                   onPressed: () => unawaited(_add(organizerId)),
                 );
           final peopleActions = [
-            if (organizerId != null && contacts) ...[
-              CatchIconAction.icon(
-                key: const ValueKey<String>('host-people-export'),
-                icon: CatchIcons.download,
-                tooltip: l10n.hostsHostAudienceExport,
-                onPressed: _exporting
+            if (organizerId != null && contacts)
+              HostPeopleMenu(
+                key: const ValueKey<String>('host-people-menu'),
+                onExport: _exporting
                     ? null
                     : () => unawaited(_export(organizerId)),
               ),
-            ],
           ];
           final peopleBody =
               pending ??
@@ -273,7 +271,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                     ? null
                     : CatchTopBarButton(
                         key: const ValueKey<String>('host-forms-create'),
-                        label: l10n.hostFormsNewFormShort,
+                        label: l10n.hostFormsNewForm,
                         onPressed: () => openHostNewForm(context, organizerId),
                       ),
                 body:

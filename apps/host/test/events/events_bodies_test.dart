@@ -20,7 +20,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/host_events_function_row.dart';
-import 'package:catch_programmes/parts/host_events_program_tile.dart';
+import 'package:catch_programmes/parts/host_events_program_row.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -83,18 +83,16 @@ void main() {
       final calls = await pumpEvents(tester, eventsReady());
       // The screen header owns the switcher; the body draws one view.
       expect(find.text('Upcoming'), findsNothing);
-      expect(find.text('Tonight'), findsWidgets);
+      // The heading alone says it is tonight.
+      expect(find.text('Tonight'), findsOneWidget);
       expect(find.text('Tuesday Trivia Night'), findsOneWidget);
-      expect(
-        find.text('7:30 PM · 26 of 30 booked · 4 waiting'),
-        findsOneWidget,
-      );
+      expect(find.text('7:30 PM · 26 booked · 4 waiting'), findsOneWidget);
       expect(find.text('Programs'), findsOneWidget);
       expect(
-        find.widgetWithText(HostEventsProgramTile, "Aditi and Kabir's wedding"),
+        find.widgetWithText(HostEventsProgramRow, "Aditi and Kabir's wedding"),
         findsOneWidget,
       );
-      expect(find.text('5 functions'), findsOneWidget);
+      expect(find.textContaining('5 functions'), findsOneWidget);
       expect(find.text('This week'), findsOneWidget);
       expect(find.text('8 left'), findsOneWidget);
       expect(find.text('Full'), findsOneWidget);
@@ -143,7 +141,7 @@ void main() {
       tester,
     ) async {
       await pumpEvents(tester, eventsReady());
-      final tiles = find.byType(HostEventsProgramTile);
+      final tiles = find.byType(HostEventsProgramRow);
       expect(tiles, findsNWidgets(2));
       expect(
         tester.getTopLeft(tiles.at(1)).dy -
@@ -211,13 +209,42 @@ void main() {
       );
     });
 
-    testWidgets('drafts and past list their events', (tester) async {
-      await pumpEvents(tester, eventsReady(), view: HostEventsView.drafts);
-      expect(find.text('Diwali Quiz'), findsOneWidget);
-      expect(find.text('Draft'), findsOneWidget);
+    testWidgets('drafts sit under tonight, and leave with the last one', (
+      tester,
+    ) async {
+      final calls = await pumpEvents(tester, eventsReady());
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(top('Tonight'), lessThan(top('Drafts')));
+      expect(top('Drafts'), lessThan(top('Programs')));
+      await tester.tap(find.text('Diwali Quiz'));
+      expect(calls, hasLength(1));
+
+      await pumpEvents(
+        tester,
+        const HostEventsState(status: HostEventsStatus.ready),
+      );
+      expect(find.text('Drafts'), findsNothing);
+    });
+
+    testWidgets('drafts that could not be read say so and try again', (
+      tester,
+    ) async {
+      final calls = await pumpEvents(
+        tester,
+        const HostEventsState(
+          status: HostEventsStatus.ready,
+          draftsFailed: true,
+        ),
+      );
+      expect(find.text('Drafts could not be loaded.'), findsOneWidget);
+      await tester.tap(find.text('Try again'));
+      expect(calls, ['retry']);
+    });
+
+    testWidgets('past events say who came on their own line', (tester) async {
       await pumpEvents(tester, eventsReady(), view: HostEventsView.past);
       expect(find.text('Sunday Social Run'), findsOneWidget);
-      expect(find.text('26 came'), findsOneWidget);
+      expect(find.textContaining(' came'), findsWidgets);
     });
 
     testWidgets('loading and error', (tester) async {

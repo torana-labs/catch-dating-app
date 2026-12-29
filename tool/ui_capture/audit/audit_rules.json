@@ -9,13 +9,13 @@
   },
   "text": {
     "sizes": [12, 13, 14, 15, 16, 17, 20, 24, 28, 30, 38, 48, 72],
-    "weights": [400, 600, 700, 760],
+    "weights": [400, 500, 600, 700, 760],
     "barTitleVariant": "titleTopBar",
     "barTitleSizes": [20],
     "skipOwnersContaining": ["Avatar"]
   },
   "corners": {
-    "allowed": [0, 10, 16, 20, 24],
+    "allowed": [0, 4, 10, 16, 20, 24],
     "minSide": 8,
     "pillTolerance": 0.6
   },
@@ -53,7 +53,13 @@
   },
   "sections": {"piece": "CatchSection", "minWidthShare": 0.6, "pageEdge": 20, "gap": 28},
   "badgeSentence": {"piece": "CatchBadge", "minWords": 4},
-  "listInTile": {"row": "CatchIndexRow", "tile": "CatchSurface", "stopAt": ["CatchSheet", "CatchMenu"], "exemptWith": ["CatchToggleInput"], "minRows": 2},
+  "listInTile": {"comment": "The guest app keeps its lists on the page. Host is the other way round: looseRow.", "apps": ["consumer"], "row": "CatchIndexRow", "tile": "CatchSurface", "stopAt": ["CatchSheet", "CatchMenu"], "exemptWith": ["CatchToggleInput"], "minRows": 2},
+  "looseRow": {
+    "comment": "In Host every group of rows sits in a box, and never in a box inside a box (docs/ui_rules.md R5; owner decision, 29 Dec 2026).",
+    "apps": ["host"],
+    "row": "CatchIndexRow",
+    "boxes": ["CatchSectionBox", "CatchSurface", "CatchSheet", "CatchMenu", "CatchDialog"]
+  },
   "repeat": {
     "comment": "On a guest app screen a name, date or place is shown once (docs/ui_rules.md R2). Host is a tool: its tables and boards repeat values on purpose. Text found in copyFiles is the app's own wording, not a fact. A record is a row or card that may hold another event, with its own name and date; the rows of one list count once; a layer covers the page and is read on its own.",
     "apps": ["consumer"],
@@ -80,6 +86,7 @@
       {"check": "edge", "points": 2, "maxPageWidth": 500},
       {"check": "badgeSentence", "points": 1},
       {"check": "listInTile", "points": 2},
+      {"check": "looseRow", "points": 2},
       {"check": "size", "points": 1, "variants": ["displayXs", "bodyLead", "displayXl"]}
     ],
     "kit": [

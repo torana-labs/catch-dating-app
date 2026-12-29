@@ -1,6 +1,8 @@
 import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
+import 'package:catch_host_app/people/parts/host_choice_card.dart';
+import 'package:catch_host_app/people/sends/new_message_body.dart';
 import 'package:catch_host_app/people/sends/sends_body.dart';
 import 'package:catch_host_app/people/sends/sends_detail_body.dart';
 import 'package:catch_host_app/people/sends/sends_state.dart';
@@ -153,7 +155,7 @@ void main() {
     var announced = 0;
     await tester.pumpWidget(
       _frame(
-        HostSendsChooseBody(
+        HostNewMessageBody(
           state: HostSendsState(
             setup: const HostMessagingSetup(
               organizerId: 'org',
@@ -177,21 +179,24 @@ void main() {
             ),
           ),
           onConversation: () {},
-          onCampaign: () {},
-          onAnnouncement: () => announced++,
-          onFollowerUpdate: () {},
-          onSettings: () {},
+          onGroup: () {},
+          onEvent: () => announced++,
+          onFollowers: () {},
+          onSetUpWhatsapp: () {},
         ),
       ),
     );
     await pumpFeatureUi(tester);
-    expect(find.text('Continue a conversation'), findsOneWidget);
-    // A provider that is not configured hides the campaign and settings.
-    expect(find.text('Message a saved audience'), findsNothing);
-    expect(find.text('WhatsApp'), findsNothing);
-    expect(find.text('3 selected'), findsOneWidget);
-    expect(find.text('Weekly limit reached'), findsOneWidget);
-    await tester.tap(find.text('Send an event announcement'));
+    expect(find.text('Reply to someone'), findsOneWidget);
+    // A provider that is not configured hides the group message.
+    expect(find.text('Message a saved group'), findsNothing);
+    expect(find.textContaining('3 booked'), findsOneWidget);
+    expect(find.text('You have used this week’s updates'), findsOneWidget);
+    final followers = tester.widget<HostChoiceCard>(
+      find.byKey(const ValueKey<String>('host-send-intent-follower-update')),
+    );
+    expect(followers.onTap, isNull);
+    await tester.tap(find.text('Message an event’s guests'));
     expect(announced, 1);
   });
 

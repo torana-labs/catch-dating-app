@@ -74,7 +74,7 @@ Widget hostFormsCapture() => CatchRoot(
             value: 'forms',
             label: l10n.hostPeopleViewForms,
             button: CatchTopBarButton(
-              label: l10n.hostFormsNewFormShort,
+              label: l10n.hostFormsNewForm,
               onPressed: () {},
             ),
             body: HostFormsBody(
@@ -91,6 +91,8 @@ Widget hostFormsCapture() => CatchRoot(
               onOpenForm: (_) {},
               onCreate: () {},
               onLoadMore: () {},
+              onSearch: (_) {},
+              onFilters: () {},
             ),
           ),
         ],
@@ -417,7 +419,6 @@ Widget hostFormNewCapture() {
     topBar: (l10n) => CatchTopBar(
       variant: CatchTopBarVariant.tool,
       title: l10n.hostFormsNewTitle,
-      kicker: l10n.hostFormsNewKicker,
       back: CatchTopBarBack(
         label: l10n.hostFormsClose,
         close: true,
@@ -425,19 +426,9 @@ Widget hostFormNewCapture() {
       ),
     ),
     body: HostFormNewBody(
-      state: HostFormNewState(
-        status: HostFormNewStatus.content,
-        choices: choices,
-        selectedTemplateId: 'application',
-      ),
-      onSelect: (_) {},
-    ),
-    dock: (l10n) => CatchDock(
-      primary: CatchDockAction(label: l10n.hostFormsNewNext, onPressed: () {}),
-      secondary: CatchDockAction(
-        label: l10n.hostFormsNewTemplates,
-        onPressed: () {},
-      ),
+      state: HostFormNewState(choices: choices),
+      onChoose: (_) {},
+      onTemplates: () {},
     ),
   );
 }

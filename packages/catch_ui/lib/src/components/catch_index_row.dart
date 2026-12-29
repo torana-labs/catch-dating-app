@@ -7,6 +7,7 @@ import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_row_end_layout.dart';
 import 'package:catch_ui/src/components/catch_row_text_layout.dart';
+import 'package:catch_ui/src/components/catch_section_box.dart';
 import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
@@ -172,8 +173,16 @@ class CatchIndexRow extends StatelessWidget {
     return icon != null ? GeneratedCatchSizeTokens.avatarMd : null;
   }
 
+  /// In Host a row always sits in a box. A list's section draws one for all of
+  /// its rows; a row on its own, between two fields, draws its own.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      CatchRootScope.registerOf(context) == CatchRegister.quiet &&
+          !CatchBoxScope.of(context)
+      ? CatchSectionBox(child: Builder(builder: _build))
+      : _build(context);
+
+  Widget _build(BuildContext context) {
     final t = CatchTokens.of(context);
     final sizeClass = CatchRootScope.sizeClassOf(context);
     final subtitleText = subtitle?.trim();

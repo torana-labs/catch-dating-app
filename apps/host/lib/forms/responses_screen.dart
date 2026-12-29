@@ -6,6 +6,7 @@ import 'package:catch_forms/domain/forms/host_form_analytics.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/parts/host_form_labels.dart';
+import 'package:catch_host_app/forms/applications_screen.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_host_app/forms/responses_body.dart';
@@ -24,7 +25,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// The answers to one form, or to every form when [formId] is null.
+/// The answers to one form. With no [formId] the address is Applications,
+/// everyone waiting across the forms, so it shows [HostApplicationsScreen].
 ///
 /// Reads the answers page by page (with each application's review status),
 /// filtered by status (All, a review status, Offered or Withdrawn), sorted
@@ -113,6 +115,12 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.formId == null) {
+      return HostApplicationsScreen(
+        organizerId: widget.organizerId,
+        now: widget.now,
+      );
+    }
     final l10n = context.l10n;
     final view = _view(context);
     if (view == HostResponsesView.results) _resultsShown = true;

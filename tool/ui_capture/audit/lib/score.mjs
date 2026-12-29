@@ -26,6 +26,7 @@ export const CHECKS = [
   ["gap", "Sections are the section gap apart"],
   ["badgeSentence", "Badges hold a short state, not a sentence"],
   ["listInTile", "No list of rows inside a tile"],
+  ["looseRow", "Every row sits in a box"],
   ["repeat", "A name, date or place is shown once"],
 ];
 export const CHECK_IDS = CHECKS.map(([id]) => id);
@@ -303,6 +304,14 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
       out.badgeSentence.push(f("badgeSentence", {piece: p.n, label: p.label, r: p.r}));
     }
   }
+  // Host boxes every group of rows; the guest app keeps its lists on the page.
+  const lr = rules.looseRow;
+  if (lr.apps.includes(app)) {
+    for (const row of d.pieces.filter(p => p.n === lr.row && p.r && p.r[3] > 0)) {
+      if (chain(d, row.p).some(a => lr.boxes.includes(a.n))) continue;
+      out.looseRow.push(f("looseRow", {piece: lr.row, label: row.title ?? null, r: row.r}));
+    }
+  }
   const lt = rules.listInTile;
   const has = (p, names) => {
     const stack = [p];
@@ -324,7 +333,7 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
       if (lt.stopAt.includes(a.n)) break;
     }
   }
-  for (const [tileId, rows] of inTile) {
+  if (lt.apps.includes(app)) for (const [tileId, rows] of inTile) {
     const plain = rows.filter(r => !has(r, lt.exemptWith));
     if (plain.length >= lt.minRows) {
       out.listInTile.push(f("listInTile", {piece: lt.tile, value: plain.length, label: plain.slice(0, 3).map(r => r.title ?? null).join(" | "), r: d.byId.get(tileId)?.r ?? null}));

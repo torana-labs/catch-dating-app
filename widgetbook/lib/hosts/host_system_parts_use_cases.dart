@@ -15,7 +15,7 @@ import 'package:catch_live/parts/formats_court_row.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_operations.dart';
 import 'package:catch_programmes/parts/host_events_function_row.dart';
-import 'package:catch_programmes/parts/host_events_program_tile.dart';
+import 'package:catch_programmes/parts/host_events_program_row.dart';
 import 'package:catch_programmes/parts/staff_dispatch_car_card.dart';
 import 'package:catch_programmes/parts/staff_hotel_trip_card.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -371,13 +371,13 @@ Widget hostRosterLabelFilterBarUseCase(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Two programs in their own colors',
-  type: HostEventsProgramTile,
+  type: HostEventsProgramRow,
   path: _eventsPath,
 )
-Widget hostEventsProgramTileUseCase(BuildContext context) => CatchStack(
+Widget hostEventsProgramRowUseCase(BuildContext context) => CatchStack(
   children: [
-    HostEventsProgramTile(program: _wedding, onTap: widgetbookNoop),
-    HostEventsProgramTile(program: _offsite, onTap: widgetbookNoop),
+    HostEventsProgramRow(program: _wedding, onTap: widgetbookNoop),
+    HostEventsProgramRow(program: _offsite, onTap: widgetbookNoop),
   ],
 );
 
