@@ -70,6 +70,34 @@ void main() {
     expect(value, closeTo(tester.getCenter(_boxes.first).dy, 1));
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
+  testWidgets('a switch in a list has the same title as the rows', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      CatchSection(
+        title: 'Alerts',
+        children: [
+          CatchIndexRow(
+            title: 'Row',
+            onTap: () {},
+            end: const CatchRowEnd.opens(),
+          ),
+          CatchField.toggle(
+            copy: _copy,
+            title: 'Switch',
+            value: true,
+            onChanged: (_) {},
+          ),
+        ],
+      ),
+    );
+    TextStyle style(String text) =>
+        tester.widget<Text>(find.textContaining(text)).style!;
+    expect(style('Switch').fontSize, style('Row').fontSize);
+    expect(style('Switch').fontWeight, style('Row').fontWeight);
+  }, variant: TargetPlatformVariant.mobile());
+
   testWidgets('a section of tiles keeps their shape and adds no box', (
     tester,
   ) async {
@@ -89,3 +117,29 @@ void main() {
     expect(_boxes, findsNothing);
   }, variant: TargetPlatformVariant.mobile());
 }
+
+const _copy = CatchFieldCopy(
+  label: CatchFieldLabelTextCopy(
+    optionalLabel: 'Optional',
+    optionalSuffix: ' Optional',
+    optionalSemantics: _label,
+  ),
+  validation: CatchFormValidationCopy(
+    requiredMessage: _label,
+    minLengthMessage: _length,
+    maxLengthMessage: _length,
+    patternMessage: _label,
+  ),
+  cancelLabel: 'Cancel',
+  doneLabel: 'Done',
+  savingLabel: 'Saving',
+  savingSemanticLabel: 'Saving',
+  savedSemanticLabel: 'Saved',
+  emptyValueText: _label,
+  selectPlaceholder: _nullableLabel,
+  clearTooltip: _nullableLabel,
+);
+
+String _label(String value) => value;
+String _nullableLabel(String? value) => value == null ? '' : 'Select $value';
+String _length(String label, int length) => '$label $length';
