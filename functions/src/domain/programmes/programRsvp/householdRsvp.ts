@@ -1,3 +1,6 @@
+/* firestore-index: programTravelLegs (
+  programId ASC, guestId ASC
+) */
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError, onRequest} from
   "firebase-functions/v2/https";
