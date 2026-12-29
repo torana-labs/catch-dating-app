@@ -40,6 +40,8 @@ import {
   deferredCuesReleasedBy,
   releaseDeferredGuestCues,
 } from "./deferredGuestCues";
+import {loadTypedAnswerSortings, withTypedAnswerSortings} from
+  "./typedAnswerSortings";
 import {validateAssignmentFeatureRules} from
   "./assignmentFeatureScoring";
 import type {AssignmentFeatureRule, EventAssignmentFeatureSnapshot} from
@@ -627,8 +629,11 @@ export async function publishEventSuccessRotationRoundHandler(
         throw new HttpsError("aborted",
           "Prepared assignments do not match this organizer.");
       }
+      const sortings = await loadTypedAnswerSortings(db, payload.eventId,
+        (ref) => transaction.get(ref));
       await recheckAssignmentFeatureSnapshots({tx: transaction, db,
-        eventId: payload.eventId, organizerId, rules,
+        eventId: payload.eventId, organizerId,
+        rules: withTypedAnswerSortings(rules, sortings),
         snapshots: featureSnapshots});
       expectedFeatureAudit = buildAssignmentFeatureAudit({
         eventId: payload.eventId, organizerId,

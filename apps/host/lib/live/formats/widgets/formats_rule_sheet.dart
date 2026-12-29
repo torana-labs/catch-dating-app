@@ -26,6 +26,7 @@ class HostFormatsRuleSheet extends StatefulWidget {
     required this.onRemove,
     this.current,
     this.coverage,
+    this.typedAnswers,
     this.saving = false,
   });
 
@@ -36,7 +37,17 @@ class HostFormatsRuleSheet extends StatefulWidget {
 
   /// How the saved rule covers the guests, with typed answers left to sort.
   final EventSuccessAssignmentFeatureCoverage? coverage;
-  final ValueChanged<EventSuccessAssignmentFeatureRule> onSave;
+
+  /// What the saved rule's typed answers were sorted into. Null when this
+  /// host may not read guests' answers.
+  final List<EventSuccessTypedAnswerGroup>? typedAnswers;
+
+  /// The rule, and its sorting if this sheet showed one.
+  final void Function(
+    EventSuccessAssignmentFeatureRule rule,
+    List<EventSuccessTypedAnswerGroup>? typedAnswers,
+  )
+  onSave;
   final VoidCallback onRemove;
   final bool saving;
 
@@ -62,13 +73,19 @@ class _HostFormatsRuleSheetState extends State<HostFormatsRuleSheet> {
       ? FormatsRuleStrength.strong
       : formatsRuleStrength(widget.current!.weight);
   late List<EventSuccessTypedAnswerGroup> _typed =
-      widget.current?.typedAnswerGroups ?? const [];
+      widget.typedAnswers ?? const [];
   bool _invalid = false;
 
   /// Whether the picked question is the saved rule's own.
   bool _isCurrent(FormatsQuestionChoice choice) =>
       choice.source.formId == widget.current?.formId &&
       choice.question.questionId == widget.current?.questionId;
+
+  /// Typed answers are sorted once the rule is saved, when they are known.
+  bool _sorts(FormatsQuestionChoice choice) =>
+      choice.question.allowsOther &&
+      _isCurrent(choice) &&
+      widget.current?.kind == 'category';
 
   EventSuccessAssignmentFeatureRule? _rule() {
     final choice = _choice;
@@ -90,10 +107,6 @@ class _HostFormatsRuleSheetState extends State<HostFormatsRuleSheet> {
         kind: kind,
         mode: _mode,
         weight: formatsRuleWeight(_strength),
-        typedAnswerGroups:
-            sameQuestion && question.allowsOther && kind == 'category'
-            ? _typed
-            : const [],
         ordinalOrder: kind == 'ordinal' && sameQuestion
             ? (question.options.map((o) => o.optionId).toList()..sort(
                 (a, b) => (current.scoreByOptionId?[a] ?? 0).compareTo(
@@ -141,7 +154,12 @@ class _HostFormatsRuleSheetState extends State<HostFormatsRuleSheet> {
                       setState(() => _invalid = true);
                       return;
                     }
-                    widget.onSave(rule);
+                    widget.onSave(
+                      rule,
+                      widget.typedAnswers != null && _sorts(choice)
+                          ? _typed
+                          : null,
+                    );
                   },
           ),
           if (widget.current != null)
@@ -184,7 +202,7 @@ class _HostFormatsRuleSheetState extends State<HostFormatsRuleSheet> {
               variant: CatchTextVariant.bodySmall,
             ),
           if (choice != null && choice.question.allowsOther)
-            _isCurrent(choice) && widget.current?.kind == 'category'
+            _sorts(choice)
                 ? HostFormatsTypedAnswersSection(
                     options: choice.question.options,
                     groups: _typed,

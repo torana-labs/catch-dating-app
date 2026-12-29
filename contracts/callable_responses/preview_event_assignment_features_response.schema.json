@@ -2,16 +2,17 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callable_responses/preview_event_assignment_features_response.schema.json",
   "title": "PreviewEventAssignmentFeaturesCallableResponse",
-  "description": "No participant identities: current roster coverage for an unsaved mapping. The only answers it holds are typed Other answers still to sort, and only for a caller who may read guests' form answers.",
+  "description": "No participant identities: current roster coverage for an unsaved mapping. The only answers it holds are typed Other answers, and only for a caller who may read guests' form answers.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["eventId", "revision", "rosterCount", "coverageBasis", "rows", "sources", "savedRules"],
+  "required": ["eventId", "revision", "rosterCount", "coverageBasis", "rows", "sources", "savedRules", "savedTypedAnswers"],
   "properties": {
     "eventId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
     "revision": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
     "rosterCount": {"type": "integer", "minimum": 0, "maximum": 1000},
     "coverageBasis": {"const": "currentEventRoster"},
     "savedRules": {"type": "array", "maxItems": 8, "items": {"$ref": "../shared/assignment_feature_common.schema.json#/definitions/featureRule"}},
+    "savedTypedAnswers": {"description": "The saved sorting. Null when the caller may not read guests' form answers.", "anyOf": [{"type": "null"}, {"$ref": "../shared/assignment_feature_common.schema.json#/definitions/typedAnswerSortings"}]},
     "sources": {
       "type": "array", "maxItems": 8,
       "items": {

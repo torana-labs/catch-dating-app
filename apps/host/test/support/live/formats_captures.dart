@@ -247,15 +247,16 @@ Widget hostFormatsTypedAnswersCapture() => CatchRoot(
     body: const SizedBox.shrink(),
     overlay: HostFormatsRuleSheet(
       sources: [typedSource],
-      current: typedRule(const [
+      current: typedRule(),
+      typedAnswers: const [
         EventSuccessTypedAnswerGroup(
           groupId: 'typed_1',
           label: 'Lakeside Institute',
           answers: ['Lakeside Institute'],
         ),
-      ]),
+      ],
       coverage: typedCoverage({'north clg': 2, 'Hill School of Design': 1}),
-      onSave: (_) {},
+      onSave: (_, _) {},
       onRemove: () {},
     ),
   ),

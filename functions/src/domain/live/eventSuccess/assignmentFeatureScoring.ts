@@ -19,7 +19,10 @@ export interface AssignmentFeatureRule {
   weight: number;
   /** The question's own options, then any new typed answer groups. */
   optionIds?: string[];
-  /** What the organizer confirmed typed "Other" answers to mean. */
+  /**
+   * What the organizer confirmed typed "Other" answers to mean. Added when
+   * the rule is loaded (typedAnswerSortings.ts); never saved with it.
+   */
   typedAnswerGroups?: TypedAnswerGroup[];
   scoreByOptionId?: Record<string, number>;
   minimum?: number;

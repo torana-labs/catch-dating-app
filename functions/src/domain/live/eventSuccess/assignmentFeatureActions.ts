@@ -60,6 +60,9 @@ import {resolveEventSuccessResourceCapacity} from
 import {requireOneOnOneModes} from "./groupingPlan";
 import {typedAnswerMatcher, unsortedTypedAnswers, type TypedAnswerOption,
   type UnsortedTypedAnswer} from "./typedAnswerGroups";
+import {loadTypedAnswerSortings, sortingsFor, withTypedAnswerSortings,
+  writeTypedAnswerSortings, type TypedAnswerSorting} from
+  "./typedAnswerSortings";
 import {eventManagers, recordOwner} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
 
@@ -115,8 +118,9 @@ export async function listEventAssignmentFeatureChoicesHandler(
       const plan = requireDoc<EventSuccessPlanDocument>(planSnap,
         "EventSuccessPlanDocument");
       const organizerId = event.organizerId;
-      const rules = validateAssignmentFeatureRules(
-        plan.assignmentFeatureRules ?? []);
+      const rules = withTypedAnswerSortings(validateAssignmentFeatureRules(
+        plan.assignmentFeatureRules ?? []),
+      await loadTypedAnswerSortings(db, data.eventId));
       if (plan.eventId === data.eventId &&
           plan.organizerId === event.organizerId &&
           event.status !== "cancelled") {
@@ -231,6 +235,32 @@ export function unsortedAnswersFor(
     rule.typedAnswerGroups ?? []));
 }
 
+/** The most typed answers one event's private record holds. */
+const MAX_SORTED_ANSWERS = 500;
+
+/**
+ * The sorting these rules use: what the host sent, or what is saved when they
+ * sent none. A host who can't read guests' answers can still change a rule,
+ * which leaves its sorting alone, but can't try answers out to see who gave
+ * them.
+ */
+function chosenSortings(
+  rules: AssignmentFeatureRule[], sent: TypedAnswerSorting[] | undefined,
+  saved: TypedAnswerSorting[], readsAnswers: boolean
+): TypedAnswerSorting[] {
+  if (sent && !readsAnswers) {
+    throw new HttpsError("permission-denied",
+      "You can't see guests' answers, so you can't sort them.");
+  }
+  const chosen = sortingsFor(rules, sent ?? saved);
+  if (chosen.flatMap((item) => item.groups.flatMap((group) =>
+    group.answers)).length > MAX_SORTED_ANSWERS) {
+    throw new HttpsError("invalid-argument",
+      `Sort at most ${MAX_SORTED_ANSWERS} typed answers for one event.`);
+  }
+  return chosen;
+}
+
 /** Manager preview returns a source catalog and aggregate coverage. */
 export async function previewEventAssignmentFeaturesHandler(
   request: CallableRequest<unknown>, deps: Deps = defaults
@@ -238,7 +268,7 @@ export async function previewEventAssignmentFeaturesHandler(
   const uid = requireAuth(request);
   const data = validateCallableWithAjv<PreviewInput>(request,
     validatePreviewEventAssignmentFeaturesCallablePayload);
-  const rules = validateAssignmentFeatureRules(data.rules as
+  const mapped = validateAssignmentFeatureRules(data.rules as
     AssignmentFeatureRule[]);
   const db = deps.db();
   await deps.rateLimit(db, uid, "previewEventAssignmentFeatures", {
@@ -262,6 +292,11 @@ export async function previewEventAssignmentFeaturesHandler(
   }
   const savedRules = validateAssignmentFeatureRules(
     plan.assignmentFeatureRules ?? []);
+  // Typed answers are form answers, so they need the same permission.
+  const readsAnswers = canForEventOrganizer(organizer, event, uid, "guests");
+  const saved = await loadTypedAnswerSortings(db, data.eventId);
+  const rules = withTypedAnswerSortings(mapped,
+    chosenSortings(mapped, data.typedAnswers, saved, readsAnswers));
   const organizerId = event.organizerId;
   const formIds = [...new Set([...(data.sourceFormIds ?? []),
     ...rules.map((rule) => rule.formId)])];
@@ -327,8 +362,6 @@ export async function previewEventAssignmentFeaturesHandler(
     eventId: data.eventId, organizerId, eligibleUids, rules});
   const context = buildAssignmentFeatureScoringContext({
     eventId: data.eventId, organizerId, eligibleUids, rules, snapshots});
-  // Typed answers are form answers, so they need the same permission.
-  const readsAnswers = canForEventOrganizer(organizer, event, uid, "guests");
   const rows = rules.map((rule) => {
     const unsorted = unsortedAnswersFor(rule, versions.get(rule.versionId)!,
       typedAnswers.get(rule.featureId) ?? []);
@@ -348,7 +381,8 @@ export async function previewEventAssignmentFeaturesHandler(
   return {eventId: data.eventId,
     revision: plan.assignmentFeatureRevision ?? 0,
     rosterCount: eligibleUids.length,
-    coverageBasis: "currentEventRoster", sources, rows, savedRules};
+    coverageBasis: "currentEventRoster", sources, rows, savedRules,
+    savedTypedAnswers: readsAnswers ? sortingsFor(savedRules, saved) : null};
 }
 
 /** Host config validates source lineage and changes no participant grant. */
@@ -387,8 +421,14 @@ export async function configureEventAssignmentFeaturesHandler(
       resolveEventSuccessResourceCapacity(plan)?.seatsPerUnit,
       rules.map((rule) => rule.mode));
     const revision = plan.assignmentFeatureRevision ?? 0;
+    const saved = await loadTypedAnswerSortings(db, data.eventId,
+      (ref) => tx.get(ref));
+    const sortings = chosenSortings(rules, data.typedAnswers, saved,
+      canForEventOrganizer(organizer, event, uid, "guests"));
     if (plan.assignmentFeatureRequestId === data.requestId) {
-      if (plan.assignmentFeatureConfigHash !== digest) throw unavailable();
+      if (plan.assignmentFeatureConfigHash !== digest ||
+          JSON.stringify(sortingsFor(rules, saved)) !==
+            JSON.stringify(sortings)) throw unavailable();
       return {eventId: data.eventId, revision, replayed: true};
     }
     if (revision !== data.expectedRevision) {
@@ -401,7 +441,7 @@ export async function configureEventAssignmentFeaturesHandler(
       .map((snap) => [snap.id, requireDoc<Version>(snap,
         "OrganizerFormVersionDocument")]));
     const organizerId = event.organizerId;
-    if (rules.some((rule) => {
+    if (withTypedAnswerSortings(rules, sortings).some((rule) => {
       const version = byVersion.get(rule.versionId);
       return !version || !assignmentFeatureRuleMatchesVersion(
         rule, rule.versionId, version, organizerId);
@@ -414,6 +454,11 @@ export async function configureEventAssignmentFeaturesHandler(
       assignmentFeatureRevision: nextRevision,
       assignmentFeatureRequestId: data.requestId,
       assignmentFeatureConfigHash: digest, updatedAt: deps.now()});
+    if (saved.length > 0 || sortings.length > 0) {
+      writeTypedAnswerSortings(tx, db, {eventId: data.eventId, organizerId,
+        sortings, now: deps.now(),
+        eventEndMillis: (event.endTime ?? deps.now()).toMillis()});
+    }
     return {eventId: data.eventId, revision: nextRevision, replayed: false};
   });
 }
@@ -499,8 +544,10 @@ export async function setEventAssignmentFeatureConsentHandler(
         response.status !== "submitted" || response.withdrawnAt !== null) {
       throw unavailable();
     }
-    const rule = (plan.assignmentFeatureRules ?? []).find((item) =>
-      item.featureId === data.featureId) as AssignmentFeatureRule | undefined;
+    const [rule] = withTypedAnswerSortings(
+      ((plan.assignmentFeatureRules ?? []) as AssignmentFeatureRule[])
+        .filter((item) => item.featureId === data.featureId),
+      await loadTypedAnswerSortings(db, data.eventId, (ref) => tx.get(ref)));
     if (!rule) throw unavailable();
     const source = rule;
     if (source.formId !== response.formId ||

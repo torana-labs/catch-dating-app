@@ -16,6 +16,8 @@ import {buildAssignmentFeatureAudit,
   type AssignmentFeatureAudit} from "./assignmentFeatureAudit";
 import {buildAssignmentFeatureScoringContext} from
   "./assignmentFeatureScoring";
+import {loadTypedAnswerSortings, withTypedAnswerSortings} from
+  "./typedAnswerSortings";
 import {engineRuleFor, loadGroupingFacts, type LabelledFact} from
   "./groupingFacts";
 import {groupingRuleResults, type GroupingRuleResult} from
@@ -76,7 +78,9 @@ export async function loadGroupingFeatures(params: {
   eventStartMillis: number;
 }): Promise<GroupingFeatures> {
   const {db, eventId, organizerId, plan, guests, structure} = params;
-  const rules = formRules(plan, structure.rules);
+  const mapped = formRules(plan, structure.rules);
+  const rules = mapped.length === 0 ? mapped : withTypedAnswerSortings(
+    mapped, await loadTypedAnswerSortings(db, eventId));
   const seatsPerUnit = params.topology.resourceCapacity?.seatsPerUnit;
   const [snapshots, facts] = await Promise.all([
     loadAuthorizedAssignmentFeatures({

@@ -363,7 +363,7 @@ void main() {
       theme: CatchThemeMode.day,
       overlay: HostFormatsRuleSheet(
         sources: [rulesSource],
-        onSave: saved.add,
+        onSave: (rule, _) => saved.add(rule),
         onRemove: () {},
       ),
     );
@@ -378,12 +378,13 @@ void main() {
   });
 
   group('typed answers', () {
-    Future<List<EventSuccessAssignmentFeatureRule>> open(
+    Future<List<List<EventSuccessTypedAnswerGroup>?>> open(
       WidgetTester tester, {
       EventSuccessAssignmentFeatureRule? current,
+      List<EventSuccessTypedAnswerGroup>? sorted,
       Map<String, int>? answers,
     }) async {
-      final saved = <EventSuccessAssignmentFeatureRule>[];
+      final saved = <List<EventSuccessTypedAnswerGroup>?>[];
       await _pump(
         tester,
         const SizedBox.shrink(),
@@ -392,7 +393,8 @@ void main() {
           sources: [typedSource],
           current: current,
           coverage: current == null ? null : typedCoverage(answers),
-          onSave: saved.add,
+          typedAnswers: sorted,
+          onSave: (_, typed) => saved.add(typed),
           onRemove: () {},
         ),
       );
@@ -420,6 +422,7 @@ void main() {
       final saved = await open(
         tester,
         current: typedRule(),
+        sorted: const [],
         answers: {'north clg': 2, 'Lakeside': 1},
       );
       expect(find.text('2 guests'), findsOneWidget);
@@ -427,11 +430,11 @@ void main() {
       await pick(tester, 'Lakeside', 'New group');
       await save(tester);
 
-      final [north, lakeside] = saved.single.typedAnswerGroups;
+      final [north, lakeside] = saved.single!;
       expect((north.groupId, north.label), ('north', 'North College'));
       expect(north.answers, ['north clg']);
-      expect(lakeside.label, 'Lakeside');
-      expect(saved.single.optionIds, ['north', 'south', lakeside.groupId]);
+      // Guests can see the id, so it says nothing about the answer.
+      expect((lakeside.groupId, lakeside.label), ('typed_1', 'Lakeside'));
     });
 
     testWidgets('sorted answers stay sorted, and can be taken back', (
@@ -444,26 +447,30 @@ void main() {
       );
       final saved = await open(
         tester,
-        current: typedRule([group]),
+        current: typedRule(),
+        sorted: const [group],
         answers: {},
       );
       await save(tester);
-      expect(saved.single.toJson(), typedRule([group]).toJson());
+      expect(saved.single!.single.toJson(), group.toJson());
 
       await pick(tester, 'lake side', 'Not sorted');
       await save(tester);
-      expect(saved.last.typedAnswerGroups.single.answers, ['Lakeside']);
+      expect(saved.last!.single.answers, ['Lakeside']);
     });
 
     testWidgets('are hidden from a host who may not read answers', (
       tester,
     ) async {
-      await open(tester, current: typedRule());
+      final saved = await open(tester, current: typedRule());
       expect(
         find.textContaining('3 guests typed answers that aren’t sorted yet.'),
         findsOneWidget,
       );
       expect(find.text('What guests typed'), findsNothing);
+      // Saving the rule leaves the sorting they can't see alone.
+      await save(tester);
+      expect(saved, [null]);
     });
 
     testWidgets('come after a new rule is saved', (tester) async {

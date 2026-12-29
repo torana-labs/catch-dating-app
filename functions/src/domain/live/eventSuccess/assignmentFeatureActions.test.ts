@@ -21,7 +21,7 @@ const validatePreviewEventAssignmentFeaturesCallableResponse =
     "PreviewEventAssignmentFeaturesCallableResponse"
   );
 
-const stamp = {_seconds: 1, _nanoseconds: 0};
+const stamp = Timestamp.fromMillis(1000);
 const rule = {featureId: "feature-1", formId: "form-1",
   versionId: "version-1", questionId: "question-1",
   transformVersion: 1, kind: "category", mode: "preferSimilar",
@@ -29,7 +29,8 @@ const rule = {featureId: "feature-1", formId: "form-1",
 
 function fixture() {
   const store = new AudienceTestStore({
-    "events/event-1": {organizerId: "org-1", status: "active"},
+    "events/event-1": {organizerId: "org-1", status: "active",
+      endTime: Timestamp.fromMillis(0)},
     "organizers/org-1": {hostUserId: "host-1", hostUserIds: [],
       hostProfiles: []},
     "eventSuccessPlans/event-1": {eventId: "event-1", organizerId: "org-1",
@@ -339,9 +340,11 @@ test("typed answers wait to be sorted, and only some hosts may read them",
     const {docs, deps, list} = tellingFixture(toldYes, {allowsOther: true});
     docs["organizerFormResponses/response-1"]!.answers = {
       "question-1": "Night hikes"};
-    const preview = async (uid: string, rules: object[]) =>
+    const preview = async (uid: string, rules: object[],
+      typedAnswers?: object[]) =>
       previewEventAssignmentFeaturesHandler({auth: {uid}, data: {
-        eventId: "event-1", rules}} as never, deps as never);
+        eventId: "event-1", rules, ...(typedAnswers ? {typedAnswers} : {}),
+      }} as never, deps as never);
     const waiting = await preview("host-1", [rule]);
     assert.equal(validatePreviewEventAssignmentFeaturesCallableResponse(
       waiting), true);
@@ -359,14 +362,40 @@ test("typed answers wait to be sorted, and only some hosts may read them",
     assert.equal(limited.rows[0].unsortedGuestCount, 1);
     assert.equal(limited.rows[0].unsortedAnswers, null);
 
-    const sorted = {...rule, typedAnswerGroups: [{groupId: "walks",
-      label: "Walks", answers: ["night hikes"]}],
-    optionIds: ["option-1", "walks"]};
-    const after = await preview("host-1", [sorted]);
+    const typedAnswers = [{featureId: "feature-1", groups: [{
+      groupId: "walks", label: "Walks", answers: ["night hikes"]}]}];
+    const after = await preview("host-1", [rule], typedAnswers);
     assert.equal(after.rows[0].usableCount, 1);
     assert.equal(after.rows[0].unsortedGuestCount, 0);
-    docs["eventSuccessPlans/event-1"]!.assignmentFeatureRules = [sorted];
+    // Trying answers out would tell the limited host who gave what.
+    await assert.rejects(() => preview("host-2", [rule], typedAnswers),
+      /can't see guests' answers/u);
+
+    const save = (uid: string, expectedRevision: number, extra: object) =>
+      configureEventAssignmentFeaturesHandler({auth: {uid}, data: {
+        eventId: "event-1", expectedRevision, rules: [rule],
+        requestId: `save-${expectedRevision}`, ...extra}} as never,
+      deps as never);
+    await assert.rejects(() => save("host-2", 0, {typedAnswers}),
+      /can't see guests' answers/u);
+    await save("host-1", 0, {typedAnswers});
+    assert.equal((await save("host-1", 0, {typedAnswers})).replayed, true);
+    await assert.rejects(() => save("host-1", 0, {typedAnswers: []}));
     assert.equal((await list())[0].answerLabel, "Walks");
+
+    // Guests can read the plan, so nothing anyone typed is in it.
+    const plan = JSON.stringify(docs["eventSuccessPlans/event-1"]);
+    assert.equal(/night hikes|walks/iu.test(plan), false);
+
+    // The limited host changes how the rule is used and the sorting stays.
+    await save("host-2", 1, {rules: [{...rule, weight: 9}]});
+    assert.equal((await list())[0].answerLabel, "Walks");
+    assert.equal((await preview("host-2", [rule])).savedTypedAnswers, null);
+    assert.deepEqual((await preview("host-1", [rule])).savedTypedAnswers,
+      typedAnswers);
+
+    await save("host-1", 2, {rules: []});
+    assert.equal(docs["eventTypedAnswerSortings/event-1"], undefined);
   });
 
 test("a typed answer stays private once its guest opts out", async () => {

@@ -1,6 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment_features.dart';
-import 'package:catch_platform/cryptography/sha256_digest.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -58,10 +57,18 @@ class _HostFormatsTypedAnswersSectionState
           ?.groupId ??
       _none;
 
+  /// An id that says nothing about the answer.
+  String _newId() {
+    var next = 1;
+    while (widget.groups.any((group) => group.groupId == 'typed_$next') ||
+        _isOption('typed_$next')) {
+      next++;
+    }
+    return 'typed_$next';
+  }
+
   void _sort(String answer, String target) {
-    final id = target == _new
-        ? 'typed_${sha256Digest(answer).substring(0, 20)}'
-        : target;
+    final id = target == _new ? _newId() : target;
     final groups = [
       for (final group in widget.groups)
         EventSuccessTypedAnswerGroup(

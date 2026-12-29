@@ -512,16 +512,14 @@ final typedSource = EventSuccessAssignmentFeatureSource.fromJson({
   ],
 });
 
-EventSuccessAssignmentFeatureRule typedRule([
-  List<EventSuccessTypedAnswerGroup> groups = const [],
-]) => EventSuccessAssignmentFeatureRule.fromPublishedQuestion(
-  source: typedSource,
-  question: typedSource.questions.single,
-  kind: 'category',
-  mode: 'preferDifferent',
-  weight: 3,
-  typedAnswerGroups: groups,
-);
+EventSuccessAssignmentFeatureRule typedRule() =>
+    EventSuccessAssignmentFeatureRule.fromPublishedQuestion(
+      source: typedSource,
+      question: typedSource.questions.single,
+      kind: 'category',
+      mode: 'preferDifferent',
+      weight: 3,
+    );
 
 /// [answers] null: this host may not read them.
 EventSuccessAssignmentFeatureCoverage typedCoverage(

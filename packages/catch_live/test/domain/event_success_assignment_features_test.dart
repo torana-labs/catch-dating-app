@@ -47,48 +47,31 @@ void main() {
     },
   );
 
-  test('sorted typed answers add their groups and survive a round trip', () {
-    const group = EventSuccessTypedAnswerGroup(
-      groupId: 'blues',
-      label: 'Blues',
-      answers: ['blues', 'Delta blues'],
-    );
-    EventSuccessAssignmentFeatureRule rule({
-      required bool allowsOther,
-      String kind = 'category',
-    }) {
-      final question = EventSuccessAssignmentFeatureQuestion(
-        questionId: 'question-1',
-        label: 'Music style',
-        kind: 'singleChoice',
-        allowsOther: allowsOther,
-        options: _choiceQuestion.options,
-      );
-      return EventSuccessAssignmentFeatureRule.fromPublishedQuestion(
-        source: EventSuccessAssignmentFeatureSource(
-          formId: 'form-1',
-          formTitle: 'Event questions',
-          versionId: 'version-1',
-          isActiveVersion: true,
-          questions: [question],
-        ),
-        question: question,
-        kind: kind,
-        mode: 'preferDifferent',
-        weight: 2,
-        ordinalOrder: kind == 'ordinal' ? const ['folk', 'jazz'] : null,
-        typedAnswerGroups: const [group],
-      );
-    }
-
-    final saved = rule(allowsOther: true);
-    expect(saved.optionIds, ['jazz', 'folk', 'blues']);
-    expect(
-      EventSuccessAssignmentFeatureRule.fromJson(saved.toJson()).toJson(),
-      saved.toJson(),
-    );
-    expect(() => rule(allowsOther: false), throwsArgumentError);
-    expect(() => rule(allowsOther: true, kind: 'ordinal'), throwsArgumentError);
+  test('sorted typed answers come back by rule, or not at all', () {
+    EventSuccessAssignmentFeaturePreview preview(Object? sorted) =>
+        EventSuccessAssignmentFeaturePreview.fromCallableData({
+          'eventId': 'event-1',
+          'revision': 1,
+          'rosterCount': 3,
+          'coverageBasis': 'currentEventRoster',
+          'sources': <Object?>[],
+          'savedRules': <Object?>[],
+          'savedTypedAnswers': sorted,
+          'rows': <Object?>[],
+        });
+    const group = {
+      'groupId': 'blues',
+      'label': 'Blues',
+      'answers': ['Delta blues'],
+    };
+    final sorted = preview([
+      {
+        'featureId': 'feature-1',
+        'groups': [group],
+      },
+    ]).savedTypedAnswers!;
+    expect(sorted['feature-1']!.single.toJson(), group);
+    expect(preview(null).savedTypedAnswers, isNull);
   });
 
   test('number mapping requires finite distinct bounds', () {
