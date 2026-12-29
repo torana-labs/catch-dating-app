@@ -127,9 +127,9 @@ class _RenderOverhangStack extends RenderFlex {
 /// [CatchBaselineOverhangLayout] is set; a plain [LayoutBuilder] would swallow
 /// the taps on the overhanging part.
 class CatchOverhangFitLayout extends LayoutBuilder {
+  // The component checks read a public parameter's type from its declaration.
+  // ignore: use_super_parameters
   const CatchOverhangFitLayout({
-    // The component checks read a public parameter's type from its declaration.
-    // ignore: use_super_parameters
     required LayoutWidgetBuilder builder,
     super.key,
   }) : super(builder: builder);
