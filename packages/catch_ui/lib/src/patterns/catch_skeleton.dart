@@ -18,12 +18,10 @@ class CatchSkeleton extends StatelessWidget {
   /// disabling loading. Const data keeps passive layout constructors const.
   static const sampleRecordTitle = 'Loading record';
   static const sampleMetadataText = 'Loading metadata';
-  static const sampleFactText = 'Loading fact';
   static const sampleDescriptionText = 'Loading description';
   static const samplePersonName = 'Loading person';
   static const sampleSupportingText = 'Loading supporting text';
   static const sampleContextText = 'Loading context';
-  static const sampleBadgeText = 'Loading';
   static const sampleTimestampText = 'Loading time';
   static const sampleLocationText = 'Loading location';
   static const sampleDateText = 'Loading date';

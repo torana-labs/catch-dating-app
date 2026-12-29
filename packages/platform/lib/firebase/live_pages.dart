@@ -14,6 +14,7 @@ class LivePages<T> {
     this.loadingMore = false,
     this.nextPageError,
     this.nextPageStackTrace,
+    this.nothingSaved = false,
   });
 
   /// Every row of the pages opened so far, in query order, each once.
@@ -30,12 +31,17 @@ class LivePages<T> {
   final Object? nextPageError;
   final StackTrace? nextPageStackTrace;
 
+  /// Whether the list is empty only because the device is offline and saved
+  /// none of it.
+  final bool nothingSaved;
+
   LivePages<R> map<R>(R Function(T item) convert) => LivePages<R>(
     items: List.unmodifiable(items.map(convert)),
     hasMore: hasMore,
     loadingMore: loadingMore,
     nextPageError: nextPageError,
     nextPageStackTrace: nextPageStackTrace,
+    nothingSaved: nothingSaved,
   );
 }
 
@@ -107,6 +113,7 @@ class _FilteredLivePager<T> implements LivePager<T> {
       loadingMore: pages.loadingMore || carriesOn,
       nextPageError: pages.nextPageError,
       nextPageStackTrace: pages.nextPageStackTrace,
+      nothingSaved: pages.nothingSaved,
     );
   }
 

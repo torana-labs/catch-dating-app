@@ -40,7 +40,6 @@ Widget profilePhotosSectionStates(BuildContext context) {
           child: Padding(
             padding: CatchInsets.content,
             child: ProfilePhotosSection(
-              first: true,
               state: completeState,
               onSlotTapped: (_) {},
               onDeletePhoto: (_) {},
@@ -55,7 +54,6 @@ Widget profilePhotosSectionStates(BuildContext context) {
           child: Padding(
             padding: CatchInsets.content,
             child: ProfilePhotosSection(
-              first: false,
               state: loadingState,
               onSlotTapped: (_) {},
               onDeletePhoto: (_) {},

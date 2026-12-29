@@ -8,6 +8,7 @@ import {genericFormApplicationId} from
   "../../../domain/forms/organizerApplicationAccess";
 import {organizerApplicationDetail} from
   "../../../domain/forms/organizerApplications";
+import {stageWithReducedCopies} from "./reducedCopies";
 
 export const hostApplicationDetailViewsCollection =
   "hostApplicationDetailViews";
@@ -69,8 +70,9 @@ export async function reconcileHostApplicationDetailView(
       return;
     }
     if (isDeepStrictEqual(old.data() ?? null, next)) return;
-    if (next) tx.set(ref, next);
-    else if (old.exists) tx.delete(ref);
+    if (next || old.exists) {
+      stageWithReducedCopies(tx, db, hostApplicationDetailViewsCollection, applicationId, next);
+    }
   });
 }
 

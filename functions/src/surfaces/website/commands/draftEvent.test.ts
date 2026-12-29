@@ -8,6 +8,7 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
 import {BRAND} from "../../../platform/generated/brand";
 import {validateEventDocument} from "../../../platform/generated/validators/eventDocument";
+import {asAgentOf} from "../../../platform/access/agentActor";
 import {schemaErrorMessages} from "../../../platform/generated/schemaValidationRuntime";
 import {FakeFirestore, type FakeData} from "../../../platform/testing/fakeFirestore";
 import {ACTIVITY_FORMATS, draftEventHandler} from "./draftEvent";
@@ -22,9 +23,9 @@ const NEW = {name: "Harbor Lane Run", localDate: "2027-01-10", localStartTime: "
 const FULL = {...NEW, durationMinutes: 90, activity: "socialRun", description: "An easy 5K by the water.",
   venueName: "Harbor Gate", capacity: 30, priceMinor: 50000, cancellationPolicy: "standard", distanceKm: 5, pace: "easy"};
 
-function harness() {
+function harness(permissions = ["events", "money"]) {
   const db = new FakeFirestore({"organizers/org-one": {name: "Harbor Lane Runners", hostUserId: "owner-uid",
-    ownerUserId: "owner-uid", hostUserIds: ["owner-uid", UID], hostProfiles: [], status: "active", archived: false,
+    ownerUserId: "owner-uid", hostUserIds: ["owner-uid", UID], hostPermissions: {[UID]: permissions}, hostProfiles: [], status: "active", archived: false,
     appVisibility: "hidden", location: "in-mh-mumbai", locationCityId: "in-mh-mumbai", locationMarketId: "in-mh-mumbai"}});
   const deps = {firestore: () => db as unknown as FirebaseFirestore.Firestore, now: () => NOW,
     serverTimestamp: () => FieldValue.serverTimestamp(), timestampFromMillis: (millis: number) => Timestamp.fromMillis(millis),
@@ -71,6 +72,23 @@ test("a preview writes nothing, and its apply saves the same private draft", asy
   assert.equal(applied.result.reviewUrl, `${BRAND.web.origin}/host/events/review/?eventId=${eventId}`);
   // A person still picks the place and makes the page public.
   assert.deepEqual(applied.result.missing, ["organizerVisibility", "venue"]);
+  assert.equal(h.events(), 1);
+});
+
+test("an agent sets a price only when its host may, and drafts a free event without", async () => {
+  const h = harness(["events"]);
+  await h.save({...FULL, priceMinor: 0, cancellationPolicy: undefined});
+  await assert.rejects(h.save(FULL), /owner to turn this on for you/u);
+  assert.equal(h.events(), 1);
+});
+
+test("an agent can't set a price its host can, when the owner keeps that from agents", async () => {
+  const h = harness();
+  h.db.put("organizers/org-one", {...h.db.get("organizers/org-one") as FakeData,
+    hostAgentPermissions: {[UID]: ["events"]}});
+  await assert.rejects(asAgentOf(UID, () => h.save(FULL)), /owner to turn this on for you/u);
+  assert.equal(h.events(), 0);
+  await h.save(FULL);
   assert.equal(h.events(), 1);
 });
 

@@ -4,12 +4,12 @@ import {bookingPayments} from "../bookingPayments";
 import {assertLegacyRefundAuthority} from "../legacyRefunds/intent";
 import type {HostSaleViewDocument, OrganizerDocument, PaymentDocument} from
   "../../../platform/generated/firestoreAdminTypes";
-import {isOrganizerOwner} from "../../../platform/access/organizerHosts";
+import {organizerCan} from "../../../platform/access/organizerPermissions";
 
 // An organizer's sales added up, one total per currency. The source is
 // hostSaleViews, which the Host Sales screen reads: one row for each website
 // ticket, offer or form fee paid into the organizer's own account. The caller
-// checks that the reader owns the organizer (canReadSales). Agents and the
+// checks that the reader may see sales (canReadSales). Agents and the
 // Host app's payments CSV (surfaces/host/hostReadModels/exportEventReport.ts) read it.
 
 /** The projection surfaces/host/hostReadModels/saleViewStore.ts writes. */
@@ -19,18 +19,19 @@ const PAGE_SIZE = 500;
 export const SALES_REPORT_CAP = 5000;
 
 /** What anyone else is told. */
-export const SALES_OWNER_ONLY = "Only the organizer's owner can see sales.";
+export const SALES_OWNER_ONLY =
+  "Ask the organizer's owner to let you see sales.";
 
 /**
  * Whether this person may see the organizer's sales: the check
  * firestore.rules makes for hostSaleViews.
  * @param {OrganizerDocument | undefined} organizer The organizer.
  * @param {string} uid The person.
- * @return {boolean} True for the organizer's owner alone.
+ * @return {boolean} True for the owner and hosts given "sales".
  */
 export const canReadSales = (organizer: OrganizerDocument | undefined,
   uid: string): boolean =>
-  organizer !== undefined && isOrganizerOwner(organizer, uid);
+  organizer !== undefined && organizerCan(organizer, uid, "sales");
 
 type Raw = Record<string, unknown>;
 interface Limits {cap: number; pageSize: number}

@@ -1,6 +1,13 @@
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
+import 'package:catch_host_app/forms/host_form_payment_controller.dart';
+import 'package:catch_host_app/organizer/memberships/host_memberships_controller.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
+import 'package:catch_organizers/data/agent_connections_repository.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/organizer_access.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,81 +16,102 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/organizer/organizer_fixtures.dart';
 
 void main() {
-  ProviderContainer container({
-    required List<String> billReads,
-    bool hasMessageCharges = false,
-  }) {
+  /// Every read answers, so a test sees which ones the tab asked for.
+  (ProviderContainer, List<String>) container({OrganizerAccess? access}) {
+    final reads = <String>[];
+    Never offline() => throw StateError('offline');
     final container = ProviderContainer(
       overrides: [
         authenticatedSessionProvider.overrideWithValue(const AsyncLoading()),
         watchUserProfileProvider.overrideWith((ref) => Stream.value(null)),
+        watchOrganizerAccessProvider('lantern-lane').overrideWithValue(
+          access == null ? const AsyncLoading() : AsyncData(access),
+        ),
         hostOrganizerBillsProvider.overrideWith((ref, organizerId) {
-          billReads.add(organizerId);
-          return Stream.value([
-            organizerBill(hasMessageCharges: hasMessageCharges),
-          ]);
+          reads.add('bills');
+          return Stream.value([organizerBill()]);
+        }),
+        hostOrganizerBillingStatusProvider.overrideWith((ref, _) {
+          reads.add('trial');
+          return offline();
+        }),
+        hostFormPaymentControllerProvider.overrideWith2((_) {
+          reads.add('payments');
+          return offline();
+        }),
+        hostMembershipsControllerProvider.overrideWith2((_) {
+          reads.add('memberships');
+          return offline();
+        }),
+        hostMessagingSetupProvider.overrideWith((ref, _) {
+          reads.add('whatsapp');
+          return offline();
+        }),
+        agentConnectionsProvider.overrideWith((ref, _) {
+          reads.add('agents');
+          return offline();
         }),
       ],
     );
     addTearDown(container.dispose);
-    return container;
+    return (container, reads);
   }
 
-  test('an owner gets the newest bill and the team; the stats wait for the '
+  OrganizerState read(ProviderContainer ref, String uid) {
+    final request = OrganizerTabRequest(organizer: lanternLane(), uid: uid);
+    final sub = ref.listen(organizerTabControllerProvider(request), (_, _) {});
+    addTearDown(sub.close);
+    return ref.read(organizerTabControllerProvider(request));
+  }
+
+  test('an owner gets the newest bill and the team; the numbers wait for the '
       'session', () async {
-    final reads = <String>[];
-    final ref = container(billReads: reads);
-    final request = OrganizerTabRequest(
-      organizer: lanternLane(),
-      uid: organizerOwnerUid,
-    );
-    final sub = ref.listen(organizerTabControllerProvider(request), (_, _) {});
-    addTearDown(sub.close);
-    await ref.read(hostOrganizerBillsProvider(request.organizer.id).future);
+    final (ref, _) = container();
+    read(ref, organizerOwnerUid);
+    await ref.read(hostOrganizerBillsProvider('lantern-lane').future);
 
-    final state = ref.read(organizerTabControllerProvider(request));
+    final state = read(ref, organizerOwnerUid);
     expect(state.isOwner, isTrue);
-    expect(state.billMinor, 740000);
+    expect(state.can, OrganizerPermission.everything);
+    expect(state.bill?.billId, 'bill-oct');
     expect(state.teamCount, 2);
-    expect(state.statsPending, isTrue);
+    expect(state.numbers, OrganizerNumbers.loading);
     expect(state.stats, isEmpty);
-    expect(state.pageLink, isNull);
-    expect(reads, ['lantern-lane']);
+    expect(state.hasLink, isFalse);
   });
 
-  test('a bill with message charges shows no amount in the app', () async {
-    final ref = container(billReads: [], hasMessageCharges: true);
-    final request = OrganizerTabRequest(
-      organizer: lanternLane(),
-      uid: organizerOwnerUid,
-    );
-    final sub = ref.listen(organizerTabControllerProvider(request), (_, _) {});
-    addTearDown(sub.close);
-    await ref.read(hostOrganizerBillsProvider(request.organizer.id).future);
-
-    expect(ref.read(organizerTabControllerProvider(request)).billMinor, isNull);
-  });
-
-  test('a host who is not the owner never reads the bills', () {
-    final reads = <String>[];
-    final ref = container(billReads: reads);
-    final state = ref.read(
-      organizerTabControllerProvider(
-        OrganizerTabRequest(organizer: lanternLane(), uid: organizerHostUid),
+  test('a host never reads the bill, and reads no money they can’t change', () {
+    final (ref, reads) = container(
+      access: const OrganizerAccess(
+        hosts: {
+          organizerHostUid: ['door'],
+        },
       ),
     );
+    final state = read(ref, organizerHostUid);
 
     expect(state.isOwner, isFalse);
-    expect(state.billMinor, isNull);
-    expect(reads, isEmpty);
+    expect(state.can, {OrganizerPermission.door});
+    expect(state.ownerName, 'Meher');
+    expect(state.numbers, OrganizerNumbers.hidden);
+    for (final private in ['bills', 'trial', 'payments', 'memberships']) {
+      expect(reads, isNot(contains(private)));
+    }
+  });
+
+  test('until a host’s permissions are read nothing is claimed', () {
+    final (ref, _) = container();
+    final state = read(ref, organizerHostUid);
+    expect(state.accessPending, isTrue);
+    expect(state.can, isEmpty);
   });
 
   test('the stat kinds stay in board order', () {
     expect(OrganizerStatKind.values, [
       OrganizerStatKind.bookings,
       OrganizerStatKind.ticketSales,
-      OrganizerStatKind.followers,
       OrganizerStatKind.pageVisits,
+      OrganizerStatKind.followers,
     ]);
   });
 }

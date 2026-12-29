@@ -6,7 +6,7 @@
  * shape at the boundary.
  */
 
-export type OwnerRole = "owner" | "editor" | "analyst";
+export type OwnerRole = "owner" | "editor";
 export type OwnerCapability = "insights" | "links" | "about" | "photos" | "reviews" | "messageFollowers" |
   "settings" | "openInHost";
 export type OwnerTrafficSource = "instagram" | "whatsapp" | "facebook" | "google" | "qr" | "email" | "direct" | "other";
@@ -135,7 +135,7 @@ export function ownerTrackingSettings(raw: RawTrackingSettings): OwnerTrackingSe
     canEdit: raw.canEdit === true, live, notLiveReason: live ? null : saved ? "policyReview" : "nothingSaved"};
 }
 
-const roles: readonly string[] = ["owner", "editor", "analyst"];
+const roles: readonly string[] = ["owner", "editor"];
 
 /** A light shape check of the owner view response at the network boundary. */
 export function isOwnerViewData(value: unknown): value is OwnerViewData {

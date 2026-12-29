@@ -1,0 +1,117 @@
+import 'dart:async';
+
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_events/data/manager_event_setup_defaults_journal.dart';
+import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
+import 'package:catch_events/domain/collection_methods.dart';
+import 'package:catch_events/domain/manager_event_setup_preferences.dart';
+import 'package:catch_host_app/events/event_commands_controller.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/first_value_read.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Saves an organizer's event defaults for a screen that edits some of them:
+/// Event defaults, and Getting paid for the payment details.
+///
+/// Each save is kept on the phone before it is sent, with its exact
+/// revision. One that is not confirmed (offline, or a lost answer) stays,
+/// and either screen offers to send the same request again before any other
+/// change, because it may already have reached the server.
+mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
+    on ConsumerState<W> {
+  /// Whose defaults are edited.
+  String get defaultsOrganizerId;
+
+  /// Where an unconfirmed save waits; replaced in tests.
+  ManagerEventSetupDefaultsJournal get defaultsJournal;
+
+  ManagerEventSetupDefaultsUpdateRequest? _unresolved;
+
+  /// Sends the unconfirmed save again; null while there is none.
+  void Function()? get retryDefaultsSave {
+    final request = _unresolved;
+    return request == null ? null : () => unawaited(_send(request));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadUnresolved());
+  }
+
+  Future<String?> _uid() => ref.readFirstValue(uidProvider.future);
+
+  Future<void> _loadUnresolved() async {
+    try {
+      final uid = await _uid();
+      if (uid == null) return;
+      final pending = await defaultsJournal.load(
+        userId: uid,
+        organizerId: defaultsOrganizerId,
+      );
+      if (mounted) setState(() => _unresolved = pending);
+    } on Object {
+      // An unreadable journal leaves editing as it was; the next save
+      // writes a fresh one.
+    }
+  }
+
+  /// Keeps [request] on the phone, sends it, and lets it go once the server
+  /// has it. A failure leaves it for Retry.
+  Future<void> _send(ManagerEventSetupDefaultsUpdateRequest request) async {
+    final uid = await _uid();
+    if (uid == null || !mounted) return;
+    try {
+      await HostEventCommands.defaultsMutation.run(ref, (tx) async {
+        await defaultsJournal.save(userId: uid, request: request);
+        if (mounted) setState(() => _unresolved = request);
+        await tx
+            .get(managerEventSetupDefaultsRepositoryProvider)
+            .update(request);
+        await defaultsJournal.clear(userId: uid, request: request);
+      });
+      if (mounted) setState(() => _unresolved = null);
+    } on Object {
+      // The mutation listener shows the error; the request stays for Retry.
+    }
+  }
+
+  /// Every save is fenced on the defaults view as last read.
+  void _save(
+    ManagerEventSetupDefaultsUpdateRequest Function(
+      ManagerEventSetupDefaultsView view,
+      ManagerEventSetupDefaults current,
+    )
+    build,
+  ) {
+    if (_unresolved != null) return;
+    final view = catchAsyncStateFromAsyncValue(
+      ref.read(managerEventSetupDefaultsViewProvider(defaultsOrganizerId)),
+    ).value;
+    final current = view?.defaults;
+    if (view == null || current == null) return;
+    final request = build(view, current);
+    if (request.changes.isEmpty) return;
+    unawaited(_send(request));
+  }
+
+  void saveDefaults(ManagerEventSetupPreferences next) => _save(
+    (_, current) => ManagerEventSetupDefaultsUpdateRequest.forChange(
+      current: current,
+      requestId: hostEventRequestId(),
+      next: next,
+    ),
+  );
+
+  /// The collection methods are saved together, the unchanged ones as the
+  /// defaults view last read them.
+  void saveCollectionMethods(OrganizerCollectionMethods next) => _save(
+    (view, current) =>
+        ManagerEventSetupDefaultsUpdateRequest.forCollectionMethods(
+          current: current,
+          currentMethods: view.collectionMethods,
+          requestId: hostEventRequestId(),
+          next: next,
+        ),
+  );
+}

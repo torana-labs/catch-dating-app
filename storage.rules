@@ -143,54 +143,43 @@ service firebase.storage {
         );
     }
 
-    // Organiser media: the organiser's owner and managers, by the same
-    // accessGrants/organizer__{organizerId}__{uid} document Firestore rules
-    // and requireOrganizerManager read (#2474 step 3). Every command that
-    // changes an organiser's owner or managers writes it in that change's
-    // transaction.
-    function canWriteOrganizerMedia(organizerId) {
+    // Organiser media: the owner, and hosts the owner lets do one of [needs],
+    // by the same accessGrants/organizer__{organizerId}__{uid} document
+    // Firestore rules and requireOrganizerManager read (#2474 step 3). Every
+    // command that changes an organiser's owner, hosts or what they can do
+    // writes it in that change's transaction; a document without the list
+    // lets a host do nothing.
+    function canWriteOrganizerMedia(organizerId, needs) {
       return isSignedIn()
         && firestore.exists(
           /databases/(default)/documents/organizers/$(organizerId)
         )
-        && firestore.exists(
-          /databases/(default)/documents/accessGrants/$(
-            'organizer__' + organizerId + '__' + request.auth.uid)
-        )
-        && firestore.get(
-          /databases/(default)/documents/accessGrants/$(
-            'organizer__' + organizerId + '__' + request.auth.uid)
-        ).data.status == 'active'
-        && firestore.get(
-          /databases/(default)/documents/accessGrants/$(
-            'organizer__' + organizerId + '__' + request.auth.uid)
-        ).data.role in ['owner', 'manager'];
+        && firestore.exists(organizerAccessPath(organizerId))
+        && organizerAccessAllows(
+          firestore.get(organizerAccessPath(organizerId)).data, needs);
+    }
+
+    function organizerAccessPath(organizerId) {
+      return /databases/(default)/documents/accessGrants/$(
+        'organizer__' + organizerId + '__' + request.auth.uid);
+    }
+
+    function organizerAccessAllows(grant, needs) {
+      return grant.status == 'active'
+        && (grant.role == 'owner'
+          || (grant.role == 'manager'
+            && grant.reach.keys().hasAny(['organizerPermissions'])
+            && grant.reach.organizerPermissions.hasAny(needs)));
     }
 
     function canWriteEventMedia(eventId) {
       return isSignedIn()
         && firestore.exists(/databases/(default)/documents/events/$(eventId))
-        && (
-          (
-            firestore.get(
-              /databases/(default)/documents/events/$(eventId)
-            ).data.keys().hasAny(['organizerId'])
-            && canWriteOrganizerMedia(
-              firestore.get(
-                /databases/(default)/documents/events/$(eventId)
-              ).data.organizerId
-            )
-          )
-          || (
-            !firestore.get(
-              /databases/(default)/documents/events/$(eventId)
-            ).data.keys().hasAny(['organizerId'])
-            && canWriteOrganizerMedia(
-              firestore.get(
-                /databases/(default)/documents/events/$(eventId)
-              ).data.organizerId
-            )
-          )
+        && canWriteOrganizerMedia(
+          firestore.get(
+            /databases/(default)/documents/events/$(eventId)
+          ).data.organizerId,
+          ['events', 'page']
         );
     }
 
@@ -234,14 +223,14 @@ service firebase.storage {
 
     match /organizers/{organizerId}/photos/{fileName} {
       allow read: if true;
-      allow write: if canWriteOrganizerMedia(organizerId)
+      allow write: if canWriteOrganizerMedia(organizerId, ['page'])
         && isGalleryPhotoFileName(fileName)
         && (isNewImageUpload() || isStoredImageDelete());
     }
 
     match /organizers/{organizerId}/logo/{fileName} {
       allow read: if true;
-      allow write: if canWriteOrganizerMedia(organizerId)
+      allow write: if canWriteOrganizerMedia(organizerId, ['page'])
         && isTimestampImageFileName(fileName)
         && (isNewImageUpload() || isStoredImageDelete());
     }
@@ -249,7 +238,7 @@ service firebase.storage {
     match /organizers/{organizerId}/media/{mediaId}/{fileName} {
       allow read: if isStableMediaId(mediaId)
         && isV2MediaFileName(fileName);
-      allow write: if canWriteOrganizerMedia(organizerId)
+      allow write: if canWriteOrganizerMedia(organizerId, ['page'])
         && isStableMediaId(mediaId)
         && isOriginalMediaFileName(fileName)
         && (isNewImageUpload() || isStoredImageDelete());
@@ -258,7 +247,7 @@ service firebase.storage {
     match /organizers/{organizerId}/logo/{mediaId}/{fileName} {
       allow read: if isStableMediaId(mediaId)
         && isV2MediaFileName(fileName);
-      allow write: if canWriteOrganizerMedia(organizerId)
+      allow write: if canWriteOrganizerMedia(organizerId, ['page'])
         && isStableMediaId(mediaId)
         && isOriginalMediaFileName(fileName)
         && (isNewImageUpload() || isStoredImageDelete());

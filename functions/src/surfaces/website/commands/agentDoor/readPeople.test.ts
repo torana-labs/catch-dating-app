@@ -62,7 +62,8 @@ function person(id: string, seed: Seed): Record<string, Data> {
 function fixture() {
   return new FakeFirestore({
     "organizers/org-one": {ownerUserId: "owner-uid", hostProfiles: [],
-      hostUserIds: ["owner-uid", "member-uid"]},
+      hostUserIds: ["owner-uid", "member-uid"],
+      hostPermissions: {"member-uid": ["guests", "contacts"]}},
     "organizers/org-two": {ownerUserId: "member-uid", hostProfiles: [],
       hostUserIds: ["member-uid"]},
     "organizerContactTagVocabularies/org-one": {organizerId: "org-one",

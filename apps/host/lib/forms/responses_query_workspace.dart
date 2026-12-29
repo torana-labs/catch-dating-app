@@ -5,7 +5,9 @@ import 'package:catch_host_app/forms/host_form_response_query_controller.dart';
 import 'package:catch_host_app/forms/host_response_export_controller.dart';
 import 'package:catch_host_app/forms/responses_query_body.dart';
 import 'package:catch_host_app/forms/responses_query_editor.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -219,7 +221,13 @@ class _HostResponsesQueryWorkspaceState
       onLoadMore: _query.loadMore,
       export: _export.view,
       onOffer: onOffer == null ? null : () => onOffer(_query),
-      onExport: _export.start,
+      // A download lists how to reach everyone in it.
+      onExport:
+          ref.watch(
+            hostCanProvider(widget.organizerId, OrganizerPermission.contacts),
+          )
+          ? _export.start
+          : null,
       onRetryExport: _export.retryPending,
       onOpenExport: _export.openReady,
     );

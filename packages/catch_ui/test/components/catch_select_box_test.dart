@@ -246,13 +246,11 @@ void main() {
 
   testWidgets('a section gives selects and inputs the same edges and leaves '
       'out the lines around them', (tester) async {
-    for (final section in [
-      CatchSection.fieldRows,
-      CatchSection.containedFieldRows,
-    ]) {
+    for (final container in CatchSectionVariant.values) {
       await tester.pumpWidget(
         _wrap(
-          section(
+          CatchSection(
+            container: container,
             children: [
               _input(),
               _select(value: 'Bar'),

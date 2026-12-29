@@ -6,7 +6,7 @@ import {requireAuth} from "../../../platform/access/auth";
 import {checkRateLimit, RateLimitConfig} from "../../../platform/callables/rateLimit";
 import {
   eventOrganizerRef,
-  isEventOrganizerManager,
+  canForEventOrganizer,
   requireEventOrganizer,
 } from "../../../platform/access/eventOrganizers";
 import {
@@ -136,7 +136,7 @@ export async function requireMomentManageAuthority(
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   const organizerSnap = await eventOrganizerRef(db, event).get();
   const organizer = requireEventOrganizer(organizerSnap, event);
-  if (!isEventOrganizerManager(organizer, event, actorUid)) {
+  if (!canForEventOrganizer(organizer, event, actorUid, "messages")) {
     throw new HttpsError(
       "permission-denied",
       "Only an organizer manager can manage moments for this event.");

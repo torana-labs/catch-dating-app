@@ -198,6 +198,11 @@
       "notes": "Booking mutation success snackbar capture; full celebration route remains covered by widget tests."
     },
     {
+      "id": "event_detail_payment_method_sheet",
+      "status": "captured",
+      "notes": "The sheet that asks a guest how to pay, by UPI app or another way."
+    },
+    {
       "id": "event_detail_booking_failure",
       "status": "captured",
       "notes": "Booking mutation failure route capture with branded dock error banner."

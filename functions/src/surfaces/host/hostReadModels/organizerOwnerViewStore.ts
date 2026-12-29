@@ -4,7 +4,8 @@ import type {
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {OrganizerInsightsDocument} from
   "../../../platform/generated/organizerInsightsDocument";
-import {organizerOwnerUserId} from "../../../platform/access/organizerHosts";
+import {organizerManagerUserIds, organizerOwnerUserId} from
+  "../../../platform/access/organizerHosts";
 import {adminOwnerLinks} from "../../../domain/organizers/organizerLinks";
 import {organizerNoteViews} from "../../../domain/organizers/organizerNotes";
 import {findFollowerWhatsappSender} from
@@ -14,7 +15,7 @@ import {
   organizerInsightsId,
   utcDayKey,
 } from "../../../domain/insights/organizerInsights/insightsRollup";
-import {ownerViewCapabilities} from "../../../domain/insights/organizerInsights/ownerAccess";
+import {ownerViewCapabilitiesOf} from "../../../domain/insights/organizerInsights/ownerAccess";
 import {
   followerMessageLimit,
   followerMessageMonth,
@@ -99,11 +100,9 @@ export async function readOrganizerOwnerView(db: Db, tx: Tx,
   return {
     organizerId,
     ownerUid: organizerOwnerUserId(organizer) ?? null,
-    capabilitiesByRole: {
-      owner: [...ownerViewCapabilities.owner],
-      editor: [...ownerViewCapabilities.editor],
-      analyst: [...ownerViewCapabilities.analyst],
-    },
+    capabilitiesByMember: Object.fromEntries(
+      organizerManagerUserIds(organizer).map((uid) =>
+        [uid, ownerViewCapabilitiesOf(organizer, uid)])),
     insightDays,
     links: adminOwnerLinks(organizer.ownerLinks),
     notes: organizerNoteViews(organizer.publicNotes),

@@ -63,7 +63,7 @@ async function authorizeAndRateLimit(deps: QueryCallableDeps,
   const {db, actorUid, organizerId} = scope;
   await deps.checkRateLimit(db, actorUid, "queryOrganizerFormResponses",
     actorQueryRateLimit);
-  await requireOrganizerManager({db, actorUid, organizerId});
+  await requireOrganizerManager({db, actorUid, organizerId, need: "guests"});
   if ((await db.collection("deletedUsers").doc(actorUid).get()).exists) {
     throw new HttpsError("permission-denied",
       "Deleted accounts cannot query form responses.");

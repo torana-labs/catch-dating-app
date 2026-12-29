@@ -46,7 +46,7 @@
       "catch.skeleton"
     ],
     "catch_no_direct_font_builder": [
-      "catch.typography"
+      "catch.text"
     ],
     "catch_no_legacy_spacing_token": [
       "catch.screen_body"
@@ -55,7 +55,7 @@
       "catch.screen_body"
     ],
     "catch_no_low_level_typography_role": [
-      "catch.typography"
+      "catch.text"
     ],
     "catch_no_nested_rounded_rectangles": [
       "catch.section",
@@ -86,7 +86,7 @@
       "catch.toggle"
     ],
     "catch_no_raw_color": [
-      "catch.typography"
+      "catch.text"
     ],
     "catch_no_raw_content_dimension": [
       "catch.screen_body"
@@ -96,7 +96,7 @@
       "catch.error_state"
     ],
     "catch_no_raw_font_drift": [
-      "catch.typography"
+      "catch.text"
     ],
     "catch_no_raw_icon_size": [
       "catch.icon_button"
@@ -105,7 +105,7 @@
       "catch.icon_button"
     ],
     "catch_no_raw_letter_spacing": [
-      "catch.typography"
+      "catch.text"
     ],
     "catch_no_raw_material_control": [
       "catch.badge",
@@ -132,7 +132,7 @@
       "catch.surface"
     ],
     "catch_no_raw_text_style": [
-      "catch.typography"
+      "catch.text"
     ],
     "catch_no_raw_ui_spacing": [
       "catch.screen_body"
@@ -164,9 +164,6 @@
     "catch_row_geometry_is_internal": [
       "catch.field"
     ],
-    "catch_row_section_fills_viewport": [
-      "catch.field"
-    ],
     "catch_screen_gutter_uses_semantic_insets": [
       "catch.screen_body"
     ],
@@ -188,8 +185,8 @@
     "catch_screen_top_bar_conformance": [
       "catch.top_bar"
     ],
-    "catch_section_content_is_passive": [
-      "catch.field"
+    "catch_section_adds_no_side_margin": [
+      "catch.section"
     ],
     "catch_section_list_requires_empty_policy": [
       "catch.section_stack"
@@ -201,7 +198,7 @@
       "catch.banner"
     ],
     "catch_text_requires_style": [
-      "catch.typography"
+      "catch.text"
     ],
     "catch_top_bar_button_uses_slot": [
       "catch.top_bar"
@@ -211,9 +208,6 @@
     ],
     "catch_use_named_catch_field_constructor": [
       "catch.field"
-    ],
-    "catch_use_named_catch_section_constructor": [
-      "catch.section"
     ],
     "catch_use_section_list": [
       "catch.section"

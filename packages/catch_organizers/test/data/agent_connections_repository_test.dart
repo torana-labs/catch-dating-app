@@ -13,6 +13,7 @@ Map<String, Object?> _agent({
   'connectionId': 'connection-000000000001',
   'agentName': name,
   'memberName': member,
+  'memberUid': 'member-1',
   'mine': true,
   'scopes':
       scopes ??
@@ -78,6 +79,7 @@ void main() {
     expect(agent.id, 'connection-000000000001');
     expect(agent.agentName, 'Example Agent');
     expect(agent.memberName, 'Meher');
+    expect(agent.memberUid, 'member-1');
     expect(agent.mine, isTrue);
     expect(agent.scopeTitles, ['See your events']);
     expect(agent.connectedAt, DateTime.utc(2026, 12, 12, 9, 30));

@@ -1,7 +1,8 @@
 import {createHash, randomBytes} from "node:crypto";
 import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
-import {isOrganizerManager} from "../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../platform/access/organizerPermissions";
 import type {OrganizerEventOfferRecipientDocument as Grant} from
   "../../../platform/generated/organizerEventOfferRecipientDocument";
 import {validateOrganizerEventOfferRecipientDocument} from
@@ -47,7 +48,7 @@ export async function issueOfferRecipientInvitation(params: {
     await assertAccountAvailable(db, tx, actorUid, true);
     const nowMillis = (params.nowMillis ?? Date.now)();
     const source = await readOfferRecipientSource({db, tx, scope, nowMillis});
-    if (!isOrganizerManager(source.organizer, actorUid)) {
+    if (!organizerCan(source.organizer, actorUid, "guests")) {
       throw new HttpsError("permission-denied", "Organizer access required.");
     }
     if (source.offer.generation !== params.expectedOfferGeneration ||

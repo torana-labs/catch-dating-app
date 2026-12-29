@@ -397,12 +397,7 @@ class _CatchChoiceInputState<T> extends State<CatchChoiceInput<T>> {
               _ => CatchTextStyles.tabLabel(context, selected: true),
             };
             final painter = TextPainter(
-              text: TextSpan(
-                text: _segmented.variant == CatchChoiceInputVariant.mono
-                    ? option.label.toUpperCase()
-                    : option.label,
-                style: style,
-              ),
+              text: TextSpan(text: option.label, style: style),
               textDirection: Directionality.of(context),
               textScaler: MediaQuery.textScalerOf(context),
             )..layout();

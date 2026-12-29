@@ -117,20 +117,12 @@
         "symbol": "OrganizerLiveGuideScreen"
       },
       {
-        "file": "apps/host/lib/organizer/event_policy_screen.dart",
-        "symbol": "OrganizerEventPolicyScreen"
-      },
-      {
         "file": "apps/host/lib/organizer/audience_screen.dart",
         "symbol": "OrganizerAudienceScreen"
       },
       {
         "file": "apps/host/lib/events/event_defaults_screen.dart",
         "symbol": "HostEventDefaultsScreen"
-      },
-      {
-        "file": "apps/host/lib/events/event_defaults_details_screen.dart",
-        "symbol": "HostEventDefaultsDetailsScreen"
       },
       {
         "file": "apps/host/lib/events/event_defaults_controller.dart",
@@ -995,7 +987,7 @@
           "error",
           "unresolved_save"
         ],
-        "migration": "Every new event starts with these; the text and number defaults open HostEventDefaultsDetailsScreen and the policy opens OrganizerEventPolicyScreen."
+        "migration": "Every new event starts with these, on one page. How guests pay is on OrganizerPaymentsScreen."
       }
     ]
   },

@@ -40,8 +40,8 @@
     "facts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["ticketsSold", "grossMinor", "arrivalMessage"],
-      "description": "Trigger-owned facts the workspace shows. ticketsSold is the event's bookedCount. grossMinor is completed app payments plus captured or admitted checkout and offer payments, less their refunds, in minor units. arrivalMessage.ready is whether the event-start reminder moment is armed. Optional: views written before it existed leave it out.",
+      "required": ["ticketsSold", "arrivalMessage"],
+      "description": "Trigger-owned facts the workspace shows. ticketsSold is the event's bookedCount. grossMinor is completed app payments plus captured or admitted checkout and offer payments, less their refunds, in minor units. arrivalMessage.ready is whether the event-start reminder moment is armed. Optional: views written before it existed leave it out. The copy for hosts without ticket sales leaves out grossMinor.",
       "x-catch-ownership": "trigger-owned",
       "properties": {
         "ticketsSold": {"type": "integer", "minimum": 0},

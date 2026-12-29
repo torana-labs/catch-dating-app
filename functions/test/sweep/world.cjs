@@ -8,6 +8,7 @@ const {createHash} = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const {build, failures} = require("./contractValues.cjs");
+const {ORGANIZER_PERMISSIONS} = require("../../lib/platform/generated/organizerPermissionMap.js");
 
 const PEOPLE = {
   owner: "ownerSweepPerson00001",
@@ -86,6 +87,8 @@ const YEAR = 365 * 86_400_000;
 /** Fields whose value decides whether the world hangs together. */
 const FACTS = {
   organizers: () => ({hostUserId: PEOPLE.owner, ownerUserId: PEOPLE.owner, hostUserIds: [PEOPLE.owner, PEOPLE.host],
+    // A host who may do everything the owner can hand out.
+    hostPermissions: {[PEOPLE.host]: [...ORGANIZER_PERMISSIONS]}, hostAgentPermissions: null,
     status: "active", archived: false, archivedAt: null, archiveReason: null, name: "Sample Organizer"}),
   events: () => ({status: "active", publicationState: "published", cancelledAt: null, cancellationReason: null,
     name: "Sample Evening", hostUserId: PEOPLE.owner}),

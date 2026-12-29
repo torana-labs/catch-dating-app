@@ -82,112 +82,118 @@ class HostResponsesFilterSheet extends StatelessWidget {
         gap: CatchStackGap.g8,
         children: [
           if (version != null)
-            CatchSection.choiceGroup(
+            CatchSection(
               title: l10n.hostFormsResponsesVersionTitle,
-              first: true,
-              child: CatchStack(
+              children: [
+                CatchStack(
+                  children: [
+                    CatchStack(
+                      direction: CatchStackDirection.row,
+                      gap: CatchStackGap.g8,
+                      wrap: true,
+                      children: [
+                        CatchChip.choice(
+                          key: const ValueKey<String>('response-version-all'),
+                          label: l10n.hostFormsResponsesAllVersions,
+                          selected: version.selected == null,
+                          mode: CatchChipMode.single,
+                          size: CatchChipSize.sm,
+                          onPressed: () => onVersion(null),
+                        ),
+                        for (final number in numbers)
+                          CatchChip.choice(
+                            key: ValueKey<String>('response-version-$number'),
+                            label: l10n.hostFormsResponsesVersion(
+                              version: number,
+                            ),
+                            selected: version.selected == number,
+                            mode: CatchChipMode.single,
+                            size: CatchChipSize.sm,
+                            onPressed: () => onVersion(number),
+                          ),
+                      ],
+                    ),
+                    if (version.published > hostResponsesVersionChips)
+                      CatchFieldLanes.single(
+                        child: CatchField.input(
+                          key: const ValueKey<String>(
+                            'response-version-number',
+                          ),
+                          copy: catchFieldCopy(l10n),
+                          title: l10n.hostFormsResponsesOlderVersion,
+                          helperText: l10n.hostFormsResponsesOlderVersionHelp(
+                            version: version.published,
+                          ),
+                          keyboardType: TextInputType.number,
+                          maxLength: 7,
+                          contractExemption:
+                              'A published version number, bounded by the form '
+                              'version the server reports.',
+                          onSubmitted: (value) {
+                            final number = int.tryParse(value.trim());
+                            if (number == null ||
+                                number < 1 ||
+                                number > version.published) {
+                              return;
+                            }
+                            onVersion(number);
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          if (version == null || version.selected != null)
+            for (final option in options)
+              CatchSection(
+                key: ValueKey<String>('response-filter-${option.questionId}'),
+                title: option.label,
                 children: [
                   CatchStack(
                     direction: CatchStackDirection.row,
                     gap: CatchStackGap.g8,
                     wrap: true,
                     children: [
-                      CatchChip.choice(
-                        key: const ValueKey<String>('response-version-all'),
-                        label: l10n.hostFormsResponsesAllVersions,
-                        selected: version.selected == null,
-                        mode: CatchChipMode.single,
-                        size: CatchChipSize.sm,
-                        onPressed: () => onVersion(null),
-                      ),
-                      for (final number in numbers)
+                      for (final MapEntry(key: value, value: label)
+                          in option.options.entries)
                         CatchChip.choice(
-                          key: ValueKey<String>('response-version-$number'),
-                          label: l10n.hostFormsResponsesVersion(
-                            version: number,
+                          key: ValueKey<String>(
+                            'response-filter-${option.questionId}-$value',
                           ),
-                          selected: version.selected == number,
-                          mode: CatchChipMode.single,
+                          label: label,
+                          selected:
+                              answers[option.questionId]?.contains(value) ??
+                              false,
+                          mode: CatchChipMode.multiple,
                           size: CatchChipSize.sm,
-                          onPressed: () => onVersion(number),
+                          onPressed:
+                              !answers.containsKey(option.questionId) &&
+                                  answers.length >= maxQuestions
+                              ? null
+                              : () {
+                                  final chosen = {
+                                    ...?answers[option.questionId],
+                                  };
+                                  if (!chosen.remove(value)) {
+                                    if (maxValues != null &&
+                                        chosen.length >= maxValues) {
+                                      showCatchNotice(
+                                        context,
+                                        l10n.hostResponseFilterSelectionLimit(
+                                          count: maxValues,
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    chosen.add(value);
+                                  }
+                                  onAnswers(option.questionId, chosen);
+                                },
                         ),
                     ],
                   ),
-                  if (version.published > hostResponsesVersionChips)
-                    CatchFieldLanes.single(
-                      child: CatchField.input(
-                        key: const ValueKey<String>('response-version-number'),
-                        copy: catchFieldCopy(l10n),
-                        title: l10n.hostFormsResponsesOlderVersion,
-                        helperText: l10n.hostFormsResponsesOlderVersionHelp(
-                          version: version.published,
-                        ),
-                        keyboardType: TextInputType.number,
-                        maxLength: 7,
-                        contractExemption:
-                            'A published version number, bounded by the form '
-                            'version the server reports.',
-                        onSubmitted: (value) {
-                          final number = int.tryParse(value.trim());
-                          if (number == null ||
-                              number < 1 ||
-                              number > version.published) {
-                            return;
-                          }
-                          onVersion(number);
-                        },
-                      ),
-                    ),
                 ],
-              ),
-            ),
-          if (version == null || version.selected != null)
-            for (final option in options)
-              CatchSection.choiceGroup(
-                key: ValueKey<String>('response-filter-${option.questionId}'),
-                title: option.label,
-                first: version == null && option == options.first,
-                child: CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g8,
-                  wrap: true,
-                  children: [
-                    for (final MapEntry(key: value, value: label)
-                        in option.options.entries)
-                      CatchChip.choice(
-                        key: ValueKey<String>(
-                          'response-filter-${option.questionId}-$value',
-                        ),
-                        label: label,
-                        selected:
-                            answers[option.questionId]?.contains(value) ??
-                            false,
-                        mode: CatchChipMode.multiple,
-                        size: CatchChipSize.sm,
-                        onPressed:
-                            !answers.containsKey(option.questionId) &&
-                                answers.length >= maxQuestions
-                            ? null
-                            : () {
-                                final chosen = {...?answers[option.questionId]};
-                                if (!chosen.remove(value)) {
-                                  if (maxValues != null &&
-                                      chosen.length >= maxValues) {
-                                    showCatchNotice(
-                                      context,
-                                      l10n.hostResponseFilterSelectionLimit(
-                                        count: maxValues,
-                                      ),
-                                    );
-                                    return;
-                                  }
-                                  chosen.add(value);
-                                }
-                                onAnswers(option.questionId, chosen);
-                              },
-                      ),
-                  ],
-                ),
               ),
         ],
       ),

@@ -8,7 +8,10 @@ import {
   commandRequestHash,
   writeCommandReceipt,
 } from "../../../platform/records/commandReceipts";
-import {isOrganizerManager} from "../../../platform/access/organizerHosts";
+import {assertOrganizerCan} from
+  "../../../platform/access/organizerManagerAuthority";
+import {organizerCan} from
+  "../../../platform/access/organizerPermissions";
 import {isOrganizerPaymentLink} from "../../../platform/payments/paymentLink";
 import {
   defaultCollectionMethods, OrganizerCollectionMethods, organizerCountry,
@@ -101,6 +104,11 @@ const fields = new Set<PreferenceField>([
   "refundPolicy", "askedAtBooking", "autoMessages", "collectionMethods",
 ]);
 const legacyPageField: LegacyPageField = "reusablePaymentPage";
+/** How guests pay and what they are charged: "money", not "events". */
+const moneyFields = new Set<ChangeField>([
+  "collectionPreference", "currency", "paymentInstructions",
+  "startingPriceMinor", "collectionMethods", legacyPageField,
+]);
 const changeFields = new Set<ChangeField>([...fields, legacyPageField]);
 
 /** Revision-fenced private update and request receipt in one transaction. */
@@ -136,6 +144,10 @@ export async function updateManagerEventSetupDefaults(params: {
         tx.get(receiptRef),
       ]);
     const organizer = authorize(organizerSnap, deletedSnap, actorUid);
+    if (Object.keys(changes).some((field) =>
+      moneyFields.has(field as ChangeField))) {
+      assertOrganizerCan(organizer, actorUid, "money");
+    }
     const current = projectManagerEventSetupDefaults(
       command.organizerId, organizer, defaultsSnap.data(), deps);
     const lookup = classifyCommandReceipt<{appliedRevision?: unknown}>(
@@ -211,7 +223,7 @@ function authorize(organizerSnap: FirebaseFirestore.DocumentSnapshot,
     throw new HttpsError("permission-denied", "Manager access unavailable.");
   }
   const organizer = organizerSnap.data() as OrganizerDocument;
-  if (!isOrganizerManager(organizer, actorUid) || organizer.archived ||
+  if (!organizerCan(organizer, actorUid, "events") || organizer.archived ||
       organizer.status !== "active") {
     throw new HttpsError("permission-denied", "Manager access unavailable.");
   }

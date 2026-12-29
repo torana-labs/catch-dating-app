@@ -293,6 +293,19 @@ class HostShellBackend {
       // The event report's photos for checked-in guests: none shared yet.
       // No agent waits for an answer.
       'listAgentApprovals' => {'approvals': <Object?>[]},
+      // The Organizer tab counts agents and plans: none of either yet.
+      'listAgentConnections' => {
+        'organizers': [
+          {'organizerId': organizerId, 'agents': const <Object?>[]},
+        ],
+      },
+      'manageHostMembershipProgram' => {
+        'organizerId': organizerId,
+        'program': null,
+        'routeAccountReady': false,
+        'feeConfigured': false,
+      },
+      'manageHostMembershipPlans' => {'plans': const <Object?>[]},
       'listEventHostPhotos' => {
         'eventId': eventId,
         'organizerName': null,

@@ -130,32 +130,36 @@ class OnboardingPhotosStep extends StatelessWidget {
           emptyStateOmitted: true,
           gap: CatchSpacing.s3,
           children: [
-            CatchSection.plain(
-              child: PhotoGrid(
-                profilePhotos: state.profilePhotos,
-                loadingIndices: state.loadingIndices,
-                canDeletePhotos: state.canDeletePhotos,
-                onSlotTapped: (index) =>
-                    callbacks.onSlotTapped(state.slotIntent(index)),
-                onDeletePhoto: callbacks.onDeletePhoto,
-                onReorderPhoto: callbacks.onReorderPhoto,
-              ),
+            CatchSection(
+              children: [
+                PhotoGrid(
+                  profilePhotos: state.profilePhotos,
+                  loadingIndices: state.loadingIndices,
+                  canDeletePhotos: state.canDeletePhotos,
+                  onSlotTapped: (index) =>
+                      callbacks.onSlotTapped(state.slotIntent(index)),
+                  onDeletePhoto: callbacks.onDeletePhoto,
+                  onReorderPhoto: callbacks.onReorderPhoto,
+                ),
+              ],
             ),
-            CatchSection.plain(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CatchIcon(CatchIcons.instant, size: CatchIconSize.xs),
-                  gapW8,
-                  Expanded(
-                    child: CatchText(
-                      state.supportingCopy(context.l10n),
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
+            CatchSection(
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CatchIcon(CatchIcons.instant, size: CatchIconSize.xs),
+                    gapW8,
+                    Expanded(
+                      child: CatchText(
+                        state.supportingCopy(context.l10n),
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ),
           ],
         ),

@@ -133,6 +133,7 @@ export async function createOrganizerFormAutomationHandler(
     db,
     organizerId: data.organizerId,
     actorUid,
+    need: "messages",
   });
   const ruleId =
     data.ruleId ??
@@ -370,6 +371,7 @@ export async function setOrganizerFormAutomationStateHandler(
     db,
     organizerId: data.organizerId,
     actorUid,
+    need: "messages",
   });
   const ref = db.collection("organizerFormAutomationRules").doc(data.ruleId);
   const current = (await ref.get()).data() as
@@ -814,6 +816,7 @@ export async function processOrganizerAutomationRun(
       db,
       organizerId: rule.organizerId,
       actorUid: rule.updatedByUid,
+      need: "messages",
     });
     const dueMillis =
       Math.max(
@@ -870,6 +873,7 @@ export async function processOrganizerAutomationRun(
         db,
         organizerId: current.organizerId,
         actorUid: current.updatedByUid,
+        need: "messages",
       });
       const result = await runAutomationAction({
         db,

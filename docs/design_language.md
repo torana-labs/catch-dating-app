@@ -342,12 +342,10 @@ gutter/divider ownership, and the shell retains floating-navigation obstruction.
 Field caption and value extents derive from typography, so a scale change also
 updates disclosure and save-status alignment.
 
-Ordinary rows use `CatchSection.rows` and `CatchField.read` / `.navigate`. Supply `CatchPersonLayout` for people
-or `CatchRecordLayout` for events and records. A conversation list draws
-`CatchIndexRow`. These are sealed passive values, not Widgets: they
-cannot own callbacks, gestures, padding, radii, or dividers. Record text has
-natural height. Status moves below
-content at enlarged text sizes. `CatchBadge.status` is a passive rounded rectangle
+Ordinary rows are `CatchIndexRow`s in a `CatchSection`: people, events,
+records and conversations alike. A row a person types in or switches is a
+`CatchField`. Record text has natural height. Status moves below content at
+enlarged text sizes. `CatchBadge.status` is a passive rounded rectangle
 with readable categorical tones. `CatchChoiceInput.segmentedVariant.summary` is a tappable
 rounded rectangle with selected semantics; `CatchButton.command` owns the paired
 sort/filter action treatment. Color communicates positive, attention, or affinity
@@ -415,7 +413,7 @@ large-text reflow, reduced motion and pinned rail ancestors in both apps'
 shared component system.
 
 Events is the activity-led inventory adopter: Upcoming groups by day; Past groups
-by month/year. Both use `CatchRecordLayout` facts inside `CatchField.navigate` and whole-row navigation. The
+by month/year. Both use `CatchIndexRow` with whole-row navigation. The
 canonical root owns its pinned rail, body gutters and navigation obstruction;
 the feature supplies grouping and meaningful copy, not another geometry recipe.
 
@@ -544,17 +542,11 @@ Additional rules:
   does), and the immersive stage/paper/celebration grammars (their own
   ratified languages).
 
-Body compositions selecta semantic recipe before paint. Ordinary informational
+Body compositions select a semantic recipe before paint. Ordinary informational
 sections and successful-empty content stay flat; emptiness alone never earns a
-surface. `CatchSection.action` owns a single task: title, optional structured
-facts, explanation, then a full-width action. It uses 16 pt padding, 12 pt content
-gaps, a 16 pt action gap, radius.md and a `tile` fill without a shadow or
-outline. Primary, secondary and destructive action roles change the button;
-a destructive action does not recolor its whole module. Callers supply content,
-callbacks and busy state, never padding, shadows or arbitrary button variants.
-`CatchSection.contained` is the fixed, shadowless framed collection recipe. It
-owns semantic boundary/focus/error treatment; use the field/row recipes when
-those controls own the collection geometry. Module borders are not decoration.
+surface. A `CatchSection` is a title over rows on the page's own edge; it draws
+no box and no fill. One task that needs attention is a `CatchBanner`, or a row
+that opens the task. Module borders are not decoration.
 `CatchBanner` body feedback uses the same padding, heading/body rhythm and
 below-copy action placement for neutral, primary, success, warning and danger.
 Tone changes pigment and glyph, not layout. Durable screen status bands retain
@@ -744,55 +736,35 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   detail route whose title is loaded asynchronously carries the known subject
   label through navigation so loading and error states never fall back to a
   parent collection title.
-- Section titles and trailing actions route through `CatchSection` or the
-  reviewed contained/content owner. A feature-local header-plus-card shell is
-  scanner-visible debt. Loading, empty, and error children inherit their
-  section's divided, contained, or plain surface decision; state changes do not
-  introduce a second border or switch a peer module to a different variant.
+- Section titles and their one quiet action or note belong to `CatchSection`. A
+  feature-local header-plus-card shell is scanner-visible debt. Loading, empty
+  and error children stay in the same section; a state change never introduces
+  a border.
   `CatchErrorState` is therefore cardless in full-screen, inline, and compact
   modes; its placement adapter supplies spacing while the parent owns any
   justified containment.
-- `CatchSection.containedFieldRows` treats its title, count, and trailing action
-  as an external label by default, so the outline begins with the first field.
-  When that header belongs to the bounded field group itself, opt into
-  `CatchSectionHeaderPlacement.inside`; the header moves inside the
-  outline and owns the same padded section rule used by uncontained field
-  sections. Omit the label when the page or step title already supplies the
-  same context. `CatchSection.contained` keeps its sentence-case title inside
-  only when the bounded surface is itself one actionable content module.
-- `CatchSection.containedFieldGroups` is the one-perimeter form for a single
-  collection with labelled internal choice groups. Callers supply
-  `CatchSectionFieldGroup` labels and rows; the section owns the group kickers,
-  inset boundaries, sibling dividers, clip, and rectangular active bands. Do
-  not represent those groups as separate outlined sections or rebuild their
-  headers and rules in feature or Widgetbook code.
-- `CatchSection.rows` owns full page/pane interaction bounds.
-  This default is identical on phone and in a split pane. Content has a semantic
-  gutter and centered maximum reading width, while hover, press, selected, focus
-  and hit testing reach both pane edges. Do not place an outer horizontal inset
-  around these sections. Scaffold and pane owners publish the viewport; debug
-  assertions catch a narrowed row section, and release rendering falls back to
-  rounded containment if that boundary is violated.
-- `CatchSection.containedRows` is the explicit inset exception: one rounded
-  perimeter, rectangular internal bands clipped by that perimeter. There is no
-  public choice for an inset square highlight. Its header rule spans the whole
-  content width. Mid-section rules begin under the row's text lane, after
-  its leading icon/avatar; the last row has no trailing rule. Active adjacent
-  rows suppress the shared rule, never the header rule.
+- There is one section shape: the title, then rows that start on the edge their
+  page body or sheet sets. A section never adds a side margin, and no caller
+  wraps one in side padding (`catch_section_adds_no_side_margin` reports it).
+  Hover, press, selected and focus paint reach both screen or pane edges.
+- `container: CatchSectionVariant.tile` is the only box a section can have,
+  and it has one use: a small form that repeats down a page, such as a profile
+  prompt with its answer or one imported phone guest. Nothing else is boxed.
+- The section owns the lines between its rows. It draws none beside an outlined
+  field box, which has its own edge, and none under an introductory paragraph.
+  Active adjacent rows suppress the line they share.
+- Titles, field headings and labels are sentence case. Small capitals appear
+  only on the organizer share card and the photo card (`CatchPolaroid`).
 - `CatchField` owns row interaction, states, navigation disclosure and semantics.
-  `CatchFieldSecondaryAction` provides independent labelled commands, buttons,
-  selections and menus. Layout content cannot create another recognizer. Legacy
-  `CatchFieldLanes` and `.fieldRows` remain adapters for existing editors and
-  spatial interaction; new ordinary lists use the typed collection recipes.
-  A native text/choice control, message bubble, map canvas, media, chart or
-  global navigation rail is not an ordinary row. Those keep their own semantic
-  primitive, with non-row section content supplied through `.content`.
-- `CatchSection.containedLoadingRows` renders passive
-  `CatchFieldLayout` values through the same Field and Section as loaded rows.
-  Loading cannot add a surrounding container, change row bleed, or expose
-  placeholder actions or labels. `CatchSkeleton.content` wraps an actual
-  content composition when a card or form is already known; only unknown leaf
-  assets use explicit box/text skeleton shapes.
+  `CatchFieldSecondaryAction` is one quiet icon command with its own target,
+  such as copying a reference. `CatchFieldLanes` remains for headerless
+  editors. A native text or choice control, message bubble, map canvas, media,
+  chart or global navigation rail is not an ordinary row; those keep their own
+  primitive and can still be a section's child.
+- Loading keeps the loaded section and wraps its real rows in
+  `CatchSkeleton.content`. It cannot add a container, change a row's width, or
+  expose placeholder actions or labels; only unknown leaf assets use explicit
+  box or text skeleton shapes.
 - A section screen chooses its `CatchPageBody` recipe outside its async
   branches, so loaded, loading, empty, and error use the same horizontal
   plane and starting rhythm while ordinary rows remain full width.
@@ -856,9 +828,9 @@ matrix or create a second geometry registry.
 
 `CatchField`/`CatchSection` own ordinary list rows as well as editable values:
 people, event inventory, records, conversation summaries, settings and forms.
-Their passive content layouts carry values; sections carry grouping and geometry.
-Expressive media, celebration, hero, charts and message bubbles retain their
-specialized primitives. Use `CatchSection.content` for those non-row regions.
+Sections carry grouping and
+geometry. Expressive media, celebration, hero, charts and message bubbles retain their
+specialized primitives, and can be a section's children.
 A screen can combine both families without making content widgets own row state.
 
 New `CatchField` modes or slots require a `docs/widget_catalog.md` entry, a
@@ -915,10 +887,9 @@ the booking is a separate prerequisite.
 
 Use these rules for a conditional configuration branch:
 
-1. Keep the controlling choice and applicable dependents in one visual group.
-   Use `CatchSection.containedFieldRows`, with the control as its first row.
-   The rows stay flat inside one perimeter.
-   Equal dividers separate peers; they do not establish subordination.
+1. Settings that a switch turns on follow the switch as the next rows of the
+   same `CatchSection`, with no box and no indent. When the switch is off they
+   are not shown.
 2. Give the control a short, prominent decision label. Explain its effect in
    supporting text, and name child inputs by what the person is changing.
    Units, limits, and a concrete consequence belong beside the relevant input.
@@ -973,9 +944,9 @@ is registered separately with shell, top-bar, and state policies and validated
 with analyzer resolution.
 
 Structural labels and status badges are separate semantic families. Use
-`catch.typography` (`CatchKickerText` in Flutter, `CatchText`'s
-`label-kicker` in React) for eyebrows and
-compact hierarchy context. Use `catch.badge` (`CatchBadge` in both) for status,
+`catch.text` (`CatchText`) in sentence case for titles, labels and compact
+hierarchy context; small capitals stay on the organizer share card and the
+photo card only. Use `catch.badge` (`CatchBadge` in both) for status,
 state, counts, and alerts. The lexicon gate pins these mappings so a
 shared visual treatment cannot erase their different meanings.
 
@@ -1064,19 +1035,16 @@ explanation. The filter constructor does not expose subtitle or footer styling.
 Counts belong in the directory summary rather than changing a
 chip's width.
 
-Use flat `CatchSection.fieldRows(first: true)` for the first field group in a
-sheet. Additional groups retain section spacing; do not add a contained card
-perimeter merely because the content is in a sheet. Keep different interaction
-contracts visible: choices apply on tap, Close dismisses immediate filters, and
+A sheet groups its content with the same `CatchSection` as a page. The sheet
+sets the side margin; never add a card because the content is in a sheet. Keep
+different interaction contracts visible: choices apply on tap, Close dismisses
+immediate filters, and
 Save/Send confirms an editor through a full-width footer action.
 
-Titled chip groups use `CatchSection.choiceGroup`; field rows use
-`CatchSection.fieldRows`. Both retain the shared muted `ink2` field-section
-kicker and rule. The choice-group recipe owns `CatchFieldTokens.rowVerticalPadding`
-(12 points) between the rule and the first chip surface; bare chips must not be
-passed directly to the row recipe. `CatchSectionList` owns inter-group gaps.
-Do not override title color or build a separate filter heading style.
-Rendered geometry tests enforce the divider-to-chip clearance.
+Titled chip groups are a `CatchSection` whose child is the chip `Wrap`. The
+section owns the space between its title and the first chip, and
+`CatchSectionList` or `CatchStack` owns the gap between groups. Do not build a
+separate filter heading style.
 
 Footer emphasis follows purpose through `CatchButton.sheet`: `dismiss` and
 `alternative` are outlined secondary actions; `commit` is filled primary.
@@ -1099,4 +1067,4 @@ platform-sized hit targets. Blocking source policy and rendered geometry tests
 cover these rules in `catch_bottom_sheet_policy_test.dart`; shared sheet tests cover action roles and
 persistent dismissal at small viewports and 200% text.
 
-Host operational modules use `CatchSection.action`, `.collection`, and `.status`: one quiet token surface with content-derived height, shared padding, and full-width commands. Collection owns empty/populated presentation and sibling separators; the feature owns data, permissions and callbacks. Use `.fieldRows` for navigation and outlined field recipes for actual form groups. `design:component-contracts` rejects generic card/flat-section and local empty-state composition on migrated Program and Recap surfaces.
+Host operational modules are ordinary sections of rows. The feature owns data, permissions and callbacks. `design:component-contracts` rejects generic card/flat-section and local empty-state composition on migrated Program and Recap surfaces.

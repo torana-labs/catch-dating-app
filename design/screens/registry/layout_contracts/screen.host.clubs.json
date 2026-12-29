@@ -27,7 +27,7 @@
         "hostOrganizerTeamScreen"
       ],
       "file": "apps/host/lib/organizer/team_screen.dart",
-      "symbol": "_TeamScreenState",
+      "symbol": "OrganizerTeamScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",

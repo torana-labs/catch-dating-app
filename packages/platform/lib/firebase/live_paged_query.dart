@@ -127,7 +127,10 @@ class LivePagedQuery<T, R> implements LivePager<R> {
           () => query.snapshots(),
           context: errorContext,
         ).listen(
-          (snapshot) => _onSnapshot(page, snapshot.docs),
+          (snapshot) {
+            page.fromCache = snapshot.metadata.isFromCache;
+            _onSnapshot(page, snapshot.docs);
+          },
           onError: (Object error, StackTrace stackTrace) =>
               _onError(page, error, stackTrace),
         );
@@ -224,6 +227,7 @@ class LivePagedQuery<T, R> implements LivePager<R> {
         loadingMore: loadingMore,
         nextPageError: nextPageError,
         nextPageStackTrace: nextPageStackTrace,
+        nothingSaved: items.isEmpty && first.fromCache,
       ),
     );
   }
@@ -276,6 +280,9 @@ class _LivePage<T, R> {
 
   /// Whether the listener is bounded by [anchor] instead of a limit.
   bool bounded = false;
+
+  /// Whether the device answered this page from what it had saved.
+  bool fromCache = false;
 
   List<QueryDocumentSnapshot<T>>? docs;
   List<R>? rows;

@@ -6,7 +6,7 @@ import {requireAuth} from "../../platform/access/auth";
 import {
   EventOrganizerDocument,
   eventOrganizerRef,
-  isEventOrganizerManager,
+  canForEventOrganizer,
   requireEventOrganizer,
 } from "../../platform/access/eventOrganizers";
 import {
@@ -430,7 +430,7 @@ export async function readBroadcastTarget(
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   const organizerSnap = await tx.get(eventOrganizerRef(db, event));
   const organizer = requireEventOrganizer(organizerSnap, event);
-  if (!isEventOrganizerManager(organizer, event, actorUid)) {
+  if (!canForEventOrganizer(organizer, event, actorUid, "messages")) {
     throw new HttpsError(
       "permission-denied",
       "Only an organizer manager can send a broadcast."

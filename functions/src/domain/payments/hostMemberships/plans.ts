@@ -183,7 +183,7 @@ export async function manageHostMembershipPlansHandler(
   await deps.checkRateLimit(db, uid, "manageHostMembershipPlans", {
     maxRequests: 30, windowMs: 60 * 1000});
   await deps.requireManager({db, organizerId: data.organizerId,
-    actorUid: uid});
+    actorUid: uid, need: "money"});
   const nowMillis = deps.nowMillis();
   let publishPlanId: string | null = null;
 

@@ -163,6 +163,19 @@ test("a request ends after 24 hours, when declined, and when its agent or member
   assert.equal(m.command.applied.length, 0);
 });
 
+test("a request goes when the owner stops the host's agents from messaging", async () => {
+  const m = await messenger();
+  await m.ask();
+  const [approval] = await m.waiting();
+  const organizer = m.f.db.get("organizers/org-one") as Data;
+  m.f.db.put("organizers/org-one", {...organizer,
+    hostAgentPermissions: {"member-uid": ["events"]}});
+  await assert.rejects(m.decide(approval), /isn't waiting/u);
+  assert.equal(m.command.applied.length, 0);
+  m.f.db.put("organizers/org-one", organizer);
+  assert.equal((await m.decide(approval)).status, "approved");
+});
+
 test("asking twice waits once, and 20 requests is the most that wait", async () => {
   const m = await messenger();
   await m.ask();

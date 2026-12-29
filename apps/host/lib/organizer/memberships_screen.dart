@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_host_app/organizer/locked_body.dart';
 import 'package:catch_host_app/organizer/memberships/host_membership_plan_editor_sheet.dart';
 import 'package:catch_host_app/organizer/memberships/host_memberships_controller.dart';
 import 'package:catch_host_app/organizer/memberships_body.dart';
@@ -8,6 +9,7 @@ import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/data/host_membership_admin_repository.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -21,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Paid memberships for one organizer: the programme, payouts, the billing
 /// pause and the plans, through the existing memberships controller. A plan
-/// opens the existing plan editor sheet; payouts open Payments and billing.
+/// opens the existing plan editor sheet; payouts open Getting paid.
 class OrganizerMembershipsScreen extends ConsumerWidget {
   const OrganizerMembershipsScreen({super.key, required this.organizerId});
 
@@ -79,12 +81,24 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
       ],
       errorContext: AppErrorContext.payments,
     );
+    final member = scope == null || organizer == null
+        ? null
+        : ref.watch(
+            organizerMemberProvider(
+              OrganizerTabRequest(organizer: organizer, uid: scope.uid),
+            ),
+          );
     final Widget body;
-    if (scope == null || organizer == null) {
+    if (organizer == null || member == null) {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
+      );
+    } else if (!member.has(OrganizerPermission.money)) {
+      body = OrganizerLockedBody(
+        member: member,
+        permission: OrganizerPermission.money,
       );
     } else {
       final provider = hostMembershipsControllerProvider(organizer.id);
@@ -94,7 +108,6 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
         state: OrganizerMembershipsState(
           program: value.value?.program,
           plans: value.value?.plans ?? const <HostMembershipPlan>[],
-          isOwner: scope.isOwner,
           pending: pending,
           error: value.error,
         ),

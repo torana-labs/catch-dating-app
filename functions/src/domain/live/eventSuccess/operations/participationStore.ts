@@ -3,7 +3,8 @@ import {runAssistanceTransaction as transact} from
 import {HttpsError} from "firebase-functions/v2/https";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {operationContentHash} from "../../../../platform/operations/durableActions";
-import {isOrganizerManager} from "../../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../../platform/access/organizerPermissions";
 import type {OrganizerDocument} from
   "../../../../platform/generated/firestoreAdminTypes";
 import type {EventAssistanceParticipationCallableResponse as Response} from
@@ -157,8 +158,8 @@ export class EventParticipationStore {
           (plan.organizerId) !== context.organizerId))) {
       throw invalidSource();
     }
-    const manager = isOrganizerManager(organizer as unknown as
-      OrganizerDocument, actorUid);
+    const manager = organizerCan(organizer as unknown as
+      OrganizerDocument, actorUid, "door");
     if (!manager && attendee.linkedUid !== actorUid) {
       throw new HttpsError("permission-denied",
         "Only this guest or an organizer manager can change participation.");

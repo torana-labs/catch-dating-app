@@ -265,10 +265,19 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
           ),
           if (preview.sampleNames.isNotEmpty) ...[
             gapH12,
-            CatchSection.containedRows(
+            CatchSection(
               children: [
                 for (final name in preview.sampleNames)
-                  CatchField.read(content: CatchPersonLayout(name: name)),
+                  CatchIndexRow(
+                    leading: CatchAvatar.system(
+                      size: CatchAvatarSize.md,
+                      name: name,
+                    ),
+                    title: name,
+                    density: CatchIndexRowSize.regular,
+                    end: const CatchRowEnd.none(),
+                    onTap: null,
+                  ),
               ],
             ),
           ],

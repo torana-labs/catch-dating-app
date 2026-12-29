@@ -626,8 +626,7 @@ modules import the generated callable types.
   inventory to ignored `build/react_component_inventory.json`. The gate also
   holds the shared focus contract and package CI wiring.
 - Cross-stack labels deliberately separate hierarchy from status:
-  `catch.typography` binds Flutter's `CatchKickerText`; the website and Admin
-  set the same line with `CatchText`'s `label-kicker`. `catch.badge` binds
+  every line of text is `catch.text` (`CatchText`), and `catch.badge` binds
   `CatchBadge` in both. The lexicon test rejects future semantic collapse.
 - `website/` is a Next.js + React + TypeScript marketing app. Vite builds only
   its Storybook and its unit tests.

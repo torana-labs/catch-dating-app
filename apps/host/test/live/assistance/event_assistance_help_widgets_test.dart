@@ -110,7 +110,7 @@ void main() {
             });
           }
 
-          await tap(find.text('Review requests'));
+          await tap(find.text('Guest help'));
           expect(find.text(guest), findsOneWidget);
           await capture('queue');
           await tap(find.byKey(ValueKey('help.request.$id')));

@@ -36,10 +36,11 @@ import {
 } from "../../../platform/generated/validators/upsertEventSuccessLayoutInput";
 import {
   eventOrganizerRef,
-  isEventOrganizerManager,
+  canForEventOrganizer,
   requireEventOrganizer,
 } from "../../../platform/access/eventOrganizers";
-import {isOrganizerManager} from "../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../platform/access/organizerPermissions";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import {eventParticipationId} from "../../../platform/access/relationshipDocuments";
 import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
@@ -452,7 +453,7 @@ async function requireEventLayoutManager(
 ): Promise<void> {
   const organizerSnap = await eventOrganizerRef(db, event).get();
   const organizer = requireEventOrganizer(organizerSnap, event);
-  if (!isEventOrganizerManager(organizer, event, uid)) {
+  if (!canForEventOrganizer(organizer, event, uid, ["events", "door"])) {
     throw new HttpsError(
       "permission-denied",
       "Only an organizer manager can control room placement."
@@ -467,9 +468,9 @@ async function requireOrganizerLayoutManager(
 ): Promise<void> {
   const organizerSnap = await db.collection("organizers").doc(organizerId)
     .get();
-  const allowed = organizerSnap.exists && isOrganizerManager(
+  const allowed = organizerSnap.exists && organizerCan(
     requireDoc<OrganizerDocument>(organizerSnap, "OrganizerDocument"),
-    uid
+    uid, ["events", "door"]
   );
   if (!allowed) {
     throw new HttpsError(
@@ -495,7 +496,7 @@ async function requireSpatialReader(
   const organizerSnap = await eventOrganizerRef(db, event).get();
   if (organizerSnap.exists) {
     const organizer = requireEventOrganizer(organizerSnap, event);
-    if (isEventOrganizerManager(organizer, event, uid)) return;
+    if (canForEventOrganizer(organizer, event, uid, ["events", "door"])) return;
   }
   const [participationSnap, runtimeSnap] = await Promise.all([
     db.collection("eventBookings")

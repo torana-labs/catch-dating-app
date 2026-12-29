@@ -52,7 +52,7 @@ Widget catchSkeletonContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'derived-content',
         child: CatchSkeleton.content(
-          child: CatchSection.containedFieldRows(
+          child: CatchSection(
             title: 'Customer details',
             children: [
               CatchField.read(

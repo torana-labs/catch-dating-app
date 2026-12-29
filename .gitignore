@@ -155,6 +155,7 @@ apps/host/lib/catch_ui_lints_probe
 !/functions/src/platform/generated/marketCatalog.ts
 !/functions/src/platform/generated/paymentsCatalog.ts
 !/functions/src/platform/generated/agentCommandTools.ts
+!/functions/src/platform/generated/organizerPermissionMap.ts
 
 # Flutter localizations: generated from packages/l10n/lib/app_en.arb by every
 # workspace `flutter pub get` (or node packages/l10n/generate.mjs), not tracked.

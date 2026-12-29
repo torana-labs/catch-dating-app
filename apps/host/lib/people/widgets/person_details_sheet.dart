@@ -17,9 +17,13 @@ class HostPersonDetailsSheet extends StatefulWidget {
     super.key,
     required this.detail,
     required this.onSave,
+    this.contacts = true,
   });
 
   final HostAudienceContactDetail detail;
+
+  /// Whether this host sees phone numbers and emails.
+  final bool contacts;
 
   /// Saves what was typed; false when it did not work.
   final Future<bool> Function(HostAddPersonDraft draft) onSave;
@@ -39,6 +43,7 @@ class _HostPersonDetailsSheetState extends State<HostPersonDetailsSheet> {
   /// The server also refuses people who came from an import or a form. The
   /// page does not know where a person came from, so the sheet says so.
   bool get _contactEditable =>
+      widget.contacts &&
       !widget.detail.linkedAccount &&
       widget.detail.identityState == HostAudienceIdentityState.unlinked;
 

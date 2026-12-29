@@ -383,18 +383,37 @@ test("the owner's agent reads the plan and bills, with no payment link; nobody e
     {name: "billing_get", arguments: {}})).error?.code, -32602);
 });
 
-test("only the owner may allow what only the owner can use", async () => {
-  const f = fixture();
-  const ownerOnly = AGENT_SCOPES.filter((scope) => scope.ownerOnly)
-    .map((scope) => scope.id);
-  assert.deepEqual(ownerOnly, ["money:read", "billing:read"]);
-  for (const scope of ownerOnly) {
-    await assert.rejects(connect(f, ["events:read", scope]),
-      /Only the organizer's owner/u);
-    await connect(f, ["events:read", scope], "owner-uid");
+test("a member may let an agent use only what they can do themselves", async () => {
+  const all = AGENT_SCOPES.map((scope) => scope.id);
+  const cases: Array<[string[], string[]]> = [
+    [[], []],
+    [["door"], ["events:read", "attendance:read"]],
+    [["sales"], ["money:read"]],
+    [["contacts"], ["people:read", "people.contacts:read", "forms:read"]],
+    [["page", "money"], []],
+  ];
+  for (const [held, may] of cases) {
+    for (const scope of all) {
+      const f = fixture();
+      f.db.put("organizers/org-one", {hostUserId: "owner-uid",
+        ownerUserId: "owner-uid", hostUserIds: ["owner-uid", "member-uid"],
+        hostProfiles: [], hostPermissions: {"member-uid": held}});
+      const [mine] = (await managedOrganizers(f.deps.db, "member-uid"))
+        .filter((item) => item.organizerId === "org-one");
+      assert.deepEqual([...mine.allowed].sort(), [...may].sort());
+      // What the page offers is exactly what the server accepts.
+      if (may.includes(scope)) await connect(f, [scope]);
+      else {
+        await assert.rejects(connect(f, [scope]), /what the owner lets you/u);
+      }
+    }
   }
+  const f = fixture();
+  const [owned] = await managedOrganizers(f.deps.db, "owner-uid");
+  assert.deepEqual(owned.allowed, all);
+  await connect(f, ["money:read", "billing:read"], "owner-uid");
   // The same person may, for the organizer they own.
-  await connect(f, ownerOnly, "member-uid", "org-two");
+  await connect(f, ["money:read", "billing:read"], "member-uid", "org-two");
 });
 
 test("event reads refuse other organizers' events, odd input and a missing scope", async () => {
@@ -445,8 +464,8 @@ test("members see their own agents, and the owner sees the whole team's", async 
     ["events:read"]);
   const owner = await listAgentConnections(f.deps, "owner-uid");
   assert.deepEqual(owner.organizers[0].agents.map((agent) =>
-    [agent.memberName, agent.mine]).sort(), [["Asha", false], [null, true]]
-    .sort());
+    [agent.memberUid, agent.memberName, agent.mine]).sort(),
+  [["member-uid", "Asha", false], ["owner-uid", null, true]]);
   await assert.rejects(listAgentConnections(f.deps, "stranger-uid", "org-one"),
     /owners and managers/u);
   // No token or token hash reaches a client.

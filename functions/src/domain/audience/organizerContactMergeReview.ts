@@ -83,7 +83,7 @@ export async function reviewOrganizerContactMergeCandidateHandler(
     "reviewOrganizerContactMergeCandidate",
     {maxRequests: 30, windowMs: 60 * 1000}
   );
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "contacts"});
   await assertActiveContacts(db, data.organizerId, contactIds);
   if (!await candidatePairExists(db, data.organizerId, contactIds)) {
     throw new HttpsError(

@@ -15,17 +15,17 @@ vi.mock("../../account/ui/SignInSheet", async () => {
 import {brand} from "../../../content/brand";
 import {agentConnectCopy as copy} from "../../../content/agents";
 import {AgentConnectPage} from "./AgentConnectPage";
-import type {AgentConnection} from "../model/agentsModel";
+import type {AgentConnection, AgentOrganizer} from "../model/agentsModel";
 
 const requestId = "synthetic-request-000001";
 const redirectUrl = "https://agent.example/callback?code=synthetic";
-const harbor = {organizerId: "harbor", name: "Harbor Lane Runners", role: "owner"} as const;
-const lantern = {organizerId: "lantern", name: "Lantern Lane", role: "host"} as const;
+const harbor: AgentOrganizer = {organizerId: "harbor", name: "Harbor Lane Runners", role: "owner", allowed: ["events:read", "guests:read", "events:write", "money:read"]};
+const lantern: AgentOrganizer = {organizerId: "lantern", name: "Lantern Lane", role: "host", allowed: ["events:read", "events:write"]};
 const connection: AgentConnection = {requestId, clientName: "Example Agent", redirectHost: "agent.example",
   expiresAt: "2026-12-22T10:10:00Z", organizers: [harbor], scopes: [
-    {id: "events:read", title: "See events", description: "Dates and places.", sensitive: false, ownerOnly: false},
-    {id: "guests:read", title: "See guests", description: "Names and phone numbers.", sensitive: true, ownerOnly: false},
-    {id: "events:write", title: "Draft events", description: "Private drafts only.", sensitive: false, ownerOnly: false},
+    {id: "events:read", title: "See events", description: "Dates and places.", sensitive: false},
+    {id: "guests:read", title: "See guests", description: "Names and phone numbers.", sensitive: true},
+    {id: "events:write", title: "Draft events", description: "Private drafts only.", sensitive: false},
   ]};
 const refused = (code: string, reason?: string) =>
   Object.assign(new Error(code), {code: `functions/${code}`, details: reason ? {reason} : undefined});
@@ -117,21 +117,21 @@ it("starts again unticked when another account signs in", async () => {
   expect(box("See guests").checked).toBe(false);
 });
 
-it("a member who isn't the owner is told why sales are missing, and never sends them", async () => {
-  const sales = {id: "money:read", title: "See your sales", description: "Totals.", sensitive: true, ownerOnly: true};
+it("a host who can't see sales is told why they are missing, and never sends them", async () => {
+  const sales = {id: "money:read", title: "See your sales", description: "Totals.", sensitive: true};
   await openSignedIn({...connection, organizers: [harbor, lantern], scopes: [...connection.scopes, sales]});
   fireEvent.click(screen.getByText("Harbor Lane Runners"));
   fireEvent.click(box(sales.title));
-  expect(screen.queryByText(copy.ownerOnly)).toBeNull();
+  expect(screen.queryByText(copy.notYours)).toBeNull();
   fireEvent.click(screen.getByText("Lantern Lane"));
   expect(screen.queryByRole("checkbox", {name: sales.title})).toBeNull();
-  expect(screen.getByText(copy.ownerOnly)).toBeTruthy();
+  expect(screen.getByText(copy.notYours)).toBeTruthy();
   pressAllow();
   await waitFor(() => expect(api.decide).toHaveBeenCalledExactlyOnceWith(
     {requestId, decision: "approve", organizerId: "lantern", scopes: ["events:read", "events:write"]}));
   cleanup();
   await openSignedIn({...connection, organizers: [lantern], scopes: [sales]});
-  expect(screen.getByText(`${copy.ownerOnly} ${copy.nothingToAllow}`)).toBeTruthy();
+  expect(screen.getByText(copy.nothingToAllow)).toBeTruthy();
   expect(button(copy.allow).disabled).toBe(true);
 });
 

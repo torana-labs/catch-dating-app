@@ -10,8 +10,7 @@ const visitsByDay = [18, 22, 15, 31, 64, 120, 41, 25, 19, 27, 22, 48, 133, 52, 3
 
 const capabilitiesByRole: Record<OwnerRole, OwnerCapability[]> = {
   owner: ["insights", "links", "about", "photos", "reviews", "messageFollowers", "settings", "openInHost"],
-  editor: ["insights", "links", "photos", "reviews", "messageFollowers", "openInHost"],
-  analyst: ["insights", "openInHost"],
+  editor: ["insights", "links", "about", "photos", "reviews", "messageFollowers", "openInHost"],
 };
 
 // Local images, so captures never wait on the network.
@@ -21,7 +20,7 @@ const photo = (id: string, seed: number) => ({id, url: images[seed % images.leng
 
 /** The owner view of the claimed fixture page for a role, with or without rolled-up numbers. */
 export function ownerViewFixture(role: OwnerRole,
-  options: {waiting?: boolean; messagesUsed?: number; whatsapp?: boolean} = {}): OwnerViewData {
+  options: {capabilities?: OwnerCapability[]; waiting?: boolean; messagesUsed?: number; whatsapp?: boolean} = {}): OwnerViewData {
   const days = visitsByDay.map((visits, index) => {
     const back = 29 - index;
     if (options.waiting) return {date: day(back), visits: 0, linkClicks: 0, bookingClicks: 0, newFollowers: 0};
@@ -34,7 +33,7 @@ export function ownerViewFixture(role: OwnerRole,
   return {
     organizerId: claimedOrganizerPage.organizerId,
     role,
-    capabilities: capabilitiesByRole[role],
+    capabilities: options.capabilities ?? capabilitiesByRole[role],
     insights: {
       windowDays: 30,
       startDate: day(29),

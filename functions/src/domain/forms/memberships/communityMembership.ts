@@ -85,7 +85,7 @@ export async function decideOrganizerCommunityMembershipHandler(
     )
     .digest("hex");
   return db.runTransaction(async (tx) => {
-    await requireOrganizerManager({db, transaction: tx, organizerId, actorUid});
+    await requireOrganizerManager({db, transaction: tx, organizerId, actorUid, need: "guests"});
     const membershipRef = db
       .collection("organizerCommunityMemberships")
       .doc(membershipId);

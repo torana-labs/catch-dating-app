@@ -4,60 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
-import '../../preview_layout_contracts.dart';
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: CatchKickerText,
-  path: '[Core primitives]/Typography',
-)
-Widget catchTypographyContractStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-
-  return WidgetbookContractFrame(
-    title: 'CatchTypography',
-    contractId: 'catch.typography',
-    states: const [
-      'kicker-md',
-      'kicker-lg',
-      'kicker-field-section',
-      'tinted',
-      'truncated',
-    ],
-    children: [
-      const WidgetbookContractStateCard(
-        label: 'kicker-md',
-        child: CatchKickerText(label: 'Today'),
-      ),
-      WidgetbookContractStateCard(
-        label: 'kicker-lg',
-        child: CatchKickerText(
-          label: 'Featured format',
-          variant: CatchKickerTextVariant.lg,
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'kicker-field-section',
-        child: CatchKickerText(
-          label: 'About you',
-          variant: CatchKickerTextVariant.fieldSection,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'tinted',
-        child: CatchKickerText(label: 'Social run format', color: t.primary),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'truncated',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.kickerTruncationWidth,
-          child: CatchKickerText(label: 'Very long metadata label'),
-        ),
-      ),
-    ],
-  );
-}
-
 @widgetbook.UseCase(
   name: 'Contract states',
   type: CatchIndexRow,

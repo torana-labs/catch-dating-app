@@ -119,6 +119,22 @@
       },
       "x-catch-ownership": "callable-owned"
     },
+    "hostPermissions": {
+      "description": "What each host may do, by account id. A host with no entry can do nothing. Missing on organizers from before permissions, whose hosts keep the rights listed as x-before-permissions.",
+      "type": ["object", "null"],
+      "additionalProperties": {
+        "$ref": "../shared/organizer_permissions.schema.json#/definitions/permissions"
+      },
+      "x-catch-ownership": "callable-owned"
+    },
+    "hostAgentPermissions": {
+      "description": "The most a host's AI agents may do, by account id, set by the owner. An empty list turns their agents off; no entry means the same as the host.",
+      "type": ["object", "null"],
+      "additionalProperties": {
+        "$ref": "../shared/organizer_permissions.schema.json#/definitions/permissions"
+      },
+      "x-catch-ownership": "callable-owned"
+    },
     "hostProfiles": {
       "type": "array",
       "maxItems": 20,

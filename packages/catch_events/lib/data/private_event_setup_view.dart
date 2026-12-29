@@ -31,7 +31,8 @@ class PrivateEventSetupViewUnavailable implements Exception {
 }
 
 /// What the server states about the night: places booked, money taken for
-/// it in minor units, and whether the arrival message is armed.
+/// it in minor units (null for a host who may not see ticket sales), and
+/// whether the arrival message is armed.
 class PrivateEventSetupFacts {
   const PrivateEventSetupFacts({
     required this.ticketsSold,
@@ -40,7 +41,7 @@ class PrivateEventSetupFacts {
   });
 
   final int ticketsSold;
-  final int grossMinor;
+  final int? grossMinor;
   final bool arrivalReady;
 
   /// Null when the view was written before it carried facts.
@@ -48,14 +49,14 @@ class PrivateEventSetupFacts {
     if (raw == null) return null;
     if (raw is! Map ||
         raw['ticketsSold'] is! int ||
-        raw['grossMinor'] is! int ||
+        raw['grossMinor'] is! int? ||
         raw['arrivalMessage'] is! Map ||
         (raw['arrivalMessage'] as Map)['ready'] is! bool) {
       throw const FormatException('Invalid setup view facts');
     }
     return PrivateEventSetupFacts(
       ticketsSold: raw['ticketsSold'] as int,
-      grossMinor: raw['grossMinor'] as int,
+      grossMinor: raw['grossMinor'] as int?,
       arrivalReady: (raw['arrivalMessage'] as Map)['ready'] as bool,
     );
   }

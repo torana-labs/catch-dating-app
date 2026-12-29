@@ -72,6 +72,7 @@ export async function getOrganizerEntitlementHandler(
       db,
       organizerId: data.organizerId,
       actorUid: uid,
+      need: "member",
     });
   }
   const snap = await db.collection(entitlementCollection)

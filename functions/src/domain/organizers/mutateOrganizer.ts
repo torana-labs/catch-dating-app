@@ -10,8 +10,9 @@ import {
 } from "../../platform/generated/validators/updateOrganizerInput";
 import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
-import {isOrganizerManager, isOrganizerOwner} from
-  "../../platform/access/organizerHosts";
+import {isOrganizerOwner} from "../../platform/access/organizerHosts";
+import {assertOrganizerCan} from
+  "../../platform/access/organizerManagerAuthority";
 import {
   normalizeOptionalUploadedPhotoForFirestore,
   normalizeUploadedPhotosForFirestore,
@@ -154,6 +155,22 @@ async function cleanupRemovedOrganizerMedia(
   }
 }
 
+const ownerFields = new Set<string>(["name", "organizerType", "hostName",
+  "hostAvatarUrl", "publicListingEnabled"]);
+// What running events covers, not the page's words.
+const eventFields = new Set<string>(["womenLed", "hostDefaults"]);
+const priceDefaults = ["dynamicPricingEnabled", "dynamicPricingStepInPaise",
+  "dynamicPricingMaxInPaise"] as const;
+
+/** Whether new event defaults would also change what guests are charged. */
+function changesPrices(organizer: OrganizerDocument,
+  next: UpdateOrganizerCallablePayload["fields"]["hostDefaults"]): boolean {
+  if (!next) return false;
+  const before = organizer.hostDefaults?.eventPolicy;
+  return priceDefaults.some((field) =>
+    (next.eventPolicy?.[field] || null) !== (before?.[field] || null));
+}
+
 function assertCanUpdateOrganizer(
   organizerSnap: FirebaseFirestore.DocumentSnapshot,
   deletedUserSnap: FirebaseFirestore.DocumentSnapshot,
@@ -200,21 +217,26 @@ function assertCanUpdateOrganizer(
     }
   }
   if (isOrganizerOwner(organizer, actorUid)) return organizer;
-  if (
-    isOrganizerManager(organizer, actorUid) &&
-    Object.keys(fields).every((field) =>
-      field === "imageUrl" ||
-      field === "profileImageUrl" ||
-      field === "organizerPhotos" ||
-      field === "logoPhoto" ||
-      // Managers host the plans, so they may declare them women-led.
-      field === "womenLed"
-    )
-  ) return organizer;
-  throw new HttpsError(
-    "permission-denied",
-    "Only the organizer owner can change organizer identity."
-  );
+  const changed = Object.keys(fields);
+  if (changed.some((field) => !eventFields.has(field))) {
+    assertOrganizerCan(organizer, actorUid, "page");
+  }
+  // Hosts run the plans, so they may declare them women-led.
+  if (changed.includes("womenLed")) {
+    assertOrganizerCan(organizer, actorUid, ["page", "events"]);
+  }
+  // What new events start with: activity, admission, ages and live guide.
+  if (changed.includes("hostDefaults")) {
+    assertOrganizerCan(organizer, actorUid, "events");
+    if (changesPrices(organizer, fields.hostDefaults)) {
+      assertOrganizerCan(organizer, actorUid, "money");
+    }
+  }
+  // The page's words, photos and links, never who it is or if it is public.
+  if (changed.some((field) => ownerFields.has(field))) {
+    assertOrganizerCan(organizer, actorUid, "owner");
+  }
+  return organizer;
 }
 
 type OrganizerPublicationRouteSource = Pick<

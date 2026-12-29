@@ -1,10 +1,12 @@
 import {isDeepStrictEqual} from "node:util";
 import * as logger from "firebase-functions/logger";
 import type {
+  OrganizerDocument,
   OrganizerProgramDocument,
   ProgramAccessViewDocument,
   ProgramStaffGrantDocument,
 } from "../../platform/generated/firestoreAdminTypes";
+import {organizerCan} from "../../platform/access/organizerPermissions";
 import {staffTimestampMillis} from "../../platform/access/eventOperatorAuthority";
 import {
   activeProgramDuties,
@@ -74,10 +76,9 @@ export function ownerProgramAccessView(program: OrganizerProgramDocument,
 }
 
 /**
- * Whether [uid] currently manages the organizer that owns [program], from the
- * same id fields requireProgramSetupAccess and the organizerProgramViews
- * rules read (hostUserId, ownerUserId, hostUserIds). An organizer that does
- * not own the programme proves nothing.
+ * Whether [uid] sets up programmes for the organizer that owns [program],
+ * as requireProgramSetupAccess decides it (organizerProgramManagers). An
+ * organizer that does not own the programme proves nothing.
  * @param {OrganizerProgramDocument} program The programme.
  * @param {FirebaseFirestore.DocumentData|undefined} organizer The organizer
  *   document, or undefined when missing.
@@ -89,7 +90,7 @@ export function managesProgramOrganizer(program: OrganizerProgramDocument,
   organizer: FirebaseFirestore.DocumentData | undefined,
   organizerId: string, uid: string): boolean {
   return organizer !== undefined && organizerId === program.organizerId &&
-    organizerManagers(organizer).includes(uid);
+    organizerProgramManagers(organizer).includes(uid);
 }
 
 /**
@@ -429,8 +430,8 @@ export async function reconcileOrganizerManagerViews(
 }
 
 /**
- * The organizer manager ids an organizer write adds or removes, or none when
- * the manager fields did not change.
+ * The programme managers an organizer write adds or removes, by a change to
+ * the team or to what a host can do; none for any other write.
  * @param {FirebaseFirestore.DocumentData|undefined} before Old organizer.
  * @param {FirebaseFirestore.DocumentData|undefined} after New organizer.
  * @return {string[]} The accounts whose manager standing changed.
@@ -438,24 +439,27 @@ export async function reconcileOrganizerManagerViews(
 export function changedOrganizerManagers(
   before: FirebaseFirestore.DocumentData | undefined,
   after: FirebaseFirestore.DocumentData | undefined): string[] {
-  const was = new Set(organizerManagers(before));
-  const is = new Set(organizerManagers(after));
+  const was = new Set(organizerProgramManagers(before));
+  const is = new Set(organizerProgramManagers(after));
   return [...new Set([...was, ...is])]
     .filter((uid) => was.has(uid) !== is.has(uid)).sort();
 }
 
 /**
- * An organizer's current manager ids, from the same fields as
- * organizerManagerUserIds (hostUserId, ownerUserId, hostUserIds), tolerating
- * a malformed document by ignoring the fields that are not strings.
+ * Who sets up an organizer's programmes: its owner, and the hosts the owner
+ * lets create and edit events. The same people requireProgramSetupAccess
+ * admits, so nobody sees a programme here that they can't save. A malformed
+ * document is tolerated by ignoring the fields that are not strings.
  * @param {FirebaseFirestore.DocumentData|undefined} organizer The organizer.
- * @return {string[]} The managers.
+ * @return {string[]} The accounts.
  */
-export function organizerManagers(
+export function organizerProgramManagers(
   organizer: FirebaseFirestore.DocumentData | undefined): string[] {
   if (!organizer) return [];
   const ids: unknown[] = [organizer.hostUserId, organizer.ownerUserId,
     ...(Array.isArray(organizer.hostUserIds) ? organizer.hostUserIds : [])];
   return [...new Set(ids.filter((id): id is string =>
-    typeof id === "string" && id.length > 0))];
+    typeof id === "string" && id.length > 0))]
+    .filter((uid) => organizerCan(organizer as OrganizerDocument, uid,
+      "events"));
 }

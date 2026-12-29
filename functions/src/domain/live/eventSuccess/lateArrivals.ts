@@ -12,7 +12,7 @@ import {
 import {requireAuth} from "../../../platform/access/auth";
 import {
   eventOrganizerRef,
-  isEventOrganizerManager,
+  canForEventOrganizer,
   requireEventOrganizer,
 } from "../../../platform/access/eventOrganizers";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
@@ -309,7 +309,7 @@ export async function resolveEventSuccessLateArrivalHandler(
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   const organizerSnap = await eventOrganizerRef(db, event).get();
   const organizer = requireEventOrganizer(organizerSnap, event);
-  if (!isEventOrganizerManager(organizer, event, hostUid)) {
+  if (!canForEventOrganizer(organizer, event, hostUid, "door")) {
     throw new HttpsError(
       "permission-denied",
       "Only an organizer manager can place a late attendee."

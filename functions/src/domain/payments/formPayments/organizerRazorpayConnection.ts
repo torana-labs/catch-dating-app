@@ -264,7 +264,7 @@ export class OrganizerRazorpayConnectionService {
   }
 
   private authorize(organizerId: string, actorUid: string): Promise<void> {
-    return this.requireManager({db: this.deps.db, organizerId, actorUid});
+    return this.requireManager({db: this.deps.db, organizerId, actorUid, need: "money"});
   }
 
   private readyConnections(organizerId: string,

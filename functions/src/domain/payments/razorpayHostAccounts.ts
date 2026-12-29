@@ -134,6 +134,7 @@ export async function createRazorpayHostPaymentAccountHandler(
   });
   await (deps.requireManager ?? requireOrganizerManager)({
     db, organizerId, actorUid: uid,
+    need: "money",
   });
   const mode = deps.mode();
 
@@ -235,6 +236,7 @@ export async function refreshRazorpayHostPaymentAccountHandler(
   });
   await (deps.requireManager ?? requireOrganizerManager)({
     db, organizerId, actorUid: uid,
+    need: "money",
   });
   const mode = deps.mode();
   const existing = await findOnboardedConnection(db, organizerId,

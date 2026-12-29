@@ -22,9 +22,15 @@ OAuth `/.well-known/` documents to the `agentDoor` Function.
 4. `decideAgentConnection` approves or denies the request. An approval names
    one organizer the member manages, which is checked in the decision's
    transaction. It also names the scopes the member ticked, which must be
-   some of those the agent asked for. Scopes marked `ownerOnly` in the catalog
-   (sales, the plan and bills) are offered to the organizer's owner alone, and
-   an approval by anyone else that names one is refused.
+   some of those the agent asked for. Each scope needs one of the host
+   permissions `contracts/shared/organizer_permissions.schema.json` names for
+   it (`x-agent-scopes`); the page offers a member only the scopes they hold
+   that for, and an approval that names another is refused. The same check
+   runs on every call, so turning a permission off for a host turns it off for
+   their agents at once. The owner can also limit or switch off one host's
+   agents (`hostAgentPermissions` on the organizer, the same permission names).
+   The limit belongs to the host, not the connection, so it outlasts a new
+   connection, and it can only take away from what the host has.
 5. The approval's subject is `{memberUid, organizerId, scope, connectedAt}`.
    Every token of the connection carries it.
 
@@ -139,7 +145,8 @@ The rest follow from these rules:
   `domain/live/eventGuestReport.ts` and `domain/payments/money/organizerSalesReport.ts`. A
   no-show counts only once a host recorded it, a sale counts what was paid,
   and currencies are never added together.
-- `money.summary` and `billing.get` are the owner's alone, as in the app.
+- `billing.get` is the owner's alone, and `money.summary` needs the host's
+  "sales" permission, as in the app.
 - Withdrawn form answers never leave.
 - People exports go to `agent-exports/` in storage, behind a link that ends
   in ten minutes. Form exports are the app's own, with its 15-minute link; a

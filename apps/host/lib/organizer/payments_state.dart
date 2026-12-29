@@ -1,29 +1,10 @@
-import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:catch_payments/domain/host_organizer_bill.dart';
-import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/domain/host_payment_account.dart';
-import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
-import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
-import 'package:catch_payments/domain/transfer_rails.dart';
 import 'package:flutter/foundation.dart';
-
-/// What a control on Payments and billing asks for, other than a provider
-/// connection's own commands ([HostPaymentConnectionAction]).
-enum OrganizerPaymentsAction {
-  refunds,
-
-  /// The organizer's own transfer address, QR and payment link.
-  guestMethods,
-  sales,
-  retrySales,
-  retryBills,
-  retryRefunds,
-}
 
 /// What a provider's connection card asks for. Every card sends it with its
 /// provider to the one connect entry point, which names no provider and
@@ -98,43 +79,32 @@ OrganizerKeyPaymentProvider? hostKeyPaymentProvider(
   CatalogPaymentProvider provider,
 ) => OrganizerKeyPaymentProvider.values.asNameMap()[provider.name];
 
-/// Payments and billing as plain values: the organizer's payment
-/// connections, the Catch bills, and whether the viewer may see money at all.
+/// Getting paid as plain values: the organizer's payment connections.
 @immutable
 class OrganizerPaymentsState {
   const OrganizerPaymentsState({
-    required this.isOwner,
     required this.currencyCode,
-    required this.now,
     this.organizerType,
+    this.canDisconnect = true,
+    this.ownerName = '',
     this.setup,
     this.connectionPending = false,
     this.connectionError,
     this.onboarded,
     this.onboardedPending = false,
     this.onboardedError,
-    this.bills,
-    this.billsError,
-    this.trial,
-    this.plan = HostPlanStatus.ticketing,
-    this.sales,
-    this.salesFailed = false,
-    this.refunds,
-    this.refundsError,
-    this.confirmingRefundId,
-    this.collectionMethods,
   });
 
-  /// Only the owner sees money; everyone else sees why not.
-  final bool isOwner;
   final String currencyCode;
+
+  /// Disconnecting stops every guest from paying, so only the owner can;
+  /// everyone else reads who to ask.
+  final bool canDisconnect;
+  final String ownerName;
 
   /// What kind of organizer this is, which decides the provider to suggest
   /// first; null keeps the catalog's order.
   final OrganizerType? organizerType;
-
-  /// The clock that decides whether a sent bill is overdue.
-  final DateTime now;
 
   /// The organizer's sign-in connection setup, for the provider of the
   /// market whose connect path is [HostPaymentConnectPath.signIn]; null
@@ -157,42 +127,6 @@ class OrganizerPaymentsState {
 
   /// The last read of that account, or the last onboarding link, failed.
   final Object? onboardedError;
-
-  /// Newest first; null while they are first read.
-  final List<HostOrganizerBill>? bills;
-  final Object? billsError;
-
-  /// The free trial, computed by the server; null while read or unreadable.
-  final HostTrialStatus? trial;
-
-  /// Ticketing or tools-only, as status; ticketing until read.
-  final HostPlanStatus plan;
-
-  /// This month's own sales so far; null while read or unreadable.
-  final HostSalesSummary? sales;
-
-  /// The sales could not be read, so the screen shows none.
-  final bool salesFailed;
-
-  /// The refunds the organizer owes guests and makes by hand, where the
-  /// payment's provider has no refund API; oldest due first, null while
-  /// first read or when unreadable.
-  final List<OrganizerRefund>? refunds;
-
-  /// The last refunds read or confirm failed.
-  final Object? refundsError;
-
-  /// The payment whose refund is being confirmed; null when none is.
-  final String? confirmingRefundId;
-
-  /// The ways guests can pay without a provider that the organizer turned
-  /// on; null while read or unreadable.
-  final OrganizerCollectionMethods? collectionMethods;
-
-  /// The transfer method guests use in the organizer's market, such as UPI:
-  /// the one to suggest beside a provider. Null where there is none.
-  CatalogTransferRail? get transferRail =>
-      onlyTransferRailForCurrency(currencyCode);
 
   /// The providers the organizer can connect, best fit first; each gets its
   /// own connection card.
@@ -217,7 +151,4 @@ class OrganizerPaymentsState {
   /// one still being set up or needing the organizer.
   HostFormPaymentConnection? get liveConnection =>
       readyConnection ?? setup?.liveConnections.firstOrNull;
-
-  /// The bill the spotlight shows: the newest one.
-  HostOrganizerBill? get currentBill => bills?.firstOrNull;
 }

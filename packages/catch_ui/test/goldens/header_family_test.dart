@@ -1,7 +1,6 @@
 @Tags(['golden'])
 library;
 
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,13 +22,6 @@ void main() {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CatchSectionHeader.kicker(
-                title: 'Guests',
-                count: 24,
-                color: CatchTokens.of(context).ink,
-                trailing: const Text('View all'),
-              ),
-              const SizedBox(height: 24),
               CatchSheetHeader(
                 title: 'Choose a time',
                 subtitle: 'Guests see your local time',

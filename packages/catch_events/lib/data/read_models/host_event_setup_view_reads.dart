@@ -3,13 +3,15 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/reduced_copies.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'host_event_setup_view_reads.g.dart';
 
 /// Manager listener on `hostEventSetupViews/{eventId}`. Rules allow a current
-/// manager of an active organizer to get it; the server writes it.
+/// manager of an active organizer to get it, without the money for one who
+/// may not see ticket sales; the server writes it.
 class HostEventSetupViewReads {
   const HostEventSetupViewReads(this._db, {this.clock = const AppClock()});
 
@@ -29,11 +31,13 @@ class HostEventSetupViewReads {
       throw ArgumentError('Organizer and event ids are required');
     }
     return withBackendErrorStream(
-      () => _db
-          .collection(collection)
-          .doc(eventId)
-          .snapshots()
-          .map(
+      () =>
+          watchFullOrReduced(
+            collection: collection,
+            levels: const [ReducedLevel.withoutMoney],
+            read: (path) => _db.collection(path).doc(eventId).snapshots(),
+            nothingSaved: (snapshot) => snapshot.nothingSaved,
+          ).map(
             (snapshot) => PrivateEventSetupView.fromFirestore(
               organizerId: organizerId,
               eventId: eventId,

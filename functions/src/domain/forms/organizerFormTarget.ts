@@ -10,7 +10,7 @@ export async function authorizeFormMutation(params: {
   actorUid: string;
   organizerId: string;
 }): Promise<void> {
-  await requireOrganizerManager({...params, transaction: params.tx});
+  await requireOrganizerManager({...params, transaction: params.tx, need: "events"});
   if ((await params.tx.get(params.db.collection("deletedUsers")
     .doc(params.actorUid))).exists) {
     throw new HttpsError("permission-denied",

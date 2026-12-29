@@ -113,6 +113,10 @@
           "$ref": "#/definitions/expiryMap",
           "description": "Key duty__functionId to the latest expiry of an assignment that names that function."
         },
+        "organizerPermissions": {
+          "$ref": "../shared/organizer_permissions.schema.json#/definitions/permissions",
+          "description": "Organiser only: what this account can do for the organiser, all eight for its owner. It mirrors the organiser's hostPermissions in the same commit."
+        },
         "programAll": {
           "$ref": "#/definitions/expiryMap",
           "description": "Duty name to the latest expiry of one assignment that covers every pickup point, hotel and function at once, with the coordinator duty counted for every duty but programAdmin. pickupAll, hotelAll and functionAll cannot say this, because each can be raised by a different assignment. The guest directory rules read guestRelations here, as requireProgramGuestDirectoryAccess admits a whole-programme guest relations duty only."

@@ -16,16 +16,14 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
       leading != null && (_editConfig != null || _selectConfig != null);
   bool get _hasRowLeading => leading != null && !_hasInputLeading;
   @override
-  double get fieldDividerLeadingInset =>
-      _rowLayout?._leadingInset ??
-      (add
-          ? CatchFieldRow.textLaneInset
-          : _hasRowLeading
-          ? (leadingExtent ?? CatchFieldTokens.leadingIconExtent) +
-                CatchFieldTokens.leadingGap
-          : icon != null || _hasInputLeading
-          ? CatchFieldTokens.textLaneInset
-          : 0);
+  double get fieldDividerLeadingInset => add
+      ? CatchFieldRow.textLaneInset
+      : _hasRowLeading
+      ? (leadingExtent ?? CatchFieldTokens.leadingIconExtent) +
+            CatchFieldTokens.leadingGap
+      : icon != null || _hasInputLeading
+      ? CatchFieldTokens.textLaneInset
+      : 0;
 
   @override
   bool get suppressesFieldDividers => _outlinedTextEntry || _outlinedSelect;
@@ -69,8 +67,6 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
     final _ControlConfig config => config,
     _ => null,
   };
-
-  CatchFieldLayout? get _rowLayout => _rowConfig?.layout;
 
   /// End-aligned text for compact read and navigation rows.
   String? get valueText => _rowConfig?.valueText;

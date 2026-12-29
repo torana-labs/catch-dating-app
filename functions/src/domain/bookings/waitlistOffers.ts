@@ -29,7 +29,7 @@ import {
 import {requireAuth} from "../../platform/access/auth";
 import {
   eventOrganizerRef,
-  isEventOrganizerManager,
+  canForEventOrganizer,
   requireEventOrganizer,
 } from "../../platform/access/eventOrganizers";
 import {
@@ -161,7 +161,7 @@ export async function createEventWaitlistOffersHandler(
 
     const organizerSnap = await tx.get(eventOrganizerRef(db, event));
     const organizer = requireEventOrganizer(organizerSnap, event);
-    if (!isEventOrganizerManager(organizer, event, hostUid)) {
+    if (!canForEventOrganizer(organizer, event, hostUid, ["events", "door"])) {
       throw new HttpsError(
         "permission-denied",
         "Only an organizer manager can make waitlist offers."

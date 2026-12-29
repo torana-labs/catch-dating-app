@@ -117,60 +117,62 @@ class PhoneImportReviewScreen extends StatelessWidget {
                     ),
                 ],
               ),
-              CatchSection.contained(
+              CatchSection(
                 title: weddingName,
-                subtitle: l10n.phoneImportProgramCollaborators,
-                child: CatchText(l10n.phoneImportChooseMessage),
+                note: l10n.phoneImportProgramCollaborators,
+                children: [CatchText(l10n.phoneImportChooseMessage)],
               ),
               if (!frozen)
-                CatchSection.plain(
+                CatchSection(
                   title: l10n.phoneImportSelectGuests,
-                  child: CatchStack(
-                    children: [
-                      CatchText(
-                        l10n.phoneImportPickerHelp,
-                        variant: CatchTextVariant.bodySmall,
-                        tone: CatchTextTone.secondary,
-                      ),
-                      CatchButton(
-                        key: const ValueKey('phone-import-pick'),
-                        label: entries.isEmpty
-                            ? l10n.phoneImportChooseContacts
-                            : l10n.phoneImportAddContacts,
-                        onPressed: controller.interactionLocked
-                            ? null
-                            : controller.pickContacts,
-                        status: controller.picking
-                            ? CatchButtonStatus.loading
-                            : CatchButtonStatus.idle,
-                        fullWidth: true,
-                      ),
-                      if (controller.notice case final notice?)
-                        Semantics(
-                          liveRegion: true,
-                          child: CatchBanner(
-                            key: const ValueKey('phone-import-notice'),
-                            message: switch (notice) {
-                              PhoneImportNotice.cancelled =>
-                                l10n.phoneImportCancelled,
-                              PhoneImportNotice.denied =>
-                                l10n.phoneImportDenied,
-                              PhoneImportNotice.unavailable =>
-                                l10n.phoneImportPickerUnavailable,
-                              PhoneImportNotice.failed =>
-                                l10n.phoneImportPickerFailed,
-                              PhoneImportNotice.tooMany =>
-                                l10n.phoneImportPickerLimit,
-                              PhoneImportNotice.reviewLimit =>
-                                l10n.phoneImportReviewLimit,
-                              PhoneImportNotice.empty =>
-                                l10n.phoneImportEmptySelection,
-                            },
-                            icon: CatchIcons.info,
-                          ),
+                  children: [
+                    CatchStack(
+                      children: [
+                        CatchText(
+                          l10n.phoneImportPickerHelp,
+                          variant: CatchTextVariant.bodySmall,
+                          tone: CatchTextTone.secondary,
                         ),
-                    ],
-                  ),
+                        CatchButton(
+                          key: const ValueKey('phone-import-pick'),
+                          label: entries.isEmpty
+                              ? l10n.phoneImportChooseContacts
+                              : l10n.phoneImportAddContacts,
+                          onPressed: controller.interactionLocked
+                              ? null
+                              : controller.pickContacts,
+                          status: controller.picking
+                              ? CatchButtonStatus.loading
+                              : CatchButtonStatus.idle,
+                          fullWidth: true,
+                        ),
+                        if (controller.notice case final notice?)
+                          Semantics(
+                            liveRegion: true,
+                            child: CatchBanner(
+                              key: const ValueKey('phone-import-notice'),
+                              message: switch (notice) {
+                                PhoneImportNotice.cancelled =>
+                                  l10n.phoneImportCancelled,
+                                PhoneImportNotice.denied =>
+                                  l10n.phoneImportDenied,
+                                PhoneImportNotice.unavailable =>
+                                  l10n.phoneImportPickerUnavailable,
+                                PhoneImportNotice.failed =>
+                                  l10n.phoneImportPickerFailed,
+                                PhoneImportNotice.tooMany =>
+                                  l10n.phoneImportPickerLimit,
+                                PhoneImportNotice.reviewLimit =>
+                                  l10n.phoneImportReviewLimit,
+                                PhoneImportNotice.empty =>
+                                  l10n.phoneImportEmptySelection,
+                              },
+                              icon: CatchIcons.info,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
               if (frozen)
                 PhoneImportSavedReviewSection(batch: live!.batch!)
@@ -243,55 +245,59 @@ class PhoneImportReviewScreen extends StatelessWidget {
                   fullWidth: true,
                 ),
               if (!frozen)
-                CatchSection.contained(
+                CatchSection(
                   title: l10n.phoneImportReviewSharing,
-                  child: CatchStack(
-                    children: [
-                      CatchCheckboxInput(
-                        key: const ValueKey('phone-import-sharing'),
-                        value: controller.sharingConfirmed,
-                        onChanged:
-                            entries.isEmpty || controller.interactionLocked
-                            ? null
-                            : controller.confirmSharing,
-                        label: l10n.phoneImportConsent(wedding: weddingName),
-                        description: l10n.phoneImportNoOwnership,
-                      ),
-                      if (entries.isNotEmpty &&
-                          entries.any((entry) => !entry.valid))
-                        CatchBanner(
-                          key: const ValueKey('phone-import-needs-review'),
-                          message: l10n.phoneImportNeedsReview,
-                          icon: CatchIcons.info,
-                          tone: CatchBannerTone.warning,
+                  children: [
+                    CatchStack(
+                      children: [
+                        CatchCheckboxInput(
+                          key: const ValueKey('phone-import-sharing'),
+                          value: controller.sharingConfirmed,
+                          onChanged:
+                              entries.isEmpty || controller.interactionLocked
+                              ? null
+                              : controller.confirmSharing,
+                          label: l10n.phoneImportConsent(wedding: weddingName),
+                          description: l10n.phoneImportNoOwnership,
                         ),
-                      if (live != null)
+                        if (entries.isNotEmpty &&
+                            entries.any((entry) => !entry.valid))
+                          CatchBanner(
+                            key: const ValueKey('phone-import-needs-review'),
+                            message: l10n.phoneImportNeedsReview,
+                            icon: CatchIcons.info,
+                            tone: CatchBannerTone.warning,
+                          ),
+                        if (live != null)
+                          CatchButton(
+                            key: const ValueKey('phone-import-preview'),
+                            label: l10n.phoneImportPreview,
+                            variant: CatchButtonVariant.secondary,
+                            onPressed: live.canPreview ? live.preview : null,
+                            status:
+                                live.phase ==
+                                    PhoneImportSubmissionPhase.previewing
+                                ? CatchButtonStatus.loading
+                                : CatchButtonStatus.idle,
+                            fullWidth: true,
+                          ),
+                        if (live == null)
+                          CatchText(
+                            l10n.phoneImportUnavailable,
+                            variant: CatchTextVariant.bodySmall,
+                            tone: CatchTextTone.secondary,
+                          ),
                         CatchButton(
-                          key: const ValueKey('phone-import-preview'),
-                          label: l10n.phoneImportPreview,
-                          variant: CatchButtonVariant.secondary,
-                          onPressed: live.canPreview ? live.preview : null,
-                          status:
-                              live.phase ==
-                                  PhoneImportSubmissionPhase.previewing
-                              ? CatchButtonStatus.loading
-                              : CatchButtonStatus.idle,
+                          key: const ValueKey('phone-import-share'),
+                          label: l10n.phoneImportShare,
+                          onPressed: live?.canShare == true
+                              ? live!.share
+                              : null,
                           fullWidth: true,
                         ),
-                      if (live == null)
-                        CatchText(
-                          l10n.phoneImportUnavailable,
-                          variant: CatchTextVariant.bodySmall,
-                          tone: CatchTextTone.secondary,
-                        ),
-                      CatchButton(
-                        key: const ValueKey('phone-import-share'),
-                        label: l10n.phoneImportShare,
-                        onPressed: live?.canShare == true ? live!.share : null,
-                        fullWidth: true,
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                 ),
               if ((!frozen && entries.isNotEmpty) ||
                   live?.phase == PhoneImportSubmissionPhase.recovery ||

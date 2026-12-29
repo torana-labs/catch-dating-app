@@ -16,7 +16,6 @@ class OrganizerShareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final tags = page.formats.take(CatchLayout.richShareCardMaxTags).toList();
 
     return AspectRatio(
@@ -33,11 +32,12 @@ class OrganizerShareCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CatchKickerText(
-                    label: context
+                  CatchText(
+                    context
                         .l10n
                         .organizersOrganizerShareCardTextOrganizerOnCatch,
-                    color: t.primary,
+                    variant: CatchTextVariant.labelKicker,
+                    tone: CatchTextTone.primary,
                   ),
                   gapH6,
                   CatchText(

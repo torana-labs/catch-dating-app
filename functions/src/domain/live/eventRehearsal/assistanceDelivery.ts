@@ -7,7 +7,8 @@ import type {EventRehearsalBootstrapCallableResponse as Bootstrap} from
 import type {ControlEventRehearsalCallablePayload as Control} from
   "../../../platform/generated/controlEventRehearsalCallablePayload";
 import {operationContentHash as hash} from "../../../platform/operations/durableActions";
-import {isOrganizerManager} from "../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../platform/access/organizerPermissions";
 import {hostDeliveryStatus, manualDeliveryActions} from
   "../eventSuccess/operations/deliveryReviewPolicy";
 import {parseMessageRecord} from "../eventSuccess/operations/messageOutbox";
@@ -28,7 +29,7 @@ export function practiceDeliveryReview(session: Session, actor: Actor,
   const end = session.virtualStartedAt.toMillis() +
     session.setup.durationMinutes * 60000;
   const ownerCurrent = !!handoff &&
-    isOrganizerManager(organizer, handoff.actorUid);
+    organizerCan(organizer, handoff.actorUid, ["events", "door"]);
   const relevant = record.lifecycle === "active" &&
     practiceState(actor).latestMessageId === record.messageId &&
     ["running", "paused"].includes(session.status) &&
@@ -65,7 +66,7 @@ export function practiceDeliveryReview(session: Session, actor: Actor,
 export function practiceDeliveryReviews(sessionId: string, session: Session,
   actors: readonly Actor[], messages: readonly PracticeMessage[],
   organizer: OrganizerDocument, actorUid: string): Reviews {
-  if (!isOrganizerManager(organizer, actorUid)) {
+  if (!organizerCan(organizer, actorUid, ["events", "door"])) {
     throw new HttpsError("permission-denied", "Host authority changed.");
   }
   if (actors.length > 50 || new Set(actors.map((a) => a.actorId)).size !==
@@ -88,7 +89,7 @@ export function practiceDeliveryReviews(sessionId: string, session: Session,
 export function repairPracticeDelivery(session: Session, actor: Actor,
   message: PracticeMessage, command: Repair, organizer: OrganizerDocument,
   actorUid: string, operationId: string): PracticeMessage {
-  if (!isOrganizerManager(organizer, actorUid)) {
+  if (!organizerCan(organizer, actorUid, ["events", "door"])) {
     throw new HttpsError("permission-denied", "Host authority changed.");
   }
   if (command.actorId !== actor.actorId ||

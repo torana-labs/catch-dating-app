@@ -148,6 +148,7 @@ export async function upsertOrganizerCampaignHandler(
     db,
     organizerId: data.organizerId,
     actorUid,
+    need: "messages",
   });
   const recipientSource = data.recipientSource ?? null;
   const programSelection =
@@ -414,6 +415,7 @@ export async function approveOrganizerCampaignHandler(
     db,
     organizerId: data.organizerId,
     actorUid,
+    need: "messages",
   });
   const initial = await campaignContext(
     db,
@@ -763,6 +765,7 @@ async function authorizeAction(
     db,
     organizerId: data.organizerId,
     actorUid,
+    need: "messages",
   });
   return {actorUid, data, db};
 }

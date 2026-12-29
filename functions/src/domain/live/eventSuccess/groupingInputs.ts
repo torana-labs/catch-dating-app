@@ -6,7 +6,7 @@ import type {
 import {requireDoc} from "../../../platform/callables/validation";
 import {
   eventOrganizerRef,
-  isEventOrganizerManager,
+  canForEventOrganizer,
   requireEventOrganizer,
 } from "../../../platform/access/eventOrganizers";
 import {
@@ -104,7 +104,7 @@ export async function loadGroupingContext<Plan extends GroupingPlan>(params: {
   if (managerUid !== undefined) {
     const organizerSnap = await eventOrganizerRef(db, event).get();
     const organizer = requireEventOrganizer(organizerSnap, event);
-    if (!isEventOrganizerManager(organizer, event, managerUid)) {
+    if (!canForEventOrganizer(organizer, event, managerUid, ["events", "door"])) {
       throw new HttpsError("permission-denied", kind.notManagerMessage);
     }
   }

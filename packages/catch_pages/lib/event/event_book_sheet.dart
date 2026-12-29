@@ -183,7 +183,7 @@ class _EventBookSheetState extends ConsumerState<EventBookSheet> {
                   ),
               ],
             ),
-            CatchSection.fieldRows(
+            CatchSection(
               children: [
                 CatchField<PreferredDistance>.choices(
                   copy: catchFieldCopy(l10n),
@@ -244,7 +244,7 @@ class _EventBookSheetState extends ConsumerState<EventBookSheet> {
             : l10n.eventBookSheetPay(price: price),
         onPressed: () => Navigator.of(context).pop(true),
       ),
-      child: CatchSection.fieldRows(
+      child: CatchSection(
         children: [
           CatchField.read(
             copy: catchFieldCopy(l10n),

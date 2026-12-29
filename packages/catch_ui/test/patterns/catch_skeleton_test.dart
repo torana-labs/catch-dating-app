@@ -40,43 +40,6 @@ void main() {
     }
   }
 
-  testWidgets('const loading layouts exclude all shared sample semantics', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    try {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: CatchTheme.light,
-          home: Scaffold(
-            body: CatchSection.containedLoadingRows(
-              layouts: [
-                CatchRecordLayout.placeholder(
-                  icon: CatchIcons.event,
-                  hasMetadata: true,
-                  factCount: 1,
-                  hasDescription: true,
-                ),
-                const CatchPersonLayout.placeholder(
-                  hasSupportingText: true,
-                  hasContext: true,
-                  hasBadge: true,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      expect(find.text(CatchSkeleton.sampleRecordTitle), findsOneWidget);
-      expect(find.text(CatchSkeleton.samplePersonName), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp('Loading')), findsNothing);
-      expect(tester.takeException(), isNull);
-    } finally {
-      semantics.dispose();
-    }
-  });
-
   testWidgets('loading hides placeholder labels and blocks their actions', (
     tester,
   ) async {

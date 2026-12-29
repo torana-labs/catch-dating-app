@@ -65,66 +65,75 @@ class ProgramHotelRoomsScreen extends ConsumerWidget {
           ),
           builder: (context, rooms) => CatchPageBody.screen(
             children: [
-              CatchSection.contained(
+              CatchSection(
                 title: context.l10n.programsRoomsUnplacedTitle,
-                subtitle: context.l10n.programsRoomsUnplacedSubtitle,
-                child: rooms.unplacedGuests.isEmpty
-                    ? CatchEmptyState(
-                        icon: CatchIcons.success,
-                        message: context.l10n.programsRoomsUnplacedEmpty,
-                        variant: CatchEmptyStateVariant.inline,
-                      )
-                    : Column(
-                        children: [
-                          for (final guest in rooms.unplacedGuests)
-                            ProgramUnplacedGuestRow(
-                              key: ValueKey(guest.guestId),
-                              guest: guest,
-                              rooms: rooms,
-                              onChanged: _boardIsLive,
-                            ),
-                        ],
+                children: [
+                  CatchText(
+                    context.l10n.programsRoomsUnplacedSubtitle,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                  if (rooms.unplacedGuests.isEmpty)
+                    CatchEmptyState(
+                      icon: CatchIcons.success,
+                      message: context.l10n.programsRoomsUnplacedEmpty,
+                      variant: CatchEmptyStateVariant.inline,
+                    )
+                  else
+                    for (final guest in rooms.unplacedGuests)
+                      ProgramUnplacedGuestRow(
+                        key: ValueKey(guest.guestId),
+                        guest: guest,
+                        rooms: rooms,
+                        onChanged: _boardIsLive,
                       ),
+                ],
               ),
-              CatchSection.contained(
+              CatchSection(
                 title: context.l10n.programsRoomsStaysTitle,
-                subtitle: context.l10n.programsRoomsStaysSubtitle,
-                child: rooms.stays.isEmpty
-                    ? CatchEmptyState(
-                        icon: CatchIcons.hotel,
-                        message: context.l10n.programsRoomsStaysEmpty,
-                        variant: CatchEmptyStateVariant.inline,
-                      )
-                    : Column(
-                        children: [
-                          for (final stay in rooms.stays)
-                            ProgramStayRow(
-                              key: ValueKey(stay.stayId),
-                              stay: stay,
-                              rooms: rooms,
-                              onChanged: _boardIsLive,
-                            ),
-                        ],
+                children: [
+                  CatchText(
+                    context.l10n.programsRoomsStaysSubtitle,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                  if (rooms.stays.isEmpty)
+                    CatchEmptyState(
+                      icon: CatchIcons.hotel,
+                      message: context.l10n.programsRoomsStaysEmpty,
+                      variant: CatchEmptyStateVariant.inline,
+                    )
+                  else
+                    for (final stay in rooms.stays)
+                      ProgramStayRow(
+                        key: ValueKey(stay.stayId),
+                        stay: stay,
+                        rooms: rooms,
+                        onChanged: _boardIsLive,
                       ),
+                ],
               ),
-              CatchSection.contained(
+              CatchSection(
                 title: context.l10n.programsRoomsBlocksTitle,
-                subtitle: context.l10n.programsRoomsBlocksSubtitle,
-                child: rooms.roomBlocks.isEmpty
-                    ? CatchEmptyState(
-                        icon: CatchIcons.business,
-                        message: context.l10n.programsRoomsBlocksEmpty,
-                        variant: CatchEmptyStateVariant.inline,
-                      )
-                    : Column(
-                        children: [
-                          for (final block in rooms.roomBlocks)
-                            ProgramRoomBlockRow(
-                              key: ValueKey(block.roomBlockId),
-                              block: block,
-                            ),
-                        ],
+                children: [
+                  CatchText(
+                    context.l10n.programsRoomsBlocksSubtitle,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                  if (rooms.roomBlocks.isEmpty)
+                    CatchEmptyState(
+                      icon: CatchIcons.business,
+                      message: context.l10n.programsRoomsBlocksEmpty,
+                      variant: CatchEmptyStateVariant.inline,
+                    )
+                  else
+                    for (final block in rooms.roomBlocks)
+                      ProgramRoomBlockRow(
+                        key: ValueKey(block.roomBlockId),
+                        block: block,
                       ),
+                ],
               ),
             ],
           ),
@@ -152,12 +161,13 @@ class ProgramUnplacedGuestRow extends StatelessWidget {
     final suggested = rooms.roomBlocks
         .where((block) => block.roomBlockId == guest.suggestedRoomBlockId)
         .firstOrNull;
-    return CatchFieldRow.standard(
+    return CatchIndexRow(
       leading: CatchIcon(CatchIcons.person),
-      body: Column(
+      title: guest.displayName,
+      titleMaxLines: 2,
+      footer: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CatchText(guest.displayName, variant: CatchTextVariant.titleRow),
           CatchMetaRow(
             icon: CatchIcons.key,
             label: suggested != null
@@ -168,7 +178,7 @@ class ProgramUnplacedGuestRow extends StatelessWidget {
           ),
         ],
       ),
-      trailing: CatchIcon(CatchIcons.disclosure),
+      end: const CatchRowEnd.opens(),
       onTap: () => showCatchBottomSheet<void>(
         context: context,
         builder: (sheetContext) => ProgramStaySheet(
@@ -203,12 +213,13 @@ class ProgramStayRow extends StatelessWidget {
     final block = rooms.roomBlocks
         .where((candidate) => candidate.roomBlockId == stay.roomBlockId)
         .firstOrNull;
-    return CatchFieldRow.standard(
+    return CatchIndexRow(
       leading: CatchIcon(CatchIcons.hotel),
-      body: Column(
+      title: stay.guestDisplayName,
+      titleMaxLines: 2,
+      footer: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CatchText(stay.guestDisplayName, variant: CatchTextVariant.titleRow),
           CatchMetaRow(
             icon: CatchIcons.key,
             label: stay.roomLabel != null
@@ -234,9 +245,11 @@ class ProgramStayRow extends StatelessWidget {
             ),
         ],
       ),
-      trailing: CatchBadge.functional(
-        label: _statusLabel(context, stay.status),
-        tone: _statusTone(stay.status),
+      end: CatchRowEnd.valueBadge(
+        CatchIndexRowBadge(
+          label: _statusLabel(context, stay.status),
+          tone: _statusTone(stay.status),
+        ),
       ),
       onTap: () => showCatchBottomSheet<void>(
         context: context,
@@ -262,17 +275,15 @@ class ProgramRoomBlockRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchFieldRow.standard(
+    return CatchIndexRow(
       leading: CatchIcon(CatchIcons.business),
-      body: Column(
+      title: block.roomType != null
+          ? '${block.label} · ${block.roomType}'
+          : block.label,
+      titleMaxLines: 2,
+      footer: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CatchText(
-            block.roomType != null
-                ? '${block.label} · ${block.roomType}'
-                : block.label,
-            variant: CatchTextVariant.titleRow,
-          ),
           CatchMetaRow(
             icon: CatchIcons.key,
             label: context.l10n.programsRoomsBlockWindow(
@@ -289,14 +300,17 @@ class ProgramRoomBlockRow extends StatelessWidget {
             ),
         ],
       ),
-      trailing: CatchBadge.functional(
-        label: context.l10n.programsRoomsBlockCapacity(
-          remaining: block.remainingRooms,
-          total: block.totalRooms,
+      onTap: null,
+      end: CatchRowEnd.valueBadge(
+        CatchIndexRowBadge(
+          label: context.l10n.programsRoomsBlockCapacity(
+            remaining: block.remainingRooms,
+            total: block.totalRooms,
+          ),
+          tone: block.remainingRooms > 0
+              ? CatchBadgeTone.brand
+              : CatchBadgeTone.warning,
         ),
-        tone: block.remainingRooms > 0
-            ? CatchBadgeTone.brand
-            : CatchBadgeTone.warning,
       ),
     );
   }
@@ -478,7 +492,7 @@ class _ProgramStaySheetState extends ConsumerState<ProgramStaySheet> {
               ),
             ],
           ),
-          CatchSection.containedFieldRows(
+          CatchSection(
             children: [
               CatchField.input(
                 copy: catchFieldCopy(context.l10n),

@@ -8,6 +8,7 @@ import type {
 import {organizerContactChannelStateId} from
   "../../../domain/audience/contactChannelState";
 import {projectContactSummary} from "./contactSummary";
+import {stageWithReducedCopies} from "./reducedCopies";
 
 type Directory = HostDirectorySummaryDocument;
 type View = HostContactSummaryDocument;
@@ -106,7 +107,8 @@ export async function reconcileContactSummary(
           directory);
       }
     }
-    if (next) tx.set(viewRef, next);
-    else if (old) tx.delete(viewRef);
+    if (next || old) {
+      stageWithReducedCopies(tx, db, "hostContactSummaries", contactId, next);
+    }
   });
 }

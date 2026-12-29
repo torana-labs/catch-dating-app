@@ -92,6 +92,7 @@ export async function createStripeHostOnboardingLinkHandler(
   });
   await (deps.requireManager ?? requireOrganizerManager)({
     db, organizerId, actorUid: uid,
+    need: "money",
   });
   const mode = stripeMode(deps);
 
@@ -153,6 +154,7 @@ export async function refreshStripeHostPaymentAccountHandler(
   });
   await (deps.requireManager ?? requireOrganizerManager)({
     db, organizerId, actorUid: uid,
+    need: "money",
   });
   const mode = stripeMode(deps);
   const existing = await findOnboardedConnection(db, organizerId, "stripe",

@@ -21,17 +21,8 @@ void main() {
     'row modes retain const construction and distinct behavior defaults',
     () {
       final fields = [
-        CatchField.read(
-          content: CatchRecordLayout(title: 'Record', icon: CatchIcons.event),
-        ),
+        CatchField.read(copy: _copy, title: 'Title'),
         CatchField.content(copy: _copy, title: 'Title', body: 'Body'),
-        CatchField.navigate(
-          content: CatchRecordLayout(title: 'Record', icon: CatchIcons.event),
-          onActivate: _activate,
-        ),
-        CatchField.loading(
-          content: CatchRecordLayout(title: 'Record', icon: CatchIcons.event),
-        ),
         CatchField.nav(copy: _copy, title: 'Title'),
         CatchField.action(copy: _copy, title: 'Title', onTap: _activate),
         CatchField.add(copy: _copy, title: 'Title', onTap: _activate),
@@ -46,13 +37,10 @@ void main() {
       expect(fields[0].bodyMaxLines, 2);
       expect(fields[1].titleMaxLines, 2);
       expect(fields[1].bodyMaxLines, 3);
-      expect(fields[2].onTap, same(_activate));
-      expect(fields[3].showChevron, isTrue);
-      expect(fields[3].onTap, isNull);
-      expect(fields[4].showChevron, isNull);
-      expect(fields[5].showChevron, isNull);
-      expect(fields[6].add, isTrue);
-      expect(fields[6].tone, CatchFieldTone.primary);
+      expect(fields[2].showChevron, isNull);
+      expect(fields[3].showChevron, isNull);
+      expect(fields[4].add, isTrue);
+      expect(fields[4].tone, CatchFieldTone.primary);
     },
   );
 
@@ -96,12 +84,6 @@ void main() {
       expect(action.leadingExtent, 48);
       expect(action.emphasis, CatchFieldEmphasis.title);
       expect(action.tone, CatchFieldTone.primary);
-      final loading = CatchField.loading(
-        content: CatchRecordLayout(title: 'Record', icon: CatchIcons.event),
-        navigable: false,
-      );
-      expect(loading.showChevron, isFalse);
-      expect(loading.onTap, isNull);
     },
   );
 }

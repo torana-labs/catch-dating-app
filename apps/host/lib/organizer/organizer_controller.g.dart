@@ -258,23 +258,225 @@ final class HostOrganizerReadActionsProvider
 String _$hostOrganizerReadActionsHash() =>
     r'b9b1c5a7c614e1d0a567db421fc5ae43cb90cdb9';
 
-/// The Organiser tab composed from its read owners: the organizer listener
-/// the screen already holds, the cached thirty-day host report Today also
-/// reads, the newest Catch bill for owners and the signed-in profile.
+/// What [OrganizerTabRequest.uid] can do for the organizer, so its screens
+/// show only what works. The server decides every request by the same
+/// permissions. When they can't be read, a host keeps what hosts had before
+/// permissions, which is less than any money or contact details.
+
+@ProviderFor(organizerMember)
+final organizerMemberProvider = OrganizerMemberFamily._();
+
+/// What [OrganizerTabRequest.uid] can do for the organizer, so its screens
+/// show only what works. The server decides every request by the same
+/// permissions. When they can't be read, a host keeps what hosts had before
+/// permissions, which is less than any money or contact details.
+
+final class OrganizerMemberProvider
+    extends
+        $FunctionalProvider<OrganizerMember, OrganizerMember, OrganizerMember>
+    with $Provider<OrganizerMember> {
+  /// What [OrganizerTabRequest.uid] can do for the organizer, so its screens
+  /// show only what works. The server decides every request by the same
+  /// permissions. When they can't be read, a host keeps what hosts had before
+  /// permissions, which is less than any money or contact details.
+  OrganizerMemberProvider._({
+    required OrganizerMemberFamily super.from,
+    required OrganizerTabRequest super.argument,
+  }) : super(
+         retry: null,
+         name: r'organizerMemberProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$organizerMemberHash();
+
+  @override
+  String toString() {
+    return r'organizerMemberProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<OrganizerMember> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  OrganizerMember create(Ref ref) {
+    final argument = this.argument as OrganizerTabRequest;
+    return organizerMember(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(OrganizerMember value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<OrganizerMember>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is OrganizerMemberProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$organizerMemberHash() => r'69eb5d42dc2f268ecccb4e02d2a5779b7e5c5122';
+
+/// What [OrganizerTabRequest.uid] can do for the organizer, so its screens
+/// show only what works. The server decides every request by the same
+/// permissions. When they can't be read, a host keeps what hosts had before
+/// permissions, which is less than any money or contact details.
+
+final class OrganizerMemberFamily extends $Family
+    with $FunctionalFamilyOverride<OrganizerMember, OrganizerTabRequest> {
+  OrganizerMemberFamily._()
+    : super(
+        retry: null,
+        name: r'organizerMemberProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// What [OrganizerTabRequest.uid] can do for the organizer, so its screens
+  /// show only what works. The server decides every request by the same
+  /// permissions. When they can't be read, a host keeps what hosts had before
+  /// permissions, which is less than any money or contact details.
+
+  OrganizerMemberProvider call(OrganizerTabRequest request) =>
+      OrganizerMemberProvider._(argument: request, from: this);
+
+  @override
+  String toString() => r'organizerMemberProvider';
+}
+
+/// Whether the signed-in person can do [permission] for the organizer, for a
+/// screen that knows only its id. The records they read already leave out
+/// what they may not see; this hides what would be refused. True until the
+/// organizer is known, when there is nothing to act on.
+
+@ProviderFor(hostCan)
+final hostCanProvider = HostCanFamily._();
+
+/// Whether the signed-in person can do [permission] for the organizer, for a
+/// screen that knows only its id. The records they read already leave out
+/// what they may not see; this hides what would be refused. True until the
+/// organizer is known, when there is nothing to act on.
+
+final class HostCanProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether the signed-in person can do [permission] for the organizer, for a
+  /// screen that knows only its id. The records they read already leave out
+  /// what they may not see; this hides what would be refused. True until the
+  /// organizer is known, when there is nothing to act on.
+  HostCanProvider._({
+    required HostCanFamily super.from,
+    required (String, OrganizerPermission) super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostCanProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostCanHash();
+
+  @override
+  String toString() {
+    return r'hostCanProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    final argument = this.argument as (String, OrganizerPermission);
+    return hostCan(ref, argument.$1, argument.$2);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostCanProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostCanHash() => r'345db6e9d875ea3c80d910c10b5c7f102d1ec32b';
+
+/// Whether the signed-in person can do [permission] for the organizer, for a
+/// screen that knows only its id. The records they read already leave out
+/// what they may not see; this hides what would be refused. True until the
+/// organizer is known, when there is nothing to act on.
+
+final class HostCanFamily extends $Family
+    with $FunctionalFamilyOverride<bool, (String, OrganizerPermission)> {
+  HostCanFamily._()
+    : super(
+        retry: null,
+        name: r'hostCanProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Whether the signed-in person can do [permission] for the organizer, for a
+  /// screen that knows only its id. The records they read already leave out
+  /// what they may not see; this hides what would be refused. True until the
+  /// organizer is known, when there is nothing to act on.
+
+  HostCanProvider call(String organizerId, OrganizerPermission permission) =>
+      HostCanProvider._(argument: (organizerId, permission), from: this);
+
+  @override
+  String toString() => r'hostCanProvider';
+}
+
+/// The Organizer tab composed from its read owners. Each row reads only what
+/// the signed-in person may see, and a row whose figure is missing still
+/// opens its screen.
 
 @ProviderFor(organizerTabController)
 final organizerTabControllerProvider = OrganizerTabControllerFamily._();
 
-/// The Organiser tab composed from its read owners: the organizer listener
-/// the screen already holds, the cached thirty-day host report Today also
-/// reads, the newest Catch bill for owners and the signed-in profile.
+/// The Organizer tab composed from its read owners. Each row reads only what
+/// the signed-in person may see, and a row whose figure is missing still
+/// opens its screen.
 
 final class OrganizerTabControllerProvider
     extends $FunctionalProvider<OrganizerState, OrganizerState, OrganizerState>
     with $Provider<OrganizerState> {
-  /// The Organiser tab composed from its read owners: the organizer listener
-  /// the screen already holds, the cached thirty-day host report Today also
-  /// reads, the newest Catch bill for owners and the signed-in profile.
+  /// The Organizer tab composed from its read owners. Each row reads only what
+  /// the signed-in person may see, and a row whose figure is missing still
+  /// opens its screen.
   OrganizerTabControllerProvider._({
     required OrganizerTabControllerFamily super.from,
     required OrganizerTabRequest super.argument,
@@ -328,11 +530,11 @@ final class OrganizerTabControllerProvider
 }
 
 String _$organizerTabControllerHash() =>
-    r'0bdcb7f0d45e50fbf36e8a7a980042de9439756d';
+    r'0ac05d3125489075c99d5ae6d5a308ef201ba40c';
 
-/// The Organiser tab composed from its read owners: the organizer listener
-/// the screen already holds, the cached thirty-day host report Today also
-/// reads, the newest Catch bill for owners and the signed-in profile.
+/// The Organizer tab composed from its read owners. Each row reads only what
+/// the signed-in person may see, and a row whose figure is missing still
+/// opens its screen.
 
 final class OrganizerTabControllerFamily extends $Family
     with $FunctionalFamilyOverride<OrganizerState, OrganizerTabRequest> {
@@ -345,9 +547,9 @@ final class OrganizerTabControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The Organiser tab composed from its read owners: the organizer listener
-  /// the screen already holds, the cached thirty-day host report Today also
-  /// reads, the newest Catch bill for owners and the signed-in profile.
+  /// The Organizer tab composed from its read owners. Each row reads only what
+  /// the signed-in person may see, and a row whose figure is missing still
+  /// opens its screen.
 
   OrganizerTabControllerProvider call(OrganizerTabRequest request) =>
       OrganizerTabControllerProvider._(argument: request, from: this);

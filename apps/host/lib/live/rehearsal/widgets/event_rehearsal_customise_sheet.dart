@@ -95,14 +95,15 @@ class _EventRehearsalCustomiseSheetState
             tone: CatchTextTone.secondary,
           ),
           gapH16,
-          CatchSection.plain(
+          CatchSection(
             title: l10n.hostRehearsalEventType,
-            padding: EdgeInsets.zero,
-            child: EventRehearsalChoiceTile(
-              title: _draft.format.activityKind.label,
-              description: l10n.hostRehearsalEventTypeDescription,
-              onTap: _chooseActivity,
-            ),
+            children: [
+              EventRehearsalChoiceTile(
+                title: _draft.format.activityKind.label,
+                description: l10n.hostRehearsalEventTypeDescription,
+                onTap: _chooseActivity,
+              ),
+            ],
           ),
           gapH16,
           CatchText(
@@ -230,8 +231,7 @@ class _EventRehearsalCustomiseSheetState
             onTap: () => setState(() => _playbookOpen = !_playbookOpen),
           ),
           if (_playbookOpen)
-            CatchSection.fieldRows(
-              first: true,
+            CatchSection(
               children: [
                 for (final module in _draft.availableModules)
                   CatchField.toggle(

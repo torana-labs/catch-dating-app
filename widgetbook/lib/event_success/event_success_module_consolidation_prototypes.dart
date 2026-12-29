@@ -102,9 +102,8 @@ class _EventSuccessModuleConsolidationPrototypeState
               CatchSectionList(
                 emptyStateOmitted: true,
                 children: [
-                  CatchSection.fieldRows(
-                    first: true,
-                    title: 'HOW PEOPLE MIX',
+                  CatchSection(
+                    title: 'How people mix',
                     children: [
                       CatchField<EventSuccessMixPrototypeMode>.choices(
                         copy: catchFieldCopy(context.l10n),
@@ -118,73 +117,70 @@ class _EventSuccessModuleConsolidationPrototypeState
                           setState(() => _mode = selection.single);
                         },
                       ),
-                      if (_mode != EventSuccessMixPrototypeMode.wholeGroup)
-                        CatchSection.containedFieldRows(
-                          children: [
-                            if (_mode != EventSuccessMixPrototypeMode.pairs)
-                              CatchField<int>.choices(
-                                copy: catchFieldCopy(context.l10n),
-                                title: _unitSizeTitle(_mode),
-                                values: const [4, 6, 8, 10],
-                                itemLabelBuilder: (value) => '$value people',
-                                selected: {_unitSize},
-                                onSelectionChanged: (selection) {
-                                  setState(() => _unitSize = selection.single);
-                                },
-                              ),
-                            CatchField<String>.choices(
-                              copy: catchFieldCopy(context.l10n),
-                              title: 'Group count',
-                              body: 'Let Catch estimate it from attendance.',
-                              values: const ['Automatic', 'Fixed'],
-                              itemLabelBuilder: (value) => value,
-                              selected: {_groupCount},
-                              onSelectionChanged: (selection) {
-                                setState(() => _groupCount = selection.single);
-                              },
-                            ),
-                            if (rotating)
-                              CatchField<int?>.choices(
-                                copy: catchFieldCopy(context.l10n),
-                                title: 'Rotate every',
-                                values: const [null, 10, 15, 20, 30],
-                                itemLabelBuilder: (value) => value == null
-                                    ? 'Do not rotate'
-                                    : '$value min',
-                                selected: {_rotationMinutes},
-                                onSelectionChanged: (selection) {
-                                  setState(
-                                    () => _rotationMinutes = selection.single,
-                                  );
-                                },
-                              ),
-                            if (rotating && _rotationMinutes != null)
-                              CatchField.toggle(
-                                copy: catchFieldCopy(context.l10n),
-                                title: 'Repeat assignments',
-                                body:
-                                    'Allow someone to meet the same group again.',
-                                value: _repeatAssignments,
-                                onChanged: (value) =>
-                                    setState(() => _repeatAssignments = value),
-                              ),
-                          ],
+                      if (_mode != EventSuccessMixPrototypeMode.wholeGroup) ...[
+                        if (_mode != EventSuccessMixPrototypeMode.pairs)
+                          CatchField<int>.choices(
+                            copy: catchFieldCopy(context.l10n),
+                            title: _unitSizeTitle(_mode),
+                            values: const [4, 6, 8, 10],
+                            itemLabelBuilder: (value) => '$value people',
+                            selected: {_unitSize},
+                            onSelectionChanged: (selection) {
+                              setState(() => _unitSize = selection.single);
+                            },
+                          ),
+                        CatchField<String>.choices(
+                          copy: catchFieldCopy(context.l10n),
+                          title: 'Group count',
+                          body: 'Let Catch estimate it from attendance.',
+                          values: const ['Automatic', 'Fixed'],
+                          itemLabelBuilder: (value) => value,
+                          selected: {_groupCount},
+                          onSelectionChanged: (selection) {
+                            setState(() => _groupCount = selection.single);
+                          },
                         ),
+                        if (rotating)
+                          CatchField<int?>.choices(
+                            copy: catchFieldCopy(context.l10n),
+                            title: 'Rotate every',
+                            values: const [null, 10, 15, 20, 30],
+                            itemLabelBuilder: (value) =>
+                                value == null ? 'Do not rotate' : '$value min',
+                            selected: {_rotationMinutes},
+                            onSelectionChanged: (selection) {
+                              setState(
+                                () => _rotationMinutes = selection.single,
+                              );
+                            },
+                          ),
+                        if (rotating && _rotationMinutes != null)
+                          CatchField.toggle(
+                            copy: catchFieldCopy(context.l10n),
+                            title: 'Repeat assignments',
+                            body: 'Allow someone to meet the same group again.',
+                            value: _repeatAssignments,
+                            onChanged: (value) =>
+                                setState(() => _repeatAssignments = value),
+                          ),
+                      ],
                     ],
                   ),
-                  CatchSection.fieldRows(
-                    title: 'WHEN PEOPLE ARRIVE',
-                    child: CatchField.toggle(
-                      copy: catchFieldCopy(context.l10n),
-                      title: 'Arrival icebreaker',
-                      body: 'Give each attendee one easy first conversation.',
-                      value: _arrivalIcebreaker,
-                      onChanged: (value) =>
-                          setState(() => _arrivalIcebreaker = value),
-                    ),
+                  CatchSection(
+                    title: 'When people arrive',
+                    children: [
+                      CatchField.toggle(
+                        copy: catchFieldCopy(context.l10n),
+                        title: 'Arrival icebreaker',
+                        body: 'Give each attendee one easy first conversation.',
+                        value: _arrivalIcebreaker,
+                        onChanged: (value) =>
+                            setState(() => _arrivalIcebreaker = value),
+                      ),
+                    ],
                   ),
-                  CatchSection.fieldRows(
-                    title: 'DURING THE EVENT',
+                  CatchSection(
+                    title: 'During the event',
                     children: [
                       CatchField.toggle(
                         copy: catchFieldCopy(context.l10n),

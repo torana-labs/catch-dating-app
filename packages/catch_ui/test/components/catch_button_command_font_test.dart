@@ -1,3 +1,4 @@
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,44 +6,45 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final scale in [1.0, 2.0]) {
-    testWidgets('header command retains its platform font at scale $scale', (
+    testWidgets('a section action keeps its platform font at scale $scale', (
       tester,
     ) async {
-      const commandKey = ValueKey('header-command');
       await tester.pumpWidget(
         MaterialApp(
           theme: CatchTheme.light,
           home: Scaffold(
             body: MediaQuery(
               data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-              child: CatchSection.content(
+              child: CatchSection(
                 title: 'Your focus',
-                trailing: CatchButton.command(
-                  key: commandKey,
+                action: CatchSectionAction(
                   label: 'Change focus',
                   onPressed: () {},
                 ),
-                child: const Text('Grow my audience'),
+                children: [const Text('Grow my audience')],
               ),
             ),
           ),
         ),
       );
-      final command = find.byKey(commandKey);
+      final command = find.widgetWithText(CatchButton, 'Change focus');
       final paragraph = tester.renderObject<RenderParagraph>(
         find.descendant(of: command, matching: find.byType(RichText)),
       );
-      final expected = CatchTextStyles.control(tester.element(command));
+      final expected = CatchTextStyles.sectionAction(tester.element(command));
       expect(paragraph.text.toPlainText(), 'Change focus');
       expect(paragraph.text.style?.fontFamily, expected.fontFamily);
       expect(
         paragraph.text.style?.fontFamily,
         isNot(startsWith('packages/catch_ui/')),
-        reason: 'The mono header package must not qualify a system font.',
+        reason: 'The kit package must not qualify a system font.',
       );
       expect(paragraph.text.style?.fontSize, expected.fontSize);
       expect(paragraph.text.style?.fontWeight, expected.fontWeight);
-      expect(paragraph.text.style?.color, expected.color);
+      expect(
+        paragraph.text.style?.color,
+        CatchTokens.of(tester.element(command)).ink,
+      );
       expect(paragraph.didExceedMaxLines, isFalse);
       expect(tester.takeException(), isNull);
     });

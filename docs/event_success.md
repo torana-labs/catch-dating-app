@@ -4401,9 +4401,9 @@ wizard with a compact shared form. Durable outcomes:
   domain stage: Before the event, When people arrive, During the event, and
   After the event. Catalog order remains stable inside each stage, and
   recommendation or advanced guidance stays on the relevant toggle row.
-- **Contained configuration.** Rotation cadence, reveal countdown, and match
-  clue configuration appear directly beneath the tool that enables them in
-  `CatchSection.containedFieldRows`. Room grouping appears only when a grouping
+- **Configuration follows its switch.** Rotation cadence, reveal countdown, and
+  match clue configuration appear directly beneath the tool that enables them,
+  as rows of the same section. Room grouping appears only when a grouping
   tool or non-whole-group structure makes it relevant. Host goal and attendee
   prompt remain direct editable fields.
 - **Inline questions.** Template and custom-question editing stays in the form;

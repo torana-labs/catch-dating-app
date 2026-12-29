@@ -90,7 +90,6 @@ Widget catchBadgeContractStates(BuildContext context) {
       'on-dark',
       'privacy',
       'truncated',
-      'readable-status',
       'optional-field',
     ],
     children: [
@@ -105,16 +104,6 @@ Widget catchBadgeContractStates(BuildContext context) {
               label: context.l10n.coreCatchFormFieldLabelTextOptional,
               hasError: true,
             ),
-          ],
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'readable-status',
-        child: WidgetbookContractWrap(
-          children: [
-            CatchBadge.status(label: 'Regular', tone: CatchBadgeTone.affinity),
-            CatchBadge.status(label: 'New', tone: CatchBadgeTone.success),
-            CatchBadge.status(label: 'At risk', tone: CatchBadgeTone.warning),
           ],
         ),
       ),

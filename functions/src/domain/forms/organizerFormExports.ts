@@ -76,7 +76,7 @@ export async function requestOrganizerFormExportHandler(
   await deps.checkRateLimit(db, actorUid, "requestOrganizerFormExport", {
     maxRequests: 10, windowMs: 60 * 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "contacts"});
   if (data.fromMillis !== null && data.toMillis !== null &&
       data.fromMillis > data.toMillis) {
     throw new HttpsError(
@@ -108,7 +108,7 @@ export async function requestOrganizerFormExportHandler(
   const exportRef = db.collection("organizerFormExports").doc(exportId);
   const document = await db.runTransaction(async (tx) => {
     await requireOrganizerManager({db, organizerId: data.organizerId,
-      actorUid, transaction: tx});
+      actorUid, transaction: tx, need: "contacts"});
     if ((await tx.get(db.collection("deletedUsers").doc(actorUid))).exists) {
       throw new HttpsError("permission-denied", "Account is deleted.");
     }

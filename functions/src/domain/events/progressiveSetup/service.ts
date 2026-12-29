@@ -2,7 +2,8 @@ import {createHash} from "crypto";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerDocument} from
   "../../../platform/generated/firestoreAdminTypes";
-import {isOrganizerManager} from "../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../platform/access/organizerPermissions";
 import {validateCreatePrivateEventSetupCallablePayload} from
   "../../../platform/generated/validators/createPrivateEventSetupInput";
 import {validateUpdatePrivateEventBasicsCallablePayload} from
@@ -357,7 +358,7 @@ export function authorizeSetupManager(
   }
   const organizer = requireDoc<OrganizerDocument>(organizerSnap,
     "OrganizerDocument");
-  if (!isOrganizerManager(organizer, actorUid)) {
+  if (!organizerCan(organizer, actorUid, "events")) {
     throw new HttpsError("permission-denied",
       "Only organizer owners and managers can manage events.");
   }

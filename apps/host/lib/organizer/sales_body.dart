@@ -1,14 +1,16 @@
+import 'package:catch_host_app/organizer/refunds_section.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_sales.dart';
+import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// Sales in board order: the month and its net, what made it up, the months
+/// Sales in board order: refunds still to make, the month and its net, what made it up, the months
 /// before it, and every payment in it. The organizer's own money only:
 /// Catch's charges stay off the app (App Store guideline 3.1.3(f)).
 class HostSalesBody extends StatelessWidget {
@@ -17,27 +19,19 @@ class HostSalesBody extends StatelessWidget {
     required this.state,
     required this.onAction,
     required this.onOpenSale,
+    this.onConfirmRefund,
   });
 
   final HostSalesState state;
   final ValueChanged<HostSalesAction> onAction;
   final ValueChanged<HostSale> onOpenSale;
 
+  /// Records a refund the owner already made in their own payment dashboard.
+  final ValueChanged<OrganizerRefund>? onConfirmRefund;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (!state.isOwner) {
-      return CatchPageBody.screen(
-        children: [
-          CatchNotice.inline(
-            title: l10n.hostOrganizerPaymentsOwnerOnlyTitle,
-            body: l10n.hostOrganizerPaymentsOwnerOnlyBody,
-            tone: CatchNoticeTone.neutral,
-            icon: CatchIcons.locked,
-          ),
-        ],
-      );
-    }
     final locale = Localizations.localeOf(context).toLanguageTag();
     final monthName = DateFormat.yMMMM(locale).format(state.month.firstDay);
     final fieldCopy = catchFieldCopy(l10n);
@@ -121,14 +115,19 @@ class HostSalesBody extends StatelessWidget {
     final breakdown = summary == null && failed
         ? null
         : summary == null
-        ? CatchSection.containedLoadingRows(
-            layouts: [
-              for (var index = 0; index < 4; index++)
-                CatchRecordLayout.placeholder(icon: CatchIcons.payment),
-            ],
-            navigable: false,
+        ? CatchSkeleton.content(
+            child: CatchSection(
+              children: [
+                for (var index = 0; index < 4; index++)
+                  CatchField.read(
+                    copy: fieldCopy,
+                    title: CatchSkeleton.sampleRecordTitle,
+                    valueText: money(0),
+                  ),
+              ],
+            ),
           )
-        : CatchSection.containedRows(
+        : CatchSection(
             key: const ValueKey<String>('host-sales-breakdown'),
             children: [
               CatchField.read(
@@ -168,7 +167,7 @@ class HostSalesBody extends StatelessWidget {
     final totals = state.memberships ?? const [];
     final memberships = totals.isEmpty
         ? null
-        : CatchSection.containedRows(
+        : CatchSection(
             key: const ValueKey<String>('host-sales-memberships'),
             title: l10n.hostSalesMembershipsTitle,
             children: [
@@ -223,59 +222,73 @@ class HostSalesBody extends StatelessWidget {
     );
     final history = failed && state.history.any((item) => item == null)
         ? null
-        : CatchSection.content(
+        : CatchSection(
             title: l10n.hostSalesChartTitle,
-            child: CatchStack(
-              children: [
-                if (state.history.any((item) => item == null))
-                  CatchSkeleton.content(child: chart)
-                else
-                  chart,
-                CatchText(
-                  l10n.hostSalesChartNote,
-                  variant: CatchTextVariant.bodyMeta,
-                  tone: CatchTextTone.secondary,
-                ),
-              ],
-            ),
+            children: [
+              CatchStack(
+                children: [
+                  if (state.history.any((item) => item == null))
+                    CatchSkeleton.content(child: chart)
+                  else
+                    chart,
+                  CatchText(
+                    l10n.hostSalesChartNote,
+                    variant: CatchTextVariant.bodyMeta,
+                    tone: CatchTextTone.secondary,
+                  ),
+                ],
+              ),
+            ],
           );
 
     // The month's payments, newest first, with refunds on their own.
     final refunds = state.filter == HostSalesFilter.refunds;
     final payments = CatchStack(
       children: [
-        CatchSection.content(
+        CatchSection(
           title: l10n.hostSalesPaymentsTitle,
-          child: CatchPageTabBar<HostSalesFilter>.segmented(
-            key: const ValueKey<String>('host-sales-filter'),
-            selected: state.filter,
-            label: l10n.hostSalesFilterLabel,
-            onChanged: (filter) => onAction(
-              filter == HostSalesFilter.refunds
-                  ? HostSalesAction.showRefunds
-                  : HostSalesAction.showAll,
+          children: [
+            CatchPageTabBar<HostSalesFilter>.segmented(
+              key: const ValueKey<String>('host-sales-filter'),
+              selected: state.filter,
+              label: l10n.hostSalesFilterLabel,
+              onChanged: (filter) => onAction(
+                filter == HostSalesFilter.refunds
+                    ? HostSalesAction.showRefunds
+                    : HostSalesAction.showAll,
+              ),
+              options: [
+                CatchOption(
+                  value: HostSalesFilter.all,
+                  label: l10n.hostSalesFilterAll,
+                ),
+                CatchOption(
+                  value: HostSalesFilter.refunds,
+                  label: l10n.hostSalesFilterRefunds,
+                ),
+              ],
             ),
-            options: [
-              CatchOption(
-                value: HostSalesFilter.all,
-                label: l10n.hostSalesFilterAll,
-              ),
-              CatchOption(
-                value: HostSalesFilter.refunds,
-                label: l10n.hostSalesFilterRefunds,
-              ),
-            ],
-          ),
+          ],
         ),
         if (page == null && !failed)
-          CatchSection.containedLoadingRows(
-            layouts: [
-              for (var index = 0; index < 3; index++)
-                const CatchPersonLayout.placeholder(
-                  hasSupportingText: true,
-                  hasContext: true,
-                ),
-            ],
+          CatchSkeleton.content(
+            child: CatchSection(
+              children: [
+                for (var index = 0; index < 3; index++)
+                  CatchIndexRow(
+                    leading: CatchAvatar.system(
+                      size: CatchAvatarSize.md,
+                      name: CatchSkeleton.samplePersonName,
+                    ),
+                    title: CatchSkeleton.samplePersonName,
+                    subtitle: CatchSkeleton.sampleSupportingText,
+                    meta: CatchSkeleton.sampleContextText,
+                    density: CatchIndexRowSize.regular,
+                    end: const CatchRowEnd.opens(),
+                    onTap: null,
+                  ),
+              ],
+            ),
           )
         else if (page != null && page.sales.isEmpty)
           CatchText(
@@ -287,14 +300,15 @@ class HostSalesBody extends StatelessWidget {
             tone: CatchTextTone.secondary,
           )
         else if (page != null)
-          CatchSection.containedRows(
+          CatchSection(
             key: const ValueKey<String>('host-sales-payments'),
             children: [
               for (final sale in page.sales)
-                CatchField<void>.navigate(
+                HostSaleRow(
                   key: ValueKey<String>('host-sale-${sale.paymentId}'),
-                  onActivate: () => onOpenSale(sale),
-                  content: hostSaleLayout(context, sale, state.currencyCode),
+                  sale: sale,
+                  currencyCode: state.currencyCode,
+                  onOpen: () => onOpenSale(sale),
                 ),
             ],
           ),
@@ -314,8 +328,29 @@ class HostSalesBody extends StatelessWidget {
       ],
     );
 
+    final toMake = state.refunds ?? const <OrganizerRefund>[];
     return CatchPageBody.screen(
       children: [
+        // Guests waiting for money come before what was earned. Refunds that
+        // can't be read say so; while they load, or with none, nothing shows.
+        if (state.refunds == null && state.refundsError != null)
+          CatchNotice.inline(
+            key: const ValueKey<String>('host-sales-refunds-unreadable'),
+            body: l10n.hostOrganizerRefundsFailed,
+            tone: CatchNoticeTone.warning,
+            action: CatchNoticeAction(
+              label: l10n.hostOrganizerRetry,
+              onPressed: () => onAction(HostSalesAction.retryRefunds),
+            ),
+          )
+        else if (toMake.isNotEmpty)
+          OrganizerRefundsSection(
+            refunds: toMake,
+            now: state.now ?? state.currentMonth.firstDay,
+            confirming: state.confirmingRefundId != null,
+            failed: state.refundsError != null,
+            onConfirm: (refund) => onConfirmRefund?.call(refund),
+          ),
         monthTotal,
         if (state.error != null)
           CatchNotice.inline(
@@ -335,41 +370,58 @@ class HostSalesBody extends StatelessWidget {
   }
 }
 
-/// One payment's row content: who paid, the amount, what for and when, and a
-/// badge when any of it was refunded.
-CatchPersonLayout hostSaleLayout(
-  BuildContext context,
-  HostSale sale,
-  String currencyCode,
-) {
-  final l10n = context.l10n;
-  final locale = Localizations.localeOf(context).toLanguageTag();
-  final amount = hostSalesMoney(locale, currencyCode, sale.amountMinor);
-  final detail = l10n.hostSalesRowDetail(
-    item: hostSaleItemName(l10n, sale),
-    tickets: sale.placeCount,
-  );
-  return CatchPersonLayout(
-    name: sale.guestName ?? l10n.hostSalesGuest,
-    supportingText: '$amount · $detail',
-    context: DateFormat.MMMEd(locale).add_jm().format(sale.capturedAt),
-    badges: [?hostSaleBadge(l10n, sale.status)],
-  );
+/// One payment's row: who paid, the amount, what for and when, and a badge
+/// when any of it was refunded.
+class HostSaleRow extends StatelessWidget {
+  const HostSaleRow({
+    super.key,
+    required this.sale,
+    required this.currencyCode,
+    required this.onOpen,
+  });
+
+  final HostSale sale;
+  final String currencyCode;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final name = sale.guestName ?? l10n.hostSalesGuest;
+    final amount = hostSalesMoney(locale, currencyCode, sale.amountMinor);
+    final detail = l10n.hostSalesRowDetail(
+      item: hostSaleItemName(l10n, sale),
+      tickets: sale.placeCount,
+    );
+    return CatchIndexRow(
+      leading: CatchAvatar.system(size: CatchAvatarSize.md, name: name),
+      title: name,
+      subtitle: '$amount · $detail',
+      meta: DateFormat.MMMEd(locale).add_jm().format(sale.capturedAt),
+      badge: hostSaleBadge(l10n, sale.status),
+      density: CatchIndexRowSize.regular,
+      end: const CatchRowEnd.opens(),
+      onTap: onOpen,
+    );
+  }
 }
 
 /// The refund badge a sale carries, or null when none of it was refunded.
-CatchRowBadge? hostSaleBadge(AppLocalizations l10n, HostSaleStatus status) =>
-    switch (status) {
-      HostSaleStatus.paid => null,
-      HostSaleStatus.partRefunded => CatchRowBadge(
-        label: l10n.hostSalesPartRefunded,
-        tone: CatchBadgeTone.warning,
-      ),
-      HostSaleStatus.refunded => CatchRowBadge(
-        label: l10n.hostSalesRefunded,
-        tone: CatchBadgeTone.danger,
-      ),
-    };
+CatchIndexRowBadge? hostSaleBadge(
+  AppLocalizations l10n,
+  HostSaleStatus status,
+) => switch (status) {
+  HostSaleStatus.paid => null,
+  HostSaleStatus.partRefunded => CatchIndexRowBadge(
+    label: l10n.hostSalesPartRefunded,
+    tone: CatchBadgeTone.warning,
+  ),
+  HostSaleStatus.refunded => CatchIndexRowBadge(
+    label: l10n.hostSalesRefunded,
+    tone: CatchBadgeTone.danger,
+  ),
+};
 
 /// What a sale bought, falling back to its kind when the source names
 /// nothing.

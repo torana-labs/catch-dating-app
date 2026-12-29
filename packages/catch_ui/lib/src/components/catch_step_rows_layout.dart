@@ -1,6 +1,8 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_list_section.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
+import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The rows and the lines between them, built a step at a time inside a
@@ -75,6 +77,15 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
     setState(() => _built += CatchStepRowsLayout.step);
   }
 
+  /// A field with its own outline needs no line beside it, and neither does a
+  /// paragraph: it introduces or explains the rows, it isn't one of them.
+  static bool _drawsEdge(Widget row) => switch (row) {
+    CatchText() => true,
+    CatchFieldDividerGeometry(:final suppressesFieldDividers) =>
+      suppressesFieldDividers,
+    _ => false,
+  };
+
   @override
   Widget build(BuildContext context) {
     final rows = widget.children;
@@ -94,7 +105,10 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
           : 0,
       children: [
         for (var index = 0; index < count; index++) ...[
-          if (index > 0) ?line,
+          if (index > 0 &&
+              !_drawsEdge(rows[index - 1]) &&
+              !_drawsEdge(rows[index]))
+            ?line,
           rows[index],
         ],
         if (widget.dividers == CatchSectionPlacement.all &&

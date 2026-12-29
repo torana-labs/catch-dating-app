@@ -643,9 +643,6 @@ void main() {
           state: const HostEventDefaultsState(
             status: HostEventDefaultsStatus.missing,
           ),
-          onCollection: (_) {},
-          onEdit: () {},
-          onEditPolicy: () {},
           onRetry: () {},
         ),
       );
@@ -656,9 +653,6 @@ void main() {
           state: const HostEventDefaultsState(
             status: HostEventDefaultsStatus.error,
           ),
-          onCollection: (_) {},
-          onEdit: () {},
-          onEditPolicy: () {},
           onRetry: () {},
         ),
       );
@@ -679,15 +673,13 @@ void main() {
               askedAtBooking: ['food'],
             ),
           ),
-          onCollection: (_) {},
           onChange: saved.add,
-          onEdit: () {},
-          onEditPolicy: () {},
           onRetry: () {},
         ),
       );
       expect(find.text('₹499'), findsOneWidget);
-      expect(find.text('1 question'), findsOneWidget);
+      // Nothing uses the booking questions yet, so they stay off the page.
+      expect(find.text('1 question'), findsNothing);
       await tester.tap(find.text('No refunds'));
       await tester.tap(
         find.byKey(const ValueKey<String>('host-event-defaults-ask')),

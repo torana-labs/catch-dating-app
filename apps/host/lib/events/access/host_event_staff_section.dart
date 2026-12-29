@@ -98,26 +98,29 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                       message: context.l10n.hostsEventStaffEmptyMessage,
                     );
                   }
-                  return CatchSection.containedRows(
+                  return CatchSection(
                     children: [
                       for (final indexed in list.members.indexed)
-                        CatchField.read(
+                        CatchIndexRow(
                           key: ValueKey(indexed.$2.uid),
-                          content: CatchPersonLayout(
+                          leading: CatchAvatar.system(
+                            size: CatchAvatarSize.md,
                             name: indexed.$2.displayName,
-                            supportingText: context.l10n
-                                .hostsEventStaffPhoneEnding(
-                                  digits: indexed.$2.phoneLastFour,
-                                ),
-                            context: context.l10n.hostsEventStaffExpires(
-                              date: AppTimeFormatters.dateTime(
-                                indexed.$2.expiresAt,
-                              ),
+                          ),
+                          title: indexed.$2.displayName,
+                          titleMaxLines: 3,
+                          subtitle: context.l10n.hostsEventStaffPhoneEnding(
+                            digits: indexed.$2.phoneLastFour,
+                          ),
+                          meta: context.l10n.hostsEventStaffExpires(
+                            date: AppTimeFormatters.dateTime(
+                              indexed.$2.expiresAt,
                             ),
-                            badges: [
-                              if (indexed.$2.status !=
-                                  HostEventStaffStatus.active)
-                                CatchRowBadge(
+                          ),
+                          badge:
+                              indexed.$2.status == HostEventStaffStatus.active
+                              ? null
+                              : CatchIndexRowBadge(
                                   label: _statusLabel(
                                     context,
                                     indexed.$2.status,
@@ -128,17 +131,16 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                                       ? CatchBadgeTone.warning
                                       : CatchBadgeTone.neutral,
                                 ),
-                            ],
-                          ),
-                          secondaryAction:
-                              indexed.$2.status == HostEventStaffStatus.active
-                              ? CatchFieldSecondaryAction.button(
+                          density: CatchIndexRowSize.regular,
+                          end: indexed.$2.status == HostEventStaffStatus.active
+                              ? CatchRowEnd.action(
                                   label: context.l10n.hostsEventStaffRevoke,
-                                  onActivate: _mutationPending
+                                  onPressed: _mutationPending
                                       ? null
                                       : () => unawaited(_revoke(indexed.$2)),
                                 )
-                              : null,
+                              : const CatchRowEnd.none(),
+                          onTap: null,
                         ),
                     ],
                   );

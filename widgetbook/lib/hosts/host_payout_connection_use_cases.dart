@@ -55,12 +55,7 @@ Widget paymentsSignInTilePreview(
         child: WidgetbookContentFrame(
           child: PaymentsSignInTile(
             provider: signInPaymentProvider,
-            state: OrganizerPaymentsState(
-              isOwner: true,
-              currencyCode: 'INR',
-              now: DateTime(2026, 11, 18),
-              setup: setup,
-            ),
+            state: OrganizerPaymentsState(currencyCode: 'INR', setup: setup),
             onConnection: (_, _) {},
           ),
         ),

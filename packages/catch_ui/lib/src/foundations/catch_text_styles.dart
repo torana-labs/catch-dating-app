@@ -266,25 +266,6 @@ abstract final class CatchTextStyles {
     color: color ?? CatchTokens.of(context).ink2,
   );
 
-  /// FieldSection kicker (`label-kicker`).
-  static TextStyle fieldSectionKicker(BuildContext context, {Color? color}) =>
-      _label(
-        GeneratedCatchTypeRoleTokens.labelKicker,
-        color: color ?? CatchTokens.of(context).ink2,
-      );
-
-  /// Larger kicker for editorial sashes (`label-kicker`).
-  static TextStyle kickerLg(BuildContext context, {Color? color}) => _label(
-    GeneratedCatchTypeRoleTokens.labelKicker,
-    color: color ?? CatchTokens.of(context).ink,
-  );
-
-  /// Compact count paired with a section kicker (`label-badge`).
-  static TextStyle sectionCount(BuildContext context, {Color? color}) => _label(
-    GeneratedCatchTypeRoleTokens.labelBadge,
-    color: color ?? CatchTokens.of(context).ink3,
-  );
-
   /// Ticket meta, counts and compact phrases (`label-kicker`).
   static TextStyle monoLabel(BuildContext context, {Color? color}) => _label(
     GeneratedCatchTypeRoleTokens.labelKicker,

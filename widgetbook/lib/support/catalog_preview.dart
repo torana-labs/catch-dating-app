@@ -19,13 +19,12 @@ class WidgetbookCatalogStateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     return WidgetbookFrame(
       padding: CatchSurfacePadding.md,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CatchKickerText(label: label, color: t.primary),
+          CatchText(label, variant: CatchTextVariant.labelKicker),
           if (description != null) ...[
             gapH6,
             Text(description!, style: CatchTextStyles.supporting(context)),

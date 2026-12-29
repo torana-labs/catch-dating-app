@@ -15,7 +15,7 @@ export const ownerViewCopy = {
   bar: {
     label: "Manage your page",
     kicker: "Your page",
-    roles: {owner: "Owner", editor: "Editor", analyst: "Analyst"},
+    roles: {owner: "Owner", editor: "Editor"},
     title: (name: string) => `You manage ${name}`,
     tabsLabel: "Owner tools",
     close: "Close",

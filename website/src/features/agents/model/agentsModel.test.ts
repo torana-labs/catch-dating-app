@@ -20,8 +20,8 @@ import {
   type ConnectedAgent,
 } from "./agentsModel";
 
-const scope = (id: string, title: string, description: string, sensitive: boolean, ownerOnly = false) =>
-  ({id, title, description, sensitive, ownerOnly});
+const scope = (id: string, title: string, description: string, sensitive: boolean) =>
+  ({id, title, description, sensitive});
 const scopes = [
   scope("events:read", "See events", "Dates and places.", false),
   scope("guests:read", "See guests", "Names and phone numbers.", true),
@@ -44,13 +44,13 @@ it("starts sensitive scopes unticked and keeps every choice the reader made", ()
   expect(tickedScopes(scopes, {"events:read": false})).toEqual([]);
 });
 
-it("offers an owner-only scope to everyone but a member who is not the owner", () => {
-  const all = [...scopes, scope("money:read", "See sales", "Totals.", true, true)];
-  const ids = (role?: "owner" | "host") => offeredScopes(all, role).map((item) => item.id);
-  expect(ids("owner")).toEqual(["events:read", "guests:read", "money:read"]);
-  expect(ids("host")).toEqual(["events:read", "guests:read"]);
+it("offers a member only what the server says they can allow", () => {
+  const ids = (allowed?: string[]) => offeredScopes(scopes, allowed ? {allowed} : null).map((item) => item.id);
+  expect(ids(["events:read", "guests:read", "money:read"])).toEqual(["events:read", "guests:read"]);
+  expect(ids(["events:read"])).toEqual(["events:read"]);
+  expect(ids([])).toEqual([]);
   // Several organizers and none chosen yet: the choice decides.
-  expect(ids()).toContain("money:read");
+  expect(ids()).toEqual(["events:read", "guests:read"]);
 });
 
 it("returns to websites, this computer and app schemes, never to a script, a data or a file address", () => {

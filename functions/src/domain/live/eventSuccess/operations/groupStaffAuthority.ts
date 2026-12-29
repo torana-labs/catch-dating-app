@@ -1,7 +1,8 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {operationContentHash} from "../../../../platform/operations/durableActions";
-import {isOrganizerManager} from "../../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../../platform/access/organizerPermissions";
 import {eventStaffGrantId, staffTimestampMillis} from
   "../../../../platform/access/eventOperatorAuthority";
 import type {OrganizerDocument, EventStaffGrantDocument as Staff} from
@@ -87,7 +88,7 @@ export async function requireGroupPermission(db: Firestore, tx: Transaction,
   permission: GroupPermission, clock: () => number) {
   const state = await readGroupDutySource(db, tx, context, groupId, clock);
   if (!state.source.configured) throw denied();
-  if (isOrganizerManager(state.organizer, actorUid)) {
+  if (organizerCan(state.organizer, actorUid, "door")) {
     return {role: "eventLead" as const, validUntil: Number.MAX_SAFE_INTEGER,
       permissions: GROUP_PERMISSIONS};
   }

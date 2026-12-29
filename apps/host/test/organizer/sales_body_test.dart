@@ -4,7 +4,10 @@ import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_payments/domain/host_membership_sales.dart';
 import 'package:catch_payments/domain/host_sales.dart';
+import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_test_support/empty_host_sales.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,7 +48,6 @@ const _summary = HostSalesSummary(
 );
 
 HostSalesState _state({
-  bool isOwner = true,
   HostSalesFilter filter = HostSalesFilter.all,
   HostSalesSummary? summary = _summary,
   HostSalesPage? page,
@@ -53,7 +55,6 @@ HostSalesState _state({
   List<HostMembershipSales>? memberships,
 }) => HostSalesState(
   memberships: memberships,
-  isOwner: isOwner,
   currencyCode: 'INR',
   month: month,
   currentMonth: _december,
@@ -157,7 +158,7 @@ void main() {
       ),
     );
 
-    expect(find.text('MEMBERSHIPS'), findsOneWidget);
+    expect(find.text('Memberships'), findsOneWidget);
     expect(find.text('₹998'), findsOneWidget);
     expect(
       find.text('2 payments · before provider fees, not in the net above'),
@@ -180,7 +181,7 @@ void main() {
         memberships: const [],
       ),
     );
-    expect(find.text('MEMBERSHIPS'), findsNothing);
+    expect(find.text('Memberships'), findsNothing);
   });
 
   testWidgets('the current month cannot step forward; a past month can', (
@@ -220,12 +221,194 @@ void main() {
     expect(calls.actions, [HostSalesAction.showAll]);
   });
 
-  testWidgets('a team member who is not the owner sees no money', (
-    tester,
-  ) async {
-    await _pump(tester, _state(isOwner: false));
-    expect(find.text('Net to your account so far'), findsNothing);
-    expect(find.textContaining('₹'), findsNothing);
+  group('refunds to make', () {
+    final ticket = OrganizerRefund(
+      source: OrganizerRefundSource.publicEvent,
+      paymentId: 'pp_${'1' * 32}',
+      amountMinor: 150000,
+      currency: 'INR',
+      dueSince: organizerNow.subtract(const Duration(days: 3, hours: 2)),
+    );
+    final offer = OrganizerRefund(
+      source: OrganizerRefundSource.offer,
+      paymentId: 'ep_${'2' * 32}',
+      amountMinor: 4999,
+      currency: 'USD',
+      dueSince: organizerNow.subtract(const Duration(days: 1, hours: 1)),
+    );
+    final form = OrganizerRefund(
+      source: OrganizerRefundSource.form,
+      paymentId: 'fp_${'3' * 32}',
+      amountMinor: 20000,
+      currency: 'INR',
+      dueSince: organizerNow.subtract(const Duration(hours: 5)),
+    );
+
+    Future<List<OrganizerRefund>> pumpRefunds(
+      WidgetTester tester, {
+      required List<OrganizerRefund>? refunds,
+      Object? error,
+      String? confirming,
+      List<HostSalesAction>? actions,
+    }) async {
+      final confirmed = <OrganizerRefund>[];
+      await pumpOrganizerBody(
+        tester,
+        HostSalesBody(
+          state: HostSalesState(
+            currencyCode: 'INR',
+            month: _december,
+            currentMonth: _december,
+            filter: HostSalesFilter.all,
+            summary: _summary,
+            history: [
+              for (final item in _december.trailing(6)) emptyHostSales(item),
+            ],
+            page: const HostSalesPage(sales: [], hasMore: false),
+            now: organizerNow,
+            refunds: refunds,
+            refundsError: error,
+            confirmingRefundId: confirming,
+          ),
+          onAction: (action) => actions?.add(action),
+          onOpenSale: (_) {},
+          onConfirmRefund: confirmed.add,
+        ),
+      );
+      return confirmed;
+    }
+
+    double monthTop(WidgetTester tester) =>
+        tester.getTopLeft(find.text('Net to your account so far')).dy;
+
+    testWidgets('no refunds, or none read yet, show no section', (
+      tester,
+    ) async {
+      await pumpRefunds(tester, refunds: const []);
+      expect(find.byKey(const ValueKey('host-sales-refunds')), findsNothing);
+      expect(find.text('Refunds to make'), findsNothing);
+
+      await pumpRefunds(tester, refunds: null);
+      expect(find.byKey(const ValueKey('host-sales-refunds')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('host-sales-refunds-unreadable')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('refunds that cannot be read say so, above the month, '
+        'and offer a retry', (tester) async {
+      final actions = <HostSalesAction>[];
+      await pumpRefunds(
+        tester,
+        refunds: null,
+        error: StateError('offline'),
+        actions: actions,
+      );
+
+      final notice = find.byKey(
+        const ValueKey('host-sales-refunds-unreadable'),
+      );
+      expect(notice, findsOneWidget);
+      expect(
+        find.text('We couldn’t load the refunds you owe guests.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('host-sales-refunds')), findsNothing);
+      expect(tester.getTopLeft(notice).dy, lessThan(monthTop(tester)));
+      await tester.tap(
+        find.descendant(of: notice, matching: find.text('Try again')),
+      );
+      expect(actions, [HostSalesAction.retryRefunds]);
+    });
+
+    testWidgets('each row shows its own currency, what it was for and how '
+        'long it has waited, above the month', (tester) async {
+      await pumpRefunds(tester, refunds: [ticket, offer, form]);
+
+      expect(find.text('Refunds to make'), findsOneWidget);
+      expect(find.text('₹1,500'), findsOneWidget);
+      expect(find.text(r'$49.99'), findsOneWidget);
+      expect(find.text('₹200'), findsOneWidget);
+      expect(find.text('Event ticket'), findsOneWidget);
+      expect(find.text('Offer'), findsOneWidget);
+      expect(find.text('Form fee'), findsOneWidget);
+      expect(find.text('Due for 3 days'), findsOneWidget);
+      expect(find.text('Due for 1 day'), findsOneWidget);
+      expect(find.text('Due today'), findsOneWidget);
+      expect(
+        find.text(
+          'Refund these guests in your own payment dashboard, then mark '
+          'each one refunded.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(CatchButton, 'Refunded'), findsNWidgets(3));
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('host-sales-refunds'))).dy,
+        lessThan(monthTop(tester)),
+      );
+    });
+
+    testWidgets('Mark refunded asks first, and only a confirm records it', (
+      tester,
+    ) async {
+      final confirmed = await pumpRefunds(tester, refunds: [ticket, offer]);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(ValueKey('host-sales-refund-${offer.paymentId}')),
+          matching: find.text('Refunded'),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      expect(find.text(r'Mark $49.99 refunded?'), findsOneWidget);
+      expect(
+        find.text(
+          'Do this only after you’ve refunded the guest in your own payment '
+          'dashboard. Once you confirm, the guest sees the refund.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Cancel'));
+      await pumpFeatureUi(tester);
+      expect(confirmed, isEmpty);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(ValueKey('host-sales-refund-${offer.paymentId}')),
+          matching: find.text('Refunded'),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CatchDialog<bool>),
+          matching: find.text('Mark refunded'),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      expect(confirmed, [offer]);
+    });
+
+    testWidgets('a running confirm holds the buttons; a failed one says so', (
+      tester,
+    ) async {
+      final confirmed = await pumpRefunds(
+        tester,
+        refunds: [ticket],
+        confirming: ticket.paymentId,
+        error: StateError('offline'),
+      );
+      await tester.tap(find.widgetWithText(CatchButton, 'Refunded'));
+      await pumpFeatureUi(tester);
+      expect(find.text(r'Mark ₹1,500 refunded?'), findsNothing);
+      expect(confirmed, isEmpty);
+      expect(
+        find.text('We couldn’t mark that refund. Try again.'),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('a payment opens with its amounts and provider id', (

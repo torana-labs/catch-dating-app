@@ -1,8 +1,10 @@
 import 'package:catch_host_app/organizer/agent_approvals_section.dart';
 import 'package:catch_host_app/organizer/agents_state.dart';
+import 'package:catch_host_app/organizer/team/access_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/agent_approval.dart';
 import 'package:catch_organizers/domain/agent_connection.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -20,6 +22,7 @@ class OrganizerAgentsBody extends StatelessWidget {
     required this.onRetryApprovals,
     required this.onActivity,
     required this.onDisconnect,
+    required this.onChangeAccess,
     required this.onCopyAddress,
   });
 
@@ -31,6 +34,9 @@ class OrganizerAgentsBody extends StatelessWidget {
   final VoidCallback onRetryApprovals;
   final ValueChanged<AgentConnection> onActivity;
   final ValueChanged<AgentConnection> onDisconnect;
+
+  /// The owner opens what this host's agents can do.
+  final ValueChanged<OrganizerHostProfile> onChangeAccess;
   final VoidCallback onCopyAddress;
 
   @override
@@ -42,6 +48,23 @@ class OrganizerAgentsBody extends StatelessWidget {
       onDecide: onDecide,
       onRetry: onRetryApprovals,
     );
+    final limits = state.limits;
+    final mine = limits?.mine ?? AgentLimit.same;
+    if (state.agents.isEmpty && limits != null && mine == AgentLimit.off) {
+      return CatchPageBody.screen(
+        gap: CatchPageBodyGap.tight,
+        children: [
+          ...approvals,
+          CatchEmptyState(
+            icon: CatchIcons.locked,
+            title: l10n.hostOrganizerAgentsOffEmptyTitle,
+            message: l10n.hostOrganizerAgentsOffEmptyBody(
+              owner: limits.ownerName,
+            ),
+          ),
+        ],
+      );
+    }
     if (state.agents.isEmpty) {
       return CatchPageBody.screen(
         gap: CatchPageBodyGap.tight,
@@ -74,6 +97,15 @@ class OrganizerAgentsBody extends StatelessWidget {
       gap: CatchPageBodyGap.tight,
       children: [
         ...approvals,
+        if (limits != null && mine != AgentLimit.same)
+          CatchNotice.inline(
+            title: mine == AgentLimit.off
+                ? l10n.hostOrganizerAgentsOffTitle(owner: limits.ownerName)
+                : l10n.hostOrganizerAgentsLimitedTitle(owner: limits.ownerName),
+            body: mine == AgentLimit.off
+                ? l10n.hostOrganizerAgentsOffBody
+                : l10n.hostOrganizerAgentsLimitedBody,
+          ),
         CatchSection(
           children: [
             for (final agent in state.agents)
@@ -120,6 +152,23 @@ class OrganizerAgentsBody extends StatelessWidget {
                           size: CatchButtonSize.sm,
                           onPressed: () => onActivity(agent),
                         ),
+                        if (limits?.hostToChange(agent) case final host?)
+                          CatchButton(
+                            key: ValueKey<String>(
+                              'organizer-agent-access-${agent.id}',
+                            ),
+                            label: l10n.hostOrganizerAgentsChangeAccess,
+                            semanticsLabel: l10n
+                                .hostOrganizerAgentsChangeAccessLabel(
+                                  agent: organizerAgentName(
+                                    l10n,
+                                    agent.agentName,
+                                  ),
+                                ),
+                            variant: CatchButtonVariant.secondary,
+                            size: CatchButtonSize.sm,
+                            onPressed: () => onChangeAccess(host),
+                          ),
                         CatchButton(
                           key: ValueKey<String>(
                             'organizer-agent-disconnect-${agent.id}',
@@ -160,7 +209,7 @@ class OrganizerAgentsBody extends StatelessWidget {
       Localizations.localeOf(context).toLanguageTag(),
     );
     final connected = day.format(agent.connectedAt.toLocal());
-    final activity = organizerAgentActivity(agent.lastActiveAt, state.now);
+    final limits = state.limits;
     return [
       if (agent.mine)
         l10n.hostOrganizerAgentsConnectedByYou(date: connected)
@@ -168,22 +217,42 @@ class OrganizerAgentsBody extends StatelessWidget {
         l10n.hostOrganizerAgentsConnectedByMember(name: member, date: connected)
       else
         l10n.hostOrganizerAgentsConnectedByFormerMember(date: connected),
-      switch (activity.activity) {
-        OrganizerAgentActivity.pastHour =>
-          l10n.hostOrganizerAgentsActivePastHour,
-        OrganizerAgentActivity.hours => l10n.hostOrganizerAgentsActiveHours(
-          hours: activity.count,
-        ),
-        OrganizerAgentActivity.days => l10n.hostOrganizerAgentsActiveDays(
-          days: activity.count,
-        ),
-        OrganizerAgentActivity.date => l10n.hostOrganizerAgentsActiveOn(
-          date: day.format(agent.lastActiveAt.toLocal()),
-        ),
-      },
-      if (agent.scopeTitles.isNotEmpty) agent.scopeTitles.join(' · '),
+      organizerAgentLastActive(context, agent, state.now),
+      if (limits != null && limits.isOff(agent))
+        switch (limits.hostToChange(agent)) {
+          final host? => l10n.hostOrganizerAgentsOffFactOwner(
+            name: organizerFirstName(host.displayName),
+          ),
+          null => l10n.hostOrganizerAgentsOffFact,
+        }
+      else if (agent.scopeTitles.isNotEmpty)
+        agent.scopeTitles.join(' · '),
     ];
   }
+}
+
+/// When [agent] was last active, as its rows say it.
+String organizerAgentLastActive(
+  BuildContext context,
+  AgentConnection agent,
+  DateTime now,
+) {
+  final l10n = context.l10n;
+  final activity = organizerAgentActivity(agent.lastActiveAt, now);
+  return switch (activity.activity) {
+    OrganizerAgentActivity.pastHour => l10n.hostOrganizerAgentsActivePastHour,
+    OrganizerAgentActivity.hours => l10n.hostOrganizerAgentsActiveHours(
+      hours: activity.count,
+    ),
+    OrganizerAgentActivity.days => l10n.hostOrganizerAgentsActiveDays(
+      days: activity.count,
+    ),
+    OrganizerAgentActivity.date => l10n.hostOrganizerAgentsActiveOn(
+      date: DateFormat.yMMMd(
+        Localizations.localeOf(context).toLanguageTag(),
+      ).format(agent.lastActiveAt.toLocal()),
+    ),
+  };
 }
 
 /// The [name] an agent gave itself, or "Unnamed agent".

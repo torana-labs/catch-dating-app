@@ -17,8 +17,6 @@
     "CatchReviewItem"
   ],
   "absorbs": [
-    "CatchRecordLayout",
-    "CatchPersonLayout",
     "CatchAttributionRow",
     "NotificationRow"
   ],
@@ -399,7 +397,7 @@
   },
   "handoff": {
     "allowedChildren": [
-      "catch.typography"
+      "catch.text"
     ],
     "notes": [
       "Use for quiet browse and directory indexes; richer selectable controls belong to CatchChoiceInput.segmented.",

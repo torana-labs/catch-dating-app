@@ -13,7 +13,7 @@ class EventSuccessCompatibilitySection extends StatelessWidget {
   Widget build(BuildContext context) {
     final rankingOn = plan.compatibilityAffectsRanking;
     final pack = plan.questionnaireConfig.pack;
-    return CatchSection.fieldRows(
+    return CatchSection(
       children: [
         CatchField.content(
           copy: catchFieldCopy(context.l10n),

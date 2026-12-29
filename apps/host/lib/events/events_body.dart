@@ -40,7 +40,9 @@ class HostEventsBody extends StatelessWidget {
   final ValueChanged<PrivateEventSetupInventoryItem> onOpenDraft;
   final ValueChanged<OrganizerProgramListRow> onOpenProgram;
   final ValueChanged<HostEventsFunctionEntry> onOpenFunction;
-  final VoidCallback onNewProgram;
+
+  /// Null for someone who can't change events.
+  final VoidCallback? onNewProgram;
   final VoidCallback onRetry;
   final VoidCallback onLoadMorePast;
 
@@ -142,7 +144,7 @@ class HostEventsBody extends StatelessWidget {
               ],
               // With no program yet the offer to start one comes last, so it
               // never pushes the events down.
-              if (programs.isEmpty)
+              if (programs.isEmpty && onNewProgram != null)
                 HostEventsProgramsSection(
                   programs: programs,
                   onOpen: onOpenProgram,

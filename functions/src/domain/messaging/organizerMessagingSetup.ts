@@ -105,7 +105,7 @@ export async function completeOrganizerWhatsappConnectionHandler(
     db, actorUid, "completeOrganizerWhatsappConnection",
     {maxRequests: 10, windowMs: 60 * 60 * 1000}
   );
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "messages"});
   assertProviderConfigured();
   const provider = deps.provider();
   const accessToken = await provider.exchangeAuthorizationCode(
@@ -372,7 +372,7 @@ export async function sendOrganizerWhatsappTestHandler(
   await deps.checkRateLimit(db, actorUid, "sendOrganizerWhatsappTest", {
     maxRequests: 5, windowMs: 60 * 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "messages"});
   assertProviderConfigured();
   const {connection} = await requireConnection(
     db, data.organizerId, data.connectionId
@@ -483,7 +483,9 @@ async function authorizeAction(
   );
   const db = deps.firestore();
   await deps.checkRateLimit(db, actorUid, operation, limit);
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid,
+    need: operation === "disconnectOrganizerWhatsappConnection" ?
+      "owner" : "messages"});
   return {actorUid, data, db};
 }
 

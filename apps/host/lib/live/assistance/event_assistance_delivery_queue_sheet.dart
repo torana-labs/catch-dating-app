@@ -52,21 +52,23 @@ class _EventAssistanceDeliveryQueueSheetState
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (pending.isNotEmpty)
-            CatchSection.containedRows(
+          if (pending.isNotEmpty) ...[
+            CatchSection(
               children: [
                 for (final scope in pending)
-                  CatchField.navigate(
+                  CatchIndexRow(
                     key: ValueKey('delivery.pending.${scope.messageId}'),
-                    content: CatchRecordLayout(
-                      icon: CatchIcons.refresh,
-                      title: context.l10n.eventAssistanceDeliveryPending,
-                      metadata: context.l10n.eventAssistanceDeliveryPendingBody,
-                    ),
-                    onActivate: () => review(scope),
+                    icon: CatchIcons.refresh,
+                    title: context.l10n.eventAssistanceDeliveryPending,
+                    subtitle: context.l10n.eventAssistanceDeliveryPendingBody,
+                    density: CatchIndexRowSize.regular,
+                    end: const CatchRowEnd.opens(),
+                    onTap: () => review(scope),
                   ),
               ],
             ),
+            const SizedBox(height: CatchGaps.section),
+          ],
           CatchAsyncBoundary<EventAssistanceDeliveriesSession>(
             value: ref.watch(provider),
             initialLoadTimeout: null,

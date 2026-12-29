@@ -70,7 +70,6 @@
       "area",
       "description",
       "hostDefaults.eventPolicy.admissionPreset",
-      "hostDefaults.eventPolicy.cancellationPolicyId",
       "hostDefaults.eventPolicy.dynamicPricingEnabled",
       "hostDefaults.eventPolicy.dynamicPricingMaxInPaise",
       "hostDefaults.eventPolicy.dynamicPricingStepInPaise",
@@ -360,6 +359,9 @@
       "command.configuration.options.deliveryPolicy.maxAttempts",
       "command.configuration.options.deliveryPolicy.maxAttemptsPerRoute",
       "command.configuration.options.deliveryPolicy.minimumRetrySeconds"
+    ],
+    "setOrganizerHostPermissionsCallablePayload": [
+      "agentPermissions"
     ],
     "setOrganizerTrackingSettingsCallablePayload": [
       "enabled",

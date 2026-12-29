@@ -5,7 +5,6 @@ import 'package:catch_events/data/manager_event_setup_defaults_journal.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
-import 'package:catch_host_app/events/event_defaults_details_screen.dart';
 import 'package:catch_host_app/events/event_defaults_screen.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_kernel/country_markets.dart';
@@ -207,17 +206,7 @@ void main() {
     );
     expect(body.state.status, isNot(HostEventDefaultsStatus.loading));
     expect(body.marketCurrency, 'NPR');
-
-    body.onEdit();
-    await pumpFeatureUi(tester);
-    expect(
-      tester
-          .widget<HostEventDefaultsDetailsScreen>(
-            find.byType(HostEventDefaultsDetailsScreen),
-          )
-          .marketTimeZone,
-      'Asia/Kathmandu',
-    );
+    expect(body.marketTimeZone, 'Asia/Kathmandu');
   });
 
   testWidgets('an unreadable organizer leaves the defaults editable in the '

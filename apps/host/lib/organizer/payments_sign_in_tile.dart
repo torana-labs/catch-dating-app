@@ -143,7 +143,12 @@ class PaymentsSignInTile extends StatelessWidget {
           ? state.readyConnection?.accountId
           : null,
       lines: setup.available
-          ? card.lines
+          ? [
+              ...card.lines,
+              if (!state.canDisconnect &&
+                  connection != HostPaymentConnectionState.notConnected)
+                l10n.hostOrganizerPaidOwnerDisconnects(owner: state.ownerName),
+            ]
           : [l10n.hostOrganizerPaymentAccountUnavailable(providerLabel: name)],
       warnings: [
         // Nobody is charged in test mode, so the organizer must know.
@@ -161,6 +166,7 @@ class PaymentsSignInTile extends StatelessWidget {
             running: pending,
           ),
         if (setup.available &&
+            state.canDisconnect &&
             connection != HostPaymentConnectionState.notConnected)
           command(
             HostPaymentConnectionAction.disconnect,

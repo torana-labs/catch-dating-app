@@ -103,6 +103,7 @@ import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_pages/chat/widgets/chat_share_card.dart';
 import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
+import 'package:catch_pages/event/widgets/organizer_payment_method_sheet.dart';
 import 'package:catch_pages/event_map/event_location_map_screen.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_pages/inbox/match_celebration_dialog.dart';
@@ -4093,6 +4094,23 @@ List<Object> _paymentHistoryProviderOverrides({
   return overrides;
 }
 
+class _EventPaymentMethodSheetCapture extends StatelessWidget {
+  const _EventPaymentMethodSheetCapture();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Align(
+      alignment: Alignment.bottomCenter,
+      child: OrganizerPaymentMethodSheet(
+        amountPaise: 50000,
+        currency: 'INR',
+        providerLabel: 'Razorpay',
+        refundDeadline: DateTime(2026, 11, 1, 19),
+      ),
+    ),
+  );
+}
+
 class _PaymentReceiptSheetCapture extends StatelessWidget {
   const _PaymentReceiptSheetCapture({required this.payment});
 
@@ -5899,6 +5917,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       mode: _EventDetailBookingMutationCaptureMode.bookSuccess,
     ),
     cleanup: _cleanupEventDetailBookingMutationState,
+  ),
+  ScreenCaptureEntry(
+    id: 'event_detail_payment_method_sheet',
+    routeIds: const <String>['eventDetailScreen'],
+    device: CaptureDevice.reviewPhone,
+    builder: (context) => const _EventPaymentMethodSheetCapture(),
   ),
   ScreenCaptureEntry(
     id: 'event_detail_booking_failure',

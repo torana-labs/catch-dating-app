@@ -31,11 +31,6 @@ void main() {
                   CatchBadgeTone.gold,
                 ])
                   (tone.name, CatchBadge(label: 'Small label', tone: tone)),
-                for (final tone in [CatchBadgeTone.danger, CatchBadgeTone.gold])
-                  (
-                    '${tone.name} status',
-                    CatchBadge.status(label: 'Status', tone: tone),
-                  ),
                 ('functional', const CatchBadge.functional(label: 'Confirmed')),
                 ('solid', const CatchBadge.solid(label: 'Members')),
                 ('live', const CatchBadge.live(label: 'Live')),
@@ -43,13 +38,6 @@ void main() {
                 (
                   'privacy',
                   CatchBadge.privacy(label: 'Private', icon: CatchIcons.locked),
-                ),
-                (
-                  'status',
-                  const CatchBadge.status(
-                    label: 'Needs attention',
-                    tone: CatchBadgeTone.warning,
-                  ),
                 ),
                 ('optional', const CatchBadge.optional(label: 'Optional')),
                 (

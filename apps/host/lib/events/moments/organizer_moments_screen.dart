@@ -83,15 +83,21 @@ class _OrganizerMomentsScreenState
             value: momentsAsync,
             onRetry: () => ref.invalidate(_provider),
             initialLoadTimeout: null,
-            loadingBuilder: (_) => CatchSection.containedLoadingRows(
-              title: l.hostMomentsTitle,
-              layouts: List.generate(
-                4,
-                (_) => CatchRecordLayout.placeholder(
-                  icon: CatchIcons.magic,
-                  hasMetadata: true,
-                  hasDescription: true,
-                ),
+            loadingBuilder: (_) => CatchSkeleton.content(
+              child: CatchSection(
+                title: l.hostMomentsTitle,
+                children: [
+                  for (var index = 0; index < 4; index++)
+                    CatchIndexRow(
+                      icon: CatchIcons.magic,
+                      title: CatchSkeleton.sampleRecordTitle,
+                      subtitle: CatchSkeleton.sampleMetadataText,
+                      body: CatchSkeleton.sampleDescriptionText,
+                      density: CatchIndexRowSize.regular,
+                      end: const CatchRowEnd.none(),
+                      onTap: null,
+                    ),
+                ],
               ),
             ),
             errorBuilder: (_, error, _, onBoundaryRetry) =>
@@ -108,20 +114,20 @@ class _OrganizerMomentsScreenState
                   message: l.hostMomentsEmptyBody,
                 );
               }
-              return CatchSection.containedRows(
+              return CatchSection(
                 title: l.hostMomentsTitle,
                 children: [
                   for (final moment in state.moments)
-                    CatchField.navigate(
+                    CatchIndexRow(
                       key: ValueKey('moment-${moment.momentId}'),
-                      onActivate: () => _startEdit(moment),
-                      secondaryAction: _momentMenu(context, state, moment),
-                      content: CatchRecordLayout(
-                        title: moment.name,
-                        icon: CatchIcons.magic,
-                        metadata: _momentMetadata(context, moment),
-                        description: _momentSummary(context, moment),
-                      ),
+                      icon: CatchIcons.magic,
+                      title: moment.name,
+                      titleMaxLines: 3,
+                      subtitle: _momentMetadata(context, moment),
+                      body: _momentSummary(context, moment),
+                      density: CatchIndexRowSize.regular,
+                      end: _momentMenu(context, state, moment),
+                      onTap: () => _startEdit(moment),
                     ),
                 ],
               );
@@ -132,49 +138,52 @@ class _OrganizerMomentsScreenState
     );
   }
 
-  CatchFieldSecondaryAction _momentMenu(
+  CatchRowEnd _momentMenu(
     BuildContext context,
     OrganizerMomentsState state,
     OrganizerMoment moment,
   ) {
     final l = context.l10n;
     final mutating = state.mutatingMomentIds.contains(moment.momentId);
-    return CatchFieldSecondaryAction.menu(
-      label: l.hostMomentActions,
-      enabled: !mutating,
-      items: [
-        if (moment.canArm)
-          CatchActionMenuItem(
-            value: _MomentMenuAction.arm,
-            label: l.hostMomentArm,
-            icon: CatchIcons.play,
-          ),
-        if (moment.canPause)
-          CatchActionMenuItem(
-            value: _MomentMenuAction.pause,
-            label: l.hostMomentPause,
-            icon: CatchIcons.pause,
-          ),
-        if (moment.canResume)
-          CatchActionMenuItem(
-            value: _MomentMenuAction.resume,
-            label: l.hostMomentResume,
-            icon: CatchIcons.play,
-          ),
-        if (moment.canRun)
-          CatchActionMenuItem(
-            value: _MomentMenuAction.run,
-            label: l.hostMomentRun,
-            icon: CatchIcons.send,
-          ),
-        if (moment.canRevise)
-          CatchActionMenuItem(
-            value: _MomentMenuAction.edit,
-            label: l.hostMomentEdit,
-            icon: CatchIcons.edit,
-          ),
-      ],
-      onSelected: (action) => _applyMenuAction(action, moment),
+    return CatchRowEnd.control(
+      CatchActionMenu<_MomentMenuAction>(
+        tooltip: l.hostMomentActions,
+        variant: CatchIconActionVariant.plain,
+        enabled: !mutating,
+        items: [
+          if (moment.canArm)
+            CatchActionMenuItem(
+              value: _MomentMenuAction.arm,
+              label: l.hostMomentArm,
+              icon: CatchIcons.play,
+            ),
+          if (moment.canPause)
+            CatchActionMenuItem(
+              value: _MomentMenuAction.pause,
+              label: l.hostMomentPause,
+              icon: CatchIcons.pause,
+            ),
+          if (moment.canResume)
+            CatchActionMenuItem(
+              value: _MomentMenuAction.resume,
+              label: l.hostMomentResume,
+              icon: CatchIcons.play,
+            ),
+          if (moment.canRun)
+            CatchActionMenuItem(
+              value: _MomentMenuAction.run,
+              label: l.hostMomentRun,
+              icon: CatchIcons.send,
+            ),
+          if (moment.canRevise)
+            CatchActionMenuItem(
+              value: _MomentMenuAction.edit,
+              label: l.hostMomentEdit,
+              icon: CatchIcons.edit,
+            ),
+        ],
+        onSelected: (action) => _applyMenuAction(action, moment),
+      ),
     );
   }
 

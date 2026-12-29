@@ -1,7 +1,9 @@
 import {Timestamp} from "firebase-admin/firestore";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
-import {isOrganizerManager, organizerHostProfiles,
-  organizerManagerUserIds} from "../../../../platform/access/organizerHosts";
+import {organizerHostProfiles, organizerManagerUserIds} from
+  "../../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../../platform/access/organizerPermissions";
 import {eventStaffGrantId, staffTimestampMillis} from
   "../../../../platform/access/eventOperatorAuthority";
 import {GROUP_DUTY_PERMISSIONS, parseStaff, readGroupDutySource, denied} from
@@ -22,7 +24,7 @@ export async function readCheckpointReporters(db: Firestore, tx: Transaction,
     state.scope.groupId, clock);
   if (duty.now < state.now) throw invalidSource();
   if (!duty.source.configured ||
-      !isOrganizerManager(duty.organizer, actorUid)) throw denied();
+      !organizerCan(duty.organizer, actorUid, "door")) throw denied();
   const candidates = await readReporterCandidates(db, tx, state, duty, clock);
   if (!candidates) return null;
   const now = state.now;

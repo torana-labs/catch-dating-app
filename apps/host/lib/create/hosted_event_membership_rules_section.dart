@@ -113,15 +113,14 @@ class _HostedEventMembershipRulesEditorState
     final mutation = ref.watch(HostEventMembershipRulesController.saveMutation);
     final opensAt = rules.generalSaleOpensAt;
     final digits = [FilteringTextInputFormatter.digitsOnly];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CatchStack(
       children: [
         if (mutation.hasError)
           CatchLocalizedErrorBanner.mutation(
             mutation: mutation,
             context: AppErrorContext.event,
           ),
-        CatchSection.fieldRows(
+        CatchSection(
           key: const ValueKey('hosted-event-membership-rules'),
           title: l10n.hostMembershipsEventRulesTitle,
           children: [

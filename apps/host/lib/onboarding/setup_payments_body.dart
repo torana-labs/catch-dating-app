@@ -19,7 +19,7 @@ enum HostSetupPayoutStatus {
   /// Connections are not open for this page.
   unavailable,
 
-  /// The market's provider connects by key, from Payments and billing.
+  /// The market's provider connects by key, from Getting paid.
   connectLater,
 
   /// The app cannot connect the market's provider yet.

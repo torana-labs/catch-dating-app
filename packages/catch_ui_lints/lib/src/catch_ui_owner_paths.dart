@@ -11,13 +11,6 @@ const _typographySpecimenPaths = <String>{
   '/widgetbook/lib/foundation/specimens/typography.dart',
 };
 
-// Widgetbook's contract pages for the system Section, the unnamed constructor
-// the D24 roots use. They show that constructor, so it is theirs to call.
-const _systemSectionContractPaths = <String>{
-  '/widgetbook/lib/primitives/contracts/list_section.dart',
-  '/widgetbook/lib/primitives/contracts/baseline_overhang.dart',
-};
-
 // The files that resolve a font's identity: CatchText's role resolver and the
 // wordmark. They are where CatchFonts and letter spacing are applied.
 const _typographyOwnerPaths = <String>{

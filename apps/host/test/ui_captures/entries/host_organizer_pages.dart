@@ -16,7 +16,6 @@ import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/onboarding/host_start_screen.dart';
 import 'package:catch_host_app/organizer/audience_screen.dart';
-import 'package:catch_host_app/organizer/event_policy_screen.dart';
 import 'package:catch_host_app/organizer/live_guide_screen.dart';
 import 'package:catch_host_app/organizer/messaging_screen.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
@@ -29,6 +28,7 @@ import 'package:catch_payments/data/host_membership_sales_repository.dart';
 import 'package:catch_payments/data/host_sales_repository.dart';
 import 'package:catch_payments/domain/host_membership_sales.dart';
 import 'package:catch_payments/domain/host_sales.dart';
+import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
 import 'package:catch_programmes/data/program_staff_invites_repository.dart';
 import 'package:catch_programmes/domain/host_work_assignment.dart';
@@ -127,6 +127,7 @@ List<Object> _messaging(AsyncValue<HostMessagingSetup> setup) => [
 
 List<Object> _defaults(HostEventDefaultsState state) => [
   ..._signedIn(),
+  watchOrganizerProvider(_organizerId).overrideWithValue(AsyncData(_organizer)),
   hostEventDefaultsControllerProvider(_organizerId).overrideWithValue(state),
 ];
 
@@ -208,55 +209,76 @@ final _sales = [
 
 /// The sales page and each month's totals. A null [page] is a month with no
 /// payment in it.
-List<Object> _salesReads(AsyncValue<HostSalesPage> page, {bool sold = true}) =>
-    [
-      ..._signedIn(),
-      hostSalesPageProvider(
-        organizerId: _organizerId,
-        month: _december,
-        filter: HostSalesFilter.all,
-        limit: HostSalesRepository.pageSize,
-      ).overrideWithValue(page),
-      hostMembershipSalesProvider(
-        organizerId: _organizerId,
-        month: _december,
-      ).overrideWithValue(
-        page is AsyncData<HostSalesPage>
-            ? AsyncData([
-                if (sold)
-                  const HostMembershipSales(
-                    month: _december,
-                    currency: 'INR',
-                    paymentCount: 64,
-                    paidMinor: 3193600,
-                    receivedMinor: 3193600,
-                  ),
-              ])
-            : page is AsyncError<HostSalesPage>
-            ? AsyncError<List<HostMembershipSales>>(page.error, page.stackTrace)
-            : const AsyncLoading<List<HostMembershipSales>>(),
-      ),
-      for (final (index, month) in _december.trailing(6).indexed)
-        hostSalesSummaryProvider(
-          organizerId: _organizerId,
-          month: month,
-        ).overrideWithValue(
-          page is AsyncData<HostSalesPage>
-              ? AsyncData(
-                  HostSalesSummary(
-                    month: month,
-                    paymentCount: sold ? 210 + index * 34 : 0,
-                    placeCount: sold ? 384 + index * 52 : 0,
-                    amountMinor: sold ? 38500000 + index * 4500000 : 0,
-                    refundedMinor: sold ? 960000 : 0,
-                    providerFeeMinor: sold ? 908600 + index * 106200 : 0,
-                  ),
-                )
-              : page is AsyncError<HostSalesPage>
-              ? AsyncError<HostSalesSummary>(page.error, page.stackTrace)
-              : const AsyncLoading<HostSalesSummary>(),
-        ),
-    ];
+final _refundsToMake = [
+  OrganizerRefund(
+    source: OrganizerRefundSource.publicEvent,
+    paymentId: 'pp_${'1' * 32}',
+    amountMinor: 150000,
+    currency: 'INR',
+    dueSince: _salesNow.subtract(const Duration(days: 3, hours: 2)),
+  ),
+  OrganizerRefund(
+    source: OrganizerRefundSource.offer,
+    paymentId: 'ep_${'2' * 32}',
+    amountMinor: 80000,
+    currency: 'INR',
+    dueSince: _salesNow.subtract(const Duration(hours: 5)),
+  ),
+];
+
+List<Object> _salesReads(
+  AsyncValue<HostSalesPage> page, {
+  bool sold = true,
+  List<OrganizerRefund> refunds = const [],
+}) => [
+  ..._signedIn(),
+  organizerCaptureRefunds(refunds),
+  hostSalesPageProvider(
+    organizerId: _organizerId,
+    month: _december,
+    filter: HostSalesFilter.all,
+    limit: HostSalesRepository.pageSize,
+  ).overrideWithValue(page),
+  hostMembershipSalesProvider(
+    organizerId: _organizerId,
+    month: _december,
+  ).overrideWithValue(
+    page is AsyncData<HostSalesPage>
+        ? AsyncData([
+            if (sold)
+              const HostMembershipSales(
+                month: _december,
+                currency: 'INR',
+                paymentCount: 64,
+                paidMinor: 3193600,
+                receivedMinor: 3193600,
+              ),
+          ])
+        : page is AsyncError<HostSalesPage>
+        ? AsyncError<List<HostMembershipSales>>(page.error, page.stackTrace)
+        : const AsyncLoading<List<HostMembershipSales>>(),
+  ),
+  for (final (index, month) in _december.trailing(6).indexed)
+    hostSalesSummaryProvider(
+      organizerId: _organizerId,
+      month: month,
+    ).overrideWithValue(
+      page is AsyncData<HostSalesPage>
+          ? AsyncData(
+              HostSalesSummary(
+                month: month,
+                paymentCount: sold ? 210 + index * 34 : 0,
+                placeCount: sold ? 384 + index * 52 : 0,
+                amountMinor: sold ? 38500000 + index * 4500000 : 0,
+                refundedMinor: sold ? 960000 : 0,
+                providerFeeMinor: sold ? 908600 + index * 106200 : 0,
+              ),
+            )
+          : page is AsyncError<HostSalesPage>
+          ? AsyncError<HostSalesSummary>(page.error, page.stackTrace)
+          : const AsyncLoading<HostSalesSummary>(),
+    ),
+];
 
 // ---- Audience -------------------------------------------------------------
 
@@ -422,36 +444,24 @@ final hostOrganizerPageCaptures = <ScreenCaptureEntry>[
     builder: (context) => OrganizerLiveGuideScreen(organizerId: _organizerId),
   ),
   ScreenCaptureEntry(
-    id: 'host_organizer_event_policy',
-    routeIds: const <String>['hostOrganizerEventPolicyScreen'],
-    device: CaptureDevice.claudePhone390,
-    disableAnimations: true,
-    providerOverrides: _signedIn(),
-    builder: (context) => OrganizerEventPolicyScreen(organizerId: _organizerId),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_organizer_event_policy_loading',
-    routeIds: const <String>['hostOrganizerEventPolicyScreen'],
-    device: CaptureDevice.claudePhone390,
-    disableAnimations: true,
-    providerOverrides: _scope(),
-    builder: (context) => OrganizerEventPolicyScreen(organizerId: _organizerId),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_organizer_event_policy_error',
-    routeIds: const <String>['hostOrganizerEventPolicyScreen'],
-    device: CaptureDevice.claudePhone390,
-    disableAnimations: true,
-    providerOverrides: _scope(error: StateError('Organizers could not load')),
-    builder: (context) => OrganizerEventPolicyScreen(organizerId: _organizerId),
-  ),
-  ScreenCaptureEntry(
     id: 'host_organizer_sales',
     routeIds: const <String>['hostOrganizerSalesScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
     providerOverrides: _salesReads(
       AsyncData(HostSalesPage(sales: _sales, hasMore: true)),
+    ),
+    builder: (context) =>
+        HostSalesScreen(organizerId: _organizerId, now: _salesNow),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_sales_refunds',
+    routeIds: const <String>['hostOrganizerSalesScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _salesReads(
+      AsyncData(HostSalesPage(sales: _sales, hasMore: true)),
+      refunds: _refundsToMake,
     ),
     builder: (context) =>
         HostSalesScreen(organizerId: _organizerId, now: _salesNow),

@@ -645,8 +645,7 @@ void main() {
               child: CatchPageBody.screen(
                 pt: 0,
                 pb: 0,
-                child: CatchSection.fieldRows(
-                  first: true,
+                child: CatchSection(
                   children: [
                     CatchField.nav(
                       copy: catchFieldCopy(AppLocalizationsEn()),

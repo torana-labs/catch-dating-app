@@ -36,7 +36,6 @@
       "CatchBadge.live",
       "CatchBadge.onDark",
       "CatchBadge.privacy",
-      "CatchBadge.status",
       "CatchBadge.optional"
     ]
   },
@@ -63,12 +62,6 @@
         "truncated"
       ],
       "flutterStates": [
-        {
-          "states": [
-            "readable-status"
-          ],
-          "drawnBy": "status"
-        },
         {
           "states": [
             "system-tones",
@@ -274,7 +267,6 @@
       "on-dark",
       "privacy",
       "truncated",
-      "readable-status",
       "optional-field",
       "system-tones",
       "system-solid",

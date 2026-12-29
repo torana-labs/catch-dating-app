@@ -4,8 +4,11 @@ import {info} from "firebase-functions/logger";
 import type {OrganizerFormDocument, OrganizerFormResponseDocument,
   OrganizerFormVersionDocument} from
   "../../../platform/generated/firestoreAdminTypes";
-import {requireOrganizerManager} from
-  "../../../platform/access/organizerManagerAuthority";
+import {assertOrganizerCan, requireOrganizerAccess, requireOrganizerManager}
+  from "../../../platform/access/organizerManagerAuthority";
+import {asksForContactDetails, withoutContactDetails} from
+  "../../../platform/access/contactDetails";
+import {organizerCan} from "../../../platform/access/organizerPermissions";
 import {requireDoc} from "../../../platform/callables/validation";
 import {
   compileResponseQuery,
@@ -13,7 +16,7 @@ import {
   pageResponseQuery,
   staleResponseQuery,
 } from "./query";
-import type {ResponseQueryRow, ResponseQuerySource} from "./query";
+import type {Predicate, ResponseQueryRow, ResponseQuerySource} from "./query";
 
 interface Scope {
   db: FirebaseFirestore.Firestore;
@@ -83,7 +86,7 @@ export function firestoreResponseQuerySource(scope: Scope,
     try {
       const snapshot = await scope.db.runTransaction(async (tx) => {
         await requireOrganizerManager({db: scope.db, actorUid: scope.actorUid,
-          organizerId: scope.organizerId, transaction: tx});
+          organizerId: scope.organizerId, transaction: tx, need: "guests"});
         if ((await tx.get(scope.db.collection("deletedUsers")
           .doc(scope.actorUid))).exists) {
           throw new HttpsError("permission-denied",
@@ -196,10 +199,17 @@ export function firestoreResponseQuerySource(scope: Scope,
   }};
 }
 
+function queriedQuestions(predicate: Predicate | null): string[] {
+  if (!predicate) return [];
+  if ("all" in predicate) return predicate.all.flatMap(queriedQuestions);
+  if ("any" in predicate) return predicate.any.flatMap(queriedQuestions);
+  return [predicate.questionId];
+}
+
 /** Prepares the manager-authorized, version-bound query. */
 async function prepare(scope: Scope, input: unknown) {
-  await requireOrganizerManager({db: scope.db, actorUid: scope.actorUid,
-    organizerId: scope.organizerId});
+  const organizer = await requireOrganizerAccess({db: scope.db,
+    actorUid: scope.actorUid, organizerId: scope.organizerId, need: "guests"});
   const versionSnap = await scope.db.collection("organizerFormVersions")
     .doc(scope.versionId).get();
   if (!versionSnap.exists) {
@@ -218,12 +228,25 @@ async function prepare(scope: Scope, input: unknown) {
     throw new HttpsError("permission-denied",
       "Response query scope does not match its authority.");
   }
-  return query;
+  const contactDetails = organizerCan(organizer, scope.actorUid, "contacts");
+  // Filtering or sorting by a number would give it away piece by piece.
+  if (!contactDetails && [...queriedQuestions(query.spec.predicate),
+    query.spec.sort.questionId].some((id) => {
+    const question = id ? query.questions.get(id) : undefined;
+    return question !== undefined && asksForContactDetails(question);
+  })) {
+    assertOrganizerCan(organizer, scope.actorUid, "contacts");
+  }
+  return {query, contactDetails};
 }
+
+const visibleIdentity = <T extends Parameters<
+  typeof withoutContactDetails>[0]>(identity: T, contactDetails: boolean): T =>
+    contactDetails ? identity : withoutContactDetails(identity);
 
 export async function runFirestoreResponseQuery(scope: Scope,
   input: unknown): Promise<ResponseQueryPage> {
-  const query = await prepare(scope, input);
+  const {query, contactDetails} = await prepare(scope, input);
   const result = await materializeResponseQuery(query,
     firestoreResponseQuerySource(scope));
   const page = pageResponseQuery(query, result);
@@ -235,9 +258,9 @@ export async function runFirestoreResponseQuery(scope: Scope,
     version: result.version,
     status: row.status,
     identityKind: row.identityKind,
-    identity: {displayName: row.identity.displayName,
+    identity: visibleIdentity({displayName: row.identity.displayName,
       email: row.identity.email, phoneE164: row.identity.phoneE164,
-      origin: row.identity.origin},
+      origin: row.identity.origin}, contactDetails),
     sourceLinkId: row.sourceLinkId,
     submittedAtMillis: row.submittedAtMillis,
     withdrawnAtMillis: row.withdrawnAtMillis,
@@ -251,7 +274,7 @@ export async function runFirestoreResponseQuery(scope: Scope,
 /** Resolves ordered export rows from the same authorized query snapshot. */
 export async function exportFirestoreResponseQuery(scope: Scope,
   input: unknown, expectedResultHash: string, expectedQueryHash: string) {
-  const query = await prepare(scope, input);
+  const {query} = await prepare(scope, input);
   if (query.hash !== expectedQueryHash) staleResponseQuery();
   if (query.spec.cursor !== null) {
     throw new HttpsError("invalid-argument", "Export cursor must be null.");

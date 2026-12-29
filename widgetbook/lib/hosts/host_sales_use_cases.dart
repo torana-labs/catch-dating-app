@@ -66,7 +66,6 @@ final _sales = [
 
 HostSalesState _state({HostSalesSummary? summary, HostSalesPage? page}) =>
     HostSalesState(
-      isOwner: true,
       currencyCode: 'INR',
       month: _december,
       currentMonth: _december,

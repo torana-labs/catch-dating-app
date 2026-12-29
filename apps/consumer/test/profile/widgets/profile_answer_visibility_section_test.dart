@@ -55,7 +55,7 @@ void main() {
   ) async {
     await pumpSection(tester, buildUser());
 
-    expect(find.text('PROFILE ANSWERS GUESTS SEE'), findsOneWidget);
+    expect(find.text('Profile answers guests see'), findsOneWidget);
     // Religion stays hidden until the guest turns it on.
     expect(shown(tester, 'religion'), isFalse);
     expect(shown(tester, 'drinking'), isTrue);

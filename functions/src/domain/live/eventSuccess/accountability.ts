@@ -13,7 +13,7 @@ import {
 import {requireAuth} from "../../../platform/access/auth";
 import {
   eventOrganizerRef,
-  isEventOrganizerManager,
+  canForEventOrganizer,
   requireEventOrganizer,
 } from "../../../platform/access/eventOrganizers";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
@@ -172,7 +172,7 @@ async function requireEventManager(
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   const organizerSnap = await eventOrganizerRef(db, event).get();
   const organizer = requireEventOrganizer(organizerSnap, event);
-  if (!isEventOrganizerManager(organizer, event, uid)) {
+  if (!canForEventOrganizer(organizer, event, uid, "door")) {
     throw new HttpsError(
       "permission-denied",
       `Only an organizer manager can ${action}.`

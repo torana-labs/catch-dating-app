@@ -8,6 +8,8 @@ import type {OrganizerDocument} from
 import {
   isOrganizerManager, isOrganizerOwner, organizerHostProfiles,
 } from "../../../../platform/access/organizerHosts";
+import {agentScopeAllowed} from
+  "../../../../platform/access/organizerPermissions";
 import {AGENT_OAUTH_DOOR, agentSubject, grantableScope} from "./door";
 
 // A team member's side of the agents already connected (Connected agents in
@@ -22,12 +24,16 @@ export interface ManagedOrganizer {
   organizerId: string;
   name: string;
   role: "owner" | "host";
+  /** The scopes this member can let an agent use here. */
+  allowed: string[];
 }
 
 export interface ConnectedAgent {
   connectionId: string;
   agentName: string;
   memberName: string | null;
+  /** Who connected it, for the owner's limit on that host's agents. */
+  memberUid: string;
   mine: boolean;
   scopes: AgentScope[];
   /** Staff blocked its app for every organizer (agentAppBlocks). */
@@ -43,6 +49,10 @@ const isoAt = (value: unknown): string =>
 
 const roleOf = (organizer: OrganizerDocument, uid: string) =>
   isOrganizerOwner(organizer, uid) ? "owner" as const : "host" as const;
+
+const allowedFor = (organizer: OrganizerDocument, uid: string) =>
+  AGENT_SCOPES.map((scope) => scope.id).filter((scope) =>
+    agentScopeAllowed(organizer, uid, scope));
 
 /**
  * The organizers a member manages, by name, from the same three fields that
@@ -71,7 +81,8 @@ async function managed(db: FirebaseFirestore.Firestore, uid: string) {
 export async function managedOrganizers(db: FirebaseFirestore.Firestore,
   uid: string): Promise<ManagedOrganizer[]> {
   return (await managed(db, uid)).map(({organizerId, name, organizer}) =>
-    ({organizerId, name, role: roleOf(organizer, uid)}));
+    ({organizerId, name, role: roleOf(organizer, uid),
+      allowed: allowedFor(organizer, uid)}));
 }
 
 function scopesIn(scope: string): AgentScope[] {
@@ -112,8 +123,11 @@ async function agentsOf(deps: OAuthDeps, uid: string, organizerId: string,
       connectionId: String(grant.familyId),
       agentName: client?.name ?? "Unnamed agent",
       memberName: members.get(grant.memberUid) || null,
+      memberUid: String(grant.memberUid),
       mine: grant.memberUid === uid,
-      scopes: scopesIn(agentSubject(grant)?.scope ?? ""),
+      // What it can do now, without what its member or the owner turned off.
+      scopes: scopesIn(agentSubject(grant)?.scope ?? "").filter((scope) =>
+        agentScopeAllowed(organizer, String(grant.memberUid), scope.id)),
       blocked: client?.blocked ?? true,
       connectedAt: isoAt(grant.connectedAt),
       lastActiveAt: isoAt(grant.createdAt),
@@ -136,6 +150,7 @@ export async function listAgentConnections(deps: OAuthDeps, uid: string,
     organizers: await Promise.all(mine.map(async (item) => ({
       organizerId: item.organizerId, name: item.name,
       role: roleOf(item.organizer, uid),
+      allowed: allowedFor(item.organizer, uid),
       agents: await agentsOf(deps, uid, item.organizerId, item.organizer),
     })))};
 }

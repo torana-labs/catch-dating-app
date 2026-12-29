@@ -116,15 +116,13 @@ extension _CatchFieldRendering on _CatchFieldState {
               _isToggle ||
               (widget._contentRow &&
                   widget.emphasis == CatchFieldEmphasis.title);
-          final leadingTopPadding =
-              widget._rowLayout != null || widget.add || centerVertically
+          final leadingTopPadding = widget.add || centerVertically
               ? 0.0
               : widget._contentRow
               ? CatchSpacing.micro2
               : _rowTrailingTopPadding;
           final Widget? rawTrailingSlot;
-          if (widget._rowConfig?.secondaryAction case final secondary?
-              when !secondary._usesFooter) {
+          if (widget._rowConfig?.secondaryAction case final secondary?) {
             rawTrailingSlot = Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -269,8 +267,6 @@ extension _CatchFieldRendering on _CatchFieldState {
               size: CatchFieldRow.leadingSlotIconSize,
               color: t.primary,
             );
-          } else if (widget._rowLayout case final layout?) {
-            leadingSlot = ExcludeSemantics(child: layout._leading(context));
           } else if (widget._hasRowLeading) {
             final extent = widget.leadingExtent;
             leadingSlot = extent == null
@@ -311,9 +307,7 @@ extension _CatchFieldRendering on _CatchFieldState {
             boxTrailing = rawTrailingSlot;
           }
           final Widget rowBody;
-          if (widget._rowLayout case final layout?) {
-            rowBody = layout._body(context);
-          } else if (widget.add) {
+          if (widget.add) {
             rowBody = Text(
               _title ?? '',
               style: CatchTextStyles.fieldRowValue(
@@ -424,14 +418,6 @@ extension _CatchFieldRendering on _CatchFieldState {
                   : CatchFieldContentRowStatus.idle,
             );
           }
-          final secondaryAction = widget._rowConfig?.secondaryAction;
-          final composedBody = secondaryAction?._usesFooter == true
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [rowBody, gapH8, secondaryAction!._build(context)],
-                )
-              : rowBody;
           final rowContent = CatchFieldRow.standard(
             constraints: _usesPositionedClearTrailing
                 ? _rowConstraints.enforce(
@@ -453,7 +439,7 @@ extension _CatchFieldRendering on _CatchFieldState {
                 ? _expansionMotionDuration(context)
                 : Duration.zero,
             paddingCurve: CatchMotion.standardCurve,
-            body: composedBody,
+            body: rowBody,
           );
           final row = positionsTrailing && trailingSlot != null
               ? Stack(

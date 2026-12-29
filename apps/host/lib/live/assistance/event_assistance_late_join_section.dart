@@ -185,8 +185,7 @@ class _EventAssistanceLateJoinSectionState
             tone: CatchNoticeTone.success,
             body: l10n.eventAssistanceLateJoinSavedBody,
           ),
-        CatchSection.fieldRows(
-          first: true,
+        CatchSection(
           children: [
             CatchField<LateJoinDraftMode>.select(
               copy: catchFieldCopy(l10n),
@@ -264,15 +263,17 @@ class _EventAssistanceLateJoinSectionState
                   onPressed: () => setState(() => _customizing = !_customizing),
                 ),
                 if (_customizing)
-                  CatchSection.fieldRows(
-                    child: EventAssistanceLateJoinRulesSection(
-                      rules: rules,
-                      setup: widget.setup!,
-                      serverTime: widget.serverTime,
-                      enabled: _editable,
-                      onChanged: (v) => _change(_draft.withRules(v)),
-                      onChooseCutoff: _chooseCutoff,
-                    ),
+                  CatchSection(
+                    children: [
+                      EventAssistanceLateJoinRulesSection(
+                        rules: rules,
+                        setup: widget.setup!,
+                        serverTime: widget.serverTime,
+                        enabled: _editable,
+                        onChanged: (v) => _change(_draft.withRules(v)),
+                        onChooseCutoff: _chooseCutoff,
+                      ),
+                    ],
                   ),
                 if (_customizing && widget.suggestedRules != null)
                   CatchButton(

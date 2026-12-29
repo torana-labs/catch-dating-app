@@ -1,0 +1,16 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "hostOrganizerInviteScreen"
+      ],
+      "file": "apps/host/lib/organizer/team/invite_screen.dart",
+      "symbol": "_OrganizerInviteFormState",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "The owner adds someone to the team by phone, choosing what they can do first, on a page of its own opened from Team."
+}

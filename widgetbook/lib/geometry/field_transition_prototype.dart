@@ -63,9 +63,8 @@ class _ProductionInteractionTransitionPageState
                   title: 'Contained section',
                   description:
                       'One rounded section perimeter clips rectangular active bands.',
-                  section: CatchSection.containedFieldRows(
+                  section: CatchSection(
                     title: 'Event settings',
-                    headerPlacement: CatchSectionHeaderPlacement.inside,
                     children: [
                       CatchField<String>.choices(
                         copy: catchFieldCopy(context.l10n),
@@ -106,9 +105,8 @@ class _ProductionInteractionTransitionPageState
                   title: 'Divided section',
                   description:
                       'Compact pages use a full-bleed band; split panes automatically choose the bounded rounded tile.',
-                  section: CatchSection.fieldRows(
+                  section: CatchSection(
                     title: 'Notifications',
-                    first: true,
                     children: [
                       CatchField<String>.choices(
                         copy: catchFieldCopy(context.l10n),

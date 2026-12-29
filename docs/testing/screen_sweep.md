@@ -101,6 +101,7 @@ fail:
 | A press was refused and nothing on screen changed | A write whose error nobody shows. |
 | A control has no name | A press surface without a `semanticLabel`. A screen reader says only "button". |
 | Nothing is said when photos or files are not allowed | A pick whose error nobody shows. The picker always refuses here. |
+| A section starts further in, or further out, than its page | Side padding around a `CatchSection`. The page or the sheet sets the margin; a section adds none. |
 | A crash | A page opened by a link has nothing behind it, so go back with `canPop()` or a fallback. |
 
 A refusal the app shows is an answer. No trigger runs here, so once a press has

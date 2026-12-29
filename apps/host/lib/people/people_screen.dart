@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_host_app/forms/forms_screen.dart';
+import 'package:catch_host_app/organizer/locked_body.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
@@ -24,6 +26,7 @@ import 'package:catch_host_app/people/widgets/people_scope_body.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_menu.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -109,6 +112,23 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
           );
           final organizer = scope.organizer;
           final uid = scope.uid;
+          final member = organizer == null || uid == null
+              ? null
+              : ref.watch(
+                  organizerMemberProvider(
+                    OrganizerTabRequest(organizer: organizer, uid: uid),
+                  ),
+                );
+          // A host the owner has not let see guests keeps the tab and reads
+          // who to ask. Nothing behind it is read.
+          if (member != null && !member.has(OrganizerPermission.guests)) {
+            return OrganizerLockedTabScreen(
+              key: const ValueKey<String>('host-people-locked'),
+              title: l10n.hostPeopleTitle,
+              member: member,
+              permission: OrganizerPermission.guests,
+            );
+          }
           final topBar = CatchTopBar(
             variant: CatchTopBarVariant.tabHome,
             title: l10n.hostPeopleTitle,
@@ -127,7 +147,10 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   onSignIn: () => context.go(Routes.authScreen.path),
                 );
           final organizerId = organizer?.id;
-          final peopleButton = organizerId == null
+          final contacts = member?.has(OrganizerPermission.contacts) ?? false;
+          final messages =
+              member == null || member.has(OrganizerPermission.messages);
+          final peopleButton = organizerId == null || !contacts
               ? null
               : CatchTopBarButton(
                   key: const ValueKey<String>('host-people-add'),
@@ -135,7 +158,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   onPressed: () => unawaited(_add(organizerId)),
                 );
           final peopleActions = [
-            if (organizerId != null) ...[
+            if (organizerId != null && contacts) ...[
               CatchIconAction.icon(
                 key: const ValueKey<String>('host-people-export'),
                 icon: CatchIcons.download,
@@ -167,7 +190,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   setState(() => _selectedContactId = next);
                 },
               );
-          final messagesButton = organizerId == null
+          final messagesButton = organizerId == null || !messages
               ? null
               : CatchTopBarButton(
                   key: const ValueKey<String>('host-messages-compose'),
@@ -176,11 +199,18 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   onPressed: () => openHostSendChooser(context, organizerId),
                 );
           final messagesActions = [
-            if (organizerId != null)
+            if (organizerId != null && messages)
               HostMessagesMenu(organizerId: organizerId, now: widget.now),
           ];
           final messagesBody =
               pending ??
+              (messages
+                  ? null
+                  : OrganizerLockedBody(
+                      key: const ValueKey<String>('host-messages-locked'),
+                      member: member,
+                      permission: OrganizerPermission.messages,
+                    )) ??
               HostMessagesInboxBody(
                 organizerId: organizerId!,
                 threadId: widget.threadId,
@@ -220,7 +250,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   actions: peopleActions,
                   body: peopleBody,
                 ),
-              if (ready && HostMessagesInboxBody.splitOf(context))
+              if (ready && messages && HostMessagesInboxBody.splitOf(context))
                 CatchScreenView.fixed(
                   value: HostAudienceView.messages,
                   label: l10n.hostPeopleViewMessages,
@@ -480,9 +510,13 @@ class HostPeopleListBody extends ConsumerWidget {
     void loadMore() => unawaited(
       ref.read(hostPeopleDirectoryProvider(request).notifier).loadMore(),
     );
-    final duplicates = ref.watch(
-      hostPeopleDuplicateSummaryProvider(organizerId),
+    // Comparing two people shows how to reach both.
+    final contacts = ref.watch(
+      hostCanProvider(organizerId, OrganizerPermission.contacts),
     );
+    final duplicates = contacts
+        ? ref.watch(hostPeopleDuplicateSummaryProvider(organizerId))
+        : null;
     void openDuplicates() => context.pushNamed(
       Routes.hostPeopleDuplicatesScreen.name,
       queryParameters: {'organizerId': organizerId},
@@ -519,6 +553,7 @@ class HostPeopleListBody extends ConsumerWidget {
           ? null
           : HostPersonMenu(
               detail: detail,
+              contacts: contacts,
               removing: ref
                   .watch(HostCustomersController.removeMutation)
                   .isPending,

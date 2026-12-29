@@ -362,6 +362,82 @@ final class WatchOrganizersOwnedByFamily extends $Family
   String toString() => r'watchOrganizersOwnedByProvider';
 }
 
+@ProviderFor(watchOrganizerAccess)
+final watchOrganizerAccessProvider = WatchOrganizerAccessFamily._();
+
+final class WatchOrganizerAccessProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<OrganizerAccess>,
+          OrganizerAccess,
+          Stream<OrganizerAccess>
+        >
+    with $FutureModifier<OrganizerAccess>, $StreamProvider<OrganizerAccess> {
+  WatchOrganizerAccessProvider._({
+    required WatchOrganizerAccessFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'watchOrganizerAccessProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchOrganizerAccessHash();
+
+  @override
+  String toString() {
+    return r'watchOrganizerAccessProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<OrganizerAccess> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<OrganizerAccess> create(Ref ref) {
+    final argument = this.argument as String;
+    return watchOrganizerAccess(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WatchOrganizerAccessProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$watchOrganizerAccessHash() =>
+    r'bf7e13be1fb94e5bc98e6b9665dee6e2a21ff51f';
+
+final class WatchOrganizerAccessFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<OrganizerAccess>, String> {
+  WatchOrganizerAccessFamily._()
+    : super(
+        retry: null,
+        name: r'watchOrganizerAccessProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  WatchOrganizerAccessProvider call(String id) =>
+      WatchOrganizerAccessProvider._(argument: id, from: this);
+
+  @override
+  String toString() => r'watchOrganizerAccessProvider';
+}
+
 @ProviderFor(fetchOrganizer)
 final fetchOrganizerProvider = FetchOrganizerFamily._();
 

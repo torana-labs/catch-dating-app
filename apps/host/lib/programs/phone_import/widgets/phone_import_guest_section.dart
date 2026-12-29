@@ -78,7 +78,8 @@ class _PhoneImportGuestSectionState extends State<PhoneImportGuestSection> {
     final manual = entry.source == PhoneImportEntrySource.manualHouseholdMember;
     final copy = catchFieldCopy(context.l10n);
     final states = widget.busy ? {WidgetState.disabled} : <WidgetState>{};
-    return CatchSection.containedFieldRows(
+    return CatchSection(
+      container: CatchSectionVariant.tile,
       title: context.l10n.phoneImportGuestTitle(number: widget.guestNumber),
       children: [
         CatchField.read(

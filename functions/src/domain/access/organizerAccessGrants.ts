@@ -2,13 +2,17 @@
  * Organiser access grants (issue #2474 step 3): one
  * accessGrants/organizer__{organizerId}__{uid} document per organiser owner
  * and manager. It mirrors the organiser's canonical hostUserId, ownerUserId
- * and hostUserIds, derived with the helpers the callables use and staged on
- * the transaction of every command that changes them. Security rules, which
+ * and hostUserIds, and what hostPermissions lets each of them do. It is
+ * derived with the helpers the callables use and staged on the transaction
+ * of every command that changes them. Security rules, which
  * can only get() a known id, and the payout owner query read it; callables
  * keep reading the fields it mirrors, so all share one definition of
  * organiser owner and manager. Team edges grant nothing on their own.
  */
 
+import {isDeepStrictEqual} from "node:util";
+import {BEFORE_PERMISSIONS} from
+  "../../platform/generated/organizerPermissionMap";
 import type {
   AccessGrantDocument,
   OrganizerDocument,
@@ -17,6 +21,8 @@ import {
   organizerManagerUserIds,
   organizerOwnerUserId,
 } from "../../platform/access/organizerHosts";
+import {organizerPermissionsOf, type OrganizerPermission} from
+  "../../platform/access/organizerPermissions";
 import {
   accessGrantId,
   accessGrantsCollection,
@@ -38,6 +44,7 @@ export function organizerAccessGrantId(organizerId: string, uid: string):
  * @param {string} params.organizerId The organiser.
  * @param {string} params.uid The account.
  * @param {OrganizerAccessRole} params.role owner or manager.
+ * @param {OrganizerPermission[]} params.permissions What it can do.
  * @param {string|null} params.grantedBy Who made the change; null for a
  *   system or migration write.
  * @param {FirebaseFirestore.Timestamp} params.updatedAt When it commits.
@@ -47,6 +54,7 @@ export function organizerAccessGrant(params: {
   organizerId: string;
   uid: string;
   role: OrganizerAccessRole;
+  permissions: OrganizerPermission[];
   grantedBy: string | null;
   updatedAt: FirebaseFirestore.Timestamp;
 }): AccessGrantDocument {
@@ -59,7 +67,7 @@ export function organizerAccessGrant(params: {
     status: "active",
     activeFromMillis: 0,
     expiresAtMillis: null,
-    reach: {},
+    reach: {organizerPermissions: params.permissions},
     assignments: [],
     grantedBy: params.grantedBy,
     revision: 0,
@@ -82,6 +90,7 @@ export function organizerAccessHolders(organizer: {
   hostUserId?: string | null;
   ownerUserId?: string | null;
   hostUserIds?: string[] | null;
+  hostPermissions?: Record<string, readonly string[]> | null;
 } | undefined | null): Map<string, OrganizerAccessRole> {
   const holders = new Map<string, OrganizerAccessRole>();
   if (!organizer) return holders;
@@ -96,9 +105,8 @@ export function organizerAccessHolders(organizer: {
 /**
  * Stages the organiser's access documents on the caller's transaction or
  * batch so they match its manager fields after the command: set for every
- * holder (idempotent, so a holder written before these writers existed is
- * repaired too), deleted for everyone who held access before and holds none
- * now. Call it after every read, with the fields as
+ * holder but a host whose permissions predate the setting and did not change,
+ * deleted for everyone who held access before and holds none now. Call it after every read, with the fields as
  * they were read and as they will be written.
  * @param {AccessGrantWriter} writer The caller's transaction or batch.
  * @param {FirebaseFirestore.Firestore} db Firestore.
@@ -124,9 +132,22 @@ export function stageOrganizerAccessGrants(writer: AccessGrantWriter,
   const tx = writer as FirebaseFirestore.Transaction;
   const ref = (uid: string) => db.collection(accessGrantsCollection)
     .doc(organizerAccessGrantId(params.organizerId, uid));
+  const held = (organizer: typeof params.after, uid: string) =>
+    organizerPermissionsOf(organizer as unknown as OrganizerDocument, uid);
   for (const [uid, role] of after) {
+    if (role === "manager" && before.get(uid) === role &&
+        isDeepStrictEqual(held(params.before, uid), [...BEFORE_PERMISSIONS]) &&
+        isDeepStrictEqual(held(params.after, uid), [...BEFORE_PERMISSIONS])) {
+      // Nobody changed this host, so their document stays as it is. One from
+      // before permissions keeps naming none: the Host app from then (1.0.9
+      // and older) reads only whole records, and the rules allow that until
+      // the document names some. apply_host_permissions.mjs --step grants
+      // names them, and writes any that are missing.
+      continue;
+    }
     tx.set(ref(uid), organizerAccessGrant({organizerId: params.organizerId,
-      uid, role, grantedBy: params.grantedBy, updatedAt: params.updatedAt}));
+      uid, role, grantedBy: params.grantedBy, updatedAt: params.updatedAt,
+      permissions: held(params.after, uid)}));
   }
   for (const uid of before.keys()) {
     if (!after.has(uid)) tx.delete(ref(uid));

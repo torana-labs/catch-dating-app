@@ -74,8 +74,7 @@ class MessagingPermissionsPageBody extends StatelessWidget {
               state.page.catchPermission,
               ...state.page.organizers,
             ])
-              CatchSection.fieldRows(
-                first: true,
+              CatchSection(
                 footer:
                     permission.effectiveStatus ==
                         MessagingPermissionStatus.optedOut

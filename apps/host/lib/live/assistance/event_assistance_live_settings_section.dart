@@ -64,7 +64,7 @@ class EventAssistanceLiveSettingsSection extends ConsumerWidget {
       );
     }
 
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: l10n.eventAssistanceLateJoinSettings,
       children: [
         CatchField.nav(

@@ -1127,7 +1127,8 @@ test("access-grants-organizers grants every holder the manager fields name, neve
   const migration = MIGRATIONS.find((entry) => entry.name === "access-grants-organizers");
   const db = fakeDb({
     "organizers/o1": {hostUserId: "legacy-1", ownerUserId: "owner-1",
-      hostUserIds: ["owner-1", "mgr-1"], hostProfiles: [{uid: "shown-only"}]},
+      hostUserIds: ["owner-1", "mgr-1"], hostProfiles: [{uid: "shown-only"}],
+      hostPermissions: {"mgr-1": ["door"]}},
     "organizers/o2": {hostUserId: "host-2", hostUserIds: []},
     "organizers/o3": {hostUserId: null, ownerUserId: null, hostUserIds: []},
     "organizerTeamMemberships/o1_team-only": {organizerId: "o1", uid: "team-only",
@@ -1153,6 +1154,14 @@ test("access-grants-organizers grants every holder the manager fields name, neve
   assert.equal(repair.steps[1].toFill.length, 1);
   await applyMigrationPlan(db, repair);
   assert.equal(db.data["accessGrants/organizer__o1__mgr-1"].role, "manager");
+  // So is a document from before permissions, or one that lost them.
+  assert.deepEqual(db.data["accessGrants/organizer__o1__mgr-1"].reach,
+    {organizerPermissions: ["door"]});
+  db.data["accessGrants/organizer__o1__mgr-1"] = {
+    ...db.data["accessGrants/organizer__o1__mgr-1"], reach: {}};
+  await applyMigrationPlan(db, await planMigration(db, migration));
+  assert.deepEqual(db.data["accessGrants/organizer__o1__mgr-1"].reach,
+    {organizerPermissions: ["door"]});
 });
 
 test("access-grants-events grants each event staff member once, permissions ending at the operator window", async () => {

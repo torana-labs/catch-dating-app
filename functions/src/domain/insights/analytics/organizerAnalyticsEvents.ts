@@ -19,7 +19,8 @@ import {
   assertPublicOrganizerPageEligible,
   normalizePublicWebsitePath,
 } from "../../../platform/profiles/publicOrganizerPage";
-import {isOrganizerManager} from "../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../platform/access/organizerPermissions";
 import {publicCallable} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
 
@@ -79,7 +80,7 @@ export async function recordOrganizerAnalyticsEventHandler(
   assertLinkScope(organizer, payload);
   // Preview by the organiser's owner or a manager (the canonical fields the
   // access documents mirror, #2474 step 3) is never visitor activity.
-  if (request.auth && isOrganizerManager(organizer, request.auth.uid)) {
+  if (request.auth && organizerCan(organizer, request.auth.uid, "member")) {
     return {accepted: true};
   }
   const organizerId = payload.organizerId;

@@ -181,8 +181,7 @@ class _HostMembershipJoinSheetState
           onPressed: plan.isFull ? null : _start,
         ),
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: CatchStack(
         children: [
           if (failed != null)
             CatchLocalizedErrorBanner.mutation(
@@ -234,8 +233,7 @@ class _HostMembershipJoinSheetState
               title: l10n.membershipsJoinExpiredTitle,
               message: l10n.membershipsJoinExpiredBody,
             ),
-          CatchSection.fieldRows(
-            first: true,
+          CatchSection(
             children: [
               if (plan.intervals.length > 1)
                 CatchField<HostMembershipInterval>.choices(
@@ -289,7 +287,6 @@ class _HostMembershipJoinSheetState
                 ),
             ],
           ),
-          gapH12,
           CatchText(
             prepaid
                 ? l10n.membershipsJoinPrepaidNote

@@ -51,46 +51,48 @@ class EventRehearsalRoomSection extends ConsumerWidget {
           ),
     );
 
-    return CatchSection.plain(
+    return CatchSection(
       key: const ValueKey<String>('rehearsal-room'),
       title: l10n.hostEventRehearsalRoomTitle,
-      child: CatchStack(
-        children: [
-          CatchText(
-            l10n.hostEventRehearsalRoomBody,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-          EventSuccessRoomMap(
-            layout: room.layout,
-            assignments: room.assignments,
-            profiles: room.profiles,
-            activityKind: room.event.eventFormat.activityKind,
-            showHeader: false,
-            onPreview: (assignment) async => rehearsalSeatChoices(
-              rehearsal,
+      children: [
+        CatchStack(
+          children: [
+            CatchText(
+              l10n.hostEventRehearsalRoomBody,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            EventSuccessRoomMap(
               layout: room.layout,
               assignments: room.assignments,
-              moving: assignment,
+              profiles: room.profiles,
+              activityKind: room.event.eventFormat.activityKind,
+              showHeader: false,
+              onPreview: (assignment) async => rehearsalSeatChoices(
+                rehearsal,
+                layout: room.layout,
+                assignments: room.assignments,
+                moving: assignment,
+              ),
+              onReassign: (assignment, unitId, scope) => move(
+                assignment,
+                EventRehearsalSpatialAction.reassign,
+                destinationUnitId: unitId,
+                scope: switch (scope) {
+                  EventSuccessSpatialScope.thisRound =>
+                    EventRehearsalSpatialScope.thisRound,
+                  EventSuccessSpatialScope.pinned =>
+                    EventRehearsalSpatialScope.pinned,
+                },
+              ),
+              onConfirmPosition: (assignment) =>
+                  move(assignment, EventRehearsalSpatialAction.confirmPosition),
+              onReleasePinned: (assignment) =>
+                  move(assignment, EventRehearsalSpatialAction.releasePinned),
             ),
-            onReassign: (assignment, unitId, scope) => move(
-              assignment,
-              EventRehearsalSpatialAction.reassign,
-              destinationUnitId: unitId,
-              scope: switch (scope) {
-                EventSuccessSpatialScope.thisRound =>
-                  EventRehearsalSpatialScope.thisRound,
-                EventSuccessSpatialScope.pinned =>
-                  EventRehearsalSpatialScope.pinned,
-              },
-            ),
-            onConfirmPosition: (assignment) =>
-                move(assignment, EventRehearsalSpatialAction.confirmPosition),
-            onReleasePinned: (assignment) =>
-                move(assignment, EventRehearsalSpatialAction.releasePinned),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

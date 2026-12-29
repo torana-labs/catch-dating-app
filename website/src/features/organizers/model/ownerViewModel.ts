@@ -10,7 +10,8 @@ import type {
  * The owner view from the organizer's hostOrganizerOwnerViews row (#2306),
  * for one reader at one instant, exactly as getOrganizerOwnerView built it:
  * the reader is the owner when the row's ownerUid is theirs and an editor
- * otherwise (only the team can read the row), the insights window is the 30
+ * otherwise (only the team can read the row), who may do what the row lists
+ * for them, the insights window is the 30
  * complete UTC days before now, and the follower allowance is this month's
  * in Asia/Kolkata.
  */
@@ -29,7 +30,8 @@ interface InsightDay extends OwnerInsightTotals {
 export interface OwnerViewRow {
   organizerId: string;
   ownerUid: string | null;
-  capabilitiesByRole: Record<OwnerRole, OwnerCapability[]>;
+  /** By account id; missing from rows written before hosts had permissions. */
+  capabilitiesByMember?: Record<string, OwnerCapability[]>;
   insightDays: InsightDay[];
   links: OwnerViewData["links"];
   /** Missing from rows written before notes existed. */
@@ -81,11 +83,14 @@ export function isOwnerViewRow(value: unknown, organizerId: string): value is Ow
   if (!value || typeof value !== "object") return false;
   const row = value as Partial<OwnerViewRow>;
   return row.organizerId === organizerId && (row.ownerUid === null || typeof row.ownerUid === "string") &&
-    !!row.capabilitiesByRole && Array.isArray(row.capabilitiesByRole.owner) &&
-    Array.isArray(row.capabilitiesByRole.editor) && Array.isArray(row.insightDays) && Array.isArray(row.links) &&
+    (row.capabilitiesByMember === undefined || (!!row.capabilitiesByMember &&
+      Object.values(row.capabilitiesByMember).every(Array.isArray))) && Array.isArray(row.insightDays) && Array.isArray(row.links) &&
     Array.isArray(row.photos) && typeof row.followerMessageLimit === "number" &&
     Array.isArray(row.followerMessageMonths) && typeof row.whatsappAvailable === "boolean";
 }
+
+const everything: readonly OwnerCapability[] = ["insights", "links", "about", "photos", "reviews",
+  "messageFollowers", "settings", "openInHost"];
 
 /** The owner view one reader sees at nowMillis. */
 export function ownerViewFromRow(row: OwnerViewRow, uid: string, nowMillis: number): OwnerViewData {
@@ -95,7 +100,7 @@ export function ownerViewFromRow(row: OwnerViewRow, uid: string, nowMillis: numb
   return {
     organizerId: row.organizerId,
     role,
-    capabilities: [...row.capabilitiesByRole[role]],
+    capabilities: [...(row.capabilitiesByMember?.[uid] ?? (role === "owner" ? everything : ["openInHost" as const]))],
     insights: insightsWindow(nowMillis, row.insightDays),
     links: row.links,
     notes: row.notes ?? [],

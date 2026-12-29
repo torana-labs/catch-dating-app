@@ -80,6 +80,16 @@ added this number.
 
 ### How organiser membership is modelled
 
+> Since 28 Dec 2026 a host holds only what the owner turned on for them.
+> `contracts/shared/organizer_permissions.schema.json` is the one document
+> that lists the permissions, what each agent scope needs and what each part
+> of the website's owner view needs. The owner's choices are stored on the
+> organizer (`hostPermissions`), and the same transaction copies them to
+> `accessGrants` for security rules. Nothing else decides what a host or
+> their agent can do. The owner can also keep some or all of a host's
+> permissions from that host's agents (`hostAgentPermissions`); an agent
+> never has more than its host.
+
 There are two roles, `owner` and `manager`. The UI calls a manager a "Host".
 The roles live in four places, all written in one transaction by the team
 callables:
@@ -91,8 +101,8 @@ callables:
 | `organizerTeamMemberships/{organizerId}_{uid}` | `role`, `status` active or removed | `listMyHostAssignments`, the assignment views, the Admin overview and account deletion. #2474 step 4 deletes it |
 | `hostProfiles/{uid}` | Name and avatar | The team list and guest-facing host credits |
 
-The website owner view maps owner to `owner` and manager to `editor`. It
-reserves an `analyst` role that no team command grants yet
+The website owner view maps owner to `owner` and a host to `editor`, and shows
+a host only the parts the owner turned on for them
 (`functions/src/domain/insights/organizerInsights/ownerAccess.ts`).
 
 Event and programme staff are narrower grants. They live in `eventStaffGrants`

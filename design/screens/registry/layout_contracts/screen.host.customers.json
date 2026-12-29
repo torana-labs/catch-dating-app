@@ -13,6 +13,17 @@
     },
     {
       "routes": [
+        "hostAudienceScreen"
+      ],
+      "file": "apps/host/lib/organizer/locked_body.dart",
+      "symbol": "OrganizerLockedTabScreen",
+      "family": "root",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    },
+    {
+      "routes": [
         "hostAddCustomerScreen"
       ],
       "file": "apps/host/lib/people/add_person_screen.dart",

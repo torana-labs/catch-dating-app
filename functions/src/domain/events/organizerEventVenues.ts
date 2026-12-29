@@ -14,7 +14,8 @@ import {
   validateUpsertOrganizerEventVenueCallablePayload,
 } from
   "../../platform/generated/validators/upsertOrganizerEventVenueInput";
-import {isOrganizerManager} from "../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../platform/access/organizerPermissions";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
 import {organizerManagers} from "../../platform/callables/policies";
@@ -71,7 +72,7 @@ export async function upsertOrganizerEventVenueHandler(
     organizerSnap,
     "OrganizerDocument"
   );
-  if (!isOrganizerManager(organizer, uid)) {
+  if (!organizerCan(organizer, uid, "events")) {
     throw new HttpsError(
       "permission-denied",
       "Only organizer managers can save venues."

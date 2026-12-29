@@ -613,6 +613,7 @@
     "RegisterSalesPartnerCallablePayload",
     "RemoveOrganizerDomainCallablePayload",
     "RemoveOrganizerManagerCallablePayload",
+    "SetOrganizerHostPermissionsCallablePayload",
     "RepairEventAssistanceDeliveryCallablePayload",
     "ReplanOrganizerManualSendTasksCallablePayload",
     "ReportGuestCallablePayload",

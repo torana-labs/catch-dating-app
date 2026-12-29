@@ -13,7 +13,8 @@ import type {
 } from "../../platform/generated/firestoreAdminTypes";
 import {
   changedOrganizerManagers,
-  organizerManagers,
+  managesProgramOrganizer,
+  organizerProgramManagers,
   ownerProgramAccessView,
   programAccessViewFor,
   reconcileOrganizerManagerViews,
@@ -96,8 +97,8 @@ test("an organizer manager keeps a live grant's duties beside the flag",
 test("organizer writes name only the managers they add or remove", () => {
   const organizer = {hostUserId: "owner-1", ownerUserId: "owner-1",
     hostUserIds: ["owner-1", "host-2"]};
-  assert.deepEqual(organizerManagers(organizer), ["owner-1", "host-2"]);
-  assert.deepEqual(organizerManagers({hostUserIds: "owner-1"}), []);
+  assert.deepEqual(organizerProgramManagers(organizer), ["owner-1", "host-2"]);
+  assert.deepEqual(organizerProgramManagers({hostUserIds: "owner-1"}), []);
   assert.deepEqual(changedOrganizerManagers(organizer,
     {...organizer, title: "Renamed"}), []);
   assert.deepEqual(changedOrganizerManagers(organizer,
@@ -106,6 +107,23 @@ test("organizer writes name only the managers they add or remove", () => {
     ["host-2", "owner-1"]);
   assert.deepEqual(changedOrganizerManagers(organizer, undefined),
     ["host-2", "owner-1"]);
+});
+
+test("a host manages programmes only while the owner lets them edit events", () => {
+  const team = (permissions: Record<string, string[]>) => ({
+    ownerUserId: "owner-1", hostUserIds: ["owner-1", "host-2", "host-3"],
+    hostPermissions: permissions});
+  const on = team({"host-2": ["events"], "host-3": ["door", "guests"]});
+  const off = team({"host-2": ["door"], "host-3": ["door", "guests"]});
+  assert.deepEqual(organizerProgramManagers(on), ["owner-1", "host-2"]);
+  assert.deepEqual(changedOrganizerManagers(on, off), ["host-2"]);
+  assert.deepEqual(changedOrganizerManagers(on,
+    team({"host-2": ["events", "page"], "host-3": []})), []);
+  assert.equal(programAccessViewFor(program, "program-1", "host-3", undefined,
+    managesProgramOrganizer(program, on, "org-1", "host-3"), now), null);
+  // The program's creator keeps it whatever the owner turns off.
+  assert.equal(programAccessViewFor(program, "program-1", "manager-1",
+    undefined, false, now)?.status, "active");
 });
 
 test("a station-scoped duty lists its station and no all-station key", () => {
