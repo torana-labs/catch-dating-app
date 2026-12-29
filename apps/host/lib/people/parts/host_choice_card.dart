@@ -52,7 +52,7 @@ class HostChoiceCard extends StatelessWidget {
     children: [
       CatchIndexRow(
         title: title,
-        body: body,
+        subtitle: body,
         icon: icon,
         onTap: loading ? null : onTap,
         end: loading

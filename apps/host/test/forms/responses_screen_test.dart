@@ -94,31 +94,6 @@ void main() {
       expect(find.text('No responses match'), findsOneWidget);
       expect(find.text('No responses yet'), findsNothing);
     });
-
-    testWidgets('every form at once leads each row with its form', (
-      tester,
-    ) async {
-      await pumpFormsBody(
-        tester,
-        HostResponsesBody(
-          state: HostResponsesState(
-            status: HostResponsesStatus.content,
-            forForm: false,
-            entries: [formEntry(id: 'tara', name: 'Tara Menon', review: null)],
-          ),
-          now: formsNow,
-          onFilter: (_) {},
-          onOpen: (_) {},
-          onLoadMore: () {},
-        ),
-      );
-
-      expect(
-        find.text('Join the Sunday run · Steady pace · 5 km · Instagram'),
-        findsOneWidget,
-      );
-      expect(find.textContaining('Instagram bio'), findsOneWidget);
-    });
   });
 
   group('Filter sheet', () {

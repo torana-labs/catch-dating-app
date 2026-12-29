@@ -3,6 +3,8 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/today/host_today_body.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
+import 'package:catch_insights/parts/host_applications_row.dart';
+import 'package:catch_insights/parts/host_attention_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_staff_invite.dart';
 import 'package:catch_test_support/today/host_today_fixtures.dart';
@@ -139,6 +141,31 @@ void main() {
       expect(calls.joined, [invite]);
     });
   }
+
+  testWidgets('several applications are one row that opens the list, and one '
+      'alone stays its own', (tester) async {
+    HostTodayState waiting(int count) => HostTodayState(
+      status: HostTodayStatus.empty,
+      needsYou: HostTodayNeedsYou(
+        items: [
+          for (var index = 0; index < count; index++)
+            todayAttention(
+              'application-$index',
+              kind: HostAttentionKind.applicationReview,
+              dueAt: DateTime(2026, 10, 27, 18),
+            ),
+        ],
+      ),
+    );
+    final calls = await _pump(tester, waiting(3));
+    await tester.tap(find.byType(HostApplicationsRow));
+    expect(calls.applications, 1);
+    expect(calls.attention, isEmpty);
+
+    await _pump(tester, waiting(1));
+    expect(find.byType(HostApplicationsRow), findsNothing);
+    expect(find.byType(HostAttentionRow), findsOneWidget);
+  });
 
   testWidgets('what an agent asks to approve leads Needs you', (tester) async {
     HostTodayState asking(int count) => HostTodayState(

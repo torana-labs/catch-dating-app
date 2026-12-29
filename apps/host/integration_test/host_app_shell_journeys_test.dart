@@ -250,7 +250,7 @@ void main() {
 
     await openHostTab(tester, 'Events');
     await pumpAppShellFrames(tester, frames: 20);
-    await tapCatchButton(tester, 'New');
+    await tapCatchButton(tester, 'New event');
     await pumpAppShellFrames(tester, frames: 30);
     expect(find.byType(CreateBasicsScreen), findsOneWidget);
     await tester.enterText(
@@ -297,7 +297,7 @@ void main() {
     await tester.tap(findByTooltip('Close'));
     await pumpAppShellFrames(tester, frames: 30);
     expect(find.byType(CreateBasicsScreen), findsNothing);
-    await tester.tap(find.text('Drafts'));
+    expect(find.text('Drafts'), findsOneWidget);
     await pumpAppShellFrames(tester, frames: 20);
     expect(find.text('Rooftop supper club'), findsWidgets);
     // Drafts come from the hostEventSummaries read model, never a callable.

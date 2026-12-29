@@ -65,9 +65,8 @@ String hostApplicationSourceText(
 String hostFormAgo(DateTime at, DateTime now) =>
     AppTimeFormatters.compactRelativeTime(at, now: now);
 
-/// One answer in Responses: the person, their highlighted answers (after
-/// the form's name when [showForm]), when they sent it and from where, and
-/// where it stands.
+/// One answer in Responses: the person, their highlighted answers, when they
+/// sent it and from where, and where it stands.
 class HostFormResponseRow extends StatelessWidget {
   const HostFormResponseRow({
     super.key,
@@ -75,7 +74,6 @@ class HostFormResponseRow extends StatelessWidget {
     required this.now,
     required this.onTap,
     this.action,
-    this.showForm = false,
   });
 
   final HostFormInboxEntry entry;
@@ -87,9 +85,6 @@ class HostFormResponseRow extends StatelessWidget {
   /// Let in, on the form page's waiting rows.
   final CatchRowEndAction? action;
 
-  /// Lead the line with the form's name, for a list of every form's answers.
-  final bool showForm;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -97,10 +92,7 @@ class HostFormResponseRow extends StatelessWidget {
     final review = entry.application?.reviewStatus;
     final withdrawn =
         entry.response?.status == HostFormResponseStatus.withdrawn;
-    final answers = [
-      if (showForm) ?entry.response?.formTitle,
-      hostFormEntryAnswers(entry),
-    ].where((part) => part.trim().isNotEmpty).join(' · ');
+    final answers = hostFormEntryAnswers(entry);
     return CatchIndexRow(
       title: name ?? l10n.hostFormsAnonymous,
       onTap: onTap,

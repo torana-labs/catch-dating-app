@@ -1,7 +1,9 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_menu_item.dart';
+import 'package:catch_ui/src/components/catch_row_text_layout.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CatchMenuRow<T> extends StatelessWidget {
@@ -31,6 +33,31 @@ class CatchMenuRow<T> extends StatelessWidget {
           }
         : null;
 
+    final copy = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          item.label,
+          maxLines: _sheet ? null : 2,
+          overflow: _sheet ? null : TextOverflow.ellipsis,
+          style: _sheet
+              ? CatchTextStyles.bodyInput(context, color: color)
+              : CatchTextStyles.titleS(context, color: color),
+        ),
+        if (item.sublabel != null && item.sublabel!.trim().isNotEmpty) ...[
+          const SizedBox(height: CatchSpacing.micro2),
+          Text(
+            item.sublabel!,
+            maxLines: _sheet ? null : 2,
+            overflow: _sheet ? null : TextOverflow.ellipsis,
+            style: CatchTextStyles.bodyS(context, color: t.ink3),
+          ),
+        ],
+      ],
+    );
+    // In a box the row says where its text is, so the box leaves the same room
+    // above and below it as around any other row.
     return Semantics(
       button: item.variant == CatchMenuItemVariant.action,
       enabled: item.enabled,
@@ -62,33 +89,9 @@ class CatchMenuRow<T> extends StatelessWidget {
                     const SizedBox(width: CatchLayout.menuRowGap),
                   ],
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          item.label,
-                          maxLines: _sheet ? null : 2,
-                          overflow: _sheet ? null : TextOverflow.ellipsis,
-                          style: _sheet
-                              ? CatchTextStyles.bodyInput(context, color: color)
-                              : CatchTextStyles.titleS(context, color: color),
-                        ),
-                        if (item.sublabel != null &&
-                            item.sublabel!.trim().isNotEmpty) ...[
-                          const SizedBox(height: CatchSpacing.micro2),
-                          Text(
-                            item.sublabel!,
-                            maxLines: _sheet ? null : 2,
-                            overflow: _sheet ? null : TextOverflow.ellipsis,
-                            style: CatchTextStyles.bodyS(
-                              context,
-                              color: t.ink3,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
+                    child: CatchBoxScope.of(context)
+                        ? CatchRowTextLayout(child: copy)
+                        : copy,
                   ),
                   if (item.selected) ...[
                     const SizedBox(width: CatchLayout.menuRowGap),

@@ -304,15 +304,6 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
       out.badgeSentence.push(f("badgeSentence", {piece: p.n, label: p.label, r: p.r}));
     }
   }
-  // Host boxes every group of rows; the guest app keeps its lists on the page.
-  const lr = rules.looseRow;
-  if (lr.apps.includes(app)) {
-    for (const row of d.pieces.filter(p => p.n === lr.row && p.r && p.r[3] > 0)) {
-      if (chain(d, row.p).some(a => lr.boxes.includes(a.n))) continue;
-      out.looseRow.push(f("looseRow", {piece: lr.row, label: row.title ?? null, r: row.r}));
-    }
-  }
-  const lt = rules.listInTile;
   const has = (p, names) => {
     const stack = [p];
     while (stack.length) {
@@ -322,6 +313,15 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
     }
     return false;
   };
+  // Host boxes every group of rows, and a row on its own boxes itself; the guest app keeps its lists on the page.
+  const lr = rules.looseRow;
+  if (lr.apps.includes(app)) {
+    for (const row of d.pieces.filter(p => p.n === lr.row && p.r && p.r[3] > 0)) {
+      if (chain(d, row.p).some(a => lr.boxes.includes(a.n)) || has(row, lr.boxes)) continue;
+      out.looseRow.push(f("looseRow", {piece: lr.row, label: row.title ?? null, r: row.r}));
+    }
+  }
+  const lt = rules.listInTile;
   const inTile = new Map();
   for (const row of d.pieces.filter(p => p.n === lt.row && p.r && p.r[3] > 0)) {
     for (const a of chain(d, row.p)) {

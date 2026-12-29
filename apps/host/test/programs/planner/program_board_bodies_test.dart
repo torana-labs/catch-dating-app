@@ -360,7 +360,6 @@ void main() {
         programs: plannerOverview,
         now: plannerNow,
         onOpen: (row) => opened = row.programId,
-        onNew: () {},
         onRetry: () {},
       ),
     );
@@ -371,7 +370,7 @@ void main() {
     expect(opened, 'sana-imran');
   });
 
-  testWidgets('the events tile shows guests, flights and replies', (
+  testWidgets('the events row shows guests, flights and replies', (
     tester,
   ) async {
     await pumpPlannerBody(
@@ -379,9 +378,8 @@ void main() {
       HostEventsProgramRow(program: plannerOverview.first),
     );
     expect(
-      find.text('5 functions · 312 guests · 196 flying in'),
+      find.text('5 functions · 312 guests · 196 flying in · 72% replied'),
       findsOneWidget,
     );
-    expect(find.text('72% replied'), findsOneWidget);
   });
 }

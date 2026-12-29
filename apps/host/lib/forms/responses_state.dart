@@ -68,7 +68,6 @@ class HostResponsesQueue {
 class HostResponsesState {
   const HostResponsesState({
     required this.status,
-    this.forForm = true,
     this.filter,
     this.counts = const <HostResponsesFilter, int>{},
     this.entries = const <HostFormInboxEntry>[],
@@ -86,10 +85,6 @@ class HostResponsesState {
   });
 
   final HostResponsesStatus status;
-
-  /// One form's answers; false lists every form's answers, each row naming
-  /// its form.
-  final bool forForm;
 
   /// The status filter; null hides the filter bar.
   final HostResponsesFilter? filter;

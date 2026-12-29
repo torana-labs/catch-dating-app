@@ -17,7 +17,6 @@ class HostProgramsHomeBody extends StatelessWidget {
     required this.programs,
     required this.now,
     required this.onOpen,
-    required this.onNew,
     required this.onRetry,
     this.onRestore,
     this.restoringId,
@@ -27,7 +26,6 @@ class HostProgramsHomeBody extends StatelessWidget {
   final List<OrganizerProgramListRow> programs;
   final DateTime now;
   final ValueChanged<OrganizerProgramListRow> onOpen;
-  final VoidCallback? onNew;
   final VoidCallback onRetry;
 
   /// Brings an archived program back; null offers no Restore.
@@ -69,7 +67,6 @@ class HostProgramsHomeBody extends StatelessWidget {
       (sum, r) => sum + (r.flyingInCount ?? 0),
     );
     return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
       children: [
         CatchStack(
           direction: CatchStackDirection.row,
@@ -91,12 +88,6 @@ class HostProgramsHomeBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostProgramsHomeYours,
-          action: onNew == null
-              ? null
-              : CatchSectionAction(
-                  label: l10n.hostProgramsHomeNew,
-                  onPressed: onNew,
-                ),
           empty: l10n.hostProgramsHomeEmpty,
           children: [
             for (final row in active)
@@ -182,7 +173,13 @@ class HostProgramsHomeRow extends StatelessWidget {
         final until? when restorable => context.l10n.hostProgramsHomeRestoreBy(
           date: AppTimeFormatters.weekdayDayMonth(until),
         ),
-        _ => null,
+        _ when program.isArchived => null,
+        _ =>
+          endsAt != null && endsAt.isBefore(today)
+              ? l10n.hostProgramsHomeEnded
+              : days != null && days > 0
+              ? l10n.hostProgramsHomeLiveIn(count: days)
+              : l10n.hostProgramsHomeLiveNow,
       },
       end: restorable
           ? CatchRowEnd.action(
@@ -195,15 +192,7 @@ class HostProgramsHomeRow extends StatelessWidget {
               ),
               onPressed: restoring ? null : onRestore,
             )
-          : program.isArchived
-          ? const CatchRowEnd.opens()
-          : CatchRowEnd.value(
-              endsAt != null && endsAt.isBefore(today)
-                  ? l10n.hostProgramsHomeEnded
-                  : days != null && days > 0
-                  ? l10n.hostProgramsHomeLiveIn(count: days)
-                  : l10n.hostProgramsHomeLiveNow,
-            ),
+          : const CatchRowEnd.opens(),
       progress: replied == null
           ? null
           : CatchIndexRowProgress(

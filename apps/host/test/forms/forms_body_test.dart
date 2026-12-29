@@ -194,7 +194,7 @@ void main() {
       await pump([formsList.first]);
       expect(find.text('Applications'), findsOneWidget);
       expect(find.byKey(const ValueKey('host-forms-stat-new')), findsNothing);
-      await tester.tap(find.text('Filter · 1'));
+      await tester.tap(find.bySemanticsLabel('Filter, 1 on'));
       expect(filters, 1);
       await tester.enterText(find.byType(EditableText), 'run');
       expect(searched, ['run']);

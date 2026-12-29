@@ -212,6 +212,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                               ? null
                               : HostSendsQueueSection(
                                   state: state,
+                                  explained: false,
                                   replanning: _replanning,
                                   onOpenTask: (task) =>
                                       unawaited(_openTask(task)),

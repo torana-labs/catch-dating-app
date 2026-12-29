@@ -6,8 +6,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The kicker over the list, the filters in use under it, and the people
-/// they hold, with the loading, error and empty states and Show more at the end. Shared by the
+/// The people the search and filters hold, under a line that counts them and
+/// names the filters in use, with the loading, error and empty states and Show more at the end. Shared by the
 /// phone list and the list pane beside a person.
 class HostPeopleList extends StatelessWidget {
   const HostPeopleList({
@@ -32,6 +32,10 @@ class HostPeopleList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final heading = [
+      kicker,
+      if (state.filtersOn > 0) hostPeopleFiltersLabel(l10n, state),
+    ].join(' · ');
     final Widget content = switch (state.status) {
       HostPeopleStatus.loading => const CatchLoadingIndicator(),
       HostPeopleStatus.error => CatchErrorState(
@@ -46,6 +50,7 @@ class HostPeopleList extends StatelessWidget {
       HostPeopleStatus.ready when state.people.isEmpty && state.loadingMore =>
         const CatchLoadingIndicator(),
       HostPeopleStatus.ready => CatchSection(
+        kicker: heading,
         empty: state.canLoadMore && state.filtersOn > 0
             ? l10n.hostPeopleEmptySoFar
             : state.search.trim().isNotEmpty
@@ -67,18 +72,6 @@ class HostPeopleList extends StatelessWidget {
     return CatchStack(
       gap: CatchStackGap.g4,
       children: [
-        CatchText(
-          kicker,
-          variant: CatchTextVariant.labelKicker,
-          tone: CatchTextTone.secondary,
-        ),
-        if (state.filtersOn > 0)
-          CatchText(
-            hostPeopleFiltersLabel(l10n, state),
-            key: const ValueKey<String>('host-people-filters-line'),
-            variant: CatchTextVariant.bodyMeta,
-            tone: CatchTextTone.secondary,
-          ),
         content,
         if (state.canLoadMore && state.loadMoreError != null)
           CatchText(

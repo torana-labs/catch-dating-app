@@ -20,6 +20,7 @@ Widget catchListSectionContractStates(BuildContext context) {
       'system-empty',
       'system-spaced',
       'system-no-dividers',
+      'host-boxed',
     ],
     children: [
       for (final (label, description, section) in [
@@ -152,6 +153,41 @@ Widget catchListSectionContractStates(BuildContext context) {
                 ],
               ),
             ],
+          ),
+        ),
+        (
+          'host-boxed',
+          'In Host a list boxes itself and its heading lines up with the text: '
+              'one box on iPhone, one piece per row on Android. A row on its '
+              'own is its own box.',
+          CatchRoot(
+            register: CatchRegister.quiet,
+            child: CatchStack(
+              children: [
+                CatchSection(
+                  title: 'Drafts',
+                  children: const [
+                    CatchIndexRow(
+                      title: 'Rooftop Quiz',
+                      meta: '8:00 PM · details to add',
+                      onTap: widgetbookNoop,
+                      end: CatchRowEnd.value('Draft'),
+                    ),
+                    CatchIndexRow(
+                      title: 'Clay and Coffee',
+                      meta: '11:00 AM · details to add',
+                      onTap: widgetbookNoop,
+                      end: CatchRowEnd.value('Draft'),
+                    ),
+                  ],
+                ),
+                const CatchIndexRow(
+                  title: 'Export people',
+                  onTap: widgetbookNoop,
+                  end: CatchRowEnd.opens(),
+                ),
+              ],
+            ),
           ),
         ),
       ])
