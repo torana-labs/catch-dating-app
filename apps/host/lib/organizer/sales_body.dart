@@ -247,6 +247,7 @@ class HostSalesBody extends StatelessWidget {
       children: [
         CatchSection(
           title: l10n.hostSalesPaymentsTitle,
+          dividers: CatchSectionPlacement.none,
           children: [
             CatchPageTabBar<HostSalesFilter>.segmented(
               key: const ValueKey<String>('host-sales-filter'),

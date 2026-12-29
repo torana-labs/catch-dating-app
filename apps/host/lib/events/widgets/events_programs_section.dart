@@ -1,12 +1,11 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-import 'package:catch_programmes/parts/host_events_program_tile.dart';
+import 'package:catch_programmes/parts/host_events_program_row.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The Programs section of the Events tab: one tile per program, standing
-/// apart because each is its own card, and New program where it can start
-/// one. It draws nothing of its own.
+/// The Programs section of the Events tab: one row per program, and New
+/// program where it can start one. It draws nothing of its own.
 class HostEventsProgramsSection extends StatelessWidget {
   const HostEventsProgramsSection({
     super.key,
@@ -36,24 +35,13 @@ class HostEventsProgramsSection extends StatelessWidget {
               label: l10n.hostEventsNewProgram,
               onPressed: onNew,
             ),
-      dividers: CatchSectionPlacement.none,
       empty: empty,
       children: [
-        if (programs.isNotEmpty)
-          Padding(
-            padding: CatchInsets.hostEventsProgramsEnd,
-            child: CatchStack(
-              children: [
-                for (final program in programs)
-                  HostEventsProgramTile(
-                    key: ValueKey<String>(
-                      'host-events-programme-${program.programId}',
-                    ),
-                    program: program,
-                    onTap: () => onOpen(program),
-                  ),
-              ],
-            ),
+        for (final program in programs)
+          HostEventsProgramRow(
+            key: ValueKey<String>('host-events-programme-${program.programId}'),
+            program: program,
+            onTap: () => onOpen(program),
           ),
       ],
     );

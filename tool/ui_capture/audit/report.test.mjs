@@ -156,6 +156,8 @@ test("the CLI parses its options and refuses bad ones", () => {
   assert.throws(() => parseCli(["--app", "guest"]), /--app must be one of host, consumer/u);
   assert.throws(() => parseCli(["--text-scale", "big"]), /positive number/u);
   assert.throws(() => parseCli(["--phones", "390"]), /--phones/u);
+  assert.deepEqual([parseCli([]).platform, parseCli(["--platform", "android"]).platform], ["ios", "android"]);
+  assert.throws(() => parseCli(["--platform", "windows"]), /--platform must be ios or android/u);
   assert.throws(() => parseCli(["--unknown"]));
 });
 

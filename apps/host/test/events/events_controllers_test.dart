@@ -179,7 +179,7 @@ void main() {
       );
     });
 
-    test('a failed drafts listener marks history failed', () async {
+    test('a failed drafts listener marks only drafts failed', () async {
       final container = _container(
         base(
           Stream.value(comingEvents),
@@ -192,7 +192,8 @@ void main() {
         hostEventsControllerProvider(_eventsRequest),
       );
       expect(state.status, HostEventsStatus.ready);
-      expect(state.historyFailed, isTrue);
+      expect(state.draftsFailed, isTrue);
+      expect(state.historyFailed, isFalse);
     });
 
     test('a failed listener is the error state', () async {

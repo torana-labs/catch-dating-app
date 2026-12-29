@@ -1,5 +1,9 @@
+// The Host sample clears the internal box scope its card sets.
+// ignore_for_file: implementation_imports
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/preview_layout_contracts.dart';
@@ -20,6 +24,7 @@ Widget catchListSectionContractStates(BuildContext context) {
       'system-empty',
       'system-spaced',
       'system-no-dividers',
+      'host-boxed',
     ],
     children: [
       for (final (label, description, section) in [
@@ -152,6 +157,45 @@ Widget catchListSectionContractStates(BuildContext context) {
                 ],
               ),
             ],
+          ),
+        ),
+        (
+          'host-boxed',
+          'In Host a list boxes itself and its heading lines up with the text: '
+              'one box on iPhone, one piece per row on Android. A row on its '
+              'own is its own box.',
+          CatchRoot(
+            register: CatchRegister.quiet,
+            // The card stands for the page here.
+            child: CatchBoxScope(
+              inBox: false,
+              child: CatchStack(
+                children: [
+                  CatchSection(
+                    title: 'Drafts',
+                    children: const [
+                      CatchIndexRow(
+                        title: 'Rooftop Quiz',
+                        meta: '8:00 PM · details to add',
+                        onTap: widgetbookNoop,
+                        end: CatchRowEnd.value('Draft'),
+                      ),
+                      CatchIndexRow(
+                        title: 'Clay and Coffee',
+                        meta: '11:00 AM · details to add',
+                        onTap: widgetbookNoop,
+                        end: CatchRowEnd.value('Draft'),
+                      ),
+                    ],
+                  ),
+                  const CatchIndexRow(
+                    title: 'Export people',
+                    onTap: widgetbookNoop,
+                    end: CatchRowEnd.opens(),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ])

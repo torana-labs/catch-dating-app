@@ -173,7 +173,6 @@ class HostResponsesBody extends StatelessWidget {
                   key: ValueKey<String>('host-responses-${entry.entryId}'),
                   entry: entry,
                   now: now,
-                  showForm: !state.forForm,
                   onTap: () => onOpen(entry),
                 ),
             ],

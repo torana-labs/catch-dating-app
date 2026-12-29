@@ -76,7 +76,6 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
     final groups = _groups(l10n, event);
     return CatchSection(
       title: l10n.hostGroupDutiesTitle,
-      dividers: CatchSectionPlacement.none,
       children: [
         CatchStack(
           children: [

@@ -10,6 +10,7 @@ import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/sends/campaign_screen.dart';
 import 'package:catch_host_app/people/sends/host_organizer_post_controller.dart';
 import 'package:catch_host_app/people/sends/manual_send_handoff.dart';
+import 'package:catch_host_app/people/sends/new_message_body.dart';
 import 'package:catch_host_app/people/sends/sends_body.dart';
 import 'package:catch_host_app/people/sends/sends_controller.dart';
 import 'package:catch_host_app/people/sends/sends_detail_body.dart';
@@ -196,22 +197,22 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                           ),
                         ),
                       switch (flow) {
-                        HostSendsChoose() => HostSendsChooseBody(
+                        HostSendsChoose() => HostNewMessageBody(
                           state: state,
                           onConversation: () => _leave(organizer.id),
-                          onCampaign: () =>
+                          onGroup: () =>
                               setState(() => _flow = const HostSendsCompose()),
-                          onAnnouncement: () =>
-                              unawaited(_announce(organizer, state)),
-                          onFollowerUpdate: () => unawaited(
+                          onEvent: () => unawaited(_announce(organizer, state)),
+                          onFollowers: () => unawaited(
                             _followerUpdate(organizer, state.quota ?? 0),
                           ),
-                          onSettings: () => _openSettings(organizer.id),
+                          onSetUpWhatsapp: () => _openSettings(organizer.id),
                           // The list shows the handoffs itself.
                           queue: !_alone || state.activeTasks.isEmpty
                               ? null
                               : HostSendsQueueSection(
                                   state: state,
+                                  explained: false,
                                   replanning: _replanning,
                                   onOpenTask: (task) =>
                                       unawaited(_openTask(task)),

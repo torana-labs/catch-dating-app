@@ -131,6 +131,12 @@ class HostTodayNeedsYou {
     failed: failed,
   );
 
+  /// Everyone waiting for a decision on an application, in the list's order.
+  List<HostAttentionItem> get applications => [
+    for (final item in items)
+      if (item.kind == HostAttentionKind.applicationReview) item,
+  ];
+
   /// Where [item] opens the requests queue: a join request or waitlist item
   /// whose event has someone of that kind waiting. Null for any other item,
   /// which goes to its own destination.

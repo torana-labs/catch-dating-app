@@ -84,7 +84,6 @@ class HostInsightsBody extends StatelessWidget {
         : _HostInsightsStatRow(stats: state.stats);
     final bookings = CatchSection(
       title: bookingsTitle,
-      dividers: CatchSectionPlacement.none,
       empty: l10n.hostInsightsBookingsEmpty,
       children: [
         if (state.hasBookings)
@@ -99,7 +98,6 @@ class HostInsightsBody extends StatelessWidget {
         ? null
         : CatchSection(
             title: l10n.hostInsightsSourcesTitle,
-            dividers: CatchSectionPlacement.none,
             children: [
               if (state.hasSources)
                 HostAnalyticsSourceMeter(

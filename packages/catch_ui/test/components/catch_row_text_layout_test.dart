@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
+import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,6 +43,13 @@ CatchIndexRow _row(
 double _size(WidgetTester tester, String text) =>
     tester.widget<Text>(find.text(text)).style!.fontSize!;
 
+/// Host on Android sets its lists another way; `catch_section_surface_test.dart`
+/// covers it.
+final _iPhone = TargetPlatformVariant.only(TargetPlatform.iOS);
+
+/// Where a row's text and a heading's link end: the box's inset from its side.
+const _end = 350 - CatchSectionSurface.inset;
+
 void main() {
   testWidgets('a value shares its title line, size and chevron line', (
     tester,
@@ -59,8 +67,8 @@ void main() {
       tester.getCenter(find.byType(CatchDisclosureIcon)).dy,
       moreOrLessEquals(title.center.dy, epsilon: 0.5),
     );
-    expect(tester.getRect(find.byType(CatchDisclosureIcon)).right, 350);
-  });
+    expect(tester.getRect(find.byType(CatchDisclosureIcon)).right, _end);
+  }, variant: _iPhone);
 
   testWidgets('a detail ends the second line, not a third', (tester) async {
     await _pump(
@@ -74,13 +82,13 @@ void main() {
         epsilon: 0.5,
       ),
     );
-  });
+  }, variant: _iPhone);
 
   testWidgets('a value drops before it wraps its title', (tester) async {
     await _pump(
       tester,
       _row('A long name for one event', value: 'Live in 45 days'),
-      width: 460,
+      width: 500,
     );
     final title = tester.getRect(find.text('A long name for one event'));
     expect(title.height, lessThan(30));
@@ -88,7 +96,7 @@ void main() {
       tester.getRect(find.text('Live in 45 days')).top,
       greaterThanOrEqualTo(title.bottom),
     );
-  });
+  }, variant: _iPhone);
 
   testWidgets('a line starts where the text of the rows does', (tester) async {
     await _pump(
@@ -103,8 +111,11 @@ void main() {
     final divider = tester.renderObject<RenderCatchRowDivider>(
       find.byType(CatchRowDividerLayout),
     );
-    expect(divider.inset, tester.getRect(find.text('Guest list')).left);
-  });
+    expect(
+      divider.localToGlobal(Offset(divider.inset, 0)).dx,
+      tester.getRect(find.text('Guest list')).left,
+    );
+  }, variant: _iPhone);
 
   testWidgets('a menu heading lines up with the text in its box', (
     tester,
@@ -122,10 +133,10 @@ void main() {
       tester.getRect(find.text('Sales')).left,
     );
     expect(tester.getRect(find.text('Money')).left, greaterThan(0));
-  });
+  }, variant: _iPhone);
 
   testWidgets('a heading sits as close to rows as to a box', (tester) async {
-    Future<double> gapTo(Widget first, Finder at, {double inset = 0}) async {
+    Future<double> gapTo(Widget first, Finder at) async {
       await _pump(
         tester,
         CatchSection(
@@ -135,18 +146,17 @@ void main() {
         ),
       );
       return tester.getRect(at).top -
-          inset -
           tester.getRect(find.text('Heading')).bottom;
     }
 
-    final row = await gapTo(_row('Sales'), find.text('Sales'));
+    final rows = await gapTo(_row('Sales'), find.byType(CatchSectionSurface));
     final box = await gapTo(
       const SizedBox(key: Key('box'), height: 40),
       find.byKey(const Key('box')),
     );
-    expect(row, moreOrLessEquals(CatchSpacing.s3, epsilon: 1));
+    expect(rows, CatchSpacing.s2);
     expect(box, CatchSpacing.s2);
-  });
+  }, variant: _iPhone);
 
   testWidgets('a link that goes somewhere is gray with a chevron; one that '
       'acts here is ink', (tester) async {
@@ -177,7 +187,7 @@ void main() {
     );
     expect(find.byType(CatchDisclosureIcon), findsOneWidget);
     expect(color(), CatchTokens.light.ink);
-  });
+  }, variant: _iPhone);
 
   testWidgets('a long link drops under its title instead of running out', (
     tester,
@@ -200,12 +210,12 @@ void main() {
       final link = tester.getRect(find.text(label));
       expect(link.right, lessThanOrEqualTo(350), reason: title);
       if (beside) {
-        expect(link.right, 350, reason: title);
+        expect(link.right, _end, reason: title);
         expect(link.top, lessThan(heading.bottom), reason: title);
       } else {
         expect(link.left, heading.left, reason: title);
         expect(link.top, greaterThanOrEqualTo(heading.bottom), reason: title);
       }
     }
-  });
+  }, variant: _iPhone);
 }

@@ -12,10 +12,10 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// One view of the Events screen in board order: on Upcoming everything
-/// tonight, the programs, this week and each later month, with every program
-/// function on its own date; on Drafts one list; on Past the finished
-/// programs and the past events. The screen's header carries the switcher
-/// between them.
+/// tonight, the drafts still being set up, the programs, this week and each
+/// later month, with every program function on its own date; on Past the
+/// finished programs and the past events. The screen's header carries the
+/// switcher between them.
 class HostEventsBody extends StatelessWidget {
   const HostEventsBody({
     super.key,
@@ -66,8 +66,8 @@ class HostEventsBody extends StatelessWidget {
     }
     final tonight = state.tonight(now);
     final later = state.later(now);
-    // The coming lists in order; the programs go before this week.
-    final programsAt = tonight.isEmpty ? 0 : 1;
+    // The coming lists in order; drafts and programs go before this week.
+    final afterTonight = tonight.isEmpty ? 0 : 1;
     final coming = [
       if (tonight.isNotEmpty)
         (
@@ -106,12 +106,35 @@ class HostEventsBody extends StatelessWidget {
           ...switch (view) {
             HostEventsView.upcoming => [
               for (final (index, list) in coming.indexed) ...[
-                if (index == programsAt && programs.isNotEmpty)
-                  HostEventsProgramsSection(
-                    programs: programs,
-                    onOpen: onOpenProgram,
-                    onNew: onNewProgram,
-                  ),
+                if (index == afterTonight) ...[
+                  if (state.drafts.isNotEmpty || state.draftsFailed)
+                    CatchSection(
+                      title: l10n.hostEventsDraftsTitle,
+                      action: state.draftsFailed
+                          ? CatchSectionAction(
+                              label: l10n.hostEventsRetry,
+                              onPressed: onRetry,
+                            )
+                          : null,
+                      empty: l10n.hostEventsDraftsFailed,
+                      children: [
+                        for (final item in state.drafts)
+                          HostEventsDraftRow(
+                            key: ValueKey<String>(
+                              'host-events-draft-${item.eventId}',
+                            ),
+                            item: item,
+                            onTap: () => onOpenDraft(item),
+                          ),
+                      ],
+                    ),
+                  if (programs.isNotEmpty)
+                    HostEventsProgramsSection(
+                      programs: programs,
+                      onOpen: onOpenProgram,
+                      onNew: onNewProgram,
+                    ),
+                ],
                 CatchSection(
                   title: list.title,
                   empty: list.empty,
@@ -135,7 +158,6 @@ class HostEventsBody extends StatelessWidget {
                             ),
                             program: entry.program,
                             function: entry.function,
-                            tonight: list.kind == HostEventsRowKind.tonight,
                             onTap: () => onOpenFunction(entry),
                           ),
                       },
@@ -154,33 +176,6 @@ class HostEventsBody extends StatelessWidget {
                       ? null
                       : l10n.hostProgramsHomeEmpty,
                 ),
-            ],
-            HostEventsView.drafts => [
-              CatchSection(
-                title: l10n.hostEventsTabDrafts,
-                note: state.historyLoading ? l10n.hostEventsStillLoading : null,
-                action: state.historyFailed
-                    ? CatchSectionAction(
-                        label: l10n.hostEventsRetry,
-                        onPressed: onRetry,
-                      )
-                    : null,
-                empty: state.historyLoading
-                    ? null
-                    : state.historyFailed
-                    ? l10n.hostEventsHistoryFailed
-                    : l10n.hostEventsDraftsEmpty,
-                children: [
-                  for (final item in state.drafts)
-                    HostEventsDraftRow(
-                      key: ValueKey<String>(
-                        'host-events-draft-${item.eventId}',
-                      ),
-                      item: item,
-                      onTap: () => onOpenDraft(item),
-                    ),
-                ],
-              ),
             ],
             HostEventsView.past => [
               if (finished.isNotEmpty)

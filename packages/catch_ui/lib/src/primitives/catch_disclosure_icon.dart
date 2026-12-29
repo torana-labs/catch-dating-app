@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:flutter/widgets.dart';
 
@@ -17,23 +18,30 @@ class CatchDisclosureIcon extends StatelessWidget {
   static const double width = 13;
   static const double _trim = CatchSpacing.micro3;
 
+  /// Whether the platform's lists show chevrons; Host's on Android do not.
+  static bool shownIn(BuildContext context) => !usesAndroidLists(context);
+
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: width,
-    height: CatchIconSize.control,
-    child: OverflowBox(
-      maxWidth: CatchIconSize.control,
-      child: Transform.translate(
-        offset: Offset(
-          Directionality.of(context) == TextDirection.rtl ? -_trim : _trim,
-          0,
-        ),
-        child: Icon(
-          CatchIcons.disclosure,
-          size: CatchIconSize.control,
-          color: color ?? CatchTokens.of(context).ink3,
-        ),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) => !shownIn(context)
+      ? const SizedBox.shrink()
+      : SizedBox(
+          width: width,
+          height: CatchIconSize.control,
+          child: OverflowBox(
+            maxWidth: CatchIconSize.control,
+            child: Transform.translate(
+              offset: Offset(
+                Directionality.of(context) == TextDirection.rtl
+                    ? -_trim
+                    : _trim,
+                0,
+              ),
+              child: Icon(
+                CatchIcons.disclosure,
+                size: CatchIconSize.control,
+                color: color ?? CatchTokens.of(context).ink3,
+              ),
+            ),
+          ),
+        );
 }

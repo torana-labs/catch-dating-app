@@ -67,7 +67,6 @@ class EventRehearsalEntryPageBody extends StatelessWidget {
           title: source == null
               ? l10n.hostRehearsalSampleLabel
               : l10n.hostRehearsalUpcomingLabel,
-          dividers: CatchSectionPlacement.none,
           children: [
             EventRehearsalChoiceTile(
               title: eventRehearsalConfigurationTitle(l10n, configuration),
@@ -80,7 +79,6 @@ class EventRehearsalEntryPageBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostRehearsalScenarioLabel,
-          dividers: CatchSectionPlacement.none,
           children: [
             EventRehearsalChoiceTile(
               title: eventRehearsalScenarioTitle(l10n, configuration.scenario),

@@ -8900,6 +8900,93 @@
             "unit": "px"
           }
         }
+      },
+      "androidRow": {
+        "$description": "A row title and a field value in Host on Android.",
+        "family": {
+          "$type": "fontFamily",
+          "$value": "{font.family.function}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        },
+        "lineHeight": {
+          "$type": "number",
+          "$value": 1.5
+        },
+        "weight": {
+          "$type": "number",
+          "$value": 400
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "androidSecond": {
+        "$description": "A second line and an end value in Host on Android.",
+        "family": {
+          "$type": "fontFamily",
+          "$value": "{font.family.function}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 14,
+            "unit": "px"
+          }
+        },
+        "lineHeight": {
+          "$type": "number",
+          "$value": 1.4286
+        },
+        "weight": {
+          "$type": "number",
+          "$value": 400
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "androidHeading": {
+        "$description": "A section heading and its link in Host on Android.",
+        "family": {
+          "$type": "fontFamily",
+          "$value": "{font.family.function}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 14,
+            "unit": "px"
+          }
+        },
+        "lineHeight": {
+          "$type": "number",
+          "$value": 1.4286
+        },
+        "weight": {
+          "$type": "number",
+          "$value": 500
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
       }
     },
     "brand": {
