@@ -7,17 +7,15 @@
   "additionalProperties": false,
   "required": [
     "eventId",
-    "contestId",
+    "entryId",
     "mark"
   ],
   "properties": {
     "eventId": {
       "$ref": "../shared/event_common.schema.json#/definitions/documentId"
     },
-    "contestId": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 60
+    "entryId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
     },
     "mark": {
       "type": "number",

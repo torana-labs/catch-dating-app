@@ -207,8 +207,10 @@ module.exports = {
       progression: {kind: "knockout", thirdPlace: false, matchMinutes: 20, changeoverMinutes: 5}, result: {kind: "match", allowDraw: false}});
     for (const person of ["guest", "stranger"]) await step("signUpForFreeEvent", person, {eventId});
     const contestId = "knockout-0-0";
-    for (const input of [{action: "draw"}, {action: "show"}, {action: "call", contestId}]) await step("manageEventContests", "owner", {eventId, ...input});
-    for (const person of ["guest", "stranger"]) await step("reportEventContestResult", person, {eventId, contestId, scores: [11, 7]});
+    for (const action of ["draw", "show"]) await step("manageEventContests", "owner", {eventId, action});
+    const sideEntryIds = (await db.doc(`eventContests/${eventId}`).get()).data().contests[0].sides.map(({entryId}) => entryId);
+    await step("manageEventContests", "owner", {eventId, action: "call", contestId, sideEntryIds});
+    for (const person of ["guest", "stranger"]) await step("reportEventContestResult", person, {eventId, contestId, sideEntryIds, scores: [11, 7]});
     const {contests, placings} = (await db.doc(`eventContests/${eventId}`).get()).data();
     if (contests[0].status !== "final" || placings[0].place !== 1) throw new Error("The match should have a winner.");
   },
@@ -220,9 +222,10 @@ module.exports = {
       progression: {kind: "turns", turnMinutes: 5, changeoverMinutes: 1}, result: {kind: "judged", minimumMark: 1, maximumMark: 10}});
     await step("signUpForFreeEvent", "guest", {eventId});
     await step("grantEventStaff", "owner", {eventId, phoneNumber: PHONES.staff, expiresAtMillis: Date.now() + 90 * MINUTE, role: "judge"});
-    const contestId = "turn-0";
-    for (const input of [{action: "draw"}, {action: "call", contestId}]) await step("manageEventContests", "owner", {eventId, ...input});
-    await step("saveEventContestMark", "staff", {eventId, contestId, mark: 8});
+    await step("manageEventContests", "owner", {eventId, action: "draw"});
+    const [{entryId}] = (await db.doc(`eventContests/${eventId}`).get()).data().entries;
+    await step("manageEventContests", "owner", {eventId, action: "call", contestId: "turn-0", sideEntryIds: [entryId]});
+    await step("saveEventContestMark", "staff", {eventId, entryId, mark: 8});
     await step("manageEventContests", "owner", {eventId, action: "reveal"});
     if ((await db.doc(`eventContests/${eventId}`).get()).data().contests[0].scores?.[0] !== 8) throw new Error("The revealed mark should be the judge's.");
   },

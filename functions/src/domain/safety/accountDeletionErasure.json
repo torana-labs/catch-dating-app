@@ -308,7 +308,7 @@
     },
     "eventContests": {
       "handling": "anonymised",
-      "how": "queueEventDataCleanup replaces the name of an entry the account played alone. Pairs and teams carry their own name, and results name entries, never an account.",
+      "how": "removeNameFromContests replaces the name of an entry the account played alone. Pairs and teams carry their own name, and results name entries, never an account.",
       "handledBy": [
         "functions/src/domain/safety/accountDeletionEventData.ts"
       ]
@@ -319,7 +319,7 @@
     },
     "eventEntries": {
       "handling": "anonymised",
-      "how": "queueEventDataCleanup clears captainUid, and replaces the name when the entry is that one person.",
+      "how": "queueEventDataCleanup clears captainUid; the name is replaced when the entry is that one person, by removeNameFromContests too when no account was linked at the draw.",
       "handledBy": [
         "functions/src/domain/safety/accountDeletionEventData.ts"
       ]

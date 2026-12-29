@@ -10,6 +10,16 @@
     "_seconds": 1786620000,
     "_nanoseconds": 0
   },
+  "progression": {
+    "kind": "turns",
+    "turnMinutes": 5,
+    "changeoverMinutes": 1
+  },
+  "result": {
+    "kind": "judged",
+    "minimumMark": 1,
+    "maximumMark": 10
+  },
   "startsAtMillis": 1786620000000,
   "endsAtMillis": 1786623000000,
   "entries": [

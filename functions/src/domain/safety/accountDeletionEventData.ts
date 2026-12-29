@@ -1,5 +1,7 @@
 import {createHash} from "crypto";
+import {Timestamp} from "firebase-admin/firestore";
 import type {DeletionWriter} from "../../platform/records/deletionWriter";
+import {personEntryId} from "../live/eventSuccess/contestStore";
 
 type Db = FirebaseFirestore.Firestore;
 type Snapshot = FirebaseFirestore.QueryDocumentSnapshot;
@@ -94,7 +96,6 @@ export async function queueEventDataCleanup(params: {
     captainUid: null,
     ...(doc.data().kind === "person" ? {name: DELETED_GUEST_LABEL} : {}),
   }));
-  await queueContestNameCleanup(db, entries.docs, writer);
 
   const eventIds = new Set<string>();
   for (const doc of [...bookings.docs, ...assignments.docs, ...drafts.docs]) {
@@ -110,25 +111,43 @@ export async function queueEventDataCleanup(params: {
 
 /**
  * Takes the account's name off the matches it played alone. The entry keeps
- * its place and results, so the bracket still adds up.
+ * its place and results, so the bracket still adds up. This must run before
+ * the account's bookings are unlinked, because they lead to its entries.
  */
-async function queueContestNameCleanup(
-  db: Db,
-  entries: Snapshot[],
-  writer: DeletionWriter
+export async function removeNameFromContests(
+  db: Db, uid: string
 ): Promise<void> {
-  const alone = entries.filter((doc) => doc.data().kind === "person");
-  const ids = new Set(alone.map((doc) => doc.id));
-  const eventIds = new Set(alone.map((doc) => doc.data().eventId as string));
-  const boards = await Promise.all([...eventIds].map((eventId) =>
-    db.collection("eventContests").doc(eventId).get()));
-  for (const board of boards) {
-    const saved = board.data()?.entries;
-    if (!Array.isArray(saved) ||
-        !saved.some((entry: Data) => ids.has(entry?.entryId))) continue;
-    writer.update(board.ref, {entries: saved.map((entry: Data) =>
-      ids.has(entry?.entryId) ? {...entry, name: DELETED_GUEST_LABEL} :
-        entry)});
+  const attendees = await db.collection("eventAttendees")
+    .where("linkedUid", "==", uid).get();
+  const byEvent = new Map<string, string[]>();
+  for (const doc of attendees.docs) {
+    const {eventId, partySize} = doc.data();
+    if (typeof eventId !== "string" || eventId.length === 0) continue;
+    byEvent.set(eventId, [...byEvent.get(eventId) ?? [],
+      ...Array.from({length: partySize ?? 1}, (_, seat) =>
+        personEntryId(doc.id, seat))]);
+  }
+  for (const [eventId, ids] of byEvent) {
+    const boardRef = db.collection("eventContests").doc(eventId);
+    await db.runTransaction(async (tx) => {
+      const [board, ...entries] = await Promise.all([boardRef,
+        ...ids.map((id) => db.collection("eventEntries").doc(id)),
+      ].map((ref) => tx.get(ref)));
+      const now = Timestamp.now();
+      for (const entry of entries) {
+        if (entry.exists) {
+          tx.update(entry.ref, {name: DELETED_GUEST_LABEL, updatedAt: now});
+        }
+      }
+      const saved = board.data()?.entries as Data[] | undefined;
+      if (!saved?.some(({entryId}) => ids.includes(entryId))) return;
+      tx.update(boardRef, {
+        entries: saved.map((entry) => ids.includes(entry.entryId) ?
+          {...entry, name: DELETED_GUEST_LABEL} : entry),
+        revision: board.data()!.revision + 1,
+        updatedAt: now,
+      });
+    });
   }
 }
 

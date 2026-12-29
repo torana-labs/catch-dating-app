@@ -5,11 +5,12 @@ import type {
 import type {EventRunSettings} from "../../formats/eventRunSettings";
 import {entryKey, entryMembers, entryName, holdsPlace, placesOf} from
   "./entryGroups";
-import {personEntryId} from "./contestStore";
+import {personEntryId, refuse} from "./contestStore";
 
 // Who takes part. Someone who plays alone is their own entry. Pairs and teams
-// are the groups the host made, and their members point to the entry the way
-// people who signed up together do. Every entry has an eventEntries record.
+// are the groups the host made. Every entry has an eventEntries record that
+// says who is in it. Who guests came with is theirs to say, so the draw reads
+// that and never changes it.
 
 export interface AttendeeRow {
   id: string;
@@ -83,6 +84,8 @@ export function drawTeams({
     members.map(({attendee}) => attendee).filter(({row}) =>
       !row.linkedUid || !grouped.has(row.linkedUid))] as const));
 
+  const savedByKey = new Map(saved.map((record) =>
+    [entryKey(record.id), record]));
   const used = new Set<string>();
   const teams = groups.map((uids) => {
     const members = uids.flatMap((uid) => byUid.get(uid) ?? []);
@@ -94,14 +97,16 @@ export function drawTeams({
     if (!used.has(key) && members.length > 0) teams.push({key, members});
   }
 
-  const savedByKey = new Map(saved.map((record) =>
-    [entryKey(record.id), record]));
+  const claimed = new Set([...used].flatMap((key) =>
+    savedByKey.get(key)?.id ?? []));
   const names: Array<Pick<EventEntryDocument, "name" | "status">> =
     saved.map(({entry}) => entry);
   const entries = teams.filter(({members}) => members.length > 0)
     .map(({key, members}): DrawnEntry => {
-      const record = key === null ? undefined : savedByKey.get(key);
+      const record = key !== null && savedByKey.get(key) ||
+        drawnBefore(members, saved, claimed);
       if (record) {
+        claimed.add(record.id);
         return {entryId: record.id, name: record.entry.name,
           existing: record.entry, members};
       }
@@ -115,15 +120,50 @@ export function drawTeams({
       names.push({name, status: "locked"});
       return {entryId: newEntryId(), name, existing: null, members};
     });
+  for (const {name, members} of entries) {
+    const places = members.reduce((sum, {row}) => sum + placesOf(row), 0);
+    if (places > settings.maxMembers) {
+      throw refuse("entryTooBig", `${name} has ${places} people, and a ` +
+        `${settings.kind} has at most ${settings.maxMembers}. Change the ` +
+        "groups first.");
+    }
+  }
   const playing = new Set(entries.flatMap((entry) =>
     entry.members.map(({id}) => id)));
   return {entries, leftOut: rows.filter(({id}) => !playing.has(id)).length};
 }
 
+/**
+ * One row for each booking. Someone on the guest list who also booked in the
+ * app has two rows and one place; the row that says who they came with counts.
+ */
 function byBooking(attendees: readonly AttendeeRow[]): AttendeeRow[] {
   const bookedAt = ({row}: AttendeeRow) => row.registeredAt?.toMillis() ?? 0;
-  return attendees.filter(({row}) => holdsPlace(row)).sort((a, b) =>
+  const rows = attendees.filter(({row}) => holdsPlace(row)).sort((a, b) =>
     bookedAt(a) - bookedAt(b) || a.id.localeCompare(b.id));
+  const own = new Map<string, AttendeeRow>();
+  for (const attendee of rows) {
+    const {linkedUid, arrivalGroup} = attendee.row;
+    if (!linkedUid) continue;
+    const kept = own.get(linkedUid);
+    if (!kept || !kept.row.arrivalGroup && arrivalGroup) {
+      own.set(linkedUid, attendee);
+    }
+  }
+  return rows.filter((attendee) => !attendee.row.linkedUid ||
+    own.get(attendee.row.linkedUid) === attendee);
+}
+
+/** The entry most of these people had in the last draw, if it's still free. */
+function drawnBefore(
+  members: readonly AttendeeRow[], saved: readonly SavedEntry[],
+  claimed: ReadonlySet<string>
+): SavedEntry | undefined {
+  const ids = new Set(members.map(({id}) => id));
+  const shared = ({entry}: SavedEntry) =>
+    entry.attendeeIds?.filter((id) => ids.has(id)).length ?? 0;
+  return saved.filter((record) => !claimed.has(record.id) &&
+    shared(record) > 0).sort((a, b) => shared(b) - shared(a))[0];
 }
 
 /** The entry most of these people came with that no other group has taken. */

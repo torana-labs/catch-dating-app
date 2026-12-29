@@ -4,8 +4,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import type {EventContestDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import {requireDoc} from "../../../platform/callables/validation";
-import type {ContestProgression, EventRunSettings} from
-  "../../formats/eventRunSettings";
+import type {ContestProgression} from "../../formats/eventRunSettings";
 import {planContests, type SavedContest} from "./contestPlan";
 
 // An event's matches or stage turns as saved, and the one way they change:
@@ -16,11 +15,6 @@ export type Contest = EventContestDocument["contests"][number];
 /** The saved record without what the server stamps when it saves. */
 export type ContestBoard = Omit<EventContestDocument,
   "revision" | "createdAt" | "updatedAt">;
-
-export interface ContestRules {
-  progression: ContestProgression;
-  result: EventRunSettings["result"];
-}
 
 export function contestBoardRef(
   db: FirebaseFirestore.Firestore, eventId: string
@@ -87,6 +81,18 @@ export function contestOf(board: ContestBoard, id: string | undefined):
   return contest;
 }
 
+/** Refuses to act on a match that isn't the one on the person's screen. */
+export function requireSameSides(
+  {sides}: Contest, seen: readonly string[] | undefined
+): void {
+  const known = sides.flatMap(({entryId}) => entryId ?? []);
+  if (seen === undefined || seen.length !== known.length ||
+      !known.every((entryId, index) => entryId === seen[index])) {
+    throw refuse("changed",
+      "This match has changed. Look at it again, then try once more.");
+  }
+}
+
 export function entryNameOf(board: ContestBoard, entryId: string | null):
   string {
   return board.entries.find((entry) => entry.entryId === entryId)?.name ??
@@ -95,7 +101,8 @@ export function entryNameOf(board: ContestBoard, entryId: string | null):
 
 /** Who won, or a refusal when the match can't end level. */
 export function winnerOf(
-  contest: Contest, scores: readonly number[], {result}: ContestRules
+  contest: Contest, scores: readonly number[],
+  {result}: Pick<ContestBoard, "result">
 ): string | null {
   if (scores[0] === scores[1]) {
     if (result.kind === "match" && result.allowDraw) return null;
@@ -119,11 +126,11 @@ export function withContest(
  */
 export function replan(
   board: ContestBoard,
-  rules: ContestRules,
   now: number,
   {newTimes = false}: {newTimes?: boolean} = {}
 ): ContestBoard {
-  const {progression} = rules;
+  // The draw refuses every progression that has no contests.
+  const progression = board.progression as ContestProgression;
   const previous = new Map(board.contests.map((contest) =>
     [contest.id, contest]));
   const plan = planContests({

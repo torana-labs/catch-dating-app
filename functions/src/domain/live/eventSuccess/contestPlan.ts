@@ -19,7 +19,11 @@ export interface ContestEntry {
   withdrawn?: boolean;
 }
 
-/** What has already happened to a contest. A decided one never changes here. */
+/**
+ * What has already happened to a contest. A final one never changes here. A
+ * walkover is worked out again each time, because someone may turn up after
+ * all; its winner only counts when both sides have left since.
+ */
 export interface SavedContest {
   id: string;
   status: "called" | "reported" | "final" | "walkover";
@@ -352,7 +356,8 @@ function settleContest(
   now: number
 ): Draft {
   const present = contest.sides.flatMap((side) => side.entryId ?? []);
-  if (saved !== undefined) {
+  const before = saved?.status === "walkover" ? saved : undefined;
+  if (saved !== undefined && before === undefined) {
     if (contest.status === "waiting" || saved.entryIds.length !==
         present.length || !present.every((id) => saved.entryIds.includes(id))) {
       problems.push({code: "resultMismatch", message:
@@ -365,13 +370,19 @@ function settleContest(
     });
   }
   if (contest.status !== "waiting" && !isDecided(contest)) {
-    const able = present.filter((entryId) => !withdrawn.has(entryId));
+    const here = present.filter((entryId) => !withdrawn.has(entryId));
+    const able = here.length > 0 ? here :
+      present.filter((entryId) => entryId === before?.winnerEntryId);
     if (able.length === 0) {
       contest.status = "cancelled";
     } else if (able.length < contest.sides.length) {
       contest.status = "walkover";
       contest.winnerEntryId = able[0];
       contest.scores = null;
+      if (before) {
+        const {resourceUnitId, startsAt, endsAt} = before;
+        Object.assign(contest, {resourceUnitId, startsAt, endsAt});
+      }
     }
     // Someone left in the middle of it, so the court is free from now.
     if (isDecided(contest) && contest.endsAt !== null) {

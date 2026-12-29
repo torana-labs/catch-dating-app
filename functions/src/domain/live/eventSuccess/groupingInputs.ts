@@ -18,7 +18,7 @@ import {
   activityAttributesForRosterEntry,
   type StructureConfigEngineInputs,
 } from "./assignmentPrimitiveControls";
-import {entryMembers} from "./entryGroups";
+import {entryMembers, holdsPlace, placesOf} from "./entryGroups";
 import {loadEventSuccessRoster} from "./eventSuccessRoster";
 import {
   eventSuccessPresencePolicy,
@@ -72,6 +72,8 @@ export interface GroupingGuest extends AssignmentParticipant {
   status: "attended" | "signedUp";
   gender?: string;
   interestedInGenders: string[];
+  /** Places their pair or team holds for people who have no account. */
+  heldPlaces?: number;
 }
 
 /**
@@ -168,7 +170,8 @@ export async function loadGroupingGuests(params: {
     status: entry.status,
     gender: entry.gender,
     interestedInGenders: entry.interestedInGenders,
-    arrivalGroup: cameWith.get(entry.uid) ?? null,
+    arrivalGroup: cameWith.get(entry.uid)?.group ?? null,
+    heldPlaces: cameWith.get(entry.uid)?.heldPlaces ?? 0,
     activityAttributes: attributes === undefined ?
       entry.activityAttributes :
       activityAttributesForRosterEntry(
@@ -196,20 +199,35 @@ export function planUsesModule(
 
 /**
  * Who each guest came with. The attendee record has it for everyone, whether
- * they booked in the app or on the web.
+ * they booked in the app or on the web. Some of a group's places can belong to
+ * people the engine can't see, because they have no account.
  */
 async function loadCameWith(
   db: FirebaseFirestore.Firestore,
   eventId: string,
   maxMembers: number
-): Promise<Map<string, string>> {
+): Promise<Map<string, {group: string | null; heldPlaces: number}>> {
   const snap = await db.collection("eventAttendees")
     .where("eventId", "==", eventId).get();
-  const members = entryMembers(
-    snap.docs.map((doc) => doc.data() as EventAttendeeDocument), maxMembers);
-  return new Map([...members].flatMap(([group, rows]) =>
-    rows.flatMap(({linkedUid}) => linkedUid ? [[linkedUid, group] as const] :
-      [])));
+  const rows = snap.docs.map((doc) => doc.data() as EventAttendeeDocument);
+  const heldPlaces = (some: EventAttendeeDocument[]) => some.reduce(
+    (sum, row) => sum + placesOf(row) - (row.linkedUid ? 1 : 0), 0);
+  const cameWith = new Map<string,
+    {group: string | null; heldPlaces: number}>();
+  for (const row of rows) {
+    if (row.linkedUid && holdsPlace(row)) {
+      cameWith.set(row.linkedUid,
+        {group: null, heldPlaces: heldPlaces([row])});
+    }
+  }
+  for (const [group, members] of entryMembers(rows, maxMembers)) {
+    for (const {linkedUid} of members) {
+      if (linkedUid) {
+        cameWith.set(linkedUid, {group, heldPlaces: heldPlaces(members)});
+      }
+    }
+  }
+  return cameWith;
 }
 
 /** Guests who asked to be left out of this kind of grouping. */

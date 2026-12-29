@@ -3675,15 +3675,20 @@ older formats record. Nothing reads the event type to decide either.
   host's command: make the draw, show it, call a match, move it, record or
   reopen a result, mark a no-show or undo it, bring the day forward, and
   reveal judges' marks. A person who plays alone is one entry; pairs and teams
-  are the groups the host has shown.
+  are the groups the host has shown. The schedule keeps the setup it was drawn
+  with; a later setup change applies from the next draw.
 - Anyone in a match can enter its score with `reportEventContestResult`. When
   the other side enters the same score it is final. Different scores wait for
-  the host.
+  the host. Who is in a match comes from `attendeeIds` on `eventEntries`, set
+  by the draw, never from a field a guest can change.
+- Acting on a match names the sides on the person's screen (`sideEntryIds`), so
+  an old screen can't score a match that has changed.
 - A result can't change once a later match that depends on it has begun. Pool
   results can't change once the knockout begins.
 - Later matches keep the time guests were given, even when the event runs
   early, until the host brings them forward.
-- A judge is event staff with the `scoreContests` permission. Their marks stay
+- A judge is event staff with the `scoreContests` permission. A mark belongs
+  to the entry, so it survives a new stage order. Their marks stay
   private in `eventContestMarks`; the average appears only when the host
   reveals it, and no mark can change after that.
 - Rounds can't run beside matches. Double elimination and best of
@@ -3783,7 +3788,7 @@ rather than embedded in event-type logic.
 | `eventSuccessPresence/{eventId_uid}` | Server-owned heartbeat timestamps for checked-in Flutter and no-download runtime attendees. Current organizer managers get or list an event's heartbeats and derive presence on the phone; attendees cannot read them and every direct write is denied. |
 | `eventSuccessLateArrivals/{eventId_uid}` | Server-owned Host resolution for one checked-in late attendee. The attendee and event Host may get the deterministic document, and a current organizer manager may list an event's resolutions; every direct write is denied. |
 | `eventEntries/{entryId}` | Pairs and teams that signed up together, written only by `manageEventEntry`. Whoever may see the guest list may read their names; guests see their own through the callable. |
-| `eventContests/{eventId}`, `eventContestMarks/{eventId_contestId_scorerUid}` | Server-written. One record holds an event's matches or stage turns. Hosts and judges may get it; participants may get it once `shownAt` is set. A mark is readable only by the judge who gave it and the event's hosts. |
+| `eventContests/{eventId}`, `eventContestMarks/{eventId_entryId_scorerUid}` | Server-written. One record holds an event's matches or stage turns. Hosts and judges may get it; participants may get it once `shownAt` is set. A mark is readable only by the judge who gave it and the event's hosts. |
 | `eventSuccessUnitOutcomes/{eventId}` | Server-owned complete round facts for completion, score, or rank outcomes. Hosts may get the event document; attendee reads, list access, and every direct write are denied. |
 | `eventSuccessStandings/{eventId}` | Server-owned score/rank snapshots through each recorded round. Authorized Hosts, active participants, and ready external runtime identities may get the event document; list and direct writes are denied. |
 | `organizerEventSuccessLayouts/{organizerId_layoutId}` | Reusable organizer-owned parametric room-layout assets. Organizer managers may read their assets; all writes use the validated callable. Participants receive only the selected layout's timestamp-free projection through an authorized callable/runtime bootstrap. |

@@ -7,6 +7,16 @@
     "_nanoseconds": 0
   },
   "revealedAt": null,
+  "progression": {
+    "kind": "knockout",
+    "thirdPlace": false,
+    "matchMinutes": 20,
+    "changeoverMinutes": 5
+  },
+  "result": {
+    "kind": "match",
+    "allowDraw": false
+  },
   "startsAtMillis": 1786620000000,
   "endsAtMillis": 1786623000000,
   "entries": [

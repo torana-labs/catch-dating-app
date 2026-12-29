@@ -7,16 +7,16 @@
   "additionalProperties": false,
   "required": [
     "eventId",
-    "contestId",
+    "entryId",
     "mark"
   ],
   "properties": {
     "eventId": {
       "$ref": "../shared/event_common.schema.json#/definitions/documentId"
     },
-    "contestId": {
-      "type": "string",
-      "pattern": "^(pool|knockout|turn)-[a-z0-9-]{1,40}$"
+    "entryId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "description": "Who is on stage."
     },
     "mark": {
       "type": "number",

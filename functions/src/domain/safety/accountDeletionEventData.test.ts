@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {requestViewEventsForParticipation} from
   "../../surfaces/host/hostReadModels/requestViewTriggers";
-import {outcomeUnitId, pairLabelWithoutAccount, playerUnitId} from
+import {outcomeUnitId, pairLabelWithoutAccount, playerUnitId,
+  removeNameFromContests} from
   "./accountDeletionEventData";
+import {AudienceTestStore} from "../audience/organizerAudienceTestStore";
+import {personEntryId} from "../live/eventSuccess/contestStore";
 import {deleteRunnerOneWith, type FakeDocumentData} from
   "./accountDeletionTestHarness";
 import {syncOrganizerFollowerStatsHandler} from
@@ -81,10 +84,6 @@ test("deletion keeps a player's court points without their name or account " +
 
 test("deletion clears the account from entries and results, and erases the " +
   "marks it gave", async () => {
-  const alone = {entryId: "solo", name: "Asha",
-    withdrawn: false};
-  const other = {entryId: "other", name: "Ravi",
-    withdrawn: false};
   const harness = await deleteRunnerOne({
     "eventEntries/solo": {eventId: "event1", kind: "person", name: "Asha",
       captainUid: "runner-1"},
@@ -92,7 +91,6 @@ test("deletion clears the account from entries and results, and erases the " +
       captainUid: "runner-1"},
     "eventEntries/other": {eventId: "event1", kind: "person", name: "Ravi",
       captainUid: "runner-2"},
-    "eventContests/event1": {eventId: "event1", entries: [alone, other]},
     "eventContestMarks/one_runner-1": {eventId: "event1",
       scorerUid: "runner-1", mark: 8, note: "Clear demo."},
     "eventContestMarks/one_runner-2": {eventId: "event1",
@@ -103,8 +101,6 @@ test("deletion clears the account from entries and results, and erases the " +
   assert.deepEqual(updatesOf(harness, "eventEntries/team"),
     [{captainUid: null}]);
   assert.deepEqual(updatesOf(harness, "eventEntries/other"), []);
-  assert.deepEqual(updatesOf(harness, "eventContests/event1"),
-    [{entries: [{...alone, name: "Deleted user"}, other]}]);
   assert.ok(deletes(harness, "eventContestMarks/one_runner-1"));
   assert.ok(!deletes(harness, "eventContestMarks/one_runner-2"));
 });
@@ -333,4 +329,28 @@ test("a deleted follow edge recounts the organiser's followers", async () => {
     {organizerId: "club-1", uid: "runner-1", status: "active"} as never,
     undefined, {firestore: () => firestore});
   assert.equal(organizer.followerCount, 1);
+});
+
+test("deletion takes the name off matches played alone, even for someone who " +
+  "joined after the draw was made", async () => {
+  const entry = (attendeeId: string, name: string) =>
+    ({entryId: personEntryId(attendeeId), name, withdrawn: false});
+  const mine = entry("a1", "Asha");
+  const other = entry("a2", "Ravi");
+  const store = new AudienceTestStore({
+    "eventAttendees/a1": {eventId: "event1", linkedUid: "runner-1"},
+    "eventAttendees/a2": {eventId: "event1", linkedUid: "runner-2"},
+    // Nobody was linked when the draw was made, so there is no captain.
+    [`eventEntries/${mine.entryId}`]: {eventId: "event1", kind: "person",
+      name: "Asha", captainUid: null},
+    "eventContests/event1": {eventId: "event1", revision: 4,
+      entries: [mine, other]},
+  } as never);
+  await removeNameFromContests(store.asFirestore(), "runner-1");
+  const board = store.docs["eventContests/event1"] as
+    {entries: object[]; revision: number};
+  assert.deepEqual(board.entries, [{...mine, name: "Deleted user"}, other]);
+  assert.equal(board.revision, 5);
+  assert.equal((store.docs[`eventEntries/${mine.entryId}`] as
+    {name: string}).name, "Deleted user");
 });

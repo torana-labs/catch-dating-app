@@ -8,6 +8,7 @@
   "required": [
     "eventId",
     "contestId",
+    "sideEntryIds",
     "scores"
   ],
   "properties": {
@@ -17,6 +18,16 @@
     "contestId": {
       "type": "string",
       "pattern": "^(pool|knockout|turn)-[a-z0-9-]{1,40}$"
+    },
+    "sideEntryIds": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+      },
+      "description": "The match's sides as the guest sees them, in order. Refused when the match has changed since."
     },
     "scores": {
       "type": "array",

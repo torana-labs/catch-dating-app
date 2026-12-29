@@ -62,3 +62,12 @@ test("someone who books again after losing their place comes alone", () => {
   assert.deepEqual(names([row("asha", 1, {partySize: 2}), row("dev", 2)]),
     ["asha"]);
 });
+
+test("places held for people without an account stay free", () => {
+  const plan = planEntryGroups([{uid: "asha", arrivalGroup: "Juniper",
+    heldPlaces: 1}, {uid: "dev", heldPlaces: 1}, ...alone(2)], 2);
+  // Juniper and Dev's booking are full; the other two make a pair.
+  assert.deepEqual(plan.unitSizes, [2, 1, 1]);
+  assert.deepEqual(Object.values(plan.anchorUidsByGroupIndex),
+    [["asha"], ["dev"]]);
+});

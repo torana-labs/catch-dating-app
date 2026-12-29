@@ -30,7 +30,8 @@ import {requireScheduledEvent, type ScheduledEventDocument} from
   "../events/configuredEvent";
 import {resolveEventSuccessResourceCapacity} from
   "../formats/assignmentTopology";
-import {contestProgressionFor, eventRunSettingsFor} from
+import {contestProgressionFor, type ContestProgression,
+  eventRunSettingsFor} from
   "../formats/eventRunSettings";
 import {engineInputsForPlan} from "./eventSuccess/assignmentPrimitiveControls";
 import {type AttendeeRow, type ContestDraw, drawPeople, drawTeams,
@@ -38,8 +39,8 @@ import {type AttendeeRow, type ContestDraw, drawPeople, drawTeams,
   "./eventSuccess/contestDraw";
 import {combinedMark} from "./eventSuccess/contestStandings";
 import {
-  type Contest, type ContestBoard, type ContestRules, contestOf, entryNameOf,
-  hasBegun, loadContestBoard, personEntryId, refuse, replan, saveContestBoard,
+  type Contest, type ContestBoard, contestOf, entryNameOf, hasBegun,
+  loadContestBoard, refuse, replan, requireSameSides, saveContestBoard,
   winnerOf, withContest,
 } from "./eventSuccess/contestStore";
 import {holdsPlace, placesOf} from "./eventSuccess/entryGroups";
@@ -83,7 +84,6 @@ interface State {
   eventId: string;
   event: ScheduledEventDocument;
   plan: EventSuccessPlanDocument;
-  rules: ContestRules;
   previous: EventContestDocument | null;
   now: FirebaseFirestore.Timestamp;
 }
@@ -131,14 +131,10 @@ export async function reportEventContestResultHandler(
   await deps.checkRateLimit(db, uid, "reportEventContestResult",
     {maxRequests: 30, windowMs: 60 * 1000});
   return db.runTransaction(async (tx) => {
-    const [state, own] = await Promise.all([
+    const [state, mine] = await Promise.all([
       loadContestState(db, tx, payload.eventId, deps.now()),
-      tx.get(db.collection("eventAttendees")
-        .where("eventId", "==", payload.eventId)
-        .where("linkedUid", "==", uid).limit(5)),
+      entriesOf(db, tx, payload.eventId, uid),
     ]);
-    const mine = new Set(own.docs.flatMap((doc) =>
-      entryIdsOf(doc.id, doc.data() as EventAttendeeDocument)));
     return save(state, report(state, mine, payload));
   });
 }
@@ -172,15 +168,7 @@ export async function loadContestState(
   }
   const plan = requireDoc<EventSuccessPlanDocument>(
     planSnap, "EventSuccessPlanDocument");
-  const settingsPlan = plan as Parameters<typeof engineInputsForPlan>[0];
-  const settings = eventRunSettingsFor(settingsPlan, event.eventFormat);
-  const progression = contestProgressionFor(settings);
-  if (progression === null) {
-    throw refuse("noMatches",
-      "This event isn't set up for matches or stage turns.");
-  }
-  return {db, tx, eventId, event, plan, previous, now,
-    rules: {progression, result: settings.result}};
+  return {db, tx, eventId, event, plan, previous, now};
 }
 
 export function drawnBoard({previous}: Pick<State, "previous">): ContestBoard {
@@ -212,12 +200,18 @@ async function draw(
   payload: Action,
   newEntryId: () => string
 ): Promise<{board: ContestBoard; leftOut: number}> {
-  const {db, tx, eventId, event, plan, previous, rules, now} = state;
+  const {db, tx, eventId, event, plan, previous, now} = state;
   if (previous !== null && hasBegun(previous)) {
     throw refuse("begun", "The first match has already begun, so the draw " +
       "can't be made again.");
   }
   const settingsPlan = plan as Parameters<typeof engineInputsForPlan>[0];
+  const run = eventRunSettingsFor(settingsPlan, event.eventFormat);
+  const progression = contestProgressionFor(run);
+  if (progression === null) {
+    throw refuse("noMatches",
+      "This event isn't set up for matches or stage turns.");
+  }
   const {entry: settings} = engineInputsForPlan(
     settingsPlan, event.eventFormat);
   const alone = settings.kind === "person";
@@ -252,7 +246,6 @@ async function draw(
   }
   const left = new Set(previous?.entries.filter((entry) => entry.withdrawn)
     .map((entry) => entry.entryId));
-  const {progression} = rules;
   const capacity = resolveEventSuccessResourceCapacity(plan);
   const resources = progression.kind === "turns" ?
     [{id: "stage-1", label: "Stage"}] :
@@ -267,8 +260,10 @@ async function draw(
     organizerId: event.organizerId,
     shownAt: previous?.shownAt ?? null,
     revealedAt: null,
-    startsAtMillis: payload.startsAtMillis ?? previous?.startsAtMillis ??
-      firstStart(event, rules, entries.length),
+    progression,
+    result: run.result,
+    startsAtMillis: payload.startsAtMillis ??
+      firstStart(event, progression, entries.length),
     endsAtMillis: 0,
     entries: entries.map(({entryId, name}) =>
       ({entryId, name, withdrawn: left.has(entryId)})),
@@ -277,14 +272,15 @@ async function draw(
     contests: [],
     pools: [],
     placings: [],
-  }, rules, now.toMillis(), {newTimes: true});
+  }, now.toMillis(), {newTimes: true});
   saveEntries(state, settings.kind, entries, saved);
   return {board, leftOut: drawn.leftOut};
 }
 
 /** Matches start with the event. Stage turns finish with it. */
 function firstStart(
-  event: ScheduledEventDocument, {progression}: ContestRules, count: number
+  event: ScheduledEventDocument, progression: ContestProgression,
+  count: number
 ): number {
   const start = event.startTime.toMillis();
   if (progression.kind !== "turns") return start;
@@ -318,7 +314,7 @@ function inOrder(
   return order.map((entryId) => byId.get(entryId)!);
 }
 
-/** Keeps each entry's record and its members' links in step with the draw. */
+/** Keeps each entry's record in step with the draw. */
 function saveEntries(
   {db, tx, eventId, event, now}: State,
   kind: EventEntryDocument["kind"],
@@ -339,39 +335,51 @@ function saveEntries(
         captain !== null && uids.includes(captain) ? captain : null,
       memberCount: alone ? 1 : Math.min(20,
         members.reduce((sum, {row}) => sum + placesOf(row), 0)),
+      attendeeIds: members.map(({id}) => id),
       seed: index + 1,
       status: "locked",
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
     } satisfies EventEntryDocument);
-    for (const {id, row} of alone ? [] : members) {
-      if (row.arrivalGroup === entryId) continue;
-      tx.update(db.collection("eventAttendees").doc(id),
-        {arrivalGroup: entryId, updatedAt: now});
-    }
   });
   const playing = new Set(entries.map(({entryId}) => entryId));
   for (const {id, entry} of saved) {
     if (playing.has(id) || entry.status === "withdrawn") continue;
     tx.update(collection.doc(id),
-      {status: "withdrawn", memberCount: 0, seed: null, updatedAt: now});
+      {status: "withdrawn", memberCount: 0, attendeeIds: [], seed: null,
+        updatedAt: now});
   }
 }
 
 /** Every host action on matches that exist already. */
 function apply(state: State, board: ContestBoard, payload: Action):
   ContestBoard {
-  const {rules} = state;
   const now = state.now.toMillis();
+  const chosen = () => {
+    const contest = contestOf(board, payload.contestId);
+    requireSameSides(contest, payload.sideEntryIds);
+    return contest;
+  };
   switch (payload.action) {
   case "show":
     return {...board, shownAt: board.shownAt ?? state.now};
   case "bringForward":
-    return replan(board, rules, now, {newTimes: true});
+    // From now, or from the start of an event that hasn't begun.
+    return replan({...board, startsAtMillis: Math.min(board.startsAtMillis,
+      Math.max(now, state.event.startTime.toMillis()))}, now,
+    {newTimes: true});
   case "call":
-    return call(state, board, payload);
+    return call(state, board, chosen(), payload);
+  case "finish": {
+    const contest = chosen();
+    if (contest.stage !== "turn" || contest.status !== "called") {
+      throw refuse("notOnStage", "They aren't on stage.");
+    }
+    return replan(withContest(board, contest.id,
+      {status: "reported", endsAtMillis: now}), now);
+  }
   case "move": {
-    const contest = contestOf(board, payload.contestId);
+    const contest = chosen();
     if (contest.status !== "scheduled" && contest.status !== "waiting") {
       throw refuse("begun", "This one has already begun.");
     }
@@ -380,23 +388,22 @@ function apply(state: State, board: ContestBoard, payload: Action):
       chosenResourceUnitId: payload.resourceUnitId === undefined ?
         contest.chosenResourceUnitId :
         resourceOf(board, payload.resourceUnitId),
-    }), rules, now);
+    }), now);
   }
   case "record": {
-    const contest = contestOf(board, payload.contestId);
+    const contest = chosen();
     if (payload.scores === undefined) {
       throw new HttpsError("invalid-argument", "Enter both scores.");
     }
     requireScorable(board, contest);
-    return replan(settle(board, contest, payload.scores, rules, now),
-      rules, now);
+    return replan(settle(board, contest, payload.scores, now), now);
   }
   case "reopen":
-    return reopen(board, contestOf(board, payload.contestId), rules, now);
+    return reopen(board, chosen(), now);
   case "withdraw":
   case "restore":
     return setWithdrawn(board, payload.entryId,
-      payload.action === "withdraw", rules, now);
+      payload.action === "withdraw", now);
   default:
     throw new HttpsError("invalid-argument", "Choose what to do.");
   }
@@ -411,10 +418,9 @@ function resourceOf(board: ContestBoard, id: string): string {
 
 /** Sends a match or a turn on now. Calling a turn ends the one before it. */
 function call(
-  {rules, now: at}: State, board: ContestBoard, payload: Action
+  {now: at}: State, board: ContestBoard, contest: Contest, payload: Action
 ): ContestBoard {
   const now = at.toMillis();
-  const contest = contestOf(board, payload.contestId);
   if (board.revealedAt !== null) {
     throw refuse("revealed", "The results are already out.");
   }
@@ -448,7 +454,7 @@ function call(
   }
   return replan(withContest(next, contest.id, {
     status: "called", resourceUnitId, startsAtMillis: now, endsAtMillis: null,
-  }), rules, now);
+  }), now);
 }
 
 /** Whether this match can have a score at all right now. */
@@ -477,11 +483,11 @@ function requirePoolsOpen(board: ContestBoard, contest: Contest): void {
 /** The final score. A match nobody called keeps no court or time. */
 function settle(
   board: ContestBoard, contest: Contest, scores: number[],
-  rules: ContestRules, now: number
+  now: number
 ): ContestBoard {
   return withContest(board, contest.id, {
     ...ended(contest, now),
-    status: "final", scores, winnerEntryId: winnerOf(contest, scores, rules),
+    status: "final", scores, winnerEntryId: winnerOf(contest, scores, board),
     reports: [],
   });
 }
@@ -494,7 +500,7 @@ function ended(contest: Contest, now: number): Partial<Contest> {
 
 /** Puts a match or turn back in the schedule, as if it never began. */
 function reopen(
-  board: ContestBoard, contest: Contest, rules: ContestRules, now: number
+  board: ContestBoard, contest: Contest, now: number
 ): ContestBoard {
   if (!hasBegun({contests: [contest]})) {
     throw refuse("notBegun", "This one hasn't begun.");
@@ -506,13 +512,13 @@ function reopen(
   return replan(withContest(board, contest.id, {
     status: "scheduled", scores: null, winnerEntryId: null, reports: [],
     resourceUnitId: null, startsAtMillis: null, endsAtMillis: null,
-  }), rules, now);
+  }), now);
 }
 
 /** Takes an entry out, or brings it back while no later match depends on it. */
 function setWithdrawn(
   board: ContestBoard, entryId: string | undefined, withdrawn: boolean,
-  rules: ContestRules, now: number
+  now: number
 ): ContestBoard {
   if (!board.entries.some((entry) => entry.entryId === entryId)) {
     throw new HttpsError("not-found", "They aren't in this draw.");
@@ -522,25 +528,23 @@ function setWithdrawn(
   }
   const changed = {...board, entries: board.entries.map((entry) =>
     entry.entryId === entryId ? {...entry, withdrawn} : entry)};
-  if (withdrawn) return replan(changed, rules, now);
-  return replan({...changed, contests: changed.contests.map((contest) => {
-    const gaveUp = contest.status === "walkover" &&
-      contest.winnerEntryId !== entryId &&
-      contest.sides.some((side) => side.entryId === entryId);
-    if (!gaveUp) return contest;
-    requirePoolsOpen(board, contest);
-    return {...contest, status: "scheduled" as const, winnerEntryId: null,
-      resourceUnitId: null, startsAtMillis: null, endsAtMillis: null};
-  })}, rules, now);
+  for (const contest of withdrawn ? [] : board.contests) {
+    const missed = contest.status === "walkover" ||
+      contest.status === "cancelled";
+    if (missed && contest.sides.some((side) => side.entryId === entryId)) {
+      requirePoolsOpen(board, contest);
+    }
+  }
+  return replan(changed, now);
 }
 
 /** Combines the judges' marks. Nothing shows a total before this. */
 async function reveal(
-  {db, tx, eventId, rules, now}: State,
+  {db, tx, eventId, now}: State,
   board: ContestBoard,
   withoutAllMarks: boolean
 ): Promise<ContestBoard> {
-  if (rules.result.kind !== "judged") {
+  if (board.result.kind !== "judged") {
     throw refuse("notJudged", "This event has no judges' marks to reveal.");
   }
   if (board.revealedAt !== null) {
@@ -553,42 +557,49 @@ async function reveal(
   }
   const marks = new Map<string, number[]>();
   for (const doc of snap.docs) {
-    const {contestId, mark} = doc.data() as EventContestMarkDocument;
-    marks.set(contestId, [...marks.get(contestId) ?? [], mark]);
+    const {entryId, mark} = doc.data() as EventContestMarkDocument;
+    marks.set(entryId, [...marks.get(entryId) ?? [], mark]);
   }
-  const unmarked = board.contests.filter(({id, status}) =>
-    status !== "cancelled" && !marks.has(id)).length;
+  const marksOf = ({sides: [{entryId}]}: Contest) =>
+    marks.get(entryId ?? "") ?? [];
+  const unmarked = board.contests.filter((contest) =>
+    contest.status !== "cancelled" && marksOf(contest).length === 0).length;
   if (unmarked > 0 && !withoutAllMarks) {
     throw refuse("marksMissing", unmarked === 1 ?
       "One turn has no marks yet." : `${unmarked} turns have no marks yet.`);
   }
   const contests = board.contests.map((contest) => {
     if (contest.status === "cancelled") return contest;
-    const mark = combinedMark(marks.get(contest.id) ?? []);
+    const mark = combinedMark(marksOf(contest));
     return {...contest, ...ended(contest, now.toMillis()),
       status: "final" as const, scores: mark === null ? null : [mark]};
   });
   return replan({...board, contests, revealedAt: now,
-    shownAt: board.shownAt ?? now}, rules, now.toMillis());
+    shownAt: board.shownAt ?? now}, now.toMillis());
 }
 
-/** The entries one booking plays for. */
-function entryIdsOf(attendeeId: string, row: EventAttendeeDocument): string[] {
-  if (!holdsPlace(row)) return [];
-  return [
-    ...row.arrivalGroup ? [row.arrivalGroup] : [],
-    ...Array.from({length: placesOf(row)}, (_, seat) =>
-      personEntryId(attendeeId, seat)),
-  ];
+/** The entries this person plays for, by the draw and nothing they can set. */
+async function entriesOf(
+  db: FirebaseFirestore.Firestore, tx: Transaction, eventId: string,
+  uid: string
+): Promise<Set<string>> {
+  const own = await tx.get(db.collection("eventAttendees")
+    .where("eventId", "==", eventId).where("linkedUid", "==", uid).limit(5));
+  const entries = await Promise.all(own.docs
+    .filter((doc) => holdsPlace(doc.data() as EventAttendeeDocument))
+    .map((doc) => tx.get(db.collection("eventEntries")
+      .where("attendeeIds", "array-contains", doc.id).limit(20))));
+  return new Set(entries.flatMap(({docs}) => docs
+    .filter((doc) => (doc.data() as EventEntryDocument).eventId === eventId)
+    .map((doc) => doc.id)));
 }
 
 /** One side's score. The same score from both sides settles the match. */
 function report(
   state: State,
   mine: ReadonlySet<string>,
-  {contestId, scores}: ReportEventContestResultCallablePayload
+  {contestId, sideEntryIds, scores}: ReportEventContestResultCallablePayload
 ): ContestBoard {
-  const {rules} = state;
   const now = state.now.toMillis();
   const board = drawnBoard(state);
   const contest = contestOf(board, contestId);
@@ -598,6 +609,10 @@ function report(
     throw new HttpsError("permission-denied",
       "Only the people in a match can enter its score.");
   }
+  requireSameSides(contest, sideEntryIds);
+  if (contest.status === "scheduled" && now < board.startsAtMillis) {
+    throw refuse("notBegun", "Scores open when the matches begin.");
+  }
   if (contest.status === "final") {
     if (scores.every((score, index) => score === contest.scores?.[index])) {
       return board;
@@ -605,16 +620,16 @@ function report(
     throw refuse("final", "This score is final. Ask the host to change it.");
   }
   requireScorable(board, contest);
-  winnerOf(contest, scores, rules);
+  winnerOf(contest, scores, board);
   const theirs = contest.reports.find(({entryId}) =>
     entryId !== side.entryId);
   if (theirs?.scores.every((score, index) => score === scores[index])) {
-    return replan(settle(board, contest, scores, rules, now), rules, now);
+    return replan(settle(board, contest, scores, now), now);
   }
   return replan(withContest(board, contest.id, {
     ...ended(contest, now),
     status: theirs ? "disputed" : "reported",
     reports: [...theirs ? [theirs] : [],
       {entryId: side.entryId!, scores}],
-  }), rules, now);
+  }), now);
 }

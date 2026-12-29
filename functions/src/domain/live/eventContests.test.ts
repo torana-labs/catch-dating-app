@@ -81,21 +81,27 @@ function event({players, progression = KNOCKOUT, result = MATCH,
     data: {eventId: "event", ...data}}) as CallableRequest<unknown>;
   const board = () => store.docs["eventContests/event"] as unknown as
     EventContestDocument;
+  const sidesOf = (contestId: string): string[] => board().contests
+    .find(({id}) => id === contestId)?.sides
+    .flatMap(({entryId}) => entryId ?? []) ?? [];
   const checked = <T>(answer: T): T => {
     assert.ok(valid.board(board()), JSON.stringify(valid.board.errors));
     return answer;
   };
   return {
     store, clock, board,
-    host: async (action: string, input: object = {}) => checked(
-      await manageEventContestsHandler(
-        request("host", {action, ...input}), deps)),
-    player: async (uid: string, contestId: string, scores: number[]) =>
+    host: async (action: string, input: {contestId?: string} & Data = {}) =>
+      checked(await manageEventContestsHandler(request("host", {action,
+        ...input.contestId ? {sideEntryIds: sidesOf(input.contestId)} : {},
+        ...input}), deps)),
+    player: async (uid: string, contestId: string, scores: number[],
+      sideEntryIds = sidesOf(contestId)) =>
       checked(await reportEventContestResultHandler(
-        request(uid, {contestId, scores}), deps)),
+        request(uid, {contestId, sideEntryIds, scores}), deps)),
     judge: (uid: string, contestId: string, mark: number, note?: string) =>
-      saveEventContestMarkHandler(request(uid,
-        {contestId, mark, ...note === undefined ? {} : {note}}), deps),
+      saveEventContestMarkHandler(request(uid, {entryId: sidesOf(contestId)[0],
+        mark, ...note === undefined ? {} : {note}}), deps),
+    sidesOf,
     contest: (id: string) => {
       const found = board().contests.find((contest) => contest.id === id);
       assert.ok(found, id);
@@ -253,9 +259,12 @@ test("pairs keep the entry they signed up with, and new ones get a record",
       assert.equal(entry.status, "locked");
       assert.equal(entry.memberCount, 2);
     }
-    assert.deepEqual(["a0", "a1", "a2", "a3", "a4"].map((id) =>
-      (day.store.docs[`eventAttendees/${id}`] as Data).arrivalGroup),
-    ["juniper", "juniper", "entry1", "entry1", null]);
+    assert.deepEqual(["juniper", "entry1"].map((id) =>
+      (day.store.docs[`eventEntries/${id}`] as Data).attendeeIds),
+    [["a0", "a1"], ["a2", "a3"]]);
+    // Who came with whom stays what the guests said.
+    assert.equal((day.store.docs["eventAttendees/a2"] as Data).arrivalGroup,
+      null);
     // Drawing again keeps every entry, in the order the host asks for.
     await day.host("draw", {entryIds: ["entry1", "juniper"]});
     assert.deepEqual(day.board().entries.map(({entryId}) => entryId),
@@ -264,6 +273,9 @@ test("pairs keep the entry they signed up with, and new ones get a record",
       refused("entriesChanged"));
     // Either partner can enter the score.
     await day.host("show");
+    await assert.rejects(day.player("p0", "knockout-0-0", [3, 11]),
+      refused("notBegun"));
+    day.clock.now = START;
     await day.player("p0", "knockout-0-0", [3, 11]);
     await day.player("p2", "knockout-0-0", [3, 11]);
     assert.equal(day.contest("knockout-0-0").status, "final");
@@ -293,7 +305,8 @@ test("judges mark turns in private until the host reveals them", async () => {
   await day.host("call", {contestId: "turn-1"});
   assert.equal(day.contest("turn-0").status, "reported");
   await day.judge("judge1", "turn-0", 7);
-  const saved = day.store.docs["eventContestMarks/event__turn-0__judge1"];
+  const saved = day.store.docs[
+    `eventContestMarks/event__${day.sidesOf("turn-0")[0]}__judge1`];
   assert.ok(valid.mark(saved), JSON.stringify(valid.mark.errors));
   await day.judge("judge1", "turn-1", 9.5);
   assert.ok(day.board().contests.every(({scores}) => scores === null));
@@ -306,6 +319,110 @@ test("judges mark turns in private until the host reveals them", async () => {
   assert.deepEqual(day.board().placings.map(({entryId, place}) =>
     [day.nameOf(entryId), place]), [["Team 2", 1], ["Team 1", 2]]);
   await assert.rejects(day.judge("judge1", "turn-1", 2), refused("revealed"));
+});
+
+test("nothing a guest can change lets them score for the other side",
+  async () => {
+    const day = event({players: 4, entry: PAIRS,
+      groups: [["p0", "p1"], ["p2", "p3"]]});
+    await day.host("draw");
+    await day.host("show");
+    day.clock.now = START;
+    await day.player("p0", "knockout-0-0", [11, 0]);
+    // A team name typed at the door lands in this field.
+    (day.store.docs["eventAttendees/a0"] as Data).arrivalGroup =
+      day.sidesOf("knockout-0-0")[1];
+    await day.player("p0", "knockout-0-0", [11, 0]);
+    assert.equal(day.contest("knockout-0-0").status, "reported");
+    await day.player("p3", "knockout-0-0", [11, 0]);
+    assert.equal(day.contest("knockout-0-0").status, "final");
+  });
+
+test("a redraw keeps marks with the people they were for", async () => {
+  const day = event({players: 2, progression: TURNS, result: JUDGED});
+  await day.host("draw");
+  const [first, second] = day.board().entries.map(({entryId}) => entryId);
+  await day.host("call", {contestId: "turn-0"});
+  await day.judge("judge1", "turn-0", 10);
+  await day.host("reopen", {contestId: "turn-0"});
+  await day.host("draw", {entryIds: [second, first]});
+  await day.host("call", {contestId: "turn-0"});
+  await assert.rejects(day.host("reveal"), refused("marksMissing"));
+  await day.host("reveal", {withoutAllMarks: true});
+  assert.deepEqual(day.board().placings, [{entryId: first, place: 1}]);
+});
+
+test("moving the event moves the next draw, and changing its setup can't " +
+  "lose a score", async () => {
+  const day = event({players: 4});
+  await day.host("draw");
+  (day.store.docs["events/event"] as Data).startTime =
+    Timestamp.fromMillis(START - 30 * MINUTE);
+  await day.host("draw");
+  assert.equal(day.board().startsAtMillis, START - 30 * MINUTE);
+  day.clock.now = START;
+  await day.host("record", {contestId: "knockout-0-0", scores: [11, 5]});
+  Object.assign(day.store.docs["eventSuccessPlans/event"] as Data,
+    {progression: {kind: "pools", poolSize: 4, matchMinutes: 20,
+      changeoverMinutes: 5}});
+  await day.host("bringForward");
+  assert.deepEqual(day.contest("knockout-0-0").scores, [11, 5]);
+});
+
+test("two no-shows in one match can come back in either order", async () => {
+  const day = event({players: 4});
+  await day.host("draw");
+  day.clock.now = START;
+  await day.host("record", {contestId: "knockout-0-1", scores: [11, 5]});
+  const [a, b] = day.sidesOf("knockout-0-0");
+  await day.host("withdraw", {entryId: a});
+  await day.host("withdraw", {entryId: b});
+  assert.equal(day.contest("knockout-1-0").status, "walkover");
+  assert.equal(day.board().placings.filter(({place}) => place === 1).length, 1);
+  await day.host("restore", {entryId: a});
+  assert.equal(day.contest("knockout-1-0").status, "scheduled");
+  await day.host("restore", {entryId: b});
+  assert.equal(day.contest("knockout-0-0").status, "scheduled");
+});
+
+test("a score meant for another match is refused", async () => {
+  const day = event({players: 4});
+  await day.host("draw");
+  const seen = day.sidesOf("knockout-0-0");
+  const order = day.board().entries.map(({entryId}) => entryId);
+  await day.host("draw", {entryIds: [order[1], order[0], ...order.slice(2)]});
+  day.clock.now = START;
+  for (const sideEntryIds of [seen, undefined]) {
+    await assert.rejects(day.host("record", {contestId: "knockout-0-0",
+      scores: [11, 5], sideEntryIds}), refused("changed"));
+  }
+});
+
+test("a pair with too many people is refused, and one person has one place",
+  async () => {
+    const docs = {"eventAttendees/a0b": {eventId: "event",
+      organizerId: "org", linkedUid: "p0", displayName: "Player 0",
+      status: "registered", arrivalGroup: null, partySize: 1,
+      registeredAt: Timestamp.fromMillis(99)}};
+    const day = event({players: 4, docs});
+    await day.host("draw");
+    assert.equal(day.board().entries.length, 4);
+    const pairs = event({players: 4, entry: PAIRS,
+      groups: [["p0", "p1"], ["p2", "p3"]]});
+    (pairs.store.docs["eventAttendees/a0"] as Data).partySize = 2;
+    await assert.rejects(pairs.host("draw"), refused("entryTooBig"));
+  });
+
+test("the last stage turn can be finished", async () => {
+  const day = event({players: 1, progression: TURNS, result: {kind: "none"}});
+  await day.host("draw");
+  await assert.rejects(day.host("finish", {contestId: "turn-0"}),
+    refused("notOnStage"));
+  await day.host("call", {contestId: "turn-0"});
+  day.clock.now += 4 * MINUTE;
+  await day.host("finish", {contestId: "turn-0"});
+  assert.equal(day.contest("turn-0").status, "reported");
+  assert.equal(day.contest("turn-0").endsAtMillis, day.clock.now);
 });
 
 test("only the event's hosts can run it, and only when it has matches",

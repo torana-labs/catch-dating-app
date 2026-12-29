@@ -20,7 +20,7 @@ import {validateSaveEventContestMarkCallablePayload} from
   "../../platform/generated/validators/saveEventContestMarkInput";
 import {drawnBoard, type EventContestDeps, loadContestState} from
   "./eventContests";
-import {contestOf, refuse} from "./eventSuccess/contestStore";
+import {refuse} from "./eventSuccess/contestStore";
 
 // saveEventContestMark: one judge's own mark for one stage turn. Judges can
 // all save at once, because each mark is its own record. The host can read the
@@ -37,7 +37,7 @@ export async function saveEventContestMarkHandler(
   deps: Omit<EventContestDeps, "newEntryId"> = defaultDeps
 ): Promise<SaveEventContestMarkCallableResponse> {
   const uid = requireAuth(request);
-  const {eventId, contestId, mark, note} =
+  const {eventId, entryId, mark, note} =
     validateCallableWithAjv<SaveEventContestMarkCallablePayload>(
       request, validateSaveEventContestMarkCallablePayload);
   const db = deps.firestore();
@@ -46,36 +46,37 @@ export async function saveEventContestMarkHandler(
   await db.runTransaction(async (tx) => {
     const now = deps.now();
     const state = await loadContestState(db, tx, eventId, now);
-    const {event, rules} = state;
+    const {event} = state;
     const organizer = requireEventOrganizer(
       await tx.get(eventOrganizerRef(db, event)), event);
     await requireEventOperatorPermission({db, organizer, event, eventId,
       actorUid: uid, permission: "scoreContests", now, transaction: tx});
-    if (rules.result.kind !== "judged") {
+    const board = drawnBoard(state);
+    if (board.result.kind !== "judged") {
       throw refuse("notJudged", "This event has no judges' marks.");
     }
-    const board = drawnBoard(state);
     if (board.revealedAt !== null) {
       throw refuse("revealed",
         "The results are already out, so marks can't change.");
     }
-    const contest = contestOf(board, contestId);
-    if (contest.status !== "called" && contest.status !== "reported") {
+    const status = board.contests.find(({sides}) =>
+      sides[0].entryId === entryId)?.status;
+    if (status !== "called" && status !== "reported") {
       throw refuse("notBegun", "This turn hasn't begun yet.");
     }
-    const {minimumMark, maximumMark} = rules.result;
+    const {minimumMark, maximumMark} = board.result;
     if (mark < minimumMark || mark > maximumMark) {
       throw refuse("markRange",
         `Give a mark from ${minimumMark} to ${maximumMark}.`);
     }
     const ref = db.collection("eventContestMarks")
-      .doc(`${eventId}__${contestId}__${uid}`);
+      .doc(`${eventId}__${entryId}__${uid}`);
     const previous = (await tx.get(ref)).data() as
       EventContestMarkDocument | undefined;
     tx.set(ref, {
       eventId,
       organizerId: event.organizerId,
-      contestId,
+      entryId,
       scorerUid: uid,
       mark,
       note: note?.trim() || null,
@@ -83,7 +84,7 @@ export async function saveEventContestMarkHandler(
       updatedAt: now,
     } satisfies EventContestMarkDocument);
   });
-  return {eventId, contestId, mark};
+  return {eventId, entryId, mark};
 }
 
 export const saveEventContestMark = callable({

@@ -12,7 +12,8 @@ import {queueDeletedUserTombstone, queueProfileErasure} from
   "../profiles/accountErasure";
 import {safetyRetainUntil} from "./safetyPolicy";
 import {retainSafetyRecordsForDeletedAccount} from "./safetyRetention";
-import {queueEventDataCleanup} from "./accountDeletionEventData";
+import {queueEventDataCleanup, removeNameFromContests} from
+  "./accountDeletionEventData";
 import {queueInvitationLinkCleanup} from "./accountDeletionLinks";
 import {queueOrganizerRecordCleanup} from "./accountDeletionOrganizerRecords";
 import {queueSupportRecordCleanup} from "./accountDeletionSupportRecords";
@@ -226,6 +227,7 @@ async function queueRelationshipCleanup(params: {
   // Release pair holds while their persisted UID identity proof is current.
   await queueCrossPathsPairHoldCleanup(db, uid, writer,
     contextSteps.releasePairHold);
+  await removeNameFromContests(db, uid);
   // The seat ledger, participation and linked attendee identity update
   // share one transaction, including attendee-only imported seats.
   await contextSteps.deleteEventParticipations({db, uid, now,
