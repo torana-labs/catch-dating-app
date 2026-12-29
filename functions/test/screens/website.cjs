@@ -27,7 +27,7 @@ const eventId = idFor("eventId");
 
 /** Pages that are about whoever is signed in; every other page is public. */
 const SIGNED_IN = {
-  "/account/": "guest", "/app/memberships/": "guest", "/booking/:eventId/": "guest", "/offer/": "guest",
+  "/account/": "guest", "/app/memberships/": "guest", "/membership/checkout/": "guest", "/booking/:eventId/": "guest", "/offer/": "guest",
   "/host/billing/": "owner", "/host/agents/": "owner", "/host/events/review/": "owner", "/agents/connect/": "owner",
 };
 

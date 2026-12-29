@@ -34,6 +34,7 @@ export type PageKey =
   | "agent_connect"
   | "walkthrough_manage"
   | "app_memberships"
+  | "membership_checkout"
   | "link_unavailable"
   | "public_form"
   | "claim"

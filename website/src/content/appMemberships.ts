@@ -9,3 +9,12 @@ export const appMembershipsCopy = {
   title: "Open the app on your phone to renew your membership.",
   lead: `Your memberships are in the ${brand.name} app.`,
 } as const;
+
+// Copy for /membership/checkout, the page a payment provider returns a member
+// to. The provider can return someone who paid, stopped or failed, so it
+// promises nothing; the app checks the payment when it opens.
+export const membershipCheckoutCopy = {
+  kicker: "Membership payment",
+  title: `Go back to the ${brand.name} app to see your membership.`,
+  lead: "If you paid, it can take a few minutes to show. You don’t need to pay again.",
+} as const;

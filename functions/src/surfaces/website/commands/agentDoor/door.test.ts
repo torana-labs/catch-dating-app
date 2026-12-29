@@ -470,8 +470,8 @@ test("event reads refuse other organizers' events, odd input and a missing scope
 
 test("members see their own agents, and the owner sees the whole team's", async () => {
   const f = fixture();
-  await connect(f, ["events:read"]);
-  await connect(f, ["drafts:write"], "owner-uid");
+  const connected = [await connect(f, ["events:read"]),
+    await connect(f, ["drafts:write"], "owner-uid")];
   f.db.put("organizers/org-one", {hostUserId: "owner-uid",
     ownerUserId: "owner-uid", hostUserIds: ["owner-uid", "member-uid"],
     name: "Harbor Lane Runners", hostProfiles: [
@@ -492,7 +492,13 @@ test("members see their own agents, and the owner sees the whole team's", async 
   await assert.rejects(listAgentConnections(f.deps, "stranger-uid", "org-one"),
     /owners and managers/u);
   // No token or token hash reaches a client.
-  assert.doesNotMatch(JSON.stringify(owner), /oa_|grantId|codeChallenge/u);
+  // Ids are random, so one may contain "oa_": look for whole tokens.
+  const reply = JSON.stringify(owner);
+  for (const tokens of connected) {
+    assert.equal(reply.includes(tokens.access_token), false);
+    assert.equal(reply.includes(tokens.refresh_token), false);
+  }
+  assert.doesNotMatch(reply, /"oa_[a-z]{2}_|grantId|codeChallenge/u);
 });
 
 test("disconnecting ends an agent on its next call, by its member or the owner only", async () => {

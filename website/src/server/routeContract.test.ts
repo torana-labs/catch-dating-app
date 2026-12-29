@@ -59,14 +59,14 @@ describe("registered pages", () => {
   });
 
   it.each(["/nobody-registered-this/", "/host/apply/", "/host/unknown/", "/host/events/", "/host/agents/x/", "/weddings/unknown/",
-    "/start/", "/agents/", "/agents/connect/x/", "/accounts/", "/hotels/", "/app/memberships/hm_x/", "/link-unavailable/x/",
+    "/start/", "/agents/", "/agents/connect/x/", "/accounts/", "/hotels/", "/app/memberships/hm_x/", "/membership/", "/membership/checkout/hmc_x/", "/link-unavailable/x/",
     "/mumbai/not-a-format/", "/new-to-atlantis/"])("%s, which nobody registered, is not found", async (path) => {
     expect((await resolvePublicRoute(path)).page).toBe("not_found");
   });
 
   it("opens a page with or without its last slash, and nested pages as their own", async () => {
     for (const [path, page] of Object.entries({"/host": "host", "/weddings": "weddings", "/weddings/apply": "weddings",
-      "/weddings/apply/": "weddings", "/app/memberships": "app_memberships", "/app/": "playbook", "/mumbai/": "visitor_discovery",
+      "/weddings/apply/": "weddings", "/app/memberships": "app_memberships", "/membership/checkout": "membership_checkout", "/app/": "playbook", "/mumbai/": "visitor_discovery",
       "/link-unavailable": "link_unavailable"})) {
       expect((await resolvePublicRoute(path)).page, path).toBe(page);
     }
