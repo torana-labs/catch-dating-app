@@ -1,5 +1,60 @@
 import 'package:catch_platform/cryptography/sha256_digest.dart';
 
+/// Typed "Other" answers the organizer said mean one thing.
+final class EventSuccessTypedAnswerGroup {
+  const EventSuccessTypedAnswerGroup({
+    required this.groupId,
+    required this.label,
+    required this.answers,
+  });
+
+  factory EventSuccessTypedAnswerGroup.fromJson(Object? value) {
+    final map = _map(value, 'typed answer group');
+    return EventSuccessTypedAnswerGroup(
+      groupId: _string(map, 'groupId'),
+      label: _string(map, 'label'),
+      answers: List.unmodifiable(
+        _list(map, 'answers').map((answer) {
+          if (answer is! String || answer.isEmpty) {
+            throw const FormatException('Invalid typed answer.');
+          }
+          return answer;
+        }),
+      ),
+    );
+  }
+
+  /// One of the question's option ids, or a new id for a new group.
+  final String groupId;
+  final String label;
+  final List<String> answers;
+
+  Map<String, Object?> toJson() => {
+    'groupId': groupId,
+    'label': label,
+    'answers': answers,
+  };
+}
+
+/// One typed answer nobody has sorted yet.
+final class EventSuccessUnsortedAnswer {
+  const EventSuccessUnsortedAnswer({
+    required this.answer,
+    required this.guestCount,
+  });
+
+  factory EventSuccessUnsortedAnswer.fromJson(Object? value) {
+    final map = _map(value, 'typed answer');
+    return EventSuccessUnsortedAnswer(
+      answer: _string(map, 'answer'),
+      guestCount: _integer(map, 'guestCount'),
+    );
+  }
+
+  final String answer;
+  final int guestCount;
+}
+
 /// Event-local matching preferences. These rules never grant answer use.
 final class EventSuccessAssignmentFeatureRule {
   const EventSuccessAssignmentFeatureRule({
@@ -12,6 +67,7 @@ final class EventSuccessAssignmentFeatureRule {
     required this.weight,
     this.transformVersion = 1,
     this.optionIds,
+    this.typedAnswerGroups = const [],
     this.scoreByOptionId,
     this.minimum,
     this.maximum,
@@ -40,6 +96,14 @@ final class EventSuccessAssignmentFeatureRule {
         null => null,
         _ => throw const FormatException('Invalid matching options.'),
       },
+      typedAnswerGroups: map['typedAnswerGroups'] == null
+          ? const []
+          : List.unmodifiable(
+              _list(
+                map,
+                'typedAnswerGroups',
+              ).map(EventSuccessTypedAnswerGroup.fromJson),
+            ),
       scoreByOptionId: switch (map['scoreByOptionId']) {
         final Map<Object?, Object?> scores => Map.unmodifiable(
           scores.map((key, value) {
@@ -65,7 +129,12 @@ final class EventSuccessAssignmentFeatureRule {
   final String kind;
   final String mode;
   final double weight;
+
+  /// The question's own options, then any new typed answer groups.
   final List<String>? optionIds;
+
+  /// What the organizer confirmed typed "Other" answers to mean.
+  final List<EventSuccessTypedAnswerGroup> typedAnswerGroups;
   final Map<String, double>? scoreByOptionId;
   final double? minimum;
   final double? maximum;
@@ -78,6 +147,7 @@ final class EventSuccessAssignmentFeatureRule {
     required String mode,
     required double weight,
     List<String>? ordinalOrder,
+    List<EventSuccessTypedAnswerGroup> typedAnswerGroups = const [],
     double? minimum,
     double? maximum,
   }) {
@@ -121,7 +191,14 @@ final class EventSuccessAssignmentFeatureRule {
     if (published.kind == 'number' && kind != 'number') {
       throw ArgumentError.value(kind, 'kind', 'Invalid numeric transform');
     }
-    final optionIds = published.options.map((item) => item.optionId).toList();
+    if (typedAnswerGroups.isNotEmpty &&
+        (!published.allowsOther || kind != 'category')) {
+      throw ArgumentError.value(kind, 'typedAnswerGroups', 'Not offered');
+    }
+    final optionIds = {
+      ...published.options.map((item) => item.optionId),
+      ...typedAnswerGroups.map((group) => group.groupId),
+    }.toList();
     if (kind != 'number' &&
         (optionIds.isEmpty ||
             optionIds.length > 40 ||
@@ -156,6 +233,7 @@ final class EventSuccessAssignmentFeatureRule {
       mode: mode,
       weight: weight,
       optionIds: kind == 'number' ? null : List.unmodifiable(optionIds),
+      typedAnswerGroups: List.unmodifiable(typedAnswerGroups),
       scoreByOptionId: kind == 'ordinal'
           ? Map.unmodifiable({
               for (var index = 0; index < order.length; index++)
@@ -177,6 +255,10 @@ final class EventSuccessAssignmentFeatureRule {
     'mode': mode,
     'weight': weight,
     if (optionIds != null) 'optionIds': optionIds,
+    if (typedAnswerGroups.isNotEmpty)
+      'typedAnswerGroups': [
+        for (final group in typedAnswerGroups) group.toJson(),
+      ],
     if (scoreByOptionId != null) 'scoreByOptionId': scoreByOptionId,
     if (minimum != null) 'minimum': minimum,
     if (maximum != null) 'maximum': maximum,
@@ -207,6 +289,7 @@ final class EventSuccessAssignmentFeatureQuestion {
     required this.label,
     required this.kind,
     required this.options,
+    this.allowsOther = false,
     this.minNumber,
     this.maxNumber,
   });
@@ -220,6 +303,7 @@ final class EventSuccessAssignmentFeatureQuestion {
       options: _list(map, 'options')
           .map(EventSuccessAssignmentFeatureOption.fromJson)
           .toList(growable: false),
+      allowsOther: map['allowsOther'] == true,
       minNumber: _optionalNumber(map, 'minNumber'),
       maxNumber: _optionalNumber(map, 'maxNumber'),
     );
@@ -229,6 +313,9 @@ final class EventSuccessAssignmentFeatureQuestion {
   final String label;
   final String kind;
   final List<EventSuccessAssignmentFeatureOption> options;
+
+  /// Guests can type an answer that is not one of [options].
+  final bool allowsOther;
   final double? minNumber;
   final double? maxNumber;
 }
@@ -272,6 +359,8 @@ final class EventSuccessAssignmentFeatureCoverage {
     required this.grantedCount,
     required this.usableCount,
     required this.missingCount,
+    this.unsortedGuestCount = 0,
+    this.unsortedAnswers = const [],
   });
 
   factory EventSuccessAssignmentFeatureCoverage.fromJson(Object? value) {
@@ -281,6 +370,18 @@ final class EventSuccessAssignmentFeatureCoverage {
       grantedCount: _integer(map, 'grantedCount'),
       usableCount: _integer(map, 'usableCount'),
       missingCount: _integer(map, 'missingCount'),
+      // A server from before typed answers leaves both out.
+      unsortedGuestCount: map['unsortedGuestCount'] == null
+          ? 0
+          : _integer(map, 'unsortedGuestCount'),
+      unsortedAnswers: map['unsortedAnswers'] == null
+          ? null
+          : List.unmodifiable(
+              _list(
+                map,
+                'unsortedAnswers',
+              ).map(EventSuccessUnsortedAnswer.fromJson),
+            ),
     );
   }
 
@@ -288,6 +389,12 @@ final class EventSuccessAssignmentFeatureCoverage {
   final int grantedCount;
   final int usableCount;
   final int missingCount;
+
+  /// Guests whose typed answer groups can't use until it is sorted.
+  final int unsortedGuestCount;
+
+  /// Their answers, or null when this host may not read guests' answers.
+  final List<EventSuccessUnsortedAnswer>? unsortedAnswers;
 }
 
 final class EventSuccessAssignmentFeaturePreview {

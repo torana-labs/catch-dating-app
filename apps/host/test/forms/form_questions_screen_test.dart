@@ -46,12 +46,14 @@ class _Editor extends Fake implements HostFormEditorController {
     HostFormAnswerDestination? answerDestination,
     bool? eventProfileAudience,
     bool? usedForGrouping,
+    bool? allowsOther,
     HostFormQuestionValidation? validation,
   }) => updates.add({
     'at': (sectionIndex, questionIndex),
     'helpText': ?helpText,
     'kind': ?kind,
     'usedForGrouping': ?usedForGrouping,
+    'allowsOther': ?allowsOther,
     'validation': ?validation,
   });
 
@@ -250,6 +252,39 @@ void main() {
       // A file can't put anyone in a group, so it isn't offered.
       await _pumpSheet(tester, section: 1, question: 0);
       expect(find.text('Use to form groups'), findsNothing);
+    });
+
+    testWidgets('a question with one answer to pick can offer Other', (
+      tester,
+    ) async {
+      final editor = await _pumpSheet(
+        tester,
+        section: 0,
+        question: 0,
+        definition: _definition().replaceSection(
+          0,
+          HostFormSection.create(
+            sectionId: 'about',
+            title: 'About you',
+          ).addQuestion(
+            formQuestion(
+              'college',
+              'Your college',
+              kind: HostFormQuestionKind.singleChoice,
+            ),
+          ),
+        ),
+      );
+      final other = find.byKey(
+        const ValueKey('host-form-question-other-college'),
+      );
+      await ensureCentered(tester, other);
+      await tester.tap(other);
+      await pumpFeatureUi(tester);
+      expect(editor.updates.map((update) => update['allowsOther']), [true]);
+
+      await _pumpSheet(tester, section: 0, question: 1);
+      expect(find.text('Offer “Other”'), findsNothing);
     });
 
     testWidgets('a file question limits files, size and types', (tester) async {

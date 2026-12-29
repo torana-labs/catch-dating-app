@@ -85,6 +85,12 @@ void main() {
       phone,
       CaptureTheme.light,
     ),
+    (
+      'host_formats_typed_answers_phone',
+      (_) => hostFormatsTypedAnswersCapture(),
+      phone,
+      CaptureTheme.light,
+    ),
   ];
   setUpAll(loadCatchTestFonts);
   for (final (id, builder, device, theme) in captures) {

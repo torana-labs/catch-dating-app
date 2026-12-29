@@ -126,7 +126,8 @@ test("preview uses exact published catalog and returns aggregate coverage",
     assert.equal(before.rosterCount, 1);
     assert.deepEqual(before.rows[0], {featureId: "feature-1",
       kind: "category", mode: "preferSimilar", weight: 5,
-      grantedCount: 0, usableCount: 0, missingCount: 1});
+      grantedCount: 0, usableCount: 0, missingCount: 1,
+      unsortedGuestCount: 0, unsortedAnswers: []});
     assert.equal(before.sources[0].versionId, "version-1");
     assert.deepEqual(before.sources[0].questions[0].options,
       [{optionId: "option-1", label: "Hiking"}]);
@@ -171,7 +172,8 @@ test("out-of-range number is granted but missing from usable coverage",
     } as never, deps as never);
     assert.deepEqual(preview.rows[0], {featureId: "feature-2",
       kind: "number", mode: "preferSimilar", weight: 1,
-      grantedCount: 1, usableCount: 0, missingCount: 1});
+      grantedCount: 1, usableCount: 0, missingCount: 1,
+      unsortedGuestCount: 0, unsortedAnswers: []});
     const question = preview.sources[0].questions.find((item) =>
       item.questionId === "question-2");
     assert.equal(question?.minNumber, 0);
@@ -331,3 +333,50 @@ test("saving refuses when the guest opted out since the groups were made",
       {...toldYes, optedOut: true};
     await assert.rejects(recheck(), {code: "aborted"});
   });
+
+test("typed answers wait to be sorted, and only some hosts may read them",
+  async () => {
+    const {docs, deps, list} = tellingFixture(toldYes, {allowsOther: true});
+    docs["organizerFormResponses/response-1"]!.answers = {
+      "question-1": "Night hikes"};
+    const preview = async (uid: string, rules: object[]) =>
+      previewEventAssignmentFeaturesHandler({auth: {uid}, data: {
+        eventId: "event-1", rules}} as never, deps as never);
+    const waiting = await preview("host-1", [rule]);
+    assert.equal(validatePreviewEventAssignmentFeaturesCallableResponse(
+      waiting), true);
+    assert.equal(waiting.sources[0].questions[0].allowsOther, true);
+    assert.equal(waiting.rows[0].grantedCount, 1);
+    assert.equal(waiting.rows[0].usableCount, 0);
+    assert.equal(waiting.rows[0].unsortedGuestCount, 1);
+    assert.deepEqual(waiting.rows[0].unsortedAnswers,
+      [{answer: "Night hikes", guestCount: 1}]);
+
+    // A host who runs events but can't open guests' answers gets the count.
+    Object.assign(docs["organizers/org-1"]!, {hostUserIds: ["host-2"],
+      hostPermissions: {"host-2": ["events"]}});
+    const limited = await preview("host-2", [rule]);
+    assert.equal(limited.rows[0].unsortedGuestCount, 1);
+    assert.equal(limited.rows[0].unsortedAnswers, null);
+
+    const sorted = {...rule, typedAnswerGroups: [{groupId: "walks",
+      label: "Walks", answers: ["night hikes"]}],
+    optionIds: ["option-1", "walks"]};
+    const after = await preview("host-1", [sorted]);
+    assert.equal(after.rows[0].usableCount, 1);
+    assert.equal(after.rows[0].unsortedGuestCount, 0);
+    docs["eventSuccessPlans/event-1"]!.assignmentFeatureRules = [sorted];
+    assert.equal((await list())[0].answerLabel, "Walks");
+  });
+
+test("a typed answer stays private once its guest opts out", async () => {
+  const {docs, deps} = tellingFixture({optedOut: true,
+    allowedQuestionIds: []}, {allowsOther: true});
+  docs["organizerFormResponses/response-1"]!.answers = {
+    "question-1": "Night hikes"};
+  const preview = await previewEventAssignmentFeaturesHandler({
+    auth: {uid: "host-1"}, data: {eventId: "event-1", rules: [rule]},
+  } as never, deps as never);
+  assert.equal(preview.rows[0].unsortedGuestCount, 0);
+  assert.equal(JSON.stringify(preview).includes("Night hikes"), false);
+});

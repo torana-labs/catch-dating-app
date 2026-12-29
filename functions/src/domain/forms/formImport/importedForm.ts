@@ -36,6 +36,8 @@ export interface ImportedQuestion {
   canonicalFieldId: null;
   privacyClass: Question["privacyClass"];
   options?: Array<{label: string; value: string}>;
+  /** The question also takes a typed answer. */
+  allowsOther?: true;
 }
 
 /**

@@ -18,10 +18,14 @@ import 'package:catch_host_app/live/formats/formats_run_state.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_controller.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_screen.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
+import 'package:catch_host_app/live/formats/widgets/formats_rule_sheet.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_live/domain/event_close_out.dart';
+import 'package:catch_live/domain/event_success_assignment_features.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:riverpod/misc.dart' show Override;
 
@@ -233,4 +237,26 @@ Widget hostFormatsRunCapture() => HostFormatsRunScreen(
 Widget hostFormatsCrawlSweepCapture() => HostFormatsSweepScreen(
   organizer: HostOperationsFixtures.primaryOrganizer,
   event: crawlEvent,
+);
+
+/// A saved rule on a question with "Other": what guests typed, one of them
+/// sorted into a group of its own.
+Widget hostFormatsTypedAnswersCapture() => CatchRoot(
+  format: CatchFormat.courts,
+  child: CatchScreen(
+    body: const SizedBox.shrink(),
+    overlay: HostFormatsRuleSheet(
+      sources: [typedSource],
+      current: typedRule(const [
+        EventSuccessTypedAnswerGroup(
+          groupId: 'typed_1',
+          label: 'Lakeside Institute',
+          answers: ['Lakeside Institute'],
+        ),
+      ]),
+      coverage: typedCoverage({'north clg': 2, 'Hill School of Design': 1}),
+      onSave: (_) {},
+      onRemove: () {},
+    ),
+  ),
 );

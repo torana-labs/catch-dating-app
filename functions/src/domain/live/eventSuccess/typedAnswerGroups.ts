@@ -23,6 +23,8 @@ export interface UnsortedTypedAnswer {
 
 /** The engine compares at most this many values for one question. */
 const MAX_VALUES = 40;
+/** Keeps a rule well inside what one plan document can hold. */
+const MAX_TYPED_ANSWERS = 500;
 
 /** The same words typed with other capitals, accents, marks or spacing. */
 export function typedAnswerKey(answer: string): string {
@@ -63,6 +65,10 @@ export function typedAnswerMatcher(
     // A new group's name counts as one of its answers.
     if (!optionIds.has(groupId)) claim(label, groupId);
     for (const answer of answers) claim(answer, groupId);
+  }
+  if (groups.reduce((sum, group) => sum + group.answers.length, 0) >
+      MAX_TYPED_ANSWERS) {
+    throw new Error(`Sort at most ${MAX_TYPED_ANSWERS} typed answers.`);
   }
   if (new Set([...optionIds, ...added]).size > MAX_VALUES) {
     throw new Error(`Use at most ${MAX_VALUES} choices and groups.`);

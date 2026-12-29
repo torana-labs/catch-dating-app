@@ -491,3 +491,51 @@ EventSuccessAssignmentFeaturePreview rulesPreview() =>
         ),
       ],
     );
+
+/// A question with "Other", and the rule saved on it.
+final typedSource = EventSuccessAssignmentFeatureSource.fromJson({
+  'formId': 'booking',
+  'formTitle': 'Booking form',
+  'versionId': 'v1',
+  'isActiveVersion': true,
+  'questions': [
+    {
+      'questionId': 'college',
+      'label': 'Your college',
+      'kind': 'singleChoice',
+      'allowsOther': true,
+      'options': [
+        {'optionId': 'north', 'label': 'North College'},
+        {'optionId': 'south', 'label': 'South College'},
+      ],
+    },
+  ],
+});
+
+EventSuccessAssignmentFeatureRule typedRule([
+  List<EventSuccessTypedAnswerGroup> groups = const [],
+]) => EventSuccessAssignmentFeatureRule.fromPublishedQuestion(
+  source: typedSource,
+  question: typedSource.questions.single,
+  kind: 'category',
+  mode: 'preferDifferent',
+  weight: 3,
+  typedAnswerGroups: groups,
+);
+
+/// [answers] null: this host may not read them.
+EventSuccessAssignmentFeatureCoverage typedCoverage(
+  Map<String, int>? answers,
+) => EventSuccessAssignmentFeatureCoverage.fromJson({
+  'featureId': typedRule().featureId,
+  'grantedCount': 12,
+  'usableCount': 9,
+  'missingCount': 3,
+  'unsortedGuestCount': 3,
+  'unsortedAnswers': answers == null
+      ? null
+      : [
+          for (final MapEntry(:key, :value) in answers.entries)
+            {'answer': key, 'guestCount': value},
+        ],
+});

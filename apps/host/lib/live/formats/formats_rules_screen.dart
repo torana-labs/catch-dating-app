@@ -94,6 +94,7 @@ class _HostFormatsRulesScreenState
                   key: ValueKey<String?>(_editing?.rule.featureId),
                   sources: state.sources,
                   current: _editing?.rule,
+                  coverage: _editing?.coverage,
                   saving: saving,
                   onSave: (rule) => unawaited(_save(state, rule)),
                   onRemove: () => unawaited(_save(state, null)),

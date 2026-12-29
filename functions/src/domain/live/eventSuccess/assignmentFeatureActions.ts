@@ -49,7 +49,7 @@ import {loadEventSuccessRoster,
 import {answerKey, assignmentFeatureConsentId,
   assignmentFeatureRuleMatchesVersion,
   authorizedAssignmentFeatureSnapshot, formNoticeDecision, isGroupingSource,
-  loadAuthorizedAssignmentFeatures,
+  loadAuthorizedAnswers,
   readAssignmentFeatureConsent} from "./assignmentFeatureConsent";
 import {type AssignmentFeatureRule, type AssignmentFeatureValue,
   buildAssignmentFeatureScoringContext,
@@ -58,6 +58,8 @@ import {type AssignmentFeatureRule, type AssignmentFeatureValue,
 import {resolveEventSuccessResourceCapacity} from
   "../../formats/assignmentTopology";
 import {requireOneOnOneModes} from "./groupingPlan";
+import {typedAnswerMatcher, unsortedTypedAnswers, type TypedAnswerOption,
+  type UnsortedTypedAnswer} from "./typedAnswerGroups";
 import {eventManagers, recordOwner} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
 
@@ -173,8 +175,8 @@ export async function listEventAssignmentFeatureChoicesHandler(
                   rule, responseId: responseSnap.id, response, version});
               choices.push({featureId: rule.featureId,
                 responseId: responseSnap.id, questionLabel: question.label,
-                answerLabel: ownAnswerLabel(snapshot.value,
-                  question.options),
+                answerLabel: ownAnswerLabel(snapshot.value, [
+                  ...question.options, ...typedGroupLabels(rule)]),
                 status: current?.responseId === responseSnap.id ?
                   current.status : allowed && !current ?
                     "granted" : "notGranted",
@@ -199,12 +201,15 @@ export async function listEventAssignmentFeatureChoicesHandler(
   return {eventId: data.eventId, choices};
 }
 
-type FormSection = Version["definition"]["sections"][number];
-type FormQuestion = FormSection["questions"][number];
+
+/** The groups the organizer sorted typed answers into, as choices. */
+const typedGroupLabels = (rule: AssignmentFeatureRule): TypedAnswerOption[] =>
+  (rule.typedAnswerGroups ?? []).map(({groupId, label}) =>
+    ({optionId: groupId, label}));
 
 function ownAnswerLabel(
   value: AssignmentFeatureValue,
-  options: FormQuestion["options"]
+  options: readonly TypedAnswerOption[]
 ): string {
   const label = (id: string) => options.find((option) =>
     option.optionId === id)?.label ?? id;
@@ -213,6 +218,17 @@ function ownAnswerLabel(
     return value.optionIds.map(label).join(", ").slice(0, 500);
   }
   return label(value.optionId);
+}
+
+/** What guests typed under "Other" that this rule cannot place yet. */
+export function unsortedAnswersFor(
+  rule: AssignmentFeatureRule, version: Version, typed: readonly string[]
+): UnsortedTypedAnswer[] {
+  const question = version.definition.sections.flatMap((section) =>
+    section.questions).find((item) => item.questionId === rule.questionId);
+  if (!question || rule.kind !== "category") return [];
+  return unsortedTypedAnswers(typed, typedAnswerMatcher(question.options,
+    rule.typedAnswerGroups ?? []));
 }
 
 /** Manager preview returns a source catalog and aggregate coverage. */
@@ -287,6 +303,7 @@ export async function previewEventAssignmentFeaturesHandler(
         question.options.length <= 40).map((question) => ({
         questionId: question.questionId, label: question.label,
         kind: question.kind as "singleChoice" | "multiChoice" | "number",
+        allowsOther: question.allowsOther === true,
         minNumber: question.validation?.minNumber ?? null,
         maxNumber: question.validation?.maxNumber ?? null,
         options: question.options.map((option) => ({
@@ -306,18 +323,27 @@ export async function previewEventAssignmentFeaturesHandler(
     throw new HttpsError("failed-precondition",
       "Structured matching preview supports up to 1000 roster members.");
   }
-  const snapshots = await loadAuthorizedAssignmentFeatures({db,
+  const {snapshots, typedAnswers} = await loadAuthorizedAnswers({db,
     eventId: data.eventId, organizerId, eligibleUids, rules});
   const context = buildAssignmentFeatureScoringContext({
     eventId: data.eventId, organizerId, eligibleUids, rules, snapshots});
+  // Typed answers are form answers, so they need the same permission.
+  const readsAnswers = canForEventOrganizer(organizer, event, uid, "guests");
   const rows = rules.map((rule) => {
-    const grantedCount = snapshots.filter((snapshot) =>
+    const unsorted = unsortedAnswersFor(rule, versions.get(rule.versionId)!,
+      typedAnswers.get(rule.featureId) ?? []);
+    const unsortedGuestCount = unsorted.reduce((sum, item) =>
+      sum + item.guestCount, 0);
+    // A guest whose typed answer waits to be sorted has agreed all the same.
+    const grantedCount = unsortedGuestCount + snapshots.filter((snapshot) =>
       snapshot.featureId === rule.featureId).length;
     const usableCount = [...context.valuesByUid.values()].filter((values) =>
       values.has(rule.featureId)).length;
     return {featureId: rule.featureId, kind: rule.kind, mode: rule.mode,
       weight: rule.weight, grantedCount, usableCount,
-      missingCount: eligibleUids.length - usableCount};
+      missingCount: eligibleUids.length - usableCount,
+      unsortedGuestCount,
+      unsortedAnswers: readsAnswers ? unsorted.slice(0, 100) : null};
   });
   return {eventId: data.eventId,
     revision: plan.assignmentFeatureRevision ?? 0,
