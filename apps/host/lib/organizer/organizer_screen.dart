@@ -175,7 +175,7 @@ class OrganizerScreen extends ConsumerWidget {
               if (state.pageLive && state.hasLink)
                 CatchIconAction.toolbar(
                   key: const ValueKey<String>('organizer-copy-link'),
-                  icon: CatchIcons.share,
+                  icon: CatchIcons.platformShare(),
                   tooltip: l10n.hostOrganizerTabCopyLink,
                   onPressed: () => unawaited(
                     act(context, organizer, OrganizerAction.copyLink),
