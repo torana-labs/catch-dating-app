@@ -99,8 +99,8 @@ Map<String, Object?> _domain({
     },
     {
       'type': 'TXT',
-      'name': '_catch-verify.www.example-events.test',
-      'value': 'catch-verification=example',
+      'name': '_domain-verify.www.example-events.test',
+      'value': 'domain-verification=example',
       'purpose': 'ownership',
     },
     {

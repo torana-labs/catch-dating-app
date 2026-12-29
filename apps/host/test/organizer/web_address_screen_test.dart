@@ -31,8 +31,8 @@ const _records = [
   ),
   WebAddressRecord(
     type: WebAddressRecordType.txt,
-    name: '_catch-verify.www.example-events.com',
-    value: 'catch-verification=0123456789abcdef0123456789abcdef',
+    name: '_domain-verify.www.example-events.com',
+    value: 'domain-verification=0123456789abcdef0123456789abcdef',
   ),
   WebAddressRecord(
     type: WebAddressRecordType.forward,
@@ -182,7 +182,7 @@ void main() {
     expect(find.textContaining('Add them by Jan 5.'), findsOneWidget);
     // Names are given the way most providers ask for them.
     expect(find.text('www'), findsOneWidget);
-    expect(find.text('_catch-verify.www'), findsOneWidget);
+    expect(find.text('_domain-verify.www'), findsOneWidget);
     expect(find.text('example-events.com'), findsOneWidget);
 
     await tester.tap(
@@ -192,7 +192,7 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    expect(copied, ['catch-verification=0123456789abcdef0123456789abcdef']);
+    expect(copied, ['domain-verification=0123456789abcdef0123456789abcdef']);
   });
 
   testWidgets('a refused address keeps what was typed and says why', (
@@ -248,6 +248,7 @@ void main() {
 
     expect(addresses.sent, ['remove www.example-events.com 1']);
     expect(find.text('Your address is removed'), findsOneWidget);
+    expect(find.textContaining('Add these'), findsNothing);
     expect(find.text('CNAME record'), findsOneWidget);
     expect(find.byKey(const ValueKey('web-address-remove')), findsNothing);
 

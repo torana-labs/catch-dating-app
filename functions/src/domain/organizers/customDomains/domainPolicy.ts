@@ -292,7 +292,7 @@ export function dnsInstructionsFor(input: {hostname: string;
   return [
     {type: "CNAME", name: input.hostname, value: input.expectedCname,
       purpose: "routing"},
-    {type: "TXT", name: `_catch-verify.${input.hostname}`,
+    {type: "TXT", name: `_domain-verify.${input.hostname}`,
       value: input.ownershipChallenge, purpose: "ownership"},
     ...(input.apexRedirect ? [{type: "redirect" as const,
       name: input.apexRedirect.hostname, value: `https://${input.hostname}/`,

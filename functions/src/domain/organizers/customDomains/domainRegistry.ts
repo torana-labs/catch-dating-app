@@ -110,7 +110,7 @@ export async function probeCustomDomain(
   if (!parseServedHostname(hostname)) return null;
   try {
     const [txt, cname] = await Promise.all([
-      orNone(dns.txt(`_catch-verify.${hostname}`)),
+      orNone(dns.txt(`_domain-verify.${hostname}`)),
       orNone(dns.cname(hostname)),
     ]);
     // An address with no CNAME usually means a proxy in front hides it.
@@ -227,7 +227,7 @@ export async function reserveCustomDomain(
     }
     const record = newReservation({served, apexRedirect, target,
       provider: input.provider, expectedCname,
-      ownershipChallenge: `catch-verification=${
+      ownershipChallenge: `domain-verification=${
         randomBytes(24).toString("base64url")}`,
       previous, screening,
       context: context(input.actor, nowMillis, input.reason ?? null)});

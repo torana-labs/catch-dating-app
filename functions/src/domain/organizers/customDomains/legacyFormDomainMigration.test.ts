@@ -9,7 +9,7 @@ import {
 
 const now = 1_700_000_000_000;
 const migratedAt = now + 10_000;
-const challenge = "catch-verification=Qx7Lr2Vb9Tn4Hc6Md1Ks8Wp3Yf5Ga0Ze";
+const challenge = "domain-verification=Qx7Lr2Vb9Tn4Hc6Md1Ks8Wp3Yf5Ga0Ze";
 
 function legacy(hostname: string, status: string,
   extra: Record<string, unknown> = {}) {

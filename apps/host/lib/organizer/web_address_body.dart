@@ -253,16 +253,18 @@ class WebAddressRecords extends StatelessWidget {
     return CatchStack(
       gap: CatchStackGap.g24,
       children: [
-        CatchText(
-          address.status == WebAddressStatus.live
-              ? l10n.hostWebAddressKeepRecords(
-                  domain: address.registrableDomain,
-                )
-              : l10n.hostWebAddressAddRecords(
-                  domain: address.registrableDomain,
-                ),
-          tone: CatchTextTone.secondary,
-        ),
+        // Once it is removed, the notice above says to delete these.
+        if (address.status != WebAddressStatus.ended)
+          CatchText(
+            address.status == WebAddressStatus.live
+                ? l10n.hostWebAddressKeepRecords(
+                    domain: address.registrableDomain,
+                  )
+                : l10n.hostWebAddressAddRecords(
+                    domain: address.registrableDomain,
+                  ),
+            tone: CatchTextTone.secondary,
+          ),
         for (final record in address.records)
           CatchSection(
             key: ValueKey<String>('web-address-record-${record.type.name}'),

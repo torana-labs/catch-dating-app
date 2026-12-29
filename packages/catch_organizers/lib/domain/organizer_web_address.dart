@@ -89,7 +89,7 @@ class WebAddressRecord {
 
   final WebAddressRecordType type;
 
-  /// The full name, as in `_catch-verify.www.example.com`.
+  /// The full name, as in `_domain-verify.www.example.com`.
   final String name;
   final String value;
 }
