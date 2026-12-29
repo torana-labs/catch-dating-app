@@ -21,7 +21,7 @@ export default async function Page(props: Props) {
   const search = await props.searchParams;
   const query = new URLSearchParams(Object.entries(search).flatMap(([key, value]) =>
     (Array.isArray(value) ? value : value === undefined ? [] : [value]).map((item) => [key, item])));
-  // The organizer directory is Explore's organizers view now; its query comes along (CAT-261).
+  // The organiser directory is Explore's organisers view now; its query comes along (CAT-261).
   if (route.page === "organizers") permanentRedirect(organizerDirectoryDestination(query));
   // A redesign page: authored content only, no catalog or city read.
   if (route.page === "playbook" && route.playbook) {
