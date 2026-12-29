@@ -4023,6 +4023,12 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // What an organizer said guests' typed answers mean. It quotes guests, so
+    // it stays out of the event's plan, which guests can read.
+    match /eventTypedAnswerSortings/{eventId} {
+      allow read, write: if false;
+    }
+
     // A current manager of the organizer listens to an event's heartbeats and
     // derives present, idle or likely departed on the phone from heartbeatAt
     // and its own clock. Only the heartbeat callable writes.

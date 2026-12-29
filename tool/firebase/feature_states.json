@@ -900,6 +900,15 @@
       "state": "on",
       "gates": [],
       "code": "apps/host/lib/today/host_today_setup_controller.dart"
+    },
+    {
+      "id": "assistant-typed-answers",
+      "title": "An assistant suggests how to sort answers guests typed",
+      "for": "hosts",
+      "state": "on",
+      "gates": [
+        "callable:sortTypedAnswers"
+      ]
     }
   ]
 }
