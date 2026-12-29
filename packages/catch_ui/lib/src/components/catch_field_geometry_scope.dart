@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// By default a `CatchField` row insets itself horizontally so it can sit
 /// directly on a background or inside an unpadded surface. A container that
-/// owns the horizontal gutter itself (e.g. `CatchSection.divided`) publishes
+/// owns the horizontal gutter itself (e.g. `CatchSection`) publishes
 /// [CatchFieldGeometryScopeMode.container], and every field row below it drops
 /// its own horizontal inset so content, trailing affordances, and
 /// container-drawn dividers all share the container's edges.

@@ -73,7 +73,7 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
                 child: CatchStack(
                   gap: CatchStackGap.section,
                   children: [
-                    CatchSection.fieldRows(
+                    CatchSection(
                       children: [
                         HostPublicRegistrationField(
                           organizer: organizer,
@@ -91,7 +91,7 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
                       ],
                     ),
                     if (event.isExternalCompanion && event.hasWebRuntime)
-                      CatchSection.fieldRows(
+                      CatchSection(
                         children: [
                           CatchField.control(
                             copy: catchFieldCopy(l10n),

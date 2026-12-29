@@ -29,7 +29,7 @@ describe("useOwnerViewController", () => {
   it("gives each role only its tabs", () => {
     expect(ownerTabsFor(ownerViewFixture("owner").capabilities)).toEqual(["insights", "links", "page", "audience", "settings"]);
     expect(ownerTabsFor(ownerViewFixture("editor").capabilities)).toEqual(["insights", "links", "page", "audience", "settings"]);
-    expect(ownerTabsFor(ownerViewFixture("analyst").capabilities)).toEqual(["insights", "settings"]);
+    expect(ownerTabsFor(["insights", "openInHost"])).toEqual(["insights", "settings"]);
   });
 
   it("shows nothing on a generated page and a sign-in line to the signed-out", () => {
@@ -51,11 +51,11 @@ describe("useOwnerViewController", () => {
     expect(result.current.data).toBeNull();
   });
 
-  it("an editor cannot edit about or settings", async () => {
+  it("a host cannot change the settings", async () => {
     const {result} = render({role: "editor"});
     await waitFor(() => expect(result.current.data).not.toBeNull());
     expect(result.current.role).toBe("editor");
-    expect(result.current.can("about")).toBe(false);
+    expect(result.current.can("about")).toBe(true);
     expect(result.current.can("settings")).toBe(false);
     expect(result.current.can("photos")).toBe(true);
   });

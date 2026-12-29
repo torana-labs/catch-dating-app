@@ -8,10 +8,10 @@ const day = (back: number) => new Date(now - back * 86_400_000).toISOString().sl
 const row: OwnerViewRow = {
   organizerId: "lantern",
   ownerUid: "owner-uid",
-  capabilitiesByRole: {
-    owner: ["insights", "links", "about", "photos", "reviews", "messageFollowers", "settings", "openInHost"],
-    editor: ["insights", "links", "photos", "reviews", "messageFollowers", "openInHost"],
-    analyst: ["insights", "openInHost"],
+  capabilitiesByMember: {
+    "owner-uid": ["insights", "links", "about", "photos", "reviews", "messageFollowers", "settings", "openInHost"],
+    "manager-uid": ["insights", "links", "about", "photos", "reviews", "openInHost"],
+    "door-uid": ["openInHost"],
   },
   insightDays: [
     {date: day(35), visits: 99, linkClicks: 0, bookingClicks: 0, newFollowers: 0, sources: [], links: []},
@@ -33,8 +33,17 @@ describe("ownerViewFromRow", () => {
     expect(owner.capabilities).toContain("settings");
     const editor = ownerViewFromRow(row, "manager-uid", now);
     expect(editor.role).toBe("editor");
-    expect(editor.capabilities).not.toContain("about");
+    expect(editor.capabilities).not.toContain("messageFollowers");
+    expect(ownerViewFromRow(row, "door-uid", now).capabilities).toEqual(["openInHost"]);
     expect(isOwnerViewData(owner)).toBe(true);
+  });
+
+  it("keeps an older row open for its owner, and gives a host nothing it doesn't name", () => {
+    const {capabilitiesByMember: _, ...older} = row;
+    expect(isOwnerViewRow(older, "lantern")).toBe(true);
+    expect(ownerViewFromRow(older, "owner-uid", now).capabilities).toHaveLength(8);
+    expect(ownerViewFromRow(older, "manager-uid", now).capabilities).toEqual(["openInHost"]);
+    expect(ownerViewFromRow(row, "someone-else", now).capabilities).toEqual(["openInHost"]);
   });
 
   it("windows the last 30 complete days and leaves older ones out", () => {

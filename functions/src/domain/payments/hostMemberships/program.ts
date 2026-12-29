@@ -113,7 +113,7 @@ export async function manageHostMembershipProgramHandler(
   await deps.checkRateLimit(db, uid, "manageHostMembershipProgram", {
     maxRequests: 30, windowMs: 60 * 1000});
   await deps.requireManager({db, organizerId: data.organizerId,
-    actorUid: uid});
+    actorUid: uid, need: "money"});
   const readiness = await membershipReadiness(deps, data.organizerId);
   const payment = data.action === "enable" ?
     await prepareBinding(deps, data.organizerId, readiness) : null;

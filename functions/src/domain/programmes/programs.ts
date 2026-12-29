@@ -23,7 +23,7 @@ import {requireAuth} from "../../platform/access/auth";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
 import {requireOrganizerManager} from "../../platform/access/organizerManagerAuthority";
-import {isOrganizerManager} from "../../platform/access/organizerHosts";
+import {organizerCan} from "../../platform/access/organizerPermissions";
 import {programAdministrationDeadline, requireProgramManager} from
   "./programStaffPolicy";
 import type {ProgramAccess} from "../../platform/access/programAuthority";
@@ -115,7 +115,7 @@ const defaultTransportSettings:
 
 const programCallableLimits = {timeoutSeconds: 60, maxInstances: 20};
 
-/** Setup preserves organizer management, without granting guest access or
+/** Setup is for hosts who can create and edit events, without granting guest access or
  * creator-only retention authority. A creator or approved program admin can
  * also reopen this exact program after losing organizer membership. */
 async function requireProgramSetupAccess(params: {
@@ -128,7 +128,7 @@ async function requireProgramSetupAccess(params: {
   administration: ProgramAccess | null}> {
   const {program, organizer} = await loadProgramBundle(params);
   if (program.createdBy === params.actorUid ||
-      isOrganizerManager(organizer, params.actorUid)) {
+      organizerCan(organizer, params.actorUid, "events")) {
     return {program, administration: null};
   }
   const administration = await requireProgramManager(params.db,
@@ -175,7 +175,8 @@ export async function createOrganizerProgramHandler(
   return db.runTransaction(async (tx) => {
     await requireActiveProgramAccount({db, actorUid, transaction: tx});
     await requireOrganizerManager({
-      db, organizerId: data.organizerId, actorUid, transaction: tx,
+      db, organizerId: data.organizerId, actorUid, need: "events",
+      transaction: tx,
     });
     if (requestHash !== undefined) {
       const existing = await tx.get(ref);

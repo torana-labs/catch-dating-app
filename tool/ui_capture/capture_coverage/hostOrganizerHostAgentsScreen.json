@@ -1,0 +1,10 @@
+{
+  "routeId": "hostOrganizerHostAgentsScreen",
+  "status": "captured",
+  "priority": "P2",
+  "captureIds": [
+    "host_organizer_host_agents",
+    "host_organizer_host_agents_limited"
+  ],
+  "reason": "The route's own screen has deterministic captures of the states an owner meets."
+}

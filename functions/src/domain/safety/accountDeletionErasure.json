@@ -1218,6 +1218,21 @@
       "needsDecision": true,
       "reason": "Callable rate-limit counters keyed by account and window; operational state with no profile data. Proposed: give the collection a TTL or delete the account's counters."
     },
+    "reduced_eventAttendees": {
+      "handling": "anonymised",
+      "how": "The hostReducedAttendeeCopies projection rewrites a guest's copies from the record on every change, so clearing linkedUid on the record clears it here; a deleted record deletes them.",
+      "handledBy": [
+        "functions/src/surfaces/host/hostReadModels/reducedCopies.ts"
+      ]
+    },
+    "reduced_hostApplicationDetailViews": {
+      "handling": "anonymised",
+      "how": "Written in the same transaction as the application's view, so the rewrite that drops the membership uid there drops it here.",
+      "handledBy": [
+        "functions/src/surfaces/host/hostReadModels/reducedCopies.ts",
+        "functions/src/surfaces/host/hostReadModels/applicationDetailViewStore.ts"
+      ]
+    },
     "reports": {
       "handling": "kept",
       "reason": "queueReportCleanup marks reports involving the account; Safety case record kept 180 days after deletion: safetyRetention.ts sets retainUntil and purgeRetainedSafetyRecords purges it."

@@ -61,7 +61,7 @@ test("only the member who connected an agent changes it, never past what they ma
     await assert.rejects(change(uid), /can't manage it/u);
   }
   await assert.rejects(change("member-uid", "org-two"), /can't manage it/u);
-  await assert.rejects(change("member-uid", "org-one", ["money:read"]), /Only the organizer's owner/u);
+  await assert.rejects(change("member-uid", "org-one", ["money:read"]), /what the owner lets you/u);
   await assert.rejects(change("member-uid", "org-one", ["ads:write"]), /at least one/u);
   await assert.rejects(change("member-uid", "org-one", []), /at least one/u);
   const [agent] = (await listAgentConnections(f.deps, "member-uid", "org-one")).organizers[0].agents;
@@ -154,4 +154,50 @@ test("an app is known by its website, then its own scheme, then its name on a co
     "https://agent.example.test./b"]), ["https://agent.example.test", "someapp://", "localhost example agent"]);
   assert.deepEqual(keys(["http://[::1]:9/cb", "https://localhost/cb"], "  Desk\n Helper "), ["localhost desk helper"]);
   assert.deepEqual(keys(["someapp:/cb"]), ["someapp://"]);
+});
+
+test("an agent loses what the owner turns off for its member", async () => {
+  const f = fixture();
+  const team = (permissions: string[]) => f.db.put("organizers/org-one", {
+    ...f.db.get("organizers/org-one") as Data,
+    hostPermissions: {"member-uid": permissions}});
+  team(["events", "messages"]);
+  const agent = await connect(f, ["events:read", "people:read"]);
+  assert.ok((await toolNames(f, agent.access_token))?.includes("people_search"));
+  team(["events"]);
+  const names = await toolNames(f, agent.access_token);
+  assert.ok(names?.includes("events_list"));
+  assert.ok(!names?.includes("people_search"));
+  const refused = await mcp(f, agent.access_token, "tools/call", {name: "people_search", arguments: {}});
+  assert.equal(refused.result?.isError, true);
+  await assert.rejects(connect(f, ["people:read"]), /what the owner lets you/u);
+  await assert.rejects(connect(f, ["billing:read"]), /what the owner lets you/u);
+});
+
+test("the owner's limit on a host's agents holds on every call and after reconnecting", async () => {
+  const f = fixture();
+  const team = (agents?: string[]) => f.db.put("organizers/org-one", {
+    ...f.db.get("organizers/org-one") as Data,
+    hostPermissions: {"member-uid": ["events", "messages"]},
+    hostAgentPermissions: agents ? {"member-uid": agents} : {}});
+  team();
+  const agent = await connect(f, ["events:read", "people:read"]);
+  assert.ok((await toolNames(f, agent.access_token))?.includes("people_search"));
+  team(["events"]);
+  const names = await toolNames(f, agent.access_token);
+  assert.ok(names?.includes("events_list"));
+  assert.ok(!names?.includes("people_search"));
+  const refused = await mcp(f, agent.access_token, "tools/call", {name: "people_search", arguments: {}});
+  assert.equal(refused.result?.isError, true);
+  await assert.rejects(connect(f, ["people:read"]), /what the owner lets you/u);
+  const [mine] = (await listAgentConnections(f.deps, "owner-uid", "org-one")).organizers[0].agents;
+  assert.deepEqual(mine.scopes.map((scope) => scope.id), ["events:read"]);
+  // Switched off: the same agent can do nothing, and a new one can't be let in.
+  team([]);
+  const off = await mcp(f, agent.access_token, "tools/call", {name: "events_list", arguments: {}});
+  assert.equal(off.result?.isError, true);
+  await assert.rejects(connect(f, ["events:read"]), /what the owner lets you/u);
+  assert.deepEqual((await listAgentConnections(f.deps, "member-uid", "org-one")).organizers[0].allowed, []);
+  team();
+  assert.ok((await toolNames(f, agent.access_token))?.includes("people_search"));
 });

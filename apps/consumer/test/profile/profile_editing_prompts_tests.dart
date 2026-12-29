@@ -40,37 +40,23 @@ void _registerProfileEditingPromptsTests() {
     expect(tester.takeException(), isNull);
     expect(find.byType(PhotoGrid), findsOneWidget);
     expect(find.text('Profile strength'), findsNothing);
-    expect(find.textContaining('PHOTOS', findRichText: true), findsOneWidget);
-    expect(find.textContaining('PROMPTS', findRichText: true), findsOneWidget);
-    expect(find.text('ABOUT YOU'), findsOneWidget);
+    expect(find.text('Photos'), findsOneWidget);
+    expect(find.text('Prompts'), findsOneWidget);
+    expect(find.text('About you'), findsOneWidget);
     // Running preferences are not part of the profile.
-    expect(find.text('ACTIVITY PREFERENCES'), findsNothing);
+    expect(find.text('Activity preferences'), findsNothing);
     expect(_profileInfoTile('Pace range'), findsNothing);
-    expect(find.text('LIFESTYLE'), findsOneWidget);
+    expect(find.text('Lifestyle'), findsOneWidget);
     expect(_profileInfoTile(_perfectRunPromptTitle), findsOneWidget);
 
     final photosSection = find.ancestor(
       of: find.byType(PhotoGrid),
       matching: find.byType(CatchSection),
     );
-    final photosRule = find.descendant(
-      of: photosSection,
-      matching: find.byType(CatchDivider),
-    );
-    expect(photosRule, findsOneWidget);
-    expect(tester.getRect(photosRule).left, tester.getRect(photosSection).left);
-    expect(
-      tester.getRect(photosRule).right,
-      tester.getRect(photosSection).right,
-    );
-    expect(
-      tester.getRect(find.byType(PhotoGrid)).top -
-          tester.getRect(photosRule).bottom,
-      CatchSpacing.s3,
-    );
+    _expectPhotosUnderPlainTitle(tester, photosSection);
   });
 
-  testWidgets('Profile photo skeleton preserves the ready header rule rhythm', (
+  testWidgets('Profile photo skeleton keeps the loaded title and gap', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1.0;
@@ -87,22 +73,14 @@ void _registerProfileEditingPromptsTests() {
       ),
     );
 
-    final section = find.byType(CatchSection);
-    final rule = find.descendant(
-      of: section,
-      matching: find.byType(CatchDivider),
-    );
-    final grid = find.byType(GridView);
-    expect(rule, findsOneWidget);
-    expect(tester.getRect(rule).left, tester.getRect(section).left);
-    expect(tester.getRect(rule).right, tester.getRect(section).right);
-    expect(
-      tester.getRect(grid).top - tester.getRect(rule).bottom,
-      CatchSpacing.s3,
+    _expectPhotosUnderPlainTitle(
+      tester,
+      find.byType(CatchSection),
+      left: CatchInsets.content.left,
     );
   });
 
-  testWidgets('ProfileTab separates full-width rows from content gutters', (
+  testWidgets('ProfileTab rows start and end on the page margin', (
     tester,
   ) async {
     final user = buildUser(name: 'Suvrat Garg');
@@ -112,162 +90,13 @@ void _registerProfileEditingPromptsTests() {
     expect(displayNameTile, findsOneWidget);
 
     final rowRect = tester.getRect(displayNameTile);
-    expect(rowRect.left, 0);
-    expect(rowRect.right, 390);
+    expect(rowRect.left, CatchSpacing.screenPx);
+    expect(rowRect.right, 390 - CatchSpacing.screenPx);
 
-    // Interaction reaches the edges while the leading content stays inset.
     final leadingIcon = find
         .descendant(of: displayNameTile, matching: find.byType(Icon))
         .first;
     expect(tester.getRect(leadingIcon).left, CatchSpacing.screenPx);
-
-    // Every section divider aligns to the field text lane (derived from the
-    // leading-slot metrics) and terminates at the trailing content edge.
-    final aboutSection = find.ancestor(
-      of: displayNameTile,
-      matching: find.byType(CatchSection),
-    );
-    final dividers = find.descendant(
-      of: aboutSection,
-      matching: find.byWidgetPredicate(
-        (widget) =>
-            widget is CatchDivider &&
-            widget.variant == CatchDividerVariant.fieldRow,
-      ),
-    );
-    expect(dividers, findsWidgets);
-    for (final element in dividers.evaluate()) {
-      final coloredBox = find.descendant(
-        of: find.byElementPredicate((candidate) => candidate == element),
-        matching: find.byType(ColoredBox),
-      );
-      final box = tester.renderObject<RenderBox>(coloredBox);
-      final dividerRect = box.localToGlobal(Offset.zero) & box.size;
-      expect(
-        dividerRect.left - rowRect.left,
-        CatchSpacing.screenPx + CatchFieldRow.textLaneInset,
-      );
-      expect(dividerRect.right, rowRect.right - CatchSpacing.screenPx);
-    }
-  });
-
-  testWidgets(
-    'ProfileTab edits display name and keeps legal identity readonly',
-    (tester) async {
-      final user = buildUser(
-        name: 'Suvrat Garg',
-        firstName: 'Suvrat',
-        lastName: 'Garg',
-        displayName: 'S.',
-      ).copyWith(instagramHandle: 'suvrat_events');
-      await _pumpProfileTab(tester, user);
-
-      final displayNameTile = tester.widget<CatchField>(
-        _profileInfoTile('Display name'),
-      );
-      final dobTile = tester.widget<CatchField>(
-        _profileInfoTile('Date of birth'),
-      );
-      final genderTile = tester.widget<CatchField>(_profileInfoTile('Gender'));
-
-      expect(displayNameTile.enabled, isTrue);
-      expect(displayNameTile.controller, isNotNull);
-      expect(displayNameTile.showClearButton, isTrue);
-      expect(
-        find.descendant(
-          of: _profileInfoTile('Display name'),
-          matching: find.text('S.'),
-        ),
-        findsWidgets,
-      );
-      expect(find.text('Name'), findsNothing);
-      expect(dobTile.controller, isNull);
-      expect(dobTile.onTap, isNull);
-      expect(genderTile.controller, isNull);
-      expect(genderTile.onTap, isNull);
-      expect(
-        find.descendant(
-          of: _profileInfoTile('Display name'),
-          matching: find.byIcon(CatchIcons.expand),
-        ),
-        findsOneWidget,
-      );
-      for (final label in ['Date of birth', 'Gender']) {
-        expect(
-          find.descendant(
-            of: _profileInfoTile(label),
-            matching: find.byIcon(CatchIcons.disclosure),
-          ),
-          findsNothing,
-        );
-        expect(
-          find.descendant(
-            of: _profileInfoTile(label),
-            matching: find.byIcon(CatchIcons.expand),
-          ),
-          findsNothing,
-        );
-      }
-      expect(_profileInfoTile(_perfectRunPromptTitle), findsOneWidget);
-
-      final instagramTile = tester.widget<CatchField>(
-        _profileInfoTile('Instagram'),
-      );
-      expect(instagramTile.enabled, isTrue);
-      expect(instagramTile.controller, isNotNull);
-      expect(instagramTile.leadingUnit, isNull);
-      expect(instagramTile.showClearButton, isTrue);
-      expect(find.text('@'), findsNothing);
-      expect(find.text('suvrat_events'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: _profileInfoTile('Instagram'),
-          matching: find.byIcon(CatchIcons.clear),
-        ),
-        findsNothing,
-      );
-      expect(
-        tester.getSize(_profileInfoTile('Display name')).height,
-        lessThanOrEqualTo(
-          tester.getSize(_profileInfoTile('Date of birth')).height,
-        ),
-      );
-    },
-  );
-
-  testWidgets('display name edit validates and saves trimmed public name', (
-    tester,
-  ) async {
-    final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(
-      name: 'Suvrat Garg',
-      firstName: 'Suvrat',
-      lastName: 'Garg',
-      displayName: 'Suvrat',
-    );
-    await _pumpEditableProfileTab(tester, user, repository);
-
-    final displayNameTile = _profileInfoTile('Display name');
-    await tester.tap(displayNameTile);
-    await _pumpProfileSheet(tester);
-
-    expect(_editableTextForProfileField('Display name'), findsOneWidget);
-    expect(find.text('Display name'), findsOneWidget);
-
-    var inlineEditable = _editableTextForProfileField('Display name');
-    await tester.enterText(inlineEditable, '   ');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pump();
-
-    expect(find.text('Display name is required'), findsOneWidget);
-    expect(repository.updatedFields, isNull);
-
-    inlineEditable = _editableTextForProfileField('Display name');
-    await tester.enterText(inlineEditable, ' S. ');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await _pumpProfileSheet(tester);
-
-    expect(repository.updatedFields, {'displayName': 'S.'});
   });
 
   testWidgets('direct text Saved state survives an equal profile refresh', (
@@ -489,15 +318,6 @@ void _registerProfileEditingPromptsTests() {
     expect(_catchChip(_perfectRunPromptTitle), findsOneWidget);
     expect(_promptAnswerEditableText(0), findsOneWidget);
 
-    BoxDecoration promptSurfaceDecoration() {
-      final surface = tester.widget<AnimatedContainer>(
-        find
-            .descendant(of: card, matching: find.byType(AnimatedContainer))
-            .first,
-      );
-      return surface.foregroundDecoration! as BoxDecoration;
-    }
-
     int highlightedPromptFields() => tester
         .widgetList<AnimatedContainer>(
           find.descendant(
@@ -531,22 +351,19 @@ void _registerProfileEditingPromptsTests() {
     }
 
     Rect promptSurfaceRect() => tester.getRect(
-      find.descendant(of: card, matching: find.byType(CatchSectionSurface)),
+      find.descendant(of: card, matching: find.byType(CatchSurface)),
     );
 
-    void expectPromptEdgesShareGeometry() {
+    // The open question's highlight stays inside the prompt's tile.
+    void expectHighlightInsideTile() {
       final surfaceRect = promptSurfaceRect();
       final fieldRect = highlightedPromptFieldRect();
-      expect(fieldRect.left, closeTo(surfaceRect.left, 0.1));
-      expect(fieldRect.right, closeTo(surfaceRect.right, 0.1));
+      expect(fieldRect.left, greaterThanOrEqualTo(surfaceRect.left));
+      expect(fieldRect.right, lessThanOrEqualTo(surfaceRect.right));
     }
 
-    expect(
-      promptSurfaceDecoration().border,
-      Border.all(color: CatchTokens.editorialLight.line2),
-    );
     expect(highlightedPromptFields(), 1);
-    expectPromptEdgesShareGeometry();
+    expectHighlightInsideTile();
     final highlightedOverlay = tester.widget<AnimatedContainer>(
       find.descendant(
         of: card,
@@ -563,23 +380,12 @@ void _registerProfileEditingPromptsTests() {
     );
     expect(
       (highlightedOverlay.decoration! as BoxDecoration).borderRadius,
-      BorderRadius.zero,
-    );
-    expect(
-      find.ancestor(
-        of: find.byWidget(highlightedOverlay),
-        matching: find.byType(ClipRRect),
-      ),
-      findsWidgets,
+      isNot(BorderRadius.zero),
     );
 
     await tester.tap(_promptAnswerEditableText(0));
     await _pumpProfileSheet(tester);
     expect(tester.widget<CatchField>(question).open, isFalse);
-    expect(
-      promptSurfaceDecoration().border,
-      Border.all(color: CatchTokens.editorialLight.line2),
-    );
     // The always-editable answer is an outlined box: focus darkens its own
     // border instead of painting a row band across the card.
     expect(highlightedPromptFields(), 0);

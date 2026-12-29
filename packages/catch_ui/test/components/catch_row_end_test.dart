@@ -255,6 +255,41 @@ void main() {
     );
   });
 
+  testWidgets('at large text a value drops before it breaks a word', (
+    tester,
+  ) async {
+    for (final width in [320.0, 390.0]) {
+      await _pump(
+        tester,
+        _row(
+          const CatchRowEnd.value('Connected'),
+          onTap: () {},
+          title: 'Memberships',
+        ),
+        width: width,
+        textScale: 2,
+      );
+      final title = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text('Memberships'),
+          matching: find.byType(RichText),
+        ),
+      );
+      // At 320 this word is wider than the whole row, so only 390 can hold it.
+      if (width == 390.0) {
+        expect(
+          title.size.width,
+          greaterThanOrEqualTo(title.getMinIntrinsicWidth(double.infinity)),
+          reason: 'the title is split inside a word',
+        );
+      }
+      expect(
+        tester.getTopLeft(find.text('Connected')).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text('Memberships')).dy),
+      );
+    }
+  });
+
   for (final (name, end) in [
     ('opens', const CatchRowEnd.opens()),
     ('shows a value', const CatchRowEnd.value('4 guests')),

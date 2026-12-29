@@ -4,6 +4,7 @@ import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/reduced_copies.dart';
 import 'package:catch_platform/firebase/watch_documents.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -25,8 +26,8 @@ typedef HostContactCalls = ({List<HostCustomerOutreach> calls, bool truncated});
 /// bounded read: the contact's `hostContactSummaries` row (name, endpoints,
 /// tags, revision), its `hostContactDetailViews` document (traits, revenue
 /// and the newest event rows, kept by the server's triggers) and its newest
-/// `organizerContactNotes` and `organizerContactOutreach`. Rules let a current
-/// manager of the contact's organizer read all four.
+/// `organizerContactNotes` and `organizerContactOutreach`. A host without
+/// contact details or money reads the copies without them.
 class HostContactDetailReads {
   const HostContactDetailReads(this._db);
 
@@ -49,18 +50,28 @@ class HostContactDetailReads {
     String organizerId,
     String contactId,
   ) => withBackendErrorStream(
-    () => _db.collection(summaries).doc(contactId).snapshots().map((snapshot) {
-      final data = snapshot.data();
-      if (data == null || data['organizerId'] != organizerId) {
-        throw const FormatException('The contact is not in this directory.');
-      }
-      final row = data['row'];
-      if (row is! Map) throw const FormatException('Contact row is missing.');
-      return (
-        contact: HostAudienceContact.fromMap(row),
-        linkedAccount: data['linkedAccount'] == true,
-      );
-    }),
+    () =>
+        watchFullOrReduced(
+          collection: summaries,
+          levels: const [ReducedLevel.namesOnly],
+          read: (path) => _db.collection(path).doc(contactId).snapshots(),
+          nothingSaved: (snapshot) => snapshot.nothingSaved,
+        ).map((snapshot) {
+          final data = snapshot.data();
+          if (data == null || data['organizerId'] != organizerId) {
+            throw const FormatException(
+              'The contact is not in this directory.',
+            );
+          }
+          final row = data['row'];
+          if (row is! Map) {
+            throw const FormatException('Contact row is missing.');
+          }
+          return (
+            contact: HostAudienceContact.fromMap(row),
+            linkedAccount: data['linkedAccount'] == true,
+          );
+        }),
     context: const BackendErrorContext(
       service: BackendService.firestore,
       action: 'watch organizer contact',
@@ -75,27 +86,31 @@ class HostContactDetailReads {
     String organizerId,
     List<String> contactIds,
   ) {
-    return watchDocumentsOneByOne(
-      ids: contactIds,
-      collection: _db.collection(summaries),
-      read: (document) {
-        final data = document.data();
-        if (data?['organizerId'] != organizerId) return null;
-        return switch (data?['row']) {
-          final Map<Object?, Object?> row => (
-            id: document.id,
-            row: (
-              contact: HostAudienceContact.fromMap(row),
-              linkedAccount: data?['linkedAccount'] == true,
+    return watchFullOrReduced(
+      collection: summaries,
+      levels: const [ReducedLevel.namesOnly],
+      read: (path) => watchDocumentsOneByOne(
+        ids: contactIds,
+        collection: _db.collection(path),
+        read: (document) {
+          final data = document.data();
+          if (data?['organizerId'] != organizerId) return null;
+          return switch (data?['row']) {
+            final Map<Object?, Object?> row => (
+              id: document.id,
+              row: (
+                contact: HostAudienceContact.fromMap(row),
+                linkedAccount: data?['linkedAccount'] == true,
+              ),
             ),
-          ),
-          _ => null,
-        };
-      },
-      context: const BackendErrorContext(
-        service: BackendService.firestore,
-        action: 'watch organizer contacts by id',
-        resource: summaries,
+            _ => null,
+          };
+        },
+        context: const BackendErrorContext(
+          service: BackendService.firestore,
+          action: 'watch organizer contacts by id',
+          resource: summaries,
+        ),
       ),
     ).map((rows) => {for (final (:id, :row) in rows) id: row});
   }
@@ -106,13 +121,19 @@ class HostContactDetailReads {
     String organizerId,
     String contactId,
   ) => withBackendErrorStream(
-    () => _db.collection(views).doc(contactId).snapshots().map((snapshot) {
-      final data = snapshot.data();
-      if (data == null || data['organizerId'] != organizerId) {
-        throw const FormatException('The contact detail view is missing.');
-      }
-      return HostContactDetailFacts.fromMap(data);
-    }),
+    () =>
+        watchFullOrReduced(
+          collection: views,
+          levels: const [ReducedLevel.withoutMoney],
+          read: (path) => _db.collection(path).doc(contactId).snapshots(),
+          nothingSaved: (snapshot) => snapshot.nothingSaved,
+        ).map((snapshot) {
+          final data = snapshot.data();
+          if (data == null || data['organizerId'] != organizerId) {
+            throw const FormatException('The contact detail view is missing.');
+          }
+          return HostContactDetailFacts.fromMap(data);
+        }),
     context: const BackendErrorContext(
       service: BackendService.firestore,
       action: 'watch organizer contact detail',

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_account/data/force_update_provider.dart';
 import 'package:catch_host_app/organizer/host_profile_controller.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
@@ -14,8 +13,6 @@ import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/account/settings_controller.dart';
-import 'package:catch_platform/app_config.dart';
-import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -29,8 +26,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The host's own settings: guest-message notifications, the account, help,
-/// signing out and the build. Every switch and row runs an existing command:
+/// The host's own settings: their profile, guest-message notifications, the
+/// organizers they run, their account and signing out. Every switch and row runs an existing command:
 /// the profile preference, the host profile save, the organizer selection,
 /// account deletion and sign-out.
 class OrganizerSettingsScreen extends ConsumerStatefulWidget {
@@ -44,8 +41,6 @@ class OrganizerSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
-  bool _opening = false;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -54,7 +49,6 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
     );
     final scope = read.scope;
     final busy =
-        _opening ||
         ref.watch(AuthSessionController.signOutMutation).isPending ||
         ref.watch(SettingsController.requestAccountDeletionMutation).isPending;
     listenToCatchMutationErrors(
@@ -101,12 +95,6 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         phone: settingsMaskedPhone(profile?.phoneNumber),
         organizerNames: [for (final item in scope.organizers) item.name],
         messagesOn: profile?.prefsMessages,
-        version: catchAsyncStateFromAsyncValue(
-          ref.watch(appPackageInfoProvider),
-        ).value?.version,
-        guidesAvailable: AppConfig.helpUrl != null,
-        termsAvailable: AppConfig.termsUrl != null,
-        privacyAvailable: AppConfig.privacyPolicyUrl != null,
         busy: busy,
         hasProfile: hostProfile != null,
         profileRead: hostProfileRead.hasData,
@@ -199,20 +187,11 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
           Routes.hostOrganizerScreen.name,
           queryParameters: {'organizerId': organizerId},
         );
-      case OrganizerSettingsAction.connectedAgents:
+      case OrganizerSettingsAction.help:
         context.goNamed(
           Routes.hostOrganizerScreen.name,
-          queryParameters: {
-            'organizerId': ?(widget.initialOrganizerId ?? scope.organizer?.id),
-            'tab': 'agents',
-          },
+          queryParameters: const {'tab': 'help'},
         );
-      case OrganizerSettingsAction.guides:
-        await _open(AppConfig.helpUrl);
-      case OrganizerSettingsAction.terms:
-        await _open(AppConfig.termsUrl);
-      case OrganizerSettingsAction.privacy:
-        await _open(AppConfig.privacyPolicyUrl);
       case OrganizerSettingsAction.deleteAccount:
         await _deleteAccount();
       case OrganizerSettingsAction.signOut:
@@ -235,26 +214,6 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
       );
     } on Object {
       // The mutation listener shows the error.
-    }
-  }
-
-  Future<void> _open(Uri? uri) async {
-    if (uri == null || _opening) return;
-    setState(() => _opening = true);
-    var opened = false;
-    try {
-      // provider-graph: ownership-widget-async:_SettingsScreenState._open:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening an external link through the platform link controller; the widget holds only a local opening flag to stop double taps. Mechanical launcher feedback.
-      opened = await ref.read(externalLinkControllerProvider).openExternal(uri);
-    } on Object {
-      // The notice below is the visible result of a failed launch.
-    } finally {
-      if (mounted) setState(() => _opening = false);
-    }
-    if (!opened && mounted) {
-      showCatchNotice(
-        context,
-        context.l10n.safetySettingsScreenExternalLinkOpenFailed,
-      );
     }
   }
 

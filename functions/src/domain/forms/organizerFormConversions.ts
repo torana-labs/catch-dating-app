@@ -102,7 +102,7 @@ export async function previewOrganizerFormConversionHandler(
   await deps.checkRateLimit(db, actorUid, "previewOrganizerFormConversion", {
     maxRequests: 60, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "guests"});
   const context = await conversionContext(db, data);
   return {
     organizerId: data.organizerId,
@@ -139,6 +139,7 @@ export async function convertOrganizerFormResponseHandler(
       db,
       organizerId: data.organizerId,
       actorUid,
+      need: "guests",
     });
   }
   if (data.kind === "crmContact" || data.kind === "application") {

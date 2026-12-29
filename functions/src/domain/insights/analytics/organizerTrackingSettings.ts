@@ -67,7 +67,7 @@ export async function setOrganizerTrackingSettingsHandler(
   });
   return db.runTransaction(async (transaction) => {
     await requireOrganizerManager({db, organizerId: command.organizerId,
-      actorUid, transaction});
+      actorUid, transaction, need: "page"});
     const organizerSnapshot = await transaction.get(db.collection("organizers")
       .doc(command.organizerId));
     const organizer = organizerSnapshot.data() as OrganizerDocument;

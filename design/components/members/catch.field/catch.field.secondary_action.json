@@ -2,7 +2,7 @@
   "id": "catch.field.secondary_action",
   "symbol": "CatchFieldSecondaryAction",
   "file": "packages/catch_ui/lib/src/components/catch_field_secondary_action.dart",
-  "summary": "Closed action descriptions rendered as independent Field-owned targets.",
+  "summary": "One quiet icon action at the end of a read or navigation row, with its own target, such as copying a reference.",
   "states": [
     "default"
   ],

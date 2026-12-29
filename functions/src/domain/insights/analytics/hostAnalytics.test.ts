@@ -5,6 +5,7 @@ import {
   buildHostAnalyticsFromRecords,
   followersCard,
   getHostAnalyticsHandler,
+  hostAnalyticsFor,
   hostAnalyticsSnapshotId,
   hostAnalyticsSnapshotTtlMs,
   isHostAnalyticsSnapshotFresh,
@@ -930,4 +931,28 @@ test("followers count edges live at the range end against its start", () => {
     range, now);
   assert.equal(metric(response, "followers").value, 2);
   assert.equal(validateHostAnalyticsCallableResponse(response), true);
+});
+
+test("a host sees money only with sales and the rest only with events", () => {
+  const range = resolveAnalyticsRange({rangePreset: "custom",
+    startDate: "2026-06-01", endDate: "2026-06-30", granularity: "week"},
+  new Date("2026-06-18T12:00:00.000Z"));
+  const input = records();
+  const response = buildHostAnalyticsFromRecords(input, range,
+    new Date("2026-06-18T12:00:00.000Z"), {groupSizeFloor: 0});
+  const seen = (permissions: string[]) => hostAnalyticsFor(response,
+    [{id: "club-1", data: {ownerUserId: "owner", hostUserIds: ["host"],
+      hostPermissions: {host: permissions}}} as unknown as
+      AnalyticsRecords["organizers"][number]], "host");
+  const cards = (permissions: string[]) =>
+    seen(permissions).summaryCards.map(({id}) => id);
+  assert.ok(cards(["events"]).includes("bookings"));
+  assert.ok(!cards(["events"]).includes("revenue"));
+  const plain = seen(["events"]);
+  assert.ok(plain.trend.every(({metrics}) => metrics.revenueMinor === 0));
+  assert.ok(plain.topEvents.every((event) => event.grossRevenueMinor === 0));
+  assert.equal(validateHostAnalyticsCallableResponse(plain), true);
+  assert.deepEqual(cards(["sales"]), ["revenue"]);
+  assert.deepEqual(seen(["sales"]).topEvents, []);
+  assert.deepEqual(seen(["events", "sales"]), response);
 });

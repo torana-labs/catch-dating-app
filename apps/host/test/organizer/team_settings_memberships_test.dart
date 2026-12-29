@@ -4,8 +4,7 @@ import 'package:catch_host_app/organizer/settings_body.dart';
 import 'package:catch_host_app/organizer/settings_state.dart';
 import 'package:catch_host_app/organizer/team_body.dart';
 import 'package:catch_host_app/organizer/team_state.dart';
-import 'package:catch_kernel/brand.dart';
-import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_payments/domain/host_membership_admin.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_test_support/host_membership_fixtures.dart';
@@ -16,85 +15,66 @@ import '../support/organizer/organizer_fixtures.dart';
 
 void main() {
   group('Team', () {
-    Future<(List<String>, List<OrganizerHostProfile>, List<String>)> pump(
+    Future<List<String>> pump(
       WidgetTester tester,
       OrganizerTeamState state,
     ) async {
-      final phones = <String>[];
-      final hosts = <OrganizerHostProfile>[];
-      final invites = <String>[];
+      final hosts = <String>[];
       await pumpOrganizerBody(
         tester,
-        OrganizerTeamBody(
-          state: state,
-          onPhone: phones.add,
-          onInvite: () => invites.add('invite'),
-          onHost: hosts.add,
-        ),
+        OrganizerTeamBody(state: state, onHost: (host) => hosts.add(host.uid)),
       );
-      return (phones, hosts, invites);
+      return hosts;
     }
 
-    testWidgets('the owner sees the team, the invite and the roles', (
+    testWidgets('the owner sees what each host can do and opens one', (
       tester,
     ) async {
-      final (phones, hosts, invites) = await pump(
+      final hosts = await pump(
         tester,
         OrganizerTeamState(
           organizer: lanternLane(),
           currentUid: organizerOwnerUid,
-          dialCode: '+91',
-          phone: '90000 00015',
+          access: const OrganizerAccess(
+            hosts: {
+              organizerHostUid: ['door'],
+            },
+          ),
         ),
       );
 
-      expect(find.text('Meher'), findsOneWidget);
       expect(find.text('You'), findsOneWidget);
-      expect(find.text('Owner'), findsWidgets);
-      expect(find.text('Dev Patel'), findsOneWidget);
-      expect(find.text('Invite someone'), findsOneWidget);
-      expect(find.text('What each role can do'), findsOneWidget);
-
+      expect(find.text('Owner'), findsOneWidget);
+      expect(find.text('Runs the door'), findsOneWidget);
       await tester.tap(find.text('Dev Patel'));
       await tester.tap(find.text('Meher'));
-      await tester.tap(find.byKey(const ValueKey('team-invite-send')));
-      expect(hosts.map((host) => host.uid), [organizerHostUid]);
-      expect(invites, ['invite']);
-      expect(phones, isEmpty);
+      expect(hosts, [organizerHostUid]);
     });
 
-    testWidgets('a host sees the team without the invite', (tester) async {
-      final (_, hosts, _) = await pump(
+    testWidgets('a host sees who is on the team and who to ask', (
+      tester,
+    ) async {
+      final hosts = await pump(
         tester,
         OrganizerTeamState(
           organizer: lanternLane(),
           currentUid: organizerHostUid,
-          dialCode: '+91',
         ),
       );
 
-      expect(find.text('Invite someone'), findsNothing);
-      await tester.tap(find.text('Meher'));
-      expect(hosts, isEmpty);
-    });
-
-    test('the invite number takes the calling code unless typed', () {
-      OrganizerTeamState state(String phone) => OrganizerTeamState(
-        organizer: lanternLane(),
-        currentUid: organizerOwnerUid,
-        dialCode: '+91',
-        phone: phone,
+      expect(
+        find.text('Only Meher can invite people or change what they can do.'),
+        findsOneWidget,
       );
-      expect(state('90000 00015').invitePhone, '+919000000015');
-      expect(state('+44 7700 900123').invitePhone, '+447700900123');
-      expect(state('123').canInvite, isFalse);
-      expect(state('90000 00015').canInvite, isTrue);
+      await tester.tap(find.text('Meher'));
+      await tester.tap(find.text('Dev Patel'));
+      expect(hosts, isEmpty);
     });
   });
 
   group('Settings', () {
-    testWidgets('shows notifications, the account, help, sign out and the '
-        'version', (tester) async {
+    testWidgets('shows only what is about the person: profile, alerts, their '
+        'organizers and the account', (tester) async {
       final actions = <OrganizerSettingsAction>[];
       final messages = <bool>[];
       await pumpOrganizerBody(
@@ -102,49 +82,61 @@ void main() {
         OrganizerSettingsBody(
           state: OrganizerSettingsState(
             name: 'Meher',
+            hasProfile: true,
             phone: settingsMaskedPhone('+91 90000 00015'),
             organizerNames: const [
               'Lantern Lane Social',
               'Harbour Quiz League',
             ],
             messagesOn: true,
-            version: '4.0.1',
-            guidesAvailable: true,
-            termsAvailable: true,
           ),
           onAction: actions.add,
           onMessages: messages.add,
         ),
       );
 
-      expect(find.text('Tell me when'), findsOneWidget);
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(top('Your profile'), lessThan(top('Tell me when')));
+      expect(top('Tell me when'), lessThan(top('Organizers')));
+      expect(top('Organizers'), lessThan(top('Account')));
       expect(find.text('+91 90000 ·····'), findsOneWidget);
-      expect(
-        find.text('Lantern Lane Social, Harbour Quiz League'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('${Brand.storesHostAppName} · version 4.0.1'),
-        findsOneWidget,
-      );
-      expect(find.text('Privacy'), findsNothing);
+      expect(find.text('2'), findsOneWidget);
+      // Agents and Help are rows on the tab itself.
+      expect(find.text('Connected agents'), findsNothing);
+      expect(find.text('Help'), findsNothing);
+      expect(find.text('Guides'), findsNothing);
 
       await tester.tap(find.byKey(const ValueKey('settings-notify-messages')));
-      await tester.tap(find.text('Your name'));
-      await tester.tap(find.text('Organizers you run'));
-      await tester.tap(find.text('Guides'));
-      await tester.tap(find.text('Terms'));
+      await tester.tap(find.text('Name and bio'));
+      await tester.tap(find.text('See your profile'));
+      await tester.tap(find.text('Switch organizer'));
       await tester.tap(find.text('Delete your account'));
       await tester.tap(find.text('Sign out'));
       expect(messages, [false]);
       expect(actions, [
         OrganizerSettingsAction.editName,
+        OrganizerSettingsAction.previewProfile,
         OrganizerSettingsAction.switchOrganizer,
-        OrganizerSettingsAction.guides,
-        OrganizerSettingsAction.terms,
         OrganizerSettingsAction.deleteAccount,
         OrganizerSettingsAction.signOut,
       ]);
+    });
+
+    testWidgets('without an organizer, Settings is the way to Help', (
+      tester,
+    ) async {
+      final actions = <OrganizerSettingsAction>[];
+      await pumpOrganizerBody(
+        tester,
+        OrganizerSettingsBody(
+          state: const OrganizerSettingsState(name: 'Meher'),
+          onAction: actions.add,
+          onMessages: (_) {},
+        ),
+      );
+      expect(find.text('Switch organizer'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('settings-row-help')));
+      expect(actions, [OrganizerSettingsAction.help]);
     });
   });
 
@@ -182,7 +174,7 @@ void main() {
     testWidgets('an off programme can be turned on', (tester) async {
       final (actions, _) = await pump(
         tester,
-        OrganizerMembershipsState(program: program(), isOwner: true),
+        OrganizerMembershipsState(program: program()),
       );
 
       expect(find.text('Off'), findsOneWidget);
@@ -204,7 +196,6 @@ void main() {
         OrganizerMembershipsState(
           program: program(enabled: true),
           plans: [plan],
-          isOwner: true,
         ),
       );
 

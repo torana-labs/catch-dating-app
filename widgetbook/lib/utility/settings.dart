@@ -255,21 +255,21 @@ Widget settingsScreenStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Blocked account row',
-  type: CatchPersonLayout,
+  type: CatchIndexRow,
   path: '[P3 utility surfaces]/Settings',
 )
 Widget blockedAccountTileState(BuildContext context) => WidgetbookContentFrame(
-  child: CatchSection.containedRows(
+  child: CatchSection(
     children: [
-      CatchField.read(
-        content: const CatchPersonLayout(
+      CatchIndexRow(
+        title: 'Maya Shah',
+        subtitle: 'Blocked from event chat',
+        leading: CatchAvatar.system(
+          size: CatchAvatarSize.md,
           name: 'Maya Shah',
-          supportingText: 'Blocked from event chat',
         ),
-        secondaryAction: CatchFieldSecondaryAction.button(
-          label: 'Unblock',
-          onActivate: () {},
-        ),
+        onTap: null,
+        end: CatchRowEnd.action(label: 'Unblock', onPressed: () {}),
       ),
     ],
   ),

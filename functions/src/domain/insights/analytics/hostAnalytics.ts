@@ -24,7 +24,8 @@ import {
 import {
   validateHostAnalyticsQueryCallablePayload,
 } from "../../../platform/generated/validators/hostAnalyticsQueryInput";
-import {isOrganizerManager} from "../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../platform/access/organizerPermissions";
 import {loadHostEventCoach} from "./hostEventCoach";
 import {loadHostRegistrationAnalytics} from "./hostRegistrationAnalytics";
 import {
@@ -578,7 +579,7 @@ async function loadHostAnalytics(
   const snapshotId = hostAnalyticsSnapshotId(uid, payload, range, organizers);
   if (scope === "host") {
     const cached = await readHostAnalyticsSnapshot(db, snapshotId, now);
-    if (cached !== null) return cached;
+    if (cached !== null) return hostAnalyticsFor(cached, organizers, uid);
   }
   const events = await resolveEvents(db, payload, organizers, range, scope);
   // Admin is the platform, not an organiser, so it reads unfloored counts.
@@ -640,8 +641,37 @@ async function loadHostAnalytics(
   }
   if (scope === "host") {
     await writeHostAnalyticsSnapshot(db, snapshotId, uid, response, now, deps);
+    return hostAnalyticsFor(response, organizers, uid);
   }
   return response;
+}
+
+/**
+ * What one host may see of the numbers. Without "sales" on every organizer in
+ * scope no money is left in them; without "events" only the money is. The
+ * snapshot keeps them all, so a permission counts from the next read.
+ * @param {HostAnalyticsCallableResponse} response Every number.
+ * @param {OrganizerRecord[]} organizers The organizers in scope.
+ * @param {string} uid The host.
+ * @return {HostAnalyticsCallableResponse} The numbers this host may see.
+ */
+export function hostAnalyticsFor(response: HostAnalyticsCallableResponse,
+  organizers: OrganizerRecord[], uid: string): HostAnalyticsCallableResponse {
+  const can = (need: "events" | "sales") => organizers.every((organizer) =>
+    organizerCan(organizer.data, uid, need));
+  if (!can("events")) {
+    return {...response, trend: [], topEvents: [], eventCoach: null,
+      summaryCards: can("sales") ? response.summaryCards.filter((card) =>
+        card.id === "revenue") : []};
+  }
+  if (can("sales")) return response;
+  return {...response,
+    summaryCards: response.summaryCards.filter((card) =>
+      card.id !== "revenue"),
+    trend: response.trend.map((bucket) => ({...bucket,
+      metrics: {...bucket.metrics, revenueMinor: 0}})),
+    topEvents: response.topEvents.map((event) =>
+      ({...event, grossRevenueMinor: 0}))};
 }
 
 /**
@@ -836,7 +866,9 @@ async function resolveOrganizers(
       byId.set(doc.id, {id: doc.id, data: doc.data() as OrganizerDocument});
     }
   }
-  return [...byId.values()].slice(0, maxHostOrganizers);
+  return [...byId.values()].filter((organizer) =>
+    organizerCan(organizer.data, uid, ["events", "sales"]))
+    .slice(0, maxHostOrganizers);
 }
 
 async function resolveEvents(
@@ -994,7 +1026,7 @@ function assertCanReadOrganizer(
   uid: string
 ): void {
   if (scope === "admin") return;
-  if (isOrganizerManager(organizer.data, uid)) return;
+  if (organizerCan(organizer.data, uid, ["events", "sales"])) return;
   throw new HttpsError(
     "permission-denied",
     "Only this organizer's host team can read host analytics."

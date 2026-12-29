@@ -59,7 +59,7 @@
     "apps": ["consumer"],
     "copyFiles": ["packages/l10n/lib/app_en.arb"],
     "records": ["CatchIndexRow", "CatchEventCard", "CatchSurface"],
-    "lists": ["CatchListSection", "CatchSectionBody"],
+    "lists": ["CatchListSection"],
     "layers": ["CatchSheet", "CatchDialog", "CatchMenu", "CatchToast", "CatchNoticeOverlay"],
     "skipPieces": ["CatchAvatar", "CatchSkeleton", "CatchButton", "CatchChip", "CatchFieldInput", "CatchTextInput", "CatchTabBar", "CatchPageTabBar"],
     "minLetters": 4,
@@ -80,7 +80,6 @@
       {"check": "edge", "points": 2, "maxPageWidth": 500},
       {"check": "badgeSentence", "points": 1},
       {"check": "listInTile", "points": 2},
-      {"check": "outline", "points": 2, "pieces": ["CatchSectionSurface"]},
       {"check": "size", "points": 1, "variants": ["displayXs", "bodyLead", "displayXl"]}
     ],
     "kit": [

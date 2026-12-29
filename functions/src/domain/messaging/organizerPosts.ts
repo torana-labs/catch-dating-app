@@ -14,7 +14,8 @@ import {
   validateCreateOrganizerPostCallablePayload,
 } from "../../platform/generated/validators/createOrganizerPostInput";
 import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
-import {isOrganizerManager} from "../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../platform/access/organizerPermissions";
 import {
   dispatchOrganizerPostDelivery,
   operationResponse,
@@ -169,7 +170,7 @@ export async function createOrganizerPostHandler(
       organizerSnap,
       "OrganizerDocument"
     );
-    if (!isOrganizerManager(organizer, authorUid)) {
+    if (!organizerCan(organizer, authorUid, "messages")) {
       throw new HttpsError(
         "permission-denied",
         "Only organizer owners and managers can create posts."

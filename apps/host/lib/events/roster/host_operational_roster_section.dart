@@ -329,20 +329,24 @@ class HostRuntimeClaimList extends StatelessWidget {
           tone: CatchBadgeTone.warning,
         ),
         gapH8,
-        CatchSection.containedRows(
+        CatchSection(
           children: [
             for (final indexed in claims.indexed)
-              CatchField.read(
+              CatchIndexRow(
                 key: ValueKey('runtime-claim-${indexed.$2.uid}'),
-                content: CatchPersonLayout(
+                leading: CatchAvatar.system(
+                  size: CatchAvatarSize.md,
                   name: indexed.$2.displayName,
-                  supportingText: context.l10n.hostsOperationalRosterClaimPhone(
-                    phoneLastFour: indexed.$2.phoneLastFour,
-                  ),
-                  context: context.l10n.hostsOperationalRosterClaimContext,
                 ),
-                secondaryAction: hostRuntimeClaimActions(
-                  context,
+                title: indexed.$2.displayName,
+                subtitle: context.l10n.hostsOperationalRosterClaimPhone(
+                  phoneLastFour: indexed.$2.phoneLastFour,
+                ),
+                meta: context.l10n.hostsOperationalRosterClaimContext,
+                density: CatchIndexRowSize.regular,
+                end: const CatchRowEnd.none(),
+                onTap: null,
+                footer: HostRuntimeClaimRow(
                   claim: indexed.$2,
                   attendeesById: attendeesById,
                   pending: pendingUid == indexed.$2.uid,
@@ -358,40 +362,72 @@ class HostRuntimeClaimList extends StatelessWidget {
   }
 }
 
-CatchFieldSecondaryAction hostRuntimeClaimActions(
-  BuildContext context, {
-  required EventRuntimeClaimRequest claim,
-  required Map<String, EventAttendee> attendeesById,
-  required bool pending,
-  required bool enabled,
-  required ValueChanged<String> onApprove,
-  required VoidCallback onReject,
-}) => CatchFieldSecondaryAction.group([
-  if (claim.candidateAttendeeIds.length == 1)
-    CatchFieldSecondaryAction.button(
-      label: context.l10n.hostsOperationalRosterClaimApprove,
-      loading: pending,
-      onActivate: enabled
-          ? () => onApprove(claim.candidateAttendeeIds.single)
-          : null,
-    )
-  else
-    CatchFieldSecondaryAction.selection<String>(
-      label: context.l10n.hostsOperationalRosterClaimChooseGuest,
-      enabled: enabled,
-      loading: pending,
-      items: [
-        for (final id in claim.candidateAttendeeIds)
-          CatchMenuItem(
-            value: id,
-            label: attendeesById[id]?.displayName ?? id,
-            sublabel: attendeesById[id]?.phoneE164,
+/// What a host can answer a waiting guest: approve or choose who they are, or
+/// reject. Both sit under the guest's name.
+class HostRuntimeClaimRow extends StatelessWidget {
+  const HostRuntimeClaimRow({
+    super.key,
+    required this.claim,
+    required this.attendeesById,
+    required this.pending,
+    required this.enabled,
+    required this.onApprove,
+    required this.onReject,
+  });
+
+  final EventRuntimeClaimRequest claim;
+  final Map<String, EventAttendee> attendeesById;
+  final bool pending;
+  final bool enabled;
+  final ValueChanged<String> onApprove;
+  final VoidCallback onReject;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = pending ? CatchButtonStatus.loading : CatchButtonStatus.idle;
+    final ready = enabled && !pending;
+    final candidates = claim.candidateAttendeeIds;
+    return CatchStack(
+      direction: CatchStackDirection.row,
+      gap: CatchStackGap.g8,
+      wrap: true,
+      children: [
+        if (candidates.length == 1)
+          CatchButton(
+            label: context.l10n.hostsOperationalRosterClaimApprove,
+            variant: CatchButtonVariant.secondary,
+            size: CatchButtonSize.sm,
+            status: status,
+            onPressed: ready ? () => onApprove(candidates.single) : null,
+          )
+        else
+          CatchMenu<String>.anchored(
+            items: [
+              for (final id in candidates)
+                CatchMenuItem(
+                  value: id,
+                  label: attendeesById[id]?.displayName ?? id,
+                  sublabel: attendeesById[id]?.phoneE164,
+                ),
+            ],
+            onSelected: (id, _) => onApprove(id),
+            builder: (context, controller, child) => CatchButton(
+              label: context.l10n.hostsOperationalRosterClaimChooseGuest,
+              variant: CatchButtonVariant.secondary,
+              size: CatchButtonSize.sm,
+              status: status,
+              onPressed: ready && candidates.isNotEmpty
+                  ? controller.open
+                  : null,
+            ),
           ),
+        CatchButton(
+          label: context.l10n.hostsOperationalRosterClaimReject,
+          variant: CatchButtonVariant.quiet,
+          size: CatchButtonSize.sm,
+          onPressed: ready ? onReject : null,
+        ),
       ],
-      onSelected: onApprove,
-    ),
-  CatchFieldSecondaryAction.button(
-    label: context.l10n.hostsOperationalRosterClaimReject,
-    onActivate: enabled && !pending ? onReject : null,
-  ),
-]);
+    );
+  }
+}

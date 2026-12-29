@@ -44,7 +44,8 @@ import {
   readContactPermission,
   type ContactPermission,
 } from "../../platform/contact/contactPermissions";
-import {isOrganizerManager} from "../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../platform/access/organizerPermissions";
 import {contactIdentitySuppression, contactReachSuppression,
   organizerWhatsappReady, type ContactSuppression} from "./contactSuppression";
 import {hashEndpoint} from "../../platform/delivery/endpointHash";
@@ -165,7 +166,7 @@ async function readAutomationFacts(
     return stop("superseded");
   }
   // The rule's approver must still hold manager authority.
-  if (!organizer || !isOrganizerManager(organizer, rule.updatedByUid)) {
+  if (!organizer || !organizerCan(organizer, rule.updatedByUid, "messages")) {
     return stop("permissionRevoked");
   }
 

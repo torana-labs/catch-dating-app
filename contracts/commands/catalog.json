@@ -40,9 +40,8 @@
     },
     "money:read": {
       "title": "See your sales",
-      "description": "See ticket sales, refunds, fees and what is left, by event and by month. It can't move money. Only the organizer's owner can use this.",
-      "sensitive": true,
-      "ownerOnly": true
+      "description": "See ticket sales, refunds, fees and what is left, by event and by month. It can't move money.",
+      "sensitive": true
     },
     "messages:write": {
       "title": "Prepare messages to guests",
@@ -52,8 +51,7 @@
     "billing:read": {
       "title": "See your plan and bills",
       "description": "See your plan, free trial and bills, with a link to the page where you pay them. It can't pay for you. Only the organizer's owner can use this.",
-      "sensitive": true,
-      "ownerOnly": true
+      "sensitive": true
     }
   },
   "reads": [

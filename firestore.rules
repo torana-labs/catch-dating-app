@@ -192,6 +192,45 @@ service cloud.firestore {
         && get(organizerAccessPath(organizerId)).data.role == 'owner';
     }
 
+    // What the owner lets a host do (contracts/shared/
+    // organizer_permissions.schema.json). The owner does everything; a host
+    // passes when they hold any one of the needs. An access document written
+    // before permissions names none, and counts as x-before-permissions.
+    function organizerCan(organizerId, needs) {
+      return isOrganizerManagerOf(organizerId)
+        && organizerAccessAllows(
+          get(organizerAccessPath(organizerId)).data, needs);
+    }
+
+    function organizerAccessAllows(grant, needs) {
+      return grant.role == 'owner'
+        || grant.get('reach', {}).get('organizerPermissions',
+          ['events', 'door', 'page', 'guests', 'messages']).hasAny(needs);
+    }
+
+    // Who reads a whole record that carries contact details or money: a host
+    // who holds every one of the needs. Others read its reduced copy under
+    // hostReducedCopies. A host whose access document names no permissions
+    // still reads the whole record, because the Host app they have knows no
+    // other; tool/data/apply_host_permissions.mjs --step grants ends that.
+    function organizerReadsWhole(organizerId, needs) {
+      return isOrganizerManagerOf(organizerId)
+        && organizerAccessReadsWhole(
+          get(organizerAccessPath(organizerId)).data, needs);
+    }
+
+    function organizerAccessReadsWhole(grant, needs) {
+      return grant.role == 'owner'
+        || !('organizerPermissions' in grant.get('reach', {}))
+        || grant.reach.organizerPermissions.hasAll(needs);
+    }
+
+    function eventHostCan(eventId, needs) {
+      return organizerCan(
+        get(/databases/$(database)/documents/events/$(eventId)).data.organizerId,
+        needs);
+    }
+
     // A missing event or organizerId fails the lookup, and so the check.
     function isOrganizerHostForEvent(eventId) {
       return isOrganizerManagerOf(
@@ -477,7 +516,7 @@ service cloud.firestore {
     function canReadEventSuccess(eventId) {
       return isAuthed()
         && (
-          isOrganizerHostForEvent(eventId)
+          eventHostCan(eventId, ['events', 'door'])
           || hasEventBookingStatus(eventId, request.auth.uid, [
             'signedUp', 'waitlisted', 'attended'
           ])
@@ -1441,7 +1480,7 @@ service cloud.firestore {
         && disclosureId == resource.data.eventId + '__' + resource.data.uid
         && request.time < resource.data.expiresAt
         && resource.data.grantKey == null
-        && isOrganizerHostForEvent(resource.data.eventId);
+        && eventHostCan(resource.data.eventId, ['events', 'door', 'guests']);
       allow list, write: if false;
     }
 
@@ -1492,8 +1531,8 @@ service cloud.firestore {
     // and generation; receipts and audits stay server-only.
     match /organizerEventOffers/{documentId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
-      allow list: if isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['events', 'door', 'guests']);
+      allow list: if hostSummaryCan(resource.data.organizerId, ['events', 'door', 'guests']);
       allow write: if false;
     }
     match /organizerEventOfferAudits/{documentId} {
@@ -1505,7 +1544,7 @@ service cloud.firestore {
     // commands write them.
     match /eventSetupPreferences/{eventId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['events', 'door', 'money']);
       allow list, write: if false;
     }
     match /eventSetupReceipts/{receiptId} {
@@ -1528,7 +1567,7 @@ service cloud.firestore {
     // current manager reads it directly; the app derives whether it may be
     // edited from the organizer. Saves stay on setOrganizerTrackingSettings.
     match /organizerTrackingSettings/{organizerId} {
-      allow get: if isHostSummaryManager(organizerId);
+      allow get: if hostSummaryCan(organizerId, ['page']);
       allow list, write: if false;
     }
     // Owner view (#1109): daily page activity and the monthly follower-message
@@ -1609,7 +1648,7 @@ service cloud.firestore {
     // app's weekly quota). They name the author's uid and are not public.
     match /organizers/{organizerId}/posts/{postId} {
       allow read: if isAuthed() && !isDeletedUser(request.auth.uid)
-        && isOrganizerManagerOf(organizerId);
+        && organizerCan(organizerId, ['page', 'messages']);
       allow write: if false;
     }
 
@@ -1636,7 +1675,7 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/organizers/$(
           resource.data.organizerId
         ))
-        && isOrganizerManagerOf(resource.data.organizerId);
+        && organizerCan(resource.data.organizerId, ['events', 'door']);
       allow create, update, delete: if false;
     }
 
@@ -1648,7 +1687,7 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/organizers/$(
           resource.data.organizerId
         ))
-        && isOrganizerManagerOf(resource.data.organizerId);
+        && organizerCan(resource.data.organizerId, ['events', 'door']);
       allow create, update, delete: if false;
     }
 
@@ -1686,6 +1725,19 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/organizers/$(organizerId))
         && isOrganizerManagerOf(organizerId);
     }
+    // A summary manager the owner lets do one of the needs.
+    function hostSummaryCan(organizerId, needs) {
+      return isHostSummaryManager(organizerId)
+        && organizerCan(organizerId, needs);
+    }
+    function hostSummaryReadsWhole(organizerId, needs) {
+      return isHostSummaryManager(organizerId)
+        && organizerReadsWhole(organizerId, needs);
+    }
+    function activeHostSummaryCan(organizerId, needs) {
+      return isActiveHostSummaryManager(organizerId)
+        && organizerCan(organizerId, needs);
+    }
     // A summary manager of an organizer that is active and not archived.
     // Reads that the setup commands' authority gated on an active organizer
     // stop when it is archived or deactivated.
@@ -1703,7 +1755,7 @@ service cloud.firestore {
       allow write: if false;
     }
     match /hostFormSummaries/{formId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryCan(resource.data.organizerId, ['events', 'guests']);
       allow write: if false;
     }
     match /hostEventSummaries/{eventId} {
@@ -1715,26 +1767,27 @@ service cloud.firestore {
     // written yet (just after create) reads as missing.
     match /hostEventSetupViews/{eventId} {
       allow get: if (resource == null && isAuthed())
-        || isActiveHostSummaryManager(resource.data.organizerId);
+        || (isActiveHostSummaryManager(resource.data.organizerId)
+          && organizerReadsWhole(resource.data.organizerId, ['sales']));
       allow list, write: if false;
     }
     match /hostEventSetupDefaultViews/{organizerId} {
-      allow get: if isActiveHostSummaryManager(organizerId);
+      allow get: if activeHostSummaryCan(organizerId, ['events', 'door', 'money']);
       allow list, write: if false;
     }
     match /hostGroupSummaries/{audienceId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryCan(resource.data.organizerId, ['guests', 'messages']);
       allow write: if false;
     }
     match /hostGroupDetails/{audienceId} {
-      allow get: if isHostSummaryManager(resource.data.organizerId);
+      allow get: if hostSummaryCan(resource.data.organizerId, ['guests']);
       allow list, write: if false;
     }
     // One published form version's answer filters, read by version id. A view
     // not written yet reads as missing rather than denied.
     match /hostFormVersionFilters/{versionId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['events', 'guests']);
       allow list, write: if false;
     }
     // One form's editor (#2306): the summary, draft definition and
@@ -1744,7 +1797,7 @@ service cloud.firestore {
     // A view not written yet reads as missing.
     match /hostFormEditorViews/{formId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['events', 'guests']);
       allow list, write: if false;
     }
     // One published version's funnel and question aggregates (#2306). The
@@ -1752,22 +1805,22 @@ service cloud.firestore {
     // only its count. Managers get it by version id.
     match /hostFormAnalyticsViews/{versionId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['guests']);
       allow list, write: if false;
     }
     // One form's share-link counters (#2306), never a link token. Managers
     // get it by form id; a form with no links has none.
     match /hostFormSourceViews/{formId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['events', 'guests']);
       allow list, write: if false;
     }
     match /hostResponseSummaries/{summaryId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryReadsWhole(resource.data.organizerId, ['contacts']);
       allow write: if false;
     }
     match /hostContactSummaries/{contactId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryReadsWhole(resource.data.organizerId, ['contacts']);
       allow write: if false;
     }
     // One possible duplicate pair (#2306): the two contacts' names, phones
@@ -1777,8 +1830,8 @@ service cloud.firestore {
     // uids. Merges and decisions stay on their revision-fenced callables.
     match /hostContactMergeCandidateViews/{candidateId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
-      allow list: if isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryReadsWhole(resource.data.organizerId, ['contacts']);
+      allow list: if hostSummaryReadsWhole(resource.data.organizerId, ['contacts']);
       allow write: if false;
     }
     // What an organizer's audiences and automations can name (#2306): form
@@ -1786,7 +1839,7 @@ service cloud.firestore {
     // listOrganizerSavedAudiences returned them. Managers get it by id.
     match /hostAudienceSourceViews/{organizerId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['events', 'guests']);
       allow list, write: if false;
     }
     // One shown contact's traits, revenue and newest event rows for the Host
@@ -1795,14 +1848,14 @@ service cloud.firestore {
     // payment id. A view not written yet reads as missing.
     match /hostContactDetailViews/{contactId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryReadsWhole(resource.data.organizerId, ['guests', 'sales']);
       allow list, write: if false;
     }
     // One event's attendance report, for Host close-out. Only the organizer's current managers
     // read it, by id; no-shows are recorded through recordEventNoShow.
     match /hostEventAttendanceReports/{eventId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['events', 'door']);
       allow list, write: if false;
     }
     // One application exactly as getOrganizerApplicationDetail returns it:
@@ -1812,7 +1865,7 @@ service cloud.firestore {
     // membership decisions stay on their fenced callables.
     match /hostApplicationDetailViews/{applicationId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryReadsWhole(resource.data.organizerId, ['contacts']);
       allow list, write: if false;
     }
     // One retained WhatsApp thread's inbox summary. Its latest message body
@@ -1821,14 +1874,14 @@ service cloud.firestore {
     // server-only thread. A view not written yet reads as missing.
     match /hostWhatsappThreadViews/{threadId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
-      allow list: if isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['messages']);
+      allow list: if hostSummaryCan(resource.data.organizerId, ['messages']);
       allow write: if false;
     }
     // One Sends row: campaign, announcement or follower update. Approval,
     // dispatch and the campaign report stay on the reviewed callables.
     match /hostSendSummaries/{sendId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryCan(resource.data.organizerId, ['messages']);
       allow write: if false;
     }
     // The organizer's current owner: its access document's role.
@@ -1843,11 +1896,11 @@ service cloud.firestore {
       allow write: if false;
     }
     // One captured website ticket, offer or form fee paid into the
-    // organizer's own account, for Host Sales: owner only, as it is money.
+    // organizer's own account, for Host Sales: the owner and hosts given ticket sales.
     // Phone, email, answers, provider order and refund ids, routing and the
     // account stay on the server-only guestPayments document.
     match /hostSaleViews/{paymentId} {
-      allow get, list: if isHostSummaryOwner(resource.data.organizerId);
+      allow get, list: if hostSummaryCan(resource.data.organizerId, ['sales']);
       allow write: if false;
     }
     // An organizer's billing status (#2306), as getOrganizerBillingStatus
@@ -1888,11 +1941,11 @@ service cloud.firestore {
     // definition without its webhook secret, and each run with its rule's
     // name. Saves stay on the revision-fenced automation callables.
     match /hostFormAutomationRuleViews/{ruleId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryCan(resource.data.organizerId, ['events', 'guests', 'messages']);
       allow write: if false;
     }
     match /hostFormAutomationRunViews/{runId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryCan(resource.data.organizerId, ['events', 'guests', 'messages']);
       allow write: if false;
     }
     // One form fee payment's ledger row: amounts, status, times, receipt and
@@ -1900,14 +1953,14 @@ service cloud.firestore {
     // and the payment connection stay on the server-only guestPayments
     // document; refunds stay on the reviewed callables.
     match /hostFormPaymentViews/{paymentId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryCan(resource.data.organizerId, ['sales']);
       allow write: if false;
     }
     // Everyone waiting on one coming event, written ahead of time by the
     // request view triggers. A current manager lists their organizer's views;
     // authority comes from the organizer document, never from the view.
     match /hostEventRequestViews/{eventId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryCan(resource.data.organizerId, ['events', 'door', 'guests']);
       allow write: if false;
     }
     // The door's manager projections, written ahead of time by the provider
@@ -1916,18 +1969,18 @@ service cloud.firestore {
     // isHostSummaryManager, not the active-organizer variant. A roster view
     // the server has not written yet reads as missing.
     match /hostProviderConnectionViews/{organizerId} {
-      allow get: if isHostSummaryManager(organizerId);
+      allow get: if hostSummaryCan(organizerId, ['events', 'door']);
       allow list, write: if false;
     }
     match /hostEventRosterInsightViews/{eventId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['events', 'door', 'guests']);
       allow list, write: if false;
     }
     // Top-quartile spend thresholds only: never an account or an amount per
     // guest. The per-account totals behind them stay server-only.
     match /hostOrganizerSpendProjections/{organizerId} {
-      allow get: if isHostSummaryManager(organizerId);
+      allow get: if hostSummaryCan(organizerId, ['guests']);
       allow list, write: if false;
     }
     match /organizerSpendTotals/{organizerId} {
@@ -1952,7 +2005,7 @@ service cloud.firestore {
     // body, its author and its revision, which the detail callable already
     // returned to every manager. Writes stay on the note callables.
     match /organizerContactNotes/{noteId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryCan(resource.data.organizerId, ['guests']);
       allow write: if false;
     }
 
@@ -1960,7 +2013,7 @@ service cloud.firestore {
     // through a manager-authorized callable. The Host person page reads the
     // newest ones.
     match /organizerContactOutreach/{outreachId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryCan(resource.data.organizerId, ['guests']);
       allow write: if false;
     }
 
@@ -1982,7 +2035,7 @@ service cloud.firestore {
     // task. Only manager-authorized callables prepare, validate or advance a
     // task; an external-app launch is never a delivery receipt.
     match /organizerManualSendTasks/{taskId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryCan(resource.data.organizerId, ['messages']);
       allow write: if false;
     }
 
@@ -2007,17 +2060,17 @@ service cloud.firestore {
     // reads as missing; a missing document reveals nothing.
     match /hostEventGroupProgressViews/{progressId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
-      allow list: if isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['events', 'door']);
+      allow list: if hostSummaryCan(resource.data.organizerId, ['events', 'door']);
       allow write: if false;
     }
     match /hostEventDepartureViews/{rosterId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryCan(resource.data.organizerId, ['events', 'door']);
       allow write: if false;
     }
     match /hostEventCheckpointViews/{checkpointViewId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['events', 'door']);
       allow list, write: if false;
     }
     // The live console's guest and settings views, written ahead of time by
@@ -2027,22 +2080,22 @@ service cloud.firestore {
     // missing; a missing document reveals nothing.
     match /hostEventAccountabilityViews/{accountabilityViewId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['events', 'door']);
       allow list, write: if false;
     }
     match /hostEventMembershipViews/{membershipId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['events', 'door']);
       allow list, write: if false;
     }
     match /hostEventAssistanceSettingViews/{settingId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['events', 'door']);
       allow list, write: if false;
     }
     match /hostEventRuntimeViews/{runtimeId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['events', 'door']);
       allow list, write: if false;
     }
 
@@ -2051,11 +2104,11 @@ service cloud.firestore {
     // manager of the row's organizer lists an event's rows; authority comes
     // from the organizer document, never from the view.
     match /hostEventCaseViews/{caseId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryCan(resource.data.organizerId, ['events', 'door']);
       allow write: if false;
     }
     match /hostEventDeliveryViews/{messageId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryCan(resource.data.organizerId, ['events', 'door']);
       allow write: if false;
     }
 
@@ -2288,7 +2341,7 @@ service cloud.firestore {
     // lists mappings, and only the provider commands write them.
     match /externalEventMappings/{mappingId} {
       allow get: if (resource == null && isAuthed())
-        || isHostSummaryManager(resource.data.organizerId);
+        || hostSummaryCan(resource.data.organizerId, ['events', 'door']);
       allow list, write: if false;
     }
 
@@ -2337,7 +2390,7 @@ service cloud.firestore {
         && ((resource.data.scopeKind == 'program'
             && hasProgramDuty(resource.data.programId, 'communications'))
           || (resource.data.scopeKind == 'event'
-            && isOrganizerHostForEvent(resource.data.eventId)));
+            && eventHostCan(resource.data.eventId, ['events', 'messages'])));
       allow write: if false;
     }
 
@@ -2426,7 +2479,7 @@ service cloud.firestore {
     // managers read one thread's messages through the inbox listener. Only
     // the webhook and the reply callable write them.
     match /organizerWhatsappMessages/{messageId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryCan(resource.data.organizerId, ['messages']);
       allow write: if false;
     }
 
@@ -2539,10 +2592,56 @@ service cloud.firestore {
       allow read: if isAuthed()
         && resource.data.eventId is string
         && (
-          isOrganizerHostForEvent(resource.data.eventId)
+          organizerReadsWhole(
+            get(/databases/$(database)/documents/events/$(
+              resource.data.eventId)).data.organizerId,
+            ['contacts', 'sales'])
           || hasActiveEventOperatorGrant(resource.data.eventId, 'viewRoster')
         );
       allow write: if false;
+    }
+
+    // The same records with a guest's contact details or money left out, for
+    // hosts the owner has not given them to. The server writes each copy with
+    // its record (hostReadModels/reducedCopies.ts); the app reads one when
+    // the rules above refuse the record itself.
+    match /hostReducedCopies/{level}/eventAttendees/{attendeeId} {
+      allow read: if isAuthed()
+        && resource.data.eventId is string
+        && ((level == 'withoutMoney'
+            && eventHostCan(resource.data.eventId, ['contacts']))
+          || (level == 'namesOnly'
+            && eventHostCan(
+              resource.data.eventId, ['events', 'door', 'guests'])));
+      allow write: if false;
+    }
+    match /hostReducedCopies/{level}/hostContactSummaries/{contactId} {
+      allow get, list: if level == 'namesOnly'
+        && hostSummaryCan(resource.data.organizerId, ['guests']);
+      allow write: if false;
+    }
+    match /hostReducedCopies/{level}/hostResponseSummaries/{summaryId} {
+      allow get, list: if level == 'namesOnly'
+        && hostSummaryCan(resource.data.organizerId, ['guests']);
+      allow write: if false;
+    }
+    match /hostReducedCopies/{level}/hostApplicationDetailViews/{applicationId} {
+      allow get: if level == 'namesOnly' && isAuthed()
+        && (resource == null
+          || hostSummaryCan(resource.data.organizerId, ['guests']));
+      allow list, write: if false;
+    }
+    match /hostReducedCopies/{level}/hostContactDetailViews/{contactId} {
+      allow get: if level == 'withoutMoney' && isAuthed()
+        && (resource == null
+          || hostSummaryCan(resource.data.organizerId, ['guests']));
+      allow list, write: if false;
+    }
+    match /hostReducedCopies/{level}/hostEventSetupViews/{eventId} {
+      allow get: if level == 'withoutMoney' && isAuthed()
+        && (resource == null || activeHostSummaryCan(
+          resource.data.organizerId, ['events', 'door', 'money']));
+      allow list, write: if false;
     }
 
     // Who of an event's managers and staff is on the door now. Only the
@@ -2551,7 +2650,7 @@ service cloud.firestore {
       allow read: if isAuthed()
         && resource.data.eventId is string
         && (
-          isOrganizerHostForEvent(resource.data.eventId)
+          eventHostCan(resource.data.eventId, ['events', 'door'])
           || hasActiveEventOperatorGrant(resource.data.eventId, 'viewRoster')
         );
       allow write: if false;
@@ -2560,7 +2659,7 @@ service cloud.firestore {
     match /eventAttendeeImports/{importId} {
       allow read: if isAuthed()
         && resource.data.eventId is string
-        && isOrganizerHostForEvent(resource.data.eventId);
+        && eventHostCan(resource.data.eventId, ['events']);
       allow write: if false;
     }
 
@@ -2613,12 +2712,12 @@ service cloud.firestore {
     // session's server-written Host projection, which only the Host who
     // owns the session gets while they still manage its organizer.
     match /eventRehearsalMilestones/{organizerId} {
-      allow get: if isHostSummaryManager(organizerId);
+      allow get: if hostSummaryCan(organizerId, ['events', 'door']);
       allow list, write: if false;
     }
 
     match /eventRehearsalHostViews/{sessionId} {
-      allow get: if isHostSummaryManager(resource.data.organizerId)
+      allow get: if hostSummaryCan(resource.data.organizerId, ['events', 'door'])
         && resource.data.ownerUid == request.auth.uid;
       allow list, write: if false;
     }
@@ -2669,7 +2768,7 @@ service cloud.firestore {
       allow read: if isAuthed()
         && resource.data.eventId is string
         && (
-          isOrganizerHostForEvent(resource.data.eventId)
+          eventHostCan(resource.data.eventId, ['events', 'door'])
           || hasActiveEventOperatorGrant(
             resource.data.eventId,
             'reviewRuntimeClaims'
@@ -2694,7 +2793,7 @@ service cloud.firestore {
       allow get: if isAuthed()
         && resource.data.uid == request.auth.uid
         && grantId == eventStaffGrantDocId(resource.data.eventId, request.auth.uid);
-      allow list: if isHostSummaryManager(resource.data.organizerId);
+      allow list: if hostSummaryCan(resource.data.organizerId, ['events', 'door']);
       allow write: if false;
     }
 
@@ -2714,11 +2813,11 @@ service cloud.firestore {
     match /organizerProgramViews/{programId} {
       allow get: if isAuthed() && !isDeletedUser(request.auth.uid)
         && (resource.data.createdBy == request.auth.uid
-          || isHostSummaryManager(resource.data.organizerId)
+          || hostSummaryCan(resource.data.organizerId, ['events'])
           || hasProgramDuty(programId, 'programAdmin'));
       allow list: if isAuthed() && !isDeletedUser(request.auth.uid)
         && (resource.data.createdBy == request.auth.uid
-          || isHostSummaryManager(resource.data.organizerId));
+          || hostSummaryCan(resource.data.organizerId, ['events']));
       allow write: if false;
     }
 
@@ -3149,7 +3248,7 @@ service cloud.firestore {
       allow read: if isAuthed()
         && (
           resource.data.uid == request.auth.uid
-          || isOrganizerHostForEvent(resource.data.eventId)
+          || eventHostCan(resource.data.eventId, ['events', 'door', 'guests'])
         );
       allow write: if false;
     }
@@ -3178,7 +3277,7 @@ service cloud.firestore {
       allow read: if isAuthed()
         && (
           resource.data.uid == request.auth.uid
-          || isOrganizerHostForEvent(resource.data.eventId)
+          || eventHostCan(resource.data.eventId, ['events', 'door', 'guests'])
         );
       allow write: if false;
     }
@@ -3253,7 +3352,7 @@ service cloud.firestore {
         && resource.data.uid is string
         && (
           resource.data.uid == request.auth.uid
-          || isOrganizerHostForEvent(resource.data.eventId)
+          || eventHostCan(resource.data.eventId, ['events', 'door', 'guests'])
         );
       allow write: if false;
     }
@@ -3261,7 +3360,7 @@ service cloud.firestore {
     match /eventInviteLinks/{inviteLinkId} {
       allow read: if isAuthed()
         && resource.data.eventId is string
-        && isOrganizerHostForEvent(resource.data.eventId);
+        && eventHostCan(resource.data.eventId, ['events']);
       allow write: if false;
     }
 
@@ -3410,10 +3509,10 @@ service cloud.firestore {
     match /eventPrivateAccess/{eventId} {
       // An event with no private access reads as missing to its managers.
       allow get: if isAuthed() && resource == null
-        && isOrganizerHostForEvent(eventId);
+        && eventHostCan(eventId, ['events']);
       allow read: if isAuthed()
         && resource.data.eventId == eventId
-        && isOrganizerHostForEvent(eventId);
+        && eventHostCan(eventId, ['events']);
       allow write: if false;
     }
 
@@ -3772,7 +3871,7 @@ service cloud.firestore {
       allow get, list: if isAuthed()
         && resource.data.eventId is string
         && (
-          isOrganizerHostForEvent(resource.data.eventId)
+          eventHostCan(resource.data.eventId, ['events', 'door', 'page'])
           || hasCheckedInEventSuccessAccess(
             resource.data.eventId,
             request.auth.uid
@@ -3785,12 +3884,12 @@ service cloud.firestore {
       // Guests see the plan unless the host turned it off for the event;
       // a missing planVisibleToGuests reads as visible.
       allow read: if canReadEventSuccess(eventId)
-        && (isOrganizerHostForEvent(eventId) || eventPlanVisibleToGuests(eventId));
+        && (eventHostCan(eventId, ['events', 'door']) || eventPlanVisibleToGuests(eventId));
       allow create: if isAuthed()
-        && isOrganizerHostForEvent(eventId)
+        && eventHostCan(eventId, ['events', 'door'])
         && isEventSuccessPlanCreateAllowed(eventId);
       allow update: if isAuthed()
-        && isOrganizerHostForEvent(eventId)
+        && eventHostCan(eventId, ['events', 'door'])
         && isEventSuccessPlanUpdateAllowed(eventId);
       allow delete: if false;
     }
@@ -3799,7 +3898,7 @@ service cloud.firestore {
     // organizer hosts get it by listener; a night not closed out reads as
     // missing.
     match /eventCloseOuts/{eventId} {
-      allow get: if isAuthed() && isOrganizerHostForEvent(eventId);
+      allow get: if isAuthed() && eventHostCan(eventId, ['events', 'door']);
       allow list, write: if false;
     }
 
@@ -3838,7 +3937,7 @@ service cloud.firestore {
       allow read: if isAuthed()
         && (
           resource.data.uid == request.auth.uid
-          || isOrganizerHostForEvent(resource.data.eventId)
+          || eventHostCan(resource.data.eventId, ['events', 'door'])
         );
       allow create, update: if isAuthed()
         && isValidEventSuccessPreference(preferenceId, request.resource.data);
@@ -3883,14 +3982,14 @@ service cloud.firestore {
           || (
             resource.data.status == 'active'
             && resource.data.hostVisibleConsent == true
-            && isOrganizerHostForEvent(resource.data.eventId)
+            && eventHostCan(resource.data.eventId, ['events', 'door'])
           )
         );
       allow list: if isAuthed()
         && resource.data.eventId is string
         && resource.data.status == 'active'
         && resource.data.hostVisibleConsent == true
-        && isOrganizerHostForEvent(resource.data.eventId);
+        && eventHostCan(resource.data.eventId, ['events', 'door']);
       allow create, update: if false;
       allow delete: if false;
     }
@@ -3925,7 +4024,7 @@ service cloud.firestore {
           resource.data.uid
         )
         && (
-          isOrganizerHostForEvent(resource.data.eventId)
+          eventHostCan(resource.data.eventId, ['events', 'door'])
           || (
             resource.data.uid == request.auth.uid
             && hasEventSuccessParticipantAccess(
@@ -3937,7 +4036,7 @@ service cloud.firestore {
       allow list: if isAuthed()
         && resource.data.eventId is string
         && resource.data.moduleId is string
-        && isOrganizerHostForEvent(resource.data.eventId);
+        && eventHostCan(resource.data.eventId, ['events', 'door']);
       allow write: if false;
     }
 
@@ -3945,7 +4044,7 @@ service cloud.firestore {
       allow get, list: if isAuthed()
         && resource.data.eventId is string
         && resource.data.moduleId in ['guided_rotations', 'micro_pods']
-        && isOrganizerHostForEvent(resource.data.eventId);
+        && eventHostCan(resource.data.eventId, ['events', 'door']);
       allow write: if false;
     }
 
@@ -3957,7 +4056,7 @@ service cloud.firestore {
     // derives present, idle or likely departed on the phone from heartbeatAt
     // and its own clock. Only the heartbeat callable writes.
     match /eventSuccessPresence/{presenceId} {
-      allow get, list: if isHostSummaryManager(resource.data.organizerId);
+      allow get, list: if hostSummaryCan(resource.data.organizerId, ['events', 'door']);
       allow write: if false;
     }
 
@@ -3975,7 +4074,7 @@ service cloud.firestore {
           resource.data.uid
         )
         && (
-          isOrganizerHostForEvent(resource.data.eventId)
+          eventHostCan(resource.data.eventId, ['events', 'door'])
           || (
             resource.data.uid == request.auth.uid
             && hasEventSuccessParticipantAccess(
@@ -3986,17 +4085,17 @@ service cloud.firestore {
         );
       // The live console lists an event's placements to keep placed guests
       // out of its late-arrival candidates.
-      allow list: if isHostSummaryManager(resource.data.organizerId);
+      allow list: if hostSummaryCan(resource.data.organizerId, ['events', 'door']);
       allow write: if false;
     }
 
     match /eventSuccessUnitOutcomes/{eventId} {
       // Results not saved yet read as missing to the host team.
       allow get: if isAuthed() && resource == null
-        && isOrganizerHostForEvent(eventId);
+        && eventHostCan(eventId, ['events', 'door']);
       allow get: if isAuthed()
         && resource.data.eventId == eventId
-        && isOrganizerHostForEvent(eventId);
+        && eventHostCan(eventId, ['events', 'door']);
       allow list: if false;
       allow write: if false;
     }
@@ -4018,12 +4117,12 @@ service cloud.firestore {
     match /eventSuccessStandings/{eventId} {
       // Standings not worked out yet read as missing to the people there.
       allow get: if isAuthed() && resource == null
-        && (isOrganizerHostForEvent(eventId)
+        && (eventHostCan(eventId, ['events', 'door'])
           || hasEventSuccessParticipantAccess(eventId, request.auth.uid));
       allow get: if isAuthed()
         && resource.data.eventId == eventId
         && (
-          isOrganizerHostForEvent(eventId)
+          eventHostCan(eventId, ['events', 'door'])
           || hasEventSuccessParticipantAccess(eventId, request.auth.uid)
         );
       allow list: if false;

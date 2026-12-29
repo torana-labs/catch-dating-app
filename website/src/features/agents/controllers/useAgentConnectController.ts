@@ -70,7 +70,7 @@ export function useAgentConnectController(): AgentConnectController {
   const newOrganizer = useNewOrganizerController(uid, () => void request.refetch());
   const connection = request.data ?? null;
   const organizer = chosenOrganizer(connection?.organizers ?? [], chosen);
-  const scopes = offeredScopes(connection?.scopes ?? [], organizer?.role);
+  const scopes = offeredScopes(connection?.scopes ?? [], organizer);
   const ticked = tickedScopes(scopes, choices);
 
   const decision = useMutation({retry: false, gcTime: 0,

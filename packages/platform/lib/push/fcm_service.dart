@@ -78,17 +78,21 @@ String? hostEventManageRouteFromMessageData(Map<String, Object?> data) {
   return '/host/organizers/$organizerId/events/$eventId/manage';
 }
 
-/// Host notices about the organizer's payments open its Payments screen:
-/// a Catch bill was issued or reminded, or Razorpay access was revoked and
-/// needs reconnecting. The push itself carries no amount.
+/// Host notices about the organizer's money: a platform bill that was issued
+/// or reminded opens the plan and bill, and Razorpay access that was revoked
+/// opens Getting paid to reconnect. The push itself carries no amount.
 String? hostOrganizerPaymentsRouteFromMessageData(Map<String, Object?> data) {
   if (!AppConfig.appRole.isHost) return null;
-  const paymentTypes = {'organizerBillIssued', 'organizerRazorpayRevoked'};
-  if (!paymentTypes.contains(data['type'])) return null;
+  final screen = switch (data['type']) {
+    'organizerBillIssued' => Routes.hostOrganizerBillScreen,
+    'organizerRazorpayRevoked' => Routes.hostOrganizerPaymentsScreen,
+    _ => null,
+  };
+  if (screen == null) return null;
   final organizerId = data['organizerId'];
   if (organizerId is! String || organizerId.isEmpty) return null;
   return Uri(
-    path: Routes.hostOrganizerPaymentsScreen.path,
+    path: screen.path,
     queryParameters: {'organizerId': organizerId},
   ).toString();
 }

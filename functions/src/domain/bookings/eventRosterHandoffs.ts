@@ -19,7 +19,7 @@ import {
 } from "../../platform/generated/validators/createEventRosterHandoffInput";
 import {
   eventOrganizerRef,
-  isEventOrganizerManager,
+  canForEventOrganizer,
   requireEventOrganizer,
 } from "../../platform/access/eventOrganizers";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
@@ -98,7 +98,7 @@ export async function createEventRosterHandoffHandler(
   }
   const organizerSnap = await eventOrganizerRef(db, event).get();
   const organizer = requireEventOrganizer(organizerSnap, event);
-  if (!isEventOrganizerManager(organizer, event, hostUid)) {
+  if (!canForEventOrganizer(organizer, event, hostUid, "contacts")) {
     throw new HttpsError(
       "permission-denied",
       "Only an organizer manager can create roster forwarding instructions."

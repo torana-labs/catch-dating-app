@@ -3,7 +3,8 @@ import {runAssistanceTransaction as transact} from
 import {HttpsError} from "firebase-functions/v2/https";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {operationContentHash} from "../../../../platform/operations/durableActions";
-import {isOrganizerManager} from "../../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../../platform/access/organizerPermissions";
 import type {OrganizerDocument} from
   "../../../../platform/generated/firestoreAdminTypes";
 import type {EventAssistanceCaseCallableResponse as Response} from
@@ -93,7 +94,7 @@ export class EventAssistanceCasesStore {
       if (payload.expectedRevision !== request.handling.revision ||
           input.expectedSourceHash !== view.sourceHash) throw conflict();
       const changed = resolvePracticalCaseHandling(request, payload, actorUid,
-        now, (uid) => isOrganizerManager(organizer, uid));
+        now, (uid) => organizerCan(organizer, uid, "door"));
       const handling = changed.handling;
       const updated: HostCase = parseHostCase({...request, ...changed},
         request.caseId, context, now);
@@ -114,7 +115,7 @@ export class EventAssistanceCasesStore {
     const data = (await tx.get(this.db.collection("organizers")
       .doc(context.organizerId))).data();
     if (!validateOrganizerDocument(data) ||
-        !isOrganizerManager(data as unknown as OrganizerDocument, actorUid)) {
+        !organizerCan(data as unknown as OrganizerDocument, actorUid, "door")) {
       throw new HttpsError("permission-denied",
         "Only organizer managers can review guest help requests.");
     }

@@ -118,7 +118,7 @@ export async function connectOrganizerLumaProviderHandler(
   await deps.checkRateLimit(db, actorUid, "connectOrganizerLumaProvider", {
     maxRequests: 10, windowMs: 60 * 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "events"});
   const event = await requireScopedEvent(
     db, data.organizerId, data.eventId, "luma"
   );
@@ -243,7 +243,7 @@ export async function listOrganizerLumaEventsHandler(
   await deps.checkRateLimit(db, actorUid, "listOrganizerLumaEvents", {
     maxRequests: 30, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "events"});
   const event = await requireScopedEvent(
     db, data.organizerId, data.eventId, "luma"
   );
@@ -293,7 +293,7 @@ export async function syncOrganizerProviderEventHandler(
   await deps.checkRateLimit(db, actorUid, "syncOrganizerProviderEvent", {
     maxRequests: 10, windowMs: 60 * 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "events"});
   await requireScopedEvent(db, data.organizerId, data.eventId);
   const mappingId = externalEventMappingId(data.eventId);
   const mappingRef = db.collection("externalEventMappings").doc(mappingId);
@@ -489,7 +489,7 @@ export async function disconnectOrganizerProviderHandler(
   await deps.checkRateLimit(db, actorUid, "disconnectOrganizerProvider", {
     maxRequests: 10, windowMs: 60 * 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "events"});
   await requireScopedEvent(db, data.organizerId, data.eventId);
   const connectionRef = db.collection("organizerProviderConnections")
     .doc(data.connectionId);
@@ -589,7 +589,7 @@ export async function reconcileLumaGuests(params: {
   return params.db.runTransaction(async (tx) => {
     await requireOrganizerManager({db: params.db,
       organizerId: params.run.organizerId, actorUid: params.actorUid,
-      transaction: tx});
+      transaction: tx, need: "events"});
     const eventSnap = await tx.get(params.db.collection("events").doc(eventId));
     const event = eventSnap.data() as EventDocument | undefined;
     if (!event || (event.organizerId) !==

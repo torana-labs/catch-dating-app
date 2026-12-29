@@ -3564,7 +3564,7 @@
       "id": "host-payments",
       "status": "active",
       "audience": "host",
-      "surface": "Payments and the Outmore bill in Outmore Host",
+      "surface": "Getting paid in Outmore Host",
       "fixtureKey": "hostOrganizer.payments",
       "captureId": "host_organizer_payments_phone",
       "routeIds": [
@@ -3601,7 +3601,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-payments.png"
       },
       "copy": {
-        "alt": "Payments and billing in Outmore Host: guests pay the organiser's own Razorpay account, this month's Outmore bill and past bills",
+        "alt": "Getting paid in Outmore Host: guests pay the organizer's own Razorpay account, with a UPI ID and a payment link beside it",
         "caption": "Ticket money goes to you; Outmore sends one bill a month.",
         "walkthroughStep": "Payments"
       }

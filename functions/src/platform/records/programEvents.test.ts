@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {eventOrganizerId, isEventOrganizerManager, requireEventOrganizer}
+import {canForEventOrganizer, eventOrganizerId, requireEventOrganizer}
   from "../access/eventOrganizers";
 import type {EventDocument, OrganizerDocument} from
   "../generated/firestoreAdminTypes";
@@ -29,13 +29,13 @@ test("the shared organizer checks refuse a program event, even to its owner",
   () => {
     const snap = {exists: true, data: () => organizer} as unknown as
       FirebaseFirestore.DocumentSnapshot;
-    assert.equal(isEventOrganizerManager(organizer, event("private"),
-      "manager-1"), true);
+    assert.equal(canForEventOrganizer(organizer, event("private"),
+      "manager-1", "door"), true);
     assert.throws(() => eventOrganizerId(event("program")), notFound);
     assert.throws(() => requireEventOrganizer(snap, event("program")),
       notFound);
-    assert.throws(() => isEventOrganizerManager(organizer, event("program"),
-      "manager-1"), notFound);
+    assert.throws(() => canForEventOrganizer(organizer, event("program"),
+      "manager-1", "door"), notFound);
   });
 
 const at = (millis: number) => ({toMillis: () => millis}) as

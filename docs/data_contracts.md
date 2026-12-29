@@ -5569,8 +5569,13 @@ owners and grants written before the transactional writers, then refreshes
 both agree with their sources.
 
 Organiser access documents (`organizer__{organizerId}__{uid}`, #2474 step 3)
-hold `role` (`owner` or `manager`), `status: active`, no expiry and empty
-`reach`. Every command that changes an organiser's `hostUserId`, `ownerUserId`
+hold `role` (`owner` or `manager`), `status: active`, no expiry and
+`reach.organizerPermissions`: what the owner lets the account do, from the
+organizer's `hostPermissions`. `contracts/shared/organizer_permissions.schema.json`
+is the one list of permissions. A document without the list was written before
+permissions; it counts as `x-before-permissions` there, and rules still let it
+read whole guest records until `tool/data/apply_host_permissions.mjs --step
+grants` names it. Every command that changes an organiser's `hostUserId`, `ownerUserId`
 or `hostUserIds` writes them in the same transaction (`createOrganizer` and the
 try-it workspace, `addOrganizerManager`, `removeOrganizerManager`,
 `transferOrganizerOwnership`, claim approval; try-it expiry and account
@@ -5583,6 +5588,17 @@ checks keep reading the fields they mirror. A team edge alone
 (`organizerTeamMemberships`) grants nothing, and a `hostProfiles` entry never
 names a manager. The `access-grants-organizers` migration creates documents
 for holders written before these writers and refreshes roles.
+
+`hostReducedCopies/{level}/{collection}/{id}` holds same-shape copies of
+records that carry a guest's contact details or money, because rules allow or
+refuse a whole document and cannot hide a field. `withoutMoney` copies leave
+out what was paid; `namesOnly` copies also leave out phone numbers and emails.
+`functions/src/surfaces/host/hostReadModels/reducedCopies.ts` lists the
+collections and builds the copies. Each is written in its record's own
+transaction, except `eventAttendees`, whose copies follow through the
+`hostReducedAttendeeCopies` projection. The Host app reads the whole record
+and, when rules refuse it, its copy (`packages/platform/lib/firebase/
+reduced_copies.dart`), so the rules are the only place that decides.
 
 `programAccessViews/{programId}__{uid}` (#1339) is one account's current
 authority over one programme as released Host builds read it, written beside

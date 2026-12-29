@@ -1,6 +1,7 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import {operationContentHash as hash} from "../../../platform/operations/durableActions";
-import {isOrganizerManager} from "../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../platform/access/organizerPermissions";
 import type {EventRehearsalDocument as Session} from
   "../../../platform/generated/firestoreAdminTypes";
 import type {ControlEventRehearsalCallablePayload as Control} from
@@ -27,8 +28,8 @@ export function requirePracticeHost(authority: PracticeCaseAuthority) {
       authority.hostUid !== authority.actorUid) {
     throw denied();
   }
-  if (!isOrganizerManager(authority.organizer,
-    authority.hostUid ?? authority.actorUid)) throw denied();
+  if (!organizerCan(authority.organizer,
+    authority.hostUid ?? authority.actorUid, ["events", "door"])) throw denied();
 }
 export function practiceIsManager(authority: PracticeCaseAuthority) {
   requirePracticeHost(authority);
@@ -88,7 +89,7 @@ export function practiceGroupPermission(sessionId: string, session: Session,
   if (!group) return null;
   // The reserved namespace is always synthetic, even if an Auth UID collides.
   if (!operatorId.startsWith("practice-staff:")) {
-    return isOrganizerManager(authority.organizer, operatorId) ?
+    return organizerCan(authority.organizer, operatorId, ["events", "door"]) ?
       Number.MAX_SAFE_INTEGER : null;
   }
   const operator = practiceStaffState(sessionId, session).operators.find((o) =>
@@ -148,8 +149,8 @@ export function preparePracticeStaffChange(sessionId: string, session: Session,
   const group = view.groups.find((g) => g.groupId === command.groupId);
   const prior = view.operators.find((o) => o.operatorId === command.operatorId);
   const displayName = command.displayName.trim();
-  if (!displayName || isOrganizerManager(authority.organizer,
-    command.operatorId)) throw invalid();
+  if (!displayName || organizerCan(authority.organizer,
+    command.operatorId, "member")) throw invalid();
   const duties = (prior?.duties ?? []).filter((d) =>
     d.groupId !== command.groupId);
   if (command.decision.kind === "assign") {

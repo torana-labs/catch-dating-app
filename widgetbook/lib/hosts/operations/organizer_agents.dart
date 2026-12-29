@@ -74,6 +74,7 @@ Widget _body(OrganizerAgentsState state) => _screen(
     onRetryApprovals: () {},
     onActivity: (_) {},
     onDisconnect: (_) {},
+    onChangeAccess: (_) {},
     onCopyAddress: () {},
   ),
 );

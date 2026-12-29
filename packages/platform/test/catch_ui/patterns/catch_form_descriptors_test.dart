@@ -61,7 +61,7 @@ void main() {
       ),
     );
 
-    expect(find.text('ABOUT YOU'), findsOneWidget);
+    expect(find.text('About you'), findsOneWidget);
     expect(find.text('Verified'), findsOneWidget);
 
     await tester.tap(find.text('City'));

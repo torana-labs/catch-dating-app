@@ -3,7 +3,8 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {validateCallableWithAjv} from "../../platform/callables/validation";
-import {isOrganizerManager} from "../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../platform/access/organizerPermissions";
 import {eventParticipationId} from "../../platform/access/relationshipDocuments";
 import type {
   EventDocument,
@@ -163,7 +164,7 @@ async function loadEventAuthority(db: FirebaseFirestore.Firestore,
   const organizer = organizerSnap.data() as OrganizerDocument | undefined;
   if (!organizer) throw new HttpsError("not-found", "Organizer not found.");
   return {event, organizer, organizerId,
-    isHost: isOrganizerManager(organizer, uid)};
+    isHost: organizerCan(organizer, uid, ["events", "page"])};
 }
 
 function requireHost(authority: EventAuthority): void {

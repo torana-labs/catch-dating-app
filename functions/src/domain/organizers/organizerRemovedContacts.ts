@@ -43,7 +43,7 @@ export async function listRemovedOrganizerContactsHandler(
   const db = deps.firestore();
   await deps.checkRateLimit(db, actorUid, "listRemovedOrganizerContacts",
     {maxRequests: 60, windowMs: 60 * 1000});
-  await requireOrganizerManager({db, organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId, actorUid, need: "guests"});
   const snapshot = await db.collection("organizerContacts")
     .where("organizerId", "==", organizerId)
     .where("hiddenAt", ">", admin.firestore.Timestamp.fromMillis(0))

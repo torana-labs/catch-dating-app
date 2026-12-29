@@ -329,7 +329,8 @@ test("refuses payout setup by someone who does not manage the organizer",
 
 function organizerDoc(): Record<string, unknown> {
   return {ownerUserId: "host-2", hostUserId: "host-2",
-    hostUserIds: ["host-2", "host-1"]};
+    hostUserIds: ["host-2", "host-1"],
+    hostPermissions: {"host-1": ["money"]}};
 }
 
 function validPayload(): Record<string, unknown> {

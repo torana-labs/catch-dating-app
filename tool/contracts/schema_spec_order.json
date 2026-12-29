@@ -865,6 +865,7 @@
   "SetOrganizerNotificationPreferenceCallablePayload",
   "AddOrganizerManagerCallablePayload",
   "RemoveOrganizerManagerCallablePayload",
+  "SetOrganizerHostPermissionsCallablePayload",
   "TransferOrganizerOwnershipCallablePayload",
   "AdminDecideOrganizerIntakeCallablePayload",
   "AdminRecordOrganizerCurationCallablePayload",

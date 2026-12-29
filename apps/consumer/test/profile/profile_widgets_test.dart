@@ -228,6 +228,28 @@ int _promptAnswerSavingCount(int index) => find
     .evaluate()
     .length;
 
+/// The photos follow a plain title on the page's margin, with no line between.
+void _expectPhotosUnderPlainTitle(
+  WidgetTester tester,
+  Finder section, {
+  double left = CatchSpacing.screenPx,
+}) {
+  final title = tester.getRect(
+    find.descendant(of: section, matching: find.text('Photos')),
+  );
+  final grid = tester.getRect(
+    find.descendant(of: section, matching: find.byType(GridView)),
+  );
+  expect(title.left, left);
+  expect(grid.left, title.left);
+  expect(grid.top, greaterThan(title.bottom));
+  expect(grid.top - title.bottom, lessThanOrEqualTo(CatchSpacing.s5));
+  expect(
+    find.descendant(of: section, matching: find.byType(CatchDivider)),
+    findsNothing,
+  );
+}
+
 Future<void> _blurPromptAnswer(WidgetTester tester, {int index = 0}) async {
   tester
       .widget<EditableText>(_promptAnswerEditableText(index))

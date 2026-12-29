@@ -117,15 +117,19 @@ test("one event's sales, with in-app bookings on their own line", async () => {
       refunded: {amountMinor: 0, currency: "INR"}}]});
 });
 
-test("only the owner sees sales, checked on every call", async () => {
+test("a host sees sales only while the owner lets them, checked on every call", async () => {
   await assert.rejects(agent([sale()], "member-uid").read(), (error: Error) =>
     error instanceof AgentDoorRefusal &&
-      error.message === "Only the organizer's owner can see sales.");
-  const {db, read} = agent([sale()]);
+      error.message === "Ask the organizer's owner to let you see sales.");
+  const {db, read} = agent([sale()], "member-uid");
+  const setTo = (permissions: string[]) => db.put("organizers/org-one", {
+    hostUserId: "owner-uid", ownerUserId: "owner-uid", hostProfiles: [],
+    hostUserIds: ["owner-uid", "member-uid"],
+    hostPermissions: {"member-uid": permissions}});
+  setTo(["sales"]);
   await read();
-  db.put("organizers/org-one", {hostUserId: "member-uid",
-    ownerUserId: "member-uid", hostUserIds: ["owner-uid", "member-uid"]});
-  await assert.rejects(read(), /Only the organizer's owner/u);
+  setTo(["guests"]);
+  await assert.rejects(read(), /let you see sales/u);
 });
 
 test("the event must be the organizer's, and the months must make sense",

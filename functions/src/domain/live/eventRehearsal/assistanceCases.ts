@@ -14,7 +14,8 @@ import {validateEventRehearsalCaseDocument} from
 import {validateOrganizerDocument} from
   "../../../platform/generated/validators/organizerDocument";
 import {operationContentHash as hash} from "../../../platform/operations/durableActions";
-import {isOrganizerManager} from "../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../platform/access/organizerPermissions";
 import {resolvePracticalCaseHandling, PracticalHandlingCommand} from
   "../eventSuccess/operations/practicalCaseHandling";
 import {practiceContext} from "./assistanceRuntime";
@@ -102,7 +103,7 @@ export async function resolvePracticeHelp(db: Firestore, tx: Transaction,
       !current.some((c) => c.caseId === value.caseId)) throw invalid();
   const changed = resolvePracticalCaseHandling(value, command,
     authority.actorUid, session.virtualNow.toMillis(),
-    (uid) => isOrganizerManager(authority.organizer, uid));
+    (uid) => organizerCan(authority.organizer, uid, ["events", "door"]));
   const next = readPracticeCase({...value, ...changed}, value.caseId,
     session, actor);
   tx.set(ref, next);
@@ -123,7 +124,7 @@ export async function practiceHelpProjection(db: Firestore, sessionId: string,
   ]);
   const raw = org.data();
   if (!validateOrganizerDocument(raw) ||
-      !isOrganizerManager(raw as unknown as OrganizerDocument, actorUid)) {
+      !organizerCan(raw as unknown as OrganizerDocument, actorUid, ["events", "door"])) {
     throw new HttpsError("permission-denied", "Host authority changed.");
   }
   const organizer = raw as unknown as OrganizerDocument;
@@ -140,7 +141,7 @@ export async function practiceHelpProjection(db: Firestore, sessionId: string,
       category: value.category,
       receivedAt: value.receivedAt, assignment: uid ?
         {kind: "assigned" as const, uid,
-          authority: isOrganizerManager(organizer, uid) ?
+          authority: organizerCan(organizer, uid, ["events", "door"]) ?
             "current" as const : "revoked" as const} :
         {kind: "unassigned" as const}};
     return value.status === "open" ? {...common, status: "open" as const,

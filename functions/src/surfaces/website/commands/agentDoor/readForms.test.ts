@@ -72,7 +72,8 @@ const summary = (organizerId: string, formId: string, status: string,
 function fixture() {
   return new FakeFirestore({
     "organizers/org-one": {ownerUserId: "owner-uid", hostProfiles: [],
-      hostUserIds: ["owner-uid", "member-uid"]},
+      hostUserIds: ["owner-uid", "member-uid"],
+      hostPermissions: {"member-uid": ["guests", "contacts"]}},
     "organizers/org-two": {ownerUserId: "member-uid", hostProfiles: [],
       hostUserIds: ["member-uid"]},
     ...form("org-one", "signup"), ...form("org-one", "survey"),

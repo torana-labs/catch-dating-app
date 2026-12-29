@@ -21,8 +21,7 @@
         "id",
         "title",
         "description",
-        "sensitive",
-        "ownerOnly"
+        "sensitive"
       ],
       "properties": {
         "id": {
@@ -42,10 +41,6 @@
         "sensitive": {
           "type": "boolean",
           "description": "Covers contact details or money. The consent screen leaves it unticked."
-        },
-        "ownerOnly": {
-          "type": "boolean",
-          "description": "Only the organizer's owner can use it, so only they may grant it."
         }
       }
     }
@@ -88,7 +83,8 @@
         "required": [
           "organizerId",
           "name",
-          "role"
+          "role",
+          "allowed"
         ],
         "properties": {
           "organizerId": {
@@ -105,6 +101,15 @@
               "owner",
               "host"
             ]
+          },
+          "allowed": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "description": "The scopes this member can let an agent use here, from what the owner lets the member do. An agent never holds more."
           }
         }
       }

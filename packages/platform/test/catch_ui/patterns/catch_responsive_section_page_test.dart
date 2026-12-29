@@ -137,8 +137,7 @@ void main() {
               child: _sectionPage(
                 items: [
                   CatchSectionListItem(
-                    child: CatchSection.fieldRows(
-                      first: true,
+                    child: CatchSection(
                       children: [
                         CatchField.nav(
                           copy: catchFieldCopy(AppLocalizationsEn()),
@@ -188,8 +187,7 @@ void main() {
               mode: CatchSectionListMode.adaptiveTwoColumn,
               items: [
                 CatchSectionListItem(
-                  child: CatchSection.fieldRows(
-                    first: true,
+                  child: CatchSection(
                     children: [
                       CatchField.nav(
                         copy: catchFieldCopy(AppLocalizationsEn()),
@@ -201,8 +199,7 @@ void main() {
                 ),
                 CatchSectionListItem(
                   lane: CatchSectionListPlacement.secondary,
-                  child: CatchSection.fieldRows(
-                    first: true,
+                  child: CatchSection(
                     children: [
                       CatchField.nav(
                         copy: catchFieldCopy(AppLocalizationsEn()),

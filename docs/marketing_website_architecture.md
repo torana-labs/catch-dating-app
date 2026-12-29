@@ -452,13 +452,13 @@ history, not in a runtime or test-only duplicate of the old pages.
 A claimed organiser's team manages its page in place, on the page itself
 (`website/src/features/organizers/owner/`). Authority is the organiser's own
 fields, the same ones every organiser command checks: the owner
-(`ownerUserId`) is **owner**; managers and hosts (`hostUserIds`) are
-**editor**; **analyst** is reserved in the contract and the page (insights and
-"Open in Catch Host" only) until a team command grants it. The view stores
-each role's capabilities, and each capability mirrors its
-command: about through `updateOrganizer` (owner only, as that command
-requires), the photo order, owner links and short notes through
-`manageOrganizerOwnerPage` (owner and editors), review replies through `setReviewResponse`, Pixel and GA4
+(`ownerUserId`) is **owner**; hosts (`hostUserIds`) are **editor**, and see
+only the parts the owner turned on for them. The view stores what each person
+on the team may do, worked out from `hostPermissions` by
+`x-page-capabilities` in `contracts/shared/organizer_permissions.schema.json`,
+and each capability mirrors its
+command: about through `updateOrganizer`, the photo order, owner links and short notes through
+`manageOrganizerOwnerPage`, review replies through `setReviewResponse`, Pixel and GA4
 through `get/setOrganizerTrackingSettings` (the page keeps them with the
 owner, although the command accepts managers), and "Message followers"
 through `manageOrganizerOwnerPage`, which reserves one of two sends per

@@ -60,8 +60,9 @@ type Connection = Response["connections"][number];
 type Actor = {uid: string};
 
 /**
- * Owners and managers of the organizer connect, list, re-check or
- * disconnect its Khalti account. Policy: organizerManager (STR-10).
+ * Whoever may change how the organizer is paid connects, lists or re-checks
+ * its Khalti account; only the owner disconnects it. Policy:
+ * organizerManager (STR-10).
  * @param {KhaltiConnectionDeps} deps Dependencies.
  * @param {CallablePolicy} policy Who may call; tests replace it.
  * @return {CallableSpec} The callable.
@@ -69,7 +70,8 @@ type Actor = {uid: string};
 export function manageOrganizerKhaltiConnectionSpec(
   deps: KhaltiConnectionDeps = defaultKhaltiConnectionDeps,
   policy: CallablePolicy<Payload, Actor> =
-  organizerManager<Payload>((data) => data.organizerId)):
+  organizerManager<Payload>((data) => data.organizerId,
+    (data) => data.action === "disconnect" ? "owner" : "money", deps.db)):
   CallableSpec<Payload, Actor, Response> {
   return {
     name: "manageOrganizerKhaltiConnection",

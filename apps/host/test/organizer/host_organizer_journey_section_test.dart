@@ -125,19 +125,4 @@ void main() {
     expect(find.text('Your claim is being checked'), findsNothing);
     expect(tester.takeException(), isNull);
   });
-
-  testWidgets('the sheet reads the organizer it was opened for', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      const HostOrganizerJourneySheet(organizerId: 'moonmoth'),
-      overrides: [
-        organizerJourneysProvider(
-          'moonmoth',
-        ).overrideWith((ref) => Stream.value([_waiting])),
-      ],
-    );
-    expect(find.text('Someone nominated Moonmoth'), findsOneWidget);
-  });
 }

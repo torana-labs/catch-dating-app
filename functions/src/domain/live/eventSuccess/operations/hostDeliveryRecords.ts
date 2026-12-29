@@ -6,7 +6,8 @@ import type {EventAssistanceDeliveryCallableResponse as Response} from
   "../../../../platform/generated/eventAssistanceDeliveryCallableResponse";
 import {validateEventAttendeeDocument} from
   "../../../../platform/generated/validators/eventAttendeeDocument";
-import {isOrganizerManager} from "../../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../../platform/access/organizerPermissions";
 import {guestIdentity, guestSourceFactsFromSnapshots, parseGuest,
   messageWindowOpen, guestCanReceiveMessage} from "./guestRecords";
 import type {GuestSourceFacts} from "./guestRecords";
@@ -58,7 +59,7 @@ export function projectHostDelivery(message: MessageRecord,
     guest.attendeeGeneration === source.attendeeGeneration &&
     guest.sourceGeneration === source.sourceGeneration;
   const ownerCurrent = !!message.handoff &&
-    isOrganizerManager(organizer, message.handoff.actorUid);
+    organizerCan(organizer, message.handoff.actorUid, "door");
   const handling: HostDeliveryView["handling"] = message.handoff ?
     {kind: "manual", actorUid: message.handoff.actorUid,
       at: message.handoff.at, authority: ownerCurrent ? "current" : "revoked"} :

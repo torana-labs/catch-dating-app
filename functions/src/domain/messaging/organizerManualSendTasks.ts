@@ -89,7 +89,7 @@ export async function prepareOrganizerManualSendTaskHandler(
   await deps.checkRateLimit(db, actorUid, "prepareOrganizerManualSendTask", {
     maxRequests: 30, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "messages"});
   const now = deps.now();
   const taskId = organizerManualSendTaskId(
     data.organizerId,
@@ -227,7 +227,7 @@ export async function openOrganizerManualSendTaskHandler(
   await deps.checkRateLimit(db, actorUid, "openOrganizerManualSendTask", {
     maxRequests: 30, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "messages"});
   const now = deps.now();
   const taskRef = db.collection("organizerManualSendTasks").doc(data.taskId);
   const updated = await db.runTransaction(async (transaction) => {
@@ -280,7 +280,7 @@ export async function validateOrganizerManualSendTaskLaunchHandler(
     "validateOrganizerManualSendTaskLaunch",
     {maxRequests: 30, windowMs: 60 * 1000},
   );
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "messages"});
   const now = deps.now();
   const task = await db.runTransaction((transaction) =>
     readLaunchableManualTask({
@@ -311,7 +311,7 @@ export async function markOrganizerManualSendTaskHandler(
   await deps.checkRateLimit(db, actorUid, "markOrganizerManualSendTask", {
     maxRequests: 30, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "messages"});
   const now = deps.now();
   const taskRef = db.collection("organizerManualSendTasks").doc(data.taskId);
   const updated = await db.runTransaction(async (transaction) => {
@@ -354,7 +354,7 @@ export async function replanOrganizerManualSendTasksHandler(
   await deps.checkRateLimit(db, actorUid, "replanOrganizerManualSendTasks", {
     maxRequests: 20, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "messages"});
   const taskSnapshots = await db.getAll(...data.taskIds.map((taskId) =>
     db.collection("organizerManualSendTasks").doc(taskId),
   ));

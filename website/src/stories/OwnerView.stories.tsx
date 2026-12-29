@@ -71,7 +71,7 @@ function PanelStory({tab, view}: {tab: OwnerTab; view: OwnerViewData}) {
 
 const owner = ownerViewFixture("owner");
 const editor = ownerViewFixture("editor");
-const analyst = ownerViewFixture("analyst");
+const salesHost = ownerViewFixture("editor", {capabilities: ["insights", "openInHost"]});
 
 /** The organiser on their own page: the bar above the public page, closed. */
 export const OwnerPagePhone: Story = {
@@ -195,11 +195,11 @@ export const EditorSettingsDesktop: Story = {
   render: () => <PanelStory tab="settings" view={editor} />,
 };
 
-/** An analyst reads insights and opens events in Host; nothing else. */
-export const AnalystInsightsPhone: Story = {
+/** A host who only sees sales reads insights and opens events in Host; nothing else. */
+export const SalesHostInsightsPhone: Story = {
   globals: phone,
-  parameters: {catchComponent: {routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], id: "owner_view", states: ["analyst-tabs"]}},
-  render: () => <PanelStory tab="insights" view={analyst} />,
+  parameters: {catchComponent: {routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], id: "owner_view", states: ["sales-host-tabs"]}},
+  render: () => <PanelStory tab="insights" view={salesHost} />,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByRole("tab", {name: "Insights"})).toBeVisible();
@@ -207,14 +207,14 @@ export const AnalystInsightsPhone: Story = {
   },
 };
 
-export const AnalystInsightsDesktop: Story = {
+export const SalesHostInsightsDesktop: Story = {
   globals: desktop,
-  parameters: {catchComponent: {routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], id: "owner_view", states: ["analyst-tabs"]}},
-  render: () => <PanelStory tab="insights" view={analyst} />,
+  parameters: {catchComponent: {routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], id: "owner_view", states: ["sales-host-tabs"]}},
+  render: () => <PanelStory tab="insights" view={salesHost} />,
 };
 
-export const AnalystSettingsPhone: Story = {
+export const SalesHostSettingsPhone: Story = {
   globals: phone,
-  parameters: {catchComponent: {routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], id: "owner_settings_panel", states: ["analyst-host-only"]}},
-  render: () => <PanelStory tab="settings" view={analyst} />,
+  parameters: {catchComponent: {routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], id: "owner_settings_panel", states: ["sales-host-only"]}},
+  render: () => <PanelStory tab="settings" view={salesHost} />,
 };

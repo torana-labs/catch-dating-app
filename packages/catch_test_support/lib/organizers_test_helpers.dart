@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_organizers/domain/organizer_signup_source.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
@@ -208,6 +210,22 @@ class FakeOrganizersRepository implements OrganizersRepository {
   String? addedHostOrganizerId;
   String? addedHostUid;
   String? addedHostPhoneNumber;
+  Set<OrganizerPermission>? addedHostPermissions;
+
+  /// What hosts can do, as the organizer stores it.
+  OrganizerAccess access = const OrganizerAccess();
+
+  /// Fails the next team changes when set.
+  Object? teamError;
+  final permissionChanges =
+      <
+        ({
+          String organizerId,
+          String uid,
+          Set<OrganizerPermission> permissions,
+          Set<OrganizerPermission>? agentPermissions,
+        })
+      >[];
   String? removedHostOrganizerId;
   String? removedHostUid;
   String? transferredOwnershipOrganizerId;
@@ -364,10 +382,33 @@ class FakeOrganizersRepository implements OrganizersRepository {
     required String organizerId,
     String? uid,
     String? phoneNumber,
+    Set<OrganizerPermission>? permissions,
   }) async {
+    if (teamError case final error?) throw error;
+    addedHostPermissions = permissions;
     addedHostOrganizerId = organizerId;
     addedHostUid = uid;
     addedHostPhoneNumber = phoneNumber;
+  }
+
+  @override
+  Stream<OrganizerAccess> watchOrganizerAccess(String id) =>
+      Stream.value(access);
+
+  @override
+  Future<void> setOrganizerHostPermissions({
+    required String organizerId,
+    required String uid,
+    required Set<OrganizerPermission> permissions,
+    required Set<OrganizerPermission>? agentPermissions,
+  }) async {
+    if (teamError case final error?) throw error;
+    permissionChanges.add((
+      organizerId: organizerId,
+      uid: uid,
+      permissions: permissions,
+      agentPermissions: agentPermissions,
+    ));
   }
 
   @override

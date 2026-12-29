@@ -19,7 +19,6 @@ Rest, focus (2 px ink ring), filled, error (coral ring and message), disabled.
 
 `catch.field`:
 - `CatchField.read`
-- `CatchField.navigate`
 - `CatchField.content`
 - `CatchField.nav`
 - `CatchField.action`

@@ -2,6 +2,7 @@ import {redactResponseSummary} from "../../../domain/forms/responseSummaryRedact
 import {responseSummaryId} from "../../../domain/forms/responseSummaryIds";
 import type {PrepareResponseSummaryRedaction} from
   "../../../domain/forms/organizerFormResponses";
+import {stageWithReducedCopies} from "./reducedCopies";
 
 /**
  * Reads Catch Host's row for a response that is being withdrawn. The returned
@@ -16,7 +17,6 @@ PrepareResponseSummaryRedaction = async (tx, db, responseId) => {
   return ({organizerId, withdrawnAtMillis}) => {
     const redacted = redactResponseSummary(snap.data(), organizerId,
       "response", responseId, withdrawnAtMillis);
-    if (redacted) tx.set(ref, redacted);
-    else tx.delete(ref);
+    stageWithReducedCopies(tx, db, "hostResponseSummaries", ref.id, redacted);
   };
 };

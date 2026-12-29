@@ -16,7 +16,8 @@ import {validateEventSuccessPlanDocument} from
 import {validateEventAssistanceMembershipDocument} from
   "../../../../platform/generated/validators/eventAssistanceMembershipDocument";
 import {operationContentHash} from "../../../../platform/operations/durableActions";
-import {isOrganizerManager} from "../../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../../platform/access/organizerPermissions";
 import {eventStaffGrantId} from
   "../../../../platform/access/eventOperatorAuthority";
 import {currentGroupDuty, groupDutySource, GroupPermission,
@@ -58,8 +59,8 @@ export async function readMembership(db: Firestore, tx: Transaction,
   if (!validateOrganizerDocument(organizer)) throw invalidSource();
   const state = membershipSourceState({scope, eventSnap, attendeeSnap,
     planSnap, guestSnap, memberSnap, now});
-  const manager = isOrganizerManager(organizer as unknown as OrganizerDocument,
-    actorUid);
+  const manager = organizerCan(organizer as unknown as OrganizerDocument,
+    actorUid, "door");
   return {...state, actorUid, manager,
     staff: manager ? null :
       parseStaff(staffSnap.data(), context, actorUid, now),

@@ -6,9 +6,10 @@ import {
 
 /**
  * An organizer gaining or losing a manager (its hostUserId, ownerUserId or
- * hostUserIds): that account's view of every programme of the organizer, so
- * a new manager gets the setup flag and a removed one loses it. Other
- * organizer writes match nothing.
+ * hostUserIds), or its owner turning events on or off for one: that
+ * account's view of every programme of the organizer, so a new manager gets
+ * the setup flag and a removed one loses it. Other organizer writes match
+ * nothing.
  *
  * The flag is display only: released Host builds gate the programme list on
  * it offline, and no security rule reads it. Programme authority is written

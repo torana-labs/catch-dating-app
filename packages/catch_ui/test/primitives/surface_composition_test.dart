@@ -1,4 +1,3 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/rendering.dart';
@@ -121,53 +120,6 @@ void main() {
           }
         },
       );
-
-      testWidgets(
-        'action roles share geometry, facts order and full-width action, dark=$dark scale=$scale',
-        (tester) async {
-          Size? firstSize;
-          for (final emphasis in CatchSectionEmphasis.values) {
-            var calls = 0;
-            await mount(
-              tester,
-              CatchSection.action(
-                title: 'Public visibility',
-                message:
-                    'Only your Host team can access this organizer. You can still run events and check people in.',
-                meta: const Text('Catch app: hidden'),
-                icon: CatchIcons.people,
-                actionLabel: 'Review visibility',
-                actionEmphasis: emphasis,
-                onAction: () => calls++,
-              ),
-              dark: dark,
-              scale: scale,
-            );
-            final size = tester.getSize(find.byType(CatchPaintSurface));
-            firstSize ??= size;
-            expect(size, firstSize);
-            final facts = tester.getRect(find.text('Catch app: hidden'));
-            final body = tester.getRect(
-              find.textContaining('Only your Host team'),
-            );
-            final title = tester.getRect(find.text('Public visibility'));
-            final button = tester.getRect(find.byType(CatchButton));
-            expect(facts.top, greaterThan(title.bottom));
-            expect(body.top, greaterThan(facts.bottom));
-            expect(button.top, greaterThan(body.bottom));
-            expect(body.left, facts.left);
-            expect(button.width, body.width);
-            final surface = tester.widget<CatchPaintSurface>(
-              find.byType(CatchPaintSurface),
-            );
-            expect(surface.tone, CatchSurfaceTone.primarySoft);
-            expect(surface.emphasis, CatchSurfaceEmphasis.flat);
-            await tester.tap(find.text('Review visibility'));
-            expect(calls, 1);
-            readable(tester);
-          }
-        },
-      );
     }
   }
 
@@ -185,65 +137,6 @@ void main() {
     );
     expect(find.byType(Icon), findsNothing);
     readable(tester);
-  });
-
-  testWidgets('action loading and disabled states cannot invoke action', (
-    tester,
-  ) async {
-    var calls = 0;
-    for (final loading in [false, true]) {
-      await mount(
-        tester,
-        CatchSection.action(
-          title: 'Save changes',
-          message: 'Keep your organizer details current.',
-          actionLabel: 'Save',
-          onAction: loading ? () => calls++ : null,
-          actionStatus: loading
-              ? CatchButtonStatus.loading
-              : CatchButtonStatus.idle,
-        ),
-      );
-      final button = tester.widget<CatchButton>(find.byType(CatchButton));
-      expect(button.fullWidth, isTrue);
-      // A loading or disabled action ignores the press; press where it is.
-      await tester.tapAt(tester.getCenter(find.byType(CatchButton)));
-      expect(calls, 0);
-      readable(tester);
-    }
-  });
-
-  testWidgets('framed collection keeps semantic focus and error precedence', (
-    tester,
-  ) async {
-    for (final states in <Set<WidgetState>>[
-      {},
-      {WidgetState.focused},
-      {WidgetState.focused, WidgetState.error},
-    ]) {
-      await mount(
-        tester,
-        CatchSection.contained(
-          states: states,
-          child: const Text('Related controls'),
-        ),
-      );
-      final surface = tester.widget<CatchPaintSurface>(
-        find.byType(CatchPaintSurface),
-      );
-      final context = tester.element(find.byType(CatchPaintSurface));
-      final role = states.contains(WidgetState.error)
-          ? CatchBorderRole.danger
-          : states.contains(WidgetState.focused)
-          ? CatchBorderRole.focus
-          : CatchBorderRole.boundary;
-      expect(
-        surface.borderSpec?.side,
-        CatchBorder.resolve(CatchTokens.of(context), role).side,
-      );
-      expect(surface.emphasis, CatchSurfaceEmphasis.flat);
-      readable(tester);
-    }
   });
 
   testWidgets('retry keeps intrinsic measurement and live semantics', (

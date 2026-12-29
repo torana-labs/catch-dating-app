@@ -52,8 +52,10 @@ import {
   publicAvatarUrl,
   publicDisplayName,
 } from "../../platform/profiles/profileProjection";
-import {isOrganizerManager, organizerHostProfiles} from
+import {organizerHostProfiles} from
   "../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../platform/access/organizerPermissions";
 import {assertPublicOrganizerPageEligible} from
   "../../platform/profiles/publicOrganizerPage";
 import {organizerSupplyCapabilitiesFor} from
@@ -592,9 +594,9 @@ function assertCanRespondToReview(
   if (!organizerSnap.exists) {
     throw new HttpsError("not-found", "Organizer not found.");
   }
-  const canRespond = isOrganizerManager(
+  const canRespond = organizerCan(
     requireDoc<OrganizerDocument>(organizerSnap, "OrganizerDocument"),
-    hostUserId
+    hostUserId, "page"
   );
   if (!canRespond) {
     throw new HttpsError(

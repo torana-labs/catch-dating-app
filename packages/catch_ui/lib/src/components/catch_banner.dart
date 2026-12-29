@@ -121,7 +121,7 @@ class CatchBanner extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              status.label.toUpperCase(),
+              status.label,
               style: CatchTextStyles.kicker(context, color: foreground),
             ),
             const SizedBox(height: CatchSpacing.s1),

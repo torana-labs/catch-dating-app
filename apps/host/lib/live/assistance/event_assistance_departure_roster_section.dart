@@ -68,7 +68,7 @@ class _EventAssistanceDepartureRosterSectionState
             tone: CatchTextTone.secondary,
           ),
         if (matches.isNotEmpty)
-          CatchSection.containedRows(
+          CatchSection(
             children: [
               for (final guest in matches.skip(page * 12).take(12))
                 CatchField.action(

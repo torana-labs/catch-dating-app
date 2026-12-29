@@ -25,7 +25,7 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
   final VoidCallback onRotate;
 
   @override
-  Widget build(BuildContext context) => CatchSection.fieldRows(
+  Widget build(BuildContext context) => CatchSection(
     title: context.l10n.hostEventRehearsalGuestLinkTitle,
     children: [
       CatchField.control(
@@ -109,7 +109,7 @@ class EventRehearsalRunSection extends StatelessWidget {
     final formatter = DateFormat.jm(
       Localizations.localeOf(context).toLanguageTag(),
     );
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: context.l10n.hostEventRehearsalRunTitle,
       children: [
         CatchField.control(

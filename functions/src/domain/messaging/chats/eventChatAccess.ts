@@ -7,7 +7,7 @@ import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import {checkInstanceRateLimit} from "../../../platform/callables/instanceRateLimit";
 import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
 import {eventOrganizerId, eventOrganizerRef, requireEventOrganizer,
-  isEventOrganizerManager} from "../../../platform/access/eventOrganizers";
+  canForEventOrganizer} from "../../../platform/access/eventOrganizers";
 import {requireVerifiedParticipant} from "../../profiles/claimFormProfile";
 import type {EventDocument, UserProfileDocument,
   EventBookingDocument, EventAttendeeDocument,
@@ -94,7 +94,7 @@ export async function readEventChatAccess(db: FirebaseFirestore.Firestore,
   const organizerId = eventOrganizerId(event);
   const organizer = requireEventOrganizer(await tx.get(
     eventOrganizerRef(db, event)), event);
-  const host = isEventOrganizerManager(organizer, event, uid);
+  const host = canForEventOrganizer(organizer, event, uid, "messages");
   if (!host) {
     const [participationSnap, attendeeRows] = await Promise.all([
       tx.get(db.collection("eventBookings").doc(`${eventId}_${uid}`)),

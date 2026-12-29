@@ -815,7 +815,7 @@
       "priority": "P1",
       "status": "approved",
       "targetContract": "catch.typography",
-      "qualityReference": "CatchKickerText",
+      "qualityReference": "CatchText",
       "decisionSource": "owner-delegated:2026-09-08 source and rendered Phase 4 naming review; user-approved:2026-09-23 unused-widget-retirement",
       "acceptedVisualDelta": [
         "Preserve editorial, metadata and section-heading text appearance at light/dark and text scales 1.0/2.0 against pre-refactor text_roles goldens.",
@@ -825,15 +825,22 @@
       ],
       "members": [
         {
-          "symbol": "CatchKickerText",
+          "symbol": "CatchText",
           "disposition": "canonical",
           "preview": "required",
-          "rationale": "Editorial uppercase text keeps its distinct weight, tracking and recipes; Variant describes those combined style differences more accurately than Size."
+          "rationale": "Headings and small labels are text roles of the one text primitive; no separate kicker widget remains."
+        },
+        {
+          "symbol": "CatchKickerText",
+          "disposition": "unify",
+          "target": "CatchText",
+          "preview": "not-applicable",
+          "rationale": "Retired 28 Dec 2026. Headings and small labels are text roles of the one text primitive; no separate kicker widget remains."
         },
         {
           "symbol": "CatchKicker",
           "disposition": "unify",
-          "target": "CatchKickerText",
+          "target": "CatchText",
           "preview": "not-applicable",
           "rationale": "Role-based rename with unchanged typography and casing behavior."
         },
@@ -1212,17 +1219,24 @@
       "priority": "P1",
       "status": "approved",
       "targetContract": "catch.section + catch.sheet + catch.top_bar",
-      "qualityReference": "CatchSectionHeader",
+      "qualityReference": "CatchSection",
       "decisionSource": "owner-directed:2026-09-21 app-bar consolidation and rendered review",
       "acceptedVisualDelta": [
         "Screen app bars use CatchTopBar semantic recipes with platform typography, consistent title/subtitle order and shared control geometry. IBM Plex eyebrow labels and independent screen-header assemblies are removed. Section, sheet, chronological and progress header responsibilities remain distinct."
       ],
       "members": [
         {
-          "symbol": "CatchSectionHeader",
+          "symbol": "CatchSection",
           "disposition": "canonical",
           "preview": "required",
-          "rationale": "Standard and kicker recipes own section-heading layout, count and trailing actions."
+          "rationale": "The one section draws its own heading, rows, lines and tile; its separate header, body and surface parts are gone."
+        },
+        {
+          "symbol": "CatchSectionHeader",
+          "disposition": "unify",
+          "target": "CatchSection",
+          "preview": "not-applicable",
+          "rationale": "Retired 28 Dec 2026. The one section draws its own heading, rows, lines and tile; its separate header, body and surface parts are gone."
         },
         {
           "symbol": "CatchSheetHeader",
@@ -1257,7 +1271,7 @@
         {
           "symbol": "CatchSectionKicker",
           "disposition": "unify",
-          "target": "CatchSectionHeader.kicker",
+          "target": "CatchSection",
           "preview": "not-applicable",
           "rationale": "Use the canonical header role or a named presentation recipe, retaining the original rendering contract."
         },
@@ -1355,6 +1369,12 @@
       ],
       "members": [
         {
+          "symbol": "CatchIndexRow",
+          "disposition": "canonical",
+          "preview": "required",
+          "rationale": "The one list row draws people and records; the separate passive layouts are gone."
+        },
+        {
           "symbol": "CatchMetaRow",
           "disposition": "canonical",
           "preview": "required",
@@ -1396,9 +1416,10 @@
         },
         {
           "symbol": "CatchRecordLayout",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Passive record identity, facts and narrative content rendered only by Field."
+          "disposition": "unify",
+          "target": "CatchIndexRow",
+          "preview": "not-applicable",
+          "rationale": "Retired 28 Dec 2026. The one list row draws people and records; the separate passive layouts are gone."
         }
       ]
     },
@@ -2027,7 +2048,7 @@
       "priority": "P1",
       "status": "approved",
       "targetContract": "catch.section",
-      "qualityReference": "CatchSectionSurface",
+      "qualityReference": "CatchSection",
       "decisionSource": "owner-delegated:2026-09-08 source and rendered review",
       "acceptedVisualDelta": [
         "None. Preserve the section perimeter, one-hairline content inset, clip key and silhouette, focus/error priority, generic descendant-focus behavior, field-group child-owned activity and reduced-motion handling.",
@@ -2035,15 +2056,22 @@
       ],
       "members": [
         {
-          "symbol": "CatchSectionSurface",
+          "symbol": "CatchSection",
           "disposition": "canonical",
           "preview": "required",
-          "rationale": "Section is the concrete use case. Focus and error are typed states of the same boundary; clipped field groups are a named recipe with no irrelevant shadow/tone controls. The field surface remains the painter of an individual child row, not a competing group perimeter."
+          "rationale": "The one section draws its own heading, rows, lines and tile; its separate header, body and surface parts are gone."
+        },
+        {
+          "symbol": "CatchSectionSurface",
+          "disposition": "unify",
+          "target": "CatchSection",
+          "preview": "not-applicable",
+          "rationale": "Retired 28 Dec 2026. The one section draws its own heading, rows, lines and tile; its separate header, body and surface parts are gone."
         },
         {
           "symbol": "CatchSectionFocusSurface",
           "disposition": "unify",
-          "target": "CatchSectionSurface",
+          "target": "CatchSection",
           "preview": "not-applicable",
           "rationale": "Rename the existing perimeter owner, replace the three booleans with Flutter WidgetState values and a fieldRows recipe, and retain one StatefulWidget identity across recipe changes."
         }
@@ -2638,15 +2666,17 @@
         },
         {
           "symbol": "CatchRecordLayout",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Passive record identity, facts and narrative content rendered only by Field."
+          "disposition": "unify",
+          "target": "CatchIndexRow",
+          "preview": "not-applicable",
+          "rationale": "Retired 28 Dec 2026. The one list row draws people and records; the separate passive layouts are gone."
         },
         {
           "symbol": "CatchPersonLayout",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Passive person identity and status values; it has no callback, focus or hover API."
+          "disposition": "unify",
+          "target": "CatchIndexRow",
+          "preview": "not-applicable",
+          "rationale": "Retired 28 Dec 2026. The one list row draws people and records; the separate passive layouts are gone."
         }
       ]
     },
@@ -3630,17 +3660,24 @@
       "priority": "P1",
       "status": "approved",
       "targetContract": "catch.section",
-      "qualityReference": "CatchSectionBody",
+      "qualityReference": "CatchSection",
       "decisionSource": "owner-delegated:2026-09-09 source and rendered review; renamed under owner-ratified blueprint D15 on 2026-10-18",
       "acceptedVisualDelta": [
         "No visual change. Preserve content and field separator placement, direct-field inference, adapter fallback, empty lists and direct-child precedence."
       ],
       "members": [
         {
-          "symbol": "CatchSectionBody",
+          "symbol": "CatchSection",
           "disposition": "canonical",
           "preview": "required",
-          "rationale": "The parent Section composes this row-stack anatomy below its header and retains headers, perimeter and field interaction scope. Editing/save orchestration and numbered instruction rendering belong to the distinct CatchFormList and CatchStepList."
+          "rationale": "The one section draws its own heading, rows, lines and tile; its separate header, body and surface parts are gone."
+        },
+        {
+          "symbol": "CatchSectionBody",
+          "disposition": "unify",
+          "target": "CatchSection",
+          "preview": "not-applicable",
+          "rationale": "Retired 28 Dec 2026. The one section draws its own heading, rows, lines and tile; its separate header, body and surface parts are gone."
         }
       ]
     },

@@ -43,7 +43,9 @@ import 'package:catch_host_app/onboarding/sign_in_screen.dart';
 import 'package:catch_host_app/organizer/agent_activity_screen.dart';
 import 'package:catch_host_app/organizer/agents_screen.dart';
 import 'package:catch_host_app/organizer/audience_screen.dart';
-import 'package:catch_host_app/organizer/event_policy_screen.dart';
+import 'package:catch_host_app/organizer/bill_screen.dart';
+import 'package:catch_host_app/organizer/help_screen.dart';
+import 'package:catch_host_app/organizer/journey_screen.dart';
 import 'package:catch_host_app/organizer/live_guide_screen.dart';
 import 'package:catch_host_app/organizer/memberships_screen.dart';
 import 'package:catch_host_app/organizer/messaging_screen.dart';
@@ -53,6 +55,9 @@ import 'package:catch_host_app/organizer/page_edit_screen.dart';
 import 'package:catch_host_app/organizer/payments_screen.dart';
 import 'package:catch_host_app/organizer/sales_screen.dart';
 import 'package:catch_host_app/organizer/settings_screen.dart';
+import 'package:catch_host_app/organizer/team/access_screen.dart';
+import 'package:catch_host_app/organizer/team/host_agents_screen.dart';
+import 'package:catch_host_app/organizer/team/invite_screen.dart';
 import 'package:catch_host_app/organizer/team_screen.dart';
 import 'package:catch_host_app/people/add_person_screen.dart';
 import 'package:catch_host_app/people/automations_screen.dart';
@@ -149,7 +154,7 @@ Widget hostOrganizerScreenForUri(Uri uri) {
         ? HostOrganizerRouteScreen(
             organizerId: organizerId,
             builder: (context, organizerId) =>
-                OrganizerEventPolicyScreen(organizerId: organizerId),
+                HostEventDefaultsScreen(organizerId: organizerId),
           )
         : OrganizerPageEditScreen(initialOrganizerId: organizerId);
   }
@@ -164,6 +169,8 @@ Widget hostOrganizerScreenForUri(Uri uri) {
       ),
       _ => OrganizerAgentsScreen(initialOrganizerId: organizerId),
     },
+    'help' => OrganizerHelpScreen(initialOrganizerId: organizerId),
+    'journey' => OrganizerJourneyScreen(initialOrganizerId: organizerId),
     'insights' => HostInsightsScreen(initialOrganizerId: organizerId),
     'preview' when organizerId != null && organizerId.isNotEmpty =>
       OrganizerDetailScreen(organizerId: organizerId),
@@ -759,7 +766,7 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     ),
   ),
   HostWorkspaceDestination(
-    root: HostWorkspaceRoot.organizer,
+    root: HostWorkspaceRoot.events,
     path: Routes.hostOrganizerEventDefaultsScreen.path,
     name: Routes.hostOrganizerEventDefaultsScreen.name,
     builder: hostOrganizerBuilder(
@@ -768,7 +775,7 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     ),
   ),
   HostWorkspaceDestination(
-    root: HostWorkspaceRoot.organizer,
+    root: HostWorkspaceRoot.events,
     path: Routes.hostOrganizerLiveGuideScreen.path,
     name: Routes.hostOrganizerLiveGuideScreen.name,
     builder: hostOrganizerBuilder(
@@ -787,11 +794,54 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.organizer,
+    parent: Routes.hostOrganizerTeamScreen,
+    path: Routes.hostOrganizerInviteScreen.path,
+    name: Routes.hostOrganizerInviteScreen.name,
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) =>
+          OrganizerInviteScreen(organizerId: organizerId),
+    ),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.organizer,
+    parent: Routes.hostOrganizerTeamScreen,
+    path: Routes.hostOrganizerHostAccessScreen.path,
+    name: Routes.hostOrganizerHostAccessScreen.name,
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) => OrganizerHostAccessScreen(
+        organizerId: organizerId,
+        hostId: state.pathParameters['hostId']!,
+      ),
+    ),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.organizer,
+    parent: Routes.hostOrganizerHostAccessScreen,
+    path: Routes.hostOrganizerHostAgentsScreen.path,
+    name: Routes.hostOrganizerHostAgentsScreen.name,
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) => OrganizerHostAgentsScreen(
+        organizerId: organizerId,
+        hostId: state.pathParameters['hostId']!,
+      ),
+    ),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.organizer,
     path: Routes.hostOrganizerPaymentsScreen.path,
     name: Routes.hostOrganizerPaymentsScreen.name,
     builder: hostOrganizerBuilder(
       (context, state, organizerId) =>
           OrganizerPaymentsScreen(organizerId: organizerId),
+    ),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.organizer,
+    path: Routes.hostOrganizerBillScreen.path,
+    name: Routes.hostOrganizerBillScreen.name,
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) =>
+          OrganizerBillScreen(organizerId: organizerId),
     ),
   ),
   HostWorkspaceDestination(
@@ -810,15 +860,6 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     builder: hostOrganizerBuilder(
       (context, state, organizerId) =>
           OrganizerAudienceScreen(organizerId: organizerId),
-    ),
-  ),
-  HostWorkspaceDestination(
-    root: HostWorkspaceRoot.organizer,
-    path: Routes.hostOrganizerEventPolicyScreen.path,
-    name: Routes.hostOrganizerEventPolicyScreen.name,
-    builder: hostOrganizerBuilder(
-      (context, state, organizerId) =>
-          OrganizerEventPolicyScreen(organizerId: organizerId),
     ),
   ),
   HostWorkspaceDestination(

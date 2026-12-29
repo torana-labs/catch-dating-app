@@ -17,7 +17,7 @@ import {stageProgramAccessGrant} from "../access/programAccessGrants";
 import {
   managesProgramOrganizer,
   organizerManagerProgramAccessView,
-  organizerManagers,
+  organizerProgramManagers,
   programAccessViewFor,
   programAccessViewId,
   programAccessViewsCollection,
@@ -103,7 +103,7 @@ export function stageCoManagerViews(tx: Writer,
     organizer: FirebaseFirestore.DocumentData | undefined;
   }): void {
   const {programId, program, organizer} = params;
-  for (const uid of organizerManagers(organizer)) {
+  for (const uid of organizerProgramManagers(organizer)) {
     if (uid === program.createdBy) continue;
     const view = organizerManagerProgramAccessView(program, programId, uid);
     if (!view) continue;

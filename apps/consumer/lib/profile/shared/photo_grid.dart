@@ -37,7 +37,7 @@ class PhotoGrid extends StatefulWidget {
     this.onDeletePhoto,
     this.onReorderPhoto,
     this.canDeletePhotos = true,
-    this.mainLabel = 'MAIN',
+    this.mainLabel = 'Main',
   });
 
   final List<ProfilePhoto> profilePhotos;

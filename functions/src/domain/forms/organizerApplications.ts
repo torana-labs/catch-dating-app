@@ -142,7 +142,7 @@ export async function reviewOrganizerApplicationHandler(
   const db = deps.firestore();
   await deps.checkRateLimit(db, actorUid, "reviewOrganizerApplication",
     applicationReviewRateLimit);
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "guests"});
   const ref = db.collection("organizerApplications").doc(data.applicationId);
   const now = deps.timestamp();
   const initialSourceCoverage = data.reviewStatus === "approved" ?

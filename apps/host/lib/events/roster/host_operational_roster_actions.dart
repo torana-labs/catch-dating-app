@@ -374,8 +374,7 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
           label: context.l10n.hostsOperationalRosterImportResultDone,
           onPressed: () => Navigator.of(context).pop(),
         ),
-        child: CatchSection.fieldRows(
-          first: true,
+        child: CatchSection(
           children: [
             CatchField.read(
               copy: catchFieldCopy(context.l10n),

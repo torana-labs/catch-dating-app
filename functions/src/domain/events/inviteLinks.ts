@@ -52,7 +52,7 @@ import {
 import {requireAuth} from "../../platform/access/auth";
 import {
   eventOrganizerRef,
-  isEventOrganizerManager,
+  canForEventOrganizer,
   requireEventOrganizer,
 } from "../../platform/access/eventOrganizers";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
@@ -228,7 +228,7 @@ export async function authorizeInviteLinkManager(
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   const organizerSnap = await tx.get(eventOrganizerRef(db, event));
   const organizer = requireEventOrganizer(organizerSnap, event);
-  if (!isEventOrganizerManager(organizer, event, hostUid)) {
+  if (!canForEventOrganizer(organizer, event, hostUid, "events")) {
     throw new HttpsError(
       "permission-denied",
       "Only an organizer manager can create invite links."
@@ -451,7 +451,7 @@ export async function getEventInviteLinkTokenHandler(
     }
     const organizerSnap = await tx.get(eventOrganizerRef(db, event));
     const organizer = requireEventOrganizer(organizerSnap, event);
-    const manager = isEventOrganizerManager(organizer, event, hostUid);
+    const manager = canForEventOrganizer(organizer, event, hostUid, "events");
     const attendeeOwner = link.linkKind === "attendeeReferrer" &&
       inviteLinkPeople(link, secretSnap.data()).ownerUid === hostUid;
     if (!manager && !attendeeOwner) {
@@ -524,7 +524,7 @@ export async function disableEventInviteLinkHandler(
     const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
     const organizerSnap = await tx.get(eventOrganizerRef(db, event));
     const organizer = requireEventOrganizer(organizerSnap, event);
-    const manager = isEventOrganizerManager(organizer, event, hostUid);
+    const manager = canForEventOrganizer(organizer, event, hostUid, "events");
     const attendeeOwner = link.linkKind === "attendeeReferrer" &&
       inviteLinkPeople(link, secretSnap.data()).ownerUid === hostUid;
     if (!manager && !attendeeOwner) {

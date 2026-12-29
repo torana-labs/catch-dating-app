@@ -27,11 +27,10 @@ class EventRecapHostPhotosSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final title = l10n.afterEventPhotosTitle;
-    return CatchSection.divided(
+    return CatchSection(
       key: const ValueKey<String>('after-event-host-photos'),
       title: title,
-      first: true,
-      showInternalDividers: false,
+      dividers: CatchSectionPlacement.none,
       children: [
         CatchRail(
           label: title,

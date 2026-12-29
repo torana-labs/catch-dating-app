@@ -67,7 +67,7 @@ export async function manageOrganizerGuestBlockHandler(
     .doc(organizerGuestBlockId(payload.organizerId, payload.uid));
   await db.runTransaction(async (tx) => {
     await requireOrganizerManager({db, organizerId: payload.organizerId,
-      actorUid, transaction: tx});
+      actorUid, transaction: tx, need: ["guests", "door"]});
     const existing = await tx.get(ref);
     if (payload.blocked && !existing.exists) {
       tx.create(ref, {
@@ -105,7 +105,7 @@ export async function listOrganizerGuestBlocksHandler(
       validateListOrganizerGuestBlocksCallablePayload);
   const db = deps.firestore();
   await requireOrganizerManager({db, organizerId: payload.organizerId,
-    actorUid});
+    actorUid, need: ["guests", "door"]});
   const blocks = await db.collection(ORGANIZER_GUEST_BLOCKS)
     .where("organizerId", "==", payload.organizerId).limit(500).get();
   const items = blocks.docs.map((doc) =>

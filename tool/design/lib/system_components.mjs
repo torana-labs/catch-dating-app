@@ -9,7 +9,7 @@
 export const systemComponents = Object.freeze({
   Root: {symbol: "CatchRoot", records: ["catch.root"]},
   Surface: {symbol: "CatchSurface", records: ["catch.surface"], readme: "Surface"},
-  Text: {symbol: "CatchText", records: ["catch.text", "catch.typography"], readme: "Text"},
+  Text: {symbol: "CatchText", records: ["catch.text"], readme: "Text"},
   Icon: {symbol: "CatchIcon", records: ["catch.icon"], readme: "Icon"},
   Stack: {symbol: "CatchStack", records: ["catch.stack"], readme: "Stack"},
   Button: {symbol: "CatchButton", records: ["catch.button"], readme: "Button"},

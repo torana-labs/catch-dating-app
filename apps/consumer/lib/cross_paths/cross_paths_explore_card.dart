@@ -93,8 +93,7 @@ class _CrossPathsExploreCardState extends State<CrossPathsExploreCard> {
       mainAxisSize: MainAxisSize.min,
       children: [
         CatchText(
-          context.l10n.crossPathsExploreCardLabelPeopleYouCouldMeet
-              .toUpperCase(),
+          context.l10n.crossPathsExploreCardLabelPeopleYouCouldMeet,
           variant: CatchTextVariant.labelKicker,
           tone: CatchTextTone.tertiary,
         ),

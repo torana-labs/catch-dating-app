@@ -19,8 +19,6 @@ Static. Use `numeric` for values that change so digits do not jump.
 
 `catch.text`:
 - `CatchText`
-`catch.typography`:
-- `CatchKickerText`
 <!-- generated:flutter:end -->
 
 ## Replaces

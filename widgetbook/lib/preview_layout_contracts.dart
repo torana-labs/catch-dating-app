@@ -152,8 +152,6 @@ abstract final class WidgetbookPreviewLayout {
   static const double loadingIndicatorSmallExtent = CatchSpacing.s8;
   static const double loadingSlotHeight = 80;
 
-  static const double kickerTruncationWidth = 120;
-
   static const double organizerCoverWidth = 280;
   static const double organizerCoverHeight = 180;
   static const double organizerCoverCompactExtent = 72;

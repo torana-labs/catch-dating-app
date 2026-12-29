@@ -89,11 +89,6 @@ abstract final class CatchFieldTokens {
   static const double toggleKnobExtent = 20;
 
   static const double tileRadius = CatchRadius.interactiveTile;
-  static const double sectionRadius = CatchRadius.md;
-  static const double sectionHeaderGap = CatchSpacing.s3;
-  static const double sectionRuleGap = CatchSpacing.s2;
-  static const double containedSectionFooterTopPadding = CatchSpacing.micro2;
-  static const double dividedSectionFooterTopPadding = CatchSpacing.s2;
 
   static double get valueFontSize =>
       CatchPlatformTokens.typography.fieldValue.fontSize!;

@@ -4,6 +4,7 @@ import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/reduced_copies.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
         CreateEventRosterHandoffCallableRequest,
@@ -23,21 +24,28 @@ class EventAttendeeRepository {
   final FirebaseFirestore _db;
   final FirebaseFunctions _functions;
 
-  CollectionReference<EventAttendee> get _attendeesRef => _db
-      .collection(_collectionPath)
+  CollectionReference<EventAttendee> _attendees(String path) => _db
+      .collection(path)
       .withDocumentIdConverter<EventAttendee>(
         idField: 'id',
         fromJson: EventAttendee.fromJson,
         toJson: (attendee) => attendee.toJson(),
       );
 
+  /// The event's guests. A host without money or contact details reads the
+  /// copies without them.
   Stream<List<EventAttendee>> watchForEvent(String eventId) =>
       withBackendErrorStream(
-        () => _attendeesRef
-            .where('eventId', isEqualTo: eventId)
-            .limit(ReadLimitPolicy.boundedWorkingSet)
-            .snapshots()
-            .map((snapshot) {
+        () =>
+            watchFullOrReduced(
+              collection: _collectionPath,
+              levels: ReducedLevel.values,
+              read: (path) => _attendees(path)
+                  .where('eventId', isEqualTo: eventId)
+                  .limit(ReadLimitPolicy.boundedWorkingSet)
+                  .snapshots(),
+              nothingSaved: (snapshot) => snapshot.nothingSaved,
+            ).map((snapshot) {
               final attendees = snapshot.docs
                   .map((document) => document.data())
                   .where(

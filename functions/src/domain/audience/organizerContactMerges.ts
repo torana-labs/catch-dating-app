@@ -75,7 +75,7 @@ export async function mergeOrganizerContactsHandler(
   const now = deps.timestamp();
   const result = await db.runTransaction(async (tx) => {
     await requireOrganizerManager({db, organizerId: data.organizerId,
-      actorUid, transaction: tx});
+      actorUid, transaction: tx, need: "contacts"});
     const [deleted, receiptSnap, survivorSnap, sourceSnap,
       edgeSnap, evidenceSnap, claimSnap, originSnap,
       survivorOriginSnap] = await Promise.all([
@@ -248,7 +248,7 @@ export async function unmergeOrganizerContactsHandler(
   const now = deps.timestamp();
   const result = await db.runTransaction(async (tx) => {
     await requireOrganizerManager({db, organizerId: data.organizerId,
-      actorUid, transaction: tx});
+      actorUid, transaction: tx, need: "contacts"});
     const [deleted, mergeReceiptSnap, reversalSnap] = await Promise.all([
       tx.get(db.collection("deletedUsers").doc(actorUid)),
       tx.get(mergeReceiptRef), tx.get(reversalRef),

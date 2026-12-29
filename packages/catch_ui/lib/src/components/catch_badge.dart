@@ -26,15 +26,7 @@ enum CatchBadgeSize { sm, action }
 /// dashed edge, for something still waiting (no reply yet).
 enum CatchBadgeEmphasis { soft, solid, outline }
 
-enum _CatchBadgeRecipe {
-  standard,
-  solid,
-  live,
-  onDark,
-  privacy,
-  status,
-  optional,
-}
+enum _CatchBadgeRecipe { standard, solid, live, onDark, privacy, optional }
 
 /// Canonical small badge for compact, non-interactive metadata and status.
 ///
@@ -63,25 +55,6 @@ class CatchBadge extends StatelessWidget {
     this.borderColor,
   }) : _functional = false,
        _recipe = _CatchBadgeRecipe.standard;
-
-  /// Sentence-case category/status with a quiet rounded rectangle. Unlike
-  /// a selectable control this has no tap semantics or minimum touch target.
-  const CatchBadge.status({
-    super.key,
-    required this.label,
-    this.tone = CatchBadgeTone.neutral,
-    this.icon,
-  }) : size = CatchBadgeSize.sm,
-       _functional = false,
-       accentColor = null,
-       backgroundColor = null,
-       foregroundColor = null,
-       borderColor = null,
-       emphasis = CatchBadgeEmphasis.soft,
-       format = null,
-       dot = false,
-       semanticLabel = null,
-       _recipe = _CatchBadgeRecipe.status;
 
   const CatchBadge.functional({
     super.key,
@@ -394,24 +367,6 @@ class _BadgeMetrics {
         ).copyWith(fontWeight: FontWeight.w600),
       );
     }
-    if (recipe == _CatchBadgeRecipe.status) {
-      return _BadgeMetrics(
-        radius: CatchRadius.sm,
-        bordered: false,
-        singleLine: false,
-        padding: const EdgeInsets.symmetric(
-          horizontal: CatchRecordTokens.statusHorizontalPadding,
-          vertical: CatchRecordTokens.statusVerticalPadding,
-        ),
-        minHeight: 0,
-        gap: CatchSpacing.s1,
-        iconSize: CatchIconSize.sm,
-        dotSize: CatchSpacing.micro6,
-        centerContent: false,
-        textStyle: (context, color) =>
-            CatchTextStyles.statusLabel(context, color: color),
-      );
-    }
     if (recipe == _CatchBadgeRecipe.onDark) {
       return _BadgeMetrics(
         padding: CatchInsets.compactControlContent,
@@ -535,16 +490,6 @@ class _BadgePalette {
       return _BadgePalette(
         background: error ? t.tintCoral : t.raised,
         foreground: error ? t.deepCoral : t.ink2,
-        border: Colors.transparent,
-      );
-    }
-    if (recipe == _CatchBadgeRecipe.status) {
-      final tinted = _tinted(tone, t);
-      if (tinted != null) return tinted;
-      final color = tone == CatchBadgeTone.brand ? t.primary : t.ink2;
-      return _BadgePalette(
-        background: color.withValues(alpha: CatchOpacity.subtleFill),
-        foreground: color,
         border: Colors.transparent,
       );
     }

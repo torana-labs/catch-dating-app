@@ -17,17 +17,17 @@ import {ConnectedAgentsPage} from "./ConnectedAgentsPage";
 import type {AgentApproval, AgentScope, ConnectedAgent, ConnectedOrganizer} from "../model/agentsModel";
 
 const grantable: AgentScope[] = [
-  {id: "events:read", title: "See events", description: "Dates and places.", sensitive: false, ownerOnly: false},
-  {id: "events:write", title: "Draft events", description: "Private drafts only.", sensitive: false, ownerOnly: false},
-  {id: "money:read", title: "See your sales", description: "Totals.", sensitive: true, ownerOnly: true}];
+  {id: "events:read", title: "See events", description: "Dates and places.", sensitive: false},
+  {id: "events:write", title: "Draft events", description: "Private drafts only.", sensitive: false},
+  {id: "money:read", title: "See your sales", description: "Totals.", sensitive: true}];
 const agent = (connectionId: string, agentName: string, extra: Partial<ConnectedAgent> = {}): ConnectedAgent => ({
   connectionId, agentName, memberName: "Asha Rao", mine: false, blocked: false, connectedAt: "2026-12-12T12:00:00Z",
   lastActiveAt: "2026-12-22T12:00:00Z", scopes: [
-    {id: "events:read", title: "See events", description: "Dates and places.", sensitive: false, ownerOnly: false},
-    {id: "events:write", title: "Draft events", description: "Private drafts only.", sensitive: false, ownerOnly: false}], ...extra});
-const harbor: ConnectedOrganizer = {organizerId: "harbor", name: "Harbor Lane Runners", role: "owner", agents: [
+    {id: "events:read", title: "See events", description: "Dates and places.", sensitive: false},
+    {id: "events:write", title: "Draft events", description: "Private drafts only.", sensitive: false}], ...extra});
+const harbor: ConnectedOrganizer = {organizerId: "harbor", name: "Harbor Lane Runners", role: "owner", allowed: ["events:read", "events:write", "guests:read", "money:read"], agents: [
   agent("synthetic-connection-0001", "Example Agent", {mine: true}), agent("synthetic-connection-0002", "Sample Helper")]};
-const lantern: ConnectedOrganizer = {organizerId: "lantern", name: "Lantern Lane", role: "host",
+const lantern: ConnectedOrganizer = {organizerId: "lantern", name: "Lantern Lane", role: "host", allowed: ["events:read", "events:write", "guests:read"],
   agents: [agent("synthetic-connection-0003", "Lantern Helper", {memberName: null})]};
 
 let signIn: (user: User | null) => void = () => undefined;

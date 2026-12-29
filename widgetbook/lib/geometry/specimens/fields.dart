@@ -62,9 +62,8 @@ Widget fieldAndSectionGeometryMatrix(BuildContext context) {
             'The header belongs to the bounded group and owns the same padded section rule as an uncontained field section.',
         child: SizedBox(
           width: widgetbookGeometryComponentWidth,
-          child: CatchSection.containedFieldRows(
+          child: CatchSection(
             title: 'Event settings',
-            headerPlacement: CatchSectionHeaderPlacement.inside,
             children: [
               CatchField.read(
                 copy: catchFieldCopy(context.l10n),
@@ -120,7 +119,7 @@ Widget fieldAndSectionGeometryMatrix(BuildContext context) {
                   label: 'Divided · page group',
                   description:
                       'Recommended default: type and hairlines provide hierarchy without adding another object.',
-                  child: CatchSection.fieldRows(
+                  child: CatchSection(
                     title: 'Event settings',
                     children: _eventSettingRows(context),
                   ),
@@ -131,7 +130,7 @@ Widget fieldAndSectionGeometryMatrix(BuildContext context) {
                   label: 'Contained · bounded object',
                   description:
                       'Use when the fields are perceived and acted on as one discrete object.',
-                  child: CatchSection.containedFieldRows(
+                  child: CatchSection(
                     title: 'Event settings',
                     children: _eventSettingRows(context),
                   ),
@@ -245,17 +244,9 @@ Widget _canonicalInteractionSection(
     ),
   ];
   if (contained) {
-    return CatchSection.containedFieldRows(
-      title: 'Event settings',
-      headerPlacement: CatchSectionHeaderPlacement.inside,
-      children: fields,
-    );
+    return CatchSection(title: 'Event settings', children: fields);
   }
-  return CatchSection.fieldRows(
-    title: 'Event settings',
-    first: true,
-    children: fields,
-  );
+  return CatchSection(title: 'Event settings', children: fields);
 }
 
 List<Widget> _eventSettingRows(BuildContext context) => [

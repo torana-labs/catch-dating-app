@@ -66,7 +66,7 @@ void main() {
     await tester.pump(CatchFieldTokens.reveal);
 
     final balanced = find.byWidgetPredicate(
-      (widget) => widget is CatchChoiceTile && widget.title == 'BALANCED',
+      (widget) => widget is CatchChoiceTile && widget.title == 'Balanced',
     );
     await tester.ensureVisible(balanced);
     tester.widget<CatchChoiceTile>(balanced).onTap!();
@@ -107,7 +107,7 @@ void main() {
       ),
     );
 
-    expect(choice('OPEN', selected: true), findsOneWidget);
+    expect(choice('Open', selected: true), findsOneWidget);
     expect(field('Separate caps'), findsOneWidget);
     expect(field('Max straight men'), findsNothing);
     expect(field('Max straight women'), findsNothing);
@@ -165,7 +165,7 @@ void main() {
     expect(admissionField.initiallyOpen, isFalse);
     await tester.tap(field('Admission format'));
     await tester.pump(CatchFieldTokens.reveal);
-    final balanced = choice('BALANCED');
+    final balanced = choice('Balanced');
     tester.widget<CatchChoiceTile>(balanced).onTap!();
     await tester.pump(CatchFieldTokens.singleChoiceCloseDelay);
     await tester.pump(CatchFieldTokens.reveal);

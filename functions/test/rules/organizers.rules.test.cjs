@@ -31,6 +31,7 @@ const {
   useRulesEnvironment,
   where,
 } = require("./rulesHarness.cjs");
+const {everyPermission} = require("./organizerAccessGrantFixture.cjs");
 
 let testEnv;
 
@@ -599,7 +600,8 @@ describe("firestore.rules", () => {
 
     it("lets managers listen to their own open organizer attention rows", async () => {
       const managed = (overrides = {}) =>
-        organizer({status: "active", archived: false, ...overrides});
+        organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
       await seed(["organizers", "org"], managed({hostUserIds: ["manager"]}));
       await seed(["organizers", "other"], managed({hostUserId: "other-host"}));
       const row = (organizerId, status, iso) => ({
@@ -660,7 +662,8 @@ describe("firestore.rules", () => {
 
     it("lets managers get their organizer attention schedule and nothing else", async () => {
       const managed = (overrides = {}) =>
-        organizer({status: "active", archived: false, ...overrides});
+        organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
       await seed(["organizers", "org"], managed({hostUserIds: ["manager"]}));
       await seed(["organizers", "fresh"], managed());
       await seed(["organizers", "other"], managed({hostUserId: "other-host"}));
@@ -708,7 +711,8 @@ describe("firestore.rules", () => {
 
     describe("create flow setup reads", () => {
       const managed = (overrides = {}) =>
-        organizer({status: "active", archived: false, ...overrides});
+        organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
       const evaluatedAt = Timestamp.fromDate(
         new Date("2026-09-01T10:00:00.000Z"));
       async function seedOrganizers() {
@@ -874,7 +878,8 @@ describe("firestore.rules", () => {
 
     it("lets managers get their door read models and nothing else", async () => {
       const managed = (overrides = {}) =>
-        organizer({status: "active", archived: false, ...overrides});
+        organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
       await seed(["organizers", "org"], managed({hostUserIds: ["manager"]}));
       await seed(["organizers", "fresh"], managed());
       await seed(["organizers", "other"], managed({hostUserId: "other-host"}));
@@ -1000,7 +1005,8 @@ describe("firestore.rules", () => {
 
     it("lets managers list an event's presence and late-arrival placements", async () => {
       const managed = (overrides = {}) =>
-        organizer({status: "active", archived: false, ...overrides});
+        organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
       await seed(["organizers", "org"], managed({hostUserIds: ["manager"]}));
       await seed(["organizers", "other"], managed({hostUserId: "other-host"}));
       const at = Timestamp.fromDate(new Date("2026-09-01T10:00:00.000Z"));
@@ -1064,7 +1070,8 @@ describe("firestore.rules", () => {
 
     it("lets managers list an event's help-request and delivery views", async () => {
       const managed = (overrides = {}) =>
-        organizer({status: "active", archived: false, ...overrides});
+        organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
       await seed(["organizers", "org"], managed({hostUserIds: ["manager"]}));
       await seed(["organizers", "archived"],
         managed({hostUserIds: ["manager"], archived: true}));
@@ -1147,7 +1154,8 @@ describe("firestore.rules", () => {
 
     it("lets managers read live movement views and nothing else", async () => {
       const managed = (overrides = {}) =>
-        organizer({status: "active", archived: false, ...overrides});
+        organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
       await seed(["organizers", "org"], managed({hostUserIds: ["manager"]}));
       // The retired reads refused no archived organizer; nor do the views.
       await seed(["organizers", "archived"], managed({archived: true,
@@ -1247,7 +1255,8 @@ describe("firestore.rules", () => {
     it("lets managers read live guest and settings views and nothing else",
       async () => {
         const managed = (overrides = {}) =>
-          organizer({status: "active", archived: false, ...overrides});
+          organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
         await seed(["organizers", "org"], managed({hostUserIds: ["manager"]}));
         // The retired reads refused no archived organizer; nor do the views.
         await seed(["organizers", "archived"], managed({archived: true,

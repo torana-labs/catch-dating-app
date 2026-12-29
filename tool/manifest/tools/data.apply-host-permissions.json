@@ -1,0 +1,29 @@
+{
+  "id": "data:apply-host-permissions",
+  "category": "data",
+  "path": "tool/data/apply_host_permissions.mjs",
+  "command": "node tool/data/apply_host_permissions.mjs --step <copies|owner-views|grants> --env <dev|prod>",
+  "surface": "remote-write",
+  "guard": "apply-and-prod-flag",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "description": "Writes the reduced guest copies, owner page permissions and named access grants that per-host permissions need; dry run by default.",
+  "checks": [
+    "node --check tool/data/apply_host_permissions.mjs",
+    "npm --prefix functions run build",
+    "node --test tool/data/apply_host_permissions.test.mjs"
+  ],
+  "impactPaths": [
+    "tool/data/apply_host_permissions.test.mjs",
+    "functions/src/surfaces/host/hostReadModels/reducedCopies.ts",
+    "functions/src/surfaces/host/hostReadModels/organizerOwnerViewStore.ts",
+    "functions/src/platform/access/organizerPermissions.ts"
+  ],
+  "role": "generator",
+  "runbook": "docs/plans/host_team_access_spec.md"
+}

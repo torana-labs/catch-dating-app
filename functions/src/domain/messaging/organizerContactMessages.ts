@@ -64,7 +64,7 @@ export async function listOrganizerContactMessagesHandler(
   const db = deps.firestore();
   await deps.checkRateLimit(db, actorUid, "listOrganizerContactMessages",
     {maxRequests: 60, windowMs: 60 * 1000});
-  await requireOrganizerManager({db, organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId, actorUid, need: "messages"});
   const person = await resolvePerson(db, data);
   const {contactId, uid} = person;
   const none = async (): Promise<Source> =>

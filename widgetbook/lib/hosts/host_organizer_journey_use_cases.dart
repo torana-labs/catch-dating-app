@@ -1,4 +1,5 @@
 import 'package:catch_host_app/organizer/host_organizer_journey_section.dart';
+import 'package:catch_host_app/organizer/journey_screen.dart';
 import 'package:catch_organizers/data/organizer_journey_repository.dart';
 import 'package:catch_organizers/domain/organizer_journey.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -78,18 +79,14 @@ Widget hostOrganizerJourneySectionPreview(BuildContext context) =>
     );
 
 @widgetbook.UseCase(
-  name: 'Reads one organizer',
-  type: HostOrganizerJourneySheet,
+  name: 'Before the organizer loads',
+  type: OrganizerJourneyScreen,
   path: '[P1 product surfaces]/Host operations/Sections',
 )
-Widget hostOrganizerJourneySheetPreview(BuildContext context) => ProviderScope(
-  overrides: [
-    organizerJourneysProvider(
-      'lantern',
-    ).overrideWith((ref) => Stream.value([_claimed])),
-  ],
-  child: const HostOrganizerJourneySheet(organizerId: 'lantern'),
-);
+Widget organizerJourneyScreenPreview(BuildContext context) =>
+    const ProviderScope(
+      child: OrganizerJourneyScreen(initialOrganizerId: 'lantern'),
+    );
 
 @widgetbook.UseCase(
   name: 'A page waiting to be claimed',

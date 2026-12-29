@@ -247,6 +247,7 @@ export async function upsertTransportVendorHandler(
   await db.runTransaction(async (tx) => {
     await requireOrganizerManager({
       db, organizerId: data.organizerId, actorUid, transaction: tx,
+      need: "events",
     });
     const snap = await tx.get(ref);
     const existing = snap.data() as TransportVendorDocument | undefined;

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_connections/data/match_repository.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
@@ -13,6 +14,7 @@ import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_menu.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/first_value_read.dart';
@@ -71,6 +73,11 @@ class HostPersonScreen extends ConsumerWidget {
         .watch(HostCustomersController.removeMutation)
         .isPending;
     final detail = state.detail;
+    final contacts =
+        detail == null ||
+        ref.watch(
+          hostCanProvider(detail.organizerId, OrganizerPermission.contacts),
+        );
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-person-screen'),
@@ -85,6 +92,7 @@ class HostPersonScreen extends ConsumerWidget {
             if (state.status != HostPersonStatus.error)
               HostPersonMenu(
                 detail: detail,
+                contacts: contacts,
                 removing: removing,
                 onRemoved: () {
                   // They may have left, or opened something over this page.

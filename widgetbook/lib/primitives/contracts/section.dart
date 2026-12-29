@@ -1,7 +1,5 @@
-import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -16,159 +14,128 @@ import '../../preview_layout_contracts.dart';
   path: '[Core primitives]/Sections',
 )
 Widget catchSectionContractStates(BuildContext context) {
+  final copy = catchFieldCopy(context.l10n);
+  List<Widget> fields() => [
+    CatchField.input(copy: copy, title: 'Guest name', initialValue: 'Asha Rao'),
+    CatchField.input(copy: copy, title: 'Household', initialValue: 'Rao'),
+  ];
   return WidgetbookContractFrame(
     title: 'CatchSection',
     contractId: 'catch.section',
     states: const [
-      'divided-section',
-      'contained-section',
-      'action-primary',
-      'action-secondary',
-      'action-destructive',
-      'action-loading',
-      'action-disabled',
-      'action-details',
-      'plain-section',
-      'divided-field-rows',
-      'divided-field-rows-full-bleed',
-      'divided-field-rows-rounded-tile',
-      'divided-field-rows-full-bleed-keyboard-focus',
-      'contained-field-rows-external-header',
-      'contained-field-rows-internal-header',
-      'contained-field-groups',
-      'contained-field-rows-child-active',
-      'contained-field-rows-explicit-focused',
-      'field-list',
+      'rows',
+      'switch-with-settings',
+      'intro-text',
+      'footer',
       'mixed-modes',
       'single-field',
       'long-copy',
-      'lead-accent',
-      'contained-focused',
-      'contained-error',
+      'keyboard-focus',
+      'tile',
     ],
     children: [
-      for (final emphasis in CatchSectionEmphasis.values)
-        WidgetbookContractStateCard(
-          label: 'action-${emphasis.name}',
-          child: CatchSection.action(
-            title: 'Practice before event day',
-            message:
-                'Try the event controls with practice guests before your live event.',
-            actionLabel: emphasis == CatchSectionEmphasis.destructive
-                ? 'Reset practice'
-                : 'Run a dress rehearsal',
-            actionEmphasis: emphasis,
-            onAction: () {},
-          ),
-        ),
-      for (final loading in [true, false])
-        WidgetbookContractStateCard(
-          label: loading ? 'action-loading' : 'action-disabled',
-          child: CatchSection.action(
-            title: 'Public visibility',
-            message: 'Only your Host team can access this organizer.',
-            actionLabel: 'Make organizer public',
-            actionStatus: loading
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onAction: null,
-          ),
-        ),
-      WidgetbookContractStateCard(
-        label: 'action-details',
-        child: CatchSection.action(
-          title: 'Public visibility',
-          message: 'Only your Host team can access this organizer.',
-          icon: CatchIcons.people,
-          meta: const Text('Catch app: hidden · Public website: not enabled'),
-          actionLabel: 'Make organizer public',
-          onAction: () {},
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'contained-section',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSection.contained(
+      for (final (label, description, section) in [
+        (
+          'rows',
+          'A title, then rows on the page edge. The section draws the lines.',
+          CatchSection(
+            title: 'Account',
             children: [
               CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Host',
-                body: 'Catch Hosts',
-                icon: CatchIcons.host,
+                copy: copy,
+                icon: CatchIcons.phone,
+                title: 'Phone',
+                body: '+91 98765 43210',
               ),
               CatchField.nav(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Visibility',
-                body: 'Private to attendees',
+                copy: copy,
                 icon: CatchIcons.locked,
+                title: 'Privacy',
+                body: 'Private',
                 onTap: widgetbookNoop,
               ),
+            ],
+          ),
+        ),
+        (
+          'switch-with-settings',
+          'Settings a switch turns on follow it in the same section.',
+          CatchSection(
+            title: 'Event policy',
+            children: [
               CatchField.toggle(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Allow reminders',
-                body: 'Push and email',
-                icon: CatchIcons.notifications,
+                copy: copy,
+                title: 'Separate caps',
+                body: 'Set the most places each group can take.',
                 value: true,
                 onChanged: (_) {},
               ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'contained-focused',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSection.contained(
-            states: {WidgetState.focused},
-            children: [
-              CatchField.input(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Public name',
-                initialValue: 'Harbour Line Social Run',
-                icon: CatchIcons.people,
-                states: const <WidgetState>{WidgetState.focused},
+              CatchField.nav(
+                copy: copy,
+                title: 'First group',
+                body: '15 places',
+                onTap: widgetbookNoop,
+              ),
+              CatchField.nav(
+                copy: copy,
+                title: 'Second group',
+                body: '15 places',
+                onTap: widgetbookNoop,
               ),
             ],
           ),
         ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'contained-error',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSection.contained(
-            states: {WidgetState.error},
+        (
+          'intro-text',
+          'A paragraph introduces the rows, so no line sits under it.',
+          CatchSection(
+            title: 'Review your details',
             children: [
-              CatchField.input(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Invite code',
-                initialValue: 'ABC',
-                icon: CatchIcons.locked,
-                errorText: 'Use a 6-character invite code',
+              const CatchText(
+                'Check your name before saving.',
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               ),
+              CatchField.read(copy: copy, title: 'Name', body: 'Asha Rao'),
+              CatchField.read(copy: copy, title: 'City', body: 'Mumbai'),
             ],
           ),
         ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'mixed-modes',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSection.contained(
+        (
+          'footer',
+          'Support text under the rows.',
+          CatchSection(
+            title: 'Default event policy',
+            footer: const CatchText(
+              'Hosts can change these for each event.',
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            children: [
+              CatchField.read(copy: copy, title: 'Ages', body: '18 to 99'),
+            ],
+          ),
+        ),
+        (
+          'mixed-modes',
+          'A field with its own box gets no line beside it.',
+          CatchSection(
             children: [
               CatchField.input(
-                copy: catchFieldCopy(context.l10n),
+                copy: copy,
                 title: 'Display name',
-                initialValue: 'Suvrat',
+                initialValue: 'Asha',
                 icon: CatchIcons.person,
               ),
               CatchField.input(
-                copy: catchFieldCopy(context.l10n),
+                copy: copy,
                 title: 'Invite code',
                 initialValue: 'ABC',
                 icon: CatchIcons.key,
                 error: 'Use a six character invite code.',
               ),
               CatchField.add(
-                copy: catchFieldCopy(context.l10n),
+                copy: copy,
                 title: 'Add another time',
                 icon: CatchIcons.add,
                 onTap: widgetbookNoop,
@@ -176,14 +143,13 @@ Widget catchSectionContractStates(BuildContext context) {
             ],
           ),
         ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'single-field',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSection.contained(
+        (
+          'single-field',
+          'One row needs no lines.',
+          CatchSection(
             children: [
               CatchField.read(
-                copy: catchFieldCopy(context.l10n),
+                copy: copy,
                 title: 'Event type',
                 body: 'Dinner',
                 icon: CatchIcons.activityDinner,
@@ -191,454 +157,63 @@ Widget catchSectionContractStates(BuildContext context) {
             ],
           ),
         ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'divided-section',
-        child: CatchSection.divided(
-          title: 'Account',
-          children: [
-            CatchField.read(
-              copy: catchFieldCopy(context.l10n),
-              icon: CatchIcons.phone,
-              title: 'Phone',
-              body: '+91 98765 43210',
-            ),
-            CatchField.nav(
-              copy: catchFieldCopy(context.l10n),
-              icon: CatchIcons.locked,
-              title: 'Privacy',
-              body: 'Private',
-              onTap: widgetbookNoop,
-            ),
-          ],
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'divided-field-rows',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSection.fieldRows(
-            title: 'About you',
-            count: '3 fields',
-            children: [
-              CatchField.input(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Public name',
-                initialValue: 'Suvrat',
-                icon: CatchIcons.person,
-              ),
-              CatchField.nav(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Home base',
-                body: 'Bandra West',
-                icon: CatchIcons.location,
-                onTap: widgetbookNoop,
-              ),
-              CatchField.input(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Instagram',
-                initialValue: '@catchapp',
-                icon: CatchIcons.handle,
-                showClearButton: true,
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'divided-field-rows-full-bleed',
-        description:
-            'The section-wide compact default reaches the nearest page interaction plane.',
-        child: WidgetbookContractFieldWidth(
-          child: CatchPageBody.screen(
-            padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s4),
-            child: CatchSection.fieldRows(
-              title: 'Notifications',
-              interaction: CatchDividedFieldInteractionScopeMode.fullBleed,
-              children: [
-                CatchField.nav(
-                  copy: catchFieldCopy(context.l10n),
-                  title: 'Reminder timing',
-                  body: 'Two hours before',
-                  icon: CatchIcons.time,
-                  onTap: widgetbookNoop,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'divided-field-rows-rounded-tile',
-        description:
-            'The retained section-level alternative uses one inset perimeter.',
-        child: WidgetbookContractFieldWidth(
-          child: CatchPageBody.screen(
-            padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s4),
-            child: CatchSection.fieldRows(
-              title: 'Notifications',
-              interaction: CatchDividedFieldInteractionScopeMode.roundedTile,
-              children: [
-                CatchField.nav(
-                  copy: catchFieldCopy(context.l10n),
-                  title: 'Reminder timing',
-                  body: 'Two hours before',
-                  icon: CatchIcons.time,
-                  onTap: widgetbookNoop,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'divided-field-rows-full-bleed-keyboard-focus',
-        description:
-            'Keyboard focus adds the approved 2 px inset perimeter to the same full-bleed plane.',
-        child: WidgetbookContractFieldWidth(
-          child: CatchPageBody.screen(
-            padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s4),
-            child: CatchSection.fieldRows(
-              title: 'Profile',
-              interaction: CatchDividedFieldInteractionScopeMode.fullBleed,
-              children: [
-                CatchField.input(
-                  copy: catchFieldCopy(context.l10n),
-                  title: 'Public name',
-                  initialValue: 'Suvrat',
-                  icon: CatchIcons.person,
-                  autofocus: true,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'contained-field-rows-external-header',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSectionList(
-            emptyStateOmitted: true,
-            gap: CatchSpacing.s6,
-            children: [
-              CatchSection.fieldRows(
-                title: 'Divided fields',
-                count: '1 field',
-                trailing: Icon(CatchIcons.info),
-                footer: const Text('8 px divided footer top inset'),
-                children: [
-                  CatchField.read(
-                    copy: catchFieldCopy(context.l10n),
-                    title: 'Name',
-                    body: 'Suvrat',
-                  ),
-                ],
-              ),
-              CatchSection.containedFieldRows(
-                title: 'Contained fields',
-                count: '1 field',
-                trailing: Icon(CatchIcons.info),
-                footer: const Text('2 px contained footer top inset'),
-                children: [
-                  CatchField.read(
-                    copy: catchFieldCopy(context.l10n),
-                    title: 'Height',
-                    body: '168 cm',
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'contained-field-rows-internal-header',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSection.containedFieldRows(
-            title: 'Event settings',
-            count: '2 fields',
-            trailing: Icon(CatchIcons.info),
-            headerPlacement: CatchSectionHeaderPlacement.inside,
+        (
+          'long-copy',
+          'A long title wraps, and a long note drops under it.',
+          CatchSection(
+            title: 'Select an attendee, then choose a destination',
+            note: 'Nobody is moved until you confirm',
             children: [
               CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Host',
-                body: 'Catch Hosts',
-                icon: CatchIcons.host,
-              ),
-              CatchField.nav(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Location',
-                body: 'Carter Road promenade',
-                icon: CatchIcons.location,
-                onTap: widgetbookNoop,
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'contained-field-groups',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSection.containedFieldGroups(
-            groups: [
-              CatchSectionFieldGroup(
-                title: 'Continue',
-                children: [
-                  CatchField.action(
-                    copy: catchFieldCopy(context.l10n),
-                    title: 'Continue draft',
-                    body: '5km · Carter Road Jetty · 24/6',
-                    icon: CatchIcons.note,
-                    onTap: widgetbookNoop,
-                  ),
-                  CatchField.action(
-                    copy: catchFieldCopy(context.l10n),
-                    title: 'Repeat last event',
-                    body: 'Reuse Monday Evening Run',
-                    icon: CatchIcons.refresh,
-                    onTap: widgetbookNoop,
-                  ),
-                ],
-              ),
-              CatchSectionFieldGroup(
-                title: 'Start new',
-                children: [
-                  CatchField.action(
-                    copy: catchFieldCopy(context.l10n),
-                    title: 'Sell tickets with Catch',
-                    body: 'Tickets, waitlist, and payments in one place.',
-                    icon: CatchIcons.ticket,
-                    onTap: widgetbookNoop,
-                  ),
-                  CatchField.action(
-                    copy: catchFieldCopy(context.l10n),
-                    title: 'Use guest list',
-                    body: 'Import CSV or XLSX.',
-                    icon: CatchIcons.upload,
-                    onTap: widgetbookNoop,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'contained-field-rows-child-active',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSection.containedFieldRows(
-            children: [
-              CatchField<String>.choices(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Languages',
-                body: 'English · Hindi · Marathi',
-                icon: CatchIcons.web,
-                values: const [
-                  'English',
-                  'Hindi',
-                  'Marathi',
-                  'Tamil',
-                  'Gujarati',
-                ],
-                itemLabelBuilder: (value) => value,
-                selected: const {'English', 'Hindi', 'Marathi'},
-                mode: CatchChipMode.multiple,
-                disclosureMode: CatchFieldMode.localExpanded,
-                onSelectionChanged: (_) {},
-                onCancel: widgetbookNoop,
-                onSubmit: widgetbookNoop,
-              ),
-              CatchField.input(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Answer',
-                initialValue: 'Social miles and good coffee.',
-                maxLines: null,
-                minLines: 1,
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'contained-field-rows-explicit-focused',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSection.containedFieldRows(
-            states: {WidgetState.focused},
-            children: [
-              CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Section-owned validation state',
-                body: 'The outer perimeter is explicitly focused.',
-                icon: CatchIcons.info,
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'field-list',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSectionList(
-            emptyStateOmitted: true,
-            gap: CatchSpacing.s4,
-            children: [
-              CatchSection.fieldRows(
-                title: 'First section',
-                children: [
-                  CatchField.read(
-                    copy: catchFieldCopy(context.l10n),
-                    title: 'Name',
-                    body: 'Suvrat',
-                  ),
-                ],
-              ),
-              CatchSection.fieldRows(
-                title: 'Second section',
-                children: [
-                  CatchField.read(
-                    copy: catchFieldCopy(context.l10n),
-                    title: 'City',
-                    body: 'Delhi NCR',
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'long-copy',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.standardContractWidth,
-          child: CatchSection.contained(
-            children: [
-              CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Long public field label that should wrap cleanly',
+                copy: copy,
+                title: 'Seating',
                 body:
-                    'A very long value that needs to wrap without breaking the row group surface.',
-                icon: CatchIcons.info,
-              ),
-              CatchField.nav(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Detailed location',
-                body: 'The east entrance by the fountain near the market',
-                icon: CatchIcons.location,
-                onTap: widgetbookNoop,
+                    'Practice moving someone to another table. No real '
+                    'seats change.',
+                bodyMaxLines: 4,
               ),
             ],
           ),
         ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'lead-accent',
-        child: CatchSection.divided(
-          title: 'The plan',
-          titleColor: ActivityPalette.resolve(
-            context,
-            ActivityKind.socialRun,
-          ).accent,
-          first: true,
-          child: const Text('Lead sections may carry the activity accent.'),
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'plain-section',
-        child: CatchSection.plain(
-          title: 'Inline note',
-          child: Text('Plain sections keep title rhythm without a container.'),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: CatchSectionSurface,
-  path: '[Core primitives]/Sections',
-)
-Widget catchSectionSurfaceContractStates(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchSectionSurface',
-    contractId: 'catch.section.focus_surface',
-    states: const [
-      'default',
-      'focused',
-      'error',
-      'field-rows-child-active',
-      'field-rows-explicit-focused',
-    ],
-    children: [
-      WidgetbookContractStateCard(
-        label: 'default',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSectionSurface(
-            padding: CatchInsets.content,
-            child: CatchText(
-              'Contained section content',
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.primary,
-            ),
+        (
+          'keyboard-focus',
+          'The focused field draws the ring; the section stays still.',
+          CatchSection(
+            title: 'Profile',
+            children: [
+              CatchField.input(
+                copy: copy,
+                title: 'Public name',
+                initialValue: 'Asha',
+                autofocus: true,
+              ),
+            ],
           ),
         ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'focused',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSectionSurface(
-            padding: CatchInsets.content,
-            states: {WidgetState.focused},
-            child: CatchText(
-              'Focused contained section content',
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.primary,
-            ),
+        (
+          'tile',
+          'One small form that repeats down a page, and nothing else.',
+          CatchStack(
+            children: [
+              CatchSection(
+                container: CatchSectionVariant.tile,
+                title: 'Guest 1',
+                children: fields(),
+              ),
+              CatchSection(
+                container: CatchSectionVariant.tile,
+                title: 'Guest 2',
+                children: fields(),
+              ),
+            ],
           ),
         ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'error',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSectionSurface(
-            padding: CatchInsets.content,
-            states: {WidgetState.error},
-            child: CatchText(
-              'Error contained section content',
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.primary,
-            ),
-          ),
+      ])
+        WidgetbookContractStateCard(
+          label: label,
+          description: description,
+          child: WidgetbookContractFieldWidth(child: section),
         ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'field-rows-child-active',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSectionSurface.fieldRows(
-            padding: EdgeInsets.zero,
-            child: CatchField.input(
-              copy: catchFieldCopy(context.l10n),
-              title: 'Answer',
-              initialValue: 'The child owns this focus ring.',
-              states: const <WidgetState>{WidgetState.focused},
-            ),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'field-rows-explicit-focused',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSectionSurface.fieldRows(
-            padding: EdgeInsets.zero,
-            states: {WidgetState.focused},
-            child: CatchField.read(
-              copy: catchFieldCopy(context.l10n),
-              title: 'Section validation',
-              body: 'Explicit focus belongs to the outer perimeter.',
-            ),
-          ),
-        ),
-      ),
     ],
   );
 }

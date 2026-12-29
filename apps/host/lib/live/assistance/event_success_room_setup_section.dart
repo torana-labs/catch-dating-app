@@ -38,7 +38,7 @@ class EventSuccessRoomSetupSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (usesWholeGroup) {
-      return CatchSection.fieldRows(
+      return CatchSection(
         children: [
           CatchField.content(
             copy: catchFieldCopy(context.l10n),
@@ -50,7 +50,7 @@ class EventSuccessRoomSetupSection extends StatelessWidget {
     }
 
     final layouts = layoutsState.value ?? const <EventSuccessLayout>[];
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: context.l10n.hostsEventSuccessStepRoomLayoutTitle,
       footer: CatchText(
         context.l10n.hostsEventSuccessStepRoomLayoutSubtitle,
@@ -149,8 +149,7 @@ class _EventSuccessLayoutAuthorSheetState
       child: CatchSectionList(
         emptyStateOmitted: true,
         children: [
-          CatchSection.fieldRows(
-            first: true,
+          CatchSection(
             children: [
               CatchField.input(
                 copy: catchFieldCopy(context.l10n),

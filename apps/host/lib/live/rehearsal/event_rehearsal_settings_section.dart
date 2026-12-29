@@ -44,7 +44,7 @@ class EventRehearsalSettingsSection extends ConsumerWidget {
       );
     }
 
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: l.eventAssistanceLateJoinSettings,
       children: [
         if (pending)

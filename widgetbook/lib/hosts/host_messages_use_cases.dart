@@ -23,7 +23,7 @@ Widget hostGroupThreadRows(BuildContext context) => SizedBox(
   width: WidgetbookPreviewLayout.phoneChromeWidth,
   child: CatchRoot(
     child: CatchPageBody(
-      child: CatchSection.divided(
+      child: CatchSection(
         children: [
           for (final (name, badge, preview, time, size) in const [
             (

@@ -560,6 +560,13 @@ function functionsOrganizerAccessGrant() {
   return organizerAccessGrantModule;
 }
 
+/** What a holder can do, decided as the server decides it. */
+function organizerReach(organizer, uid) {
+  const {organizerPermissionsOf} = createFunctionsRequire()(
+    "./lib/platform/access/organizerPermissions.js");
+  return {organizerPermissions: organizerPermissionsOf(organizer, uid)};
+}
+
 /**
  * An organiser's missing access documents from its manager fields, as the
  * team commands write them (#2474 step 3): the fields are the one
@@ -577,6 +584,7 @@ async function organizerAccessEntries(db, organizerId, organizer) {
     if (existing.exists) continue;
     entries.push({targetId: id, data: organizerAccessGrant({organizerId, uid,
       role, grantedBy: null,
+      permissions: organizerReach(organizer, uid).organizerPermissions,
       updatedAt: organizer.updatedAt ?? organizer.createdAt ?? new Date()})});
   }
   return entries;
@@ -607,9 +615,9 @@ async function newOrganizerManagerViewEntries(db, programId, program) {
   if (!validId(programId) || !validId(program.organizerId)) return [];
   const organizer = (await db.collection("organizers")
     .doc(program.organizerId).get()).data();
-  const {organizerManagers} = functionsProgramAccessView();
+  const {organizerProgramManagers} = functionsProgramAccessView();
   const entries = [];
-  for (const uid of organizerManagers(organizer)) {
+  for (const uid of organizerProgramManagers(organizer)) {
     if (uid === program.createdBy || !validId(uid)) continue;
     const row = await newProgramAccessViewRow(db, programId, uid);
     if (row) entries.push({targetId: `${programId}__${uid}`, data: row});
@@ -2057,7 +2065,7 @@ export const MIGRATIONS = [
       "transaction. Every owner and manager those fields name without an " +
       "access document gets one (owner: ownerUserId, else hostUserId); a " +
       "team edge alone grants nothing. Then every organiser access document " +
-      "whose role differs from the fields is rewritten. Organisers and team " +
+      "whose role or permissions differ from the fields is rewritten. Organisers and team " +
       "edges are never changed and nothing is deleted. Build Functions first.",
     steps: [
       {
@@ -2070,7 +2078,7 @@ export const MIGRATIONS = [
         kind: "fill",
         collection: "accessGrants",
         refresh: ["role", "status", "scopeType", "scopeId", "uid",
-          "organizerId"],
+          "organizerId", "reach"],
         fill: async (data, id, db) => {
           if (data.scopeType !== "organizer" || !validId(data.scopeId) ||
               typeof data.uid !== "string") return null;
@@ -2080,7 +2088,8 @@ export const MIGRATIONS = [
           const role = organizerAccessHolders(organizer.data()).get(data.uid);
           if (!role) return null; // Reported by the plan, never deleted.
           return {scopeType: "organizer", scopeId: data.scopeId,
-            uid: data.uid, organizerId: data.scopeId, role, status: "active"};
+            uid: data.uid, organizerId: data.scopeId, role, status: "active",
+            reach: organizerReach(organizer.data(), data.uid)};
         },
       },
     ],

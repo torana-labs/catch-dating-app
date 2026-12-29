@@ -400,12 +400,6 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     severity: DiagnosticSeverity.WARNING,
   );
 
-  static const useNamedCatchSectionConstructor = LintCode(
-    'catch_use_named_catch_section_constructor',
-    'Use a named CatchSection constructor so section anatomy is selected by contract.',
-    severity: DiagnosticSeverity.WARNING,
-  );
-
   static const mutationPendingRequiresError = LintCode(
     'catch_mutation_pending_requires_error',
     'Mutation "{0}" is used for isPending without hasError or a Catch mutation error surface.',
@@ -492,7 +486,7 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
 
   static const fieldRequiresSectionContext = LintCode(
     'catch_field_requires_section_context',
-    'Place CatchField inside CatchSection, fieldRows or CatchFieldLanes.',
+    'Place CatchField inside CatchSection or CatchFieldLanes.',
     severity: DiagnosticSeverity.INFO,
   );
 
@@ -578,7 +572,6 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     noAllowDebt,
     noWidgetReturningMethod,
     useNamedCatchFieldConstructor,
-    useNamedCatchSectionConstructor,
     mutationPendingRequiresError,
     noRawNetworkImage,
     noPresentationPlatformImport,
@@ -940,7 +933,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
           'CatchDividedFieldInteractionScope',
           'CatchFieldGeometryScope',
           'CatchFieldInteractionPlaneScope',
-          'CatchSectionSurface',
         }.contains(typeName)) {
       _reportAtNode(node, CatchUiLayoutRules.fieldGeometryIsSectionOwned);
     }
@@ -950,16 +942,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
             (typeName == 'CatchFieldLanes' &&
                 _hasNamedArgument(node, 'gutterOwnership')))) {
       _reportAtNode(node, CatchUiLayoutRules.fieldDividerIsSectionOwned);
-    }
-
-    // Under the D24 roots the unnamed constructor is the system Section;
-    // legacy screens keep choosing a named recipe.
-    if (typeName == 'CatchSection' &&
-        constructorName == null &&
-        !isZeroDrawingPath &&
-        !_isCatchSectionImplementationPath &&
-        !_systemSectionContractPaths.any(path.endsWith)) {
-      _reportAtNode(node, CatchUiLayoutRules.useNamedCatchSectionConstructor);
     }
 
     if (typeName == 'CatchSectionList' &&
@@ -1339,9 +1321,7 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     if (_isCatchFieldImplementationPath) return true;
     var current = node.parent;
     while (current != null) {
-      if (current is NamedArgument &&
-          (current.name.lexeme == 'fieldRows' ||
-              current.name.lexeme == 'fields')) {
+      if (current is NamedArgument && current.name.lexeme == 'fields') {
         return true;
       }
       if (current is InstanceCreationExpression) {
@@ -2140,12 +2120,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   bool get _isCatchFieldImplementationPath {
     return path.endsWith(
       '/packages/catch_ui/lib/src/components/catch_field.dart',
-    );
-  }
-
-  bool get _isCatchSectionImplementationPath {
-    return path.endsWith(
-      '/packages/catch_ui/lib/src/components/catch_section.dart',
     );
   }
 

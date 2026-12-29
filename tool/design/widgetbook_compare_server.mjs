@@ -1156,7 +1156,6 @@ function buildCandidates() {
     "CatchPersonRow",
     "CatchSheet",
     "CatchStepper",
-    "CatchKickerText",
     "CatchSearchField",
     "CatchSurface",
     "CatchTopBar",
@@ -1371,18 +1370,6 @@ function buildCandidates() {
     tags: ["menu"],
   });
   add({
-    id: "section-label-vs-kicker",
-    title: "SectionLabel vs Kicker",
-    bucket: "unify",
-    reason:
-      "Both are small mono section/eyebrow labels. Decide whether SectionLabel is an icon/accent variant of Kicker or a distinct section-label primitive.",
-    recommended: "catch.kicker",
-    left: findFirst(byName, "CatchKickerText"),
-    right: findFirst(byName, "CatchSectionHeaderTitle"),
-    priority: "P1",
-    tags: ["typography", "sections"],
-  });
-  add({
     id: "section-header-vs-section",
     title: "SectionHeader vs Section",
     bucket: "unify",
@@ -1507,7 +1494,6 @@ function buildCandidates() {
       recommended: "catch.kicker",
       tags: ["typography", "sections"],
       names: [
-        "CatchKickerText",
         "CatchSectionHeaderTitle",
         "HostSectionLabel",
         "StageSectionHeader",

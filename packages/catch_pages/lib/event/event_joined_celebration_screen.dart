@@ -205,7 +205,7 @@ class EventJoinedCelebrationScreen extends ConsumerWidget {
                   ),
                 ),
               if (paymentData != null)
-                CatchSection.fieldRows(
+                CatchSection(
                   children: [
                     CatchField.read(
                       copy: catchFieldCopy(l10n),

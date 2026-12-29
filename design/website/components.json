@@ -851,10 +851,10 @@
         "exportName": "OwnerPagePhone",
         "states": [
           "owner-closed",
-          "analyst-tabs"
+          "sales-host-tabs"
         ]
       },
-      "notes": "The owner bar (#1109) on a claimed organiser's own page, for its team: role, a Manage button, and the tabs the role allows (owner: insights, links, page, audience, settings; editor: no about or tracking; analyst: insights and Open in Catch Host). Nothing renders for visitors. Drawn from the system; no board."
+      "notes": "The owner bar (#1109) on a claimed organiser's own page, for its team: role, a Manage button, and the tabs its permissions allow (owner: insights, links, page, audience, settings; a host: what the owner turned on, never tracking). Nothing renders for visitors. Drawn from the system; no board."
     },
     {
       "id": "owner_sign_in_prompt",
@@ -1033,7 +1033,7 @@
           "address-domain-tracking",
           "open-in-host",
           "editor-host-only",
-          "analyst-host-only"
+          "sales-host-only"
         ]
       },
       "notes": "The page address and custom domain (coming), Meta Pixel and GA4 through the existing tracking settings (owner only), and upcoming Catch events with Open in Catch Host."

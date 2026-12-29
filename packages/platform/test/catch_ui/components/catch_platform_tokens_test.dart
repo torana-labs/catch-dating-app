@@ -129,21 +129,17 @@ void main() {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            CatchField.navigate(
-                              onActivate: () => opened = true,
-                              content: const CatchPersonLayout(
-                                name: 'Ananya Rao with a longer family name',
-                                supportingText:
-                                    '8 events · Last seen 18 June 2026',
-                                context:
-                                    'Returning customer from the weekend event',
-                                badges: [
-                                  CatchRowBadge(
-                                    label: 'Needs identity review',
-                                    tone: CatchBadgeTone.warning,
-                                  ),
-                                ],
+                            CatchIndexRow(
+                              title: 'Ananya Rao with a longer family name',
+                              titleMaxLines: 8,
+                              subtitle: '8 events · Last seen 18 June 2026',
+                              body: 'Returning customer from the weekend event',
+                              badge: const CatchIndexRowBadge(
+                                label: 'Review',
+                                tone: CatchBadgeTone.warning,
                               ),
+                              onTap: () => opened = true,
+                              end: const CatchRowEnd.opens(),
                             ),
                             Align(
                               alignment: AlignmentDirectional.centerStart,
@@ -181,16 +177,6 @@ void main() {
               reason: (element.widget as RichText).text.toPlainText(),
             );
           }
-          expect(
-            tester.getTopLeft(find.text('Needs identity review')).dy,
-            greaterThan(
-              tester
-                  .getBottomLeft(
-                    find.text('Returning customer from the weekend event'),
-                  )
-                  .dy,
-            ),
-          );
           expect(
             tester.getSize(find.byType(CatchButton)).height,
             greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),

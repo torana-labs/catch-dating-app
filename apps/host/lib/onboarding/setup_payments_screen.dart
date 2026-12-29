@@ -24,7 +24,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// for a stale connection), which opens the provider's sign-in. Elsewhere it
 /// names the market's first provider and where to connect it. Finish and
 /// Skip for now both move to Done: payouts can be connected later from
-/// Payments and billing.
+/// Getting paid.
 class HostSetupPaymentsScreen extends ConsumerWidget {
   const HostSetupPaymentsScreen({
     super.key,

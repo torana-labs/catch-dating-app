@@ -13,7 +13,7 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(
       _wrap(
-        CatchSection.containedRows(
+        CatchSection(
           children: [
             CatchField.action(
               key: const ValueKey('selected-action'),
@@ -413,7 +413,7 @@ void main() {
       _wrap(
         SizedBox(
           width: 360,
-          child: CatchSection.fieldRows(
+          child: CatchSection(
             title: 'About you',
             children: [
               CatchField<String>.choices(
@@ -659,8 +659,7 @@ void main() {
       _wrap(
         SizedBox(
           width: 360,
-          child: CatchSection.fieldRows(
-            first: true,
+          child: CatchSection(
             title: 'Today',
             children: [
               CatchField.action(
@@ -978,59 +977,6 @@ void main() {
             )
             .width,
         closeTo(tester.getSize(find.byType(TextField)).width, 0.1),
-      );
-    },
-  );
-
-  testWidgets(
-    'CatchFieldLanes preserves section-owned grouped active geometry',
-    (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          SizedBox(
-            width: 360,
-            child: CatchSection.containedFieldRows(
-              children: [
-                CatchFieldLanes.divided(
-                  children: [
-                    CatchField.control(
-                      copy: catchFieldCopy(AppLocalizationsEn()),
-                      title: 'Prompt',
-                      body: 'Question',
-                      disclosureMode: CatchFieldMode.controlledExpanded,
-                      child: const Text('Prompt choices'),
-                    ),
-                    CatchField.read(
-                      copy: catchFieldCopy(AppLocalizationsEn()),
-                      title: 'Answer',
-                      body: 'Response',
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-
-      final overlayFinder = find.byKey(
-        const ValueKey<String>('catch-field-active-overlay'),
-      );
-      final overlay = tester.widget<AnimatedContainer>(overlayFinder);
-      final decoration = overlay.decoration! as BoxDecoration;
-      final sectionRect = tester.getRect(find.byType(CatchSectionSurface));
-      final overlayRect = tester.getRect(overlayFinder);
-
-      expect(decoration.border, isNotNull);
-      expect(decoration.borderRadius, BorderRadius.zero);
-      expect(overlayRect.left, closeTo(sectionRect.left, 0.1));
-      expect(overlayRect.right, closeTo(sectionRect.right, 0.1));
-      expect(
-        find.ancestor(
-          of: overlayFinder,
-          matching: find.byKey(CatchSectionSurface.rowGroupClipKey),
-        ),
-        findsOneWidget,
       );
     },
   );

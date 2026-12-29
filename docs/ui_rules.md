@@ -54,7 +54,9 @@ Check: audit `brandFont`.
   about other events or people name their own. Host is a tool: its tables and
   boards may repeat a value on every row.
 
-Check: audit `edge`, `gap` and `repeat`; the scroll-owner lint.
+Check: the screen sweep (a section off its page edge); the
+`catch_section_adds_no_side_margin` lint; audit `edge`, `gap` and `repeat`; the
+scroll-owner lint.
 
 ## R3. Top bar
 

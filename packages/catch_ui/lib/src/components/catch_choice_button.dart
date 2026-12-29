@@ -106,9 +106,7 @@ class CatchChoiceButton<T> extends StatelessWidget {
         color: foreground,
       ),
     };
-    final label = variant == CatchChoiceInputVariant.mono
-        ? option.label.toUpperCase()
-        : option.label;
+    final label = option.label;
 
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final showIcon = option.icon != null && textScale < 1.4;

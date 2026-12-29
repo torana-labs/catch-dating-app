@@ -306,7 +306,7 @@ export class FirestoreEventOfferRepository implements OfferRepository {
         managerAuthorized: async (organizerId, actorUid) => {
           try {
             await requireOrganizerManager({db: this.db, organizerId,
-              actorUid, transaction: firestoreTx});
+              actorUid, transaction: firestoreTx, need: "guests"});
             return true;
           } catch (error) {
             if (error instanceof HttpsError &&

@@ -1,17 +1,12 @@
 import 'dart:async';
 
-import 'package:catch_host_app/organizer/host_organizer_journey_section.dart';
 import 'package:catch_host_app/organizer/organizer_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
-import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
-import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart';
-import 'package:catch_host_app/organizer/tracking/host_tracking_settings_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:catch_platform/app_config.dart';
-import 'package:catch_platform/device/external_links.dart';
-import 'package:catch_platform/device/external_share.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
+import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -21,11 +16,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The Organiser tab: the page, the last thirty days, running the organizer
-/// and the host's own settings. It resolves the account and the selected
-/// organizer, watches [organizerTabControllerProvider] and turns the body's
-/// actions into navigation; every read behind it is a listener or a cached
-/// read.
+/// The Organizer tab: the organizer's name and whether its page is live, then
+/// the last thirty days, money, the team and its tools, and the host's own
+/// settings. It resolves the account and the selected organizer, watches
+/// [organizerTabControllerProvider] and turns the body's actions into
+/// navigation; every read behind it is a listener or a cached read. Another
+/// organizer is a long press on the tab, or a row in Settings, away.
 class OrganizerScreen extends ConsumerWidget {
   const OrganizerScreen({super.key, this.initialOrganizerId});
 
@@ -33,142 +29,82 @@ class OrganizerScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    Future<void> openLink(BuildContext context, Uri uri) async {
-      var opened = false;
+    Future<void> copyLink(BuildContext context, Organizer organizer) async {
+      final link = organizerPageUri(organizer);
+      if (link == null) return;
+      final l10n = context.l10n;
+      var copied = false;
       try {
-        opened = await ref
-            .read(externalLinkControllerProvider)
-            .openExternal(uri);
+        await ref.read(clipboardControllerProvider).copyText(link.toString());
+        copied = true;
       } on Object {
-        // The notice below is the visible result of a failed launch.
+        // The notice below is the visible result.
       }
-      if (!opened && context.mounted) {
-        showCatchNotice(
-          context,
-          context.l10n.safetySettingsScreenExternalLinkOpenFailed,
-        );
-      }
+      if (!context.mounted) return;
+      showCatchNotice(
+        context,
+        copied
+            ? l10n.hostOrganizerTabLinkCopied
+            : l10n.hostOrganizerTabLinkNotCopied,
+      );
     }
 
-    Future<void> switchTo(
-      BuildContext context,
-      HostOrganizerScope scope,
-      Organizer selected,
-    ) async {
-      final organizerId = await showHostOrganizerSwitcherSheet(
-        context: context,
-        uid: scope.uid,
-        organizers: scope.organizers,
-        selectedOrganizerId: selected.id,
-      );
-      if (!context.mounted || organizerId == null) return;
-      ref
-          .read(hostOrganizerSelectionProvider(scope.uid).notifier)
-          .select(organizerId);
-      if (initialOrganizerId != null) {
+    // A part of the tab with its own address: Back returns to the tab.
+    void openPart(BuildContext context, String organizerId, String part) =>
         context.goNamed(
           Routes.hostOrganizerScreen.name,
+          queryParameters: {'organizerId': organizerId, 'tab': part},
+        );
+
+    Future<void> open(BuildContext context, String organizerId, Routes route) =>
+        context.pushNamed<void>(
+          route.name,
           queryParameters: {'organizerId': organizerId},
         );
-      }
-    }
 
     Future<void> act(
       BuildContext context,
       Organizer organizer,
       OrganizerAction action,
     ) async {
-      final query = {'organizerId': organizer.id};
-      final pageUri = organizerPageUri(organizer);
+      final id = organizer.id;
       switch (action) {
         case OrganizerAction.editPage:
-          context.goNamed(
-            Routes.hostOrganizerScreen.name,
-            queryParameters: {...query, 'tab': 'page'},
-          );
-        case OrganizerAction.viewPage when pageUri != null:
-          await openLink(context, pageUri);
-        case OrganizerAction.viewPage:
-          await context.pushNamed<void>(
-            Routes.hostOrganizerDetailScreen.name,
-            pathParameters: query,
-            extra: organizer,
-          );
-        case OrganizerAction.sharePage:
-          if (pageUri == null) return;
-          await ref
-              .read(externalShareControllerProvider)
-              .shareText(text: pageUri.toString(), subject: organizer.name);
+          openPart(context, id, 'page');
+        case OrganizerAction.copyLink:
+          await copyLink(context, organizer);
+        case OrganizerAction.journey:
+          openPart(context, id, 'journey');
         case OrganizerAction.insights:
-          context.goNamed(
-            Routes.hostOrganizerScreen.name,
-            queryParameters: {...query, 'tab': 'insights'},
-          );
-        case OrganizerAction.audience:
+          openPart(context, id, 'insights');
+        case OrganizerAction.retryNumbers:
+          ref.read(hostOrganizerReadActionsProvider).retryNumbers(organizer);
+        case OrganizerAction.createEvent:
           await context.pushNamed<void>(
-            Routes.hostOrganizerAudienceScreen.name,
-            queryParameters: query,
+            Routes.hostCreateEventScreen.name,
+            pathParameters: {'organizerId': id},
           );
         case OrganizerAction.payments:
-          await context.pushNamed<void>(
-            Routes.hostOrganizerPaymentsScreen.name,
-            queryParameters: query,
-          );
+          await open(context, id, Routes.hostOrganizerPaymentsScreen);
+        case OrganizerAction.sales:
+          await open(context, id, Routes.hostOrganizerSalesScreen);
+        case OrganizerAction.memberships:
+          await open(context, id, Routes.hostOrganizerMembershipsScreen);
+        case OrganizerAction.bill:
+          await open(context, id, Routes.hostOrganizerBillScreen);
+        case OrganizerAction.team:
+          await open(context, id, Routes.hostOrganizerTeamScreen);
         case OrganizerAction.whatsapp:
           await context.pushNamed<void>(
             Routes.hostOrganizerMessagingScreen.name,
-            pathParameters: {'organizerId': organizer.id},
+            pathParameters: {'organizerId': id},
           );
-        case OrganizerAction.startAnother:
-          await context.pushNamed<void>(Routes.hostCreateOrganizerScreen.name);
-        case OrganizerAction.team:
-          await context.pushNamed<void>(
-            Routes.hostOrganizerTeamScreen.name,
-            queryParameters: query,
-          );
-        case OrganizerAction.memberships:
-          await context.pushNamed<void>(
-            Routes.hostOrganizerMembershipsScreen.name,
-            queryParameters: query,
-          );
-        case OrganizerAction.eventDefaults:
-          await context.pushNamed<void>(
-            Routes.hostOrganizerEventDefaultsScreen.name,
-            queryParameters: query,
-          );
-        case OrganizerAction.liveGuide:
-          await context.pushNamed<void>(
-            Routes.hostOrganizerLiveGuideScreen.name,
-            queryParameters: query,
-          );
-        case OrganizerAction.journey:
-          await showCatchBottomSheet<void>(
-            context: context,
-            builder: (_) =>
-                HostOrganizerJourneySheet(organizerId: organizer.id),
-          );
-        case OrganizerAction.tracking:
-          await showCatchBottomSheet<void>(
-            context: context,
-            builder: (_) => CatchSheet.standard(
-              title: context.l10n.hostsTrackingSettingsTitle,
-              child: HostTrackingSettingsSection(organizerId: organizer.id),
-            ),
-          );
-        case OrganizerAction.rehearse:
-          await context.pushNamed<void>(
-            Routes.hostEventRehearsalStartScreen.name,
-            pathParameters: query,
-            queryParameters: const {'source': 'custom'},
-          );
+        case OrganizerAction.agents:
+          openPart(context, id, 'agents');
         case OrganizerAction.settings:
-          context.goNamed(
-            Routes.hostOrganizerScreen.name,
-            queryParameters: {...query, 'tab': 'settings'},
-          );
+          openPart(context, id, 'settings');
         case OrganizerAction.help:
-          final help = AppConfig.helpUrl;
-          if (help != null) await openLink(context, help);
+          openPart(context, id, 'help');
       }
     }
 
@@ -180,17 +116,23 @@ class OrganizerScreen extends ConsumerWidget {
             .where((item) => item.id == initialOrganizerId)
             .firstOrNull ??
         scope?.organizer;
+    final state = scope == null || organizer == null
+        ? null
+        : ref.watch(
+            organizerTabControllerProvider(
+              OrganizerTabRequest(organizer: organizer, uid: scope.uid),
+            ),
+          );
     final Widget body;
-    if (scope == null || organizer == null) {
+    if (organizer == null || state == null) {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else {
-      final request = OrganizerTabRequest(organizer: organizer, uid: scope.uid);
       body = OrganizerBody(
-        state: ref.watch(organizerTabControllerProvider(request)),
+        state: state,
         onAction: (action) => unawaited(act(context, organizer, action)),
       );
     }
@@ -200,6 +142,11 @@ class OrganizerScreen extends ConsumerWidget {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tabHome,
           title: organizer?.name ?? l10n.hostNavigationOrganizer,
+          status: state == null
+              ? null
+              : state.pageLive
+              ? l10n.hostOrganizerTabPageLive
+              : l10n.hostOrganizerTabPageNotLive,
           actions: [
             // With no organizer yet, Settings still holds the account: help,
             // terms, privacy, deleting the account and signing out.
@@ -213,15 +160,26 @@ class OrganizerScreen extends ConsumerWidget {
                   queryParameters: const {'tab': 'settings'},
                 ),
               ),
-            // One organizer still opens the switcher: its last row starts
-            // another organizer.
-            if (scope != null && organizer != null)
-              CatchIconAction.toolbar(
-                key: const ValueKey<String>('organizer-switch'),
-                icon: CatchIcons.swap,
-                tooltip: l10n.hostOrganizerSwitch,
-                onPressed: () => unawaited(switchTo(context, scope, organizer)),
-              ),
+            if (organizer != null && state != null) ...[
+              if (state.has(OrganizerPermission.page))
+                CatchIconAction.toolbar(
+                  key: const ValueKey<String>('organizer-edit-page'),
+                  icon: CatchIcons.edit,
+                  tooltip: l10n.hostOrganizerPageEdit,
+                  onPressed: () => unawaited(
+                    act(context, organizer, OrganizerAction.editPage),
+                  ),
+                ),
+              if (state.pageLive && state.hasLink)
+                CatchIconAction.toolbar(
+                  key: const ValueKey<String>('organizer-copy-link'),
+                  icon: CatchIcons.share,
+                  tooltip: l10n.hostOrganizerTabCopyLink,
+                  onPressed: () => unawaited(
+                    act(context, organizer, OrganizerAction.copyLink),
+                  ),
+                ),
+            ],
           ],
         ),
         body: body,

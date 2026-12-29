@@ -116,23 +116,23 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
     return widget.builder(context, [
       CatchSectionList(
         emptyStateOmitted: true,
-        gap: 0,
         children: [
           CatchPageBody(
             padding: CatchInsets.pageHorizontal,
-            child: CatchSection.content(
+            child: CatchSection(
               title: context.l10n.profileCoreDetailsTitle,
-              child: CatchText(
-                context.l10n.profileCoreDetailsBody,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
+              children: [
+                CatchText(
+                  context.l10n.profileCoreDetailsBody,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+              ],
             ),
           ),
           CatchPageBody(
             padding: CatchInsets.pageHorizontal,
             child: ProfilePhotosSection(
-              first: true,
               state: editState.photoGrid,
               onSlotTapped: (index) => widget.onEditPhoto(
                 photoActions.editorRequest(
@@ -152,14 +152,14 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
           ),
           CatchPageBody(
             padding: CatchInsets.pageHorizontal,
-            child: CatchSection.divided(
+            child: CatchSection(
               title: context.l10n.userProfileProfileTabTitlePrompts,
-              count: context.l10n
+              note: context.l10n
                   .userProfileProfileTabVisiblecopyCompletedpromptcountOfMaxprofilepromptanswersAnswered(
                     completedPromptCount: editState.completedPromptCount,
                     maxProfilePromptAnswers: maxProfilePromptAnswers,
                   ),
-              showInternalDividers: false,
+              dividers: CatchSectionPlacement.none,
               children: [
                 for (var index = 0; index < prompts.length; index++)
                   Padding(
@@ -173,17 +173,20 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
               ],
             ),
           ),
-          CatchFormList<UpdateUserProfilePatch>(
-            fieldCopy: catchFieldCopy(context.l10n),
-            title: context.l10n.userProfileProfileTabTitleAboutYou,
-            rows: editState.aboutSectionRows,
-            accordion: _fieldAccordion,
-            onSave: _saveAboutPatch,
-            errorTextBuilder: _profileSaveErrorText,
+          CatchPageBody(
+            padding: CatchInsets.pageHorizontal,
+            child: CatchFormList<UpdateUserProfilePatch>(
+              fieldCopy: catchFieldCopy(context.l10n),
+              title: context.l10n.userProfileProfileTabTitleAboutYou,
+              rows: editState.aboutSectionRows,
+              accordion: _fieldAccordion,
+              onSave: _saveAboutPatch,
+              errorTextBuilder: _profileSaveErrorText,
+            ),
           ),
           CatchPageBody(
             padding: CatchInsets.pageHorizontal,
-            child: CatchSection.fieldRows(
+            child: CatchSection(
               title: context.l10n.userProfileProfileTabTitleLifestyle,
               children: [
                 for (final row in editState.lifestyleRows)
@@ -361,14 +364,12 @@ class ProfilePromptRow extends StatelessWidget {
 class ProfilePhotosSection extends StatelessWidget {
   const ProfilePhotosSection({
     super.key,
-    required this.first,
     required this.state,
     required this.onSlotTapped,
     required this.onDeletePhoto,
     required this.onReorderPhoto,
   });
 
-  final bool first;
   final SelfProfilePhotoGridState state;
   final void Function(int index) onSlotTapped;
   final void Function(int index) onDeletePhoto;
@@ -378,25 +379,26 @@ class ProfilePhotosSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final completedCount = state.profilePhotos.length;
 
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: context.l10n.userProfileProfileTabTitlePhotos,
-      count: context.l10n
+      note: context.l10n
           .userProfileProfileTabVisiblecopyCompletedcountOfMaximumprofilephotocountAdded(
             completedCount: completedCount,
             maximumProfilePhotoCount: maximumProfilePhotoCount,
           ),
-      first: first,
-      child: Padding(
-        padding: CatchInsets.fieldSectionChildTop,
-        child: PhotoGrid(
-          profilePhotos: state.profilePhotos,
-          loadingIndices: state.loadingIndices,
-          onSlotTapped: onSlotTapped,
-          canDeletePhotos: state.canDeletePhotos,
-          onDeletePhoto: state.canDeletePhotos ? onDeletePhoto : null,
-          onReorderPhoto: onReorderPhoto,
+      children: [
+        Padding(
+          padding: CatchInsets.fieldSectionChildTop,
+          child: PhotoGrid(
+            profilePhotos: state.profilePhotos,
+            loadingIndices: state.loadingIndices,
+            onSlotTapped: onSlotTapped,
+            canDeletePhotos: state.canDeletePhotos,
+            onDeletePhoto: state.canDeletePhotos ? onDeletePhoto : null,
+            onReorderPhoto: onReorderPhoto,
+          ),
         ),
-      ),
+      ],
     );
   }
 }

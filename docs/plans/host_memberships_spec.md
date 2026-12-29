@@ -119,7 +119,7 @@ These are deferred to phase 2 or later:
 | Attendee and check-in rows | `apps/host/lib/presentation/widgets/host_operational_roster_section.dart`, `host_operational_roster_support.dart`, `functions/src/domain/audience/eventRosterInsights.ts`, `packages/catch_audience/lib/domain/crm/host_event_roster_insights.dart` | The roster insight signals gain `member`, which renders as a badge on the operator (check-in) and manage rosters. |
 | Event dock | `lib/pages/event/event_detail_dock.dart`, `widgets/event_booking_dock.dart`, `event_detail_screen_state.dart`, `event_booking_controller.dart` | The upsell and the member-price note render here, from viewer state. |
 | Host event editor | `apps/host/lib/presentation/edit_hosted_event_screen.dart`, `hosted_event_policy_section.dart` | Gains a membership-rules section, saved by its own callable (not `mutateEvent`). |
-| Badge primitive | `packages/catch_ui/lib/src/components/catch_badge.dart` (`CatchBadge`), `catch_field_layout.dart` (`CatchRowBadge`) | Reused. No new primitive. |
+| Badge primitive | `packages/catch_ui/lib/src/components/catch_badge.dart` (`CatchBadge`), `catch_index_row.dart` (`CatchIndexRowBadge`) | Reused. No new primitive. |
 | Profiles | `apps/consumer/lib/profile/profile_screen.dart`, `packages/catch_profiles/lib/domain/public_profile.dart` | The own-profile screen gets a memberships entry and badges. The public profile is unchanged. |
 
 ## 4. Data model

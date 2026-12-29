@@ -17,10 +17,14 @@ class HostKeyConnectionCard extends ConsumerWidget {
     super.key,
     required this.organizerId,
     required this.provider,
+    this.canDisconnect = true,
   });
 
   final String organizerId;
   final OrganizerKeyPaymentProvider provider;
+
+  /// Only the owner disconnects an account.
+  final bool canDisconnect;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,6 +40,7 @@ class HostKeyConnectionCard extends ConsumerWidget {
       builder: (context, state) => HostKeyConnectionSection(
         provider: provider,
         state: state,
+        canDisconnect: canDisconnect,
         onConnect: (key) => ref.read(controller.notifier).connect(key),
         onCheck: (id) => ref.read(controller.notifier).check(id),
         onDisconnect: (id) => ref.read(controller.notifier).disconnect(id),
@@ -56,9 +61,13 @@ class HostKeyConnectionSection extends StatefulWidget {
     required this.onCheck,
     required this.onDisconnect,
     required this.onRefresh,
+    this.canDisconnect = true,
   });
 
   final OrganizerKeyPaymentProvider provider;
+
+  /// Only the owner disconnects an account.
+  final bool canDisconnect;
   final HostKeyConnectionState state;
   final ValueChanged<String> onConnect;
   final ValueChanged<String> onCheck;
@@ -106,23 +115,25 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
     final live = state.live;
     final pending = state.pending;
     final copy = catchFieldCopy(l10n);
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: l10n.hostKeyConnectionTitle(provider: provider),
-      trailing: CatchBadge.functional(
-        label: state.ready
-            ? l10n.hostsHostPaymentAccountCardVisiblecopyReady
-            : state.needsNewKey
-            ? l10n.hostKeyConnectionNeedsKey
-            : l10n.hostsHostPaymentAccountCardVisiblecopyNotSetUp,
-        tone: state.ready ? CatchBadgeTone.success : CatchBadgeTone.warning,
-      ),
       children: [
-        CatchField.content(
-          copy: copy,
-          title: l10n.hostKeyConnectionIntroTitle,
-          body: l10n.hostKeyConnectionIntroBody(provider: provider),
-          bodyMaxLines: 12,
+        CatchIndexRow(
           icon: CatchIcons.payment,
+          title: l10n.hostKeyConnectionIntroTitle,
+          titleMaxLines: 2,
+          badge: CatchIndexRowBadge(
+            label: state.ready
+                ? l10n.hostsHostPaymentAccountCardVisiblecopyReady
+                : state.needsNewKey
+                ? l10n.hostKeyConnectionNeedsKey
+                : l10n.hostsHostPaymentAccountCardVisiblecopyNotSetUp,
+            tone: state.ready ? CatchBadgeTone.success : CatchBadgeTone.warning,
+          ),
+          body: l10n.hostKeyConnectionIntroBody(provider: provider),
+          density: CatchIndexRowSize.regular,
+          end: const CatchRowEnd.none(),
+          onTap: null,
         ),
         for (final connection in live) ...[
           CatchField.read(
@@ -141,17 +152,18 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
                 ? null
                 : () => widget.onCheck(connection.connectionId),
           ),
-          CatchField.action(
-            copy: copy,
-            title: l10n.hostFormPaymentDisconnect,
-            onTap: pending
-                ? null
-                : () => _confirmDisconnect(
-                    context,
-                    provider,
-                    connection.connectionId,
-                  ),
-          ),
+          if (widget.canDisconnect)
+            CatchField.action(
+              copy: copy,
+              title: l10n.hostFormPaymentDisconnect,
+              onTap: pending
+                  ? null
+                  : () => _confirmDisconnect(
+                      context,
+                      provider,
+                      connection.connectionId,
+                    ),
+            ),
         ],
         if (state.needsNewKey)
           CatchField.content(

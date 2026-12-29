@@ -46,7 +46,6 @@ void _registerCatchPrimitivesControlsTests() {
     late final List<TextStyle> styles;
     late final List<TextStyle> displays;
     late final TextStyle kicker;
-    late final TextStyle kickerLarge;
     late final TextStyle badgeCaps;
 
     await tester.pumpWidget(
@@ -71,7 +70,6 @@ void _registerCatchPrimitivesControlsTests() {
                 CatchTextStyles.badge(context),
               ];
               kicker = CatchTextStyles.kicker(context);
-              kickerLarge = CatchTextStyles.kickerLg(context);
               badgeCaps = CatchTextStyles.badgeCaps(context);
               return const Text('Typography sample');
             },
@@ -96,30 +94,7 @@ void _registerCatchPrimitivesControlsTests() {
       expect(style.letterSpacing, closeTo(size * trackingEm, 1e-9));
     }
     expect(kicker.letterSpacing, 0);
-    expect(kickerLarge.letterSpacing, 0);
     expect(badgeCaps.letterSpacing, 0);
-  });
-
-  testWidgets('CatchKickerText renders uppercase mono eyebrow sizes', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        const CatchKickerText(
-          label: 'Was at · Sundowner 5K',
-          color: Colors.red,
-          variant: CatchKickerTextVariant.lg,
-        ),
-      ),
-    );
-
-    final text = tester.widget<Text>(find.text('WAS AT · SUNDOWNER 5K'));
-    final context = tester.element(find.text('WAS AT · SUNDOWNER 5K'));
-    expect(text.style?.color, Colors.red);
-    expect(
-      text.style?.fontSize,
-      CatchTextStyles.kickerLg(context, color: Colors.red).fontSize,
-    );
   });
 
   testWidgets(

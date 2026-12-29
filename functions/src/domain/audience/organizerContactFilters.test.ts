@@ -124,3 +124,28 @@ test("bounded queries fail instead of returning incomplete counts",
     (error: unknown) => error instanceof HttpsError &&
         error.code === "resource-exhausted");
   });
+
+test("a host without contact details gets names, and can't look a number up",
+  async () => {
+    const h = harness();
+    const phoneE164 = "+15555550101";
+    Object.assign(h.store.docs["organizerContacts/asha"], {phoneE164,
+      email: "asha@example.com"});
+    Object.assign(h.store.docs["organizerContacts/arya"], {phoneE164,
+      displayName: phoneE164, searchName: phoneE164});
+    const list = async (permissions: string[], query: string | null = null) => {
+      Object.assign(h.store.docs["organizers/org-1"], {
+        ownerUserId: "owner", hostPermissions: {"host-1": permissions}});
+      return listOrganizerContactsHandler(h.request({query}), h.deps);
+    };
+    const all = JSON.stringify((await list(["guests"])).contacts);
+    assert.match(all, /asha/u);
+    assert.doesNotMatch(all, /5555550101|example\.com/u);
+    assert.match(all, /"Guest"/u);
+    assert.match(JSON.stringify((await list(["contacts"])).contacts),
+      /5555550101/u);
+    await assert.rejects(list(["guests"], phoneE164), /turn this on/u);
+    await assert.rejects(list(["events"]), /turn this on/u);
+    await assert.rejects(exportOrganizerContactsHandler(h.request({}), h.deps),
+      /turn this on/u);
+  });

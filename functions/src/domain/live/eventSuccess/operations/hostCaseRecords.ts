@@ -10,8 +10,10 @@ import {validateEventAssistanceCaseDocument} from
   "../../../../platform/generated/validators/eventAssistanceCaseDocument";
 import {validateEventAttendeeDocument} from
   "../../../../platform/generated/validators/eventAttendeeDocument";
-import {isOrganizerManager, organizerHostProfiles,
-  organizerManagerUserIds} from "../../../../platform/access/organizerHosts";
+import {organizerHostProfiles, organizerManagerUserIds} from
+  "../../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../../platform/access/organizerPermissions";
 import {guestIdentity, guestSourceFactsFromSnapshots} from "./guestRecords";
 import {invalidSource} from "./groupProgressSource";
 import {sameMessageContext} from "./messagingPolicy";
@@ -83,7 +85,7 @@ export function projectHostCase(value: HostCase, event: DocumentSnapshot,
   const current = {...common, availability: "current" as const,
     revision: modern.handling.revision, attendeeId: modern.attendeeId,
     assignment: assigneeUid ? {kind: "assigned" as const, uid: assigneeUid,
-      authority: isOrganizerManager(organizer, assigneeUid) ?
+      authority: organizerCan(organizer, assigneeUid, "door") ?
         "current" as const : "revoked" as const} :
       {kind: "unassigned" as const}};
   return modern.status === "open" ? {...current, status: "open",
@@ -104,7 +106,7 @@ export interface CaseManagerOptions {
  */
 export function projectCaseManagerOptions(organizer: OrganizerDocument,
   actorUid: string): CaseManagerOptions {
-  if (!isOrganizerManager(organizer, actorUid)) throw invalidSource();
+  if (!organizerCan(organizer, actorUid, "door")) throw invalidSource();
   const profiles = organizerHostProfiles(organizer);
   const managers = organizerManagerUserIds(organizer).map((uid) => ({uid,
     displayName: profiles.find((p) => p.uid === uid)?.displayName ?? null}));

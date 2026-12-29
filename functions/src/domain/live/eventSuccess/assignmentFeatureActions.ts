@@ -40,7 +40,7 @@ import {validateListEventAssignmentFeatureChoicesCallablePayload} from
 import {validateSetEventAssignmentFeatureConsentCallablePayload} from
   "../../../platform/generated/validators/setEventAssignmentFeatureConsentInput";
 import {requireAuth} from "../../../platform/access/auth";
-import {eventOrganizerRef, isEventOrganizerManager,
+import {eventOrganizerRef, canForEventOrganizer,
   requireEventOrganizer} from "../../../platform/access/eventOrganizers";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
@@ -238,7 +238,7 @@ export async function previewEventAssignmentFeaturesHandler(
     "EventSuccessPlanDocument");
   const organizerSnap = await eventOrganizerRef(db, event).get();
   const organizer = requireEventOrganizer(organizerSnap, event);
-  if (!isEventOrganizerManager(organizer, event, uid)) throw unavailable();
+  if (!canForEventOrganizer(organizer, event, uid, ["events", "door"])) throw unavailable();
   if (plan.eventId !== data.eventId || plan.organizerId !== event.organizerId ||
       event.status === "cancelled") {
     throw new HttpsError("failed-precondition",
@@ -351,7 +351,7 @@ export async function configureEventAssignmentFeaturesHandler(
       "EventSuccessPlanDocument");
     const organizerSnap = await tx.get(eventOrganizerRef(db, event));
     const organizer = requireEventOrganizer(organizerSnap, event);
-    if (!isEventOrganizerManager(organizer, event, uid)) throw unavailable();
+    if (!canForEventOrganizer(organizer, event, uid, ["events", "door"])) throw unavailable();
     if (event.status === "cancelled" || plan.eventId !== data.eventId ||
         plan.organizerId !== event.organizerId || plan.status !== "setup") {
       throw new HttpsError("failed-precondition",

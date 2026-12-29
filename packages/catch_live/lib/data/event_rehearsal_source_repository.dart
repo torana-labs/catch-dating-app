@@ -2,6 +2,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/reduced_copies.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -14,14 +15,17 @@ class EventRehearsalSourceRepository {
   // firestore-index: eventAttendees (eventId:ASCENDING, status:ASCENDING)
   Future<int> fetchGuestCount(String eventId) => withBackendErrorContext(
     () async =>
-        (await _db
-                .collection('eventAttendees')
-                .where('eventId', isEqualTo: eventId)
-                .where('status', whereIn: const ['registered', 'checkedIn'])
-                .limit(ReadLimitPolicy.boundedWorkingSet)
-                .count()
-                .get())
-            .count ??
+        (await fetchFullOrReduced(
+          collection: 'eventAttendees',
+          levels: ReducedLevel.values,
+          read: (path) => _db
+              .collection(path)
+              .where('eventId', isEqualTo: eventId)
+              .where('status', whereIn: const ['registered', 'checkedIn'])
+              .limit(ReadLimitPolicy.boundedWorkingSet)
+              .count()
+              .get(),
+        )).count ??
         0,
     context: const BackendErrorContext(
       service: BackendService.firestore,

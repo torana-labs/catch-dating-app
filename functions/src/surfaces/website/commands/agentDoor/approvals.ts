@@ -12,6 +12,8 @@ import {requireLiveOrganizer, type AccountOf} from "./access";
 import {recordActivity} from "./activity";
 import {AGENT_OAUTH_DOOR, agentSubject} from "./door";
 import type {CommandHandler} from "./mcp";
+import {agentScopeAllowed} from
+  "../../../../platform/access/organizerPermissions";
 import {AgentDoorRefusal} from "./refusal";
 
 // What the organizer door adds to approvals (platform/agentAccess/
@@ -86,7 +88,14 @@ export function decideAgentApproval(deps: DecideDeps,
   return decideApproval(deps, ORGANIZER_APPROVALS, uid, input, {
     mayApprove: async (data) => {
       try {
-        await requireLiveOrganizer(deps.db, String(data.organizerId), uid);
+        const organizer = await requireLiveOrganizer(deps.db,
+          String(data.organizerId), uid);
+        // What an agent asked for goes when it may no longer ask for it.
+        const tool = AGENT_COMMAND_TOOLS.find((candidate) =>
+          candidate.commandId === data.commandId);
+        if (tool && !agentScopeAllowed(organizer, uid, tool.scope)) {
+          return false;
+        }
       } catch (error) {
         if (error instanceof AgentDoorRefusal) return false;
         throw error;

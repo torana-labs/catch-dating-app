@@ -14,8 +14,10 @@ import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings remain in the organiser Insights workspace. The settings document
-/// is read through a listener; saves stay on the revision-fenced callable.
+/// An organizer's own Meta Pixel and Google Analytics ids. The settings
+/// document is read through a listener; saves stay on the revision-fenced
+/// callable. No screen opens it until tracking can be turned on.
+/// @feature organizer-tracking
 class HostTrackingSettingsSection extends ConsumerWidget {
   const HostTrackingSettingsSection({super.key, required this.organizerId});
   final String organizerId;
@@ -28,16 +30,18 @@ class HostTrackingSettingsSection extends ConsumerWidget {
     final session = auth.isSettledData ? auth.value : null;
     final accountId = session?.uid;
     if (session == null || accountId == null || accountId.isEmpty) {
-      return CatchSection.content(
+      return CatchSection(
         title: context.l10n.hostsTrackingSettingsTitle,
-        child: auth.isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : CatchLocalizedErrorState(
-                auth.error ??
-                    const SignInRequiredException('read tracking settings'),
-                context: AppErrorContext.organizer,
-                onRetry: () => ref.invalidate(uidProvider),
-              ),
+        children: [
+          auth.isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : CatchLocalizedErrorState(
+                  auth.error ??
+                      const SignInRequiredException('read tracking settings'),
+                  context: AppErrorContext.organizer,
+                  onRetry: () => ref.invalidate(uidProvider),
+                ),
+        ],
       );
     }
     final scope = (
@@ -67,17 +71,19 @@ class HostTrackingSettingsSection extends ConsumerWidget {
     return CatchAsyncBoundary<HostTrackingSettings>(
       value: privateSettings,
       onRetry: () => ref.invalidate(hostTrackingSettingsProvider(organizerId)),
-      loadingBuilder: (_) => CatchSection.content(
+      loadingBuilder: (_) => CatchSection(
         title: context.l10n.hostsTrackingSettingsTitle,
-        child: const Center(child: CircularProgressIndicator()),
+        children: const [Center(child: CircularProgressIndicator())],
       ),
-      errorBuilder: (_, error, _, retry) => CatchSection.content(
+      errorBuilder: (_, error, _, retry) => CatchSection(
         title: context.l10n.hostsTrackingSettingsTitle,
-        child: CatchLocalizedErrorState(
-          error,
-          context: AppErrorContext.organizer,
-          onRetry: retry,
-        ),
+        children: [
+          CatchLocalizedErrorState(
+            error,
+            context: AppErrorContext.organizer,
+            onRetry: retry,
+          ),
+        ],
       ),
       builder: (_, current) => HostTrackingSettingsInputSection(
         key: ValueKey((scope: scope, revision: current.revision)),

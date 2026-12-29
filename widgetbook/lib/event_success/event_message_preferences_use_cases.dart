@@ -91,7 +91,7 @@ class _Preview extends StatelessWidget {
                     const EventMessagePreferencesNavigationSection(
                       eventId: _eventId,
                     ),
-                  _Surface.sender => CatchSection.fieldRows(
+                  _Surface.sender => CatchSection(
                     children: [
                       EventMessageSenderSection(
                         scope: EventSenderPreferenceScope(

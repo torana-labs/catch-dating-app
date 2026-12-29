@@ -1326,7 +1326,7 @@ and capturable share cards retain their distinct shared interaction contracts.
 
 Choice sheets use `CatchSelectionSheet` / `CatchMenuRow.sheet`; selection commits
 on tap. Immediate filters use `.filter`: no instructional subtitle, an owned
-pinned secondary Close action, and muted ruled `CatchSection.fieldRows` groups.
+pinned secondary Close action, and muted ruled `CatchSection` groups.
 Other sheet footer actions use `CatchButton.sheet` with dismiss, alternative or
 commit roles; width never selects emphasis. Shared headers move trailing actions
 below the heading at large text scales. Editors put their
@@ -5536,7 +5536,7 @@ models.
 
 The mapper accepts semantic section content (`title`, `count`, `trailing`, and
 `footer`) but does not forward colors, divider roles/insets, gaps, lead/first
-position, or internal-divider switches. `CatchSection.fieldRows` owns those
+position, or internal-divider switches. `CatchSection` owns those
 visual defaults and infers its field divider alignment. If a form genuinely
 needs a different section role, add a reviewed semantic composition rather
 than reopening raw styling parameters on the descriptor mapper.

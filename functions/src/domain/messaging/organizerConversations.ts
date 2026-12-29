@@ -90,6 +90,7 @@ export async function startOrganizerContactConversationHandler(
     db,
     organizerId: data.organizerId,
     actorUid,
+    need: "messages",
   });
   const contactSnap = await db.collection("organizerContacts")
     .doc(data.contactId).get();

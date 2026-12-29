@@ -13,9 +13,8 @@ const DEFAULT_STATUS_SOURCE = "packages/catch_ui/lib/src/components/catch_field_
 const DEFAULT_OUTPUT = "build/reports/field_facade_inventory.json";
 
 export const facadeUseWhen = Object.freeze({
-  read: "Display passive typed row content or a value, with Field-owned state and an optional secondary action.",
+  read: "Display a value, with Field-owned state and an optional secondary action.",
   content: "Display title and supporting copy as a stable content row with an optional action.",
-  navigate: "Open a destination from a passive typed layout; Field owns activation, interaction state, semantics and secondary actions.",
   nav: "Open another destination or picker from a row that may show a current value.",
   action: "Run a non-navigation row action without implying inline value editing.",
   toggle: "Edit one boolean value with a row-owned toggle control.",
@@ -49,7 +48,6 @@ export const forbiddenSurfaces = Object.freeze([
 ]);
 
 const slotByParameter = Object.freeze({
-  content: "content",
   title: "title",
   body: "body",
   leading: "leading",
@@ -92,7 +90,6 @@ const slotByParameter = Object.freeze({
 });
 
 const slotOrder = Object.freeze([
-  "content",
   "title",
   "body",
   "leading",
@@ -119,50 +116,23 @@ function fieldSlotForParameter(mode, name) {
 
 const sectionSlotByParameter = Object.freeze({
   title: "title",
-  subtitle: "subtitle",
-  trailing: "trailing",
-  count: "count",
-  footer: "footer",
-  groups: "groups",
+  kicker: "kicker",
+  note: "note",
+  action: "action",
+  empty: "empty",
   children: "children",
-  itemBuilder: "children",
-  child: "child",
-  leading: "leading",
-  message: "message",
-  actionLabel: "action-label",
-  onAction: "on-action",
-  actionKey: "action-key",
-  icon: "icon",
-  actionEmphasis: "action-emphasis",
-  actionStatus: "action-status",
+  footer: "footer",
 });
 
 const sectionSlotOrder = Object.freeze([
   "title",
-  "subtitle",
-  "trailing",
-  "count",
-  "footer",
-  "groups",
+  "kicker",
+  "note",
+  "action",
+  "empty",
   "children",
-  "child",
-  "leading",
-  "message",
-  "details",
-  "action-label",
-  "on-action",
-  "action-key",
-  "icon",
-  "action-emphasis",
-  "action-status",
-  "feedback",
+  "footer",
 ]);
-
-function sectionSlotForParameter(variant, name) {
-  if (variant === "action" && name === "meta") return "details";
-  if (variant === "action" && name === "footer") return "feedback";
-  return sectionSlotByParameter[name];
-}
 
 export function extractCatchFieldFacades(source, {useWhen = facadeUseWhen} = {}) {
   const declarations = [
@@ -210,32 +180,24 @@ export function extractCatchSectionVariants(source) {
   return extractCatchSectionContract(source).variants;
 }
 
+// The section has one shape, its unnamed constructor, listed as "section".
 export function extractCatchSectionContract(source) {
-  const declarations = [
-    ...extractDeclarations(
-      source,
-      /\bconst\s+CatchSection\.([A-Za-z][A-Za-z0-9_]*)\s*\(/gu,
-      "constructor",
-      "CatchSection",
-    ),
-    ...extractDeclarations(
-      source,
-      /\bfactory\s+CatchSection\.([A-Za-z][A-Za-z0-9_]*)\s*\(/gu,
-      "factory",
-      "CatchSection",
-    ),
-  ].filter((declaration) => !declaration.internal)
-    .sort((left, right) => left.offset - right.offset);
+  const declarations = extractDeclarations(
+    source,
+    /\bconst\s+CatchSection(?:\.([A-Za-z][A-Za-z0-9_]*))?\s*\(/gu,
+    "constructor",
+    "CatchSection",
+  ).filter((declaration) => !declaration.internal);
   if (declarations.length === 0) throw new Error("No public CatchSection variants were found.");
   const observedSlots = new Set(
     declarations.flatMap((declaration) =>
       declaration.parameters
-        .map((parameter) => sectionSlotForParameter(declaration.name, parameter.name))
+        .map((parameter) => sectionSlotByParameter[parameter.name])
         .filter(Boolean),
     ),
   );
   return {
-    variants: declarations.map((declaration) => declaration.name),
+    variants: declarations.map((declaration) => declaration.name ?? "section"),
     slots: sectionSlotOrder.filter((slot) => observedSlots.has(slot)),
   };
 }
@@ -323,7 +285,7 @@ function extractDeclarations(source, expression, kind, owner) {
     const closeIndex = findMatching(source, openIndex, "(", ")");
     const body = source.slice(openIndex + 1, closeIndex).trim();
     if (!body.startsWith("{") || !body.endsWith("}")) {
-      throw new Error(`${owner}.${match[1]} must use named parameters.`);
+      throw new Error(`${[owner, match[1]].filter(Boolean).join(".")} must use named parameters.`);
     }
     declarations.push({
       name: match[1],

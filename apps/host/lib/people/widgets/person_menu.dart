@@ -25,6 +25,7 @@ class HostPersonMenu extends StatelessWidget {
     required this.detail,
     required this.removing,
     required this.onRemoved,
+    this.contacts = true,
   });
 
   final HostAudienceContactDetail? detail;
@@ -34,6 +35,9 @@ class HostPersonMenu extends StatelessWidget {
 
   /// The person is gone from People: leave their page.
   final VoidCallback onRemoved;
+
+  /// Whether this host sees phone numbers and emails, and so can change them.
+  final bool contacts;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +92,7 @@ class HostPersonMenu extends StatelessWidget {
           HostPersonMenuAction.changeDetails => changeHostPersonDetails(
             context,
             detail,
+            contacts: contacts,
           ),
           HostPersonMenuAction.remove => removeHostPerson(
             context,

@@ -33,8 +33,8 @@ void main() {
           expect(offline.top, rehearsal.bottom);
           expect(tester.getTopLeft(find.byKey(_body)).dy, offline.bottom);
           for (final (key, label) in [
-            (_rehearsal, 'REHEARSAL'),
-            (_offline, "YOU'RE OFFLINE"),
+            (_rehearsal, 'Rehearsal'),
+            (_offline, "You're offline"),
           ]) {
             final band = tester.widget<Semantics>(find.byKey(key));
             final background =
@@ -128,9 +128,9 @@ void main() {
     await tester.pumpWidget(_app(scale: 2));
     await tester.pump();
     for (final label in [
-      'REHEARSAL',
+      'Rehearsal',
       'Synthetic guests',
-      "YOU'RE OFFLINE",
+      "You're offline",
       'Some content may be out of date.',
       'Virtual 5:00 PM',
     ]) {

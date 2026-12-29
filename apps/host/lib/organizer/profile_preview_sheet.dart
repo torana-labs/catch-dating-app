@@ -70,8 +70,8 @@ class HostProfilePreviewSheet extends StatelessWidget {
                   title: organizer.name,
                   end: CatchRowEnd.value(
                     organizer.isOwnedBy(profile.uid)
-                        ? l10n.organizersOrganizerHostRoleOwner
-                        : l10n.organizersOrganizerHostRoleHost,
+                        ? l10n.hostOrganizerTeamRoleOwner
+                        : l10n.hostOrganizerTeamRoleHost,
                   ),
                   density: CatchIndexRowSize.regular,
                   onTap: null,

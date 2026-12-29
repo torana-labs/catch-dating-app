@@ -209,7 +209,7 @@ export async function sendOrganizerWhatsappReplyHandler(
   await deps.checkRateLimit(db, actorUid, "sendOrganizerWhatsappReply", {
     maxRequests: 30, windowMs: 60 * 1000,
   });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
+  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "messages"});
   const whatsapp = await openChannel(db, "conversationReply", "whatsapp");
   const now = deps.now();
   const messageId = organizerWhatsappMessageId(

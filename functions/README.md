@@ -159,6 +159,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `createOrganizer` | `src/domain/organizers/` | Create a canonical organizer and follow it as owner |
 | `updateOrganizer` | `src/domain/organizers/` | Organizer-owned canonical mutation surface |
 | `addOrganizerManager` / `removeOrganizerManager` / `transferOrganizerOwnership` | `src/domain/organizers/` | Organizer team and ownership management surface |
+| `setOrganizerHostPermissions` | `src/domain/organizers/manageOrganizerTeam.ts` | Owner-only: saves what one host may do, and what their connected agents may do within that |
 | `followOrganizer` / `unfollowOrganizer` / `setOrganizerNotificationPreference` | `src/domain/organizers/` | Follow/unfollow an organizer and manage follower notifications |
 | `createOrganizerPost` | `src/domain/messaging/` | Moderated, idempotent organizer follower update with quota, durable delivery operation and bounded immediate fan-out |
 | `sendWeeklyRoundup` | `src/domain/messaging/weeklyRoundup.ts` | On Thursday at 6 pm city time, tells guests who asked for it what is on in their city in the next week, by push and in Activity |

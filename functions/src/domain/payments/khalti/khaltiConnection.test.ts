@@ -48,7 +48,12 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
       data: {organizerId, connectionId: null, secretKey: null, ...data},
     } as unknown as CallableRequest<unknown>, deps, {name: "test",
       authorizeRequest: (request) => ({uid: request.auth!.uid})});
-  return {db, secrets, disabled, checked, call,
+  /** The same call, let in by the organizer's own permissions. */
+  const callAs = (uid: string, data: Record<string, unknown>) =>
+    manageOrganizerKhaltiConnectionHandler({auth: {uid, token: {}},
+      data: {organizerId, connectionId: null, secretKey: null, ...data},
+    } as unknown as CallableRequest<unknown>, deps);
+  return {db, secrets, disabled, checked, call, callAs,
     setKhaltiDown: (down: boolean) => {
       khaltiDown = down;
     }};
@@ -70,6 +75,24 @@ test("a key Khalti accepts becomes a ready connection; the key stays out " +
   assert.ok(!JSON.stringify(stored).includes(goodKey));
   assert.deepEqual([...h.secrets.values()][0], {organizerId,
     connectionId: first, mode: "live", secretKey: goodKey});
+});
+
+test("a host connects Khalti only with the owner's say, and never " +
+  "disconnects it", async () => {
+  const h = harness({[`organizers/${organizerId}`]: {
+    name: "Lantern Lane", ownerUserId: "owner_1",
+    hostUserIds: ["owner_1", "money_1", "sales_1"],
+    hostPermissions: {money_1: ["money"], sales_1: ["sales", "events"]},
+  }});
+  const connect = {action: "connect", secretKey: goodKey};
+  await assert.rejects(h.callAs("sales_1", connect),
+    {code: "permission-denied"});
+  assert.equal((await h.callAs("money_1", connect)).connections.length, 1);
+  const disconnect = {action: "disconnect", connectionId: first};
+  await assert.rejects(h.callAs("money_1", disconnect),
+    {code: "permission-denied"});
+  assert.equal((await h.callAs("owner_1", disconnect)).connections[0].status,
+    "disconnected");
 });
 
 test("a key Khalti refuses is never stored", async () => {

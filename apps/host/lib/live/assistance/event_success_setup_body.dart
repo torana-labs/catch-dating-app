@@ -122,8 +122,7 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
     return CatchSectionList(
       emptyStateOmitted: true,
       children: [
-        CatchSection.fieldRows(
-          first: true,
+        CatchSection(
           title: context.l10n.eventSuccessEventSuccessHostSetupTitleYourPlan,
           children: [
             CatchField.read(
@@ -238,7 +237,7 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
         if (_customizingTools)
           for (final bucket in _EventSuccessStageBucket.values) ...[
             if (_recommendationsForBucket(liveTools, bucket).isNotEmpty)
-              CatchSection.fieldRows(
+              CatchSection(
                 title: _bucketTitle(context, bucket),
                 children: [
                   for (final recommendation in _recommendationsForBucket(
@@ -420,69 +419,76 @@ class EventSuccessModuleList extends StatelessWidget {
           ),
         if (module.id == EventSuccessModuleCatalog.guidedRotations.id &&
             _draft.isModuleSelected(module.id))
-          CatchSection.containedFieldRows(
+          CatchSection(
             key: const ValueKey('eventSuccessRotationConfig'),
-            child: CatchField<int?>.choices(
-              copy: catchFieldCopy(context.l10n),
-              title: context
-                  .l10n
-                  .eventSuccessEventSuccessSetupBodyLabelSwitchPartnersEvery,
-              contract: CatchContractConstraints
-                  .eventSuccessPlanDocumentStructureConfigRotationIntervalMinutes,
-              contractValueBuilder: (value) => value?.toString() ?? '',
-              values: const <int?>[null, 10, 15, 20, 30],
-              itemLabelBuilder: (value) => switch (value) {
-                null =>
-                  context.l10n.eventSuccessEventSuccessSetupBodyLabelNoTimer,
-                10 => context.l10n.eventSuccessEventSuccessSetupBodyLabel10Min,
-                15 => context.l10n.eventSuccessEventSuccessSetupBodyLabel15Min,
-                20 => context.l10n.eventSuccessEventSuccessSetupBodyLabel20Min,
-                _ => context.l10n.eventSuccessEventSuccessSetupBodyLabel30Min,
-              },
-              selected: {_draft.structureConfig.rotationIntervalMinutes},
-              states: <WidgetState>{if (!_editable) WidgetState.disabled},
-              onSelectionChanged: _editable
-                  ? (selection) => _onDraftChanged(
-                      (current) => current.copyWith(
-                        structureConfig: current.structureConfig.copyWith(
-                          rotationIntervalMinutes: selection.single,
+            children: [
+              CatchField<int?>.choices(
+                copy: catchFieldCopy(context.l10n),
+                title: context
+                    .l10n
+                    .eventSuccessEventSuccessSetupBodyLabelSwitchPartnersEvery,
+                contract: CatchContractConstraints
+                    .eventSuccessPlanDocumentStructureConfigRotationIntervalMinutes,
+                contractValueBuilder: (value) => value?.toString() ?? '',
+                values: const <int?>[null, 10, 15, 20, 30],
+                itemLabelBuilder: (value) => switch (value) {
+                  null =>
+                    context.l10n.eventSuccessEventSuccessSetupBodyLabelNoTimer,
+                  10 =>
+                    context.l10n.eventSuccessEventSuccessSetupBodyLabel10Min,
+                  15 =>
+                    context.l10n.eventSuccessEventSuccessSetupBodyLabel15Min,
+                  20 =>
+                    context.l10n.eventSuccessEventSuccessSetupBodyLabel20Min,
+                  _ => context.l10n.eventSuccessEventSuccessSetupBodyLabel30Min,
+                },
+                selected: {_draft.structureConfig.rotationIntervalMinutes},
+                states: <WidgetState>{if (!_editable) WidgetState.disabled},
+                onSelectionChanged: _editable
+                    ? (selection) => _onDraftChanged(
+                        (current) => current.copyWith(
+                          structureConfig: current.structureConfig.copyWith(
+                            rotationIntervalMinutes: selection.single,
+                          ),
                         ),
-                      ),
-                    )
-                  : null,
-            ),
+                      )
+                    : null,
+              ),
+            ],
           ),
         if (module.id == EventSuccessModuleCatalog.liveReveal.id &&
             _draft.isModuleSelected(module.id))
-          CatchSection.containedFieldRows(
+          CatchSection(
             key: const ValueKey('eventSuccessRevealConfig'),
-            child: CatchField<int>.choices(
-              copy: catchFieldCopy(context.l10n),
-              title: context
-                  .l10n
-                  .eventSuccessEventSuccessSetupBodyLabelRevealCountdown,
-              contract: CatchContractConstraints
-                  .eventSuccessPlanDocumentStructureConfigRevealCountdownSeconds,
-              contractValueBuilder: (value) => value.toString(),
-              values: const [0, 5, 10, 15],
-              itemLabelBuilder: (value) => switch (value) {
-                0 => context.l10n.eventSuccessEventSuccessSetupBodyLabelOff,
-                5 => context.l10n.eventSuccessEventSuccessSetupBodyLabel5s,
-                10 => context.l10n.eventSuccessEventSuccessSetupBodyLabel10s,
-                _ => context.l10n.eventSuccessEventSuccessSetupBodyLabel15s,
-              },
-              selected: {_draft.structureConfig.revealCountdownSeconds},
-              states: <WidgetState>{if (!_editable) WidgetState.disabled},
-              onSelectionChanged: _editable
-                  ? (selection) => _onDraftChanged(
-                      (current) => current.copyWith(
-                        structureConfig: current.structureConfig.copyWith(
-                          revealCountdownSeconds: selection.single,
+            children: [
+              CatchField<int>.choices(
+                copy: catchFieldCopy(context.l10n),
+                title: context
+                    .l10n
+                    .eventSuccessEventSuccessSetupBodyLabelRevealCountdown,
+                contract: CatchContractConstraints
+                    .eventSuccessPlanDocumentStructureConfigRevealCountdownSeconds,
+                contractValueBuilder: (value) => value.toString(),
+                values: const [0, 5, 10, 15],
+                itemLabelBuilder: (value) => switch (value) {
+                  0 => context.l10n.eventSuccessEventSuccessSetupBodyLabelOff,
+                  5 => context.l10n.eventSuccessEventSuccessSetupBodyLabel5s,
+                  10 => context.l10n.eventSuccessEventSuccessSetupBodyLabel10s,
+                  _ => context.l10n.eventSuccessEventSuccessSetupBodyLabel15s,
+                },
+                selected: {_draft.structureConfig.revealCountdownSeconds},
+                states: <WidgetState>{if (!_editable) WidgetState.disabled},
+                onSelectionChanged: _editable
+                    ? (selection) => _onDraftChanged(
+                        (current) => current.copyWith(
+                          structureConfig: current.structureConfig.copyWith(
+                            revealCountdownSeconds: selection.single,
+                          ),
                         ),
-                      ),
-                    )
-                  : null,
-            ),
+                      )
+                    : null,
+              ),
+            ],
           ),
       ],
     );

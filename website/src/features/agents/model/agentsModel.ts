@@ -45,9 +45,9 @@ export function tickedScopes(scopes: readonly AgentScope[], choices: Readonly<Re
   return scopes.filter((scope) => choices[scope.id] ?? !scope.sensitive).map((scope) => scope.id);
 }
 
-/** The scopes this member may allow: an owner-only one is for the organizer's owner. */
-export function offeredScopes(scopes: readonly AgentScope[], role: AgentOrganizer["role"] | undefined): AgentScope[] {
-  return scopes.filter((scope) => role !== "host" || !scope.ownerOnly);
+/** The scopes this member may allow: what the server says they can do for this organizer themselves. */
+export function offeredScopes(scopes: readonly AgentScope[], organizer: Pick<AgentOrganizer, "allowed"> | null): AgentScope[] {
+  return scopes.filter((scope) => !organizer || organizer.allowed.includes(scope.id));
 }
 
 /** The organizer the agent will work for: the only one, or the one chosen; null until then. */

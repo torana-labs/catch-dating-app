@@ -17,8 +17,7 @@
         "id",
         "title",
         "description",
-        "sensitive",
-        "ownerOnly"
+        "sensitive"
       ],
       "properties": {
         "id": {
@@ -38,10 +37,6 @@
         "sensitive": {
           "type": "boolean",
           "description": "Covers contact details or money. The consent screen leaves it unticked."
-        },
-        "ownerOnly": {
-          "type": "boolean",
-          "description": "Only the organizer's owner can use it, so only they may grant it."
         }
       }
     },
@@ -75,6 +70,12 @@
           ],
           "maxLength": 200,
           "description": "The team member who connected it; null when their name isn't known, such as after they leave the team."
+        },
+        "memberUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "The account that connected it, so the owner can find the agents of one host. Absent from servers before host permissions."
         },
         "mine": {
           "type": "boolean",
@@ -116,6 +117,7 @@
           "organizerId",
           "name",
           "role",
+          "allowed",
           "agents"
         ],
         "properties": {
@@ -133,6 +135,15 @@
               "owner",
               "host"
             ]
+          },
+          "allowed": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "description": "The scopes this member can let an agent use here, from what the owner lets the member do. An agent never holds more."
           },
           "agents": {
             "type": "array",

@@ -3,7 +3,7 @@ import type {
   EventDocument,
   OrganizerDocument,
 } from "../generated/firestoreAdminTypes";
-import {isOrganizerManager} from "./organizerHosts";
+import {organizerCan, type OrganizerNeed} from "./organizerPermissions";
 import {requireDoc} from "../callables/validation";
 import {isProgramEvent} from "../records/programEvents";
 
@@ -44,12 +44,13 @@ export function requireEventOrganizer(
   return requireDoc<OrganizerDocument>(snap, "OrganizerDocument");
 }
 
-/** Checks management privilege using canonical organizer authority. */
-export function isEventOrganizerManager(
+/** Checks what an account on the event's organizer team can do. */
+export function canForEventOrganizer(
   organizer: EventOrganizerDocument,
   event: EventDocument,
-  uid: string
+  uid: string,
+  need: OrganizerNeed
 ): boolean {
   eventOrganizerId(event);
-  return isOrganizerManager(organizer, uid);
+  return organizerCan(organizer, uid, need);
 }

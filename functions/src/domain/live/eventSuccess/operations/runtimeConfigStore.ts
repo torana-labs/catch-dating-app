@@ -3,7 +3,8 @@ import {runAssistanceTransaction as transact} from
 import {HttpsError} from "firebase-functions/v2/https";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {operationContentHash} from "../../../../platform/operations/durableActions";
-import {isOrganizerManager} from "../../../../platform/access/organizerHosts";
+import {organizerCan} from
+  "../../../../platform/access/organizerPermissions";
 import type {OrganizerDocument} from
   "../../../../platform/generated/firestoreAdminTypes";
 import {validateOrganizerDocument} from
@@ -149,8 +150,8 @@ export class EventAssistanceRuntimeConfigStore {
       .doc(context.organizerId));
     const organizer = organizerSnap.data();
     if (!validateOrganizerDocument(organizer)) throw invalidSource();
-    if (!isOrganizerManager(organizer as unknown as OrganizerDocument,
-      actorUid)) {
+    if (!organizerCan(organizer as unknown as OrganizerDocument,
+      actorUid, ["events", "door"])) {
       throw new HttpsError("permission-denied",
         "Only organizer managers can configure event automation.");
     }

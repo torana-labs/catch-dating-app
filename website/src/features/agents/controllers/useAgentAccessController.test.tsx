@@ -9,18 +9,19 @@ vi.mock("../../../shared/firebase/firebase", () => ({updateAgentConnection: api.
 import type {AgentScope, ConnectedAgent, ConnectedOrganizer} from "../model/agentsModel";
 import {useAgentAccessController} from "./useAgentAccessController";
 
-const scope = (id: string, ownerOnly = false): AgentScope => ({id, title: id, description: id, sensitive: ownerOnly, ownerOnly});
+const scope = (id: string, sensitive = false): AgentScope => ({id, title: id, description: id, sensitive});
 const all = [scope("events:read"), scope("events:write"), scope("money:read", true)];
 const agent: ConnectedAgent = {connectionId: "synthetic-connection-0001", agentName: "Example Agent", memberName: "Asha Rao",
   mine: true, blocked: false, scopes: all, connectedAt: "2026-12-12T09:00:00Z", lastActiveAt: "2026-12-22T15:40:00Z"};
-const organizer: ConnectedOrganizer = {organizerId: "harbor", name: "Harbor Lane Runners", role: "owner", agents: [agent]};
+const organizer: ConnectedOrganizer = {organizerId: "harbor", name: "Harbor Lane Runners", role: "owner",
+  allowed: all.map((item) => item.id), agents: [agent]};
 const listKey = ["host-agents", "member"];
 
-function open(role: "owner" | "host" = "owner") {
+function open(allowed = organizer.allowed) {
   const client = new QueryClient();
-  client.setQueryData(listKey, {scopes: all, organizers: [{...organizer, role}]});
+  client.setQueryData(listKey, {scopes: all, organizers: [{...organizer, allowed}]});
   const wrapper = ({children}: {children: ReactNode}) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-  const view = renderHook(({uid}) => useAgentAccessController({all, listKey, organizer: {...organizer, role}, uid}),
+  const view = renderHook(({uid}) => useAgentAccessController({all, listKey, organizer: {...organizer, allowed}, uid}),
     {wrapper, initialProps: {uid: "member"}});
   act(() => view.result.current.open(agent));
   return {client, ...view};
@@ -48,8 +49,8 @@ it("saves once and puts what the server saved in the list", async () => {
   expect(list?.organizers[0].agents[0].scopes).toEqual([all[0]]);
 });
 
-it("drops an owner-only scope for a member who isn't the owner any more", () => {
-  const {result} = open("host");
+it("drops a scope the owner has since turned off for the member", () => {
+  const {result} = open(["events:read", "events:write"]);
   expect(result.current.scopes.map((item) => item.id)).toEqual(["events:read", "events:write"]);
   expect(result.current.ticked).toEqual(["events:read", "events:write"]);
 });

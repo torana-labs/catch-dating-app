@@ -120,11 +120,6 @@ class FoundationTypographyTokens extends StatelessWidget {
             rows: [
               _TypeSpec('kicker', 'HOST MODE', CatchTextStyles.kicker(context)),
               _TypeSpec(
-                'kickerLg',
-                "TONIGHT'S PICK",
-                CatchTextStyles.kickerLg(context),
-              ),
-              _TypeSpec(
                 'monoLabel',
                 '6 going - 2.4 km away',
                 CatchTextStyles.monoLabel(context),

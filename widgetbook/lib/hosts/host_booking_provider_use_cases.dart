@@ -255,6 +255,22 @@ Widget hostRuntimeClaimListState(BuildContext context) =>
       ),
     );
 
+@widgetbook.UseCase(
+  name: 'One likely match',
+  type: HostRuntimeClaimRow,
+  path: '[P1 product surfaces]/Host/Roster',
+)
+Widget hostRuntimeClaimRowState(BuildContext context) => WidgetbookContentFrame(
+  child: HostRuntimeClaimRow(
+    claim: _claim,
+    attendeesById: {for (final attendee in _attendees) attendee.id: attendee},
+    pending: false,
+    enabled: true,
+    onApprove: (_) {},
+    onReject: () {},
+  ),
+);
+
 const _previewEventId = 'preview-event';
 const _previewOrganizerId = 'preview-organizer';
 
