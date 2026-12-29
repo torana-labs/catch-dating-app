@@ -43,7 +43,7 @@ void main() {
     'sendImage goes through when nobody listens while the host picks',
     () async {
       final imageRepo = _FakeImageUploadRepository(
-        picking: Future<void>.delayed(const Duration(milliseconds: 20)),
+        picking: Future<void>.delayed(const Duration(milliseconds: 200)),
       );
       final conversationRepo = _FakeConversationRepository(failSend: false);
       final container = _container(imageRepo, conversationRepo);
