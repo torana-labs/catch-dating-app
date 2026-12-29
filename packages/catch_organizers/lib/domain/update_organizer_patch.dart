@@ -43,13 +43,11 @@ final class UpdateOrganizerPatch {
          if (!identical(profileImageUrl, unsetSentinel))
            'profileImageUrl': profileImageUrl,
          if (organizerPhotos != null)
-           'organizerPhotos': organizerPhotos
-               .map((photo) => firestoreCallableJsonValue(photo.toJson()))
-               .toList(),
+           'organizerPhotos': [
+             for (final photo in organizerPhotos) photo.toJson(),
+           ],
          if (!identical(logoPhoto, unsetSentinel))
-           'logoPhoto': firestoreCallableJsonValue(
-             (logoPhoto as UploadedPhoto?)?.toJson(),
-           ),
+           'logoPhoto': (logoPhoto as UploadedPhoto?)?.toJson(),
          if (tags != null) 'tags': tags,
          if (!identical(instagramHandle, unsetSentinel))
            'instagramHandle': instagramHandle,
@@ -70,8 +68,13 @@ final class UpdateOrganizerPatch {
 
   bool get isEmpty => _fields.isEmpty;
 
-  Map<String, Object?> toFieldsJson() =>
-      Map<String, Object?>.unmodifiable(_fields);
+  /// The fields as a callable carries them. A photo's times are Firestore
+  /// Timestamps, which a callable cannot send, so every field is converted
+  /// here, whichever constructor it came through.
+  Map<String, Object?> toFieldsJson() => Map<String, Object?>.unmodifiable({
+    for (final MapEntry(:key, :value) in _fields.entries)
+      key: firestoreCallableJsonValue(value),
+  });
 
   Map<String, Object?> toCallableJson({required String organizerId}) => {
     'organizerId': organizerId,

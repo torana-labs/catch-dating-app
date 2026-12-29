@@ -16,6 +16,7 @@ import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:flutter/services.dart' show StandardMessageCodec;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
@@ -329,6 +330,11 @@ class FakeOrganizersRepository implements OrganizersRepository {
     if (updateError != null) {
       throw updateError!;
     }
+    // As the real callable: a field it cannot carry, such as a Firestore
+    // Timestamp, throws here instead of only on a phone.
+    const StandardMessageCodec().encodeMessage(
+      patch.toCallableJson(organizerId: organizerId),
+    );
     lastUpdatedOrganizerId = organizerId;
     lastUpdatedFields = Map<String, dynamic>.from(patch.toFieldsJson());
   }
