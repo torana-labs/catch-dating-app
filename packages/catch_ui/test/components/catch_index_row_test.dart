@@ -1,6 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:catch_ui/src/components/catch_section_box.dart';
+import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,7 +27,7 @@ void _boxTests() {
     Widget child,
   ) async {
     await _pump(tester, CatchRoot(register: register, child: child));
-    return find.byType(CatchSectionBox).evaluate().length;
+    return find.byType(CatchSectionSurface).evaluate().length;
   }
 
   testWidgets('a Host row on its own boxes itself, and only once', (

@@ -1,6 +1,4 @@
 import 'package:catch_forms/domain/forms/host_form_response.dart';
-import 'package:catch_forms/domain/host_application_summary.dart';
-import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_forms/parts/host_form_response_row.dart';
 import 'package:catch_host_app/forms/applications_state.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -69,7 +67,7 @@ class HostApplicationsBody extends StatelessWidget {
             title: group.formTitle ?? l10n.hostApplicationsOtherForm,
             children: [
               for (final entry in group.entries)
-                _HostApplicationRow(
+                HostFormResponseRow.waiting(
                   key: ValueKey<String>('host-application-${entry.entryId}'),
                   entry: entry,
                   now: now,
@@ -97,42 +95,6 @@ class HostApplicationsBody extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-/// One person waiting. Only one already being reviewed wears a badge: the
-/// rest are all new.
-class _HostApplicationRow extends StatelessWidget {
-  const _HostApplicationRow({
-    super.key,
-    required this.entry,
-    required this.now,
-    required this.onTap,
-  });
-
-  final HostFormInboxEntry entry;
-  final DateTime now;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final name = hostFormEntryName(entry);
-    final answers = hostFormEntryAnswers(entry);
-    final review = entry.application?.reviewStatus;
-    return CatchIndexRow(
-      title: name ?? l10n.hostFormsAnonymous,
-      onTap: onTap,
-      leading: CatchAvatar.system(size: CatchAvatarSize.md, name: name ?? ''),
-      subtitle: answers.isEmpty ? null : answers,
-      badge: review == HostApplicationReviewStatus.inReview
-          ? CatchIndexRowBadge(
-              label: hostFormReviewText(l10n, review!),
-              tone: hostFormReviewTone(review),
-            )
-          : null,
-      end: CatchRowEnd.value(hostFormAgo(entry.submittedAt, now)),
     );
   }
 }

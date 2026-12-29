@@ -28,21 +28,6 @@ class HostFormsFilterSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    Widget choice<T extends Enum>(
-      T? value,
-      String label, {
-      required T? chosen,
-      required ValueChanged<T?> onChoose,
-    }) => CatchMenuRow<T?>.sheet(
-      key: ValueKey<String>('host-forms-filter-$T-${value?.name ?? 'all'}'),
-      item: CatchMenuItem<T?>(
-        value: value,
-        label: label,
-        selected: value == chosen,
-        variant: CatchMenuItemVariant.choice,
-      ),
-      onSelected: (value, _) => onChoose(value),
-    );
     return CatchSheet.standard(
       title: l10n.hostMessagesFilter,
       trailing: purpose == null && status == null
@@ -70,41 +55,49 @@ class HostFormsFilterSheet extends StatelessWidget {
           CatchSection(
             kicker: l10n.hostFormsFilterType,
             children: [
-              choice<HostFormPurpose>(
+              for (final option in <HostFormPurpose?>[
                 null,
-                l10n.hostFormsFilterAnyType,
-                chosen: purpose,
-                onChoose: onPurpose,
-              ),
-              for (final option in HostFormPurpose.values)
-                choice<HostFormPurpose>(
-                  option,
-                  hostFormKindPlural(l10n, option),
-                  chosen: purpose,
-                  onChoose: onPurpose,
+                ...HostFormPurpose.values,
+              ])
+                CatchMenuRow<HostFormPurpose?>.sheet(
+                  key: ValueKey<String>(
+                    'host-forms-filter-HostFormPurpose-${option?.name ?? 'all'}',
+                  ),
+                  item: CatchMenuItem<HostFormPurpose?>(
+                    value: option,
+                    label: option == null
+                        ? l10n.hostFormsFilterAnyType
+                        : hostFormKindPlural(l10n, option),
+                    selected: option == purpose,
+                    variant: CatchMenuItemVariant.choice,
+                  ),
+                  onSelected: (value, _) => onPurpose(value),
                 ),
             ],
           ),
           CatchSection(
             kicker: l10n.hostFormsFilterStatus,
             children: [
-              choice<HostFormLifecycleStatus>(
+              for (final option in <HostFormLifecycleStatus?>[
                 null,
-                l10n.hostFormsFilterAnyStatus,
-                chosen: status,
-                onChoose: onStatus,
-              ),
-              for (final option in const [
                 HostFormLifecycleStatus.published,
                 HostFormLifecycleStatus.draft,
                 HostFormLifecycleStatus.paused,
                 HostFormLifecycleStatus.archived,
               ])
-                choice<HostFormLifecycleStatus>(
-                  option,
-                  hostFormStatusText(l10n, option),
-                  chosen: status,
-                  onChoose: onStatus,
+                CatchMenuRow<HostFormLifecycleStatus?>.sheet(
+                  key: ValueKey<String>(
+                    'host-forms-filter-HostFormLifecycleStatus-${option?.name ?? 'all'}',
+                  ),
+                  item: CatchMenuItem<HostFormLifecycleStatus?>(
+                    value: option,
+                    label: option == null
+                        ? l10n.hostFormsFilterAnyStatus
+                        : hostFormStatusText(l10n, option),
+                    selected: option == status,
+                    variant: CatchMenuItemVariant.choice,
+                  ),
+                  onSelected: (value, _) => onStatus(value),
                 ),
             ],
           ),

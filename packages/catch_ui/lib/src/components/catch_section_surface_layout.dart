@@ -8,16 +8,16 @@ import 'package:flutter/widgets.dart';
 ///
 /// A row brings its own clear space, so it meets the box's edge. A paragraph,
 /// a chip or a map brings none and gets [CatchSpacing.s4], as at the sides.
-class CatchSectionBoxLayout extends SingleChildRenderObjectWidget {
-  const CatchSectionBoxLayout({super.key, required Widget super.child});
+class CatchSectionSurfaceLayout extends SingleChildRenderObjectWidget {
+  const CatchSectionSurfaceLayout({super.key, required Widget super.child});
 
   @override
-  RenderCatchSectionBox createRenderObject(BuildContext context) =>
-      RenderCatchSectionBox();
+  RenderCatchSectionSurface createRenderObject(BuildContext context) =>
+      RenderCatchSectionSurface();
 }
 
-class RenderCatchSectionBox extends RenderShiftedBox {
-  RenderCatchSectionBox() : super(null);
+class RenderCatchSectionSurface extends RenderShiftedBox {
+  RenderCatchSectionSurface() : super(null);
 
   @override
   void performLayout() {

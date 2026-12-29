@@ -74,7 +74,18 @@ class HostFormResponseRow extends StatelessWidget {
     required this.now,
     required this.onTap,
     this.action,
-  });
+  }) : waiting = false;
+
+  /// One person waiting in Applications: how long they have waited ends the
+  /// row. Everyone listed waits, so only someone already in review wears a
+  /// badge.
+  const HostFormResponseRow.waiting({
+    super.key,
+    required this.entry,
+    required this.now,
+    required this.onTap,
+  }) : action = null,
+       waiting = true;
 
   final HostFormInboxEntry entry;
 
@@ -84,6 +95,7 @@ class HostFormResponseRow extends StatelessWidget {
 
   /// Let in, on the form page's waiting rows.
   final CatchRowEndAction? action;
+  final bool waiting;
 
   @override
   Widget build(BuildContext context) {
@@ -99,11 +111,13 @@ class HostFormResponseRow extends StatelessWidget {
       density: CatchIndexRowSize.compact,
       leading: CatchAvatar.system(size: CatchAvatarSize.md, name: name ?? ''),
       subtitle: answers.isEmpty ? null : answers,
-      meta: action == null
+      meta: action == null && !waiting
           ? '${hostFormAgo(entry.submittedAt, now)} · '
                 '${hostFormEntrySource(l10n, entry)}'
           : null,
-      badge: action != null
+      badge:
+          action != null ||
+              waiting && review != HostApplicationReviewStatus.inReview
           ? null
           : review != null
           ? CatchIndexRowBadge(
@@ -118,7 +132,9 @@ class HostFormResponseRow extends StatelessWidget {
               ),
             )
           : null,
-      end: action ?? const CatchRowEnd.opens(),
+      end: waiting
+          ? CatchRowEnd.value(hostFormAgo(entry.submittedAt, now))
+          : action ?? const CatchRowEnd.opens(),
     );
   }
 }

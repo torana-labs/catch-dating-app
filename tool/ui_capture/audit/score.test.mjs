@@ -198,7 +198,7 @@ test("badge sentences and lists inside tiles", () => {
 
 test("a Host row outside a box is found, and one in a box is not", () => {
   const m = cleanPage();
-  m.pieces.push({i: 3, n: "CatchSectionBox", p: 1, r: [20, 130, 350, 60]});
+  m.pieces.push({i: 3, n: "CatchSectionSurface", p: 1, r: [20, 130, 350, 60]});
   m.pieces.push({i: 4, n: "CatchIndexRow", p: 3, r: [36, 130, 318, 56], title: "Ada"});
   assert.equal(count(m).looseRow, 0);
   m.pieces.push({i: 5, n: "CatchIndexRow", p: 1, r: [20, 200, 350, 56], title: "Bea"});

@@ -1,0 +1,26 @@
+{
+  "id": "catch.surface.box_scope",
+  "symbol": "CatchBoxScope",
+  "file": "packages/catch_ui/lib/src/primitives/catch_box_scope.dart",
+  "summary": "Tells what is inside a filled block that it is, so a section there draws no box of its own.",
+  "states": [
+    "page",
+    "in-box"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.surface",
+    "parentConceptId": "catch.surface",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.surface"
+  },
+  "level": "L2",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "Box",
+    "comparedWith": [
+      "catch.surface"
+    ],
+    "reason": "Published by CatchSurface and read by the section and the list row; it draws nothing."
+  }
+}

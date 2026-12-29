@@ -391,7 +391,6 @@ Widget hostEventsFunctionRowUseCase(BuildContext context) => CatchSection(
     HostEventsFunctionRow(
       program: _wedding,
       function: _sangeet,
-      tonight: true,
       onTap: widgetbookNoop,
     ),
     HostEventsFunctionRow(

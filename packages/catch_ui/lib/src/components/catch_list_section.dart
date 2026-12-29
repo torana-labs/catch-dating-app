@@ -10,7 +10,7 @@ import 'package:catch_ui/src/components/catch_field_geometry_scope_mode.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_index_row_band.dart';
-import 'package:catch_ui/src/components/catch_section_box.dart';
+import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/components/catch_step_rows_layout.dart';
 import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
@@ -122,19 +122,20 @@ class CatchListSection extends StatelessWidget {
   final CatchSectionVariant container;
   final Widget? footer;
 
-  static Widget _emptyCopy(String empty) => CatchText(
-    empty,
-    variant: CatchTextVariant.bodySmall,
-    tone: CatchTextTone.secondary,
-  );
-
   @override
   Widget build(BuildContext context) {
     // Inside a tile the section reads the tile's own context.
     final section = Builder(
       builder: (context) {
         final title = this.title;
-        final empty = this.empty;
+        final empty = switch (this.empty) {
+          null => null,
+          final copy => CatchText(
+            copy,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+        };
         final columns = this.columns;
         final split =
             columns != null &&
@@ -349,13 +350,13 @@ class CatchListSection extends StatelessWidget {
         Widget lined(Widget child) => grouped
             ? Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: CatchSectionBox.inset,
+                  horizontal: CatchSectionSurface.inset,
                 ),
                 child: child,
               )
             : child;
         Widget inBox(Widget child) =>
-            boxed && !pieces ? CatchSectionBox(child: child) : child;
+            boxed && !pieces ? CatchSectionSurface(child: child) : child;
         final list = CatchStepRowsLayout(
           dividers: columns != null && !spaced
               ? CatchSectionPlacement.none
@@ -384,14 +385,14 @@ class CatchListSection extends StatelessWidget {
                     padding: EdgeInsets.only(
                       top: header == null ? 0 : CatchSpacing.s2,
                     ),
-                    child: CatchSectionBox(child: _emptyCopy(empty)),
+                    child: CatchSectionSurface(child: empty),
                   )
                 else
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       vertical: CatchSpacing.s3,
                     ),
-                    child: _emptyCopy(empty),
+                    child: empty,
                   )
               else if (rows.isNotEmpty)
                 CatchSectionContentLayout(

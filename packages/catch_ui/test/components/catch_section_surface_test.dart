@@ -1,6 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:catch_ui/src/components/catch_section_box.dart';
+import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,7 +33,7 @@ CatchSection _list() => CatchSection(
   ],
 );
 
-final _boxes = find.byType(CatchSectionBox);
+final _boxes = find.byType(CatchSectionSurface);
 
 void main() {
   testWidgets('on iPhone a Host list is one box, with its heading over the '
@@ -46,7 +46,7 @@ void main() {
     );
     expect(
       tester.getTopLeft(find.text('Clay')).dx - tester.getTopLeft(_boxes).dx,
-      CatchSectionBox.inset,
+      CatchSectionSurface.inset,
     );
     expect(find.byIcon(CatchIcons.disclosure), findsNWidgets(3));
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
@@ -55,7 +55,7 @@ void main() {
       'corners between rows and no arrows', (tester) async {
     await _pump(tester, _list());
     expect(_boxes, findsNWidgets(3));
-    final boxes = tester.widgetList<CatchSectionBox>(_boxes).toList();
+    final boxes = tester.widgetList<CatchSectionSurface>(_boxes).toList();
     Radius top(int at) => boxes[at].corners!.topLeft;
     Radius bottom(int at) => boxes[at].corners!.bottomLeft;
     expect((top(0).x, bottom(2).x), (16, 16));

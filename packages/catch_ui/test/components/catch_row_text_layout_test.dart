@@ -1,6 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:catch_ui/src/components/catch_section_box.dart';
+import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,12 +43,12 @@ CatchIndexRow _row(
 double _size(WidgetTester tester, String text) =>
     tester.widget<Text>(find.text(text)).style!.fontSize!;
 
-/// Host on Android sets its lists another way; `catch_section_box_test.dart`
+/// Host on Android sets its lists another way; `catch_section_surface_test.dart`
 /// covers it.
 final _iPhone = TargetPlatformVariant.only(TargetPlatform.iOS);
 
 /// Where a row's text and a heading's link end: the box's inset from its side.
-const _end = 350 - CatchSectionBox.inset;
+const _end = 350 - CatchSectionSurface.inset;
 
 void main() {
   testWidgets('a value shares its title line, size and chevron line', (
@@ -149,7 +149,7 @@ void main() {
           tester.getRect(find.text('Heading')).bottom;
     }
 
-    final rows = await gapTo(_row('Sales'), find.byType(CatchSectionBox));
+    final rows = await gapTo(_row('Sales'), find.byType(CatchSectionSurface));
     final box = await gapTo(
       const SizedBox(key: Key('box'), height: 40),
       find.byKey(const Key('box')),

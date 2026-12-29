@@ -2,7 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_field_lanes.dart';
 import 'package:catch_ui/src/components/catch_list_section.dart';
-import 'package:catch_ui/src/components/catch_section_box.dart';
+import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -128,7 +128,7 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
         spacing: CatchStepRowsLayout.pieceGap,
         children: [
           for (var index = 0; index < count; index++)
-            CatchSectionBox(
+            CatchSectionSurface(
               corners: BorderRadius.vertical(
                 top: Radius.circular(
                   index == 0 ? CatchRadius.md : CatchStepRowsLayout.pieceCorner,

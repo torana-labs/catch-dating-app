@@ -4,6 +4,7 @@ import 'package:catch_host_app/forms/applications_body.dart';
 import 'package:catch_host_app/forms/applications_state.dart';
 import 'package:catch_host_app/forms/forms_filter_sheet.dart';
 import 'package:catch_host_app/people/parts/host_choice_card.dart';
+import 'package:catch_host_app/people/people_menu.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/parts/host_applications_row.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -55,6 +56,41 @@ Widget hostChoiceSection(BuildContext context) => _phone(
         ),
       ],
     ),
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'A card that can not start',
+  type: HostChoiceCard,
+  path: _path,
+)
+Widget hostChoiceCard(BuildContext context) => _phone(
+  const CatchScreen(
+    body: CatchPageBody.screen(
+      children: [
+        HostChoiceCard(
+          title: 'Feedback',
+          body: 'Finish an event first',
+          onTap: null,
+        ),
+      ],
+    ),
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'What a host does to the whole list',
+  type: HostPeopleMenu,
+  path: '[P1 product surfaces]/Host/People/List',
+)
+Widget hostPeopleMenu(BuildContext context) => _phone(
+  CatchScreen(
+    topBar: CatchTopBar(
+      title: 'People',
+      variant: CatchTopBarVariant.tabHome,
+      actions: [HostPeopleMenu(onExport: () {})],
+    ),
+    body: const CatchPageBody.screen(children: []),
   ),
 );
 
@@ -135,6 +171,7 @@ HostAttentionItem _review(String name) => HostAttentionItem(
   ),
   context: HostAttentionContext(subjectLabel: name),
   dedupeKey: 'applicationReview:$name',
+  eventId: null,
   policyVersion: 1,
   resolutionVersion: 1,
   assignedHostUid: null,
