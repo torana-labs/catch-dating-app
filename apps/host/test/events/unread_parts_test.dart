@@ -158,6 +158,7 @@ void main() {
           accountError: offline,
         ),
         onMessages: (_) {},
+        onUsageSharing: (_) {},
         onAction: actions.add,
         onRetry: () => retried++,
       ),

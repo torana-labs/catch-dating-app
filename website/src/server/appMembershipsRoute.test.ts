@@ -10,15 +10,18 @@ vi.mock("./publicCatalog", () => ({readRouteCatalog: reads.catalog}));
 vi.mock("./homeCatalog", () => ({readHomeCatalog: reads.home}));
 vi.mock("./publicEnvironment", () => ({productionIndexing: () => true}));
 
-// The page itself is tested in features/appMemberships.
-it("serves /app/memberships as its own noindex page, reading no record", async () => {
-  for (const path of ["/app/memberships/", "/app/memberships"]) {
+// The pages themselves are tested in features/appMemberships.
+it.each([
+  ["/app/memberships", "app_memberships", "/app/memberships"],
+  ["/membership/checkout", "membership_checkout", "/membership/"],
+])("serves %s as its own noindex page, reading no record", async (address, page, privatePath) => {
+  for (const path of [`${address}/`, address]) {
     const route = await resolvePublicRoute(path);
-    expect(route.page, path).toBe("app_memberships");
+    expect(route.page, path).toBe(page);
     expect(route.metadata.robots).toBe("noindex, follow");
-    expect(route.metadata.alternates?.canonical).toBe(`${brand.web.origin}/app/memberships/`);
+    expect(route.metadata.alternates?.canonical).toBe(`${brand.web.origin}${address}/`);
   }
   expect(reads.catalog).not.toHaveBeenCalled();
   expect(reads.home).not.toHaveBeenCalled();
-  expect(PRIVATE_PATHS).toContain("/app/memberships");
+  expect(PRIVATE_PATHS).toContain(privatePath);
 });

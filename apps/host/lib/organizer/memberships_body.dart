@@ -201,6 +201,8 @@ String _unavailableBody(
 ) => switch (reason) {
   HostMembershipUnavailableReason.notOffered =>
     l10n.hostMembershipsUnavailableNotOffered,
+  HostMembershipUnavailableReason.accountNotConnected =>
+    l10n.hostMembershipsUnavailableNoAccount,
   HostMembershipUnavailableReason.razorpayNotConnected =>
     l10n.hostMembershipsUnavailableConnectAccount(
       providerLabel: signInPaymentProvider.label,

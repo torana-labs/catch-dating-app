@@ -10,6 +10,8 @@ import {publicPaymentExecutionFor} from
   "../../../domain/bookings/publicRegistration/runtime";
 import {offerPaymentExecutionFor} from
   "../../../domain/forms/offerPayments/offerPaymentRuntime";
+import {prepaidPaymentExecutionFor} from
+  "../../../domain/payments/hostMemberships/prepaidRuntime";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import type {
   MoneyIssueResolutionDocument,
@@ -42,18 +44,19 @@ import {issueResolutionsCollection, resolutionId, stageIssueResolution} from
   "../../../domain/payments/issueResolutions";
 
 /**
- * Money's issues: a guest paid and has no booking, a refund was asked and
- * not sent, a payment needs review, or an organizer's bill is overdue.
- * Website and offer checkouts can be re-checked with their own provider at
+ * Money's issues: a guest paid and has no booking or membership, a refund was
+ * asked and not sent, a payment needs review, or an organizer's bill is
+ * overdue. Website, offer and prepaid membership checkouts can be re-checked with their own provider at
  * once, and a refund the provider could not make can be recorded once the
  * organizer has made it another way.
  */
 type Issue = Result["issues"][number];
 type Raw = Record<string, unknown>;
-type CheckoutSource = "publicEvent" | "offer";
+type CheckoutSource = "publicEvent" | "offer" | "membership";
 
 const minute = 60 * 1000;
-const checkoutSources: CheckoutSource[] = ["publicEvent", "offer"];
+const checkoutSources: CheckoutSource[] =
+  ["publicEvent", "offer", "membership"];
 // A capture the 5-minute sweep has not admitted within 15 minutes, or a
 // refund still pending after a day, is waiting on a person.
 const capturedGraceMillis = 15 * minute;
@@ -83,7 +86,7 @@ export function refundDueSinceMillis(data: Raw): number | null {
 }
 
 /**
- * A website or offer checkout as an issue, or null when nothing waits.
+ * A website, offer or membership checkout as an issue, or null when nothing waits.
  * @param {CheckoutSource} source Guest payment purpose.
  * @param {string} id Payment id.
  * @param {Raw} data Payment record.
@@ -96,15 +99,18 @@ export function checkoutIssue(source: CheckoutSource, id: string, data: Raw,
   const updated = millisOf(data.updatedAt) ?? millisOf(data.createdAt) ?? 0;
   const captured = millisOf(data.capturedAt);
   const refundDue = refundDueSinceMillis(data) ?? 0;
+  const membership = source === "membership";
+  const fulfilled = membership ? data.chargeId : data.admissionReceiptId;
   let kind: Issue["kind"];
   let title: string;
   const amount = Number(data.amountPaise) || 0;
   const currency = currencyOf(data.currency);
   const money = formatMinorAmount(amount, currency);
-  if (status === "captured" && !data.admissionReceiptId && captured !== null &&
+  if (status === "captured" && !fulfilled && captured !== null &&
       nowMillis - captured >= capturedGraceMillis) {
     kind = "payment";
-    title = `${money} paid, booking not confirmed`;
+    title = membership ? `${money} paid, membership not updated` :
+      `${money} paid, booking not confirmed`;
   } else if (status === "refundPending" &&
       nowMillis - refundDue >= refundGraceMillis) {
     kind = "refund";
@@ -116,9 +122,11 @@ export function checkoutIssue(source: CheckoutSource, id: string, data: Raw,
     return null;
   }
   const guest = typeof data.displayName === "string" ? data.displayName :
-    "A guest";
-  const event = typeof data.eventName === "string" ? data.eventName :
-    typeof data.eventId === "string" ? data.eventId : "an event";
+    membership ? "A member" : "A guest";
+  const event = membership ?
+    typeof data.planName === "string" ? data.planName : "a membership" :
+    typeof data.eventName === "string" ? data.eventName :
+      typeof data.eventId === "string" ? data.eventId : "an event";
   return {issueId: `${source}:${id}`, kind, source, targetId: id, title,
     subtitle: `${guest} · ${event}`.slice(0, 200),
     organizerId: typeof data.organizerId === "string" ? data.organizerId : null,
@@ -132,7 +140,8 @@ export function checkoutIssue(source: CheckoutSource, id: string, data: Raw,
     eventId: typeof data.eventId === "string" ? data.eventId : null,
     canConfirmBooking: kind === "payment",
     canSendRefund: kind === "refund",
-    canRecordRefund: kind !== "payment" &&
+    // A membership period that was applied is never taken back.
+    canRecordRefund: kind !== "payment" && !(membership && fulfilled) &&
       Number(data.refundedAmountPaise) === 0 &&
       typeof data.providerPaymentId === "string",
     resolution: null};
@@ -282,15 +291,21 @@ function counts(issues: Issue[]): Result["counts"] {
   return result;
 }
 
+const executions = {
+  publicEvent: publicPaymentExecutionFor,
+  offer: offerPaymentExecutionFor,
+  membership: prepaidPaymentExecutionFor,
+} satisfies Record<CheckoutSource, unknown>;
+
 const executionFor = (db: FirebaseFirestore.Firestore,
-  source: CheckoutSource, paymentId: string) => source === "publicEvent" ?
-  publicPaymentExecutionFor({db, paymentId}) :
-  offerPaymentExecutionFor({db, paymentId});
+  source: CheckoutSource, paymentId: string) =>
+  executions[source]({db, paymentId});
 
 /**
  * Re-checks a checkout with its own provider now; the processor admits the
- * guest when the payment is captured and the seat is still held, starts the
- * refund when it is not, and sends a refund that is due.
+ * guest (or applies the member's period) when the payment is captured and the
+ * place is still held, starts the refund when it is not, and sends a refund
+ * that is due.
  * @param {FirebaseFirestore.Firestore} db Firestore.
  * @param {CheckoutSource} source Guest payment purpose.
  * @param {string} paymentId Payment id.
@@ -385,13 +400,14 @@ async function adminManagePaymentIssuesWork(
     if (data.action === "confirmBooking") {
       if (!issue.canConfirmBooking) {
         throw new HttpsError("failed-precondition",
-          "Only a website or offer payment can be confirmed here.");
+          "Only a website, offer or membership payment can be confirmed here.");
       }
       statusAfter = await recheck();
       outcome = {issueId: issue.issueId, statusAfter,
         result: statusAfter === "admitted" ? "admitted" :
-          ["refundPending", "refunded"].includes(statusAfter) ? "refunding" :
-            "stillWaiting"};
+          statusAfter === "applied" ? "applied" :
+            ["refundPending", "refunded"].includes(statusAfter) ? "refunding" :
+              "stillWaiting"};
       action = "confirmedBooking";
       if (outcome.result === "stillWaiting") statusAfter = "";
     } else if (data.action === "sendRefund") {
@@ -409,8 +425,8 @@ async function adminManagePaymentIssuesWork(
     } else if (data.action === "recordRefund") {
       if (!issue.canRecordRefund) {
         throw new HttpsError("failed-precondition",
-          "Only a website or offer payment waiting for a refund can be " +
-          "recorded as refunded.");
+          "Only a website, offer or membership payment waiting for a " +
+          "refund can be recorded as refunded.");
       }
       if (!data.note?.trim()) {
         throw new HttpsError("invalid-argument",

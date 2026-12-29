@@ -70,6 +70,62 @@ test("a refund the sweep keeps retrying still surfaces after a day", () => {
     {...lateCapture, capturedAt: at(now - 3_600_000)}, now), null);
 });
 
+test("a membership payment that never reached the membership is an issue",
+  () => {
+    const paid = {purpose: "membership", status: "captured", chargeId: null,
+      organizerId: "lantern", planName: "Lantern Regulars", currency: "NPR",
+      amountPaise: 90_000, capturedAt: at(now - 20 * 60_000),
+      refundedAmountPaise: 0, providerPaymentId: "khalti_1"};
+    const issue = checkoutIssue("membership", "mp_1", paid, now);
+    assert.equal(issue?.issueId, "membership:mp_1");
+    assert.equal(issue?.kind, "payment");
+    assert.match(issue?.title ?? "", /900 paid, membership not updated$/u);
+    assert.equal(issue?.subtitle, "A member · Lantern Regulars");
+    assert.equal(issue?.canConfirmBooking, true);
+    assert.equal(checkoutIssue("membership", "mp_1",
+      {...paid, chargeId: "mp_1"}, now), null);
+    // The provider refunded a period that was applied: staff look at it, but
+    // there is no unapplied payment to record as refunded.
+    const review = {...paid, status: "reviewRequired", updatedAt: at(1)};
+    assert.equal(checkoutIssue("membership", "mp_1", review, now)
+      ?.canRecordRefund, true);
+    assert.equal(checkoutIssue("membership", "mp_1",
+      {...review, chargeId: "mp_1"}, now)?.canRecordRefund, false);
+  });
+
+test("checking a membership payment applies the period and closes the issue",
+  async () => {
+    const store = new FakeFirestore({
+      "guestPayments/mp_1": {purpose: "membership", status: "captured",
+        chargeId: null, planName: "Lantern Regulars", currency: "NPR",
+        amountPaise: 90_000, refundedAmountPaise: 0,
+        providerPaymentId: "khalti_1", createdAt: at(now - 3_600_000),
+        capturedAt: at(now - 1_800_000), updatedAt: at(now - 60_000)},
+    });
+    const db = Object.assign(store, {getAll: (...refs: FakeDocRef[]) =>
+      Promise.all(refs.map(async (ref) => {
+        const snap = await ref.get();
+        return Object.assign(snap, {get: (field: string) =>
+          (snap.data() as Record<string, unknown> | undefined)?.[field]});
+      }))});
+    const checked: string[] = [];
+    const answer = await adminManagePaymentIssuesHandler({
+      auth: {uid: "operator", token: {adminOwner: true}},
+      data: {action: "confirmBooking", view: "open",
+        issueId: "membership:mp_1", note: null},
+    } as unknown as CallableRequest<unknown>, {
+      db: () => db as unknown as FirebaseFirestore.Firestore,
+      now: () => now,
+      reconcile: async (_db, source, paymentId) => {
+        checked.push(`${source}:${paymentId}`);
+        return "applied";
+      },
+      recordRefund: async () => assert.fail("nothing to refund")});
+    assert.deepEqual(checked, ["membership:mp_1"]);
+    assert.deepEqual(answer.outcome, {issueId: "membership:mp_1",
+      result: "applied", statusAfter: "applied"});
+  });
+
 test("native and bill issues", () => {
   assert.equal(nativeIssue("pay_9", {signUpFailed: true, amount: 30_000,
     status: "completed", eventId: "ev"})?.kind, "payment");

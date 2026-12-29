@@ -124,8 +124,9 @@ class AppAnalytics {
   int _hostChoiceRevision = 0;
   Map<String, Object> _baseParameters = const {};
 
-  // Separate source gate: a saved choice cannot activate an unaccepted release.
-  static const hostProductMeasurementEnabled = false;
+  // The release switch for Host measurement. It only lets the app ask: nothing
+  // is collected until the host turns sharing on in Settings.
+  static const hostProductMeasurementEnabled = true;
 
   static bool get _defaultShouldCollect {
     return AppConfig.shouldCollectObservability &&

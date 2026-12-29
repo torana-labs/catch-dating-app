@@ -654,10 +654,10 @@ Current adherence:
 - Money (`features/money`, Admin redesign PR 10a) replaces the read-only
   Finance issue workspace:
   - Payment issues arrive as a queue from `adminManagePaymentIssues`: payments
-    not admitted, refunds pending, payments needing review, failed app
-    bookings and overdue bills.
-  - "Confirm the booking" runs the payment processor's reconcile. Every action
-    is audited.
+    not admitted, prepaid membership payments not applied, refunds pending,
+    payments needing review, failed app bookings and overdue bills.
+  - "Confirm the booking", or "Check the payment" for a membership, runs the
+    payment processor's reconcile. Every action is audited.
   - The month's bills to organizers are sent, reminded, marked paid or written
     off through `adminManageOrganizerBills`.
 - Finance (`features/finance`, PR 14) shows the month line by line from

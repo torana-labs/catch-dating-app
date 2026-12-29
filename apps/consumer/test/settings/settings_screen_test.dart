@@ -7,9 +7,6 @@ import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
-import 'package:catch_platform/analytics/app_analytics.dart';
-import 'package:catch_platform/analytics/host_analytics_choice.dart';
-import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/brand/live_brand.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -27,56 +24,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('Host analytics requires a choice and can be withdrawn', (
-    tester,
-  ) async {
-    String? stored;
-    final analytics = AppAnalytics(
-      reporter: const NoOpAnalyticsReporter(),
-      shouldCollect: false,
-      hostRole: true,
-      hostChoiceStore: HostAnalyticsChoiceStore(
-        read: () async => stored,
-        write: (value) async {
-          stored = value;
-          return true;
-        },
-      ),
-    );
-    await analytics.initialize();
-    final container = _settingsContainer(
-      user: buildUser(),
-      blockedUsers: const [],
-      analytics: analytics,
-    );
-    addTearDown(container.dispose);
-    await _pumpSettings(tester, container);
-    final row = find.byKey(const ValueKey('host-analytics-privacy'));
-    if (!AppConfig.appRole.isHost) {
-      expect(row, findsNothing);
-      expect(stored, isNull);
-      return;
-    }
-    await tester.scrollUntilVisible(row, 300);
-    await tester.tap(row);
-    await pumpFeatureUi(tester);
-    expect(stored, isNull);
-    expect(
-      find.textContaining('Names, contact details, guest data'),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Allow analytics'));
-    await pumpFeatureUi(tester);
-    expect(analytics.hostAnalyticsChoiceGranted, isTrue);
-    expect(find.text('Allowed on this device'), findsOneWidget);
-    await tester.tap(row);
-    await pumpFeatureUi(tester);
-    await tester.tap(find.text('Keep analytics off'));
-    await pumpFeatureUi(tester);
-    expect(analytics.hostAnalyticsChoiceGranted, isFalse);
-    expect(stored, contains('"analytics":false'));
-  });
-
   for (final entry in <String, Stream<UserProfile?>>{
     'missing': Stream.value(null),
     'loading': const Stream.empty(),
@@ -522,13 +469,10 @@ ProviderContainer _settingsContainer({
   SafetyRepository? safetyRepository,
   AuthRepository? authRepository,
   ExternalUrlLauncher? externalUrlLauncher,
-  AppAnalytics? analytics,
   Map<String, PublicProfile> publicProfiles = const {},
 }) {
   final container = ProviderContainer(
     overrides: [
-      if (analytics != null)
-        appAnalyticsProvider.overrideWith((ref) => analytics),
       uidProvider.overrideWith((ref) => Stream.value(user.uid)),
       watchMyHostMembershipsProvider(
         user.uid,
