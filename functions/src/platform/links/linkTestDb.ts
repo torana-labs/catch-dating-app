@@ -39,7 +39,8 @@ class Collection {
         !key.slice(this.path.length + 1).includes("/") &&
         this.match.every(([field, value]) => fieldOf(doc, field) === value))
       .slice(0, this.cap)
-      .map(([key, doc]) => ({id: key.split("/").at(-1)!, data: () => doc}));
+      .map(([key, doc]) => ({id: key.split("/").at(-1)!, data: () => doc,
+        ref: new Ref(this.db, key)}));
     return {docs};
   }
 }
@@ -47,7 +48,7 @@ class Collection {
 class Tx {
   readonly writes: Array<() => void> = [];
   constructor(private readonly db: LinkTestDb) {}
-  async get(ref: Ref) {
+  async get(ref: Ref | Collection) {
     // As Firestore does, refuse a read after a write.
     if (this.writes.length > 0) throw new Error("Read after write");
     return ref.get();
@@ -56,9 +57,15 @@ class Tx {
     if (this.db.docs.has(ref.path)) throw new Error(`Exists: ${ref.path}`);
     this.writes.push(() => this.db.docs.set(ref.path, value));
   }
-  /** A merge, with increments applied to the stored value. */
-  set(ref: Ref, patch: Doc, options: {merge: true}) {
-    if (!options.merge) throw new Error("Only merges are supported");
+  delete(ref: Ref) {
+    this.writes.push(() => this.db.docs.delete(ref.path));
+  }
+  /** A replacement, or a merge with increments applied to the stored value. */
+  set(ref: Ref, patch: Doc, options?: {merge: true}) {
+    if (!options) {
+      this.writes.push(() => this.db.docs.set(ref.path, patch));
+      return;
+    }
     this.writes.push(() => {
       const before = this.db.docs.get(ref.path) ?? {};
       this.db.docs.set(ref.path, {...before, ...Object.fromEntries(

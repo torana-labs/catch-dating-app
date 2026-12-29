@@ -119,7 +119,8 @@ export async function submitProgramGuestIdHandler(
   if (existing?.lastRequestId === data.requestId) {
     if (existing.lastRequestHash !== requestHash) {
       throw new HttpsError("failed-precondition",
-        "This request id was already used for a different change.");
+        "This was already saved with different details. Refresh and try " +
+          "again.");
     }
     return guestIdReply(existing);
   }
@@ -158,7 +159,8 @@ export async function submitProgramGuestIdHandler(
     if (current?.lastRequestId === data.requestId) {
       if (current.lastRequestHash !== requestHash) {
         throw new HttpsError("failed-precondition",
-          "This request id was already used for a different change.");
+          "This was already saved with different details. Refresh and try " +
+            "again.");
       }
       return guestIdReply(current);
     }
@@ -288,12 +290,14 @@ export async function decideProgramGuestIdHandler(
     if (current.lastRequestId === data.requestId) {
       if (current.lastRequestHash !== requestHash) {
         throw new HttpsError("failed-precondition",
-          "This request id was already used for a different change.");
+          "This was already saved with different details. Refresh and try " +
+            "again.");
       }
       return guestIdReply(current);
     }
     if (current.revision !== data.expectedRevision) {
-      throw new HttpsError("aborted", "Someone else changed this ID.",
+      throw new HttpsError("aborted",
+        "Someone else already changed this. Refresh to see it.",
         {reason: "staleRevision", revision: current.revision});
     }
     const next: ProgramGuestIdDocument = {

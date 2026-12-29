@@ -182,3 +182,47 @@ test("event cancellation between preflight and write does not create a form",
     assert.equal(Object.keys(h.store.docs).filter((path) =>
       path.startsWith("organizerForms/")).length, 0);
   });
+
+test("a form published again as anonymous forgets who its links were sent to",
+  async () => {
+    const h = fixture();
+    const {form} = await h.create();
+    const formId = form.formId;
+    const publish = () => publishOrganizerFormHandler(h.request({formId,
+      expectedRevision:
+        h.store.docs[`organizerFormDrafts/${formId}`].revision}), h.deps);
+    await publish();
+    const link = (audience: string, formLinked: string) => ({schemaVersion: 1,
+      audience, linkId: `link-${formLinked}`, token: "t".repeat(24),
+      destination: {kind: "form", id: formLinked},
+      subject: {kind: "organizerContact", id: "asha"}});
+    const publicFormId = "public_form_12345678901234567890";
+    Object.assign(h.store.docs, {
+      "trackedLinks/mine": link("personal", publicFormId),
+      "trackedLinks/mine/trackedLinkEvents/open1": {linkId: "mine"},
+      "trackedLinks/other": link("personal", "another_form"),
+    });
+    const draft = h.store.docs[`organizerFormDrafts/${formId}`];
+    const definition = draft.definition as Record<string, unknown>;
+    assert.notEqual(definition.identityPolicy, "anonymous");
+    Object.assign(draft, {revision: Number(draft.revision) + 1,
+      definition: {...definition, identityPolicy: "anonymous"}});
+
+    const asFirestore = h.store.asFirestore.bind(h.store);
+    const broken = Object.create(asFirestore()) as FirebaseFirestore.Firestore;
+    broken.collection = (path: string) => {
+      if (path === "trackedLinks") throw new Error("links are unavailable");
+      return asFirestore().collection(path);
+    };
+    await assert.rejects(publishOrganizerFormHandler(h.request({formId,
+      expectedRevision: draft.revision}),
+    {...h.deps, firestore: () => broken}), /links are unavailable/u);
+
+    assert.equal((await publish()).status, "published");
+    assert.equal(h.store.docs[`organizerForms/${formId}`].publishedVersion, 2);
+    assert.equal(h.store.docs["trackedLinks/mine"].audience, "untracked");
+    assert.equal("subject" in h.store.docs["trackedLinks/mine"], false);
+    assert.equal(h.store.docs["trackedLinks/mine/trackedLinkEvents/open1"],
+      undefined);
+    assert.equal(h.store.docs["trackedLinks/other"].audience, "personal");
+  });

@@ -287,6 +287,20 @@ test("dynamic URL buttons bind only the provider URL suffix", async () => {
   ]);
 });
 
+test("a button that opens a form takes the form link's token", async () => {
+  for (const [path, expected] of [["go", ["form_token"]],
+    ["invite", ["invite_token"]], ["elsewhere", ["button_1_url"]]] as const) {
+    const provider = new MetaWhatsappProvider(config, async () =>
+      jsonResponse({data: [{id: "template-1", name: "form", language: "en",
+        category: "MARKETING", status: "APPROVED", components: [
+          {type: "BUTTONS", buttons: [{type: "URL", text: "Open",
+            url: `${BRAND.web.origin}/${path}/{{1}}`}]}]}]}));
+    const [template] = await provider.listTemplates({
+      accessToken: "token", wabaId: "waba-1"});
+    assert.deepEqual(template.variableNames, expected, path);
+  }
+});
+
 test("service-window replies use the free-form text endpoint", async () => {
   let payload: Record<string, unknown> = {};
   const provider = new MetaWhatsappProvider(config, async (_input, init) => {

@@ -936,7 +936,8 @@ function buildOverrideRounds(params: {
     ) {
       throw new HttpsError(
         "failed-precondition",
-        "This round exceeds the configured simultaneous resource capacity."
+        "There aren’t enough spots for everyone in this round. Add more " +
+          "spots."
       );
     }
     if (pairs.length > 0) {

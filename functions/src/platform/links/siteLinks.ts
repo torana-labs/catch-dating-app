@@ -16,7 +16,8 @@ import {classifyOpen, type LinkChannel, type OpenRequest} from
  * whoever sends it, and it keeps totals only: no recipient, sender, message
  * or time, so nothing can be joined back to a person. A shared link is one
  * guest's link for passing on: many people open it, so it keeps no history
- * and only adds to the sender's own total.
+ * and only adds to the sender's own total. An untracked link was personal
+ * until its form became anonymous: it still leads there and keeps nothing.
  *
  * An open is evidence that someone opened the link, never proof of who. A
  * link never signs anyone in and never says whose it is.
@@ -49,7 +50,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** What a personal or shared link was made for. */
 export type LinkPurpose = "salesOutreach" | "broadcast" | "referral" |
-  "approval";
+  "approval" | "formBroadcast";
 
 /** Links made to be passed on. Every other purpose is sent to one person. */
 const SHARED_PURPOSES: ReadonlySet<LinkPurpose> = new Set(["referral"]);
@@ -83,7 +84,7 @@ declare const issuedHere: unique symbol;
 export interface SiteLink {
   linkId: string;
   url: string;
-  /** Null for an anonymous link, which doesn't stop counting. */
+  /** Null for a link that isn't tracked by person. */
   expiresAt: string | null;
   readonly [issuedHere]: true;
 }
@@ -129,7 +130,23 @@ interface AnonymousLink {
   automaticCount: number;
 }
 
-type StoredLink = PersonalLink | AnonymousLink;
+interface UntrackedLink {
+  schemaVersion: 1;
+  audience: "untracked";
+  linkId: string;
+  token: string;
+  destination: StoredDestination;
+  deleteAt: Timestamp;
+}
+
+type StoredLink = PersonalLink | AnonymousLink | UntrackedLink;
+type NewAudience = Exclude<StoredLink["audience"], "untracked">;
+
+/** When a link stops being tracked, or null if it isn't tracked by person. */
+function trackedUntil(link: StoredLink): string | null {
+  return link.audience === "personal" || link.audience === "shared" ?
+    link.expiresAt : null;
+}
 
 function sha256(...parts: string[]): string {
   return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
@@ -205,13 +222,8 @@ function standingDeleteAt(now: Date): Timestamp {
 
 /** A link's id and audience: the destination's own rule comes first. */
 function linkIdentity(request: LinkRequest):
-  {linkId: string; audience: StoredLink["audience"]} {
+  {linkId: string; audience: NewAudience} {
   const {kind, id, anonymous} = request.destination;
-  // A form can become anonymous later, and nothing yet deletes the names and
-  // opens its personal links would leave behind.
-  if (kind === "form" && !anonymous) {
-    throw new Error("A form that knows who answers can't have a link yet.");
-  }
   // Everyone gets an anonymous destination's one link, so sending it to a
   // single person doesn't make it theirs.
   return anonymous ?
@@ -261,15 +273,15 @@ export async function issueLinks(tx: FirebaseFirestore.Transaction,
       const link = newLink(request, now, newToken());
       tx.create(ref, link);
       known.set(linkId, link);
-      return siteLink(linkId, link.token,
-        link.audience === "anonymous" ? null : link.expiresAt);
+      return siteLink(linkId, link.token, trackedUntil(link));
     }
-    if (existing.audience !== audience || existing.destination.kind !== kind ||
-        existing.destination.id !== id) {
+    if ((existing.audience !== audience &&
+          existing.audience !== "untracked") ||
+        existing.destination.kind !== kind || existing.destination.id !== id) {
       throw new Error("This message already has a link to somewhere else.");
     }
     if (existing.audience !== "anonymous") {
-      return siteLink(linkId, existing.token, existing.expiresAt);
+      return siteLink(linkId, existing.token, trackedUntil(existing));
     }
     const deleteAt = standingDeleteAt(now);
     if (existing.deleteAt.toMillis() < deleteAt.toMillis()) {
@@ -296,8 +308,7 @@ export async function issuedLink(db: FirebaseFirestore.Firestore,
   linkId: string): Promise<SiteLink | null> {
   const link = (await db.collection(LINKS).doc(linkId).get()).data() as
     StoredLink | undefined;
-  return link ? siteLink(linkId, link.token,
-    link.audience === "anonymous" ? null : link.expiresAt) : null;
+  return link ? siteLink(linkId, link.token, trackedUntil(link)) : null;
 }
 
 /** Deletes a link whose message never went out, so its token can be reused. */
@@ -319,6 +330,36 @@ export function linksSentTo(db: FirebaseFirestore.Firestore,
 }
 
 /**
+ * Forgets who a form's links were sent to and every open of them, for a form
+ * that has become anonymous. The addresses keep working, because people
+ * already have them. Running it again finishes whatever an earlier run missed.
+ */
+export async function untrackFormLinks(db: FirebaseFirestore.Firestore,
+  publicFormId: string, now: Date): Promise<number> {
+  let untracked = 0;
+  for (;;) {
+    const links = (await db.collection(LINKS)
+      .where("destination.kind", "==", "form")
+      .where("destination.id", "==", publicFormId)
+      .where("audience", "==", "personal").limit(50).get()).docs;
+    await Promise.all(links.map(({id}) => db.runTransaction(async (tx) => {
+      const ref = db.collection(LINKS).doc(id);
+      const link = (await tx.get(ref)).data() as StoredLink | undefined;
+      if (link?.audience !== "personal") return;
+      const opens = await tx.get(ref.collection(LINK_EVENTS)
+        .limit(MAX_RECORDED_OPENS));
+      opens.docs.forEach((open) => tx.delete(open.ref));
+      const kept: UntrackedLink = {schemaVersion: 1, audience: "untracked",
+        linkId: link.linkId, token: link.token, destination: link.destination,
+        deleteAt: standingDeleteAt(now)};
+      tx.set(ref, kept);
+    })));
+    untracked += links.length;
+    if (links.length < 50) return untracked;
+  }
+}
+
+/**
  * The message a token's link was made for, or null. A page we send people to
  * hands the token back so the sender can recognise the invitation; the
  * caller's own record for that message says what it is worth.
@@ -329,8 +370,8 @@ export async function linkMessageKey(db: FirebaseFirestore.Firestore,
   const found = await db.collection(LINKS).where("token", "==", token)
     .limit(1).get();
   const link = found.docs[0]?.data() as StoredLink | undefined;
-  return link && link.audience !== "anonymous" &&
-    purposes.includes(link.purpose) ? link.messageKey : null;
+  return link && "purpose" in link && purposes.includes(link.purpose) ?
+    link.messageKey : null;
 }
 
 /** A link someone followed: where it goes, and what recording needs. */
@@ -399,9 +440,10 @@ export async function recordLinkOpen(db: FirebaseFirestore.Firestore,
       });
       return "counted";
     }
-    const read = link && Object.hasOwn(readers, link.purpose) ?
+    if (!link || link.audience === "untracked") return "ignored";
+    const read = Object.hasOwn(readers, link.purpose) ?
       readers[link.purpose] : null;
-    if (!link || !read || Date.parse(link.expiresAt) <= now.getTime()) {
+    if (!read || Date.parse(link.expiresAt) <= now.getTime()) {
       return "ignored";
     }
     const message = await read(tx, db, link);

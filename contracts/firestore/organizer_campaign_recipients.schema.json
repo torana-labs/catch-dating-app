@@ -48,6 +48,7 @@
     "permissionUpdatedAt": {"$ref": "../shared/event_common.schema.json#/definitions/nullableTimestamp"},
     "renderedVariablesHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
     "inviteLinkId": {"type": ["string", "null"], "minLength": 1, "maxLength": 180},
+    "formLinkId": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$", "description": "trackedLinks id of the form link this person was sent. The address itself stays on that record, so it can't outlive the link."},
     "status": {"type": "string", "enum": ["pending", "sending", "suppressed", "accepted", "sent", "delivered", "read", "failed", "replied", "optedOut"]},
     "providerMessageId": {"type": ["string", "null"], "minLength": 1, "maxLength": 240},
     "providerErrorCategory": {"type": ["string", "null"], "enum": [null, "authentication", "template", "quality", "rateLimit", "invalidRecipient", "policy", "provider", "unknown"]},

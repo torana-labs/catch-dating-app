@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/tracked_links.schema.json",
   "title": "TrackedLinkDocument",
-  "description": "One link to our site, `<site>/go/<token>`. A personal link belongs to one message to one recipient. A shared link is one guest's link for passing on: it keeps no history of its own. An anonymous link is the single standing link of an anonymous destination: everyone shares it, and it keeps totals only, never a recipient, sender, message or time.",
+  "description": "One link to our site, `<site>/go/<token>`. A personal link belongs to one message to one recipient. A shared link is one guest's link for passing on: it keeps no history of its own. An anonymous link is the single standing link of an anonymous destination: everyone shares it, and it keeps totals only, never a recipient, sender, message or time. An untracked link was personal until its form became anonymous: the address in a sent message keeps working, and nothing else is kept.",
   "x-firestore-collection": "trackedLinks",
   "x-firestore-path": "trackedLinks/{linkId}",
   "x-document-id-field": "linkId",
@@ -25,7 +25,8 @@
       "enum": [
         "personal",
         "shared",
-        "anonymous"
+        "anonymous",
+        "untracked"
       ],
       "description": "Set from the destination's own record, never by the sender."
     },
@@ -71,7 +72,8 @@
         "salesOutreach",
         "broadcast",
         "referral",
-        "approval"
+        "approval",
+        "formBroadcast"
       ],
       "description": "Which message the link was made for."
     },
@@ -138,7 +140,7 @@
     "deleteAt": {
       "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
       "x-firestore-ttl": true,
-      "description": "Firestore TTL deletes the link then: 180 days after expiresAt for a personal link; for an anonymous one, the first of the month at least 400 days after its last use."
+      "description": "Firestore TTL deletes the link then: 180 days after expiresAt for a personal link; for an anonymous one, the first of the month at least 400 days after its last use; for an untracked one, the same after its form became anonymous."
     }
   },
   "allOf": [
@@ -194,8 +196,20 @@
             }
           ]
         }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "audience": {
+            "enum": [
+              "personal",
+              "shared"
+            ]
+          }
+        }
       },
-      "else": {
+      "then": {
         "required": [
           "purpose",
           "messageKey",
@@ -206,6 +220,61 @@
         ],
         "not": {
           "anyOf": [
+            {
+              "required": [
+                "openCount"
+              ]
+            },
+            {
+              "required": [
+                "automaticCount"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "audience": {
+            "const": "untracked"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "messageKey"
+              ]
+            },
+            {
+              "required": [
+                "subject"
+              ]
+            },
+            {
+              "required": [
+                "channel"
+              ]
+            },
+            {
+              "required": [
+                "createdAt"
+              ]
+            },
+            {
+              "required": [
+                "expiresAt"
+              ]
+            },
             {
               "required": [
                 "openCount"

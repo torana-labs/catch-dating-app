@@ -121,7 +121,8 @@ export async function upsertOrganizerSavedAudienceHandler(
     const snap = await tx.get(ref);
     const existing = snap.data() as OrganizerSavedAudienceDocument | undefined;
     if (existing && existing.organizerId !== data.organizerId) {
-      throw new HttpsError("already-exists", "Saved audience id collision.");
+      throw new HttpsError("already-exists",
+        "This audience couldn’t be saved. Try again.");
     }
     if (existing?.status === "archived") {
       throw new HttpsError(
@@ -325,8 +326,8 @@ export async function resolveSavedAudienceRows(params: {
   if (coverage !== "exact") {
     throw new HttpsError(
       "failed-precondition",
-      "Customer projection is incomplete. Refresh it before previewing " +
-        "this audience.",
+      "Your people list is still being prepared. Try again in a few " +
+        "minutes.",
     );
   }
   const contactSnap = await params.db.collection("organizerContacts")
@@ -509,7 +510,7 @@ function assertActiveAudience(
   if (audience.scope !== "organizerCrm" || audience.status !== "active") {
     throw new HttpsError(
       "failed-precondition",
-      "Saved audience is not active reusable CRM authority.",
+      "This audience is no longer available. Choose another.",
     );
   }
 }

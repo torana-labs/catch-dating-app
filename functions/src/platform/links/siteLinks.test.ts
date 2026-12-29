@@ -8,7 +8,7 @@ import {classifyOpen} from "./classifyOpen";
 import {destinationPath, eventDestination, formDestination, hostHomeDestination, type LinkDestination} from "./destinations";
 import {LinkTestDb} from "./linkTestDb";
 import {LINK_DELETION, LINK_URL_LENGTH, MAX_RECORDED_OPENS, findLink, issueLink, issueLinks, linkMessageKey, linkToken, linksSentTo, newLinkToken,
-  readLinkOpens, recordLinkOpen, storedSiteLink, summarizeLinkOpens, type LinkMessage} from "./siteLinks";
+  readLinkOpens, recordLinkOpen, storedSiteLink, summarizeLinkOpens, untrackFormLinks, type LinkMessage} from "./siteLinks";
 
 const token = "Ab3dEf6hIj9k";
 const minted = new Date("2026-12-22T10:00:00.000Z");
@@ -31,7 +31,8 @@ function world() {
       channel: "message"}, change.at ?? minted, change.token ? () => change.token! : undefined));
   const open = (linkId: string, request = browser, at = "2026-12-22T12:00:00.000Z") =>
     recordLinkOpen(db.firestore, linkId, request, {salesOutreach: async () => state.message,
-      broadcast: async () => state.message, referral: async () => state.message, approval: async () => state.message},
+      broadcast: async () => state.message, referral: async () => state.message, approval: async () => state.message,
+      formBroadcast: async () => state.message},
     new Date(at), () => `event-${++events}`);
   return {db, state, issue, open, link: (id: string) => db.docs.get(`trackedLinks/${id}`)!,
     history: () => db.under("trackedLinkEvents")};
@@ -73,11 +74,30 @@ test("a retry of the same message gets the same link, and each message its own",
   await assert.rejects(issue({destination: eventDestination("event", "event-1")}), /somewhere else/u);
 });
 
-test("a form that knows who answers gets no link, and leaves nothing behind", async () => {
-  const {db, issue} = world();
+test("a form that becomes anonymous forgets who its links were sent to, and the links keep working", async () => {
+  const {db, issue, open, link, history} = world();
   const identified = formDestination("form-1", {definition: {identityPolicy: "phoneVerified"}});
-  await assert.rejects(issue({destination: identified}), /can't have a link yet/u);
-  assert.equal(db.under("trackedLinks").length, 0);
+  const mine = await issue({destination: identified, messageKey: "to-asha", to: "asha", token});
+  await issue({destination: identified, messageKey: "to-kabir", to: "kabir"});
+  const other = await issue({destination: formDestination("form-2", {definition: {identityPolicy: "phoneVerified"}}), messageKey: "other"});
+  assert.equal(await open(mine.linkId), "recorded");
+  assert.equal(await open(other.linkId), "recorded");
+  const later = new Date("2026-12-24T10:00:00.000Z");
+  assert.equal(await untrackFormLinks(db.firestore, "form-1", later), 2);
+  assert.equal(await untrackFormLinks(db.firestore, "form-1", later), 0);
+  const stored = link(mine.linkId);
+  assert.deepEqual(Object.keys(stored).sort(), ["audience", "deleteAt", "destination", "linkId", "schemaVersion", "token"]);
+  const validate = contractValidator("TrackedLinkDocument");
+  assert.equal(validate(stamped(stored)), true, JSON.stringify(validate.errors));
+  assert.equal(validate({...stamped(stored), subject: {kind: "organizerContact", id: "asha"}}), false);
+  assert.deepEqual(history().map((row) => row.linkId), [other.linkId], "only the other form's open is left");
+  assert.equal(await open(mine.linkId), "ignored");
+  assert.equal(history().length, 1);
+  assert.deepEqual(await findLink(db.firestore, `/go/${token}`), {linkId: mine.linkId, path: "/f/form-1/"});
+  assert.equal(await linkMessageKey(db.firestore, token, ["salesOutreach"]), null);
+  // A retry of the message still says the same words.
+  assert.deepEqual(await issue({destination: anonymousForm(), messageKey: "to-asha"}).then(({linkId}) => linkId === mine.linkId), false);
+  assert.equal((await issue({destination: identified, messageKey: "to-asha"})).url, mine.url);
 });
 
 test("the form decides whether its link is anonymous, and an unknown policy counts as anonymous", () => {

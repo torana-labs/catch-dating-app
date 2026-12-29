@@ -40,6 +40,7 @@
     "templateVariables": {"type": "object", "maxProperties": 20, "propertyNames": {"pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"}, "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 1000}, "description": "Values are at most 240 characters on campaigns authored in Host; a follower update carries its text (up to 500) in the one body variable."},
     "eventId": {"type": ["string", "null"], "minLength": 1, "maxLength": 180},
     "inviteDestinationKind": {"type": ["string", "null"], "enum": [null, "catchEvent", "eventRuntime", "externalBooking", "marketingLanding"]},
+    "formId": {"type": ["string", "null"], "minLength": 1, "maxLength": 180, "description": "The published form the message links to. Never set together with eventId. Absent on campaigns written before forms could be linked."},
     "scheduledAt": {"$ref": "../shared/event_common.schema.json#/definitions/nullableTimestamp"},
     "recipientSnapshotHash": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$", "description": "Exact audience-state hash stored by preview and required unchanged at approval; retained as the frozen recipient snapshot hash after approval."},
     "contentHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},

@@ -44,6 +44,7 @@ class HostCampaignRepository {
       templateVariables: draft.templateVariables,
       eventId: draft.eventId,
       inviteDestinationKind: draft.inviteDestinationKind,
+      formId: draft.formId,
       scheduledAtMillis: draft.scheduledAt?.millisecondsSinceEpoch,
     ).toJson(),
     action: 'save organizer campaign',

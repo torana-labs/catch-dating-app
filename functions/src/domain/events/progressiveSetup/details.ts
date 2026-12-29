@@ -106,7 +106,8 @@ export async function updatePrivateEventDetails(params: {
           receipt.requestHash !== hash ||
           !Number.isSafeInteger(receipt.appliedRevision)) {
         throw new HttpsError("already-exists",
-          "Request ID was used for another event change.");
+          "This was already saved with different details. Refresh and try " +
+            "again.");
       }
       return {eventId: command.eventId,
         setupRevision: receipt.appliedRevision,
@@ -358,7 +359,8 @@ function isDiscardedDetailsReceipt(raw: Record<string, unknown>,
       raw.expectedSetupRevision !== command.expectedSetupRevision ||
       raw.appliedRevision !== undefined) {
     throw new HttpsError("already-exists",
-      "Request ID was used for another event change.");
+      "This was already saved with different details. Refresh and try " +
+        "again.");
   }
   return true;
 }

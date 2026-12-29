@@ -52,6 +52,8 @@ import {contactIdentitySuppression, contactReachSuppression,
   organizerWhatsappReady, suppressionFrom} from "./contactSuppression";
 import {hashEndpoint} from "../../platform/delivery/endpointHash";
 import {campaignVariables} from "./organizerCampaigns";
+import {broadcastFormDestination} from "./broadcastFormLinks";
+import {issuedLink} from "../../platform/links/siteLinks";
 import {followerRecipientSuppression} from "./organizerFollowerWhatsappLeg";
 import {organizerContactChannelStateId, stageMarketingSendAccepted} from
   "../audience/contactChannelState";
@@ -301,6 +303,8 @@ async function readCampaignFacts(
       doc.data() as OrganizerCampaignRecipientDocument
     ) :
     [];
+  const formOpen = Boolean(campaign.formId && await broadcastFormDestination(
+    db, (ref) => tx.get(ref), intent.context.organizerId, campaign.formId));
   const now = admin.firestore.Timestamp.fromMillis(nowMillis);
   const scopedGuest = program && endpointGuest &&
       endpointGuest.programId === program.programId &&
@@ -321,7 +325,7 @@ async function readCampaignFacts(
     finalSuppressionReason({
       organizerId: intent.context.organizerId,
       campaign, recipient, contact, permission, channelState,
-      connection, template, event, inviteToken, now,
+      connection, template, event, inviteToken, formOpen, now,
     });
   // The frozen recipient content hash re-verifies inside the claim window —
   // a rotated invite token or edited template value cannot slip a stale
@@ -387,9 +391,11 @@ function senderGateReason(params: {
   template: OrganizerMessageTemplateDocument | undefined;
   event: EventDocument | undefined;
   inviteToken: string | null;
+  formOpen?: boolean;
 }): OrganizerCampaignRecipientDocument["exclusionReason"] {
   if (!organizerWhatsappReady({...params,
     connectionId: params.campaign.connectionId})) return "providerBlocked";
+  if (params.campaign.formId && !params.formOpen) return "providerBlocked";
   if (
     params.campaign.eventId &&
     (!params.event ||
@@ -414,6 +420,7 @@ export function finalSuppressionReason(params: {
   template: OrganizerMessageTemplateDocument | undefined;
   event: EventDocument | undefined;
   inviteToken: string | null;
+  formOpen?: boolean;
   now: FirebaseFirestore.Timestamp;
 }): OrganizerCampaignRecipientDocument["exclusionReason"] {
   const unnamed = contactIdentitySuppression(params.contact);
@@ -951,7 +958,9 @@ export class CampaignDeliveryWorker {
       null;
     const variables = campaignVariables(campaign,
       inviteToken,
-      event ?? null, template?.variableNames ?? []);
+      event ?? null, template?.variableNames ?? [],
+      recipientDoc?.formLinkId ?
+        await issuedLink(this.db, recipientDoc.formLinkId) : null);
     const messageId = campaignMessageIdFor(
       campaign.organizerId, campaignId, recipientId);
     const intent = campaignDeliveryIntent({

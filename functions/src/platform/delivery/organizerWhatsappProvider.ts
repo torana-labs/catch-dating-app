@@ -17,6 +17,9 @@ export const metaWhatsappGraphVersion = defineString(
 
 const inviteButtonUrlPattern =
   new RegExp(`^${BRAND_ORIGIN_PATTERN}/invite/\\{\\{1\\}\\}/?$`, "u");
+/** A button that opens the form a broadcast links to. */
+const formButtonUrlPattern =
+  new RegExp(`^${BRAND_ORIGIN_PATTERN}/go/\\{\\{1\\}\\}/?$`, "u");
 
 export interface MetaWhatsappConfig {
   appId: string;
@@ -775,6 +778,7 @@ function urlButtonParameters(
   if (inviteButtonUrlPattern.test(url)) {
     return ["invite_token"];
   }
+  if (formButtonUrlPattern.test(url)) return ["form_token"];
   const named = namedParameters(button.example);
   if (named.length > 0) return named;
   const examples = arrayValue(button.example);

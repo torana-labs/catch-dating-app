@@ -484,6 +484,7 @@
     ],
     "upsertOrganizerCampaignCallablePayload": [
       "eventId",
+      "formId",
       "inviteDestinationKind",
       "messageClass",
       "name",

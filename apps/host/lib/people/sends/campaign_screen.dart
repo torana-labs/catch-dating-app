@@ -5,12 +5,16 @@ import 'package:catch_audience/domain/crm/host_campaign_policy.dart';
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_forms/domain/forms/host_form_configuration.dart';
+import 'package:catch_forms/domain/forms/host_form_summary.dart';
+import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_host_app/people/sends/sends_detail_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/firebase/read_limit_policy.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -74,6 +78,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
   HostWhatsappTemplate? _selectedTemplate;
   Event? _selectedEvent;
   _HostInviteDestination? _inviteDestination;
+  HostFormSummary? _selectedForm;
   HostCampaign? _campaign;
   DateTime? _scheduledAt;
   String? _scheduleError;
@@ -89,6 +94,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
       _scheduleError = null;
       _selectedTemplate = null;
       _selectedAudience = null;
+      _selectedForm = null;
       _disposeVariableControllers();
     }
   }
@@ -323,8 +329,15 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
               ),
             ),
         ],
+        if (hostCampaignTemplateUsesForm(template))
+          _CampaignFormField(
+            organizerId: widget.organizer.id,
+            value: _selectedForm,
+            states: lockedStates,
+            onChanged: (value) => setState(() => _selectedForm = value),
+          ),
         for (final variable in template.variableNames)
-          if (!hostCampaignIsInviteVariable(variable))
+          if (!hostCampaignIsLinkVariable(variable))
             CatchFieldLanes.single(
               child: CatchField.input(
                 copy: catchFieldCopy(l10n),
@@ -372,10 +385,11 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
     final variables = {
       for (final entry in _variableControllers.entries)
         if (template.variableNames.contains(entry.key) &&
-            !hostCampaignIsInviteVariable(entry.key))
+            !hostCampaignIsLinkVariable(entry.key))
           entry.key: entry.value.text.trim(),
     };
     final needsInvite = hostCampaignTemplateUsesInvite(template);
+    final needsForm = hostCampaignTemplateUsesForm(template);
     if (_scheduledAt != null && !_scheduledAt!.isAfter(DateTime.now())) {
       setState(() {
         _scheduleError = context.l10n.hostsHostAudienceBlockerSchedule;
@@ -385,7 +399,8 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
     if (_campaignNameController.text.trim().isEmpty ||
         selectedAudience == null ||
         variables.values.any((value) => value.isEmpty) ||
-        (needsInvite && _selectedEvent == null)) {
+        (needsInvite && _selectedEvent == null) ||
+        (needsForm && _selectedForm == null)) {
       throw StateError(context.l10n.hostsHostAudienceCompleteCampaign);
     }
     // provider-graph: ownership-widget-async:_HostCampaignScreenState._saveAndPreview:await:hostAudienceControllerProvider.saveAndPreviewCampaign watch CAT156 -- Existing bounded review signal at _HostCampaignScreenState._saveAndPreview (await:hostAudienceControllerProvider.saveAndPreviewCampaign). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
@@ -407,6 +422,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
                           _destinationsFor(_selectedEvent!).first)
                       .wireValue
                 : null,
+            formId: needsForm ? _selectedForm!.formId : null,
             scheduledAt: _scheduledAt,
           ),
         );
@@ -460,6 +476,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
       _campaignNameController.clear();
       _selectedEvent = null;
       _inviteDestination = null;
+      _selectedForm = null;
       _scheduledAt = null;
       _scheduleError = null;
     });
@@ -522,7 +539,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
 
   void _syncVariableControllers(HostWhatsappTemplate template) {
     final retained = template.variableNames.where(
-      (name) => !hostCampaignIsInviteVariable(name),
+      (name) => !hostCampaignIsLinkVariable(name),
     );
     final removed = _variableControllers.keys
         .where((name) => !retained.contains(name))
@@ -537,6 +554,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
       _selectedEvent = null;
       _inviteDestination = null;
     }
+    if (!hostCampaignTemplateUsesForm(template)) _selectedForm = null;
   }
 
   TextEditingController _controllerForVariable(String name) =>
@@ -547,6 +565,73 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
       controller.dispose();
     }
     _variableControllers.clear();
+  }
+}
+
+/// Which form the message links to. Only a form taking answers can be linked.
+class _CampaignFormField extends ConsumerWidget {
+  const _CampaignFormField({
+    required this.organizerId,
+    required this.value,
+    required this.states,
+    required this.onChanged,
+  });
+
+  final String organizerId;
+  final HostFormSummary? value;
+  final Set<WidgetState> states;
+  final ValueChanged<HostFormSummary?> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final request = HostFormListRequest(
+      organizerId: organizerId,
+      statuses: const {HostFormLifecycleStatus.published},
+      limit: ReadLimitPolicy.historyPage,
+    );
+    final read = catchAsyncStateFromAsyncValue(
+      ref.watch(hostFormsDirectoryPagesProvider(request)),
+    );
+    final pages = read.value;
+    if (pages == null) {
+      return read.hasError
+          ? CatchErrorState(
+              title: l10n.hostCampaignForm,
+              message: l10n.hostPeopleMessagesErrorBody,
+              retryLabel: l10n.hostPeopleRetry,
+              onRetry: () =>
+                  ref.invalidate(hostFormsDirectoryPagesProvider(request)),
+              mode: CatchErrorStateMode.inline,
+            )
+          : const CatchLoadingIndicator();
+    }
+    if (pages.items.isEmpty) {
+      return CatchNotice.inline(
+        key: const ValueKey<String>('host-campaign-no-form'),
+        title: l10n.hostCampaignNoFormTitle,
+        body: l10n.hostCampaignNoFormBody,
+      );
+    }
+    return CatchFieldLanes.single(
+      child: CatchField<HostFormSummary>.select(
+        key: const ValueKey<String>('host-campaign-form'),
+        copy: catchFieldCopy(l10n),
+        title: l10n.hostCampaignForm,
+        contract: CatchContractConstraints
+            .upsertOrganizerCampaignCallablePayloadFormId,
+        contractValueBuilder: (form) => form.formId,
+        values: pages.items,
+        itemLabelBuilder: (form) => form.title,
+        value: pages.items
+            .where((form) => form.formId == value?.formId)
+            .firstOrNull,
+        hintText: l10n.hostCampaignChooseForm,
+        helperText: l10n.hostCampaignFormHelp,
+        states: states,
+        onChanged: onChanged,
+      ),
+    );
   }
 }
 
