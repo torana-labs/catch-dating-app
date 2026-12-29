@@ -21,6 +21,7 @@ import {loadFlightProviderConfig} from "./transport/flightProviderConfig";
 import {deleteFlightSubscription} from "./transport/flightSubscriptions";
 import type {FetchImpl} from "./transport/aeroDataBox";
 import {programAssetPrefix} from "./programAssets";
+import {deleteDueGuestIds} from "./guestIdDeletion";
 import {
   programStaffView,
   programStaffViewId,
@@ -62,6 +63,8 @@ const retentionRunLeaseMillis = 10 * 60_000;
 const retentionPageLimit = 300;
 const sweepProgramLimit = 25;
 const sweepDeadlineMillis = 8 * 60_000;
+// Guest IDs go first and leave the rest of the run to the archive clean-up.
+const guestIdDeadlineMillis = 2 * 60_000;
 
 export interface RetentionDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -355,6 +358,7 @@ function retentionScrub(
       phoneE164: null,
       email: null,
       externalReference: null,
+      foodNeeds: [],
       fieldSelections: {}, fieldConflicts: {},
       membershipSelections: [], membershipSuggestions: [],
     };
@@ -632,11 +636,13 @@ export async function anonymizeProgram(
 export async function anonymizeDuePrograms(
   db: FirebaseFirestore.Firestore,
   deps: RetentionDeps,
-  options?: {now?: FirebaseFirestore.Timestamp; limit?: number}
+  options?: {now?: FirebaseFirestore.Timestamp; limit?: number;
+    deadlineMillis?: number}
 ): Promise<{scanned: number; completed: number; running: number;
   failed: number; skipped: number}> {
   const now = options?.now ?? deps.now();
-  const deadline = now.toMillis() + sweepDeadlineMillis;
+  const deadline = options?.deadlineMillis ??
+    now.toMillis() + sweepDeadlineMillis;
   const snap = await db.collection("organizerPrograms")
     .where("status", "==", "archived")
     .where("anonymizeAt", "<=", now)
@@ -687,8 +693,24 @@ export const anonymizeDueProgramsSweep = onSchedule(
     timeZone: "Asia/Kolkata",
   },
   async () => {
+    const startedAtMillis = Date.now();
+    // Its own trouble never holds up the archive clean-up below.
+    try {
+      const guestIds = await deleteDueGuestIds({
+        db: admin.firestore(),
+        bucket: admin.storage().bucket(),
+        now: defaultRetentionDeps.now,
+        deadlineMillis: startedAtMillis + guestIdDeadlineMillis,
+      });
+      if (guestIds.deleted + guestIds.failed > 0) {
+        logger.info("Guest ID deletion completed", guestIds);
+      }
+    } catch (error) {
+      logger.error("Guest ID deletion did not run", error);
+    }
     const summary = await anonymizeDuePrograms(
-      admin.firestore(), defaultRetentionDeps);
+      admin.firestore(), defaultRetentionDeps,
+      {deadlineMillis: startedAtMillis + sweepDeadlineMillis});
     if (summary.scanned > 0) {
       logger.info("Program retention sweep completed", summary);
     }

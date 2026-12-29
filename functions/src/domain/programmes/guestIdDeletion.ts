@@ -11,6 +11,7 @@ import type {ProgramBucket} from "./programAssets";
 
 export const GUEST_ID_KEPT_MILLIS = 3 * 24 * 60 * 60 * 1000;
 const PAGE = 300;
+const STAYS_PER_GUEST = 50;
 
 /** When a guest's ID has to go: three days after their last checkout, or
  *  after the program ends when no hotel stay of theirs has a date. */
@@ -25,26 +26,25 @@ export function guestIdDeleteAtMillis(params: {
     params.programEndsAtMillis) + GUEST_ID_KEPT_MILLIS;
 }
 
-interface ProgramDates {
-  /** Null when the program is gone, so its IDs have no reason to stay. */
-  endsAtMillis: number | null;
-  staysByGuest: Map<string, ProgramStayDocument[]>;
+/** One guest's stays. Fails rather than miss a later checkout. */
+async function loadStays(db: FirebaseFirestore.Firestore,
+  id: ProgramGuestIdDocument): Promise<ProgramStayDocument[]> {
+  const snap = await db.collection("programStays")
+    .where("guestId", "==", id.guestId).limit(STAYS_PER_GUEST + 1).get();
+  if (snap.size > STAYS_PER_GUEST) {
+    throw new Error("This guest has too many stays to find the last one.");
+  }
+  return snap.docs.map((doc) => doc.data() as ProgramStayDocument)
+    .filter((stay) => stay.programId === id.programId);
 }
 
-async function loadProgramDates(db: FirebaseFirestore.Firestore,
-  programId: string): Promise<ProgramDates> {
-  const [program, stays] = await Promise.all([
-    db.collection("organizerPrograms").doc(programId).get(),
-    db.collection("programStays").where("programId", "==", programId).get(),
-  ]);
-  const staysByGuest = new Map<string, ProgramStayDocument[]>();
-  for (const snap of stays.docs) {
-    const stay = snap.data() as ProgramStayDocument;
-    staysByGuest.set(stay.guestId,
-      [...staysByGuest.get(stay.guestId) ?? [], stay]);
-  }
-  return {staysByGuest, endsAtMillis: program.exists ?
-    staffTimestampMillis(program.data()!.endsAt) : null};
+/** When the program ends; null when it is gone, so its IDs have no reason
+ *  to stay. */
+async function loadProgramEnd(db: FirebaseFirestore.Firestore,
+  programId: string): Promise<number | null> {
+  const program = (await db.collection("organizerPrograms").doc(programId)
+    .get()).data();
+  return program ? staffTimestampMillis(program.endsAt) : null;
 }
 
 /**
@@ -62,7 +62,7 @@ export async function deleteDueGuestIds(params: {
   const {db, bucket} = params;
   const pageLimit = params.pageLimit ?? PAGE;
   const summary = {deleted: 0, failed: 0};
-  const programs = new Map<string, Promise<ProgramDates>>();
+  const programEnds = new Map<string, Promise<number | null>>();
   let after: FirebaseFirestore.QueryDocumentSnapshot | null = null;
   for (;;) {
     let query = db.collection("programGuestIds")
@@ -73,15 +73,14 @@ export async function deleteDueGuestIds(params: {
       if (params.now().toMillis() >= params.deadlineMillis) return summary;
       const id = snap.data() as ProgramGuestIdDocument;
       try {
-        let dates = programs.get(id.programId);
-        if (!dates) {
-          dates = loadProgramDates(db, id.programId);
-          programs.set(id.programId, dates);
+        let programEnd = programEnds.get(id.programId);
+        if (!programEnd) {
+          programEnd = loadProgramEnd(db, id.programId);
+          programEnds.set(id.programId, programEnd);
         }
-        const {endsAtMillis, staysByGuest} = await dates;
-        if (endsAtMillis !== null && guestIdDeleteAtMillis({
-          stays: staysByGuest.get(id.guestId) ?? [],
-          programEndsAtMillis: endsAtMillis,
+        const programEndsAtMillis = await programEnd;
+        if (programEndsAtMillis !== null && guestIdDeleteAtMillis({
+          stays: await loadStays(db, id), programEndsAtMillis,
         }) > params.now().toMillis()) {
           continue;
         }
