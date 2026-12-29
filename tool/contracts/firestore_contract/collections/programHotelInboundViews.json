@@ -19,6 +19,6 @@
     "dispatchOrganizerPrograms"
   ],
   "migrationNotes": [
-    "Exactly the expected-guest row getProgramHotelInbound returned; nothing about the flight, claimant or pickup point. The program-trip-views copy-forward migration creates views for sources that predate the triggers and leaves views the triggers wrote alone."
+    "Exactly the expected-guest row getProgramHotelInbound returned; nothing about the flight, claimant or pickup point. A finished one-off (program-trip-views) created views for sources that predate the triggers and left views the triggers wrote alone."
   ]
 }

@@ -16,7 +16,7 @@
     "onHostOrganizerBillViewBillChanged"
   ],
   "migrationNotes": [
-    "bill equals what listOrganizerBills returns for the bill: no staff ids, reminders, history or link id, and the payment link only while unpaid. The host-organizer-bill-views copy-forward migration creates views for bills sent before the trigger.",
+    "bill equals what listOrganizerBills returns for the bill: no staff ids, reminders, history or link id, and the payment link only while unpaid. A finished one-off (host-organizer-bill-views) created views for bills sent before the trigger.",
     "listOrganizerBills was retired in Nov 2026 after the Host 1.0.6 floor raise (#2174); Host and the website billing portal read these views."
   ]
 }

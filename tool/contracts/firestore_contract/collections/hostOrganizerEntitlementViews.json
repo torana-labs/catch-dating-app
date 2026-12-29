@@ -16,7 +16,7 @@
     "onHostOrganizerEntitlementViewChanged"
   ],
   "migrationNotes": [
-    "Replaces getOrganizerEntitlement for the Host app (#2306): grants with validity windows and revocation instants instead of the active flag, meters and catalog version. Admin keeps calling the callable (it has no Firestore client), so it stays deployed. The host-organizer-account-views copy-forward migration creates views for entitlement documents that predate the trigger.",
+    "Replaces getOrganizerEntitlement for the Host app (#2306): grants with validity windows and revocation instants instead of the active flag, meters and catalog version. Admin keeps calling the callable (it has no Firestore client), so it stays deployed. A finished one-off (host-organizer-account-views) created views for entitlement documents that predate the trigger.",
     "No personal data: admin internals (grantedBy, receiptRef, note) are never copied."
   ]
 }

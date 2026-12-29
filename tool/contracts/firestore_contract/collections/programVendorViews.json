@@ -16,6 +16,6 @@
     "onProgramVendorViewChanged"
   ],
   "migrationNotes": [
-    "Exactly the fields listTransportVendors returned: id, name and active. The vendor's phone number stays in transportVendors, so a read model is possible without withholding by role. The program-arrival-views copy-forward migration creates views for sources that predate the triggers and leaves views the triggers wrote alone."
+    "Exactly the fields listTransportVendors returned: id, name and active. The vendor's phone number stays in transportVendors, so a read model is possible without withholding by role. A finished one-off (program-arrival-views) created views for sources that predate the triggers and left views the triggers wrote alone."
   ]
 }

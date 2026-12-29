@@ -41,7 +41,7 @@ test("keys and marker ids keep the contact out and match the backfill", () => {
   const marker = cityInterestMarkerId("+919812345678", "in-mh-pune");
   assert.match(marker, /^[0-9a-f]{64}$/u);
   assert.equal(marker.includes("9812345678"), false);
-  // tool/data/backfill_city_interest.test.mjs pins the same value.
+  // Stored markers use this id, so it must never change.
   assert.equal(marker,
     "5d81404e28394b8451e0782a3a91844097a55ade4e04ed8d14e5f90bd2814b00");
 });

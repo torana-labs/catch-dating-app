@@ -19,6 +19,6 @@
     "onProgramAlertResolutionChanged"
   ],
   "migrationNotes": [
-    "One document per alert; a staff attention alert per run and duty from the earliest send, ending 24 hours after it (clients hide it past expiresAtMillis; documents are not removed by a TTL yet). Carries the assignee's account id so a phone can tell its own alerts; the retention sweep deletes the resolutions, which clears the assignee. The program-live-board-views copy-forward migration creates views for sources that predate the triggers and leaves views the triggers wrote alone."
+    "One document per alert; a staff attention alert per run and duty from the earliest send, ending 24 hours after it (clients hide it past expiresAtMillis; documents are not removed by a TTL yet). Carries the assignee's account id so a phone can tell its own alerts; the retention sweep deletes the resolutions, which clears the assignee. A finished one-off (program-live-board-views) created views for sources that predate the triggers and left views the triggers wrote alone."
   ]
 }

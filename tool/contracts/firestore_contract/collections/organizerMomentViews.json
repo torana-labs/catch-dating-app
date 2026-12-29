@@ -18,6 +18,6 @@
     "onOrganizerMomentRunViewChanged"
   ],
   "migrationNotes": [
-    "The moment exactly as listOrganizerMoments returned it and its plan summary (anchor, sent count, next planned run while armed); the board state that compares moments is the phone's. The organiser's WhatsApp sender stays on listOrganizerMoments. Organiser-scope automation moments get no row. The organizer-moment-views copy-forward migration creates rows for moments that predate the triggers and leaves rows the triggers wrote alone."
+    "The moment exactly as listOrganizerMoments returned it and its plan summary (anchor, sent count, next planned run while armed); the board state that compares moments is the phone's. The organiser's WhatsApp sender stays on listOrganizerMoments. Organiser-scope automation moments get no row. A finished one-off (organizer-moment-views) created rows for moments that predate the triggers and left rows the triggers wrote alone."
   ]
 }

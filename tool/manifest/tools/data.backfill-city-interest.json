@@ -2,21 +2,10 @@
   "id": "data:backfill-city-interest",
   "category": "data",
   "path": "tool/data/backfill_city_interest.mjs",
-  "command": "node tool/data/backfill_city_interest.mjs",
-  "surface": "remote-write",
-  "guard": "apply-and-prod-flag",
-  "status": "active",
-  "ciRequirements": {
-    "repositoryView": "full",
-    "setup": [
-      "node"
-    ]
-  },
+  "status": "retired",
+  "role": "operator",
   "description": "Maps existing launch-notice cities to market catalog ids where one city matches, counts each person once per city in cityInterest, and reports the rest.",
-  "checks": [
-    "node --check tool/data/backfill_city_interest.mjs",
-    "node --test tool/data/backfill_city_interest.test.mjs"
-  ],
-  "role": "generator",
-  "runbook": "docs/release_operations.md#city-interest-backfill"
+  "retiredOn": "2026-12-29",
+  "reason": "Finished on 14 Nov 2026. A rerun would now be wrong: it counts every member row, and the sign-up leaves out people who asked about the app launch, because they do not measure demand for a city that is not open.",
+  "lastCommit": "b0b380e030bcafefb05a9539af39dd1656798bdb"
 }
