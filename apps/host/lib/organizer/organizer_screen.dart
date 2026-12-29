@@ -101,6 +101,8 @@ class OrganizerScreen extends ConsumerWidget {
           );
         case OrganizerAction.agents:
           openPart(context, id, 'agents');
+        case OrganizerAction.webAddress:
+          openPart(context, id, 'webAddress');
         case OrganizerAction.settings:
           openPart(context, id, 'settings');
         case OrganizerAction.help:

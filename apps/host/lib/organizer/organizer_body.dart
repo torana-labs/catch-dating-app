@@ -517,6 +517,16 @@ class OrganizerTeamSection extends StatelessWidget {
                   ),
             onTap: () => onAction(OrganizerAction.agents),
           ),
+        if (state.showsWebAddress)
+          OrganizerDoorRow(
+            id: 'web-address',
+            title: l10n.hostWebAddressTitle,
+            note:
+                state.webAddress?.address?.hostname ??
+                l10n.hostWebAddressRowNote,
+            end: _connectionEnd(l10n, state.webAddressConnection),
+            onTap: () => onAction(OrganizerAction.webAddress),
+          ),
       ],
     );
   }

@@ -1146,6 +1146,29 @@
       "recordReferences": false
     },
     {
+      "id": "functions.reference.custom-domains-token",
+      "sourcePaths": [
+        "functions/src/domain/organizers/customDomains/domainConfig.ts"
+      ],
+      "owner": "organizers",
+      "credentialClass": "provider-token",
+      "consumers": [
+        "checkOrganizerDomain",
+        "reconcileCustomDomains"
+      ],
+      "binding": {
+        "kind": "parameter",
+        "exactReference": "same-project-numeric",
+        "identity": "observed-function-service-account",
+        "parameter": "CUSTOM_DOMAINS_TOKEN_VERSION",
+        "optional": true,
+        "secret": "CATCH_CUSTOM_DOMAINS_TOKEN"
+      },
+      "activationPolicy": "blank-current-reference-unconfigured",
+      "rotationCompatibility": "provider-overlap",
+      "recordReferences": false
+    },
+    {
       "id": "functions.reference.instagram-discovery",
       "sourcePaths": [
         "functions/src/domain/supply/supplyIntake/instagramDiscovery.ts"

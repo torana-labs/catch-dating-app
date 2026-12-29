@@ -291,6 +291,9 @@ or Sales can fill it in by hand, which starts a new nomination from the typed
 details and closes the stuck item; ops can pick it up or dismiss it. Settings →
 Intake holds the policy decisions and who can nominate by message.
 
+Settings → Web addresses lists the addresses organizers use for their own page,
+and is where staff approve one that was held, suspend one or bring it back.
+
 The old Intake review (Event leads, Organizers and Automation) retired on
 2026-11-02, and `/intake/*` opens the Inbox. Candidates from command-line
 discovery runs have no review screen until discovery is built into Admin; the

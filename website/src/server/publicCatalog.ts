@@ -108,7 +108,10 @@ export async function assembleOrganizerDetailCatalog(
     const read = await findOrganizerPage(db, pathname);
     if (!read) return null;
     const listings = organizerPageListings(read.page, readAt);
-    return {catalog: {listings, readAt, organizerPage: organizerPageRecord(read.page, readAt)},
+    // Search engines are sent to the organizer's own address while it is live.
+    const {customDomain} = read.page;
+    return {catalog: {listings, readAt, organizerPage: organizerPageRecord(read.page, readAt),
+      ...(customDomain ? {ownOrigin: customDomain.origin} : {})},
       route: {listing: listings[0], isLegacyPath: read.isLegacyPath}};
   })());
 }

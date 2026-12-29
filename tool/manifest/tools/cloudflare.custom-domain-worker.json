@@ -1,0 +1,28 @@
+{
+  "id": "cloudflare:custom-domain-worker",
+  "category": "cloudflare",
+  "path": "infra/custom-domain-worker/src/index.mjs",
+  "command": "npx --yes wrangler@4.173.1 deploy --config infra/custom-domain-worker/wrangler.toml",
+  "surface": "remote-deploy",
+  "guard": "none",
+  "guardReason": "Only the owner deploys it, by hand with wrangler and their own Cloudflare login; no repository workflow or secret holds Cloudflare credentials.",
+  "checkSafety": "local-readonly",
+  "status": "active",
+  "description": "Cloudflare Worker (free plan) in front of organizers' own web addresses (#1110): serves the organizer's one page from the website's /site/<hostname> route and sends every other path to the main site. The test checks each routing rule, the headers it forwards and drops, and that no header can choose the page, with no network.",
+  "checks": [
+    "node --check infra/custom-domain-worker/src/index.mjs",
+    "node --test infra/custom-domain-worker/worker.test.mjs"
+  ],
+  "impactPaths": [
+    "infra/custom-domain-worker/worker.test.mjs",
+    "infra/custom-domain-worker/wrangler.toml"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "role": "operator",
+  "runbook": "infra/custom-domain-worker/README.md"
+}

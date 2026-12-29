@@ -224,6 +224,8 @@
       "AdminListSupportSavedRepliesCallableResponse",
       "AdminManageAdMatchingOptOutCallablePayload",
       "AdminManageAdMatchingOptOutCallableResponse",
+      "AdminManageCustomDomainsCallablePayload",
+      "AdminManageCustomDomainsCallableResponse",
       "AdminManageListingProgramCallablePayload",
       "AdminManageListingProgramCallableResponse",
       "AdminManageMoneySettingsCallablePayload",

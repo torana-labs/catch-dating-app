@@ -1,5 +1,5 @@
 import {randomBytes} from "node:crypto";
-import {resolveCname, resolveTxt} from "node:dns/promises";
+import {resolve4, resolveCname, resolveTxt} from "node:dns/promises";
 import type {firestore} from "firebase-admin";
 import {
   BLOCKING_STATUSES, LAPSE_GRACE_MS, hasCurrentDomainOwnership, holdsHostname,
@@ -41,6 +41,14 @@ export interface RegistryActor {
 export type CustomDomainFence = CustomDomainRecord |
   {hostname: string; generation: number};
 
+/** A refusal the caller explains to a person; the message is for logs. */
+export class CustomDomainRefusal extends Error {
+  constructor(readonly code: "hostnameTaken" | "alreadyHasDomain" |
+    "blocklisted" | "changed" | "suspended", message: string) {
+    super(message);
+  }
+}
+
 type Clock = number | (() => number);
 
 function readClock(clock: Clock): number {
@@ -71,18 +79,47 @@ function context(actor: RegistryActor, atMillis: number,
   return {atMillis, actor: actor.kind, actorUid: actor.uid, reason};
 }
 
-/** Probe failures return no evidence. DNS is checked against the record. */
+export interface DnsLookups {
+  txt: (name: string) => Promise<string[][]>;
+  cname: (name: string) => Promise<string[]>;
+  address: (name: string) => Promise<string[]>;
+}
+
+const systemDns: DnsLookups = {txt: resolveTxt, cname: resolveCname,
+  address: resolve4};
+
+/** No such record is an answer; a resolver that failed is not. */
+async function orNone<T>(lookup: Promise<T[]>): Promise<T[]> {
+  try {
+    return await lookup;
+  } catch (error) {
+    const code = (error as {code?: unknown}).code;
+    if (code === "ENOTFOUND" || code === "ENODATA") return [];
+    throw error;
+  }
+}
+
+/**
+ * What DNS says now, for checking against the record. A record that doesn't
+ * exist is part of the answer, so an owner can be told which one is missing;
+ * a lookup that failed gives null, which proves nothing either way.
+ */
 export async function probeCustomDomain(
-  hostname: string
+  hostname: string, dns: DnsLookups = systemDns
 ): Promise<DomainProbe | null> {
   if (!parseServedHostname(hostname)) return null;
   try {
     const [txt, cname] = await Promise.all([
-      resolveTxt(`_catch-verify.${hostname}`), resolveCname(hostname),
+      orNone(dns.txt(`_catch-verify.${hostname}`)),
+      orNone(dns.cname(hostname)),
     ]);
+    // An address with no CNAME usually means a proxy in front hides it.
+    const answers = cname.length > 0 ||
+      (await orNone(dns.address(hostname))).length > 0;
     return {
       hostname, txtValues: txt.map((parts) => parts.join("")),
       cnameTarget: cname.length === 1 ? cname[0] : null,
+      hiddenByProxy: answers && cname.length === 0,
       checkedAtMillis: Date.now(),
     };
   } catch {
@@ -137,7 +174,7 @@ export async function reserveCustomDomain(
   }
   const screening = screenHostname(served);
   if (screening.verdict === "reject") {
-    throw new Error("Hostname is blocklisted");
+    throw new CustomDomainRefusal("blocklisted", "Hostname is blocklisted");
   }
   const {organizerId} = input.target;
   const domainRef = db.collection(COLLECTION).doc(served.hostname);
@@ -175,12 +212,17 @@ export async function reserveCustomDomain(
     const previous = existing.exists ?
       parseCustomDomain(existing.data()) : null;
     if (existing.exists && !previous) throw new Error("Invalid domain record");
+    if (previous && holdsHostname(previous, nowMillis)) {
+      throw new CustomDomainRefusal("hostnameTaken",
+        "Hostname is already reserved");
+    }
     for (const doc of organizerDomains.docs) {
       if (doc.id === served.hostname) continue;
       const other = parseCustomDomain(doc.data());
       // An unreadable record fails closed: it may be a live domain.
       if (!other || holdsHostname(other, nowMillis)) {
-        throw new Error("Organizer already has a custom domain");
+        throw new CustomDomainRefusal("alreadyHasDomain",
+          "Organizer already has a custom domain");
       }
     }
     const record = newReservation({served, apexRedirect, target,
@@ -194,6 +236,10 @@ export async function reserveCustomDomain(
   });
 }
 
+/** Records a staff decision in the transaction that makes it. */
+export type DecisionAudit = (tx: firestore.Transaction,
+  before: CustomDomainRecord, after: CustomDomainRecord) => void;
+
 interface MutationOptions {
   fence: CustomDomainFence;
   actor: RegistryActor;
@@ -201,6 +247,7 @@ interface MutationOptions {
   from: readonly CustomDomainStatus[];
   /** Re-check a form target's publication inside the transaction. */
   requirePublishedForm?: boolean;
+  audit?: DecisionAudit;
 }
 
 /**
@@ -220,7 +267,7 @@ async function mutate(
     const current = parseCustomDomain((await tx.get(ref)).data());
     if (!current || !matchesFence(current, options.fence) ||
         !options.from.includes(current.status)) {
-      throw new Error("Domain reservation changed");
+      throw new CustomDomainRefusal("changed", "Domain reservation changed");
     }
     if (options.actor.authority) {
       if (!options.actor.uid) throw new Error("An acting user is required");
@@ -235,7 +282,10 @@ async function mutate(
       }
     }
     const next = apply(current, readClock(clock));
-    if (next !== current) tx.set(ref, next);
+    if (next !== current) {
+      tx.set(ref, next);
+      options.audit?.(tx, current, next);
+    }
     return next;
   });
 }
@@ -333,6 +383,45 @@ export async function activateCustomDomain(
 }
 
 /**
+ * Records one check without changing the status. A failed check of a live
+ * address is counted, so one bad lookup can't take a page down.
+ * @feature organizer-web-address
+ */
+export async function noteCustomDomainCheck(
+  db: firestore.Firestore,
+  input: {fence: CustomDomainFence; actor: RegistryActor; healthy: boolean;
+    providerStatus?: CustomDomainRecord["providerStatus"]},
+  clock: Clock
+): Promise<CustomDomainRecord> {
+  return mutate(db, {fence: input.fence, actor: input.actor,
+    from: BLOCKING_STATUSES}, clock, (current, nowMillis) =>
+    reviseCustomDomain(current, {lastCheckedAtMillis: nowMillis,
+      ...(input.healthy ? {lastHealthyAtMillis: nowMillis} : {}),
+      consecutiveProbeFailures: input.healthy ? 0 :
+        current.status === "active" ? current.consecutiveProbeFailures + 1 :
+          current.consecutiveProbeFailures,
+      ...(input.providerStatus !== undefined ?
+        {providerStatus: input.providerStatus} : {})}));
+}
+
+/**
+ * Forgets the provider's entry of an address that ended, once it is deleted
+ * there. The record stays, so its history does too.
+ * @feature organizer-web-address
+ */
+export async function clearProviderHostname(
+  db: firestore.Firestore,
+  input: {fence: CustomDomainFence; actor: RegistryActor},
+  clock: Clock
+): Promise<CustomDomainRecord> {
+  return mutate(db, {fence: input.fence, actor: input.actor,
+    from: ["removed", "expired"]}, clock, (current) =>
+    current.providerHostnameId === null ? current :
+      reviseCustomDomain(current,
+        {providerHostnameId: null, providerStatus: null}));
+}
+
+/**
  * active -> lapsed: DNS stopped proving the domain. It stops serving now.
  * @feature organizer-web-address
  */
@@ -416,7 +505,8 @@ export async function expireCustomDomainLease(
 /**
  * Any live status -> removed: owner removal, lifecycle hooks, Admin or the
  * operator's revoke. Routing stops in the same commit. Repeating it for the
- * same generation is a no-op.
+ * same generation is a no-op. An owner can't remove a suspended address:
+ * adding it again would lift the suspension.
  */
 export async function removeCustomDomain(
   db: firestore.Firestore,
@@ -425,10 +515,15 @@ export async function removeCustomDomain(
   clock: Clock
 ): Promise<CustomDomainRecord> {
   return mutate(db, {fence: input.fence, actor: input.actor,
-    from: [...BLOCKING_STATUSES, "removed"]}, clock, (current, nowMillis) =>
-    current.status === "removed" ? current :
-      transitionCustomDomain(current, "removed",
-        context(input.actor, nowMillis, input.reason ?? null)));
+    from: [...BLOCKING_STATUSES, "removed"]}, clock,
+  (current, nowMillis) => {
+    if (current.status === "removed") return current;
+    if (current.status === "suspended" && input.actor.kind === "owner") {
+      throw new CustomDomainRefusal("suspended", "Domain is suspended");
+    }
+    return transitionCustomDomain(current, "removed",
+      context(input.actor, nowMillis, input.reason ?? null));
+  });
 }
 
 /**
@@ -474,11 +569,12 @@ export async function retryCustomDomain(
  */
 export async function suspendCustomDomain(
   db: firestore.Firestore,
-  input: {fence: CustomDomainFence; byUid: string; reason: string},
+  input: {fence: CustomDomainFence; byUid: string; reason: string;
+    audit?: DecisionAudit},
   clock: Clock
 ): Promise<CustomDomainRecord> {
   const actor: RegistryActor = {kind: "admin", uid: input.byUid};
-  return mutate(db, {fence: input.fence, actor,
+  return mutate(db, {fence: input.fence, actor, audit: input.audit,
     from: BLOCKING_STATUSES}, clock, (current, nowMillis) =>
     current.status === "suspended" ? current :
       transitionCustomDomain(current, "suspended",
@@ -495,20 +591,22 @@ export async function suspendCustomDomain(
  */
 export async function unsuspendCustomDomain(
   db: firestore.Firestore,
-  input: {fence: CustomDomainFence; byUid: string; reason: string},
+  input: {fence: CustomDomainFence; byUid: string; reason: string;
+    audit?: DecisionAudit},
   clock: Clock
 ): Promise<CustomDomainRecord> {
   const actor: RegistryActor = {kind: "admin", uid: input.byUid};
-  return mutate(db, {fence: input.fence, actor, from: ["suspended"]}, clock,
-    (current, nowMillis) => {
-      const entry = [...current.history].reverse()
-        .find((item) => item.to === "suspended");
-      const before = entry?.from;
-      const to: CustomDomainStatus = before && before !== "suspended" &&
+  return mutate(db, {fence: input.fence, actor, audit: input.audit,
+    from: ["suspended"]}, clock,
+  (current, nowMillis) => {
+    const entry = [...current.history].reverse()
+      .find((item) => item.to === "suspended");
+    const before = entry?.from;
+    const to: CustomDomainStatus = before && before !== "suspended" &&
         !isTerminalStatus(before) ? before : "failed";
-      return transitionCustomDomain(current, to,
-        context(actor, nowMillis, input.reason));
-    });
+    return transitionCustomDomain(current, to,
+      context(actor, nowMillis, input.reason));
+  });
 }
 
 /**
@@ -517,14 +615,15 @@ export async function unsuspendCustomDomain(
  */
 export async function approveCustomDomainReview(
   db: firestore.Firestore,
-  input: {fence: CustomDomainFence; byUid: string},
+  input: {fence: CustomDomainFence; byUid: string; audit?: DecisionAudit},
   clock: Clock
 ): Promise<CustomDomainRecord> {
   const actor: RegistryActor = {kind: "admin", uid: input.byUid};
-  return mutate(db, {fence: input.fence, actor, from: BLOCKING_STATUSES},
-    clock, (current) => current.review.state !== "held" ? current :
-      reviseCustomDomain(current, {review: {state: "approved",
-        reason: current.review.reason}}));
+  return mutate(db, {fence: input.fence, actor, audit: input.audit,
+    from: BLOCKING_STATUSES},
+  clock, (current) => current.review.state !== "held" ? current :
+    reviseCustomDomain(current, {review: {state: "approved",
+      reason: current.review.reason}}));
 }
 
 /** Operator-only evidence from the exact, live Firebase Hosting resource. */

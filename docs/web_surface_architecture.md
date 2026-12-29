@@ -340,9 +340,8 @@ Resolution also rechecks form ownership and publication. Removal stops
 resolution; reassignment starts with a rotated challenge and generation.
 The public `/api/form-domain` endpoint resolves only active, still-owned
 bindings, and the React host gate shows only the bound form. Unknown or
-removed hosts cannot render other marketing or form routes. No client callable
-writes the registry yet; form domains are onboarded only through the trusted
-operator CLI. `FORM_DOMAIN_CNAME_TARGET` is deployment-owned and defaults to an
+removed hosts cannot render other marketing or form routes. Form
+domains are onboarded only through the trusted operator CLI. `FORM_DOMAIN_CNAME_TARGET` is deployment-owned and defaults to an
 unusable placeholder. Only the trusted hosting operator can mark certificate
 readiness and activate a verified record. No custom hostname is enabled by
 these source changes alone: DNS/TLS provisioning, the exact Firebase Hosting
@@ -353,6 +352,30 @@ site names and their preview channels. A client-owned `/apply` page can instead 
 iframe without changing the form origin. Serving `/apply` directly on an
 existing client origin requires that site's supported proxy or native routing;
 DNS alone cannot select a URL path.
+
+### An organizer's own web address
+
+An owner can also show their organizer page on an address they own (#1110). It
+is off until the owner of this project sets it up
+([`infra/custom-domain-worker/README.md`](../infra/custom-domain-worker/README.md)):
+
+- **Host app:** Organizer, Web address. `ownerDomains.ts` holds the callables:
+  a manager may read, only the owner may add, check or remove, and removing
+  works while the feature is off.
+- **Checks:** `advanceDomain.ts` moves an address on from its DNS records to a
+  Cloudflare custom hostname and then to live. The owner's Check now and the
+  15-minute `reconcileCustomDomains` run the same step. Three failed checks in
+  a row stop a live address; 14 days later it is removed.
+- **Review:** an address that looks like another brand waits in Admin,
+  Settings, Web addresses, where staff can also suspend one. An owner cannot
+  remove a suspended address and add it again.
+- **Page:** the public page record carries `customDomain` only while the
+  address is live. The Worker reads `/site/<hostname>` on the website's Firebase
+  Hosting address, where the website looks the hostname up and answers with
+  that organizer's page or a 404. Following, reviewing, booking and claiming
+  open on the main site. Nothing is tracked there.
+- **Search:** while it is live, the page on the main site names the organizer's
+  address as its canonical and leaves the sitemap; its events stay.
 
 ## Cross-Surface Feature Identity
 

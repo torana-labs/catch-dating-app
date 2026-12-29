@@ -10,4 +10,6 @@ import type {DirectoryOrganizer, HostListing} from "../../features/organizers/mo
  */
 export interface PublicCatalog {
   listings: HostListing[]; readAt: number; directory?: DirectoryOrganizer[]; organizerPage?: OrganizerPageRecord; eventPage?: EventPageData; eventMap?: string;
+  /** The organizer's own web address (`https://<hostname>`) while it is live: the one search engines should keep. */
+  ownOrigin?: string;
 }

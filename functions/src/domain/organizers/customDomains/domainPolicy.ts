@@ -25,6 +25,8 @@ export interface DomainProbe {
   hostname: string;
   txtValues: readonly string[];
   cnameTarget: string | null;
+  /** The host answers but shows no CNAME, as behind another proxy. */
+  hiddenByProxy?: boolean;
   checkedAtMillis: number;
 }
 

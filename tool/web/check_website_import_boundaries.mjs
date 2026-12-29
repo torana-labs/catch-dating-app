@@ -47,6 +47,8 @@ const allowedFeatureImports = new Map([
   ["hostBilling", new Set(["account"])],
   ["host", new Set(["marketing"])],
   ["organizers", new Set(["account", "claims", "events", "marketing", "reviews"])],
+  // The organizer page on the organizer's own address draws the same sections.
+  ["ownDomain", new Set(["organizers"])],
   // Reports' export upload shares the try-it tools' phone step (the one
   // sign-in sheet), cities, dates, column choice and store badges, and the
   // numbers report's amount parser.
@@ -198,6 +200,9 @@ function allowedExternalImport(sourceRelativePath, targetAbsolutePath) {
   // The private page test drives the Next proxy itself, which sits beside
   // website/src, to pin that receipts, offers and invitations stay unstored.
   if (sourceRelativePath === "server/privatePageCache.test.ts" &&
+    targetAbsolutePath === path.join(repoRoot, "website/proxy")) return true;
+  // So does the own-address test, which pins its 404, 503 and cache answers.
+  if (sourceRelativePath === "server/ownDomainPage.test.ts" &&
     targetAbsolutePath === path.join(repoRoot, "website/proxy")) return true;
   // The route test asks the live site about every page in the register,
   // including its sitemap, which Next keeps in website/app.
