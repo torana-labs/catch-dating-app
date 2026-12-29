@@ -193,7 +193,7 @@ test("preview caps roster query before loading profile or answer documents",
     } as never, deps as never), (error: unknown) =>
       error instanceof HttpsError &&
       error.code === "failed-precondition" &&
-      error.message.includes("cohort"));
+      /roster exceeds|guest list is too long/u.test(error.message));
   });
 
 test("participant can find own answer and old grant after mapping removal",
