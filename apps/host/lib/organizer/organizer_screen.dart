@@ -71,6 +71,8 @@ class OrganizerScreen extends ConsumerWidget {
       switch (action) {
         case OrganizerAction.editPage:
           openPart(context, id, 'page');
+        case OrganizerAction.pageNotes:
+          openPart(context, id, 'notes');
         case OrganizerAction.copyLink:
           await copyLink(context, organizer);
         case OrganizerAction.journey:

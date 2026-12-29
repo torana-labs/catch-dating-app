@@ -4,6 +4,7 @@ import 'package:catch_host_app/organizer/help_screen.dart';
 import 'package:catch_host_app/organizer/journey_screen.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/page_edit_screen.dart';
+import 'package:catch_host_app/organizer/page_notes_screen.dart';
 import 'package:catch_host_app/organizer/settings_screen.dart';
 import 'package:catch_host_app/routing/host_legacy_redirects.dart';
 import 'package:catch_host_app/routing/host_router.dart';
@@ -214,6 +215,7 @@ void main() {
       expect((page as OrganizerPageEditScreen).initialOrganizerId, 'club-1');
       expect(screen('tab=edit'), isA<OrganizerPageEditScreen>());
       expect(screen('tab=page'), isA<OrganizerPageEditScreen>());
+      expect(screen('tab=notes'), isA<OrganizerPageNotesScreen>());
       expect(screen('tab=settings'), isA<OrganizerSettingsScreen>());
       expect(screen('tab=help'), isA<OrganizerHelpScreen>());
       expect(screen('tab=journey'), isA<OrganizerJourneyScreen>());

@@ -52,6 +52,7 @@ import 'package:catch_host_app/organizer/messaging_screen.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/page_edit_screen.dart';
+import 'package:catch_host_app/organizer/page_notes_screen.dart';
 import 'package:catch_host_app/organizer/payments_screen.dart';
 import 'package:catch_host_app/organizer/sales_screen.dart';
 import 'package:catch_host_app/organizer/settings_screen.dart';
@@ -142,7 +143,7 @@ String hostProgramsLegacyRedirect(Uri uri) =>
 /// The Organiser tab's deep links. `editField` opens the editor that owns
 /// the field: the event policy for the main activity, admission, ages and
 /// cancellation, the page editor for the rest. Otherwise `tab` picks the
-/// page editor, Settings, Connected agents (with `agentId`, what that one
+/// page editor, its Notes, Settings, Connected agents (with `agentId`, what that one
 /// did), Insights or the public page;
 /// anything else opens the tab itself.
 @visibleForTesting
@@ -161,6 +162,7 @@ Widget hostOrganizerScreenForUri(Uri uri) {
   return switch (uri.queryParameters['tab']) {
     'page' ||
     'edit' => OrganizerPageEditScreen(initialOrganizerId: organizerId),
+    'notes' => OrganizerPageNotesScreen(initialOrganizerId: organizerId),
     'settings' => OrganizerSettingsScreen(initialOrganizerId: organizerId),
     'agents' => switch (uri.queryParameters['agentId']) {
       final agentId? when agentId.isNotEmpty => OrganizerAgentActivityScreen(
