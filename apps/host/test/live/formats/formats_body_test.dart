@@ -15,6 +15,7 @@ import 'package:catch_host_app/live/formats/formats_rules_state.dart';
 import 'package:catch_host_app/live/formats/widgets/formats_rule_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment_features.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -404,17 +405,17 @@ void main() {
     Future<void> pick(WidgetTester tester, String answer, String label) async {
       final field = find.byKey(ValueKey('formats-typed-$answer'));
       await tester.ensureVisible(field);
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       await tester.tap(field);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(label).last);
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
+      await tester.tap(find.widgetWithText(CatchMenuRow<Object?>, label));
+      await pumpFeatureUi(tester);
     }
 
     Future<void> save(WidgetTester tester) async {
       final button = find.byKey(const ValueKey('formats-rule-save'));
       await tester.ensureVisible(button);
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       await tester.tap(button);
     }
 

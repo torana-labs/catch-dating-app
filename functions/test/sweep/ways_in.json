@@ -337,7 +337,6 @@
 "setProgramWhatsappThreadHandling": {"person":"owner","reaches":"ok","payload":"required only","steps":[{"make":"programWhatsappThreads/thread00000000000001"},{"record":"programWhatsappThreads/thread00000000000001","set":{"unknownSender":false}}]},
 "setReviewResponse": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "signProgramPhotoUrls": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
-"sortTypedAnswers": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "startEventSuccessFirstHelloMission": {"person":"guest","reaches":"ok","payload":"required only","steps":[{"record":"eventBookings/event000000000000001_guestSweepPerson00001","set":{"status":"attended"}}]},
 "submitOrganizerFormResponse": {"person":"owner","reaches":"ok","payload":"required only","steps":[{"make":"organizerFormResponses/formresponse_e85e62040034b17e636741c5d828c5a5"},{"record":"organizerFormResponses/formresponse_e85e62040034b17e636741c5d828c5a5","set":{"respondentUid":"ownerSweepPerson00001"}}]},
 "transferOrganizerOwnership": {"person":"owner","reaches":"ok","payload":"required only","steps":[{"payload":{"uid":"deletedUsers"}},{"payload":{"uid":"ownerSweepPerson00001"}}]},
