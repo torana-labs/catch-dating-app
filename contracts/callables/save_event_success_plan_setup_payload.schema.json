@@ -27,7 +27,9 @@
         "compatibilityAffectsRanking": {"type": "boolean"},
         "questionnaireConfig": {"$ref": "../shared/event_common.schema.json#/definitions/eventSuccessQuestionnaireConfig"},
         "conversationGraphConsentMode": {"type": "string", "enum": ["optIn", "optOut"]},
-        "attendeePrompt": {"type": ["string", "null"], "maxLength": 300}
+        "attendeePrompt": {"type": ["string", "null"], "maxLength": 300},
+        "entry": {"$ref": "../shared/event_run_settings.schema.json#/definitions/entry",
+          "description": "Left out by apps that can't set it; the saved value then stays."}
       }
     }
   }

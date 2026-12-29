@@ -72,6 +72,7 @@ interface EventSuccessPlanDocument extends MatchingPlan {
   organizerId?: string;
   selectedModuleIds?: unknown;
   runSettings?: EventRunSettings;
+  entry?: EventRunSettings["entry"];
   layoutId?: string | null;
   affinityConstraints?: Array<{
     aUid: string;
@@ -228,6 +229,8 @@ export async function generateEventSuccessPodsHandler(
     kind: GROUPS_KIND,
     nowMillis: Date.now(),
     maxEntries: plan.assignmentFeatureRules?.length ? 1000 : undefined,
+    maxMembers: structure.entry.kind === "person" ? undefined :
+      structure.entry.maxMembers,
     attributes: {
       inputs: structure,
       atMillis: optionalTimestampMillis(event.startTime) ?? Date.now(),

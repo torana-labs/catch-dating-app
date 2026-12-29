@@ -2635,6 +2635,7 @@ function usesShapePlanner<T extends AssignmentParticipant>(
   }
   if ((params.attributeObjectives?.length ?? 0) > 0) return true;
   if (params.history !== undefined) return true;
+  if (params.topology.unitSizes !== undefined) return true;
   // Placing people one by one lets the sign-up order beat a rule, so groups
   // made by any rule are planned as a whole. Pairs weigh rules pair by pair.
   if (constraints.softFeatures?.rules.some((rule) =>
@@ -2779,6 +2780,12 @@ export function plannerUnitSpec(
   participantCount = 0,
   rotating = false
 ): PlannerUnitSpec {
+  if (topology.unitSizes !== undefined) {
+    return {
+      sizes: topology.unitSizes,
+      ...(topology.topology === "adjacency" ? {seatOrder: true} : {}),
+    };
+  }
   const capacity = topology.resourceCapacity ?? null;
   const seats = capacity?.seatsPerUnit ?? null;
   const concurrent = capacity?.concurrentUnits ?? null;

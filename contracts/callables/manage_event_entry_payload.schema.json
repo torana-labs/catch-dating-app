@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/manage_event_entry_payload.schema.json",
+  "title": "ManageEventEntryCallablePayload",
+  "description": "manageEventEntry: a guest who holds a place starts a pair or team, joins one from its link, or leaves it. Coming alone needs no call. view changes nothing, and with entryId it also describes the pair or team a link points to.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "action"
+  ],
+  "properties": {
+    "eventId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "view",
+        "start",
+        "join",
+        "leave"
+      ]
+    },
+    "entryId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "description": "The pair or team from the link. Required to join."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "A name for a new pair or team. Without one it gets a number."
+    }
+  }
+}
