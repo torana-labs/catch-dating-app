@@ -20,6 +20,7 @@ import 'package:catch_pages/event/event_detail_dock.dart';
 import 'package:catch_pages/event/event_detail_route_transition.dart';
 import 'package:catch_pages/event/event_detail_screen_state.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
+import 'package:catch_pages/event/event_entry_surface.dart';
 import 'package:catch_pages/event/event_manage_booking_sheet.dart';
 import 'package:catch_pages/event/event_page_fallback.dart';
 import 'package:catch_pages/event/event_page_state.dart';
@@ -75,6 +76,7 @@ class EventDetailScreen extends ConsumerStatefulWidget {
     this.initialEvent,
     this.inviteCode,
     this.inviteLinkId,
+    this.invitedTo,
     this.heroTag,
     this.attribution,
     this.enableMapNetworkTiles = true,
@@ -85,6 +87,9 @@ class EventDetailScreen extends ConsumerStatefulWidget {
   final Event? initialEvent;
   final String? inviteCode;
   final String? inviteLinkId;
+
+  /// The pair or team a link invited the guest to.
+  final String? invitedTo;
   final Object? heroTag;
   final EventDetailAttribution? attribution;
   final bool enableMapNetworkTiles;
@@ -273,6 +278,14 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
               now: now,
               price: price,
             );
+      final booked = eventDetailHoldsPlace(participation);
+      final entry = guest == null || (!booked && widget.invitedTo == null)
+          ? null
+          : EventEntrySurface(
+              event: event,
+              booked: booked,
+              invitedTo: widget.invitedTo,
+            );
       final hasBar = _showsEventDetailBottomNavigation(
         event: event,
         userProfile: vm.userProfile,
@@ -402,6 +415,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           _ => false,
         },
         checkInOpen: checkInOpen,
+        entry: entry,
         onAddToCalendar: onAddToCalendar,
         onManage: booking == null
             ? null
@@ -561,9 +575,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
   }) {
     final chat = ref.watch(eventChatAccessProvider(booking.event.id));
     final standing = booking.participation?.status;
-    final hasPlace =
-        standing == EventParticipationStatus.signedUp ||
-        standing == EventParticipationStatus.attended;
+    final hasPlace = eventDetailHoldsPlace(booking.participation);
     return EventPageYourBooking(
       companion: companion,
       invite: invite,
@@ -604,13 +616,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       return EventBookingDock(
         label: context.l10n.eventsEventDetailBodyLabelSignInToBook,
         price: price,
-        onPressed: () => _openEventSignIn(
-          context,
-          organizerId: widget.organizerId,
-          eventId: event.id,
-          inviteCode: widget.inviteCode,
-          inviteLinkId: widget.inviteLinkId,
-        ),
+        onPressed: () => _openEventSignIn(context, from: _ownLocation),
       ).content;
     }
     if (booking == null ||
@@ -625,8 +631,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         onPressed: () => _openEventProfileCompletion(
           context,
           event: event,
-          organizerId: widget.organizerId,
-          eventId: event.id,
+          from: _ownLocation,
         ),
       ).content;
     }

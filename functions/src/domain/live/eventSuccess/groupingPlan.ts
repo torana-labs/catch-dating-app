@@ -24,6 +24,7 @@ import {groupingRuleResults, type GroupingRuleResult} from
   "./groupingResults";
 import {isDoublesCourt} from "../../formats/doublesSlots";
 import {assignmentConstraintsForSpatialPlan} from "./spatialLayout";
+import {planEntryGroups} from "./entryGroups";
 import type {GroupingKind} from "./groupingInputs";
 
 /** The plan fields that say which guest answers may shape the groups. */
@@ -209,18 +210,25 @@ export function groupingEngineInputs<T extends AssignmentParticipant>(params: {
   topology: AssignmentTopology;
   features: GroupingFeatures;
 }): GroupingEngineInputs<T> {
-  const {structure, features} = params;
+  const {structure, features, guests} = params;
+  const constraints = assignmentConstraintsForSpatialPlan(
+    structure.constraints, params.plan);
+  const own = structure.entry.kind === "person" ? null :
+    planEntryGroups(guests, structure.entry.maxMembers);
   const {assignmentAlgorithm, compatibilityPolicy, matchingObjective} =
     eventSuccessPrimitivesFor(params.event.eventFormat);
   return {
-    participants: params.guests,
+    participants: guests,
     blockedPairs: params.blockedPairs,
-    topology: params.topology,
+    topology: own === null || own.unitSizes.length === 0 ? params.topology :
+      {...params.topology, unitSizes: own.unitSizes,
+        groupCount: own.unitSizes.length, maxGroupSize: own.unitSizes[0]},
     assignmentAlgorithm,
     compatibilityPolicy,
     matchingObjective,
-    constraints: assignmentConstraintsForSpatialPlan(
-      structure.constraints, params.plan),
+    constraints: own === null ? constraints : {...constraints,
+      host: {...constraints.host,
+        anchorUidsByGroupIndex: own.anchorUidsByGroupIndex}},
     rotationPolicy: structure.rotationPolicy,
     softFeatures: {
       eventId: features.eventId,

@@ -139,6 +139,7 @@
     "listEventChatParticipants",
     "listOrganizerLumaEvents",
     "manageEventApprovalNotifications",
+    "manageEventEntry",
     "manageEventOfferCheckout",
     "manageHostMembershipCheckout",
     "manageMyHostMembership",

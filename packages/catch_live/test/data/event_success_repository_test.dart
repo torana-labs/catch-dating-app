@@ -88,6 +88,7 @@ void main() {
               'selectedModuleIds': edited.selectedModuleIds,
               'targetAttendeeCount': edited.targetAttendeeCount,
               'structureConfig': edited.structureConfig.toJson(),
+              'entry': edited.entry!.toJson(),
               'hostGoal': edited.hostGoal,
               'wingmanRequestsEnabled': edited.wingmanRequestsEnabled,
               'contextualOpenersEnabled': edited.contextualOpenersEnabled,

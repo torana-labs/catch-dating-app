@@ -41,6 +41,12 @@ export type {
   WebsiteAccount,
 } from "./account";
 export {
+  manageWebsiteEventEntry,
+} from "./eventEntries";
+export type {
+  EventEntryView,
+} from "./eventEntries";
+export {
   getPublicOrganizerForm,
   listParticipantFormActivity,
   beginOrganizerFormResponse,

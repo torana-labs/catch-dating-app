@@ -92,6 +92,11 @@
       "description": "Who enters, the grouping rules, how the event moves on and what is recorded. Missing on older plans: read them through eventRunSettingsFor.",
       "x-catch-ownership": "callable-owned"
     },
+    "entry": {
+      "$ref": "../shared/event_run_settings.schema.json#/definitions/entry",
+      "description": "Whether guests sign up as one person, a pair or a team. Missing means one person. runSettings.entry wins when the plan has runSettings: read it through eventRunSettingsFor.",
+      "x-catch-ownership": "callable-owned"
+    },
     "assignmentFeatureRules": {
       "type": "array",
       "maxItems": 8,

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:catch_events/events.dart';
 import 'package:catch_formats/formats.dart';
+import 'package:catch_kernel/event_entry_kind.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -26,6 +27,10 @@ abstract class EventSuccessPlan with _$EventSuccessPlan {
     required int targetAttendeeCount,
     @Default(EventSuccessStructureConfig.legacyDefault())
     EventSuccessStructureConfig structureConfig,
+
+    /// Who one sign-up is for; null on plans that predate it, where everyone
+    /// comes alone.
+    EventEntrySettings? entry,
     required String hostGoal,
     @Default(true) bool wingmanRequestsEnabled,
     @Default(true) bool contextualOpenersEnabled,
@@ -113,6 +118,7 @@ abstract class EventSuccessPlan with _$EventSuccessPlan {
       selectedModuleIds: _stableModuleIds(selectedModuleIds),
       targetAttendeeCount: draft.targetAttendeeCount,
       structureConfig: draft.structureConfig,
+      entry: draft.entry,
       hostGoal: _persistedHostGoal(draft),
       // Legacy flags intentionally use their hardcoded `true` defaults.
       compatibilityAffectsRanking: draft.compatibilityAffectsRanking,
@@ -143,6 +149,8 @@ abstract class EventSuccessPlan with _$EventSuccessPlan {
     compatibilityAffectsRanking: compatibilityAffectsRanking,
     questionnaireConfig: questionnaireConfig,
     conversationGraphConsentMode: conversationGraphConsentMode,
+    signUpTogether:
+        (entry?.kind ?? EventEntryKind.person) != EventEntryKind.person,
   );
 
   bool hasModule(String moduleId) =>

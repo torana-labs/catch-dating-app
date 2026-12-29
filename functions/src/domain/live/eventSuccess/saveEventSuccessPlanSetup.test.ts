@@ -29,6 +29,7 @@ const setup = {
   questionnaireConfig: {templateId: "balanced", customTitle: null, customQuestions: []},
   conversationGraphConsentMode: "optOut",
   attendeePrompt: "Bring a story about your best meal.",
+  entry: {kind: "person", minMembers: 1, maxMembers: 1, placeSolo: true},
 };
 
 function harness(overrides: {event?: Record<string, unknown>; plan?: Record<string, unknown> | null} = {}) {
@@ -65,6 +66,22 @@ test("a host saves exactly the setup fields, including topology and resource cap
   assert.deepEqual(plan.stepOverrides, [{stepId: "kept"}]);
   assert.equal(plan.status, "setup");
   assert.deepEqual(plan.createdAt, {_seconds: 1, _nanoseconds: 0});
+});
+
+test("teams are saved only when the event's groups can hold them", async () => {
+  const entry = {kind: "team", minMembers: 2, maxMembers: 4, placeSolo: true};
+  const structure = {...setup.structureConfig, rotationIntervalMinutes: null};
+  const save = async (over: object) => {
+    const {store, deps} = harness();
+    await saveEventSuccessPlanSetupHandler(request({setup: {...setup, entry, ...over}}), deps as never);
+    return store.docs["eventSuccessPlans/event-1"].entry;
+  };
+  assert.deepEqual(await save({structureConfig: structure}), entry);
+  await assert.rejects(save({}), /Turn off rounds/u);
+  await assert.rejects(save({structureConfig: {...structure, unitSize: 6}}),
+    /Groups hold 6, but a team has up to 4/u);
+  await assert.rejects(save({structureConfig: structure,
+    entry: {...entry, placeSolo: false}}), /People who come alone/u);
 });
 
 test("any organizer manager may save; anyone else is refused", async () => {
