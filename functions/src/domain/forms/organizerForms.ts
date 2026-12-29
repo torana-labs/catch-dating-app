@@ -3,6 +3,7 @@ import {PAYMENT_ROUTE_RULES, selectionServesRouteMarket} from
 import {readPaymentRoute} from "../payments/paymentRouting";
 import {readReadyRouteAccount} from
   "../payments/formPayments/razorpayRouteFormAuthority";
+import {untrackFormLinks} from "../../platform/links/siteLinks";
 import {createHash} from "crypto";
 import {authorizeFormMutation, requireOrganizerFormEventTarget} from
   "./organizerFormTarget";
@@ -643,6 +644,11 @@ export async function publishOrganizerFormHandler(
     tx.set(formRef, published);
     return published;
   });
+  // Publishing again reaches this too, so it finishes a run that failed.
+  if (form.publishedVersion > 1 &&
+      form.consequenceProjection?.identityPolicy === "anonymous") {
+    await untrackFormLinks(db, form.publicFormId, deps.timestamp().toDate());
+  }
   return projectSummary(data.formId, form);
 }
 

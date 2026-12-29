@@ -622,6 +622,12 @@ Share-link creation and resolution use opaque tokens. Analytics may count
 Catch-controlled share intents, human-filtered opens, starts, verified starts,
 submissions, and completions. It must not claim to observe private forwards.
 
+A WhatsApp broadcast can link to one published form instead of an event. A form
+that knows who answers gives each contact their own link. An anonymous form has
+one link that everyone shares and that names no one. When a form is published
+again as anonymous, its earlier personal links keep working but forget who they
+were sent to. Hosts don't see who opened a form link.
+
 ## Responses And Analytics
 
 ### Response inbox
