@@ -1335,6 +1335,35 @@
       }
     },
     {
+      "id": "membership_checkout",
+      "kind": "static",
+      "path": "/membership/checkout/",
+      "pageKey": "membership_checkout",
+      "source": "website/src/features/appMemberships/ui/AppMembershipsPage.tsx",
+      "metaKey": "membership_checkout",
+      "renderedBy": "public-page",
+      "indexing": "noindex-follow",
+      "sitemap": "excluded",
+      "notes": "Where a payment provider returns a member after a prepaid membership checkout (/membership/checkout?checkout=<checkoutId>): it says to go back to the app, which checks the payment on return, and offers the store badges. It claims no outcome, never reads the address and needs no sign-in. Noindex, out of the sitemap, no analytics.",
+      "review": {
+        "priority": "p2",
+        "status": "planned",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "default"
+        ],
+        "stateCoverage": {
+          "storybook": [],
+          "manual": [
+            "default"
+          ]
+        }
+      }
+    },
+    {
       "id": "link_unavailable",
       "kind": "static",
       "path": "/link-unavailable/",

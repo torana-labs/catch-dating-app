@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/analytics/host_analytics_choice.dart';
@@ -186,6 +187,38 @@ void main() {
     analytics.hostEventCompletion('host_event_created')();
     expect(reporter.events.single['name'], 'host_event_created');
     await analytics.setHostAnalyticsPermission(false);
+  });
+
+  test('the released Host app may measure, and only after the host agrees', () {
+    expect(AppAnalytics.hostProductMeasurementEnabled, isTrue);
+    for (final path in [
+      '../../apps/host/ios/Runner/Info.plist',
+      '../../apps/host/android/app/src/main/AndroidManifest.xml',
+    ]) {
+      final native = File(path).readAsStringSync().toLowerCase();
+      // This key would stop collection even for a host who agreed.
+      expect(
+        native,
+        isNot(contains('firebase_analytics_collection_deactivated')),
+        reason: path,
+      );
+      // Until the app has read the host's choice, everything stays denied.
+      for (final key in [
+        'firebase_analytics_collection_enabled',
+        'google_analytics_default_allow_analytics_storage',
+        'google_analytics_default_allow_ad_storage',
+        'google_analytics_default_allow_ad_user_data',
+        'google_analytics_default_allow_ad_personalization_signals',
+      ]) {
+        expect(
+          native,
+          matches(
+            RegExp('$key(</key>\\s*<false/>|"\\s*android:value="false")'),
+          ),
+          reason: '$path $key',
+        );
+      }
+    }
   });
 
   test('unknown auth methods and client activation claims are excluded', () {
