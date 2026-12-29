@@ -41,7 +41,6 @@ class HostEventWeekRow extends StatelessWidget {
               max: capacity,
               label: l10n.hostTodayCountBooked,
             ),
-      density: CatchIndexRowSize.regular,
       end: CatchRowEnd.value(
         !counted
             ? null

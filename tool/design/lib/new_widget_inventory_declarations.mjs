@@ -9,6 +9,7 @@ const widgetBaseTypes = new Set([
   "ParentDataWidget",
   "RenderObjectWidget",
   "LeafRenderObjectWidget",
+  "LayoutBuilder",
   "SingleChildRenderObjectWidget",
   "MultiChildRenderObjectWidget",
   "SlottedMultiChildRenderObjectWidget",

@@ -24,8 +24,8 @@ class CatchRowEndLayout extends MultiChildRenderObjectWidget {
     Widget? leading,
     Widget? trailing,
     Widget? footer,
-    this.centerLead = false,
-    this.alignEndToTop = false,
+    this.leadAlign = CrossAxisAlignment.start,
+    this.endAlign = CrossAxisAlignment.center,
     this.endLine,
     this.singleLineWidth,
     this.endSlack = 0,
@@ -54,7 +54,7 @@ class CatchRowEndLayout extends MultiChildRenderObjectWidget {
          endGap: CatchSpacing.s3,
          stackGap: CatchSpacing.micro2,
          footerGap: 0,
-         alignEndToTop: endLine == null,
+         endAlign: CrossAxisAlignment.start,
          endLine: endLine,
          singleLineWidth: singleLineWidth,
          endShare: endShare,
@@ -76,11 +76,12 @@ class CatchRowEndLayout extends MultiChildRenderObjectWidget {
   /// Space above a footer, which spans the row from the text's start.
   final double footerGap;
 
-  /// Centers the lead against the text instead of meeting its top.
-  final bool centerLead;
+  /// Where the lead meets the text: its top, or centered against it.
+  final CrossAxisAlignment leadAlign;
 
-  /// Meets the text's top, for a row of long copy.
-  final bool alignEndToTop;
+  /// Where the end meets the row: centered, or at the text's top for a row of
+  /// long copy.
+  final CrossAxisAlignment endAlign;
 
   /// The height of the text's first line, for an end that centers on that line
   /// instead of on the whole text: a badge beside a title that wraps.
@@ -139,8 +140,8 @@ class RenderCatchRowEndLayout extends RenderBox
         old.leadGap != value.leadGap ||
         old.endGap != value.endGap ||
         old.stackGap != value.stackGap ||
-        old.centerLead != value.centerLead ||
-        old.alignEndToTop != value.alignEndToTop ||
+        old.leadAlign != value.leadAlign ||
+        old.endAlign != value.endAlign ||
         old.endLine != value.endLine ||
         old.singleLineWidth != value.singleLineWidth ||
         old.endSlack != value.endSlack ||
@@ -236,7 +237,7 @@ class RenderCatchRowEndLayout extends RenderBox
         ? pad + text.size.height + math.max(0, _spec.stackGap - slack)
         : line != null
         ? contentTop + (line - endSize.height) / 2
-        : _spec.alignEndToTop
+        : _spec.endAlign == CrossAxisAlignment.start
         ? contentTop
         : (height - endSize.height) / 2;
     if (_endIsBelow) {
@@ -267,7 +268,7 @@ class RenderCatchRowEndLayout extends RenderBox
       );
     }
 
-    final center = _spec.centerLead;
+    final center = _spec.leadAlign == CrossAxisAlignment.center;
     if (lead != null) {
       place(
         lead,

@@ -10,7 +10,7 @@ import 'package:catch_ui/src/components/catch_field_geometry_scope_mode.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_index_row_band.dart';
-import 'package:catch_ui/src/components/catch_row_text_layout.dart';
+import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/components/catch_step_rows_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';

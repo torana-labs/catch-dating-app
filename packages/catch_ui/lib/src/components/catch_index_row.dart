@@ -553,8 +553,12 @@ class CatchIndexRow extends StatelessWidget {
             endGap: CatchSpacing.s3,
             stackGap: CatchSpacing.s1,
             footerGap: CatchSpacing.micro6,
-            centerLead: rankLead,
-            alignEndToTop: hasBody && chip == null,
+            leadAlign: rankLead
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
+            endAlign: hasBody && chip == null
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.center,
             singleLineWidth: side == null || stacked || badge != null
                 ? null
                 : catchIndexRowTitleWidth(context, title, titleStyle),

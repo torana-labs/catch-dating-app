@@ -20,8 +20,8 @@
     "useCase": "OverhangFit",
     "comparedWith": [
       "catch.section",
-      "catch.section.overhang_stack"
+      "catch.section.content"
     ],
-    "reason": "The stack places the title and its link; this one measures the line first, so a long link drops under the title."
+    "reason": "The content layout sets the space under a heading; this one measures the heading's own line, so a long link drops under the title."
   }
 }

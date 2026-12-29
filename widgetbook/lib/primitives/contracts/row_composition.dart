@@ -10,6 +10,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_field_activity_notification.dart';
 import 'package:catch_ui/src/components/catch_row_end_layout.dart';
 import 'package:catch_ui/src/components/catch_row_text_layout.dart';
+import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:material_ui/material_ui.dart';

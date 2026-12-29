@@ -1,7 +1,7 @@
 {
   "id": "catch.section.row_divider",
   "symbol": "CatchRowDividerLayout",
-  "file": "packages/catch_ui/lib/src/components/catch_row_text_layout.dart",
+  "file": "packages/catch_ui/lib/src/components/catch_section_content_layout.dart",
   "summary": "The line between two rows, starting where their text starts so a picture beside the text stays clear.",
   "states": [
     "edge",

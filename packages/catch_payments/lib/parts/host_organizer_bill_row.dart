@@ -79,7 +79,6 @@ class HostOrganizerBillRow extends StatelessWidget {
           ? l10n.hostOrganizerBillWithRefundCredit(details: details)
           : details,
       end: CatchRowEnd.valueBadge(CatchIndexRowBadge(label: label, tone: tone)),
-      density: CatchIndexRowSize.regular,
       onTap: null,
     );
   }

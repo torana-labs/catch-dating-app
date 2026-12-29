@@ -1,7 +1,7 @@
 {
   "id": "catch.section.content",
   "symbol": "CatchSectionContentLayout",
-  "file": "packages/catch_ui/lib/src/components/catch_row_text_layout.dart",
+  "file": "packages/catch_ui/lib/src/components/catch_section_content_layout.dart",
   "summary": "Sets a section's content one step under its heading: a row brings its own space, anything else gets a gap.",
   "states": [
     "rows",

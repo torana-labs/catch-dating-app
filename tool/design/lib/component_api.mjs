@@ -7,7 +7,7 @@ const widgetBases = new Set([
   "Widget", "PreferredSizeWidget", "StatelessWidget", "StatefulWidget", "InheritedWidget",
   "InheritedNotifier", "InheritedModel", "ProxyWidget", "ParentDataWidget",
   "RenderObjectWidget", "SingleChildRenderObjectWidget", "MultiChildRenderObjectWidget",
-  "LeafRenderObjectWidget", "ConsumerWidget", "ConsumerStatefulWidget",
+  "LeafRenderObjectWidget", "LayoutBuilder", "ConsumerWidget", "ConsumerStatefulWidget",
 ]);
 const baseName = (type) => type?.replace(/<.*>/su, "").replace(/[?\s]/gu, "").split(".").at(-1);
 const builderName = (name) => name === "builder" || /Builder$/u.test(name);

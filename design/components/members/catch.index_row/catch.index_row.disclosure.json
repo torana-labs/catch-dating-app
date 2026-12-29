@@ -11,7 +11,7 @@
     "conceptRole": "member",
     "conceptId": "catch.index_row",
     "parentConceptId": "catch.index_row",
-    "qualifier": "icon",
+    "qualifier": "anatomy",
     "decisionRef": "contract-family:catch.index_row"
   },
   "level": "L2",

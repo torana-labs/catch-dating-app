@@ -126,8 +126,11 @@ class _RenderOverhangStack extends RenderFlex {
 /// Use it where the width decides how a line that holds a
 /// [CatchBaselineOverhangLayout] is set; a plain [LayoutBuilder] would swallow
 /// the taps on the overhanging part.
-class CatchOverhangFitLayout extends ConstrainedLayoutBuilder<BoxConstraints> {
-  const CatchOverhangFitLayout({required super.builder, super.key});
+class CatchOverhangFitLayout extends LayoutBuilder {
+  const CatchOverhangFitLayout({
+    required LayoutWidgetBuilder super.builder,
+    super.key,
+  });
 
   @override
   RenderAbstractLayoutBuilderMixin<BoxConstraints, RenderBox>
