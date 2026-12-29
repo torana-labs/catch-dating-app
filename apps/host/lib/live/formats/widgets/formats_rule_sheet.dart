@@ -1,3 +1,4 @@
+import 'package:catch_host_app/live/formats/widgets/formats_typed_answers_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment_features.dart';
 import 'package:catch_live/parts/formats_rule_row.dart';
@@ -15,7 +16,8 @@ typedef FormatsQuestionChoice = ({
 /// Using one answer to shape the groups, in a contained sheet: the
 /// question, where it comes from and its answers, how to use it, how much
 /// it matters (the rule's weight, on three steps), and Add this rule, or
-/// Save and Remove for a rule already saved.
+/// Save and Remove for a rule already saved. A saved rule on a question with
+/// "Other" also sorts what guests typed.
 class HostFormatsRuleSheet extends StatefulWidget {
   const HostFormatsRuleSheet({
     super.key,
@@ -23,6 +25,8 @@ class HostFormatsRuleSheet extends StatefulWidget {
     required this.onSave,
     required this.onRemove,
     this.current,
+    this.coverage,
+    this.typedAnswers,
     this.saving = false,
   });
 
@@ -30,7 +34,20 @@ class HostFormatsRuleSheet extends StatefulWidget {
 
   /// The rule being changed; null adds one.
   final EventSuccessAssignmentFeatureRule? current;
-  final ValueChanged<EventSuccessAssignmentFeatureRule> onSave;
+
+  /// How the saved rule covers the guests, with typed answers left to sort.
+  final EventSuccessAssignmentFeatureCoverage? coverage;
+
+  /// What the saved rule's typed answers were sorted into. Null when this
+  /// host may not read guests' answers.
+  final List<EventSuccessTypedAnswerGroup>? typedAnswers;
+
+  /// The rule, and its sorting if this sheet showed one.
+  final void Function(
+    EventSuccessAssignmentFeatureRule rule,
+    List<EventSuccessTypedAnswerGroup>? typedAnswers,
+  )
+  onSave;
   final VoidCallback onRemove;
   final bool saving;
 
@@ -50,29 +67,32 @@ class _HostFormatsRuleSheetState extends State<HostFormatsRuleSheet> {
           (source: source, question: question),
   ];
   late FormatsQuestionChoice? _choice =
-      _choices
-          .where(
-            (c) =>
-                c.source.formId == widget.current?.formId &&
-                c.question.questionId == widget.current?.questionId,
-          )
-          .firstOrNull ??
-      _choices.firstOrNull;
+      _choices.where(_isCurrent).firstOrNull ?? _choices.firstOrNull;
   late String _mode = widget.current?.mode ?? 'preferSimilar';
   late FormatsRuleStrength _strength = widget.current == null
       ? FormatsRuleStrength.strong
       : formatsRuleStrength(widget.current!.weight);
+  late List<EventSuccessTypedAnswerGroup> _typed =
+      widget.typedAnswers ?? const [];
   bool _invalid = false;
+
+  /// Whether the picked question is the saved rule's own.
+  bool _isCurrent(FormatsQuestionChoice choice) =>
+      choice.source.formId == widget.current?.formId &&
+      choice.question.questionId == widget.current?.questionId;
+
+  /// Typed answers are sorted once the rule is saved, when they are known.
+  bool _sorts(FormatsQuestionChoice choice) =>
+      choice.question.allowsOther &&
+      _isCurrent(choice) &&
+      widget.current?.kind == 'category';
 
   EventSuccessAssignmentFeatureRule? _rule() {
     final choice = _choice;
     if (choice == null) return null;
     final question = choice.question;
     final current = widget.current;
-    final sameQuestion =
-        current != null &&
-        current.formId == choice.source.formId &&
-        current.questionId == question.questionId;
+    final sameQuestion = current != null && _isCurrent(choice);
     final kind = sameQuestion
         ? current.kind
         : switch (question.kind) {
@@ -134,7 +154,12 @@ class _HostFormatsRuleSheetState extends State<HostFormatsRuleSheet> {
                       setState(() => _invalid = true);
                       return;
                     }
-                    widget.onSave(rule);
+                    widget.onSave(
+                      rule,
+                      widget.typedAnswers != null && _sorts(choice)
+                          ? _typed
+                          : null,
+                    );
                   },
           ),
           if (widget.current != null)
@@ -176,6 +201,20 @@ class _HostFormatsRuleSheetState extends State<HostFormatsRuleSheet> {
                     ),
               variant: CatchTextVariant.bodySmall,
             ),
+          if (choice != null && choice.question.allowsOther)
+            _sorts(choice)
+                ? HostFormatsTypedAnswersSection(
+                    options: choice.question.options,
+                    groups: _typed,
+                    unsortedGuestCount:
+                        widget.coverage?.unsortedGuestCount ?? 0,
+                    unsorted: widget.coverage?.unsortedAnswers,
+                    onChanged: (groups) => setState(() => _typed = groups),
+                  )
+                : CatchText(
+                    l10n.hostFormatsTypedLater,
+                    variant: CatchTextVariant.bodySmall,
+                  ),
           CatchSection(
             title: l10n.hostFormatsRuleHow,
             dividers: CatchSectionPlacement.spaced,

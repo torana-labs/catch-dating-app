@@ -22,7 +22,7 @@ import {
   useCatchPane,
 } from "@catch/web-ui";
 import {eventDetailCopy} from "../../../content/events";
-import {useEffect, useId, type FormEvent, type ReactNode} from "react";
+import {useEffect, useId, useState, type FormEvent, type ReactNode} from "react";
 import {useParams} from "react-router";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
 import type {FormStatus as FormStatusModel} from "../../../shared/forms/types";
@@ -31,7 +31,9 @@ import {publicFormsCopy, publicFormPaymentStatuses, formFeeLabel,
 import {
   answerSummary,
   groupingNeedsOwnYes,
+  isTypedAnswer,
   shapesGroups,
+  typedAnswerMaxLength,
   type PublicFormAnswer,
   type PublicFormQuestion as Question,
 } from "../model/publicFormModel";
@@ -599,6 +601,85 @@ function QuestionBlock({children, disclosure, error, footer, help, label, note, 
   );
 }
 
+const otherOption = {optionId: "__other__", value: "__other__", label: publicFormsCopy.otherOption};
+
+/**
+ * One answer to pick: chips, or a menu past four options. "Other" opens a
+ * text field, and what the guest types there is the answer.
+ */
+function SingleChoiceField({answer, common, error, fieldId, onBlur, onChange, question}: {
+  answer: PublicFormAnswer | undefined;
+  common: Omit<Parameters<typeof QuestionBlock>[0], "children" | "error">;
+  error?: string;
+  fieldId: string;
+  onBlur: () => void;
+  onChange: (answer: PublicFormAnswer) => void;
+  question: Question;
+}) {
+  // Stays open while the field is empty, or matches an option half-way.
+  const [opened, setOpened] = useState(false);
+  const picked = question.options.find((option) => option.value === answer) ?? null;
+  const typing = opened || isTypedAnswer(question, answer);
+  const options = question.allowsOther ? [...question.options, otherOption] : question.options;
+  const selected = typing ? otherOption : picked;
+  const pick = (option: Question["options"][number] | null) => {
+    if (option === otherOption && typing) return;
+    setOpened(option === otherOption);
+    onChange(option === otherOption ? "" : option?.value ?? null);
+  };
+  const menu = options.length > 4;
+  return (
+    <QuestionBlock {...common} error={menu || typing ? undefined : error}>
+      {menu ? (
+        <CatchField
+          recipe="select"
+          id={fieldId}
+          title={question.label}
+          labelMode="hidden"
+          errorText={typing ? undefined : error}
+          hintText={publicFormsCopy.chooseOne}
+          values={options}
+          itemLabelBuilder={(option) => option.label}
+          itemValueBuilder={(option) => option.value}
+          onChanged={pick}
+          onBlur={typing ? undefined : onBlur}
+          required={question.required}
+          value={selected}
+        />
+      ) : (
+        <CatchStack direction="row" gap={6} role="radiogroup" wrap>
+          {options.map((option) => (
+            <CatchChip
+              key={option.optionId}
+              kind="choice"
+              label={option.label}
+              onPressed={() => pick(option)}
+              selected={option === selected}
+            />
+          ))}
+        </CatchStack>
+      )}
+      {typing ? (
+        <CatchField
+          recipe="input"
+          id={`${fieldId}-other`}
+          title={publicFormsCopy.otherAnswer}
+          errorText={error}
+          maxLength={typedAnswerMaxLength}
+          onChanged={(value) => {
+            setOpened(true);
+            onChange(value);
+          }}
+          onBlur={onBlur}
+          required={question.required}
+          keyboardType="text"
+          value={typeof answer === "string" ? answer : ""}
+        />
+      ) : null}
+    </QuestionBlock>
+  );
+}
+
 function QuestionField({
   answer,
   cityOptions,
@@ -725,39 +806,23 @@ function QuestionField({
       </QuestionBlock>
     );
   }
-  if (question.kind === "singleChoice" && question.options.length > 4) {
+  if (question.kind === "singleChoice") {
     return (
-      <QuestionBlock {...common}>
-        <CatchField
-          recipe="select"
-          id={fieldId}
-          title={question.label}
-          labelMode="hidden"
-          errorText={error}
-          hintText={publicFormsCopy.chooseOne}
-          values={question.options}
-          itemLabelBuilder={(option) => option.label}
-          itemValueBuilder={(option) => option.value}
-          onChanged={(option) => onChange(option?.value ?? null)}
-          onBlur={onBlur}
-          required={question.required}
-          value={question.options.find((option) => option.value === answer) ?? null}
-        />
-      </QuestionBlock>
+      <SingleChoiceField answer={answer} common={common} error={error} fieldId={fieldId}
+        onBlur={onBlur} onChange={onChange} question={question} />
     );
   }
-  if (question.kind === "singleChoice" || question.kind === "multiChoice") {
-    const single = question.kind === "singleChoice";
-    const selected = Array.isArray(answer) ? answer : typeof answer === "string" ? [answer] : [];
+  if (question.kind === "multiChoice") {
+    const selected = Array.isArray(answer) ? answer : [];
     return (
       <QuestionBlock {...common} error={error}>
-        <CatchStack direction="row" gap={6} role={single ? "radiogroup" : undefined} wrap>
+        <CatchStack direction="row" gap={6} wrap>
           {question.options.map((option) => (
             <CatchChip
               key={option.optionId}
-              kind={single ? "choice" : "filter"}
+              kind="filter"
               label={option.label}
-              onPressed={() => onChange(single ? option.value : toggleValue(selected, option.value))}
+              onPressed={() => onChange(toggleValue(selected, option.value))}
               selected={selected.includes(option.value)}
             />
           ))}

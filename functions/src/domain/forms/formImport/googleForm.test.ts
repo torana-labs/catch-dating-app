@@ -77,6 +77,7 @@ test("what native forms cannot express is flagged, never guessed", () => {
     question(4, "Upload a photo", 13),
     [5, "Map", null, 11],
     question(6, "Favourite drink", 2, [option("Tea"), option("Coffee"), option("", null, true)]),
+    question(9, "Snacks", 4, [option("Nuts"), option("Fruit"), option("", null, true)]),
     question(7, "Back to the start", 2, [option("Again", -3), option("Done")]),
     [8, "Mystery item", null, 42],
     section(200, "Full plan"),
@@ -89,7 +90,7 @@ test("what native forms cannot express is flagged, never guessed", () => {
     ["time_as_text", "Arrival time"],
     ["file_upload_skipped", "Upload a photo"],
     ["media_skipped", "Map"],
-    ["other_option_dropped", "Favourite drink"],
+    ["other_option_dropped", "Snacks"],
     ["navigation_not_supported", "Back to the start"],
     ["unknown_item_skipped", "Mystery item"],
     ["branching_review", "Go back?"],
@@ -100,6 +101,10 @@ test("what native forms cannot express is flagged, never guessed", () => {
   ]);
   const arrival = imported.sections[0].questions.find((item) => item.label === "Arrival time");
   assert.equal(arrival?.kind, "shortText");
+  // One answer to pick keeps Google's "Other"; tick boxes can't.
+  const drink = imported.sections[0].questions.find((item) => item.label === "Favourite drink");
+  assert.equal(drink?.allowsOther, true);
+  assert.deepEqual(drink?.options?.map((item) => item.label), ["Tea", "Coffee"]);
 });
 
 test("a leading section break titles the opening section", () => {

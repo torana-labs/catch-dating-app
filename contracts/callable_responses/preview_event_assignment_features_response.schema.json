@@ -2,16 +2,17 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callable_responses/preview_event_assignment_features_response.schema.json",
   "title": "PreviewEventAssignmentFeaturesCallableResponse",
-  "description": "No answer values or participant identities: current roster coverage for an unsaved mapping.",
+  "description": "No participant identities: current roster coverage for an unsaved mapping. The only answers it holds are typed Other answers, and only for a caller who may read guests' form answers.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["eventId", "revision", "rosterCount", "coverageBasis", "rows", "sources", "savedRules"],
+  "required": ["eventId", "revision", "rosterCount", "coverageBasis", "rows", "sources", "savedRules", "savedTypedAnswers"],
   "properties": {
     "eventId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
     "revision": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
     "rosterCount": {"type": "integer", "minimum": 0, "maximum": 1000},
     "coverageBasis": {"const": "currentEventRoster"},
     "savedRules": {"type": "array", "maxItems": 8, "items": {"$ref": "../shared/assignment_feature_common.schema.json#/definitions/featureRule"}},
+    "savedTypedAnswers": {"description": "The saved sorting. Null when the caller may not read guests' form answers.", "anyOf": [{"type": "null"}, {"$ref": "../shared/assignment_feature_common.schema.json#/definitions/typedAnswerSortings"}]},
     "sources": {
       "type": "array", "maxItems": 8,
       "items": {
@@ -26,11 +27,12 @@
             "type": "array", "maxItems": 100,
             "items": {
               "type": "object", "additionalProperties": false,
-              "required": ["questionId", "label", "kind", "options", "minNumber", "maxNumber"],
+              "required": ["questionId", "label", "kind", "options", "minNumber", "maxNumber", "allowsOther"],
               "properties": {
                 "questionId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
                 "label": {"type": "string", "minLength": 1, "maxLength": 240},
                 "kind": {"enum": ["singleChoice", "multiChoice", "number"]},
+                "allowsOther": {"type": "boolean", "description": "Guests can type an answer that isn't an option."},
                 "minNumber": {"type": ["number", "null"]},
                 "maxNumber": {"type": ["number", "null"]},
                 "options": {"type": "array", "maxItems": 40, "items": {
@@ -51,7 +53,7 @@
       "type": "array", "maxItems": 8,
       "items": {
         "type": "object", "additionalProperties": false,
-        "required": ["featureId", "kind", "mode", "weight", "grantedCount", "usableCount", "missingCount"],
+        "required": ["featureId", "kind", "mode", "weight", "grantedCount", "usableCount", "missingCount", "unsortedGuestCount", "unsortedAnswers"],
         "properties": {
           "featureId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
           "kind": {"enum": ["category", "set", "number", "ordinal"]},
@@ -59,7 +61,22 @@
           "weight": {"type": "number", "minimum": 0, "maximum": 100},
           "grantedCount": {"type": "integer", "minimum": 0, "maximum": 1000},
           "usableCount": {"type": "integer", "minimum": 0, "maximum": 1000},
-          "missingCount": {"type": "integer", "minimum": 0, "maximum": 1000}
+          "missingCount": {"type": "integer", "minimum": 0, "maximum": 1000},
+          "unsortedGuestCount": {"type": "integer", "minimum": 0, "maximum": 1000, "description": "Guests whose typed answer the organizer has not sorted, so groups can't use it yet."},
+          "unsortedAnswers": {
+            "description": "Their answers, most common first, at most 100. Null when the caller may not read guests' form answers.",
+            "anyOf": [
+              {"type": "null"},
+              {"type": "array", "maxItems": 100, "items": {
+                "type": "object", "additionalProperties": false,
+                "required": ["answer", "guestCount"],
+                "properties": {
+                  "answer": {"type": "string", "minLength": 1, "maxLength": 160},
+                  "guestCount": {"type": "integer", "minimum": 1, "maximum": 1000}
+                }
+              }}
+            ]
+          }
         }
       }
     }

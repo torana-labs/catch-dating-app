@@ -1092,6 +1092,28 @@ describe("firestore.rules", () => {
         "eventAssignmentFeatureConsents")));
     });
 
+    it("keeps sorted typed answers server-only", async () => {
+      await seed(["organizers", "club-1"], organizer());
+      await seed(["events", "event-1"], event());
+      await seed(
+        ["eventBookings", "event-1_runner-1"],
+        eventParticipation({status: "signedUp"}),
+      );
+      await seed(["eventTypedAnswerSortings", "event-1"], {
+        eventId: "event-1",
+        organizerId: "club-1",
+        sortings: [],
+      });
+      for (const uid of ["runner-1", "host-1", "other-1"]) {
+        const ref = doc(authedDb(uid), "eventTypedAnswerSortings", "event-1");
+        await assertFails(getDoc(ref));
+        await assertFails(setDoc(ref, {sortings: []}));
+        await assertFails(deleteDoc(ref));
+      }
+      await assertFails(getDocs(collection(authedDb("host-1"),
+        "eventTypedAnswerSortings")));
+    });
+
     it("keeps entries, contests and judges' marks server-only", async () => {
       await seed(["organizers", "club-1"], organizer());
       await seed(["events", "event-1"], event());

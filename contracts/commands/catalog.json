@@ -4,6 +4,7 @@
   "effectClasses": {
     "draft": "Writes only the caller's own private, unpublished records.",
     "publishes": "Makes something visible to the public or to guests.",
+    "changes-event": "Changes how an event runs, without a message to anyone. Needs confirm with the reviewed preview's hash.",
     "messages-guests": "Sends a message to guests. Needs confirm with the reviewed preview's hash.",
     "moves-money": "Charges, refunds or pays out. Needs confirm with the reviewed preview's hash."
   },
@@ -137,6 +138,18 @@
       "summary": "Read what people answered on one form, newest first, a page at a time. Withdrawn answers are left out. Phone numbers and emails are null unless the organizer also granted them."
     },
     {
+      "readId": "groups.answers",
+      "agentTitle": "Read typed answers to sort",
+      "scope": "forms:read",
+      "caller": "organizer_manager",
+      "surfaces": [
+        "agent"
+      ],
+      "inputSchema": "contracts/agent_reads/get_typed_answers_input.schema.json",
+      "outputSchema": "contracts/agent_reads/get_typed_answers_output.schema.json",
+      "summary": "Read what guests typed under \"Other\" on the questions an event makes groups by, with how many guests gave each answer and what the organizer has sorted so far. It never says who typed what."
+    },
+    {
       "readId": "forms.export",
       "agentTitle": "Download form answers",
       "scope": "forms:read",
@@ -235,6 +248,25 @@
       "surfaces": ["agent"],
       "linkAllowance": null,
       "summary": "Create a private draft event for the organizer, or change a draft by naming its eventId and only the fields that change. Name the venue; a person picks its exact place and publishes the event on the review page this returns."
+    },
+    {
+      "commandId": "groups.sort-answers",
+      "agentTitle": "Preview sorting typed answers",
+      "version": 1,
+      "callable": "sortTypedAnswers",
+      "payloadSchema": "contracts/callables/sort_typed_answers_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/sort_typed_answers_response.schema.json",
+      "effect": "changes-event",
+      "scope": "drafts:write",
+      "alsoNeeds": [
+        "forms:read"
+      ],
+      "caller": "organizer_manager",
+      "surfaces": [
+        "agent"
+      ],
+      "linkAllowance": null,
+      "summary": "Suggest which typed answers mean the same thing, so the event's groups can use them. Read them with groups_answers first. Put each answer under one of the question's choices or under a new group, and leave out any you're unsure of. A team member approves the sorting before it is saved."
     },
     {
       "commandId": "message.event-update",

@@ -58,6 +58,24 @@ test("private basics can bind and publish a form without enabling the event",
       path.startsWith("organizerForms/")).length, 1);
   });
 
+test("a form that can't be published says why, without the field's path",
+  async () => {
+    const h = fixture();
+    const {form} = await h.create();
+    const draft = h.store.docs[`organizerFormDrafts/${form.formId}`] as
+      {definition: {sections: Array<{questions: Array<{label: string}>}>}};
+    draft.definition.sections.flatMap((section) =>
+      section.questions)[0].label = " ";
+    await assert.rejects(publishOrganizerFormHandler(h.request({
+      formId: form.formId, expectedRevision: 1}), h.deps), (error: unknown) => {
+      const {message, details} = error as {message: string;
+        details: {path: string}};
+      assert.match(details.path, /label/u);
+      assert.ok(!message.includes(details.path), message);
+      return true;
+    });
+  });
+
 test("fixed targets reject missing, foreign and unusable events",
   async () => {
     for (const change of [null, {organizerId: "foreign"},

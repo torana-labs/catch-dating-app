@@ -34,6 +34,7 @@ mixin _EventSuccessAssignmentRepository on _EventSuccessRepositoryCore {
     required int expectedRevision,
     required String requestId,
     required List<EventSuccessAssignmentFeatureRule> rules,
+    Map<String, List<EventSuccessTypedAnswerGroup>>? typedAnswers,
   }) => withBackendErrorContext(
     () async {
       final functions = _functions;
@@ -48,6 +49,15 @@ mixin _EventSuccessAssignmentRepository on _EventSuccessRepositoryCore {
               expectedRevision: expectedRevision,
               requestId: requestId,
               rules: rules.map((rule) => rule.toJson()).toList(),
+              typedAnswers: typedAnswers == null
+                  ? null
+                  : [
+                      for (final MapEntry(:key, :value) in typedAnswers.entries)
+                        {
+                          'featureId': key,
+                          'groups': [for (final group in value) group.toJson()],
+                        },
+                    ],
             ).toJson(),
           );
       return EventSuccessAssignmentFeatureSaveResult.fromCallableData(

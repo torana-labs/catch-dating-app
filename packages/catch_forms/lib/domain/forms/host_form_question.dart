@@ -127,6 +127,14 @@ class HostFormQuestion {
   /// The form tells guests beside the question that groups may use it.
   bool get usedForGrouping => _json['usedForGrouping'] == true;
 
+  /// Whether the question can offer "Other". One that fills a field about the
+  /// person keeps to its options; the server refuses to publish it otherwise.
+  bool get canOfferOther =>
+      kind == HostFormQuestionKind.singleChoice && canonicalFieldId == null;
+
+  /// Guests can type an answer that is not one of the options.
+  bool get allowsOther => _json['allowsOther'] == true;
+
   /// An answer about the person, such as gender or age, is used only after
   /// the guest says yes to it by itself.
   bool get groupingNeedsOwnYes =>
@@ -216,6 +224,7 @@ class HostFormQuestion {
     HostFormAnswerDestination? answerDestination,
     bool? eventProfileAudience,
     bool? usedForGrouping,
+    bool? allowsOther,
     HostFormQuestionValidation? validation,
   }) {
     final next = toJson();
@@ -311,6 +320,11 @@ class HostFormQuestion {
       next.remove('usedForGrouping');
     } else if (usedForGrouping == true) {
       next['usedForGrouping'] = true;
+    }
+    if (allowsOther == false || !HostFormQuestion.fromMap(next).canOfferOther) {
+      next.remove('allowsOther');
+    } else if (allowsOther == true) {
+      next['allowsOther'] = true;
     }
     return HostFormQuestion.fromMap(next);
   }

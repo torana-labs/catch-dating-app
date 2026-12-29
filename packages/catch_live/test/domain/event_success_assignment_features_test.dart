@@ -47,6 +47,33 @@ void main() {
     },
   );
 
+  test('sorted typed answers come back by rule, or not at all', () {
+    EventSuccessAssignmentFeaturePreview preview(Object? sorted) =>
+        EventSuccessAssignmentFeaturePreview.fromCallableData({
+          'eventId': 'event-1',
+          'revision': 1,
+          'rosterCount': 3,
+          'coverageBasis': 'currentEventRoster',
+          'sources': <Object?>[],
+          'savedRules': <Object?>[],
+          'savedTypedAnswers': sorted,
+          'rows': <Object?>[],
+        });
+    const group = {
+      'groupId': 'blues',
+      'label': 'Blues',
+      'answers': ['Delta blues'],
+    };
+    final sorted = preview([
+      {
+        'featureId': 'feature-1',
+        'groups': [group],
+      },
+    ]).savedTypedAnswers!;
+    expect(sorted['feature-1']!.single.toJson(), group);
+    expect(preview(null).savedTypedAnswers, isNull);
+  });
+
   test('number mapping requires finite distinct bounds', () {
     const number = EventSuccessAssignmentFeatureQuestion(
       questionId: 'distance',

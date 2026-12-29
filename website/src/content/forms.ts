@@ -118,6 +118,8 @@ export const publicFormsCopy = {
   groupingOptOut: "Don’t use my answers to form groups",
   profilePrivacyNote: `Your answers go to this organizer. Marked profile and organizer-card fields are also saved privately in ${brand.name}. Other users can see only the fields you choose to share after you claim your profile. Other organizers cannot see this organizer’s card.`,
   chooseOne: "Choose one",
+  otherOption: "Other",
+  otherAnswer: "Your answer",
   chooseAny: "Choose all that apply",
   confirmAcknowledgement: "I confirm",
   yes: "Yes",
