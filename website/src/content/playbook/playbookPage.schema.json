@@ -1308,7 +1308,7 @@
                     ],
                     "properties": {
                       "kind": {
-                        "const": "organisers"
+                        "const": "organizers"
                       },
                       "format": {
                         "type": "string",

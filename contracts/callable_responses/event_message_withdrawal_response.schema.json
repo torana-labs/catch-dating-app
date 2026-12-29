@@ -3,6 +3,7 @@
   "$id": "https://catch.app/contracts/callable_responses/event_message_withdrawal_response.schema.json",
   "title": "EventMessageWithdrawalCallableResponse",
   "description": "The channel's own withdrawal response, returned by getEventMessageWithdrawal and withdrawEventMessage (issue #2494 step 2).",
+  "x-callables": ["getEventMessageWithdrawal", "withdrawEventMessage"],
   "anyOf": [
     {
       "$ref": "./event_assistance_sms_withdrawal_response.schema.json"

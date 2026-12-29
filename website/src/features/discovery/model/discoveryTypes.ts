@@ -23,13 +23,13 @@ export type DiscoveryFormatSlug = (typeof discoveryFormatSlugs)[number];
 /** One city-by-format page's counts and indexing decision: `formatPage` in the contract. */
 export interface DiscoveryFormatPage {
   slug: DiscoveryFormatSlug;
-  /** Organisers in the city that run the format; not capped by the organiser list. */
+  /** Organizers in the city that run the format; not capped by the organizer list. */
   organizerCount: number;
   /** Listed plans in the format that start in the next 30 days. */
   upcomingEventCount: number;
   /** Those plans that are free. */
   freeEventCount: number;
-  /** The backend's decision (formatPageIndexingFor): index at 3+ organisers or 5+ plans, launched or not (owner, 16 and 17 Nov 2026). */
+  /** The backend's decision (formatPageIndexingFor): index at 3+ organizers or 5+ plans, launched or not (owner, 16 and 17 Nov 2026). */
   indexing: "index, follow" | "noindex, follow";
 }
 
@@ -49,7 +49,7 @@ export interface DiscoveryCityFields {
   formatPages?: Partial<Record<DiscoveryFormatKey, DiscoveryFormatPage>>;
 }
 
-/** The read model's discovery tags on a plan or organiser: the format pages it counts toward, and its resolved women-led label. */
+/** The read model's discovery tags on a plan or organizer: the format pages it counts toward, and its resolved women-led label. */
 interface DiscoveryTags {
   discoveryFormats?: readonly DiscoveryFormatKey[];
   womenLed?: boolean;

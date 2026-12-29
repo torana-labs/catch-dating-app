@@ -75,7 +75,7 @@ export function openMarketingConsentPreferences() {
 }
 const legacyConsentStorageKey = "catch_marketing_consent_v1";
 // Earlier receipts: versions 2 to 4 predate the first-party tags, version 5
-// predates the banner naming organisers' own tags (#2063), and version 6
+// predates the banner naming organizers' own tags (#2063), and version 6
 // predates the banner naming Microsoft Clarity. They are read for display
 // only, never grant marketing, load nothing, and the banner asks again.
 const previousConsentStorageKeys = ["catch_marketing_consent_v6", "catch_marketing_consent_v5", "catch_marketing_consent_v4",
@@ -270,7 +270,7 @@ export function trackSiteLeadAccepted(lead: {kind: string; leadId: string | null
 }
 
 /**
- * A public event page was shown (`adTags.viewItem`). The organiser set, when
+ * A public event page was shown (`adTags.viewItem`). The organizer set, when
  * one is published for this event, gets its own `view_item` / `ViewContent`;
  * the return value is Catch's alone.
  */
@@ -281,7 +281,7 @@ export function trackEventPageViewed(facts: AdEventPageFacts) {
   return sent;
 }
 
-/** A live paid checkout opened (`adTags.beginCheckout`, and the organiser set's twin). */
+/** A live paid checkout opened (`adTags.beginCheckout`, and the organizer set's twin). */
 export function trackCheckoutOpened(booking: AdBooking) {
   refreshMeasurementContext();
   const sent = adTags.beginCheckout(booking);
@@ -289,7 +289,7 @@ export function trackCheckoutOpened(booking: AdBooking) {
   return sent;
 }
 
-/** A booking this browser checked out was confirmed (`adTags.purchase`, and the organiser set's twin). */
+/** A booking this browser checked out was confirmed (`adTags.purchase`, and the organizer set's twin). */
 export function trackBookingConfirmed(booking: AdBooking) {
   refreshMeasurementContext();
   const sent = adTags.purchase(booking);
@@ -298,7 +298,7 @@ export function trackBookingConfirmed(booking: AdBooking) {
 }
 
 /**
- * Sets or clears the organiser destination set for the current page (#2063).
+ * Sets or clears the organizer destination set for the current page (#2063).
  * Only `observeOrganizerProviders` calls it, with a set the public tracking
  * projection published; under publication policy v1 there is none.
  */
@@ -308,7 +308,7 @@ export function setOrganizerAdDestinations(set: OrganizerAdDestinations | null) 
 }
 
 /**
- * Admits the current organiser profile to Catch's own tags (owner condition
+ * Admits the current organizer profile to Catch's own tags (owner condition
  * and classification decision, 19 Nov 2026, #2063), or clears it, and starts
  * the profile's Catch page view once admitted. Only
  * `observeOrganizerProviders` calls it, with the server's eligibility.
@@ -322,7 +322,7 @@ export function admitCatchOrganizerProfile(path: string | null) {
 
 /**
  * Keeps every advertising tag silent while a private surface is open on a
- * public path (the owner view on an organiser profile). Returns the release.
+ * public path (the owner view on an organizer profile). Returns the release.
  */
 export function holdAdTagsForPrivateSurface(): () => void {
   const release = adTags.holdForPrivateSurface();
@@ -333,7 +333,7 @@ export function holdAdTagsForPrivateSurface(): () => void {
   };
 }
 
-/** The organiser set's `page_view` / `PageView` for the current eligible page. */
+/** The organizer set's `page_view` / `PageView` for the current eligible page. */
 export function trackOrganizerPageViewed() {
   refreshMeasurementContext();
   return adTags.organizerPageView();
@@ -488,7 +488,7 @@ function ctaTarget(href: unknown): string | null {
 
 /**
  * The GA4 parameters each forwarded event may carry: fixed vocabularies and
- * slugs only. No answers, names, numbers, free-text searches, organiser or
+ * slugs only. No answers, names, numbers, free-text searches, organizer or
  * club ids, and never gender, age, orientation or dating data. Anything that
  * does not fit records nothing in Google Analytics.
  */
@@ -527,7 +527,7 @@ function googleAnalyticsProjection(eventName: string, p: Record<string, unknown>
       const when = slugOrNull(p.when);
       const city = slugOrNull(p.city);
       if (!format || !when) return null;
-      return {format, when, view: p.view === "organisers" ? "organisers" : "plans",
+      return {format, when, view: p.view === "organizers" ? "organizers" : "plans",
         has_query: p.has_query === true ? "yes" : "no", has_results: p.has_results === false ? "no" : "yes", ...(city ? {city} : {})};
     }
     case "scroll_depth":

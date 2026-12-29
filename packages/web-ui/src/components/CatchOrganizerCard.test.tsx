@@ -9,7 +9,7 @@ import {vi} from "vitest";
 afterEach(cleanup);
 
 describe("CatchOrganizerCard", () => {
-  it("names the organiser in a heading that links to their page, with the next plan and the action", () => {
+  it("names the organizer in a heading that links to their page, with the next plan and the action", () => {
     render(
       <CatchOrganizerCard action={<button type="button">Follow</button>} footnote="212 followers" href="/organizers/carter/"
         monogramGround="coral" name="Driftwood Bay Runners" next="Next: Fri 6:30 AM · Salt Air Social Run" subtitle="Sunday social runs" />,
@@ -23,7 +23,7 @@ describe("CatchOrganizerCard", () => {
     expect(card.dataset.ground).toBe("paper");
   });
 
-  it("names an organiser without a page in plain text", () => {
+  it("names an organizer without a page in plain text", () => {
     render(<CatchOrganizerCard footnote="Joining at launch" monogramGround="yellow" name="Pune Board Gamers" next="Next: first plan announced when Catch opens" subtitle="Board game nights" />);
     expect(screen.getByRole("heading", {name: "Pune Board Gamers"})).toBeTruthy();
     expect(screen.queryByRole("link")).toBeNull();
@@ -59,7 +59,7 @@ describe("CatchOrganizerCard in a coloured band", () => {
   });
 });
 
-describe("CatchOrganizerCard as the system OrganiserCard", () => {
+describe("CatchOrganizerCard as the system OrganizerCard", () => {
   it("draws the logo square, name and meta as one link, and follows", () => {
     const follow = vi.fn();
     render(<CatchOrganizerCard color="run" href="/organizers/crr/" initials="DB" meta="Sunday social runs" name="Driftwood Bay Runners" onFollow={follow} />);

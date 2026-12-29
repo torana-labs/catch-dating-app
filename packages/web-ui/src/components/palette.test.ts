@@ -67,7 +67,7 @@ describe("palette contrast", () => {
   it.each(websiteGrounds)("%s carries its text colours at WCAG AA", (ground) => {
     const fill = hex(groundVar(ground, "fill"));
     const textColors = groundTextColors(ground).map((color) => hex(paletteVar(color)));
-    // The ground's own inks are among the colours it is meant to carry.
+    // The ground's own inks are among the colors it is meant to carry.
     expect(textColors).toContain(hex(groundVar(ground, "ink")));
     expect(textColors).toContain(hex(groundVar(ground, "inkSecondary")));
     for (const [index, color] of groundTextColors(ground).entries()) {

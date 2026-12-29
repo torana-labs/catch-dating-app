@@ -1526,8 +1526,6 @@ test("deploy and maintenance workflows ci.yml never calls select their own tests
     ".github/workflows/_brand-config-publish.yml": ["ci:brand-config-publish-workflow"],
     ".github/workflows/city-config-publish.yml": ["ci:city-config-publish-workflow"],
     ".github/workflows/_city-config-publish.yml": ["ci:city-config-publish-workflow"],
-    ".github/workflows/city-interest-backfill.yml": ["ci:city-interest-backfill-workflow"],
-    ".github/workflows/deck-era-purge.yml": ["ci:deck-era-purge-workflow"],
     ".github/workflows/organizer-takedown.yml": ["ci:organizer-takedown-workflow"],
     ".github/workflows/listing-cohort-withdraw.yml": ["ci:listing-cohort-withdraw-workflow"],
     ".github/workflows/branch-prune.yml": ["git:branch-hygiene"],

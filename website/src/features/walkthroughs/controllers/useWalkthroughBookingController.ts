@@ -20,7 +20,7 @@ export type WalkthroughField = "name" | "orgName" | "whatYouHost";
 const fieldLimits: Readonly<Record<WalkthroughField, number>> = {name: 100, orgName: 140, whatYouHost: 200};
 const requiredWords: Readonly<Record<WalkthroughField, string>> = {
   name: copy.details.nameRequired,
-  orgName: copy.details.organisationRequired,
+  orgName: copy.details.organizationRequired,
   whatYouHost: copy.details.whatYouRunRequired,
 };
 const walkthroughFields = Object.keys(fieldLimits) as WalkthroughField[];
@@ -28,7 +28,7 @@ const walkthroughFields = Object.keys(fieldLimits) as WalkthroughField[];
 /** The page form's fields this booking asks, in the form's order, with its labels; the name always comes first. */
 export function walkthroughFieldsOf(form: PlaybookLeadForm): {name: WalkthroughField; label: string; placeholder?: string}[] {
   const fallback: Readonly<Record<WalkthroughField, string>> = {
-    name: copy.details.name, orgName: copy.details.organisation, whatYouHost: copy.details.whatYouRun,
+    name: copy.details.name, orgName: copy.details.organization, whatYouHost: copy.details.whatYouRun,
   };
   const shown = (form.fields ?? []).flatMap((field) => walkthroughFields.includes(field.name as WalkthroughField) ?
     [{name: field.name as WalkthroughField, label: field.label, ...(field.placeholder ? {placeholder: field.placeholder} : {})}] : []);
@@ -94,7 +94,7 @@ function sourcePage(): string {
  * code-verified number for ad matching only under marketing, and the
  * booking id as its event id, so a retry that finds the same booking is the
  * same Lead. Nothing else about the booking goes to the tags: no name,
- * organisation, answers or time. Moving or cancelling (the manage page) is
+ * organization, answers or time. Moving or cancelling (the manage page) is
  * not a lead.
  *
  * Under the analytics choice only, the booking also records two steps as

@@ -34,7 +34,7 @@ test("a page passes only with nothing before consent and a PageView for the pixe
   }
 });
 
-test("the stand-in replays the queue and sends only for an initialised pixel under granted consent", () => {
+test("the stand-in replays the queue and sends only for an initialized pixel under granted consent", () => {
   const sent = [];
   const run = (queue) => {
     sent.length = 0;

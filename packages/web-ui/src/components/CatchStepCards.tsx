@@ -4,7 +4,7 @@ import {CatchText} from "./CatchText";
 import type {CatchStepRowData} from "./CatchStepList";
 import styles from "./CatchStepCards.module.css";
 
-/** Where the cards sit: day (white or paper), night (the ink panel) or a colour panel. */
+/** Where the cards sit: day (white or paper), night (the ink panel) or a color panel. */
 export type CatchStepCardsOn = "day" | "night" | "colour";
 
 export interface CatchStepCardsProps {

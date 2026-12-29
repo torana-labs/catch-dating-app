@@ -18,7 +18,7 @@ Production eligibility is compiled from the existing marketing environment gate
 (Firebase project/config, App Check and explicit store-link state). A runtime
 stage change cannot promote an unconfigured preview; it returns uncached 503.
 Runtime credentials are ADC with read-only Firestore authority; they are never
-browser variables. Public organiser, event and discovery pages are CDN-cached for
+browser variables. Public organizer, event and discovery pages are CDN-cached for
 60 seconds; see `docs/marketing_website_architecture.md`, which also covers the
 private pages.
 Packaging replaces old runtime chunks rather than accumulating earlier builds.
@@ -339,7 +339,7 @@ shares its lock and retires once it observes Next in the live Hosting config.
 Subsequent Next updates use this same preview/promotion pair. Source workflow
 availability alone is not deployment or live acceptance.
 
-The organiser-review index (`reviews: organizerId ASC / createdAt DESC`) is part
+The organizer-review index (`reviews: organizerId ASC / createdAt DESC`) is part
 of `firestore.indexes.json`, so `Deploy backend` creates it with the rest of the
 backend indexes. Production website promotion refuses a missing or unfinished
 index.

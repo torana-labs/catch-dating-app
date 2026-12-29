@@ -7,7 +7,7 @@ import {trackSiteCtaClick} from "./siteTracking";
 
 vi.mock("./siteTracking", () => ({slugForTracking: (value: string) => value, trackSiteCtaClick: vi.fn()}));
 afterEach(() => {cleanup(); vi.mocked(trackSiteCtaClick).mockReset();});
-// The main bar only opens pages: What's on (plans and organisers as tabs), Safety and For hosts.
+// The main bar only opens pages: What's on (plans and organizers as tabs), Safety and For hosts.
 const globalLabels = ["What’s on", "Safety", "For hosts"];
 const destinations = ["/explore/", "/safety/", "/host/"];
 // The For hosts menu's columns and pages, in reading order (the canvas's KitHeader menu).
@@ -121,10 +121,10 @@ describe("canonical public chrome", () => {
     const panel = document.getElementById(forHosts.getAttribute("aria-controls")!)!;
     // The canvas's columns, each list named by its title.
     expect(within(panel).getAllByRole("list").map((list) => document.getElementById(list.getAttribute("aria-labelledby")!)?.textContent))
-      .toEqual(["Product", "By format", "By organisation", "Programs", "Where you are"]);
+      .toEqual(["Product", "By format", "By organization", "Programs", "Where you are"]);
     const hrefs = within(panel).getAllByRole("link").map((link) => link.getAttribute("href"));
     expect(hrefs).toEqual(forHostsColumns.flatMap((section) => section.links.map((link) => link.href)));
-    // Every product page and every organiser type page is one press away.
+    // Every product page and every organizer type page is one press away.
     for (const page of [...productPages, ...hostTypePages]) expect(hrefs, page).toContain(page);
     expect(within(within(panel).getByRole("list", {name: "Product"})).getAllByRole("link")[0].getAttribute("href")).toBe("/host/");
     for (const page of ["/weddings/", "/programmes/", "/host/first-event/", "/host/switch/", "/host/demo/", "/claim/", "/host/walkthrough/"]) {

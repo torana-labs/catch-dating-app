@@ -67,7 +67,7 @@ function openStage({project = "demo-catch-sweep"} = {}) {
   const callables = Object.fromEntries(Object.entries(entry).filter(([, value]) => value?.__endpoint?.callableTrigger)
     .sort(([left], [right]) => left < right ? -1 : 1));
   const {getEmulatorFirestore} = require(path.join(LIB, "platform/testing/emulatorFirestore.js"));
-  return {seen, callables, db: getEmulatorFirestore()};
+  return {seen, callables, entry, db: getEmulatorFirestore()};
 }
 
 const {PEOPLE, PHONES, bind, contractsAt, hydrate, operationContracts, recordContracts, records, written} = require("./world.cjs");
@@ -158,8 +158,37 @@ function outcomeOf(error, noted) {
   return {kind: "broken", why: `${error?.name ?? "Error"}: ${String(error?.message ?? error).split("\n")[0]}`, where};
 }
 
-function makeCaller({seen, callables, db}, world, contracts) {
-  return async function call(name, person, payload, {times = 1, overlay = null, keep = false, leave = false} = {}) {
+/** Asks a Function that serves web requests, and waits for its whole answer. */
+async function visit(page, {method, path: at, query = {}, headers = {}, body = {}}) {
+  const {EventEmitter} = require("node:events");
+  const named = Object.fromEntries(Object.entries({"user-agent": "sweep", ...headers}).map(([name, value]) => [name.toLowerCase(), value]));
+  const get = (name) => named[name.toLowerCase()];
+  return await new Promise((resolve, reject) => {
+    const answer = {status: 200, headers: {}, body: undefined, location: undefined};
+    const finish = (rest) => {
+      Object.assign(answer, rest);
+      res.emit("finish");
+      resolve(answer);
+      return res;
+    };
+    const res = Object.assign(new EventEmitter(), {
+      status: (status) => Object.assign(res, {statusCode: Object.assign(answer, {status}).status}),
+      set: (name, value) => {
+        answer.headers[name.toLowerCase()] = value;
+        return res;
+      },
+      json: (value) => finish({body: structuredClone(value)}),
+      send: (value) => finish({body: value}),
+      end: () => finish({}),
+      redirect: (status, location) => finish({status, location}),
+    });
+    const req = {method, path: at, url: at, query, headers: named, header: get, get, body, protocol: "https", ip: "127.0.0.1", socket: {remoteAddress: "127.0.0.1"}};
+    Promise.resolve(page(req, res)).catch(reject);
+  });
+}
+
+function makeCaller({seen, callables, entry, db}, world, contracts) {
+  const watched = async (work, {times = 1, overlay = null, keep = false, leave = false} = {}) => {
     await world.layOver(overlay);
     seen.read.clear();
     seen.empty.length = 0;
@@ -175,7 +204,7 @@ function makeCaller({seen, callables, db}, world, contracts) {
         timer = setTimeout(() => reject(new Error(`No answer in ${CALL_LIMIT_MS / 1000} seconds`)), CALL_LIMIT_MS);
       });
       try {
-        const result = await Promise.race([callables[name].run(requestFrom(person, structuredClone(payload))), limit]);
+        const result = await Promise.race([work(), limit]);
         return {result};
       } catch (error) {
         return {error};
@@ -219,6 +248,10 @@ function makeCaller({seen, callables, db}, world, contracts) {
     else if (!leave) await world.putBack(new Set([...paths, ...(overlay?.keys() ?? [])]));
     return {read, empty, ownSchemas, outcome, invalid: [...new Set(invalid)], contractsUsed, paths, unchanged, result: answers[0].result, error: answers[0].error};
   };
+  const call = (name, person, payload, options) => watched(() => callables[name].run(requestFrom(person, structuredClone(payload))), options);
+  // The same watch over a Function that serves web requests instead.
+  call.page = (name, request, options) => watched(() => visit(entry[name], structuredClone(request)), options);
+  return call;
 }
 
 /** The inputs worth trying for one contract: least, most, and one at a time. */

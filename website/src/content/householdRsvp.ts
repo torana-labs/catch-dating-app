@@ -54,7 +54,7 @@ export const householdRsvpCopy = {
   travelHotelChoose: "Choose a hotel",
   travelDestinationLabel: "Where exactly? (optional)",
   travelDestinationPlaceholder: "Hotel name or address",
-  travelPassengers: "Travellers",
+  travelPassengers: "Travelers",
   travelLuggage: "Bags",
   travelIncomplete:
     "Add a landing time and a hotel or destination so we can plan pickups.",

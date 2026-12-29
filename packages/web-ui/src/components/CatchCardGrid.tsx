@@ -23,7 +23,7 @@ import {EventBackdropImage} from "./EventBackdropImage";
 import {formatActivityKinds, type Format, type Ground} from "./palette";
 import styles from "./CatchCardGrid.module.css";
 
-/** The card each item draws: plan, organiser, city, review, story, person, entry tile or format card. */
+/** The card each item draws: plan, organizer, city, review, story, person, entry tile or format card. */
 export type CatchCardGridKind = "plan" | "org" | "city" | "review" | "story" | "person" | "entry" | "format";
 
 /**
@@ -61,7 +61,7 @@ export interface CatchCardGridPerson {
 }
 
 /**
- * An entry tile (the homepage's "Whoever you are" tiles): a link on a colour
+ * An entry tile (the homepage's "Whoever you are" tiles): a link on a color
  * or ink ground with an icon, a title at its foot and one line.
  */
 export interface CatchCardGridEntry {
@@ -75,7 +75,7 @@ export interface CatchCardGridEntry {
 
 /**
  * A format card (the homepage's "Start with what you feel like doing"): a
- * colour mat holding a real plan's photo, or the format's activity artwork
+ * color mat holding a real plan's photo, or the format's activity artwork
  * without one, then a title, a line and a link label. The whole card is a link.
  */
 export interface CatchCardGridFormat {
@@ -85,22 +85,22 @@ export interface CatchCardGridFormat {
   /** The link label under the line, such as "Run clubs in Mumbai". */
   more: string;
   href: string;
-  /** The mat's colour. */
+  /** The mat's color. */
   ground: Ground;
   /** The activity artwork's format, drawn when there is no photo. */
   format: Format;
   photoUrl?: string | null;
 }
 
-/** A chip link under the cards, with its colour dot (the canvas's .chip2). */
+/** A chip link under the cards, with its color dot (the canvas's .chip2). */
 export interface CatchCardGridChip {
   label: string;
   href: string;
-  /** The dot's colour; a chip without one is the label alone. */
+  /** The dot's color; a chip without one is the label alone. */
   dot?: Ground;
 }
 
-/** A titled row of chip links after the chips, such as the host landing's "By organisation". */
+/** A titled row of chip links after the chips, such as the host landing's "By organization". */
 export interface CatchCardGridChipGroup {
   title: string;
   chips: readonly CatchCardGridChip[];
@@ -134,7 +134,7 @@ interface CatchCardGridBaseProps extends Omit<HTMLAttributes<HTMLElement>, "chil
   level?: 1 | 2;
   kicker?: string;
   kickerTone?: CatchTextTone;
-  /** The kicker's accent on white, paper and ink; defaults to the kit's (pink, coral on ink). A colour ground takes its secondary ink. */
+  /** The kicker's accent on white, paper and ink; defaults to the kit's (pink, coral on ink). A color ground takes its secondary ink. */
   kickerAccent?: CatchKickerAccent;
   lead?: string;
   /** Defaults to start. */
@@ -255,14 +255,14 @@ function cards(props: CatchCardGridItems, heading: "h2" | "h3"): {id: string; no
 
 /**
  * A band of cards (the playbook kit's card grid): an optional
- * CatchBandHeader, a filters slot, a row of links, then plan, organiser,
+ * CatchBandHeader, a filters slot, a row of links, then plan, organizer,
  * city, review, story or person cards, up to `columns` across and as many
  * as fit on a narrower page (each card keeps its kind's minimum width), an empty state when there are none, an optional
  * footer row the page fills (such as a notify bar), and D20 actions.
  * Entry tiles and format cards are the homepage's (six tiles across, then
  * three, then two as the grid narrows; five format cards in a rail), with chip links under them, and a
  * header can carry one button across from it.
- * Plans, organisers, reviews and stories draw through their library cards
+ * Plans, organizers, reviews and stories draw through their library cards
  * (CatchPlanCard, CatchOrganizerCard, CatchReviewItem, CatchStoryCard).
  * It is presentational: the page fetches and filters, and passes the items.
  * The band is a section named by its headline, or by its label without one.
@@ -310,7 +310,7 @@ export function CatchCardGrid(props: CatchCardGridProps) {
   );
 }
 
-/** Chip links in a wrapping row: a coloured dot when the chip names one, then its label. */
+/** Chip links in a wrapping row: a colored dot when the chip names one, then its label. */
 function ChipList({chips, labelledBy}: {chips: readonly CatchCardGridChip[]; labelledBy?: string}) {
   return (
     <ul aria-labelledby={labelledBy} className={styles.chips}>

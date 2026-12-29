@@ -8,7 +8,7 @@ import {CatchStack} from "./CatchStack";
 import {CatchText} from "./CatchText";
 import styles from "./CatchBandHeader.module.css";
 
-/** start: flush with the band's edge. center: centred, the lead held to the reading lane. */
+/** start: flush with the band's edge. center: centered, the lead held to the reading lane. */
 export type CatchBandHeaderAlign = "start" | "center";
 
 /** column: kicker, headline and lead stacked. row: the lead across from the headline, stacked below medium. */
@@ -17,7 +17,7 @@ export type CatchBandHeaderDirection = "column" | "row";
 /**
  * The canvas's display headline sizes (D26, playbook-panels.css .d-hero,
  * .d-sec and .d-sm): hero 80px (44px on phones), section 56px (36px), feature
- * 42px (32px), the homepage's app band, profile 44px (34px), the organiser
+ * 42px (32px), the homepage's app band, profile 44px (34px), the organizer
  * page's section titles (WebOrgV2 .h2), and small 30px (26px). All take the
  * hero role's weight, .98 leading and -0.03em tracking; small keeps the
  * display-section role's 1.05 leading.
@@ -26,12 +26,12 @@ export type CatchBandHeaderSize = "hero" | "section" | "feature" | "profile" | "
 
 /**
  * A kicker's accent (playbook kit `.k` colours): the palette's deep tone on
- * white and paper, its bright fill on the ink ground. On a colour ground a
+ * white and paper, its bright fill on the ink ground. On a color ground a
  * kicker takes the ground's secondary ink, whatever its accent.
  */
 export type CatchKickerAccent = "pink" | "mint" | "indigo" | "coral" | "yellow";
 
-/** Where a kicker sits: day (white or paper), night (the ink ground) or a colour ground. */
+/** Where a kicker sits: day (white or paper), night (the ink ground) or a color ground. */
 type KickerGround = "day" | "night" | "colour";
 
 function kickerGround(ground: Ground | undefined, context: CatchGround): KickerGround {
@@ -51,8 +51,8 @@ interface CatchBandKickerOptions {
 
 /**
  * The CatchText props of a section kicker (variant label-kicker) in the
- * canvas's type (13px/18px at .04em) and colour: its accent on white, paper
- * and ink, the ground's secondary ink on a colour, or an explicit tone.
+ * canvas's type (13px/18px at .04em) and color: its accent on white, paper
+ * and ink, the ground's secondary ink on a color, or an explicit tone.
  * CatchBandHeader draws one; sections whose kicker sits outside a header (a
  * price, a story) spread these onto their own CatchText.
  */
@@ -73,9 +73,9 @@ export interface CatchBandHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 
   title: string;
   /** A short label above the headline. */
   kicker?: string;
-  /** The kicker's colour as a tone; it wins over kickerAccent. Without either, the secondary ink of what the header sits on. */
+  /** The kicker's color as a tone; it wins over kickerAccent. Without either, the secondary ink of what the header sits on. */
   kickerTone?: CatchTextTone;
-  /** The kicker's accent on white, paper and ink (a colour ground always takes its secondary ink). */
+  /** The kicker's accent on white, paper and ink (a color ground always takes its secondary ink). */
   kickerAccent?: CatchKickerAccent;
   /** One or two sentences under (or across from) the headline, in the secondary ink. */
   lead?: string;

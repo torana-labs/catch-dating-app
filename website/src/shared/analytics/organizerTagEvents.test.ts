@@ -12,7 +12,7 @@ const booking: AdBooking = {eventId: "synthetic-run", paymentId: `pp_${"a".repea
   mode: "live"};
 const page = (path: string) => ({page_location: `${brand.web.origin}${path}`, page_title: brand.name, page_referrer: ""});
 
-describe("organiser tag eligible routes", () => {
+describe("organizer tag eligible routes", () => {
   it.each([
     ["/organizers/harbour-line-run-club/", "organizer"],
     ["/organizers/harbour-line-run-club", "organizer"],
@@ -49,7 +49,7 @@ describe("organiser tag eligible routes", () => {
     expect(organizerAdPage("/organizers/harbour-line-run-club/", "", "#events")?.kind).toBe("organizer");
   });
 
-  it("gives Catch's own tags the same organiser profile routes, never fewer (#2063 owner condition)", () => {
+  it("gives Catch's own tags the same organizer profile routes, never fewer (#2063 owner condition)", () => {
     for (const path of ["/organizers/harbour-line-run-club/", "/organizers/mumbai/harbour-line-run-club/"]) {
       expect(catchOrganizerProfilePage(path)).toBe(organizerAdPage(path)!.path);
     }
@@ -59,14 +59,14 @@ describe("organiser tag eligible routes", () => {
     }
   });
 
-  it("keeps organiser pages closed in publicAdPage until the server classifies the organiser (fail closed)", () => {
+  it("keeps organizer pages closed in publicAdPage until the server classifies the organizer (fail closed)", () => {
     expect(publicAdPage("/organizers/harbour-line-run-club/")).toBeNull();
     expect(publicAdPage("/events/synthetic-run/")).toBe("/events/synthetic-run/");
   });
 });
 
-describe("organiser tag closed event map", () => {
-  it("page_view / PageView carry only fixed page fields and the organiser event id", () => {
+describe("organizer tag closed event map", () => {
+  it("page_view / PageView carry only fixed page fields and the organizer event id", () => {
     expect(organizerPageView(profile, id)).toEqual({
       google: {name: "page_view", params: {...page("/organizers/harbour-line-run-club/"), event_id: id}},
       meta: {name: "PageView", params: {}, eventID: id},
@@ -130,7 +130,7 @@ describe("organiser tag closed event map", () => {
     expect(unpriced.meta.params).not.toHaveProperty("currency");
   });
 
-  it("refuses test bookings, other events' pages, profile pages and non-organiser ids", () => {
+  it("refuses test bookings, other events' pages, profile pages and non-organizer ids", () => {
     expect(organizerPurchase(eventPage, {...booking, mode: "test"}, id)).toBeNull();
     expect(organizerPurchase(organizerAdPage("/events/other-run/"), booking, id)).toBeNull();
     expect(organizerPurchase(profile, booking, id)).toBeNull();
@@ -152,7 +152,7 @@ describe("organiser tag closed event map", () => {
       ["activity_kind", "city", "content_ids", "content_type", "currency", "value"]);
   });
 
-  it("generates opaque organiser event ids", () => {
+  it("generates opaque organizer event ids", () => {
     expect(newOrganizerTagEventId(() => "1b4e28ba-2fa1-11d2-883f-0016d3cca427")).toMatch(/^org_[A-Za-z0-9_-]{8,120}$/u);
   });
 });

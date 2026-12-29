@@ -20,14 +20,14 @@ const show = (catalog: HomeCatalog, format: DiscoveryFormatKey, url = "/mumbai/r
   render(<MemoryRouter initialEntries={[url]}><CityFormatPage catalog={catalog} format={format} /></MemoryRouter>);
 const band = (name: string | RegExp) => screen.getByRole("region", {name});
 
-/** The catalog with these organisers' claim states changed, as the read model would carry them. */
+/** The catalog with these organizers' claim states changed, as the read model would carry them. */
 const withClaimStates = (catalog: HomeCatalog, states: Record<string, HomeCatalog["plans"]["organizers"][number]["claimState"]>): HomeCatalog => ({
   ...catalog,
   plans: {...catalog.plans, organizers: catalog.plans.organizers.map((organizer) =>
     organizer.organizerId in states ? {...organizer, claimState: states[organizer.organizerId]} : organizer)},
 });
 
-/** Settings → Discovery set to show organisers not on Catch yet on the city pages. */
+/** Settings → Discovery set to show organizers not on Catch yet on the city pages. */
 const listedOnCityPages = (catalog: HomeCatalog): HomeCatalog => ({
   ...catalog,
   plans: {...catalog.plans, discovery: {...defaultHomeDiscovery, cityOrganizers: {onCatch: true, notOnCatch: true}}},
@@ -45,12 +45,12 @@ describe("City format page", {timeout: 20_000}, () => {
       .toEqual(["/events/carter-road-run/", "/events/run-and-rave/"]);
     fireEvent.click(within(plans).getByRole("radio", {name: "Free"}));
     expect(within(plans).getAllByRole("link", {name: /Run/u})).toHaveLength(1);
-    // Each organiser as the kit's Follow card: Follow opens their page, where following happens; then the mint card for a club not listed.
-    const organisers = band("Who runs them");
-    expect(within(organisers).getByRole("link", {name: "Driftwood Bay Runners"}).getAttribute("href")).toBe("/organizers/driftwood-bay-runners/");
-    expect(within(organisers).getByRole("link", {name: "Follow Driftwood Bay Runners"}).getAttribute("href")).toBe("/organizers/driftwood-bay-runners/");
-    expect(within(organisers).getByRole("heading", {name: "Run a club in Mumbai?"})).toBeTruthy();
-    expect(within(organisers).getByRole("link", {name: /List your club/u}).getAttribute("href")).toBe("/host/");
+    // Each organizer as the kit's Follow card: Follow opens their page, where following happens; then the mint card for a club not listed.
+    const organizers = band("Who runs them");
+    expect(within(organizers).getByRole("link", {name: "Driftwood Bay Runners"}).getAttribute("href")).toBe("/organizers/driftwood-bay-runners/");
+    expect(within(organizers).getByRole("link", {name: "Follow Driftwood Bay Runners"}).getAttribute("href")).toBe("/organizers/driftwood-bay-runners/");
+    expect(within(organizers).getByRole("heading", {name: "Run a club in Mumbai?"})).toBeTruthy();
+    expect(within(organizers).getByRole("link", {name: /List your club/u}).getAttribute("href")).toBe("/host/");
     expect(within(band("Joining a run club in Mumbai.")).getByText(/Stay for coffee/u)).toBeTruthy();
     // The city's other indexed format pages, and the newcomers' page.
     const more = band("Other things to do");
@@ -58,10 +58,10 @@ describe("City format page", {timeout: 20_000}, () => {
     expect(within(band("Get new plans on WhatsApp.")).getByRole("button", {name: "Get plans"})).toBeTruthy();
   });
 
-  it("labels each unclaimed organiser's card in words with a report link carrying its id, and a claimed one with neither", () => {
+  it("labels each unclaimed organizer's card in words with a report link carrying its id, and a claimed one with neither", () => {
     show(listedOnCityPages(withClaimStates(mumbaiDiscoveryCatalog, {"night-shift-socials": "unclaimed"})), "runClubs");
-    const organisers = band("Who runs them");
-    const cards = within(organisers).getAllByRole("article");
+    const organizers = band("Who runs them");
+    const cards = within(organizers).getAllByRole("article");
     const card = (name: string) => cards.find((item) => within(item).queryByRole("heading", {name}))!;
     const unclaimed = within(card("Night Shift Socials"));
     expect(unclaimed.getByText("Unclaimed · Not affiliated")).toBeTruthy();
@@ -72,22 +72,22 @@ describe("City format page", {timeout: 20_000}, () => {
     const claimed = within(card("Driftwood Bay Runners"));
     expect(claimed.queryByText(/Unclaimed|Not affiliated/u)).toBeNull();
     expect(claimed.queryByRole("link", {name: /Report/u})).toBeNull();
-    // Only the unclaimed organiser carries a label or a report link.
-    expect(within(organisers).getAllByText("Unclaimed · Not affiliated")).toHaveLength(1);
-    expect(within(organisers).getAllByRole("link", {name: /^Report or remove/u})).toHaveLength(1);
+    // Only the unclaimed organizer carries a label or a report link.
+    expect(within(organizers).getAllByText("Unclaimed · Not affiliated")).toHaveLength(1);
+    expect(within(organizers).getAllByRole("link", {name: /^Report or remove/u})).toHaveLength(1);
   });
 
-  it("leaves unclaimed organisers off the city pages while Settings → Discovery hides them, as by default", () => {
+  it("leaves unclaimed organizers off the city pages while Settings → Discovery hides them, as by default", () => {
     show(withClaimStates(mumbaiDiscoveryCatalog, {"night-shift-socials": "unclaimed"}), "runClubs");
-    const organisers = within(band("Who runs them"));
-    expect(organisers.queryByRole("heading", {name: "Night Shift Socials"})).toBeNull();
-    expect(organisers.getByRole("heading", {name: "Driftwood Bay Runners"})).toBeTruthy();
+    const organizers = within(band("Who runs them"));
+    expect(organizers.queryByRole("heading", {name: "Night Shift Socials"})).toBeNull();
+    expect(organizers.getByRole("heading", {name: "Driftwood Bay Runners"})).toBeTruthy();
   });
 
-  it("labels a joining organiser with no page yet, and one whose claim is under review, the same way", () => {
+  it("labels a joining organizer with no page yet, and one whose claim is under review, the same way", () => {
     show(listedOnCityPages(withClaimStates(puneDiscoveryCatalog, {"jacaranda-park-runners": "unclaimed"})), "runClubs", "/pune/run-clubs/");
-    const organisers = band("Who runs them");
-    const joining = within(within(organisers).getAllByRole("article")
+    const organizers = band("Who runs them");
+    const joining = within(within(organizers).getAllByRole("article")
       .find((item) => within(item).queryByRole("heading", {name: "Jacaranda Park Runners"}))!);
     expect(joining.getByText("Unclaimed · Not affiliated")).toBeTruthy();
     // No page to follow yet, but the listing can still be reported.
@@ -114,7 +114,7 @@ describe("City format page", {timeout: 20_000}, () => {
     expect(screen.getByRole("link", {name: "See Dink and Drink"}).getAttribute("href")).toBe("/organizers/dink-and-drink/");
     expect(screen.queryByRole("region", {name: "Upcoming sessions"})).toBeNull();
     cleanup();
-    // An unclaimed organiser named on the thin page carries the same label.
+    // An unclaimed organizer named on the thin page carries the same label.
     show(listedOnCityPages(withClaimStates(mumbaiDiscoveryCatalog, {"dink-and-drink": "unclaimed"})), "pickleball", "/mumbai/pickleball/");
     expect(screen.getByText("Dink and Drink · next: Sat 5:00 PM · Unclaimed · Not affiliated")).toBeTruthy();
   });

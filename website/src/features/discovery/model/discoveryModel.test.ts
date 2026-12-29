@@ -47,7 +47,7 @@ describe("matchDiscoveryRoute", () => {
 });
 
 describe("city format pages", () => {
-  it("read the backend's counts, indexing and tagged plans and organisers", () => {
+  it("read the backend's counts, indexing and tagged plans and organizers", () => {
     const runs = cityFormatModel(mumbaiDiscoveryCatalog, "runClubs");
     expect(runs.page).toMatchObject({slug: "run-clubs", organizerCount: 4, upcomingEventCount: 6, freeEventCount: 2, indexing: "index, follow"});
     expect(runs.indexed).toBe(true);

@@ -1,7 +1,7 @@
 /*
  * catch.range_slider, transcribed from the system's .c-slider: a 28px row
  * with a 4px pill track (the nested fill on a tile) filled in the primary
- * colour, and 24px thumbs in the nested fill with a 2px ink ring. The native
+ * color, and 24px thumbs in the nested fill with a 2px ink ring. The native
  * inputs sit over the track and draw only their thumbs.
  */
 .slider {

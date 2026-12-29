@@ -47,7 +47,7 @@ export const States: Story = {
   ),
 };
 
-/** An empty slot a photo will fill, as a generated organiser page shows before a claim. */
+/** An empty slot a photo will fill, as a generated organizer page shows before a claim. */
 export const Placeholder: Story = {
   parameters: {catchComponent: {id: "shared_photo_tile", routeIds: storyRoutes, states: ["placeholder"]}},
   render: () => (
@@ -62,7 +62,7 @@ export const Placeholder: Story = {
   ),
 };
 
-/** The organiser page's "What it's like" row. */
+/** The organizer page's "What it's like" row. */
 export const Reference: Story = {
   parameters: {catchComponent: {id: "shared_photo_tile", routeIds: storyRoutes, states: ["board-reference"]}},
   render: () => (

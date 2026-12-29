@@ -3,14 +3,6 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 enum PhysicalActivityProvider { catchAttendance, appleHealth, healthConnect }
 
 /// @feature health-activity
-@Deprecated('Use PhysicalActivityProvider.')
-typedef RunnerActivityProvider = PhysicalActivityProvider;
-
-/// @feature health-activity
-@Deprecated('Use ActivityKind.')
-typedef RunnerActivityType = ActivityKind;
-
-/// @feature health-activity
 class PhysicalActivity {
   const PhysicalActivity({
     required this.stableId,
@@ -43,7 +35,3 @@ class PhysicalActivity {
     return startTime.isBefore(end) && endTime.isAfter(start);
   }
 }
-
-/// @feature health-activity
-@Deprecated('Use PhysicalActivity.')
-typedef RunnerActivity = PhysicalActivity;

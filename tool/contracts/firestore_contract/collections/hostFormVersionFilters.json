@@ -16,6 +16,6 @@
     "onHostFormVersionFilterSourceChanged"
   ],
   "migrationNotes": [
-    "answerFilterOptions equals what listOrganizerFormResponses returns for the version. The host-form-version-filters copy-forward migration creates views for versions published before the trigger."
+    "answerFilterOptions equals what listOrganizerFormResponses returns for the version. A finished one-off (host-form-version-filters) created views for versions published before the trigger."
   ]
 }

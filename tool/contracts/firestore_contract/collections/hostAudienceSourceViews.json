@@ -20,7 +20,7 @@
     "onHostAudienceSourceViewTagsChanged"
   ],
   "migrationNotes": [
-    "Replaces the filterOptions of listOrganizerSavedAudiences for the Host app (#2306): the forms, filterable questions, events and manual tags exactly as the callable returned them. A source over the callable's bounds stores unavailableReason instead of options. The host-crm-views copy-forward migration creates views for organizers that predate the triggers.",
+    "Replaces the filterOptions of listOrganizerSavedAudiences for the Host app (#2306): the forms, filterable questions, events and manual tags exactly as the callable returned them. A source over the callable's bounds stores unavailableReason instead of options. A finished one-off (host-crm-views) created views for organizers that predate the triggers.",
     "No personal data: form titles, question labels, event names and the organizer's tag names."
   ]
 }

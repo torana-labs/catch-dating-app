@@ -66,7 +66,7 @@ export const Contract: Story = {
           <State label="rail (E1)">
             <CatchStack gap={12}>
               <CatchStack direction="row" gap={24} railWidth="narrow"><Tile>The page takes the rest</Tile><Tile>A 380px booking rail</Tile></CatchStack>
-              <CatchStack direction="row" gap={24} railSide="start" railWidth="wide"><Tile>A 420px organiser rail</Tile><Tile>The page takes the rest</Tile></CatchStack>
+              <CatchStack direction="row" gap={24} railSide="start" railWidth="wide"><Tile>A 420px organizer rail</Tile><Tile>The page takes the rest</Tile></CatchStack>
             </CatchStack>
           </State>
           <State label="columns (web)">

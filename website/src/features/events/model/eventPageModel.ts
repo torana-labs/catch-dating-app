@@ -167,7 +167,7 @@ function planFor(event: CatchEvent, start: ZonedParts | null): EventPageView["pl
     steps: itinerary.map((step) => {
       const at = start && Number.isFinite(startMillis) ?
         zonedParts(new Date(startMillis + step.offsetMinutes * 60_000).toISOString(), start.zone) : null;
-      const distance = step.routeDistanceMeters ? kilometres(step.routeDistanceMeters) : null;
+      const distance = step.routeDistanceMeters ? kilometers(step.routeDistanceMeters) : null;
       return {
         title: step.title,
         ...(step.description?.trim() ? {body: step.description} : {}),
@@ -290,7 +290,7 @@ function partOfDay(hour: number): "morning" | "afternoon" | "evening" {
   return hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
 }
 
-function kilometres(metres: number): string {
+function kilometers(metres: number): string {
   const value = metres / 1000;
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
 }

@@ -18,7 +18,7 @@ export const websiteLeadGuideFormats = [
 export type WebsiteLeadGuideFormat = (typeof websiteLeadGuideFormats)[number];
 
 /**
- * A page's format tag (its organiser-type page's slug) → the setup guide the
+ * A page's format tag (its organizer-type page's slug) → the setup guide the
  * intake names. Every tag a page's guide form names must be listed: a guide
  * form whose tag is missing does not render, and playbookLeadModel.test.ts
  * fails for it.
@@ -43,7 +43,7 @@ export const playbookGuideFormats: Readonly<Record<string, WebsiteLeadGuideForma
 /**
  * The fields a form of each kind may show. Every field a form shows must be
  * filled. A walkthrough is a request for a time, which staff confirm on
- * WhatsApp; its organisation and what they run are optional to the intake.
+ * WhatsApp; its organization and what they run are optional to the intake.
  * A referral needs the person's name and the host's name, link and how they
  * know them; the intake credits it to the signed-in referrer it reads from
  * the request, never from the form. An app link request (Text me the link)
@@ -116,8 +116,8 @@ export function playbookLeadProblems(form: PlaybookLeadForm, answers: PlaybookLe
  * The lead a sendable form files: its kind, the number as typed, the
  * playbook consent version, the page path, the form's id as its entry, and
  * the kind's answers (a guide's format as the intake names it; a venue's
- * name as spaceName; a walkthrough's organisation and what they run as
- * organisation and whatYouRun; a referral's host name, link and how they
+ * name as spaceName; a walkthrough's organization and what they run as
+ * organization and whatYouRun; a referral's host name, link and how they
  * know them). A shown name goes as the person's full name.
  */
 export function playbookLeadRequest(form: PlaybookLeadForm, kind: PlaybookSendableLeadKind, answers: PlaybookLeadAnswers, sourcePage: string): WebsiteLeadForm {

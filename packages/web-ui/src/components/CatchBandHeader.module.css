@@ -2,7 +2,7 @@
  * The opening of a website band (the playbook kit's section head): kicker,
  * headline and lead 16px apart; a row sets the lead 48px across from the
  * headline and stacks below medium. A column lead is held to the reading lane
- * (layout.paneLane, 600px), centred when the header is. The header draws no
+ * (layout.paneLane, 600px), centered when the header is. The header draws no
  * box: on a given Website v2 ground it takes only that ground's inks.
  */
 .header {
@@ -23,7 +23,7 @@
 
 /*
  * The canvas's headline sizes (D26, .pg .d-hero, .d-sec and .d-sm, and the
- * homepage's 42px app band and the organiser page's 44px .h2). The headline renders in the hero role (small in
+ * homepage's 42px app band and the organizer page's 44px .h2). The headline renders in the hero role (small in
  * display-section, for its 1.05 leading), so weight, leading and the -0.03em
  * tracking come from there; these set the size. The canvas switches to its
  * phone sizes at 600px.
@@ -46,7 +46,7 @@
 /*
  * A kicker (.pg .k): 13px on an 18px line at .04em, in its accent: the deep
  * tone on white and paper, the bright fill on the ink ground. A kicker on a
- * colour ground, or with a tone, keeps its text tone.
+ * color ground, or with a tone, keeps its text tone.
  */
 .kicker.kicker[data-variant] {
   line-height: var(--catch-website-type-kicker-line-height);

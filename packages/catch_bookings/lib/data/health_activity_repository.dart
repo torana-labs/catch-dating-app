@@ -119,15 +119,6 @@ class HealthActivityRepository {
     return granted;
   }
 
-  @Deprecated('Use fetchWeeklyActivity.')
-  Future<WeeklyActivitySnapshot> fetchWeeklyRunningActivity({
-    DateTime? referenceDate,
-  }) => fetchWeeklyActivity(referenceDate: referenceDate);
-
-  @Deprecated('Use requestActivityReadPermission.')
-  Future<bool> requestRunningReadPermission() =>
-      requestActivityReadPermission();
-
   Future<void> installHealthConnect() => _client.installHealthConnect();
 
   Future<bool> _hasRequestedActivityPermission() async {

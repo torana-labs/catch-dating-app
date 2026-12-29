@@ -40,7 +40,7 @@ export type ExploreState = (typeof exploreStates)[number];
 /** A search counts who its first results showed; each one is a request to the server. */
 const countedSearchResults = 20;
 
-/** How many organisers the hosts band under the plans shows before "See all organisers". */
+/** How many organizers the hosts band under the plans shows before "See all organizers". */
 const hostsBandSize = 4;
 
 /**
@@ -54,7 +54,7 @@ export function useExplorePageController(catalog: HomeCatalog, location: {pathna
   const filters = useMemo(() => exploreFiltersFromSearch(location.search), [location.search]);
   const matchedPlans = useMemo(() => filterPlans(plans.plans, filters, readAt, city.timezone),
     [plans.plans, filters, readAt, city.timezone]);
-  // Only the organisers Settings → Discovery lets the city pages show.
+  // Only the organizers Settings → Discovery lets the city pages show.
   const matchedOrganizers = useMemo(() => filterOrganizers(cityOrganizers(plans), filters),
     [plans, filters]);
   const thisWeek = useMemo(() => weekPlans(plans.plans, readAt), [plans.plans, readAt]);
@@ -64,7 +64,7 @@ export function useExplorePageController(catalog: HomeCatalog, location: {pathna
     // The filter choices, never the search words: only whether there were any, and whether anything matched.
     trackMarketingEvent("explore_filters_applied", {format: next.format, when: next.when, view: next.view,
       has_query: next.query !== "", city: city.slug,
-      has_results: (next.view === "organisers" ? filterOrganizers(cityOrganizers(plans), next) :
+      has_results: (next.view === "organizers" ? filterOrganizers(cityOrganizers(plans), next) :
         filterPlans(plans.plans, next, readAt, city.timezone)).length > 0});
   };
   const filtered = filters.query !== "" || filters.format !== "all" || filters.when !== "any";
@@ -72,7 +72,7 @@ export function useExplorePageController(catalog: HomeCatalog, location: {pathna
   const search = exploreSearchFor(filters);
   useEffect(() => {
     if (!filtered) return;
-    const shown = filters.view === "organisers" ?
+    const shown = filters.view === "organizers" ?
       matchedOrganizers.filter((organizer) => organizer.path).map((organizer) => organizer.organizerId) :
       matchedPlans.map((plan) => plan.organizer.organizerId);
     trackOrganizerSearchAppearances([...new Set(shown)].slice(0, countedSearchResults), `${city.slug}${search}`);
@@ -98,22 +98,22 @@ export function useExplorePageController(catalog: HomeCatalog, location: {pathna
     organizers: organizerCards,
     /** An open city where no host has published yet: its first hosts are on their way. */
     firstHosts: live && cityOrganizers(plans).length === 0,
-    /** The hosts band under the plans: the first few organisers, and a way to see them all. */
+    /** The hosts band under the plans: the first few organizers, and a way to see them all. */
     hosts: organizerCards.slice(0, hostsBandSize),
     moreHosts: organizerCards.length > hostsBandSize,
     /**
-     * Plans and Organisers as tabs, each a link to its own view. The count of
+     * Plans and Organizers as tabs, each a link to its own view. The count of
      * the view shown is the summary line's; the tab bar's dimmed counts fall
      * short of AA contrast on its track, so the tabs carry none.
      */
-    tabs: (["plans", "organisers"] as const).map((view) => ({
+    tabs: (["plans", "organizers"] as const).map((view) => ({
       value: view,
       label: copy.view[view],
       href: viewHref(view),
     })),
-    organisersHref: viewHref("organisers"),
+    organizersHref: viewHref("organizers"),
     summary: filters.view === "plans" ? count(matchedPlans.length, copy.planCountOne, copy.planCount) :
-      count(matchedOrganizers.length, copy.organiserCountOne, copy.organiserCount),
+      count(matchedOrganizers.length, copy.organizerCountOne, copy.organizerCount),
     exploreHref: cityPagePath(city.slug),
     cityHref: cityPagePath,
     /** The city's new-to-the-city page and its format pages that exist, for the header and footer. */

@@ -65,7 +65,7 @@ type ItineraryItem = NonNullable<RuntimeEvent["itinerary"]>[number];
 
 const noop = () => undefined;
 
-/** The night's colour comes from how the evening runs; a host-led or open night stays ink. */
+/** The night's color comes from how the evening runs; a host-led or open night stays ink. */
 const formatForInteractionModel: Record<RuntimeEvent["interactionModel"], CatchFormat | null> = {
   pacePods: "run",
   pairedRotations: "courts",
@@ -456,7 +456,7 @@ function SafetyButton() {
   return <CatchButton fill href="/help/" label={copy.safetyAction} variant="quiet" />;
 }
 
-/** The step happening now, in the night's colour: where it sits in the run of show, the host's note and the time left. */
+/** The step happening now, in the night's color: where it sits in the run of show, the host's note and the time left. */
 function NowSpotlight({controller, format}: {controller: EventRuntimeController; format: CatchFormat | null}) {
   const event = controller.bootstrap!.event;
   const plan = controller.liveState.plan;
@@ -779,7 +779,7 @@ function RatingGroup({label, onChange, value}: {label: string; onChange: (value:
     onSelect={(id) => onChange(Number(id))} options={ratingOptions} />;
 }
 
-/** The reveal: your place, large, in the night's colour. */
+/** The reveal: your place, large, in the night's color. */
 function RevealSpotlight({format, round, standings, yours}: {
   format: CatchFormat | null;
   round: EventRuntimeStandingRound;

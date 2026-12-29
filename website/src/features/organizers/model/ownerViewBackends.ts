@@ -18,7 +18,7 @@ import {isOwnerViewRow, ownerViewFromRow} from "./ownerViewModel";
 
 /**
  * Everything the owner view reads and writes. Production calls the existing
- * organiser commands (updateOrganizer for about, setReviewResponse for
+ * organizer commands (updateOrganizer for about, setReviewResponse for
  * replies, setOrganizerTrackingSettings for Pixel and GA4) and
  * manageOrganizerOwnerPage, all through the website's Firebase service. The
  * page itself and the tracking settings are read from Firestore read models

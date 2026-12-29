@@ -83,7 +83,7 @@ function PhoneShot({screens, screen: {slot, caption, detail}, size = "sm"}: {scr
   );
 }
 
-/** A section opening: a coloured kicker over a display headline, across from its lead on a wide page. */
+/** A section opening: a colored kicker over a display headline, across from its lead on a wide page. */
 function HeadingRow({id, kicker, title, body, tone = "secondary", size = "display-xl", as = "h2"}: {
   id?: string;
   kicker: string;

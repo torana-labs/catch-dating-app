@@ -7,8 +7,8 @@ import {useExplorePageController} from "../controllers/useExplorePageController"
 
 /**
  * Explore (CAT-261): `/explore/` and each city page (`/mumbai/`), the
- * linkable form of Explore's city state. The organiser directory redirects
- * here with `show=organisers`.
+ * linkable form of Explore's city state. The organizer directory redirects
+ * here with `show=organizers`.
  */
 export function ExplorePage({captures, catalog}: {captures?: CaptureSlots; catalog: HomeCatalog}) {
   const location = useLocation();

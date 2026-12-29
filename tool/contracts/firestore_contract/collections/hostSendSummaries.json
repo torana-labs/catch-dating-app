@@ -21,7 +21,7 @@
     "onHostSendSavedAudienceChanged"
   ],
   "migrationNotes": [
-    "row equals what the retired listOrganizerCampaigns callable returned for the Send. The host-send-summaries copy-forward migration creates rows for Sends recorded before the triggers.",
+    "row equals what the retired listOrganizerCampaigns callable returned for the Send. A finished one-off (host-send-summaries) created rows for Sends recorded before the triggers.",
     "Approval, dispatch, cancellation and getOrganizerCampaignReport stay callables: the report's revision is their write fence."
   ]
 }

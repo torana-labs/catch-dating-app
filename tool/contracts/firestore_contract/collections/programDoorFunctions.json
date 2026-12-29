@@ -16,6 +16,6 @@
     "dispatchEvents"
   ],
   "migrationNotes": [
-    "Exactly the function fields getProgramFunctionDoorView returned, venue notes, dress code and instructions included, for door duty holders only. The program-door-views copy-forward migration creates views for sources that predate the triggers and leaves views the triggers wrote alone."
+    "Exactly the function fields getProgramFunctionDoorView returned, venue notes, dress code and instructions included, for door duty holders only. A finished one-off (program-door-views) created views for sources that predate the triggers and left views the triggers wrote alone."
   ]
 }

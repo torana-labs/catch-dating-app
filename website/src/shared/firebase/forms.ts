@@ -26,7 +26,7 @@ import type {User} from "firebase/auth";
 import {getFirebaseRuntime, invokeWebsiteCallable} from "./runtime";
 
 /**
- * Public organiser forms: reading a form, drafts, assets, submission, payment and withdrawal.
+ * Public organizer forms: reading a form, drafts, assets, submission, payment and withdrawal.
  */
 export type PublicOrganizerForm = GetPublicOrganizerFormCallableResponse;
 export type ParticipantFormActivityPage = ListParticipantActivityCallableResponse;

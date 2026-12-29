@@ -4,7 +4,7 @@ import type {TryItCall, TryItCommandClient, TryItCommandId, TryItMode, TryItProb
 
 /**
  * Command envelopes as the callables answer them, for the controller tests
- * and the Storybook tool stories. Fictional organisers and reserved domains
+ * and the Storybook tool stories. Fictional organizers and reserved domains
  * only; tryItCommands.test.ts checks every one against its response schema.
  */
 

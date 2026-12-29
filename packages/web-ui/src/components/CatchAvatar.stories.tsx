@@ -86,13 +86,13 @@ export const Contract: Story = {
   ),
 };
 
-/** The organiser's mark on the page cover. */
+/** The organizer's mark on the page cover. */
 export const Reference: Story = {
   render: () => (
     <>
       <ReferenceComparison
         desktop={{capture: "organizer/guest/1280", height: 96, width: 100, x: 116, y: 222}}
-        label="Organiser monogram"
+        label="Organizer monogram"
         phone={{capture: "organizer/guest/390", height: 96, width: 100, x: 32, y: 240}}
         render={() => <CatchAvatar borderColor="var(--catch-palette-white)" borderWidth={4} ground="coral" initials="CR" recipe="monogram" size={88} />}
       />

@@ -2,7 +2,7 @@
  * Flutter CatchMetaRow on the web. Grid: a 13px ink2 label over a 15px
  * value, in columns 32px apart with 16px between rows; wide entries span
  * the row; phones fold to one column. Flow: one 14px ink2 line with " · "
- * between values. Tones colour the value; links underline on hover.
+ * between values. Tones color the value; links underline on hover.
  */
 .grid {
   display: grid;

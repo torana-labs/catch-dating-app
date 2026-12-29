@@ -77,7 +77,7 @@ function LaptopLink() {
   return <CatchButton href={whatsappChatHref(appDownloadCopy.host.whatsappMessage)} label={appDownloadCopy.host.whatsappLink} newTab recipe="text" tone="neutral" />;
 }
 
-/** The coral hero: the trial first, a person on WhatsApp one tap away (leak 7), the walkthrough for organisations and, on a laptop, the QR card. */
+/** The coral hero: the trial first, a person on WhatsApp one tap away (leak 7), the walkthrough for organizations and, on a laptop, the QR card. */
 function Hero({captures}: {captures: CaptureSlots}) {
   const {sizeClass} = useCatch();
   const today = captureSlot(captures, "host-today", "eager");
@@ -111,7 +111,7 @@ function Hero({captures}: {captures: CaptureSlots}) {
 /**
  * Find your page: a card for each format the page follows, each to that
  * format's page for hosts, then chips to the other formats' pages and, under
- * "By organisation", to the organisation pages, weddings and programmes (the
+ * "By organization", to the organization pages, weddings and programmes (the
  * board's band). The retired routes' anchors (#features, #use-cases) land
  * here, on the content that replaced them.
  */
@@ -122,7 +122,7 @@ function Ways() {
       <RetiredAnchor id="features" />
       <RetiredAnchor id="use-cases" />
       <CatchCardGrid
-          chipGroups={[{title: ways.organisationsTitle, chips: ways.organisations}]}
+          chipGroups={[{title: ways.organizationsTitle, chips: ways.organizations}]}
           chips={ways.chips}
           columns={5}
           ground="paper"
@@ -218,7 +218,7 @@ function Compare() {
   );
 }
 
-/** The fee band on ink: the rate, what it includes, the trial and full pricing, the shared calculator, three worked examples and the organisations line. */
+/** The fee band on ink: the rate, what it includes, the trial and full pricing, the shared calculator, three worked examples and the organizations line. */
 function Pricing() {
   const pricing = copy.pricing;
   return (
@@ -228,7 +228,7 @@ function Pricing() {
         {label: pricing.full, href: pricing.fullHref, variant: "ghost"},
       ]}
       examples={pricing.examples}
-      foot={{text: pricing.organisations, action: {label: pricing.talk, href: whatsappChatHref(pricing.talkMessage), newTab: true, variant: "ghost"}}}
+      foot={{text: pricing.organizations, action: {label: pricing.talk, href: whatsappChatHref(pricing.talkMessage), newTab: true, variant: "ghost"}}}
       id="pricing"
       kicker={pricing.kicker}
       labels={pricing.included}
@@ -333,7 +333,7 @@ function Start({captures}: {captures: CaptureSlots}) {
 
 /**
  * The host landing, band for band as the PlaybookHosts board: the coral
- * hero, find your page (each format and organisation to its page), where
+ * hero, find your page (each format and organization to its page), where
  * you are today, on the night, the comparison, the fee band with the shared
  * calculator, the ways to start, the FAQ and the yellow free-trial start.
  * The legacy route anchors (#features, #use-cases, #how-it-works,

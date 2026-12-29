@@ -30,7 +30,7 @@ export interface CatchComparisonTableProps extends Omit<HTMLAttributes<HTMLEleme
   level?: 1 | 2;
   kicker?: string;
   kickerTone?: CatchTextTone;
-  /** The kicker's accent on white, paper and ink; defaults to the kit's (indigo, coral on ink). A colour ground takes its secondary ink. */
+  /** The kicker's accent on white, paper and ink; defaults to the kit's (indigo, coral on ink). A color ground takes its secondary ink. */
   kickerAccent?: CatchKickerAccent;
   lead?: string;
   /** The compared options' headings, one per column after the row labels. */

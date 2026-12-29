@@ -27,7 +27,7 @@ export function cityFormatPageMeta(catalog: HomeCatalog, format: DiscoveryFormat
   const words = discoveryFormatCopy[format];
   const city = catalog.selected.label;
   const description = fill(cityFormatPageCopy.meta.description,
-    {format: words.name, city, plans: words.planMany, organisers: words.organiserMany});
+    {format: words.name, city, plans: words.planMany, organizers: words.organizerMany});
   return {
     title: fill(cityFormatPageCopy.meta.title, {format: words.name, city}),
     description,

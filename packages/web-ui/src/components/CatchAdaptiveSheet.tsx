@@ -41,7 +41,7 @@ export interface CatchAdaptiveSheetProps {
   footer?: ReactNode;
   /**
    * What wide screens get. dropdown: a panel under `anchor`, for content
-   * opened from a top-bar control; dialog: a centred dialog, for page content
+   * opened from a top-bar control; dialog: a centered dialog, for page content
    * too big for a dropdown.
    */
   wide: CatchAdaptiveSheetWide;
@@ -129,7 +129,7 @@ function anchorOnScreen(anchor: RefObject<HTMLElement | null> | undefined) {
  * The one sheet the website opens, adapting to the width: a CatchSheet under
  * 900px, exactly as on phones; at 900px and wider, content opened from a
  * top-bar control drops down from that control, and page content too big for
- * a dropdown opens as a centred CatchDialog. Each feature declares its title,
+ * a dropdown opens as a centered CatchDialog. Each feature declares its title,
  * content and footer once.
  *
  * The dropdown is non-modal: the page stays live and undimmed. Escape or a

@@ -2,26 +2,10 @@
   "id": "data:repair-event-market-currency",
   "category": "data",
   "path": "tool/data/repair_event_market_currency.mjs",
-  "command": "node tool/data/repair_event_market_currency.mjs",
-  "surface": "remote-write",
-  "guard": "apply-and-prod-flag",
-  "status": "active",
-  "ciRequirements": {
-    "repositoryView": "full",
-    "setup": [
-      "node"
-    ]
-  },
+  "status": "retired",
+  "role": "operator",
   "description": "Moves events whose stored currency differs from their market's catalog currency to the market currency (#3186); keeps and lists events with money records or a minor-unit exponent mismatch; each applied run leaves a dataToolRuns record.",
-  "checks": [
-    "node --check tool/data/repair_event_market_currency.mjs",
-    "node --test tool/data/repair_event_market_currency.test.mjs"
-  ],
-  "impactPaths": [
-    "tool/data/repair_event_market_currency.test.mjs",
-    "contracts/catalogs/markets.json",
-    "functions/src/domain/events/progressiveSetup/commitments.ts"
-  ],
-  "role": "generator",
-  "runbook": "docs/release_operations.md#firebase-backend-delivery-order"
+  "retiredOn": "2026-12-29",
+  "reason": "Finished. A dry run on 29 Dec 2026 against catch-dating-app-64e51 and catchdates-dev found no event in the wrong currency (33 and 147 events read). Event writes take the currency from the event's market, in eventMarketCurrency.ts.",
+  "lastCommit": "b0b380e030bcafefb05a9539af39dd1656798bdb"
 }

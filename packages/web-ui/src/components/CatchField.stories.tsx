@@ -52,7 +52,7 @@ function Fields() {
         onChanged={setBio} />
       <CatchField recipe="select" title="City" values={cities} itemLabelBuilder={(item) => item}
         value={city} onChanged={setCity} />
-      <CatchField recipe="select" title="Neighbourhood" hintText="Choose a neighbourhood"
+      <CatchField recipe="select" title="Neighborhood" hintText="Choose a neighborhood"
         values={cities} itemLabelBuilder={(item) => item} value={null} />
       <CatchField recipe="select" title="Home city" leading={<PinGlyph />} values={cities}
         itemLabelBuilder={(item) => item} value="Delhi" />

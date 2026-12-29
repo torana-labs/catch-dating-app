@@ -11,7 +11,7 @@
   "owner": "website waitlist city interest (PR markets 5)",
   "writerContext": "sales",
   "read": "server only; adminGetCityInterest for admins",
-  "write": "server only; joinWaitlist and tool/data/backfill_city_interest.mjs",
+  "write": "server only; joinWaitlist",
   "exportedFunctions": [
     "joinWaitlist",
     "adminGetCityInterest"

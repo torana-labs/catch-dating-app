@@ -16,11 +16,10 @@
  * - a reaction field or a comment is present (non-null);
  * - `createdAt` is before 2026-11-12T12:50:04Z.
  *
- * `tool/data/purge_deck_era_records.mjs` loads this compiled module, and live
- * matching now uses it too: onSwipeCreated opens chats only for two current
+ * Live matching uses it: onSwipeCreated opens chats only for two current
  * picks and fetchSwipeCandidates hides only people picked with a current
- * pick. The one-off purge (run in prod on 17 Nov 2026) and live matching
- * apply the same rule.
+ * pick. The one-off purge (run in prod on 17 Nov 2026, now retired) applied
+ * the same rule.
  */
 
 /** When the swipe deck was retired and the first pick writer merged. */

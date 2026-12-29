@@ -4,7 +4,7 @@ import styles from "./CatchDeviceFrame.module.css";
 /**
  * The generic hardware a screen is shown in. Nothing in a frame is unique to
  * one maker's devices (no notch, island or side buttons): a phone, a phone
- * with a centred punch-hole camera, or a tablet.
+ * with a centered punch-hole camera, or a tablet.
  */
 export type CatchDeviceFrameKind = "phone" | "android" | "tablet";
 
@@ -61,7 +61,7 @@ interface CatchDeviceFrameGeometry {
   screenHeight: number;
   outerRadius: number;
   innerRadius: number;
-  /** Punch-hole camera, centred horizontally. */
+  /** Punch-hole camera, centered horizontally. */
   camera?: {diameter: number; centreY: number};
 }
 

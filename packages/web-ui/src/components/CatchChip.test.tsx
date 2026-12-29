@@ -56,8 +56,8 @@ describe("CatchChip constructor semantics", () => {
     expect(screen.getByText("Rooftop")).toBeDefined();
   });
   it("exposes a passive semantic override as alternative text", () => {
-    render(<CatchChip recipe="tag" label="5 km" semanticsLabel="Five kilometres" />);
-    expect(screen.getByText("Five kilometres")).toBeDefined();
+    render(<CatchChip recipe="tag" label="5 km" semanticsLabel="Five kilometers" />);
+    expect(screen.getByText("Five kilometers")).toBeDefined();
     expect(screen.getByText("5 km").closest('[aria-hidden="true"]')).not.toBeNull();
   });
   it("rejects raw CSS strings in the named activity slot", () => {
