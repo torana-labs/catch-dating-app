@@ -23,7 +23,7 @@ import {validateManageEventEntryCallablePayload} from
 import {eventRunSettingsFor, type EventRunSettings} from
   "../formats/eventRunSettings";
 import {blockDocId} from "../safety/blocking";
-import {entryKey, entryMembers, holdsPlace, placesOf} from
+import {entryKey, entryMembers, entryName, holdsPlace, placesOf} from
   "./eventSuccess/entryGroups";
 
 // manageEventEntry: a guest who has booked starts a pair or team, joins one
@@ -321,32 +321,4 @@ function moved(
   state.tx.update(me.ref, {arrivalGroup: mine?.ref.id ?? null,
     updatedAt: state.now});
   return describe({...state, mine, invited: null});
-}
-
-/** The chosen name, or the first free number: "Team 3". */
-function entryName(
-  requested: string | undefined,
-  kind: Entry["kind"],
-  others: EventEntryDocument[]
-): string {
-  const taken = new Set(others
-    .filter((entry) => entry.status !== "withdrawn")
-    .map((entry) => entryKey(entry.name)));
-  const name = requested?.trim().replace(/\s+/gu, " ");
-  if (name) {
-    if (/\p{Cc}/u.test(name)) {
-      throw new HttpsError("invalid-argument",
-        "Use letters and numbers in the name.", {reason: "name"});
-    }
-    if (taken.has(entryKey(name))) {
-      throw new HttpsError("already-exists",
-        `Another ${kind} already has that name. Choose a different one.`,
-        {reason: "nameTaken"});
-    }
-    return name;
-  }
-  const label = kind === "pair" ? "Pair" : "Team";
-  let number = 1;
-  while (taken.has(entryKey(`${label} ${number}`))) number++;
-  return `${label} ${number}`;
 }

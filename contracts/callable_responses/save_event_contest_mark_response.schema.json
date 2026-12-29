@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/save_event_contest_mark_response.schema.json",
+  "title": "SaveEventContestMarkCallableResponse",
+  "description": "The judge's own mark, as saved.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "contestId",
+    "mark"
+  ],
+  "properties": {
+    "eventId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "contestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "mark": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    }
+  }
+}

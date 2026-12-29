@@ -37,3 +37,12 @@ test("one that has begun keeps its court, and later ones move around it", () => 
   assert.deepEqual(placed.map(({id, resourceUnitId, startsAt}) =>
     [id, resourceUnitId, startsAt]), [["cd", "c2", 30], ["ac", "c1", 42]]);
 });
+
+test("a promised time and a chosen court hold, and others fill the wait", () => {
+  const placed = scheduleContests({...base, contests: [
+    {...contest("ab", ["a", "b"]), notBefore: 40, onlyOn: "c2"},
+    contest("cd", ["c", "d"]),
+  ]});
+  assert.deepEqual(placed.map(({id, resourceUnitId, startsAt}) =>
+    [id, resourceUnitId, startsAt]), [["cd", "c1", 0], ["ab", "c2", 40]]);
+});

@@ -301,14 +301,14 @@
     },
     "eventContestMarks": {
       "handling": "deleted",
-      "how": "queueEventDataCleanup deletes the marks the account gave as a scorer. The contest keeps its combined result.",
+      "how": "queueEventDataCleanup deletes the marks the account gave as a scorer. A result already revealed keeps its combined mark.",
       "handledBy": [
         "functions/src/domain/safety/accountDeletionEventData.ts"
       ]
     },
     "eventContests": {
       "handling": "anonymised",
-      "how": "queueEventDataCleanup clears the account from who reported and who confirmed a result. Sides name entries, never a guest.",
+      "how": "queueEventDataCleanup replaces the name of an entry the account played alone. Pairs and teams carry their own name, and results name entries, never an account.",
       "handledBy": [
         "functions/src/domain/safety/accountDeletionEventData.ts"
       ]

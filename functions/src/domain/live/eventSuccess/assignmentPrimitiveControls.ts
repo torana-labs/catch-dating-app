@@ -1,5 +1,6 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import {
+  contestProgressionFor,
   isActivityListRule,
   eventRunSettingsFor,
   eventRunSettingsNotBuilt,
@@ -88,10 +89,15 @@ export function engineInputsForPlan(
     (plan.assignmentFeatureRules ?? []).map((rule) => rule.featureId));
   // Older plans carry only what the engine already does.
   const alone = (plan.entry?.kind ?? "person") === "person";
-  const problems = plan.runSettings === undefined && alone ? [] : [
+  const matches = contestProgressionFor(settings) !== null;
+  const chosen = plan.runSettings !== undefined || !alone || matches ||
+    plan.progression !== undefined || plan.result !== undefined;
+  const problems = !chosen ? [] : [
     ...eventRunSettingsProblems(settings, formRuleIds),
     ...eventRunSettingsNotBuilt(settings),
     ...entryProblems(settings.entry, plan.structureConfig),
+    ...matches ? matchProblems(plan.structureConfig) :
+      formatProblems(plan, settings, eventFormat),
   ];
   if (problems.length > 0) {
     throw new HttpsError("failed-precondition", problems.join(" "));
@@ -117,6 +123,27 @@ export function engineInputsForPlan(
       .filter(({fact}) => fact.source === "profile")
       .map(({fact}) => fact.key as AssignmentOptInProfileAttribute)),
   };
+}
+
+function matchProblems(
+  structure?: AssignmentPrimitiveStructureConfig
+): string[] {
+  return typeof structure?.rotationIntervalMinutes === "number" ?
+    ["Rounds can't run beside matches or stage turns. Turn off rounds."] : [];
+}
+
+/** Events without matches still take these two from their format. */
+function formatProblems(
+  plan: EventRunSettingsPlan,
+  settings: EventRunSettings,
+  eventFormat?: EventFormatSnapshot
+): string[] {
+  if (plan.runSettings !== undefined) return [];
+  const format = eventRunSettingsFor({}, eventFormat);
+  return settings.progression.kind === format.progression.kind &&
+    settings.result.kind === format.result.kind ? [] :
+    ["This event's format decides how it moves on and what is recorded. " +
+      "Choose matches or stage turns to change that."];
 }
 
 /** Why pairs or teams cannot stay together in groups shaped like this. */

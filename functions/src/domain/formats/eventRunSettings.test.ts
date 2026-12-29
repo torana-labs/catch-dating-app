@@ -26,7 +26,8 @@ const tournament: EventRunSettings = {version: 1,
   rules: [{fact: {source: "activity", key: "skillBand"}, mode: "balance",
     strength: "strong"}],
   progression: {kind: "poolsThenKnockout", poolSize: 4, advancePerPool: 2,
-    thirdPlace: false},
+    thirdPlace: false,
+    matchMinutes: 20, changeoverMinutes: 5},
   result: {kind: "match", allowDraw: false}};
 const hackathon: EventRunSettings = {version: 1,
   entry: {kind: "team", minMembers: 1, maxMembers: 4, placeSolo: true},
@@ -101,7 +102,9 @@ test("settings that cannot run are refused with a reason", () => {
   refused({progression: {kind: "rounds"}}, /needs pools or a knockout/u);
   refused({result: {kind: "match", allowDraw: true}}, /cannot be drawn/u);
   refused({progression: {kind: "poolsThenKnockout", poolSize: 4,
-    advancePerPool: 4, thirdPlace: false}}, /Fewer entries/u);
+    advancePerPool: 4, thirdPlace: false,
+    matchMinutes: 20, changeoverMinutes: 5}}, /Fewer entries/u);
+  refused({result: {kind: "points"}}, /marked by judges, or not/u, hackathon);
   refused({entry: {...tournament.entry, minMembers: 3}}, /smallest entry/u);
   refused({entry: {...tournament.entry, maxMembers: 3}}, /pair has two/u);
   refused({entry: {...person, maxMembers: 2}}, /enters alone/u);

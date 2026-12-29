@@ -1,4 +1,4 @@
-import type {EventRunSettings} from "../../formats/eventRunSettings";
+import type {ContestProgression} from "../../formats/eventRunSettings";
 import {
   advancingEntries, DecidedMatch, PoolRow, poolTable, rankByScore,
 } from "./contestStandings";
@@ -12,10 +12,6 @@ import {buildEventSuccessSequenceSchedule} from "./sequenceScheduler";
 // same settings, entries and results always give the same contests, so it runs
 // again whenever a result comes in, someone drops out or the day runs late.
 
-type Progression = EventRunSettings["progression"];
-export type ContestProgression = Extract<Progression, {
-  kind: "pools" | "knockout" | "poolsThenKnockout" | "turns";
-}>;
 
 export interface ContestEntry {
   id: string;
@@ -26,13 +22,22 @@ export interface ContestEntry {
 /** What has already happened to a contest. A decided one never changes here. */
 export interface SavedContest {
   id: string;
-  status: "called" | "underway" | "reported" | "final" | "walkover";
+  status: "called" | "reported" | "final" | "walkover";
   entryIds: readonly string[];
   resourceUnitId: string | null;
   startsAt: number | null;
   endsAt: number | null;
   scores: readonly number[] | null;
   winnerEntryId: string | null;
+}
+
+/** What was promised about a contest that has not begun. */
+export interface ContestWish {
+  id: string;
+  /** The time people were given. It never starts before this. */
+  notBefore: number | null;
+  /** The court the organizer chose for it. */
+  resourceUnitId: string | null;
 }
 
 export interface PlannedContest {
@@ -45,6 +50,7 @@ export interface PlannedContest {
     /** Null until it is known, or when nobody is left to fill it. */
     entryId: string | null;
     fromContestId: string | null;
+    takes: "winner" | "loser" | null;
   }>;
   status: SavedContest["status"] | "waiting" | "scheduled" | "cancelled";
   scores: readonly number[] | null;
@@ -81,13 +87,11 @@ export interface ContestPlanInput {
   entries: readonly ContestEntry[];
   /** Courts, or one stage. */
   resourceUnitIds: readonly string[];
-  /** One contest and the gap after it. Turns carry their own. */
-  contestMinutes: number;
-  changeoverMinutes: number;
   startsAt: number;
   endsAt: number;
   now: number;
   saved: readonly SavedContest[];
+  wishes?: readonly ContestWish[];
   /** The seeds the knockout began with. Null before it begins. */
   knockoutSeeds: readonly string[] | null;
 }
@@ -111,7 +115,7 @@ export function planContests(input: ContestPlanInput): ContestPlan {
   const withdrawn = new Set(entries.filter((entry) => entry.withdrawn)
     .map((entry) => entry.id));
   const settle = (draft: Draft) =>
-    settleContest(draft, saved.get(draft.id), withdrawn, problems);
+    settleContest(draft, saved.get(draft.id), withdrawn, problems, now);
 
   const poolDraws = progression.kind === "pools" ||
     progression.kind === "poolsThenKnockout" ?
@@ -158,15 +162,14 @@ export function planContests(input: ContestPlanInput): ContestPlan {
   }
 
   const contestMinutes = progression.kind === "turns" ?
-    progression.turnMinutes : input.contestMinutes;
-  const changeoverMinutes = progression.kind === "turns" ?
-    progression.changeoverMinutes : input.changeoverMinutes;
-  placeInTime(drafts, {
+    progression.turnMinutes : progression.matchMinutes;
+  placeInTime(drafts, new Map((input.wishes ?? []).map((wish) =>
+    [wish.id, wish])), {
     resourceUnitIds,
     from: Math.max(startsAt, now),
     now,
     contestMs: contestMinutes * MINUTE,
-    changeoverMs: changeoverMinutes * MINUTE,
+    changeoverMs: progression.changeoverMinutes * MINUTE,
   });
   const endsAt = Math.max(startsAt,
     ...drafts.map((contest) => contest.endsAt ?? startsAt));
@@ -274,7 +277,7 @@ function poolContests(
     ...blank(id(a, b), "pool", roundIndex, order),
     poolIndex: position.get(a)!.poolIndex,
     sides: [a, b].sort((x, y) => position.get(x)!.index - position.get(y)!.index)
-      .map((entryId) => ({entryId, fromContestId: null})),
+      .map((entryId) => ({entryId, fromContestId: null, takes: null})),
   }));
 }
 
@@ -302,13 +305,16 @@ function knockoutContest(
   const sides = match.sides.map((side) => {
     if ("seed" in side) {
       if (seeds === null) sidesKnown = false;
-      return {entryId: seeds?.[side.seed] ?? null, fromContestId: null};
+      return {
+        entryId: seeds?.[side.seed] ?? null, fromContestId: null, takes: null,
+      };
     }
     const from = earlier.get(side.fromContestId)!;
     if (!isDecided(from)) sidesKnown = false;
     return {
       entryId: side.takes === "winner" ? from.winnerEntryId : from.loserEntryId,
       fromContestId: side.fromContestId,
+      takes: side.takes,
     };
   });
   return {
@@ -322,7 +328,7 @@ function knockoutContest(
 function turn(entryId: string, order: number): Draft {
   return {
     ...blank(`turn-${order}`, "turn", order, order),
-    sides: [{entryId, fromContestId: null}],
+    sides: [{entryId, fromContestId: null, takes: null}],
   };
 }
 
@@ -342,7 +348,8 @@ function settleContest(
   contest: Draft,
   saved: SavedContest | undefined,
   withdrawn: ReadonlySet<string>,
-  problems: ContestPlanProblem[]
+  problems: ContestPlanProblem[],
+  now: number
 ): Draft {
   const present = contest.sides.flatMap((side) => side.entryId ?? []);
   if (saved !== undefined) {
@@ -365,6 +372,10 @@ function settleContest(
       contest.status = "walkover";
       contest.winnerEntryId = able[0];
       contest.scores = null;
+    }
+    // Someone left in the middle of it, so the court is free from now.
+    if (isDecided(contest) && contest.endsAt !== null) {
+      contest.endsAt = Math.min(contest.endsAt, now);
     }
   }
   if (isDecided(contest) && contest.winnerEntryId !== null) {
@@ -391,7 +402,8 @@ function decidedMatch(contest: Draft): DecidedMatch[] {
   }];
 }
 
-function placeInTime(drafts: Draft[], options: {
+function placeInTime(drafts: Draft[], wishes: ReadonlyMap<string, ContestWish>,
+  options: {
   resourceUnitIds: readonly string[];
   from: number;
   now: number;
@@ -411,8 +423,9 @@ function placeInTime(drafts: Draft[], options: {
     return [{id, resourceUnitId, startsAt, endsAt, entryIds: entryIds(contest)}];
   });
   const placedIds = new Set(fixed.map((contest) => contest.id));
-  const open = drafts.filter((contest) =>
-    !isDecided(contest) && !placedIds.has(contest.id));
+  // A score can come in for a match nobody called, so it has no time to keep.
+  const open = drafts.filter((contest) => !isDecided(contest) &&
+    contest.status !== "reported" && !placedIds.has(contest.id));
   const byId = new Map(drafts.map((contest) => [contest.id, contest]));
   for (const {id, ...place} of scheduleContests({
     ...options,
@@ -421,6 +434,8 @@ function placeInTime(drafts: Draft[], options: {
       id: contest.id,
       entryIds: entryIds(contest),
       after: contest.after,
+      notBefore: wishes.get(contest.id)?.notBefore,
+      onlyOn: wishes.get(contest.id)?.resourceUnitId,
     })),
   })) {
     Object.assign(byId.get(id)!, place);

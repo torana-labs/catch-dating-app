@@ -39,8 +39,8 @@ export async function queueEventDataCleanup(params: {
   const [meetings, assignments, peerAssignments, drafts,
     peerDrafts, observedMissions, targetMissions, requestedWingman,
     targetWingman, preferences, presence, deferredCues, lateArrivals,
-    redemptions, claimRequests, dataRequests, bookings, entries, marks,
-    reported, confirmed] = await Promise.all([
+    redemptions, claimRequests, dataRequests, bookings, entries,
+    marks] = await Promise.all([
     byField("organizerMeetingHistory", "uid"),
     byField("eventSuccessAssignments", "uid"),
     byField("eventSuccessAssignments", "peerUids", "array-contains"),
@@ -61,8 +61,6 @@ export async function queueEventDataCleanup(params: {
     byField("eventBookings", "uid"),
     byField("eventEntries", "captainUid"),
     byField("eventContestMarks", "scorerUid"),
-    byField("eventContests", "result.reportedByUid"),
-    byField("eventContests", "result.confirmedByUid"),
   ]);
 
   const deleted = new Set<string>();
@@ -96,10 +94,7 @@ export async function queueEventDataCleanup(params: {
     captainUid: null,
     ...(doc.data().kind === "person" ? {name: DELETED_GUEST_LABEL} : {}),
   }));
-  reported.forEach((doc) =>
-    writer.update(doc.ref, {"result.reportedByUid": null}));
-  confirmed.forEach((doc) =>
-    writer.update(doc.ref, {"result.confirmedByUid": null}));
+  await queueContestNameCleanup(db, entries.docs, writer);
 
   const eventIds = new Set<string>();
   for (const doc of [...bookings.docs, ...assignments.docs, ...drafts.docs]) {
@@ -111,6 +106,30 @@ export async function queueEventDataCleanup(params: {
   await queuePlanCleanup(db, uid, eventIds, writer);
   await queueResultsCleanup(db, uid,
     [...assignments.docs, ...peerAssignments.docs], afterCommit);
+}
+
+/**
+ * Takes the account's name off the matches it played alone. The entry keeps
+ * its place and results, so the bracket still adds up.
+ */
+async function queueContestNameCleanup(
+  db: Db,
+  entries: Snapshot[],
+  writer: DeletionWriter
+): Promise<void> {
+  const alone = entries.filter((doc) => doc.data().kind === "person");
+  const ids = new Set(alone.map((doc) => doc.id));
+  const eventIds = new Set(alone.map((doc) => doc.data().eventId as string));
+  const boards = await Promise.all([...eventIds].map((eventId) =>
+    db.collection("eventContests").doc(eventId).get()));
+  for (const board of boards) {
+    const saved = board.data()?.entries;
+    if (!Array.isArray(saved) ||
+        !saved.some((entry: Data) => ids.has(entry?.entryId))) continue;
+    writer.update(board.ref, {entries: saved.map((entry: Data) =>
+      ids.has(entry?.entryId) ? {...entry, name: DELETED_GUEST_LABEL} :
+        entry)});
+  }
 }
 
 /**

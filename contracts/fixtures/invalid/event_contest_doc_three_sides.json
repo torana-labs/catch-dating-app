@@ -1,33 +1,122 @@
 {
   "eventId": "event-1",
   "organizerId": "organizer-1",
-  "stage": "knockout",
-  "poolIndex": null,
-  "roundIndex": 0,
-  "order": 0,
-  "sides": [
-    {
-      "entryId": "entry-1",
-      "fromContestId": null
-    },
-    {
-      "entryId": "entry-2",
-      "fromContestId": null
-    },
-    {
-      "entryId": "entry-3",
-      "fromContestId": null
-    }
-  ],
-  "resourceUnitId": "court-2",
-  "startsAt": {
+  "revision": 4,
+  "shownAt": {
     "_seconds": 1786620000,
     "_nanoseconds": 0
   },
-  "endsAt": null,
-  "status": "scheduled",
-  "result": null,
-  "revision": 0,
+  "revealedAt": null,
+  "startsAtMillis": 1786620000000,
+  "endsAtMillis": 1786623000000,
+  "entries": [
+    {
+      "entryId": "entry-1",
+      "name": "Juniper",
+      "withdrawn": false
+    },
+    {
+      "entryId": "entry-2",
+      "name": "Maple",
+      "withdrawn": false
+    },
+    {
+      "entryId": "entry-3",
+      "name": "Cedar",
+      "withdrawn": false
+    }
+  ],
+  "resources": [
+    {
+      "id": "court-1",
+      "label": "Court 1"
+    }
+  ],
+  "knockoutSeeds": [
+    "entry-1",
+    "entry-2",
+    "entry-3"
+  ],
+  "contests": [
+    {
+      "poolIndex": null,
+      "roundIndex": 0,
+      "order": 1,
+      "status": "disputed",
+      "resourceUnitId": "court-1",
+      "startsAtMillis": 1786620000000,
+      "endsAtMillis": 1786621200000,
+      "notBeforeMillis": 1786620000000,
+      "chosenResourceUnitId": null,
+      "reports": [
+        {
+          "entryId": "entry-2",
+          "scores": [
+            11,
+            7
+          ]
+        },
+        {
+          "entryId": "entry-3",
+          "scores": [
+            9,
+            11
+          ]
+        }
+      ],
+      "scores": null,
+      "winnerEntryId": null,
+      "id": "knockout-0-1",
+      "stage": "knockout",
+      "sides": [
+        {
+          "entryId": "entry-2",
+          "fromContestId": null,
+          "takes": null
+        },
+        {
+          "entryId": "entry-3",
+          "fromContestId": null,
+          "takes": null
+        },
+        {
+          "entryId": "entry-1",
+          "fromContestId": null,
+          "takes": null
+        }
+      ]
+    },
+    {
+      "poolIndex": null,
+      "roundIndex": 1,
+      "order": 0,
+      "status": "waiting",
+      "resourceUnitId": "court-1",
+      "startsAtMillis": 1786621500000,
+      "endsAtMillis": 1786622700000,
+      "notBeforeMillis": 1786621500000,
+      "chosenResourceUnitId": null,
+      "reports": [],
+      "scores": null,
+      "winnerEntryId": null,
+      "id": "knockout-1-0",
+      "stage": "knockout",
+      "sides": [
+        {
+          "entryId": "entry-1",
+          "fromContestId": null,
+          "takes": null
+        },
+        {
+          "entryId": null,
+          "fromContestId": "knockout-0-1",
+          "takes": "winner"
+        }
+      ]
+    }
+  ],
+  "pools": [],
+  "placings": [],
   "createdAt": {
     "_seconds": 1786620000,
     "_nanoseconds": 0

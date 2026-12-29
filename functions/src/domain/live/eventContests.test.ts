@@ -1,0 +1,399 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {Timestamp} from "firebase-admin/firestore";
+import type {CallableRequest} from "firebase-functions/v2/https";
+import {HttpsError} from "firebase-functions/v2/https";
+import type {EventContestDocument} from
+  "../../platform/generated/firestoreAdminTypes";
+import {contractValidator} from
+  "../../platform/testing/contractTestValidators";
+import {AudienceTestStore} from "../audience/organizerAudienceTestStore";
+import {saveEventContestMarkHandler} from "./eventContestMarks";
+import {manageEventContestsHandler, reportEventContestResultHandler} from
+  "./eventContests";
+
+const valid = {
+  board: contractValidator("EventContestDocument"),
+  entry: contractValidator("EventEntryDocument"),
+  mark: contractValidator("EventContestMarkDocument"),
+};
+const MINUTE = 60_000;
+const START = Date.UTC(2027, 0, 9, 8);
+const END = START + 8 * 60 * MINUTE;
+type Data = Record<string, unknown>;
+
+const PEOPLE = {kind: "person", minMembers: 1, maxMembers: 1, placeSolo: true};
+const PAIRS = {kind: "pair", minMembers: 1, maxMembers: 2, placeSolo: true};
+const TEAMS = {kind: "team", minMembers: 1, maxMembers: 4, placeSolo: true};
+const KNOCKOUT = {kind: "knockout", thirdPlace: false, matchMinutes: 20,
+  changeoverMinutes: 5};
+const POOLS = {kind: "poolsThenKnockout", poolSize: 4, advancePerPool: 1,
+  thirdPlace: true, matchMinutes: 20, changeoverMinutes: 5};
+const TURNS = {kind: "turns", turnMinutes: 5, changeoverMinutes: 1};
+const MATCH = {kind: "match", allowDraw: false};
+const JUDGED = {kind: "judged", minimumMark: 1, maximumMark: 10};
+
+function event({players, progression = KNOCKOUT, result = MATCH,
+  entry = PEOPLE, courts = 2, groups, docs: extra = {}}: {
+  players: number; progression?: object; result?: object; entry?: object;
+  courts?: number; groups?: string[][]; docs?: Record<string, Data>;
+}) {
+  const docs: Record<string, Data> = {
+    "events/event": {organizerId: "org", status: "active",
+      startTime: Timestamp.fromMillis(START), endTime: Timestamp.fromMillis(END),
+      eventFormat: {version: 1, activityKind: "openActivity",
+        interactionModel: "teamRotations"}},
+    "organizers/org": {hostUserId: "host", hostUserIds: [], hostProfiles: []},
+    "eventSuccessPlans/event": {eventId: "event", organizerId: "org",
+      status: "setup", selectedModuleIds: ["micro_pods"], entry, progression,
+      result, structureConfig: {unitKind: "pods", resourceCapacity:
+        {concurrentUnits: courts, resourceLabelId: "court",
+          seatsPerUnit: null}}},
+  };
+  for (let index = 0; index < players; index++) {
+    docs[`eventAttendees/a${index}`] = {eventId: "event", organizerId: "org",
+      linkedUid: `p${index}`, displayName: `Player ${index}`,
+      status: "registered", arrivalGroup: null, partySize: 1,
+      registeredAt: Timestamp.fromMillis(index + 1)};
+  }
+  groups?.forEach((uids, unitIndex) => uids.forEach((uid) => {
+    docs[`eventSuccessAssignments/event_micro_pods_${uid}`] = {
+      eventId: "event", organizerId: "org", uid, moduleId: "micro_pods",
+      unitIndex, peerUids: uids.filter((other) => other !== uid)};
+  }));
+  for (const judge of ["judge1", "judge2"]) {
+    docs[`eventStaffGrants/event__${judge}`] = {eventId: "event",
+      organizerId: "org", uid: judge, status: "active", role: "judge",
+      permissions: ["scoreContests"],
+      expiresAt: Timestamp.fromMillis(END),
+      operatorExpiresAt: Timestamp.fromMillis(END)};
+  }
+  const store = new AudienceTestStore({...docs, ...extra} as never);
+  const clock = {now: START - 60 * MINUTE};
+  let ids = 0;
+  const deps = {
+    firestore: () => store.asFirestore(),
+    now: () => Timestamp.fromMillis(clock.now),
+    newEntryId: () => `entry${++ids}`,
+    checkRateLimit: async () => undefined,
+  };
+  const request = (uid: string, data: object) => ({auth: {uid, token: {}},
+    data: {eventId: "event", ...data}}) as CallableRequest<unknown>;
+  const board = () => store.docs["eventContests/event"] as unknown as
+    EventContestDocument;
+  const checked = <T>(answer: T): T => {
+    assert.ok(valid.board(board()), JSON.stringify(valid.board.errors));
+    return answer;
+  };
+  return {
+    store, clock, board,
+    host: async (action: string, input: object = {}) => checked(
+      await manageEventContestsHandler(
+        request("host", {action, ...input}), deps)),
+    player: async (uid: string, contestId: string, scores: number[]) =>
+      checked(await reportEventContestResultHandler(
+        request(uid, {contestId, scores}), deps)),
+    judge: (uid: string, contestId: string, mark: number, note?: string) =>
+      saveEventContestMarkHandler(request(uid,
+        {contestId, mark, ...note === undefined ? {} : {note}}), deps),
+    contest: (id: string) => {
+      const found = board().contests.find((contest) => contest.id === id);
+      assert.ok(found, id);
+      return found;
+    },
+    nameOf: (entryId: string | null) => board().entries
+      .find((entry) => entry.entryId === entryId)?.name,
+  };
+}
+
+const refused = (reason: string) => (error: unknown) =>
+  error instanceof HttpsError &&
+  (error.details as {reason?: string} | undefined)?.reason === reason;
+const denied = (error: unknown) =>
+  error instanceof HttpsError && error.code === "permission-denied";
+
+test("players score their own matches and the bracket moves on", async () => {
+  const day = event({players: 4});
+  assert.deepEqual(await day.host("draw"),
+    {eventId: "event", revision: 1, minutesOver: 0, leftOut: 0});
+  assert.deepEqual(day.board().entries.map(({name}) => name),
+    ["Player 0", "Player 1", "Player 2", "Player 3"]);
+  // Guests can't trace an entry to an account, or score before it is shown.
+  assert.ok(!JSON.stringify(day.board()).includes("p0"));
+  const alone = day.store.docs[
+    `eventEntries/${day.board().entries[0].entryId}`] as Data;
+  assert.ok(valid.entry(alone), JSON.stringify(valid.entry.errors));
+  assert.deepEqual([alone.kind, alone.captainUid], ["person", "p0"]);
+  await assert.rejects(day.player("p0", "knockout-0-0", [11, 5]), denied);
+  await day.host("show");
+
+  day.clock.now = START;
+  await day.host("call", {contestId: "knockout-0-0"});
+  await day.host("call", {contestId: "knockout-0-1"});
+  assert.deepEqual(day.board().contests.map(({status, resourceUnitId}) =>
+    [status, resourceUnitId]), [["called", "court-1"], ["called", "court-2"],
+    ["waiting", "court-1"]]);
+  const names = day.contest("knockout-0-0").sides
+    .map(({entryId}) => day.nameOf(entryId));
+  assert.deepEqual(names, ["Player 0", "Player 3"]);
+
+  day.clock.now = START + 12 * MINUTE;
+  await assert.rejects(day.player("p1", "knockout-0-0", [11, 5]), denied);
+  await day.player("p0", "knockout-0-0", [11, 5]);
+  assert.equal(day.contest("knockout-0-0").status, "reported");
+  assert.equal(day.contest("knockout-1-0").status, "waiting");
+  // The other side entering the same score agrees with it.
+  await day.player("p3", "knockout-0-0", [11, 5]);
+  assert.equal(day.contest("knockout-0-0").status, "final");
+  assert.equal(day.contest("knockout-0-0").endsAtMillis,
+    START + 12 * MINUTE);
+
+  // Two different scores wait for the host.
+  await day.player("p1", "knockout-0-1", [11, 9]);
+  await day.player("p2", "knockout-0-1", [9, 11]);
+  assert.equal(day.contest("knockout-0-1").status, "disputed");
+  assert.equal(day.contest("knockout-0-1").reports.length, 2);
+  await day.host("record", {contestId: "knockout-0-1", scores: [9, 11]});
+  assert.deepEqual(day.contest("knockout-1-0").sides
+    .map(({entryId}) => day.nameOf(entryId)), ["Player 0", "Player 2"]);
+
+  await day.host("call", {contestId: "knockout-1-0"});
+  // A pair of semi-finals can't be rewritten once the final has begun.
+  await assert.rejects(day.host("record",
+    {contestId: "knockout-0-0", scores: [5, 11]}), refused("resultMismatch"));
+  await day.host("record", {contestId: "knockout-0-0", scores: [11, 6]});
+  await assert.rejects(day.player("p0", "knockout-1-0", [7, 7]),
+    refused("needsWinner"));
+  await day.host("record", {contestId: "knockout-1-0", scores: [11, 8]});
+  assert.deepEqual(day.board().placings.map(({entryId, place}) =>
+    [day.nameOf(entryId), place]),
+  [["Player 0", 1], ["Player 2", 2], ["Player 3", 3], ["Player 1", 3]]);
+  await assert.rejects(day.player("p0", "knockout-1-0", [11, 3]),
+    refused("final"));
+});
+
+test("one person can't be on two courts, nor two matches on one", async () => {
+  const day = event({players: 4, progression: {kind: "pools", poolSize: 4,
+    matchMinutes: 20, changeoverMinutes: 5}});
+  await day.host("draw");
+  day.clock.now = START;
+  const [first] = day.board().contests;
+  await day.host("call", {contestId: first.id});
+  const busy = new Set(first.sides.map(({entryId}) => entryId));
+  const clash = day.board().contests.find(({id, sides}) => id !== first.id &&
+    sides.some(({entryId}) => busy.has(entryId)))!;
+  const apart = day.board().contests.find(({sides}) =>
+    sides.every(({entryId}) => !busy.has(entryId)))!;
+  await assert.rejects(day.host("call", {contestId: clash.id}),
+    refused("stillPlaying"));
+  await assert.rejects(day.host("call",
+    {contestId: apart.id, resourceUnitId: first.resourceUnitId}),
+  refused("courtBusy"));
+  await assert.rejects(day.host("draw"), refused("begun"));
+});
+
+test("a no-show sends the other side through until its next match begins",
+  async () => {
+    const day = event({players: 4});
+    await day.host("draw");
+    day.clock.now = START;
+    await day.host("call", {contestId: "knockout-0-0"});
+    const [, absent] = day.contest("knockout-0-0").sides;
+    await day.host("withdraw", {entryId: absent.entryId});
+    assert.equal(day.contest("knockout-0-0").status, "walkover");
+    await day.host("restore", {entryId: absent.entryId});
+    assert.equal(day.contest("knockout-0-0").status, "scheduled");
+
+    await day.host("withdraw", {entryId: absent.entryId});
+    await day.host("record", {contestId: "knockout-0-1", scores: [4, 2]});
+    await day.host("call", {contestId: "knockout-1-0"});
+    await assert.rejects(day.host("restore", {entryId: absent.entryId}),
+      refused("resultMismatch"));
+  });
+
+test("nothing starts before the time guests were given, until the host " +
+  "brings the day forward", async () => {
+  const day = event({players: 4, courts: 1});
+  await day.host("draw");
+  const given = day.contest("knockout-0-1").startsAtMillis;
+  assert.equal(given, START + 25 * MINUTE);
+  day.clock.now = START;
+  await day.host("call", {contestId: "knockout-0-0"});
+  day.clock.now = START + 5 * MINUTE;
+  await day.host("record", {contestId: "knockout-0-0", scores: [11, 0]});
+  assert.equal(day.contest("knockout-0-1").startsAtMillis, given);
+  await day.host("bringForward");
+  assert.equal(day.contest("knockout-0-1").startsAtMillis,
+    START + 10 * MINUTE);
+  await day.host("move", {contestId: "knockout-0-1",
+    startsAtMillis: START + 60 * MINUTE, resourceUnitId: "court-1"});
+  assert.equal(day.contest("knockout-0-1").startsAtMillis,
+    START + 60 * MINUTE);
+  assert.equal(day.contest("knockout-1-0").startsAtMillis,
+    START + 85 * MINUTE);
+});
+
+test("pairs keep the entry they signed up with, and new ones get a record",
+  async () => {
+    const day = event({players: 5, entry: PAIRS,
+      groups: [["p0", "p1"], ["p2", "p3"]], docs: {
+        "eventEntries/juniper": {eventId: "event", organizerId: "org",
+          kind: "pair", name: "Juniper", captainUid: "p1", memberCount: 1,
+          seed: null, status: "open", createdAt: Timestamp.fromMillis(1),
+          updatedAt: Timestamp.fromMillis(1)},
+      }});
+    (day.store.docs["eventAttendees/a1"] as Data).arrivalGroup = "juniper";
+    assert.equal((await day.host("draw")).leftOut, 1);
+    assert.deepEqual(day.board().entries, [
+      {entryId: "juniper", name: "Juniper", withdrawn: false},
+      {entryId: "entry1", name: "Pair 1", withdrawn: false}]);
+    for (const id of ["juniper", "entry1"]) {
+      const entry = day.store.docs[`eventEntries/${id}`] as Data;
+      assert.ok(valid.entry(entry), JSON.stringify(valid.entry.errors));
+      assert.equal(entry.status, "locked");
+      assert.equal(entry.memberCount, 2);
+    }
+    assert.deepEqual(["a0", "a1", "a2", "a3", "a4"].map((id) =>
+      (day.store.docs[`eventAttendees/${id}`] as Data).arrivalGroup),
+    ["juniper", "juniper", "entry1", "entry1", null]);
+    // Drawing again keeps every entry, in the order the host asks for.
+    await day.host("draw", {entryIds: ["entry1", "juniper"]});
+    assert.deepEqual(day.board().entries.map(({entryId}) => entryId),
+      ["entry1", "juniper"]);
+    await assert.rejects(day.host("draw", {entryIds: ["juniper"]}),
+      refused("entriesChanged"));
+    // Either partner can enter the score.
+    await day.host("show");
+    await day.player("p0", "knockout-0-0", [3, 11]);
+    await day.player("p2", "knockout-0-0", [3, 11]);
+    assert.equal(day.contest("knockout-0-0").status, "final");
+  });
+
+test("pairs must be made before they are drawn", async () => {
+  const day = event({players: 4, entry: PAIRS});
+  await assert.rejects(day.host("draw"), refused("noGroups"));
+});
+
+test("judges mark turns in private until the host reveals them", async () => {
+  const day = event({players: 6, entry: TEAMS, progression: TURNS,
+    result: JUDGED, groups: [["p0", "p1"], ["p2", "p3"], ["p4", "p5"]]});
+  await day.host("draw");
+  // Three turns of five minutes, a minute apart, end when the event does.
+  assert.equal(day.board().startsAtMillis, END - 17 * MINUTE);
+  assert.equal(day.board().endsAtMillis, END);
+  await assert.rejects(day.judge("judge1", "turn-0", 8), refused("notBegun"));
+  day.clock.now = END - 17 * MINUTE;
+  await day.host("call", {contestId: "turn-0"});
+  await day.judge("judge1", "turn-0", 8, "Clear demo.");
+  await day.judge("judge2", "turn-0", 9);
+  await assert.rejects(day.judge("p0", "turn-0", 10), denied);
+  await assert.rejects(day.judge("judge1", "turn-0", 11),
+    refused("markRange"));
+  // Calling the next team ends the turn before it; late marks still count.
+  await day.host("call", {contestId: "turn-1"});
+  assert.equal(day.contest("turn-0").status, "reported");
+  await day.judge("judge1", "turn-0", 7);
+  const saved = day.store.docs["eventContestMarks/event__turn-0__judge1"];
+  assert.ok(valid.mark(saved), JSON.stringify(valid.mark.errors));
+  await day.judge("judge1", "turn-1", 9.5);
+  assert.ok(day.board().contests.every(({scores}) => scores === null));
+  assert.deepEqual(day.board().placings, []);
+
+  await assert.rejects(day.host("reveal"), refused("marksMissing"));
+  await day.host("reveal", {withoutAllMarks: true});
+  assert.deepEqual(day.board().contests.map(({scores}) => scores),
+    [[8], [9.5], null]);
+  assert.deepEqual(day.board().placings.map(({entryId, place}) =>
+    [day.nameOf(entryId), place]), [["Team 2", 1], ["Team 1", 2]]);
+  await assert.rejects(day.judge("judge1", "turn-1", 2), refused("revealed"));
+});
+
+test("only the event's hosts can run it, and only when it has matches",
+  async () => {
+    const day = event({players: 4});
+    await assert.rejects(day.host("show"), refused("notDrawn"));
+    await assert.rejects(manageEventContestsHandler({auth: {uid: "p0",
+      token: {}}, data: {eventId: "event", action: "draw"}} as never, {
+      firestore: () => day.store.asFirestore(), now: () => Timestamp.now(),
+      newEntryId: () => "x", checkRateLimit: async () => undefined}), denied);
+    const rounds = event({players: 4, progression: {kind: "rounds"},
+      result: {kind: "none"}});
+    await assert.rejects(rounds.host("draw"), refused("noMatches"));
+  });
+
+test("whole events end with one winner, whoever leaves or disagrees",
+  async () => {
+    const shapes: Array<[number, object, number]> = [
+      [2, KNOCKOUT, 1], [5, KNOCKOUT, 2], [13, {...KNOCKOUT,
+        thirdPlace: true}, 3], [8, POOLS, 2], [11, POOLS, 3], [16, POOLS, 4],
+    ];
+    for (const [players, progression, courts] of shapes) {
+      for (let seed = 1; seed <= 3; seed++) {
+        const label = `${players} players, seed ${seed}`;
+        let state = players * 1000 + seed;
+        const roll = (below: number) => {
+          state = (state * 1103515245 + 12345) % 2147483648;
+          return Math.floor(state / 2147483648 * below);
+        };
+        const day = event({players, progression, courts});
+        await day.host("draw");
+        await day.host("show");
+        day.clock.now = START;
+        let left = 0;
+        for (let step = 0; ; step++) {
+          assert.ok(step < 400, label);
+          const {contests, entries} = day.board();
+          const called = contests.filter(({status}) => status === "called");
+          const next = contests.filter(({status}) => status === "scheduled")
+            .sort((a, b) => a.startsAtMillis! - b.startsAtMillis!)[0];
+          if (called.length === 0 && next === undefined) break;
+          if (roll(15) === 0 && left < players - 2) {
+            const staying = entries.filter(({withdrawn}) => !withdrawn);
+            await day.host("withdraw",
+              {entryId: staying[roll(staying.length)].entryId});
+            left++;
+          } else if (next && (called.length === 0 || roll(2) === 0) &&
+              !called.some(({resourceUnitId, sides}) =>
+                resourceUnitId === next.resourceUnitId ||
+                sides.some(({entryId}) => next.sides.some((side) =>
+                  side.entryId === entryId)))) {
+            day.clock.now = Math.max(day.clock.now, next.startsAtMillis!);
+            await day.host("call", {contestId: next.id});
+          } else {
+            const match = called[0];
+            day.clock.now += (3 + roll(25)) * MINUTE;
+            const scores = roll(2) ? [11, roll(10)] : [roll(10), 11];
+            const uids = match.sides.map(({entryId}) =>
+              `p${day.nameOf(entryId)!.split(" ")[1]}`);
+            await day.player(uids[0], match.id, scores);
+            await day.player(uids[1], match.id,
+              roll(5) === 0 ? [scores[1], scores[0]] : scores);
+            if (day.contest(match.id).status === "disputed") {
+              await day.host("record", {contestId: match.id, scores});
+            }
+          }
+          assertNobodyIsInTwoPlaces(day.board(), label);
+        }
+        assert.ok(day.board().contests.every(({status}) =>
+          ["final", "walkover", "cancelled"].includes(status)), label);
+        assert.equal(day.board().placings.filter(({place}) => place === 1)
+          .length, 1, label);
+      }
+    }
+  });
+
+function assertNobodyIsInTwoPlaces(
+  {contests}: EventContestDocument, label: string
+): void {
+  const timed = contests.filter(({startsAtMillis}) => startsAtMillis !== null);
+  for (const [index, a] of timed.entries()) {
+    for (const b of timed.slice(index + 1)) {
+      const together = a.startsAtMillis! < b.endsAtMillis! &&
+        b.startsAtMillis! < a.endsAtMillis!;
+      const shared = a.resourceUnitId === b.resourceUnitId ||
+        a.sides.some(({entryId}) => entryId !== null &&
+          b.sides.some((side) => side.entryId === entryId));
+      assert.ok(!together || !shared, `${label}: ${a.id} and ${b.id}`);
+    }
+  }
+}

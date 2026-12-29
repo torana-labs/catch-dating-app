@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/event_contest_marks.schema.json",
   "title": "EventContestMarkDocument",
-  "description": "One scorer's private mark for one contest, stored at eventContestMarks/{contestId_scorerUid}. Guests see only the contest's combined result.",
+  "description": "One judge's private mark for one stage turn, stored at eventContestMarks/{eventId}__{contestId}__{scorerUid}. The judge and the event's hosts can read it; guests see only the combined mark, after the host reveals it.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "eventContestMarks",
@@ -29,8 +29,10 @@
       "x-catch-ownership": "callable-owned"
     },
     "contestId": {
-      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
-      "x-catch-ownership": "callable-owned"
+      "type": "string",
+      "pattern": "^(pool|knockout|turn)-[a-z0-9-]{1,40}$",
+      "x-catch-ownership": "callable-owned",
+      "description": "The turn's id inside eventContests/{eventId}."
     },
     "scorerUid": {
       "$ref": "../shared/event_common.schema.json#/definitions/documentId",

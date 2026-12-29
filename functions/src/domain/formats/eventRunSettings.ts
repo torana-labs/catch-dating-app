@@ -22,6 +22,8 @@ type GroupingMode = EventGroupingRule["mode"];
 export interface EventRunSettingsPlan {
   runSettings?: EventRunSettings;
   entry?: EventRunSettings["entry"];
+  progression?: EventRunSettings["progression"];
+  result?: EventRunSettings["result"];
   structureConfig?: {
     balanceActivityAttributes?: unknown;
     clusterActivityAttributes?: unknown;
@@ -77,9 +79,22 @@ export function eventRunSettingsFor(
     entry: plan.entry ??
       {kind: "person", minMembers: 1, maxMembers: 1, placeSolo: true},
     rules: rulesFromOlderFields(plan),
-    progression: {kind: progressionFor(durationShape)},
-    result: {kind: resultFor(unitOutcome)},
+    progression: plan.progression ?? {kind: progressionFor(durationShape)},
+    result: plan.result ?? {kind: resultFor(unitOutcome)},
   };
+}
+
+/** Matches, or turns on a stage, each planned one by one. */
+export type ContestProgression = Extract<EventRunSettings["progression"], {
+  kind: "pools" | "knockout" | "poolsThenKnockout" | "turns";
+}>;
+
+/** How this event's matches or turns run, or null when it has none. */
+export function contestProgressionFor(
+  {progression}: Pick<EventRunSettings, "progression">
+): ContestProgression | null {
+  return progression.kind === "continuous" || progression.kind === "rounds" ?
+    null : progression;
 }
 
 /**
@@ -120,6 +135,10 @@ export function eventRunSettingsProblems(
       progression.advancePerPool >= progression.poolSize) {
     problems.push("Fewer entries must go through than each pool holds.");
   }
+  if (progression.kind === "turns" && result.kind !== "judged" &&
+      result.kind !== "none") {
+    problems.push("Stage turns are marked by judges, or not at all.");
+  }
   if (result.kind === "judged") {
     if (progression.kind !== "turns") {
       problems.push("Judges score one entry at a time, so give entries turns.");
@@ -146,16 +165,10 @@ export function eventRunSettingsProblems(
  */
 export function eventRunSettingsNotBuilt(settings: EventRunSettings):
   string[] {
-  const {entry, progression, result, rules} = settings;
+  const {entry, rules} = settings;
   const reasons: string[] = [];
   if (entry.kind !== "person" && !entry.placeSolo) {
     reasons.push("People who come alone always get a place in a group.");
-  }
-  if (progression.kind !== "continuous" && progression.kind !== "rounds") {
-    reasons.push("Pools, knockouts and stage turns can't run yet.");
-  }
-  if (result.kind === "match" || result.kind === "judged") {
-    reasons.push("Match results and judges' marks can't be recorded yet.");
   }
   for (const {fact} of rules) {
     const known = fact.source === "form" || fact.source === "contactTag" ||

@@ -1,5 +1,6 @@
 import {Timestamp} from "firebase-admin/firestore";
-import type {EventAttendeeDocument} from
+import {HttpsError} from "firebase-functions/v2/https";
+import type {EventAttendeeDocument, EventEntryDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 
 // Pairs and teams that signed up together. Members are the attendees who
@@ -42,6 +43,34 @@ export function entryMembers<T extends AttendeeRow>(
     if (taken + placesOf(row) <= maxMembers) members.set(key, [...joined, row]);
   }
   return members;
+}
+
+/** The chosen name, or the first free number: "Team 3". */
+export function entryName(
+  requested: string | undefined,
+  kind: EventEntryDocument["kind"],
+  others: ReadonlyArray<Pick<EventEntryDocument, "name" | "status">>
+): string {
+  const taken = new Set(others
+    .filter((entry) => entry.status !== "withdrawn")
+    .map((entry) => entryKey(entry.name)));
+  const name = requested?.trim().replace(/\s+/gu, " ");
+  if (name) {
+    if (/\p{Cc}/u.test(name)) {
+      throw new HttpsError("invalid-argument",
+        "Use letters and numbers in the name.", {reason: "name"});
+    }
+    if (taken.has(entryKey(name))) {
+      throw new HttpsError("already-exists",
+        `Another ${kind} already has that name. Choose a different one.`,
+        {reason: "nameTaken"});
+    }
+    return name;
+  }
+  const label = kind === "pair" ? "Pair" : "Team";
+  let number = 1;
+  while (taken.has(entryKey(`${label} ${number}`))) number++;
+  return `${label} ${number}`;
 }
 
 export interface EntryGroups {

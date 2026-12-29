@@ -61,7 +61,9 @@
       "kind": "poolsThenKnockout",
       "poolSize": 4,
       "advancePerPool": 2,
-      "thirdPlace": false
+      "thirdPlace": false,
+      "matchMinutes": 20,
+      "changeoverMinutes": 5
     },
     "result": {
       "kind": "match",

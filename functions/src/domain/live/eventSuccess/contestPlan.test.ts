@@ -1,23 +1,29 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  ContestPlan, ContestPlanInput, ContestProgression, planContests,
+  ContestPlan, ContestPlanInput, planContests,
   PlannedContest, SavedContest,
 } from "./contestPlan";
+import type {ContestProgression} from "../../formats/eventRunSettings";
 
 const MINUTE = 60_000;
 const ids = (count: number) =>
   Array.from({length: count}, (_, index) => `e${index}`);
 
+/** Matches last fifteen minutes here, with three between them. */
+type Untimed<T> = T extends {matchMinutes: number} ?
+  Omit<T, "matchMinutes" | "changeoverMinutes"> : T;
+type Shape = Untimed<ContestProgression>;
+
 function input(
-  progression: ContestProgression, count: number, courts = 2,
+  shape: Shape, count: number, courts = 2,
   overrides: Partial<ContestPlanInput> = {}
 ): ContestPlanInput {
   return {
-    progression,
+    progression: shape.kind === "turns" ? shape :
+      {...shape, matchMinutes: 15, changeoverMinutes: 3},
     entries: ids(count).map((id) => ({id})),
     resourceUnitIds: Array.from({length: courts}, (_, i) => `court-${i + 1}`),
-    contestMinutes: 15, changeoverMinutes: 3,
     startsAt: 0, endsAt: 72 * 60 * MINUTE, now: 0,
     saved: [], knockoutSeeds: null,
     ...overrides,
@@ -54,7 +60,7 @@ function assertNobodyIsInTwoPlaces(plan: ContestPlan, label: string): void {
 
 /** Plays a whole event, saving results the way the server will. */
 function playThrough(
-  progression: ContestProgression, count: number, courts: number, seed: number
+  progression: Shape, count: number, courts: number, seed: number
 ): {plan: ContestPlan; left: Set<string>} {
   const roll = random(seed);
   const label = `${progression.kind}, ${count} entries, ${courts} courts, ` +
@@ -77,14 +83,14 @@ function playThrough(
       } as SavedContest);
     for (const contest of plan.contests) {
       const before = saved.get(contest.id);
-      if (before !== undefined && before.status !== "underway") {
+      if (before !== undefined && before.status !== "called") {
         assert.equal(contest.winnerEntryId, before.winnerEntryId, label);
         assert.equal(contest.startsAt, before.startsAt, label);
       }
       if (contest.status === "walkover") save(contest, {});
     }
     const next = plan.contests
-      .filter((contest) => ["scheduled", "underway"].includes(contest.status))
+      .filter((contest) => ["scheduled", "called"].includes(contest.status))
       .sort((a, b) => a.startsAt! - b.startsAt!)[0];
     if (next === undefined) {
       assert.ok(plan.contests.every((contest) =>
@@ -99,7 +105,7 @@ function playThrough(
       continue;
     }
     if (next.status === "scheduled" && roll(2) === 0) {
-      save(next, {status: "underway"});
+      save(next, {status: "called"});
       continue;
     }
     const scores = next.sides.map(() => roll(4));
@@ -216,7 +222,7 @@ test("a corrected result can't quietly change a match that has begun", () => {
     {id: "knockout-0-1", status: "final", entryIds: ["e1", "e2"],
       resourceUnitId: "court-2", startsAt: 0, endsAt: 10, scores: [1, 0],
       winnerEntryId: "e1"},
-    {id: "knockout-1-0", status: "underway", entryIds: ["e0", "e1"],
+    {id: "knockout-1-0", status: "called", entryIds: ["e0", "e1"],
       resourceUnitId: "court-1", startsAt: 20, endsAt: 30, scores: null,
       winnerEntryId: null},
   ];

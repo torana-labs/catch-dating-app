@@ -1,32 +1,65 @@
 {
   "eventId": "event-1",
   "organizerId": "organizer-1",
-  "stage": "turn",
-  "poolIndex": null,
-  "roundIndex": 0,
-  "order": 0,
-  "sides": [
-    {
-      "entryId": "entry-1",
-      "fromContestId": null
-    }
-  ],
-  "resourceUnitId": null,
-  "startsAt": {
+  "revision": 4,
+  "shownAt": {
     "_seconds": 1786620000,
     "_nanoseconds": 0
   },
-  "endsAt": null,
-  "status": "final",
-  "result": {
-    "scores": [
-      8.5
-    ],
-    "winnerEntryId": null,
-    "reportedByUid": "host-1",
-    "confirmedByUid": "host-1"
+  "revealedAt": {
+    "_seconds": 1786620000,
+    "_nanoseconds": 0
   },
-  "revision": 2,
+  "startsAtMillis": 1786620000000,
+  "endsAtMillis": 1786623000000,
+  "entries": [
+    {
+      "entryId": "entry-1",
+      "name": "Juniper Labs",
+      "withdrawn": false
+    }
+  ],
+  "resources": [
+    {
+      "id": "stage-1",
+      "label": "Stage"
+    }
+  ],
+  "knockoutSeeds": null,
+  "contests": [
+    {
+      "poolIndex": null,
+      "roundIndex": 0,
+      "order": 0,
+      "status": "final",
+      "resourceUnitId": "stage-1",
+      "startsAtMillis": 1786620000000,
+      "endsAtMillis": 1786621200000,
+      "notBeforeMillis": 1786620000000,
+      "chosenResourceUnitId": null,
+      "reports": [],
+      "scores": [
+        8.5
+      ],
+      "winnerEntryId": null,
+      "id": "turn-0",
+      "stage": "turn",
+      "sides": [
+        {
+          "entryId": "entry-1",
+          "fromContestId": null,
+          "takes": null
+        }
+      ]
+    }
+  ],
+  "pools": [],
+  "placings": [
+    {
+      "entryId": "entry-1",
+      "place": 1
+    }
+  ],
   "createdAt": {
     "_seconds": 1786620000,
     "_nanoseconds": 0

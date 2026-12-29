@@ -59,7 +59,7 @@ test("a host saves exactly the setup fields, including topology and resource cap
   const response = await saveEventSuccessPlanSetupHandler(request(), deps as never);
   assert.deepEqual(response, {eventId: "event-1", saved: true});
   const plan = store.docs["eventSuccessPlans/event-1"];
-  for (const key of PLAN_SETUP_FIELDS) assert.deepEqual(plan[key], setup[key], key);
+  for (const key of PLAN_SETUP_FIELDS) assert.deepEqual(plan[key], (setup as Record<string, unknown>)[key], key);
   assert.deepEqual(plan.updatedAt, NEW_STAMP);
   // Everything that isn't a setup field is untouched.
   assert.equal(plan.liveControlRevision, 3);

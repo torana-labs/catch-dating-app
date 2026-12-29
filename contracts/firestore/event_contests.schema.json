@@ -2,27 +2,27 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/event_contests.schema.json",
   "title": "EventContestDocument",
-  "description": "One match, or one entry's turn on stage, stored at eventContests/{contestId}. A match has two sides; a turn has one. Each is its own record, so several people can save results at once. Sides name eventEntries records only, so no guest's name or account is stored here.",
+  "description": "Every match or stage turn of one event, stored at eventContests/{eventId}: who plays whom, where, when, the results and the tables. One record, because each result can move every later match, and a half-saved bracket must never show. Judges' marks stay in eventContestMarks until the host reveals them.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "eventContests",
-  "x-firestore-path": "eventContests/{contestId}",
+  "x-firestore-path": "eventContests/{eventId}",
   "x-document-id-field": "id",
   "x-owner": "event contest callables",
   "required": [
     "eventId",
     "organizerId",
-    "stage",
-    "poolIndex",
-    "roundIndex",
-    "order",
-    "sides",
-    "resourceUnitId",
-    "startsAt",
-    "endsAt",
-    "status",
-    "result",
     "revision",
+    "shownAt",
+    "revealedAt",
+    "startsAtMillis",
+    "endsAtMillis",
+    "entries",
+    "resources",
+    "knockoutSeeds",
+    "contests",
+    "pools",
+    "placings",
     "createdAt",
     "updatedAt"
   ],
@@ -35,158 +35,91 @@
       "$ref": "../shared/event_common.schema.json#/definitions/documentId",
       "x-catch-ownership": "callable-owned"
     },
-    "stage": {
-      "type": "string",
-      "enum": [
-        "pool",
-        "knockout",
-        "turn"
-      ],
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647,
       "x-catch-ownership": "callable-owned"
     },
-    "poolIndex": {
-      "type": [
-        "integer",
-        "null"
-      ],
-      "minimum": 0,
-      "maximum": 66,
+    "shownAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/nullableTimestamp",
+      "description": "When the host first showed the matches to guests. Null while only the team can see them.",
       "x-catch-ownership": "callable-owned"
     },
-    "roundIndex": {
+    "revealedAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/nullableTimestamp",
+      "description": "When the host revealed the judges' marks. No total is stored here before that.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "startsAtMillis": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 100,
+      "maximum": 9007199254740991,
+      "description": "Nothing is planned to start before this.",
       "x-catch-ownership": "callable-owned"
     },
-    "order": {
+    "endsAtMillis": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 2000,
+      "maximum": 9007199254740991,
+      "description": "When the last match or turn is planned to end.",
       "x-catch-ownership": "callable-owned"
     },
-    "sides": {
+    "entries": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 2,
+      "maxItems": 128,
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "entryId",
-          "fromContestId"
-        ],
-        "properties": {
-          "entryId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 128,
-            "description": "An eventEntries id. Null until it is known."
-          },
-          "fromContestId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 180,
-            "description": "The earlier contest whose winner fills this side."
-          }
-        }
+        "$ref": "#/definitions/entry"
+      },
+      "description": "Who takes part, in the order of the draw or of the stage. The order is fixed once anything has begun.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "resources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/definitions/resource"
+      },
+      "description": "The courts, main court first, or the stage.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "knockoutSeeds": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "maxItems": 128,
+      "items": {
+        "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+      },
+      "description": "Who the knockout began with, strongest first. Null until its first match begins.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "contests": {
+      "type": "array",
+      "maxItems": 800,
+      "items": {
+        "$ref": "#/definitions/contest"
       },
       "x-catch-ownership": "callable-owned"
     },
-    "resourceUnitId": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$",
+    "pools": {
+      "type": "array",
+      "maxItems": 43,
+      "items": {
+        "$ref": "#/definitions/pool"
+      },
       "x-catch-ownership": "callable-owned"
     },
-    "startsAt": {
-      "$ref": "../shared/event_common.schema.json#/definitions/nullableTimestamp",
-      "x-catch-ownership": "callable-owned"
-    },
-    "endsAt": {
-      "$ref": "../shared/event_common.schema.json#/definitions/nullableTimestamp",
-      "x-catch-ownership": "callable-owned"
-    },
-    "status": {
-      "type": "string",
-      "enum": [
-        "waiting",
-        "scheduled",
-        "called",
-        "underway",
-        "reported",
-        "final",
-        "walkover",
-        "cancelled"
-      ],
-      "x-catch-ownership": "callable-owned"
-    },
-    "result": {
-      "oneOf": [
-        {
-          "type": "null"
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "scores",
-            "winnerEntryId",
-            "reportedByUid",
-            "confirmedByUid"
-          ],
-          "properties": {
-            "scores": {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 2,
-              "items": {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 1000000
-              }
-            },
-            "winnerEntryId": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "reportedByUid": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "confirmedByUid": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        }
-      ],
-      "x-catch-ownership": "callable-owned"
-    },
-    "revision": {
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 2147483647,
+    "placings": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/definitions/placing"
+      },
+      "description": "Final places, as they become certain. Equal places are shared.",
       "x-catch-ownership": "callable-owned"
     },
     "createdAt": {
@@ -198,29 +131,366 @@
       "x-catch-ownership": "callable-owned"
     }
   },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "stage": {
-            "const": "turn"
-          }
+  "definitions": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entryId",
+        "name",
+        "withdrawn"
+      ],
+      "properties": {
+        "entryId": {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+          "description": "The eventEntries id of a pair or team. For one person, an id that can't be traced to their account."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "withdrawn": {
+          "type": "boolean",
+          "description": "Left, or never came. Whoever they still had to face goes through."
+        }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entryId",
+        "fromContestId",
+        "takes"
+      ],
+      "properties": {
+        "entryId": {
+          "anyOf": [
+            {
+              "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null until it is known, or when nobody is left to fill it."
+        },
+        "fromContestId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(pool|knockout|turn)-[a-z0-9-]{1,40}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "takes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "winner",
+            "loser",
+            null
+          ],
+          "description": "Who comes here from fromContestId."
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entryId",
+        "scores"
+      ],
+      "properties": {
+        "entryId": {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        "scores": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9999
+          },
+          "description": "In the order of the match's sides."
         }
       },
-      "then": {
-        "properties": {
-          "sides": {
-            "maxItems": 1
+      "description": "The score one side entered."
+    },
+    "contest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "stage",
+        "poolIndex",
+        "roundIndex",
+        "order",
+        "sides",
+        "status",
+        "resourceUnitId",
+        "startsAtMillis",
+        "endsAtMillis",
+        "notBeforeMillis",
+        "chosenResourceUnitId",
+        "reports",
+        "scores",
+        "winnerEntryId"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(pool|knockout|turn)-[a-z0-9-]{1,40}$"
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "pool",
+            "knockout",
+            "turn"
+          ]
+        },
+        "poolIndex": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 42
+        },
+        "roundIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 799
+        },
+        "sides": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/definitions/side"
           }
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "waiting",
+            "scheduled",
+            "called",
+            "reported",
+            "disputed",
+            "final",
+            "walkover",
+            "cancelled"
+          ],
+          "description": "waiting: a side isn't known yet. called: the host sent them on. reported: one side entered the score, or a turn is over and not yet marked. disputed: the two sides entered different scores."
+        },
+        "resourceUnitId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "startsAtMillis": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "endsAtMillis": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "notBeforeMillis": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "The time guests were given. It can start later than this, never earlier unless the host brings the day forward."
+        },
+        "chosenResourceUnitId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The court the host picked for it, if they did."
+        },
+        "reports": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/definitions/report"
+          }
+        },
+        "scores": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999
+          },
+          "description": "One for each side, once agreed or set by the host. For a turn, the judges' combined mark once revealed."
+        },
+        "winnerEntryId": {
+          "anyOf": [
+            {
+              "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null while undecided, for a draw and for a turn."
         }
-      },
-      "else": {
-        "properties": {
-          "sides": {
-            "minItems": 2
+      }
+    },
+    "pool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rows"
+      ],
+      "properties": {
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/definitions/poolRow"
           }
         }
       }
+    },
+    "poolRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entryId",
+        "place",
+        "played",
+        "won",
+        "drawn",
+        "lost",
+        "scored",
+        "conceded",
+        "points",
+        "separatedByDraw"
+      ],
+      "properties": {
+        "entryId": {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        "place": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "played": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "won": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "drawn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lost": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scored": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "conceded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "separatedByDraw": {
+          "type": "boolean",
+          "description": "Nothing but the draw puts this entry above or below another."
+        }
+      }
+    },
+    "placing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entryId",
+        "place"
+      ],
+      "properties": {
+        "entryId": {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        "place": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        }
+      }
     }
-  ]
+  }
 }

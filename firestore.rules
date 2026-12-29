@@ -4087,13 +4087,30 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Their matches or stage turns, and each judge's private mark. Server only.
-    match /eventContests/{contestId} {
-      allow read, write: if false;
+    // An event's matches or stage turns. The people there see them once the
+    // host has shown them; hosts and judges see them before that too.
+    match /eventContests/{eventId} {
+      allow get: if isAuthed() && resource == null
+        && (eventHostCan(eventId, ['events', 'door'])
+          || hasActiveEventOperatorGrant(eventId, 'scoreContests')
+          || hasEventSuccessParticipantAccess(eventId, request.auth.uid));
+      allow get: if isAuthed()
+        && resource.data.eventId == eventId
+        && (eventHostCan(eventId, ['events', 'door'])
+          || hasActiveEventOperatorGrant(eventId, 'scoreContests')
+          || (resource.data.shownAt != null
+            && hasEventSuccessParticipantAccess(eventId, request.auth.uid)));
+      allow list, write: if false;
     }
 
+    // One judge's mark. Other judges never see it, and guests see only the
+    // combined mark, which the host reveals in eventContests.
     match /eventContestMarks/{markId} {
-      allow read, write: if false;
+      allow read: if isAuthed()
+        && resource.data.eventId is string
+        && (resource.data.scorerUid == request.auth.uid
+          || eventHostCan(resource.data.eventId, ['events', 'door']));
+      allow write: if false;
     }
 
     match /eventSuccessStandings/{eventId} {

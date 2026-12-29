@@ -1,5 +1,6 @@
 // Puts contests on courts, or entries on a stage. A contest that has begun
-// keeps its place and time; everything else moves up as early as it can.
+// keeps its place and time; the rest start as early as they can, but never
+// before the time people were given.
 
 export interface ContestToPlace {
   id: string;
@@ -7,6 +8,10 @@ export interface ContestToPlace {
   entryIds: readonly string[];
   /** Contests that must end first. */
   after: readonly string[];
+  /** The time people were given. It never starts before this. */
+  notBefore?: number | null;
+  /** The one place it may go, when the organizer chose it. */
+  onlyOn?: string | null;
 }
 
 export interface PlacedContest {
@@ -52,19 +57,21 @@ export function scheduleContests({
     }
     ended.set(id, free);
   };
+  const placesFor = (onlyOn: string | null | undefined) =>
+    onlyOn && unitFree.has(onlyOn) ? [onlyOn] : resourceUnitIds;
   for (const contest of fixed) occupy(contest, contest.entryIds);
 
   const waiting = [...contests];
   const placed: PlacedContest[] = [];
   while (waiting.length > 0) {
     const pending = new Set(waiting.map(({id}) => id));
-    const free = Math.min(...resourceUnitIds.map((id) => unitFree.get(id)!));
     let chosen = -1;
     let startsAt = Infinity;
-    waiting.forEach(({entryIds, after}, index) => {
+    waiting.forEach(({entryIds, after, notBefore, onlyOn}, index) => {
       if (after.some((id) => pending.has(id))) return;
       const ready = Math.max(
-        free,
+        Math.min(...placesFor(onlyOn).map((id) => unitFree.get(id)!)),
+        notBefore ?? from,
         ...entryIds.map((id) => entryFree.get(id) ?? from),
         ...after.map((id) => ended.get(id) ?? from)
       );
@@ -76,7 +83,7 @@ export function scheduleContests({
     if (chosen < 0) throw new Error("Contests wait on each other in a circle.");
     const [contest] = waiting.splice(chosen, 1);
     // The organizer lists the main court first, so it is used when it can be.
-    const resourceUnitId = resourceUnitIds
+    const resourceUnitId = placesFor(contest.onlyOn)
       .find((id) => unitFree.get(id)! <= startsAt)!;
     const place = {
       id: contest.id, resourceUnitId, startsAt, endsAt: startsAt + contestMs,

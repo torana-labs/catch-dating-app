@@ -29,6 +29,10 @@
         "conversationGraphConsentMode": {"type": "string", "enum": ["optIn", "optOut"]},
         "attendeePrompt": {"type": ["string", "null"], "maxLength": 300},
         "entry": {"$ref": "../shared/event_run_settings.schema.json#/definitions/entry",
+          "description": "Left out by apps that can't set it; the saved value then stays."},
+        "progression": {"$ref": "../shared/event_run_settings.schema.json#/definitions/progression",
+          "description": "Left out by apps that can't set it; the saved value then stays."},
+        "result": {"$ref": "../shared/event_run_settings.schema.json#/definitions/result",
           "description": "Left out by apps that can't set it; the saved value then stays."}
       }
     }
