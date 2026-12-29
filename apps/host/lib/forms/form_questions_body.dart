@@ -201,6 +201,11 @@ class HostFormQuestionsBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostFormsQuestionsAdd,
+          footer: CatchText(
+            l10n.hostFormsQuestionsTemplatesLine,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
           dividers: CatchSectionPlacement.none,
           children: [
             CatchStack(
@@ -232,11 +237,6 @@ class HostFormQuestionsBody extends StatelessWidget {
                     onPressed: state.busy ? null : onMoreKinds,
                   ),
               ],
-            ),
-            CatchText(
-              l10n.hostFormsQuestionsTemplatesLine,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
             ),
           ],
         ),

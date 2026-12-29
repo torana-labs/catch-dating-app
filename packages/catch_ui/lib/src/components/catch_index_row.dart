@@ -7,8 +7,10 @@ import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_row_end_layout.dart';
 import 'package:catch_ui/src/components/catch_row_text_layout.dart';
+import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:catch_ui/src/primitives/catch_disclosure_icon.dart';
 import 'package:catch_ui/src/primitives/catch_loading_indicator.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
@@ -135,8 +137,12 @@ class CatchIndexRow extends StatelessWidget {
   static CatchRowBand bandFor(BuildContext context, double width) =>
       catchIndexRowBand(context, width, tileBleed: selectedBleed);
 
-  /// The date tile's width; its height is [CatchSpacing.s16].
+  /// The date tile's width; its height is [CatchSpacing.s16]. In Android's
+  /// lists it is a step smaller.
   static const double dateTileWidth = 56;
+  static Size _dateTileSize(BuildContext context) => usesAndroidLists(context)
+      ? const Size(dateTileWidth - CatchSpacing.s1, dateTileWidth)
+      : const Size(dateTileWidth, CatchSpacing.s16);
 
   /// Where the line sits from the start: centred under the 10 px marker, or
   /// under a marker that follows a [time].
@@ -149,17 +155,20 @@ class CatchIndexRow extends StatelessWidget {
   double _titleLineHeight(BuildContext context) {
     final style =
         titleStyle ??
-        CatchTextVariant.titleRow.style(CatchRootScope.sizeClassOf(context));
+        CatchTextVariant.titleRow.style(
+          CatchRootScope.sizeClassOf(context),
+          register: CatchRootScope.registerOf(context),
+        );
     final size = style.fontSize ?? CatchSpacing.s4;
     return MediaQuery.textScalerOf(context).scale(size) * (style.height ?? 1);
   }
 
   /// The height of a lead of known size (an avatar or a tile), or null.
-  double? _leadExtent() {
+  double? _leadExtent(BuildContext context) {
     final leading = this.leading;
     if (leading != null) return leading is CatchAvatar ? leading.size : null;
     if (time != null) return null;
-    if (date != null) return CatchSpacing.s16;
+    if (date != null) return _dateTileSize(context).height;
     return icon != null ? GeneratedCatchSizeTokens.avatarMd : null;
   }
 
@@ -195,7 +204,12 @@ class CatchIndexRow extends StatelessWidget {
     final titleOverflow = titleLines == null ? null : TextOverflow.ellipsis;
     // Every row title reads at the system row size, 17 px semibold; a
     // caller's titleStyle still wins.
-    final base = CatchTextVariant.titleRow.style(sizeClass);
+    final base = CatchTextVariant.titleRow.style(
+      sizeClass,
+      register: CatchRootScope.registerOf(context),
+    );
+    // Android centers the value on the row instead of ending the title's line.
+    final android = usesAndroidLists(context);
     final titleText = Text(
       title,
       maxLines: titleLines,
@@ -404,7 +418,7 @@ class CatchIndexRow extends StatelessWidget {
     // with no line under the title they stack at the row's end.
     final titleEnd = parts.isEmpty
         ? null
-        : under.isNotEmpty || parts.length == 1
+        : !android && under.isNotEmpty || parts.length == 1
         ? parts.first
         : Column(
             mainAxisSize: MainAxisSize.min,
@@ -414,7 +428,9 @@ class CatchIndexRow extends StatelessWidget {
                 : CatchSpacing.micro6,
             children: parts,
           );
-    final lineEnd = under.isEmpty ? const <Widget>[] : parts.skip(1).toList();
+    final lineEnd = android || under.isEmpty
+        ? const <Widget>[]
+        : parts.skip(1).toList();
     // An action or a control sits beside the text, or under it where it would
     // squeeze it.
     final Widget? side;
@@ -441,14 +457,14 @@ class CatchIndexRow extends StatelessWidget {
         },
       );
     } else {
-      side = null;
+      side = android ? titleEnd : null;
     }
     // Beside large text a wide end would break the title inside a word, so it
     // drops sooner, as it does in a field row.
     final endShare = largeText ? 0.25 : 0.5;
     final titleWithEnd = CatchRowEndLayout.line(
       body: titleLine,
-      trailing: titleEnd,
+      trailing: android ? null : titleEnd,
       endShare: endShare,
       // A badge may take its own line, so only a bare title keeps the value
       // from wrapping it.
@@ -465,8 +481,9 @@ class CatchIndexRow extends StatelessWidget {
       CatchRowEndOpens(busy: true) => CatchLoadingIndicator.inline(
         color: t.ink2,
       ),
-      CatchRowEndOpens() => const CatchDisclosureIcon(),
-      CatchRowEndValue() when onTap != null => const CatchDisclosureIcon(),
+      CatchRowEndOpens() || CatchRowEndValue()
+          when onTap != null && CatchDisclosureIcon.shownIn(context) =>
+        const CatchDisclosureIcon(),
       _ => null,
     };
     // The chevron keeps the far edge of the title's line whatever the value
@@ -511,7 +528,7 @@ class CatchIndexRow extends StatelessWidget {
             ),
     );
     // Copy shorter than a lead of known height centres against it.
-    final leadExtent = _leadExtent();
+    final leadExtent = _leadExtent(context);
     final leadCopy = leadExtent == null || leadExtent <= titleLineHeight
         ? copy
         : ConstrainedBox(
@@ -539,7 +556,7 @@ class CatchIndexRow extends StatelessWidget {
           ?endValue?.badge?.label,
           if (endDetail.isNotEmpty) endDetail,
         ].join(', ');
-    final separateEnd = side != null;
+    final separateEnd = chip != null || end is CatchRowEndControl;
     // The row reads as one node; a chip or a control keeps its own beside it.
     final row = Row(
       crossAxisAlignment: hasBody || (onTimeline && lead != null)
@@ -549,7 +566,7 @@ class CatchIndexRow extends StatelessWidget {
         Expanded(
           child: CatchRowEndLayout(
             padding: pad,
-            leadGap: CatchSpacing.s3,
+            leadGap: android ? CatchSpacing.s4 : CatchSpacing.s3,
             endGap: CatchSpacing.s3,
             stackGap: CatchSpacing.s1,
             footerGap: CatchSpacing.micro6,
@@ -634,14 +651,18 @@ class CatchIndexRow extends StatelessWidget {
     final date = this.date;
     if (date != null) {
       final format = date.format;
-      // The tile is at least [CatchSpacing.s16] tall; large text grows it.
+      final tile = _dateTileSize(context);
+      // Large text grows the tile's height.
       return ConstrainedBox(
-        constraints: const BoxConstraints.tightFor(
-          width: dateTileWidth,
-        ).copyWith(minHeight: CatchSpacing.s16),
+        constraints: BoxConstraints.tightFor(
+          width: tile.width,
+        ).copyWith(minHeight: tile.height),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: format?.accent ?? t.tile,
+            // A date with no format shows as a hole in the box it sits in.
+            color:
+                format?.accent ??
+                (CatchBoxScope.of(context) ? t.ground : t.tile),
             borderRadius: BorderRadius.circular(CatchRadius.sm),
           ),
           child: DefaultTextStyle.merge(

@@ -65,6 +65,11 @@ void runUiAuditProbe({
   final textScale = double.parse(env['UI_AUDIT_TEXT_SCALE'] ?? '1.0');
   final pixelRatio = double.parse(env['UI_AUDIT_DPR'] ?? '1.0');
   final fullPage = env['UI_AUDIT_FULL_PAGE'] != '0';
+  final platform = switch (env['UI_AUDIT_PLATFORM'] ?? 'ios') {
+    'ios' => TargetPlatform.iOS,
+    'android' => TargetPlatform.android,
+    final other => throw ArgumentError.value(other, 'UI_AUDIT_PLATFORM'),
+  };
   final maxHeight = double.parse(env['UI_AUDIT_MAX_HEIGHT'] ?? '10000');
 
   setUpAll(() async {
@@ -125,7 +130,7 @@ void runUiAuditProbe({
           fullPage: fullPage,
           maxHeight: maxHeight,
         ),
-        variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+        variant: TargetPlatformVariant.only(platform),
         timeout: const Timeout(Duration(minutes: 4)),
       );
     }
@@ -134,6 +139,7 @@ void runUiAuditProbe({
     const JsonEncoder.withIndent(' ').convert({
       'textScale': textScale,
       'pixelRatio': pixelRatio,
+      'platform': platform.name,
       'fullPage': fullPage,
       'maxHeight': maxHeight,
       'wideMinWidth': wideMin,

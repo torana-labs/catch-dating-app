@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:flutter/rendering.dart' show RenderAspectRatio;
 import 'package:material_ui/material_ui.dart';
@@ -65,6 +67,7 @@ class CatchSurface extends StatelessWidget {
     this.onPress,
     this.aspect,
     this.semanticLabel,
+    this.corners,
     required this.child,
   }) : assert(aspect == null || aspect > 0);
 
@@ -80,6 +83,10 @@ class CatchSurface extends StatelessWidget {
 
   /// The button's label when [onPress] is set.
   final String? semanticLabel;
+
+  /// The corners of one piece of a list, which a section sets where each row
+  /// is its own box. Null takes the block's.
+  final BorderRadius? corners;
   final Widget child;
 
   @override
@@ -93,6 +100,12 @@ class CatchSurface extends StatelessWidget {
       tokens: tokens,
       brightness: Theme.of(context).brightness,
     );
+    // Android's boxes are a step tighter than Apple's.
+    final radius =
+        corners ??
+        (block == CatchSurfaceBlock.tile
+            ? tileCornersOf(context)
+            : look.radius);
 
     final vertical = (padding ?? look.padding).extent;
     final horizontal = block == CatchSurfaceBlock.band
@@ -115,7 +128,7 @@ class CatchSurface extends StatelessWidget {
         button: true,
         label: semanticLabel,
         child: ClipRRect(
-          borderRadius: look.radius,
+          borderRadius: radius,
           child: CatchRowPressSurface(
             onTap: press,
             semantics: CatchRowPressSurfaceMode.focus,
@@ -166,6 +179,15 @@ class CatchSurface extends StatelessWidget {
       content = Theme(data: catchThemeData(childTheme), child: content);
     }
 
+    if (block != CatchSurfaceBlock.plain) {
+      content = CatchBoxScope(
+        inBox:
+            block == CatchSurfaceBlock.tile ||
+            block == CatchSurfaceBlock.spotlight,
+        child: content,
+      );
+    }
+
     final ratio = aspect;
     if (ratio != null) {
       content = _AspectAtLeast(aspectRatio: ratio, child: content);
@@ -174,12 +196,27 @@ class CatchSurface extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: look.fill,
-        borderRadius: look.radius,
+        borderRadius: radius,
         boxShadow: look.shadow,
       ),
       child: content,
     );
   }
+
+  /// A tile's corners where [context] is: 20, a step tighter inside another
+  /// box and in Android's lists.
+  static BorderRadius tileCornersOf(BuildContext context) =>
+      BorderRadius.circular(
+        usesAndroidLists(context) ||
+                switch (CatchRootScope.groundOf(context)) {
+                  CatchGround.tile ||
+                  CatchGround.colour ||
+                  CatchGround.nightTile => true,
+                  _ => false,
+                }
+            ? CatchRadius.md
+            : CatchRadius.lg,
+      );
 
   static double _gutter(CatchWindowSize sizeClass) => switch (sizeClass) {
     CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,

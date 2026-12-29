@@ -10,10 +10,13 @@ import 'package:catch_ui/src/components/catch_field_geometry_scope_mode.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_index_row_band.dart';
+import 'package:catch_ui/src/components/catch_section_box.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/components/catch_step_rows_layout.dart';
+import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:catch_ui/src/primitives/catch_disclosure_icon.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -26,14 +29,15 @@ import 'package:material_ui/material_ui.dart';
 /// with its own box, such as choice cards.
 enum CatchSectionPlacement { between, all, none, spaced }
 
-/// What a section sits on. [plain] is the page itself, and what almost every
-/// section uses. [tile] sets it in the system's filled block, for one small
-/// form that repeats down a page (each imported guest, each profile question),
-/// where nothing else tells one person's fields from the next. [menu] boxes the
-/// rows of a menu, a fixed set of doors such as Settings or the Organizer tab,
-/// under a heading that lines up with their text. With no [dividers] its
-/// children are tiles and only the heading moves in. A list of things (events,
-/// people, payments) stays on the page.
+/// What a section sits on. [plain] is what almost every section uses. In the
+/// guest app that is the page itself. In Host every section boxes its rows,
+/// under a heading that lines up with their text, so a page never mixes boxed
+/// and loose rows; one that already sits in a box draws no second one.
+/// Children with a shape of their own (tiles, options, a map: [dividers] none
+/// or spaced) and outlined fields keep it. [menu] is that same box in the guest
+/// app, for a menu such as Settings. [tile] sets the whole section, heading
+/// too, in the filled block, for one small form that repeats down a page (each
+/// imported guest, each profile question).
 enum CatchSectionVariant { plain, tile, menu }
 
 /// The quiet action at the end of a section's title: "All events", "Insights".
@@ -118,11 +122,11 @@ class CatchListSection extends StatelessWidget {
   final CatchSectionVariant container;
   final Widget? footer;
 
-  /// How far a menu's rows, and its heading, sit in from the box's sides.
-  static const double menuInset = CatchSpacing.s4;
-
-  /// A menu box's corners. The text inside starts clear of the curve.
-  static const double menuRadius = CatchRadius.lg;
+  static Widget _emptyCopy(String empty) => CatchText(
+    empty,
+    variant: CatchTextVariant.bodySmall,
+    tone: CatchTextTone.secondary,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -182,7 +186,8 @@ class CatchListSection extends StatelessWidget {
                                 action.label,
                                 linkStyle,
                               ) +
-                              (action.opens
+                              (action.opens &&
+                                      CatchDisclosureIcon.shownIn(context)
                                   ? CatchSpacing.s1 + CatchDisclosureIcon.width
                                   : 0);
                     // The end drops under the title before it squeezes it. A
@@ -207,10 +212,16 @@ class CatchListSection extends StatelessWidget {
                         : CatchButton.text(
                             label: action.label,
                             onPressed: action.onPressed,
-                            tone: action.opens
+                            // Android has no chevron to say it opens, so the
+                            // ink does.
+                            tone:
+                                action.opens &&
+                                    CatchDisclosureIcon.shownIn(context)
                                 ? CatchButtonTone.neutral
                                 : CatchButtonTone.primary,
-                            trailing: action.opens
+                            trailing:
+                                action.opens &&
+                                    CatchDisclosureIcon.shownIn(context)
                                 ? const CatchDisclosureIcon()
                                 : null,
                             leadingGap: CatchSpacing.s1,
@@ -307,21 +318,49 @@ class CatchListSection extends StatelessWidget {
                   ],
                 );
         }
-        final menu = container == CatchSectionVariant.menu;
-        // Tiles bring their own boxes, so on a menu page only their heading
+        // Text brings no shape, whatever the section says about its rows.
+        final own =
+            dividers == CatchSectionPlacement.spaced ||
+            dividers == CatchSectionPlacement.none &&
+                !timeline &&
+                !children.every((child) => child is CatchText);
+        // Outlined fields already have their shape, and their labels start on
+        // the page's edge, so their heading does too.
+        final fields =
+            children.any(CatchStepRowsLayout.isOutlinedField) &&
+            (own || children.every(CatchStepRowsLayout.drawsEdge));
+        final grouped =
+            !fields &&
+            !CatchBoxScope.of(context) &&
+            switch (container) {
+              CatchSectionVariant.menu => true,
+              CatchSectionVariant.plain =>
+                CatchRootScope.registerOf(context) == CatchRegister.quiet,
+              CatchSectionVariant.tile => false,
+            };
+        // Tiles, options and maps bring their own boxes, so only their heading
         // moves in line with the others.
-        final boxed = menu && dividers != CatchSectionPlacement.none;
-        // A menu's heading and its footer line up with the text in the box.
-        Widget lined(Widget child) => menu
+        final boxed = grouped && !own;
+        // Android gives each row its own piece. A timeline's line and a list
+        // in columns need one box to run through.
+        final pieces =
+            boxed && !timeline && !split && usesAndroidLists(context);
+        // The heading and the footer line up with the text in the box.
+        Widget lined(Widget child) => grouped
             ? Padding(
-                padding: const EdgeInsets.symmetric(horizontal: menuInset),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: CatchSectionBox.inset,
+                ),
                 child: child,
               )
             : child;
+        Widget inBox(Widget child) =>
+            boxed && !pieces ? CatchSectionBox(child: child) : child;
         final list = CatchStepRowsLayout(
           dividers: columns != null && !spaced
               ? CatchSectionPlacement.none
               : dividers,
+          pieces: pieces,
           children: rows,
         );
         // The page or tile already sets the margin, so a field adds none.
@@ -340,70 +379,52 @@ class CatchListSection extends StatelessWidget {
             children: [
               if (header != null) lined(header),
               if (children.isEmpty && empty != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: CatchSpacing.s3,
-                  ),
-                  child: lined(
-                    CatchText(
-                      empty,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
+                if (grouped)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: header == null ? 0 : CatchSpacing.s2,
                     ),
-                  ),
-                )
+                    child: CatchSectionBox(child: _emptyCopy(empty)),
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: CatchSpacing.s3,
+                    ),
+                    child: _emptyCopy(empty),
+                  )
               else if (rows.isNotEmpty)
                 CatchSectionContentLayout(
                   gap: header == null ? 0 : CatchSpacing.s2,
-                  child: split
-                      ? Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: CatchSpacing.s6,
-                          children: [
-                            for (
-                              var start = 0;
-                              start < rows.length;
-                              start += perColumn
-                            )
-                              Expanded(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  spacing: spaced
-                                      ? CatchStepRowsLayout.cardGap
-                                      : 0,
-                                  children: rows.sublist(
-                                    start,
-                                    (start + perColumn).clamp(0, rows.length),
+                  child: inBox(
+                    split
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: CatchSpacing.s6,
+                            children: [
+                              for (
+                                var start = 0;
+                                start < rows.length;
+                                start += perColumn
+                              )
+                                Expanded(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    spacing: spaced
+                                        ? CatchStepRowsLayout.cardGap
+                                        : 0,
+                                    children: rows.sublist(
+                                      start,
+                                      (start + perColumn).clamp(0, rows.length),
+                                    ),
                                   ),
                                 ),
-                              ),
-                          ],
-                        )
-                      : boxed
-                      ? CatchSurface(
-                          padding: CatchSurfacePadding.none,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(menuRadius),
-                            child: CatchFieldGeometryScope(
-                              gutterOwnership:
-                                  CatchFieldGeometryScopeMode.container,
-                              interactionShape:
-                                  CatchFieldGeometryScopeVariant.sectionClipped,
-                              interactionOutsets: const EdgeInsets.symmetric(
-                                horizontal: menuInset,
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: menuInset,
-                                ),
-                                child: list,
-                              ),
-                            ),
-                          ),
-                        )
-                      : list,
+                            ],
+                          )
+                        : list,
+                  ),
                 ),
               if (footer case final footer?)
                 Padding(

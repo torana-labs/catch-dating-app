@@ -1,6 +1,8 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
+import 'package:catch_ui/src/components/catch_field_lanes.dart';
 import 'package:catch_ui/src/components/catch_list_section.dart';
+import 'package:catch_ui/src/components/catch_section_box.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -17,6 +19,7 @@ class CatchStepRowsLayout extends StatefulWidget {
     super.key,
     required this.children,
     this.dividers = CatchSectionPlacement.none,
+    this.pieces = false,
   });
 
   /// Several phone screens of rows, so most lists are built whole.
@@ -30,6 +33,27 @@ class CatchStepRowsLayout extends StatefulWidget {
   /// Where the lines go: between the rows, also under the last, or nowhere,
   /// with or without a gap.
   final CatchSectionPlacement dividers;
+
+  /// Android's list: each row is its own box, [pieceGap] apart, with full
+  /// corners only at the two ends of the list.
+  final bool pieces;
+
+  /// The gap and the inner corners of [pieces].
+  static const double pieceGap = CatchSpacing.micro2;
+  static const double pieceCorner = CatchSpacing.s1;
+
+  /// Whether [row] is a field with its own outline or a paragraph.
+  static bool drawsEdge(Widget row) =>
+      _CatchStepRowsLayoutState._drawsEdge(row);
+
+  /// Whether [row] is a field with its own outline, alone or in lanes.
+  static bool isOutlinedField(Widget row) => switch (row) {
+    CatchFieldDividerGeometry(:final suppressesFieldDividers) =>
+      suppressesFieldDividers,
+    CatchFieldLanes(pairedValues: != null) => true,
+    CatchFieldLanes(:final child?) => isOutlinedField(child),
+    _ => false,
+  };
 
   @override
   State<CatchStepRowsLayout> createState() => _CatchStepRowsLayoutState();
@@ -83,9 +107,7 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
   /// paragraph: it introduces or explains the rows, it isn't one of them.
   static bool _drawsEdge(Widget row) => switch (row) {
     CatchText() => true,
-    CatchFieldDividerGeometry(:final suppressesFieldDividers) =>
-      suppressesFieldDividers,
-    _ => false,
+    _ => CatchStepRowsLayout.isOutlinedField(row),
   };
 
   @override
@@ -99,6 +121,29 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
     final count = _hasMore ? _built : rows.length;
     // A step can still end in view: a short row, a tall window.
     _checkSoon();
+    if (widget.pieces) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: CatchStepRowsLayout.pieceGap,
+        children: [
+          for (var index = 0; index < count; index++)
+            CatchSectionBox(
+              corners: BorderRadius.vertical(
+                top: Radius.circular(
+                  index == 0 ? CatchRadius.md : CatchStepRowsLayout.pieceCorner,
+                ),
+                bottom: Radius.circular(
+                  index == rows.length - 1
+                      ? CatchRadius.md
+                      : CatchStepRowsLayout.pieceCorner,
+                ),
+              ),
+              child: rows[index],
+            ),
+        ],
+      );
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
