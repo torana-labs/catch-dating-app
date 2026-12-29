@@ -11,7 +11,7 @@ vi.mock("../../../shared/firebase/firebase", () => ({
 import {useHouseholdRsvpController} from "./useHouseholdRsvpController";
 import {householdRsvpViewFixture} from "../../../stories/fixtures/householdRsvp";
 import {draftFor, draftsFromView, householdRsvpCredential,
-  householdRsvpOnwardLinks, travelDraftFor} from "../model/householdRsvpModel";
+  householdRsvpOnwardLinks, membersAskedAboutFood, travelDraftFor} from "../model/householdRsvpModel";
 import type {ProgramHouseholdRsvpViewCallableResponse} from "../../../shared/contracts/generated/programHouseholdRsvpViewCallableResponse";
 const view: ProgramHouseholdRsvpViewCallableResponse = householdRsvpViewFixture;
 
@@ -113,6 +113,31 @@ describe("household RSVP controller", () => {
     if (screen.kind !== "ready") throw new Error("expected ready");
     expect(screen.dirty).toBe(false);
     h.unmount();
+  });
+
+  it("sends only the members whose food needs changed", async () => {
+    const h = harness();
+    await waitFor(() => expect(h.result.current.screen.kind).toBe("ready"));
+    // On and off again is no change.
+    act(() => {
+      h.result.current.toggleFoodNeed("fixture-guest-2", "vegan");
+      h.result.current.toggleFoodNeed("fixture-guest-2", "vegan");
+    });
+    expect(h.result.current.screen).toMatchObject({dirty: false});
+    act(() => h.result.current.toggleFoodNeed("fixture-guest-1", "nutAllergy"));
+    expect(h.result.current.screen).toMatchObject({dirty: true});
+    act(() => { h.result.current.submit(); });
+    await waitFor(() => expect(submitRsvp).toHaveBeenCalledTimes(1));
+    expect(submitRsvp.mock.calls[0][0].foodNeeds)
+      .toEqual([{guestId: "fixture-guest-1", needs: ["jain", "nutAllergy"]}]);
+    h.unmount();
+  });
+
+  it("asks about food only of those coming, once the server can save it", () => {
+    const asked = (input: ProgramHouseholdRsvpViewCallableResponse) =>
+      membersAskedAboutFood(input, draftsFromView(input)).map((member) => member.guestId);
+    expect(asked(view)).toEqual(["fixture-guest-1"]);
+    expect(asked({...view, members: view.members.map(({foodNeeds: _, ...member}) => member)})).toEqual([]);
   });
 
   it("does not submit when nothing changed", async () => {

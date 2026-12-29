@@ -92,6 +92,7 @@ export async function loadStakeholderRows(
           return {
             guestId: snap.id,
             householdId: doc.householdId ?? null,
+            foodNeeds: doc.foodNeeds ?? [],
             invitationStatus: doc.invitationStatus,
           };
         }),

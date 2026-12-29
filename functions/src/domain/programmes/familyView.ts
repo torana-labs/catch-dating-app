@@ -4,7 +4,8 @@ import {staffTimestampMillis} from "../../platform/access/eventOperatorAuthority
 import {householdRsvpSecret} from "./programRsvp/householdRsvp";
 import {requireValid} from "./programAssets";
 import {programGuestBrandingField} from "./programBranding";
-import {computeStakeholderCounts} from "./programStakeholderCounts";
+import {computeStakeholderCounts, countFoodNeeds} from
+  "./programStakeholderCounts";
 import {loadStakeholderRows} from "./stakeholderCountsView";
 import {defaultWebLinkDeps, verifyWebLinkOrThrow, type WebLinkDeps} from
   "./programWebLinks";
@@ -22,9 +23,9 @@ import {callableWithSecrets} from "../../platform/callables/callable";
 // The family's view-only page (RbHostProgramShare on the web) through a
 // family link the planner shares. It is the in-app stakeholder view's
 // counts (`getProgramStakeholderCounts`) with the function names and the
-// programme's branding: who is coming to what, heads per function for the
-// caterer and how many households have still to reply. No guest or
-// household names, phone numbers, rooms or notes leave the server.
+// programme's branding: who is coming to what, heads per function and
+// food needs for the caterer, and how many households have still to reply. No
+// guest or household names, phone numbers, rooms or notes leave the server.
 
 /** The family's counts through their link; no sign-in. */
 export async function getProgramFamilyViewHandler(
@@ -81,6 +82,7 @@ export async function getProgramFamilyViewHandler(
     householdsRepliedCount:
       [...replied].filter((id) => households.has(id)).length,
     functions,
+    foodNeeds: countFoodNeeds(rows),
     ...programGuestBrandingField(program),
     expiresAtMillis: link.expiresAtMillis,
   }, "family view");

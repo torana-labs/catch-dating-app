@@ -17,13 +17,15 @@ import {
 import {useMemo, type ReactNode} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {programHouseholdItineraryIcsUrl} from "../../../shared/firebase/firebase";
-import {householdRsvpCopy as copy} from "../../../content/householdRsvp";
+import {foodNeedLabels, householdRsvpCopy as copy} from "../../../content/householdRsvp";
 import {
   draftFor,
   householdRsvpOnwardLinks,
+  membersAskedAboutFood,
   travelDraftFor,
   travelDraftIncomplete,
   type Credential,
+  type FoodNeed,
   type HouseholdRsvpScreen,
   type MemberFunctionView,
   type MemberView,
@@ -153,6 +155,26 @@ function FunctionTile({fn, members, timezone, children}: {
       </CatchStack>
       <CatchStack gap={16}>{members.map((member) => <CatchStack key={member.guestId}>{children(member)}</CatchStack>)}</CatchStack>
     </CatchSurface>
+  );
+}
+
+/** What one member eats: any number of the caterer's choices. */
+function MemberFoodNeeds({member, chosen, pending, onToggle}: {
+  member: MemberView;
+  chosen: readonly FoodNeed[];
+  pending: boolean;
+  onToggle: (need: FoodNeed) => void;
+}) {
+  return (
+    <CatchStack gap={8}>
+      <CatchText variant="label-action">{member.displayName}</CatchText>
+      <CatchStack aria-label={copy.foodFor(member.displayName)} direction="row" gap={6} role="group" wrap>
+        {(Object.keys(foodNeedLabels) as FoodNeed[]).map((need) => (
+          <CatchChip disabled={pending} key={need} label={foodNeedLabels[need]} onPressed={() => onToggle(need)}
+            selected={chosen.includes(need)} />
+        ))}
+      </CatchStack>
+    </CatchStack>
   );
 }
 
@@ -315,7 +337,8 @@ function RsvpHead({title, body}: {title: string; body?: string}) {
 /**
  * A household's reply page (web only, no app), drawn as the RbProgRsvp board
  * on the white ground: the programme's top bar, the invitation spotlight,
- * one tile per function with each invited member's reply, the travel
+ * one tile per function with each invited member's reply, what those coming
+ * eat, the travel
  * section, the messages consent, Send our reply and the footer line. The
  * drafts, the travel and the submission are the controller's; this only
  * draws them.
@@ -326,6 +349,7 @@ export function HouseholdRsvpView({
   setResponse,
   setConsent,
   setTravel,
+  toggleFoodNeed,
   submit,
   refresh,
   refreshing,
@@ -337,6 +361,7 @@ export function HouseholdRsvpView({
   setConsent: (value: boolean) => void;
   setTravel: (guestId: string, kind: TravelKind,
     patch: Partial<TravelDraft>) => void;
+  toggleFoodNeed: (guestId: string, need: FoodNeed) => void;
   submit: () => void;
   refresh: () => void;
   refreshing: boolean;
@@ -373,7 +398,7 @@ export function HouseholdRsvpView({
                 </>
               ) : (
                 <RsvpReady credential={credential} icsUrl={icsUrl} refresh={refresh} refreshing={refreshing} screen={screen}
-                  setConsent={setConsent} setResponse={setResponse} setTravel={setTravel} submit={submit} />
+                  setConsent={setConsent} setResponse={setResponse} setTravel={setTravel} submit={submit} toggleFoodNeed={toggleFoodNeed} />
               )}
               <CatchText align="center" tone="secondary" variant="body-meta">{credit ? copy.madeWithCredit(credit) : copy.madeWith}</CatchText>
             </CatchStack>
@@ -385,19 +410,21 @@ export function HouseholdRsvpView({
   );
 }
 
-function RsvpReady({credential, screen, icsUrl, setResponse, setConsent, setTravel, submit, refresh, refreshing}: {
+function RsvpReady({credential, screen, icsUrl, setResponse, setConsent, setTravel, toggleFoodNeed, submit, refresh, refreshing}: {
   credential: Credential | null;
   screen: Extract<HouseholdRsvpScreen, {kind: "ready"}>;
   icsUrl: string | null;
   setResponse: (guestId: string, functionId: string, patch: Partial<ResponseDraft>) => void;
   setConsent: (value: boolean) => void;
   setTravel: (guestId: string, kind: TravelKind, patch: Partial<TravelDraft>) => void;
+  toggleFoodNeed: (guestId: string, need: FoodNeed) => void;
   submit: () => void;
   refresh: () => void;
   refreshing: boolean;
 }) {
   const {view} = screen;
   const functions = functionsWithMembers(view);
+  const eating = membersAskedAboutFood(view, screen.drafts);
   const travelers = view.members.filter((member) => member.functions.length > 0);
   const first = functions[0]?.fn.startsAtMillis;
   const last = functions.at(-1)?.fn.startsAtMillis;
@@ -427,6 +454,17 @@ function RsvpReady({credential, screen, icsUrl, setResponse, setConsent, setTrav
           }}
         </FunctionTile>
       ))}
+      {eating.length > 0 ? (
+        <CatchSection dividers="none" note={copy.foodNote} title={copy.foodHeading}>
+          <CatchStack gap={16}>
+            <CatchText tone="secondary" variant="body-small">{copy.foodBody}</CatchText>
+            {eating.map((member) => (
+              <MemberFoodNeeds chosen={screen.foodDrafts.get(member.guestId) ?? []} key={member.guestId} member={member}
+                onToggle={(need) => toggleFoodNeed(member.guestId, need)} pending={screen.pending} />
+            ))}
+          </CatchStack>
+        </CatchSection>
+      ) : null}
       {travelers.length > 0 ? (
         <CatchSection dividers="none" note={copy.travelNote} title={copy.travelHeading}>
           <CatchStack gap={24}>

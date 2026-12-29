@@ -556,6 +556,41 @@ test("another program's journey is never touched", async () => {
   assert.equal(legIds(db).length, 2);
 });
 
+test("food needs are saved per member and shown back", async () => {
+  const db = new FakeFirestore(seed());
+  await submit({foodNeeds: [
+    {guestId: "g-1", needs: ["jain", "nutAllergy"]},
+  ]}, db);
+  assert.deepEqual(db.getDoc("programGuests/g-1")!.foodNeeds,
+    ["jain", "nutAllergy"]);
+  // Telling us what they eat is not a reply to a function.
+  assert.equal(db.getDoc("programGuests/g-1")!.rsvpStatus, "pending");
+  assert.equal(db.getDoc("programGuests/g-2")!.foodNeeds, undefined);
+  const read = async () => (await getProgramHouseholdRsvpViewHandler(
+    request({token: token()}, "anonymous"), deps(db))).members
+    .map((member) => member.foodNeeds);
+  assert.deepEqual(await read(), [["jain", "nutAllergy"], []]);
+  // A reply without them keeps the answer; an empty list clears it.
+  await submit({responses: [{guestId: "g-1", functionId: "fn-sangeet",
+    rsvpStatus: "attending"}]}, db);
+  assert.deepEqual(await read(), [["jain", "nutAllergy"], []]);
+  assert.equal(db.getDoc("programGuests/g-1")!.rsvpStatus, "attending");
+  await submit({foodNeeds: [{guestId: "g-1", needs: []}]}, db);
+  assert.deepEqual(await read(), [[], []]);
+});
+
+test("food needs stay inside the household and the known choices",
+  async () => {
+    const db = new FakeFirestore(seed());
+    await assert.rejects(submit({foodNeeds: [
+      {guestId: "g-3", needs: ["vegan"]}]}, db),
+    (err) => (err as {code?: string}).code === "permission-denied");
+    await assert.rejects(submit({foodNeeds: [
+      {guestId: "g-1", needs: ["anything"]}]}, db),
+    (err) => (err as {code?: string}).code === "invalid-argument");
+    assert.equal(db.getDoc("programGuests/g-3")!.foodNeeds, undefined);
+  });
+
 test("submits without travel write no legs", async () => {
   const db = new FakeFirestore(seed());
   const out = await submit({}, db);

@@ -1,5 +1,11 @@
 import {brand} from "./brand.ts";
 
+/** What a guest can tell the caterer, in the order it is offered. The family's page counts the same choices. */
+export const foodNeedLabels = {
+  vegetarian: "Vegetarian", jain: "Jain", vegan: "Vegan", halal: "Halal",
+  glutenFree: "Gluten-free", nutAllergy: "Nut allergy",
+} as const;
+
 export const householdRsvpCopy = {
   brand: `${brand.name} home`, kicker: "You're invited",
   loadingTitle: "Getting your invitation",
@@ -12,7 +18,11 @@ export const householdRsvpCopy = {
   attending: "Coming", maybe: "Maybe", declined: "Can't make it",
   partySize: "Seats needed", partySizePlaceholder: "1",
   note: "Anything we should know? (optional)",
-  notePlaceholder: "Allergies, accessibility, travel timing…",
+  notePlaceholder: "Access needs, other allergies…",
+  foodHeading: "Food needs",
+  foodNote: "Optional",
+  foodBody: "Tap anything the caterer should know. Leave it blank if you eat everything.",
+  foodFor: (name: string) => `Food needs for ${name}`,
   consentLabel:
     "It's OK to message this household about schedule changes and event updates.",
   submit: "Send our reply", sending: "Sending your reply…",

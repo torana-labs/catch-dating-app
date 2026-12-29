@@ -93,6 +93,29 @@ test("a manager mints the family link; the view is counts and function names",
     }
   });
 
+test("the caterer's food needs count guests who are coming, once each",
+  async () => {
+    const data = seed();
+    data["programGuests/guest-1"].foodNeeds = ["jain", "nutAllergy"];
+    // Has not said they are coming, so the caterer does not plan for them.
+    data["programGuests/guest-2"].foodNeeds = ["vegan"];
+    data["programFunctionGuests/wedding_guest-1"] = {
+      ...data["programFunctionGuests/sangeet_guest-1"],
+      functionId: "wedding"};
+    // Coming only to a function that was called off.
+    data["programFunctionGuests/haldi_guest-2"] = {
+      ...data["programFunctionGuests/sangeet_guest-1"],
+      functionId: "haldi", guestId: "guest-2"};
+    const db = new FakeFirestore(data);
+    const family = mintWebLinkToken({kind: "family", programId: "program-1",
+      subjectId: "program-1", expiresAtMillis: now.toMillis() + 1000},
+    SECRET);
+    const view = await getProgramFamilyViewHandler(
+      request({token: family}, "anyone"), linkDeps(db));
+    assert.deepEqual(view.foodNeeds, [
+      {need: "jain", guestCount: 1}, {need: "nutAllergy", guestCount: 1}]);
+  });
+
 test("the family link is the manager's, for the programme itself",
   async () => {
     const db = new FakeFirestore(seed());
