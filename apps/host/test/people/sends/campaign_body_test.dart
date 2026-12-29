@@ -18,7 +18,6 @@ import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -164,7 +163,7 @@ void main() {
     final campaigns = await _pumpComposer(
       tester,
       variableNames: const ['form_url'],
-      forms: [formSummary(formId: 'join', title: 'Join the Sunday run')],
+      forms: [formSummary(formId: 'join')],
     );
     // The server fills the link in, so the host is never asked to type it.
     expect(find.text('form_url'), findsNothing);
@@ -181,11 +180,11 @@ void main() {
     await pumpFeatureUi(tester);
     expect(campaigns.saved, isNull, reason: 'a form must be picked first');
 
-    final field = tester.widget<CatchField<HostFormSummary>>(
-      find.byKey(const ValueKey('host-campaign-form')),
-    );
-    expect(field.values, hasLength(1));
-    field.onChanged!(field.values!.single);
+    final field = find.byKey(const ValueKey('host-campaign-form'));
+    await tester.ensureVisible(field);
+    await tester.tap(field);
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Join the Sunday run').last);
     await pumpFeatureUi(tester);
     await tester.ensureVisible(preview);
     await tester.tap(preview);
