@@ -34,7 +34,7 @@ it("shares this address in place, and says whether the link was copied", async (
   clipboard(writeText);
   await act(async () => result.current.share.copy());
   expect(writeText).toHaveBeenCalledWith(result.current.share.url);
-  expect(result.current.share.url.startsWith(origin)).toBe(true);
+  expect(new URL(result.current.share.url).origin).toBe(origin);
   expect(result.current.share.copyState).toBe("copied");
   clipboard(async () => {throw new Error("blocked");});
   await act(async () => result.current.share.copy());
