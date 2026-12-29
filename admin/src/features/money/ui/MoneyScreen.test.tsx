@@ -143,6 +143,18 @@ describe("Money", () => {
     expect(issues.confirmBooking).toHaveBeenCalledWith("");
   });
 
+  it("checks a membership payment, which has no booking to confirm", () => {
+    const issues = issuesController(0);
+    const membership = {...issues.selected!, issueId: "membership:sample-m1", source: "membership" as const,
+      title: "₹900 paid, membership not updated", subtitle: "A member · Lantern Regulars", eventId: null};
+    renderMoney("issues", billsController("sample-lantern"), {...issues, selected: membership});
+    expect(screen.getByText("Membership payment", {selector: "dd, dd *"})).toBeTruthy();
+    expect(screen.getByText(/adds the period the member paid for/u)).toBeTruthy();
+    expect(screen.queryByRole("button", {name: "Confirm the booking"})).toBeNull();
+    fireEvent.click(screen.getByRole("button", {name: "Check the payment"}));
+    expect(issues.confirmBooking).toHaveBeenCalledWith("");
+  });
+
   it("sends a due refund through the provider from the decision bar", () => {
     const issues = issuesController(1);
     renderMoney("issues", billsController("sample-lantern"), issues);

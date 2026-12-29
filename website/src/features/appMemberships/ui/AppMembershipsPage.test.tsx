@@ -1,10 +1,10 @@
 import {cleanup, render, screen, within} from "@testing-library/react";
 import {afterEach, beforeEach, describe, expect, it} from "vitest";
 import {brand} from "@catch/brand";
-import {appMembershipsCopy as copy} from "@content/appMemberships";
+import {appMembershipsCopy as copy, membershipCheckoutCopy} from "@content/appMemberships";
 import {homePageCopy} from "@content/homePage";
 import {isPrivateEventUpdatePath} from "../../../shared/analytics/privateRoutes";
-import {AppMembershipsPage} from "./AppMembershipsPage";
+import {AppMembershipsPage, MembershipCheckoutPage} from "./AppMembershipsPage";
 
 // A prepaid membership renewal reminder links /app/memberships?m=<id> (#2717).
 // The app opens it on My memberships; this page is for a member it does not
@@ -42,5 +42,22 @@ describe("app memberships page", () => {
     expect(container.innerHTML).not.toContain(membershipId);
     expect(document.title).not.toContain(membershipId);
     for (const path of ["/app/memberships", "/app/memberships/"]) expect(isPrivateEventUpdatePath(path)).toBe(true);
+  });
+});
+
+describe("membership checkout page", () => {
+  // Khalti adds its own words to the address; anyone can edit them.
+  const checkoutId = "hmc_AbCdEfGhIjKlMnOpQrSt";
+  it.each(["Completed", "User canceled", "Expired"])("says the same after a payment the provider calls %s", (status) => {
+    window.history.replaceState({}, "", `/membership/checkout?checkout=${checkoutId}&status=${encodeURIComponent(status)}`);
+    const {container} = render(<MembershipCheckoutPage />);
+    expect(screen.getAllByRole("heading", {level: 1}).map((heading) => heading.textContent)).toEqual([membershipCheckoutCopy.title]);
+    expect(screen.getByText(membershipCheckoutCopy.lead)).toBeTruthy();
+    expect(container.innerHTML).not.toContain(checkoutId);
+    expect(container.textContent).not.toContain(status);
+  });
+
+  it("is kept out of analytics and error reports", () => {
+    for (const path of ["/membership/checkout", "/membership/checkout/"]) expect(isPrivateEventUpdatePath(path)).toBe(true);
   });
 });

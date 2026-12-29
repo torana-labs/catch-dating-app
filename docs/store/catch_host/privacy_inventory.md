@@ -143,10 +143,23 @@ views and IP-derived Coarse Location. The published Coarse Location row then
 becomes an acceptable over-declaration. Product Interaction and Device ID stay
 collected through the Google Maps SDK and FCM.
 
-If the Host analytics hold is lifted, collection becomes consent-gated: the
-seven allowlisted events in `packages/platform/lib/analytics/host_analytics_policy.dart`,
-with no analytics user ID, no screen views, and advertising consent denied. The
-declaration already covers that.
+From the first release after 1.0.9, Settings has a "Host app analytics" switch.
+It is off by default, kept on the device and lapses after 30 days. Only while it
+is on does Firebase Analytics collect: its automatic events (such as first open
+and session start) and the seven allowlisted events in
+`packages/platform/lib/analytics/host_analytics_policy.dart`, with no analytics
+user ID, no screen views, and advertising consent denied.
+
+Before that release is submitted, check these answers in each store:
+
+| Store | Data | Answer |
+| --- | --- | --- |
+| App Store | Product Interaction, Device ID, Coarse Location | Collected; purposes include Analytics; not used for tracking |
+| Google Play | App interactions, Device or other IDs, Approximate location | Collected; optional; purpose Analytics; not shared |
+| Google Play | Advertising ID | Yes, purpose Analytics (already saved) |
+
+The published App Store types already include all three. Their purposes, and the
+Google Play collected-data section, are visible only in each store's console.
 
 The wedding selected-contact import is covered by the Contacts row whenever
 Remote Config enables it.

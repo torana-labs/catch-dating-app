@@ -29,6 +29,7 @@ enum HostMembershipPaymentMode {
 enum HostMembershipUnavailableReason {
   notOffered,
   termsNotConfigured,
+  accountNotConnected,
   razorpayNotConnected,
   razorpayNeedsAttention,
   subscriptionsNotEnabled,

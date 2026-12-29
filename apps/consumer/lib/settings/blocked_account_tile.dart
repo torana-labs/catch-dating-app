@@ -1,8 +1,8 @@
 part of 'settings_screen.dart';
 
-/// Who sees the guest and where, the profile switches others see, host
-/// analytics on the host app, the filters after events, and the accounts
-/// the guest blocked, each with its unblock.
+/// Who sees the guest and where, the profile switches others see, the
+/// filters after events, and the accounts the guest blocked, each with its
+/// unblock.
 class SettingsPrivacySection extends StatelessWidget {
   const SettingsPrivacySection({
     super.key,
@@ -12,9 +12,7 @@ class SettingsPrivacySection extends StatelessWidget {
     required this.onRetryBlocked,
     required this.onUnblock,
     this.enabled = true,
-    this.hostAnalyticsValue,
-    this.onHostAnalytics,
-    this.onOpenFilters,
+    required this.onOpenFilters,
   });
 
   final SettingsAccountState state;
@@ -22,12 +20,7 @@ class SettingsPrivacySection extends StatelessWidget {
   final bool enabled;
   final SettingsSavePreference onSave;
 
-  /// Null hides the host analytics row: only the host app asks.
-  final String? hostAnalyticsValue;
-  final VoidCallback? onHostAnalytics;
-
-  /// Null hides the filters row: the host app has no filters.
-  final VoidCallback? onOpenFilters;
+  final VoidCallback onOpenFilters;
   final VoidCallback? onRetryBlocked;
   final ValueChanged<String> onUnblock;
 
@@ -36,7 +29,6 @@ class SettingsPrivacySection extends StatelessWidget {
     final l10n = context.l10n;
     final blocked = state.blockedAccounts;
     final unblocking = state.mutations.unblocking;
-    final hostAnalyticsValue = this.hostAnalyticsValue;
     final count = blocked.count;
     return CatchSection(
       container: CatchSectionVariant.menu,
@@ -56,21 +48,13 @@ class SettingsPrivacySection extends StatelessWidget {
                   value: value,
                 ),
         ),
-        if (onOpenFilters case final onOpenFilters)
-          CatchIndexRow(
-            key: SettingsKeys.filtersRow,
-            title: l10n.settingsFiltersTitle,
-            subtitle: l10n.settingsFiltersSubtitle,
-            onTap: enabled ? onOpenFilters : null,
-            end: const CatchRowEnd.opens(),
-          ),
-        if (hostAnalyticsValue != null)
-          CatchIndexRow(
-            key: const ValueKey('host-analytics-privacy'),
-            title: l10n.hostAnalyticsPrivacyTitle,
-            onTap: onHostAnalytics,
-            end: CatchRowEnd.value(hostAnalyticsValue),
-          ),
+        CatchIndexRow(
+          key: SettingsKeys.filtersRow,
+          title: l10n.settingsFiltersTitle,
+          subtitle: l10n.settingsFiltersSubtitle,
+          onTap: enabled ? onOpenFilters : null,
+          end: const CatchRowEnd.opens(),
+        ),
         CatchIndexRow(
           key: SettingsKeys.blockedRow,
           title: l10n.safetySettingsScreenTitleBlockedUsers,

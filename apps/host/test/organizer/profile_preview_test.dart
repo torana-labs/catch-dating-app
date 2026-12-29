@@ -41,6 +41,7 @@ void main() {
       OrganizerSettingsBody(
         state: const OrganizerSettingsState(name: 'Meher', hasProfile: true),
         onMessages: (_) {},
+        onUsageSharing: (_) {},
         onAction: actions.add,
       ),
     );
