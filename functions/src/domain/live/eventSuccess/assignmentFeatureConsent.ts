@@ -4,6 +4,7 @@ import type {OrganizerFormResponseDocument as Response,
   "../../../platform/generated/firestoreAdminTypes";
 import {createHash} from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
+import {isTypedAnswer} from "../../forms/formTypedAnswers";
 import {canUseForGrouping, formGroupingUse} from
   "../../forms/formGroupingUse";
 import {requireDoc} from "../../../platform/callables/validation";
@@ -12,6 +13,8 @@ import {validateEventAssignmentFeatureConsentDocument} from
 import type {AssignmentFeatureRule, AssignmentFeatureValue,
   EventAssignmentFeatureSnapshot} from "./assignmentFeatureScoring";
 import {validateAssignmentFeatureRules} from "./assignmentFeatureScoring";
+import {typedAnswerMatcher, type TypedAnswerGroup, type TypedAnswerOption}
+  from "./typedAnswerGroups";
 
 /** A participant decision is bound to one event and one immutable answer. */
 export interface AssignmentFeatureConsentDecision {
@@ -152,10 +155,28 @@ export function assignmentFeatureRuleMatchesVersion(
   if (rule.kind === "number") return question.kind === "number";
   if (rule.kind === "set" ? question.kind !== "multiChoice" :
     question.kind !== "singleChoice") return false;
-  const expected = question.options.map((option) => option.optionId).sort();
+  const typed = rule.typedAnswerGroups ?? [];
+  if (typed.length > 0 && !typedGroupsFit(question.options, typed)) {
+    return false;
+  }
+  const expected = [...new Set([
+    ...question.options.map((option) => option.optionId),
+    ...typed.map((group) => group.groupId)])].sort();
   const configured = [...(rule.optionIds ?? [])].sort();
   return expected.length > 0 && expected.length === configured.length &&
     expected.every((id, index) => id === configured[index]);
+}
+
+/** Whether these typed answer groups agree with the question's options. */
+function typedGroupsFit(
+  options: TypedAnswerOption[], groups: TypedAnswerGroup[]
+): boolean {
+  try {
+    typedAnswerMatcher(options, groups);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** A question groups may use, once the guest has said yes to it. */
@@ -167,17 +188,35 @@ export function isGroupingSource(
       question.privacyClass === "organizerCustom");
 }
 
-/** Reads only the current answers these guests agreed to share. */
-export async function loadAuthorizedAssignmentFeatures(params: {
+interface AnswerQuery {
   db: FirebaseFirestore.Firestore;
   eventId: string;
   organizerId: string;
   eligibleUids: string[];
   rules: AssignmentFeatureRule[];
-}): Promise<EventAssignmentFeatureSnapshot[]> {
+}
+
+/** Reads only the current answers these guests agreed to share. */
+export async function loadAuthorizedAssignmentFeatures(
+  params: AnswerQuery
+): Promise<EventAssignmentFeatureSnapshot[]> {
+  return (await loadAuthorizedAnswers(params)).snapshots;
+}
+
+/**
+ * The same answers, with the ones guests typed under "Other" as written, by
+ * rule. A typed answer appears only once its guest has agreed to its use.
+ */
+export async function loadAuthorizedAnswers(params: AnswerQuery): Promise<{
+  snapshots: EventAssignmentFeatureSnapshot[];
+  typedAnswers: Map<string, string[]>;
+}> {
   const {db, eventId, organizerId} = params;
   const rules = validateAssignmentFeatureRules(params.rules);
-  if (rules.length === 0 || params.eligibleUids.length === 0) return [];
+  const typedAnswers = new Map<string, string[]>();
+  if (rules.length === 0 || params.eligibleUids.length === 0) {
+    return {snapshots: [], typedAnswers};
+  }
   const eligible = new Set(params.eligibleUids);
   if (eligible.size > 1000) {
     throw new Error("Assignment feature pool exceeds supported cohort.");
@@ -249,15 +288,21 @@ export async function loadAuthorizedAssignmentFeatures(params: {
       }
     }
   }
-  return selected.flatMap(({decision, rule}) => {
-    const snapshot = authorizedAssignmentFeatureSnapshot({eventId,
-      organizerId, uid: decision.uid, rule, decision,
+  const snapshots = selected.flatMap(({decision, rule}) => {
+    const source = {eventId, organizerId, uid: decision.uid, rule, decision,
       responseId: decision.responseId,
       response: responses.get(decision.responseId) ?? null,
       versionId: rule.versionId,
-      version: versions.get(rule.versionId) ?? null});
+      version: versions.get(rule.versionId) ?? null};
+    const agreed = authorizedAnswer(source);
+    if (agreed && isTypedAnswer(agreed.question, agreed.answer)) {
+      typedAnswers.set(rule.featureId, [
+        ...typedAnswers.get(rule.featureId) ?? [], agreed.answer]);
+    }
+    const snapshot = authorizedAssignmentFeatureSnapshot(source);
     return snapshot ? [snapshot] : [];
   });
+  return {snapshots, typedAnswers};
 }
 
 /** Publication reads current decisions and source state in the write txn. */
@@ -321,7 +366,8 @@ export async function recheckAssignmentFeatureSnapshots(params: {
 
 function changed(): HttpsError {
   return new HttpsError("aborted",
-    "Matching consent or source changed before assignment publication.");
+    "A guest’s answers or permission changed while the groups were being " +
+      "made. Make them again.");
 }
 
 /** Parse private consent with the generated contract before using pointers. */
@@ -331,13 +377,12 @@ export function readAssignmentFeatureConsent(
   const value = snap.data();
   if (!validateEventAssignmentFeatureConsentDocument(value)) {
     throw new HttpsError("failed-precondition",
-      "Matching consent record is invalid.");
+      "A guest’s matching permission couldn’t be read. Contact support.");
   }
   return value as unknown as ConsentDoc;
 }
 
-/** Host rules and responses alone never grant answer use. */
-export function authorizedAssignmentFeatureSnapshot(params: {
+interface AnswerSource {
   eventId: string;
   organizerId: string;
   uid: string;
@@ -347,7 +392,29 @@ export function authorizedAssignmentFeatureSnapshot(params: {
   response: Response | null;
   versionId: string;
   version: Version | null;
-}): EventAssignmentFeatureSnapshot | null {
+}
+
+/** Host rules and responses alone never grant answer use. */
+export function authorizedAssignmentFeatureSnapshot(
+  params: AnswerSource
+): EventAssignmentFeatureSnapshot | null {
+  const {eventId, organizerId, uid, rule, responseId} = params;
+  const agreed = authorizedAnswer(params);
+  const value = agreed &&
+    answerFeatureValue(rule, agreed.question, agreed.answer);
+  if (!agreed || !value) return null;
+  return {eventId, organizerId, uid, featureId: rule.featureId,
+    formId: rule.formId, versionId: rule.versionId,
+    questionId: rule.questionId, transformVersion: rule.transformVersion,
+    responseId, consentReceiptId: agreed.receiptId, value};
+}
+
+/** The question and the guest's answer, once the guest agreed to its use. */
+function authorizedAnswer(params: AnswerSource): {
+  question: Version["definition"]["sections"][number]["questions"][number];
+  answer: Response["answers"][string] | undefined;
+  receiptId: string;
+} | null {
   const {eventId, organizerId, uid, rule, decision, responseId,
     response, versionId, version} = params;
   if (!decision || decision.purpose !== "eventAssignmentMatching" ||
@@ -372,13 +439,8 @@ export function authorizedAssignmentFeatureSnapshot(params: {
   const question = version.definition.sections.flatMap((section) =>
     section.questions).find((item) => item.questionId === rule.questionId);
   if (!question || !isGroupingSource(question)) return null;
-  const answer = response.answers[rule.questionId];
-  const value = answerFeatureValue(rule, question, answer);
-  if (!value) return null;
-  return {eventId, organizerId, uid, featureId: rule.featureId,
-    formId: rule.formId, versionId: rule.versionId,
-    questionId: rule.questionId, transformVersion: rule.transformVersion,
-    responseId, consentReceiptId: decision.receiptId, value};
+  return {question, answer: response.answers[rule.questionId],
+    receiptId: decision.receiptId};
 }
 
 function answerFeatureValue(
@@ -402,6 +464,9 @@ function answerFeatureValue(
     return null;
   }
   const optionId = question.options.find((option) =>
-    option.value === answer)?.optionId;
+    option.value === answer)?.optionId ??
+    (rule.kind === "category" && rule.typedAnswerGroups?.length ?
+      typedAnswerMatcher(question.options, rule.typedAnswerGroups)(answer) :
+      null);
   return optionId ? {kind: rule.kind, optionId} : null;
 }

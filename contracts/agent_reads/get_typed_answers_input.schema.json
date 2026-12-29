@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/get_typed_answers_input.schema.json",
+  "title": "GetTypedAnswersAgentInput",
+  "description": "Which event's typed answers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "description": "The event, from events_list."
+    }
+  }
+}

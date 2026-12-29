@@ -1,3 +1,5 @@
+import {typedAnswerMatcher, type TypedAnswerGroup} from "./typedAnswerGroups";
+
 /** Typed event-local soft features. This module never grants their use. */
 export type AssignmentFeatureKind =
   "category" | "set" | "number" | "ordinal";
@@ -15,7 +17,13 @@ export interface AssignmentFeatureRule {
   kind: AssignmentFeatureKind;
   mode: AssignmentFeatureMode;
   weight: number;
+  /** The question's own options, then any new typed answer groups. */
   optionIds?: string[];
+  /**
+   * What the organizer confirmed typed "Other" answers to mean. Added when
+   * the rule is loaded (typedAnswerSortings.ts); never saved with it.
+   */
+  typedAnswerGroups?: TypedAnswerGroup[];
   scoreByOptionId?: Record<string, number>;
   minimum?: number;
   maximum?: number;
@@ -196,6 +204,14 @@ export function validateAssignmentFeatureRules(
               !Object.hasOwn(rule.scoreByOptionId ?? {}, id))))) {
         throw new Error("Invalid assignment feature options.");
       }
+    }
+    const typed = rule.typedAnswerGroups;
+    if (typed !== undefined) {
+      if (rule.kind !== "category" || typed.some(({groupId}) =>
+        !rule.optionIds?.includes(groupId))) {
+        throw new Error("Invalid typed answer groups.");
+      }
+      typedAnswerMatcher([], typed);
     }
   }
   return rules;

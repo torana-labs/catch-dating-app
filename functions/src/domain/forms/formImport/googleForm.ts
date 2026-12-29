@@ -145,7 +145,8 @@ class FormBuilder {
       privacyClass: kind.privacyClass,
     };
     if (kind.kind === "singleChoice" || kind.kind === "multiChoice") {
-      this.applyOptions(question, this.options(answer[1], label, kind.kind === "singleChoice" ? question.key : null), label);
+      this.applyOptions(question, this.options(answer[1], label, kind.kind === "singleChoice" ? question.key : null), label,
+        Array.isArray(answer[1]) && answer[1].some(isOther));
     }
     section.questions.push(question);
     this.questionCount += 1;
@@ -180,7 +181,13 @@ class FormBuilder {
   }
 
   /** Choice options, or what a choice question with too few becomes. */
-  private applyOptions(question: ImportedQuestion, options: Array<{label: string; value: string}>, label: string | null) {
+  private applyOptions(question: ImportedQuestion, options: Array<{label: string; value: string}>, label: string | null,
+    other = false) {
+    if (other && options.length >= 2 && question.kind === "singleChoice") {
+      question.allowsOther = true;
+    } else if (other) {
+      this.flag("other_option_dropped", label);
+    }
     if (options.length >= 2) {
       question.options = options;
     } else if (question.kind === "multiChoice" && options.length === 1) {
@@ -242,10 +249,7 @@ class FormBuilder {
     let unrouted = false;
     for (const entry of Array.isArray(raw) ? raw : []) {
       if (!Array.isArray(entry)) continue;
-      if (entry[4] === true || entry[4] === 1) {
-        this.flag("other_option_dropped", label);
-        continue;
-      }
+      if (isOther(entry)) continue;
       const optionLabel = text(entry[0]);
       if (!optionLabel) continue;
       if (options.length >= LIMITS.optionsPerQuestion) {
@@ -324,6 +328,11 @@ function questionKind(type: number, label: string | null):
 function privacyFor(kind: ImportedQuestion["kind"], label: string | null): ImportedQuestion["privacyClass"] {
   if (kind === "email" || kind === "phone") return "contact";
   return kind === "shortText" && /\bname\b/i.test(label ?? "") ? "contact" : "organizerCustom";
+}
+
+/** Google marks its own "Other" option, which has no label. */
+function isOther(entry: unknown): boolean {
+  return Array.isArray(entry) && (entry[4] === true || entry[4] === 1);
 }
 
 function uniqueValue(value: string, seen: Set<string>): string {

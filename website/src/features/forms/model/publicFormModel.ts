@@ -113,6 +113,23 @@ export function validatePublicFormAnswers(
   return errors;
 }
 
+/** As long as an answer typed under "Other" can be. */
+export const typedAnswerMaxLength = 160;
+
+/**
+ * Whether this answer was typed under "Other". The server keeps the same rule
+ * (domain/forms/formTypedAnswers.ts).
+ */
+export function isTypedAnswer(
+  question: PublicFormQuestion,
+  answer: PublicFormAnswer | undefined
+): answer is string {
+  return question.allowsOther === true && question.kind === "singleChoice" &&
+    typeof answer === "string" && answer.trim().length > 0 &&
+    answer.length <= typedAnswerMaxLength &&
+    !question.options.some((option) => option.value === answer);
+}
+
 /** Whether the form tells the guest this answer may shape event groups. */
 export function shapesGroups(question: PublicFormQuestion): boolean {
   return question.usedForGrouping === true;
@@ -248,7 +265,8 @@ function validateQuestion(
   if (question.kind === "acknowledgement" && question.required &&
       answer !== true) return invalid;
   if (question.kind === "singleChoice" && typeof answer === "string" &&
-      !question.options.some((option) => option.value === answer)) {
+      !question.options.some((option) => option.value === answer) &&
+      !isTypedAnswer(question, answer)) {
     return invalid;
   }
   if (question.kind === "multiChoice" && Array.isArray(answer)) {

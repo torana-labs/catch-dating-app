@@ -96,7 +96,8 @@ export function fixture() {
     },
     personIdSecret: () => "test-person-id-secret-of-32-chars",
     handlers: {createPromotionKit: handler, importGuestList: handler,
-      draftEvent: handler, prepareEventUpdate: handler},
+      draftEvent: handler, prepareEventUpdate: handler,
+      sortTypedAnswers: handler},
   };
   return {db, deps, requests, notices, disabled};
 }

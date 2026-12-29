@@ -1,5 +1,60 @@
 import 'package:catch_platform/cryptography/sha256_digest.dart';
 
+/// Typed "Other" answers the organizer said mean one thing.
+final class EventSuccessTypedAnswerGroup {
+  const EventSuccessTypedAnswerGroup({
+    required this.groupId,
+    required this.label,
+    required this.answers,
+  });
+
+  factory EventSuccessTypedAnswerGroup.fromJson(Object? value) {
+    final map = _map(value, 'typed answer group');
+    return EventSuccessTypedAnswerGroup(
+      groupId: _string(map, 'groupId'),
+      label: _string(map, 'label'),
+      answers: List.unmodifiable(
+        _list(map, 'answers').map((answer) {
+          if (answer is! String || answer.isEmpty) {
+            throw const FormatException('Invalid typed answer.');
+          }
+          return answer;
+        }),
+      ),
+    );
+  }
+
+  /// One of the question's option ids, or a new id for a new group.
+  final String groupId;
+  final String label;
+  final List<String> answers;
+
+  Map<String, Object?> toJson() => {
+    'groupId': groupId,
+    'label': label,
+    'answers': answers,
+  };
+}
+
+/// One typed answer nobody has sorted yet.
+final class EventSuccessUnsortedAnswer {
+  const EventSuccessUnsortedAnswer({
+    required this.answer,
+    required this.guestCount,
+  });
+
+  factory EventSuccessUnsortedAnswer.fromJson(Object? value) {
+    final map = _map(value, 'typed answer');
+    return EventSuccessUnsortedAnswer(
+      answer: _string(map, 'answer'),
+      guestCount: _integer(map, 'guestCount'),
+    );
+  }
+
+  final String answer;
+  final int guestCount;
+}
+
 /// Event-local matching preferences. These rules never grant answer use.
 final class EventSuccessAssignmentFeatureRule {
   const EventSuccessAssignmentFeatureRule({
@@ -65,6 +120,7 @@ final class EventSuccessAssignmentFeatureRule {
   final String kind;
   final String mode;
   final double weight;
+
   final List<String>? optionIds;
   final Map<String, double>? scoreByOptionId;
   final double? minimum;
@@ -207,6 +263,7 @@ final class EventSuccessAssignmentFeatureQuestion {
     required this.label,
     required this.kind,
     required this.options,
+    this.allowsOther = false,
     this.minNumber,
     this.maxNumber,
   });
@@ -220,6 +277,7 @@ final class EventSuccessAssignmentFeatureQuestion {
       options: _list(map, 'options')
           .map(EventSuccessAssignmentFeatureOption.fromJson)
           .toList(growable: false),
+      allowsOther: map['allowsOther'] == true,
       minNumber: _optionalNumber(map, 'minNumber'),
       maxNumber: _optionalNumber(map, 'maxNumber'),
     );
@@ -229,6 +287,9 @@ final class EventSuccessAssignmentFeatureQuestion {
   final String label;
   final String kind;
   final List<EventSuccessAssignmentFeatureOption> options;
+
+  /// Guests can type an answer that is not one of [options].
+  final bool allowsOther;
   final double? minNumber;
   final double? maxNumber;
 }
@@ -272,6 +333,8 @@ final class EventSuccessAssignmentFeatureCoverage {
     required this.grantedCount,
     required this.usableCount,
     required this.missingCount,
+    this.unsortedGuestCount = 0,
+    this.unsortedAnswers = const [],
   });
 
   factory EventSuccessAssignmentFeatureCoverage.fromJson(Object? value) {
@@ -281,6 +344,18 @@ final class EventSuccessAssignmentFeatureCoverage {
       grantedCount: _integer(map, 'grantedCount'),
       usableCount: _integer(map, 'usableCount'),
       missingCount: _integer(map, 'missingCount'),
+      // A server from before typed answers leaves both out.
+      unsortedGuestCount: map['unsortedGuestCount'] == null
+          ? 0
+          : _integer(map, 'unsortedGuestCount'),
+      unsortedAnswers: map['unsortedAnswers'] == null
+          ? null
+          : List.unmodifiable(
+              _list(
+                map,
+                'unsortedAnswers',
+              ).map(EventSuccessUnsortedAnswer.fromJson),
+            ),
     );
   }
 
@@ -288,6 +363,12 @@ final class EventSuccessAssignmentFeatureCoverage {
   final int grantedCount;
   final int usableCount;
   final int missingCount;
+
+  /// Guests whose typed answer groups can't use until it is sorted.
+  final int unsortedGuestCount;
+
+  /// Their answers, or null when this host may not read guests' answers.
+  final List<EventSuccessUnsortedAnswer>? unsortedAnswers;
 }
 
 final class EventSuccessAssignmentFeaturePreview {
@@ -298,6 +379,7 @@ final class EventSuccessAssignmentFeaturePreview {
     required this.sources,
     required this.savedRules,
     required this.coverage,
+    this.savedTypedAnswers = const {},
   });
 
   factory EventSuccessAssignmentFeaturePreview.fromCallableData(Object? data) {
@@ -316,6 +398,23 @@ final class EventSuccessAssignmentFeaturePreview {
         map,
         'savedRules',
       ).map(EventSuccessAssignmentFeatureRule.fromJson).toList(growable: false),
+      savedTypedAnswers: map['savedTypedAnswers'] == null
+          ? null
+          : Map.unmodifiable({
+              for (final item in _list(
+                map,
+                'savedTypedAnswers',
+              ).map((item) => _map(item, 'sorted typed answers')))
+                _string(
+                  item,
+                  'featureId',
+                ): List<EventSuccessTypedAnswerGroup>.unmodifiable(
+                  _list(
+                    item,
+                    'groups',
+                  ).map(EventSuccessTypedAnswerGroup.fromJson),
+                ),
+            }),
       coverage: _list(map, 'rows')
           .map(EventSuccessAssignmentFeatureCoverage.fromJson)
           .toList(growable: false),
@@ -329,6 +428,11 @@ final class EventSuccessAssignmentFeaturePreview {
   final int rosterCount;
   final List<EventSuccessAssignmentFeatureSource> sources;
   final List<EventSuccessAssignmentFeatureRule> savedRules;
+
+  /// What typed "Other" answers were sorted into, by rule. Null when this
+  /// host may not read guests' answers. The server keeps them apart from the
+  /// rules, which guests can read with the plan.
+  final Map<String, List<EventSuccessTypedAnswerGroup>>? savedTypedAnswers;
   final List<EventSuccessAssignmentFeatureCoverage> coverage;
 }
 

@@ -96,6 +96,8 @@ String organizerAgentActionLabel(AppLocalizations l10n, String action) =>
       'forms.export' => l10n.hostOrganizerAgentsDidFormsExport,
       'money.summary' => l10n.hostOrganizerAgentsDidMoney,
       'billing.get' => l10n.hostOrganizerAgentsDidBilling,
+      'groups.answers' => l10n.hostOrganizerAgentsDidGroupsAnswers,
+      'groups.sort-answers' => l10n.hostOrganizerAgentsDidGroupsSort,
       _ => l10n.hostOrganizerAgentsDidOther,
     };
 
