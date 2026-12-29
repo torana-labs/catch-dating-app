@@ -3,7 +3,7 @@ import {generatedPreviewCardFor, generatedPreviewCardVersion, pagePathForGenerat
 import {renderGeneratedPreviewCard} from "./generatedPreviewCardImage";
 import {previewCardImage} from "./previewCards";
 
-/** Anything that is not a public organiser or event gets the brand card, as its page does. */
+/** Anything that is not a public organizer or event gets the brand card, as its page does. */
 function brandCard(cacheControl: string) {
   const {pathname, search} = new URL(previewCardImage("default").url);
   return new Response(null, {status: 302, headers: {Location: pathname + search, "Cache-Control": cacheControl}});

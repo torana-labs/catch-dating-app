@@ -9,14 +9,14 @@ import type {HostListing, OrganizerPublicPageDocument} from "./types";
 /** A page read model's tracking projection (#2063); null keeps every tag off. */
 export type PageTracking = NonNullable<OrganizerPublicPageDocument["tracking"]> | null;
 
-/** The public tracking projection for one organiser page or event page. */
+/** The public tracking projection for one organizer page or event page. */
 export interface OrganizerTrackingSettings {
   organizerId: string;
   eventId: string | null;
   enabled: boolean;
   metaPixelId: string | null;
   googleMeasurementId: string | null;
-  /** Whether Catch's own tags may cover this organiser profile (organiser page reads only). */
+  /** Whether Catch's own tags may cover this organizer profile (organizer page reads only). */
   profileTagsEligible?: boolean;
 }
 
@@ -41,16 +41,16 @@ const choice = () => {
 };
 
 /**
- * Advertising tags on a public organiser page or event page (#2063, Option A),
+ * Advertising tags on a public organizer page or event page (#2063, Option A),
  * from the public tracking projection the page read model carries (no read
  * of its own):
  *
- * - Catch's own tags cover the organiser profile only when the server
+ * - Catch's own tags cover the organizer profile only when the server
  *   classified it eligible (`profileTagsEligible`), under a current analytics
- *   or marketing choice (`admitCatchOrganizerProfile`). Organiser profiles
+ *   or marketing choice (`admitCatchOrganizerProfile`). Organizer profiles
  *   are otherwise closed to Catch's tags.
- * - The organiser's own IDs go into the first-party transport's separate
- *   organiser set (`adTags.setOrganizer`) only under a current marketing
+ * - The organizer's own IDs go into the first-party transport's separate
+ *   organizer set (`adTags.setOrganizer`) only under a current marketing
  *   choice and only when the projection published them (`enabled: true`):
  *   under publication policy v1 there is none, so nothing loads. A tab that
  *   opened an invitation never loads them.

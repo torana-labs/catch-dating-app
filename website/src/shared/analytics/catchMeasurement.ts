@@ -12,7 +12,7 @@ export interface MeasurementConsent {
 }
 
 /** The stored consent receipt version. Version 6 is the first under which the
- * banner names organisers' own Meta and Google tags (owner decision relayed
+ * banner names organizers' own Meta and Google tags (owner decision relayed
  * 19 Nov 2026, #2063); version 7 is the first under which it names Microsoft
  * Clarity with site analytics. Every earlier choice, version 6 included, asks
  * again and loads nothing until it is answered. */
@@ -40,9 +40,9 @@ export function acquisitionRoute(path: string): AcquisitionRoute | null {
   return Object.hasOwn(routes, normalized) ? normalized as AcquisitionRoute : null;
 }
 
-// Pages whose path carries a private token, an organiser's page or an
-// organiser's form. They never load, capture for or send to an advertising
-// tag through `publicAdPage`. Organiser profiles reach Catch's own tags only
+// Pages whose path carries a private token, an organizer's page or an
+// organizer's form. They never load, capture for or send to an advertising
+// tag through `publicAdPage`. Organizer profiles reach Catch's own tags only
 // through `catchOrganizerProfilePage` plus a server classification (#2063).
 const tokenAndFormPrefixes = ["/join/", "/rehearse/", "/invite/", "/rsvp/", "/f/", "/claim/"];
 const nonPublicPrefixes = ["/organizers", ...tokenAndFormPrefixes];
@@ -53,8 +53,8 @@ const publicPagePattern = /^\/(?:[a-z0-9][a-z0-9-]{0,80}\/){0,4}$/u;
  * The public page a path names, normalised with a trailing slash, or null.
  * Public pages are the static marketing, discovery, campaign and city pages
  * and public event pages (docs/ads_conversion_spec.md, Payload and
- * attribution). Private routes (`privateRoutes.ts`), organiser pages,
- * organiser forms, dynamic claim lookups and token links are never public.
+ * attribution). Private routes (`privateRoutes.ts`), organizer pages,
+ * organizer forms, dynamic claim lookups and token links are never public.
  */
 export function publicAdPage(path: string): string | null {
   if (typeof path !== "string" || isPrivateEventUpdatePath(path)) return null;
@@ -64,14 +64,14 @@ export function publicAdPage(path: string): string | null {
   return eventPagePattern.test(normalized) || publicPagePattern.test(normalized) ? normalized : null;
 }
 
-/** Where organiser-owned tags may run (#2063): its public page or a public event page. */
+/** Where organizer-owned tags may run (#2063): its public page or a public event page. */
 export interface OrganizerTagPage {
   kind: "organizer" | "event";
   /** The normalised path, with a trailing slash. */
   path: string;
 }
 
-// Organiser profile routes: /organizers/:slug/ and /organizers/:citySlug/:slug/.
+// Organizer profile routes: /organizers/:slug/ and /organizers/:citySlug/:slug/.
 const organizerPagePattern = /^\/organizers\/(?:[a-z0-9][a-z0-9-]{0,80}\/){1,2}$/u;
 // Segments that name a flow rather than a profile. A profile path containing
 // one fails closed even if a slug happens to spell it.
@@ -80,19 +80,19 @@ const organizerFlowSegments: ReadonlySet<string> = new Set(["claim", "f", "form"
   "manage", "edit", "settings", "admin", "token"]);
 
 /**
- * The page class organiser-owned tags may use, or null. It is the route side
- * of the eligibility rule only: the organiser's published public page
+ * The page class organizer-owned tags may use, or null. It is the route side
+ * of the eligibility rule only: the organizer's published public page
  * (`/organizers/:slug/`, `/organizers/:citySlug/:slug/`, not the directory)
  * and public event pages (`/events/:eventId/`). The server's public tracking
- * projection still decides whether that organiser and event are published,
+ * projection still decides whether that organizer and event are published,
  * active and non-dating. Private routes (`privateRoutes.ts`), claim, forms,
  * offers, OTP, booking receipts, account, demo and token links fail closed,
  * as does a non-anchor hash. A query may carry only the ad-click keys
  * `fbclid`, `gclid` and `utm_*` (owner decision, 19 Nov 2026, #2063), so
- * visits from the organiser's own ads are measured; any other key, or a
+ * visits from the organizer's own ads are measured; any other key, or a
  * repeated key, fails closed.
  */
-/** The only query keys an organiser-tag page may carry: the ad platforms' click keys. */
+/** The only query keys an organizer-tag page may carry: the ad platforms' click keys. */
 const organizerQueryKey = /^(?:fbclid|gclid|utm_(?:source|medium|campaign|content|term|id))$/u;
 
 function organizerQueryAllowed(search: string) {
@@ -101,7 +101,7 @@ function organizerQueryAllowed(search: string) {
   return keys.length > 0 && new Set(keys).size === keys.length && keys.every((key) => organizerQueryKey.test(key));
 }
 
-/** A normalised organiser profile path, or null for the directory, a flow segment or anything else. */
+/** A normalised organizer profile path, or null for the directory, a flow segment or anything else. */
 function organizerProfilePath(normalized: string): string | null {
   if (!organizerPagePattern.test(normalized)) return null;
   const segments = normalized.split("/").filter(Boolean).slice(1);
@@ -109,15 +109,15 @@ function organizerProfilePath(normalized: string): string | null {
 }
 
 /**
- * The route side of Catch's own tags on organiser profiles (owner decisions,
+ * The route side of Catch's own tags on organizer profiles (owner decisions,
  * 19 Nov 2026, #2063): the same profile paths and flow exclusions as
  * `organizerAdPage`, or null. A route match alone never turns Catch's tags
- * on: the owner also ruled that dating-classified organisers (canonical
- * social, singles and mixer) and organisers with no classification are
- * skipped, failing closed. The website cannot classify an organiser (public
+ * on: the owner also ruled that dating-classified organizers (canonical
+ * social, singles and mixer) and organizers with no classification are
+ * skipped, failing closed. The website cannot classify an organizer (public
  * listings rewrite `singlesMixer`, CAT-247), so the tags need the server's
  * classification for the profile before this path may send. Until that is
- * wired, `publicAdPage` keeps every organiser page closed.
+ * wired, `publicAdPage` keeps every organizer page closed.
  */
 export function catchOrganizerProfilePage(path: string): string | null {
   if (typeof path !== "string" || isPrivateEventUpdatePath(path)) return null;
@@ -380,7 +380,7 @@ export function browserAttribution(input: {
   if (!input.enabled || consent?.version !== currentConsentVersion || !consent.analytics) {
     clear(); return null;
   }
-  // Private and organiser pages never read the address or touch stored context.
+  // Private and organizer pages never read the address or touch stored context.
   if (!publicAdPage(input.path)) return null;
   try {
     const stored = JSON.parse(storage.getItem(catchAttributionKey) ?? "null") as StoredContext | null;

@@ -10,7 +10,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/events/guest_labels_fixtures.dart';
+import '../support/events/guest_labels_fixtures.dart';
 
 Widget _guests() => CatchScreen(
   body: HostEventGuestsBody(

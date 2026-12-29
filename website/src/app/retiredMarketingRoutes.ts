@@ -28,12 +28,12 @@ const retiredProductDestinations: Readonly<Record<string, string>> = {
 };
 
 /**
- * The organiser directory became Explore's organisers view (CAT-261). Its
+ * The organizer directory became Explore's organizers view (CAT-261). Its
  * query comes along unchanged, so search, city and attribution survive.
  */
 export function organizerDirectoryDestination(query: URLSearchParams): string {
   const destination = new URLSearchParams(query);
-  destination.set("show", "organisers");
+  destination.set("show", "organizers");
   return `/explore/?${destination}`;
 }
 

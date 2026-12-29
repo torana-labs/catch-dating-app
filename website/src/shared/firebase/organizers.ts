@@ -12,7 +12,7 @@ import {claimFirebaseConfigured, publicAnalyticsFirebaseConfigured, publicReview
 import {getFirebaseRuntime, invokeWebsiteCallable} from "./runtime";
 
 /**
- * Public organiser pages: reviews, analytics events, the founding-host offer, and the owner's tools and billing.
+ * Public organizer pages: reviews, analytics events, the founding-host offer, and the owner's tools and billing.
  */
 type PublicOrganizerReview =
   CreatePublicOrganizerReviewCallableResponse["review"];
@@ -62,7 +62,7 @@ export async function recordOrganizerAnalyticsEvent(
 ): Promise<RecordOrganizerAnalyticsEventResponse> {
   if (!publicAnalyticsFirebaseConfigured) return {accepted: false};
   return invokeWebsiteCallable<RecordOrganizerAnalyticsEventPayload, RecordOrganizerAnalyticsEventResponse>(
-    "recordOrganizerAnalyticsEvent", payload, publicAnalyticsFirebaseConfigured, "Organiser analytics events");
+    "recordOrganizerAnalyticsEvent", payload, publicAnalyticsFirebaseConfigured, "Organizer analytics events");
 }
 /** The host billing portal's owner callables; the feature parses the replies. */
 export type HostBillingCallable = "manageOrganizerBillingPlan" | "getOrganizerMessageCharges";
@@ -75,7 +75,7 @@ export function manageOrganizerOwnerPage(
 ): Promise<ManageOrganizerOwnerPageCallableResponse> {
   return invokeWebsiteCallable("manageOrganizerOwnerPage", payload, claimFirebaseConfigured, "Organizer owner tools");
 }
-/** Saves the organiser's about text through the organiser command the Host app uses. */
+/** Saves the organizer's about text through the organizer command the Host app uses. */
 export async function updateOrganizerDescription(organizerId: string, description: string): Promise<void> {
   await invokeWebsiteCallable<UpdateOrganizerCallablePayload, unknown>("updateOrganizer",
     {organizerId, fields: {description}}, claimFirebaseConfigured, "Organizer owner tools");

@@ -14,7 +14,7 @@ export interface CatchDateTileProps {
   /** The short weekday, such as "Sun". */
   weekday: string;
   /**
-   * md (the default): 72 × 78px, the organiser page's event rows. sm: the
+   * md (the default): 72 × 78px, the organizer page's event rows. sm: the
    * canvas's date square (.date), 48 × 52px (40 × 44 on phones) with the
    * weekday over the day; the month is read, not shown.
    */

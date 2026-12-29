@@ -5,7 +5,7 @@ import type {HomeCatalog, HomeCityPlans, HomeFormat, HomeOrganizer, HomePlan} fr
 
 /**
  * The WebHomeV2 board's cities as cityPlans read models: Mumbai live with its
- * week of plans and organisers, Pune launching soon with organisers joining,
+ * week of plans and organizers, Pune launching soon with organizers joining,
  * and the other market cities empty. Times are fixed to the story clock.
  */
 export const homeStoryReadAt = Date.parse("2026-10-29T06:30:00.000Z"); // Thu 12:00 IST

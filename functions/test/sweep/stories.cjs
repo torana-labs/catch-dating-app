@@ -26,10 +26,10 @@ const reviewed = require("./reviewed.json");
 
 class Stopped extends Error {}
 
-/** Files a story says were uploaded; any other file is still outside. */
+/** Files a story says were uploaded, or lets the server write; any other file is still outside. */
 function keepUploads() {
   const {File} = require("@google-cloud/storage");
-  const uploads = new Map();
+  const uploads = Object.assign(new Map(), {folders: new Set()});
   const answers = {
     getMetadata: ({contentType, metadata, bytes}) => [{contentType, metadata, size: String(bytes.length), generation: "1"}],
     download: ({bytes}) => [bytes],
@@ -42,6 +42,11 @@ function keepUploads() {
       return uploads.has(this.name) ? answer(uploads.get(this.name)) : await outside.apply(this, args);
     };
   }
+  const {save} = File.prototype;
+  File.prototype.save = async function kept(bytes, options = {}) {
+    if (![...uploads.folders].some((folder) => this.name.startsWith(`${folder}/`))) return await save.call(this, bytes, options);
+    uploads.set(this.name, {bytes: Buffer.from(bytes), contentType: options.contentType, metadata: options.metadata?.metadata ?? {}});
+  };
   return uploads;
 }
 
@@ -66,6 +71,11 @@ function teller({stage, call, now, uploads}, {title, done, log, turnAway}) {
     },
     /** Puts a file where an upload would have left it. */
     upload: (name, file) => uploads.set(name, file),
+    /** Keeps what the server writes in a folder, and returns those files' text. */
+    keepFiles: (folder) => {
+      uploads.folders.add(folder);
+      return () => [...uploads].filter(([name]) => name.startsWith(`${folder}/`)).map(([, {bytes}]) => bytes.toString("utf8"));
+    },
     /**
      * Calls a Function, which must succeed, and returns its answer. With
      * `outside`, reaching a provider's door counts, as nothing leaves here.
@@ -80,6 +90,16 @@ function teller({stage, call, now, uploads}, {title, done, log, turnAway}) {
       if (wrong.length) throw new Stopped(`${name} as ${person}: ${wrong.join("; ")}\n  sent ${JSON.stringify(payload).slice(0, 600)}`);
       done.add(name);
       log({title, name, payload, result});
+      return result;
+    },
+    /** Asks a Function that serves web requests, such as an assistant's door, and returns its whole answer. */
+    page: async (name, request) => {
+      const {outcome, invalid, paths: wrote, result} = await call.page(name, request, {leave: true});
+      for (const entry of wrote) paths.add(entry);
+      const wrong = [...(outcome.kind === "ok" ? [] : [`${outcome.kind}, ${outcome.why}${outcome.where ? ` (${outcome.where})` : ""}`]),
+        ...invalid.map((why) => `stores a record outside its contract: ${why}`)];
+      if (wrong.length) throw new Stopped(`${name} at ${request.path}: ${wrong.join("; ")}\n  sent ${JSON.stringify(request.body ?? {}).slice(0, 600)}`);
+      log({title, name, payload: request, result});
       return result;
     },
     /** Does work no Function offers, remembering what it wrote. */

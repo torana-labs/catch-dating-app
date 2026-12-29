@@ -163,12 +163,12 @@ describe("page titles and locations", () => {
   });
 
   it("measures Explore with filters, keeping reviewed values and never the search words", () => {
-    window.history.replaceState(null, "", "/explore/?q=private+words&format=run&when=weekend&show=organisers&city=mumbai&utm_source=meta");
+    window.history.replaceState(null, "", "/explore/?q=private+words&format=run&when=weekend&show=organizers&city=mumbai&utm_source=meta");
     const controller = tags();
     controller.sync(consent("analytics"));
     expect(controller.pageView()).toBe(true);
     expect(lastSet()).toEqual(["set", {page_title: `For hosts | ${brand.name}`,
-      page_location: `${brand.web.origin}/explore/?city=mumbai&format=run&when=weekend&show=organisers&utm_source=meta`}]);
+      page_location: `${brand.web.origin}/explore/?city=mumbai&format=run&when=weekend&show=organizers&utm_source=meta`}]);
     expect(JSON.stringify(google())).not.toContain("private");
   });
 

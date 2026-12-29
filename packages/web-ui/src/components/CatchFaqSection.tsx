@@ -16,7 +16,7 @@ export interface CatchFaqSectionProps extends Omit<HTMLAttributes<HTMLElement>, 
   level?: 1 | 2;
   kicker?: string;
   kickerTone?: CatchTextTone;
-  /** The kicker's accent on white, paper and ink; defaults to the kit's (mint, coral on ink). A colour ground takes its secondary ink. */
+  /** The kicker's accent on white, paper and ink; defaults to the kit's (mint, coral on ink). A color ground takes its secondary ink. */
   kickerAccent?: CatchKickerAccent;
   lead?: string;
   /** The questions, each with a unique id; an answer may be a node with links. */

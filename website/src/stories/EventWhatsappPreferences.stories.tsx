@@ -14,7 +14,7 @@ const meta = {title: "Marketing Website/Event WhatsApp preferences",
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
-// The organiser's own WhatsApp sender is the world's organiser.
+// The organizer's own WhatsApp sender is the world's organizer.
 const organizerSender = {...whatsappPreferenceFixture.view.sender!, displayName: demoOrganizerName};
 const ready: Extract<WhatsappPreferenceState, {kind: "ready"}> = {kind: "ready",
   view: {...whatsappPreferenceFixture.view, sender: organizerSender}, earlier: false, pending: false, uncertain: false, notice: ""};

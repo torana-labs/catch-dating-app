@@ -1,7 +1,7 @@
 import {homeFormats} from "@content/homePage";
 import type {HomeFormat, HomeOrganizer, HomePlan} from "./homeTypes";
 
-export type ExploreView = "plans" | "organisers";
+export type ExploreView = "plans" | "organizers";
 export type ExploreWhen = "any" | "today" | "weekend" | "week";
 export interface ExploreFilters {
   query: string;
@@ -22,7 +22,8 @@ export function exploreFiltersFromSearch(search: string): ExploreFilters {
     query: (params.get("q") ?? "").trim().slice(0, 120),
     format: formats.has(format) ? format as HomeFormat : "all",
     when: (whens as string[]).includes(when) ? when as ExploreWhen : "any",
-    view: params.get("show") === "organisers" ? "organisers" : "plans",
+    // Links shared before 2027 spell it "organisers".
+    view: /^organi[sz]ers$/u.test(params.get("show") ?? "") ? "organizers" : "plans",
   };
 }
 
@@ -33,7 +34,7 @@ export function exploreSearchFor(filters: ExploreFilters, current = ""): string 
   if (filters.query) params.set("q", filters.query);
   if (filters.format !== "all") params.set("format", filters.format);
   if (filters.when !== "any") params.set("when", filters.when);
-  if (filters.view === "organisers") params.set("show", "organisers");
+  if (filters.view === "organizers") params.set("show", "organizers");
   const query = params.toString();
   return query ? `?${query}` : "";
 }

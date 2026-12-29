@@ -52,7 +52,7 @@ export const Stores: Story = {
   ),
 };
 
-/** The badges are never recoloured: the same black artwork on ink and on a format colour. */
+/** The badges are never recoloured: the same black artwork on ink and on a format color. */
 export const OnGrounds: Story = {
   parameters: {catchComponent: {id: "shared_store_button", routeIds: storyRoutes, states: ["on-ink", "on-accent"]}},
   render: () => (

@@ -26,7 +26,7 @@ const city = (organizers: HomeOrganizer[], extra: Partial<HomeCityPlans> = {}) =
 const mixed = [organizer("a", "claimed"), organizer("b", "unclaimed"), organizer("c", "claimPending"), organizer("d", "verified")];
 
 describe("homeDiscovery", () => {
-  it("counts claimed and verified organisers as on Catch, and a pending claim as not yet", () => {
+  it("counts claimed and verified organizers as on Catch, and a pending claim as not yet", () => {
     expect(["claimed", "verified", "claimPending", "unclaimed"].map((state) => onCatch(state as HomeOrganizer["claimState"])))
       .toEqual([true, true, false, false]);
   });
@@ -43,13 +43,13 @@ describe("homeDiscovery", () => {
     expect(cityOrganizers(plans).map((item) => item.organizerId)).toEqual(["a", "b", "c", "d"]);
   });
 
-  it("leaves the band out while the city has fewer organisers than its minimum", () => {
+  it("leaves the band out while the city has fewer organizers than its minimum", () => {
     const plans = city(mixed, {discovery: {...defaultHomeDiscovery, homeOrganizersMinimum: 3}});
     expect(homeOrganizers(plans)).toEqual([]);
     expect(homeOrganizers(city(mixed, {discovery: {...defaultHomeDiscovery, homeOrganizersMinimum: 2}}))).toHaveLength(2);
   });
 
-  it("leaves out the plans of organisers not on Catch from a city built without rules, and trusts a built city", () => {
+  it("leaves out the plans of organizers not on Catch from a city built without rules, and trusts a built city", () => {
     expect(discoveryPlans(city(mixed)).map((item) => item.eventId)).toEqual(["event-a", "event-d"]);
     const built = city(mixed, {discovery: defaultHomeDiscovery});
     expect(discoveryPlans(built)).toBe(built.plans);

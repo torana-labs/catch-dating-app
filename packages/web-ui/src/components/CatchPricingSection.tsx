@@ -34,7 +34,7 @@ export interface CatchPricingSectionProps extends Omit<HTMLAttributes<HTMLElemen
   /** A short label above the rate. */
   kicker?: string;
   kickerTone?: CatchTextTone;
-  /** The kicker's accent on white, paper and ink; defaults to the kit's yellow. A colour ground takes its secondary ink. */
+  /** The kicker's accent on white, paper and ink; defaults to the kit's yellow. A color ground takes its secondary ink. */
   kickerAccent?: CatchKickerAccent;
   /** The cap line, such as the most it costs in a month. */
   cap?: string;

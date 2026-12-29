@@ -3,7 +3,7 @@ import type {HostListing} from "../../features/organizers/model/types";
 import {hostListings} from "./hostListings";
 
 /**
- * Organiser page fixtures for the Website v2 board's states. The organisers,
+ * Organizer page fixtures for the Website v2 board's states. The organizers,
  * people and places are fictional. Times are fixed against `organizerPageReadAt`
  * so countdowns and "2 weeks ago" read the same in every capture.
  */
@@ -127,7 +127,7 @@ export const claimedOrganizerPage: OrganizerPageRecord = {
   latestReviews: [
     review("r1", "Riya S.", 5, 14, "Came on my own, left with a pace group and a coffee plan. Kabir does a round of names before the start, which made it easy.",
       {eventId: "lantern-sun-oct-25", verified: true, reply: ["Kabir", "See you Sunday, Riya!"]}),
-    review("r2", "Arjun M.", 5, 31, "Best organised run-and-party I’ve been to. Bag drop, water at the halfway point, and the playlist kept everyone going.",
+    review("r2", "Arjun M.", 5, 31, "Best organized run-and-party I’ve been to. Bag drop, water at the halfway point, and the playlist kept everyone going.",
       {eventId: "lantern-night-oct"}),
     review("r3", "Neha K.", 4, 33, "Lovely crowd. The 6:00 per km group was a bit fast for a first-timer, but the leader waited for me at the turn.",
       {eventId: "lantern-sun-oct-25", verified: true, reply: ["Meera", "Thanks Neha. From this Sunday there’s a 7:30 per km group too."]}),

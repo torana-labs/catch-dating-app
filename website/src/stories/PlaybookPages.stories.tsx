@@ -113,7 +113,7 @@ export const RunClubs390: Story = {
   render: () => <PlaybookAt width={390} />,
 };
 
-/** The PlaybookPricing board: the fee band with the calculator, the worked examples, the cap, what is included, the trial, organisations and the FAQ. */
+/** The PlaybookPricing board: the fee band with the calculator, the worked examples, the cap, what is included, the trial, organizations and the FAQ. */
 export const Pricing: Story = {
   name: "/pricing/ · 1280",
   parameters: {

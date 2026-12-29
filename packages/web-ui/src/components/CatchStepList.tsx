@@ -7,13 +7,13 @@ export interface CatchStepRowData {
   body?: string;
   /** Replaces the step's automatic number, such as a time of day. */
   marker?: string;
-  /** A short note under the body in the accent colour. */
+  /** A short note under the body in the accent color. */
   tag?: string;
 }
 
 export interface CatchStepListProps {
   steps: readonly CatchStepRowData[];
-  /** A CSS colour for the numbers, nodes and tags; the theme primary by default. */
+  /** A CSS color for the numbers, nodes and tags; the theme primary by default. */
   accent?: string;
 }
 

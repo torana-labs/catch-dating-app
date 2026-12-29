@@ -40,7 +40,7 @@ export function HostBillingPage() {
  * the web, the only place Catch's prices, paying bills and choosing the
  * tools-only plan appear (the native Host app shows status only). It is the
  * kit's flow: signed out, its head asks for the owner's sign-in; signed in,
- * a wide frame names the organiser and sets the trial, the plan, the bills
+ * a wide frame names the organizer and sets the trial, the plan, the bills
  * and the message charges side by side. The page is private and out of search.
  */
 export function HostBillingView(props: HostBillingController) {

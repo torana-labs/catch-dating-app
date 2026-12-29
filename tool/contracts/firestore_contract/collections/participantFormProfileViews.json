@@ -19,6 +19,6 @@
     "requestAccountDeletion"
   ],
   "migrationNotes": [
-    "Each row holds the proposal and card parts the retired getParticipantFormProfile and listParticipantFormProfiles callables returned (Nov 2026), without organizer names. The participant-form-profile-views copy-forward migration creates rows for proposals recorded before the triggers."
+    "Each row holds the proposal and card parts the retired getParticipantFormProfile and listParticipantFormProfiles callables returned (Nov 2026), without organizer names. A finished one-off (participant-form-profile-views) created rows for proposals recorded before the triggers."
   ]
 }

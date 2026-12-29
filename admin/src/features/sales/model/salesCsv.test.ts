@@ -37,7 +37,7 @@ describe("Sales CSV import mapping", () => {
   });
 
   it("sends identity cells only for rows with no host ID", () => {
-    const rows = [["id", "Organiser", "Instagram", "Contact route", "City"],
+    const rows = [["id", "Organizer", "Instagram", "Contact route", "City"],
       ["", "North Club", "@lantern.north", "DM or host@example.com", "Mumbai"],
       ["host-9", "South Club", "@lantern.south", "", "Pune"],
       ["", "East Club", "", "", ""]];
@@ -55,7 +55,7 @@ describe("Sales CSV import mapping", () => {
   });
 
   it("asks the server to add new hosts only when identity columns are mapped", () => {
-    const rows = [["Organiser", "Instagram"], ["North Club", "@lantern.north"]];
+    const rows = [["Organizer", "Instagram"], ["North Club", "@lantern.north"]];
     const withIdentity = {organizerId: -1, name: 0, researchStatus: -1, summary: -1, instagram: 1};
     expect(salesImportPacket(rows, withIdentity, "file", "a".repeat(64), 0, {createMissing: true}).createMissing)
       .toBe(true);

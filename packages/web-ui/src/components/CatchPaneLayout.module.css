@@ -6,7 +6,7 @@
  * hairline between; each pane scrolls on its own and the inspector stretches
  * so a pane dock sits at its foot. list-detail: a 360px list, a hairline, the
  * detail. feed: the feed and a 360px aside, 40px apart. reading: a 600px lane
- * and a 360px aside, centred, the aside sticky. wide-table: one pane that
+ * and a 360px aside, centered, the aside sticky. wide-table: one pane that
  * scrolls sideways. Unsplit, queue and list-detail show one pane at a time.
  */
 .panes {

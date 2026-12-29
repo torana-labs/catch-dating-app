@@ -8,7 +8,7 @@ import type {HostListingRoute} from "../features/organizers/model/types";
 import {brand} from "@catch/brand";
 
 /**
- * Organiser (C7) and event (C8) link-preview cards, drawn per request by
+ * Organizer (C7) and event (C8) link-preview cards, drawn per request by
  * app/og/[...path]/route.tsx from the public record the page itself renders.
  * Every field comes from that record; counts, guests and private fields never
  * reach a card. Pages without a public record keep the static cards.
@@ -21,7 +21,7 @@ export interface GeneratedPreviewCard {
   lines: string[];
   byline: string | null;
   ground: {accent: string; deep: string};
-  /** The event's published photo; organisers have no public image yet. */
+  /** The event's published photo; organizers have no public image yet. */
   photoUrl: string | null;
   alt: string;
 }
@@ -75,7 +75,7 @@ export function generatedPreviewCardImage(card: GeneratedPreviewCard) {
     width: previewCards.width, height: previewCards.height, alt: card.alt};
 }
 
-/** The page an image route draws for, or null for anything but an organiser or event page. */
+/** The page an image route draws for, or null for anything but an organizer or event page. */
 export function pagePathForGeneratedCard(segments: readonly string[]): string | null {
   if (segments.at(-1) !== "card.png") return null;
   const pagePath = `/${segments.slice(0, -1).map(encodeURIComponent).join("/")}/`;

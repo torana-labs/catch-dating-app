@@ -30,7 +30,7 @@ export const hostCompareCopy = {
   rowHeader: "What you need",
   columns: [brand.name, "WhatsApp, Forms and UPI", "Luma", "District", "Meetup"],
   rows: [
-    {label: "Free events stay free", cells: [yes, yes, yes, notPublished, {text: "Organiser subscription", status: "no"}]},
+    {label: "Free events stay free", cells: [yes, yes, yes, notPublished, {text: "Organizer subscription", status: "no"}]},
     {label: "Fee on paid tickets", cells: [
       {text: fill("{rate}, never more than {cap} a month", {rate: facts.rate, cap: facts.cap})},
       {text: "None, but you chase every payment"},

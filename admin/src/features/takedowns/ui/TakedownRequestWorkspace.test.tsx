@@ -83,7 +83,7 @@ describe("takedown request workspace", () => {
     expect(repository.steps[1]).toMatchObject({declineReason: "couldNotVerify"});
   });
 
-  it("suspends the named organiser's page in one click, only where the server allows it", async () => {
+  it("suspends the named organizer's page in one click, only where the server allows it", async () => {
     const {notices} = draw(sampleTakedownDetail);
     fireEvent.click(await screen.findByRole("button", {name: "Suspend the organizer page"}));
     await waitFor(() => expect(repository.steps).toEqual([{requestId: sampleTakedownDetail.request.requestId, action: "suspendOrganizer"}]));

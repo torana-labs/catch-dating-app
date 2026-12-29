@@ -5,7 +5,7 @@ import {describe, expect, it} from "vitest";
 import {websiteGrounds} from "./palette";
 
 // The Website v2 parts (CAT-249) draw only with generated tokens. These tests
-// read the stylesheets so a literal colour or a misspelt token cannot ship.
+// read the stylesheets so a literal color or a misspelt token cannot ship.
 const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 const tokens = read("../../../web-config/generated/catch-tokens.css");
@@ -15,7 +15,7 @@ const parts = [
   // The homepage parts (CAT-260).
   "CatchDeviceFrame", "CatchHeroShowcase", "CatchOrganizerCard", "CatchPlanCard",
   "CatchSiteFooter",
-  // The event and organiser page parts (proposals WebEventVideo, WebOrgNote).
+  // The event and organizer page parts (proposals WebEventVideo, WebOrgNote).
   "CatchVideoEmbed", "CatchNoteCard",
   // The playbook section parts.
   "CatchBandHeader", "CatchFeatureTile",
@@ -37,7 +37,7 @@ const known = new Set([
   ...Object.values(sheets).flatMap((css) => [...declared(css)]),
   // Set inline: CatchQrCode for its module count,
   // CatchDeviceFrame for the geometry it computes from each kind's spec,
-  // CatchBanner for each status band's colour, CatchNavMenu for a sectioned
+  // CatchBanner for each status band's color, CatchNavMenu for a sectioned
 // panel's column count, CatchSiteFooter for the link column width it measures,
 // CatchText for a display-giant figure's length.
   "--catch-qr-modules",

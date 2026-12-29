@@ -173,7 +173,7 @@
       "type": "split",
       "id": "whatsapp-help",
       "ground": "mint",
-      "kicker": "A person, not a help centre",
+      "kicker": "A person, not a help center",
       "title": "Set up your first event with us on WhatsApp.",
       "lead": "Send us a message and someone from {{brand.name}} will help you set it up: the format, the price, the page and the payments.",
       "ticks": [

@@ -1,6 +1,6 @@
 import type {HomeCityPlans, HomeOrganizer, HomePlan} from "./homeTypes";
 
-/** Whether one surface shows organisers on Catch, and organisers not on Catch yet. */
+/** Whether one surface shows organizers on Catch, and organizers not on Catch yet. */
 export interface HomeDiscoveryRule {
   onCatch: boolean;
   notOnCatch: boolean;
@@ -8,9 +8,9 @@ export interface HomeDiscoveryRule {
 
 /**
  * Settings → Discovery, as a city's document carries it (functions/src/
- * discovery): which organisers the homepage band and the city pages show,
+ * discovery): which organizers the homepage band and the city pages show,
  * how many the band needs before it appears, and whether the band offers
- * "Claim your page". The rules only ever hide: an organiser they exclude is
+ * "Claim your page". The rules only ever hide: an organizer they exclude is
  * never shown, whatever else its page says.
  */
 export interface HomeDiscovery {
@@ -23,8 +23,8 @@ export interface HomeDiscovery {
 /**
  * The owner's defaults (DEFAULT_DISCOVERY_SETTINGS in functions/src/domain/discovery/
  * discoveryPolicy.ts), for a city document built before the rules existed or
- * a city built from the public catalog: organisers not on Catch yet appear
- * nowhere guests browse, the band needs one organiser, and it offers no claim.
+ * a city built from the public catalog: organizers not on Catch yet appear
+ * nowhere guests browse, the band needs one organizer, and it offers no claim.
  */
 export const defaultHomeDiscovery: HomeDiscovery = {
   homeOrganizers: {onCatch: true, notOnCatch: false},
@@ -35,7 +35,7 @@ export const defaultHomeDiscovery: HomeDiscovery = {
 
 type ClaimState = HomeOrganizer["claimState"];
 
-/** On Catch: the organiser claimed the page (or Catch verified them). A pending claim is not on Catch yet. */
+/** On Catch: the organizer claimed the page (or Catch verified them). A pending claim is not on Catch yet. */
 export function onCatch(claimState: ClaimState): boolean {
   return claimState === "claimed" || claimState === "verified";
 }
@@ -49,14 +49,14 @@ function shown(rule: HomeDiscoveryRule, organizer: Pick<HomeOrganizer, "claimSta
   return onCatch(organizer.claimState) ? rule.onCatch : rule.notOnCatch;
 }
 
-/** The organisers the homepage band shows, or none while there are fewer than its minimum. */
+/** The organizers the homepage band shows, or none while there are fewer than its minimum. */
 export function homeOrganizers(plans: HomeCityPlans): HomeOrganizer[] {
   const discovery = homeDiscoveryOf(plans);
   const organizers = plans.organizers.filter((organizer) => shown(discovery.homeOrganizers, organizer));
   return organizers.length >= discovery.homeOrganizersMinimum ? organizers : [];
 }
 
-/** The organisers the city pages and Explore's organisers tab show. */
+/** The organizers the city pages and Explore's organizers tab show. */
 export function cityOrganizers(plans: HomeCityPlans): HomeOrganizer[] {
   const discovery = homeDiscoveryOf(plans);
   return plans.organizers.filter((organizer) => shown(discovery.cityOrganizers, organizer));
@@ -65,7 +65,7 @@ export function cityOrganizers(plans: HomeCityPlans): HomeOrganizer[] {
 /**
  * A city's plans. A built city document already holds only the plans its
  * rules allow; a city built from the public catalog has no rules, so the
- * defaults leave out the plans of organisers not on Catch yet.
+ * defaults leave out the plans of organizers not on Catch yet.
  */
 export function discoveryPlans(plans: Pick<HomeCityPlans, "discovery" | "organizers" | "plans">): HomePlan[] {
   if (plans.discovery) return plans.plans;

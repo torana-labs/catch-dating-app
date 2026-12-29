@@ -20,17 +20,17 @@ export type DeclarationKey = keyof typeof copy.declarations;
 
 export const contextMax = 280;
 
-const speaksForOrganisation: readonly RequesterRole[] = ["owner", "staff", "authorisedAgent"];
+const speaksForOrganization: readonly RequesterRole[] = ["owner", "staff", "authorisedAgent"];
 
 /** Who may file each type, as the intake checks it. */
 export const rolesByType: Record<RequestType, readonly RequesterRole[]> = {
-  claim: speaksForOrganisation,
-  correctFact: [...speaksForOrganisation, "memberOfPublic"],
-  removeAndDoNotList: speaksForOrganisation,
+  claim: speaksForOrganization,
+  correctFact: [...speaksForOrganization, "memberOfPublic"],
+  removeAndDoNotList: speaksForOrganization,
   trademark: ["rightsHolder", "authorisedAgent", "owner"],
   copyright: ["rightsHolder", "authorisedAgent", "owner"],
   privacy: ["affectedIndividual", "nominee"],
-  impersonation: speaksForOrganisation,
+  impersonation: speaksForOrganization,
   legalOrder: ["authority", "authorisedAgent"],
 };
 

@@ -103,7 +103,7 @@ export function tryItLink(typed: string, tool: TryItToolKind): string | null {
 }
 
 /**
- * The cities a try-it profile can start in: those where an organiser can be
+ * The cities a try-it profile can start in: those where an organizer can be
  * created (the catalog's surfaces.hostCreatable), which workspace.ensure
  * checks again.
  */

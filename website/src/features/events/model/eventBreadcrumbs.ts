@@ -9,7 +9,7 @@ export interface EventBreadcrumbTrail {
 }
 
 /**
- * The event page's trail for search engines: What's on, then the organiser's
+ * The event page's trail for search engines: What's on, then the organizer's
  * city when that city's page is open, then the event. The page does not draw
  * it, because it would repeat the event's name above the heading. A city the website does not list, or one not open yet, is left
  * out rather than linked to a launch notice.

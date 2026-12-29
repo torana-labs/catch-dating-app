@@ -10,10 +10,10 @@ import styles from "./CatchPlanCard.module.css";
 export interface CatchPlanCardProps {
   href: string;
   title: string;
-  /** The coloured line above the title, such as "Games and quizzes · Thu 7:30 PM". */
+  /** The colored line above the title, such as "Games and quizzes · Thu 7:30 PM". */
   label: string;
   /**
-   * Colours the label, and a poster without a photo, in its format's accent;
+   * Colors the label, and a poster without a photo, in its format's accent;
    * a plan with no format keeps the ink and a paper poster.
    */
   format?: Format | null;

@@ -43,7 +43,7 @@
   object-position: top;
 }
 
-/* The android punch-hole camera, centred, over the screen. */
+/* The android punch-hole camera, centered, over the screen. */
 .frame[data-kind="android"]::after {
   position: absolute;
   z-index: 1;

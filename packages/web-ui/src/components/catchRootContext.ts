@@ -10,7 +10,7 @@ export interface CatchContextValue {
   sizeClass: CatchSizeClass;
   /** What the component sits on. */
   ground: CatchGround;
-  /** The event this content is about: accent parts pick up its colour. */
+  /** The event this content is about: accent parts pick up its color. */
   format?: CatchFormat;
   reducedMotion: boolean;
 }

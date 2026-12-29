@@ -4,7 +4,7 @@ const plural = (count: number, one: string, many: string) => (count === 1 ? one 
 const number = (value: number) => value.toLocaleString("en-IN");
 
 /**
- * Copy for the owner view (#1109): the bar and panels a claimed organiser's
+ * Copy for the owner view (#1109): the bar and panels a claimed organizer's
  * team sees on their own page. Free forever: no trial or paywall words.
  */
 export const ownerViewCopy = {
@@ -161,7 +161,7 @@ export const ownerViewCopy = {
     loading: "Loading tracking settings",
     statusLive: "Live on your page",
     statusNotLive: "Not live",
-    whyPolicyReview: `Your IDs are saved. Nothing loads on your page until ${brand.name} finishes its review of organiser Pixel and GA4.`,
+    whyPolicyReview: `Your IDs are saved. Nothing loads on your page until ${brand.name} finishes its review of organizer Pixel and GA4.`,
     whyNothingSaved: "Add an ID and save it. It goes live after the review.",
   },
   host: {

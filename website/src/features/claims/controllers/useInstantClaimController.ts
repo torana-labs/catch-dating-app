@@ -19,7 +19,7 @@ export type InstantClaimPhase = "unavailable" | "account" | "loading" | "choose"
  * Claiming one listing, after a single phone sign-in. The usual way proves
  * ownership straight away: a code sent from the listing's Instagram account,
  * or pasted into its Luma calendar, and the backend approves the claim when
- * the proof arrives. When neither works, the organiser sends a link that
+ * the proof arrives. When neither works, the organizer sends a link that
  * shows the page is theirs and staff review it. The account already holds
  * their name and verified phone, so the review asks for nothing else.
  */

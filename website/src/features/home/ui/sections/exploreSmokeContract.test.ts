@@ -17,7 +17,7 @@ import {exploreHeading} from "./explorePageSections";
  */
 describe("Explore headline and the release smoke", () => {
   // A Record, so a new view fails the typecheck until it is walked here too.
-  const views = Object.keys({plans: true, organisers: true} satisfies Record<ExploreView, true>) as ExploreView[];
+  const views = Object.keys({plans: true, organizers: true} satisfies Record<ExploreView, true>) as ExploreView[];
   const cities = activeMarket.cities.map(({label}) => ({label}));
 
   function headlineCases() {

@@ -60,7 +60,7 @@ describe("eventPageFromListing", () => {
     expect(page?.capacity.state).toBe("external");
   });
 
-  it("withholds reviews the organiser's page cannot show, and unknown events", () => {
+  it("withholds reviews the organizer's page cannot show, and unknown events", () => {
     expect(eventPageFromListing(listing(false), "listing-run")?.reviews).toEqual([]);
     expect(eventPageFromListing(listing(true), "missing")).toBeNull();
   });

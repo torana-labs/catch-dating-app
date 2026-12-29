@@ -24,7 +24,7 @@ beforeEach(() => {
   window.history.replaceState(null, "", profile);
 });
 
-describe("Catch's own tags on organiser profiles", () => {
+describe("Catch's own tags on organizer profiles", () => {
   it("stay closed on a profile until the server-eligible profile is admitted", () => {
     const ad = tags();
     ad.sync(consent("analytics"));
@@ -34,7 +34,7 @@ describe("Catch's own tags on organiser profiles", () => {
     ad.sync(consent("analytics"));
     expect(ad.pageView()).toBe(true);
     expect((globals().catchTagLayer ?? []).map((entry) => Array.from(entry))).toContainEqual(
-      ["set", {page_location: `${brand.web.origin}${profile}`, page_title: `Organiser page | ${brand.name}`}]);
+      ["set", {page_location: `${brand.web.origin}${profile}`, page_title: `Organizer page | ${brand.name}`}]);
     expect(catchEvents("page_view")).toHaveLength(1);
   });
 
@@ -55,10 +55,10 @@ describe("Catch's own tags on organiser profiles", () => {
     expect(ad.pageView()).toBe(false);
   });
 
-  it("send nothing, Catch's or the organiser's, while a private surface is open", () => {
+  it("send nothing, Catch's or the organizer's, while a private surface is open", () => {
     const ad = tags();
     const set: OrganizerAdDestinations = {organizerId: "harbour-line-run-club", eventId: null,
-      metaPixelId: "700000000000007", googleMeasurementId: "G-ORGANISER7"};
+      metaPixelId: "700000000000007", googleMeasurementId: "G-ORGANIZER7"};
     ad.admitOrganizerProfile(profile);
     ad.sync(consent("accepted"));
     ad.setOrganizer(set);

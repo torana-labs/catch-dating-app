@@ -89,7 +89,7 @@ export const WithFields: Story = {
   },
 };
 
-/** The organiser page's share card: the page's QR code, its address and a copy action. */
+/** The organizer page's share card: the page's QR code, its address and a copy action. */
 export const ShareCard: Story = {
   parameters: {catchComponent: {id: "shared_ground_card", routeIds: storyRoutes, states: ["share-card"]}},
   render: () => (
@@ -133,7 +133,7 @@ const pitch = () => (
   </CatchGroundCard>
 );
 
-/** The generated organiser page's claim pitch. */
+/** The generated organizer page's claim pitch. */
 export const Reference: Story = {
   parameters: {catchComponent: {id: "shared_ground_card", routeIds: storyRoutes, states: ["board-reference"]}},
   render: () => (

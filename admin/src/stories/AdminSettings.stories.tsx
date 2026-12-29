@@ -42,7 +42,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const noop = () => {
-  // Storybook preview only; behaviour is covered by the controller tests.
+  // Storybook preview only; behavior is covered by the controller tests.
 };
 
 const ownerTerms = ownerDecisionCommercialTerms as CommercialTerms;

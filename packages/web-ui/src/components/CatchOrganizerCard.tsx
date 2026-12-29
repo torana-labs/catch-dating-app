@@ -10,14 +10,14 @@ import {CatchText} from "./CatchText";
 import type {Ground, SharedGround} from "./palette";
 import styles from "./CatchOrganizerCard.module.css";
 
-/** The system OrganiserCard: a tile with the logo square, name, a line about them and follow. */
+/** The system OrganizerCard: a tile with the logo square, name, a line about them and follow. */
 export interface CatchOrganizerCardSystemProps {
   monogramGround?: undefined;
   name: string;
   /** Two letters for the logo square when there is no logo. */
   initials?: string;
   logoUrl?: string;
-  /** The logo square's format colour; games by default. */
+  /** The logo square's format color; games by default. */
   color?: CatchFormat;
   meta?: ReactNode;
   following?: boolean;
@@ -32,13 +32,13 @@ export interface CatchOrganizerCardPaperProps {
   name: string;
   /** What they run, such as "Sunday social runs". */
   subtitle: string;
-  /** The monogram ground, usually the accent of the organiser's main format. */
+  /** The monogram ground, usually the accent of the organizer's main format. */
   monogramGround: SharedGround;
   /** Defaults to the name's initials. */
   initials?: string;
   /** The logo picture, in place of the monogram. */
   logoUrl?: string;
-  /** The organiser's page; the name links to it when given. */
+  /** The organizer's page; the name links to it when given. */
   href?: string;
   /** The next plan, such as "Next: Fri 6:30 AM · Salt Air Social Run". */
   next: string;
@@ -57,7 +57,7 @@ export interface CatchOrganizerCardPaperProps {
 export type CatchOrganizerCardProps = CatchOrganizerCardSystemProps | CatchOrganizerCardPaperProps;
 
 /**
- * A Website v2 organiser card on paper: monogram, name and what they run,
+ * A Website v2 organizer card on paper: monogram, name and what they run,
  * the next plan, then a footnote across from an action. On the white ground
  * it is the playbook kit's Follow card.
  */

@@ -30,7 +30,7 @@ describe("the /pricing/ page content", () => {
   it("opens on the fee band with the calculator, then the cap and what is included, from the custom registry", () => {
     expect(page.sections.filter((item) => item.type === "custom").map((item) => [item.id, item.component, item.ground]))
       .toEqual([["fee", "pricingCalculator", "ink"], ["examples", "pricingExamples", "white"], ["cap", "pricingCap", "paper"],
-        ["included", "pricingIncluded", "white"], ["compare", "hostCompare", "paper"], ["organisations", "pricingOrganisations", "white"]]);
+        ["included", "pricingIncluded", "white"], ["compare", "hostCompare", "paper"], ["organizations", "pricingOrganisations", "white"]]);
     expect(page.sections[0].id).toBe("fee");
   });
 
@@ -42,7 +42,7 @@ describe("the /pricing/ page content", () => {
     expect(pricingPageFeeExamples.map(hostFeeExample).map((example) => example.value)).toEqual(
       ["₹0", "₹300 a session", "₹2,160 a dinner", "₹1,497 a night", "₹640 a session", "₹1,500 a class"]);
     expect(section("cta", "trial").title).toBe(`${hostPricingFacts.trialDays} days free. ${hostPricingFacts.foundingTrialDays} if you’re early.`);
-    expect(section("custom", "organisations").lead).toContain(
+    expect(section("custom", "organizations").lead).toContain(
       `Venues and companies pay the same ${hostPricingFacts.rate}, with the same ${hostPricingFacts.cap} monthly cap.`);
   });
 

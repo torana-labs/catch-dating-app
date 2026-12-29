@@ -45,11 +45,11 @@ describe("useExplorePageController", () => {
     expect(state({...mumbaiLiveCatalog, phase: "unavailable"})).toBe("unavailable");
   });
 
-  it("offers the organisers as a tab, and asks for the format filter's plans on WhatsApp", () => {
+  it("offers the organizers as a tab, and asks for the format filter's plans on WhatsApp", () => {
     const {result} = renderHook(() => useExplorePageController(mumbaiLiveCatalog, {pathname: "/mumbai/", search: "?format=courts"}, vi.fn()));
     expect(result.current.tabs).toEqual([
       {value: "plans", label: "Plans", href: "/mumbai/?format=courts"},
-      {value: "organisers", label: "Organisers", href: "/mumbai/?format=courts&show=organisers"},
+      {value: "organizers", label: "Organizers", href: "/mumbai/?format=courts&show=organizers"},
     ]);
     expect(result.current.notify).toEqual({place: {citySlug: "mumbai", cityLabel: "Mumbai", sourcePage: "/mumbai/", entry: "ex-wa"},
       interests: ["courts"]});
@@ -72,14 +72,14 @@ describe("useExplorePageController", () => {
     const open = (search: string) => renderHook(() =>
       useExplorePageController(mumbaiLiveCatalog, {pathname: "/mumbai/", search}, vi.fn())).result.current;
     open("");
-    open("?show=organisers");
+    open("?show=organizers");
     expect(counted).not.toHaveBeenCalled();
     const byPlan = new Map(mumbaiLiveCatalog.plans.plans.map((plan) => [plan.eventId, plan.organizer.organizerId]));
     expect(open("?format=games").plans).toHaveLength(3);
     expect(counted).toHaveBeenCalledTimes(1);
     expect(counted.mock.calls[0][0]).toHaveLength(3);
     expect([...byPlan.values()]).toEqual(expect.arrayContaining([...counted.mock.calls[0][0]]));
-    const listed = open("?format=games&show=organisers").organizers;
+    const listed = open("?format=games&show=organizers").organizers;
     expect(listed.length).toBeGreaterThan(0);
     expect(counted.mock.calls[1][0].length).toBeLessThanOrEqual(listed.length);
     expect(counted.mock.calls[1][0].length).toBeGreaterThan(0);
@@ -98,7 +98,7 @@ describe("useExplorePageController", () => {
 
   it("finds an organizer by the name of their next event", () => {
     const [organizer] = mumbaiLiveCatalog.plans.organizers.filter((item) => item.nextPlan);
-    const search = `?show=organisers&q=${encodeURIComponent(organizer.nextPlan!.title)}`;
+    const search = `?show=organizers&q=${encodeURIComponent(organizer.nextPlan!.title)}`;
     const {result} = renderHook(() => useExplorePageController(mumbaiLiveCatalog, {pathname: "/mumbai/", search}, vi.fn()));
     expect(result.current.organizers.map((card) => card.name)).toContain(organizer.name);
   });

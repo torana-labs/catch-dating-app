@@ -8,11 +8,11 @@ import {organizerCard, planCard, type OrganizerCardView, type PlanCardView} from
 import type {DiscoveryOrganizer, DiscoveryPlan} from "./discoveryTypes";
 
 /**
- * Plans and organisers as Explore, the city pages and the discovery pages
+ * Plans and organizers as Explore, the city pages and the discovery pages
  * draw them, so each reads the same everywhere: the homepage's card views,
  * with the read model's women-led tag (a plan's badge on its photo, the
- * start of an organiser's line), then the card grid's items (the canvas plan
- * card with its date square, and the organiser card the homepage's organiser
+ * start of an organizer's line), then the card grid's items (the canvas plan
+ * card with its date square, and the organizer card the homepage's organizer
  * band uses).
  */
 export type DiscoveryPlanCardView = PlanCardView & {badge?: string};
@@ -23,7 +23,7 @@ export function discoveryPlanCard(plan: HomePlan, timezone: string, withDate = t
 }
 
 /**
- * An organiser who has not claimed their listing, with a page or still
+ * An organizer who has not claimed their listing, with a page or still
  * joining without one: the short unclaimed label and a link to report or
  * remove the listing on the request form (listings plan B4, 19 Nov 2026).
  */
@@ -62,8 +62,8 @@ export function planGridItems(cards: readonly DiscoveryPlanCardView[]): (CatchPl
 }
 
 /**
- * An organiser links to their page, or to its claim section while unclaimed; one joining without a page yet does not link.
- * The compact grid card has room for one line, so an unclaimed organiser's line starts with the unclaimed label.
+ * An organizer links to their page, or to its claim section while unclaimed; one joining without a page yet does not link.
+ * The compact grid card has room for one line, so an unclaimed organizer's line starts with the unclaimed label.
  */
 export function organizerGridItems(cards: readonly DiscoveryOrganizerCardView[]): (CatchOrganizerCardSystemProps & {id: string})[] {
   return cards.map((organizer) => ({

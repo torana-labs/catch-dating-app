@@ -10,7 +10,7 @@ import {claimFirebaseConfigured} from "./firebaseConfig";
 import {getFirebaseRuntime, invokeWebsiteCallable} from "./runtime";
 
 /**
- * Organiser claim requests and their verification.
+ * Organizer claim requests and their verification.
  */
 export type RequestOrganizerClaimPayload = RequestOrganizerClaimCallablePayload;
 export type OrganizerClaimRole = RequestOrganizerClaimPayload["requesterRole"];

@@ -57,7 +57,7 @@ function claimHref(organizerId: string): string {
   return `/claim/?organizerId=${encodeURIComponent(organizerId)}`;
 }
 
-/** What the organiser import read from the page: the parts it found, as rows. */
+/** What the organizer import read from the page: the parts it found, as rows. */
 function OrganizerFound({proposal, verifyNote = false}: {proposal: TryItOrganizerProposal; verifyNote?: boolean}) {
   const found = copy.tools.organizer.found;
   const rows: {title: string; value: string}[] = [];
@@ -126,7 +126,7 @@ function FormFlags({flags}: {flags: readonly TryItFormFlag[]}) {
   );
 }
 
-/** Organisers already on the site that the page may belong to, each with its way to claim. */
+/** Organizers already on the site that the page may belong to, each with its way to claim. */
 function Candidates({match}: {match: TryItOrganizerMatch}) {
   return (
     <CatchSection container="tile" title={copy.listed.possible}>

@@ -106,7 +106,7 @@ export interface CityFormatCount {
 /**
  * What a city-by-format page shows, from the selected city's read model:
  * the backend's counts and indexing decision for the format, the plans and
- * organisers tagged with it, and the city's other indexed format pages.
+ * organizers tagged with it, and the city's other indexed format pages.
  * `page` is null when the city's read model has no format pages (read from
  * the public catalog instead of its document): the page then says plans are
  * unavailable rather than invent counts.
@@ -140,7 +140,7 @@ export function cityFormatModel(catalog: HomeCatalog, format: DiscoveryFormatKey
 /**
  * Whether a city-by-format path renders: "unavailable" when the city could
  * not be read or has no format pages yet, "notFound" when the format has no
- * organiser and no plan in the city (an empty page is not a page), else "page".
+ * organizer and no plan in the city (an empty page is not a page), else "page".
  */
 export function cityFormatPageStatus(catalog: HomeCatalog, format: DiscoveryFormatKey): "page" | "notFound" | "unavailable" {
   if (catalog.phase === "unavailable") return "unavailable";
@@ -153,7 +153,7 @@ export function cityFormatPageStatus(catalog: HomeCatalog, format: DiscoveryForm
 export interface CityDiscoveryLinks {
   /** Its new-to-the-city page; absent when the city could not be read, as that page then answers 503, or is not a website city. */
   newToCity?: string;
-  /** Each format page with an organiser or a plan in the city, in the taxonomy's order. */
+  /** Each format page with an organizer or a plan in the city, in the taxonomy's order. */
   formats: readonly CityFormatLink[];
 }
 
