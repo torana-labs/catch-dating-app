@@ -374,7 +374,7 @@ Widget hostRosterLabelFilterBarUseCase(BuildContext context) =>
   type: HostEventsProgramRow,
   path: _eventsPath,
 )
-Widget hostEventsProgramRowUseCase(BuildContext context) => CatchStack(
+Widget hostEventsProgramRowUseCase(BuildContext context) => CatchSection(
   children: [
     HostEventsProgramRow(program: _wedding, onTap: widgetbookNoop),
     HostEventsProgramRow(program: _offsite, onTap: widgetbookNoop),
