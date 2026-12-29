@@ -218,7 +218,6 @@ void main() {
                   title: 'Show pace',
                   body: 'Visible on your profile',
                   value: value,
-                  emphasis: CatchFieldEmphasis.title,
                   tone: CatchFieldTone.danger,
                   onChanged: (next) => setState(() => value = next),
                 ),

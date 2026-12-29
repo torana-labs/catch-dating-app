@@ -114,19 +114,16 @@ void main() {
     expect(CatchWindowSize.fromWidth(expanded), CatchWindowSize.expanded);
   });
 
-  test('web type profile aliases the iOS profile', () {
+  test('web type profile aliases the iOS profile, except its list sizes', () {
     const ios = GeneratedCatchTypographyTokens.ios;
     final roles = {
       'headline': ios.headline,
       'title': ios.title,
-      'name': ios.name,
       'body': ios.body,
-      'secondary': ios.secondary,
       'context': ios.context,
       'control': ios.control,
       'status': ios.status,
       'metric': ios.metric,
-      'fieldValue': ios.fieldValue,
       'fieldLabel': ios.fieldLabel,
       'displayLarge': ios.displayLarge,
       'displayMedium': ios.displayMedium,
@@ -143,6 +140,16 @@ void main() {
       );
       expect(number('$prefix-weight'), style.fontWeight!.value, reason: role);
       expect(number('$prefix-tracking'), style.letterSpacing, reason: role);
+    }
+    // The apps read lists at the phone's own 17 and 15; the web keeps its
+    // denser 16 and 14.
+    for (final (role, app, web) in [
+      ('name', ios.name, 16),
+      ('secondary', ios.secondary, 14),
+      ('field-value', ios.fieldValue, 16),
+    ]) {
+      expect(app.fontSize, web + 1, reason: role);
+      expect(number('catch-typography-web-$role-size'), web, reason: role);
     }
   });
 

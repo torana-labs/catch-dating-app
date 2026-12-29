@@ -1,3 +1,7 @@
+/* firestore-index: programTravelLegs (
+  programId:ASCENDING,
+  guestId:ASCENDING
+) */
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError, onRequest} from
   "firebase-functions/v2/https";
@@ -61,8 +65,10 @@ import {buildIcsFeed} from "../programSchedule/icsFeed";
 import {
   buildRsvpTravelLegDoc,
   dedupeTravelBlocks,
+  findGuestJourney,
   rsvpTravelBlockRejection,
   rsvpTravelLegId,
+  type GuestJourney,
   type RsvpTravelBlockInput,
 } from "./rsvpTravelBlocks";
 import {reconcileTravelLegState} from "../transport/travelLegState";
@@ -263,6 +269,26 @@ async function loadHouseholdBundle(
   return {program, household, guests, rowsByGuest, rowMeta, functions};
 }
 
+/** More journeys than one guest has in a program. */
+const GUEST_JOURNEY_LIMIT = 50;
+
+/** Every journey these guests have, whoever entered it. */
+async function loadGuestJourneys(
+  db: FirebaseFirestore.Firestore,
+  scope: {programId: string; organizerId: string; guestIds: string[]},
+  tx?: FirebaseFirestore.Transaction,
+): Promise<GuestJourney[]> {
+  const snaps = await Promise.all(scope.guestIds.map((guestId) => {
+    const query = db.collection("programTravelLegs")
+      .where("programId", "==", scope.programId)
+      .where("guestId", "==", guestId).limit(GUEST_JOURNEY_LIMIT);
+    return tx ? tx.get(query) : query.get();
+  }));
+  return snaps.flatMap((snap) => snap.docs.map((doc) =>
+    ({id: doc.id, doc: doc.data() as ProgramTravelLegDocument})))
+    .filter(({doc}) => doc.organizerId === scope.organizerId);
+}
+
 export async function getProgramHouseholdRsvpViewHandler(
   request: CallableRequest<unknown>,
   deps: HouseholdRsvpDeps = defaultDeps
@@ -282,27 +308,24 @@ export async function getProgramHouseholdRsvpViewHandler(
     .filter(([, fn]) => fn.status !== "cancelled")
     .sort((a, b) => staffTimestampMillis(a[1].startsAt) -
       staffTimestampMillis(b[1].startsAt) || a[0].localeCompare(b[0]));
-  // Travel echo: only household-submitted legs at their deterministic
-  // ids are visible to the token — planner legs stay server-side.
-  const legKinds = ["inbound", "outbound", "ground"] as const;
-  const legRefs = household.memberGuestIds.flatMap((guestId) =>
-    legKinds.map((kind) => db.collection("programTravelLegs")
-      .doc(rsvpTravelLegId(identity.householdId, guestId, kind))));
-  const [hotelSnap, legSnaps] = await Promise.all([
+  // Travel echo: only what the household itself told us, one journey per kind.
+  // The organizer's own entries stay server-side.
+  const [hotelSnap, journeys] = await Promise.all([
     db.collection("programHotels")
       .where("programId", "==", identity.programId).limit(50).get(),
-    Promise.all(legRefs.map((ref) => ref.get())),
+    loadGuestJourneys(db, {programId: identity.programId,
+      organizerId: household.organizerId,
+      guestIds: household.memberGuestIds}),
   ]);
   type MemberTravel =
     ProgramHouseholdRsvpViewCallableResponse["members"][number][
       "travel"][number];
   const travelByGuest = new Map<string, MemberTravel[]>();
-  for (const snap of legSnaps) {
-    if (!snap.exists) continue;
-    const leg = snap.data() as ProgramTravelLegDocument;
-    if (leg.programId !== identity.programId ||
-        leg.organizerId !== household.organizerId ||
-        leg.source !== "formResponse") continue;
+  const legKinds = ["inbound", "outbound", "ground"] as const;
+  for (const {guestId, kind} of household.memberGuestIds.flatMap(
+    (guestId) => legKinds.map((kind) => ({guestId, kind})))) {
+    const leg = findGuestJourney({guestId, kind}, journeys)?.doc;
+    if (leg?.source !== "formResponse") continue;
     const list = travelByGuest.get(leg.guestId) ?? [];
     list.push({
       kind: leg.kind,
@@ -498,9 +521,9 @@ export async function submitProgramHouseholdRsvpHandler(
       ]);
       guestRollups.set(response.guestId, plan.guestRollup.rsvpStatus);
     }
-    // Household-submitted travel: one deterministic leg per (guest, kind),
-    // so resubmits update in place and replays stay idempotent. Every leg
-    // read must happen before the write phase below.
+    // Household-submitted travel: one journey per (guest, kind). It updates
+    // the journey the guest already has, whoever entered it, so nobody is
+    // counted twice. Every leg read must happen before the write phase below.
     const travelBlocks = dedupeTravelBlocks(
       (data as {travel?: RsvpTravelBlockInput[] | null}).travel);
     const legWrites: {ref: FirebaseFirestore.DocumentReference;
@@ -544,19 +567,14 @@ export async function submitProgramHouseholdRsvpHandler(
         }
       }
       const blockList = [...travelBlocks.values()];
-      const legSnaps = await Promise.all(blockList
-        .map((block) => tx.get(db.collection("programTravelLegs")
-          .doc(rsvpTravelLegId(
-            identity.householdId, block.guestId, block.kind)))));
-      legSnaps.forEach((snap, index) => {
-        const block = blockList[index];
-        const existing = snap.data() as ProgramTravelLegDocument | undefined;
-        if (existing &&
-            (existing.programId !== identity.programId ||
-              existing.organizerId !== household.organizerId)) {
-          throw new HttpsError("failed-precondition",
-            "This journey does not belong to this program.");
-        }
+      const journeys = await loadGuestJourneys(db, {
+        programId: identity.programId,
+        organizerId: household.organizerId,
+        guestIds: [...new Set(blockList.map((block) => block.guestId))],
+      }, tx);
+      for (const block of blockList) {
+        const found = findGuestJourney(block, journeys);
+        const existing = found?.doc;
         if (existing) requireMutableTravelLeg(existing);
         const document = buildRsvpTravelLegDoc(block, {
           programId: identity.programId,
@@ -565,10 +583,11 @@ export async function submitProgramHouseholdRsvpHandler(
           now,
         }, existing);
         legWrites.push({
-          ref: snap.ref,
+          ref: db.collection("programTravelLegs").doc(found?.id ??
+            rsvpTravelLegId(identity.householdId, block.guestId, block.kind)),
           doc: reconcileTravelLegState(existing, document, now.toDate()),
         });
-      });
+      }
     }
     // All reads are done; now apply the writes.
     for (const write of rowWrites) tx.set(write.ref, write.doc);

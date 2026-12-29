@@ -96,29 +96,35 @@ class HostFormAutomationsBody extends StatelessWidget {
               title: l10n.hostAudienceAutomationShortcuts,
               dividers: CatchSectionPlacement.none,
               children: [
-                for (final (kind, icon) in [
-                  (
-                    HostFormAutomationActionKind.notifyTeam,
-                    CatchIcons.notifications,
-                  ),
-                  (
-                    HostFormAutomationActionKind.createCrmContact,
-                    CatchIcons.people,
-                  ),
-                ])
-                  CatchButton(
-                    key: ValueKey<String>('automation-preset-${kind.name}'),
-                    label: hostFormAutomationActionText(l10n, kind),
-                    leading: CatchIcon(icon),
-                    variant: CatchButtonVariant.secondary,
-                    fullWidth: true,
-                    onPressed: creating
-                        ? null
-                        : () => onPreset(
-                            hostFormAutomationActionText(l10n, kind),
-                            kind,
-                          ),
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: CatchSpacing.s2,
+                  children: [
+                    for (final (kind, icon) in [
+                      (
+                        HostFormAutomationActionKind.notifyTeam,
+                        CatchIcons.notifications,
+                      ),
+                      (
+                        HostFormAutomationActionKind.createCrmContact,
+                        CatchIcons.people,
+                      ),
+                    ])
+                      CatchButton(
+                        key: ValueKey<String>('automation-preset-${kind.name}'),
+                        label: hostFormAutomationActionText(l10n, kind),
+                        leading: CatchIcon(icon),
+                        variant: CatchButtonVariant.secondary,
+                        fullWidth: true,
+                        onPressed: creating
+                            ? null
+                            : () => onPreset(
+                                hostFormAutomationActionText(l10n, kind),
+                                kind,
+                              ),
+                      ),
+                  ],
+                ),
               ],
             ),
           if (state.runs.isNotEmpty)

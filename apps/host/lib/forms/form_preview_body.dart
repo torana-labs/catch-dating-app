@@ -92,7 +92,6 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
                               'host-form-preview-groups-${question.questionId}',
                             ),
                             copy: catchFieldCopy(l10n),
-                            titleMaxLines: 2,
                             contractExemption:
                                 'A preview choice that is never sent.',
                             title: l10n.hostFormPreviewGroupingAllow,
@@ -127,7 +126,6 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
                 child: CatchField.toggle(
                   key: const ValueKey('host-form-preview-groups-opt-out'),
                   copy: catchFieldCopy(l10n),
-                  titleMaxLines: 2,
                   contractExemption: 'A preview choice that is never sent.',
                   title: l10n.hostFormPreviewGroupingOptOut,
                   value: _groupingOptedOut,

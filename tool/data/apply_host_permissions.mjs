@@ -43,7 +43,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 
 export async function main(argv = process.argv.slice(2),
   {admin: injected = null, now = undefined, commit = undefined} = {}) {
-  const args = parseCommonArgs(argv, {booleanFlags: [], valueFlags: ["step"],
+  const args = parseCommonArgs(argv, {booleanFlags: [], valueFlags: ["--step"],
     allowPositionals: false, customFieldCase: "camel"});
   if (args.help) {
     printHelp();

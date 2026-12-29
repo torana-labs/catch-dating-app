@@ -131,7 +131,6 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
             tone: state.ready ? CatchBadgeTone.success : CatchBadgeTone.warning,
           ),
           body: l10n.hostKeyConnectionIntroBody(provider: provider),
-          density: CatchIndexRowSize.regular,
           end: const CatchRowEnd.none(),
           onTap: null,
         ),

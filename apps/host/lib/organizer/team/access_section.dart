@@ -107,7 +107,6 @@ class OrganizerAccessSection extends StatelessWidget {
             title: permission.switchName(l10n),
             titleMaxLines: 3,
             subtitle: detailOf(permission),
-            density: CatchIndexRowSize.regular,
             onTap: onChanged == null
                 ? null
                 : () => _set(permission, !on.contains(permission)),

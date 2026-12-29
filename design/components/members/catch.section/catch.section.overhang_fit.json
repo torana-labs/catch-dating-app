@@ -1,0 +1,27 @@
+{
+  "id": "catch.section.overhang_fit",
+  "symbol": "CatchOverhangFitLayout",
+  "file": "packages/catch_ui/lib/src/components/catch_baseline_overhang_layout.dart",
+  "summary": "Lets the width decide how a section's title line is set, and still passes taps to the part of a CatchBaselineOverhangLayout that hangs past the line.",
+  "states": [
+    "beside",
+    "below"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "Layout",
+  "naming": {
+    "useCase": "OverhangFit",
+    "comparedWith": [
+      "catch.section",
+      "catch.section.content"
+    ],
+    "reason": "The content layout sets the space under a heading; this one measures the heading's own line, so a long link drops under the title."
+  }
+}

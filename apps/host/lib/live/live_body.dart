@@ -179,7 +179,7 @@ class HostLiveBody extends StatelessWidget {
       title: l10n.hostLiveNeedsTitle,
       note: needsChecking ? l10n.hostLiveNeedsChecking : null,
       action: state.needs.length > needsShown || !alerts.isEmpty
-          ? CatchSectionAction(
+          ? CatchSectionAction.opens(
               label: l10n.hostLiveNeedsAll(
                 count:
                     state.needs.length +

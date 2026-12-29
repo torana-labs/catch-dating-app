@@ -76,7 +76,6 @@ class OrganizerRefundsSection extends StatelessWidget {
                     l10n.hostOrganizerRefundSourceForm,
                 },
                 meta: l10n.hostOrganizerRefundDue(days: refund.daysDueAt(now)),
-                density: CatchIndexRowSize.regular,
                 onTap: null,
                 end: CatchRowEnd.action(
                   label: l10n.hostSaleRefunded,

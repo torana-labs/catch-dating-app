@@ -147,7 +147,7 @@ class HostProgramFunctionBody extends StatelessWidget {
           title: l10n.hostProgramFunctionNightTitle,
           action: cancelled
               ? null
-              : CatchSectionAction(
+              : CatchSectionAction.opens(
                   label: l10n.hostProgramFunctionOpenDoor,
                   onPressed: onOpenDoor,
                 ),

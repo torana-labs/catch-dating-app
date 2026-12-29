@@ -27,7 +27,8 @@ describe("CatchStepper parity", () => {
     expect(stepperCss).toContain("width: var(--catch-interaction-ios-minimum-extent)");
     expect(dartSpacing(fieldTokens, "stepperVisualExtent")).toBe("s8");
     expect(stepperCss).toContain(`width: ${spacing("s8")}px`);
-    // layoutGap = stepperGap - (hit - visual) / 2.
+    // The target hangs evenly around the circle on the web, so the lane is the
+    // drawn gap less the target's inset on one side.
     const gap = spacing(dartSpacing(fieldTokens, "stepperGap")!) - (spacing("s11") - spacing("s8")) / 2;
     expect(gap).toBe(spacing("micro10"));
     expect(stepperCss).toContain("gap: var(--catch-space-micro10)");

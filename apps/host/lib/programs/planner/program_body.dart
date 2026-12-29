@@ -173,7 +173,7 @@ class HostProgramMessagesTile extends StatelessWidget {
         title: l10n.hostProgramMessagesTitle,
         action: onSeeAll == null
             ? null
-            : CatchSectionAction(
+            : CatchSectionAction.opens(
                 label: l10n.hostProgramSeeAll,
                 onPressed: onSeeAll!,
               ),

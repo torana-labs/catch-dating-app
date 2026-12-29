@@ -274,7 +274,6 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
                       name: name,
                     ),
                     title: name,
-                    density: CatchIndexRowSize.regular,
                     end: const CatchRowEnd.none(),
                     onTap: null,
                   ),

@@ -1,11 +1,13 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_list_section.dart';
+import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The rows and the lines between them, built a step at a time inside a
+/// The rows and the lines between them, each line starting where the text of
+/// the rows it separates starts, built a step at a time inside a
 /// scrolling page. Outside one there is no scroll to wait for, so every row
 /// is built.
 ///
@@ -90,8 +92,8 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
   Widget build(BuildContext context) {
     final rows = widget.children;
     final line = switch (widget.dividers) {
-      CatchSectionPlacement.between ||
-      CatchSectionPlacement.all => const CatchDivider.section(),
+      CatchSectionPlacement.between || CatchSectionPlacement.all =>
+        const CatchRowDividerLayout(child: CatchDivider.section()),
       CatchSectionPlacement.none || CatchSectionPlacement.spaced => null,
     };
     final count = _hasMore ? _built : rows.length;

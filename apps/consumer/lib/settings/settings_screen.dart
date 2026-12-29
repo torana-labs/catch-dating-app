@@ -383,6 +383,7 @@ class SettingsAccountSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchSection(
+      container: CatchSectionVariant.menu,
       title: l10n.safetySettingsScreenTitleAccount,
       children: [
         if (profile.isError)
@@ -395,14 +396,12 @@ class SettingsAccountSection extends StatelessWidget {
           CatchIndexRow(
             title: l10n.safetySettingsScreenTitleAccountUnavailable,
             body: l10n.safetySettingsScreenMessageSignOutAndSign,
-            density: CatchIndexRowSize.regular,
             onTap: onReviewForms,
             end: const CatchRowEnd.opens(),
           ),
         CatchIndexRow(
           key: SettingsKeys.phoneRow,
           title: l10n.safetySettingsScreenTitlePhoneNumber,
-          density: CatchIndexRowSize.regular,
           onTap: null,
           end: CatchRowEnd.value(profile.phoneNumber),
         ),
@@ -412,7 +411,6 @@ class SettingsAccountSection extends StatelessWidget {
               l10n.launchAccessLaunchAccessApplicationScreenTextJoinTheNextCity,
           meta:
               l10n.launchAccessLaunchAccessApplicationScreenTextTellUsWhereYou,
-          density: CatchIndexRowSize.regular,
           onTap: onLaunchAccess,
           end: const CatchRowEnd.opens(),
         ),
@@ -454,13 +452,13 @@ class SettingsHelpSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchSection(
+      container: CatchSectionVariant.menu,
       title: l10n.settingsHelpTitle,
       children: [
         if (showHelp)
           CatchIndexRow(
             key: SettingsKeys.helpSupportRow,
             title: l10n.safetySettingsScreenTitleHelpSupport,
-            density: CatchIndexRowSize.regular,
             end: CatchRowEnd.opens(busy: helpPending),
             onTap: onHelp,
           ),
@@ -468,7 +466,6 @@ class SettingsHelpSection extends StatelessWidget {
           CatchIndexRow(
             key: SettingsKeys.termsRow,
             title: l10n.safetySettingsScreenTitleTerms,
-            density: CatchIndexRowSize.regular,
             end: CatchRowEnd.opens(busy: termsPending),
             onTap: onTerms,
           ),
@@ -476,7 +473,6 @@ class SettingsHelpSection extends StatelessWidget {
           CatchIndexRow(
             key: SettingsKeys.privacyPolicyRow,
             title: l10n.safetySettingsScreenTitlePrivacyPolicy,
-            density: CatchIndexRowSize.regular,
             end: CatchRowEnd.opens(busy: privacyPolicyPending),
             onTap: onPrivacyPolicy,
           ),
@@ -485,7 +481,6 @@ class SettingsHelpSection extends StatelessWidget {
           icon: CatchIcons.delete,
           iconTone: CatchIndexRowTone.danger,
           title: l10n.safetySettingsScreenTitleDeleteAccount658588,
-          density: CatchIndexRowSize.regular,
           end: CatchRowEnd.opens(busy: deletingAccount),
           onTap: onDeleteAccount,
         ),

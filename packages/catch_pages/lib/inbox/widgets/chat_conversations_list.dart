@@ -73,7 +73,6 @@ class ChatConversationsList extends StatelessWidget {
                 ? '${preview.displayName}, '
                       '${l.coreCatchPersonRowLabelLabelUnreadChats(label: preview.unreadCount)}'
                 : null,
-            density: CatchIndexRowSize.regular,
             selected: preview.matchId == selectedMatchId,
             onTap: () => onThreadSelected(preview),
             end: CatchRowEnd.value(

@@ -89,7 +89,6 @@ class HostEventsEventRow extends StatelessWidget {
               max: capacity,
               label: l10n.hostEventsBooked,
             ),
-      density: CatchIndexRowSize.regular,
       end: CatchRowEnd.value(status, tone: tone),
     );
   }

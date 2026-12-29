@@ -80,11 +80,17 @@ class CatchText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final register = CatchRootScope.registerOf(context);
+    // In the quiet register a heading is as large as the rows under it, so the
+    // secondary ink is what sets it apart.
+    final tone =
+        this.tone == CatchTextTone.inherit &&
+            variant == CatchTextVariant.sectionTitle &&
+            register == CatchRegister.quiet
+        ? CatchTextTone.secondary
+        : this.tone;
     var style = variant
-        .style(
-          CatchRootScope.sizeClassOf(context),
-          register: CatchRootScope.registerOf(context),
-        )
+        .style(CatchRootScope.sizeClassOf(context), register: register)
         .copyWith(color: tone.color(CatchTokens.of(context)));
     if (numeric) {
       style = style.copyWith(

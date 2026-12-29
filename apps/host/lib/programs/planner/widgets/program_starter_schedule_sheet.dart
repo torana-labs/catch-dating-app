@@ -81,7 +81,6 @@ class _HostProgramStarterScheduleSheetState
                     'host-programme-starter-${function.choice.name}',
                   ),
                   copy: copy,
-                  emphasis: CatchFieldEmphasis.title,
                   title: function.choice.label(l10n),
                   body: l10n.hostProgramFunctionWhen(
                     day: AppTimeFormatters.weekdayDayMonth(function.startsAt),

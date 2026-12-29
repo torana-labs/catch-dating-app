@@ -80,7 +80,6 @@ class EventAssistanceDepartureHistorySection extends StatelessWidget {
                     ),
                   ),
                 ),
-                density: CatchIndexRowSize.regular,
                 end: row.hasCheckpoint
                     ? const CatchRowEnd.opens()
                     : const CatchRowEnd.none(),

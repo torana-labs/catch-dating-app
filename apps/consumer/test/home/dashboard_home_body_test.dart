@@ -453,14 +453,12 @@ void main() {
       expect(open.title, 'Rooftop sketch walk');
       expect(
         tester
-            .widget<CatchText>(
-              find.descendant(
-                of: openRow,
-                matching: find.widgetWithText(CatchText, '8 left'),
-              ),
+            .widget<Text>(
+              find.descendant(of: openRow, matching: find.text('8 left')),
             )
-            .tone,
-        CatchIndexRowTone.neutral.textTone,
+            .style
+            ?.color,
+        CatchIndexRowTone.neutral.textTone.color(CatchTokens.light),
       );
       expect(open.meta, contains('Free'));
       expect(open.progress?.value, 4);
@@ -469,14 +467,12 @@ void main() {
       final full = tester.widget<CatchIndexRow>(fullRow);
       expect(
         tester
-            .widget<CatchText>(
-              find.descendant(
-                of: fullRow,
-                matching: find.widgetWithText(CatchText, 'Full'),
-              ),
+            .widget<Text>(
+              find.descendant(of: fullRow, matching: find.text('Full')),
             )
-            .tone,
-        CatchIndexRowTone.danger.textTone,
+            .style
+            ?.color,
+        CatchIndexRowTone.danger.textTone.color(CatchTokens.light),
       );
       expect(full.meta, isNot(contains('Free')));
 
