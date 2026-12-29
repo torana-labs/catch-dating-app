@@ -74,7 +74,7 @@ export function releaseCopy(sourceRoot) {
     continue: value(booking, "continue"),
     confirmAndBook: value(booking, "confirmAndBook"),
     doneNext: value(done, "next"),
-    details: {name: labels.name ?? value(booking, "name"), organisation: labels.orgName ?? value(booking, "organisation"),
+    details: {name: labels.name ?? value(booking, "name"), organization: labels.orgName ?? value(booking, "organization"),
       whatYouRun: labels.whatYouHost ?? value(booking, "whatYouRun")},
   };
 }

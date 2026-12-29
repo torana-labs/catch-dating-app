@@ -63,7 +63,7 @@ describe("Explore", {timeout: 20_000}, () => {
     expect(url()).toBe("/mumbai/?utm_source=ig");
   });
 
-  it("searches organisers in the organisers view, which the directory redirects to", () => {
+  it("searches organizers in the organizers view, which the directory redirects to", () => {
     show(mumbaiLiveCatalog, "/explore/?show=organizers&q=runners");
     const results = within(screen.getByRole("region", {name: "What’s on in Mumbai"})).getAllByRole("listitem");
     expect(results.map((card) => within(card).getByRole("link").textContent)).toEqual([expect.stringMatching(/Driftwood Bay Runners/u)]);

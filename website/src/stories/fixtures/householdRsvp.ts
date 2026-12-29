@@ -11,6 +11,7 @@ export const householdRsvpViewFixture = {
     {
       guestId: "fixture-guest-1",
       displayName: "Ashok Sharma",
+      foodNeeds: ["jain" as const],
       functions: [
         {
           functionId: "fixture-sangeet",
@@ -55,6 +56,7 @@ export const householdRsvpViewFixture = {
     {
       guestId: "fixture-guest-2",
       displayName: "Meena Sharma",
+      foodNeeds: [],
       functions: [
         {
           functionId: "fixture-sangeet",

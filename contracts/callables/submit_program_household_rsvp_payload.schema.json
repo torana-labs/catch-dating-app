@@ -63,6 +63,29 @@
       "type": "boolean",
       "description": "The explicit household messaging-consent checkbox; recorded exactly as ticked."
     },
+    "foodNeeds": {
+      "type": "array",
+      "maxItems": 100,
+      "description": "What members eat. Each entry is the complete answer for that member; members left out keep theirs.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "guestId",
+          "needs"
+        ],
+        "properties": {
+          "guestId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "needs": {
+            "$ref": "../shared/program_common.schema.json#/definitions/programFoodNeeds"
+          }
+        }
+      }
+    },
     "travel": {
       "type": [
         "array",
