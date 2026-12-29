@@ -71,6 +71,20 @@ describe("staff and organizers' web addresses", () => {
       Array(3).fill("adminManageCustomDomains"));
   });
 
+  it("refuses a name that no page can use, and says so", async () => {
+    const {call, audits} = await kit();
+    // All fit the contract's pattern; none can hold a page.
+    for (const hostname of ["aa.aa.aa", "www.example.localhost",
+      "example.co.uk"]) {
+      for (const action of ["approve", "suspend", "unsuspend"]) {
+        await assert.rejects(call(action,
+          {hostname, generation: 1, note: "Checked"}),
+        {code: "invalid-argument", message: /can't be used for a page/u});
+      }
+    }
+    assert.equal(audits().length, 0);
+  });
+
   it("refuses a stale decision and anyone without the role", async () => {
     const {call, audits} = await kit();
     await assert.rejects(call("suspend",

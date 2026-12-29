@@ -2,7 +2,8 @@
 import * as admin from "firebase-admin";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {
-  BLOCKING_STATUSES, parseCustomDomain, type CustomDomainRecord,
+  BLOCKING_STATUSES, parseCustomDomain, parseServedHostname,
+  type CustomDomainRecord,
 } from "../../../domain/organizers/customDomains/domainPolicy";
 import {
   approveCustomDomainReview, CustomDomainRefusal, suspendCustomDomain,
@@ -121,6 +122,10 @@ async function work({request, data, actor}:
     const note = data.note?.trim() || null;
     if (!hostname || !generation) {
       throw new HttpsError("invalid-argument", "Choose an address first.");
+    }
+    if (parseServedHostname(hostname)?.hostname !== hostname) {
+      throw new HttpsError("invalid-argument",
+        "Choose an address from the list. This one can't be used for a page.");
     }
     if (action !== "approve" && !note) {
       throw new HttpsError("invalid-argument", "Say why, in a few words.");
