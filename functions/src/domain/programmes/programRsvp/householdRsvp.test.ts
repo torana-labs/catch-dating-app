@@ -440,6 +440,122 @@ test("dispatched journeys reject household edits", async () => {
       .flightNumber, "UA100");
 });
 
+const HOUR = 3_600_000;
+const at = (millis: number) => admin.firestore.Timestamp.fromMillis(millis);
+const legIds = (db: FakeFirestore) => [...db.docs.keys()]
+  .filter((path) => path.startsWith("programTravelLegs/")).sort();
+
+test("a guest's reply updates the journey the organizer entered",
+  async () => {
+    const db = new FakeFirestore({...seed(),
+      "programTravelLegs/leg-planner": leg("leg-planner", {
+        source: "planner", flightNumber: "UA 123", passengers: 3,
+        luggageUnits: 4, pickupPointId: "pickup-1", revision: 5}),
+      // Their flight home is another journey.
+      "programTravelLegs/leg-home": leg("leg-home", {
+        source: "planner", kind: "outbound"})});
+    await submit({travel: [travelBlock({
+      flightNumber: null, originIata: null, destinationIata: null,
+      scheduledArrivalAtMillis: 1_800_500_000_000 + HOUR,
+      destinationHotelId: null, destinationLabel: "Family home"})]}, db);
+    assert.deepEqual(legIds(db),
+      ["programTravelLegs/leg-home", "programTravelLegs/leg-planner"]);
+    const doc = db.getDoc("programTravelLegs/leg-planner")!;
+    assert.equal((doc.scheduledArrivalAt as FirebaseFirestore.Timestamp)
+      .toMillis(), 1_800_500_000_000 + HOUR);
+    assert.equal(doc.destinationHotelId, null);
+    assert.equal(doc.destinationLabel, "Family home");
+    // What the guest left out keeps what the organizer wrote.
+    assert.equal(doc.flightNumber, "UA 123");
+    assert.equal(doc.originIata, "SFO");
+    assert.equal(doc.passengers, 3);
+    assert.equal(doc.luggageUnits, 4);
+    assert.equal(doc.pickupPointId, "pickup-1");
+    assert.equal(db.getDoc("programTravelLegs/leg-home")!.source, "planner");
+
+    // The journey is now theirs: the page shows it, and a second reply
+    // changes the same one.
+    const view = await getProgramHouseholdRsvpViewHandler(
+      request({token: token()}, "anonymous"), deps(db));
+    const g1 = view.members.find((member) => member.guestId === "g-1")!;
+    assert.deepEqual(g1.travel.map((entry) => entry.kind), ["inbound"]);
+    assert.equal(g1.travel[0].destinationLabel, "Family home");
+    await submit({travel: [travelBlock({flightNumber: null})]}, db);
+    assert.equal(legIds(db).length, 2);
+    assert.equal(
+      db.getDoc("programTravelLegs/leg-planner")!.flightNumber, null);
+  });
+
+test("another flight replaces the organizer's, details and all", async () => {
+  const db = new FakeFirestore({...seed(),
+    "programTravelLegs/leg-planner": leg("leg-planner", {source: "import"})});
+  await submit({travel: [travelBlock({flightNumber: "AI610",
+    originIata: null, destinationIata: null})]}, db);
+  assert.deepEqual(legIds(db), ["programTravelLegs/leg-planner"]);
+  const doc = db.getDoc("programTravelLegs/leg-planner")!;
+  assert.equal(doc.flightNumber, "AI610");
+  assert.equal(doc.originIata, null);
+});
+
+for (const source of ["planner", "formResponse"]) {
+  test(`a shared car keeps its route when a ${source} journey changes`,
+    async () => {
+      const db = new FakeFirestore({...seed(),
+        "programTravelLegs/leg-shared": leg("leg-shared", {source,
+          partyId: "party-1", pickupPointId: null})});
+      await submit({travel: [travelBlock({flightNumber: "AI610",
+        pickupPointId: "pickup-1", destinationHotelId: null,
+        destinationLabel: "Family home"})]}, db);
+      const doc = db.getDoc("programTravelLegs/leg-shared")!;
+      assert.equal(doc.flightNumber, "AI610");
+      assert.equal(doc.partyId, "party-1");
+      assert.equal(doc.pickupPointId, null);
+      assert.equal(doc.destinationHotelId, "hotel-1");
+      assert.equal(doc.destinationLabel, null);
+    });
+}
+
+test("the reply finds the right one of several journeys", async () => {
+  const day = 24 * HOUR;
+  const db = new FakeFirestore({...seed(),
+    "programTravelLegs/leg-a": leg("leg-a", {source: "planner",
+      flightNumber: "AI100"}),
+    "programTravelLegs/leg-b": leg("leg-b", {source: "planner",
+      flightNumber: "UA123",
+      scheduledArrivalAt: at(1_800_500_000_000 + 2 * day)})});
+  await submit({travel: [travelBlock({flightNumber: "UA-123"})]}, db);
+  assert.equal(db.getDoc("programTravelLegs/leg-a")!.source, "planner");
+  assert.equal(db.getDoc("programTravelLegs/leg-b")!.source, "formResponse");
+  assert.equal(legIds(db).length, 2);
+});
+
+test("a journey that already left is not entered again", async () => {
+  const seeded = () => new FakeFirestore({...seed(),
+    "programTravelLegs/leg-planner": leg("leg-planner", {
+      source: "planner", flightNumber: "UA123", readiness: "arrived"})});
+  const same = seeded();
+  await assert.rejects(submit({travel: [travelBlock()]}, same),
+    (err) => (err as {code?: string}).code === "failed-precondition");
+  assert.equal(legIds(same).length, 1);
+  // Three days later is another trip.
+  const later = seeded();
+  await submit({travel: [travelBlock({
+    scheduledArrivalAtMillis: 1_800_500_000_000 + 72 * HOUR})]}, later);
+  assert.equal(legIds(later).length, 2);
+  assert.equal(
+    later.getDoc("programTravelLegs/leg-planner")!.readiness, "arrived");
+});
+
+test("another program's journey is never touched", async () => {
+  const db = new FakeFirestore({...seed(),
+    "programTravelLegs/leg-elsewhere": leg("leg-elsewhere", {
+      source: "planner", programId: "program-9"})});
+  await submit({travel: [travelBlock()]}, db);
+  assert.equal(
+    db.getDoc("programTravelLegs/leg-elsewhere")!.flightNumber, "UA100");
+  assert.equal(legIds(db).length, 2);
+});
+
 test("submits without travel write no legs", async () => {
   const db = new FakeFirestore(seed());
   const out = await submit({}, db);
