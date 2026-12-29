@@ -66,7 +66,7 @@ async function readyToBook(result: ReturnType<typeof renderController>["result"]
 describe("walkthrough booking controller", () => {
   beforeEach(() => reporter.caught.mockClear());
 
-  it("asks the page form's name, organisation and what you run, never its preferred time", () => {
+  it("asks the page form's name, organization and what you run, never its preferred time", () => {
     expect(walkthroughFieldsOf(form).map((field) => field.name)).toEqual(["name", "orgName", "whatYouHost"]);
     expect(walkthroughFieldsOf({...form, fields: [{name: "whatYouHost", label: "What you run"}]}).map((field) => field.name))
       .toEqual(["name", "whatYouHost"]);
@@ -170,7 +170,7 @@ describe("a booked walkthrough is a host lead", () => {
     expect(googleEvents("generate_lead")[0][2]).toMatchObject({event_id: walkthroughFixtureBookingId, lead_kind: "walkthrough"});
     expect(googleEvents("conversion")).toHaveLength(1);
     expect(googleEvents("conversion")[0][2]).toMatchObject({transaction_id: walkthroughFixtureBookingId});
-    // No name, organisation, answer or time reaches either tag.
+    // No name, organization, answer or time reaches either tag.
     const sent = JSON.stringify([google(), meta()]);
     for (const typed of ["Asha", "Rivera", "Harbour Lane", "Pottery", "2026-11-23T05:00"]) expect(sent).not.toContain(typed);
   });

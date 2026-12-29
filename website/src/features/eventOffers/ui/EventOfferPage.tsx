@@ -45,7 +45,7 @@ const holdTime = (millis: number) => new Intl.DateTimeFormat("en-IN", {weekday: 
   hour: "numeric", minute: "2-digit"}).format(millis);
 
 /**
- * An organiser's offer to an approved guest (CAT-252), drawn as the RbWebOffer
+ * An organizer's offer to an approved guest (CAT-252), drawn as the RbWebOffer
  * board on the white ground: the hold badge, the title, the place card, the
  * take-the-place button and the app note, in the reading lane under the site
  * top bar. The offer link is a private credential, and its event is known

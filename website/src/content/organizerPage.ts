@@ -68,7 +68,7 @@ export const organizerPageCopy = {
       "We’ll message you on WhatsApp when a new plan opens, at most a few times a month." :
       `Their new plans will show in ${brand.name} when you sign in with this number.`),
     /** Must match the reviewed consent copy follower-whatsapp-v1 on the server. */
-    whatsappTick: "Send me this organiser’s updates on WhatsApp. Reply STOP to stop.",
+    whatsappTick: "Send me this organizer’s updates on WhatsApp. Reply STOP to stop.",
     invalidPhone: "Enter a 10-digit mobile number",
     invalidCode: "Enter the 6-digit code",
     failed: "That didn’t work. Try again in a moment.",

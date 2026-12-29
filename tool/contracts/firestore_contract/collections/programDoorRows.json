@@ -19,7 +19,7 @@
     "dispatchProgramHouseholds"
   ],
   "migrationNotes": [
-    "Display name, RSVP and attendance state, party size, household label and response note only; never a phone number, email or other contact field. An allGuests function has a row for every programme guest. The program-door-views copy-forward migration creates views for sources that predate the triggers and leaves views the triggers wrote alone.",
+    "Display name, RSVP and attendance state, party size, household label and response note only; never a phone number, email or other contact field. An allGuests function has a row for every programme guest. A finished one-off (program-door-views) created views for sources that predate the triggers and left views the triggers wrote alone.",
     "Guest and household anonymization reaches the rows through their source triggers."
   ]
 }

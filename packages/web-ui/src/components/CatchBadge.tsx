@@ -7,7 +7,7 @@ export type CatchBadgeTone = "neutral" | "brand" | "success" | "warning" | "dang
 /**
  * Tones the website has beyond Flutter's: the canvas's soft source tags
  * (WebOrgV2 .src), coral for an event on Catch and indigo for one sold
- * elsewhere, such as Luma. They keep their day colours on any theme.
+ * elsewhere, such as Luma. They keep their day colors on any theme.
  */
 export const catchWebBadgeTones = ["coral", "indigo"] as const;
 export type CatchWebBadgeTone = (typeof catchWebBadgeTones)[number];

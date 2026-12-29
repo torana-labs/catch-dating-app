@@ -64,7 +64,7 @@ try {
   const listing = await check("/organizers/next-proof/", 200, "Next proof organizer");
   assert(listing.text.includes('application/ld+json'));
   const event = await check("/events/next-native-event/", 200, "Next proof event");
-  // Organiser and event pages link a card drawn from their own record; others keep the brand card.
+  // Organizer and event pages link a card drawn from their own record; others keep the brand card.
   const ogImage = text => new URL(/<meta property="og:image" content="([^"]+)"/.exec(text)[1].replaceAll("&amp;", "&"));
   for (const [path, text] of [["/organizers/next-proof/", listing.text], ["/events/next-native-event/", event.text]]) {
     const image = ogImage(text);
@@ -132,10 +132,10 @@ try {
   const footerColumns = await page.locator("footer [data-columns] > * > *").evaluateAll(groups =>
     new Set(groups.map(group => Math.round(group.getBoundingClientRect().left))).size);
   assert.equal(footerColumns, 2, "The footer must keep two columns on a phone");
-  // The directory redirects to Explore's organisers view, which searches the city's organisers (CAT-261).
+  // The directory redirects to Explore's organizers view, which searches the city's organizers (CAT-261).
   await page.goto(origin + "/organizers/?city=indore");
   assert.equal(new URL(page.url()).pathname, "/explore/");
-  assert.equal(new URL(page.url()).searchParams.get("show"), "organisers");
+  assert.equal(new URL(page.url()).searchParams.get("show"), "organizers");
   const field = page.getByPlaceholder(explorePageCopy.search.placeholder);
   await field.fill("no-matching-organizer-proof");
   await field.press("Enter");

@@ -73,9 +73,9 @@ function CityFormatPlans({page}: {page: Page}) {
   );
 }
 
-function CityFormatOrganisers({page}: {page: Page}) {
-  const {organisers} = page;
-  return <DiscoveryOrganisers cards={organisers.cards} claim={organisers.claim} kicker={organisers.kicker} lead={organisers.lead} title={organisers.title} />;
+function CityFormatOrganizers({page}: {page: Page}) {
+  const {organizers} = page;
+  return <DiscoveryOrganisers cards={organizers.cards} claim={organizers.claim} kicker={organizers.kicker} lead={organizers.lead} title={organizers.title} />;
 }
 
 /** Below the bar (the backend says noindex): what is here so far, and what else is on in the city, on the tint panel. */
@@ -125,7 +125,7 @@ function CityFormatPageSections({captures, page}: {captures: CaptureSlots; page:
         {page.indexed ? <>
           <CityFormatHero page={page} />
           <CityFormatPlans page={page} />
-          <CityFormatOrganisers page={page} />
+          <CityFormatOrganizers page={page} />
           {page.firstTime ? (
             <CatchSplitSection kicker={page.firstTime.kicker} kickerAccent="indigo" ticks={page.firstTime.ticks} title={page.firstTime.title}
               media={checkedIn ? <CatchAppCaptureImage {...checkedIn} caption={undefined} size="sm" /> : undefined} />

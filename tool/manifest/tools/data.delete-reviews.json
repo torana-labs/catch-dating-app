@@ -2,19 +2,10 @@
   "id": "data:delete-reviews",
   "category": "data",
   "path": "tool/data/delete_firestore_reviews.mjs",
-  "command": "node tool/data/delete_firestore_reviews.mjs",
-  "surface": "remote-destructive",
-  "guard": "apply-flag",
-  "status": "active",
-  "ciRequirements": {
-    "repositoryView": "full",
-    "setup": [
-      "node"
-    ]
-  },
+  "status": "retired",
+  "role": "operator",
   "description": "Deletes reviews only with explicit confirmation.",
-  "checks": [
-    "node --check tool/data/delete_firestore_reviews.mjs"
-  ],
-  "runbook": "firebase/README.md#common-commands"
+  "retiredOn": "2026-12-29",
+  "reason": "It deleted every review, to reset test data before launch, and no longer has a safe use. tool/data/recompute_event_aggregate_counts.mjs repairs rating totals.",
+  "lastCommit": "b0b380e030bcafefb05a9539af39dd1656798bdb"
 }

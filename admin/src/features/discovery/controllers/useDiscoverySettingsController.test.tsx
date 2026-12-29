@@ -30,7 +30,7 @@ describe("useDiscoverySettingsController", () => {
       "Only the owner can change discovery settings.");
   });
 
-  it("lets the owner show organisers not on Catch yet", async () => {
+  it("lets the owner show organizers not on Catch yet", async () => {
     const {wrapper} = createQueryHarness();
     const onNotice = vi.fn();
     const {result} = renderHook(() => useDiscoverySettingsController({

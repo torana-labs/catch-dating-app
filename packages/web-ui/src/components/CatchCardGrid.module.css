@@ -51,7 +51,7 @@
 .grid[data-columns="6"] { --catch-card-grid-columns: 6; }
 /* Half a row, for entry tiles that no longer fit in one. */
 .grid[data-columns="4"] { --catch-card-grid-half: 2; }
-/* An organiser card sets a logo beside its name; a format card is a square mat. */
+/* An organizer card sets a logo beside its name; a format card is a square mat. */
 .grid[data-kind="org"] { --catch-card-grid-min: 16rem; }
 .grid[data-kind="format"] { --catch-card-grid-min: 9.5rem; }
 /* The canvas's rail of three plans sits 20px apart (.r3); entry tiles 12px (.entries). */
@@ -128,7 +128,7 @@
 
 /* A header with one button across from it (.hd): the button at the header's foot, under it on phones. */
 /*
- * Entry tiles (.ent): a colour or ink tile at radius xl, 20px inside, at
+ * Entry tiles (.ent): a color or ink tile at radius xl, 20px inside, at
  * least 200px tall, the icon at the top and the title and line at the foot.
  */
 .entry {
@@ -174,7 +174,7 @@
 .entry[data-ground="ink"] .entryBody.entryBody { color: var(--catch-ground-ink-ink-secondary); }
 
 /*
- * Format cards (.card): a square colour mat at radius mat, 10px inside, its
+ * Format cards (.card): a square color mat at radius mat, 10px inside, its
  * photo or artwork at radius lg, then the title, a line and the link label.
  */
 .format {
@@ -224,7 +224,7 @@
   text-decoration: underline;
 }
 
-/* Chip links (.chip2): white pills with a hairline ring and a colour dot. */
+/* Chip links (.chip2): white pills with a hairline ring and a color dot. */
 .chips {
   display: flex;
   flex-wrap: wrap;

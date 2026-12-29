@@ -1,0 +1,38 @@
+{
+  "id": "contracts:areas",
+  "category": "contracts",
+  "path": "tool/contracts/contract_areas.mjs",
+  "command": "node tool/contracts/contract_areas.mjs --check",
+  "surface": "local-read",
+  "status": "active",
+  "description": "Works out which part of the product owns each contract (issue #1350): a Firestore contract belongs to its collection's writerContext, any other to the backend context or surface whose code uses it. --list prints them, --list --area <name> one area. --check fails on a contract nothing uses until it is deleted or tool/contracts/contract_areas.json names the file that reads it, and on a line there nobody needs any more.",
+  "checks": [
+    "node --check tool/contracts/contract_areas.mjs",
+    "node --test tool/contracts/contract_areas.test.mjs",
+    "node tool/contracts/contract_areas.mjs --check"
+  ],
+  "role": "gate",
+  "impactPaths": [
+    "contracts/**/*.schema.json",
+    "functions/src/**/*.ts",
+    "storage.rules",
+    "contracts/admin/actions/sales.json",
+    "contracts/commands/catalog.json",
+    "contracts/forms/field_constraint_bindings.json",
+    "tool/architecture/context_map.json",
+    "tool/architecture/functions_context_map.json",
+    "tool/architecture/check_context_map.mjs",
+    "tool/architecture/check_functions_contexts.mjs",
+    "tool/contracts/contract_areas.json",
+    "tool/contracts/contract_areas.mjs",
+    "tool/contracts/contract_areas.test.mjs",
+    "tool/contracts/firestore_contract/**",
+    "tool/contracts/lib/firestore_contract.mjs"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  }
+}

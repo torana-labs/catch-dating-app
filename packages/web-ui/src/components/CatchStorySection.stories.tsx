@@ -6,7 +6,7 @@ import {CatchStorySection} from "./CatchStorySection";
 // A sample storyteller and placeholder figures: none of it is a real result.
 const sample = {
   kicker: "Sample story · Sample area",
-  title: "Sample Organiser",
+  title: "Sample Organizer",
   meta: "A sample line about what they run",
   avatar: {initials: "SO", ground: "pink" as const},
   quote: "A sample quote of one or two sentences in the storyteller's words.",

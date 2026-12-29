@@ -13,7 +13,7 @@ export type OrganizerPageLink = Omit<PageDocument["links"][number], "showUntil">
 export type OrganizerPageNote = Omit<NonNullable<PageDocument["notes"]>[number], "createdAt"> & {createdAt: string};
 
 /**
- * What the organiser page renders: the `organizerPublicPage` read model's
+ * What the organizer page renders: the `organizerPublicPage` read model's
  * sections, plus the facts, sources and host that only its listing payload
  * carries so far. Pages are built ahead of the read, so a reader moves events
  * that have since ended from upcoming to past (`atReadTime`).
@@ -33,7 +33,7 @@ export interface OrganizerPageRecord {
   claim: PageDocument["claim"];
   capabilities: PageDocument["capabilities"];
   profile: Pick<HostListing, "listingVariant" | "facts" | "sources" | "host">;
-  /** The organiser's resolved women-led label; pages built before the field existed read as false. */
+  /** The organizer's resolved women-led label; pages built before the field existed read as false. */
   womenLed: boolean;
   /** The advertising-tag projection (#2063); null, also for pages built before it, keeps every tag off. */
   tracking: NonNullable<PageDocument["tracking"]> | null;

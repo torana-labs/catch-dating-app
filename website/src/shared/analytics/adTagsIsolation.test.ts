@@ -6,7 +6,7 @@ const catchAdDestinations = {googleAnalytics: "G-HZFG0DL2DK", hostLeadConversion
   metaPixel: "1844810253539672"};
 
 /**
- * Owner decision on #2063 (19 Nov 2026): organiser destinations are additive
+ * Owner decision on #2063 (19 Nov 2026): organizer destinations are additive
  * and must never reduce or change what Catch's own tags receive. These tests
  * pin that Catch's commands are identical whether or not another pixel and
  * another Google tag layer share the page, and that Catch never broadcasts.
@@ -29,14 +29,14 @@ function reset() {
   sessionStorage.clear();
 }
 
-/** A second pixel and a second Google layer already on the page, as an organiser set would add. */
+/** A second pixel and a second Google layer already on the page, as an organizer set would add. */
 function installOtherDestinations() {
   const stub = function (...args: unknown[]) { stub.queue.push(args); } as Queue & ((...args: unknown[]) => void);
   stub.queue = [];
   globals().fbq = stub;
   globals()._fbq = stub;
   stub("init", otherPixel);
-  globals().catchOrganizerTagLayer = [["config", "G-ORGANISER1"]];
+  globals().catchOrganizerTagLayer = [["config", "G-ORGANIZER1"]];
 }
 
 /** One full Catch flow: consent, page views on a public page and an event page, checkout, purchase and a host lead. */
@@ -93,7 +93,7 @@ describe("Catch's tags with other destinations on the page", () => {
   });
 
   it("never write to another Google layer", () => {
-    expect(capture(true).otherLayer).toEqual([JSON.stringify(["config", "G-ORGANISER1"])]);
+    expect(capture(true).otherLayer).toEqual([JSON.stringify(["config", "G-ORGANIZER1"])]);
   });
 
   it("address every Google event to a Catch destination", () => {

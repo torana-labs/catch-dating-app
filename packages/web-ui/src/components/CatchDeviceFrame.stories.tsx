@@ -38,13 +38,13 @@ export const Kinds: Story = {
       <CatchSurface aria-label="Device frames on white" as="section" block="band" padding="compact">
         <CatchStack align="start" direction="row" gap={28} wrap>
           <div style={{width: 240}}>
-            <CatchDeviceFrame kind="phone" tilt="left">{screenImage("An organiser's page", phoneScreen)}</CatchDeviceFrame>
+            <CatchDeviceFrame kind="phone" tilt="left">{screenImage("An organizer's page", phoneScreen)}</CatchDeviceFrame>
           </div>
           <div style={{width: 240}}>
             <CatchDeviceFrame kind="android">{screenImage("An event page", androidScreen)}</CatchDeviceFrame>
           </div>
           <div style={{width: 420}}>
-            <CatchDeviceFrame kind="tablet" tilt="right">{screenImage("An organiser's own page", tabletScreen)}</CatchDeviceFrame>
+            <CatchDeviceFrame kind="tablet" tilt="right">{screenImage("An organizer's own page", tabletScreen)}</CatchDeviceFrame>
           </div>
           <div style={{width: 240}}>
             <CatchDeviceFrame kind="tablet" orientation="portrait">{screenImage("An event page, held upright", portraitScreen)}</CatchDeviceFrame>
@@ -72,7 +72,7 @@ export const Browser: Story = {
     <StoryPage>
       <CatchSurface aria-label="Browser on a wide band" block="band" color="tile">
         <div style={{maxWidth: 720}}>
-          <CatchDeviceFrame address="example.com/w/shah-mehta" kind="browser">{screenImage("An organiser's own page on a desktop", tabletScreen)}</CatchDeviceFrame>
+          <CatchDeviceFrame address="example.com/w/shah-mehta" kind="browser">{screenImage("An organizer's own page on a desktop", tabletScreen)}</CatchDeviceFrame>
         </div>
       </CatchSurface>
       <div style={{width: 390}}>
@@ -91,7 +91,7 @@ export const Bleed: Story = {
     <StoryPage>
       <CatchSurface aria-label="A device bleeding off the band" block="band" color="run">
         <div style={{margin: "0 auto", width: 280}}>
-          <CatchDeviceFrame bleed kind="phone" tilt="right">{screenImage("An organiser's page", phoneScreen)}</CatchDeviceFrame>
+          <CatchDeviceFrame bleed kind="phone" tilt="right">{screenImage("An organizer's page", phoneScreen)}</CatchDeviceFrame>
         </div>
       </CatchSurface>
       <CatchSurface aria-label="The next band" block="band"><span>The next band starts here.</span></CatchSurface>

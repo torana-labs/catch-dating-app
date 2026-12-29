@@ -40,8 +40,8 @@ function Distance() {
   const [km, setKm] = useState(5);
   return (
     <CatchStepper
-      decreaseSemanticLabel="Half a kilometre less"
-      increaseSemanticLabel="Half a kilometre more"
+      decreaseSemanticLabel="Half a kilometer less"
+      increaseSemanticLabel="Half a kilometer more"
       max={42.2}
       min={0}
       onChanged={setKm}

@@ -24,7 +24,7 @@ describe("CatchReviewItem", () => {
     expect(screen.getByText(review.meta)).toBeTruthy();
   });
 
-  it("shows the organiser's reply and a footer", () => {
+  it("shows the organizer's reply and a footer", () => {
     render(<CatchReviewItem {...review} footer={<button type="button">Reply</button>} reply={{author: "Kabir", text: "See you Sunday!", verb: "replied:"}} />);
     expect(screen.getByText("Kabir").tagName).toBe("STRONG");
     expect(screen.getByText("Kabir").parentElement!.textContent).toBe("Kabir replied: See you Sunday!");

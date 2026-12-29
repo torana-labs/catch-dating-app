@@ -51,7 +51,7 @@ const partFormat = (fill: CatchMeterPart["fill"]) => fill && fill !== "ink" && f
 
 /**
  * catch.meter: progress, caps and steps on a rounded track. The track takes
- * its colour from what the meter sits on; the fill eases when the value
+ * its color from what the meter sits on; the fill eases when the value
  * changes. Absorbs CatchBarIndicator's single bar.
  */
 export function CatchMeter({value, max = 100, kind = "progress", parts, thickness = 6, fill = "ink", format, label, showLabel, limit, className, ...rest}: CatchMeterProps) {

@@ -661,8 +661,7 @@ const leftAlone = [
   /(?:^|\/)node_modules\//u,
   /\.(?:g|freezed)\.dart$/u,
   /^design\/source_packs\//u,
-  // Records of finished moves, and this script's own test.
-  /^tool\/architecture\/(?:screen_moves|context_promotions)\//u,
+  // This script and its own test.
   /^tool\/architecture\/move_tests(?:\.test)?\.mjs$/u,
   // Made-up trees; tests that name a real file are fixed by hand.
   /\.test\.mjs$/u,

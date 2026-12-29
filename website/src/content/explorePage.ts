@@ -1,7 +1,7 @@
 import {brand} from "./brand.ts";
 
 // Copy for the Website v2 Explore page and its city pages (CAT-261): plans and
-// organisers in one place, from the city's cityPlans read model.
+// organizers in one place, from the city's cityPlans read model.
 export const explorePageCopy = {
   eyebrow: "Explore {city}",
   title: "What’s on in {city}",
@@ -13,8 +13,8 @@ export const explorePageCopy = {
   /** A city not yet open, with no plans and no filter set: waiting, not a filter miss. */
   soonNoPlans: "No plans in {city} yet.",
   soonNoPlansBody: "Hosts here are setting up their first plans. Check back soon.",
-  soonNoOrganisers: "No organisers in {city} yet.",
-  soonNoOrganisersBody: "The first hosts here will show up as soon as they join.",
+  soonNoOrganizers: "No organizers in {city} yet.",
+  soonNoOrganizersBody: "The first hosts here will show up as soon as they join.",
   /** An open city with nothing in the next two weeks and no filter set. */
   liveNoPlans: "Nothing on in {city} in the next two weeks.",
   liveNoPlansBody: "New plans go up as hosts add them. See who hosts here, or check back soon.",
@@ -39,23 +39,23 @@ export const explorePageCopy = {
     full: {kicker: "The hosts", title: "Who runs them"},
     quiet: {kicker: "Follow a host", title: "Hear about their next plan first."},
     empty: {kicker: "Hosts in {city}", title: "Follow them for their next plan."},
-    seeAll: "See all organisers",
+    seeAll: "See all organizers",
   },
   /** A city not open yet: its kicker, and the way in for a host there. */
   soonKicker: "Launching soon",
   soonHostAction: "Host in {city}? Start free trial",
-  search: {label: "Search plans and organisers", placeholder: "A plan, an organiser or a place", clear: "Clear {query}", close: "Close search"},
-  view: {label: "Show", plans: "Plans", organisers: "Organisers"},
+  search: {label: "Search plans and organizers", placeholder: "A plan, an organizer or a place", clear: "Clear {query}", close: "Close search"},
+  view: {label: "Show", plans: "Plans", organizers: "Organizers"},
   when: {label: "When", any: "Next two weeks", today: "Today", weekend: "This weekend", week: "Next 7 days"},
   formats: {label: "Format", everything: "Everything"},
   planCount: "{count} plans",
   planCountOne: "1 plan",
-  organiserCount: "{count} organisers",
-  organiserCountOne: "1 organiser",
+  organizerCount: "{count} organizers",
+  organizerCountOne: "1 organizer",
   noPlans: "No plans match these filters.",
   noPlansBody: "Try another date or format, or clear the search.",
-  noOrganisers: "No organisers match this search.",
-  noOrganisersBody: "Try another name, or see every organiser in {city}.",
+  noOrganizers: "No organizers match this search.",
+  noOrganizersBody: "Try another name, or see every organizer in {city}.",
   clear: "Clear filters",
   unavailable: "We couldn’t load plans right now.",
   unavailableBody: "Please try again in a moment. Your filters are kept.",

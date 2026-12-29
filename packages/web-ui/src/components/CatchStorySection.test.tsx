@@ -7,17 +7,17 @@ afterEach(cleanup);
 
 describe("CatchStorySection", () => {
   it("is a section named by the storyteller's name, their words a block quote", () => {
-    const {container} = render(<CatchStorySection kicker="Kicker" meta="Sample meta" quote="Sample words." title="Sample Organiser" />);
-    expect(screen.getByRole("region", {name: "Sample Organiser"}).tagName).toBe("SECTION");
-    expect(screen.getByRole("heading", {level: 2, name: "Sample Organiser"})).toBeTruthy();
+    const {container} = render(<CatchStorySection kicker="Kicker" meta="Sample meta" quote="Sample words." title="Sample Organizer" />);
+    expect(screen.getByRole("region", {name: "Sample Organizer"}).tagName).toBe("SECTION");
+    expect(screen.getByRole("heading", {level: 2, name: "Sample Organizer"})).toBeTruthy();
     expect(container.querySelector("blockquote")!.textContent).toBe("“Sample words.”");
     expect(container.querySelector("header")).toBeNull();
   });
 
   it("draws initials on a ground, or a photo", () => {
-    const {container, rerender} = render(<CatchStorySection avatar={{ground: "pink"}} quote="Words." title="Sample Organiser" />);
+    const {container, rerender} = render(<CatchStorySection avatar={{ground: "pink"}} quote="Words." title="Sample Organizer" />);
     expect(container.querySelector("[data-recipe='monogram'] [data-initials='SO']")).not.toBeNull();
-    rerender(<CatchStorySection avatar={{image: "/face.jpg", initials: "SO"}} quote="Words." title="Sample Organiser" />);
+    rerender(<CatchStorySection avatar={{image: "/face.jpg", initials: "SO"}} quote="Words." title="Sample Organizer" />);
     expect(container.querySelector("img")!.getAttribute("src")).toBe("/face.jpg");
   });
 
@@ -43,7 +43,7 @@ describe("CatchStorySection", () => {
   });
 
   it("draws its kicker in the night accent on the ink band, inside a day root", () => {
-    render(<CatchRoot theme="day"><CatchStorySection ground="ink" kicker="Story" quote="Words." title="Organiser" /></CatchRoot>);
+    render(<CatchRoot theme="day"><CatchStorySection ground="ink" kicker="Story" quote="Words." title="Organizer" /></CatchRoot>);
     expect(screen.getByText("Story").dataset).toMatchObject({accent: "coral", on: "night"});
   });
 });

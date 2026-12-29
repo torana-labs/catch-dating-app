@@ -17,7 +17,7 @@
     "onHostFormEditorViewDraftChanged"
   ],
   "migrationNotes": [
-    "Replaces getOrganizerFormEditor for the Host app (#2306): the summary, draft definition and validation issues exactly as the callable returned them. Saves stay on updateOrganizerFormDraft, fenced by form.draftRevision; the editor waits for the view to reach the revision its own last save returned. The host-form-views copy-forward migration creates views for forms that predate the triggers.",
+    "Replaces getOrganizerFormEditor for the Host app (#2306): the summary, draft definition and validation issues exactly as the callable returned them. Saves stay on updateOrganizerFormDraft, fenced by form.draftRevision; the editor waits for the view to reach the revision its own last save returned. A finished one-off (host-form-views) created views for forms that predate the triggers.",
     "The draft holds the organizer's own questions and copy, which every manager already edits; no respondent data."
   ]
 }

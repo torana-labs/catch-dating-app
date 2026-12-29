@@ -43,7 +43,7 @@ export interface CatchDialogContentProps extends CatchDialogBase {
 export type CatchDialogProps = CatchDialogConfirmationProps | CatchDialogContentProps;
 
 /**
- * Flutter's CatchDialog on the web: a centred modal in a native dialog. It
+ * Flutter's CatchDialog on the web: a centered modal in a native dialog. It
  * traps focus, closes on Escape and the scrim, and returns focus to whatever
  * opened it. The confirmation recipe confirms a risky action (ban an account,
  * publish, write off a bill) with the confirming action last; the content

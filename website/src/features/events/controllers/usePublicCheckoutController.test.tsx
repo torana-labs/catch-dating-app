@@ -381,7 +381,7 @@ it("disabled session storage still allows a server-owned checkout", async () => 
   expect(result.current.admission).toEqual(admission);
 });
 
-it("recognises an organizer whose payment account is not ready", () => {
+it("recognizes an organizer whose payment account is not ready", () => {
   expect(organizerPaymentsNotReady({code: "functions/failed-precondition",
     details: {reason: "organizerPaymentsNotReady"}})).toBe(true);
   expect(organizerPaymentsNotReady({details: {reason: "other"}})).toBe(false);

@@ -195,7 +195,7 @@
 /*
  * The website's soft source tags (WebOrgV2 .src), beyond Flutter's tones:
  * coral for an event on Catch, indigo for one sold elsewhere. The board draws
- * them on white, so they keep these day colours.
+ * them on white, so they keep these day colors.
  */
 
 .badge[data-tone="coral"] {

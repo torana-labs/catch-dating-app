@@ -106,7 +106,7 @@ function EventRehearsalPreviewStory() {
 }
 
 const joining: EventRehearsalGuestBootstrap = {
-  ...fixture, session: {...fixture.session, title: "Friday neighbourhood crawl"},
+  ...fixture, session: {...fixture.session, title: "Friday neighborhood crawl"},
   actor: {...fixture.actor, status: "expected", guestMoment: "checkIn",
     assistanceMessage: {messageId: `outbox:${"a".repeat(64)}`,
       intentId: `message:${"b".repeat(64)}`, intentRevision: 1,

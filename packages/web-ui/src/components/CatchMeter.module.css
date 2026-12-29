@@ -1,7 +1,7 @@
 /*
  * catch.meter, transcribed from the system's .c-meter: a pill track in the
- * track colour (the nested fill on a tile, white at the on-colour opacity on a
- * format colour, where the fill turns ink), 4, 6 or 8px thick; segments 4px
+ * track color (the nested fill on a tile, white at the on-color opacity on a
+ * format color, where the fill turns ink), 4, 6 or 8px thick; segments 4px
  * apart; a 2px limit mark for a cap; a 12px stack of shares with a legend.
  */
 .meter {

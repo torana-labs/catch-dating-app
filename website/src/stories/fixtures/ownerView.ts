@@ -2,7 +2,7 @@ import type {OwnerViewBackends} from "../../features/organizers/model/ownerViewB
 import type {OwnerCapability, OwnerReview, OwnerRole, OwnerViewData} from "../../features/organizers/model/ownerViewTypes";
 import {claimedOrganizerPage} from "./organizerPages";
 
-/** The owner view's stories read their numbers as of the organiser page fixtures' day. */
+/** The owner view's stories read their numbers as of the organizer page fixtures' day. */
 const endDay = Date.parse("2026-10-29T00:00:00Z");
 const day = (back: number) => new Date(endDay - back * 86_400_000).toISOString().slice(0, 10);
 const visitsByDay = [18, 22, 15, 31, 64, 120, 41, 25, 19, 27, 22, 48, 133, 52, 30, 21, 26, 18, 57, 141, 66, 28, 24,

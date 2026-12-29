@@ -27,6 +27,6 @@
     ]
   },
   "migrationNotes": [
-    "Issue #2493 (FIX-8). Added 24 Nov 2026. The event-guest-profiles migration in tool/data/migrate_firestore_consolidation.mjs writes a copy for every live booking; the guest app reads copies in a later #2493 step."
+    "Issue #2493 (FIX-8). Added 24 Nov 2026. A finished one-off (event-guest-profiles) wrote a copy for every live booking; the guest app reads copies in a later #2493 step."
   ]
 }

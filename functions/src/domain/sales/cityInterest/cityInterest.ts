@@ -24,7 +24,7 @@ export function cityInterestKey(
 
 /**
  * The marker id: a hash, so the person's number or email never appears
- * in it. tool/data/backfill_city_interest.mjs computes the same id.
+ * in it.
  * @param {string} personKey The E.164 number or lower-case email.
  * @param {string} key The cityInterest document id.
  * @return {string} The cityInterestMarkers document id.

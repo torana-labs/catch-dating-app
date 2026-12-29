@@ -40,7 +40,7 @@ export function ClaimHeroSection({listing}: {listing: DirectoryOrganizer | null}
 
 /**
  * Finding the page to claim, for a visitor who arrived without one: a boxed
- * search over one list of pages as rows, and one way in for an organiser who
+ * search over one list of pages as rows, and one way in for an organizer who
  * isn't listed. Once a page is chosen it collapses to that page's card.
  */
 export function ClaimSearchSection({controller}: {controller: ClaimFlowController}) {

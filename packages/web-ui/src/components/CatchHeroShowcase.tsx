@@ -5,12 +5,12 @@ import type {Ground, PaletteAccent} from "./palette";
 import styles from "./CatchHeroShowcase.module.css";
 
 export interface CatchHeroShowcaseSticker {
-  /** The coloured line, such as "Run club · Fri 6:30 AM". */
+  /** The colored line, such as "Run club · Fri 6:30 AM". */
   label: string;
   /** The plan's name. */
   title: string;
   ground: Ground;
-  /** Colours the label with this accent's deep shade (or the accent on ink). */
+  /** Colors the label with this accent's deep shade (or the accent on ink). */
   labelAccent?: PaletteAccent;
 }
 

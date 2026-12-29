@@ -398,7 +398,7 @@ function RsvpReady({credential, screen, icsUrl, setResponse, setConsent, setTrav
 }) {
   const {view} = screen;
   const functions = functionsWithMembers(view);
-  const travellers = view.members.filter((member) => member.functions.length > 0);
+  const travelers = view.members.filter((member) => member.functions.length > 0);
   const first = functions[0]?.fn.startsAtMillis;
   const last = functions.at(-1)?.fn.startsAtMillis;
   const onward = householdRsvpOnwardLinks(view, screen.submitted, credential?.token ?? null);
@@ -427,10 +427,10 @@ function RsvpReady({credential, screen, icsUrl, setResponse, setConsent, setTrav
           }}
         </FunctionTile>
       ))}
-      {travellers.length > 0 ? (
+      {travelers.length > 0 ? (
         <CatchSection dividers="none" note={copy.travelNote} title={copy.travelHeading}>
           <CatchStack gap={24}>
-            {travellers.flatMap((member) => (["inbound", "outbound"] as const).map((kind) => (
+            {travelers.flatMap((member) => (["inbound", "outbound"] as const).map((kind) => (
               <TravelBlock draft={travelDraftFor(screen.travelDrafts, member.guestId, kind)} hotels={view.hotels}
                 key={`${member.guestId}-${kind}`} kind={kind} member={member}
                 onChange={(patch) => setTravel(member.guestId, kind, patch)} pending={screen.pending} />

@@ -27,7 +27,7 @@ export function waitingTone(since: string, now: number = Date.now()): "warning" 
   return hours >= 72 ? "danger" : hours >= 48 ? "warning" : undefined;
 }
 
-/** The colour of an item's wait: a lead goes by its reply deadline, everything else by how long it has waited. */
+/** The color of an item's wait: a lead goes by its reply deadline, everything else by how long it has waited. */
 export function itemTone(item: InboxItem, now: number = Date.now()): "warning" | "danger" | undefined {
   const deadline = replyDeadline(item, now);
   return deadline ? deadline.overdue ? "danger" : deadline.soon ? "warning" : undefined : waitingTone(item.waitingSince, now);

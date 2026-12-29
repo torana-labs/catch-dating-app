@@ -1,6 +1,6 @@
 /*
  * A band that switches between items (the playbook kit's switcher). Tabs:
- * the tab bar 28px under the header, centred or at the start, a 10px accent
+ * the tab bar 28px under the header, centered or at the start, a 10px accent
  * dot before a label, then the chosen panel, its copy and media 40px apart.
  * Steps: the numbered list and the chosen step's pane 40px apart, the pane on
  * paper at radius xl, 32px inside, sticky 24px below the top; one column

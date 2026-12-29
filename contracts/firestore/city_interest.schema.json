@@ -8,7 +8,7 @@
   "x-firestore-collection": "cityInterest",
   "x-firestore-path": "cityInterest/{cityKey}",
   "x-document-id-field": "cityKey",
-  "x-owner": "Functions joinWaitlist (website launch notice) and tool/data/backfill_city_interest.mjs",
+  "x-owner": "Functions joinWaitlist (website launch notice)",
   "required": ["schemaVersion", "cityKey", "cityId", "countryIsoCode", "total", "daily", "updatedAt"],
   "properties": {
     "schemaVersion": {"const": 1},

@@ -30,10 +30,10 @@ const maxPageNotes = 5;
 const newLinkId = () => `link-${randomId().slice(0, 24)}`;
 
 /**
- * The owner view on a claimed organiser's own page (#1109). A signed-out
+ * The owner view on a claimed organizer's own page (#1109). A signed-out
  * visitor gets a quiet sign-in prompt; a signed-in member of the team gets
  * the owner bar and the panels their role allows; anyone else sees only the
- * public page. Writes go through the existing organiser commands, and the
+ * public page. Writes go through the existing organizer commands, and the
  * view re-reads after each one; the public page catches up within its
  * 60-second cache.
  */

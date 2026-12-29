@@ -4,7 +4,7 @@ import {brand} from "../brand.ts";
  * Copy for the city-by-format pages (/<city>/<format>/, the redesign's
  * PlaybookCityFormat board). `{format}` is the format's name from
  * discoveryFormats.ts, lower-cased where it sits mid-sentence as
- * `{formatLower}`; `{organisers}` and `{plans}` are its nouns, already
+ * `{formatLower}`; `{organizers}` and `{plans}` are its nouns, already
  * counted. Counts come from the city's read model only: the 30-day window
  * the backend counts, never a figure written here.
  */
@@ -32,24 +32,24 @@ export const cityFormatPageCopy = {
     clear: "Show all",
     seeAll: "See everything in {city}",
   },
-  organisers: {
-    kicker: "The {organisers}",
+  organizers: {
+    kicker: "The {organizers}",
     title: "Who runs them",
     lead: "Follow one and you’ll hear about their next plan first.",
-    /** The mint card after the organisers; a format may word its own title (discoveryFormats.ts claimTitle). */
+    /** The mint card after the organizers; a format may word its own title (discoveryFormats.ts claimTitle). */
     claimTitle: "Host {formatLower} in {city}?",
     claimBody: `Start a free trial and take bookings on ${brand.name}.`,
   },
   thin: {
     lead: `${brand.name} is just getting started with {formatLower} in {city}. Here’s what’s on so far, and what else is happening in the city.`,
-    /** One organiser in the format so far, with their next plan. */
-    organiserNext: "{name} · next: {when}",
-    organiserNoPlan: "{name} · no plan listed yet",
-    noneYet: "No {organisers} listed here yet.",
-    later: "We’ll make this a full page once there are more {organisers} and plans to show.",
-    seeOrganiser: "See {name}",
+    /** One organizer in the format so far, with their next plan. */
+    organizerNext: "{name} · next: {when}",
+    organizerNoPlan: "{name} · no plan listed yet",
+    noneYet: "No {organizers} listed here yet.",
+    later: "We’ll make this a full page once there are more {organizers} and plans to show.",
+    seeOrganizer: "See {name}",
     tellUs: "Know one? Tell us",
-    tellUsMessage: "Hi, I know a {formatLower} organiser in {city} who should be on the site.",
+    tellUsMessage: "Hi, I know a {formatLower} organizer in {city} who should be on the site.",
     popularTitle: "Popular in {city} this month",
     popularRow: "{count} plans",
   },
@@ -79,6 +79,6 @@ export const cityFormatPageCopy = {
   },
   meta: {
     title: `{format} in {city} | ${brand.name}`,
-    description: "{format} in {city}: upcoming {plans}, the {organisers} who run them and how to join.",
+    description: "{format} in {city}: upcoming {plans}, the {organizers} who run them and how to join.",
   },
 } as const;

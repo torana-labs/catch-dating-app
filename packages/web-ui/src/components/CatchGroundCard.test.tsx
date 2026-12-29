@@ -25,9 +25,9 @@ describe("CatchGroundCard", () => {
   });
 
   it("outlines a card only when asked, such as a white card on a white page", () => {
-    const {rerender} = render(<CatchGroundCard data-testid="card" ground="white">Organiser</CatchGroundCard>);
+    const {rerender} = render(<CatchGroundCard data-testid="card" ground="white">Organizer</CatchGroundCard>);
     expect(screen.getByTestId("card").dataset.outlined).toBeUndefined();
-    rerender(<CatchGroundCard data-testid="card" ground="white" outlined>Organiser</CatchGroundCard>);
+    rerender(<CatchGroundCard data-testid="card" ground="white" outlined>Organizer</CatchGroundCard>);
     expect(screen.getByTestId("card").dataset).toMatchObject({ground: "white", outlined: "true"});
   });
 

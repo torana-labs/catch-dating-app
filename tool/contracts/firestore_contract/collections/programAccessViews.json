@@ -21,8 +21,8 @@
     "dispatchOrganizers"
   ],
   "migrationNotes": [
-    "Mirrors requireProgramAccess without the clock: expiries, the grant expiry and the owner's authorization deadline are folded into per-duty instants that rules compare with request.time. The program-access-views copy-forward migration creates views for owners and grants that predate the triggers.",
-    "organizerManager mirrors requireProgramSetupAccess's organizer-manager branch for the phone's offline gate on the programme list and detail; it grants no duty, so an organizer manager's setup-only view is inactive. The program-access-views-organizer-managers migration creates views for organizer managers and adds the flag to existing views.",
+    "Mirrors requireProgramAccess without the clock: expiries, the grant expiry and the owner's authorization deadline are folded into per-duty instants that rules compare with request.time. A finished one-off (program-access-views) created views for owners and grants that predate the triggers.",
+    "organizerManager mirrors requireProgramSetupAccess's organizer-manager branch for the phone's offline gate on the programme list and detail; it grants no duty, so an organizer manager's setup-only view is inactive. A finished one-off (program-access-views-organizer-managers) created views for organizer managers and added the flag to existing views.",
     "The view holds ids, duty names and instants only, never the grant's name or phone digits, so account deletion and archive anonymization have no personal data to scrub in it; it keeps the uid the grant keeps.",
     "Issue #2474 step 1: grant, revoke, claim and programme creation write the view in their own transaction beside its accessGrants document, so onProgramAccessViewGrantChanged and onProgramAccessViewProgramChanged are retired. The organizer trigger stays for the organizer manager flag, which is display only, until step 3.",
     "Issue #2474 step 3: the organizer manager flag moved from onProgramAccessViewOrganizerChanged into the programAccessViewOrganizerManagers projection of dispatchOrganizers (#2451)."

@@ -17,7 +17,7 @@ export default mergeConfig(
           test: {
             name: "unit",
             environment: "jsdom",
-            // The committed production projection is empty: real organisers
+            // The committed production projection is empty: real organizers
             // live only in the production database. Unit tests read the
             // fictional listing from the story fixtures instead.
             alias: [{

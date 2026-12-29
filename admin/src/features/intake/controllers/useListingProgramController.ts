@@ -19,7 +19,7 @@ export function useListingProgramController({onError, onNotice}: {
   const {beginOperation, endOperation} = useAdminPendingOperationGuard();
   const page = useQuery({queryKey: programKey, queryFn: readListingProgram});
   const flipping = useMutation({mutationFn: setListingProgramPause});
-  // lease-exempt: counts organisers without a format and writes nothing.
+  // lease-exempt: counts organizers without a format and writes nothing.
   const reporting = useMutation({mutationFn: countOrganizersWithoutFormat});
 
   const setPaused = useCallback(async (paused: boolean, reason: string): Promise<boolean> => {

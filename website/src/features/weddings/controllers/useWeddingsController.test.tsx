@@ -41,7 +41,7 @@ describe("weddings model", () => {
     expect(stepTwoErrors({...initialStepTwoDraft, lastTime: "x".repeat(601)}).lastTime).toBe("Keep it under 600 characters");
   });
 
-  it("summarises step 1 for step 2 and step 2 for the sent state", () => {
+  it("summarizes step 1 for step 2 and step 2 for the sent state", () => {
     expect(stepTwoContact(stepOne)).toBe("Meher Shah · Meher Shah Weddings · +91 90000 00015");
     expect(stepTwoContact({...stepOne, company: ""})).toBe("Meher Shah · +91 90000 00015");
     expect(sentSummary({...initialStepTwoDraft, hotels: 1, flying: "More than half", wants: ["Door check-in"], heard: "A hotel"}))

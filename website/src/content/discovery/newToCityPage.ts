@@ -42,7 +42,7 @@ export const newToCityPageCopy = {
       {label: "Week 1", title: "A Sunday run", body: "Free, early, easy. Coffee after is where people talk."},
       {label: "Week 2", title: "A pub quiz", body: "Teams are made at the door. You’ll know five names by round three."},
       {label: "Week 3", title: "A long-table supper", body: "Six to a table, a seat swap at dessert."},
-      {label: "Week 4", title: "Back to your favourite", body: "Follow the host and you’ll hear about the next one first."},
+      {label: "Week 4", title: "Back to your favorite", body: "Follow the host and you’ll hear about the next one first."},
     ],
   },
   trust: {
@@ -58,7 +58,7 @@ export const newToCityPageCopy = {
     action: "How we keep plans safe",
   },
   areas: {
-    kicker: "By neighbourhood",
+    kicker: "By neighborhood",
     title: "Near where you’ve moved",
   },
   faq: {

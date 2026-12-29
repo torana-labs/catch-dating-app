@@ -106,8 +106,8 @@ const memberDefaults: MarketingFeatureDropConfig = {
     },
     {
       id: "activity-colour",
-      title: "Colour =\nthe activity",
-      body: `The app is black and white on purpose. The only colour is meaning: coral is a run, teal a padel match, plum a yoga class. You learn to read ${brand.name} by hue.`,
+      title: "Color =\nthe activity",
+      body: `The app is black and white on purpose. The only color is meaning: coral is a run, teal a padel match, plum a yoga class. You learn to read ${brand.name} by hue.`,
       captureId: "member-event-discovery",
     },
     {

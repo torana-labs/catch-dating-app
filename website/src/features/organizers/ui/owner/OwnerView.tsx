@@ -14,7 +14,7 @@ import type {OwnerViewController} from "../../controllers/useOwnerViewController
 const copy = ownerViewCopy;
 
 /**
- * The owner bar at the top of a claimed organiser's own page, for the team:
+ * The owner bar at the top of a claimed organizer's own page, for the team:
  * who they are on the page, and the tools their role allows behind one
  * "Manage" button, so the public page underneath reads as visitors see it.
  * Renders nothing for anyone else.
@@ -28,7 +28,7 @@ export function OwnerView({controller, displayUrl, events, name, readAt}: {
 }) {
   const visible = !controller.hidden && !!controller.data && !!controller.role;
   // The owner view is an account surface on a public path: no advertising tag
-  // (Catch's or the organiser's) sends while it is shown (#2063).
+  // (Catch's or the organizer's) sends while it is shown (#2063).
   useEffect(() => visible ? holdAdTagsForPrivateSurface() : undefined, [visible]);
   if (!visible || !controller.role) return null;
   const {tab, tabs, open} = controller;
@@ -62,7 +62,7 @@ export function OwnerView({controller, displayUrl, events, name, readAt}: {
 
 /**
  * A quiet line at the foot of a claimed page for a signed-out visitor who
- * may be its organiser. It opens the website sign-in sheet (P4.8a); once
+ * may be its organizer. It opens the website sign-in sheet (P4.8a); once
  * signed in, the controller's auth watch loads the owner view.
  */
 export function OwnerSignInPrompt({controller}: {controller: OwnerViewController}) {

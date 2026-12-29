@@ -3,7 +3,7 @@ import type {HostListing} from "../../features/organizers/model/types";
 import syntheticHostListingsJson from "./syntheticHostListings.json";
 
 // The fictional unclaimed listing stands in for a page built from public
-// sources. Real organisers never enter committed fixtures; they live only in
+// sources. Real organizers never enter committed fixtures; they live only in
 // the production database.
 export const syntheticHostListings = syntheticHostListingsJson as HostListing[];
 

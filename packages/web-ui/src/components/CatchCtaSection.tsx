@@ -13,7 +13,7 @@ import styles from "./CatchCtaSection.module.css";
 
 /**
  * One tile of the bento grid around the call to action (the homepage's app
- * band, .bento .tile): a colour or ink tile with a pill tag at its top, an
+ * band, .bento .tile): a color or ink tile with a pill tag at its top, an
  * optional small white card, and one line at its foot.
  */
 export interface CatchCtaSectionTile {
@@ -35,7 +35,7 @@ export interface CatchCtaSectionProps extends Omit<HTMLAttributes<HTMLElement>, 
   level?: 1 | 2;
   kicker?: string;
   kickerTone?: CatchTextTone;
-  /** The kicker's accent on white, paper and ink; defaults to the kit's (indigo, coral on ink). A colour ground takes its secondary ink. */
+  /** The kicker's accent on white, paper and ink; defaults to the kit's (indigo, coral on ink). A color ground takes its secondary ink. */
   kickerAccent?: CatchKickerAccent;
   /** The canvas headline size; defaults to section (56px, 36px on phones). The homepage's app band takes feature. */
   titleSize?: CatchBandHeaderSize;

@@ -3,10 +3,10 @@ import type {AdBooking, AdEventPageFacts} from "./adTags.ts";
 import type {OrganizerTagPage} from "./catchMeasurement.ts";
 
 /**
- * The closed event map for organiser-owned Meta Pixel and GA4 tags (#2063,
- * docs/ads_conversion_spec.md, "Organiser-owned tags"). Pure builders: they
+ * The closed event map for organizer-owned Meta Pixel and GA4 tags (#2063,
+ * docs/ads_conversion_spec.md, "Organizer-owned tags"). Pure builders: they
  * load nothing and call no tag. The transport sends exactly what they return,
- * to the organiser's destinations only.
+ * to the organizer's destinations only.
  *
  * | Builder | GA4 | Meta |
  * | --- | --- | --- |
@@ -16,11 +16,11 @@ import type {OrganizerTagPage} from "./catchMeasurement.ts";
  * | `organizerPurchase` | `purchase` | `Purchase` |
  *
  * Every parameter is rebuilt from a closed allowlist. Never present: guest
- * personal data, answers, Catch payment, request or organiser ids, Catch
+ * personal data, answers, Catch payment, request or organizer ids, Catch
  * campaign labels or click ids, the browser's address, query, title or
  * referrer, or dating words. Booking events take only a live booking the
- * server admitted (`AdBooking`), and a separate opaque organiser event id, so
- * a Catch payment id never reaches an organiser destination and no organiser
+ * server admitted (`AdBooking`), and a separate opaque organizer event id, so
+ * a Catch payment id never reaches an organizer destination and no organizer
  * event shares an id with a Catch event.
  */
 
@@ -32,10 +32,10 @@ export interface OrganizerTagCommand {
     eventID: string};
 }
 
-/** The fixed title organiser tags report; never `document.title`. */
+/** The fixed title organizer tags report; never `document.title`. */
 export const organizerTagPageTitle = brand.name;
 
-/** Organiser event ids: opaque, generated, never a Catch business id. */
+/** Organizer event ids: opaque, generated, never a Catch business id. */
 const organizerEventIdPattern = /^org_[A-Za-z0-9_-]{8,120}$/u;
 const catchEventIdPattern = /^[A-Za-z0-9_:-]{1,180}$/u;
 const paymentIdPattern = /^pp_[a-f0-9]{32}$/u;
@@ -77,7 +77,7 @@ const validBooking = (booking: AdBooking) => booking?.mode === "live" && catchEv
 const clean = (value: unknown) => typeof value === "string" && value.trim() && !datingWords.test(value) ?
   value.trim().slice(0, 80) : undefined;
 
-/** The page fields every organiser event carries: fixed origin, path only, no title or referrer from the browser. */
+/** The page fields every organizer event carries: fixed origin, path only, no title or referrer from the browser. */
 function pageFields(page: OrganizerTagPage) {
   return {page_location: `${brand.web.origin}${page.path}`, page_title: organizerTagPageTitle, page_referrer: ""};
 }
@@ -91,7 +91,7 @@ function freeze(command: OrganizerTagCommand): OrganizerTagCommand {
     meta: Object.freeze({...command.meta, params: Object.freeze(command.meta.params)})});
 }
 
-/** `page_view` / `PageView` on an eligible organiser or event page. */
+/** `page_view` / `PageView` on an eligible organizer or event page. */
 export function organizerPageView(page: OrganizerTagPage | null, id: string): OrganizerTagCommand | null {
   if (!page || !validId(id)) return null;
   return freeze({google: {name: "page_view", params: {...pageFields(page), event_id: id}},

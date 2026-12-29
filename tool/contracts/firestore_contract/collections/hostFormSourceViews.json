@@ -18,6 +18,6 @@
   ],
   "migrationNotes": [
     "Replaces the sources of getOrganizerFormAnalytics for the Host app (#2306): each share link's label and counters, at most 200, never the link token.",
-    "No personal data. The host-form-views copy-forward migration creates views for forms whose links predate the triggers."
+    "No personal data. A finished one-off (host-form-views) created views for forms whose links predate the triggers."
   ]
 }
