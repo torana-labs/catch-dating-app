@@ -199,7 +199,7 @@ test("Functions TypeScript changes require staged dependency closure", () => {
       calls.push({command: spec.command, args: spec.args});
       return {status: 0, stderr: "", stdout: ""};
     },
-    stagedPaths: ["functions/src/domain/messaging/catchMessaging/whatsappReplyStore.ts"],
+    stagedPaths: ["functions/src/domain/messaging/catchMessaging/whatsappIngressStore.ts"],
     unstagedPaths: [],
   });
   assert.deepEqual(result.checked, ["functions.source-closure"]);

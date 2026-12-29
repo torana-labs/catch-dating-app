@@ -25,8 +25,7 @@
       "state": "on",
       "gates": [
         "param:CATCH_WHATSAPP_REPLIES_ENABLED",
-        "param:CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED",
-        "param:CATCH_WHATSAPP_ATOMIC_STOP_INGRESS_READY"
+        "param:CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED"
       ]
     },
     {
@@ -368,19 +367,6 @@
       "issue": 2063,
       "gates": [],
       "code": "website/src/features"
-    },
-    {
-      "id": "admin-whatsapp-support-trial",
-      "title": "A trial WhatsApp support screen in Admin",
-      "for": "staff",
-      "state": "off",
-      "why": "The main Support inbox already does everything it does.",
-      "next": "Say yes to removing it.",
-      "waitingOn": "owner",
-      "review": "2027-02-28",
-      "gates": [
-        "remote-config:catch_whatsapp_support_enabled"
-      ]
     },
     {
       "id": "admin-marketing-menu",

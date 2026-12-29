@@ -48,12 +48,10 @@ and [endpoint setup](https://developers.facebook.com/documentation/business-mess
 
 ## Catch-owned WhatsApp receipt consumers
 
-`onCatchWhatsappWebhookEventCreated` processes exact sender-scoped receipts;
-`onCatchWhatsappReplyOperationWritten` reconciles early statuses when a reply
-operation first saves its provider message ID. Bounded queries correlate the
-Catch WABA, phone number, endpoint and saved message ID. Replay does not send a
-message, release a send claim, overwrite raw receipts or extend their TTL.
-Delivery-only operation updates do not schedule another reconciliation.
+`onCatchWhatsappWebhookEventCreated` processes exact sender-scoped receipts. A
+delivery status finds its Support message by the saved WhatsApp message ID; the
+sender applies any status that arrived before it saved that ID. Replay does not
+send a message, overwrite raw receipts or extend their TTL.
 
 `CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED` defaults to false independently of
 the receiving endpoint. The deployment parameter materializer explicitly emits
@@ -61,10 +59,7 @@ false and rejects true or malformed overrides in this offline milestone.
 These consumers have no provider credentials or sending authority. Signed STOP
 receipts and sender/endpoint suppression commit atomically at ingress even when
 consumers are disabled; retained STOP processing only repairs suppression and
-cannot establish completeness of history lost to TTL. Historical evidence,
-authenticated reply callables, outbound activation and deployment remain
-separately gated work. The private operation/STOP/readiness contracts are canonical; actual historical
-evidence and scoped live approvals remain prerequisites for activation.
+cannot establish completeness of history lost to TTL.
 
 ## Function inventory
 
@@ -95,12 +90,10 @@ that shape and fails on a name two areas both export.
 | `onHostEventSetupDefaultViewDefaultsChanged` | `src/surfaces/host/hostReadModels/eventSetupDefaultViewTriggers.ts` | Write each organizer's setup defaults view (`hostEventSetupDefaultViews`), hashes included, from the organizer and its defaults document. |
 | `onHostEventCaseViewCaseChanged` | `src/surfaces/host/hostReadModels/eventCaseViewTriggers.ts` | Write one `hostEventCaseViews` row per live practical guest-help request ahead of time; restricted safety requests never get a view and replaced guest sources are redacted. |
 | `onHostEventDeliveryViewMessageChanged` / `onHostEventDeliveryViewGuestChanged` / `onHostEventDeliveryViewRunChanged` | `src/surfaces/host/hostReadModels/eventDeliveryViewTriggers.ts` | Write one `hostEventDeliveryViews` row per live message ahead of time, with the instant its manual handoff lapses for the phone's clock. |
-| `adminReviewCatchWhatsappInbound` | `src/domain/messaging/catchMessaging/whatsappReplyHandlers.ts` | Disabled App-Check/rate-limited exact inbound support review for the configured current staff actor and verified recipient; no organizer/workspace projection. |
-| `adminSendCatchWhatsappReply` | `src/domain/messaging/catchMessaging/whatsappReplyHandlers.ts` | Disabled single controlled service reply with current readiness/STOP/withdrawal checks, durable idempotency and saved provider status; no campaigns or templates. |
+| `adminSendCatchWhatsappReply` | `src/domain/messaging/catchMessaging/whatsappReplyHandlers.ts` | Sends a staff reply to a Support conversation, or the follow-up template to a host lead, from our own WhatsApp number; checks STOP and WhatsApp's 24-hour window and sends once per request. |
 | `catchWhatsappWebhook` | `src/domain/messaging/catchMessaging/whatsappWebhook.ts` | Separate Catch-owned signed message/status ingress, disabled by default; private immutable receipts and no outgoing messages. |
 | `onCatchWhatsappWebhookEventCreated` | `src/domain/messaging/catchMessaging/whatsappReceiptConsumer.ts` | Disabled Catch receipt projection and idempotent STOP repair; scoped to the configured sender. With `SUPPLY_MESSAGE_NOMINATIONS_ENABLED`, routes each inbound non-STOP text through `inboundRouter.ts` (nomination, 1-or-2 question, or support) and sends at most one automatic reply per message and purpose, never to a STOPped number. |
 | `onMessageNominationListingReady` | `src/domain/messaging/catchMessaging/listingReadyReply.ts` | When a message-nominated Supply Intake request completes, publishes it first when a registered associate sent a complete listing (`supplyIntake/autoPublish.ts`), then tells a WhatsApp nominator in the same thread, once per organizer, inside the 24-hour window. Instagram nominators get no later message. Off unless `SUPPLY_MESSAGE_NOMINATIONS_ENABLED` and the receipt consumers are on. |
-| `onCatchWhatsappReplyOperationWritten` | `src/domain/messaging/catchMessaging/whatsappReceiptConsumer.ts` | Disabled bounded reconciliation of early delivery receipts after provider message ID save; ignores delivery-only writes. |
 
 ### Sales and related workflow registrations (September 2026)
 

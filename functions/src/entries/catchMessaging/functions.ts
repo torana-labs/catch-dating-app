@@ -2,9 +2,7 @@
 // (read by functions/scripts/functionExports.cjs).
 
 export {catchWhatsappWebhook} from "../../domain/messaging/catchMessaging/whatsappWebhook";
-export {adminReviewCatchWhatsappInbound, adminSendCatchWhatsappReply} from
+export {adminSendCatchWhatsappReply} from
   "../../domain/messaging/catchMessaging/whatsappReplyHandlers";
-export {onCatchWhatsappReplyOperationWritten} from
-  "../../domain/messaging/catchMessaging/whatsappReceiptConsumer";
 export {onCatchWhatsappWebhookEventCreated,
   onMessageNominationListingReady} from "./wiring/nominations";

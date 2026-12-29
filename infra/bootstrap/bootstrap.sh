@@ -83,6 +83,9 @@ PLAN_PERMISSIONS=firebase.clients.get,firebase.clients.list,firebase.projects.ge
 # be created and its settings and IAM updated, never deleted (no
 # storage.buckets.delete, no object permissions).
 APPLY_PERMISSIONS=firebase.clients.get,firebase.clients.list,firebase.clients.update,firebase.projects.get,firebaseappcheck.playIntegrityConfig.get,firebaseappcheck.playIntegrityConfig.update,datastore.databases.get,datastore.databases.getMetadata,datastore.databases.update,datastore.backupSchedules.get,datastore.backupSchedules.list,datastore.backupSchedules.create,datastore.backupSchedules.update,monitoring.alertPolicies.get,monitoring.alertPolicies.list,monitoring.alertPolicies.create,monitoring.alertPolicies.update,monitoring.uptimeCheckConfigs.get,monitoring.uptimeCheckConfigs.list,monitoring.uptimeCheckConfigs.create,monitoring.uptimeCheckConfigs.update,monitoring.notificationChannels.get,monitoring.notificationChannels.list,storage.buckets.create,storage.buckets.get,storage.buckets.update,storage.buckets.getIamPolicy,storage.buckets.setIamPolicy
+# Google asks for these to create or change an alert that reads the logs. Only
+# prod has one, so dev's role goes without them.
+PROD_APPLY_PERMISSIONS=logging.notificationRules.create,logging.notificationRules.update,logging.notificationRules.delete
 
 # Forms payment secrets. Secret IAM conditions see secret names with the
 # project number. Custom roles live here, not in Terraform: an identity that
@@ -178,8 +181,10 @@ ensure_role() {
 for project in "${MANAGED_PROJECTS[@]}"; do
   ensure_role "$project" "$PLAN_ROLE" "Catch platform plan reader" \
     "Read Firebase Android apps, App Check Play Integrity configs and Firestore recovery settings for Terraform plans." "$PLAN_PERMISSIONS"
+  apply_permissions="$APPLY_PERMISSIONS"
+  if [[ "$project" == "$PROD_PROJECT" ]]; then apply_permissions+=",$PROD_APPLY_PERMISSIONS"; fi
   ensure_role "$project" "$APPLY_ROLE" "Catch platform applier" \
-    "Update existing Firebase Android app fingerprints, App Check Play Integrity configs and Firestore recovery settings for Terraform apply." "$APPLY_PERMISSIONS"
+    "Update existing Firebase Android app fingerprints, App Check Play Integrity configs and Firestore recovery settings for Terraform apply." "$apply_permissions"
   gcloud projects add-iam-policy-binding "$project" --condition=None --quiet \
     --member="serviceAccount:$PLAN_ACCOUNT" --role="projects/$project/roles/$PLAN_ROLE" >/dev/null
   gcloud projects add-iam-policy-binding "$project" --condition=None --quiet \

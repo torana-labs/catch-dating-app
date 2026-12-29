@@ -301,7 +301,6 @@
     "operations:admin-cli": 2.5,
     "operations:boundaries": 1.2,
     "operations:catch-cli": 2.6,
-    "operations:catch-whatsapp-operator-setup": 0.1,
     "operations:cli": 0.1,
     "operations:host-revenue-migration": 5,
     "operations:host-revenue-preflight": 0.9,

@@ -5,10 +5,9 @@ import {FormPaymentTestStore} from
   "../../forms/formPayments/formPaymentTestStore";
 import {parseCatchWhatsappWebhook, WEBHOOK_RETENTION_MILLIS} from
   "./whatsappWebhookProtocol";
-import {persistCatchVerifiedIngressEvent, CATCH_INGRESS_EVIDENCE,
-  assertCatchIngressAccepted} from "./whatsappIngressStore";
-import {CATCH_RECEIPTS, CATCH_ENDPOINT_STOPS, readCatchReceipt} from
-  "./whatsappEndpointStops";
+import {persistCatchVerifiedIngressEvent, CATCH_INGRESS_EVIDENCE} from
+  "./whatsappIngressStore";
+import {CATCH_RECEIPTS, CATCH_ENDPOINT_STOPS} from "./whatsappEndpointStops";
 import {persistCatchWhatsappWebhookEvents} from "./whatsappWebhook";
 import {catchEndpointHash, catchStopId} from "./whatsappReply";
 
@@ -41,8 +40,6 @@ test("semantic ingress replay preserves body/TTL and blocked conflicts " +
   assert.equal(fake.records.get(
     CATCH_INGRESS_EVIDENCE + "/" + event.eventId)!.state, "blocked");
   assert.deepEqual(fake.records.get(key), original);
-  await assert.rejects(db.runTransaction((tx) =>
-    assertCatchIngressAccepted(tx, db, readCatchReceipt(original))));
   fake.records.delete(key);
   await assert.rejects(persistCatchVerifiedIngressEvent(db, event,
     now + WEBHOOK_RETENTION_MILLIS + 1));
@@ -98,8 +95,8 @@ test("webhook persists canonical ingress evidence and preserves replay " +
   await persistCatchWhatsappWebhookEvents(db, [event], now);
   const key = CATCH_RECEIPTS + "/" + event.eventId;
   const original = fake.records.get(key)!;
-  await db.runTransaction((tx) =>
-    assertCatchIngressAccepted(tx, db, readCatchReceipt(original)));
+  assert.equal(fake.records.get(
+    CATCH_INGRESS_EVIDENCE + "/" + event.eventId)!.state, "accepted");
   await persistCatchWhatsappWebhookEvents(db,
     [{...event, payloadHash: "c".repeat(64)}], now + 1000);
   assert.deepEqual(fake.records.get(key), original);
@@ -108,8 +105,6 @@ test("webhook persists canonical ingress evidence and preserves replay " +
   assert.deepEqual(fake.records.get(key), original);
   assert.equal(fake.records.get(
     CATCH_INGRESS_EVIDENCE + "/" + event.eventId)!.state, "blocked");
-  await assert.rejects(db.runTransaction((tx) =>
-    assertCatchIngressAccepted(tx, db, readCatchReceipt(original))));
 });
 
 test("failed first STOP commit retains its error and attempts later STOPs " +

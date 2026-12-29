@@ -12,9 +12,8 @@ import {validateCatchWhatsappWebhookEventDocument} from
   "../../../platform/generated/validators/catchWhatsappWebhookEventDocument";
 import {FormPaymentTestStore} from
   "../../forms/formPayments/formPaymentTestStore";
-import {assertCatchIngressAccepted, CATCH_INGRESS_EVIDENCE} from
-  "./whatsappIngressStore";
-import {CATCH_RECEIPTS, readCatchReceipt} from "./whatsappEndpointStops";
+import {CATCH_INGRESS_EVIDENCE} from "./whatsappIngressStore";
+import {CATCH_RECEIPTS} from "./whatsappEndpointStops";
 
 const config: CatchWebhookConfig = {wabaId: "123",
   phoneNumberId: "456", appSecret: "test-app-secret-keep-private",
@@ -234,8 +233,7 @@ test("concurrent retries preserve one receipt and its original TTL",
     assert.ok(validateCatchWhatsappWebhookEventDocument({...document,
       expiresAt: {_seconds: expiresAt.seconds,
         _nanoseconds: expiresAt.nanoseconds}}));
-    await db.db.runTransaction((tx) =>
-      assertCatchIngressAccepted(tx, db.db, readCatchReceipt(document)));
+    assert.equal(evidence[0][1].state, "accepted");
   });
 
 test("only existing receipts count as successful persistence retries",
@@ -249,8 +247,7 @@ test("only existing receipts count as successful persistence retries",
     assert.deepEqual(duplicate.docs, original);
     const receiptKey = CATCH_RECEIPTS + "/" + events[0].eventId;
     const proofKey = CATCH_INGRESS_EVIDENCE + "/" + events[0].eventId;
-    await duplicate.db.runTransaction((tx) => assertCatchIngressAccepted(tx,
-      duplicate.db, readCatchReceipt(duplicate.docs.get(receiptKey))));
+    assert.equal(duplicate.docs.get(proofKey)!.state, "accepted");
     // A bare duplicate error is not evidence of an equivalent retained receipt.
     for (const code of [6, 7, 14]) {
       const db = store(); db.fail(code);
@@ -288,9 +285,6 @@ test("a non-text message is recorded blocked and acknowledged, and the " +
     .text, "[photo]");
   assert.equal(db.docs.get(CATCH_INGRESS_EVIDENCE + "/" + text.eventId)!
     .state, "accepted");
-  await db.db.runTransaction((tx) => assertCatchIngressAccepted(tx, db.db,
-    readCatchReceipt(db.docs.get(CATCH_RECEIPTS + "/" +
-      text.eventId))));
 });
 
 test("a scope refusal says which configured id did not match", async () => {
@@ -340,8 +334,6 @@ test("Firestore deduplicates Catch callbacks atomically",
       assert.equal(receipt.expiresAt.toMillis(),
         now + WEBHOOK_RETENTION_MILLIS);
       assert.equal(receipt.organizerId, undefined);
-      await db.runTransaction((tx) =>
-        assertCatchIngressAccepted(tx, db, readCatchReceipt(receipt)));
     } finally {
       await Promise.all([ref.delete(), proofRef.delete()]);
       await app.delete();

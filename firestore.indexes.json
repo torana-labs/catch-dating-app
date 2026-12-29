@@ -417,28 +417,6 @@
       ]
     },
     {
-      "collectionGroup": "catchWhatsappReplyOperations",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "wabaId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "phoneNumberId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "endpointHash",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "providerMessageId",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
       "collectionGroup": "catchWhatsappWebhookEvents",
       "queryScope": "COLLECTION",
       "fields": [

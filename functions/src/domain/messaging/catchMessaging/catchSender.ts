@@ -12,10 +12,6 @@ import {stoppedChannels} from "../../../platform/messaging/stop";
 import type {MessageType as TransactionalType} from "../transactional/model";
 import type {CatchTextSender} from "./autoReply";
 import {CATCH_TEMPLATES, type CatchTemplateName} from "./catchTemplates";
-import {
-  isCatchSenderCredentialVersion,
-  parseCatchSenderCredential,
-} from "./whatsappReplyProvider";
 
 const SEND_TIMEOUT_MS = 10_000;
 
@@ -163,4 +159,34 @@ async function readPinnedSecret(version: string): Promise<string> {
   const data = value.payload?.data;
   if (!data) throw new Error("Catch credential unavailable");
   return typeof data === "string" ? data : Buffer.from(data).toString("utf8");
+}
+
+/**
+ * The access token in a pinned `catch.whatsapp-sender-token/v1` secret,
+ * bound to exactly this WABA and phone number; anything else throws.
+ */
+function parseCatchSenderCredential(raw: string,
+  scope: {wabaId: string; phoneNumberId: string}): string {
+  if (raw.length > 8192) throw new Error("Invalid credential size");
+  const value = JSON.parse(raw);
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      Object.keys(value).sort().join(",") !==
+        "accessToken,phoneNumberId,schema,wabaId" ||
+      value.schema !== "catch.whatsapp-sender-token/v1" ||
+      value.wabaId !== scope.wabaId ||
+      value.phoneNumberId !== scope.phoneNumberId ||
+      typeof value.accessToken !== "string" || !value.accessToken ||
+      value.accessToken.length > 4096 || /\s/u.test(value.accessToken)) {
+    throw new Error("Invalid credential binding");
+  }
+  return value.accessToken;
+}
+
+/** A pinned secret version resource for the Catch sender token. */
+function isCatchSenderCredentialVersion(value: string): boolean {
+  const parts = value.split("/");
+  return parts.length === 6 && parts[0] === "projects" &&
+    /^[A-Za-z0-9:-]+$/u.test(parts[1]) && parts[2] === "secrets" &&
+    parts[3] === "CATCH_WHATSAPP_ACCESS_TOKEN" && parts[4] === "versions" &&
+    /^[1-9][0-9]*$/u.test(parts[5]) && !/\s/u.test(value);
 }

@@ -1366,6 +1366,15 @@ test("offline direct-reader coverage rejects omitted and unsupported consumers",
   const unsupported = structuredClone(authoredManifest); unsupported.directReaders[0].consumers.push("missingFunction");
   assert.throws(() => executeReadinessCli(["--manifest-only"], {manifest: unsupported, repoRoot}),
     /unsupported direct-reader consumer/u);
+  // Staff and automatic replies read two references of one secret in one file.
+  const copied = structuredClone(authoredManifest);
+  const reply = copied.directReaders.find((reader) => reader.id === "functions.reference.catch-reply");
+  for (const binding of [{parameter: "CATCH_WHATSAPP_AUTOREPLY_CREDENTIAL_VERSION"},
+    {secret: "ORGANIZER_WHATSAPP_ACCESS_TOKENS"}, {kind: "record"}]) {
+    const original = reply.binding; reply.binding = {...original, ...binding};
+    assert.throws(() => executeReadinessCli(["--manifest-only"], {manifest: copied, repoRoot}), /duplicate reader source/u);
+    reply.binding = original;
+  }
   assert.deepEqual([...discoverDirectSecretReaders([
     {path: "functions/src/direct.ts", contents: "client.accessSecretVersion({name});"},
     {path: "functions/src/delegated.ts", contents: "readRcsSecret(client, version);"},

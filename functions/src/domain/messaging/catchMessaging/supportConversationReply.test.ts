@@ -19,7 +19,7 @@ import {
   supportReplyOperationId,
 } from "./supportConversationReply";
 import {consumeSupportReplyStatus} from "./whatsappReceiptConsumer";
-import {createCatchReplyHandlers} from "./whatsappReplyHandlers";
+import {catchReplyHandler} from "./whatsappReplyHandlers";
 import {CATCH_ENDPOINT_STOPS, CATCH_RECEIPTS} from "./whatsappEndpointStops";
 import {catchEndpointHash, catchStopId} from "./whatsappReply";
 
@@ -257,26 +257,19 @@ test("delivery statuses update the sent reply, early ones included",
     assert.equal(detail.conversation.reply?.canSend, true);
   });
 
-test("the generalised callable routes conversation replies past the " +
-  "trial's controlled scope", async () => {
+test("the callable sends each kind of message its own way", async () => {
   const h = harness();
   await inbound(h, "cwhe_1", "Hi");
-  const handlers = createCatchReplyHandlers({
-    config: () => {
-      throw new Error("trial config must not be read");
-    },
-    db: () => h.db as never,
-    getUser: async () => {
-      throw new Error("trial authority must not be read");
-    },
-    now: () => h.clock.millis,
-    prepare: async () => {
-      throw new Error("trial sender must not be prepared");
-    },
-    rateLimit: async () => undefined,
+  const followUp = {operationId: "cwfollowup_" + "a".repeat(64),
+    providerMessageId: "wamid.lead", deliveryStatus: "accepted" as const,
+    replayed: false, conversationId, messageId: "cwfollowup_1"};
+  const send = catchReplyHandler({
     supportReply: (call) => sendSupportConversationReply(call, h.deps),
+    leadFollowUp: async () => followUp,
   });
-  const result = await handlers.send(request({}));
+  const result = await send(request({}));
   assert.equal(result.providerMessageId, "wamid.out1");
   assert.match(result.operationId, /^cwsupport_[a-f0-9]{64}$/u);
+  assert.equal(await send(request({purpose: "hostLeadFollowUp"})), followUp);
+  assert.equal(h.sent.length, 1);
 });

@@ -1,8 +1,4 @@
-import {
-  Timestamp,
-  type Firestore,
-  type Transaction,
-} from "firebase-admin/firestore";
+import {Timestamp, type Firestore} from "firebase-admin/firestore";
 import {runAssistanceTransaction} from
   "../../../platform/records/transactionCallback";
 import {validateCatchWhatsappIngressEvidenceDocument} from
@@ -17,7 +13,6 @@ import {
   isCatchStopReceipt,
   readCatchReceipt,
   readCatchStop,
-  type CatchReceipt,
 } from "./whatsappEndpointStops";
 import {catchEndpointHash, catchStopId, safeMillis} from "./whatsappReply";
 import {
@@ -55,33 +50,6 @@ function evidenceRecord(event: CatchWebhookEvent, at: number) {
     receivedAtMillis: at,
   };
 }
-export async function assertCatchIngressAccepted(
-  tx: Transaction,
-  db: Firestore,
-  event: CatchReceipt,
-): Promise<void> {
-  const row = (
-    await tx.get(db.collection(CATCH_INGRESS_EVIDENCE).doc(event.eventId))
-  ).data();
-  const expected = evidenceRecord(event, 0);
-  if (
-    !validateCatchWhatsappIngressEvidenceDocument(row) ||
-    row.state !== "accepted" ||
-    row.classification === "ambiguous" ||
-    row.ambiguity !== null ||
-    row.eventId !== expected.eventId ||
-    row.wabaId !== expected.wabaId ||
-    row.phoneNumberId !== expected.phoneNumberId ||
-    row.endpointHash !== expected.endpointHash ||
-    row.materialSha256 !== expected.materialSha256 ||
-    row.eventKind !== expected.eventKind ||
-    row.classification !== expected.classification ||
-    row.receivedAtMillis !== event.receivedAtMillis
-  ) {
-    blocked();
-  }
-}
-
 /**
  * Only signed, exact-sender ingress calls this. No history/activation
  * inference.
