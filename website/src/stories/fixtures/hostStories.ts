@@ -2,7 +2,7 @@ import type {PlaybookPageDocument} from "@content/playbook/playbookContract";
 import type {HostStory} from "@content/stories/hostStories";
 
 /**
- * Fictional host stories for Storybook and tests only. Every organiser,
+ * Fictional host stories for Storybook and tests only. Every organizer,
  * place and figure here is made up (the fictional set in
  * tool/third_party_names_allowlist.json). Shipped content holds no stories
  * (content/stories/hostStories.ts) until real ones, with written consent,
@@ -36,7 +36,7 @@ export const fixtureHostStories: readonly HostStory[] = [
 
 /**
  * A fictional story page (`story_detail/driftwood-bay-runners`), the shape a
- * real story takes once there is one: a hero, the story in the organiser's
+ * real story takes once there is one: a hero, the story in the organizer's
  * words with its figure footnoted, and the closing band. Storybook and the
  * content tests use it; it is never registered in a page index.
  */
@@ -56,8 +56,8 @@ export const fixtureHostStoryPage = {
     },
     {
       type: "story", id: "in-their-words", ground: "white", kicker: "In their words",
-      name: "Sample organiser", initials: "SO", meta: "Fictional run club",
-      quote: "A sample quote, approved by nobody, standing in for the organiser's own words.",
+      name: "Sample organizer", initials: "SO", meta: "Fictional run club",
+      quote: "A sample quote, approved by nobody, standing in for the organizer's own words.",
       metrics: [{label: "A placeholder figure", value: "Sample", footnote: "sample-figure"}],
     },
     {

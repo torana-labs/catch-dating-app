@@ -32,7 +32,7 @@
       "renderedBy": "public-page",
       "indexing": "index",
       "sitemap": "included",
-      "notes": "The homepage on the playbook's homepage board: one city's cityPlans read model in one of three states, with how a night works, the proof, organisers, the host band, the app band and the FAQ. Busy: five or more plans in the next 14 days, with format chips. Thin: an open city with fewer than five, which lists every plan with its date and moves the host band up to third. Launching: the hero leads with hosts and the opening-day notice sits where the plans would be. A city whose plans cannot be read stays busy and says so, never \"New\" or a count. Review state ids are unchanged: thin-city and launching-soon are the thin and launching states, mumbai-live the busy one.",
+      "notes": "The homepage on the playbook's homepage board: one city's cityPlans read model in one of three states, with how a night works, the proof, organizers, the host band, the app band and the FAQ. Busy: five or more plans in the next 14 days, with format chips. Thin: an open city with fewer than five, which lists every plan with its date and moves the host band up to third. Launching: the hero leads with hosts and the opening-day notice sits where the plans would be. A city whose plans cannot be read stays busy and says so, never \"New\" or a count. Review state ids are unchanged: thin-city and launching-soon are the thin and launching states, mumbai-live the busy one.",
       "review": {
         "priority": "p0",
         "status": "ready",
@@ -71,7 +71,7 @@
       "renderedBy": "public-page",
       "indexing": "index",
       "sitemap": "included",
-      "notes": "Website v2 Explore (CAT-261): a city's plans and organisers from its cityPlans read model, with search, format and date filters in the URL. City pages such as /mumbai/ are its linkable city state (canonical to themselves; cities not yet open are noindex until CAT-181). The organisers view is where /organizers/ redirects.",
+      "notes": "Website v2 Explore (CAT-261): a city's plans and organizers from its cityPlans read model, with search, format and date filters in the URL. City pages such as /mumbai/ are its linkable city state (canonical to themselves; cities not yet open are noindex until CAT-181). The organizers view is where /organizers/ redirects.",
       "review": {
         "priority": "p0",
         "status": "ready",
@@ -83,7 +83,7 @@
           "city-plans",
           "phone",
           "search-and-filters",
-          "organisers",
+          "organizers",
           "launching-soon",
           "no-results",
           "catalog-unavailable"
@@ -93,7 +93,7 @@
             "city-plans",
             "phone",
             "search-and-filters",
-            "organisers",
+            "organizers",
             "launching-soon",
             "no-results",
             "catalog-unavailable"
@@ -655,7 +655,7 @@
       "renderedBy": "public-page",
       "indexing": "noindex-follow",
       "sitemap": "excluded",
-      "notes": "Redirects to Explore's organisers view (CAT-261): the Next route answers 308 to /explore/?show=organisers with the original query, and the static build redirects in the browser. Organiser pages under /organizers/<slug>/ are unchanged. Stays noindex until CAT-181 decides when the directory becomes indexable.",
+      "notes": "Redirects to Explore's organizers view (CAT-261): the Next route answers 308 to /explore/?show=organizers with the original query, and the static build redirects in the browser. Organizer pages under /organizers/<slug>/ are unchanged. Stays noindex until CAT-181 decides when the directory becomes indexable.",
       "review": {
         "priority": "p0",
         "status": "manual",
@@ -966,7 +966,7 @@
       "renderedBy": "public-page",
       "indexing": "index",
       "sitemap": "included",
-      "notes": "Published refund and cancellation policy for paid Catch event tickets: organiser as seller, the Flexible, Standard and Strict cash refund deadlines enforced by checkout, organiser cancellation, waitlists, and refund timing.",
+      "notes": "Published refund and cancellation policy for paid Catch event tickets: organizer as seller, the Flexible, Standard and Strict cash refund deadlines enforced by checkout, organizer cancellation, waitlists, and refund timing.",
       "review": {
         "priority": "p0",
         "status": "ready",
@@ -1060,7 +1060,7 @@
       "renderedBy": "public-page",
       "indexing": "listing-controlled",
       "sitemap": "listing-controlled",
-      "notes": "Generated canonical organizer profile routes from website/src/generated/hostListings.json. The deployable projection includes only organizers with at least one market whose status is live in the active market pack; waitlist-market records remain available to review tooling and Storybook but cannot enter static output, search, or sitemap. Postbuild emits crawlable semantic profile content, Organization JSON-LD, canonical metadata, and lastVerifiedAt sitemap dates before React starts. Consumer profile presentation shares the homepage navigation and visual system. Community identity and follow/share lead into events, about, reviews, and source/ownership context. Preserve authenticated follows, review provenance and permissions, external booking links, and empty event states. Catch Experience is an explicit event-level participation declaration, never an organiser endorsement.",
+      "notes": "Generated canonical organizer profile routes from website/src/generated/hostListings.json. The deployable projection includes only organizers with at least one market whose status is live in the active market pack; waitlist-market records remain available to review tooling and Storybook but cannot enter static output, search, or sitemap. Postbuild emits crawlable semantic profile content, Organization JSON-LD, canonical metadata, and lastVerifiedAt sitemap dates before React starts. Consumer profile presentation shares the homepage navigation and visual system. Community identity and follow/share lead into events, about, reviews, and source/ownership context. Preserve authenticated follows, review provenance and permissions, external booking links, and empty event states. Catch Experience is an explicit event-level participation declaration, never an organizer endorsement.",
       "review": {
         "priority": "p0",
         "status": "ready",
@@ -1128,7 +1128,7 @@
       "renderedBy": "public-page",
       "indexing": "event-controlled",
       "sitemap": "event-controlled",
-      "notes": "Generated Event Detail routes for explicitly published Catch events and public imported events, rendered from the eventPublicPage read model (CAT-250, CAT-252), or from the organizer listing under the same publication rules until a page is backfilled. Static output includes semantic Event JSON-LD and aggregate capacity only. The page is composed of @catch/web-ui parts: media (photo or activity-accent poster), title and host, when/where/price facts, description, hosted moments, the plan, where (Open in Google Maps), good to know (included, what to bring, accessibility, cancellation terms and how to join), going and spots left, the organiser card, the organiser's latest reviews labelled as theirs, and more from the organiser. Every optional section closes when absent. Catch events keep the phone-verified guest entry and its payment recovery; imported events hand off to the official source as a recorded booking click. Public pages never carry dating framing (CAT-247).",
+      "notes": "Generated Event Detail routes for explicitly published Catch events and public imported events, rendered from the eventPublicPage read model (CAT-250, CAT-252), or from the organizer listing under the same publication rules until a page is backfilled. Static output includes semantic Event JSON-LD and aggregate capacity only. The page is composed of @catch/web-ui parts: media (photo or activity-accent poster), title and host, when/where/price facts, description, hosted moments, the plan, where (Open in Google Maps), good to know (included, what to bring, accessibility, cancellation terms and how to join), going and spots left, the organizer card, the organizer's latest reviews labelled as theirs, and more from the organizer. Every optional section closes when absent. Catch events keep the phone-verified guest entry and its payment recovery; imported events hand off to the official source as a recorded booking click. Public pages never carry dating framing (CAT-247).",
       "review": {
         "priority": "p0",
         "status": "ready",
@@ -1207,7 +1207,7 @@
       "renderedBy": "private-page",
       "indexing": "noindex-follow",
       "sitemap": "excluded",
-      "notes": "The signed-in guest's account (no board; drawn from the system): Plans with passes (getEventTicketCode), Following, Reviews with verified state, Details, per-organiser Messages permissions and Privacy and data, the plans, follows and reviews from listeners on the guest's own rows (guestEventStatuses, organizerFollows, reviews) named from publicOrganizers, and the messages from one manageWebsiteAccount read. Signed out it offers the sign-in sheet (phone code, Google, email link). Private shell: noindex, out of the sitemap, no analytics.",
+      "notes": "The signed-in guest's account (no board; drawn from the system): Plans with passes (getEventTicketCode), Following, Reviews with verified state, Details, per-organizer Messages permissions and Privacy and data, the plans, follows and reviews from listeners on the guest's own rows (guestEventStatuses, organizerFollows, reviews) named from publicOrganizers, and the messages from one manageWebsiteAccount read. Signed out it offers the sign-in sheet (phone code, Google, email link). Private shell: noindex, out of the sitemap, no analytics.",
       "review": {
         "priority": "p1",
         "status": "ready",
@@ -1264,7 +1264,7 @@
       "renderedBy": "private-page",
       "indexing": "noindex-follow",
       "sitemap": "excluded",
-      "notes": "The organiser owner's billing on the web (no board; drawn from the system): the free trial, the plan (ticketing or tools-only) with Catch's prices, and bills with their Razorpay invoice to pay. Buying or cancelling tools-only happens only here (manageOrganizerBillingPlan); the native Host app shows status only (App Store 3.1.3(f)). Reads getOrganizerBillingStatus and manageOrganizerBillingPlan, and listens to hostOrganizerBillViews, and shows WhatsApp message charges for a cycle or any dates (getOrganizerMessageCharges), for an organiser from the owned-organiser listener (every organiser the signed-in user owns; a bill email's ?organizerId= preselects one). Signed out it offers the phone-code sign-in sheet. Private: noindex, out of the sitemap, no analytics.",
+      "notes": "The organizer owner's billing on the web (no board; drawn from the system): the free trial, the plan (ticketing or tools-only) with Catch's prices, and bills with their Razorpay invoice to pay. Buying or cancelling tools-only happens only here (manageOrganizerBillingPlan); the native Host app shows status only (App Store 3.1.3(f)). Reads getOrganizerBillingStatus and manageOrganizerBillingPlan, and listens to hostOrganizerBillViews, and shows WhatsApp message charges for a cycle or any dates (getOrganizerMessageCharges), for an organizer from the owned-organizer listener (every organizer the signed-in user owns; a bill email's ?organizerId= preselects one). Signed out it offers the phone-code sign-in sheet. Private: noindex, out of the sitemap, no analytics.",
       "review": {
         "priority": "p1",
         "status": "ready",
@@ -1733,7 +1733,7 @@
       "renderedBy": "public-page",
       "indexing": "owner-approval",
       "sitemap": "owner-approval",
-      "notes": "Run and walk clubs: the organiser-type template (hero, pains, a run morning, buyer's checklist, pricing at their size, FAQs, capture). The first page wired end to end: website/src/content/playbook/pages/host/run-clubs.json, noindex until the owner approves it.",
+      "notes": "Run and walk clubs: the organizer-type template (hero, pains, a run morning, buyer's checklist, pricing at their size, FAQs, capture). The first page wired end to end: website/src/content/playbook/pages/host/run-clubs.json, noindex until the owner approves it.",
       "review": {
         "priority": "p1",
         "status": "ready",
@@ -2277,7 +2277,7 @@
       "renderedBy": "public-page",
       "indexing": "owner-approval",
       "sitemap": "owner-approval",
-      "notes": "Your page (product pages v2): the organiser page as link-in-bio, the owner view and claiming. Custom domains, the events embed, host pixels and the try-it tool stay hidden until they ship.",
+      "notes": "Your page (product pages v2): the organizer page as link-in-bio, the owner view and claiming. Custom domains, the events embed, host pixels and the try-it tool stay hidden until they ship.",
       "review": {
         "priority": "p1",
         "status": "planned",
@@ -3045,7 +3045,7 @@
       "renderedBy": "public-page",
       "indexing": "owner-approval",
       "sitemap": "owner-approval",
-      "notes": "One host story per content file. No story page exists until a real story, with the organiser's written consent, real figures and photos with rights, is published (content/stories/README.md); the template is a Storybook fixture.",
+      "notes": "One host story per content file. No story page exists until a real story, with the organizer's written consent, real figures and photos with rights, is published (content/stories/README.md); the template is a Storybook fixture.",
       "review": {
         "priority": "p1",
         "status": "planned",
@@ -3203,7 +3203,7 @@
       "renderedBy": "public-page",
       "indexing": "read-model-controlled",
       "sitemap": "read-model-controlled",
-      "notes": "A city by format, such as /mumbai/run-clubs/ (PlaybookCityFormat): a website city and one of the cityPlans contract's format page slugs, matched before the playbook pages (matchDiscoveryRoute). Indexing and the sitemap follow the read model's formatPages[format].indexing (formatPageIndexingFor: 3+ organisers or 5+ plans, whether or not the city has launched); below the bar the page is the board's thin layout, noindex. A format with no organiser and no plan in the city is a 404; a city that cannot be read, or has no format pages yet, renders its unavailable state with a 503.",
+      "notes": "A city by format, such as /mumbai/run-clubs/ (PlaybookCityFormat): a website city and one of the cityPlans contract's format page slugs, matched before the playbook pages (matchDiscoveryRoute). Indexing and the sitemap follow the read model's formatPages[format].indexing (formatPageIndexingFor: 3+ organizers or 5+ plans, whether or not the city has launched); below the bar the page is the board's thin layout, noindex. A format with no organizer and no plan in the city is a 404; a city that cannot be read, or has no format pages yet, renders its unavailable state with a 503.",
       "review": {
         "priority": "p2",
         "status": "ready",

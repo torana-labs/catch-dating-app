@@ -50,7 +50,7 @@ export function catchAvatarColorOf(name: string): CatchAvatarColor {
 interface CatchAvatarFrame {
   /** A ring this many px wide around the avatar. */
   borderWidth?: number;
-  /** The ring's colour; defaults to transparent. */
+  /** The ring's color; defaults to transparent. */
   borderColor?: string;
   /** Outer size in px. */
   size: number;
@@ -76,7 +76,7 @@ export interface CatchAvatarDefaultProps extends CatchAvatarFrame {
 /**
  * `CatchAvatar.system`: a photo, or initials on a palette colour (picked from
  * the name when omitted), at one of the system sizes. A square variant is an
- * organiser logo. It takes no ring.
+ * organizer logo. It takes no ring.
  */
 export interface CatchAvatarSystemProps {
   borderColor?: never;
@@ -99,7 +99,7 @@ export interface CatchAvatarCountProps extends CatchAvatarFrame {
   recipe: "count";
 }
 
-/** Web only: a caller-coloured anonymous slot. */
+/** Web only: a caller-colored anonymous slot. */
 export interface CatchAvatarVeiledProps extends CatchAvatarFrame {
   colors: CatchAvatarColors;
   recipe: "veiled";

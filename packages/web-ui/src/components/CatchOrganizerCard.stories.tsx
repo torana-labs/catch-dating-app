@@ -41,25 +41,25 @@ const grid = (
   </CatchStack>
 );
 
-/** Follow and following, an unclaimed listing with its claim link, and an organiser joining a city before launch. */
+/** Follow and following, an unclaimed listing with its claim link, and an organizer joining a city before launch. */
 export const Organizers: Story = {
   parameters: {catchComponent: {id: "shared_organizer_card", routeIds: storyRoutes, states: ["follow", "following", "unclaimed", "joining", "no-page"]}},
   render: () => (
     <StoryPage>
-      <CatchSurface aria-label="Organiser cards" as="section" block="band" padding="compact">{grid}</CatchSurface>
+      <CatchSurface aria-label="Organizer cards" as="section" block="band" padding="compact">{grid}</CatchSurface>
     </StoryPage>
   ),
 };
 
-/** The board's organiser cards beside the library rendering, at both widths. */
+/** The board's organizer cards beside the library rendering, at both widths. */
 export const BoardReference: Story = {
   parameters: {catchComponent: {id: "shared_organizer_card", routeIds: storyRoutes, states: ["board-reference"]}},
   render: () => (
     <ReferenceComparison
       desktop={{capture: "home/mumbai_live/1280", height: 360, y: 3930}}
-      label="Organiser cards"
+      label="Organizer cards"
       phone={{capture: "home/mumbai_live/390", height: 220, y: 6120}}
-      render={() => <CatchSurface aria-label="Organiser cards" as="section" block="band" padding="none">{grid}</CatchSurface>}
+      render={() => <CatchSurface aria-label="Organizer cards" as="section" block="band" padding="none">{grid}</CatchSurface>}
     />
   ),
 };

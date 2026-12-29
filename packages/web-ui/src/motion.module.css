@@ -1,7 +1,7 @@
 /*
- * catch.motion: decorative vector motion in a square, centred in its column.
+ * catch.motion: decorative vector motion in a square, centered in its column.
  * The art is drawn tall around a middle ring, so the square crops to it, in
- * one tone: it takes the text colour of whatever it sits on.
+ * one tone: it takes the text color of whatever it sits on.
  */
 .motion {
   align-self: center;

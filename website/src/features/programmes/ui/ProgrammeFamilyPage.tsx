@@ -16,7 +16,7 @@ export function ProgrammeFamilyPage({credential}: {credential: ProgrammeLinkCred
 /**
  * The family's view-only link (web only), drawn as the RbHostProgramShare
  * board: Shared by your planner and View only, the spotlight in the
- * programme's colour with the dates and when it was counted, guests and
+ * programme's color with the dates and when it was counted, guests and
  * households replied, who is coming to each function, heads for the
  * caterer, and how many households have still to reply. The read carries
  * counts and function names only: no guest names, phone numbers or rooms.

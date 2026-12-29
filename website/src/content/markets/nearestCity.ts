@@ -15,7 +15,7 @@ export interface ApproximatePoint {
 const earthRadiusKm = 6371;
 const radians = (degrees: number) => degrees * Math.PI / 180;
 
-/** Great-circle distance between two points, in kilometres. */
+/** Great-circle distance between two points, in kilometers. */
 export function distanceKm(from: ApproximatePoint, to: ApproximatePoint): number {
   const dLat = radians(to.latitude - from.latitude);
   const dLng = radians(to.longitude - from.longitude);

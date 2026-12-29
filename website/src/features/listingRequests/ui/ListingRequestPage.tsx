@@ -5,7 +5,7 @@ import {useListingRequestController} from "../controllers/useListingRequestContr
 
 /**
  * /listings/request/: the structured listing request form (takedown plan,
- * section 7). Organiser and event pages link here with their id, so the
+ * section 7). Organizer and event pages link here with their id, so the
  * target is filled in. Sending posts to /api/listing-request; stories and
  * tests pass their own `submission`.
  */

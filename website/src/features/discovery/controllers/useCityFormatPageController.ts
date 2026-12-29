@@ -29,8 +29,8 @@ const lowerFirst = (text: string) => text.charAt(0).toLocaleLowerCase("en-IN") +
 /**
  * The city-by-format page (/<city>/<format>/, the PlaybookCityFormat board)
  * from the selected city's cityPlans read model. Every count is the
- * backend's (formatPages: organisers, plans and free plans in the next 30
- * days); the plans and organisers are the read model's own, tagged with the
+ * backend's (formatPages: organizers, plans and free plans in the next 30
+ * days); the plans and organizers are the read model's own, tagged with the
  * format. Indexed pages get the full layout; below the bar (the backend says
  * noindex) the page is the board's thin state.
  */
@@ -66,7 +66,7 @@ export function useCityFormatPageController(catalog: HomeCatalog, format: Discov
       title: fill(copy.hero.title, {format: tokens.format, city: tokens.city}),
       lead: words.lead,
       stats: page ? [
-        {figure: count(page.organizerCount), title: page.organizerCount === 1 ? words.organiserOne : words.organiserMany},
+        {figure: count(page.organizerCount), title: page.organizerCount === 1 ? words.organizerOne : words.organizerMany},
         {figure: count(page.upcomingEventCount), title: fill(copy.stats.upcoming, {plans: page.upcomingEventCount === 1 ? words.planOne : words.planMany})},
         {figure: count(page.freeEventCount), title: copy.stats.free},
       ] : [],
@@ -85,15 +85,15 @@ export function useCityFormatPageController(catalog: HomeCatalog, format: Discov
       clearLabel: copy.plans.clear,
       seeAll: {label: fill(copy.plans.seeAll, {city: city.label}), href: cityPagePath(city.slug)},
     },
-    organisers: {
-      kicker: fill(copy.organisers.kicker, {organisers: words.organiserMany}),
-      title: copy.organisers.title,
-      lead: copy.organisers.lead,
+    organizers: {
+      kicker: fill(copy.organizers.kicker, {organizers: words.organizerMany}),
+      title: copy.organizers.title,
+      lead: copy.organizers.lead,
       cards: model.organizers.map((organizer) => discoveryOrganizerCard(organizer, city)),
       claim: {
         title: "claimTitle" in words ? fill(words.claimTitle, {city: city.label}) :
-          fill(copy.organisers.claimTitle, {formatLower: tokens.formatLower, city: city.label}),
-        body: copy.organisers.claimBody,
+          fill(copy.organizers.claimTitle, {formatLower: tokens.formatLower, city: city.label}),
+        body: copy.organizers.claimBody,
         action: {label: words.joinAction, href: "/host/"},
       },
     },
@@ -105,15 +105,15 @@ export function useCityFormatPageController(catalog: HomeCatalog, format: Discov
     thin: {
       lead: fill(copy.thin.lead, {formatLower: tokens.formatLower, city: city.label}),
       ticks: [
-        // An organiser who has not claimed their listing carries the unclaimed label here as on the cards.
+        // An organizer who has not claimed their listing carries the unclaimed label here as on the cards.
         ...(model.organizers.length ? model.organizers.slice(0, 3).map((organizer) => [organizer.nextPlan ?
-          fill(copy.thin.organiserNext, {name: organizer.name, when: shortWhen(organizer.nextPlan.startTime, city.timezone)}) :
-          fill(copy.thin.organiserNoPlan, {name: organizer.name}), unclaimedOrganizerListing(organizer)?.label].filter(Boolean).join(" · ")) :
-          [fill(copy.thin.noneYet, {organisers: words.organiserMany})]),
-        fill(copy.thin.later, {organisers: words.organiserMany}),
+          fill(copy.thin.organizerNext, {name: organizer.name, when: shortWhen(organizer.nextPlan.startTime, city.timezone)}) :
+          fill(copy.thin.organizerNoPlan, {name: organizer.name}), unclaimedOrganizerListing(organizer)?.label].filter(Boolean).join(" · ")) :
+          [fill(copy.thin.noneYet, {organizers: words.organizerMany})]),
+        fill(copy.thin.later, {organizers: words.organizerMany}),
       ],
       actions: [
-        ...(firstOrganizer?.path ? [{label: fill(copy.thin.seeOrganiser, {name: firstOrganizer.name}), href: firstOrganizer.path}] : []),
+        ...(firstOrganizer?.path ? [{label: fill(copy.thin.seeOrganizer, {name: firstOrganizer.name}), href: firstOrganizer.path}] : []),
         {label: copy.thin.tellUs, href: whatsappChatHref(fill(copy.thin.tellUsMessage, {formatLower: tokens.formatLower, city: city.label})),
           newTab: true, variant: "secondary" as const},
       ],

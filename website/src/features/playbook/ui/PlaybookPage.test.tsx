@@ -150,7 +150,7 @@ describe("playbook page", () => {
     fireEvent.click(form.getByRole("button", {name: "Book my walkthrough"}));
     expect(await form.findByText(playbookCopy.leadForm.required.preferredTime)).toBeTruthy();
     expect(posts).toHaveLength(0);
-    for (const [name, value] of [[/Your name/u, "Asha Rao"], [/Organisation/u, "Sunday Runners"], [/What you run/u, "A run club, three chapters"],
+    for (const [name, value] of [[/Your name/u, "Asha Rao"], [/Organization/u, "Sunday Runners"], [/What you run/u, "A run club, three chapters"],
       [/A weekday time/u, "Tue 4pm"], [/Mobile number/u, "98765 43210"]] as const) {
       fireEvent.change(form.getByRole("textbox", {name}), {target: {value}});
     }
@@ -263,7 +263,7 @@ describe("playbook page", () => {
     if (playbookTryItTool("product_room")) expect(within(band!).getByRole("form", {name: nightPlanTryItCopy.title})).toBeTruthy();
   });
 
-  it("gives an organiser type page the same host footer and For hosts menu as the product pages", () => {
+  it("gives an organizer type page the same host footer and For hosts menu as the product pages", () => {
     render(<PlaybookPage captures={captures} page={page} />);
     const footer = within(screen.getByRole("contentinfo"));
     expect(footer.getByRole("link", {name: "The room"}).getAttribute("href")).toBe("/product/the-room/");

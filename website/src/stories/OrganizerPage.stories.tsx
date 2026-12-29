@@ -328,7 +328,7 @@ export const About: Story = {
   render: () => <SectionStory column="main" pages={[claimedOrganizerPage]} render={(controller) => <OrganizerAboutSection about={controller.view.about} />} />,
 };
 
-/** What a generated page summarised from public sources. */
+/** What a generated page summarized from public sources. */
 export const AboutGenerated: Story = {
   parameters: {catchComponent: {id: "organizer_about_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["generated"]}},
   render: () => <SectionStory column="main" pages={[generatedOrganizerPage]} render={(controller) => <OrganizerAboutSection about={controller.view.about} />} />,

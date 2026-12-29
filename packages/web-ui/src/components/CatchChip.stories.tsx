@@ -37,7 +37,7 @@ function InteractiveChip() {
   const [selected, setSelected] = useState(false);
   return <CatchChip recipe="selectable" label="Nearby" selected={selected} onChanged={setSelected} />;
 }
-/** The system Chip: each kind, dots, a format fill when chosen, sizes, and its look on a tile and a format colour. */
+/** The system Chip: each kind, dots, a format fill when chosen, sizes, and its look on a tile and a format color. */
 function SystemChips() {
   const row = (label: string, chips: ReactNode) => (
     <CatchStack gap={8}><CatchText tone="secondary" variant="label-kicker">{label}</CatchText><CatchStack direction="row" gap={8} wrap>{chips}</CatchStack></CatchStack>

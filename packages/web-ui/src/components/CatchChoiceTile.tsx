@@ -32,7 +32,7 @@ export interface CatchChoiceTileProps {
   onTap?: (() => void) | null;
   /** Without a variant the tile keeps its leading radio; a variant draws the system card. */
   variant?: CatchChoiceTileVariant;
-  /** A selected system card fills with this format colour instead of an ink outline. */
+  /** A selected system card fills with this format color instead of an ink outline. */
   format?: CatchFormat;
   /** A leading glyph for a row or tile, or the add card's glyph (add by default). */
   icon?: ReactNode;

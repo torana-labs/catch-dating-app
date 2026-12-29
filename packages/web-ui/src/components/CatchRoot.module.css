@@ -4,7 +4,7 @@
  * role. It also hands everything inside these custom properties, read by the
  * core components and never set by a screen:
  *   --catch-surface-fill  the fill the content sits on (a Surface sets its own);
- *   --catch-accent, --catch-accent-ink  the current format's colour and its ink;
+ *   --catch-accent, --catch-accent-ink  the current format's color and its ink;
  *   --catch-gutter, --catch-section-gap  the size class's gutter and section gap.
  * Values come from the generated token sheet only.
  */

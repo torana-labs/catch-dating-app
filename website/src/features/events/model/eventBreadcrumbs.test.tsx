@@ -12,7 +12,7 @@ const cities = [city("Mumbai", "live"), city("Bengaluru", "live", ["Bangalore"])
 const whatsOn = {href: publicSiteCopy.whatsOn.href, label: publicSiteCopy.whatsOn.label};
 
 describe("event breadcrumbs", () => {
-  it("leads with What's on, then the organiser's open city, then the event", () => {
+  it("leads with What's on, then the organizer's open city, then the event", () => {
     expect(eventBreadcrumbs({city: " mumbai ", title: "Sunday run"}, cities)).toEqual({
       links: [whatsOn, {href: "/mumbai/", label: "Mumbai"}],
       current: "Sunday run",

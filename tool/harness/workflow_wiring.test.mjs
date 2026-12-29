@@ -551,7 +551,7 @@ test("Catch UI package source and test changes select the owning Flutter lane", 
   for (const changedPath of [
     "packages/catch_ui/lib/src/foundations/catch_theme.dart",
     "packages/catch_ui/test/foundations/foundations_test.dart",
-    "packages/catch_ui/test/primitives/field_section_contract_test.dart",
+    "packages/catch_ui/test/components/field_section_contract_test.dart",
     "packages/catch_ui/test/forms/new_contract_test.dart",
   ]) {
     for (const mode of ["pr", "merge_group", "nightly"]) {

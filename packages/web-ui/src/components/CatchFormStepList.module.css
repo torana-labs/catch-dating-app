@@ -1,6 +1,6 @@
 /*
  * catch.form_step_list. The column is a divided list: each CatchIndexRow
- * under a hairline in the theme's line colour (the system Section draws the
+ * under a hairline in the theme's line color (the system Section draws the
  * lines, so the rows draw none). The row is a wrapping rail of pills 6px
  * apart: paper with the secondary ink, a 24px white marker; the current step
  * fills with ink and its marker with coral; a complete step's marker is mint.

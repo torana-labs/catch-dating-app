@@ -54,7 +54,7 @@ export interface OwnerFollowerMessages {
   month: string;
   limit: 2;
   used: number;
-  /** The organiser's WhatsApp number and follower template are ready. */
+  /** The organizer's WhatsApp number and follower template are ready. */
   whatsappAvailable?: boolean;
   /** After a send: where it went so far. */
   delivery?: {appRecipientCount: number; whatsapp: OwnerWhatsappCounts | null};

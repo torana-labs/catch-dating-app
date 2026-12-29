@@ -46,7 +46,7 @@
 /*
  * The bento grid (the homepage's app band, .bento): five columns 16px apart,
  * the middle one wider and holding the copy on a paper tile at radius mat, two
- * rows tall. Tiles are colour or ink at radius xl, 20px inside and at least
+ * rows tall. Tiles are color or ink at radius xl, 20px inside and at least
  * 200px tall, a pill tag at the top and the line at the foot. On phones the
  * grid is two columns: the copy first across both, wide tiles across both.
  */

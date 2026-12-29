@@ -22,7 +22,7 @@ import {
 /**
  * Token specimen for the Website v2 palette (CAT-245). Every ratio is measured
  * on the generated CSS the page loads. Text is set only in pairs the ground is
- * meant to carry, which palette.test.ts holds to WCAG AA; every other colour
+ * meant to carry, which palette.test.ts holds to WCAG AA; every other color
  * appears as a fill swatch, with its ratio printed in the ground's own ink.
  */
 const meta = {
@@ -51,7 +51,7 @@ const title = (name: string) => name[0].toUpperCase() + name.slice(1).replace(/[
 
 const fillStyle = (fill: string, ink: string): CSSProperties => ({background: `var(${fill})`, color: `var(${ink})`});
 
-// The edge is the ground's ink, so a colour that matches its ground stays visible.
+// The edge is the ground's ink, so a color that matches its ground stays visible.
 const swatchStyle: CSSProperties = {
   borderRadius: "var(--catch-radius-xs)",
   flex: "none",
@@ -66,7 +66,7 @@ const gridStyle: CSSProperties = {
   gridTemplateColumns: "repeat(auto-fill, minmax(14rem, 1fr))",
 };
 
-/** A palette colour as text, in a pair the ground is meant to carry. */
+/** A palette color as text, in a pair the ground is meant to carry. */
 function TextSample({color, ground}: {color: PaletteColor; ground: string}) {
   return (
     <div style={{color: `var(${paletteVar(color)})`}}>
@@ -77,7 +77,7 @@ function TextSample({color, ground}: {color: PaletteColor; ground: string}) {
   );
 }
 
-/** A palette colour as a fill on the ground; the label stays in the ground's ink. */
+/** A palette color as a fill on the ground; the label stays in the ground's ink. */
 function Swatch({color, ground}: {color: PaletteColor; ground: string}) {
   return (
     <CatchStack align="center" direction="row" gap={8}>
@@ -109,7 +109,7 @@ function GroundPanel({ground}: {ground: Ground}) {
   );
 }
 
-/** The night surface is a palette colour, not a ground: a raised card on the ink ground. */
+/** The night surface is a palette color, not a ground: a raised card on the ink ground. */
 function NightSurface() {
   const fill = paletteVar("nightSurface");
   return (
@@ -124,7 +124,7 @@ function NightSurface() {
   );
 }
 
-/** palette, ground: every palette colour on every ground, with WCAG contrast ratios. */
+/** palette, ground: every palette color on every ground, with WCAG contrast ratios. */
 export const Grounds: Story = {
   render: () => (
     <>

@@ -77,6 +77,10 @@ Before each step, someone signed out and a passer-by send the very same call,
 unless the policy or `reviewed.json` lets them in, and must be refused. The call
 is about to work for the right person, so only who is asking can be wrong.
 
+A story can also use a Function through its web address, as an outside program
+does. `stories/assistant.cjs` connects an assistant and uses every tool a host
+can give it, so a new tool fails there until a step uses it.
+
 Prefer a story to an entry under `unreached`.
 
 ## What this doesn't show

@@ -1,5 +1,5 @@
-// The shared move mechanics that promote_context_package.mjs and
-// promote_pages_package.mjs build on. These cases came over from the retired
+// The shared move mechanics that move_tests.mjs and
+// promote_context_package.mjs build on. These cases came over from the retired
 // move_to_contexts.mjs test (docs/app_architecture.md, Adding a context), with
 // every context placed in its package.
 import assert from "node:assert/strict";
@@ -8,7 +8,6 @@ import {loadContextMap} from "../check_context_map.mjs";
 import {
   pruneLegacyEntries,
   rewriteDartDirectives,
-  rewritePathMentions,
   sortPackages,
 } from "./dart_moves.mjs";
 
@@ -94,82 +93,6 @@ test("rewriteDartDirectives points files outside a context at the moved file", (
     spec.source,
     "import 'package:catch_events/domain/event.dart';\nimport 'events_test_helpers.dart';\n",
   );
-});
-
-test("rewritePathMentions swaps whole moved paths only", () => {
-  const moves = new Map([["lib/events/domain/event.dart", "lib/pages/events/event.dart"]]);
-  const {source, count} = rewritePathMentions(
-    '"lib/events/domain/event.dart" lib/events/domain/event.dart:12 lib/events/domain/event.dart.bak x/lib/events/domain/event.dart',
-    moves,
-  );
-  assert.equal(count, 3);
-  assert.equal(
-    source,
-    '"lib/pages/events/event.dart" lib/pages/events/event.dart:12 lib/pages/events/event.dart.bak x/lib/events/domain/event.dart',
-  );
-});
-
-test("rewritePathMentions also swaps package URIs that generators embed", () => {
-  const moves = new Map([["lib/events/domain/event.dart", "lib/pages/events/event.dart"]]);
-  const {source, count} = rewritePathMentions(
-    `"import 'package:catch_dating_app/events/domain/event.dart';" 'package:catch_dating_app/events/domain/event_draft.dart'`,
-    moves,
-  );
-  assert.equal(count, 1);
-  assert.equal(
-    source,
-    `"import 'package:catch_dating_app/pages/events/event.dart';" 'package:catch_dating_app/events/domain/event_draft.dart'`,
-  );
-});
-
-test("rewritePathMentions moves folder mentions and quoted leading-slash fragments", () => {
-  const moves = new Map([["lib/core/fcm_service.dart", "lib/platform/push/fcm_service.dart"]]);
-  const folders = [["lib/core/theme/", "lib/platform/theme/"]];
-  const {source, count} = rewritePathMentions([
-    "path.endsWith('/lib/core/fcm_service.dart')",
-    "'/lib/core/theme/' lib/core/theme lib/core/theme/app_theme.dart",
-    "'package:catch_dating_app/core/theme/app_theme.dart'",
-    "lib/core/theme_extras.dart apps/host/lib/core/theme/x.dart x/lib/core/fcm_service.dart",
-    "read('../../../../lib/core/fcm_service.dart')",
-  ].join("\n"), moves, folders);
-  assert.equal(count, 6);
-  assert.equal(source, [
-    "path.endsWith('/lib/platform/push/fcm_service.dart')",
-    "'/lib/platform/theme/' lib/platform/theme lib/platform/theme/app_theme.dart",
-    "'package:catch_dating_app/platform/theme/app_theme.dart'",
-    "lib/core/theme_extras.dart apps/host/lib/core/theme/x.dart x/lib/core/fcm_service.dart",
-    "read('../../../../lib/platform/push/fcm_service.dart')",
-  ].join("\n"));
-});
-
-test("rewritePathMentions leaves a line that already names the destination", () => {
-  // The Host cycle wave (#2841): lists that name the old and new roots side
-  // by side came out naming the new root twice.
-  const folders = [["lib/hosts/", "apps/host/lib/"]];
-  const {source, count} = rewritePathMentions([
-    'for (const hostFolder of ["lib/hosts", "apps/host/lib"]) {',
-    "  return [`lib/hosts/${id}`, `apps/host/lib/${appDestinations.get(id) ?? id}`];",
-    'const legacyRoot = "lib/hosts";',
-  ].join("\n"), new Map(), folders);
-  assert.equal(count, 1);
-  assert.equal(source, [
-    'for (const hostFolder of ["lib/hosts", "apps/host/lib"]) {',
-    "  return [`lib/hosts/${id}`, `apps/host/lib/${appDestinations.get(id) ?? id}`];",
-    'const legacyRoot = "apps/host/lib";',
-  ].join("\n"));
-});
-
-test("rewritePathMentions gives only lib/ folders a package URI form", () => {
-  const folders = [["test/clubs/", "test/organizers/"], ["widgetbook/lib/clubs/", "widgetbook/lib/organizers/"]];
-  const {source, count} = rewritePathMentions([
-    "test/clubs/club_test.dart widgetbook/lib/clubs/catalog",
-    "'package:catch_dating_app/clubs/clubs.dart'",
-  ].join("\n"), new Map(), folders);
-  assert.equal(count, 2);
-  assert.equal(source, [
-    "test/organizers/club_test.dart widgetbook/lib/organizers/catalog",
-    "'package:catch_dating_app/clubs/clubs.dart'",
-  ].join("\n"));
 });
 
 test("pruneLegacyEntries drops entries that no longer place a file", () => {

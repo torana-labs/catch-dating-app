@@ -20,7 +20,7 @@
     "anonymizeDueProgramsSweep"
   ],
   "migrationNotes": [
-    "Exactly the member row the retired listProgramStaff callable returned, with its clock-dependent status replaced by the facts it derives from (revoked, owner approval, when live duties start and end). Display names and the last four phone digits are personal data scrubbed with the grant by archive anonymization, which rewrites the row in the batch that scrubs the grant. The program-staff-views copy-forward migration creates rows for grants that predate the triggers and leaves rows the triggers wrote alone.",
+    "Exactly the member row the retired listProgramStaff callable returned, with its clock-dependent status replaced by the facts it derives from (revoked, owner approval, when live duties start and end). Display names and the last four phone digits are personal data scrubbed with the grant by archive anonymization, which rewrites the row in the batch that scrubs the grant. A finished one-off (program-staff-views) created rows for grants that predate the triggers and left rows the triggers wrote alone.",
     "Issue #2474 step 1: the grant commands write the row in their own transaction, so onProgramStaffViewGrantChanged and onProgramStaffViewProgramChanged are retired."
   ]
 }

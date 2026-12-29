@@ -7,7 +7,7 @@ import {ListingRequestPage} from "../features/listingRequests/ui/ListingRequestP
 import type {ListingRequestSubmission} from "../shared/api/listingRequest";
 
 // The listing request form (/listings/request/) and the two draft policies.
-// The fictional organiser id stands in for a listing link; the stories'
+// The fictional organizer id stands in for a listing link; the stories'
 // submission only resolves with a receipt, nothing is sent.
 const viewports = {
   requestPhone: {name: "Listing request · phone 390", styles: {width: "390px", height: "1100px"}, type: "mobile"},
@@ -52,7 +52,7 @@ async function fillRemoveDetails(canvasElement: HTMLElement) {
   await userEvent.click(canvas.getByRole("button", {name: copy.detailsStep.continue}));
 }
 
-/** Step 1: the fixed menu with each type's timeline, opened from an organiser page. */
+/** Step 1: the fixed menu with each type's timeline, opened from an organizer page. */
 export const ChooseType: Story = {
   name: "Request · choose a type",
   globals: desktop,

@@ -35,7 +35,7 @@ describe("CatchArticleBody", () => {
     expect(screen.getByRole("heading", {level: 3, name: "A first section"})).toBeTruthy();
   });
 
-  it("is one centred column without contents or an aside", () => {
+  it("is one centered column without contents or an aside", () => {
     const {container, rerender} = render(<CatchArticleBody sections={sections} title="Guide" />);
     expect(container.querySelector("[data-side]")).toBeNull();
     rerender(<CatchArticleBody sections={sections} title="Guide" tocLabel="Contents" />);

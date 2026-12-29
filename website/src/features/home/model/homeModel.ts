@@ -141,7 +141,7 @@ export function planCard(plan: HomePlan, timezone: string, withDate = false): Pl
   };
 }
 
-/** The formats a launching-soon city's organisers run, as a sentence. */
+/** The formats a launching-soon city's organizers run, as a sentence. */
 export function comingFormats(plans: HomeCityPlans) {
   const found = homeFormats.filter(({format}) => plans.organizers.some((organizer) => organizer.formats.includes(format)));
   if (!found.length) return copy.soon.comingFallback;
@@ -163,7 +163,7 @@ export interface OrganizerCardView {
   next: string;
   footnote: string;
   action: OrganizerAction;
-  /** The logo square's format: the organiser's main format. */
+  /** The logo square's format: the organizer's main format. */
   color?: CatchFormat;
   /** One line: what they run, the next plan, the footnote and, unclaimed, the claim prompt. */
   meta: string;
@@ -176,10 +176,10 @@ export function organizerCard(organizer: HomeOrganizer, city: HomeCity): Organiz
   const firstFormat = organizer.formats.find((format): format is CatchFormat => format !== "other");
   const unclaimed = organizer.claimState === "unclaimed";
   const page = organizer.path ?? undefined;
-  const next = organizer.nextPlan ? fill(copy.organisers.next, {date: shortWhen(organizer.nextPlan.startTime, city.timezone), title: organizer.nextPlan.title}) :
-    page ? copy.organisers.nextNone : copy.organisers.nextSoon;
-  const footnote = !page ? copy.organisers.joining : unclaimed ? copy.organisers.unclaimed :
-    organizer.followerCount === 1 ? copy.organisers.follower : fill(copy.organisers.followers, {count: organizer.followerCount});
+  const next = organizer.nextPlan ? fill(copy.organizers.next, {date: shortWhen(organizer.nextPlan.startTime, city.timezone), title: organizer.nextPlan.title}) :
+    page ? copy.organizers.nextNone : copy.organizers.nextSoon;
+  const footnote = !page ? copy.organizers.joining : unclaimed ? copy.organizers.unclaimed :
+    organizer.followerCount === 1 ? copy.organizers.follower : fill(copy.organizers.followers, {count: organizer.followerCount});
   return {
     key: organizer.organizerId,
     name: organizer.name,
@@ -192,7 +192,7 @@ export function organizerCard(organizer: HomeOrganizer, city: HomeCity): Organiz
     footnote,
     action: !page ? {kind: "none"} : unclaimed ? {kind: "claim", href: `${page}#claim`} : {kind: "page", href: page},
     color: firstFormat,
-    meta: [organizer.category, next, footnote, ...(page && unclaimed ? [copy.organisers.claim] : [])].join(" · "),
+    meta: [organizer.category, next, footnote, ...(page && unclaimed ? [copy.organizers.claim] : [])].join(" · "),
   };
 }
 

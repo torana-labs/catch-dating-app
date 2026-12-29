@@ -1,0 +1,189 @@
+{
+  "description": "Contracts no backend code names, each with its area and the file that reads it. A name ending in * covers every contract that starts with it. tool/contracts/contract_areas.mjs works out every other area.",
+  "contracts": {
+    "contracts/agent_reads/export_form_responses_*": {
+      "area": "website",
+      "readBy": "contracts/commands/catalog.json"
+    },
+    "contracts/agent_reads/export_people_*": {
+      "area": "website",
+      "readBy": "contracts/commands/catalog.json"
+    },
+    "contracts/agent_reads/get_billing_*": {
+      "area": "website",
+      "readBy": "contracts/commands/catalog.json"
+    },
+    "contracts/agent_reads/get_event_*": {
+      "area": "website",
+      "readBy": "contracts/commands/catalog.json"
+    },
+    "contracts/agent_reads/list_events_*": {
+      "area": "website",
+      "readBy": "contracts/commands/catalog.json"
+    },
+    "contracts/agent_reads/list_form_responses_*": {
+      "area": "website",
+      "readBy": "contracts/commands/catalog.json"
+    },
+    "contracts/bigquery/host_analytics_event.schema.json": {
+      "area": "insights",
+      "readBy": "analytics/sql/ddl/host_analytics_events.sql"
+    },
+    "contracts/bigquery/user_profile_exposure_event.schema.json": {
+      "area": "insights",
+      "readBy": "analytics/sql/ddl/user_profile_exposure_events.sql"
+    },
+    "contracts/callable_responses/admin_decide_assistant_request_response.schema.json": {
+      "area": "admin",
+      "readBy": "admin/src/shared/api/assistantRequestsApi.ts"
+    },
+    "contracts/callable_responses/admin_list_assistant_requests_response.schema.json": {
+      "area": "admin",
+      "readBy": "admin/src/shared/api/assistantRequestsApi.ts"
+    },
+    "contracts/callable_responses/mark_event_attendance_response.schema.json": {
+      "area": "bookings",
+      "readBy": "functions/src/platform/testing/schemaContracts.test.ts"
+    },
+    "contracts/callable_responses/stripe_checkout_session_response.schema.json": {
+      "area": "payments",
+      "readBy": "packages/catch_payments/lib/data/payment_callable_responses.dart"
+    },
+    "contracts/callable_responses/stripe_host_onboarding_link_response.schema.json": {
+      "area": "payments",
+      "readBy": "packages/catch_payments/lib/data/payment_callable_responses.dart"
+    },
+    "contracts/callables/add_organizer_host_payload.schema.json": {
+      "area": "organizers",
+      "readBy": "contracts/forms/field_constraint_bindings.json"
+    },
+    "contracts/callables/admin_sales_*": {
+      "area": "sales",
+      "readBy": "contracts/admin/actions/sales.json"
+    },
+    "contracts/callables/admin_sales_intelligence_review_payload.schema.json": {
+      "area": "sales",
+      "readBy": "tool/contracts/schema_spec_exceptions.json"
+    },
+    "contracts/callables/list_organizer_programs_payload.schema.json": {
+      "area": "programmes",
+      "readBy": "contracts/functions/runtime_modules.json"
+    },
+    "contracts/forms/mobile_form_state.schema.json": {
+      "area": "platform",
+      "readBy": "contracts/forms/field_constraint_bindings.json"
+    },
+    "contracts/operations/decision.schema.json": {
+      "area": "supply",
+      "readBy": "operations/src/workflows/event-assistance/workflow.mjs"
+    },
+    "contracts/operations/outreach_drafting_approval.schema.json": {
+      "area": "sales",
+      "readBy": "operations/src/workflows/outreach-drafting/workflow.mjs"
+    },
+    "contracts/operations/publication_plan.schema.json": {
+      "area": "supply",
+      "readBy": "functions/src/platform/operations/contractSchemas.test.ts"
+    },
+    "contracts/operations/rule_evaluation.schema.json": {
+      "area": "supply",
+      "readBy": "functions/src/platform/operations/contractSchemas.test.ts"
+    },
+    "contracts/operations/rule_proposal.schema.json": {
+      "area": "supply",
+      "readBy": "functions/src/platform/operations/contractSchemas.test.ts"
+    },
+    "contracts/operations/sales_preparation_policy.schema.json": {
+      "area": "sales",
+      "readBy": "operations/src/workflows/outreach-drafting/preparation-policy.mjs"
+    },
+    "contracts/operations/sales_research_proposal.schema.json": {
+      "area": "sales",
+      "readBy": "operations/src/workflows/outreach-drafting/research-proposal.mjs"
+    },
+    "contracts/operations/workflow_manifest.schema.json": {
+      "area": "platform",
+      "readBy": "operations/scripts/check-workflow-manifest.mjs"
+    },
+    "contracts/shared/market_catalog.schema.json": {
+      "area": "platform",
+      "readBy": "tool/lib/market_catalog.mjs"
+    },
+    "contracts/shared/payments_catalog.schema.json": {
+      "area": "payments",
+      "readBy": "tool/lib/payments_catalog.mjs"
+    },
+    "contracts/shared/public_page_layout.schema.json": {
+      "area": "website",
+      "readBy": "tool/contracts/generate_public_page_layout.mjs"
+    },
+    "contracts/storage/agent_exports.schema.json": {
+      "area": "website",
+      "readBy": "storage.rules"
+    },
+    "contracts/storage/event_host_photo_uploads.schema.json": {
+      "area": "events",
+      "readBy": "storage.rules"
+    },
+    "contracts/storage/event_host_photos.schema.json": {
+      "area": "events",
+      "readBy": "storage.rules"
+    },
+    "contracts/storage/event_media_objects.schema.json": {
+      "area": "events",
+      "readBy": "storage.rules"
+    },
+    "contracts/storage/event_photos.schema.json": {
+      "area": "events",
+      "readBy": "storage.rules"
+    },
+    "contracts/storage/hosted_media.schema.json": {
+      "area": "profiles",
+      "readBy": "storage.rules"
+    },
+    "contracts/storage/match_chat_images.schema.json": {
+      "area": "connections",
+      "readBy": "storage.rules"
+    },
+    "contracts/storage/organizer_form_exports.schema.json": {
+      "area": "forms",
+      "readBy": "storage.rules"
+    },
+    "contracts/storage/organizer_form_uploads.schema.json": {
+      "area": "forms",
+      "readBy": "storage.rules"
+    },
+    "contracts/storage/organizer_logo_images.schema.json": {
+      "area": "organizers",
+      "readBy": "storage.rules"
+    },
+    "contracts/storage/organizer_logo_media_objects.schema.json": {
+      "area": "organizers",
+      "readBy": "storage.rules"
+    },
+    "contracts/storage/organizer_logo_thumbnails.schema.json": {
+      "area": "organizers",
+      "readBy": "storage.rules"
+    },
+    "contracts/storage/organizer_media_objects.schema.json": {
+      "area": "organizers",
+      "readBy": "storage.rules"
+    },
+    "contracts/storage/organizer_photos.schema.json": {
+      "area": "organizers",
+      "readBy": "storage.rules"
+    },
+    "contracts/storage/profile_photo_thumbnails.schema.json": {
+      "area": "profiles",
+      "readBy": "storage.rules"
+    },
+    "contracts/storage/profile_photos.schema.json": {
+      "area": "profiles",
+      "readBy": "storage.rules"
+    },
+    "contracts/storage/program_assets.schema.json": {
+      "area": "programmes",
+      "readBy": "storage.rules"
+    }
+  }
+}

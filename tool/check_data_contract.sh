@@ -60,7 +60,6 @@ node tool/contracts/check_storage_contract.mjs
 
 echo "==> Checking Firestore data validator syntax"
 node --check tool/data/validate_firestore_data.mjs
-node --check tool/data/delete_firestore_reviews.mjs
 
 echo "==> Running Functions lint"
 npm --prefix functions run lint

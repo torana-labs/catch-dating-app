@@ -195,7 +195,7 @@ describe("CatchAdaptiveSheet", () => {
     expect(screen.getByRole("dialog", {name: "Choose your city"}).style.left).toBe(`${610 - 340}px`);
   });
 
-  it("is a centred dialog with a close button for page content, or a dropdown with no anchor on screen", () => {
+  it("is a centered dialog with a close button for page content, or a dropdown with no anchor on screen", () => {
     setWidth(1440);
     const onClose = vi.fn();
     const {container, unmount} = render(<Harness onClose={onClose} wide="dialog" />);

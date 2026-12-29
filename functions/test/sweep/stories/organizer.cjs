@@ -1,23 +1,12 @@
 "use strict";
 
 // An organizer's wider work: multi-day programs, contacts, messages,
-// connected providers and agents, and guests' cross-paths plans.
+// connected providers, and guests' cross-paths plans.
 
-const {ORGANIZER, newId} = require("./common.cjs");
+const {HOUR, ORGANIZER, PLACE, newId, openEvent} = require("./common.cjs");
 
 const at = {organizerId: ORGANIZER};
 const longId = (what) => `${newId(what)}-0000000000000000`;
-const HOUR = 3600000;
-
-const PLACE = {name: "Sample Hall", address: "1 Sample Street", latitude: 22.7, longitude: 75.8};
-
-/** A free event a week ahead, open for booking: the sample organizer's own event is five days ahead, in the evening. */
-async function openEvent({step, now}, rest = {}) {
-  const startTimeMillis = Math.floor(now.getTime() / HOUR) * HOUR + 7 * 24 * HOUR;
-  const {eventId} = await step("createEvent", "owner", {...at, name: "Open evening", startTimeMillis, endTimeMillis: startTimeMillis + 2 * HOUR, meetingPoint: PLACE.name, meetingLocation: PLACE,
-    startingPointLat: PLACE.latitude, startingPointLng: PLACE.longitude, distanceKm: 0, pace: "easy", capacityLimit: 20, description: "Come as you are.", priceInPaise: 0, ...rest});
-  return eventId;
-}
 
 /**
  * Answers for providers while [work] runs, as the stage lets nothing out.
@@ -123,31 +112,6 @@ module.exports = {
     await step("voidProgramTrip", "stranger", {...on, tripId: second.tripId, expectedRevision: second.revision, reason: "The guest took a taxi", clientOperationId: newId("void")});
     const sheet = await step("getProgramVendorRunSheet", "nobody", {token: await link("vendorRunSheet", vendorId)});
     if (sheet.trips.length !== 1) throw new Error(JSON.stringify(sheet));
-  },
-  "an assistant is connected, and its message waits for a yes": async (t) => {
-    const {step, backstage, db, lib, PEOPLE} = t;
-    const eventId = await openEvent(t);
-    for (const person of ["guest", "stranger"]) await step("signUpForFreeEvent", person, {eventId});
-    // The assistant's own side of the door, which is a web page rather than a Function.
-    const {authorize, exchangeToken, registerClient, sha256} = lib("platform/agentAccess/oauth.js");
-    const {AGENT_OAUTH_DOOR: door} = lib("surfaces/website/commands/agentDoor/door.js");
-    const deps = {db, now: () => new Date()};
-    const redirect = "https://agent.example.com/callback", verifier = "v".repeat(48), scopes = ["drafts:write", "messages:write"];
-    const {client_id: clientId} = await backstage(() => registerClient(deps, door, {client_name: "Sample Assistant", redirect_uris: [redirect]}));
-    const {location} = await backstage(() => authorize(deps, door, lib("platform/generated/brand.js").BRAND.web.origin, {client_id: clientId, redirect_uri: redirect, response_type: "code",
-      code_challenge_method: "S256", code_challenge: Buffer.from(sha256(verifier), "hex").toString("base64url"), scope: scopes.join(" "), state: "sample"}));
-    const requestId = new URL(location).searchParams.get("connect");
-    await step("getAgentConnection", "owner", {requestId});
-    const {redirectUrl} = await step("decideAgentConnection", "owner", {requestId, decision: "approve", ...at, scopes: ["drafts:write"]});
-    await backstage(() => exchangeToken(deps, door, {grant_type: "authorization_code", code: new URL(redirectUrl).searchParams.get("code"), client_id: clientId, code_verifier: verifier, redirect_uri: redirect}));
-    const {organizers: [{agents: [{connectionId}]}]} = await step("listAgentConnections", "owner", at);
-    await step("updateAgentConnection", "owner", {...at, connectionId, scopes});
-    // It asks to message the guests, and the host says yes.
-    const input = {eventId, audience: "booked", body: "Doors open at seven."};
-    const {previewHash, summary} = await step("prepareEventUpdate", "owner", {mode: "preview", idempotencyKey: longId("ask"), surface: "website", input});
-    const {view: {approvalId}} = await backstage(() => lib("surfaces/website/commands/agentDoor/approvals.js").askForApproval(deps, {connectionId, oauthClientId: clientId, ...at, memberUid: PEOPLE.owner, commandId: "message.event-update", input, previewHash, summary}));
-    const answer = await step("decideAgentApproval", "owner", {approvalId, decision: "approve", previewHash, surface: "website"});
-    if (answer.approval?.status !== "approved") throw new Error(JSON.stringify(answer));
   },
   "a guest list comes in from a file, twice over": async (t) => {
     const {step} = t;

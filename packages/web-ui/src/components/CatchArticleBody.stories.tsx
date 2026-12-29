@@ -29,7 +29,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every state: contents and an aside beside the text; and the text alone in one centred column. */
+/** Every state: contents and an aside beside the text; and the text alone in one centered column. */
 export const Contract: Story = {
   render: () => (
     <CatchRoot size="expanded" theme="day">

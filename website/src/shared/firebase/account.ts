@@ -40,7 +40,7 @@ type WebsiteEventTicketCode = GetEventTicketCodeCallableResponse;
 export function getWebsiteEventTicketCode(eventId: string): Promise<GetEventTicketCodeCallableResponse> {
   return invokeWebsiteCallable("getEventTicketCode", {eventId}, claimFirebaseConfigured, "Event passes");
 }
-/** Withdraws one organiser's WhatsApp permission with the reviewed receipt; it never grants consent. */
+/** Withdraws one organizer's WhatsApp permission with the reviewed receipt; it never grants consent. */
 export function withdrawWebsiteMessagingPermission(
   payload: WithdrawParticipantMessagingPermissionCallablePayload
 ): Promise<WithdrawParticipantMessagingPermissionCallableResponse> {

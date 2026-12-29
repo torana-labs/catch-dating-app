@@ -27,7 +27,7 @@ const retryGlyph = (
 );
 
 /**
- * Flutter's CatchErrorState: centred recovery content under the error
+ * Flutter's CatchErrorState: centered recovery content under the error
  * medallion, with an optional retry and further actions. Full screen centres
  * it in at most 420px; inline and compact inherit their section's containment.
  */

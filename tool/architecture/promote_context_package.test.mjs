@@ -14,6 +14,7 @@ import {
   readerSeesPackage,
   renderPolicy,
   renderPubspec,
+  rootPackageProblems,
   scaffoldDependencies,
 } from "./lib/context_promotion.mjs";
 import {
@@ -65,6 +66,21 @@ function reading({blindTo = new Set(), overrides = {}} = {}) {
 
 test("verify passes when every reader sees the promoted package", () => {
   assert.deepEqual(promotionProblems({map, id: "formats", files: promotedFiles, read: reading()}), []);
+});
+
+test("verify names files back in lib/, and imports of and dependencies on the root package", () => {
+  const files = {
+    "lib/pages/event/x.dart": "",
+    "pubspec.yaml": "name: catch_dating_app\n",
+    "apps/host/pubspec.yaml": "dependencies:\n  catch_dating_app:\n    path: ../..\n",
+    "apps/host/lib/main.dart": "import 'package:catch_dating_app/pages/x.dart';\n",
+    "test/architecture/x_test.dart": "import 'package:catch_dating_app/pages/x.dart';\n",
+  };
+  assert.deepEqual(rootPackageProblems({files: Object.keys(files), read: (file) => files[file] ?? null}), [
+    "1 file(s) are back under lib/, e.g. lib/pages/event/x.dart; code belongs in an app or a package.",
+    "apps/host/pubspec.yaml depends on the root package, catch_dating_app.",
+    "apps/host/lib/main.dart imports the root package, catch_dating_app.",
+  ]);
 });
 
 function assertEachSkippedReaderFails(files, expectedCount) {

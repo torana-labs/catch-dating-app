@@ -36,7 +36,7 @@ export interface CatchAccordionProps {
 /**
  * catch.accordion: questions and answers that open in place between
  * hairlines. Each item is a native disclosure, so keyboard and screen-reader
- * behaviour come from the browser, and answers are in the page before any
+ * behavior come from the browser, and answers are in the page before any
  * script runs. With a size it takes the system's type and chevron.
  */
 export function CatchAccordion({items, exclusive, multiple, defaultOpen = [], name = "catch-accordion", size}: CatchAccordionProps) {

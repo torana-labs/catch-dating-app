@@ -8,9 +8,10 @@
   "description": "Places each Dart test beside the code it tests: apps/<app>/test/ and packages/<package>/test/ mirror lib/, and the root test/ keeps repo-wide checks. --check fails when a test sits elsewhere, --list says why each one goes where, and --apply moves tests and their support files with git mv, rewrites imports, reads and path mentions, and adds the dev dependencies each package needs.",
   "checks": [
     "node --test tool/architecture/move_tests.test.mjs",
-    "node --check tool/architecture/move_tests.mjs"
+    "node --check tool/architecture/move_tests.mjs",
+    "node tool/architecture/move_tests.mjs --check"
   ],
-  "role": "operator",
+  "role": "gate",
   "runbook": "TESTS.md",
   "impactPaths": [
     "tool/architecture/lib/dart_moves.mjs",
@@ -24,5 +25,6 @@
     "setup": [
       "node"
     ]
-  }
+  },
+  "queueGate": "always"
 }

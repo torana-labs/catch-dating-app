@@ -46,7 +46,7 @@ export interface PricingFeeBandProps {
  * opening panel when it has a page title): the rate, its headline and how the
  * fee works from the shared fee model (content/pricing.ts), beside the fee
  * calculator. /host/ adds what the plan includes, three worked examples and
- * the organisations line; /pricing/ opens on it with its page headline.
+ * the organizations line; /pricing/ opens on it with its page headline.
  */
 export function PricingFeeBand({id, kicker, actions, title, rateTitle = hostPricingLines.rateTitle, labels, examples, foot}: PricingFeeBandProps) {
   return (
