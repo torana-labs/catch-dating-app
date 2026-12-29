@@ -257,7 +257,6 @@ class SuvbotResetActionRow extends StatelessWidget {
     title: action.label,
     subtitle: action.description,
     titleMaxLines: 2,
-    density: CatchIndexRowSize.regular,
     onTap: pending ? null : onTap,
     end: const CatchRowEnd.opens(),
   );

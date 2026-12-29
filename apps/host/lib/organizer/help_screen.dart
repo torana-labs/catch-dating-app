@@ -75,25 +75,26 @@ class _OrganizerHelpScreenState extends ConsumerState<OrganizerHelpScreen> {
           gap: CatchPageBodyGap.tight,
           children: [
             CatchSection(
+              container: CatchSectionVariant.menu,
               empty: l10n.hostOrganizerHelpEmpty,
+              footer: version == null
+                  ? null
+                  : CatchText(
+                      l10n.hostOrganizerHelpVersion(version: version),
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
+                    ),
               children: [
                 for (final link in links)
                   CatchIndexRow(
                     key: ValueKey<String>('help-row-${link.id}'),
                     title: link.title,
                     subtitle: link.note,
-                    density: CatchIndexRowSize.regular,
                     end: const CatchRowEnd.opens(),
                     onTap: _opening ? null : () => unawaited(_open(link.url)),
                   ),
               ],
             ),
-            if (version != null)
-              CatchText(
-                l10n.hostOrganizerHelpVersion(version: version),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
           ],
         ),
       ),

@@ -203,7 +203,7 @@ class CatchFieldContentRow extends StatelessWidget {
     final effectiveValueStyle =
         valueStyle ??
         (labelEmphasized
-            ? CatchFieldSupportRow.textStyle(context, color: t.ink2)
+            ? CatchTextStyles.supporting(context, color: t.ink2)
             : CatchTextStyles.fieldRowValue(
                 context,
                 color: valueIsPlaceholder ? t.ink2 : toneColor,

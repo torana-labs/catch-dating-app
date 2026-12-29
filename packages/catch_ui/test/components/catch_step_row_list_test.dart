@@ -36,7 +36,7 @@ void main() {
     );
     expect(
       title.text.style?.fontSize,
-      GeneratedCatchTypeRoleTokens.titleRow.fontSize,
+      CatchPlatformTokens.typography.name.fontSize,
     );
     expect(
       tester.getTopLeft(find.text('Arrive')).dy,

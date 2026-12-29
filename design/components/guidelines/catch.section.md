@@ -3,13 +3,13 @@ A titled group of rows, which owns the lines between them.
 **Registry:** `catch.section · catch.section_stack` · Flutter and React: `CatchSection` · In this system: `Catch.Section`
 
 ## When to use
-Wrap every list in a Section. Put rows straight inside; never wrap one in side padding, a card or an outline. In the apps, `container="tile"` is only for one small form that repeats down a page (a profile prompt, an imported guest).
+Wrap every list in a Section. Put rows straight inside; never wrap one in side padding, a card or an outline. In the apps, boxes are for menus and plain rows are for lists of things: `container="menu"` boxes a fixed set of doors, such as Settings or the Organizer tab, under a heading that lines up with the text in the box; events, people and payments stay on the page. `container="tile"` is only for one small form that repeats down a page (a profile prompt, an imported guest).
 
 ## What you provide
-`title`, `kicker`, `count`, `action` (a quiet link such as "All 4") or `note` (grey text such as "3 before doors"), `dividers` (between, all, none), `container` (plain, tile), `timeline` (joins the rows’ leading markers with a line: a run of show, messages in order), `empty`, `footer`, `columns` (2 or 3: one long list flowing down into columns, with no lines; one column on phones), children. `SectionHeader` is exported for headers without a list.
+`title`, `kicker`, `count`, `action` (a quiet link such as "All 4"; one that goes to another screen is gray with a chevron, as a row is, and one that acts in place is ink) or `note` (grey text such as "3 before doors"), `dividers` (between, all, none), `container` (plain, tile; menu in the apps), `timeline` (joins the rows’ leading markers with a line: a run of show, messages in order), `empty`, `footer`, `columns` (2 or 3: one long list flowing down into columns, with no lines; one column on phones), children. `SectionHeader` is exported for headers without a list.
 
 ## How it adapts
-The title is a responsive section title: 24 on phones and tablets, 30 on desktops. Inside a tile the lines inset with the rows. Rows meet at a hairline; anything else in a section (chips, a note, a map, text) gets 12 px before and after from the section, so content never sits flush against its neighbour. A list holding a selected row is a pick list, like the sidebar: no lines, rows 2 px apart, no chevrons, the choice as a pill. On phones, with nothing selected, the same list keeps its lines.
+The title is a responsive section title: 24 on phones and tablets, 30 on desktops; in Host it is 17, the size of a row's title, in the quieter ink. A link or note that would squeeze the title drops under it. Inside a tile the lines inset with the rows. Rows meet at a hairline; anything else in a section (chips, a note, a map, text) gets 12 px before and after from the section, so content never sits flush against its neighbour. A list holding a selected row is a pick list, like the sidebar: no lines, rows 2 px apart, no chevrons, the choice as a pill. On phones, with nothing selected, the same list keeps its lines.
 
 ## States and motion
 Static; rows animate in.

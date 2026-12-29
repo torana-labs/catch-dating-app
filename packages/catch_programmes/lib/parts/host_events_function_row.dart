@@ -37,7 +37,6 @@ class HostEventsFunctionRow extends StatelessWidget {
         date: '${start.day}',
         format: programBrandFormat(program.brandColor),
       ),
-      density: CatchIndexRowSize.regular,
       onTap: onTap,
       end: tonight
           ? CatchRowEnd.value(context.l10n.hostEventsRowTonight)

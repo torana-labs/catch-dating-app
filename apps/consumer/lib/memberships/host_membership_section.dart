@@ -100,14 +100,12 @@ class HostMembershipSection extends StatelessWidget {
                 label: hostMembershipStatusLabel(l10n, membership),
                 tone: hostMembershipStatusTone(membership.status),
               ),
-              density: CatchIndexRowSize.regular,
               onTap: null,
               end: const CatchRowEnd.none(),
             ),
             if (memberSince != null)
               CatchIndexRow(
                 title: l10n.membershipsDetailMemberSince,
-                density: CatchIndexRowSize.regular,
                 onTap: null,
                 end: CatchRowEnd.value(
                   l10n.membershipsDetailMemberSinceValue(
@@ -120,7 +118,6 @@ class HostMembershipSection extends StatelessWidget {
               key: ValueKey('host-membership-saved-${membership.id}'),
               title: l10n.membershipsDetailSaved,
               subtitle: l10n.membershipsDetailSavedBody,
-              density: CatchIndexRowSize.regular,
               onTap: null,
               end: CatchRowEnd.value(
                 hostMembershipPrice(row.savedInPaise, currency: currency),

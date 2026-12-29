@@ -61,7 +61,7 @@ void main() {
   testWidgets('a system row pads by density and draws no line of its own', (
     tester,
   ) async {
-    Widget row(CatchIndexRowSize? density) => Column(
+    Widget row(CatchIndexRowSize density) => Column(
       children: [
         CatchIndexRow(
           key: const ValueKey('row'),
@@ -71,11 +71,6 @@ void main() {
           end: CatchRowEnd.none(),
         ),
       ],
-    );
-    await _pump(tester, row(null));
-    expect(
-      tester.getSize(find.byKey(const ValueKey('row'))).height,
-      CatchLayout.eventTypeIndexRowHeight,
     );
     await _pump(tester, row(CatchIndexRowSize.compact));
     final compact = tester.getSize(find.byKey(const ValueKey('row'))).height;

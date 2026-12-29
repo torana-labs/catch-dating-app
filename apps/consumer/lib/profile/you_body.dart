@@ -73,7 +73,6 @@ class YouBody extends StatelessWidget {
               icon: CatchIcons.host,
               title: l10n.youHostTitle,
               subtitle: l10n.youHostSubtitle(hostApp: Brand.storesHostAppName),
-              density: CatchIndexRowSize.regular,
               onTap: () => onOpen(YouDestination.hostApp),
               end: const CatchRowEnd.opens(),
             ),
@@ -238,7 +237,6 @@ class YouStrengthSection extends StatelessWidget {
                     ),
                     title: title,
                     body: detail,
-                    density: CatchIndexRowSize.regular,
                     onTap: onEdit,
                     end: const CatchRowEnd.opens(),
                   ),
@@ -304,13 +302,13 @@ class YouPlaceList extends StatelessWidget {
       (YouDestination.payments, l10n.youPaymentsTitle, payments),
     ];
     return CatchSection(
+      container: CatchSectionVariant.menu,
       children: [
         for (final (destination, title, subtitle) in rows)
           CatchIndexRow(
             key: ValueKey<String>('you-row-${destination.name}'),
             title: title,
             subtitle: subtitle,
-            density: CatchIndexRowSize.regular,
             onTap: () => onOpen(destination),
             end: const CatchRowEnd.opens(),
           ),
@@ -352,6 +350,7 @@ class YouSkeleton extends StatelessWidget {
             ],
           ),
           CatchSection(
+            container: CatchSectionVariant.menu,
             children: [
               for (final title in [
                 l10n.youPlansTitle,
@@ -362,7 +361,6 @@ class YouSkeleton extends StatelessWidget {
                 CatchIndexRow(
                   title: title,
                   subtitle: l10n.youSettingsSubtitle,
-                  density: CatchIndexRowSize.regular,
                   onTap: null,
                   end: const CatchRowEnd.none(),
                 ),

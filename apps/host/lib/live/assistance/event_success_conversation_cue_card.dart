@@ -80,7 +80,6 @@ class ConversationCueRow extends StatelessWidget {
       titleMaxLines: 2,
       subtitle: cue.body,
       badge: CatchIndexRowBadge(label: cue.contextLabel),
-      density: CatchIndexRowSize.regular,
       onTap: null,
       end: const CatchRowEnd.none(),
     );

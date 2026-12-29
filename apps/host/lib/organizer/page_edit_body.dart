@@ -397,7 +397,6 @@ class OrganizerPageEditBody extends StatelessWidget {
                   HostOrganizerPublicationKind.everywhere =>
                     l10n.hostOrganizerPageListedNote,
                 },
-                density: CatchIndexRowSize.regular,
                 end: CatchRowEnd.control(
                   CatchToggleInput(
                     key: const ValueKey<String>('page-edit-listed'),

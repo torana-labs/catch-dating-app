@@ -128,7 +128,7 @@ class StaffLeadBody extends StatelessWidget {
           title: l10n.hostStaffLeadRunOfShow,
           timeline: true,
           dividers: CatchSectionPlacement.none,
-          action: CatchSectionAction(
+          action: CatchSectionAction.opens(
             label: l10n.hostStaffJobsLinkAlerts,
             onPressed: onAlerts,
           ),

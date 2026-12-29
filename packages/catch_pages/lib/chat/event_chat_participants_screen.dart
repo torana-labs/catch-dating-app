@@ -240,7 +240,6 @@ class EventChatParticipantsRowList extends StatelessWidget {
                       : l.eventChatParticipantAttendee,
                 ].join(' · '),
                 titleMaxLines: 2,
-                density: CatchIndexRowSize.regular,
                 end: canManage && person.uid != state.uid && !person.isHost
                     ? CatchRowEnd.control(
                         CatchActionMenu<String>(

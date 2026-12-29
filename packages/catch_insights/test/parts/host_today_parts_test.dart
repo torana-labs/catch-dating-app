@@ -149,10 +149,10 @@ void main() {
         ),
       );
 
-      final full = tester.widget<CatchText>(
-        find.widgetWithText(CatchText, 'Full'),
+      expect(
+        tester.widget<Text>(find.text('Full')).style?.color,
+        CatchTextTone.success.color(CatchTokens.light),
       );
-      expect(full.tone, CatchTextTone.success);
     });
   });
 

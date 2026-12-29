@@ -165,7 +165,7 @@ class StaffArrivalRow extends StatelessWidget {
         ),
       },
       titleMaxLines: 2,
-      density: landing ? CatchIndexRowSize.compact : null,
+      density: landing ? CatchIndexRowSize.compact : CatchIndexRowSize.regular,
       onTap: onOpen,
       end: first == null
           ? const CatchRowEnd.opens()

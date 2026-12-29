@@ -92,7 +92,6 @@ class OrganizerAboutSection extends StatelessWidget {
                     CatchIndexRow(
                       title: fact.label,
                       body: fact.value,
-                      density: CatchIndexRowSize.regular,
                       end: const CatchRowEnd.none(),
                       onTap: null,
                     ),

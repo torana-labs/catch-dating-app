@@ -1,5 +1,5 @@
 /*
- * Flutter CatchIndexRow over CatchRowPressSurface: a 66px minimum row above a
+ * The website's browse row, with CatchRowPressSurface's feedback: a 66px row above a
  * hairline, 16px after the leading and 12px before the trailing. A stacked row
  * keeps 12px above and below its copy, 2px under the title and 6px before the
  * footer. Hover takes a 4% ink overlay and press 8%. Keyboard focus adds an

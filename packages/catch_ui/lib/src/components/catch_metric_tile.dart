@@ -1,6 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/foundations/catch_icons.dart';
-import 'package:catch_ui/src/primitives/catch_icon.dart';
+import 'package:catch_ui/src/primitives/catch_disclosure_icon.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -77,10 +76,7 @@ class CatchMetricTile extends StatelessWidget {
                   tone: CatchTextTone.secondary,
                 ),
               ),
-              IconTheme.merge(
-                data: IconThemeData(color: CatchTokens.of(context).ink3),
-                child: CatchIcon(CatchIcons.disclosure, size: CatchIconSize.xs),
-              ),
+              const CatchDisclosureIcon(),
             ],
           )
         else if (!inline)
@@ -130,7 +126,19 @@ class CatchMetricTile extends StatelessWidget {
     }
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: statMinHeight),
-      child: CatchSurface(onPress: onPress, child: stat),
+      // A press layer centers what it holds, so the stat fills its tile and
+      // starts at the top, level with the tile beside it.
+      child: CatchSurface(
+        onPress: onPress,
+        child: onPress == null
+            ? stat
+            : ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: statMinHeight - CatchSurfacePadding.md.extent * 2,
+                ),
+                child: stat,
+              ),
+      ),
     );
   }
 }

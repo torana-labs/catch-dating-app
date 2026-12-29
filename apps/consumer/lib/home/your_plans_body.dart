@@ -259,7 +259,7 @@ class YourPlansBody extends StatelessWidget {
         title: l10n.dashboardPlansSavedTitle,
         action: state.saved.isEmpty
             ? null
-            : CatchSectionAction(
+            : CatchSectionAction.opens(
                 label: l10n.dashboardPlansAllSaved,
                 onPressed: onAllSaved,
               ),

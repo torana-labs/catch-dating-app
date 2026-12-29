@@ -28,7 +28,6 @@ class HostFormRow extends StatelessWidget {
     return CatchIndexRow(
       title: form.title,
       onTap: onTap,
-      density: CatchIndexRowSize.regular,
       badge: CatchIndexRowBadge(
         label: hostFormKindLabel(l10n, form.purpose),
         tone: hostFormKindTone(form.purpose),

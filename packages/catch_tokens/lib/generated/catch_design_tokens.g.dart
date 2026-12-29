@@ -476,8 +476,8 @@ abstract final class GeneratedCatchTypographyTokens {
       letterSpacing: 0.0,
     ),
     name: TextStyle(
-      fontSize: 16.0,
-      height: 20.0 / 16.0,
+      fontSize: 17.0,
+      height: 22.0 / 17.0,
       fontWeight: FontWeight.w600,
       letterSpacing: 0.0,
     ),
@@ -488,8 +488,8 @@ abstract final class GeneratedCatchTypographyTokens {
       letterSpacing: 0.0,
     ),
     secondary: TextStyle(
-      fontSize: 14.0,
-      height: 20.0 / 14.0,
+      fontSize: 15.0,
+      height: 20.0 / 15.0,
       fontWeight: FontWeight.w400,
       letterSpacing: 0.0,
     ),
@@ -518,8 +518,8 @@ abstract final class GeneratedCatchTypographyTokens {
       letterSpacing: 0.0,
     ),
     fieldValue: TextStyle(
-      fontSize: 16.0,
-      height: 24.0 / 16.0,
+      fontSize: 17.0,
+      height: 24.0 / 17.0,
       fontWeight: FontWeight.w400,
       letterSpacing: 0.0,
     ),
@@ -568,9 +568,9 @@ abstract final class GeneratedCatchTypographyTokens {
       letterSpacing: 0.0,
     ),
     name: TextStyle(
-      fontSize: 16.0,
-      height: 24.0 / 16.0,
-      fontWeight: FontWeight.w500,
+      fontSize: 17.0,
+      height: 22.0 / 17.0,
+      fontWeight: FontWeight.w600,
       letterSpacing: 0.0,
     ),
     body: TextStyle(
@@ -580,8 +580,8 @@ abstract final class GeneratedCatchTypographyTokens {
       letterSpacing: 0.0,
     ),
     secondary: TextStyle(
-      fontSize: 14.0,
-      height: 20.0 / 14.0,
+      fontSize: 15.0,
+      height: 20.0 / 15.0,
       fontWeight: FontWeight.w400,
       letterSpacing: 0.0,
     ),
@@ -610,8 +610,8 @@ abstract final class GeneratedCatchTypographyTokens {
       letterSpacing: 0.0,
     ),
     fieldValue: TextStyle(
-      fontSize: 16.0,
-      height: 24.0 / 16.0,
+      fontSize: 17.0,
+      height: 24.0 / 17.0,
       fontWeight: FontWeight.w400,
       letterSpacing: 0.0,
     ),

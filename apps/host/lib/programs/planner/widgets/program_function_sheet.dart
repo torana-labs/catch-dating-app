@@ -391,7 +391,6 @@ class _HostProgramFunctionSheetState extends State<HostProgramFunctionSheet> {
                 key: const ValueKey<String>('host-programme-function-check-in'),
                 copy: copy,
                 title: l10n.hostProgramFunctionCheckIn,
-                titleMaxLines: 2,
                 contract: CatchContractConstraints
                     .upsertProgramFunctionCallablePayloadCheckInEnabled,
                 value: _checkIn,

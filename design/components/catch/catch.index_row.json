@@ -87,7 +87,7 @@
         "required": true,
         "dartType": "CatchRowEnd",
         "tsType": "none",
-        "notes": "Flutter only for now, and required there, so a row that says nothing about its end does not compile. One of CatchRowEnd.none, opens (always a chevron, a spinner while busy), value (with a chevron when the row also opens; valueBadge for a status badge), action (one quiet 36 px chip for something other than opening the row, at most 12 characters, no chevron), control (a kit switch, checkbox, stepper, action menu or icon action) and choice (small chips that answer the row in place). React keeps trailing, status, statusTone, action, value and chevron."
+        "notes": "Flutter only for now, and required there, so a row that says nothing about its end does not compile. One of CatchRowEnd.none, opens (always a chevron, a spinner while busy), value (with a chevron when the row also opens; valueBadge for a status badge), action (one quiet 36 px chip for something other than opening the row, at most 12 characters, no chevron), control (a kit switch, checkbox, stepper, action menu or icon action) and choice (small chips that answer the row in place). A value sits on the title's line at the title's size, and its detail ends the line under it. React keeps trailing, status, statusTone, action, value and chevron."
       },
       {
         "name": "leading",
@@ -210,14 +210,15 @@
         "name": "density",
         "type": "enum",
         "required": false,
-        "dartType": "CatchIndexRowSize?",
+        "dartType": "CatchIndexRowSize",
         "tsType": "CatchIndexRowSize",
         "values": [
           "compact",
           "regular",
           "roomy"
         ],
-        "notes": "Null keeps the 66 px hairline index row with its own bottom line; a size selects the system row (10, 12 or 14 above and below, no line of its own: the enclosing CatchSection owns the lines). The Flutter enum takes the Size axis because the grammar has no Density axis."
+        "notes": "10, 12 or 14 above and below. The row draws no line of its own: the enclosing CatchSection owns the lines. The Flutter enum takes the Size axis because the grammar has no Density axis.",
+        "default": "regular"
       },
       {
         "name": "time",
@@ -368,7 +369,6 @@
     "dartRoles": [
       "CatchTextStyles.titleL",
       "CatchTextStyles.supporting",
-      "CatchLayout.eventTypeIndexRowHeight",
       "CatchText",
       "CatchButton",
       "GeneratedCatchStrokeTokens.meterMd",

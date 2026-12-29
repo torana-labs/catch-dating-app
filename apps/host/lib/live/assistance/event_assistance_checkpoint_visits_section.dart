@@ -102,7 +102,6 @@ class _EventAssistanceCheckpointVisitsSectionState
                               ? l10n.eventAssistanceCheckpointVisitBeforeDeparture
                               : l10n.eventAssistanceCheckpointVisitChanged,
                       },
-                density: CatchIndexRowSize.regular,
                 // A member opens the visit review when the viewer may
                 // record one.
                 end:
