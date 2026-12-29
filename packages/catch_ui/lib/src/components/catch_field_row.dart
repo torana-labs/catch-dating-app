@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_row_end_layout.dart';
+import 'package:catch_ui/src/components/catch_row_text_layout.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -90,7 +91,7 @@ class CatchFieldRow extends StatelessWidget {
                         padding: EdgeInsets.only(top: leadingTopPadding),
                         child: leading,
                       ),
-                body: body,
+                body: CatchRowTextLayout(child: body),
                 trailing: trailing,
               );
             }
@@ -104,7 +105,7 @@ class CatchFieldRow extends StatelessWidget {
                   ),
                   SizedBox(width: leadingGap),
                 ],
-                Expanded(child: body),
+                Expanded(child: CatchRowTextLayout(child: body)),
                 if (trailing != null) ...[
                   SizedBox(width: trailingGap),
                   ConstrainedBox(

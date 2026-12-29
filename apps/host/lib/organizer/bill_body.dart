@@ -38,7 +38,6 @@ class OrganizerBillBody extends StatelessWidget {
               key: const ValueKey<String>('bill-plan'),
               title: _planName(context),
               subtitle: _trialNote(context),
-              density: CatchIndexRowSize.regular,
               end: daysLeft == null
                   ? const CatchRowEnd.none()
                   : CatchRowEnd.value(

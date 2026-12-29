@@ -162,6 +162,7 @@ class OrganizerNumbersSection extends StatelessWidget {
     final l10n = context.l10n;
     final events = state.has(OrganizerPermission.events);
     return CatchSection(
+      container: CatchSectionVariant.menu,
       title: l10n.hostOrganizerLastThirtyDaysTitle,
       dividers: CatchSectionPlacement.none,
       children: [
@@ -294,7 +295,6 @@ class OrganizerDoorRow extends StatelessWidget {
     title: title,
     subtitle: note,
     end: end,
-    density: CatchIndexRowSize.regular,
     onTap: onTap,
   );
 }
@@ -345,6 +345,7 @@ class OrganizerMoneySection extends StatelessWidget {
     final members = state.memberCount;
     final plans = state.planCount;
     return CatchSection(
+      container: CatchSectionVariant.menu,
       title: l10n.hostOrganizerTabMoneyTitle,
       children: [
         if (money)
@@ -471,6 +472,7 @@ class OrganizerTeamSection extends StatelessWidget {
     final alone = state.teamCount <= 1;
     final agents = state.agentCount;
     return CatchSection(
+      container: CatchSectionVariant.menu,
       title: l10n.hostOrganizerTabTeamTitle,
       children: [
         OrganizerDoorRow(
@@ -535,6 +537,7 @@ class OrganizerYouSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchSection(
+      container: CatchSectionVariant.menu,
       title: l10n.hostOrganizerYouTitle,
       children: [
         OrganizerDoorRow(

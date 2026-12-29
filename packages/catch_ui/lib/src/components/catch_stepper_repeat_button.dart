@@ -14,10 +14,6 @@ class CatchStepperRepeatButton extends StatefulWidget {
     CatchFieldTokens.stepperHitExtent,
   ).minHeight;
 
-  /// Keep the same visual text-to-button gap as the hit target grows.
-  static double get layoutGap =>
-      CatchFieldTokens.stepperGap -
-      (hitExtent - CatchFieldTokens.stepperVisualExtent) / 2;
   const CatchStepperRepeatButton({
     super.key,
     required this.icon,

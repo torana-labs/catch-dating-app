@@ -129,7 +129,7 @@ class StaffHotelDeskBody extends StatelessWidget {
           empty: state.checkedIn == null
               ? null
               : l10n.hostStaffHotelAtDeskEmpty,
-          action: CatchSectionAction(
+          action: CatchSectionAction.opens(
             label: l10n.hostStaffHotelRooms,
             onPressed: onRooms,
           ),

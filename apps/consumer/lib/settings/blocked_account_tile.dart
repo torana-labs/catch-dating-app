@@ -39,6 +39,7 @@ class SettingsPrivacySection extends StatelessWidget {
     final hostAnalyticsValue = this.hostAnalyticsValue;
     final count = blocked.count;
     return CatchSection(
+      container: CatchSectionVariant.menu,
       title: l10n.safetySettingsScreenTitlePrivacySafety,
       children: [
         SettingsSwitchRow(
@@ -60,7 +61,6 @@ class SettingsPrivacySection extends StatelessWidget {
             key: SettingsKeys.filtersRow,
             title: l10n.settingsFiltersTitle,
             subtitle: l10n.settingsFiltersSubtitle,
-            density: CatchIndexRowSize.regular,
             onTap: enabled ? onOpenFilters : null,
             end: const CatchRowEnd.opens(),
           ),
@@ -68,14 +68,12 @@ class SettingsPrivacySection extends StatelessWidget {
           CatchIndexRow(
             key: const ValueKey('host-analytics-privacy'),
             title: l10n.hostAnalyticsPrivacyTitle,
-            density: CatchIndexRowSize.regular,
             onTap: onHostAnalytics,
             end: CatchRowEnd.value(hostAnalyticsValue),
           ),
         CatchIndexRow(
           key: SettingsKeys.blockedRow,
           title: l10n.safetySettingsScreenTitleBlockedUsers,
-          density: CatchIndexRowSize.regular,
           onTap: null,
           end: CatchRowEnd.value(switch (count) {
             null => null,
@@ -106,7 +104,6 @@ class SettingsPrivacySection extends StatelessWidget {
                 ),
                 title: row.name,
                 subtitle: row.metaLine,
-                density: CatchIndexRowSize.regular,
                 onTap: null,
                 end: CatchRowEnd.action(
                   label: l10n.safetySettingsScreenLabelUnblock,
@@ -139,7 +136,6 @@ class BlockedAccountsSkeleton extends StatelessWidget {
               ),
               title: context.l10n.safetySettingsScreenTitleBlockedUsers,
               subtitle: context.l10n.safetySettingsScreenLabelUnblock,
-              density: CatchIndexRowSize.regular,
               onTap: null,
               end: const CatchRowEnd.none(),
             ),

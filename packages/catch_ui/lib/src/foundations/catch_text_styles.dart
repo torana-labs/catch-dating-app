@@ -95,7 +95,7 @@ abstract final class CatchTextStyles {
         color: color ?? CatchTokens.of(context).ink,
       );
 
-  /// A card, notice or empty state's own title, in the platform font at 16.
+  /// A card, notice or empty state's own title, at the row title's size.
   ///
   /// Not a section heading: that is [CatchTextVariant.sectionTitle].
   static TextStyle cardTitle(BuildContext context, {Color? color}) =>
@@ -166,12 +166,18 @@ abstract final class CatchTextStyles {
         color: color ?? CatchTokens.of(context).ink2,
       );
 
-  /// A section's link beside its title: the small button label, underlined,
-  /// as the system Section draws its action.
-  static TextStyle sectionAction(BuildContext context, {Color? color}) => bodyS(
-    context,
-    color: color,
-  ).copyWith(fontWeight: FontWeight.w600, decoration: TextDecoration.underline);
+  /// A section's link beside its title: the title's size at regular weight.
+  static TextStyle sectionAction(BuildContext context, {Color? color}) =>
+      rowValue(context, color: color ?? CatchTokens.of(context).ink);
+
+  /// The value at the end of a row: the title's size at regular weight, in the
+  /// secondary ink, with figures that align down a list.
+  static TextStyle rowValue(BuildContext context, {Color? color}) => _tabular(
+    cardTitle(
+      context,
+      color: color ?? CatchTokens.of(context).ink2,
+    ).copyWith(fontWeight: FontWeight.w400),
+  );
 
   /// Readable sentence-case status label (sans).
   static TextStyle statusLabel(BuildContext context, {Color? color}) =>

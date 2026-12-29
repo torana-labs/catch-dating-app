@@ -206,7 +206,7 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
               children: [
                 CatchText(
                   l10n.hostsEditHostedEventScreenTitleCohortCaps,
-                  variant: CatchTextVariant.labelAction,
+                  variant: CatchTextVariant.titleRow,
                 ),
                 CatchText(
                   l10n.hostsEditHostedEventScreenBodyOptionallyCapStraightMen,

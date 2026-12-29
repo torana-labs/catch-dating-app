@@ -46,7 +46,6 @@ class EventAssistanceDeliveryQueueSection extends StatelessWidget {
                 subtitle: deliveryPurposeLabel(l10n, row.purpose),
                 body: deliveryHandlingLabel(l10n, row.handling, actorUid),
                 meta: deliveryTimeLabel(context, row.createdAt),
-                density: CatchIndexRowSize.regular,
                 onTap: () => onReview(row.messageId),
               ),
           ],

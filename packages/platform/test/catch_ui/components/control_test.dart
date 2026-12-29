@@ -254,8 +254,9 @@ void main() {
       increaseVisual.left - stepperValue.right,
       closeTo(CatchFieldTokens.stepperGap, 0.1),
     );
-    expect(decreaseVisual.center, decreaseHit.center);
-    expect(increaseVisual.center, increaseHit.center);
+    // The circles end on the stepper's edges; their targets run inward.
+    expect(decreaseVisual.centerLeft, decreaseHit.centerLeft);
+    expect(increaseVisual.centerRight, increaseHit.centerRight);
     expectMinimumAccessibleTarget(
       tester,
       find.byKey(

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_stepper_repeat_button.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
@@ -53,8 +55,16 @@ class CatchStepper extends StatelessWidget {
     final increase = _increase;
     final number = valueLabelBuilder?.call(value) ?? _formatNumber(value);
     final formatted = unit == null ? number : '$number $unit';
+    // The circles end on the stepper's own edges, in line with what is above
+    // and below it; the rest of each target runs inward.
+    final gap =
+        CatchFieldTokens.stepperGap -
+        (CatchStepperRepeatButton.hitExtent -
+            CatchFieldTokens.stepperVisualExtent);
     return Align(
       alignment: AlignmentDirectional.centerStart,
+      widthFactor: 1,
+      heightFactor: 1,
       child: Row(
         key: const ValueKey('catch-field-stepper'),
         mainAxisSize: MainAxisSize.min,
@@ -64,8 +74,9 @@ class CatchStepper extends StatelessWidget {
             semanticLabel: decreaseSemanticLabel,
             enabled: decrease != null,
             onStep: () => decrease?.call(),
+            visualAlignment: AlignmentDirectional.centerStart,
           ),
-          SizedBox(width: CatchStepperRepeatButton.layoutGap),
+          SizedBox(width: math.max(0, gap)),
           ConstrainedBox(
             constraints: const BoxConstraints(
               minWidth: CatchFieldTokens.stepperValueMinWidth,
@@ -78,12 +89,13 @@ class CatchStepper extends StatelessWidget {
               style: CatchTextStyles.bodyInput(context, color: t.ink),
             ),
           ),
-          SizedBox(width: CatchStepperRepeatButton.layoutGap),
+          SizedBox(width: math.max(0, gap)),
           CatchStepperRepeatButton(
             icon: CatchIcons.add,
             semanticLabel: increaseSemanticLabel,
             enabled: increase != null,
             onStep: () => increase?.call(),
+            visualAlignment: AlignmentDirectional.centerEnd,
           ),
         ],
       ),

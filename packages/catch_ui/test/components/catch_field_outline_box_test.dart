@@ -27,6 +27,40 @@ void main() {
     );
   });
 
+  testWidgets(
+    'a long label keeps every word, with Optional after or under it',
+    (tester) async {
+      const title = 'What brings you?';
+      for (final width in [390.0, 230.0]) {
+        await tester.pumpWidget(
+          _wrap(
+            Center(
+              child: SizedBox(
+                width: width,
+                child: CatchField.input(
+                  copy: _copy,
+                  title: title,
+                  titleMaxLines: 2,
+                  labelMode: CatchFieldLabelTextMode.optional,
+                ),
+              ),
+            ),
+          ),
+        );
+        final label = tester.renderObject<RenderParagraph>(find.text(title));
+        expect(label.didExceedMaxLines, isFalse, reason: '$width');
+        final name = tester.getRect(find.text(title));
+        final optional = tester.getRect(find.text(' Optional'));
+        if (width > 300) {
+          expect(optional.left, moreOrLessEquals(name.right, epsilon: 1));
+        } else {
+          expect(optional.top, greaterThanOrEqualTo(name.bottom - 1));
+          expect(optional.left, name.left);
+        }
+      }
+    },
+  );
+
   testWidgets('an empty input draws its label above a bordered box', (
     tester,
   ) async {
@@ -65,7 +99,7 @@ void main() {
     expect(decoration.color, CatchTokens.light.ground);
 
     final label = tester.widget<Text>(find.text('Name'));
-    expect(label.style?.fontSize, 14);
+    expect(label.style?.fontSize, 15);
     expect(label.style?.fontWeight, FontWeight.w600);
     expect(label.style?.color, CatchTokens.light.ink);
   });

@@ -108,7 +108,6 @@ class HostAnalyticsNightRow extends StatelessWidget {
               max: capacity,
               label: l10n.hostTodayCountBooked,
             ),
-      density: CatchIndexRowSize.regular,
     );
   }
 }

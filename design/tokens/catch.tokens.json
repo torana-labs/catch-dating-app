@@ -7754,14 +7754,11 @@
       "name": {
         "size": {
           "$type": "dimension",
-          "$value": "{platformReference.ios.typography.callout.size}"
+          "$value": "{platformReference.ios.typography.headline.size}"
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": {
-            "value": 20,
-            "unit": "px"
-          }
+          "$value": "{platformReference.ios.typography.headline.lineHeight}"
         },
         "weight": {
           "$type": "number",
@@ -7776,8 +7773,8 @@
         },
         "$extensions": {
           "org.catch": {
-            "reference": "platformReference.ios.typography.callout",
-            "decision": "Catch semantic choice: retain the reviewed size, leading and emphasis; zero tracking is deliberate. The reference is context, not an assertion of native equivalence."
+            "reference": "platformReference.ios.typography.headline",
+            "decision": "Owner decision 29 Dec 2026, after comparing with Apple's Settings: a row's title and its value are 17, its second line is 15, on both platforms. Color, not size, shows what matters."
           }
         }
       },
@@ -7817,17 +7814,11 @@
       "secondary": {
         "size": {
           "$type": "dimension",
-          "$value": {
-            "value": 14,
-            "unit": "px"
-          }
+          "$value": "{platformReference.ios.typography.subhead.size}"
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": {
-            "value": 20,
-            "unit": "px"
-          }
+          "$value": "{platformReference.ios.typography.subhead.lineHeight}"
         },
         "weight": {
           "$type": "number",
@@ -7842,8 +7833,8 @@
         },
         "$extensions": {
           "org.catch": {
-            "reference": "platformReference.ios.typography.footnote",
-            "decision": "Catch semantic choice: retain the reviewed size, leading and emphasis; zero tracking is deliberate. The reference is context, not an assertion of native equivalence."
+            "reference": "platformReference.ios.typography.subhead",
+            "decision": "Owner decision 29 Dec 2026, after comparing with Apple's Settings: a row's title and its value are 17, its second line is 15, on both platforms. Color, not size, shows what matters."
           }
         }
       },
@@ -7964,7 +7955,10 @@
       "fieldValue": {
         "size": {
           "$type": "dimension",
-          "$value": "{typography.role.bodyInput.size}"
+          "$value": {
+            "value": 17,
+            "unit": "px"
+          }
         },
         "lineHeight": {
           "$type": "dimension",
@@ -7984,7 +7978,7 @@
         "$extensions": {
           "org.catch": {
             "reference": "typography.role.bodyInput",
-            "decision": "Follows the D22 system role on every platform. The line height is the role's unitless value in px, because a platform line height is a dimension and cannot reference a ratio."
+            "decision": "Owner decision 29 Dec 2026, after comparing with Apple's Settings: a row's title and its value are 17, its second line is 15, on both platforms. Color, not size, shows what matters."
           }
         }
       },
@@ -8187,15 +8181,21 @@
       "name": {
         "size": {
           "$type": "dimension",
-          "$value": "{platformReference.android.typography.titleMedium.size}"
+          "$value": {
+            "value": 17,
+            "unit": "px"
+          }
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": "{platformReference.android.typography.titleMedium.lineHeight}"
+          "$value": {
+            "value": 22,
+            "unit": "px"
+          }
         },
         "weight": {
           "$type": "number",
-          "$value": "{platformReference.android.typography.titleMedium.weight}"
+          "$value": 600
         },
         "tracking": {
           "$type": "dimension",
@@ -8207,7 +8207,7 @@
         "$extensions": {
           "org.catch": {
             "reference": "platformReference.android.typography.titleMedium",
-            "decision": "Catch semantic choice: retain the reviewed size, leading and emphasis; zero tracking is deliberate. The reference is context, not an assertion of native equivalence."
+            "decision": "Owner decision 29 Dec 2026, after comparing with Apple's Settings: a row's title and its value are 17, its second line is 15, on both platforms. Color, not size, shows what matters."
           }
         }
       },
@@ -8241,11 +8241,17 @@
       "secondary": {
         "size": {
           "$type": "dimension",
-          "$value": "{platformReference.android.typography.bodyMedium.size}"
+          "$value": {
+            "value": 15,
+            "unit": "px"
+          }
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": "{platformReference.android.typography.bodyMedium.lineHeight}"
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          }
         },
         "weight": {
           "$type": "number",
@@ -8261,7 +8267,7 @@
         "$extensions": {
           "org.catch": {
             "reference": "platformReference.android.typography.bodyMedium",
-            "decision": "Catch semantic choice: retain the reviewed size, leading and emphasis; zero tracking is deliberate. The reference is context, not an assertion of native equivalence."
+            "decision": "Owner decision 29 Dec 2026, after comparing with Apple's Settings: a row's title and its value are 17, its second line is 15, on both platforms. Color, not size, shows what matters."
           }
         }
       },
@@ -8373,7 +8379,10 @@
       "fieldValue": {
         "size": {
           "$type": "dimension",
-          "$value": "{typography.role.bodyInput.size}"
+          "$value": {
+            "value": 17,
+            "unit": "px"
+          }
         },
         "lineHeight": {
           "$type": "dimension",
@@ -8393,7 +8402,7 @@
         "$extensions": {
           "org.catch": {
             "reference": "typography.role.bodyInput",
-            "decision": "Follows the D22 system role on every platform. The line height is the role's unitless value in px, because a platform line height is a dimension and cannot reference a ratio."
+            "decision": "Owner decision 29 Dec 2026, after comparing with Apple's Settings: a row's title and its value are 17, its second line is 15, on both platforms. Color, not size, shows what matters."
           }
         }
       },
@@ -8582,11 +8591,17 @@
       "name": {
         "size": {
           "$type": "dimension",
-          "$value": "{typography.ios.name.size}"
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": "{typography.ios.name.lineHeight}"
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          }
         },
         "weight": {
           "$type": "number",
@@ -8618,11 +8633,17 @@
       "secondary": {
         "size": {
           "$type": "dimension",
-          "$value": "{typography.ios.secondary.size}"
+          "$value": {
+            "value": 14,
+            "unit": "px"
+          }
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": "{typography.ios.secondary.lineHeight}"
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          }
         },
         "weight": {
           "$type": "number",
@@ -8708,11 +8729,17 @@
       "fieldValue": {
         "size": {
           "$type": "dimension",
-          "$value": "{typography.ios.fieldValue.size}"
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": "{typography.ios.fieldValue.lineHeight}"
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
         },
         "weight": {
           "$type": "number",

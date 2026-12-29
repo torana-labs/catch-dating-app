@@ -43,7 +43,6 @@ class EventSuccessAttendeeSpatialRow extends StatelessWidget {
             )
           : null,
       selected: selected,
-      density: CatchIndexRowSize.regular,
       end: const CatchRowEnd.opens(),
       onTap: pending ? null : () => unawaited(onSelect(assignment)),
     );

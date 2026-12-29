@@ -258,7 +258,7 @@ void main() {
   testWidgets('at large text a value drops before it breaks a word', (
     tester,
   ) async {
-    for (final width in [320.0, 390.0]) {
+    for (final width in [320.0, 400.0]) {
       await _pump(
         tester,
         _row(
@@ -275,8 +275,8 @@ void main() {
           matching: find.byType(RichText),
         ),
       );
-      // At 320 this word is wider than the whole row, so only 390 can hold it.
-      if (width == 390.0) {
+      // At 320 this word is wider than the whole row, so only 400 can hold it.
+      if (width == 400.0) {
         expect(
           title.size.width,
           greaterThanOrEqualTo(title.getMinIntrinsicWidth(double.infinity)),

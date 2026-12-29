@@ -147,7 +147,6 @@ class HostInsightsBody extends StatelessWidget {
               CatchIndexRow(
                 key: const ValueKey<String>('host-insights-audience'),
                 title: l10n.hostsHostOrganizerCrmTitle,
-                density: CatchIndexRowSize.regular,
                 end: const CatchRowEnd.opens(),
                 onTap: onOpenAudience,
               ),
@@ -243,7 +242,6 @@ class _HostInsightsLoading extends StatelessWidget {
       subtitle: l10n.hostInsightsFullestNightsEmpty,
       onTap: null,
       end: const CatchRowEnd.none(),
-      density: CatchIndexRowSize.regular,
     );
     return CatchSkeleton.content(
       child: CatchStack(

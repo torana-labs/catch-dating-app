@@ -185,7 +185,6 @@ class PaymentHistoryRowTile extends StatelessWidget {
       semanticLabel: l10n.paymentsPaymentHistoryScreenLabelPaymentForEventtitle(
         eventTitle: title,
       ),
-      density: CatchIndexRowSize.regular,
       onTap: onTap,
       end: CatchRowEnd.value(
         EventFormatters.priceInPaise(
@@ -213,7 +212,6 @@ class PaymentHistorySkeleton extends StatelessWidget {
               title: l10n.paymentsHistoryTitle,
               subtitle: l10n.paymentsPaymentHistoryScreenTitleDate,
               leading: const CatchMarker(tone: CatchMarkerTone.muted),
-              density: CatchIndexRowSize.regular,
               onTap: null,
               end: CatchRowEnd.value(
                 l10n.paymentsPaymentHistoryScreenLabelPaid,

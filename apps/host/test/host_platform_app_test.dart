@@ -55,7 +55,7 @@ void main() {
 
     expect(screen, CatchRegister.quiet);
     final heading = tester.widget<Text>(find.text('Details')).style!;
-    expect(heading.fontSize, 20);
+    expect(heading.fontSize, 17);
     expect(heading.fontFamily, isNot(contains(CatchFonts.voiceFamily)));
     final poster = tester.widget<Text>(find.text('Tuesday Trivia Night'));
     expect(poster.style!.fontFamily, contains(CatchFonts.voiceFamily));

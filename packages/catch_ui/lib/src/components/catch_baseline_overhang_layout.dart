@@ -120,3 +120,57 @@ class _RenderOverhangStack extends RenderFlex {
     return true;
   }
 }
+
+/// A [LayoutBuilder] that hit-tests its child even outside its own bounds.
+///
+/// Use it where the width decides how a line that holds a
+/// [CatchBaselineOverhangLayout] is set; a plain [LayoutBuilder] would swallow
+/// the taps on the overhanging part.
+class CatchOverhangFitLayout extends ConstrainedLayoutBuilder<BoxConstraints> {
+  const CatchOverhangFitLayout({required super.builder, super.key});
+
+  @override
+  RenderAbstractLayoutBuilderMixin<BoxConstraints, RenderBox>
+  createRenderObject(BuildContext context) => _RenderOverhangFitLayout();
+}
+
+class _RenderOverhangFitLayout extends RenderBox
+    with
+        RenderObjectWithChildMixin<RenderBox>,
+        RenderObjectWithLayoutCallbackMixin,
+        RenderAbstractLayoutBuilderMixin<BoxConstraints, RenderBox> {
+  @override
+  void performLayout() {
+    final constraints = this.constraints;
+    runLayoutCallback();
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(constraints, parentUsesSize: true);
+    size = constraints.constrain(child.size);
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      child?.getDistanceToActualBaseline(baseline) ??
+      super.computeDistanceToActualBaseline(baseline);
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (!hitTestChildren(result, position: position)) return false;
+    result.add(BoxHitTestEntry(this, position));
+    return true;
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      child?.hitTest(result, position: position) ?? false;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final child = this.child;
+    if (child != null) context.paintChild(child, offset);
+  }
+}

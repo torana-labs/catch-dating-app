@@ -401,7 +401,6 @@ class EventSuccessModuleList extends StatelessWidget {
                   .mobileFormStateEventSuccessModuleSelected,
               body: _recommendation.reason,
               badgeLabel: _recommendationBadgeLabel(_recommendation),
-              bodyMaxLines: 3,
               value: _draft.isModuleSelected(module.id),
               onChanged: _editable ? _onModuleChanged : null,
             ),

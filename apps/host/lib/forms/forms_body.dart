@@ -33,7 +33,6 @@ class HostFormsBody extends StatelessWidget {
         meta: l10n.hostFormsStatusTakingAnswers,
         onTap: null,
         end: const CatchRowEnd.none(),
-        density: CatchIndexRowSize.regular,
       );
       forms = CatchSkeleton.content(
         child: CatchSection(

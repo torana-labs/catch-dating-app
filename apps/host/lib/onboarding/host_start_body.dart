@@ -71,7 +71,6 @@ class HostStartBody extends StatelessWidget {
               icon: CatchIcons.add,
               title: l10n.hostStartOwnTitle,
               subtitle: l10n.hostStartOwnNote,
-              density: CatchIndexRowSize.regular,
               end: const CatchRowEnd.opens(),
               onTap: onStartOwn,
             ),
@@ -80,7 +79,6 @@ class HostStartBody extends StatelessWidget {
               icon: CatchIcons.people,
               title: l10n.hostStartJoinTitle,
               subtitle: l10n.hostStartJoinNote,
-              density: CatchIndexRowSize.regular,
               selected: joinOpen,
               end: !joinOpen
                   ? const CatchRowEnd.opens()

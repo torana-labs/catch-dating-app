@@ -52,8 +52,20 @@ void main() {
             CatchWindowSize.compact,
           );
           final heading = headings.contains(variant);
-          expect(quiet.letterSpacing, heading ? bar.letterSpacing : 0);
-          final (fontSize, height, tabular) = heading
+          // A section's heading is as large as the rows under it.
+          final section = variant == CatchTextVariant.sectionTitle;
+          final row = CatchTextVariant.titleRow.metrics(size);
+          expect(
+            quiet.letterSpacing,
+            section
+                ? row.letterSpacing
+                : heading
+                ? bar.letterSpacing
+                : 0,
+          );
+          final (fontSize, height, tabular) = section
+              ? (row.fontSize!, row.height!, false)
+              : heading
               ? (20.0, bar.height!, false)
               : titles.contains(variant)
               ? (28.0, 1.1, true)
@@ -106,7 +118,7 @@ void main() {
       );
       for (final key in ['nested', 'outside']) {
         final style = _style(tester, find.byKey(Key(key)));
-        expect(style.fontSize, 20, reason: key);
+        expect(style.fontSize, 17, reason: key);
         expect(style.fontFamily, _platformFamily);
       }
     });
@@ -132,7 +144,7 @@ void main() {
           ),
         ),
       );
-      expect(_style(tester).fontSize, 20);
+      expect(_style(tester).fontSize, 17);
     });
 
     testWidgets('an island under a quiet root speaks in the app register', (
@@ -158,7 +170,7 @@ void main() {
           ),
         ),
       );
-      expect(_style(tester, find.byKey(const Key('quiet'))).fontSize, 20);
+      expect(_style(tester, find.byKey(const Key('quiet'))).fontSize, 17);
       final island = _style(tester, find.byKey(const Key('app')));
       expect(island.fontFamily, contains(CatchFonts.voiceFamily));
       expect(

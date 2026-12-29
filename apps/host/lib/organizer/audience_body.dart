@@ -153,7 +153,6 @@ class OrganizerAudienceBody extends StatelessWidget {
                   title: title,
                   subtitle: note,
                   end: CatchRowEnd.value(value),
-                  density: CatchIndexRowSize.regular,
                   onTap: null,
                 ),
             ],

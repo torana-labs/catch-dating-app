@@ -41,13 +41,13 @@ class OrganizerSettingsBody extends StatelessWidget {
             onRetry: onRetry,
           ),
         CatchSection(
+          container: CatchSectionVariant.menu,
           title: l10n.hostOrganizerSettingsProfileTitle,
           children: [
             CatchIndexRow(
               key: const ValueKey<String>('settings-row-name'),
               title: l10n.hostOrganizerSettingsNameAndBio,
               end: CatchRowEnd.value(state.name),
-              density: CatchIndexRowSize.regular,
               onTap: busy || !state.profileRead
                   ? null
                   : () => onAction(OrganizerSettingsAction.editName),
@@ -57,7 +57,6 @@ class OrganizerSettingsBody extends StatelessWidget {
                 key: const ValueKey<String>('settings-row-profile-preview'),
                 title: l10n.hostOrganizerSettingsSeeProfile,
                 subtitle: l10n.hostOrganizerSettingsSeeProfileNote,
-                density: CatchIndexRowSize.regular,
                 end: const CatchRowEnd.opens(),
                 onTap: busy
                     ? null
@@ -67,19 +66,18 @@ class OrganizerSettingsBody extends StatelessWidget {
               CatchIndexRow(
                 title: l10n.hostOrganizerSettingsPhone,
                 end: CatchRowEnd.value(phone),
-                density: CatchIndexRowSize.regular,
                 onTap: null,
               ),
           ],
         ),
         if (messagesOn != null)
           CatchSection(
+            container: CatchSectionVariant.menu,
             title: l10n.hostOrganizerSettingsNotifyTitle,
             children: [
               CatchIndexRow(
                 title: l10n.hostOrganizerSettingsNotifyMessages,
                 subtitle: l10n.hostOrganizerSettingsNotifyKicker,
-                density: CatchIndexRowSize.regular,
                 end: CatchRowEnd.control(
                   CatchToggleInput(
                     key: const ValueKey<String>('settings-notify-messages'),
@@ -96,6 +94,7 @@ class OrganizerSettingsBody extends StatelessWidget {
           ),
         if (organizers.isNotEmpty)
           CatchSection(
+            container: CatchSectionVariant.menu,
             title: l10n.hostOrganizerSettingsOrganizersTitle,
             children: [
               CatchIndexRow(
@@ -103,7 +102,6 @@ class OrganizerSettingsBody extends StatelessWidget {
                 title: l10n.hostOrganizerSwitch,
                 subtitle: l10n.hostOrganizerSettingsSwitchNote,
                 end: CatchRowEnd.value('${organizers.length}'),
-                density: CatchIndexRowSize.regular,
                 onTap: busy
                     ? null
                     : () => onAction(OrganizerSettingsAction.switchOrganizer),
@@ -111,6 +109,7 @@ class OrganizerSettingsBody extends StatelessWidget {
             ],
           ),
         CatchSection(
+          container: CatchSectionVariant.menu,
           title: l10n.hostOrganizerSettingsAccountTitle,
           children: [
             // The Organizer tab has its own Help row; without an organizer
@@ -120,7 +119,6 @@ class OrganizerSettingsBody extends StatelessWidget {
                 key: const ValueKey<String>('settings-row-help'),
                 title: l10n.hostOrganizerRowHelp,
                 subtitle: l10n.hostOrganizerTabHelpNote,
-                density: CatchIndexRowSize.regular,
                 end: const CatchRowEnd.opens(),
                 onTap: busy
                     ? null
@@ -131,7 +129,6 @@ class OrganizerSettingsBody extends StatelessWidget {
               title: l10n.hostOrganizerSettingsDelete,
               icon: CatchIcons.delete,
               iconTone: CatchIndexRowTone.danger,
-              density: CatchIndexRowSize.regular,
               onTap: busy
                   ? null
                   : () => onAction(OrganizerSettingsAction.deleteAccount),

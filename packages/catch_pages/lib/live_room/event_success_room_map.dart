@@ -267,21 +267,12 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
       children: [
         if (widget.showHeader)
           CatchSection(
+            title: context.l10n.eventSuccessRoomMapTitle,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CatchText(
-                    context.l10n.eventSuccessRoomMapTitle,
-                    variant: CatchTextVariant.titleBar,
-                  ),
-                  gapH4,
-                  CatchText(
-                    context.l10n.eventSuccessRoomMapSubtitle,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-                ],
+              CatchText(
+                context.l10n.eventSuccessRoomMapSubtitle,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               ),
             ],
           ),

@@ -1,6 +1,7 @@
 // catch_ui: internal
 import 'dart:math' as math;
 
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -25,13 +26,40 @@ class CatchRowEndLayout extends MultiChildRenderObjectWidget {
     Widget? footer,
     this.centerLead = false,
     this.alignEndToTop = false,
+    this.endLine,
     this.singleLineWidth,
     this.endSlack = 0,
     this.endShare = 0.5,
+    this.keepsText = false,
   }) : hasLead = leading != null,
        hasEnd = trailing != null,
        hasFooter = footer != null,
        super(children: [?leading, body, ?trailing, ?footer]);
+
+  /// One line of a row's text and what ends that line.
+  CatchRowEndLayout.line({
+    Key? key,
+    required Widget body,
+    Widget? trailing,
+    double? endLine,
+    double? singleLineWidth,
+    double endShare = 0.5,
+    bool keepsText = false,
+  }) : this(
+         key: key,
+         body: body,
+         trailing: trailing,
+         padding: 0,
+         leadGap: 0,
+         endGap: CatchSpacing.s3,
+         stackGap: CatchSpacing.micro2,
+         footerGap: 0,
+         alignEndToTop: endLine == null,
+         endLine: endLine,
+         singleLineWidth: singleLineWidth,
+         endShare: endShare,
+         keepsText: keepsText,
+       );
 
   final bool hasLead;
   final bool hasEnd;
@@ -54,6 +82,10 @@ class CatchRowEndLayout extends MultiChildRenderObjectWidget {
   /// Meets the text's top, for a row of long copy.
   final bool alignEndToTop;
 
+  /// The height of the text's first line, for an end that centers on that line
+  /// instead of on the whole text: a badge beside a title that wraps.
+  final double? endLine;
+
   /// The width the text needs on one line, when it is a single line.
   final double? singleLineWidth;
 
@@ -63,6 +95,10 @@ class CatchRowEndLayout extends MultiChildRenderObjectWidget {
 
   /// The share of the row beside the lead an end may take before it drops.
   final double endShare;
+
+  /// Drops the end under the text rather than cut or wrap the text to keep it
+  /// beside: a title says more than the value after it.
+  final bool keepsText;
 
   @override
   RenderCatchRowEndLayout createRenderObject(BuildContext context) =>
@@ -105,9 +141,11 @@ class RenderCatchRowEndLayout extends RenderBox
         old.stackGap != value.stackGap ||
         old.centerLead != value.centerLead ||
         old.alignEndToTop != value.alignEndToTop ||
+        old.endLine != value.endLine ||
         old.singleLineWidth != value.singleLineWidth ||
         old.endSlack != value.endSlack ||
-        old.endShare != value.endShare) {
+        old.endShare != value.endShare ||
+        old.keepsText != value.keepsText) {
       markNeedsLayout();
     }
   }
@@ -152,14 +190,26 @@ class RenderCatchRowEndLayout extends RenderBox
         end != null &&
         endSize.width > available * _spec.endShare &&
         (oneLine == null || oneLine + _spec.endGap + endSize.width > available);
-    final beside = end != null && !_endIsBelow;
-    final textWidth = beside
-        ? math.max(0.0, available - _spec.endGap - endSize.width)
-        : available;
-    text.layout(
-      BoxConstraints.tightFor(width: textWidth),
+    void layOutText() => text.layout(
+      BoxConstraints.tightFor(
+        width: end == null || _endIsBelow
+            ? available
+            : math.max(0.0, available - _spec.endGap - endSize.width),
+      ),
       parentUsesSize: true,
     );
+    layOutText();
+    if (_spec.keepsText && end != null && !_endIsBelow) {
+      final cut = _isCut(text);
+      final height = text.size.height;
+      _endIsBelow = true;
+      layOutText();
+      if (!cut && text.size.height >= height) {
+        _endIsBelow = false;
+        layOutText();
+      }
+    }
+    final beside = end != null && !_endIsBelow;
 
     final leadHeight = lead?.size.height ?? 0;
     final contentHeight = math.max(leadHeight, text.size.height);
@@ -168,9 +218,24 @@ class RenderCatchRowEndLayout extends RenderBox
     if (beside) {
       height = math.max(height, endSize.height + (slack > 0 ? 0 : pad * 2));
     }
-    final contentTop = _endIsBelow ? pad : (height - contentHeight) / 2;
+    // An end taller than the first line it centers on pushes the text down by
+    // half the difference, so the two stay centered.
+    final line = _spec.endLine;
+    final overhang = beside && line != null
+        ? math.max(0.0, (endSize.height - line) / 2)
+        : 0.0;
+    if (overhang > 0) {
+      height = math.max(height, contentHeight + overhang + pad * 2);
+    }
+    final contentTop = _endIsBelow
+        ? pad
+        : line != null
+        ? pad + overhang
+        : (height - contentHeight) / 2;
     final endTop = _endIsBelow
         ? pad + text.size.height + math.max(0, _spec.stackGap - slack)
+        : line != null
+        ? contentTop + (line - endSize.height) / 2
         : _spec.alignEndToTop
         ? contentTop
         : (height - endSize.height) / 2;
@@ -219,6 +284,13 @@ class RenderCatchRowEndLayout extends RenderBox
     if (end != null) {
       place(end, _endIsBelow ? textStart : width - endSize.width, endTop);
     }
+  }
+
+  static bool _isCut(RenderObject node) {
+    if (node is RenderParagraph) return node.didExceedMaxLines;
+    var cut = false;
+    node.visitChildren((child) => cut = cut || _isCut(child));
+    return cut;
   }
 
   @override

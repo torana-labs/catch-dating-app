@@ -114,7 +114,6 @@ class HostEventPhotosSection extends StatelessWidget {
         for (final upload in state.uploads)
           CatchIndexRow(
             key: ValueKey<String>('host-event-photo-upload-${upload.photoId}'),
-            density: CatchIndexRowSize.regular,
             icon: CatchIcons.addPhoto,
             iconTone: upload.isFailed
                 ? CatchIndexRowTone.danger

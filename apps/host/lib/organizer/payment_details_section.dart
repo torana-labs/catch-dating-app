@@ -352,6 +352,7 @@ class OrganizerPaymentDetailsSectionList extends StatelessWidget {
                 key: const ValueKey<String>('event-defaults-clear-collection'),
                 title: l10n.hostsEventDefaultsClearCollection,
                 body: l10n.hostsEventDefaultsCollectionSuggestionHint,
+                bodyMaxLines: 3,
                 onTap: change == null
                     ? null
                     : () => change(

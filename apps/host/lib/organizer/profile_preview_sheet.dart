@@ -73,7 +73,6 @@ class HostProfilePreviewSheet extends StatelessWidget {
                         ? l10n.hostOrganizerTeamRoleOwner
                         : l10n.hostOrganizerTeamRoleHost,
                   ),
-                  density: CatchIndexRowSize.regular,
                   onTap: null,
                 ),
             ],

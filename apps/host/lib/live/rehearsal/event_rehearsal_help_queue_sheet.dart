@@ -72,7 +72,6 @@ class _EventRehearsalHelpQueueSheetState
                     icon: CatchIcons.refresh,
                     title: context.l10n.eventAssistanceHelpPending,
                     subtitle: context.l10n.eventAssistanceHelpPendingBody,
-                    density: CatchIndexRowSize.regular,
                     end: const CatchRowEnd.opens(),
                     onTap: () => review(scope),
                   ),
