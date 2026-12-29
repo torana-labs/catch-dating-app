@@ -26,6 +26,26 @@ void main() {
       }
     });
 
+    test('a team invite is the event page with the team in it', () {
+      expect(
+        AppDeepLinks.eventTeam(
+          eventId: 'event-1',
+          entryId: 'team-1',
+        ).toString(),
+        '${Brand.webOrigin}/events/event-1/?team=team-1',
+      );
+      expect(
+        AppDeepLinks.inAppEventPath(
+          organizerId: 'organizer-1',
+          eventId: 'event-1',
+          inviteCode: 'CODE',
+          entryId: 'team-1',
+          appRole: AppRole.consumer,
+        ),
+        '/organizers/organizer-1/events/event-1?invite=CODE&team=team-1',
+      );
+    });
+
     test("shares the event page's own address, with its invite", () {
       expect(
         AppDeepLinks.event(eventId: 'event-1').toString(),

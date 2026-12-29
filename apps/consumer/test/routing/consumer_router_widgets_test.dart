@@ -8,6 +8,9 @@ import 'package:catch_consumer_app/payments/payment_history_screen.dart';
 import 'package:catch_consumer_app/payments/payment_return_screen.dart';
 import 'package:catch_consumer_app/payments/payment_return_view_model.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart' as app_router;
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_pages/event/event_detail_screen.dart';
+import 'package:catch_pages/frame/routing/route_not_found_screen.dart';
 import 'package:catch_pages/frame/routing/router_frame.dart' as app_router;
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
@@ -17,6 +20,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart'
     as onboarding_helpers;
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
@@ -141,6 +145,41 @@ void main() {
     expect(screen.eventId, 'event-1');
     expect(screen.paymentId, paymentId);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a team invite opens its event page with the team', (
+    tester,
+  ) async {
+    final event = buildEvent();
+    final router = await _pumpSignedInAt(
+      tester,
+      '/events/${event.id}/?team=team-1',
+      overrides: [
+        eventRepositoryProvider.overrideWithValue(
+          FakeEventRepository()..fetchedEvent = event,
+        ),
+      ],
+    );
+
+    final uri = router.routeInformationProvider.value.uri;
+    expect(uri.path, '/organizers/${event.organizerId}/events/${event.id}');
+    expect(uri.queryParameters, {'team': 'team-1'});
+    final screen = tester.widget<EventDetailScreen>(
+      find.byType(EventDetailScreen),
+    );
+    expect(screen.invitedTo, 'team-1');
+  });
+
+  testWidgets('a team invite to an event that is gone says so', (tester) async {
+    await _pumpSignedInAt(
+      tester,
+      '/events/gone/?team=team-1',
+      overrides: [
+        eventRepositoryProvider.overrideWithValue(FakeEventRepository()),
+      ],
+    );
+
+    expect(find.byType(RouteNotFoundScreen), findsOneWidget);
   });
 
   // A prepaid membership renewal reminder links /app/memberships?m=<id>.

@@ -180,8 +180,12 @@ test("saved run settings drive the engine, or are refused with a reason",
     const refused = (change: Partial<EventRunSettings>, reason: RegExp) =>
       assert.throws(() => engineInputsForPlan({
         runSettings: {...runSettings, ...change}}), reason);
-    refused({entry: {kind: "pair", minMembers: 1, maxMembers: 2,
-      placeSolo: true}}, /Pairs and teams can't enter together yet/u);
+    const pair = {kind: "pair" as const, minMembers: 1, maxMembers: 2,
+      placeSolo: true};
+    assert.deepEqual(engineInputsForPlan({runSettings:
+      {...runSettings, entry: pair}, structureConfig: {unitSize: 2}}).entry,
+    pair);
+    refused({entry: {...pair, placeSolo: false}}, /People who come alone/u);
     refused({progression: {kind: "knockout", thirdPlace: false},
       result: {kind: "match", allowDraw: false}}, /knockouts/u);
     refused({rules: [{...rule, fact: {source: "attendance",

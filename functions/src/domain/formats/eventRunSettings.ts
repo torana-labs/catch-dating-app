@@ -21,6 +21,7 @@ type GroupingMode = EventGroupingRule["mode"];
 /** The parts of a plan that say how its event runs, as they were saved. */
 export interface EventRunSettingsPlan {
   runSettings?: EventRunSettings;
+  entry?: EventRunSettings["entry"];
   structureConfig?: {
     balanceActivityAttributes?: unknown;
     clusterActivityAttributes?: unknown;
@@ -73,8 +74,8 @@ export function eventRunSettingsFor(
   const {durationShape, unitOutcome} = eventSuccessPrimitivesFor(eventFormat);
   return {
     version: 1,
-    // Every event so far takes people one at a time.
-    entry: {kind: "person", minMembers: 1, maxMembers: 1, placeSolo: true},
+    entry: plan.entry ??
+      {kind: "person", minMembers: 1, maxMembers: 1, placeSolo: true},
     rules: rulesFromOlderFields(plan),
     progression: {kind: progressionFor(durationShape)},
     result: {kind: resultFor(unitOutcome)},
@@ -147,8 +148,8 @@ export function eventRunSettingsNotBuilt(settings: EventRunSettings):
   string[] {
   const {entry, progression, result, rules} = settings;
   const reasons: string[] = [];
-  if (entry.kind !== "person") {
-    reasons.push("Pairs and teams can't enter together yet.");
+  if (entry.kind !== "person" && !entry.placeSolo) {
+    reasons.push("People who come alone always get a place in a group.");
   }
   if (progression.kind !== "continuous" && progression.kind !== "rounds") {
     reasons.push("Pools, knockouts and stage turns can't run yet.");

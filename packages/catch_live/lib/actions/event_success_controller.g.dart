@@ -42,7 +42,7 @@ final class EventSuccessControllerProvider
 }
 
 String _$eventSuccessControllerHash() =>
-    r'2babaad665bc43422ddfeb0c7fed969d388fce90';
+    r'9e1a16f23e1bb99f82713dfbe681a5249e09842a';
 
 abstract class _$EventSuccessController extends $Notifier<void> {
   void build();

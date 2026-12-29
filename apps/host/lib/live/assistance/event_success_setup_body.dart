@@ -273,6 +273,29 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
                   (current) => current.copyWith(structureConfig: value),
                 ),
               ),
+            if (bucket == _EventSuccessStageBucket.during &&
+                draft.canSignUpTogether)
+              CatchSection(
+                children: [
+                  CatchField.toggle(
+                    copy: catchFieldCopy(context.l10n),
+                    key: const ValueKey('eventSuccessSignUpTogether'),
+                    title: context.l10n.hostEventSignUpTogetherTitle,
+                    body: context.l10n.hostEventSignUpTogetherBody(
+                      people: draft.structureConfig.unitSize,
+                    ),
+                    contractExemption:
+                        'Setup saves it as entry, which the callable checks.',
+                    value: draft.signUpTogether,
+                    onChanged: widget.editable
+                        ? (value) => widget.onChanged(
+                            (current) =>
+                                current.copyWith(signUpTogether: value),
+                          )
+                        : null,
+                  ),
+                ],
+              ),
           ],
       ],
     );
