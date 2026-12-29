@@ -669,7 +669,7 @@ test("configured consented answers influence published pod groups",
       {status: "withdrawn", receiptId: "withdrawn-2"});
     await assert.rejects(() => generateEventSuccessPodsHandler(
       callableRequest("host-1"), deps), (error) => {
-      isHttpsError(error, "aborted", "consent or source changed");
+      isHttpsError(error, "aborted", "answers or permission changed");
       return true;
     });
     firestore.beforeTransaction = () => firestore.merge(

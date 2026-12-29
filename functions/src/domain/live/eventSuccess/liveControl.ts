@@ -611,7 +611,7 @@ export async function publishEventSuccessRotationRoundHandler(
             snapshot.uid !== data.uid ||
             snapshot.eventId !== payload.eventId) {
           throw new HttpsError("aborted",
-            "Prepared matching consent audit is invalid.");
+            "These groups are out of date. Make them again.");
         }
         featureSnapshots.push(snapshot as EventAssignmentFeatureSnapshot);
       }
@@ -645,7 +645,7 @@ export async function publishEventSuccessRotationRoundHandler(
       const data = draft.data();
       if (data.assignment === null || typeof data.assignment !== "object") {
         throw new HttpsError("failed-precondition",
-          "A prepared rotation assignment is invalid.");
+          "These groups couldn’t be read. Make them again.");
       }
       const assignment = data.assignment as Record<string, unknown>;
       if (expectedFeatureAudit && (

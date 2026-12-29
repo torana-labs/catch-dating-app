@@ -366,7 +366,8 @@ export async function recheckAssignmentFeatureSnapshots(params: {
 
 function changed(): HttpsError {
   return new HttpsError("aborted",
-    "Matching consent or source changed before assignment publication.");
+    "A guest’s answers or permission changed while the groups were being " +
+      "made. Make them again.");
 }
 
 /** Parse private consent with the generated contract before using pointers. */
@@ -376,7 +377,7 @@ export function readAssignmentFeatureConsent(
   const value = snap.data();
   if (!validateEventAssignmentFeatureConsentDocument(value)) {
     throw new HttpsError("failed-precondition",
-      "Matching consent record is invalid.");
+      "A guest’s matching permission couldn’t be read. Contact support.");
   }
   return value as unknown as ConsentDoc;
 }

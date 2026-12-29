@@ -526,7 +526,8 @@ export async function publishOrganizerFormHandler(
     if (error) {
       throw new HttpsError(
         "failed-precondition",
-        `${error.message} (${error.path})`
+        error.message,
+        {path: error.path}
       );
     }
     await requireOrganizerFormEventTarget({db, tx,

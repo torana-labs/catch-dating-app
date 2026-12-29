@@ -415,7 +415,8 @@ export async function configureEventAssignmentFeaturesHandler(
     if (event.status === "cancelled" || plan.eventId !== data.eventId ||
         plan.organizerId !== event.organizerId || plan.status !== "setup") {
       throw new HttpsError("failed-precondition",
-        "This event cannot use structured matching configuration.");
+        "This event can’t use matching anymore. Refresh to see its latest " +
+          "setup.");
     }
     requireOneOnOneModes(plan.structureConfig?.topology,
       resolveEventSuccessResourceCapacity(plan)?.seatsPerUnit,
