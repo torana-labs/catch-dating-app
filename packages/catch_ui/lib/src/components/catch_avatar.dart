@@ -1,10 +1,13 @@
 // ignore_for_file: prefer_initializing_formals
 
+import 'dart:typed_data';
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_avatar_initials.dart';
 import 'package:catch_ui/src/components/catch_avatar_initials_surface.dart';
 import 'package:catch_ui/src/components/catch_avatar_variant.dart';
 import 'package:catch_ui/src/components/catch_avatar_viewport.dart';
+import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_network_image.dart';
 import 'package:material_ui/material_ui.dart';
@@ -88,11 +91,18 @@ class CatchAvatar extends StatelessWidget {
   }) : _count = null,
        countLabelBuilder = null,
        ground = null,
+       imageBytes = null,
+       onEdit = null,
+       editLabel = null,
        _system = null;
 
   /// The system Avatar: a photo, or initials on a [color] from the palette
   /// (picked from the name when null) at one of the system sizes. A square
   /// [variant] is an organiser logo.
+  ///
+  /// With an [editLabel] the avatar is the control that changes its picture:
+  /// it wears a pencil, and a tap calls [onEdit]. [imageBytes] shows a picture
+  /// that was picked and not uploaded yet, over any [imageUrl].
   CatchAvatar.system({
     super.key,
     required CatchAvatarSize size,
@@ -102,7 +112,14 @@ class CatchAvatar extends StatelessWidget {
     CatchAvatarColor? color,
     this.status = CatchAvatarStatus.none,
     this.variant = CatchAvatarVariant.circle,
-  }) : size = size.extent,
+    this.imageBytes,
+    this.onEdit,
+    this.editLabel,
+  }) : assert(
+         onEdit == null || editLabel != null,
+         'An avatar that can be edited needs an accessible label.',
+       ),
+       size = size.extent,
        _system = (size: size, color: color ?? CatchAvatarColor.of(name)),
        borderWidth = 0,
        borderColor = null,
@@ -125,6 +142,9 @@ class CatchAvatar extends StatelessWidget {
   }) : _count = null,
        countLabelBuilder = null,
        imageUrl = null,
+       imageBytes = null,
+       onEdit = null,
+       editLabel = null,
        status = CatchAvatarStatus.none,
        obscured = false,
        _system = null;
@@ -140,6 +160,9 @@ class CatchAvatar extends StatelessWidget {
   }) : _count = count,
        name = '',
        imageUrl = null,
+       imageBytes = null,
+       onEdit = null,
+       editLabel = null,
        initials = null,
        status = CatchAvatarStatus.none,
        obscured = false,
@@ -157,6 +180,15 @@ class CatchAvatar extends StatelessWidget {
   final bool obscured;
   final CatchAvatarVariant variant;
   final String Function(int)? countLabelBuilder;
+
+  /// A picked picture that is not uploaded yet.
+  final Uint8List? imageBytes;
+
+  /// Changes the picture; null while it cannot change.
+  final VoidCallback? onEdit;
+
+  /// What a tap does, for assistive technology. Null draws a plain avatar.
+  final String? editLabel;
 
   /// The palette ground of a [CatchAvatar.monogram].
   final CatchBandGround? ground;
@@ -190,7 +222,15 @@ class CatchAvatar extends StatelessWidget {
               ),
       );
       final url = imageUrl;
-      content = url == null || url.isEmpty
+      final bytes = imageBytes;
+      content = bytes != null
+          ? Image.memory(
+              bytes,
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              errorBuilder: (context, _, _) => initialsLayer,
+            )
+          : url == null || url.isEmpty
           ? initialsLayer
           : CatchNetworkImage(
               url,
@@ -276,6 +316,9 @@ class CatchAvatar extends StatelessWidget {
         child: avatar,
       );
     }
+    if (editLabel case final label?) {
+      avatar = _editable(t, label, avatar);
+    }
     if (status == CatchAvatarStatus.none) return avatar;
     return SizedBox(
       width: size,
@@ -305,4 +348,53 @@ class CatchAvatar extends StatelessWidget {
       ),
     );
   }
+
+  /// [avatar] as one button, with a pencil over its corner.
+  Widget _editable(CatchTokens t, String label, Widget avatar) => Semantics(
+    container: true,
+    button: true,
+    enabled: onEdit != null,
+    label: label,
+    onTap: onEdit,
+    excludeSemantics: true,
+    child: Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onEdit,
+        customBorder: variant == CatchAvatarVariant.circle
+            ? const CircleBorder()
+            : RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(CatchRadius.md),
+              ),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            avatar,
+            PositionedDirectional(
+              end: -CatchLayout.avatarEditBadgeOverhang,
+              bottom: -CatchLayout.avatarEditBadgeOverhang,
+              child: Container(
+                width: CatchLayout.avatarEditBadgeExtent,
+                height: CatchLayout.avatarEditBadgeExtent,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: t.ink,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: t.surface,
+                    width: CatchStroke.underline,
+                  ),
+                ),
+                child: Icon(
+                  CatchIcons.edit,
+                  size: CatchIconSize.badge,
+                  color: t.surface,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

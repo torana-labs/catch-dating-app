@@ -54,6 +54,14 @@
         "status-checked-in",
         "system-sizes",
         "system-colors"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "editable"
+          ],
+          "reason": "Hosts change their logo in the app; the website has no picture to change."
+        }
       ]
     },
     "notes": "CatchAvatar.count and .monogram are recipe=\"count\" | \"monogram\" on the one component; the veiled recipe and the activity colors are the web's alone. Avatars render aria-hidden: the name beside them carries the identity, as in the board rows and review items. A photo that fails to load falls back to initials, as Flutter's errorBuilder does."
@@ -221,6 +229,30 @@
         ],
         "notes": "CatchAvatar.system: the fill behind the initials; null picks one from the name, so a person keeps the same colour.",
         "tsType": "CatchAvatarColor"
+      },
+      {
+        "name": "imageBytes",
+        "type": "object",
+        "required": false,
+        "dartType": "Uint8List?",
+        "tsType": null,
+        "notes": "CatchAvatar.system, Flutter only: a picked picture that is not uploaded yet, shown over any imageUrl."
+      },
+      {
+        "name": "onEdit",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": null,
+        "notes": "CatchAvatar.system, Flutter only: a tap on the avatar changes its picture. Null while it cannot change."
+      },
+      {
+        "name": "editLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": null,
+        "notes": "CatchAvatar.system, Flutter only: turns the avatar into the button that changes its picture, with a pencil on its corner. Caller-owned copy."
       }
     ],
     "states": [
@@ -235,7 +267,8 @@
       "monogram-display",
       "status-checked-in",
       "system-sizes",
-      "system-colors"
+      "system-colors",
+      "editable"
     ],
     "slots": [],
     "tokens": [

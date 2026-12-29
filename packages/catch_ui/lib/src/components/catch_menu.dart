@@ -6,6 +6,7 @@ import 'package:catch_ui/src/components/catch_menu_row.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef CatchMenuBuilder =
@@ -20,9 +21,13 @@ class CatchMenu<T> extends StatefulWidget {
   const CatchMenu({super.key, required this.items, this.onSelected, this.width})
     : builder = null,
       controller = null,
-      alignmentOffset = Offset.zero;
+      alignmentOffset = const Offset(0, CatchLayout.menuAnchorGap);
 
   /// A menu that opens from [builder]'s control and closes on a pick.
+  ///
+  /// It opens under the control when it fits there, above it when it fits
+  /// only there, and otherwise on the side with more room, where it scrolls.
+  /// It never covers the control.
   const CatchMenu.anchored({
     super.key,
     required this.items,
@@ -30,11 +35,14 @@ class CatchMenu<T> extends StatefulWidget {
     this.controller,
     this.onSelected,
     this.width,
-    this.alignmentOffset = Offset.zero,
+    this.alignmentOffset = const Offset(0, CatchLayout.menuAnchorGap),
   });
 
   final CatchMenuBuilder? builder;
   final MenuController? controller;
+
+  /// How far the menu starts from the control's start edge, and the gap
+  /// between the two on whichever side it opens.
   final Offset alignmentOffset;
   final List<CatchMenuItem<T>> items;
   final void Function(T value, CatchMenuItem<T> item)? onSelected;
@@ -45,55 +53,90 @@ class CatchMenu<T> extends StatefulWidget {
 }
 
 class _CatchMenuState<T> extends State<CatchMenu<T>> {
-  GlobalKey? _anchorKey;
+  final _anchorKey = GlobalKey();
+  final _menuScopeNode = FocusScopeNode(debugLabel: 'CatchMenu');
+  MenuController? _ownController;
+
+  MenuController get _controller =>
+      widget.controller ?? (_ownController ??= MenuController());
+
+  @override
+  void dispose() {
+    _menuScopeNode.dispose();
+    super.dispose();
+  }
+
+  /// The open menu, placed by [CatchMenuLayout] against the control.
+  Widget _overlay(
+    BuildContext context,
+    RawMenuOverlayInfo info,
+    CatchMenuViewport viewport,
+    double? width,
+  ) {
+    // The overlay may start away from the window's corner, as beside a rail.
+    final anchorBox =
+        _anchorKey.currentContext?.findRenderObject() as RenderBox?;
+    final overlayOrigin = anchorBox == null || !anchorBox.hasSize
+        ? Offset.zero
+        : anchorBox.localToGlobal(Offset.zero) - info.anchorRect.topLeft;
+    return ConstrainedBox(
+      constraints: BoxConstraints.loose(info.overlaySize),
+      child: CustomSingleChildLayout(
+        delegate: CatchMenuLayout(
+          anchorRect: info.anchorRect,
+          usableRect: viewport.usableRect.shift(-overlayOrigin),
+          offset: widget.alignmentOffset,
+          textDirection: Directionality.of(context),
+        ),
+        child: TapRegion(
+          groupId: info.tapRegionGroupId,
+          onTapOutside: (_) => _controller.close(),
+          child: Actions(
+            actions: <Type, Action<Intent>>{
+              DismissIntent: DismissMenuAction(controller: _controller),
+            },
+            child: Shortcuts(
+              shortcuts: _menuShortcuts,
+              child: FocusScope(
+                node: _menuScopeNode,
+                skipTraversal: true,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: CatchMenu<T>(
+                    width: width,
+                    items: widget.items,
+                    onSelected: (value, item) {
+                      // First, so it is not left over what opens next.
+                      _controller.close();
+                      widget.onSelected?.call(value, item);
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.builder != null) {
-      final anchorKey = _anchorKey ??= GlobalKey();
+    if (widget.builder case final builder?) {
       final viewport = CatchMenuViewport.from(context);
       return LayoutBuilder(
-        builder: (context, constraints) => MenuAnchor(
-          controller: widget.controller,
-          alignmentOffset: widget.alignmentOffset,
-          style: _catchMenuAnchorStyle,
-          menuChildren: [
-            Builder(
-              builder: (context) {
-                final boundary = viewport.boundaryFor(anchorKey);
-                return Padding(
-                  // The shell clearance is deliberately placed on the side
-                  // away from the actual menu. It participates in Material's
-                  // flip calculation while the visible menu stays flush with
-                  // its trigger on the chosen side.
-                  padding: boundary.padding,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: boundary.maxHeight > 0
-                          ? boundary.maxHeight
-                          : double.infinity,
-                    ),
-                    child: CatchMenu<T>(
-                      width:
-                          widget.width ??
-                          (constraints.hasBoundedWidth
-                              ? constraints.maxWidth
-                              : null),
-                      items: widget.items,
-                      onSelected: (value, item) {
-                        // First, so it is not left over what opens next.
-                        MenuController.maybeOf(context)?.close();
-                        widget.onSelected?.call(value, item);
-                      },
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
+        builder: (context, constraints) => RawMenuAnchor(
+          controller: _controller,
+          overlayBuilder: (context, info) => _overlay(
+            context,
+            info,
+            viewport,
+            widget.width ??
+                (constraints.hasBoundedWidth ? constraints.maxWidth : null),
+          ),
           builder: (context, controller, child) => KeyedSubtree(
-            key: anchorKey,
-            child: widget.builder!(context, controller, child),
+            key: _anchorKey,
+            child: builder(context, controller, child),
           ),
         ),
       );
@@ -135,79 +178,109 @@ class _CatchMenuState<T> extends State<CatchMenu<T>> {
   }
 }
 
-/// The physical viewport available to an anchored Catch menu.
+/// The part of the window an anchored Catch menu may use.
 @immutable
 class CatchMenuViewport {
-  const CatchMenuViewport({
-    required this.usableRect,
-    required this.overlayBottomClearance,
-  });
+  const CatchMenuViewport({required this.usableRect});
 
+  /// The window less the device insets, the keyboard and the shell's floating
+  /// bar, inset by [CatchLayout.menuViewportInset].
+  ///
+  /// The menu's overlay belongs to the navigator and cannot see the shell's
+  /// own padding, so this is read where the control is.
   factory CatchMenuViewport.from(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
-    final shellBottom = CatchTabViewportScope.bottomOverlayInsetOf(context);
-    final physicalBottom = math.max(mediaQuery.padding.bottom, shellBottom);
+    // A scaffold takes the keyboard out of what its body sees.
+    final view = MediaQueryData.fromView(View.of(context));
+    final bottomCover = [
+      mediaQuery.padding.bottom,
+      mediaQuery.viewInsets.bottom,
+      view.viewInsets.bottom,
+      CatchTabViewportScope.bottomOverlayInsetOf(context),
+    ].reduce(math.max);
     final inset = CatchLayout.menuViewportInset;
     final left = mediaQuery.padding.left + inset;
     final top = mediaQuery.padding.top + inset;
-    final right = math.max(
-      left,
-      mediaQuery.size.width - mediaQuery.padding.right - inset,
-    );
-    final bottom = math.max(
-      top,
-      mediaQuery.size.height - physicalBottom - inset,
-    );
     return CatchMenuViewport(
-      usableRect: Rect.fromLTRB(left, top, right, bottom),
-      // Flutter's overlay already understands the platform safe area. Add
-      // only the remaining shell obstruction plus Catch's viewport inset.
-      overlayBottomClearance:
-          math.max(0, physicalBottom - mediaQuery.padding.bottom) + inset,
+      usableRect: Rect.fromLTRB(
+        left,
+        top,
+        math.max(
+          left,
+          mediaQuery.size.width - mediaQuery.padding.right - inset,
+        ),
+        math.max(top, mediaQuery.size.height - bottomCover - inset),
+      ),
     );
   }
 
   final Rect usableRect;
-  final double overlayBottomClearance;
-
-  /// Resolves the physical boundary for a menu anchored in an overlay.
-  ///
-  /// Material's menu overlay is owned by the navigator and therefore cannot
-  /// see shell-local inherited padding. This measures the anchor against the
-  /// shell-aware usable rectangle and caps the menu to the larger of the spaces
-  /// above and below it. Material can then place the menu on the viable side,
-  /// while the menu's own scroll view handles overflow without entering the
-  /// floating navigation region.
-  ({EdgeInsets padding, double maxHeight}) boundaryFor(GlobalKey anchorKey) {
-    final anchorBox =
-        anchorKey.currentContext?.findRenderObject() as RenderBox?;
-    final anchorRect = anchorBox == null || !anchorBox.hasSize
-        ? null
-        : anchorBox.localToGlobal(Offset.zero) & anchorBox.size;
-    final spaceAbove = anchorRect == null
-        ? usableRect.height
-        : math.max(0.0, anchorRect.top - usableRect.top);
-    final spaceBelow = anchorRect == null
-        ? usableRect.height
-        : math.max(0.0, usableRect.bottom - anchorRect.bottom);
-    final placeAbove = spaceAbove > spaceBelow;
-    final maxHeight = placeAbove
-        ? math.max(0.0, spaceAbove - overlayBottomClearance)
-        : spaceBelow;
-    return (
-      padding: EdgeInsets.only(
-        top: placeAbove ? overlayBottomClearance : 0,
-        bottom: placeAbove ? 0 : overlayBottomClearance,
-      ),
-      maxHeight: maxHeight,
-    );
-  }
 }
 
-const _catchMenuAnchorStyle = MenuStyle(
-  backgroundColor: WidgetStatePropertyAll(Colors.transparent),
-  elevation: WidgetStatePropertyAll(0),
-  shadowColor: WidgetStatePropertyAll(Colors.transparent),
-  surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
-  padding: WidgetStatePropertyAll(EdgeInsets.zero),
-);
+/// Places an open menu beside its control, never over it.
+class CatchMenuLayout extends SingleChildLayoutDelegate {
+  const CatchMenuLayout({
+    required this.anchorRect,
+    required this.usableRect,
+    required this.offset,
+    required this.textDirection,
+  });
+
+  /// The control, in the overlay's coordinates.
+  final Rect anchorRect;
+
+  /// Where a menu may paint, in the overlay's coordinates.
+  final Rect usableRect;
+
+  /// From the control's start edge, and the gap between the two.
+  final Offset offset;
+  final TextDirection textDirection;
+
+  double get _below =>
+      math.max(0, usableRect.bottom - anchorRect.bottom - offset.dy);
+  double get _above => math.max(0, anchorRect.top - offset.dy - usableRect.top);
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints(
+        maxWidth: constraints.maxWidth,
+        maxHeight: math.min(constraints.maxHeight, math.max(_below, _above)),
+      );
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    // No taller than the roomier side, so it always fits one of the two.
+    final y = childSize.height <= _below
+        ? anchorRect.bottom + offset.dy
+        : anchorRect.top - offset.dy - childSize.height;
+    final x = switch (textDirection) {
+      TextDirection.ltr => anchorRect.left + offset.dx,
+      TextDirection.rtl => anchorRect.right - offset.dx - childSize.width,
+    };
+    // A control wider than the menu's own inset keeps the menu on its edges.
+    final left = math.max(0.0, math.min(usableRect.left, anchorRect.left));
+    final right = math.min(
+      size.width,
+      math.max(usableRect.right, anchorRect.right),
+    );
+    return Offset(x.clamp(left, math.max(left, right - childSize.width)), y);
+  }
+
+  @override
+  bool shouldRelayout(CatchMenuLayout oldDelegate) =>
+      anchorRect != oldDelegate.anchorRect ||
+      usableRect != oldDelegate.usableRect ||
+      offset != oldDelegate.offset ||
+      textDirection != oldDelegate.textDirection;
+}
+
+const _menuShortcuts = <ShortcutActivator, Intent>{
+  SingleActivator(LogicalKeyboardKey.gameButtonA): ActivateIntent(),
+  SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
+  SingleActivator(LogicalKeyboardKey.arrowDown): DirectionalFocusIntent(
+    TraversalDirection.down,
+  ),
+  SingleActivator(LogicalKeyboardKey.arrowUp): DirectionalFocusIntent(
+    TraversalDirection.up,
+  ),
+};

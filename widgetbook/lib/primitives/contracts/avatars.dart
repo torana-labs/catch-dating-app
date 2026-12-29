@@ -97,6 +97,16 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
           borderColor: CatchTokens.editorialWhite,
         ),
       ),
+      WidgetbookContractStateCard(
+        label: 'editable',
+        child: CatchAvatar.system(
+          size: CatchAvatarSize.xl,
+          name: 'Host team',
+          variant: CatchAvatarVariant.square,
+          editLabel: 'Change logo',
+          onEdit: () {},
+        ),
+      ),
     ],
   );
 }

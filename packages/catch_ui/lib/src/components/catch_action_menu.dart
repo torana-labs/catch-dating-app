@@ -57,7 +57,7 @@ class _CatchActionMenuState<T> extends State<CatchActionMenu<T>> {
       width: menuWidth,
       alignmentOffset: Offset(
         CatchLayout.actionMenuAlignmentXFor(menuWidth),
-        CatchSpacing.s1,
+        CatchLayout.menuAnchorGap,
       ),
       items: [
         for (final item in widget.items)
