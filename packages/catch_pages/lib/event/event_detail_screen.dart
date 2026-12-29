@@ -20,7 +20,7 @@ import 'package:catch_pages/event/event_detail_dock.dart';
 import 'package:catch_pages/event/event_detail_route_transition.dart';
 import 'package:catch_pages/event/event_detail_screen_state.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
-import 'package:catch_pages/event/event_entry_panel.dart';
+import 'package:catch_pages/event/event_entry_surface.dart';
 import 'package:catch_pages/event/event_manage_booking_sheet.dart';
 import 'package:catch_pages/event/event_page_fallback.dart';
 import 'package:catch_pages/event/event_page_state.dart';
@@ -281,7 +281,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       final booked = eventDetailHoldsPlace(participation);
       final entry = guest == null || (!booked && widget.invitedTo == null)
           ? null
-          : EventEntryPanel(
+          : EventEntrySurface(
               event: event,
               booked: booked,
               invitedTo: widget.invitedTo,

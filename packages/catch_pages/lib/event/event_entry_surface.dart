@@ -15,8 +15,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The guest's pair or team at [event], read and changed through
 /// [EventEntryController].
-class EventEntryPanel extends ConsumerWidget {
-  const EventEntryPanel({
+class EventEntrySurface extends ConsumerWidget {
+  const EventEntrySurface({
     super.key,
     required this.event,
     required this.booked,
