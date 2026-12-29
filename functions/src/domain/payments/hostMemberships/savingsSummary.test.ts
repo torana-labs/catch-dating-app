@@ -4,8 +4,8 @@ import {FakeFirestore} from "../../../platform/testing/programFirestore";
 import {hostMembershipId} from "./ids";
 import {
   applyBenefitUseSavingsChange,
+  benefitUseSavings,
   benefitUseSavingsDeltas,
-  membershipSavingsTotals,
 } from "./savingsSummary";
 import {now, organizerId, planId} from "./testFixture";
 
@@ -33,13 +33,11 @@ const apply = (store: FakeFirestore, eventId: string, before: unknown,
   db: store as unknown as FirebaseFirestore.Firestore, eventId, before,
   after, nowMillis: now});
 
-test("totals count booked uses and skip released or invalid ones", () => {
-  assert.deepEqual(membershipSavingsTotals([
-    use(),
-    use({eventId: "event-2", savingsInPaise: 15000}),
-    use({eventId: "event-3", state: "released"}),
-    {membershipId, savingsInPaise: 99999},
-  ]), {savedInPaise: 35000, memberPricedBookings: 2});
+test("a booked use counts, a released or invalid one does not", () => {
+  assert.deepEqual(benefitUseSavings(use({savingsInPaise: 15000})),
+    {membershipId, savedInPaise: 15000, memberPricedBookings: 1});
+  assert.equal(benefitUseSavings(use({state: "released"})), null);
+  assert.equal(benefitUseSavings({membershipId, savingsInPaise: 99999}), null);
 });
 
 test("deltas add on booking, subtract on release and move memberships",

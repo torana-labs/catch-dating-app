@@ -76,10 +76,10 @@ export function useHomePageController(catalog: HomeCatalog, navigate: (href: str
      */
     empty: live && !unavailable && ahead.length === 0 && week.length === 0,
     note,
-    /** Only the organisers Settings → Discovery lets the band show, and none below its minimum. */
+    /** Only the organizers Settings → Discovery lets the band show, and none below its minimum. */
     organizers: homeOrganizers(plans).slice(0, live ? 8 : 4).map((organizer) => organizerCard(organizer, city)),
-    /** Whether the organisers band offers "Claim your page". */
-    organisersClaimAction: homeDiscoveryOf(plans).homeClaimAction,
+    /** Whether the organizers band offers "Claim your page". */
+    organizersClaimAction: homeDiscoveryOf(plans).homeClaimAction,
     coming: comingFormats(plans),
     /** The one review the proof band quotes, only when a guest who booked has left one. */
     review: proofReview(reviews),

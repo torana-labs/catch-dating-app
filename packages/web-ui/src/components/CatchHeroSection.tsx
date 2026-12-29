@@ -80,9 +80,9 @@ export interface CatchHeroSectionProps extends Omit<HTMLAttributes<HTMLElement>,
   /** Defaults to 1: a hero opens its page. */
   level?: 1 | 2;
   kicker?: string;
-  /** The kicker's colour as a tone; it wins over kickerAccent. */
+  /** The kicker's color as a tone; it wins over kickerAccent. */
   kickerTone?: CatchTextTone;
-  /** The kicker's accent on white, paper and ink; defaults to pink (coral on ink). A colour ground, the usual hero, takes its secondary ink. */
+  /** The kicker's accent on white, paper and ink; defaults to pink (coral on ink). A color ground, the usual hero, takes its secondary ink. */
   kickerAccent?: CatchKickerAccent;
   lead?: string;
   /** Short labels under the lead, drawn as tag chips. */

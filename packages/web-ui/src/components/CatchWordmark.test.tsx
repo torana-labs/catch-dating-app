@@ -45,7 +45,7 @@ describe("CatchWordmark", () => {
     expect(block(sheet, '.wordmark[data-size="bar"]')).toContain("font-size: var(--catch-website-wordmark-bar-size)");
     const band = sheet.slice(sheet.indexOf('.wordmark[data-size="band"] {'));
     expect(band).toContain("var(--catch-website-wordmark-footer-size-fluid)");
-    // The product line is lowercase coral on the bar, the band's own colour under it.
+    // The product line is lowercase coral on the bar, the band's own color under it.
     expect(block(sheet, ".sub")).toContain("color: var(--catch-theme-deep-coral)");
     expect(block(sheet, ".sub")).toContain("text-transform: lowercase");
     expect(block(sheet, '.wordmark[data-size="band"] .sub')).toContain("color: inherit");

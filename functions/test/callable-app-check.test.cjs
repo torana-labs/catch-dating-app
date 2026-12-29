@@ -50,12 +50,11 @@ test("every deployed callable refuses a caller without App Check", async (t) => 
   assert.deepEqual(open, []);
 });
 
-test("every deployed callable declares a policy under its own name", async () => {
-  const {waiting} = await import("../../tool/audit/check_callable_policy.mjs");
+test("every deployed callable declares a policy under its own name", () => {
   const declared = declaredCallables();
   const names = callables();
-  assert.deepEqual(names.filter((name) => !declared.has(name)), Object.values(waiting).flat().sort());
-  for (const name of names.filter((each) => declared.has(each))) assert.match(declared.get(name).policy.name, /^\w+(\(.+\))?( or \w+\(.+\))?(, phone confirmed)?$/u, name);
+  assert.deepEqual(names.filter((name) => !declared.has(name)), []);
+  for (const name of names) assert.match(declared.get(name).policy.name, /^\w+(\(.+\))?( or \w+\(.+\))?(, phone confirmed)?$/u, name);
 });
 
 test("only the isolated demo suite may go without App Check", () => {

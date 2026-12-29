@@ -18,7 +18,7 @@
     "dispatchProgramStaffGrants"
   ],
   "migrationNotes": [
-    "Replaces getProgramAssistantSettings for the Host app (#2306): the settings exactly as the callable returned them (defaults with usesDefaults and revision 0 when none are saved) and the escalation staff with each grant's expiry instead of the callable's clock filter. Saving stays updateProgramAssistantSettings, fenced by the revision. The program-setting-views copy-forward migration creates views for programmes that predate the triggers.",
+    "Replaces getProgramAssistantSettings for the Host app (#2306): the settings exactly as the callable returned them (defaults with usesDefaults and revision 0 when none are saved) and the escalation staff with each grant's expiry instead of the callable's clock filter. Saving stays updateProgramAssistantSettings, fenced by the revision. A finished one-off (program-setting-views) created views for programmes that predate the triggers.",
     "Staff display names are personal data; archive anonymization scrubs them on the grant, and the grant trigger rewrites the view."
   ]
 }

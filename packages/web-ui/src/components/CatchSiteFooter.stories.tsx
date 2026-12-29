@@ -22,7 +22,7 @@ const footer: CatchSiteFooterProps = {
   brandHref: "/",
   brandLabel: brand.name,
   groups: [
-    {title: "Explore", links: [{href: "/explore/", label: "What’s on"}, {href: "/organizers/", label: "Organisers"}, {href: "#app", label: "Get the app"}]},
+    {title: "Explore", links: [{href: "/explore/", label: "What’s on"}, {href: "/organizers/", label: "Organizers"}, {href: "#app", label: "Get the app"}]},
     {title: "Cities", links: [
       {href: "/mumbai/", label: "Mumbai"},
       {href: "/pune/", label: "Pune", note: "soon"},

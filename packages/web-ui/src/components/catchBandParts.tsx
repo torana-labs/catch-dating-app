@@ -42,9 +42,9 @@ export interface CatchBandFootnote {
 }
 
 /**
- * The CatchSurface band colour each Website v2 ground takes: the accents are
- * the format colours that share their fill (coral is run, pink dinner, yellow
- * games, mint courts, magenta nights out), indigo and sky are the web band colours,
+ * The CatchSurface band color each Website v2 ground takes: the accents are
+ * the format colors that share their fill (coral is run, pink dinner, yellow
+ * games, mint courts, magenta nights out), indigo and sky are the web band colors,
  * paper is the tile band and white the plain ground.
  */
 const bandColors: Readonly<Record<Ground, CatchSurfaceColor | CatchWebBandColor | undefined>> = {
@@ -58,7 +58,7 @@ const bandColors: Readonly<Record<Ground, CatchSurfaceColor | CatchWebBandColor 
   indigo: "indigo",
   magenta: "nightsOut",
   sky: "sky",
-  // The soft tints colour secondary tiles, never a band; a band given one is the tile band.
+  // The soft tints color secondary tiles, never a band; a band given one is the tile band.
   coralSoft: "tile",
   pinkSoft: "tile",
   yellowSoft: "tile",
@@ -71,13 +71,13 @@ const bandColors: Readonly<Record<Ground, CatchSurfaceColor | CatchWebBandColor 
 /**
  * A section's kicker accent: the one asked for, else coral on the ink ground
  * (the canvas's night panels) and the section's own kit accent elsewhere. A
- * colour ground draws any accent in its secondary ink.
+ * color ground draws any accent in its secondary ink.
  */
 export function catchBandKickerAccent(accent: CatchKickerAccent | undefined, ground: Ground | undefined, fallback: CatchKickerAccent): CatchKickerAccent {
   return accent ?? (ground === "ink" ? "coral" : fallback);
 }
 
-/** The band colour of a section's ground; no ground is the plain band. */
+/** The band color of a section's ground; no ground is the plain band. */
 export function catchBandColor(ground: Ground | undefined): CatchSurfaceColor | CatchWebBandColor | undefined {
   return ground ? bandColors[ground] : undefined;
 }

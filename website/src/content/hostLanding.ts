@@ -65,7 +65,7 @@ export const hostLandingCopy = {
     start: startTrial,
     /** A person on WhatsApp, one tap from the headline (leak 7). */
     talk: "Talk to us on WhatsApp",
-    /** Organisations ask for a walkthrough on its request page. */
+    /** Organizations ask for a walkthrough on its request page. */
     /** The line under the hero: who the walkthrough is for, then the link. */
     walkthroughLead: "Running a venue, studio or company?",
     // A non-breaking hyphen keeps "15‑minute" on one line.
@@ -77,8 +77,8 @@ export const hostLandingCopy = {
     title: "Built for whatever you bring people together for.",
     body: "Every kind of host gets a page written for their nights, with stories, pricing and questions from people like them.",
     /**
-     * More formats after the five cards, and the organisations, each to its
-     * own page (the board's chips under "By format" and "By organisation").
+     * More formats after the five cards, and the organizations, each to its
+     * own page (the board's chips under "By format" and "By organization").
      */
     chips: [
       {label: "Yoga, spin and fitness studios", href: "/host/studios/", dot: "indigo"},
@@ -86,8 +86,8 @@ export const hostLandingCopy = {
       {label: "Book clubs, language exchanges, open mics", href: "/host/communities/", dot: "pink"},
       {label: "Cycling, treks and weekend trips", href: "/host/outdoors/", dot: "mint"},
     ] satisfies readonly {label: string; href: string; dot: "indigo" | "yellow" | "pink" | "mint"}[],
-    organisationsTitle: "By organisation",
-    organisations: [
+    organizationsTitle: "By organization",
+    organizations: [
       {label: "Cafés, bars and breweries", href: "/host/venues/"},
       {label: "Courts, turfs and clubhouses", href: "/host/facilities/"},
       {label: "Companies, co-living and co-working", href: "/host/teams/"},
@@ -146,8 +146,8 @@ export const hostLandingCopy = {
     /** Every included feature, the worked examples and the pricing questions live on /pricing/. */
     full: "See full pricing",
     fullHref: "/pricing/",
-    /** The band's foot: organisations and busy hosts talk to a person about their setup. */
-    organisations: "Running several nights a week, or buying for a company or venue?",
+    /** The band's foot: organizations and busy hosts talk to a person about their setup. */
+    organizations: "Running several nights a week, or buying for a company or venue?",
     talk: "Talk to us about your setup",
     talkMessage: `Hi ${brand.name}, I run several nights a week (or buy for a venue or company) and I'd like to talk about my setup.`,
     examples: hostLandingFeeExamples.map(hostFeeExample),
@@ -226,7 +226,7 @@ export const hostNightFormats: readonly HostNightFormat[] = [
     moments: [
       {time: "Thursday", title: "Pace groups, set before Sunday", slot: "host-formats-pods", body: `Runners give their pace before the run. ${brand.name} builds pods at a similar pace, and you can move anyone before the run.`},
       {time: "6:20 AM", title: "Check in, then pocket the phone", slot: "host-door-in", body: `Runners check in at the meeting point and see their pod once. While the run is on, ${brand.name} sends them nothing.`},
-      {time: "6:30 AM", title: "A first hello at the start line", slot: "host-formats-mix", body: "Each pod gets one question to answer together before they set off, so the first kilometre already has a conversation in it."},
+      {time: "6:30 AM", title: "A first hello at the start line", slot: "host-formats-mix", body: "Each pod gets one question to answer together before they set off, so the first kilometer already has a conversation in it."},
       {time: "7:15 AM", title: "Nobody left on the road", slot: "host-live-console", body: "At the finish, you or your sweep mark each runner back. Anyone not marked stays on your list until you close the run."},
       {time: "Sunday evening", title: "The next run, already easier", slot: "host-post-event-report", body: `Finishers get the photos and, on the ${brand.name} app, a feedback prompt. Your report shows who came for the first time and who came back.`},
     ],

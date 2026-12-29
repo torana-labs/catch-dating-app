@@ -16,7 +16,7 @@
     "dispatchOrganizerPrograms"
   ],
   "migrationNotes": [
-    "Exactly the programme fields getProgramWorkAccess returns: title, kind, zone, status, capabilities and vehicle classes. The program-work-views copy-forward migration creates summaries for programmes that predate the trigger.",
+    "Exactly the programme fields getProgramWorkAccess returns: title, kind, zone, status, capabilities and vehicle classes. A finished one-off (program-work-views) created summaries for programmes that predate the trigger.",
     "The sender connection, entitlement, branding and request hash stay in organizerPrograms."
   ]
 }

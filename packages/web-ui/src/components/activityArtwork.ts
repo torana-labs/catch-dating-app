@@ -1,6 +1,6 @@
 /**
  * Activity artwork: the duotone ground and line pattern the app paints for an
- * event or organiser without a photo (Flutter `EventBackdropImage` and its
+ * event or organizer without a photo (Flutter `EventBackdropImage` and its
  * `_ActivityPatternPainter`). This module is pure, so the website draws it in
  * React and link-preview cards render the same SVG on the server.
  *

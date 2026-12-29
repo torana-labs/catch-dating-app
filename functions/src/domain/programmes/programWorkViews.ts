@@ -154,29 +154,3 @@ export async function reconcileProgramResourceView(
     else if (old.exists) tx.delete(ref);
   });
 }
-
-/**
- * One view from current sources, read only.
- * @public tool/data/lib/firestore_consolidation_migrations.mjs loads it.
- */
-export async function readProgramResourceView(
-  db: FirebaseFirestore.Firestore, tx: FirebaseFirestore.Transaction,
-  kind: ProgramResourceKind, resourceId: string
-): Promise<ProgramResourceViewDocument | null> {
-  const source = await tx.get(
-    db.collection(sourceCollections[kind]).doc(resourceId));
-  return programResourceView(kind, resourceId, source.data());
-}
-
-/**
- * One summary from current sources, read only.
- * @public tool/data/lib/firestore_consolidation_migrations.mjs loads it.
- */
-export async function readProgramWorkSummary(
-  db: FirebaseFirestore.Firestore, tx: FirebaseFirestore.Transaction,
-  programId: string): Promise<ProgramWorkSummaryDocument | null> {
-  const source = await tx.get(
-    db.collection("organizerPrograms").doc(programId));
-  return programWorkSummary(programId,
-    source.data() as OrganizerProgramDocument | undefined);
-}

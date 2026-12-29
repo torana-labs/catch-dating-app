@@ -20,7 +20,7 @@ import type {ProgrammeLinkScreen} from "../model/programmeLinkModel";
  * ground: the site top bar with the programme's (or the hotel's) name, one
  * reading column (the hotel's wide table on desktop), the loading and
  * unavailable states, and the made-with line. The ready content is the page's.
- * A programme's branding, once its read returns it, sets the format colour
+ * A programme's branding, once its read returns it, sets the format color
  * and adds the planner's credit to the made-with line.
  */
 export function ProgrammeLinkFrame<T>({

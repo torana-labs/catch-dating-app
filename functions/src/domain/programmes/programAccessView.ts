@@ -377,27 +377,6 @@ function projectProgramAccessView(sources: ProgramAccessSources,
     nowMillis);
 }
 
-/**
- * One view from current sources, read only, for the migration: what the
- * trigger would write now.
- * @param {FirebaseFirestore.Firestore} db Firestore.
- * @param {FirebaseFirestore.Transaction} tx The transaction to read in.
- * @param {string} programId The programme document id.
- * @param {string} uid The account.
- * @param {number} nowMillis The evaluation time.
- * @return {Promise<ProgramAccessViewDocument|null>} The view, or null when
- *   the account holds nothing.
- * @public tool/data/lib/firestore_consolidation_migrations.mjs loads it.
- */
-export async function readProgramAccessView(
-  db: FirebaseFirestore.Firestore, tx: FirebaseFirestore.Transaction,
-  programId: string, uid: string, nowMillis: number
-): Promise<ProgramAccessViewDocument | null> {
-  return projectProgramAccessView(
-    await readProgramAccessSources(db, tx, programId, uid), programId, uid,
-    nowMillis);
-}
-
 /** The most programmes of one organizer a manager change rewrites, as many
  * as the Host app's programme list shows. */
 export const organizerProgramLimit = 500;

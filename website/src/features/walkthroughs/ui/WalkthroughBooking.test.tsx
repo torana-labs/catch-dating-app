@@ -56,7 +56,7 @@ async function pickAndContinue(day: string, time: string) {
 
 function fillDetails() {
   fireEvent.change(screen.getByRole("textbox", {name: /Your name/u}), {target: {value: "Asha Rivera"}});
-  fireEvent.change(screen.getByRole("textbox", {name: /Organisation/u}), {target: {value: "Harbour Lane Studio"}});
+  fireEvent.change(screen.getByRole("textbox", {name: /Organization/u}), {target: {value: "Harbour Lane Studio"}});
   fireEvent.change(screen.getByRole("textbox", {name: /What you run/u}), {target: {value: "Pottery evenings"}});
 }
 
@@ -144,7 +144,7 @@ describe("walkthrough slot picker", () => {
     await pickAndContinue("Tue 24 Nov", "11:00 AM");
     fireEvent.click(await screen.findByRole("button", {name: copy.phone.book}));
     expect(screen.getByText(copy.details.nameRequired)).toBeTruthy();
-    expect(screen.getByText(copy.details.organisationRequired)).toBeTruthy();
+    expect(screen.getByText(copy.details.organizationRequired)).toBeTruthy();
     expect(calls.book).toHaveLength(0);
   });
 

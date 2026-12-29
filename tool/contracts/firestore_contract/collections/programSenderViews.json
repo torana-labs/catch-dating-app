@@ -18,7 +18,7 @@
   ],
   "migrationNotes": [
     "Replaces the sender reads of listProgramWhatsappThreads (inbox header), getProgramAssistantSettings and listOrganizerMoments (new planned messages) for the Host app (#2306); the callables stay deployed for released Host builds and retire under #2174. organizerActiveConnectionId keeps listOrganizerMoments' choice (the organiser's first active sender), which can differ from a programme's bound number.",
-    "Display-safe by construction: the trigger copies the connection id, display number, verified name and status, never provider ids, the secret reference, test evidence or the connecting account. The program-setting-views copy-forward migration creates views for programmes that predate the triggers.",
+    "Display-safe by construction: the trigger copies the connection id, display number, verified name and status, never provider ids, the secret reference, test evidence or the connecting account. A finished one-off (program-setting-views) created views for programmes that predate the triggers.",
     "No personal data: the business number and verified name are the organiser's public WhatsApp identity."
   ]
 }

@@ -1,9 +1,9 @@
 /*
  * Step cards (.pg .steps): rows 6px apart, each a 20px-cornered card padded
  * 14px by 18px, a 40px number column 14px from the copy. The number is an
- * Archivo figure at 30px in coral (the ground's ink on a colour panel); the
+ * Archivo figure at 30px in coral (the ground's ink on a color panel); the
  * title is 17px bold and the body 14px, 4px under it. A filled card is white
- * at 55% on white, paper and colour, and at 7% on the ink panel; with a
+ * at 55% on white, paper and color, and at 7% on the ink panel; with a
  * current step only that card is filled (.steps li.on).
  */
 .steps {

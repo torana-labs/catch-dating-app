@@ -7,7 +7,7 @@
   "additionalProperties": false,
   "x-firestore-collection": "cityInterestMarkers",
   "x-firestore-path": "cityInterestMarkers/{markerId}",
-  "x-owner": "Functions joinWaitlist (website launch notice) and tool/data/backfill_city_interest.mjs",
+  "x-owner": "Functions joinWaitlist (website launch notice)",
   "required": ["schemaVersion", "cityKey", "createdAt"],
   "properties": {
     "schemaVersion": {"const": 1},

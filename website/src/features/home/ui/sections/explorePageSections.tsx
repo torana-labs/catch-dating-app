@@ -66,7 +66,7 @@ function exploreActions(explore: Explore): CatchBandAction[] | undefined {
       {label: fill(copy.firstHostsAction, {city: explore.city.label}), href: "/host/start/", variant: "secondary"}];
   }
   if (explore.state === "empty" && explore.filters.view === "plans") {
-    return [{label: copy.seeHosts, href: explore.organisersHref}, {label: copy.getNotified, href: `#${cityAlertsAnchor}`, variant: "secondary"}];
+    return [{label: copy.seeHosts, href: explore.organizersHref}, {label: copy.getNotified, href: `#${cityAlertsAnchor}`, variant: "secondary"}];
   }
   return undefined;
 }
@@ -89,7 +89,7 @@ function ChipRow<T extends string>({label, values, selected, name, dot, onChange
   );
 }
 
-/** The Plans and Organisers tabs, the format pills and, for plans, the date pills; then search and the honest count. */
+/** The Plans and Organizers tabs, the format pills and, for plans, the date pills; then search and the honest count. */
 function ExploreFilterBar({explore}: {explore: Explore}) {
   const {filters} = explore;
   const leading = explore.state === "full" || explore.state === "filtered";
@@ -128,9 +128,9 @@ function exploreEmpty(explore: Explore): CatchCardGridEmpty | undefined {
   const city = explore.city.label;
   if (explore.unavailable) return {title: copy.unavailable, message: copy.unavailableBody};
   const clear = <CatchButton label={copy.clear} onPressed={explore.clear} variant="secondary" />;
-  if (explore.filters.view === "organisers") {
-    return explore.filtered ? {title: copy.noOrganisers, message: fill(copy.noOrganisersBody, {city}), actions: clear} :
-      {title: fill(copy.soonNoOrganisers, {city}), message: copy.soonNoOrganisersBody,
+  if (explore.filters.view === "organizers") {
+    return explore.filtered ? {title: copy.noOrganizers, message: fill(copy.noOrganizersBody, {city}), actions: clear} :
+      {title: fill(copy.soonNoOrganizers, {city}), message: copy.soonNoOrganizersBody,
         actions: explore.firstHosts ? <CatchButton href="/host/start/" label={fill(copy.firstHostsAction, {city})} variant="secondary" /> : undefined};
   }
   if (explore.filtered) return {title: copy.noPlans, message: copy.noPlansBody, actions: clear};
@@ -138,10 +138,10 @@ function exploreEmpty(explore: Explore): CatchCardGridEmpty | undefined {
   return undefined;
 }
 
-/** The headline band: the plans or the organisers, as the board's card grid with the filters between. */
+/** The headline band: the plans or the organizers, as the board's card grid with the filters between. */
 function ExploreResults({explore}: {explore: Explore}) {
   const heading = exploreHeading(explore);
-  // The board's kicker colours: coral over an empty window, pink otherwise.
+  // The board's kicker colors: coral over an empty window, pink otherwise.
   const kickerAccent = explore.state === "empty" || explore.state === "soon" ? "coral" as const : undefined;
   const shared = {
     actions: exploreActions(explore),
@@ -155,26 +155,26 @@ function ExploreResults({explore}: {explore: Explore}) {
     title: heading.title,
   };
   if (explore.unavailable) return <CatchCardGrid {...shared} items={[]} kind="plan" />;
-  return explore.filters.view === "organisers" ?
+  return explore.filters.view === "organizers" ?
     <CatchCardGrid {...shared} columns={4} items={organizerGridItems(explore.organizers)} kind="org" /> :
     <CatchCardGrid {...shared} columns={3} items={planGridItems(explore.plans)} kind="plan" />;
 }
 
-/** Under the plans of an open city: who runs them as the kit's Follow cards on the tint panel, and the way to all of them in the Organisers tab. */
+/** Under the plans of an open city: who runs them as the kit's Follow cards on the tint panel, and the way to all of them in the Organizers tab. */
 function ExploreHosts({explore}: {explore: Explore}) {
   if (explore.filters.view !== "plans" || !explore.hosts.length) return null;
   const band = explore.state === "full" ? copy.hosts.full : explore.state === "quiet" ? copy.hosts.quiet :
     explore.state === "empty" ? {kicker: fill(copy.hosts.empty.kicker, {city: explore.city.label}), title: copy.hosts.empty.title} : null;
   if (!band) return null;
   return (
-    <DiscoveryOrganisers action={explore.moreHosts ? {label: copy.hosts.seeAll, href: explore.organisersHref} : undefined} cards={explore.hosts}
+    <DiscoveryOrganisers action={explore.moreHosts ? {label: copy.hosts.seeAll, href: explore.organizersHref} : undefined} cards={explore.hosts}
       kicker={band.kicker} title={band.title} />
   );
 }
 
 /**
  * Explore and the city pages (the PlaybookExplore board): a city's plans and
- * organisers from its cityPlans read model, with Plans and Organisers as
+ * organizers from its cityPlans read model, with Plans and Organizers as
  * tabs, filtered by format, date and search; the hosts under the plans on
  * the tint panel; and, when the week is quiet, the window is empty or the
  * city is not open yet, the WhatsApp band for new plans beside this page

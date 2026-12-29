@@ -257,13 +257,6 @@ export async function mergeCandidateSourcePartners(db: Db,
 }
 
 /**
- * The view id of a pair, the candidate id the callables use.
- * @public tool/data/lib/firestore_consolidation_migrations.mjs loads it.
- */
-export const organizerContactMergeCandidateViewId =
-  organizerContactMergeCandidateId;
-
-/**
  * Rewrites every pair one contact may stand in.
  * @param {Db} db Firestore.
  * @param {string} organizerId The organizer.

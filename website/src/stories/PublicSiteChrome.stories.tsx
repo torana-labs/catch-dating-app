@@ -43,7 +43,7 @@ function HeaderPage({children = "Page", ...props}: ComponentProps<typeof PublicS
 export const PublicSiteHeaderStory: Story = {
   parameters: {catchComponent: {id: "shared_public_site_header", routeIds: publicRouteIds,
     states: ["global-navigation"]}},
-  render: () => <HeaderPage>Organiser profile</HeaderPage>,
+  render: () => <HeaderPage>Organizer profile</HeaderPage>,
 };
 
 /** The guest header: What's on, Safety and For hosts, then Get notified. */
@@ -89,7 +89,7 @@ export const HostHeader1280: Story = {
     trigger.focus();
     await userEvent.keyboard("{ArrowDown}");
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    for (const column of ["Product", "By format", "By organisation", "Programs", "Where you are"]) await expect(canvas.getByRole("list", {name: column})).toBeVisible();
+    for (const column of ["Product", "By format", "By organization", "Programs", "Where you are"]) await expect(canvas.getByRole("list", {name: column})).toBeVisible();
     await expect(canvas.getByRole("link", {name: `${brand.name} for hosts`})).toHaveFocus();
     await userEvent.keyboard("{Escape}");
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -97,7 +97,7 @@ export const HostHeader1280: Story = {
   },
 };
 
-/** The For hosts menu left open: the canvas's columns of product, format and organisation pages, the programs and where you are. */
+/** The For hosts menu left open: the canvas's columns of product, format and organization pages, the programs and where you are. */
 export const HostHeaderMenuOpen1280: Story = {
   ...at1280,
   name: "Host header, For hosts open · 1280",

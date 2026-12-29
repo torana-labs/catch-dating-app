@@ -52,8 +52,8 @@ const submitsForm = () => undefined;
 const titleId = "public-form-title";
 
 /**
- * An organiser's public form at `/f/:publicFormId/`, drawn as the RbWebForm
- * board on the white ground: the site top bar, the organiser's row, the
+ * An organizer's public form at `/f/:publicFormId/`, drawn as the RbWebForm
+ * board on the white ground: the site top bar, the organizer's row, the
  * form's title and lead, the questions, the messages tile, Send and the
  * privacy line, then the site footer. Embedded in another site's page it
  * keeps only the form. The stages, autosave, the receipt, withdrawal and the
@@ -126,7 +126,7 @@ function UnsplitOnly({children}: {children: ReactNode}) {
   return useCatchPane().split ? null : <>{children}</>;
 }
 
-/** The board's organiser row: the logo (or initials), the name and the activity. */
+/** The board's organizer row: the logo (or initials), the name and the activity. */
 function OrganizerRow({controller}: {controller: Controller}) {
   const organizer = controller.form?.organizer;
   if (!organizer?.name) return null;

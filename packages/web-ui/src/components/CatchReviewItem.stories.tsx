@@ -55,7 +55,7 @@ const riya: CatchReviewItemProps = {
 const arjun: CatchReviewItemProps = {
   avatar: avatar("AM", "indigo"),
   badge: unverified,
-  body: "Best organised run-and-party I've been to. Bag drop, water at the halfway point, and the playlist kept everyone going.",
+  body: "Best organized run-and-party I've been to. Bag drop, water at the halfway point, and the playlist kept everyone going.",
   meta: "Run & Rave · 1 month ago",
   name: "Arjun M.",
   rating: 5,
@@ -77,7 +77,7 @@ const unclaimedNote = (
   <CatchText as="p" tone="secondary" variant="body-meta">Driftwood Bay Runners hasn't claimed this page, so they can't reply yet.</CatchText>
 );
 
-/** The organiser page's list: verified with a reply, unverified, and the owner's Reply action. */
+/** The organizer page's list: verified with a reply, unverified, and the owner's Reply action. */
 export const Rows: Story = {
   parameters: {catchComponent: {id: "shared_review_item", routeIds: storyRoutes, states: ["row", "verified", "unverified", "owner-reply", "reply-action", "unclaimed-note"]}},
   render: () => (
@@ -110,7 +110,7 @@ export const Cards: Story = {
   ),
 };
 
-/** The organiser page's review list. */
+/** The organizer page's review list. */
 export const RowsReference: Story = {
   parameters: {catchComponent: {id: "shared_review_item", routeIds: storyRoutes, states: ["board-reference-rows"]}},
   render: () => (

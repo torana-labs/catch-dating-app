@@ -22,8 +22,7 @@ const receiptCommand = "onHostMembershipBenefitUseWritten";
 
 /**
  * What one benefit use adds to its membership's totals, or null when it adds
- * nothing: absent, released, or not a valid benefit use. The backfill
- * (tool/data host-membership-savings) counts uses with this same function.
+ * nothing: absent, released, or not a valid benefit use.
  */
 export function benefitUseSavings(data: unknown):
   (MembershipSavings & {membershipId: string}) | null {
@@ -32,19 +31,6 @@ export function benefitUseSavings(data: unknown):
   if (data.state === "released") return null;
   return {membershipId: data.membershipId,
     savedInPaise: data.savingsInPaise, memberPricedBookings: 1};
-}
-
-/** The totals one membership's benefit uses add up to. */
-export function membershipSavingsTotals(uses: Iterable<unknown>):
-  MembershipSavings {
-  const total: MembershipSavings = {savedInPaise: 0, memberPricedBookings: 0};
-  for (const use of uses) {
-    const counted = benefitUseSavings(use);
-    if (!counted) continue;
-    total.savedInPaise += counted.savedInPaise;
-    total.memberPricedBookings += counted.memberPricedBookings;
-  }
-  return total;
 }
 
 /**

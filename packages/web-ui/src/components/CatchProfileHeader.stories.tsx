@@ -35,13 +35,13 @@ const claimed: CatchProfileHeaderProps = {
   monogramGround: "coral",
   name: "Lantern Lane Runners",
   stats: [{label: "followers", value: "2,140"}, {label: "★ · 186 reviews", value: "4.8"}, {label: "events hosted", value: "64"}],
-  verifiedLabel: "Claimed by the organiser",
+  verifiedLabel: "Claimed by the organizer",
 };
 
 const generated: CatchProfileHeaderProps = {
   actions,
   headline: "Run club in Colaba hosting weekly social runs and monthly sunset runs.",
-  meta: "Colaba, Mumbai · summarised from Luma and Instagram",
+  meta: "Colaba, Mumbai · summarized from Luma and Instagram",
   monogram: "HL",
   name: "Harbour Line Run Club",
   stats: [{label: "waiting for the next event", value: "38"}, {label: "★ · 2 reviews", value: "4.5"}],
@@ -57,7 +57,7 @@ const inRail = (props: CatchProfileHeaderProps) => (
   </CatchStack>
 );
 
-/** A claimed organiser: cover photo, seal, stats and the follow and share actions. */
+/** A claimed organizer: cover photo, seal, stats and the follow and share actions. */
 export const Claimed: Story = {
   parameters: {catchComponent: {id: "shared_profile_header", routeIds: storyRoutes, states: ["claimed", "cover-photo", "verified-seal", "actions"]}},
   render: () => <StoryPage><CatchSurface aria-label="Claimed" as="section" block="band" padding="compact">{inRail(claimed)}</CatchSurface></StoryPage>,
@@ -88,7 +88,7 @@ export const Hero: Story = {
   ),
 };
 
-/** The organiser page's header, for a guest and before a claim. */
+/** The organizer page's header, for a guest and before a claim. */
 export const Reference: Story = {
   parameters: {catchComponent: {id: "shared_profile_header", routeIds: storyRoutes, states: ["board-reference"]}},
   render: () => (

@@ -93,9 +93,9 @@
 
 /*
  * The system Chip (.c-chip): a 38 or 32px pill with the control line, 14px
- * semibold; the nested fill and no line on a tile, white at the on-colour
- * opacity on a format colour; ink with the on-primary label when chosen, or
- * the dot's format colour with colourWhenSelected.
+ * semibold; the nested fill and no line on a tile, white at the on-color
+ * opacity on a format color; ink with the on-primary label when chosen, or
+ * the dot's format color with colourWhenSelected.
  */
 .system {
   position: relative;

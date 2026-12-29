@@ -2,25 +2,10 @@
   "id": "data:move-event-cohort-counts",
   "category": "data",
   "path": "tool/data/move_event_cohort_counts.mjs",
-  "command": "node tool/data/move_event_cohort_counts.mjs --env <dev|prod>",
-  "surface": "remote-write",
-  "guard": "apply-and-prod-flag",
-  "status": "active",
-  "ciRequirements": {
-    "repositoryView": "full",
-    "setup": [
-      "node"
-    ]
-  },
+  "status": "retired",
+  "role": "operator",
   "description": "One-off move of per-cohort booking totals (which can point to a guest's orientation) from events into the server-only eventCohortCounts (#2493); dry run by default.",
-  "checks": [
-    "node --check tool/data/move_event_cohort_counts.mjs",
-    "node --test tool/data/move_event_cohort_counts.test.mjs"
-  ],
-  "impactPaths": [
-    "tool/data/move_event_cohort_counts.test.mjs",
-    "functions/src/domain/events/eventCohortCounts.ts"
-  ],
-  "role": "generator",
-  "runbook": "docs/data_contracts.md#booking-cohorts-stay-server-only"
+  "retiredOn": "2026-12-29",
+  "reason": "Finished. It was applied to both projects on 26 Nov 2026 (run records in dataToolRuns). A dry run on 29 Dec 2026 against catch-dating-app-64e51 and catchdates-dev found no event with per-group totals left, and the writers store them only in eventCohortCounts.",
+  "lastCommit": "b0b380e030bcafefb05a9539af39dd1656798bdb"
 }

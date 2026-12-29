@@ -11,10 +11,6 @@ enum HealthActivityConnectionStatus {
 enum WeeklyActivitySource { none, healthPlatform, catchFallback, mixed }
 
 /// @feature health-activity
-@Deprecated('Use WeeklyActivitySource.')
-typedef WeeklyRunningActivitySource = WeeklyActivitySource;
-
-/// @feature health-activity
 class WeeklyActivitySummary {
   const WeeklyActivitySummary({
     required this.weekStart,
@@ -34,9 +30,6 @@ class WeeklyActivitySummary {
   final int activityCount;
   final Map<ActivityKind, int> countsByKind;
   final DateTime? refreshedAt;
-
-  @Deprecated('Use activityCount.')
-  int get runCount => activityCount;
 
   double get totalDistanceMeters =>
       distanceMetersByWeekday.fold<double>(0, (sum, meters) => sum + meters);
@@ -262,7 +255,3 @@ enum WeeklyActivityMessageKind {
   permissionRequired,
   catchOnly,
 }
-
-/// @feature health-activity
-@Deprecated('Use WeeklyActivitySnapshot.')
-typedef WeeklyRunningActivitySnapshot = WeeklyActivitySnapshot;

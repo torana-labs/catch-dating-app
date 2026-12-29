@@ -19,6 +19,6 @@
     "onProgramDepartureStayChanged"
   ],
   "migrationNotes": [
-    "Exactly the row the retired getProgramDeparturesRoster callable returned; the desk counts are computed on the phone from the rows and its clock. The program-arrival-views copy-forward migration creates views for sources that predate the triggers and leaves views the triggers wrote alone."
+    "Exactly the row the retired getProgramDeparturesRoster callable returned; the desk counts are computed on the phone from the rows and its clock. A finished one-off (program-arrival-views) created views for sources that predate the triggers and left views the triggers wrote alone."
   ]
 }

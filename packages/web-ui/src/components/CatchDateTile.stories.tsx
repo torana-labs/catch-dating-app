@@ -42,7 +42,7 @@ const upcoming: CatchDateTileProps[] = [
   {dateTime: "2026-11-30", day: "30", ground: "paper", month: "Nov", weekday: "Sun"},
 ];
 
-/** The organiser page's "Coming up" column of dates. */
+/** The organizer page's "Coming up" column of dates. */
 export const Reference: Story = {
   parameters: {catchComponent: {id: "shared_date_tile", routeIds: storyRoutes, states: ["board-reference"]}},
   render: () => (

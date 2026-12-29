@@ -3,7 +3,7 @@ import type {EventPageData} from "../../features/events/model/eventPageModel";
 // Event page read models for stories and tests: the fictional Salt Air Run
 // Club from the run-club-bandra demo world, set to the approved WebEventV2
 // board (design/reference_screens/screen.website.event). Never imported by
-// the public catalogue.
+// the public catalog.
 
 type CatchItem = Extract<EventPageData["item"], {source: "catch"}>;
 type CatchEvent = CatchItem["event"];
@@ -193,7 +193,7 @@ export const importedEventPage: EventPageData = page({
 }, {
   reviews: [
     {id: "salt-air-review-3", eventId: null, reviewerName: "Arjun M.", rating: 5,
-      comment: "Best organised run and party I’ve been to. Bag drop, water at the halfway point, and the playlist kept everyone going.",
+      comment: "Best organized run and party I’ve been to. Bag drop, water at the halfway point, and the playlist kept everyone going.",
       createdAt: "2026-10-12T15:00:00.000Z", verificationStatus: "unverified", source: "publicListing", isAnonymous: false, ownerResponse: null},
     {id: "salt-air-review-4", eventId: null, reviewerName: "Ishaan V.", rating: 5,
       comment: "The sunset stretch along the sea face is worth it on its own. Easy pace, very friendly.",

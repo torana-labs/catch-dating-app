@@ -56,7 +56,7 @@ function States() {
         <CatchErrorState message="Pull to try again." mode="inline" title="Past events didn't load" />
       </State>
       <State label="from-error">
-        <CatchErrorState message={"TypeError: Failed to fetch\n    at loadReviews (reviews.ts:41)\n    at async OrganiserPage"} mode="compact" title="Something went wrong" />
+        <CatchErrorState message={"TypeError: Failed to fetch\n    at loadReviews (reviews.ts:41)\n    at async OrganizerPage"} mode="compact" title="Something went wrong" />
       </State>
     </CatchStack>
   );

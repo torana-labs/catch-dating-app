@@ -56,7 +56,7 @@ function PressableSurface() {
 
 /**
  * catch.surface on the web: the five blocks, a tile in a tile, a tile in a
- * spotlight of each format, floating on night, a band in each colour, and a
+ * spotlight of each format, floating on night, a band in each color, and a
  * pressable block.
  */
 export const Contract: Story = {

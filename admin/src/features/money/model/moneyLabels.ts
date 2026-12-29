@@ -53,7 +53,7 @@ export function waitingFor(sinceMillis: number, nowMillis: number): string {
   return `${days} ${days === 1 ? "day" : "days"}`;
 }
 
-/** Waiting more than a day is worth a colour. */
+/** Waiting more than a day is worth a color. */
 export function waitingTone(sinceMillis: number, nowMillis: number): MoneyTone | undefined {
   return nowMillis - sinceMillis >= dayMs ? "warning" : undefined;
 }
@@ -79,7 +79,7 @@ export function statusLabel(status: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** Where a bill is, with a colour when it needs attention: Overdue 3 days, Paid 3 Nov. */
+/** Where a bill is, with a color when it needs attention: Overdue 3 days, Paid 3 Nov. */
 export function billState(bill: Bill, nowMillis: number, organizerHeld = false): MoneyLabel {
   if (isOverdue(bill, nowMillis) && bill.dueAtMillis !== null) {
     const days = Math.max(1, Math.floor((nowMillis - bill.dueAtMillis) / dayMs));

@@ -29,7 +29,7 @@ export interface CatchNoteCardProps {
 }
 
 /**
- * Proposal WebOrgNote: one note from an organiser on their page, on a tile:
+ * Proposal WebOrgNote: one note from an organizer on their page, on a tile:
  * when it was posted (and whether it is pinned), the note, an optional photo
  * in a 2:1 crop and an optional link.
  */

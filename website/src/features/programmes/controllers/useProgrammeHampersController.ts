@@ -46,7 +46,7 @@ const defaultDeps: HampersDeps = {
 /**
  * The porters' hampers: the hotel's rooms and their state. Placed picks a
  * room; the photo (through a signed upload) or Placed again marks it done.
- * The link's own token authorises every write.
+ * The link's own token authorizes every write.
  */
 export function useProgrammeHampersController(credential: ProgrammeLinkCredential | null, deps: HampersDeps = defaultDeps) {
   const client = useQueryClient();

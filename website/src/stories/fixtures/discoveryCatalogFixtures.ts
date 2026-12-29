@@ -42,7 +42,7 @@ const organizerFormats: Readonly<Record<string, readonly DiscoveryFormatKey[]>> 
   "pune-board-gamers": [],
 };
 
-/** A format page as formatPageIndexingFor decides it: 3+ organisers or 5+ plans, whether or not the city has launched. */
+/** A format page as formatPageIndexingFor decides it: 3+ organizers or 5+ plans, whether or not the city has launched. */
 const page = (format: DiscoveryFormatKey, organizerCount: number, upcomingEventCount: number, freeEventCount: number): DiscoveryFormatPage => ({
   slug: discoveryFormatSlugs[discoveryFormatKeys.indexOf(format)],
   organizerCount,
@@ -53,12 +53,12 @@ const page = (format: DiscoveryFormatKey, organizerCount: number, upcomingEventC
 
 function formatPages(counts: Partial<Record<DiscoveryFormatKey, [number, number, number]>>) {
   return Object.fromEntries(discoveryFormatKeys.map((format) => {
-    const [organisers, upcoming, free] = counts[format] ?? [0, 0, 0];
-    return [format, page(format, organisers, upcoming, free)];
+    const [organizers, upcoming, free] = counts[format] ?? [0, 0, 0];
+    return [format, page(format, organizers, upcoming, free)];
   })) as Record<DiscoveryFormatKey, DiscoveryFormatPage>;
 }
 
-/** Sample women-led tags for the layout: one plan and its organiser. */
+/** Sample women-led tags for the layout: one plan and its organizer. */
 const womenLedPlans = new Set(["pickleball-social"]);
 const womenLedOrganizers = new Set(["dink-and-drink"]);
 

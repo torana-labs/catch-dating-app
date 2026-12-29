@@ -21,7 +21,7 @@ function State({label, children}: {label: string; children: ReactNode}) {
   );
 }
 
-/** catch.meter: each kind, thickness and fill, on a tile and on a format colour, with its label shown. */
+/** catch.meter: each kind, thickness and fill, on a tile and on a format color, with its label shown. */
 export const Contract: Story = {
   render: () => (
     <CatchRoot size="expanded" theme="day">

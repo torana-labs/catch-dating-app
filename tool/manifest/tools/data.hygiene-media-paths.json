@@ -2,19 +2,10 @@
   "id": "data:hygiene-media-paths",
   "category": "data",
   "path": "tool/data/hygiene_media_paths.mjs",
-  "command": "node tool/data/hygiene_media_paths.mjs",
-  "surface": "remote-destructive",
-  "guard": "apply-and-prod-flag",
-  "status": "active",
-  "ciRequirements": {
-    "repositoryView": "full",
-    "setup": [
-      "node"
-    ]
-  },
+  "status": "retired",
+  "role": "operator",
   "description": "Audits and repairs hosted media paths against Firestore and Storage contracts.",
-  "checks": [
-    "node --check tool/data/hygiene_media_paths.mjs"
-  ],
-  "runbook": "tool/README.md#storage-media-path-hygiene"
+  "retiredOn": "2026-12-29",
+  "reason": "Finished. A dry run on 29 Dec 2026 against catch-dating-app-64e51 and catchdates-dev found no document pointing at the retired clubs/ media paths. Uploads write only users/{uid}/hostedMedia.",
+  "lastCommit": "b0b380e030bcafefb05a9539af39dd1656798bdb"
 }

@@ -7,7 +7,7 @@ export interface ProgrammeBranding {
   creditLine: string | null;
 }
 
-/** The format colour each brand colour paints in, as the app's Branding preview does. */
+/** The format color each brand color paints in, as the app's Branding preview does. */
 const brandFormats = {
   rani: "nightsOut",
   marigold: "dinner",
@@ -16,7 +16,7 @@ const brandFormats = {
   haldi: "run",
 } as const satisfies Record<ProgrammeBranding["color"], CatchFormat>;
 
-/** The format a programme page paints in: the planner's colour, else rani (nights out). */
+/** The format a programme page paints in: the planner's color, else rani (nights out). */
 export function programmeFormat(branding: ProgrammeBranding | null | undefined): CatchFormat {
   return branding ? brandFormats[branding.color] ?? "nightsOut" : "nightsOut";
 }

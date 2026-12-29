@@ -130,7 +130,7 @@ export function StoryCta({label, primary = false}: {label: string; primary?: boo
 
 /**
  * A drawn street map with a route, standing in for the static map a page's
- * map provider would return. Its colours are a generic map style, not v2
+ * map provider would return. Its colors are a generic map style, not v2
  * tokens: the provider owns them.
  */
 export const storyMapImage = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300">

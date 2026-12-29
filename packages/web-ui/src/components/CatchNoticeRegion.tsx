@@ -9,7 +9,7 @@ export interface CatchNoticeRegionProps {
 
 /**
  * The one place notices appear: a polite live region fixed above the page's
- * bottom edge and safe area, centred and as wide as the content allows.
+ * bottom edge and safe area, centered and as wide as the content allows.
  */
 export function CatchNoticeRegion({label, children}: CatchNoticeRegionProps) {
   return (

@@ -29,13 +29,13 @@ export interface CatchChipSystemProps {
   kind?: CatchChipKind;
   selected?: boolean;
   size?: CatchChipSize;
-  /** A coloured dot before the label: an event format. */
+  /** A colored dot before the label: an event format. */
   dot?: CatchFormat;
   leadingIcon?: CatchIconName;
   /** A leading avatar or other element. */
   leading?: ReactNode;
   count?: number;
-  /** When selected, fill with the dot's format colour instead of ink. */
+  /** When selected, fill with the dot's format color instead of ink. */
   colourWhenSelected?: boolean;
   /** Null disables the chip. */
   onPressed?: (() => void) | null;
@@ -73,7 +73,7 @@ function pigments(accent: CatchChipAccent | undefined): CSSProperties | undefine
 /**
  * catch.chip. Without a recipe, the system Chip: small round labels you tap
  * (filters, choices, removable inputs, links) that turn white on a tile and
- * fill with ink, or with the dot's format colour, when chosen. With a recipe,
+ * fill with ink, or with the dot's format color, when chosen. With a recipe,
  * Flutter's tag, selectable, choice and removable constructors, with selection
  * and domain callbacks owned by the caller.
  */
