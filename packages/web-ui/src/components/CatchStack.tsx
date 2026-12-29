@@ -16,8 +16,8 @@ export type CatchStackElement = "div" | "section" | "header" | "footer" | "ul" |
 
 /**
  * Gaps the website has beyond the shared scale, which is pinned to Flutter's
- * CatchStackGap: 14 (space.micro14, the organiser page's rail) and `profile`,
- * the organiser page's section rhythm, 56 wide and 44 on compact (the
+ * CatchStackGap: 14 (space.micro14, the organizer page's rail) and `profile`,
+ * the organizer page's section rhythm, 56 wide and 44 on compact (the
  * WebOrgV2 board's .main).
  */
 export const catchWebStackGaps = [14, "profile"] as const;
@@ -62,9 +62,9 @@ export interface CatchStackProps extends HTMLAttributes<HTMLElement> {
   compactColumns?: 1 | 2;
   /**
    * Rows only (proposal E1): one child keeps a fixed rail width, 380px
-   * (`narrow`, a booking rail), 420px (`wide`, an organiser rail) or 240px
-   * (`sidebar`, layout.sidebar: the organiser page's rating beside its
-   * reviews), or its own width (`fit`, a field's submit button, centred on
+   * (`narrow`, a booking rail), 420px (`wide`, an organizer rail) or 240px
+   * (`sidebar`, layout.sidebar: the organizer page's rating beside its
+   * reviews), or its own width (`fit`, a field's submit button, centered on
    * the row), and the
    * other takes the rest. Pair it with `collapseBelow` so the two stack on a phone.
    */
@@ -75,7 +75,7 @@ export interface CatchStackProps extends HTMLAttributes<HTMLElement> {
   stickyRail?: boolean;
   /**
    * Web only: a hairline above the stack, 24px over its content, as the
-   * organiser board's closing "Made with Catch" row.
+   * organizer board's closing "Made with Catch" row.
    */
   dividerAbove?: boolean;
   as?: CatchStackElement;

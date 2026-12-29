@@ -22,7 +22,7 @@ const storyRoutes = ["home"];
 const showcase: CatchHeroShowcaseProps = {
   device: (
     <CatchDeviceFrame kind="phone" tilt="left">
-      <img alt={`An organiser's page on ${brand.name}`} src={referenceScreenUrl("organizer/guest/390")} />
+      <img alt={`An organizer's page on ${brand.name}`} src={referenceScreenUrl("organizer/guest/390")} />
     </CatchDeviceFrame>
   ),
   ground: "pink",

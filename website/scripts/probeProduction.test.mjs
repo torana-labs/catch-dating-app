@@ -57,18 +57,18 @@ test("production probe reports status, metadata, and content drift", async () =>
 
 test("production probes check the retired directory's redirect to Explore", async () => {
   const directory = productionProbeContracts.find((entry) => entry.path === "/organizers/");
-  assert.deepEqual(directory, {path: "/organizers/", status: 301, location: "/explore/?show=organisers"});
+  assert.deepEqual(directory, {path: "/organizers/", status: 301, location: "/explore/?show=organizers"});
   const redirect = (location, status = 301) => async () => new Response(null, {status, headers: location ? {location} : {}});
-  for (const location of [`${brand.web.origin}/explore/?show=organisers`, "/explore/?show=organisers"]) {
+  for (const location of [`${brand.web.origin}/explore/?show=organizers`, "/explore/?show=organizers"]) {
     const result = await probePage({baseUrl: brand.web.origin, contract: directory, timeoutMs: 100, fetchImpl: redirect(location)});
     assert.deepEqual(result.findings, []);
   }
   const stale = await probePage({baseUrl: brand.web.origin, contract: directory, timeoutMs: 100,
-    fetchImpl: async () => new Response(`<title>Organisers, clubs and communities | ${brand.name}</title>`, {status: 200})});
+    fetchImpl: async () => new Response(`<title>Organizers, clubs and communities | ${brand.name}</title>`, {status: 200})});
   assert.deepEqual(stale.findings, ["expected HTTP 301, received 200",
-    `expected redirect to ${brand.web.origin}/explore/?show=organisers, received none`]);
+    `expected redirect to ${brand.web.origin}/explore/?show=organizers, received none`]);
   const elsewhere = await probePage({baseUrl: brand.web.origin, contract: directory, timeoutMs: 100,
-    fetchImpl: redirect("https://unrelated.example/explore/?show=organisers")});
+    fetchImpl: redirect("https://unrelated.example/explore/?show=organizers")});
   assert.equal(elsewhere.ok, false);
 });
 
@@ -80,7 +80,7 @@ test("production probes check the retired host application's redirect to the tri
   assert.deepEqual(result.findings, []);
 });
 
-test("production probes follow the canonical organiser and preserved visitor metadata", () => {
+test("production probes follow the canonical organizer and preserved visitor metadata", () => {
   const meta = JSON.parse(fs.readFileSync(new URL("../src/content/meta.json", import.meta.url), "utf8"));
   for (const [path, routeId] of [["/", "home"], ["/explore/", "visitor_discovery"]]) {
     const probe = productionProbeContracts.find((entry) => entry.path === path);

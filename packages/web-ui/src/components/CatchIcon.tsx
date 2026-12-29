@@ -25,7 +25,7 @@ export function catchIconStrokeFor(size: CatchIconSizeStep): number {
   return size <= 20 ? catchIconStrokeWidth : 1.75;
 }
 
-/** catch.icon: a Lucide icon chosen by role. It takes the colour of the text around it. */
+/** catch.icon: a Lucide icon chosen by role. It takes the color of the text around it. */
 export function CatchIcon({name, size = 20, label, className, ...rest}: CatchIconProps) {
   const Glyph = useCatchIconGlyph(name);
   return (

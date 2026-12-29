@@ -19,7 +19,7 @@ export type CatchIndexRowDensity = (typeof catchIndexRowDensities)[number];
 export const catchIndexRowStatusTones = ["secondary", "success", "warning", "danger", "info"] as const;
 export type CatchIndexRowStatusTone = (typeof catchIndexRowStatusTones)[number];
 
-/** The tint behind a leading icon: a format colour or a status. */
+/** The tint behind a leading icon: a format color or a status. */
 export type CatchIndexRowIconTone = CatchFormat | "neutral" | "success" | "warning" | "danger" | "info";
 
 /** A small action button on the right of the row. */

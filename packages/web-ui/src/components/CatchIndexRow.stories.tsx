@@ -122,7 +122,7 @@ function EventRows() {
   ));
 }
 
-/** The organiser page's "Coming up" list: date tile, two fact lines, source badge and booking call. */
+/** The organizer page's "Coming up" list: date tile, two fact lines, source badge and booking call. */
 export const Reference: Story = {
   render: () => (
     <ReferenceComparison

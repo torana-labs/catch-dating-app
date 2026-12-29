@@ -4,7 +4,7 @@
  * (40px on phones), the slider in coral, its ends at 12px in the tertiary
  * night ink, the result tiles two across 12px apart on a translucent fill at
  * 18px corners with 34px figures, the status in mint and 12px fine print.
- * The thumb is a coral dot (the canvas's accent-colour thumb).
+ * The thumb is a coral dot (the canvas's accent-color thumb).
  * It is drawn for the ink ground the fee band sits on.
  */
 .calculator {

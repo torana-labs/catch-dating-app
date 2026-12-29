@@ -18,7 +18,7 @@ describe("CatchSplitSection", () => {
     expect(container.querySelector("[data-equal]")).toBeNull();
   });
 
-  it("sets the media beside the copy, centred by default and at the start when asked", () => {
+  it("sets the media beside the copy, centered by default and at the start when asked", () => {
     const {rerender} = render(
       <CatchRoot size="expanded" theme="day">
         <CatchSplitSection media={<div data-testid="media" />} title="Headline" />

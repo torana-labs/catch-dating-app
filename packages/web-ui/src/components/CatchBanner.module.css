@@ -4,9 +4,9 @@
  * the title row is the tone's 20px glyph 8px before a row title; the message
  * is the small body in ink2, 8px under the title; actions wrap 16px under the
  * copy, 8px apart. A status band runs full width: the background with 8% of
- * the status colour and a hairline of 42% of it below, page-gutter sides and
+ * the status color and a hairline of 42% of it below, page-gutter sides and
  * 8px ends, at least 48px tall; its 20px glyph sits 10px before a kicker and
- * message in a readable mix of the status colour toward ink, and its actions
+ * message in a readable mix of the status color toward ink, and its actions
  * sit at the end, dropping under the copy when the band is narrow.
  */
 .banner {

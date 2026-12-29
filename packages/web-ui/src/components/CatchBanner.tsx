@@ -35,7 +35,7 @@ export interface CatchBannerStatus {
   /** The short label, set as a kicker. */
   label: string;
   message: string;
-  /** Decorative; drawn in the status colour. */
+  /** Decorative; drawn in the status color. */
   icon?: ReactNode;
   /** A CSS colour, normally a theme token such as `var(--catch-theme-warning)`. */
   color: string;
@@ -119,7 +119,7 @@ function StatusBand({status}: {status: CatchBannerStatus}) {
  * last). The error variant is the compact inline failure, always danger and
  * announced politely. The status variants draw durable context (offline, a
  * rehearsal) as full-width bands: a kicker and message in a readable mix of
- * the status colour, with actions at the end that drop under the copy on a
+ * the status color, with actions at the end that drop under the copy on a
  * narrow band. A banner never dismisses itself; transient, dismissible
  * delivery is CatchNotice.
  */

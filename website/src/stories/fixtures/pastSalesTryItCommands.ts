@@ -4,7 +4,7 @@ import {fixtureCaller, fixtureOrganizerId} from "./tryItCommands";
 
 /**
  * sales.import-past envelopes as the callable answers them, for Reports'
- * export upload tests and stories. A fictional organiser, its fictional
+ * export upload tests and stories. A fictional organizer, its fictional
  * past night and its fictional guests only; pastSalesFixtures.test.ts
  * checks every one against the response schema.
  */

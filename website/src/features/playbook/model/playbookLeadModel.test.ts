@@ -55,7 +55,7 @@ describe("playbook guide formats", () => {
     expect(Object.values(playbookGuideFormats).sort()).toEqual([...websiteLeadGuideFormats].sort());
   });
 
-  it("maps the organiser-type page tags explicitly, and nothing it does not list", () => {
+  it("maps the organizer-type page tags explicitly, and nothing it does not list", () => {
     expect(playbookGuideFormat("supper-clubs")).toBe("supper_club");
     expect(playbookGuideFormat("colleges")).toBe("society");
     expect(playbookGuideFormat("nightlife")).toBe("social_night");
@@ -161,7 +161,7 @@ describe("playbookLeadRequest", () => {
     expect(isJoinWaitlistHttpRequest(body)).toBe(true);
   });
 
-  it("files a walkthrough with the person's name, the time they asked for, their organisation and what they run", () => {
+  it("files a walkthrough with the person's name, the time they asked for, their organization and what they run", () => {
     const {lead, body} = send(walkthrough, {name: " Asha  Rao ", orgName: "Sunday Runners", whatYouHost: "A run club, three chapters",
       preferredTime: " Tue  16:00 ", phone: "98765 43210"});
     expect(lead).toMatchObject({kind: "walkthrough", fullName: "Asha Rao", entry: "walkthrough_request",

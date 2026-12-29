@@ -41,7 +41,7 @@ describe("consented 30-day attribution", () => {
     browserAttribution({...base, consent: {...consent, analytics: false}});
     expect(localStorage.getItem(catchAttributionKey)).toBeNull();
   });
-  it("neither reads nor clears the context on private, organiser and token pages", () => {
+  it("neither reads nor clears the context on private, organizer and token pages", () => {
     browserAttribution(base);
     const stored = localStorage.getItem(catchAttributionKey);
     for (const path of ["/booking/private/", "/f/private/", "/organizers/example/", "/claim/private/", "/invite/private/", "/account/"]) {

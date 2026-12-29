@@ -17,7 +17,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Proposal WebOrgNote: a pinned note, a note with its photo in a 2:1 crop and a link, and a plain note, as an organiser page lists them. */
+/** Proposal WebOrgNote: a pinned note, a note with its photo in a 2:1 crop and a link, and a plain note, as an organizer page lists them. */
 export const Contract: Story = {
   // catchComponent names the website registry's entry (design/website/components.json).
   parameters: {a11y: {test: "error"}, catchComponent: {id: "shared_note_card", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["pinned", "plain"]}},

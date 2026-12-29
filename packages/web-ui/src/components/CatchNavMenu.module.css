@@ -29,7 +29,7 @@
 
 /*
  * appearance="link": the canvas header's dropdown page link (.pg .bar nav a):
- * no box, the header's 15px link type in its colour, a 14px chevron 4px after
+ * no box, the header's 15px link type in its color, a 14px chevron 4px after
  * the label.
  */
 .menu .trigger[data-appearance="link"] {

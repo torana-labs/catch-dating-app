@@ -49,7 +49,7 @@ describe("try-it model", () => {
     expect(tryItKitLinksProblem(tryItKitLinks("a,b,c,d,e,f,g,h"))).toBeNull();
   });
 
-  it("offers the cities where an organiser can be created (surfaces.hostCreatable), not those that are merely live", () => {
+  it("offers the cities where an organizer can be created (surfaces.hostCreatable), not those that are merely live", () => {
     const catalog = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../../../../contracts/catalogs/markets.json"), "utf8")) as
       {cities: {marketId: string; surfaces: {hostCreatable: boolean; websiteListed: boolean}}[]};
     const creatable = catalog.cities.filter((city) => city.surfaces.websiteListed && city.surfaces.hostCreatable).map((city) => city.marketId);

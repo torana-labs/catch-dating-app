@@ -104,7 +104,7 @@ function Recipes() {
  * catch.button on the web, drawn to D20: every variant at each size; leading
  * and trailing glyphs, a link, an accent, disabled, loading, static and
  * rounded; then the sheet, command, floating (label, icon, value,
- * count, semantic label) and text (tones, disabled, custom colour and
+ * count, semantic label) and text (tones, disabled, custom color and
  * padding) recipes. Light and dark. Pressed, hovered and focused are pointer
  * and keyboard states (Interaction); large text and reduced motion follow the
  * reader's settings.
@@ -147,7 +147,7 @@ export const Interaction: Story = {
   },
 };
 
-/** The organiser page's Follow and Share pair, and the event booking card's action. */
+/** The organizer page's Follow and Share pair, and the event booking card's action. */
 export const Reference: Story = {
   render: () => (
     <>
@@ -171,7 +171,7 @@ export const Reference: Story = {
   ),
 };
 
-/** The system variants (ghost, accent), icon roles, fill, and secondary and ghost on a tile, a format colour and ink. */
+/** The system variants (ghost, accent), icon roles, fill, and secondary and ghost on a tile, a format color and ink. */
 export const System: Story = {
   render: () => {
     const set = <>

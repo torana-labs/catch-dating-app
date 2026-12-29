@@ -21,11 +21,11 @@ function contract() {
   return ajv.compile(JSON.parse(readFileSync("../contracts/http/listing_request_request.schema.json", "utf8")));
 }
 
-const organiser = {kind: "organizer", id: "lantern-lane-social"} as const;
+const organizer = {kind: "organizer", id: "lantern-lane-social"} as const;
 
-/** A complete draft per type, with fictional organisers and reserved domains. */
+/** A complete draft per type, with fictional organizers and reserved domains. */
 function complete(type: RequestType): ListingRequestDraft {
-  const draft: ListingRequestDraft = {...emptyDraft(organiser, type), name: "Asha Verma", email: "asha@lanternlane.example",
+  const draft: ListingRequestDraft = {...emptyDraft(organizer, type), name: "Asha Verma", email: "asha@lanternlane.example",
     role: "owner"};
   switch (type) {
   case "claim":
@@ -50,7 +50,7 @@ function complete(type: RequestType): ListingRequestDraft {
 
 describe("listing request model", () => {
   it("prefills the target from a listing link, and a type when one is named", () => {
-    expect(prefillFromSearch("?organizer=lantern-lane-social")).toEqual({target: organiser, type: null});
+    expect(prefillFromSearch("?organizer=lantern-lane-social")).toEqual({target: organizer, type: null});
     expect(prefillFromSearch("?event=ev-lantern-7&type=copyright")).toEqual({target: {kind: "event", id: "ev-lantern-7"}, type: "copyright"});
     expect(prefillFromSearch("?organizer=../../etc&type=demands")).toEqual({target: {kind: "url", url: ""}, type: null});
     expect(listingRequestHref({kind: "organizer", id: "lantern-lane-social"})).toBe("/listings/request/?organizer=lantern-lane-social");
@@ -67,14 +67,14 @@ describe("listing request model", () => {
   });
 
   it("names what each type is missing", () => {
-    expect(Object.keys(detailErrors(emptyDraft(organiser, "removeAndDoNotList"))).sort()).toEqual(["email", "name", "proofMethod", "role"]);
+    expect(Object.keys(detailErrors(emptyDraft(organizer, "removeAndDoNotList"))).sort()).toEqual(["email", "name", "proofMethod", "role"]);
     expect(detailErrors({...complete("removeAndDoNotList"), email: "asha@mail.example"}).email).toMatch(/official domain/u);
     expect(detailErrors({...complete("claim"), officialHandle: ""}).officialHandle).toBeTruthy();
     expect(detailErrors({...complete("removeAndDoNotList"), role: "memberOfPublic"}).role).toBeTruthy();
     expect(Object.keys(detailErrors({...complete("trademark"), basis: "unregistered"})).sort()).toEqual(["evidenceUrl", "firstUseYear"]);
     expect(detailErrors({...complete("claim"), context: "x".repeat(281)}).context).toBeTruthy();
     expect(detailErrors({...complete("claim"), target: {kind: "url", url: "not a link"}}).target).toBeTruthy();
-    expect(detailErrors(emptyDraft(organiser, null)).type).toBeTruthy();
+    expect(detailErrors(emptyDraft(organizer, null)).type).toBeTruthy();
   });
 
   it("asks IP and impersonation requests for the good-faith declaration, and copyright for not licensed", () => {

@@ -32,24 +32,24 @@ describe("Explore", {timeout: 20_000}, () => {
     expect(screen.getByRole("link", {name: /Long Table Supper/}).getAttribute("href")).toBe("/events/long-table-supper/");
     const hosts = screen.getByRole("region", {name: "Who runs them"});
     expect(within(hosts).getAllByRole("listitem")).toHaveLength(4);
-    expect(within(hosts).getByRole("link", {name: "See all organisers"}).getAttribute("href")).toBe("/mumbai/?show=organisers");
+    expect(within(hosts).getByRole("link", {name: "See all organizers"}).getAttribute("href")).toBe("/mumbai/?show=organizers");
     // A week with plans has no capture band; that is for quiet weeks.
     expect(screen.queryByRole("heading", {name: "Get new plans in Mumbai on WhatsApp."})).toBeNull();
   });
 
-  it("shows Plans and Organisers as tabs, each a link", () => {
+  it("shows Plans and Organizers as tabs, each a link", () => {
     show(mumbaiLiveCatalog, "/mumbai/?utm_source=ig");
     expect(screen.getByRole("tab", {name: "Plans"}).getAttribute("aria-selected")).toBe("true");
-    const organisers = screen.getByRole("tab", {name: "Organisers"});
-    expect(organisers.getAttribute("href")).toBe("/mumbai/?utm_source=ig&show=organisers");
-    fireEvent.click(organisers);
-    expect(url()).toBe("/mumbai/?utm_source=ig&show=organisers");
+    const organizers = screen.getByRole("tab", {name: "Organizers"});
+    expect(organizers.getAttribute("href")).toBe("/mumbai/?utm_source=ig&show=organizers");
+    fireEvent.click(organizers);
+    expect(url()).toBe("/mumbai/?utm_source=ig&show=organizers");
     expect(screen.queryByRole("region", {name: "Who runs them"})).toBeNull();
   });
 
   it("keeps search, format and date in the URL, and clears them together", () => {
     show(mumbaiLiveCatalog, "/mumbai/?utm_source=ig");
-    const search = screen.getByRole("searchbox", {name: "Search plans and organisers"});
+    const search = screen.getByRole("searchbox", {name: "Search plans and organizers"});
     fireEvent.change(search, {target: {value: "supper"}});
     fireEvent.keyDown(search, {key: "Enter"});
     expect(url()).toBe("/mumbai/?utm_source=ig&q=supper");
@@ -63,15 +63,15 @@ describe("Explore", {timeout: 20_000}, () => {
     expect(url()).toBe("/mumbai/?utm_source=ig");
   });
 
-  it("searches organisers in the organisers view, which the directory redirects to", () => {
-    show(mumbaiLiveCatalog, "/explore/?show=organisers&q=runners");
+  it("searches organizers in the organizers view, which the directory redirects to", () => {
+    show(mumbaiLiveCatalog, "/explore/?show=organizers&q=runners");
     const results = within(screen.getByRole("region", {name: "What’s on in Mumbai"})).getAllByRole("listitem");
     expect(results.map((card) => within(card).getByRole("link").textContent)).toEqual([expect.stringMatching(/Driftwood Bay Runners/u)]);
-    expect(screen.getByText("1 organiser")).toBeTruthy();
+    expect(screen.getByText("1 organizer")).toBeTruthy();
   });
 
-  it("shows a launching-soon city's organisers joining and points to the live city", () => {
-    show(puneLaunchingSoonCatalog, "/pune/?show=organisers");
+  it("shows a launching-soon city's organizers joining and points to the live city", () => {
+    show(puneLaunchingSoonCatalog, "/pune/?show=organizers");
     expect(screen.getByRole("heading", {level: 1, name: `${brand.name} is coming to Pune`})).toBeTruthy();
     expect(screen.getByRole("link", {name: "See what’s on in Mumbai"}).getAttribute("href")).toBe("/mumbai/");
     expect(screen.getByRole("link", {name: "Host in Pune? Start free trial"}).getAttribute("href")).toBe("/host/#start");
@@ -113,7 +113,7 @@ describe("Explore", {timeout: 20_000}, () => {
     expect(screen.queryByText("0 plans")).toBeNull();
     expect(screen.queryByText("No plans match these filters.")).toBeNull();
     const lead = screen.getByRole("region", {name: "Nothing on in Mumbai in the next two weeks."});
-    expect(within(lead).getByRole("link", {name: "See who hosts here"}).getAttribute("href")).toBe("/mumbai/?show=organisers");
+    expect(within(lead).getByRole("link", {name: "See who hosts here"}).getAttribute("href")).toBe("/mumbai/?show=organizers");
     expect(within(lead).getByRole("link", {name: "Get notified"}).getAttribute("href")).toBe("#notify");
     expect(screen.getByRole("region", {name: "Follow them for their next plan."})).toBeTruthy();
   });
@@ -123,13 +123,13 @@ describe("Explore", {timeout: 20_000}, () => {
     show(firstHosts, "/mumbai/");
     const lead = screen.getByRole("region", {name: "Mumbai’s first plans are on the way."});
     expect(within(lead).getByText("Hosts here are setting up their first plans.")).toBeTruthy();
-    // An empty organiser list is no place to send anyone.
+    // An empty organizer list is no place to send anyone.
     expect(within(lead).queryByRole("link", {name: "See who hosts here"})).toBeNull();
     expect(within(lead).getByRole("link", {name: "Get notified"}).getAttribute("href")).toBe("#notify");
     expect(within(lead).getByRole("link", {name: "Host in Mumbai? Start free trial"}).getAttribute("href")).toBe("/host/start/");
     cleanup();
-    show(firstHosts, "/mumbai/?show=organisers");
-    expect(screen.getByText("No organisers in Mumbai yet.")).toBeTruthy();
+    show(firstHosts, "/mumbai/?show=organizers");
+    expect(screen.getByText("No organizers in Mumbai yet.")).toBeTruthy();
     expect(screen.getByRole("link", {name: "Host in Mumbai? Start free trial"}).getAttribute("href")).toBe("/host/start/");
   });
 
@@ -170,8 +170,8 @@ describe("Explore", {timeout: 20_000}, () => {
 
 describe("Explore filters", () => {
   it("read the URL, fall back to defaults and keep other parameters", () => {
-    expect(exploreFiltersFromSearch("?q=%20run%20&format=courts&when=weekend&show=organisers"))
-      .toEqual({query: "run", format: "courts", when: "weekend", view: "organisers"});
+    expect(exploreFiltersFromSearch("?q=%20run%20&format=courts&when=weekend&show=organizers"))
+      .toEqual({query: "run", format: "courts", when: "weekend", view: "organizers"});
     expect(exploreFiltersFromSearch("?format=singles&when=forever")).toEqual({query: "", format: "all", when: "any", view: "plans"});
     expect(exploreSearchFor({query: "", format: "run", when: "any", view: "plans"}, "?city=pune&q=old")).toBe("?city=pune&format=run");
   });

@@ -78,7 +78,7 @@ function withTrailing(children: ReactNode, trailing: ReactNode): ReactNode {
 /**
  * catch.text: every piece of text, in a role. The role carries size, line
  * height, weight, tracking and family; the responsive roles resolve through
- * the size class. Colour comes from what the text sits on unless a tone is
+ * the size class. Color comes from what the text sits on unless a tone is
  * given.
  */
 export function CatchText({

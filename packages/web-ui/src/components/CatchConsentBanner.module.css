@@ -81,9 +81,9 @@
 /*
  * The browser draws a disabled box pale grey, its tick hard to see. A locked
  * box is drawn instead: filled in the tertiary ink with a tick in the surface
- * colour, clearly ticked yet unlike the ink box one can change. The input
+ * color, clearly ticked yet unlike the ink box one can change. The input
  * stays a native disabled checkbox, so it is announced as ticked and
- * unavailable. Forced colours keep the system's own drawing.
+ * unavailable. Forced colors keep the system's own drawing.
  */
 @media (forced-colors: none) {
   .category[data-locked] input:disabled {

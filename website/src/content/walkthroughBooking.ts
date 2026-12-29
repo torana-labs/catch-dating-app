@@ -29,10 +29,10 @@ export const walkthroughBookingCopy = {
     title: "About you",
     /** Defaults when the page's form names no label of its own. */
     name: "Your name",
-    organisation: "Organisation",
+    organization: "Organization",
     whatYouRun: "What you run",
     nameRequired: "Enter your name.",
-    organisationRequired: "Enter the name.",
+    organizationRequired: "Enter the name.",
     whatYouRunRequired: "Say what you run.",
     /** {max}: the field's limit in the booking contract. */
     tooLong: "Keep it under {max} characters.",

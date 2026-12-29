@@ -51,7 +51,7 @@ function Launcher({label, wide, align, width}: {label: string; wide: CatchAdapti
  * catch.sheet's adaptive member on the web: under 900px every launcher opens
  * the bottom sheet; at 900px and wider a top-bar control drops a panel down
  * (Sign in at its start edge, the city at its end edge) and page content
- * opens a centred dialog.
+ * opens a centered dialog.
  */
 export const Contract: Story = {
   render: () => (

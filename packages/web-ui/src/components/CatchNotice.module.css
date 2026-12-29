@@ -1,7 +1,7 @@
 /*
  * Flutter CatchNotice: a floating surface with 12px padding whose fill is the
  * surface with 8% of the tone, its border the line with 32% of the tone, and
- * a 36px icon circle with 16% of the tone around the tone-coloured glyph. The
+ * a 36px icon circle with 16% of the tone around the tone-colored glyph. The
  * title is titleS and the message supporting ink2, 2px under it, 12px after
  * the lead; the action sits 8px after the copy, or under it when the notice is
  * narrow; the dismiss control is a 48px target with an 18px ink2 glyph.
@@ -118,7 +118,7 @@ button.notice:focus-visible {
 /*
  * Flutter CatchNotice.inline: a block in the flow with no border or shadow,
  * its fill the tone's tint (the tile for neutral) at radius md, 12px by 14px
- * padding. The tone's deep colour draws a 20px glyph 1px down, 12px before
+ * padding. The tone's deep color draws a 20px glyph 1px down, 12px before
  * the copy; the title is titleRow and the body bodySmall in ink, 2px apart.
  * A quiet sm action sits under the copy at its start, or a footer 8px lower
  * takes its place.

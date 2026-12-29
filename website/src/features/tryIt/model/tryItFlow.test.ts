@@ -29,7 +29,7 @@ function flowWith(tool: TryItToolKind, client: ReturnType<typeof scriptedTryItCl
   return {flow, waits, stage: () => flow.getState().stage};
 }
 
-describe("try-it flow: organiser import (Your page)", () => {
+describe("try-it flow: organizer import (Your page)", () => {
   it("previews, shows the summary, then applies with the same key and the preview's hash", async () => {
     const client = scriptedTryItClient({"organizer.import-from-link": {preview: [organizerFixtures.previewed], apply: [organizerFixtures.applied]}});
     const {flow, stage} = flowWith("organizer", client);
@@ -74,7 +74,7 @@ describe("try-it flow: organiser import (Your page)", () => {
     vi.restoreAllMocks();
   });
 
-  it("sends an already listed organiser to claim", async () => {
+  it("sends an already listed organizer to claim", async () => {
     const client = scriptedTryItClient({"organizer.import-from-link": {preview: [organizerFixtures.listed]}});
     const {flow, stage} = flowWith("organizer", client);
     flow.setLink(link);

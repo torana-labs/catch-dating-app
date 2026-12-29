@@ -24,10 +24,10 @@ export const productionProbeContracts = [
     location: "/host/#start",
   },
   {
-    // The directory is Explore's organisers view (CAT-261).
+    // The directory is Explore's organizers view (CAT-261).
     path: "/organizers/",
     status: 301,
-    location: "/explore/?show=organisers",
+    location: "/explore/?show=organizers",
   },
   {
     path: "/f/__catch_public_form_route_probe__/",

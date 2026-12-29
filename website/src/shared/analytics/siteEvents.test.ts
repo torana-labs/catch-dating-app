@@ -61,10 +61,10 @@ describe("site events reach Google Analytics only after the analytics choice", (
     trackMarketingEvent("organizer_search_submitted", {query: "private words"});
     trackMarketingEvent("listing_share_completed", {club_id: "synthetic-club"});
     trackMarketingEvent("claim_flow_submitted", {club_id: "synthetic-club"});
-    trackMarketingEvent("cta_click", {cta_label: "organiser", cta_href: "/organizers/synthetic-club/"});
+    trackMarketingEvent("cta_click", {cta_label: "organizer", cta_href: "/organizers/synthetic-club/"});
     trackMarketingEvent("scroll_depth", {percent_scrolled: 33});
     trackMarketingEvent("section_read", {section_id: "Has Spaces", engaged_seconds: 5});
-    expect(recorded.analyticsEvent.mock.calls).toEqual([["cta_click", {cta_label: "organiser", cta_target: "organiser_page"}]]);
+    expect(recorded.analyticsEvent.mock.calls).toEqual([["cta_click", {cta_label: "organizer", cta_target: "organiser_page"}]]);
     expect(JSON.stringify(recorded.analyticsEvent.mock.calls)).not.toMatch(/synthetic-club|private/u);
   });
 
