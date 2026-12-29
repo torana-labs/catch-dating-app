@@ -11,13 +11,11 @@ import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_organizers/domain/organizer_web_address.dart';
 import 'package:catch_platform/device/clipboard.dart';
-import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_ui/catch_ui.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -187,7 +185,12 @@ void main() {
     expect(find.text('_catch-verify.www'), findsOneWidget);
     expect(find.text('example-events.com'), findsOneWidget);
 
-    await tester.tap(find.text('Copy').at(3));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('web-address-txt-value')),
+        matching: find.text('Copy'),
+      ),
+    );
     await pumpFeatureUi(tester);
     expect(copied, ['catch-verification=0123456789abcdef0123456789abcdef']);
   });
@@ -197,7 +200,7 @@ void main() {
   ) async {
     const reason = 'Another organizer already uses that address.';
     final addresses = _Addresses(_standing(null))
-      ..refusal = const BackendOperationException(
+      ..refusal = FirebaseFunctionsException(
         code: 'already-exists',
         message: reason,
       );

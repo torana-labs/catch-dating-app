@@ -32,11 +32,7 @@ class WebAddressAddBody extends StatelessWidget {
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        CatchText(
-          l10n.hostWebAddressIntro,
-          variant: CatchTextVariant.body,
-          tone: CatchTextTone.secondary,
-        ),
+        CatchText(l10n.hostWebAddressIntro, tone: CatchTextTone.secondary),
         CatchFieldLanes.single(
           child: CatchField.input(
             key: const ValueKey<String>('web-address-field'),
@@ -128,7 +124,9 @@ class WebAddressStandingBody extends StatelessWidget {
               CatchButton(
                 key: const ValueKey<String>('web-address-check'),
                 label: l10n.hostWebAddressCheck,
-                loading: task == WebAddressTask.check,
+                status: task == WebAddressTask.check
+                    ? CatchButtonStatus.loading
+                    : CatchButtonStatus.idle,
                 onPressed: busy ? null : onCheck,
               ),
             if (canManage && address.status != WebAddressStatus.paused)
@@ -136,7 +134,9 @@ class WebAddressStandingBody extends StatelessWidget {
                 key: const ValueKey<String>('web-address-remove'),
                 label: l10n.hostWebAddressRemove,
                 variant: CatchButtonVariant.quiet,
-                loading: task == WebAddressTask.remove,
+                status: task == WebAddressTask.remove
+                    ? CatchButtonStatus.loading
+                    : CatchButtonStatus.idle,
                 onPressed: busy ? null : onRemove,
               ),
           ],
@@ -261,7 +261,6 @@ class WebAddressRecords extends StatelessWidget {
               : l10n.hostWebAddressAddRecords(
                   domain: address.registrableDomain,
                 ),
-          variant: CatchTextVariant.body,
           tone: CatchTextTone.secondary,
         ),
         for (final record in address.records)
@@ -273,29 +272,32 @@ class WebAddressRecords extends StatelessWidget {
               WebAddressRecordType.txt => l10n.hostWebAddressRecordTxt,
               WebAddressRecordType.forward => l10n.hostWebAddressRecordForward,
             },
-            children: record.type == WebAddressRecordType.forward
-                ? [
-                    _part(l10n, l10n.hostWebAddressFrom, record.name),
-                    _part(l10n, l10n.hostWebAddressTo, record.value),
-                  ]
-                : [
-                    _part(l10n, l10n.hostWebAddressName, _shortName(record)),
-                    _part(l10n, l10n.hostWebAddressValue, record.value),
-                  ],
+            children: [
+              for (final (part, label, value) in [
+                if (record.type == WebAddressRecordType.forward) ...[
+                  ('name', l10n.hostWebAddressFrom, record.name),
+                  ('value', l10n.hostWebAddressTo, record.value),
+                ] else ...[
+                  ('name', l10n.hostWebAddressName, _shortName(record)),
+                  ('value', l10n.hostWebAddressValue, record.value),
+                ],
+              ])
+                CatchIndexRow(
+                  key: ValueKey<String>(
+                    'web-address-${record.type.name}-$part',
+                  ),
+                  title: label,
+                  body: value,
+                  onTap: null,
+                  end: CatchRowEnd.action(
+                    label: l10n.hostWebAddressCopy,
+                    semanticLabel: l10n.hostWebAddressCopyPart(part: label),
+                    onPressed: () => onCopy(value),
+                  ),
+                ),
+            ],
           ),
       ],
     );
   }
-
-  Widget _part(AppLocalizations l10n, String label, String value) =>
-      CatchIndexRow(
-        title: label,
-        body: value,
-        onTap: null,
-        end: CatchRowEnd.action(
-          label: l10n.hostWebAddressCopy,
-          semanticLabel: l10n.hostWebAddressCopyPart(part: label),
-          onPressed: () => onCopy(value),
-        ),
-      );
 }

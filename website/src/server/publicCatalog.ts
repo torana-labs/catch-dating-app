@@ -98,7 +98,7 @@ export interface PublicOrganizerDetail {
 
 /**
  * One organizer page from its read model: one document holds the page the
- * organiser route renders, with the listing its routing and metadata read.
+ * organizer route renders, with the listing its routing and metadata read.
  * A page without a read model is withheld or unknown, and renders as not found.
  */
 export async function assembleOrganizerDetailCatalog(

@@ -35,7 +35,7 @@ async function handleRequest(request: NextRequest) {
   const asset = /^\/(_next\/|assets\/|fonts\/|\.well-known\/)/.test(url.pathname) ||
     ["/favicon.ico", "/form-embed-resize.js"].includes(url.pathname);
   const api = url.pathname.startsWith("/api/");
-  // Link-preview cards and event maps draw public organiser and event records,
+  // Link-preview cards and event maps draw public organizer and event records,
   // so like those pages they render only on Catch hosts.
   const card = url.pathname.startsWith("/og/") || url.pathname.startsWith("/maps/");
   const hostname = websiteRequestHostname(request.headers, process.env.K_SERVICE);

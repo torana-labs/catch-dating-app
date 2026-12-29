@@ -5,7 +5,7 @@ import {brand} from "@catch/brand";
 // that render a shared organizer or event link are the acquisition channel,
 // so they are named and allowed. Everyone else, including AI-training
 // crawlers and generic scrapers, is told to stay out. robots.txt binds only
-// crawlers that honour it; the data itself is protected by what the site and
+// crawlers that honor it; the data itself is protected by what the site and
 // Firestore expose, not by this file. AI search assistants may read pages to
 // cite them in answers (owner decision, 30 Oct 2026); AI-training crawlers
 // are never named.
@@ -19,7 +19,7 @@ export const ALLOWED_CRAWLERS = Object.freeze([
 ]);
 
 // Paths no crawler reads: private flows, tokens and transactional pages.
-export const PRIVATE_PATHS = Object.freeze(["/api/", "/private-page/", "/app/memberships", "/membership/", "/booking/", "/offer/", "/account/", "/host/billing/", "/host/agents/", "/host/events/", "/agents/",
+export const PRIVATE_PATHS = Object.freeze(["/api/", "/private-page/", "/site/", "/app/memberships", "/membership/", "/booking/", "/offer/", "/account/", "/host/billing/", "/host/agents/", "/host/events/", "/agents/",
   "/join/",   "/event-update/", "/rehearse/", "/invite/", "/rsvp/", "/f/", "/demo/", "/claim/", "/listings/",
   "/itinerary/", "/ids/", "/hotel/", "/trip/", "/runsheet/", "/hampers/", "/family/"]);
 

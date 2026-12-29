@@ -464,14 +464,15 @@
       "id": "organizer-web-address",
       "title": "An organizer page on its own web address",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Add a Host screen, an approval step and a provider connection.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "off",
+      "why": "Built. It needs a separate web address of ours and a Cloudflare account to point organizers' addresses at.",
+      "next": "The owner buys the address, then follow infra/custom-domain-worker/README.md and try one address on dev.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
       "issue": 1110,
-      "gates": [],
-      "code": "functions/src/entries/customDomains/functions.ts"
+      "gates": [
+        "param:CUSTOM_DOMAINS_ENABLED"
+      ]
     },
     {
       "id": "event-day-status",

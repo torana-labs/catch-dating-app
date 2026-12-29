@@ -4,7 +4,7 @@ import type {DirectoryOrganizer, HostListing} from "../../features/organizers/mo
 /**
  * The claim route and a catalog read without a path carry every public
  * organizer in brief (`directory`) and no listings.
- * An organiser route also carries its `organizerPublicPage` read model, when it
+ * An organizer route also carries its `organizerPublicPage` read model, when it
  * has one; an event route carries its page's read model (CAT-252) and, while
  * maps are on, its map (CAT-272).
  */
