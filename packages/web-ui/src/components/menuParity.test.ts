@@ -34,7 +34,7 @@ describe("CatchMenu parity", () => {
     expect(ts).toContain('variant="label-action"');
     expect(row).toContain("const SizedBox(height: CatchSpacing.micro2)");
     expect(css).toContain("gap: var(--catch-space-micro2);");
-    expect(row).toMatch(/CatchTextStyles\.bodyS\(\s*context,\s*color: t\.ink3,/);
+    expect(row).toMatch(/CatchTextStyles\.bodyS\(\s*context,\s*color: t\.ink3,?\s*\)/);
     // The web sublabel is ink2: Flutter's ink3 is under 4.5:1 on the surface (a Flutter gap).
     expect(ts).toContain('tone="secondary" maxLines={2} variant="body-meta"');
     expect(row).toContain("if (!item.enabled) return t.ink3;");

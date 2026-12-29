@@ -8,7 +8,8 @@
     "system-action",
     "system-empty",
     "system-spaced",
-    "system-no-dividers"
+    "system-no-dividers",
+    "host-boxed"
   ],
   "governance": {
     "conceptRole": "member",

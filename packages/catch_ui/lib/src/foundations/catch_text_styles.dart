@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_fonts.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
@@ -108,13 +109,28 @@ abstract final class CatchTextStyles {
   static TextStyle titleS(BuildContext context, {Color? color}) =>
       _functionStrong14(context, color: color);
 
+  /// The title of a row built from a field, such as a switch or an add row:
+  /// the same weight as the list rows around it.
+  static TextStyle fieldRowTitle(
+    BuildContext context, {
+    required Color color,
+  }) => fieldRowValue(
+    context,
+    color: color,
+    fontWeight: usesAndroidLists(context)
+        ? GeneratedCatchTypeQuietTokens.androidRow.fontWeight
+        : GeneratedCatchTypeRoleTokens.titleRow.fontWeight,
+  );
+
   /// Canonical field value lane, including its line-height contract.
   static TextStyle fieldRowValue(
     BuildContext context, {
     required Color color,
     FontWeight? fontWeight,
   }) => CatchTextStyles.bodyInput(context, color: color).copyWith(
-    fontSize: CatchFieldTokens.valueFontSize,
+    fontSize: usesAndroidLists(context)
+        ? GeneratedCatchTypeQuietTokens.androidRow.fontSize
+        : CatchFieldTokens.valueFontSize,
     fontWeight: fontWeight,
     height: CatchFieldTokens.valueLineHeight,
   );
@@ -167,17 +183,32 @@ abstract final class CatchTextStyles {
       );
 
   /// A section's link beside its title: the title's size at regular weight.
-  static TextStyle sectionAction(BuildContext context, {Color? color}) =>
-      rowValue(context, color: color ?? CatchTokens.of(context).ink);
+  static TextStyle sectionAction(BuildContext context, {Color? color}) {
+    final ink = color ?? CatchTokens.of(context).ink;
+    return usesAndroidLists(context)
+        ? _functionProfile(
+            GeneratedCatchTypeQuietTokens.androidHeading,
+            color: ink,
+          )
+        : rowValue(context, color: ink);
+  }
 
   /// The value at the end of a row: the title's size at regular weight, in the
   /// secondary ink, with figures that align down a list.
-  static TextStyle rowValue(BuildContext context, {Color? color}) => _tabular(
-    cardTitle(
-      context,
-      color: color ?? CatchTokens.of(context).ink2,
-    ).copyWith(fontWeight: FontWeight.w400),
-  );
+  static TextStyle rowValue(BuildContext context, {Color? color}) {
+    final ink = color ?? CatchTokens.of(context).ink2;
+    return _tabular(
+      usesAndroidLists(context)
+          ? _functionProfile(
+              GeneratedCatchTypeQuietTokens.androidSecond,
+              color: ink,
+            )
+          : cardTitle(
+              context,
+              color: ink,
+            ).copyWith(fontWeight: FontWeight.w400),
+    );
+  }
 
   /// Readable sentence-case status label (sans).
   static TextStyle statusLabel(BuildContext context, {Color? color}) =>

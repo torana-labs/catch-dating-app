@@ -8,6 +8,7 @@ import 'package:catch_ui/src/components/catch_search_field_status.dart';
 import 'package:catch_ui/src/components/catch_search_filter_button.dart';
 import 'package:catch_ui/src/components/catch_toolbar_metrics.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_control_surface.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
@@ -180,6 +181,14 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
     final placeholder = widget.placeholder ?? widget.copy.searchLabel;
     final foreground = t.ink;
     final mutedForeground = t.ink3;
+    // In Host the field reads at the size of the Filter button at its end, as
+    // every other field does. In a bar, and in the guest app, it keeps the
+    // body size.
+    TextStyle textStyle(Color color) =>
+        widget.mode == CatchSearchFieldMode.field &&
+            CatchRootScope.registerOf(context) == CatchRegister.quiet
+        ? CatchTextStyles.fieldRowValue(context, color: color)
+        : CatchTextStyles.bodyM(context, color: color);
     final textInput = CatchTextInput(
       controller: _controller,
       focusNode: _focusNode,
@@ -195,10 +204,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
       onChanged: widget.onChanged,
       onSubmitted: _handleSubmitted,
       onTapOutside: (_) => _focusNode.unfocus(),
-      style: CatchTextStyles.bodyM(
-        context,
-        color: widget.enabled ? foreground : mutedForeground,
-      ),
+      style: textStyle(widget.enabled ? foreground : mutedForeground),
       cursorColor: t.primary,
       decoration: InputDecoration(
         isDense: true,
@@ -210,7 +216,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
         disabledBorder: InputBorder.none,
         contentPadding: EdgeInsets.zero,
         hintText: placeholder,
-        hintStyle: CatchTextStyles.bodyM(context, color: mutedForeground),
+        hintStyle: textStyle(mutedForeground),
       ),
     );
 

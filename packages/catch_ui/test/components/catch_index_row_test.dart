@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +14,43 @@ Future<void> _pump(WidgetTester tester, Widget child) => tester.pumpWidget(
   ),
 );
 
+void _boxTests() {
+  Widget row() => CatchIndexRow(
+    title: 'Export people',
+    onTap: () {},
+    end: const CatchRowEnd.opens(),
+  );
+
+  Future<int> boxes(
+    WidgetTester tester,
+    CatchRegister register,
+    Widget child,
+  ) async {
+    await _pump(tester, CatchRoot(register: register, child: child));
+    return find.byType(CatchSectionSurface).evaluate().length;
+  }
+
+  testWidgets('a Host row on its own boxes itself, and only once', (
+    tester,
+  ) async {
+    expect(await boxes(tester, CatchRegister.quiet, row()), 1);
+    expect(
+      await boxes(
+        tester,
+        CatchRegister.quiet,
+        CatchSection(title: 'People', children: [row(), row()]),
+      ),
+      1,
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('a guest row on its own stays on the page', (tester) async {
+    expect(await boxes(tester, CatchRegister.app, row()), 0);
+  });
+}
+
 void main() {
+  _boxTests();
   _subtitleTests();
   _leadTests();
 

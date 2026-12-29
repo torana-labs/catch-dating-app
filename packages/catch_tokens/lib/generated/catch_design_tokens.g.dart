@@ -815,6 +815,24 @@ abstract final class GeneratedCatchTypeQuietTokens {
     fontWeight: FontWeight.w600,
     letterSpacing: 0.0,
   );
+  static const TextStyle androidRow = TextStyle(
+    fontSize: 16.0,
+    height: 1.5,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0.0,
+  );
+  static const TextStyle androidSecond = TextStyle(
+    fontSize: 14.0,
+    height: 1.4286,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0.0,
+  );
+  static const TextStyle androidHeading = TextStyle(
+    fontSize: 14.0,
+    height: 1.4286,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0.0,
+  );
 }
 
 abstract final class GeneratedCatchLayoutTokens {

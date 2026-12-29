@@ -54,7 +54,10 @@ double catchIndexRowTitleWidth(
       text: title,
       style:
           style ??
-          CatchTextVariant.titleRow.style(CatchRootScope.sizeClassOf(context)),
+          CatchTextVariant.titleRow.style(
+            CatchRootScope.sizeClassOf(context),
+            register: CatchRootScope.registerOf(context),
+          ),
     ),
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),

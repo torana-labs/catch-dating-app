@@ -7,9 +7,9 @@ import 'package:flutter/foundation.dart';
 /// or unable to read them.
 enum HostEventsStatus { loading, ready, error }
 
-/// The three views the Events screen switches between, named in links as
-/// `view`.
-enum HostEventsView { upcoming, drafts, past }
+/// The two views the Events screen switches between, named in links as
+/// `view`. Drafts sit in Upcoming.
+enum HostEventsView { upcoming, past }
 
 /// The view a link names; Upcoming when it names none or an unknown one.
 HostEventsView hostEventsViewFromName(String? name) =>
@@ -77,6 +77,7 @@ class HostEventsState {
     this.programs,
     this.historyLoading = false,
     this.historyFailed = false,
+    this.draftsFailed = false,
     this.pastHasMore = false,
     this.pastLoadingMore = false,
     this.pastLoadMoreFailed = false,
@@ -100,11 +101,14 @@ class HostEventsState {
   /// read, which is not the same as having none.
   final List<OrganizerProgramListRow>? programs;
 
-  /// Drafts and past events are still being read.
+  /// Past events are still being read.
   final bool historyLoading;
 
-  /// Drafts and past events could not be read.
+  /// Past events could not be read.
   final bool historyFailed;
+
+  /// Drafts could not be read, so none listed is not none.
+  final bool draftsFailed;
 
   /// Older events follow the ones in [past].
   final bool pastHasMore;
@@ -116,11 +120,10 @@ class HostEventsState {
   final bool pastLoadMoreFailed;
   final Object? error;
 
-  /// How many lines a view lists. A program is not one itself: on Upcoming
-  /// its functions are.
+  /// How many events a view lists. A program is not one itself: on Upcoming
+  /// its functions are. Drafts are not counted, as nobody can book them yet.
   int countFor(HostEventsView tab, DateTime now) => switch (tab) {
     HostEventsView.upcoming => coming(now).length,
-    HostEventsView.drafts => drafts.length,
     HostEventsView.past => past.length + pastPrograms(now).length,
   };
 

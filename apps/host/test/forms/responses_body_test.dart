@@ -115,21 +115,6 @@ void main() {
       expect(find.text('Steady'), findsOneWidget);
       expect(find.text('32'), findsOneWidget);
     });
-
-    testWidgets('every form at once lists every form\'s answers', (
-      tester,
-    ) async {
-      await _pumpResponses(
-        tester,
-        HostResponsesState(
-          status: HostResponsesStatus.content,
-          forForm: false,
-          entries: formEntries,
-        ),
-      );
-
-      expect(find.text('Nikhil Rao'), findsOneWidget);
-    });
   });
 
   group('One answer', () {

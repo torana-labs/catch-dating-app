@@ -8,7 +8,7 @@ import 'package:catch_host_app/programs/planner/programs_home_body.dart';
 import 'package:catch_programmes/domain/program_live_models.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-import 'package:catch_programmes/parts/host_events_program_tile.dart';
+import 'package:catch_programmes/parts/host_events_program_row.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -360,7 +360,6 @@ void main() {
         programs: plannerOverview,
         now: plannerNow,
         onOpen: (row) => opened = row.programId,
-        onNew: () {},
         onRetry: () {},
       ),
     );
@@ -371,17 +370,18 @@ void main() {
     expect(opened, 'sana-imran');
   });
 
-  testWidgets('the events tile shows guests, flights and replies', (
+  testWidgets('the events row shows guests, flights and replies', (
     tester,
   ) async {
     await pumpPlannerBody(
       tester,
-      HostEventsProgramTile(program: plannerOverview.first),
+      HostEventsProgramRow(program: plannerOverview.first),
     );
     expect(
-      find.text('5 functions · 312 guests · 196 flying in'),
+      find.textContaining(
+        '5 functions · 312 guests · 196 flying in · 72% replied',
+      ),
       findsOneWidget,
     );
-    expect(find.text('72% replied'), findsOneWidget);
   });
 }

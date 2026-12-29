@@ -150,13 +150,13 @@
           "id": "events_route",
           "file": "apps/host/lib/events/events_screen.dart",
           "symbol": "HostEventsTabScreen",
-          "role": "Upcoming, Drafts and Past as views of one screen, named in the link as view. Actions: retry_host_home, create_organizer, create_event (New and saved drafts), manage_event."
+          "role": "Upcoming and Past as views of one screen, named in the link as view. Actions: retry_host_home, create_organizer, create_event (New event and saved drafts), manage_event."
         },
         {
           "id": "workspace",
           "file": "apps/host/lib/events/events_body.dart",
           "symbol": "HostEventsBody",
-          "role": "One view of Events: Upcoming, Drafts or Past; the screen header switches them. Actions: retry_host_events, open_program."
+          "role": "One view of Events: Upcoming, with drafts and programs in it, or Past; the screen header switches them. Actions: retry_host_events, open_program."
         },
         {
           "id": "event_entry_flow",
@@ -209,7 +209,7 @@
           "reason": "The shared repository owns canonical event queries; Events owns inventory pagination and display policy."
         },
         {
-          "path": "packages/catch_programmes/lib/parts/host_events_program_tile.dart",
+          "path": "packages/catch_programmes/lib/parts/host_events_program_row.dart",
           "reason": "The programmes context's Program row, with its date range, function count and lifecycle, which the Events inventory draws."
         },
         {

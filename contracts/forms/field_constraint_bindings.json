@@ -97,9 +97,6 @@
       "name",
       "trigger"
     ],
-    "createOrganizerFormCallablePayload": [
-      "templateId"
-    ],
     "createOrganizerPostCallablePayload": [
       "text"
     ],

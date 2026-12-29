@@ -2,9 +2,6 @@ import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:flutter/foundation.dart';
 
-/// Where the new form step is: reading the templates or choosing.
-enum HostFormNewStatus { loading, content }
-
 /// One choice on the new form step: a kind (what happens after someone
 /// answers) or, in the template list, one template.
 @immutable
@@ -28,23 +25,19 @@ class HostFormNewChoice {
 @immutable
 class HostFormNewState {
   const HostFormNewState({
-    required this.status,
     this.choices = const <HostFormNewChoice>[],
     this.templates = false,
-    this.selectedTemplateId,
-    this.creating = false,
+    this.creatingTemplateId,
     this.failed = false,
   });
 
-  final HostFormNewStatus status;
   final List<HostFormNewChoice> choices;
 
   /// Showing every template rather than the kinds.
   final bool templates;
-  final String? selectedTemplateId;
 
-  /// The form is being made from the chosen template.
-  final bool creating;
+  /// The template a form is being made from right now.
+  final String? creatingTemplateId;
 
   /// Making the form failed.
   final bool failed;

@@ -106,12 +106,10 @@ HostEventsState hostEventsController(Ref ref, HostEventsRequest request) {
     programs: programs,
     historyLoading:
         history == null && timeline?.error == null ||
-        !historyRead && (history?.loadingMorePast ?? false) ||
-        drafts == null && draftsValue.error == null,
+        !historyRead && (history?.loadingMorePast ?? false),
     historyFailed:
-        timeline?.error != null ||
-        !historyRead && history?.pastError != null ||
-        draftsValue.error != null && drafts == null,
+        timeline?.error != null || !historyRead && history?.pastError != null,
+    draftsFailed: draftsValue.error != null && drafts == null,
     pastHasMore: historyRead && history!.hasMoreHistory,
     pastLoadingMore: historyRead && history!.loadingMorePast,
     pastLoadMoreFailed: historyRead && history!.pastError != null,

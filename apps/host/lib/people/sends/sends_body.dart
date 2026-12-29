@@ -151,6 +151,7 @@ class HostSendsQueueSection extends StatelessWidget {
     required this.onLoadMore,
     required this.onRetry,
     this.replanning = false,
+    this.explained = true,
   });
 
   final HostSendsState state;
@@ -159,6 +160,10 @@ class HostSendsQueueSection extends StatelessWidget {
   final VoidCallback onLoadMore;
   final VoidCallback onRetry;
   final bool replanning;
+
+  /// Says under the list how long a draft is kept and that only the host
+  /// sends it. New message leaves that to the list of sends.
+  final bool explained;
 
   @override
   Widget build(BuildContext context) {
@@ -213,11 +218,12 @@ class HostSendsQueueSection extends StatelessWidget {
               ),
           ],
         ),
-        CatchText(
-          l10n.hostManualSendQueueDisclosure,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
+        if (explained)
+          CatchText(
+            l10n.hostManualSendQueueDisclosure,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
         if (pages.hasMore)
           CatchButton(
             label: l10n.hostSendsLoadMore,

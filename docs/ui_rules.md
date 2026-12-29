@@ -44,8 +44,12 @@ Check: audit `brandFont`.
 
 - White page. Content starts 20 from each side.
 - 28 between sections. 12 between things inside a section.
+- In Host on a phone the first thing on a page starts 16 below what is seen
+  above it, the title or the view switcher.
 - One thing scrolls the page: the screen frame. `docs/app_architecture.md`
   owns the screen frame, the scroll owner and the body recipes.
+- A section's heading lines up with the text of its rows: at the page edge over
+  a plain list, 16 in over a box.
 - A section does not repeat a title the top bar or the selected tab already
   shows.
 - A guest app screen shows a name, date or place once. The heading names the
@@ -56,7 +60,7 @@ Check: audit `brandFont`.
 
 Check: the screen sweep (a section off its page edge); the
 `catch_section_adds_no_side_margin` lint; audit `edge`, `gap` and `repeat`; the
-scroll-owner lint.
+scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart`.
 
 ## R3. Top bar
 
@@ -120,7 +124,18 @@ In the quiet register the display roles paint in the platform font instead:
 | Subject names and numbers (`display-title`, metric tiles) | 28 / 600, tabular figures |
 | The largest lines (`display-lg` and up; live screens) | 38 / 600, tabular figures |
 
-- Weights are 400, 600, 700 and 760 only. 500 is for `label-code` alone.
+Rows and section headings in Host follow the phone they are on:
+
+| Text | iPhone | Android |
+|---|---|---|
+| Row title | 17 / 600 | 16 / 400 |
+| Value at the row's end | 17 / 400, on the title's line | 14 / 400, centered on the row |
+| Second line | 15 / 400 | 14 / 400 |
+| Section heading | 17 / 600, quieter ink | 14 / 500, quieter ink |
+| Link beside a heading | 17 / 400 | 14 / 500 |
+
+- Weights are 400, 600, 700 and 760 only. 500 is for `label-code` and for
+  headings in Host on Android.
 - Nothing is set below 12.
 - A chosen chip or tab does not change weight; the fill shows the choice.
 
@@ -133,19 +148,28 @@ Check: audit `size`, `weight`, `bar20`; the raw text style lints.
 | Block | Looks like | Use |
 |---|---|---|
 | Plain | No box | Text and lists on the page |
-| Tile | Grey fill, 20 corners, no outline, no shadow | A group of related facts or one task |
+| Tile | Grey fill, 20 corners (16 in Host on Android), no outline, no shadow | A group of related facts or one task |
 | Nested | A tile inside a tile: 16 corners | One level only |
 | Spotlight | A format color or ink, 24 corners | The one thing that matters most; one per screen |
 | Floating | White with a shadow, 24 corners | Sheet, tab bar, menu, the dock's card on a wide window |
 
-- A tile does not hold a list of two or more rows of people or events. Lists
-  sit on the page.
+- **Host boxes everything.** Every group of rows or numbers sits in a grey box,
+  and a row on its own is its own box. `CatchSection` and `CatchIndexRow` draw
+  it, so a screen never asks for it. What already has a shape stays as it is:
+  a spotlight, a map, a notice, a field, a choice.
+- On iPhone a list is one box with lines between its rows. On Android each row
+  is its own piece, 2 apart, with 16 corners at the ends of the list and 4
+  between rows.
+- Never a box inside a box of the same grey.
+- **The guest app keeps lists on the page.** There a tile does not hold a list
+  of two or more rows of people or events.
 - A tile is never empty. With no data it shows one line of text or is left
   out.
-- Corners are 0, 10, 16, 20, 24 or a pill. Nothing else.
+- Corners are 0, 4 (only between a Host list's rows on Android), 10, 16, 20, 24
+  or a pill. Nothing else.
 
-Check: audit `corner`, `spot2`, `nest3`, `nestSame`, `listInTile`; an empty
-tile by eye.
+Check: audit `corner`, `spot2`, `nest3`, `nestSame`, `listInTile` (guest
+app) and `looseRow` (Host); an empty tile by eye.
 
 ## R6. Rows
 
@@ -154,7 +178,8 @@ one of the row's defined parts gets its own line. A row's parts are an optional
 start, its text, and exactly one end:
 
 - **Nothing**: the row is not tappable.
-- **Opens**: a chevron, always. No button repeats what the tap does.
+- **Opens**: a chevron. Host on Android shows none, as Android's own lists do.
+  No button repeats what the tap does.
 - **Value**: a count, an amount, a time or a status; then a chevron if the row
   also opens.
 - **Action**: one quiet chip for something other than opening the row (check
@@ -177,9 +202,13 @@ question, not a new mix.
 | Task | Status dot | Title, support | Chevron or one action |
 | Fact | None | Label | Value; no tap |
 
-- The title is `title-row`. The support line is `body-meta`, wraps to two
+- The title is `title-row` and the support line `body-meta`; Host has its own
+  sizes (R4). The support line wraps to two
   lines, and is not cut with "…" at 390 wide.
 - Lines appear only between the rows of one list.
+- A fact about a row goes in its support text ("26 booked · 4 waiting"). The end
+  holds one short status or count.
+- Several tasks of one kind are one row with a count that opens the list.
 - One list, one row kind and one density. A list does not mix a tall,
   featured form of a row with a compact one.
 
@@ -201,6 +230,9 @@ audit fit findings on row second lines; the row kinds by eye.
   own dock hides the tab bar until you leave it. A tab's first screen keeps the
   tab bar, and the rail and sidebar never hide.
 - One primary button per block, and none in a row.
+- The action that makes something names it: "New event", "Add person", never
+  "New" or "Add" alone. An action few people need, such as an export, goes in
+  the bar's "…" menu.
 - **Chips.** 38 tall pill, `label-action`, no shadow. Chips filter or pick
   several.
 - **Fields.** An outlined box with 10 corners. The label sits above in
@@ -221,7 +253,8 @@ audit fit findings on row second lines; the row kinds by eye.
   whatever hides the field it belongs to: a collapsed group or another step.
 - **One job, one control.** A segmented control switches between views of one
   list. Chips filter or multi-pick. Choice cards pick one option that needs a
-  sentence of explanation. A switch turns one thing on.
+  sentence of explanation. When the choice is the whole screen, tapping a card
+  goes on at once, with no Next button. A switch turns one thing on.
 - **Peer views.** On a phone, a screen's peer views swipe sideways as well as
   switch by tap. Wide windows switch at once with no swipe. A drag from the
   leading edge of a pushed page always goes back.

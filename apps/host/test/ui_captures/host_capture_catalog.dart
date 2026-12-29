@@ -2779,6 +2779,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (_) => hostFormsCaptures['host_forms_phone']!(),
   ),
   ScreenCaptureEntry(
+    id: 'host_applications_phone',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => hostFormsCaptures['host_applications_phone']!(),
+  ),
+  ScreenCaptureEntry(
     id: 'host_form_new_phone',
     routeIds: const <String>['hostFormTemplatesScreen'],
     device: CaptureDevice.claudePhone390,

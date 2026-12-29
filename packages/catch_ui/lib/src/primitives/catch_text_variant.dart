@@ -117,13 +117,17 @@ enum CatchTextVariant {
   /// class: section headings at the row title's size ([titleRow], 17), other
   /// headings in the Host bar title style ([titleTopBar], 20), 28 for page
   /// titles and numbers, 38 for the largest lines, with tabular figures from
-  /// 28 up. Every other role is the
-  /// same in both registers.
+  /// 28 up. Every other role is the same in both registers, except in lists on
+  /// Android ([_androidListStyle]).
   TextStyle style(
     CatchWindowSize sizeClass, {
     CatchRegister register = CatchRegister.app,
   }) {
-    if (isDisplay && register == CatchRegister.quiet) return _quietStyle;
+    if (register == CatchRegister.quiet) {
+      final android = _androidListStyle;
+      if (android != null) return android;
+      if (isDisplay) return _quietStyle;
+    }
     final role = metrics(sizeClass);
     if (isDisplay) {
       return CatchFonts.voice(
@@ -139,6 +143,27 @@ enum CatchTextVariant {
       fontWeight: role.fontWeight!,
       letterSpacing: role.letterSpacing!,
     );
+  }
+
+  /// Host on Android sets its lists as Android does: a 16 regular title over
+  /// a 14 line, under a 14 medium heading. Null for every other role, and on
+  /// Apple platforms.
+  TextStyle? get _androidListStyle {
+    if (CatchPlatformTokens.usesAppleMetrics) return null;
+    final role = switch (this) {
+      sectionTitle => GeneratedCatchTypeQuietTokens.androidHeading,
+      titleRow || bodyInput => GeneratedCatchTypeQuietTokens.androidRow,
+      bodySmall => GeneratedCatchTypeQuietTokens.androidSecond,
+      _ => null,
+    };
+    return role == null
+        ? null
+        : CatchFonts.sans(
+            fontSize: role.fontSize!,
+            height: role.height!,
+            fontWeight: role.fontWeight!,
+            letterSpacing: role.letterSpacing!,
+          );
   }
 
   /// A display role in the quiet register. A section heading takes the row
