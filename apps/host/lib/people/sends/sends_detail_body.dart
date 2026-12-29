@@ -323,7 +323,6 @@ String hostCampaignBlockerLabel(
     l10n.hostsHostAudienceBlockerTooLarge,
   HostCampaignBlockers.eventMissing ||
   HostCampaignBlockers.eventUnavailable => l10n.hostsHostAudienceBlockerEvent,
-  HostCampaignBlockers.formUnavailable => l10n.hostCampaignBlockerForm,
   HostCampaignBlockers.scheduleInPast => l10n.hostsHostAudienceBlockerSchedule,
   _ => value,
 };
