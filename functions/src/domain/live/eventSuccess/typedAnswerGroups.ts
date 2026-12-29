@@ -76,6 +76,48 @@ export function typedAnswerMatcher(
   return (answer) => byKey.get(typedAnswerKey(answer)) ?? null;
 }
 
+/**
+ * Puts typed answers into the option or group with that name, making the
+ * group if there is none. Answers nobody mentions stay where they are.
+ * Refuses, like the matcher, a sorting that contradicts itself.
+ */
+export function sortTypedAnswersInto(
+  options: readonly TypedAnswerOption[],
+  groups: readonly TypedAnswerGroup[],
+  asked: ReadonlyArray<{name: string; answers: readonly string[]}>
+): TypedAnswerGroup[] {
+  const moved = new Set(asked.flatMap(({answers}) =>
+    answers.map(typedAnswerKey)));
+  const sorted = groups.map((group) => ({...group, answers:
+    group.answers.filter((answer) => !moved.has(typedAnswerKey(answer)))}));
+  const taken = new Set([...options.map((option) => option.optionId),
+    ...groups.map((group) => group.groupId)]);
+  for (const {name, answers} of asked) {
+    const key = typedAnswerKey(name);
+    const option = options.find((item) => typedAnswerKey(item.label) === key);
+    let group = sorted.find((item) => option ?
+      item.groupId === option.optionId : typedAnswerKey(item.label) === key);
+    if (!group) {
+      // An id that says nothing about the answer.
+      let next = 1;
+      while (taken.has(`typed_${next}`)) next++;
+      const groupId = option?.optionId ?? `typed_${next}`;
+      taken.add(groupId);
+      group = {groupId, label: option?.label ?? name.trim(), answers: []};
+      sorted.push(group);
+    }
+    const held = new Set(group.answers.map(typedAnswerKey));
+    for (const answer of answers) {
+      if (held.has(typedAnswerKey(answer))) continue;
+      held.add(typedAnswerKey(answer));
+      group.answers.push(answer.trim());
+    }
+  }
+  const kept = sorted.filter((group) => group.answers.length > 0);
+  typedAnswerMatcher(options, kept);
+  return kept;
+}
+
 /** The typed answers still to sort, most common first. */
 export function unsortedTypedAnswers(
   answers: readonly string[],

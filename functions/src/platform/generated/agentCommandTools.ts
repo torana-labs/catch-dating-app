@@ -770,6 +770,29 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
     }
   },
   {
+    "name": "groups_answers",
+    "readId": "groups.answers",
+    "title": "Read typed answers to sort",
+    "scope": "forms:read",
+    "alsoNeeds": [],
+    "summary": "Read what guests typed under \"Other\" on the questions an event makes groups by, with how many guests gave each answer and what the organizer has sorted so far. It never says who typed what.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "The event, from events_list."
+        }
+      }
+    }
+  },
+  {
     "name": "forms_export",
     "readId": "forms.export",
     "title": "Download form answers",

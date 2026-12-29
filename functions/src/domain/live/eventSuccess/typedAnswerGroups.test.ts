@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {typedAnswerKey, typedAnswerMatcher, unsortedTypedAnswers} from
-  "./typedAnswerGroups";
+import {sortTypedAnswersInto, typedAnswerKey, typedAnswerMatcher,
+  unsortedTypedAnswers} from "./typedAnswerGroups";
 
 const options = [{optionId: "north", label: "North College"},
   {optionId: "south", label: "South College"}];
@@ -61,3 +61,31 @@ test("unsorted answers are counted once per spelling, commonest first", () => {
     ["Lake", "hill inst", "Hill Inst.", "North college", " "], match),
   [{answer: "hill inst", guestCount: 2}, {answer: "Lake", guestCount: 1}]);
 });
+
+test("answers go to the choice or group of that name, and the rest stay",
+  () => {
+    const before = [{groupId: "typed_1", label: "Hill Institute",
+      answers: ["Hill Inst", "NC"]}];
+    const after = sortTypedAnswersInto(options, before, [
+      {name: "north college", answers: ["nc", "N.C."]},
+      {name: "Hill institute", answers: ["The Hill"]},
+      {name: " Lakeside ", answers: ["lake side"]},
+    ]);
+    assert.deepEqual(after, [
+      {groupId: "typed_1", label: "Hill Institute",
+        answers: ["Hill Inst", "The Hill"]},
+      {groupId: "north", label: "North College", answers: ["nc"]},
+      {groupId: "typed_2", label: "Lakeside", answers: ["lake side"]},
+    ]);
+    // What was saved is never changed in place.
+    assert.deepEqual(before[0].answers, ["Hill Inst", "NC"]);
+    // A group left with nothing goes.
+    assert.deepEqual(sortTypedAnswersInto(options, [{groupId: "typed_1",
+      label: "Hill", answers: ["HI"]}], [{name: "South College",
+      answers: ["HI"]}]).map((group) => group.groupId), ["south"]);
+    assert.throws(() => sortTypedAnswersInto(options, [], [
+      {name: "Hill", answers: ["HI"]}, {name: "Lake", answers: ["hi"]}]),
+    /two typed answer groups/);
+    assert.throws(() => sortTypedAnswersInto(options, [],
+      [{name: "Hill", answers: ["South College"]}]), /two typed/);
+  });

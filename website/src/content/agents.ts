@@ -170,6 +170,7 @@ export const agentActionLabels: Readonly<Record<string, string>> = {
   "forms.list": "Listed your forms",
   "forms.responses": "Read form answers",
   "forms.export": "Exported form answers to a file",
+  "groups.answers": "Read typed answers to sort",
   "money.summary": "Read your sales",
   "billing.get": "Read your plan and bills",
   "feature.request": `Told ${brand.name} about something missing`,
