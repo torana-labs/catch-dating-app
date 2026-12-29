@@ -77,6 +77,8 @@ export async function upsertProgramTravelLegHandler(
         throw new HttpsError("failed-precondition",
           "Guest and journey kind cannot change. Create a separate journey.");
       }
+    } else {
+      await requireNoGuestEntry(db, tx, data);
     }
     const now = deps.now();
     const document: ProgramTravelLegDocument = {
@@ -154,6 +156,30 @@ export async function upsertProgramTravelLegHandler(
   });
   return {entityId: ref.id, revision: committedRevision,
     alreadyApplied: false};
+}
+
+/**
+ * A guest may enter their journey while the organizer has a new one open.
+ * Saving both would count the guest twice, so the organizer reopens and
+ * changes the guest's. One that already left does not stand in the way.
+ */
+async function requireNoGuestEntry(
+  db: FirebaseFirestore.Firestore,
+  tx: FirebaseFirestore.Transaction,
+  data: UpsertProgramTravelLegCallablePayload,
+): Promise<void> {
+  const snap = await tx.get(db.collection("programTravelLegs")
+    .where("programId", "==", data.programId)
+    .where("guestId", "==", data.guestId).limit(50));
+  const entered = snap.docs.some((doc) => {
+    const leg = doc.data() as ProgramTravelLegDocument;
+    return leg.kind === data.kind && leg.source === "formResponse" &&
+      !["dispatched", "arrived", "noShow"].includes(leg.readiness);
+  });
+  if (entered) {
+    throw new HttpsError("aborted",
+      "This guest just entered this journey. Open it again to change it.");
+  }
 }
 
 async function requireProgramDoc(
