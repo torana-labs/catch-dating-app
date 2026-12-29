@@ -6,7 +6,7 @@ import 'package:catch_host_app/create/create_policy_handlers.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/validators.dart';
-import 'package:catch_host_app/create/widgets/create_optional_group.dart';
+import 'package:catch_host_app/create/widgets/create_optional_section.dart';
 import 'package:catch_host_app/create/widgets/edit_event_policy_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
@@ -290,7 +290,7 @@ class CreateTicketsBody extends StatelessWidget {
             ],
           ),
         if (!elsewhere)
-          CreateOptionalGroup(
+          CreateOptionalSection(
             key: const ValueKey<String>('create-terms'),
             title: context.l10n.hostCreateWhoCanCome,
             summary: _termsSummary(context, state),

@@ -184,7 +184,7 @@ Future<void> _openField(
 }) async {
   if (scroll > 0) {
     await tester.drag(
-      find.byType(Scrollable).first,
+      find.byKey(const ValueKey<String>('page-edit-logo')),
       Offset(0, -scroll - kDragSlopDefault),
     );
     await pumpFeatureUi(tester);

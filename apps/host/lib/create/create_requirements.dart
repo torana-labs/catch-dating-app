@@ -2,6 +2,7 @@ import 'package:catch_events/data/private_event_details_repository.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
+import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_l10n/l10n.dart';
 
 // What an event needs, in one place. A name, a format, a date and a start are
@@ -77,3 +78,65 @@ String createNeedLabel(AppLocalizations l10n, CreateProblem need) =>
       CreateProblem.organizer => l10n.hostsPublicationNeedsOrganizer,
       _ => l10n.hostsPublicationNeedsReview,
     };
+
+/// What [step] cannot be saved without. What only guests need is asked for on
+/// Publish: see [createNeeds].
+Set<CreateProblem> createStepProblems(
+  CreateFlowState state,
+  CreateStep step, {
+  required DateTime now,
+  required bool sendsPolicy,
+  required bool resuming,
+}) {
+  final draft = state.draft;
+  return switch (step) {
+    CreateStep.basics => {
+      if ((draft.name ?? '').trim().isEmpty) CreateProblem.name,
+      if (state.format == null) CreateProblem.format,
+    },
+    CreateStep.when => {
+      if (draft.eventLocalDate == null) CreateProblem.date,
+      if (draft.eventLocalStartTime == null) CreateProblem.start,
+      if (_dayHasPassed(draft.eventLocalDate, now)) CreateProblem.schedule,
+    },
+    CreateStep.tickets => {
+      ?createTicketsProblem(state),
+      if (!draft.externalBookingMode && sendsPolicy)
+        ...editPolicyProblems(draft, savedInviteCode: resuming),
+    },
+    CreateStep.plan || CreateStep.share => const {},
+  };
+}
+
+/// The first step that keeps the event from guests, with what it needs.
+(CreateStep, Set<CreateProblem>)? createFirstUnready(
+  CreateFlowState state, {
+  required DateTime now,
+  required bool sendsPolicy,
+  required bool resuming,
+}) {
+  final needs = createNeeds(state);
+  for (final step in [CreateStep.basics, CreateStep.when, CreateStep.tickets]) {
+    final problems = {
+      ...createStepProblems(
+        state,
+        step,
+        now: now,
+        sendsPolicy: sendsPolicy,
+        resuming: resuming,
+      ),
+      // A start the server calls past may have been changed since.
+      for (final need in needs)
+        if (need.step == step && need != CreateProblem.schedule) need,
+    };
+    if (problems.isNotEmpty) return (step, problems);
+  }
+  return null;
+}
+
+/// A resumed draft can hold a day that has gone by since. Only the day is
+/// compared: the start's hour is in the event's city, not the phone's.
+bool _dayHasPassed(String? date, DateTime now) {
+  final day = DateTime.tryParse(date ?? '');
+  return day != null && day.isBefore(DateTime(now.year, now.month, now.day));
+}

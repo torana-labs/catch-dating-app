@@ -158,6 +158,26 @@ EventFormatSnapshot _ownKindOver(
   );
 }
 
+/// Selling elsewhere saves the booking page on the event; selling on Catch
+/// again clears a saved one, [savedUrl]. The patch is empty when neither has
+/// anything to send.
+PrivateEventDetailsPatch createBookingPagePatch(
+  EventDraft draft, {
+  required String? savedUrl,
+}) {
+  if (!draft.externalBookingMode) {
+    return PrivateEventDetailsPatch(
+      externalBooking: savedUrl == null ? null : const EventSetupValue.clear(),
+    );
+  }
+  final booking = PrivateEventExternalBooking.forUrl(
+    (draft.externalEventUrl ?? '').trim(),
+  );
+  return PrivateEventDetailsPatch(
+    externalBooking: booking.isValid ? EventSetupValue.set(booking) : null,
+  );
+}
+
 /// The details patch the draft's basics become, the guest details in the
 /// format; [includeWhere] adds the duration and meeting place. [saved] is
 /// the event's format on the server.

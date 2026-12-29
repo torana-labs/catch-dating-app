@@ -1,8 +1,8 @@
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/parts/event_plan_step_row.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
+import 'package:catch_host_app/create/widgets/create_needs_section.dart';
 import 'package:catch_host_app/create/widgets/create_photos_section.dart';
-import 'package:catch_host_app/create/widgets/create_still_to_set.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -62,9 +62,9 @@ class CreatePlanBody extends StatelessWidget {
             variant: CatchTextVariant.displaySection,
           ),
         if (onNeed case final onNeed?) ...[
-          if (CreatePhotosRetry.isNeeded(state))
-            CreatePhotosRetry(state: state, onRetry: onRetryPhotos),
-          CreateStillToSet(state: state, onNeed: onNeed),
+          if (CreatePhotosRetryRow.isNeeded(state))
+            CreatePhotosRetryRow(state: state, onRetry: onRetryPhotos),
+          CreateNeedsSection(state: state, onNeed: onNeed),
         ],
         CatchText(
           context.l10n.hostCreatePlanIntro,

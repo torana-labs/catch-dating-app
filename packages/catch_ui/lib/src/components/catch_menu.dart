@@ -66,60 +66,6 @@ class _CatchMenuState<T> extends State<CatchMenu<T>> {
     super.dispose();
   }
 
-  /// The open menu, placed by [CatchMenuLayout] against the control.
-  Widget _overlay(
-    BuildContext context,
-    RawMenuOverlayInfo info,
-    CatchMenuViewport viewport,
-    double? width,
-  ) {
-    // The overlay may start away from the window's corner, as beside a rail.
-    final anchorBox =
-        _anchorKey.currentContext?.findRenderObject() as RenderBox?;
-    final overlayOrigin = anchorBox == null || !anchorBox.hasSize
-        ? Offset.zero
-        : anchorBox.localToGlobal(Offset.zero) - info.anchorRect.topLeft;
-    return ConstrainedBox(
-      constraints: BoxConstraints.loose(info.overlaySize),
-      child: CustomSingleChildLayout(
-        delegate: CatchMenuLayout(
-          anchorRect: info.anchorRect,
-          usableRect: viewport.usableRect.shift(-overlayOrigin),
-          offset: widget.alignmentOffset,
-          textDirection: Directionality.of(context),
-        ),
-        child: TapRegion(
-          groupId: info.tapRegionGroupId,
-          onTapOutside: (_) => _controller.close(),
-          child: Actions(
-            actions: <Type, Action<Intent>>{
-              DismissIntent: DismissMenuAction(controller: _controller),
-            },
-            child: Shortcuts(
-              shortcuts: _menuShortcuts,
-              child: FocusScope(
-                node: _menuScopeNode,
-                skipTraversal: true,
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: CatchMenu<T>(
-                    width: width,
-                    items: widget.items,
-                    onSelected: (value, item) {
-                      // First, so it is not left over what opens next.
-                      _controller.close();
-                      widget.onSelected?.call(value, item);
-                    },
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     if (widget.builder case final builder?) {
@@ -127,13 +73,59 @@ class _CatchMenuState<T> extends State<CatchMenu<T>> {
       return LayoutBuilder(
         builder: (context, constraints) => RawMenuAnchor(
           controller: _controller,
-          overlayBuilder: (context, info) => _overlay(
-            context,
-            info,
-            viewport,
-            widget.width ??
-                (constraints.hasBoundedWidth ? constraints.maxWidth : null),
-          ),
+          // Placed by [CatchMenuLayout] against the control.
+          overlayBuilder: (context, info) {
+            // The overlay may start away from the window's corner, as beside a rail.
+            final anchorBox =
+                _anchorKey.currentContext?.findRenderObject() as RenderBox?;
+            final overlayOrigin = anchorBox == null || !anchorBox.hasSize
+                ? Offset.zero
+                : anchorBox.localToGlobal(Offset.zero) -
+                      info.anchorRect.topLeft;
+            return ConstrainedBox(
+              constraints: BoxConstraints.loose(info.overlaySize),
+              child: CustomSingleChildLayout(
+                delegate: CatchMenuLayout(
+                  anchorRect: info.anchorRect,
+                  usableRect: viewport.usableRect.shift(-overlayOrigin),
+                  offset: widget.alignmentOffset,
+                  textDirection: Directionality.of(context),
+                ),
+                child: TapRegion(
+                  groupId: info.tapRegionGroupId,
+                  onTapOutside: (_) => _controller.close(),
+                  child: Actions(
+                    actions: <Type, Action<Intent>>{
+                      DismissIntent: DismissMenuAction(controller: _controller),
+                    },
+                    child: Shortcuts(
+                      shortcuts: _menuShortcuts,
+                      child: FocusScope(
+                        node: _menuScopeNode,
+                        skipTraversal: true,
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: CatchMenu<T>(
+                            width:
+                                widget.width ??
+                                (constraints.hasBoundedWidth
+                                    ? constraints.maxWidth
+                                    : null),
+                            items: widget.items,
+                            onSelected: (value, item) {
+                              // First, so it is not left over what opens next.
+                              _controller.close();
+                              widget.onSelected?.call(value, item);
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
           builder: (context, controller, child) => KeyedSubtree(
             key: _anchorKey,
             child: builder(context, controller, child),

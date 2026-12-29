@@ -68,7 +68,7 @@ class CreatePhotosSection extends StatelessWidget {
           onAdd: open ? onAdd : null,
           onPhoto: onPhoto == null ? null : (photo) => onPhoto(photo.id),
         ),
-        CreatePhotosRetry(state: state, onRetry: onRetry),
+        CreatePhotosRetryRow(state: state, onRetry: onRetry),
         if (edit == null && state.photoUrls.isEmpty)
           CatchText(
             l10n.hostCreatePhotosHelp,
@@ -82,8 +82,8 @@ class CreatePhotosSection extends StatelessWidget {
 
 /// The photos, or the photo change, that did not go through, with Retry.
 /// Nothing when all did.
-class CreatePhotosRetry extends StatelessWidget {
-  const CreatePhotosRetry({
+class CreatePhotosRetryRow extends StatelessWidget {
+  const CreatePhotosRetryRow({
     super.key,
     required this.state,
     required this.onRetry,

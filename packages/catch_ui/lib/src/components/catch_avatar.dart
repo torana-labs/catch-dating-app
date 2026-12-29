@@ -317,7 +317,55 @@ class CatchAvatar extends StatelessWidget {
       );
     }
     if (editLabel case final label?) {
-      avatar = _editable(t, label, avatar);
+      final picture = avatar;
+      // One button, with a pencil over the picture's corner.
+      avatar = Semantics(
+        container: true,
+        button: true,
+        enabled: onEdit != null,
+        label: label,
+        onTap: onEdit,
+        excludeSemantics: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onEdit,
+            customBorder: variant == CatchAvatarVariant.circle
+                ? const CircleBorder()
+                : RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(CatchRadius.md),
+                  ),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                picture,
+                PositionedDirectional(
+                  end: -CatchLayout.avatarEditBadgeOverhang,
+                  bottom: -CatchLayout.avatarEditBadgeOverhang,
+                  child: Container(
+                    width: CatchLayout.avatarEditBadgeExtent,
+                    height: CatchLayout.avatarEditBadgeExtent,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: t.ink,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: t.surface,
+                        width: CatchStroke.underline,
+                      ),
+                    ),
+                    child: Icon(
+                      CatchIcons.edit,
+                      size: CatchIconSize.badge,
+                      color: t.surface,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
     }
     if (status == CatchAvatarStatus.none) return avatar;
     return SizedBox(
@@ -348,53 +396,4 @@ class CatchAvatar extends StatelessWidget {
       ),
     );
   }
-
-  /// [avatar] as one button, with a pencil over its corner.
-  Widget _editable(CatchTokens t, String label, Widget avatar) => Semantics(
-    container: true,
-    button: true,
-    enabled: onEdit != null,
-    label: label,
-    onTap: onEdit,
-    excludeSemantics: true,
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onEdit,
-        customBorder: variant == CatchAvatarVariant.circle
-            ? const CircleBorder()
-            : RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(CatchRadius.md),
-              ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            avatar,
-            PositionedDirectional(
-              end: -CatchLayout.avatarEditBadgeOverhang,
-              bottom: -CatchLayout.avatarEditBadgeOverhang,
-              child: Container(
-                width: CatchLayout.avatarEditBadgeExtent,
-                height: CatchLayout.avatarEditBadgeExtent,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: t.ink,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: t.surface,
-                    width: CatchStroke.underline,
-                  ),
-                ),
-                child: Icon(
-                  CatchIcons.edit,
-                  size: CatchIconSize.badge,
-                  color: t.surface,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }

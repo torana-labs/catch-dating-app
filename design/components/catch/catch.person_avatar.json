@@ -235,7 +235,7 @@
         "type": "object",
         "required": false,
         "dartType": "Uint8List?",
-        "tsType": null,
+        "tsType": "Uint8Array",
         "notes": "CatchAvatar.system, Flutter only: a picked picture that is not uploaded yet, shown over any imageUrl."
       },
       {
@@ -243,7 +243,7 @@
         "type": "callback",
         "required": false,
         "dartType": "VoidCallback?",
-        "tsType": null,
+        "tsType": "() => void",
         "notes": "CatchAvatar.system, Flutter only: a tap on the avatar changes its picture. Null while it cannot change."
       },
       {
@@ -251,7 +251,7 @@
         "type": "string",
         "required": false,
         "dartType": "String?",
-        "tsType": null,
+        "tsType": "string",
         "notes": "CatchAvatar.system, Flutter only: turns the avatar into the button that changes its picture, with a pencil on its corner. Caller-owned copy."
       }
     ],

@@ -2,7 +2,7 @@ import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/widgets/create_kind_section.dart';
-import 'package:catch_host_app/create/widgets/create_optional_group.dart';
+import 'package:catch_host_app/create/widgets/create_optional_section.dart';
 import 'package:catch_host_app/create/widgets/create_photos_section.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -244,7 +244,7 @@ class CreateBasicsBody extends StatelessWidget {
           ),
         ),
         if (onIncluded != null && onAccessibility != null)
-          CreateOptionalGroup(
+          CreateOptionalSection(
             key: const ValueKey<String>('create-guest-details'),
             title: context.l10n.hostsEventGuestDetailsTitle,
             summary: context.l10n.hostCreateGuestDetailsNote,

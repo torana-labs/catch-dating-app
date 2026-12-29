@@ -7,8 +7,8 @@ import 'package:flutter/widgets.dart';
 ///
 /// [open] shows the fields without being asked, when one of them needs an
 /// answer or already holds one. Once shown they stay.
-class CreateOptionalGroup extends StatefulWidget {
-  const CreateOptionalGroup({
+class CreateOptionalSection extends StatefulWidget {
+  const CreateOptionalSection({
     super.key,
     required this.title,
     required this.summary,
@@ -22,14 +22,14 @@ class CreateOptionalGroup extends StatefulWidget {
   final bool open;
 
   @override
-  State<CreateOptionalGroup> createState() => _CreateOptionalGroupState();
+  State<CreateOptionalSection> createState() => _CreateOptionalSectionState();
 }
 
-class _CreateOptionalGroupState extends State<CreateOptionalGroup> {
+class _CreateOptionalSectionState extends State<CreateOptionalSection> {
   late bool _open = widget.open;
 
   @override
-  void didUpdateWidget(CreateOptionalGroup oldWidget) {
+  void didUpdateWidget(CreateOptionalSection oldWidget) {
     super.didUpdateWidget(oldWidget);
     _open = _open || widget.open;
   }

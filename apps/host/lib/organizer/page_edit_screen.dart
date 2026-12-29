@@ -295,9 +295,11 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
 
   Future<void> _changeLogo(Organizer organizer) async {
     final actions = ref.read(hostOrganizerEditControllerProvider);
+    // provider-graph: ownership-widget-async:_PageEditScreenState._changeLogo:await:hostOrganizerEditControllerProvider.pickOrganizerLogo watch CAT156 -- Picking a logo opens the system picker through the organizer edit controller; the widget only hands the picked image to the media save. Move the flow into a generated owner in the CAT156 migration.
     final logo = await _picked(actions.pickOrganizerLogo());
     if (logo == null || !mounted) return;
     setState(() => _logoPending = true);
+    // provider-graph: ownership-widget-async:_PageEditScreenState._changeLogo:await:hostOrganizerEditControllerProvider.updateOrganizerMedia watch CAT156 -- The logo save runs through the organizer edit media mutation, which owns its pending and error; the widget keeps only the local flag that shows the logo is uploading. Move the flag into the mutation state in the CAT156 migration.
     await _runMedia(
       () => actions.updateOrganizerMedia(organizer: organizer, logo: logo),
     );

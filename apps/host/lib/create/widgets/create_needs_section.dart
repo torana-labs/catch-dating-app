@@ -6,8 +6,8 @@ import 'package:flutter/widgets.dart';
 
 /// What the event still needs before Publish, each row opening its field.
 /// Nothing when it is ready.
-class CreateStillToSet extends StatelessWidget {
-  const CreateStillToSet({
+class CreateNeedsSection extends StatelessWidget {
+  const CreateNeedsSection({
     super.key,
     required this.state,
     required this.onNeed,
