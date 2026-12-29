@@ -658,9 +658,8 @@ a time, so every legacy screen moves as it is, with no behavior change:
   were regenerated rather than edited, and `--plan` refused a move that would
   land a legacy file under a new root (see [Carried screens](#carried-screens)).
   Each move wrote its
-  own record, `tool/architecture/screen_moves/<group>.json`, so `--verify` and
-  `--imports-only` worked after a squash merge, and replays followed each record's
-  `sequence`. Moves ran in parallel: no two edited the same record, and the map's
+  own record, so `--verify` worked after a squash merge. Moves ran in parallel:
+  no two edited the same record, and the map's
   legacy entries kept one entry per line with a blank line between neighbors,
   so moves that dropped different entries touched no shared line. A move PR's diff was renames plus directive and path lines; a
   conflict was resolved by rerunning the codemod on the latest main, never by
@@ -673,8 +672,9 @@ a time, so every legacy screen moves as it is, with no behavior change:
   (`git show 922406976c:tool/architecture/move_screens.mjs`), with its
   libraries under `tool/architecture/lib/screen_move_*.mjs` and the
   analyzer-resolved import graph it planned with,
-  `tool/architecture/dart_symbol_imports.dart`. The records stay:
-  `design:new-widget-inventory` reads them so a carried widget keeps its name.
+  `tool/architecture/dart_symbol_imports.dart`. The move records and the
+  one-time pages mover went in December 2026, once no open branch needed them;
+  Git history before then keeps them.
   What `--check` held lives on: `platform:app-package-graphs` keeps every shared
   package free of app imports and each app free of the other's, and
   `audit:context-map` checks every `moveTo`.
@@ -697,11 +697,10 @@ and its README.
 
 Done (#1481): all seventeen contexts left `lib/contexts/<id>/` for
 `packages/catch_<id>/lib/`, one per pull request, `formats` first in #2924.
-`tool/architecture/context_promotions/<id>.json` records each one's moves.
-Their tests stay in the root and app suites, which also measure their
-coverage; a context's tests move into its package only when most of them use
-nothing else. `lib/contexts/` is retired, and the shared pages in `packages/catch_pages/lib/`
-get their own package in #3094.
+Each context's tests sit beside its code in the package's `test/`
+(`architecture:test-moves` checks every test's place). `lib/contexts/` is
+retired, and the shared pages have their own package, `packages/catch_pages/`
+(#3094).
 
 ### Adding a context
 

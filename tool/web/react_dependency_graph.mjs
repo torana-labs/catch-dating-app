@@ -586,9 +586,6 @@ function classifyNode({absolutePath, absoluteRepoRoot, surfaces, scanned}) {
   } else if (first === "styles" || extension === ".css") {
     layer = "style";
     scope = "shared";
-  } else if (first === "firebase.ts" || first === "firebaseConfig.ts") {
-    layer = "service";
-    scope = "app";
   }
 
   const group = feature === null

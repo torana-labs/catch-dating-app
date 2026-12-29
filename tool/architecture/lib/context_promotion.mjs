@@ -12,14 +12,12 @@ export function escapeRegExp(text) {
 }
 
 // Files that keep old package URIs on purpose: the path rewrite's exclusions,
-// the lint probe fixtures and rule tests (synthetic legacy-shaped paths), and
-// the screen move records, which name the paths their moves came from.
+// and the lint probe fixtures and rule tests (synthetic legacy-shaped paths).
 export const mentionExcluded = [
   ...pathTextExcluded,
   /^tool\/check_catch_ui_lints\.sh$/u,
   /^tool\/catch_ui_lints_probe\//u,
   /^test\/tool\/catch_[a-z0-9_]+_test\.dart$/u,
-  /^tool\/architecture\/screen_moves\//u,
 ];
 
 export const sourceRootModules = Object.freeze([
@@ -217,12 +215,32 @@ export function promotionProblems({map, id, files, read, readers = manualSourceR
   const oldUri = `package:catch_dating_app/${from.slice("lib/".length)}`;
   for (const file of files) {
     if (!/\.(?:dart|md|json|mjs|yaml|arb)$/u.test(file)) continue;
-    // Synthetic fixtures and move records keep old shapes on purpose.
-    if (mentionExcluded.some((pattern) => pattern.test(file)) ||
-        file.startsWith("tool/architecture/context_promotions/")) continue;
+    // Synthetic fixtures keep old shapes on purpose.
+    if (mentionExcluded.some((pattern) => pattern.test(file))) continue;
     if ((read(file) ?? "").includes(oldUri)) problems.push(`${file} still names ${oldUri}.`);
   }
   problems.push(...readerCoverageProblems({id, layers: contextLayers(id, files, read), readers, read}));
+  return problems;
+}
+
+/**
+ * What still ties code to the root package. Its lib/ is empty (#1481, #3094),
+ * so only its own tests may import it and no package may depend on it.
+ */
+export function rootPackageProblems({files, read}) {
+  const left = files.filter((file) => file.startsWith("lib/"));
+  const problems = left.length === 0 ? [] :
+    [`${left.length} file(s) are back under lib/, e.g. ${left[0]}; code belongs in an app or a package.`];
+  for (const file of files) {
+    if (file.endsWith("/pubspec.yaml") && /^ {2}catch_dating_app:/mu.test(read(file) ?? "")) {
+      problems.push(`${file} depends on the root package, catch_dating_app.`);
+    }
+    if (file.endsWith(".dart") && !/^(?:test|integration_test)\//u.test(file) &&
+        !mentionExcluded.some((pattern) => pattern.test(file)) &&
+        /^(?:import|export)\s+['"]package:catch_dating_app\//mu.test(read(file) ?? "")) {
+      problems.push(`${file} imports the root package, catch_dating_app.`);
+    }
+  }
   return problems;
 }
 

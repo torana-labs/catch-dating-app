@@ -5,7 +5,7 @@
   "command": "node tool/architecture/promote_context_package.mjs --verify",
   "surface": "local-read",
   "status": "active",
-  "description": "Scaffolds a new bounded context as its own package, packages/catch_<id>/ (--plan, --apply): the package's pubspec, options, empty public API and README, the context's line in tool/architecture/context_map.json and docs/app_architecture.md, a starter package-graph policy, and every pubspec, nx input, lane prefix and workflow list that names packages by hand. Every context is a package; lib/contexts/ is retired. --verify checks every context lives wholly in its package and every source-root reader that cannot read tool/architecture/context_map.json names the package.",
+  "description": "Scaffolds a new bounded context as its own package, packages/catch_<id>/ (--plan, --apply): the package's pubspec, options, empty public API and README, the context's line in tool/architecture/context_map.json and docs/app_architecture.md, a starter package-graph policy, and every pubspec, nx input, lane prefix and workflow list that names packages by hand. Every context is a package; lib/contexts/ is retired. --verify checks every context lives wholly in its package and every source-root reader that cannot read tool/architecture/context_map.json names the package, and that nothing returns to the root package: lib/ holds no file, and only the root's own tests import it.",
   "checks": [
     "node --test tool/architecture/promote_context_package.test.mjs",
     "node --check tool/architecture/promote_context_package.mjs",
@@ -25,7 +25,6 @@
     "pubspec.yaml",
     "tool/architecture/check_ui_composition_contracts.dart",
     "tool/architecture/context_map.json",
-    "tool/architecture/context_promotions",
     "tool/architecture/lib/context_promotion.mjs",
     "tool/architecture/promote_context_package.mjs",
     "tool/architecture/promote_context_package.test.mjs",
