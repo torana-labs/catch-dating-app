@@ -1,0 +1,88 @@
+// Puts contests on courts, or entries on a stage. A contest that has begun
+// keeps its place and time; everything else moves up as early as it can.
+
+export interface ContestToPlace {
+  id: string;
+  /** Nobody can be in two places, so these can't overlap. */
+  entryIds: readonly string[];
+  /** Contests that must end first. */
+  after: readonly string[];
+}
+
+export interface PlacedContest {
+  id: string;
+  resourceUnitId: string;
+  startsAt: number;
+  endsAt: number;
+}
+
+/** A contest that has begun or ended, where and when it really happened. */
+export interface FixedContest extends PlacedContest {
+  entryIds: readonly string[];
+}
+
+/**
+ * Times for every contest, in milliseconds. Whatever can start soonest goes
+ * next, and [contests] order decides between contests that are equally ready.
+ */
+export function scheduleContests({
+  contests, fixed, resourceUnitIds, from, contestMs, changeoverMs,
+}: {
+  contests: readonly ContestToPlace[];
+  fixed: readonly FixedContest[];
+  resourceUnitIds: readonly string[];
+  /** Nothing new starts before this. */
+  from: number;
+  contestMs: number;
+  changeoverMs: number;
+}): PlacedContest[] {
+  if (resourceUnitIds.length === 0) return [];
+  const unitFree = new Map(resourceUnitIds.map((id) => [id, from]));
+  const entryFree = new Map<string, number>();
+  const ended = new Map<string, number>();
+  const occupy = (
+    {id, resourceUnitId, endsAt}: PlacedContest,
+    entryIds: readonly string[]
+  ) => {
+    const free = endsAt + changeoverMs;
+    unitFree.set(resourceUnitId,
+      Math.max(unitFree.get(resourceUnitId) ?? from, free));
+    for (const entryId of entryIds) {
+      entryFree.set(entryId, Math.max(entryFree.get(entryId) ?? from, free));
+    }
+    ended.set(id, free);
+  };
+  for (const contest of fixed) occupy(contest, contest.entryIds);
+
+  const waiting = [...contests];
+  const placed: PlacedContest[] = [];
+  while (waiting.length > 0) {
+    const pending = new Set(waiting.map(({id}) => id));
+    // The first unit to come free; the organizer's order breaks a tie.
+    const [resourceUnitId, free] = resourceUnitIds
+      .map((id) => [id, unitFree.get(id)!] as const)
+      .reduce((best, next) => next[1] < best[1] ? next : best);
+    let chosen = -1;
+    let startsAt = Infinity;
+    waiting.forEach(({entryIds, after}, index) => {
+      if (after.some((id) => pending.has(id))) return;
+      const ready = Math.max(
+        free,
+        ...entryIds.map((id) => entryFree.get(id) ?? from),
+        ...after.map((id) => ended.get(id) ?? from)
+      );
+      if (ready < startsAt) {
+        chosen = index;
+        startsAt = ready;
+      }
+    });
+    if (chosen < 0) throw new Error("Contests wait on each other in a circle.");
+    const [contest] = waiting.splice(chosen, 1);
+    const place = {
+      id: contest.id, resourceUnitId, startsAt, endsAt: startsAt + contestMs,
+    };
+    occupy(place, contest.entryIds);
+    placed.push(place);
+  }
+  return placed;
+}

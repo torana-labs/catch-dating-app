@@ -55,6 +55,8 @@ export function buildEventSuccessSequenceSchedule<
   roundLimit: number;
   concurrentUnits: number;
   blockedPairKeys?: Set<string>;
+  /** Whether two people may meet at all, such as within one pool. */
+  canMeet?: (a: T, b: T) => boolean;
   priorityPairKeys?: Set<string>;
   /**
    * How well two people fit the organizer's rules; higher meets sooner. It
@@ -90,7 +92,8 @@ export function buildEventSuccessSequenceSchedule<
   const remaining = pairTickets(
     participants,
     blockedPairKeys,
-    maxPairMeetings
+    maxPairMeetings,
+    params.canMeet
   );
   const scoreByPairKey = new Map(params.pairScore === undefined ? [] :
     remaining.map(({key, a, b}) => [key, params.pairScore!(a, b)]));
@@ -313,7 +316,8 @@ function comparePairTickets<T extends SequenceParticipant>(params: {
 function pairTickets<T extends SequenceParticipant>(
   participants: T[],
   blockedPairKeys: ReadonlySet<string>,
-  maxPairMeetings: number
+  maxPairMeetings: number,
+  canMeet: (a: T, b: T) => boolean = () => true
 ): Array<PairTicket<T>> {
   const tickets: Array<PairTicket<T>> = [];
   for (
@@ -325,6 +329,7 @@ function pairTickets<T extends SequenceParticipant>(
       for (let bIndex = aIndex + 1; bIndex < participants.length; bIndex += 1) {
         const a = participants[aIndex];
         const b = participants[bIndex];
+        if (!canMeet(a, b)) continue;
         const key = assignmentConstraintPairKey(a.uid, b.uid);
         if (blockedPairKeys.has(key)) continue;
         tickets.push({
