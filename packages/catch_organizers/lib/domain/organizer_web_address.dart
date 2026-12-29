@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:meta/meta.dart';
 
 /// Where an organizer's own web address stands.
 enum WebAddressStatus {
