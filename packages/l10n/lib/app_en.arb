@@ -23634,7 +23634,7 @@
   "@hostFormsRowDraft": {"description": "Draft form row subtitle.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
   "hostApplicationsTitle": "Applications",
   "@hostApplicationsTitle": {"description": "Title of the list of people waiting for a decision.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
-  "hostApplicationsWaiting": "{count} waiting",
+  "hostApplicationsWaiting": "{count, plural, =1{1 waiting} other{{count} waiting}}",
   "@hostApplicationsWaiting": {"description": "Applications bar status: how many wait.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
   "hostApplicationsOtherForm": "Other applications",
   "@hostApplicationsOtherForm": {"description": "Applications heading for people who came without a form.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
