@@ -35,7 +35,7 @@ type Story = StoryObj<typeof meta>;
 const page = claimedOrganizerPage;
 const pageView = organizerPageView(page, organizerPageReadAt);
 
-/** The whole organiser page as its team (a uid) or a signed-out visitor (null) sees it. */
+/** The whole organizer page as its team (a uid) or a signed-out visitor (null) sees it. */
 function PageStory({uid, view}: {uid: string | null; view: OwnerViewData}) {
   return (
     <WebsiteQueryProvider>
@@ -56,7 +56,7 @@ function OpenBar({tab, view}: {tab: OwnerTab; view: OwnerViewData}) {
   );
 }
 
-/** The owner bar opened on one tab, in the page body the organiser page gives it. */
+/** The owner bar opened on one tab, in the page body the organizer page gives it. */
 function PanelStory({tab, view}: {tab: OwnerTab; view: OwnerViewData}) {
   return (
     <WebsiteQueryProvider>
@@ -73,7 +73,7 @@ const owner = ownerViewFixture("owner");
 const editor = ownerViewFixture("editor");
 const salesHost = ownerViewFixture("editor", {capabilities: ["insights", "openInHost"]});
 
-/** The organiser on their own page: the bar above the public page, closed. */
+/** The organizer on their own page: the bar above the public page, closed. */
 export const OwnerPagePhone: Story = {
   globals: phone,
   parameters: {catchComponent: {routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], id: "owner_view", states: ["owner-closed"]}},

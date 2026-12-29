@@ -112,7 +112,7 @@ describe("homepage", {timeout: 20_000}, () => {
     expect([/Runs and walks/, /Racket sports/, /Dinners/, /Games and quizzes/, /Nights out/].map((name) => formats.getByRole("link", {name}).getAttribute("href")))
       .toEqual(["/mumbai/run-clubs/", "/mumbai/racket-sports/", "/mumbai/supper-clubs/", "/mumbai/quiz-nights/", "/mumbai/nightlife/"]);
     expect(formats.getByRole("link", {name: "Book clubs and open mics"}).getAttribute("href")).toBe("/mumbai/book-clubs/");
-    // No organiser or plan in the format here, so no page: the chip searches the city's plans as before.
+    // No organizer or plan in the format here, so no page: the chip searches the city's plans as before.
     expect(formats.getByRole("link", {name: "Yoga, spin and fitness"}).getAttribute("href")).toBe("/mumbai/?q=yoga");
   });
 
@@ -219,11 +219,11 @@ describe("homepage", {timeout: 20_000}, () => {
     const hosts = within(main.getByRole("region", {name: "Bring people together? Run the whole night from one screen."}));
     expect(hosts.getByText(/^Founding hosts in Pune: 90 days without fees\./u)).toBeTruthy();
     expect(hosts.getByRole("link", {name: "Talk to us on WhatsApp"}).getAttribute("href")).toMatch(/^https:\/\/wa\.me\/\d+\?text=/u);
-    // Organisers joining a city before launch have no page to link to.
-    const organisers = within(main.getByRole("region", {name: `Follow them before ${brand.name} opens.`}));
-    expect(organisers.getAllByText(/Jacaranda Park Runners/).length).toBeGreaterThan(0);
-    expect(organisers.queryByRole("link", {name: /Jacaranda Park Runners/})).toBeNull();
-    expect(organisers.getAllByText(/Joining at launch/).length).toBe(2);
+    // Organizers joining a city before launch have no page to link to.
+    const organizers = within(main.getByRole("region", {name: `Follow them before ${brand.name} opens.`}));
+    expect(organizers.getAllByText(/Jacaranda Park Runners/).length).toBeGreaterThan(0);
+    expect(organizers.queryByRole("link", {name: /Jacaranda Park Runners/})).toBeNull();
+    expect(organizers.getAllByText(/Joining at launch/).length).toBe(2);
   });
 
   it("turns an open city with nothing ahead into the WhatsApp sign-up, with the host band moved up and no empty list", () => {
@@ -293,29 +293,29 @@ describe("homepage", {timeout: 20_000}, () => {
     expect(screen.queryByText(/New in Mumbai|Launching soon in Mumbai/u)).toBeNull();
   });
 
-  it("links organisers on Catch to their pages, and leaves out unclaimed listings and the claim button by default", () => {
+  it("links organizers on Catch to their pages, and leaves out unclaimed listings and the claim button by default", () => {
     render(<HomePage captures={captures} catalog={mumbaiLiveCatalog} />);
-    const organisers = within(screen.getByRole("region", {name: "The people behind the plans."}));
-    expect(organisers.getByText("Organisers in Mumbai")).toBeTruthy();
-    const runners = organisers.getByRole("link", {name: /Driftwood Bay Runners/});
+    const organizers = within(screen.getByRole("region", {name: "The people behind the plans."}));
+    expect(organizers.getByText("Organizers in Mumbai")).toBeTruthy();
+    const runners = organizers.getByRole("link", {name: /Driftwood Bay Runners/});
     expect(runners.getAttribute("href")).toBe("/organizers/driftwood-bay-runners/");
     expect(runners.textContent).toContain("212 followers");
     expect(runners.textContent).toContain("Next: Fri 6:30 AM · Salt Air Social Run");
-    expect(organisers.queryByRole("link", {name: /Bandra Book Swap/})).toBeNull();
-    expect(organisers.queryByRole("link", {name: "Claim your page"})).toBeNull();
+    expect(organizers.queryByRole("link", {name: /Bandra Book Swap/})).toBeNull();
+    expect(organizers.queryByRole("link", {name: "Claim your page"})).toBeNull();
   });
 
   it("shows unclaimed listings with their claim link, and the claim button, when Settings → Discovery allows them", () => {
     const discovery = {...defaultHomeDiscovery, homeOrganizers: {onCatch: true, notOnCatch: true}, homeClaimAction: true};
     render(<HomePage captures={captures} catalog={{...mumbaiLiveCatalog, plans: {...mumbaiLiveCatalog.plans, discovery}}} />);
-    const organisers = within(screen.getByRole("region", {name: "The people behind the plans."}));
-    const unclaimed = organisers.getByRole("link", {name: /Bandra Book Swap/});
+    const organizers = within(screen.getByRole("region", {name: "The people behind the plans."}));
+    const unclaimed = organizers.getByRole("link", {name: /Bandra Book Swap/});
     expect(unclaimed.getAttribute("href")).toBe("/organizers/bandra-book-swap/#claim");
     expect(unclaimed.textContent).toContain("Is this you? Claim it");
-    expect(organisers.getByRole("link", {name: "Claim your page"}).getAttribute("href")).toBe("/claim/");
+    expect(organizers.getByRole("link", {name: "Claim your page"}).getAttribute("href")).toBe("/claim/");
   });
 
-  it("leaves the organisers band out while the city has fewer organisers than its minimum", () => {
+  it("leaves the organizers band out while the city has fewer organizers than its minimum", () => {
     const discovery = {...defaultHomeDiscovery, homeOrganizersMinimum: 24};
     render(<HomePage captures={captures} catalog={{...mumbaiLiveCatalog, plans: {...mumbaiLiveCatalog.plans, discovery}}} />);
     expect(screen.queryByRole("region", {name: "The people behind the plans."})).toBeNull();

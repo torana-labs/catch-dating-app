@@ -16,7 +16,7 @@
     "dispatchGuestPayments"
   ],
   "migrationNotes": [
-    "row equals the ledger row listOrganizerFormPayments returns; answers, respondent identity and contact, the connection, the account and hashes never appear. The host-form-payment-views copy-forward migration creates views for form fees recorded before the trigger.",
+    "row equals the ledger row listOrganizerFormPayments returns; answers, respondent identity and contact, the connection, the account and hashes never appear. A finished one-off (host-form-payment-views) created views for form fees recorded before the trigger.",
     "Payment lookups and refunds stay on their reviewed callables."
   ]
 }

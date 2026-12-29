@@ -164,8 +164,8 @@ export const homePageCopy = {
     /** A thin city: fewer than five plans in the next two weeks, all of them shown, nearest first. */
     thinLead: `{city} is new on ${brand.name}, so plans are spread out for now. Here’s everything ahead, nearest first.`,
     thinNote: "{shown} of {total} plans in the next two weeks. Hosts set their own prices.",
-    /** Nothing in the whole window: point to the organisers below, never a dead end. */
-    emptyWindow: "No plans in {city} in the next two weeks yet. Follow the organisers below to hear about their next one first.",
+    /** Nothing in the whole window: point to the organizers below, never a dead end. */
+    emptyWindow: "No plans in {city} in the next two weeks yet. Follow the organizers below to hear about their next one first.",
     /** Nothing in the next two weeks: the band is the WhatsApp sign-up; the page's host band covers hosts. */
     emptyTitle: "Be first to hear when {city}’s next plans go up.",
     emptyLead: "Hosts are getting set up. We’ll let you know on WhatsApp when new plans open in {city}.",
@@ -224,8 +224,8 @@ export const homePageCopy = {
     verified: `Booked on ${brand.name}`,
     rating: "{rating} out of 5",
   },
-  organisers: {
-    liveEyebrow: "Organisers in {city}",
+  organizers: {
+    liveEyebrow: "Organizers in {city}",
     soonEyebrow: "Joining in {city}",
     liveTitle: "The people behind the plans.",
     soonTitle: `Follow them before ${brand.name} opens.`,
@@ -322,7 +322,7 @@ export const homeFormats: readonly {format: CatchFormat; name: string; poster: s
 /** The poster label for a plan outside the five formats. */
 export const otherFormatPoster = "Hosted plan";
 
-/** Neighbourhoods the board names for each city, by market slug. */
+/** Neighborhoods the board names for each city, by market slug. */
 export const homeCityAreas: Readonly<Record<string, string>> = {
   mumbai: "Bandra, Khar, Andheri and Worli",
   pune: "Koregaon Park, Baner and Kalyani Nagar",

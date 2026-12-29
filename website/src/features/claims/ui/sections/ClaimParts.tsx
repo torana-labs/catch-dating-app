@@ -28,7 +28,7 @@ export function claimFormatForListing(listing: DirectoryOrganizer): CatchFormat 
   return catchFormatOf(kind) ?? (kind === "racket" ? "courts" : "run");
 }
 
-/** A claim page's opening: the coloured kicker over the page title and its lead. */
+/** A claim page's opening: the colored kicker over the page title and its lead. */
 export function ClaimHead({id, kicker = flow.kicker, kickerTone = "danger", title, body}: {
   id: string; kicker?: string; kickerTone?: CatchTextTone; title: string; body?: string;
 }) {

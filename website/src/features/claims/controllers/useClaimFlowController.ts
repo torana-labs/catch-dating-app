@@ -7,8 +7,8 @@ import {emptyClaimRouteState, type ClaimRouteState} from "../model/claimRouting"
 const noOrganizers: readonly DirectoryOrganizer[] = [];
 
 /**
- * Finding the page to claim. A link from an organiser page arrives with the
- * listing chosen; otherwise the organiser searches for it. Claiming the chosen
+ * Finding the page to claim. A link from an organizer page arrives with the
+ * listing chosen; otherwise the organizer searches for it. Claiming the chosen
  * listing is `useInstantClaimController`'s job.
  */
 export function useClaimFlowController(routeState: ClaimRouteState = emptyClaimRouteState) {
@@ -79,7 +79,7 @@ export function useClaimFlowController(routeState: ClaimRouteState = emptyClaimR
   };
 }
 
-/** A pending review doesn't stop the organiser proving it with a code. */
+/** A pending review doesn't stop the organizer proving it with a code. */
 function canStillBeClaimed({claimStatus}: DirectoryOrganizer) {
   return claimStatus === "open" || claimStatus === "inReview";
 }

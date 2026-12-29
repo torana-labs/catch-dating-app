@@ -85,7 +85,7 @@ describe("try-it tool on a product page", () => {
     expect(document.getElementById("start-try")).toBeNull();
   });
 
-  it("runs the organiser import from the try band: preview, the summary, then apply and the claim step", async () => {
+  it("runs the organizer import from the try band: preview, the summary, then apply and the claim step", async () => {
     const client = scriptedTryItClient({"organizer.import-from-link": {preview: [organizerFixtures.previewed], apply: [organizerFixtures.applied]}});
     render(provideTryItDeps({client, newKey: () => "web_key000000000001", wait: async () => undefined}, <PlaybookPage captures={{}} page={yourPage} />));
     const band = within(document.getElementById("try")!);
@@ -101,7 +101,7 @@ describe("try-it tool on a product page", () => {
     expect(client.calls[0].input).toEqual({link: "https://www.instagram.com/driftwoodbayrunners/"});
   });
 
-  it("sends an already listed organiser to the claim page", async () => {
+  it("sends an already listed organizer to the claim page", async () => {
     const client = scriptedTryItClient({"organizer.import-from-link": {preview: [organizerFixtures.listed]}});
     render(provideTryItDeps({client, wait: async () => undefined}, <PlaybookPage captures={{}} page={yourPage} />));
     const band = within(document.getElementById("try")!);

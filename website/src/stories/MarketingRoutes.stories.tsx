@@ -390,7 +390,7 @@ export const EventDetailBare: Story = {
   render: () => <EventDetailRouteStory page={bareEventPage} />,
 };
 
-// The fictional demo-world organiser stands in for the listing the page's
+// The fictional demo-world organizer stands in for the listing the page's
 // analytics read; the page itself renders only the read model.
 const analyticsListing = organizerListingAt("planning");
 

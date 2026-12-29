@@ -82,7 +82,7 @@ export const Contract: Story = {
   ),
 };
 
-// Canvas resolves browser colour syntax, including color-mix and translucent
+// Canvas resolves browser color syntax, including color-mix and translucent
 // fills. Composite every ancestor: a transparent privacy badge must be
 // checked against its actual themed ground, never an assumed white surface.
 async function checkContrast({canvasElement}: {canvasElement: HTMLElement}) {

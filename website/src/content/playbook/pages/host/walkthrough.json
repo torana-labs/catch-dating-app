@@ -35,7 +35,7 @@
         "submitLabel": "Book my walkthrough",
         "fields": [
           {"name": "name", "label": "Your name"},
-          {"name": "orgName", "label": "Organisation"},
+          {"name": "orgName", "label": "Organization"},
           {"name": "whatYouHost", "label": "What you run", "placeholder": "A café, studio, courts, company events…"},
           {"name": "preferredTime", "label": "A weekday time, 10am to 6pm", "placeholder": "Such as Tue 4pm"}
         ],

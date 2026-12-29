@@ -55,8 +55,8 @@ export function sameDiscoveryRules(
 }
 
 /**
- * Settings → Discovery: where organisers on Catch and organisers not on
- * Catch yet appear on the website, the homepage organisers band minimum and
+ * Settings → Discovery: where organizers on Catch and organizers not on
+ * Catch yet appear on the website, the homepage organizers band minimum and
  * the claim-your-page button. Only the owner edits; ops read.
  */
 export function useDiscoverySettingsController({

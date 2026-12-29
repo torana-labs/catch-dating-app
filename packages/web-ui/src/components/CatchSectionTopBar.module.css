@@ -1,7 +1,7 @@
 /*
  * The section top bar: the page's own sections in a bar that takes the site
  * top bar's place once that bar has scrolled away. The same ground as the
- * site bar with a hairline under it (no second colour, no wordmark), on the
+ * site bar with a hairline under it (no second color, no wordmark), on the
  * site bar's gutters. Hidden, it sits above the window and cannot take focus;
  * shown, it slides down. Reduced motion swaps without sliding.
  */

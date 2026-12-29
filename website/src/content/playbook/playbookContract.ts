@@ -13,7 +13,7 @@ import {applyBrandText, brand} from "../brand.ts";
  * A page is copy and structure only. Colours are `Ground` names, never hex.
  * Links name a route id, an anchor on the page or a WhatsApp message, never a
  * URL. Media names a capture slot (a real app screen from the capture
- * pipeline; app screens are never drawn), a photo asset or a QR code. Cards that list live things (plans, organisers, cities, stories)
+ * pipeline; app screens are never drawn), a photo asset or a QR code. Cards that list live things (plans, organizers, cities, stories)
  * name their read model as a `source` and carry no items.
  *
  * Text rules on every copy string: no `[placeholder]` brackets, no hex
@@ -25,7 +25,7 @@ import {applyBrandText, brand} from "../brand.ts";
 
 /**
  * Website v2 grounds, as @catch/web-ui's `Ground` (PlaybookSections.tsx pins
- * the parity): white, paper, ink, the six accents, then the page colours the
+ * the parity): white, paper, ink, the six accents, then the page colors the
  * product pages added (17 Nov 2026), sky and the soft tints.
  */
 export const playbookGrounds = [
@@ -58,7 +58,7 @@ export const playbookFooterVariants = ["guest", "host", "minimal"] as const;
  * report on Reports and payouts. The /pricing/ bands whose
  * figures the shared fee model works out, or whose canvas layout no kit
  * section draws, are custom: the fee band with its calculator, the worked
- * examples, the cap, what the plan includes and the organisations band.
+ * examples, the cap, what the plan includes and the organizations band.
  */
 export const playbookCustomComponents = [
   "noShowCalculator", "eventPageFromLink", "walkthroughSlots", "appLaunchNotice", "lastEventReport",
@@ -309,7 +309,7 @@ const sectionSpec = {
       t: "oneOf",
       options: [
         obj({kind: constant("cityPlans")}, {format: str(formatPattern)}),
-        obj({kind: constant("organisers")}, {format: str(formatPattern)}),
+        obj({kind: constant("organizers")}, {format: str(formatPattern)}),
         obj({kind: constant("cities")}),
         obj({kind: constant("stories")}, {format: str(formatPattern), city: str(formatPattern)}),
         obj({kind: constant("playbooks")}, {format: str(formatPattern), city: str(formatPattern)}),
@@ -317,7 +317,7 @@ const sectionSpec = {
       ],
     } as OneOfSpec<readonly [
       ObjectSpec<{kind: ConstSpec<"cityPlans">}, {format: StringSpec}>,
-      ObjectSpec<{kind: ConstSpec<"organisers">}, {format: StringSpec}>,
+      ObjectSpec<{kind: ConstSpec<"organizers">}, {format: StringSpec}>,
       ObjectSpec<{kind: ConstSpec<"cities">}>,
       ObjectSpec<{kind: ConstSpec<"stories">}, {format: StringSpec; city: StringSpec}>,
       ObjectSpec<{kind: ConstSpec<"playbooks">}, {format: StringSpec; city: StringSpec}>,

@@ -19,8 +19,6 @@ export const LEGACY = new Set([
   "tool/data/backfill_event_admin_search.mjs",
   "tool/data/backfill_event_discovery_fields.mjs",
   "tool/data/backfill_organizer_admin_search.mjs",
-  "tool/data/delete_firestore_reviews.mjs",
-  "tool/data/hygiene_media_paths.mjs",
   "tool/data/listing_cohort_withdraw.mjs",
   "tool/data/migrate_form_domains_to_custom_domains.mjs",
   "tool/data/organizer_takedown.mjs",

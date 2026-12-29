@@ -99,7 +99,7 @@ const receiptPattern = /^[A-Za-z0-9_-]{8,128}$/u;
 const citySlug = /^[a-z][a-z0-9-]{1,40}$/u;
 const homeFilters: Readonly<Record<string, RegExp | null>> = {city: citySlug};
 const exploreFilters: Readonly<Record<string, RegExp | null>> = {city: citySlug, format: /^[A-Za-z]{2,20}$/u,
-  when: /^(?:today|weekend|week)$/u, show: /^organisers$/u, q: null};
+  when: /^(?:today|weekend|week)$/u, show: /^organizers$/u, q: null};
 function pageFilters(path: string): Readonly<Record<string, RegExp | null>> {
   if (path === "/") return homeFilters;
   return /^\/[a-z0-9][a-z0-9-]{0,80}\/$/u.test(path) ? exploreFilters : {};
@@ -181,7 +181,7 @@ function gtag(..._args: unknown[]) {
   layer.push(arguments);
 }
 
-/** The organiser set's own gtag.js layer: never `catchTagLayer`, so Catch's `set` calls never reach it. */
+/** The organizer set's own gtag.js layer: never `catchTagLayer`, so Catch's `set` calls never reach it. */
 function organizerGtag(..._args: unknown[]) {
   const layer = globals().catchOrganizerTagLayer ?? (globals().catchOrganizerTagLayer = []);
   layer.push(arguments);
@@ -217,15 +217,15 @@ function appendScript(source: string) {
 }
 
 /**
- * An organiser's own destinations (#2063, Option A): its Meta Pixel and GA4
+ * An organizer's own destinations (#2063, Option A): its Meta Pixel and GA4
  * measurement ID from the public tracking projection, scoped to its profile
  * page or one of its events. A separate set from Catch's: Meta events use
- * `trackSingle` with the organiser's pixel only, GA4 has its own layer and
- * cookie prefix, and the set receives only the closed organiser event map.
+ * `trackSingle` with the organizer's pixel only, GA4 has its own layer and
+ * cookie prefix, and the set receives only the closed organizer event map.
  */
 export interface OrganizerAdDestinations {
   organizerId: string;
-  /** The event whose page the set is for, or null for the organiser's profile page. */
+  /** The event whose page the set is for, or null for the organizer's profile page. */
   eventId: string | null;
   metaPixelId: string | null;
   googleMeasurementId: string | null;
@@ -295,13 +295,13 @@ function pageLocation(path: string, search: string) {
 }
 
 /**
- * The title GA4 reports for a page. Event pages and organiser profiles get a
- * fixed title for their kind, so an event's or organiser's name never leaves
+ * The title GA4 reports for a page. Event pages and organizer profiles get a
+ * fixed title for their kind, so an event's or organizer's name never leaves
  * the page; every other public page reports its own title, which is site copy.
  */
 function pageTitle(path: string) {
   if (/^\/events\//u.test(path)) return `Event page | ${brand.name}`;
-  if (path.startsWith("/organizers/")) return `Organiser page | ${brand.name}`;
+  if (path.startsWith("/organizers/")) return `Organizer page | ${brand.name}`;
   const title = String(document.title ?? "").replace(/\s+/gu, " ").trim().slice(0, 120);
   return title || brand.name;
 }
@@ -351,7 +351,7 @@ export function createAdTags(options: AdTagOptions = {}) {
   let level: "none" | "analytics" | "marketing" = "none";
   const sent = new Set<string>();
   /**
-   * The one organiser profile Catch's own tags may cover right now: admitted
+   * The one organizer profile Catch's own tags may cover right now: admitted
    * only after the server classified it eligible (`profileTagsEligible`,
    * #2063), and only while that profile is the current page.
    */
@@ -520,16 +520,16 @@ export function createAdTags(options: AdTagOptions = {}) {
     return true;
   }
 
-  // The organiser set (#2063, Option A). Additive: nothing below changes a
+  // The organizer set (#2063, Option A). Additive: nothing below changes a
   // command Catch's own set sends.
   let organizer: Readonly<OrganizerAdDestinations> | null = null;
   let organizerGranted = false;
   const organizerGoogleLoaded = new Set<string>();
-  const organizerPixelsInitialised = new Set<string>();
+  const organizerPixelsInitialized = new Set<string>();
   const organizerCheckouts = new Set<string>();
   const organizerSent = new Set<string>();
 
-  /** The eligible organiser page for the current set, or null: same host rule, route class and scope. */
+  /** The eligible organizer page for the current set, or null: same host rule, route class and scope. */
   function organizerPage(): OrganizerTagPage | null {
     if (!organizer || privateHolds > 0 || typeof window === "undefined" || typeof document === "undefined") return null;
     const {hostname, pathname, search, hash} = window.location;
@@ -546,7 +546,7 @@ export function createAdTags(options: AdTagOptions = {}) {
   function loadOrganizer(set: Readonly<OrganizerAdDestinations>) {
     const measurement = set.googleMeasurementId;
     if (organizerGranted && (!measurement || organizerGoogleLoaded.has(measurement)) &&
-        (!set.metaPixelId || organizerPixelsInitialised.has(set.metaPixelId))) return;
+        (!set.metaPixelId || organizerPixelsInitialized.has(set.metaPixelId))) return;
     if (measurement && !organizerGoogleLoaded.has(measurement)) {
       if (organizerGoogleLoaded.size === 0) {
         organizerGtag("consent", "default", deniedConsent);
@@ -565,21 +565,21 @@ export function createAdTags(options: AdTagOptions = {}) {
       const stub = installPixelStub();
       stub.disablePushState = true;
       fbq("consent", "grant");
-      if (!organizerPixelsInitialised.has(pixel)) {
+      if (!organizerPixelsInitialized.has(pixel)) {
         fbq("set", "autoConfig", false, pixel);
         fbq("init", pixel);
-        organizerPixelsInitialised.add(pixel);
+        organizerPixelsInitialized.add(pixel);
       }
       appendMetaScript();
     }
     organizerGranted = true;
   }
 
-  /** Withdrawn or downgraded choice: the organiser layer denied, its pixel revoked, its cookies removed. */
+  /** Withdrawn or downgraded choice: the organizer layer denied, its pixel revoked, its cookies removed. */
   function revokeOrganizer() {
     if (organizerGranted) {
       if (organizerGoogleLoaded.size) organizerGtag("consent", "update", deniedConsent);
-      if (organizerPixelsInitialised.size) fbq("consent", "revoke");
+      if (organizerPixelsInitialized.size) fbq("consent", "revoke");
     }
     organizerGranted = false;
     organizerCheckouts.clear();
@@ -596,7 +596,7 @@ export function createAdTags(options: AdTagOptions = {}) {
     if (organizer && organizerPage()) loadOrganizer(organizer);
   }
 
-  /** The page to send from when the organiser set may send now. */
+  /** The page to send from when the organizer set may send now. */
   const organizerSending = () => organizer && organizerGranted && organizerConsentNow() ? organizerPage() : null;
 
   function sendOrganizer(command: OrganizerTagCommand | null): boolean {
@@ -614,9 +614,9 @@ export function createAdTags(options: AdTagOptions = {}) {
     sync,
 
     /**
-     * Admits one organiser profile path to Catch's own tags, or clears it.
+     * Admits one organizer profile path to Catch's own tags, or clears it.
      * The caller passes only a profile the server classified eligible; the
-     * path must still be an organiser profile route (`catchOrganizerProfilePage`).
+     * path must still be an organizer profile route (`catchOrganizerProfilePage`).
      */
     admitOrganizerProfile(path: string | null): boolean {
       const next = path === null ? null : catchOrganizerProfilePage(path);
@@ -626,7 +626,7 @@ export function createAdTags(options: AdTagOptions = {}) {
     },
 
     /**
-     * Holds every tag (Catch's and the organiser set's) silent while a private
+     * Holds every tag (Catch's and the organizer set's) silent while a private
      * surface is open on a public path, such as the owner view. Returns the
      * release; holds nest.
      */
@@ -641,7 +641,7 @@ export function createAdTags(options: AdTagOptions = {}) {
     },
 
     /**
-     * Sets or clears the organiser destination set. The caller passes only a
+     * Sets or clears the organizer destination set. The caller passes only a
      * set the public tracking projection published (`enabled: true`); under
      * publication policy v1 there is none. Invalid IDs clear the set.
      */
@@ -661,17 +661,17 @@ export function createAdTags(options: AdTagOptions = {}) {
       syncOrganizer();
     },
 
-    /** Organiser `page_view` / `PageView` on its eligible page. */
+    /** Organizer `page_view` / `PageView` on its eligible page. */
     organizerPageView(): boolean {
       return sendOrganizer(organizerPageView(organizerSending(), newOrganizerTagEventId()));
     },
 
-    /** Organiser `view_item` / `ViewContent` on its event's page. */
+    /** Organizer `view_item` / `ViewContent` on its event's page. */
     organizerViewItem(facts: AdEventPageFacts): boolean {
       return sendOrganizer(organizerViewContent(organizerSending(), facts, newOrganizerTagEventId()));
     },
 
-    /** Organiser `begin_checkout` / `InitiateCheckout` for a live checkout the server admitted. */
+    /** Organizer `begin_checkout` / `InitiateCheckout` for a live checkout the server admitted. */
     organizerBeginCheckout(booking: AdBooking): boolean {
       const page = organizerSending();
       if (!page || !validBooking(booking) || organizerSent.has(`begin:${booking.paymentId}`)) return false;
@@ -681,7 +681,7 @@ export function createAdTags(options: AdTagOptions = {}) {
       return true;
     },
 
-    /** Organiser `purchase` / `Purchase` once that checkout is confirmed, once per booking. */
+    /** Organizer `purchase` / `Purchase` once that checkout is confirmed, once per booking. */
     organizerPurchase(booking: AdBooking): boolean {
       const page = organizerSending();
       if (!page || !validBooking(booking) || !organizerCheckouts.has(booking.paymentId) ||
@@ -803,7 +803,7 @@ export function createAdTags(options: AdTagOptions = {}) {
      * A host enquiry the intake accepted: Meta `Lead` and the Google Ads host
      * website-lead conversion, with the number (and email, when the form asked
      * for one) the person just typed for matching. The tags hash them before
-     * they leave the browser. GA4 gets `generate_lead` for the organiser
+     * they leave the browser. GA4 gets `generate_lead` for the organizer
      * audience. The event id is the accepted lead receipt, or a new id.
      */
     hostLead(lead: AdHostLead): boolean {

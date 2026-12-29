@@ -33,7 +33,7 @@ export interface CatchNoticeData {
   /** Defaults to an info glyph. */
   icon?: ReactNode;
   person?: CatchPersonAvatarItem;
-  /** A CSS colour that replaces the tone's colour. */
+  /** A CSS color that replaces the tone's color. */
   accentColor?: string;
   tone?: CatchNoticeTone;
   actionLabel?: string;
@@ -95,7 +95,7 @@ const inlineGlyph: Record<CatchNoticeTone, CatchIconName> = {
 
 /**
  * Flutter `CatchNotice.inline`: the tone's tint behind a 20px glyph in its
- * deep colour, a title-row title and body-small copy, and a quiet small
+ * deep color, a title-row title and body-small copy, and a quiet small
  * action or a footer under the copy. Only a danger notice is a live region.
  */
 function CatchNoticeInline({action, body, footer, icon, title, tone = "status"}: CatchNoticeInlineProps) {

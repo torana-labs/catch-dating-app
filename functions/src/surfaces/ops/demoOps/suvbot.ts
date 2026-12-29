@@ -1,8 +1,9 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
-import {appCheckCallableOptions} from "../../../platform/callables/callableOptions";
+import {callable, checkedByHandler, noPayload} from
+  "../../../platform/callables/callable";
+import {confirmedPeople} from "../../../platform/callables/policies";
 import {requireAuth} from "../../../platform/access/auth";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import type {DemoWorld} from "./demoWorld";
@@ -1398,12 +1399,19 @@ export function assertSuvbotWrite(doc: DemoDocWrite): void {
   assertValidSuvbotDocument(doc);
 }
 
-export const listSuvbotDemoActions = onCall(
-  appCheckCallableOptions,
-  (request) => listSuvbotDemoActionsHandler(request)
-);
+/** People the demo tools were switched on for (`assertSuvbotAccess`). */
+const demoTesters = confirmedPeople("people with demo access");
 
-export const requestSuvbotDemoOperation = onCall(
-  appCheckCallableOptions,
-  (request) => requestSuvbotDemoOperationHandler(request)
-);
+export const listSuvbotDemoActions = callable({
+  name: "listSuvbotDemoActions",
+  policy: demoTesters,
+  input: noPayload,
+  handler: (request) => listSuvbotDemoActionsHandler(request),
+});
+
+export const requestSuvbotDemoOperation = callable({
+  name: "requestSuvbotDemoOperation",
+  policy: demoTesters,
+  input: checkedByHandler,
+  handler: (request) => requestSuvbotDemoOperationHandler(request),
+});

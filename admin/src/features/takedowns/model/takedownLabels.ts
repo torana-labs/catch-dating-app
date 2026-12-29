@@ -40,7 +40,7 @@ export const takedownOutcomeLabels: Record<TakedownOutcome, string> = {
 
 export const takedownDeclineLabels: Record<TakedownDeclineReason, string> = {
   couldNotVerify: "We could not verify it",
-  noAuthority: "They are not authorised to ask",
+  noAuthority: "They are not authorized to ask",
   insufficientBasis: "The listing is factual and lawful",
   notOurListing: `Not a page on ${brand.name}`,
   duplicate: "A duplicate request",
@@ -53,9 +53,9 @@ export const takedownInfoTemplates: Record<TakedownInfoTemplate, {label: string;
   postInstagramCode: {label: "Post a code from the official Instagram",
     message: "To confirm the Instagram account is yours, please send this code by DM from it, or post it in a story: {code}."},
   replyFromDomainEmail: {label: "Reply from the official domain",
-    message: "To confirm you speak for the organisation, please reply to this email from an address at its official domain."},
+    message: "To confirm you speak for the organization, please reply to this email from an address at its official domain."},
   sendLetterhead: {label: "Send a letter on letterhead",
-    message: "Please reply with a signed letter on the organisation's letterhead asking for this change."},
+    message: "Please reply with a signed letter on the organization's letterhead asking for this change."},
   registrationCertificate: {label: "Send the registration certificate",
     message: "Please send the trade mark registration certificate, or a link to the register entry, for the mark you named."},
   evidenceOfUse: {label: "Send evidence of use",

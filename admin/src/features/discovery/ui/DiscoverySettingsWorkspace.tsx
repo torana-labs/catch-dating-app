@@ -29,14 +29,14 @@ type DiscoveryForm = Omit<DiscoverySettingsUpdate, "homeOrganizersMinimum"> &
 
 const SURFACES: ReadonlyArray<{key: DiscoverySurface; title: string;
   subtitle: string}> = [
-  {key: "homeOrganizers", title: "Homepage organisers band",
+  {key: "homeOrganizers", title: "Homepage organizers band",
     subtitle: "The people behind the plans"},
-  {key: "cityOrganizers", title: "City pages and Explore's organisers tab",
-    subtitle: "The organisers listed for each city"},
+  {key: "cityOrganizers", title: "City pages and Explore's organizers tab",
+    subtitle: "The organizers listed for each city"},
   {key: "plans", title: "Their plans in “This week” and Explore",
-    subtitle: `Plans you can't book on ${brand.name} link out to the organiser`},
+    subtitle: `Plans you can't book on ${brand.name} link out to the organizer`},
   {key: "totals", title: "City and format totals",
-    subtitle: "Counts like 8 organisers in Indore, and when a format page " +
+    subtitle: "Counts like 8 organizers in Indore, and when a format page " +
       "is indexed"},
 ];
 
@@ -92,10 +92,10 @@ type SurfaceRow = (typeof SURFACES)[number] & {
 };
 
 /**
- * Settings → Discovery: where organisers appear on the website, split by
- * whether they run their page on Catch, the homepage organisers band and
+ * Settings → Discovery: where organizers appear on the website, split by
+ * whether they run their page on Catch, the homepage organizers band and
  * the claim-your-page button. Only the owner edits; everyone else reads.
- * Rules nobody can switch (organiser pages, organiser search, search
+ * Rules nobody can switch (organizer pages, organizer search, search
  * engines and the app) are stated, not drawn as switches.
  */
 export function DiscoverySettingsWorkspace({
@@ -188,11 +188,11 @@ export function DiscoverySettingsWorkspace({
       />
       <CatchStack gap={28}>
         <CatchText as="p" variant="body-small">
-          Where organisers appear, by whether they run their page on {brand.name}. A
-          single organiser&apos;s page can still be hidden on its own page; it
+          Where organizers appear, by whether they run their page on {brand.name}. A
+          single organizer&apos;s page can still be hidden on its own page; it
           can never show somewhere these rules hide it.
         </CatchText>
-        <Section title="Where organisers appear">
+        <Section title="Where organizers appear">
           {sizeClass === "compact" ? rows.map((row) => (
             <CatchStack key={row.key} gap={8}>
               <CatchText as="h3" variant="body-small">{row.title}
@@ -209,20 +209,20 @@ export function DiscoverySettingsWorkspace({
               ))}
             </CatchStack>
           )) : (
-            <CatchTable columns={columns} label="Where organisers appear"
+            <CatchTable columns={columns} label="Where organizers appear"
               rowKey="key" rows={rows} />
           )}
           <Supporting>
-            On {brand.name} means the organiser has claimed or verified their page.
+            On {brand.name} means the organizer has claimed or verified their page.
             Not on {brand.name} yet means their page is unclaimed or a claim is
             pending.
           </Supporting>
           <Supporting>
-            Their organiser page and organiser search always include
-            organisers not on {brand.name} yet, so they can claim their page.
+            Their organizer page and organizer search always include
+            organizers not on {brand.name} yet, so they can claim their page.
           </Supporting>
           <Supporting>
-            Search engines and the {brand.name} app are set on each organiser&apos;s
+            Search engines and the {brand.name} app are set on each organizer&apos;s
             page.
           </Supporting>
         </Section>
@@ -239,8 +239,8 @@ export function DiscoverySettingsWorkspace({
             onChanged={edit ? (value) =>
               edit({homeOrganizersMinimum: value}) : undefined}
             recipe="input"
-            suffixText="organisers"
-            title="Show the organisers band once a city has at least"
+            suffixText="organizers"
+            title="Show the organizers band once a city has at least"
             value={current.homeOrganizersMinimum}
           />
           <CatchField

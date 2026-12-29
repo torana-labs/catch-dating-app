@@ -138,7 +138,7 @@
   white-space: nowrap;
 }
 
-/* On a format colour the theme's secondary ink is too faint for 13px text; the format's own ink reads. */
+/* On a format color the theme's secondary ink is too faint for 13px text; the format's own ink reads. */
 .row[data-on="colour"] .subtitle { color: var(--catch-accent-ink); }
 
 .row[data-wrap] :is(.title, .subtitle) { white-space: normal; }
@@ -204,7 +204,7 @@
 .row[data-density] .trailing { gap: var(--catch-space-s2); color: var(--catch-theme-ink2); }
 .chevron { display: inline-flex; }
 
-/* The date tile (the system's DateTile): 56 × 64, 10px corners, the format colour. */
+/* The date tile (the system's DateTile): 56 × 64, 10px corners, the format color. */
 .date {
   display: inline-flex;
   flex-direction: column;

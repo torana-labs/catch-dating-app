@@ -21,6 +21,6 @@
   ],
   "migrationNotes": [
     "Keyed {eventId}_{uid}; onHostMembershipBenefitUseWritten keeps the member's savings totals on hostMemberships, and the upcoming member-priced booking cap reads booked uses bounded by the cap.",
-    "The host-membership-savings migration fills savedInPaise and memberPricedBookings on memberships that predate the trigger."
+    "A finished one-off (host-membership-savings) filled savedInPaise and memberPricedBookings on memberships that predate the trigger."
   ]
 }

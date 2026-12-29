@@ -175,10 +175,6 @@
         },
         {
           "kind": "tool-id",
-          "ref": "data:delete-reviews"
-        },
-        {
-          "kind": "tool-id",
           "ref": "data:repair-public-profiles"
         },
         {
@@ -204,10 +200,6 @@
         {
           "kind": "tool-id",
           "ref": "data:backfill-algolia-explore-search"
-        },
-        {
-          "kind": "tool-id",
-          "ref": "data:hygiene-media-paths"
         },
         {
           "kind": "tool-id",

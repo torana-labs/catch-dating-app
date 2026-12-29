@@ -4,14 +4,14 @@ import test from "node:test";
 import {assertIndexSource, assertReviewIndexReady, reviewIndex} from "./reviewIndexRelease.mjs";
 const live = (state = "READY") => ({name: "projects/catch-dating-app-64e51/databases/(default)/collectionGroups/reviews/indexes/expected", queryScope: "COLLECTION", state,
   fields: [...reviewIndex.fields.map(({fieldPath, mode}) => ({fieldPath, order: mode})), {fieldPath: "__name__", order: "DESCENDING"}]});
-test("the backend index file declares exactly the organiser-review index", () => {
+test("the backend index file declares exactly the organizer-review index", () => {
   const document = JSON.parse(fs.readFileSync(new URL("../../../firestore.indexes.json", import.meta.url)));
   assertIndexSource(document);
   assert.throws(() => assertIndexSource({indexes: []}));
   assert.throws(() => assertIndexSource({indexes: [reviewIndex, reviewIndex]}));
   assert.throws(() => assertIndexSource({indexes: [{...reviewIndex, queryScope: "COLLECTION_GROUP"}]}));
 });
-test("website promotion waits for a READY organiser-review index", () => {
+test("website promotion waits for a READY organizer-review index", () => {
   assertReviewIndexReady([live()]);
   assert.throws(() => assertReviewIndexReady([live("CREATING")]));
   assert.throws(() => assertReviewIndexReady([]));

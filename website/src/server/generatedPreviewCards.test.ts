@@ -49,7 +49,7 @@ function eventRecord(overrides: Partial<HostListingCatchEvent> = {}) {
 }
 
 describe("generated link-preview cards", () => {
-  it("draws an event from its public record: title, date, area, price and organiser", () => {
+  it("draws an event from its public record: title, date, area, price and organizer", () => {
     expect(generatedPreviewCardFor({listingRoute: null, event: eventRecord()})).toEqual({
       pagePath: "/events/sunrise/", kicker: activityMeta.socialRun.label, title: eventName,
       lines: [when, `${area} · ₹299`], byline: `by ${organizerName}`,
@@ -65,7 +65,7 @@ describe("generated link-preview cards", () => {
       kicker: activityMeta.dinner.label, photoUrl: null, ground: previewCards.generated.grounds.dinner});
   });
 
-  it("draws an organiser as name, city and activity on its activity ground", () => {
+  it("draws an organizer as name, city and activity on its activity ground", () => {
     expect(generatedPreviewCardFor({listingRoute: {listing: listing([event()]), isLegacyPath: false}, event: null})).toEqual({
       pagePath: "/organizers/mumbai/sandbar-run-club/", kicker: activityMeta.socialRun.label, title: organizerName,
       lines: ["Mumbai"], byline: null, ground: previewCards.generated.grounds["social-run"], photoUrl: null,
@@ -99,7 +99,7 @@ describe("generated link-preview cards", () => {
       width: 1200, height: 630, alt: card.alt});
   });
 
-  it("serves only organiser and event pages from the image route", () => {
+  it("serves only organizer and event pages from the image route", () => {
     expect(pagePathForGeneratedCard(["events", "sunrise", "card.png"])).toBe("/events/sunrise/");
     expect(pagePathForGeneratedCard(["organizers", "mumbai", "sandbar-run-club", "card.png"])).toBe("/organizers/mumbai/sandbar-run-club/");
     for (const segments of [["events", "sunrise"], ["booking", "sunrise", "card.png"], ["join", "token", "card.png"],

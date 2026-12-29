@@ -152,7 +152,7 @@ const MAX_REHEARSAL_ACTORS = 50;
 
 /**
  * The practice session createEventRehearsal starts for this plan: the
- * workspace's organiser, no source event, simulated guests sized to the
+ * workspace's organizer, no source event, simulated guests sized to the
  * night (2 to 50), the smooth-run scenario and the setup night.plan
  * answered, running at once so a friend opening the link can take part.
  */

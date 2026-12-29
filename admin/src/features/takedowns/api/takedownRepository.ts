@@ -28,7 +28,7 @@ async function call<Request extends object, Response>(name: string, payload: Req
   return result.data;
 }
 
-/** A fictional request for sample mode and stories: an organiser asks to be removed and not listed again. */
+/** A fictional request for sample mode and stories: an organizer asks to be removed and not listed again. */
 export const sampleTakedownDetail: TakedownDetail = {
   request: {
     requestId: "lr-0123456789abcdef0123456789abcdef01234567",

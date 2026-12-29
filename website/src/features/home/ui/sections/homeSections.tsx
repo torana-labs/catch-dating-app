@@ -408,28 +408,28 @@ function HomeProof({home}: {home: Home}) {
 }
 
 /**
- * The organisers band: only the organisers Settings → Discovery lets it show,
+ * The organizers band: only the organizers Settings → Discovery lets it show,
  * left out while the city has fewer than its minimum, and "Claim your page"
  * only when the setting offers it.
  */
-function HomeOrganisers({home}: {home: Home}) {
+function HomeOrganizers({home}: {home: Home}) {
   const city = home.city.label;
   if (home.organizers.length === 0) return null;
   return (
     <CatchCardGrid
-      actions={home.organisersClaimAction ?
-        [{label: copy.organisers.claimBandAction, href: "/claim/", variant: "secondary"}] : undefined}
+      actions={home.organizersClaimAction ?
+        [{label: copy.organizers.claimBandAction, href: "/claim/", variant: "secondary"}] : undefined}
       columns={4}
-      id="organisers"
+      id="organizers"
       items={home.organizers.map((organizer) => ({
         id: organizer.key, name: organizer.name, initials: organizer.initials, logoUrl: organizer.logoUrl,
         color: organizer.color, meta: organizer.meta,
         href: organizer.action.kind === "none" ? undefined : organizer.action.href,
       }))}
-      kicker={fill(home.live ? copy.organisers.liveEyebrow : copy.organisers.soonEyebrow, {city})}
+      kicker={fill(home.live ? copy.organizers.liveEyebrow : copy.organizers.soonEyebrow, {city})}
       kind="org"
-      lead={copy.organisers.lead}
-      title={home.live ? copy.organisers.liveTitle : copy.organisers.soonTitle}
+      lead={copy.organizers.lead}
+      title={home.live ? copy.organizers.liveTitle : copy.organizers.soonTitle}
     />
   );
 }
@@ -579,7 +579,7 @@ function HomeFaq() {
  * city's state: the site header with the city picker, the hero, the entry
  * tiles, the plans (or the launch notice), the host band early in a thin or
  * launching city, the formats, how a night works, the proof, the host band
- * late in a busy city, the organisers, the app band, the refer panel, the
+ * late in a busy city, the organizers, the app band, the refer panel, the
  * FAQ, the footer and the phone action bar. It arranges the
  * library's section components and binds the controller's view of the city.
  */
@@ -606,7 +606,7 @@ export function HomePageSections({captures, downloadUrl, home}: {captures: Captu
         <HomeNight captures={captures} />
         <HomeProof home={home} />
         {early ? null : <HomeHosts captures={captures} home={home} offerOpen={offerOpen} />}
-        <HomeOrganisers home={home} />
+        <HomeOrganizers home={home} />
         <HomeApp downloadUrl={downloadUrl} home={home} />
         <HomeRefer home={home} />
         <HomeFaq />

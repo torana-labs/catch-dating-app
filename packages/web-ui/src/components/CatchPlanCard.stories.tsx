@@ -38,7 +38,7 @@ const grid = (
   </CatchStack>
 );
 
-/** Photo and poster media, every format colour, a full plan, and a plan with no format or availability. */
+/** Photo and poster media, every format color, a full plan, and a plan with no format or availability. */
 export const Plans: Story = {
   parameters: {catchComponent: {id: "shared_plan_card", routeIds: storyRoutes, states: ["photo", "poster", "formats", "full", "no-format", "long-title", "compact-row"]}},
   render: () => (

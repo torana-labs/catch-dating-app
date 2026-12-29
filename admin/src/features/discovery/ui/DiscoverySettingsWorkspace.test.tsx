@@ -41,14 +41,14 @@ describe("DiscoverySettingsWorkspace", () => {
     render(<DiscoverySettingsWorkspace currentUserUid="owner-1"
       settings={controller()} />);
     expect(screen.getByRole("switch",
-      {name: `Homepage organisers band: on ${brand.name.toLowerCase()}`}).getAttribute("aria-checked"))
+      {name: `Homepage organizers band: on ${brand.name.toLowerCase()}`}).getAttribute("aria-checked"))
       .toBe("true");
     expect(screen.getByRole("switch",
-      {name: `Homepage organisers band: not on ${brand.name.toLowerCase()} yet`})
+      {name: `Homepage organizers band: not on ${brand.name.toLowerCase()} yet`})
       .getAttribute("aria-checked")).toBe("false");
     // Four rules, two audiences, and the claim button.
     expect(screen.getAllByRole("switch")).toHaveLength(9);
-    expect(screen.getByText(/organiser search always include/u))
+    expect(screen.getByText(/organizer search always include/u))
       .toBeTruthy();
     expect(screen.getByText(/Last changed .* by you\./u)).toBeTruthy();
   });

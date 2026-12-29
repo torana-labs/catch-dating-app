@@ -16,7 +16,7 @@ export type BoundPlaybookSectionType = Exclude<PlaybookSectionType, PendingPlayb
 /**
  * The card sources the cards section draws (CatchCardGrid): the market's
  * cities, from the catalog, and the published host stories
- * (content/stories/hostStories.ts). The other sources (plans, organisers,
+ * (content/stories/hostStories.ts). The other sources (plans, organizers,
  * playbook guides, people) have no adapter to their read model yet, so a
  * page naming one is not rendered.
  */

@@ -1,8 +1,7 @@
 // Shared mechanics for codemods that move Dart files: resolving and writing
 // directive URIs across workspace packages, rewriting whole-path mentions in
-// text, pruning context map entries, and the Git and analyzer helpers. The
-// context and pages promotions (promote_context_package.mjs,
-// promote_pages_package.mjs) build on it.
+// text, pruning context map entries, and the Git and analyzer helpers.
+// move_tests.mjs and promote_context_package.mjs build on it.
 import fs from "node:fs";
 import path from "node:path";
 import {execFileSync} from "node:child_process";
@@ -91,10 +90,8 @@ export function formatUri({keyword, originalUri, fromFile, target, packages = de
   return relative();
 }
 
-// Text files whose whole-path mentions a move rewrites, and Phase 3's
-// exclusions. Scanner tests use legacy-shaped paths as synthetic fixtures;
+// Files a check for old paths leaves alone. Scanner tests use legacy-shaped paths as synthetic fixtures;
 // they are not references to real files and must keep their shape.
-export const pathTextExtensions = /\.(?:arb|json|md|mjs|js|ts|tsx|yaml|yml|sh|dart|template)$/u;
 export const pathTextExcluded = [
   /(?:^|\/)node_modules\//u,
   /\.test\.mjs$/u,
@@ -185,60 +182,6 @@ function mergeClauses(a, b) {
   const right = shows(b);
   if (left == null || right == null) return "";
   return ` show ${[...new Set([...left, ...right])].sort().join(", ")}`;
-}
-
-// Replaces whole-path mentions of moved files in text files, both as repo
-// paths (lib/...) and as package URIs (package:catch_dating_app/...), which
-// generators and templates embed in the Dart they write. A move between
-// packages swaps the package name too. A path may start with a slash right
-// after a quote, as the path fragments lints match do, or climb to the
-// repository root (../../lib/...); a path inside another folder
-// (apps/host/lib/...) is a different file. Mentions of a folder that moved
-// whole move with it.
-//
-// A line that already names a move's destination is left alone by that
-// move: it lists the old and new homes side by side (a target-root list, a
-// schema pattern, a scan over both folders), and rewriting the old one would
-// name the new home twice and drop the old. Lines are judged as written, so
-// one rewrite on a line never hides it from the next.
-export function rewritePathMentions(source, moves, folders = [], packages = defaultPackages) {
-  const repoPathStart = "(?<![\\w.-])(?<!(?<!\\.\\.|['\"`\\s(])/)";
-  const rules = [];
-  const rule = (pattern, replacement, destination) => rules.push({
-    find: new RegExp(pattern, "gu"),
-    replacement,
-    named: new RegExp(destination, "u"),
-  });
-  for (const [from, to] of [...moves].sort((a, b) => b[0].length - a[0].length)) {
-    rule(`${repoPathStart}${escapeRegExp(from)}(?![\\w-])`, to,
-      `${repoPathStart}${escapeRegExp(to)}(?![\\w-])`);
-    const fromUri = packageUriFor(from, packages);
-    const toUri = packageUriFor(to, packages);
-    if (fromUri != null && toUri != null) {
-      rule(`${escapeRegExp(fromUri)}(?![\\w-])`, toUri, `${escapeRegExp(toUri)}(?![\\w-])`);
-    }
-  }
-  for (const [from, to] of [...folders].sort((a, b) => b[0].length - a[0].length)) {
-    rule(`${repoPathStart}${escapeRegExp(from.slice(0, -1))}(?![\\w.-])`, to.slice(0, -1),
-      `${repoPathStart}${escapeRegExp(to.slice(0, -1))}(?![\\w-])`);
-    const fromUri = packageUriFor(from, packages);
-    const toUri = packageUriFor(to, packages);
-    if (fromUri != null && toUri != null) rule(escapeRegExp(fromUri), toUri, escapeRegExp(toUri));
-  }
-  let count = 0;
-  const out = source.split("\n").map((written) => {
-    let line = written;
-    for (const {find, replacement, named} of rules) {
-      find.lastIndex = 0;
-      if (!find.test(line) || named.test(written)) continue;
-      line = line.replace(find, () => {
-        count += 1;
-        return replacement;
-      });
-    }
-    return line;
-  }).join("\n");
-  return {source: out, count};
 }
 
 export function escapeRegExp(value) {

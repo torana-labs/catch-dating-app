@@ -13,14 +13,6 @@ import {repoRoot} from "../lib/repo_paths.mjs";
 const SOURCE = "functions/src";
 const WRAPPER = "functions/src/platform/callables/callable.ts";
 
-// The last callables without a policy: PR 3343 is changing their file. Both
-// checks compare this list exactly, so nothing can join it unnoticed, and it
-// goes with them.
-export const waiting = {
-  "functions/src/surfaces/ops/demoOps/suvbot.ts":
-    ["listSuvbotDemoActions", "requestSuvbotDemoOperation"],
-};
-
 function sourceFiles(root) {
   return fs.globSync(`${SOURCE}/**/*.ts`, {cwd: root})
     .map((file) => file.split(path.sep).join("/"))
@@ -48,17 +40,14 @@ export function rawCallableProblem(file, source) {
 }
 
 export function rawCallableProblems(root = repoRoot) {
-  return sourceFiles(root).map((file) => {
-    const problem = rawCallableProblem(file, fs.readFileSync(path.join(root, file), "utf8"));
-    if (!waiting[file]) return problem;
-    return problem ? null : `${file} has no raw callable left; take it out of "waiting".`;
-  }).filter(Boolean);
+  return sourceFiles(root)
+    .map((file) => rawCallableProblem(file, fs.readFileSync(path.join(root, file), "utf8")))
+    .filter(Boolean);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const problems = rawCallableProblems();
   for (const problem of problems) console.error(`- ${problem}`);
   if (problems.length) process.exitCode = 1;
-  else console.log(`Callable policy: every callable names who may call it, except ${
-    Object.values(waiting).flat().length} waiting for open pull requests.`);
+  else console.log("Callable policy: every callable names who may call it.");
 }

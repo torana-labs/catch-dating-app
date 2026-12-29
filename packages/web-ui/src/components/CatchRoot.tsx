@@ -27,7 +27,7 @@ export interface CatchRootProps {
    * mismatches. Pages that know their width pass it.
    */
   size?: CatchSizeClass | "auto";
-  /** The event this screen is about: accent buttons, markers and badges pick up its colour. */
+  /** The event this screen is about: accent buttons, markers and badges pick up its color. */
   format?: CatchFormat;
   /** quiet for Admin. Parts read it from CSS (data-register), so screens never restyle them. Defaults to app. */
   register?: CatchRegister;

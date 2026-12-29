@@ -2511,7 +2511,7 @@ export async function updateMessagingStops(
   return (await callable(payload)).data;
 }
 
-// Settings → Discovery: where organisers on Catch and not on Catch yet appear.
+// Settings → Discovery: where organizers on Catch and not on Catch yet appear.
 
 export async function getDiscoverySettings():
   Promise<AdminGetDiscoverySettingsCallableResponse> {

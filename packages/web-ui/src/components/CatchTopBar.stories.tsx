@@ -52,7 +52,7 @@ export const Site: Story = {
           <CatchTopBar
             actions={<><CatchButton label="Mumbai" onPressed={noop} size="sm" trailingIcon="expand" variant="secondary" /><CatchButton href="#" label="Get the app" size="sm" /></>}
             homeHref="#"
-            links={[{label: "Explore", href: "#"}, {label: "Organisers", href: "#"}, {label: "For hosts", href: "#"}]}
+            links={[{label: "Explore", href: "#"}, {label: "Organizers", href: "#"}, {label: "For hosts", href: "#"}]}
             title={brand.name}
             variant="site"
           />

@@ -2,23 +2,10 @@
   "id": "ci:deck-era-purge-workflow",
   "category": "ci",
   "path": "tool/ci/deck_era_purge_workflow.test.mjs",
-  "command": "node --test tool/ci/deck_era_purge_workflow.test.mjs",
-  "surface": "local-read",
-  "status": "active",
-  "ciRequirements": {
-    "repositoryView": "full",
-    "setup": [
-      "node"
-    ]
-  },
-  "impactPaths": [
-    ".github/workflows/deck-era-purge.yml",
-    "tool/ci/deck_era_purge_workflow.test.mjs"
-  ],
+  "status": "retired",
+  "role": "gate",
   "description": "Keeps the deck-era purge workflow dispatch-only from main, dry-run by default, keyless and least-privileged, counts-only in its summary, and passing --allow-prod only for a prod apply.",
-  "checks": [
-    "node --check tool/ci/deck_era_purge_workflow.test.mjs",
-    "node --test tool/ci/deck_era_purge_workflow.test.mjs"
-  ],
-  "role": "gate"
+  "retiredOn": "2026-12-29",
+  "reason": "The workflow ran a finished one-off (data:purge-deck-era-records) and is deleted with it.",
+  "lastCommit": "b0b380e030bcafefb05a9539af39dd1656798bdb"
 }

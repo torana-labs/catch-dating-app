@@ -32,7 +32,7 @@ const doneGlyph = (
 );
 
 /**
- * Flutter's CatchEmptyState: successful-empty content, stacked and centred
+ * Flutter's CatchEmptyState: successful-empty content, stacked and centered
  * under its icon tile or inline with the icon in the title line, with
  * optional actions.
  */
