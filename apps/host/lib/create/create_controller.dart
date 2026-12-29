@@ -15,6 +15,7 @@ import 'package:catch_host_app/create/create_event_draft_controller.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_policy_fields.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
+import 'package:catch_host_app/create/create_requirements.dart';
 import 'package:catch_host_app/create/create_saved_event.dart';
 import 'package:catch_host_app/create/create_usual_venue.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
@@ -22,6 +23,7 @@ import 'package:catch_host_app/create/event_photos.dart';
 import 'package:catch_host_app/create/event_publication_controller.dart';
 import 'package:catch_host_app/create/private_event_details_controller.dart';
 import 'package:catch_host_app/create/private_event_draft_restore.dart';
+import 'package:catch_host_app/create/private_event_media_service.dart';
 import 'package:catch_host_app/create/private_event_preferences_controller.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
@@ -32,6 +34,7 @@ import 'package:catch_platform/errors/refusal_reason.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'create_controller.g.dart';
@@ -40,7 +43,7 @@ part 'create_controller.g.dart';
 /// basics and the date are in, and the details, preferences and publication
 /// commands after it. The event's setup view reaches it through the three
 /// setup controllers, which follow their listeners; nothing here polls.
-// provider-graph: high-fan-out:createControllerProvider accepted -- The eleven dependencies form one create flow: the local draft and the organizer's saved drafts, the setup defaults and their view, the saved places a usual venue comes from, the details, preferences and publication step controllers it drives, a resumed private event's saved policy, Firebase Functions for the series callable and the error logger.
+// provider-graph: high-fan-out:createControllerProvider accepted -- The twelve dependencies form one create flow: the local draft and the organizer's saved drafts, the setup defaults and their view, the saved places a usual venue comes from, the details, preferences and publication step controllers it drives, the media service that picks photos before the event exists, a resumed private event's saved policy, Firebase Functions for the series callable and the error logger.
 @riverpod
 class CreateController extends _$CreateController with CreatePolicyFields {
   late String _requestId;
@@ -53,6 +56,15 @@ class CreateController extends _$CreateController with CreatePolicyFields {
   bool _detailsLoading = false;
   String _refundPolicy = 'standard';
   final _subscriptions = <ProviderSubscription<Object?>>[];
+
+  /// The steps whose fields the event does not have yet. The desktop's step
+  /// list moves without saving, so Publish saves what is left here.
+  final _unsaved = <CreateStep>{};
+  bool _pickingPhotos = false;
+  int _pickedCount = 0;
+
+  /// The file behind each of the state's picked photos, by its id.
+  final _pickedFiles = <String, XFile>{};
 
   /// The currency a new event is priced in: the organizer's market's.
   String get _currency => organizerMarketCurrency(args.organizer);
@@ -91,6 +103,9 @@ class CreateController extends _$CreateController with CreatePolicyFields {
     final eventId = args.initialSavedEventId ?? draft.eventCreateReceiptEventId;
     _hydrated = args.initialSavedEventId == null;
     _savedPolicyRead = _hydrated;
+    if (_hydrated) {
+      _unsaved.addAll([CreateStep.basics, CreateStep.when, CreateStep.tickets]);
+    }
     if (eventId != null) {
       Future.microtask(() => _follow(eventId));
     }
@@ -146,9 +161,11 @@ class CreateController extends _$CreateController with CreatePolicyFields {
 
   @override
   void edit(EventDraft Function(EventDraft draft) change) {
+    _unsaved.add(state.step);
     state = state.copyWith(
       draft: change(state.draft),
       problems: const <CreateProblem>{},
+      publishRefused: false,
       clearError: true,
     );
   }
@@ -225,9 +242,15 @@ class CreateController extends _$CreateController with CreatePolicyFields {
   /// field; [_onSavedPolicy] filled the fields from the saved one first.
   bool get _sendsPolicy => args.initialSavedEventId == null || policyTouched;
 
-  void setWaitlist(bool on) => state = state.copyWith(waitlist: on);
+  void setWaitlist(bool on) {
+    _unsaved.add(CreateStep.tickets);
+    state = state.copyWith(waitlist: on);
+  }
 
-  void setApproveEach(bool on) => state = state.copyWith(approveEach: on);
+  void setApproveEach(bool on) {
+    _unsaved.add(CreateStep.tickets);
+    state = state.copyWith(approveEach: on);
+  }
 
   void setPlanVisible(bool on) => state = state.copyWith(planVisible: on);
 
@@ -235,7 +258,20 @@ class CreateController extends _$CreateController with CreatePolicyFields {
 
   void goTo(CreateStep step) {
     if (state.working || step == CreateStep.share) return;
-    state = state.copyWith(step: step, problems: const {}, clearError: true);
+    state = state.copyWith(
+      step: step,
+      problems: const {},
+      publishRefused: false,
+      clearError: true,
+    );
+  }
+
+  /// Opens the step that holds [need]'s field, with the field marked.
+  void openNeed(CreateProblem need) {
+    final step = need.step;
+    if (step == null || state.working) return;
+    goTo(step);
+    state = state.copyWith(problems: {need});
   }
 
   /// Back one step; false on the first step, where back closes.
@@ -313,29 +349,25 @@ class CreateController extends _$CreateController with CreatePolicyFields {
       state = state.copyWith(problems: problems);
       return;
     }
-    state = state.copyWith(working: true, clearError: true);
+    state = state.copyWith(
+      working: true,
+      publishRefused: false,
+      clearError: true,
+    );
     try {
       switch (state.step) {
         case CreateStep.basics:
-          if (state.eventId != null) {
-            await _saveDetails(
-              createBasicsPatch(state.draft, saved: _savedFormat),
-            );
-          }
+          if (state.eventId != null) await _saveStep(CreateStep.basics);
           _advance(CreateStep.when);
+          unawaited(_sendPickedPhotos());
         case CreateStep.when:
-          await _saveBasics();
-          await _saveDetails(
-            createBasicsPatch(
-              state.draft,
-              saved: _savedFormat,
-              includeWhere: true,
-            ),
-          );
+          await _saveStep(CreateStep.when);
           _advance(CreateStep.tickets);
+          unawaited(_sendPickedPhotos());
         case CreateStep.tickets:
-          await _saveTickets();
+          await _saveStep(CreateStep.tickets);
           _advance(CreateStep.plan);
+          unawaited(_sendPickedPhotos());
         case CreateStep.plan:
           await _publish();
         case CreateStep.share:
@@ -348,10 +380,48 @@ class CreateController extends _$CreateController with CreatePolicyFields {
     }
   }
 
+  /// Sends [step]'s fields to the event, making it first on the When step.
+  Future<void> _saveStep(CreateStep step) async {
+    final saves = {
+      step,
+      // The When step's save carries the basics too.
+      if (step == CreateStep.when) CreateStep.basics,
+    };
+    _unsaved.removeAll(saves);
+    try {
+      switch (step) {
+        case CreateStep.basics:
+          await _saveDetails(
+            createBasicsPatch(state.draft, saved: _savedFormat),
+          );
+          // The name goes with the date, on the When step.
+          _unsaved.add(CreateStep.basics);
+        case CreateStep.when:
+          await _saveBasics();
+          await _saveDetails(
+            createBasicsPatch(
+              state.draft,
+              saved: _savedFormat,
+              includeWhere: true,
+            ),
+          );
+        case CreateStep.tickets:
+          await _saveTickets();
+        case CreateStep.plan || CreateStep.share:
+          break;
+      }
+    } catch (_) {
+      _unsaved.addAll(saves);
+      rethrow;
+    }
+  }
+
   void _advance(CreateStep step) {
     if (ref.mounted) state = state.copyWith(step: step);
   }
 
+  /// What [step] cannot be saved without. What only guests need is asked for
+  /// on Publish: see [createNeeds].
   Set<CreateProblem> _problems(CreateStep step) {
     final draft = state.draft;
     return switch (step) {
@@ -365,18 +435,34 @@ class CreateController extends _$CreateController with CreatePolicyFields {
         if (_startHasPassed(draft)) CreateProblem.schedule,
       },
       CreateStep.tickets => {
-        if (!draft.externalBookingMode) ...{
-          if (createPriceMinor(draft.price, currencyCode: _currency) == null)
-            CreateProblem.price,
-          if (_sendsPolicy)
-            ...editPolicyProblems(
-              draft,
-              savedInviteCode: args.initialSavedEventId != null,
-            ),
-        },
+        ?createTicketsProblem(state),
+        if (!draft.externalBookingMode && _sendsPolicy)
+          ...editPolicyProblems(
+            draft,
+            savedInviteCode: args.initialSavedEventId != null,
+          ),
       },
       CreateStep.plan || CreateStep.share => const {},
     };
+  }
+
+  /// The first step that keeps the event from guests, with what it needs.
+  (CreateStep, Set<CreateProblem>)? _firstUnready() {
+    final needs = createNeeds(state).toSet();
+    for (final step in [
+      CreateStep.basics,
+      CreateStep.when,
+      CreateStep.tickets,
+    ]) {
+      final problems = {
+        ..._problems(step),
+        // A start the server calls past may have been changed since.
+        for (final need in needs)
+          if (need.step == step && need != CreateProblem.schedule) need,
+      };
+      if (problems.isNotEmpty) return (step, problems);
+    }
+    return null;
   }
 
   /// A resumed draft can hold a day that has gone by since. Only the day is
@@ -629,12 +715,32 @@ class CreateController extends _$CreateController with CreatePolicyFields {
     }
   }
 
+  /// Publishes, or says why not: it opens the step that still needs
+  /// something, or marks the plan step's list when no field here can help.
   Future<void> _publish() async {
-    final eventId = state.eventId;
-    if (eventId == null) return;
+    final unready = _firstUnready();
+    if (unready != null) {
+      state = state.copyWith(step: unready.$1, problems: unready.$2);
+      return;
+    }
     // A Publish whose answer was lost may already have gone through.
-    var current = await _saved.changeablePublication(eventId);
-    if (current.event?.publicationState != 'published') {
+    final savedId = state.eventId;
+    var current = savedId == null
+        ? null
+        : await _saved.changeablePublication(savedId);
+    if (current?.event?.publicationState != 'published') {
+      final photosNotAdded = state.photosNotAdded;
+      if (_unsaved.contains(CreateStep.basics) ||
+          _unsaved.contains(CreateStep.when)) {
+        await _saveStep(CreateStep.when);
+      }
+      if (_unsaved.contains(CreateStep.tickets)) {
+        await _saveStep(CreateStep.tickets);
+      }
+      final eventId = state.eventId;
+      if (eventId == null) return;
+      // Not beside a save: each needs the event to itself.
+      await _sendPickedPhotos();
       await _saveDetails(
         PrivateEventDetailsPatch(
           itinerary: state.draft.itinerary.isEmpty
@@ -643,9 +749,12 @@ class CreateController extends _$CreateController with CreatePolicyFields {
           planVisibleToGuests: state.planVisible,
         ),
       );
+      if (!ref.mounted) return;
+      // Photos that failed while this waited are offered again first.
+      if (state.photosNotAdded > photosNotAdded) return;
+      if (!await _publishable(eventId)) return;
       await _createSeries();
-      current = await _saved.changeablePublication(eventId);
-      if (!current.canPublish) return;
+      if (!await _publishable(eventId)) return;
       await ref
           .read(eventPublicationControllerProvider(_scope(eventId)).notifier)
           .changeTo('published');
@@ -660,12 +769,84 @@ class CreateController extends _$CreateController with CreatePolicyFields {
     unawaited(_deleteDraft());
   }
 
-  Future<void> addPhotos() => _photos((details) => details.addPhotos());
+  /// Whether the server takes the event as it is now. A refusal is shown with
+  /// its reasons, and as an error when it gives none.
+  Future<bool> _publishable(String eventId) async {
+    final current = await _saved.changeablePublication(eventId);
+    if (current.canPublish) return true;
+    if (!ref.mounted) return false;
+    if (createNeeds(state).isEmpty) {
+      throw StateError('This event cannot be published yet.');
+    }
+    state = state.copyWith(publishRefused: true);
+    return false;
+  }
+
+  Future<void> addPhotos() => state.eventId == null
+      ? _pickPhotos()
+      : _photos((details) => details.addPhotos());
 
   Future<void> retryPhotos() => _photos((details) => details.retryPhotos());
 
-  Future<void> changePhoto(String url, EventPhotoAction action) =>
-      _photos((details) => details.changePhoto(url, action));
+  /// Changes the picked photo with this id, or the event's photo at this
+  /// address.
+  Future<void> changePhoto(String id, EventPhotoAction action) async {
+    final picked = state.pickedPhotos;
+    final index = picked.indexWhere((photo) => photo.id == id);
+    if (index == -1) {
+      return _photos((details) => details.changePhoto(id, action));
+    }
+    if (state.uploadingPhotos) return;
+    state = state.copyWith(pickedPhotos: photosAfter(picked, index, action));
+  }
+
+  /// Photos picked before the event exists wait on the form.
+  Future<void> _pickPhotos() async {
+    if (_pickingPhotos) return;
+    _pickingPhotos = true;
+    state = state.copyWith(clearError: true);
+    try {
+      final images = await ref
+          .read(privateEventMediaServiceProvider)
+          .pick(userId: args.userId);
+      final picked = <CreatePickedPhoto>[];
+      for (final image in images) {
+        final id = 'picked-${_pickedCount++}';
+        picked.add(CreatePickedPhoto(id: id, bytes: await image.readAsBytes()));
+        _pickedFiles[id] = image;
+      }
+      if (!ref.mounted) return;
+      state = state.copyWith(pickedPhotos: [...state.pickedPhotos, ...picked]);
+    } catch (error) {
+      if (ref.mounted) state = state.copyWith(error: error);
+    } finally {
+      _pickingPhotos = false;
+    }
+  }
+
+  /// Sends the photos picked before the event existed. They stay on the form
+  /// until they are on the event or wait for Retry. Next does not wait for
+  /// them; the save after it does.
+  Future<void> _sendPickedPhotos() async {
+    final eventId = state.eventId;
+    final picked = state.pickedPhotos;
+    if (eventId == null || picked.isEmpty || state.uploadingPhotos) return;
+    try {
+      await _saved.editableDetails(eventId);
+    } on Object {
+      // The next step's save meets the same error and shows it. The photos
+      // stay picked and go with that save.
+      return;
+    }
+    if (!ref.mounted) return;
+    await _photos(
+      (details) => details.addPicked([
+        for (final photo in picked) ?_pickedFiles[photo.id],
+      ]),
+    );
+    _pickedFiles.clear();
+    if (ref.mounted) state = state.copyWith(pickedPhotos: const []);
+  }
 
   /// Photos go to the event as the host changes them, not with Next. What
   /// can be sent now is the details controller's to say.
@@ -739,13 +920,16 @@ class CreateController extends _$CreateController with CreatePolicyFields {
   void _onDetails(PrivateEventDetailsState details) {
     final event = details.event;
     var draft = state.draft;
+    bool? planVisible;
     if (event != null && !_hydrated) {
       _hydrated = true;
       draft = createDraftFromSaved(draft, event);
+      planVisible = event.eventSettings.planVisibleToGuests;
     }
     _detailsLoading = event == null && details.error == null && !_hydrated;
     state = state.copyWith(
       draft: draft,
+      planVisible: planVisible,
       loadingSaved: _detailsLoading || !_savedPolicyRead,
       canAddPhotos: details.canAddPhotos,
       uploadingPhotos: details.uploading,
