@@ -52,7 +52,8 @@ export async function loadEventSuccessRoster(
   if (maxEntries !== undefined &&
       participationSnap.size + runtimeSnap.size > maxEntries) {
     throw new HttpsError("failed-precondition",
-      "Event roster exceeds supported preview cohort.");
+      "This guest list is too long to group by answers. " +
+      `The limit is ${maxEntries.toLocaleString("en-US")} guests.`);
   }
   const consumerEdges = participationSnap.docs.map((snap) =>
     requireDoc<EventBookingDocument>(

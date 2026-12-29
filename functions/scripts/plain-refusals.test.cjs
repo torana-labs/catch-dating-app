@@ -31,14 +31,6 @@ const NOT_SHOWN = new Map([
   ["X would put operator content in organizer public fields: X. Keep intake " +
     "evidence and review context in the intake record or the review note.",
   "Only publishing a listing from Admin raises it."],
-  ...["X (X)",
-    "Event roster exceeds supported preview cohort.",
-    "This event cannot use structured matching configuration.",
-    "Matching consent or source changed before assignment publication.",
-    "Matching consent record is invalid.",
-    "Prepared matching consent audit is invalid.",
-    "A prepared rotation assignment is invalid."].map((message) =>
-    [message, "The typed answers work has its file or test open and rewords it."]),
 ]);
 
 /** The website's own test of whether a message was written for people. */
