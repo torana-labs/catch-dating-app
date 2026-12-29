@@ -36,8 +36,6 @@ const direct: Record<string, string> = {
     "the guest agreed to this sender for this event",
   "domain/messaging/catchMessaging/catchSender.ts":
     "an answer on the channel they wrote on, or a reply they asked for",
-  "domain/messaging/catchMessaging/whatsappReplyHandlers.ts":
-    "an answer on the channel they wrote on",
   "domain/messaging/organizerMessagingSetup.ts":
     "a host's test to their own number",
   "domain/messaging/organizerWhatsappThreads.ts":

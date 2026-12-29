@@ -1052,7 +1052,7 @@
     {
       "id": "functions.reference.catch-reply",
       "sourcePaths": [
-        "functions/src/domain/messaging/catchMessaging/whatsappReplyHandlers.ts"
+        "functions/src/domain/messaging/catchMessaging/catchSender.ts"
       ],
       "owner": "catch-messaging",
       "credentialClass": "provider-token",

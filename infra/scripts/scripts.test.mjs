@@ -326,6 +326,16 @@ test("bootstrap grants no create, delete or enforcement permission and makes no 
   assert.doesNotMatch(calls, /roles\/(editor|owner|firebase\.(admin|viewer))/u);
 });
 
+test("bootstrap lets only prod's applier change alerts that read the logs", (t) => {
+  const {calls} = bootstrap(t);
+  const applier = (project) => calls.split("\n").find((line) =>
+    line.includes(`roles create catchPlatformApplier --project=${project} `)) ?? "";
+  assert.match(applier("catch-dating-app-64e51"),
+    /logging\.notificationRules\.create,logging\.notificationRules\.update,logging\.notificationRules\.delete/u);
+  assert.match(applier("catchdates-dev"), /monitoring\.alertPolicies\.update/u);
+  assert.doesNotMatch(applier("catchdates-dev"), /logging\./u);
+});
+
 test("bootstrap refuses to trust an unprotected prod-platform", (t) => {
   const {result, calls} = bootstrap(t, {protectedEnvironment: false});
   assert.equal(result.status, 1);

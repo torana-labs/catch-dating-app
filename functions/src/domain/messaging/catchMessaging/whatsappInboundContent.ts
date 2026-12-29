@@ -4,7 +4,7 @@
 // "[location]" and a button or list reply the label the person tapped.
 // The webhook stores this placeholder in the receipt's text field; only
 // messageType "text" is ever treated as words the person typed (nomination
-// parsing, STOP and the reply trial all require it).
+// parsing and STOP both require it).
 
 const MAX_PART = 300;
 

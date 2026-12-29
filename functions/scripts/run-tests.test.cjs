@@ -113,16 +113,16 @@ test("empty and duplicate selections fail before execution", () => {
   }
 });
 
-test("canonical rules command runs the strict list, which selects readiness exactly once", () => {
+test("canonical rules command runs the strict list, which selects a STOP test exactly once", () => {
   const packageJson = JSON.parse(fs.readFileSync(
     path.resolve(__dirname, "../package.json"), "utf8"));
   assert.equal(packageJson.scripts["test:rules"],
     "npm run build && node scripts/run-tests.cjs --require-emulators");
   const {listedStrictTests} = require(runner);
-  const selected = "lib/domain/messaging/catchMessaging/whatsappReadinessFirestore.emulator.test.js";
+  const selected = "lib/domain/messaging/catchMessaging/whatsappEndpointStops.emulator.test.js";
   function assertSelected(listed) {
     assert.equal(listed.filter(file => file === selected).length,
-      1, "readiness must run exactly once in the canonical strict rules lane");
+      1, "the STOP test must run exactly once in the canonical strict rules lane");
   }
   const listed = listedStrictTests();
   assertSelected(listed);

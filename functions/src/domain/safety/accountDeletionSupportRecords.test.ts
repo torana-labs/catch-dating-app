@@ -70,14 +70,6 @@ test("deletion keeps support messages, whose author is staff", async () => {
   assert.ok(!touched(harness, "supportConversations/whatsapp-1/messages/"));
 });
 
-test("deletion keeps Catch support reply claims", async () => {
-  const harness = await deleteRunnerOne({
-    "catchWhatsappReplyOperations/cwreply_1": {recipientUid: "runner-1",
-      actorUid: "staff-1", state: "completed"},
-  });
-  assert.ok(!touched(harness, "catchWhatsappReplyOperations/"));
-});
-
 test("deletion erases approval delivery records addressed to the account",
   async () => {
     const harness = await deleteRunnerOne({
