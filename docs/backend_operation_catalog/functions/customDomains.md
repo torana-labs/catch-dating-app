@@ -1,0 +1,5 @@
+| Function | Type | Initiator | Writes | Notes |
+|---|---|---|---|---|
+| `getOrganizerDomain` / `requestOrganizerDomain` / `checkOrganizerDomain` / `removeOrganizerDomain` | Callable | Host app Web address screen | `customDomains/{hostname}` | An organizer's page on their own web address (#1110). Managers read; only the owner changes. App Check, per-user rate limit and generation fencing. A lookalike or risky name waits for staff. While `CUSTOM_DOMAINS_ENABLED` is false, adding and checking are refused and removing still works. |
+| `reconcileCustomDomains` | Schedule (15 minutes) | Cloud Scheduler | `customDomains/{hostname}`, custom hostnames at the provider | Checks DNS and certificates, gives a broken address 14 days before it ends, and deletes the provider's hostname once an address is removed. Does nothing while the feature is off. |
+| `adminManageCustomDomains` | Callable | Admin Settings, Web addresses | `customDomains/{hostname}`, `adminAuditLogs` | Lists organizers' own web addresses, the ones needing a person first. Approve clears a review hold; suspend and unsuspend need a reason. A decision on an address that has since changed is refused. |
