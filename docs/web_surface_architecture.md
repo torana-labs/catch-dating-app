@@ -588,7 +588,7 @@ Neither is adopted.
 
 Browser code reaches callables through `website/src/shared/firebase/firebase.ts`, which only
 re-exports one service module per backend domain under
-`website/src/shared/firebase/`: `auth`, `account`, `forms`, `eventRuntime`,
+`website/src/services/firebase/`: `auth`, `account`, `forms`, `eventRuntime`,
 `events`, `claims`, `organizers`, `eventMessaging`, `programmes`, `tryIt` and
 `salesDemo`. Each calls Functions through the shared runtime in `runtime.ts`
 (the public and signed-in Firebase runtimes, the bounded App Check wait and
