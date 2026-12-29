@@ -389,11 +389,14 @@ Widget catchSectionSurfaceLayoutContractStates(BuildContext context) =>
           label: 'rows',
           description: 'A row meets the edge of the box.',
           child: WidgetbookContractFieldWidth(
-            child: CatchSectionSurface(
-              child: CatchIndexRow(
-                title: 'Sales',
-                onTap: widgetbookNoop,
-                end: const CatchRowEnd.opens(),
+            child: CatchRoot(
+              register: CatchRegister.quiet,
+              child: CatchSectionSurface(
+                child: CatchIndexRow(
+                  title: 'Sales',
+                  onTap: widgetbookNoop,
+                  end: const CatchRowEnd.opens(),
+                ),
               ),
             ),
           ),
@@ -402,8 +405,11 @@ Widget catchSectionSurfaceLayoutContractStates(BuildContext context) =>
           label: 'copy',
           description: 'A paragraph gets the inset of the box.',
           child: WidgetbookContractFieldWidth(
-            child: const CatchSectionSurface(
-              child: CatchText('Nothing is planned yet.'),
+            child: CatchRoot(
+              register: CatchRegister.quiet,
+              child: const CatchSectionSurface(
+                child: CatchText('Nothing is planned yet.'),
+              ),
             ),
           ),
         ),
