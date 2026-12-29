@@ -501,8 +501,7 @@ Rules, checked by `node tool/architecture/check_functions_contexts.mjs`:
 4. A collection is written only from the `writerContext` its entry in
    `tool/contracts/firestore_contract/collections/<id>.json` names: a domain context, a
    surface for its own read models, `platform`, or `shared` for a deliberate
-   shared outbox (today only `deliveryMessages`, which says why in
-   `sharedWriterReason`). Other contexts call the owner's functions inside
+   shared record (its `sharedWriterReason` says why). Other contexts call the owner's functions inside
    their own transaction (`foreignWrite`, `writerContext`). The write
    detector reads the syntax tree and follows references it can see, so it
    is a lower bound. `knownCrossContextWrites` (file and collection, printed
@@ -542,6 +541,13 @@ caller still does all its reads first and everything commits together; when it
 does not, a `stage...` function stages it. For example, a public registration
 starts the guest's onboarding draft with `prepareOnboardingDraft`
 (`functions/src/domain/profiles/onboardingDrafts.ts`).
+
+Contracts take their area from this code, not from a label in each file:
+`node tool/contracts/contract_areas.mjs --list --area <name>` prints the
+contracts a context, a surface or platform owns. A Firestore contract belongs
+to its collection's `writerContext`, any other to the code that uses it.
+`--check` fails on a contract nothing uses: delete it, or name the file that
+reads it in `tool/contracts/contract_areas.json`.
 
 Keep a folder under its context when it groups a real topic
 (`domain/live/eventSuccess/`). The map's `legacy` list is empty; a path in it

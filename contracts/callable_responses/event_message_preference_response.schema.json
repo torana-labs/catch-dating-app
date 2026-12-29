@@ -3,6 +3,7 @@
   "$id": "https://catch.app/contracts/callable_responses/event_message_preference_response.schema.json",
   "title": "EventMessagePreferenceCallableResponse",
   "description": "The channel's own preference response, returned by getEventMessagePreference and setEventMessagePreference (issue #2494 step 2).",
+  "x-callables": ["getEventMessagePreference", "setEventMessagePreference"],
   "anyOf": [
     {
       "$ref": "./event_assistance_sms_preference_response.schema.json"
