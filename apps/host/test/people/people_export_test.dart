@@ -115,9 +115,9 @@ void main() {
     expect(menu.onExport, isNotNull);
   });
 
-  testWidgets('wide windows export from the list header', (tester) async {
+  testWidgets('wide windows export from the same menu', (tester) async {
     final probe = await pump(tester, size: hostPeopleDesktopSize);
-    await tester.tap(find.byKey(const ValueKey<String>('host-people-export')));
+    await export(tester);
     await pumpFeatureUi(tester);
     expect(probe.customers.organizerIds, [peopleOrganizer.id]);
     expect(probe.shared, hasLength(1));

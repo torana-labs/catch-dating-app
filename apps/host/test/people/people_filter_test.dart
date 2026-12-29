@@ -110,8 +110,10 @@ void main() {
     expect(find.byType(HostPeopleFilterSheet), findsNothing);
     expect(searchField(tester).filterCount, 1);
     expect(find.bySemanticsLabel('Filter, 1 on'), findsOneWidget);
-    expect(find.text('1,284 people, most recent first'), findsOneWidget);
-    expect(find.text('Regulars'), findsOneWidget);
+    expect(
+      find.text('1,284 people, most recent first · Regulars'),
+      findsOneWidget,
+    );
     expect(find.text('Rhea Kapoor'), findsOneWidget);
     expect(find.text('Dev Patel'), findsNothing);
   });

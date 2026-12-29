@@ -23,5 +23,5 @@
       "topEdge": "safe-area"
     }
   ],
-  "reason": "Host Today and Events are root screens with one composition in loading, error, empty, and populated states; Events switches Upcoming, Drafts and Past as views of one CatchViewScreen."
+  "reason": "Host Today and Events are root screens with one composition in loading, error, empty, and populated states; Events switches Upcoming and Past as views of one CatchViewScreen."
 }

@@ -374,7 +374,7 @@
         "apps/host/test/people/sends/sends_body_test.dart"
       ],
       "previewIds": [
-        "HostSendsChooseBody/What to send"
+        "HostNewMessageBody/What to send"
       ]
     },
     {

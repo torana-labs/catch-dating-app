@@ -137,24 +137,20 @@ void main() {
       expect(entry.function.functionId, 'sangeet');
     });
 
-    testWidgets('program tiles stand apart in their own colours', (
+    testWidgets('programs are rows, each date in its own color', (
       tester,
     ) async {
       await pumpEvents(tester, eventsReady());
-      final tiles = find.byType(HostEventsProgramRow);
-      expect(tiles, findsNWidgets(2));
-      expect(
-        tester.getTopLeft(tiles.at(1)).dy -
-            tester.getBottomLeft(tiles.at(0)).dy,
-        greaterThanOrEqualTo(12),
-      );
-      final surfaces = tester
-          .widgetList<CatchSurface>(
-            find.descendant(of: tiles, matching: find.byType(CatchSurface)),
+      final formats = tester
+          .widgetList<CatchIndexRow>(
+            find.descendant(
+              of: find.byType(HostEventsProgramRow),
+              matching: find.byType(CatchIndexRow),
+            ),
           )
-          .map((surface) => surface.color)
-          .toSet();
-      expect(surfaces, {CatchSurfaceColor.dinner, CatchSurfaceColor.courts});
+          .map((row) => row.date?.format)
+          .toList();
+      expect(formats, [CatchFormat.dinner, CatchFormat.courts]);
     });
 
     testWidgets('a finished program moves to Past', (tester) async {

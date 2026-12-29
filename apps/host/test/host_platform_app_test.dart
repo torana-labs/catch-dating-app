@@ -5,6 +5,7 @@ import 'package:catch_host_app/routing/host_router.dart';
 import 'package:catch_pages/frame/app_router_root.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,11 +56,15 @@ void main() {
 
     expect(screen, CatchRegister.quiet);
     final heading = tester.widget<Text>(find.text('Details')).style!;
-    expect(heading.fontSize, 17);
+    // Each phone's own heading size: 14 on Android, 17 on iPhone.
+    expect(
+      heading.fontSize,
+      defaultTargetPlatform == TargetPlatform.iOS ? 17 : 14,
+    );
     expect(heading.fontFamily, isNot(contains(CatchFonts.voiceFamily)));
     final poster = tester.widget<Text>(find.text('Tuesday Trivia Night'));
     expect(poster.style!.fontFamily, contains(CatchFonts.voiceFamily));
-  });
+  }, variant: TargetPlatformVariant.mobile());
 }
 
 class _FakeBuildContext extends Fake implements BuildContext {}

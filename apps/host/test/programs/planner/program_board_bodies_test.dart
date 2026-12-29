@@ -378,7 +378,9 @@ void main() {
       HostEventsProgramRow(program: plannerOverview.first),
     );
     expect(
-      find.text('5 functions · 312 guests · 196 flying in · 72% replied'),
+      find.textContaining(
+        '5 functions · 312 guests · 196 flying in · 72% replied',
+      ),
       findsOneWidget,
     );
   });

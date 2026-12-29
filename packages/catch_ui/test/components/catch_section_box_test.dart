@@ -70,7 +70,9 @@ void main() {
     expect(value, closeTo(tester.getCenter(_boxes.first).dy, 1));
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
-  testWidgets('a section of tiles keeps their shape and adds no box', (tester) async {
+  testWidgets('a section of tiles keeps their shape and adds no box', (
+    tester,
+  ) async {
     await _pump(
       tester,
       CatchSection(
