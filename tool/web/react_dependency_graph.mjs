@@ -424,7 +424,7 @@ function configuredAliasCandidates(surface, specifier) {
     if (capture === null) continue;
     matched = true;
     for (const replacement of replacements) {
-      candidates.push(path.resolve(basePath, replacement.replace("*", capture)));
+      candidates.push(path.resolve(basePath, replacement.split("*").join(capture)));
     }
   }
   if (!matched && surface.compilerOptions.baseUrl) {

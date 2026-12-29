@@ -4,17 +4,17 @@
   "cards": {
     "default": {
       "path": "/assets/og/default.png",
-      "version": "352f122b7447",
+      "version": "2d52254c85a9",
       "alt": "Outmore: Find something worth showing up for",
       "capture": null,
-      "inputHash": "352f122b7447005de31b92e5b292177dcf38ed3286b37765213cdba771c9fb22"
+      "inputHash": "2d52254c85a9080ede19ee15c611b9e6f15e0baf313efdddac933b6ab5365d82"
     },
     "home": {
       "path": "/assets/og/home.png",
-      "version": "792a751483e6",
+      "version": "0343b7720ef7",
       "alt": "Outmore: Find something worth showing up for",
       "capture": null,
-      "inputHash": "792a751483e6eda8a975f3a94b9ea2d97dbb0522c044347bc9c19bb3c0034d5c"
+      "inputHash": "0343b7720ef7fce8b9c48e9e9a3e4efa74b985ca94185b1e71d05db8ccb261f3"
     },
     "host": {
       "path": "/assets/og/host.png",
@@ -32,10 +32,10 @@
     },
     "organizers": {
       "path": "/assets/og/organizers.png",
-      "version": "c770fed4f80c",
+      "version": "255a977632db",
       "alt": "Outmore: Organizers, clubs and communities",
       "capture": null,
-      "inputHash": "c770fed4f80ceea25208de3d471c97fb5a7645f06f2a7b8b6ea2ad8c9423a5f3"
+      "inputHash": "255a977632db6a514c89c4f363f8292b10b85d248b8c094882afeff0415f1a00"
     },
     "form": {
       "path": "/assets/og/form.png",
