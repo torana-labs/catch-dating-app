@@ -890,7 +890,7 @@ export async function registerPublicEventHandler(
     const candidate = requireDoc<EventDocument>(eventSnap, "EventDocument");
     if (!isEventPubliclyAccessible(candidate)) {
       throw new HttpsError("failed-precondition",
-        "This event is not open for public registration.");
+        "This event isn’t open for registration.");
     }
     const event = requirePublicConfiguredEvent(candidate);
     const organizerId = event.organizerId;
@@ -900,7 +900,8 @@ export async function registerPublicEventHandler(
       .where("phoneE164", "==", phone).limit(2));
     if (phoneMatches.size > 1) {
       throw new HttpsError("failed-precondition",
-        "This verified phone has multiple guest records to reconcile.");
+        "This phone number is on the guest list more than once. Ask the " +
+          "organizer to fix it.");
     }
     const selectedAttendeeRef = phoneMatches.docs[0]?.ref ?? attendeeRef;
     const [
@@ -967,7 +968,8 @@ export async function registerPublicEventHandler(
         existing?.phoneE164 !== undefined &&
         existing.phoneE164 !== phone) {
       throw new HttpsError("failed-precondition",
-        "Guest identity requires reconciliation.");
+        "This phone number is on the guest list under another account. " +
+          "Ask the organizer for help.");
     }
     const enrolled = existing ?
       await prepareVerifiedUidAttendeeEnrollment({db, tx,
@@ -985,7 +987,7 @@ export async function registerPublicEventHandler(
           selectedAttendeeRef.id));
       if ((await tx.get(aliasRef)).exists) {
         throw new HttpsError("failed-precondition",
-          "An attendee alias already exists without its guest row.");
+          "This event can’t take your booking right now. Ask the organizer.");
       }
       createAttendeeAlias = () => tx.create(aliasRef, {
         eventId: payload.eventId, organizerId, kind: "attendee",
@@ -999,13 +1001,13 @@ export async function registerPublicEventHandler(
       identity.key);
     if (reservation?.checkoutHold || reservation?.temporaryHold) {
       throw new HttpsError("failed-precondition",
-        "Finish or cancel the current checkout before registering.");
+        "Finish or cancel your current checkout before registering.");
     }
     const isActive = reservation?.active === true;
     if (existing && isActive !== occupiesSeat(existing.status) ||
         !existing && isActive && !registrationReplay) {
       throw new HttpsError("failed-precondition",
-        "Guest roster and seat authority disagree.");
+        "This event can’t take your booking right now. Ask the organizer.");
     }
     if (!isActive && fitsSeatCapacity(ledger.capacity, readyCount + 1)) {
       const prepared = await prepareFirestoreSeat({db, tx,
@@ -1136,7 +1138,7 @@ export function publicRegistrationPermissionReceipts(params: {
     if (!receipt) {
       throw new HttpsError(
         "invalid-argument",
-        "The selected organizer-update consent version is not supported."
+        "This page is out of date. Refresh it and try again."
       );
     }
     return receipt;

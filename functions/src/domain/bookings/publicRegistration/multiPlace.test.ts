@@ -463,7 +463,7 @@ test("a party names every guest, trimmed, before any hold", async () => {
   assert.deepEqual(reserved.payment.guestNames, ["Arjun Rao", "Meera"]);
   // The names are part of the request: a replay naming others is refused.
   await assert.rejects(h.reserveFor(3, {guestNames: ["Arjun Rao", "Kabir"]}),
-    /reused/u);
+    /out of date/u);
   const replay = await h.reserveFor(3,
     {guestNames: ["Arjun Rao", "Meera"]});
   assert.ok("replayed" in replay && replay.replayed);
@@ -524,7 +524,7 @@ test("a party hold takes every place and freezes the whole order",
     assert.equal(p.routing.amountMinor, 30000);
     // The reviewed party size is part of the request: a replay with another
     // size cannot reuse it.
-    await assert.rejects(h.reserveFor(2), /reused/u);
+    await assert.rejects(h.reserveFor(2), /out of date/u);
   });
 
 test("a party larger than the places left is refused without a hold",

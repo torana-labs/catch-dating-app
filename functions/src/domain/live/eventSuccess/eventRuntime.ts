@@ -285,7 +285,7 @@ export async function claimEventRuntimeAccessHandler(
         currentEvent.runtimeAccess.publicRuntimeId !==
           payload.publicRuntimeId) {
       throw new HttpsError("failed-precondition",
-        "Event runtime access changed.");
+        "The host changed how guests join. Ask them for a new link.");
     }
     requireRuntimeTerms(currentEvent, payload.runtimeTermsVersion);
     const phoneMatches = await tx.get(db
@@ -294,7 +294,8 @@ export async function claimEventRuntimeAccessHandler(
       .where("phoneE164", "==", phone).limit(2));
     if (phoneMatches.size > 1) {
       throw new HttpsError("failed-precondition",
-        "Verified phone matches multiple guest records.");
+        "This phone number is on the guest list more than once. Ask the " +
+          "host for help.");
     }
     const selectedAttendeeRef = phoneMatches.docs[0]?.ref ?? attendeeRef;
     const attendeeSnap = await tx.get(selectedAttendeeRef);
@@ -308,7 +309,7 @@ export async function claimEventRuntimeAccessHandler(
         if (participant.accessStatus !== "pendingApproval") {
           if (!participant.eventAttendeeId) {
             throw new HttpsError("failed-precondition",
-              "Runtime guest seat is unavailable.");
+              "We can’t find your place at this event. Ask the host for help.");
           }
           const currentAttendee = (await tx.get(db
             .collection("eventAttendees")
@@ -332,7 +333,7 @@ export async function claimEventRuntimeAccessHandler(
               !["registered", "checkedIn"].includes(
                 currentAttendee.status)) {
             throw new HttpsError("failed-precondition",
-              "Runtime guest seat is unavailable.");
+              "We can’t find your place at this event. Ask the host for help.");
           }
         }
         return claimResponse(participant);
@@ -355,13 +356,13 @@ export async function claimEventRuntimeAccessHandler(
     if (attendee?.linkedUid && attendee.linkedUid !== uid) {
       throw new HttpsError(
         "permission-denied",
-        "This ticket has already been claimed. Ask the Host for help."
+        "This ticket has already been claimed. Ask the host for help."
       );
     }
     if (attendee?.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",
-        "This attendee registration is cancelled."
+        "Your registration was cancelled. Ask the host for help."
       );
     }
 
@@ -374,16 +375,13 @@ export async function claimEventRuntimeAccessHandler(
       const organizerId = currentEvent.organizerId;
       if (!current || current.eventId !== resolved.eventId ||
           current.uid !== uid ||
-          (current.organizerId) !== organizerId ||
-          current.organizerId !== undefined &&
-              current.organizerId !== organizerId ||
-          current.organizerId !== undefined &&
-            current.organizerId !== organizerId ||
+          current.organizerId !== organizerId ||
           current.status !== "signedUp" &&
           current.status !== "attended") {
         throw new HttpsError(
           "permission-denied",
-          "We could not match this verified number to the Host's guest list."
+          "This phone number isn’t on the guest list. Ask the host for " +
+            "help."
         );
       }
     }
@@ -493,11 +491,11 @@ export async function submitEventRuntimeProfileHandler(
     if (participant.accessStatus === "pendingApproval") {
       throw new HttpsError(
         "failed-precondition",
-        "The Host must approve this guest-list request first."
+        "The host has to approve your request first."
       );
     }
     if (participant.accessStatus === "revoked") {
-      throw new HttpsError("permission-denied", "Runtime access was revoked.");
+      throw new HttpsError("permission-denied", "The host removed your access. Ask them for help.");
     }
     const plan = planSnap.exists ? requireDoc<EventSuccessPlanDocument>(
       planSnap,
@@ -521,7 +519,7 @@ export async function submitEventRuntimeProfileHandler(
       !participant.consents.sensitiveDataTermsVersion) {
       throw new HttpsError(
         "failed-precondition",
-        "Accept the sensitive-data notice before submitting these answers."
+        "Agree to how these answers are used before sending them."
       );
     }
     const now = deps.timestamp();
@@ -635,7 +633,7 @@ export async function checkInEventRuntimeHandler(
       .doc(participant.eventAttendeeId);
     const attendeeSnap = await tx.get(attendeeRef);
     if (!attendeeSnap.exists) {
-      throw new HttpsError("not-found", "Guest-list entry not found.");
+      throw new HttpsError("not-found", "You’re not on the guest list yet. Ask the host for help.");
     }
     const attendee = requireDoc<EventAttendeeDocument>(
       attendeeSnap,
@@ -649,7 +647,7 @@ export async function checkInEventRuntimeHandler(
     ) {
       throw new HttpsError(
         "failed-precondition",
-        "This guest-list entry cannot be checked in."
+        "You can’t check in with this booking. Ask the host for help."
       );
     }
     const identity = await new FirestoreSeatIdentityAuthority().resolve({
@@ -662,7 +660,7 @@ export async function checkInEventRuntimeHandler(
     });
     if (!identity) {
       throw new HttpsError("failed-precondition",
-        "Guest check-in has no current reserved seat.");
+        "We can’t find your place at this event. Ask the host for help.");
     }
     const seats = new FirestoreSeatTransaction(db, tx);
     const [ledger, reservation, bookingSnap] = await Promise.all([
@@ -881,7 +879,7 @@ function requireRuntimeTerms(event: EventDocument, termsVersion: string): void {
   if (event.runtimeAccess?.termsVersion !== termsVersion) {
     throw new HttpsError(
       "failed-precondition",
-      "Review the latest Event Success runtime terms."
+      "The terms for this event changed. Refresh the page to see them."
     );
   }
 }
@@ -895,7 +893,7 @@ export function requireRuntimeParticipant(
   if (!snapshot.exists) {
     throw new HttpsError(
       "failed-precondition",
-      "Claim this event before continuing."
+      "Join the event before continuing."
     );
   }
   const participant = requireDoc<EventRuntimeParticipantDocument>(
@@ -1201,7 +1199,7 @@ function claimResponse(
       status !== "ready") {
     throw new HttpsError(
       "failed-precondition",
-      "This runtime claim is no longer active."
+      "You can’t join with this link any more. Ask the host for help."
     );
   }
   return {

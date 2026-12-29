@@ -17,9 +17,10 @@ import {
   type User,
 } from "../../../shared/firebase/firebase";
 import { eventOfferCopy } from "../../../content/eventOffer";
-import { publicCheckoutCopy } from "../../../content/events";
+import { guestEventCopy, publicCheckoutCopy } from "../../../content/events";
 import { publicCheckoutFlowCopy } from "../../../content/publicCheckout";
 import { interpolateContent as fill } from "@content/interpolate";
+import {guestErrorText} from "../../../shared/errors/guestErrorText";
 import type { FormStatus } from "../../../shared/forms/types";
 import type { ManagePublicEventCheckoutCallablePayload as Command } from "../../../shared/contracts/generated/managePublicEventCheckoutCallablePayload";
 import { currentCheckoutAdContext } from "../../../shared/analytics/adContext";
@@ -49,8 +50,9 @@ type Phase = "loading" | "phone" | "otp" | "ready" | "unavailable";
 /** A quote request: one place sends no placeCount, as before multi-place booking. */
 const quoteCommand = (eventId: string, places: number): Command =>
   places > 1 ? { action: "quote", eventId, placeCount: places } : { action: "quote", eventId };
+const nothingPaid = () => true;
 /** The message for a refusal the checkout can explain. */
-function refusalMessage(error: unknown, fallback: string): string {
+function refusalMessage(error: unknown, fallback: string, beforePaying: boolean): string {
   if (organizerPaymentsNotReady(error))
     return publicCheckoutCopy.organizerPaymentsNotReady;
   const left = notEnoughPlacesLeft(error);
@@ -60,7 +62,9 @@ function refusalMessage(error: unknown, fallback: string): string {
   }
   if (guestNamesRefused(error))
     return publicCheckoutFlowCopy.places.guestNamesError;
-  return fallback;
+  // Once money may have moved, the page's own words say what to do next.
+  return beforePaying ?
+    guestErrorText(error, { ...guestEventCopy, unavailable: fallback, generic: fallback }) : fallback;
 }
 /** The booking as the ad tags see it: the event, the payment record, the amount in its own currency, and places. */
 export function adBooking(payment: PublicPayment) {
@@ -150,7 +154,11 @@ export function usePublicCheckoutController(
     mutationFn: (action: () => Promise<void>) => action(),
   });
   const run = useCallback(
-    async (action: (epoch: number) => Promise<void>, errorMessage: string) => {
+    async (
+      action: (epoch: number) => Promise<void>,
+      errorMessage: string,
+      beforePaying: () => boolean = () => false,
+    ) => {
       if (busy.current) return;
       const epoch = scope.current.epoch;
       busy.current = true;
@@ -162,7 +170,7 @@ export function usePublicCheckoutController(
         // A party larger than the places left is told how many remain.
         if (current(epoch))
           setStatus({
-            message: refusalMessage(error, errorMessage),
+            message: refusalMessage(error, errorMessage, beforePaying()),
             tone: "is-error",
           });
       } finally {
@@ -283,7 +291,7 @@ export function usePublicCheckoutController(
           }
         }
         setPhase("ready");
-      }, publicCheckoutCopy.unavailable),
+      }, publicCheckoutCopy.unavailable, nothingPaid),
     [user, eventId, initialPaymentId, apply, run, allowNewBookings],
   );
   useEffect(() => {
@@ -327,8 +335,9 @@ export function usePublicCheckoutController(
   useEffect(() => {
     if (payment?.status === "admitted") trackBookingConfirmed(adBooking(payment));
   }, [payment]);
-  const pay = () =>
-    run(async (epoch) => {
+  const pay = () => {
+    let reserving = false;
+    return run(async (epoch) => {
       if (!user || admission || (!quote && !canPay(payment))) return;
       let result;
       if (payment)
@@ -419,6 +428,7 @@ export function usePublicCheckoutController(
           writeJournal(key, JSON.stringify(attempt.current));
         }
         setNameLocked(true);
+        reserving = true;
         try {
           const prepared = attempt.current;
           result = apply(await guarded(() => managePublicEventCheckout(prepared)), epoch);
@@ -434,6 +444,7 @@ export function usePublicCheckoutController(
           }
           throw error;
         }
+        reserving = false;
         if (current(epoch) && (result?.payment || result?.admission))
           clearJournal(key);
       }
@@ -464,7 +475,8 @@ export function usePublicCheckoutController(
         epoch,
         ready.paymentId,
       );
-    }, eventOfferCopy.checkoutError);
+    }, eventOfferCopy.checkoutError, () => reserving);
+  };
   const startAgain = () =>
     run(async (epoch) => {
       if (
@@ -503,7 +515,7 @@ export function usePublicCheckoutController(
       clearJournal(
         `catch-public-checkout:${JSON.stringify([user.uid, eventId])}`,
       );
-    }, publicCheckoutCopy.quoteChanged);
+    }, publicCheckoutCopy.quoteChanged, nothingPaid);
   // A new place count is a new quote: the price and any member price follow it.
   const changePlaces = (next: number) =>
     run(async (epoch) => {
@@ -524,7 +536,7 @@ export function usePublicCheckoutController(
         if (current(epoch)) setPlacesState(previous);
         throw error;
       }
-    }, publicCheckoutCopy.quoteChanged);
+    }, publicCheckoutCopy.quoteChanged, nothingPaid);
   const setGuestName = (index: number, value: string) =>
     setGuestNames((names) =>
       names.map((current, position) => (position === index ? value : current)),
@@ -594,7 +606,7 @@ export function usePublicCheckoutController(
       challenge.current = next;
       setPhase("otp");
       setStatus({ message: "", tone: "" });
-    }, eventOfferCopy.sendError);
+    }, eventOfferCopy.sendError, nothingPaid);
   };
   const verifyCode = async (event: FormEvent) => {
     event.preventDefault();
@@ -603,7 +615,7 @@ export function usePublicCheckoutController(
       if (!challenge.current || !/^\d{6}$/u.test(code)) return;
       const verified = await challenge.current.confirm(code);
       verifiedSameSession = current(epoch) && user?.uid === verified.uid;
-    }, eventOfferCopy.codeError);
+    }, eventOfferCopy.codeError, nothingPaid);
     if (verifiedSameSession) await load();
   };
   const changePhone = () => {

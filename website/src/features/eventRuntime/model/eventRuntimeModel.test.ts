@@ -11,6 +11,7 @@ import {
 } from "../../../shared/firebase/firebase";
 import {eventRuntimeTimestampMillis} from "../../../shared/firebase/eventRuntime";
 import {
+  eventRuntimeError,
   eventRuntimeStageForParticipant,
   eventRuntimePreEventFieldId,
   eventVenueSessionTokenFromFragment,
@@ -55,6 +56,11 @@ const momentPresentationCatalog = JSON.parse(fs.readFileSync(path.resolve(
 };
 
 describe("eventRuntimeModel", () => {
+  it("tells a guest why they can't join", () => {
+    const reason = "This phone number isn’t on the guest list. Ask the host for help.";
+    expect(eventRuntimeError(Object.assign(new Error(reason), {code: "functions/permission-denied"}))).toBe(reason);
+  });
+
   it("presents every moment exactly as the contract catalog says", () => {
     expect(momentPresentationCatalog.moments.length).toBeGreaterThan(0);
     for (const moment of momentPresentationCatalog.moments) {
