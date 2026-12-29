@@ -21,7 +21,6 @@ class SettingsUsageSharingRow extends StatelessWidget {
     final l10n = context.l10n;
     return CatchIndexRow(
       title: l10n.hostAnalyticsPrivacyTitle,
-      density: CatchIndexRowSize.regular,
       end: CatchRowEnd.control(
         CatchToggleInput(
           key: const ValueKey<String>('settings-share-usage'),

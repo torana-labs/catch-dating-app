@@ -114,6 +114,7 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
       body = OrganizerSettingsBody(
         state: state,
         onMessages: (value) => unawaited(_saveMessages(value)),
+        onUsageSharing: (value) => unawaited(_saveUsageSharing(value)),
         onRetry: () => ref
           ..invalidate(watchUserProfileProvider)
           ..invalidate(watchHostProfileProvider(scope.uid)),

@@ -92,6 +92,7 @@ void main() {
           ),
           onAction: actions.add,
           onMessages: messages.add,
+          onUsageSharing: (_) {},
         ),
       );
 
@@ -132,6 +133,7 @@ void main() {
           state: const OrganizerSettingsState(name: 'Meher'),
           onAction: actions.add,
           onMessages: (_) {},
+          onUsageSharing: (_) {},
         ),
       );
       expect(find.text('Switch organizer'), findsNothing);
