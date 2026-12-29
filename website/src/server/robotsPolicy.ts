@@ -7,8 +7,9 @@ import {brand} from "@catch/brand";
 // crawlers and generic scrapers, is told to stay out. robots.txt binds only
 // crawlers that honour it; the data itself is protected by what the site and
 // Firestore expose, not by this file. AI search assistants may read pages to
-// cite them in answers (owner decision, 30 Oct 2026); AI-training crawlers
-// are never named.
+// cite them in answers (owner decision, 30 Oct 2026), and so may the fetchers
+// that open a page because a person asked their assistant about it. AI-training
+// crawlers are never named.
 export const ALLOWED_CRAWLERS = Object.freeze([
   // Search indexes.
   "Googlebot", "Googlebot-Image", "Bingbot", "Applebot", "DuckDuckBot",
@@ -16,6 +17,8 @@ export const ALLOWED_CRAWLERS = Object.freeze([
   "facebookexternalhit", "Twitterbot", "LinkedInBot", "Slackbot", "WhatsApp", "TelegramBot", "Discordbot",
   // AI search assistants that cite pages in answers.
   "OAI-SearchBot", "PerplexityBot", "Claude-SearchBot",
+  // AI assistants opening a page for the person who asked about it.
+  "ChatGPT-User", "Claude-User",
 ]);
 
 // Paths no crawler reads: private flows, tokens and transactional pages.
