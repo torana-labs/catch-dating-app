@@ -72,6 +72,8 @@ export const guestEventCopy = {
   continue: "Continue with phone", verify: "Verify phone", refresh: "Refresh status",
   invalidPhone: "Enter your phone with its country code.",
   invalidCode: "Check your verification code and try again.",
+  verificationExpired: "That code expired. Go back to your number to get a new one.",
+  tooManyRequests: "Too many attempts. Wait a few minutes, then try again.",
   verificationFailed: "Phone verification could not start. Check your number and current account, then try again.",
   unavailable: "Your event status is unavailable. Refresh before continuing.",
   apply: "Apply to attend", offer: "Review your offer", payment: "Manage booking and payment",

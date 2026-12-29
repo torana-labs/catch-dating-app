@@ -7,6 +7,7 @@ import {activeCommunityMemberships, guestEventState, nextGuestEventChangeMillis,
   parseGuestEventStatus, type GuestEventSources} from "../model/guestEventState";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
+import {guestErrorText} from "../../../shared/errors/guestErrorText";
 
 type GuestEventFeed = {phase: "waiting"} | {phase: "ready"; sources: GuestEventSources} | {phase: "failed"};
 const waiting: GuestEventFeed = {phase: "waiting"};
@@ -107,8 +108,9 @@ export function useGuestEventController(eventId: string) {
           // The shared auth observer owns the transition and next account read.
         }
       });
-    } catch {
-      if (current()) setMessage(codeSent ? copy.invalidCode : copy.verificationFailed);
+    } catch (error) {
+      const generic = codeSent ? copy.invalidCode : copy.verificationFailed;
+      if (current()) setMessage(guestErrorText(error, {...copy, unavailable: generic, generic}));
     }
   }
   return {user, phone, setPhone, code, setCode, codeSent, submit, message,

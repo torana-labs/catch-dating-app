@@ -14,6 +14,7 @@ vi.mock("../../eventMessaging/ui/EventRcsPreferencesPanel", () => ({EventRcsPref
 vi.mock("../../eventMessaging/ui/EventWhatsappPreferencesPanel", () => ({EventWhatsappPreferencesPanel: () => null}));
 import {adBooking, adBookingCurrency, organizerPaymentsNotReady, usePublicCheckoutController} from "./usePublicCheckoutController";
 import {activeMarket} from "@content/markets";
+import {eventOfferCopy} from "../../../content/eventOffer";
 import {PublicPaidEventRegistration} from "../ui/PublicPaidEventRegistration";
 import {assertPublicCheckoutResponse} from "../model/publicCheckoutModel";
 const quote = {eventId: "event1", eventName: "Morning run", registrationRevision: 1,
@@ -178,6 +179,22 @@ it("refuses a party larger than the places left and lets the guest choose fewer"
   expect(api.call).toHaveBeenLastCalledWith({action: "quote", eventId: "event1"});
   expect(result.current.places).toBe(1);
   expect(result.current.guestNames).toEqual([]);
+});
+it("tells the guest why the server refused, until they reach the payment", async () => {
+  const reason = "The host closed booking for this event.";
+  const refused = Object.assign(new Error(reason), {code: "functions/failed-precondition"});
+  let refuseReserving = true;
+  api.call.mockImplementation(async (input) => input.action === "find" ? response() :
+    input.action === "quote" ? {...response(), quote} :
+      input.action === "prepare" && !refuseReserving ? response(ready) : Promise.reject(refused));
+  const {result} = renderHook(() => usePublicCheckoutController("event1", null), {wrapper});
+  await waitFor(() => expect(result.current.quote).toEqual(quote));
+  act(() => result.current.setName("Maya"));
+  await act(async () => {await result.current.pay();});
+  expect(result.current.status).toEqual({message: reason, tone: "is-error"});
+  refuseReserving = false;
+  await act(async () => {await result.current.pay();});
+  expect(result.current.status.message).toBe(eventOfferCopy.checkoutError);
 });
 it("replays a saved multi-place attempt with its own places and names after a reload", async () => {
   api.call.mockImplementation(async (input) => input.action === "find" ? response() :

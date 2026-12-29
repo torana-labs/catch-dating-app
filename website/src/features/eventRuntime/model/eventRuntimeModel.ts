@@ -15,6 +15,7 @@ import {
   eventRuntimeQuestionnairePacks,
   eventRuntimeSocialMissionCopy,
 } from "../../../content/eventRuntime";
+import {guestErrorText} from "../../../shared/errors/guestErrorText";
 
 export type {EventRuntimeBootstrap};
 export type EventRuntimeParticipant = NonNullable<EventRuntimeBootstrap["participant"]>;
@@ -211,27 +212,8 @@ export function eventRuntimeStageForParticipant(
 }
 
 export function eventRuntimeError(error: unknown): string {
-  switch (errorCode(error)) {
-    case "auth/invalid-verification-code":
-      return eventRuntimeCopy.invalidCode;
-    case "auth/code-expired":
-    case "auth/session-expired":
-      return eventRuntimeCopy.verificationExpired;
-    case "auth/too-many-requests":
-    case "auth/quota-exceeded":
-    case "functions/resource-exhausted":
-      return eventRuntimeCopy.tooManyRequests;
-    case "functions/failed-precondition":
-    case "functions/not-found":
-      return eventRuntimeCopy.eventUnavailable;
-    default:
-      return eventRuntimeCopy.genericError;
-  }
-}
-
-function errorCode(error: unknown): string {
-  if (typeof error !== "object" || error === null || !("code" in error)) return "";
-  return typeof error.code === "string" ? error.code : "";
+  const copy = eventRuntimeCopy;
+  return guestErrorText(error, {...copy, unavailable: copy.eventUnavailable, generic: copy.genericError});
 }
 
 function rounded(value: number): number {
