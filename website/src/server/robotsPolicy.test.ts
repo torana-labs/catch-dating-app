@@ -14,7 +14,7 @@ it("lets search engines and link previews in, and turns every other crawler away
     {userAgent: "*", disallow: "/"},
   ]);
   expect(ALLOWED_CRAWLERS).toEqual(expect.arrayContaining(["Googlebot", "Bingbot", "facebookexternalhit", "WhatsApp",
-    "OAI-SearchBot", "PerplexityBot", "Claude-SearchBot"]));
+    "OAI-SearchBot", "PerplexityBot", "Claude-SearchBot", "ChatGPT-User", "Claude-User"]));
   // AI-training and archive crawlers are never named, so the catch-all applies.
   for (const crawler of ["GPTBot", "CCBot", "ClaudeBot", "Google-Extended", "Applebot-Extended", "Bytespider",
     "meta-externalagent"]) {
