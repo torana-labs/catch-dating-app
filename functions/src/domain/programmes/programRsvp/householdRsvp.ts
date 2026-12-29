@@ -382,6 +382,7 @@ export async function getProgramHouseholdRsvpViewHandler(
       guestId,
       displayName: guest.displayName,
       functions: memberFunctions,
+      foodNeeds: guest.foodNeeds ?? [],
       travel: travelByGuest.get(guestId) ?? [],
     });
   }
@@ -441,7 +442,8 @@ export async function submitProgramHouseholdRsvpHandler(
     const rowsByFunction = new Map<string, FunctionGuestRowLike[]>();
     const rowWrites: {ref: FirebaseFirestore.DocumentReference;
       doc: ProgramFunctionGuestDocument}[] = [];
-    const guestRollups = new Map<string, string>();
+    const guestRollups = new Map<string,
+      ProgramGuestDocument["rsvpStatus"]>();
     for (const response of responses.values()) {
       if (!memberIds.has(response.guestId)) {
         throw new HttpsError("permission-denied",
@@ -520,6 +522,20 @@ export async function submitProgramHouseholdRsvpHandler(
         nextRow,
       ]);
       guestRollups.set(response.guestId, plan.guestRollup.rsvpStatus);
+    }
+    // Last answer wins per guest inside one submit.
+    const foodNeeds = new Map<string,
+      NonNullable<ProgramGuestDocument["foodNeeds"]>>();
+    for (const {guestId, needs} of data.foodNeeds ?? []) {
+      if (!memberIds.has(guestId)) {
+        throw new HttpsError("permission-denied",
+          "Responses are limited to this household's members.");
+      }
+      if (!guests.has(guestId)) {
+        throw new HttpsError("not-found",
+          "Guest not found in this household.");
+      }
+      foodNeeds.set(guestId, needs);
     }
     // Household-submitted travel: one journey per (guest, kind). It updates
     // the journey the guest already has, whoever entered it, so nobody is
@@ -601,13 +617,19 @@ export async function submitProgramHouseholdRsvpHandler(
           {patch, revision: nextRevision(fn.revision, now), now});
       }
     }
-    for (const [guestId, rollup] of guestRollups) {
-      const guest = guests.get(guestId)!;
-      if (rollup !== guest.rsvpStatus ||
-          guest.invitationStatus !== "responded") {
+    for (const [guestId, guest] of guests) {
+      const patch: Partial<ProgramGuestDocument> = {};
+      const rollup = guestRollups.get(guestId);
+      if (rollup !== undefined && (rollup !== guest.rsvpStatus ||
+          guest.invitationStatus !== "responded")) {
+        patch.rsvpStatus = rollup;
+        patch.invitationStatus = "responded";
+      }
+      const needs = foodNeeds.get(guestId);
+      if (needs) patch.foodNeeds = needs;
+      if (Object.keys(patch).length > 0) {
         tx.update(db.collection("programGuests").doc(guestId), {
-          rsvpStatus: rollup,
-          invitationStatus: "responded",
+          ...patch,
           updatedAt: now,
           revision: nextRevision(guest.revision, now),
         });
