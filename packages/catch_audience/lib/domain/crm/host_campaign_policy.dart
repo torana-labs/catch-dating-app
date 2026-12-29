@@ -10,6 +10,7 @@ abstract final class HostCampaignBlockers {
   static const audienceTooLarge = 'audienceTooLarge';
   static const eventMissing = 'eventMissing';
   static const eventUnavailable = 'eventUnavailable';
+  static const formUnavailable = 'formUnavailable';
   static const scheduleInPast = 'scheduleInPast';
 }
 
@@ -18,3 +19,13 @@ bool hostCampaignTemplateUsesInvite(HostWhatsappTemplate template) =>
 
 bool hostCampaignIsInviteVariable(String name) =>
     name == 'invite_url' || name == 'invite_token';
+
+bool hostCampaignTemplateUsesForm(HostWhatsappTemplate template) =>
+    template.variableNames.any(hostCampaignIsFormVariable);
+
+bool hostCampaignIsFormVariable(String name) =>
+    name == 'form_url' || name == 'form_token';
+
+/// A value the server fills in, so the host is never asked to type it.
+bool hostCampaignIsLinkVariable(String name) =>
+    hostCampaignIsInviteVariable(name) || hostCampaignIsFormVariable(name);

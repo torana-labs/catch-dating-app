@@ -263,7 +263,7 @@ Uri organizerMessagingBrowserUrl(Uri webApp, String organizerId) =>
       ),
     );
 
-/// The verification message's template values: a test invite token, the
+/// The verification message's template values: a test link token, the
 /// public site for links, no money for amounts, and a named test for the
 /// rest, so nobody takes the message for a real receipt or request.
 Map<String, String> organizerMessagingTestVariables(
@@ -271,8 +271,9 @@ Map<String, String> organizerMessagingTestVariables(
 ) => {
   for (final variable in template.variableNames)
     variable: switch (variable) {
-      'invite_token' => 'catch-test',
+      'invite_token' || 'form_token' => 'catch-test',
       'invite_url' ||
+      'form_url' ||
       'pay_link' ||
       'renew_link' => AppConfig.publicSiteUrl.toString(),
       'amount' || 'refunded_total' => '0',

@@ -8,7 +8,7 @@ import {broadcastLinkMessage, referralLinkMessage} from "./inviteLinkMessages";
 
 const unread = async () => ({record: false, sendState: "unconfirmed" as const, sentAt: null});
 const readers: LinkMessageReaders = {broadcast: broadcastLinkMessage, referral: referralLinkMessage,
-  salesOutreach: unread, approval: unread};
+  salesOutreach: unread, approval: unread, formBroadcast: unread};
 const phone = {method: "GET", purpose: null, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15"};
 const preview = {...phone, userAgent: "facebookexternalhit/1.1"};
 const at = (iso: string) => ({toDate: () => new Date(iso)});

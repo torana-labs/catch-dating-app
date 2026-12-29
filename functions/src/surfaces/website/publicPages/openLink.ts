@@ -6,6 +6,8 @@ import {findEarlierOutreachLink, outreachLinkMessage} from
 import {approvalLinkMessage} from "../../../domain/messaging/approvalLinkMessages";
 import {broadcastLinkMessage, referralLinkMessage} from
   "../../../domain/messaging/inviteLinkMessages";
+import {formBroadcastLinkMessage} from
+  "../../../domain/messaging/broadcastFormLinks";
 import type {OpenRequest} from "../../../platform/links/classifyOpen";
 import {failureCode, within} from "../../../platform/links/linkFailure";
 import {findLink, recordLinkOpen, type LinkMessageReaders} from
@@ -34,7 +36,7 @@ export const RECORD_SKIPPED_MESSAGE = "site_link_record_skipped";
 
 const readers: LinkMessageReaders = {salesOutreach: outreachLinkMessage,
   broadcast: broadcastLinkMessage, referral: referralLinkMessage,
-  approval: approvalLinkMessage};
+  approval: approvalLinkMessage, formBroadcast: formBroadcastLinkMessage};
 
 export interface OpenLinkDeps {
   /** A link without an id only redirects. */

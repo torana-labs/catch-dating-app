@@ -106,6 +106,15 @@
         "marketingLanding"
       ]
     },
+    "formId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 180,
+      "description": "The published form the message links to. A message links to an event or a form, never both, and only messages to a saved audience can carry a form."
+    },
     "scheduledAtMillis": {
       "type": [
         "integer",

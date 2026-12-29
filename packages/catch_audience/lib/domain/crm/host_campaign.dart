@@ -13,6 +13,7 @@ class HostCampaignDraft {
     this.expectedRevision,
     this.eventId,
     this.inviteDestinationKind,
+    this.formId,
     this.scheduledAt,
   });
 
@@ -27,6 +28,9 @@ class HostCampaignDraft {
   final int? expectedRevision;
   final String? eventId;
   final String? inviteDestinationKind;
+
+  /// The form the message links to; never set together with [eventId].
+  final String? formId;
   final DateTime? scheduledAt;
 }
 

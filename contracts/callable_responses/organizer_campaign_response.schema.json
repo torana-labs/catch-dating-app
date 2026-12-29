@@ -18,6 +18,6 @@
     "templateStatus": {"type": "string", "enum": ["APPROVED", "PENDING", "REJECTED", "PAUSED", "DISABLED", "DELETED", "UNKNOWN", "missing"]},
     "canApprove": {"type": "boolean"},
     "canDispatch": {"type": "boolean"},
-    "blockers": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "enum": ["providerSetupRequired", "senderInactive", "templateMissing", "templateUnapproved", "savedAudienceMissing", "savedAudienceChanged", "noReachableRecipients", "audienceCoveragePartial", "audienceTooLarge", "eventMissing", "eventUnavailable", "scheduleInPast", "campaignImmutable", "campaignCancelled", "campaignComplete", "campaignLeaseActive"]}}
+    "blockers": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "enum": ["providerSetupRequired", "senderInactive", "templateMissing", "templateUnapproved", "savedAudienceMissing", "savedAudienceChanged", "noReachableRecipients", "audienceCoveragePartial", "audienceTooLarge", "eventMissing", "eventUnavailable", "formUnavailable", "scheduleInPast", "campaignImmutable", "campaignCancelled", "campaignComplete", "campaignLeaseActive"]}}
   }
 }

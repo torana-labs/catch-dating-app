@@ -39,7 +39,8 @@
       "enum": [
         "salesOutreach",
         "broadcast",
-        "approval"
+        "approval",
+        "formBroadcast"
       ],
       "description": "Which message the link was made for."
     },

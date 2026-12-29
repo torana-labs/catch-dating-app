@@ -45,6 +45,8 @@ import {INVITE_SITE_LINKS_ENABLED, inviteAddress, inviteAddressToken,
   "../events/inviteLinkStore";
 import {issueLinks, type SiteLink} from "../../platform/links/siteLinks";
 import {eventInviteToken} from "../events/inviteLinks";
+import {broadcastFormDestination, broadcastFormLinkRequest, formLinkVariables,
+  isFormLinkVariable} from "./broadcastFormLinks";
 import {organizerWhatsappCampaignRoute} from
   "../../platform/delivery/communicationRoutes";
 import {assertOutboundContentAllowed} from
@@ -119,6 +121,8 @@ interface CampaignContext {
   connection: OrganizerSenderConnectionDocument | null;
   template: OrganizerMessageTemplateDocument | null;
   event: EventDocument | null;
+  /** The campaign's form is this organizer's and taking answers. */
+  formOpen: boolean;
   summary: OrganizerAudienceSummaryDocument | null;
   savedAudience: OrganizerSavedAudienceDocument | null;
   savedAudienceChanged: boolean;
@@ -167,9 +171,17 @@ export async function upsertOrganizerCampaignHandler(
         "Event invite links are CRM-contact bound; programSelection " +
         "campaigns cannot carry an eventId.");
     }
+    if (data.formId) {
+      throw new HttpsError("invalid-argument",
+        "Messages to a program’s guests can’t link to a form yet.");
+    }
   } else if (!data.savedAudienceId) {
     throw new HttpsError("invalid-argument",
       "Choose an audience.");
+  }
+  if (data.formId && data.eventId) {
+    throw new HttpsError("invalid-argument",
+      "A message can link to an event or a form, not both.");
   }
   const programId = programSelection?.programId ?? null;
   const campaignId =
@@ -259,6 +271,7 @@ export async function upsertOrganizerCampaignHandler(
       templateVariables: data.templateVariables,
       eventId: data.eventId ?? null,
       inviteDestinationKind: data.inviteDestinationKind ?? null,
+      ...(data.formId ? {formId: data.formId} : {}),
       scheduledAtMillis: scheduledAt?.toMillis() ?? null,
     };
     const next: OrganizerCampaignDocument = {
@@ -278,6 +291,7 @@ export async function upsertOrganizerCampaignHandler(
       templateVariables: data.templateVariables,
       eventId: data.eventId ?? null,
       inviteDestinationKind: data.inviteDestinationKind ?? null,
+      formId: data.formId ?? null,
       scheduledAt,
       recipientSnapshotHash: null,
       contentHash: hashCanonical(content),
@@ -329,6 +343,10 @@ export async function validateAutomationCampaignRecipe(
       "failed-precondition",
       "This draft changed or was scheduled. Refresh and choose it again.",
     );
+  }
+  if (recipe.formId) {
+    throw new HttpsError("failed-precondition",
+      "An automation can’t send a message that links to a form yet.");
   }
   const blockers = campaignBlockers(context, now).filter(
     (value) => value !== "noReachableRecipients",
@@ -559,8 +577,22 @@ export async function approveOrganizerCampaignHandler(
       (deps.siteLinks ?? INVITE_SITE_LINKS_ENABLED) ?
       liveRows.filter((row) =>
         row.eligibility === "eligible" && !row.programRecipient) : [];
-    const issued = await issueLinks(tx, db, linkedRows.map((row) =>
-      inviteSiteLinkRequest({
+    // Read here, not from the preview: a form that has since become anonymous
+    // must not get a link per person.
+    const formDestination = liveCampaign.formId ?
+      await broadcastFormDestination(db, (ref) => tx.get(ref),
+        data.organizerId, liveCampaign.formId) : null;
+    if (liveCampaign.formId && !formDestination) {
+      throw new HttpsError("aborted",
+        "This form isn’t taking answers now. Open the form, then preview " +
+          "this message again.");
+    }
+    const formRows = formDestination ?
+      liveRows.filter((row) => row.eligibility === "eligible") : [];
+    const issued = await issueLinks(tx, db, formDestination ?
+      formRows.map((row) => broadcastFormLinkRequest(
+        data.campaignId, row.contactId, formDestination)) :
+      linkedRows.map((row) => inviteSiteLinkRequest({
         inviteLinkId: campaignInviteLinkId(data.campaignId, row.contactId),
         purpose: "broadcast",
         recipient: {kind: "organizerContact", id: row.contactId},
@@ -568,19 +600,24 @@ export async function approveOrganizerCampaignHandler(
         destinationKind: liveCampaign.inviteDestinationKind,
       })), now.toDate());
     const siteLinks = new Map<string, SiteLink>(
-      linkedRows.map((row, index) => [row.contactId, issued[index]]));
+      (formDestination ? [] : linkedRows).map((row, index) =>
+        [row.contactId, issued[index]]));
+    const formLinks = new Map<string, SiteLink>(
+      formRows.map((row, index) => [row.contactId, issued[index]]));
     for (const row of liveRows) {
       const inviteLinkId =
         liveCampaign.eventId && row.eligibility === "eligible" ?
           campaignInviteLinkId(data.campaignId, row.contactId) :
           null;
       const siteLink = siteLinks.get(row.contactId) ?? null;
+      const formLink = formLinks.get(row.contactId) ?? null;
       const variables = campaignVariables(
         liveCampaign,
         inviteAddressToken({siteLink, token: recipientTokens.get(
           row.contactId)}),
         initial.event,
         initial.template?.variableNames ?? [],
+        formLink,
       );
       const recipient: OrganizerCampaignRecipientDocument = {
         organizerId: data.organizerId,
@@ -611,6 +648,7 @@ export async function approveOrganizerCampaignHandler(
           "whatsapp:marketing"]?.updatedAt ?? null,
         renderedVariablesHash: hashCanonical(variables),
         inviteLinkId,
+        formLinkId: formLink?.linkId ?? null,
         status: row.eligibility === "eligible" ? "pending" : "suppressed",
         providerMessageId: null,
         providerErrorCategory: null,
@@ -870,6 +908,8 @@ async function campaignContext(
         event.organizerId === organizerId ?
         event :
         null,
+    formOpen: Boolean(campaign.formId && await broadcastFormDestination(db,
+      (ref) => ref.get(), organizerId, campaign.formId)),
     summary: summaryForOrganizer ? {
       ...summaryForOrganizer,
       sourceCoverage,
@@ -1162,6 +1202,7 @@ function campaignBlockers(
       context.template.variableNames,
       campaign.templateVariables,
       campaign.eventId !== null,
+      Boolean(campaign.formId),
     )
   ) {
     blockers.push("templateUnapproved");
@@ -1190,6 +1231,7 @@ function campaignBlockers(
   ) {
     blockers.push("eventUnavailable");
   }
+  if (campaign.formId && !context.formOpen) blockers.push("formUnavailable");
   if (
     campaign.scheduledAt &&
     campaign.scheduledAt.toMillis() < now.toMillis()
@@ -1265,11 +1307,13 @@ function templateVariablesMatch(
   expected: string[],
   provided: Record<string, string>,
   hasEvent: boolean,
+  hasForm: boolean,
 ): boolean {
   const providedKeys = Object.keys(provided);
   return (
     expected.every((key) =>
-      isInviteTemplateVariable(key) ? hasEvent : providedKeys.includes(key),
+      isInviteTemplateVariable(key) ? hasEvent :
+        isFormLinkVariable(key) ? hasForm : providedKeys.includes(key),
     ) && providedKeys.every((key) => expected.includes(key))
   );
 }
@@ -1306,8 +1350,10 @@ export function campaignVariables(
   inviteToken: string | null,
   event: EventDocument | null,
   templateVariableNames: string[],
+  formLink: SiteLink | null = null,
 ): Record<string, string> {
-  const variables = {...campaign.templateVariables};
+  const variables = {...campaign.templateVariables,
+    ...formLinkVariables(formLink, templateVariableNames)};
   if (campaign.eventId && inviteToken) {
     if (event && templateVariableNames.includes("invite_url")) {
       variables.invite_url = inviteAddress(inviteToken);
