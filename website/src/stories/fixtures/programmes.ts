@@ -89,6 +89,11 @@ export const programmeFixtures = {
       {functionId: "f-sangeet", name: "Sangeet", startsAtMillis: base + 4 * hour, venueName: "Durbar hall", invitedCount: 312, rsvpAttending: 266, rsvpMaybe: 9, rsvpPending: 28, expectedHeads: 290},
       {functionId: "f-wedding", name: "Wedding", startsAtMillis: base + 27 * hour, venueName: "Lakeside", invitedCount: 312, rsvpAttending: 298, rsvpMaybe: 2, rsvpPending: 10, expectedHeads: 321},
     ],
+    foodNeeds: [
+      {need: "jain" as const, guestCount: 64},
+      {need: "vegan" as const, guestCount: 18},
+      {need: "nutAllergy" as const, guestCount: 7},
+    ],
     branding: {color: "marigold" as const, coverImagePath: null, creditLine: "Meher Shah Weddings"},
     expiresAtMillis: base + 76 * hour,
   },

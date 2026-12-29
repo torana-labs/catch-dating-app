@@ -1,9 +1,9 @@
-import {FieldPath} from "firebase-admin/firestore";
+import {FieldPath, Timestamp} from "firebase-admin/firestore";
 import {logger} from "firebase-functions";
 import {staffTimestampMillis} from "../../platform/access/eventOperatorAuthority";
 import type {ProgramGuestIdDocument, ProgramStayDocument} from
   "../../platform/generated/firestoreAdminTypes";
-import type {ProgramBucket} from "./programAssets";
+import {programAssetPath, type ProgramBucket} from "./programAssets";
 
 // Guests and hotels are told that IDs are deleted three days after
 // checkout. This keeps that promise without anyone archiving the program:
@@ -11,6 +11,9 @@ import type {ProgramBucket} from "./programAssets";
 
 export const GUEST_ID_KEPT_MILLIS = 3 * 24 * 60 * 60 * 1000;
 const PAGE = 300;
+// Ended programs looked at for unsent photos: a month of nightly tries.
+const UNSENT_WINDOW_MILLIS = 30 * 24 * 60 * 60 * 1000;
+const UNSENT_PROGRAMS = 200;
 const STAYS_PER_GUEST = 50;
 
 /** When a guest's ID has to go: three days after their last checkout, or
@@ -104,4 +107,37 @@ export async function deleteDueGuestIds(params: {
     if (page.docs.length < pageLimit) return summary;
     after = page.docs[page.docs.length - 1];
   }
+}
+
+/**
+ * Deletes ID photos a guest uploaded but never sent: they have no record of
+ * their own, so they go once the program ended three days ago and none of its
+ * IDs are still being kept.
+ */
+export async function deleteUnsentGuestIdFiles(params: {
+  db: FirebaseFirestore.Firestore;
+  bucket: ProgramBucket;
+  now: () => FirebaseFirestore.Timestamp;
+}): Promise<{failed: number}> {
+  const endedBefore = params.now().toMillis() - GUEST_ID_KEPT_MILLIS;
+  const programs = await params.db.collection("organizerPrograms")
+    .where("endsAt", "<=", Timestamp.fromMillis(endedBefore))
+    .where("endsAt", ">",
+      Timestamp.fromMillis(endedBefore - UNSENT_WINDOW_MILLIS))
+    .orderBy("endsAt").limit(UNSENT_PROGRAMS).get();
+  let failed = 0;
+  for (const {id: programId} of programs.docs) {
+    try {
+      const kept = await params.db.collection("programGuestIds")
+        .where("programId", "==", programId).limit(1).get();
+      if (!kept.empty) continue;
+      await params.bucket.deleteFiles(
+        {prefix: programAssetPath(programId, "guestId", "")});
+    } catch (error) {
+      failed += 1;
+      logger.warn("Unsent guest ID photos could not be deleted", {programId,
+        error: error instanceof Error ? error.message : String(error)});
+    }
+  }
+  return {failed};
 }

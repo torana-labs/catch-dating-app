@@ -21,7 +21,8 @@ import {loadFlightProviderConfig} from "./transport/flightProviderConfig";
 import {deleteFlightSubscription} from "./transport/flightSubscriptions";
 import type {FetchImpl} from "./transport/aeroDataBox";
 import {programAssetPrefix} from "./programAssets";
-import {deleteDueGuestIds} from "./guestIdDeletion";
+import {deleteDueGuestIds, deleteUnsentGuestIdFiles} from
+  "./guestIdDeletion";
 import {
   programStaffView,
   programStaffViewId,
@@ -696,15 +697,16 @@ export const anonymizeDueProgramsSweep = onSchedule(
     const startedAtMillis = Date.now();
     // Its own trouble never holds up the archive clean-up below.
     try {
+      const idDeps = {db: admin.firestore(),
+        bucket: admin.storage().bucket(), now: defaultRetentionDeps.now};
       const guestIds = await deleteDueGuestIds({
-        db: admin.firestore(),
-        bucket: admin.storage().bucket(),
-        now: defaultRetentionDeps.now,
+        ...idDeps,
         deadlineMillis: startedAtMillis + guestIdDeadlineMillis,
       });
       if (guestIds.deleted + guestIds.failed > 0) {
         logger.info("Guest ID deletion completed", guestIds);
       }
+      await deleteUnsentGuestIdFiles(idDeps);
     } catch (error) {
       logger.error("Guest ID deletion did not run", error);
     }

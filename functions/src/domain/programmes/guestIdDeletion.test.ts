@@ -4,7 +4,8 @@ import * as admin from "firebase-admin";
 import {baseSeed, now} from "../../platform/testing/programFixtures";
 import {FakeFirestore, type FakeData} from
   "../../platform/testing/programFirestore";
-import {deleteDueGuestIds, guestIdDeleteAtMillis} from "./guestIdDeletion";
+import {deleteDueGuestIds, deleteUnsentGuestIdFiles,
+  guestIdDeleteAtMillis} from "./guestIdDeletion";
 import {FakeProgramBucket} from "./programAssetFixture";
 
 const DAY = 86_400_000;
@@ -97,3 +98,22 @@ test("it stops when its time is up", async () => {
     {deleted: 0, failed: 0});
   assert.deepEqual(ctx.left(), ["guest-1"]);
 });
+
+test("photos never sent go three days after the end, unless IDs are kept",
+  async () => {
+    const run = async (endedDaysAgo: number, docs: Record<string, FakeData>) => {
+      const ctx = setup(nowMillis - endedDaysAgo * DAY, docs);
+      const prefixes: string[] = [];
+      const bucket = Object.assign(ctx.bucket, {
+        deleteFiles: async ({prefix}: {prefix: string}) => {
+          prefixes.push(prefix);
+        }}).asBucket();
+      assert.deepEqual(await deleteUnsentGuestIdFiles(
+        {db: ctx.db as never, bucket, now: () => now}), {failed: 0});
+      return prefixes;
+    };
+    assert.deepEqual(await run(3, {}), ["programs/program-1/guestIds/"]);
+    assert.deepEqual(await run(2, {}), []);
+    assert.deepEqual(await run(3,
+      {"programGuestIds/program-1_guest-1": id("guest-1")}), []);
+  });
