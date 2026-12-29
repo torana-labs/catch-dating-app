@@ -21,6 +21,19 @@ test("reads the labels it presses from the release's own copy", () => {
   for (const label of Object.values(copy.details)) assert.ok(page.includes(`"label": "${label}"`), label);
 });
 
+test("every label it looks for exists", () => {
+  // Only a release runs the browser part, and a missing label there matches
+  // every field on the page instead of failing by name.
+  const copy = releaseCopy(root);
+  const run = read("./walkthroughSignInCheck.mjs");
+  const paths = new Set([...run.matchAll(/\bcopy\.([a-zA-Z]+(?:\.[a-zA-Z]+)?)/gu)].map(([, path]) => path));
+  assert.ok(paths.size > 10, "found the labels the browser part reads");
+  for (const path of paths) {
+    const label = path.split(".").reduce((part, key) => part?.[key], copy);
+    assert.ok(typeof label === "string" && label, `copy.${path}`);
+  }
+});
+
 test("the stand-ins fail the first send, then sign in only with the right code", () => {
   const state = {slots: standInSlots(Date.parse("2026-12-22T00:00:00Z")), sends: [], bookings: []};
   const send = () => standInAnswer(state, {hostname: "identitytoolkit.googleapis.com", pathname: "/v1/accounts:sendVerificationCode",
