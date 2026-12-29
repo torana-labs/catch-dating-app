@@ -50,8 +50,8 @@ Typed handoffs:
 
 | Owner | Source | Responsibility |
 |---|---|---|
-| `HostEventsTabScreen` | `apps/host/lib/events/events_screen.dart` | Upcoming, Drafts and Past as views of one screen, named in the link as view. Actions: retry_host_home, create_organizer, create_event (New and saved drafts), manage_event. |
-| `HostEventsBody` | `apps/host/lib/events/events_body.dart` | One view of Events: Upcoming, Drafts or Past; the screen header switches them. Actions: retry_host_events, open_program. |
+| `HostEventsTabScreen` | `apps/host/lib/events/events_screen.dart` | Upcoming and Past as views of one screen, named in the link as view. Actions: retry_host_home, create_organizer, create_event (New event and saved drafts), manage_event. |
+| `HostEventsBody` | `apps/host/lib/events/events_body.dart` | One view of Events: Upcoming, with drafts and programs in it, or Past; the screen header switches them. Actions: retry_host_events, open_program. |
 | `HostEventWorkspaceScreen` | `apps/host/lib/events/event_workspace_screen.dart` | Actions: repeat_event. |
 | `hostEventsController` | `apps/host/lib/events/events_controller.dart` | Events, drafts, history and programmes for one organizer. Actions: retry_host_events (retryHostEventsReads). |
 | `HostEventsTimelineController` | `apps/host/lib/events/host_events_timeline_controller.dart` | Actions: load_more_schedule, load_more_history, retry_event_history. |
@@ -62,7 +62,7 @@ Typed handoffs:
 ## Shared dependencies
 
 - `packages/catch_events/lib/data/event_repository.dart` — The shared repository owns canonical event queries; Events owns inventory pagination and display policy.
-- `packages/catch_programmes/lib/parts/host_events_program_tile.dart` — The programmes context's Program row, with its date range, function count and lifecycle, which the Events inventory draws.
+- `packages/catch_programmes/lib/parts/host_events_program_row.dart` — The programmes context's Program row, with its date range, function count and lifecycle, which the Events inventory draws.
 - `apps/host/lib/routing/shell/host_shell_screen.dart` — The shell owns global destination navigation and organizer scope.
 - `apps/host/lib/programs` — The Program domain retains creation orchestration and existing workspace behavior while Events owns the consolidated inventory entry point.
 
