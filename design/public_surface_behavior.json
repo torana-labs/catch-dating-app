@@ -1938,6 +1938,7 @@
       "coverageRationale": "Catch-native Event Detail is guest-readable only when its organizer is public. Saving, booking, review writing, and owner/self suppression vary by session, profile readiness, relationship, lifecycle, and resolved availability. External events never enter this route.",
       "routeIds": [
         "eventDetailScreen",
+        "eventTeamLinkScreen",
         "hostAppEventDetailScreen"
       ],
       "screenIds": [

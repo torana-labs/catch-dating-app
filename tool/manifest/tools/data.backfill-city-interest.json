@@ -18,5 +18,5 @@
     "node --test tool/data/backfill_city_interest.test.mjs"
   ],
   "role": "generator",
-  "runbook": "docs/release_operations.md#city-interest-backfill"
+  "runbook": "docs/release_operations.md#finished-one-off-data-scripts"
 }

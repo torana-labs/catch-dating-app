@@ -3,7 +3,7 @@ import {CatchRating} from "./CatchRating";
 import {CatchText} from "./CatchText";
 import styles from "./CatchReviewItem.module.css";
 
-/** The organiser's reply, shown under the review as "<author> <verb> <text>". */
+/** The organizer's reply, shown under the review as "<author> <verb> <text>". */
 export interface CatchReviewReply {
   author: string;
   text: string;
@@ -12,7 +12,7 @@ export interface CatchReviewReply {
 }
 
 /**
- * `row` is the organiser page's list entry, divided by hairlines, with an
+ * `row` is the organizer page's list entry, divided by hairlines, with an
  * avatar and an optional reply. `card` is the event page's compact card on
  * paper, with the meta line last.
  */

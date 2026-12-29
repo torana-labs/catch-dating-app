@@ -31,6 +31,8 @@ export interface AssignmentTopology {
   unitSize: number;
   groupCount: number;
   maxGroupSize: number;
+  /** Exact group sizes, largest first, when guests brought their own. */
+  unitSizes?: number[];
   rotationIntervalMinutes: number | null;
   rotationsEnabled: boolean;
   topology?: EventSuccessTopology;

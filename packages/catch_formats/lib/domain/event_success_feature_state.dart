@@ -1,3 +1,4 @@
+import 'package:catch_formats/domain/event_entry_settings.dart';
 import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_formats/domain/event_success_compatibility_response.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
@@ -22,6 +23,7 @@ class EventSuccessHostDraft {
         const EventSuccessQuestionnaireConfig.defaultTemplate(),
     this.conversationGraphConsentMode =
         EventSuccessConversationGraphConsentMode.optIn,
+    this.signUpTogether = false,
     this.revealShowsStandings = false,
   }) : assert(targetAttendeeCount > 0);
 
@@ -81,6 +83,22 @@ class EventSuccessHostDraft {
   final bool compatibilityAffectsRanking;
   final EventSuccessQuestionnaireConfig questionnaireConfig;
   final EventSuccessConversationGraphConsentMode conversationGraphConsentMode;
+
+  /// Whether the host lets friends sign up as one group. It counts only while
+  /// [canSignUpTogether], so changing the groups and back keeps the choice.
+  final bool signUpTogether;
+
+  /// Whether people who signed up together could stay in one group: there are
+  /// groups, and they don't change every round.
+  bool get canSignUpTogether =>
+      structureConfig.unitKind != EventSuccessUnitKind.wholeGroup &&
+      structureConfig.rotationIntervalMinutes == null &&
+      !isModuleSelected(EventSuccessModuleCatalog.guidedRotations.id);
+
+  /// Who one sign-up is for; a pair or team fills exactly one group.
+  EventEntrySettings get entry => signUpTogether && canSignUpTogether
+      ? EventEntrySettings.together(structureConfig.unitSize)
+      : const EventEntrySettings.person();
 
   /// Whether the live reveal can show score or rank standings on its own,
   /// without a pod or rotation assignment to reveal. Mirrors the runtime's
@@ -171,6 +189,7 @@ class EventSuccessHostDraft {
     bool? compatibilityAffectsRanking,
     EventSuccessQuestionnaireConfig? questionnaireConfig,
     EventSuccessConversationGraphConsentMode? conversationGraphConsentMode,
+    bool? signUpTogether,
     bool? revealShowsStandings,
   }) {
     final resolvedPlaybook = playbook ?? this.playbook;
@@ -208,6 +227,7 @@ class EventSuccessHostDraft {
       questionnaireConfig: questionnaireConfig ?? this.questionnaireConfig,
       conversationGraphConsentMode:
           conversationGraphConsentMode ?? this.conversationGraphConsentMode,
+      signUpTogether: signUpTogether ?? this.signUpTogether,
       revealShowsStandings: revealShowsStandings ?? this.revealShowsStandings,
     );
   }

@@ -1531,23 +1531,6 @@ guard `apply-flag`).
 - **Check afterwards:** re-run without `--apply`; every campaign should show
   `keep`.
 
-### Storage media path hygiene
-
-`node tool/data/hygiene_media_paths.mjs --env <dev|prod> [--apply [--allow-prod]] [--json]`
-(`data:hygiene-media-paths`, guard `apply-and-prod-flag`, surface
-`remote-destructive`).
-
-- **What it does:** audits club and event media still stored under the
-  retired `clubs/{organizerId}/…` paths, against the canonical
-  `users/{uid}/hostedMedia/{fileName}`. `--env` repeats; `--all` audits dev
-  and prod.
-- **Apply:** `--apply` copies each referenced legacy object to its canonical
-  path, updates the documents that point at it and then deletes the retired
-  legacy objects. Production also needs `--allow-prod`.
-- **Before applying in production:** run the dry run for prod, save its
-  `--json` output with the change record, and apply to dev first.
-  The delete step cannot be undone from this tool.
-
 ### Firestore projection repairs
 
 These four recompute a denormalised projection from its source documents.

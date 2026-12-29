@@ -28,7 +28,7 @@ function setup(path?: string) {
 }
 const lastSet = () => transport.set.mock.calls.at(-1)?.[0];
 
-describe("organiser tags through the first-party transport", () => {
+describe("organizer tags through the first-party transport", () => {
   it("reads nothing before a marketing choice, then sets the published destination set and sends a page view", async () => {
     const state = setup();
     const stop = observeOrganizerProviders(listing, state.eventId, state);

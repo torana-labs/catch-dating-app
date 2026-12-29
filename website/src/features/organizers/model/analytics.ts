@@ -43,7 +43,7 @@ export function trackOrganizerSearchAppearances(organizerIds: readonly string[],
 }
 
 /**
- * Counts a visitor opening one of the organiser's own links (CAT-254), with
+ * Counts a visitor opening one of the organizer's own links (CAT-254), with
  * where the visit came from on the fixed traffic-source list.
  */
 export function trackOrganizerLinkClick(listing: HostListing, linkId: string, source: string) {

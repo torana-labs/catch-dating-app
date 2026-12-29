@@ -2,7 +2,7 @@
  * Flutter CatchErrorState: the error medallion (64px with a 30px glyph, or
  * 48 and 24 when compact), then 16px (12px compact) to a titleL (sectionTitle
  * compact) title, 8px to a bodyLead ink2 message, and 16px (12px) to the
- * actions, which wrap centred 12px by 8px. Full screen centres the content in
+ * actions, which wrap centered 12px by 8px. Full screen centres the content in
  * at most 420px inside 20px; inline pads 20px and compact 16px.
  */
 .error {

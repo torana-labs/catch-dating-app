@@ -3,6 +3,7 @@ import type {
   EventRuntimeParticipantDocument,
   EventSuccessPlanDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
+import {eventRunSettingsFor} from "../../formats/eventRunSettings";
 import {eventSuccessPrimitivesFor} from "../../formats/formatPrimitives";
 
 export type RuntimeFieldId =
@@ -18,10 +19,14 @@ const PREFERENCE_AWARE_MODULE_IDS = new Set([
 
 export function requiredRuntimeFieldIds(
   event: EventDocument,
-  _plan?: EventSuccessPlanDocument | null
+  plan?: EventSuccessPlanDocument | null
 ): RuntimeFieldId[] {
-  void _plan;
   const preEventFieldId = preEventRuntimeFieldId(event);
+  // Guests who bring a pair or team chose it when they booked, by link.
+  if (preEventFieldId === "teamName" && plan &&
+      eventRunSettingsFor(plan, event.eventFormat).entry.kind !== "person") {
+    return ["displayName"];
+  }
   return preEventFieldId ? ["displayName", preEventFieldId] : ["displayName"];
 }
 

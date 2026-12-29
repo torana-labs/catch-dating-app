@@ -50,7 +50,7 @@ export function catchGroundIsNight(ground: CatchGround): boolean {
 export const catchSurfaceBlocks = ["plain", "tile", "spotlight", "floating", "band"] as const;
 export type CatchSurfaceBlock = (typeof catchSurfaceBlocks)[number];
 
-/** A spotlight's or a band's colour: a format, ink (night) or, for bands, tile. */
+/** A spotlight's or a band's color: a format, ink (night) or, for bands, tile. */
 export const catchSurfaceColors = [...catchFormats, "ink", "tile"] as const;
 export type CatchSurfaceColor = (typeof catchSurfaceColors)[number];
 

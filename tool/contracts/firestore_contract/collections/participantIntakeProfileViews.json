@@ -17,6 +17,6 @@
     "requestAccountDeletion"
   ],
   "migrationNotes": [
-    "Holds only the intake revision the claim fences a LinkedIn save on and the saved LinkedIn URL. The participant-form-profile-views migration creates views for intake profiles recorded before the trigger."
+    "Holds only the intake revision the claim fences a LinkedIn save on and the saved LinkedIn URL. A finished one-off (participant-form-profile-views) created views for intake profiles recorded before the trigger."
   ]
 }

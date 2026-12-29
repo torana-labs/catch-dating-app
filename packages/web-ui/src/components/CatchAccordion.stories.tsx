@@ -24,7 +24,7 @@ const storyRoutes = ["home", "host"];
 const questions: CatchAccordionItem[] = [
   {answer: "No. You can browse and book on the website. The app adds reminders, your plans and check-in.", id: "app", question: "Do I need the app?"},
   {answer: "Yes. About a third of people come on their own, and hosts plan for it with a first hello and small groups.", id: "alone", question: "Can I come on my own?"},
-  {answer: "Run clubs, supper clubs, quiz nights and other local organisers. Each page shows who hosts and what people say.", id: "hosts", question: "Who runs these events?"},
+  {answer: "Run clubs, supper clubs, quiz nights and other local organizers. Each page shows who hosts and what people say.", id: "hosts", question: "Who runs these events?"},
   {answer: "Browsing is free. Some events are free and some are ticketed; the price is on the event before you book.", id: "free", question: `Is ${brand.name} free?`},
   {answer: "Your name stays private until you're booked, and only the people at that event can see it.", id: "privacy", question: "Who can see what I share?"},
   {answer: "Pick your city and leave your number. We'll text you when the first events go live there.", id: "city", question: `What if ${brand.name} isn't in my city yet?`},

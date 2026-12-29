@@ -17,6 +17,6 @@
     "onHostFormAutomationRuleChanged"
   ],
   "migrationNotes": [
-    "row equals the run row listOrganizerFormAutomationRuns returns; leases, error codes and source occurrence times never appear. The host-form-automation-views copy-forward migration creates views for runs recorded before the trigger."
+    "row equals the run row listOrganizerFormAutomationRuns returns; leases, error codes and source occurrence times never appear. A finished one-off (host-form-automation-views) created views for runs recorded before the trigger."
   ]
 }

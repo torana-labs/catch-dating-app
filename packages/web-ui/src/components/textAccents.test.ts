@@ -4,7 +4,7 @@ import {fileURLToPath} from "node:url";
 import {describe, expect, it} from "vitest";
 import {contrastRatio, paletteAccents} from "./palette";
 
-// Coloured labels draw an accent's deep shade on light grounds and the accent
+// Colored labels draw an accent's deep shade on light grounds and the accent
 // itself on dark ones. These tests read the generated palette so every pairing
 // keeps AA for text.
 const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");

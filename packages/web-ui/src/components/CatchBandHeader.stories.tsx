@@ -20,7 +20,7 @@ type Story = StoryObj<typeof meta>;
 const lead = "A sample lead of one or two sentences that says what the band below it is about.";
 
 /**
- * Every state on an expanded page: a column at the start and centred, an h1,
+ * Every state on an expanded page: a column at the start and centered, an h1,
  * a row with its lead across from the headline, on the ground, tile and ink
  * bands (which the header reads), and on a Website v2 ground given by prop.
  */
@@ -31,7 +31,7 @@ export const Contract: Story = {
         <CatchBandHeader kicker="Sample kicker" lead={lead} title="A column header at the start" />
       </CatchSurface>
       <CatchSurface block="band" color="tile">
-        <CatchBandHeader align="center" kicker="Sample kicker" lead={lead} title="A centred column header" />
+        <CatchBandHeader align="center" kicker="Sample kicker" lead={lead} title="A centered column header" />
       </CatchSurface>
       <CatchSurface block="band">
         <CatchBandHeader level={1} lead={lead} title="A page headline at level one" />

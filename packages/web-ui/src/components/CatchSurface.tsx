@@ -17,10 +17,10 @@ import styles from "./CatchSurface.module.css";
 export type CatchSurfaceElement = "div" | "section" | "article" | "aside" | "li" | "main";
 
 /**
- * Band colours the website has beyond the shared vocabulary (which is pinned
- * to the Flutter enums): indigo, the quiet colour for a band that is not about
+ * Band colors the website has beyond the shared vocabulary (which is pinned
+ * to the Flutter enums): indigo, the quiet color for a band that is not about
  * one format, such as the host landing's ways to use Catch (proposal L2), and
- * sky, a product page's own colour (product pages v2, 17 Nov 2026).
+ * sky, a product page's own color (product pages v2, 17 Nov 2026).
  */
 export const catchWebBandColors = ["indigo", "sky"] as const;
 export type CatchWebBandColor = (typeof catchWebBandColors)[number];
@@ -43,7 +43,7 @@ const isWebBandColor = (color: string | undefined): color is CatchWebBandColor =
 export interface CatchSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, "color"> {
   /**
    * plain: no box. tile: the grey block (the default). spotlight: one per
-   * screen, in a format colour or ink. floating: over other things, with a
+   * screen, in a format color or ink. floating: over other things, with a
    * shadow. band: a web page section with its content held to the page
    * width; with a color it is an inset panel (D26), without one it runs flush.
    */
@@ -74,7 +74,7 @@ interface Resolved {
 export function catchSurfaceChildGround(block: CatchSurfaceBlock, color: CatchSurfaceColor | CatchWebBandColor | undefined, ground: CatchGround): Resolved {
   const night = catchGroundIsNight(ground);
   if (isWebBandColor(color)) {
-    // Only a band takes a web colour; it is a colour ground in the day theme, its fill and ink set by the band.
+    // Only a band takes a web color; it is a color ground in the day theme, its fill and ink set by the band.
     return block === "band" ? {childGround: "colour", theme: "day", nested: false} : catchSurfaceChildGround(block, undefined, ground);
   }
   const format = color === "ink" || color === "tile" ? undefined : color;
@@ -84,7 +84,7 @@ export function catchSurfaceChildGround(block: CatchSurfaceBlock, color: CatchSu
       return {childGround: nested ? (night ? "night" : "nested") : night ? "night-tile" : "tile", nested};
     }
     case "spotlight":
-      // "tile" is not a spotlight colour; like no colour it draws the ink spotlight.
+      // "tile" is not a spotlight color; like no color it draws the ink spotlight.
       return format
         ? {childGround: "colour", format, theme: "day", nested: false}
         : {childGround: "night", theme: "night", nested: false};
@@ -109,7 +109,7 @@ function defaultPadding(block: CatchSurfaceBlock, nested: boolean): CatchSurface
 /**
  * catch.surface: the blocks every screen is built from, and the only thing
  * that draws a filled box. It tells its children what they sit on: a tile in
- * a tile is a nested block, a coloured spotlight sets the format and the day
+ * a tile is a nested block, a colored spotlight sets the format and the day
  * theme, an ink spotlight or band the night theme.
  */
 export function CatchSurface({
@@ -140,7 +140,7 @@ export function CatchSurface({
     "data-format": block === "spotlight" || block === "band" ? resolved.format : undefined,
     "data-nested": resolved.nested ? "" : undefined,
     "data-on": ground,
-    // The canvas draws every coloured or ink section as an inset panel; a plain band stays flush.
+    // The canvas draws every colored or ink section as an inset panel; a plain band stays flush.
     "data-panel": block === "band" && color !== undefined ? "" : undefined,
     "data-pad": padding ?? defaultPadding(block, resolved.nested),
     style: aspect ? {...style, aspectRatio: String(aspect)} : style,

@@ -9,7 +9,7 @@ import styles from "./CatchButton.module.css";
 
 /**
  * Flutter `CatchButtonVariant` plus the system's ghost (outlined on colour or
- * photos, in the ink of what it sits on) and accent (the event colour).
+ * photos, in the ink of what it sits on) and accent (the event color).
  */
 export type CatchButtonVariant = "primary" | "secondary" | "ghost" | "quiet" | "accent" | "danger" | "light";
 /** Flutter `CatchButtonSize`, the D20 sizes: sm 32px, md 40px, lg 48px (the default). */
@@ -17,7 +17,7 @@ export type CatchButtonSize = "sm" | "md" | "lg";
 /** Flutter `CatchButtonMode`, retiring: both draw the one 10px rectangle (radius-button). */
 export type CatchButtonMode = "pill" | "rounded";
 export type CatchButtonStatus = "idle" | "loading";
-/** The text recipe's label colour. */
+/** The text recipe's label color. */
 export type CatchButtonTone = "primary" | "neutral" | "danger";
 /** The sheet recipe's purpose: commit is primary, the rest secondary. */
 export type CatchButtonEmphasis = "dismiss" | "alternative" | "commit";
@@ -120,7 +120,7 @@ const countLabel = (count: number) => (count > 99 ? "99+" : String(count));
 
 /**
  * Flutter's `CatchButton`: a pill (D26), primary, secondary,
- * quiet, danger and light fills, three sizes, a label-colour overlay on
+ * quiet, danger and light fills, three sizes, a label-color overlay on
  * hover and press, a 2px ring outside the button on keyboard focus, 40%
  * opacity when disabled and three dots, with busy semantics, while loading.
  */

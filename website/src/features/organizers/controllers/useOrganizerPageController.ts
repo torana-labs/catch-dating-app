@@ -42,7 +42,7 @@ export interface PublicReviewInput {
   rating: number;
   comment: string;
   reviewerName: string;
-  /** The page the review was written on; the server checks it is the organiser's canonical page. */
+  /** The page the review was written on; the server checks it is the organizer's canonical page. */
   submittedFromPath: string;
 }
 

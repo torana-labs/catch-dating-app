@@ -15,7 +15,7 @@ export type PlanSetupFields = SaveEventSuccessPlanSetupCallablePayload["setup"];
 export const PLAN_SETUP_FIELDS = Object.freeze([
   "playbookId", "selectedModuleIds", "targetAttendeeCount", "structureConfig", "hostGoal",
   "wingmanRequestsEnabled", "contextualOpenersEnabled", "compatibilityAffectsRanking",
-  "questionnaireConfig", "conversationGraphConsentMode", "attendeePrompt",
+  "questionnaireConfig", "conversationGraphConsentMode", "attendeePrompt", "entry",
 ] as const satisfies ReadonlyArray<keyof PlanSetupFields>);
 
 export type PlanSetupRefusal = "plan_missing" | "event_mismatch" | "setup_closed" | "plan_locked";

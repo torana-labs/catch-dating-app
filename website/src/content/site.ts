@@ -104,7 +104,7 @@ const productPageLinks = {
   forms: {href: "/product/forms/", label: "Forms"},
 } as const satisfies Record<string, SiteLinkCopy>;
 
-/** The organiser type pages under /host/<type>/, by their path segment. */
+/** The organizer type pages under /host/<type>/, by their path segment. */
 const hostTypeHref = (type: string) => `/host/${type}/`;
 
 /** The host's ways in beyond the landing (the host section's playbook pages). */
@@ -120,7 +120,7 @@ export const publicSiteCopy = {
   menu: {openLabel: "Menu", navLabel: "Primary"},
   /**
    * The main bar's links: each opens a page, never a section of the current
-   * one (navigation proposal, 15 Nov). Explore holds plans and organisers as
+   * one (navigation proposal, 15 Nov). Explore holds plans and organizers as
    * tabs, so it is one link. A city's pages point What's on at that city's
    * Explore.
    */
@@ -156,7 +156,7 @@ export const siteHeaderCopy = {
   },
   /**
    * Host pages: What's on, the For hosts menu (the canvas's columns:
-   * Product, By format, By organisation, Programmes and Where you are),
+   * Product, By format, By organization, Programmes and Where you are),
    * Pricing (/pricing/) and Resources, then WhatsApp and the free trial.
    */
   host: {
@@ -174,7 +174,7 @@ export const siteHeaderCopy = {
           {href: hostTypeHref("communities"), label: "Communities"},
           {href: hostTypeHref("outdoors"), label: "Outdoors and trips"},
         ]},
-        {title: "By organisation", links: [
+        {title: "By organization", links: [
           {href: hostTypeHref("venues"), label: "Cafés, bars and breweries"},
           {href: hostTypeHref("facilities"), label: "Courts and clubhouses"},
           {href: hostTypeHref("teams"), label: "Companies and shared spaces"},
@@ -236,7 +236,7 @@ export const siteFooterCopy = {
   /**
    * The host footer's five columns on every host page (the canvas's KitFooter
    * host columns, as the product pages v2 drew them): the product pages,
-   * the organiser type pages, the ways to start, resources and the brand's
+   * the organizer type pages, the ways to start, resources and the brand's
    * column with the listing request and the legal links. Resources lists
    * Forms, the host playbooks, the no-show calculator, the event page from a
    * link, the walkthrough, Refer a host and Help; pages the canvas names that

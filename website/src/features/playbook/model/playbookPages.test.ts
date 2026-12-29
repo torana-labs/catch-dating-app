@@ -101,14 +101,14 @@ describe("playbook page indexes", () => {
   it("links the site chrome and the host landing only to pages that render, and reaches every shipped page from them", () => {
     const hostMenu = siteHeaderCopy.host.nav.flatMap((entry) => "links" in entry ? entry.links : [entry]);
     const hostFooter = siteFooterCopy.host.columns.flatMap((column) => column.links);
-    const landing = [...hostNightFormats.map((item) => ({href: item.page})), ...hostLandingCopy.ways.chips, ...hostLandingCopy.ways.organisations,
+    const landing = [...hostNightFormats.map((item) => ({href: item.page})), ...hostLandingCopy.ways.chips, ...hostLandingCopy.ways.organizations,
       ...hostLandingCopy.ways.stages.flatMap((stage) => "href" in stage.to ? [{href: stage.to.href}] : [])];
     // The guest app page (/app/) is a guest page: the guest header's action and the guest footer's Explore column link it.
     const guestChrome = [siteHeaderCopy.guest.action, ...siteFooterCopy.explore];
     const hrefs = [...hostMenu, ...hostFooter, ...landing, ...guestChrome].map((link) => link.href.split("#")[0]);
     const siteRoutes = new Set<string>([...Object.values(siteRouteHrefs), "/explore/"]);
     for (const href of hrefs) expect(siteRoutes.has(href) || resolvePlaybookPage(href) !== null, `${href} has no page`).toBe(true);
-    // Every page that ships (the 15 organiser types, the product pages, About, Safety, the ways in, the tools and playbooks) is one press from a host page or the guest chrome.
+    // Every page that ships (the 15 organizer types, the product pages, About, Safety, the ways in, the tools and playbooks) is one press from a host page or the guest chrome.
     const linked = new Set(hrefs);
     for (const route of playbookFixedRoutes.filter((candidate) => fixedWithContent.has(candidate.id))) {
       expect(linked.has(route.path), `${route.path} is linked from no menu, host footer or /host/`).toBe(true);
@@ -414,11 +414,11 @@ describe("playbook page indexes", () => {
   it("binds the cards section to the market's cities, and holds back the sources with no adapter yet", async () => {
     const about = (await loadPlaybookPage(resolvePlaybookPage("/about/")!))!;
     expect(about.sections.some((section) => section.type === "cards" && section.source.kind === "cities")).toBe(true);
-    const withSource = (source: {kind: "stories"} | {kind: "playbooks"} | {kind: "organisers"}) => ({...about, sections: about.sections.map((section) =>
+    const withSource = (source: {kind: "stories"} | {kind: "playbooks"} | {kind: "organizers"}) => ({...about, sections: about.sections.map((section) =>
       section.type === "cards" ? {...section, source} : section)});
     expect(pendingPlaybookBindings(withSource({kind: "stories"}))).toEqual(["cards:stories"]);
     expect(pendingPlaybookBindings(withSource({kind: "playbooks"}))).toEqual(["cards:playbooks"]);
-    expect(pendingPlaybookBindings(withSource({kind: "organisers"}))).toEqual(["cards:organisers"]);
+    expect(pendingPlaybookBindings(withSource({kind: "organizers"}))).toEqual(["cards:organizers"]);
     const filtered = {...about, sections: about.sections.map((section) => section.type === "cards" ?
       {...section, filters: [{key: "open", label: citiesPageCopy.open}, {key: "soon", label: citiesPageCopy.soon}]} : section)};
     expect(pendingPlaybookBindings(filtered)).toEqual(["cardsFilters"]);

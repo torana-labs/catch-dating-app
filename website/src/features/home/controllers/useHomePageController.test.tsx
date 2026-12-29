@@ -31,7 +31,7 @@ describe("useHomePageController", () => {
     expect("otherCities" in result.current).toBe(false);
   });
 
-  it("names what a launching city's organisers run and loads another city's page", () => {
+  it("names what a launching city's organizers run and loads another city's page", () => {
     const navigate = vi.fn();
     const {result} = renderHook(() => useHomePageController(puneLaunchingSoonCatalog, navigate));
     expect(result.current.state).toBe("launching");
@@ -65,7 +65,7 @@ describe("useHomePageController", () => {
     expect(result.current.state).toBe("thin");
     expect(result.current.live).toBe(true);
     expect(result.current.plans).toHaveLength(0);
-    expect(result.current.note).toBe("No plans in Indore in the next two weeks yet. Follow the organisers below to hear about their next one first.");
+    expect(result.current.note).toBe("No plans in Indore in the next two weeks yet. Follow the organizers below to hear about their next one first.");
   });
 
   it("widens a busy city's quiet week to the next fourteen days, dated, instead of showing an empty band", () => {

@@ -34,6 +34,7 @@ class EventDetailBody extends StatelessWidget {
     this.onAddToCalendar,
     this.onManage,
     this.checkInOpen = false,
+    this.entry,
     this.heroTag,
     this.enableMapNetworkTiles = true,
   });
@@ -68,6 +69,9 @@ class EventDetailBody extends StatelessWidget {
   /// The guest can check themselves in now.
   final bool checkInOpen;
 
+  /// The guest's pair or team, beside what else they booked.
+  final Widget? entry;
+
   /// Carries the card the guest opened into the page's photo.
   final Object? heroTag;
   final bool enableMapNetworkTiles;
@@ -96,8 +100,10 @@ class EventDetailBody extends StatelessWidget {
               if (state.shows(section)) EventDetailSection(section, this),
           ],
         ),
-        for (final section in layout.body)
+        for (final section in layout.body) ...[
           if (state.shows(section)) EventDetailSection(section, this),
+          if (section == EventPageSection.yourBooking) ?entry,
+        ],
       ],
     );
   }

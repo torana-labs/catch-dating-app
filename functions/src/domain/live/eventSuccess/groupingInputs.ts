@@ -1,6 +1,7 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {
   BlockDocument,
+  EventAttendeeDocument,
   EventDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import {requireDoc} from "../../../platform/callables/validation";
@@ -17,6 +18,7 @@ import {
   activityAttributesForRosterEntry,
   type StructureConfigEngineInputs,
 } from "./assignmentPrimitiveControls";
+import {entryMembers} from "./entryGroups";
 import {loadEventSuccessRoster} from "./eventSuccessRoster";
 import {
   eventSuccessPresencePolicy,
@@ -137,12 +139,15 @@ export async function loadGroupingGuests(params: {
   kind: GroupingKind;
   nowMillis: number;
   maxEntries?: number;
+  /** The most people one pair or team holds; without it, no limit. */
+  maxMembers?: number;
   attributes?: {inputs: StructureConfigEngineInputs; atMillis: number};
 }): Promise<{guests: GroupingGuest[]; blockedPairs: Set<string>}> {
   const {db, eventId, kind, attributes} = params;
-  const [roster, optedOutUids] = await Promise.all([
+  const [roster, optedOutUids, cameWith] = await Promise.all([
     loadEventSuccessRoster(db, eventId, params.maxEntries),
     loadOptedOutUids(db, eventId, kind.optOutField),
+    loadCameWith(db, eventId, params.maxMembers ?? Infinity),
   ]);
   let entries = roster.filter((entry) => !optedOutUids.has(entry.uid));
   // Once two guests are here, group only those who are.
@@ -163,7 +168,7 @@ export async function loadGroupingGuests(params: {
     status: entry.status,
     gender: entry.gender,
     interestedInGenders: entry.interestedInGenders,
-    arrivalGroup: entry.arrivalGroup,
+    arrivalGroup: cameWith.get(entry.uid) ?? null,
     activityAttributes: attributes === undefined ?
       entry.activityAttributes :
       activityAttributesForRosterEntry(
@@ -187,6 +192,24 @@ export function planUsesModule(
 ): boolean {
   return Array.isArray(selectedModuleIds) &&
     selectedModuleIds.includes(moduleId);
+}
+
+/**
+ * Who each guest came with. The attendee record has it for everyone, whether
+ * they booked in the app or on the web.
+ */
+async function loadCameWith(
+  db: FirebaseFirestore.Firestore,
+  eventId: string,
+  maxMembers: number
+): Promise<Map<string, string>> {
+  const snap = await db.collection("eventAttendees")
+    .where("eventId", "==", eventId).get();
+  const members = entryMembers(
+    snap.docs.map((doc) => doc.data() as EventAttendeeDocument), maxMembers);
+  return new Map([...members].flatMap(([group, rows]) =>
+    rows.flatMap(({linkedUid}) => linkedUid ? [[linkedUid, group] as const] :
+      [])));
 }
 
 /** Guests who asked to be left out of this kind of grouping. */

@@ -18,6 +18,6 @@
   ],
   "migrationNotes": [
     "Replaces getOrganizerFormAnalytics for the Host app (#2306), with hostFormSourceViews: the funnel and question aggregates exactly as the callable returned them for the version. The privacy threshold (5 submissions) is applied in the trigger, so a question below it, a sensitive question and free text keep only their response count.",
-    "Aggregates only: no answer, respondent or identity. The host-form-views copy-forward migration creates views for versions published before the triggers."
+    "Aggregates only: no answer, respondent or identity. A finished one-off (host-form-views) created views for versions published before the triggers."
   ]
 }

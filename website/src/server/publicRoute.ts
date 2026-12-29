@@ -50,7 +50,7 @@ export const resolvePublicRoute = cache(async (pathname: string) => {
     playbook ? pageMetaForPlaybook(playbook.page, playbook.canonicalPath) :
     city ? pageMetaForCity(city) :
     pageMetaForWeddingsPath(pathname) ?? pageMetaForListingRequestsPath(pathname) ?? pageMeta[page as keyof typeof pageMeta];
-  // Organiser and event pages draw their own card from the record they render.
+  // Organizer and event pages draw their own card from the record they render.
   const generated = generatedPreviewCardFor({listingRoute, event});
   const ogImage = playbook?.page.meta.ogImage;
   const image = generated ? generatedPreviewCardImage(generated) :

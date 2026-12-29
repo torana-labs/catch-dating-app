@@ -25,6 +25,6 @@
     ]
   },
   "migrationNotes": [
-    "Issue #2493 (FIX-8). Added 24 Nov 2026 as the server-only home of the full guest profile; publicProfiles narrows to a card in a later step. The guest-profiles migration in tool/data/migrate_firestore_consolidation.mjs copies existing publicProfiles here."
+    "Issue #2493 (FIX-8). Added 24 Nov 2026 as the server-only home of the full guest profile; publicProfiles narrows to a card in a later step. A finished one-off (guest-profiles) copied existing publicProfiles here."
   ]
 }

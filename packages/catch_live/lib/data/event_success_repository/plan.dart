@@ -304,6 +304,7 @@ Map<String, Object?> eventSuccessPlanSetupFields(EventSuccessPlan plan) => {
   'selectedModuleIds': plan.selectedModuleIds,
   'targetAttendeeCount': plan.targetAttendeeCount,
   'structureConfig': plan.structureConfig.toJson(),
+  'entry': (plan.entry ?? const EventEntrySettings.person()).toJson(),
   'hostGoal': plan.hostGoal,
   'wingmanRequestsEnabled': plan.wingmanRequestsEnabled,
   'contextualOpenersEnabled': plan.contextualOpenersEnabled,

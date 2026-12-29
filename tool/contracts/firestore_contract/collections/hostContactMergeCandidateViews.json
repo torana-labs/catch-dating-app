@@ -20,7 +20,7 @@
     "onHostMergeCandidateViewDecisionChanged"
   ],
   "migrationNotes": [
-    "Replaces listOrganizerContactMergeCandidates for the Host app (#2306): each pair exactly as the callable returned it, with reviewedByUid instead of the reader-specific canReopen. Merges and decisions stay on mergeOrganizerContacts and reviewOrganizerContactMergeCandidate, fenced by the contact and decision revisions on the row. The host-crm-views copy-forward migration creates views for pairs that predate the triggers.",
+    "Replaces listOrganizerContactMergeCandidates for the Host app (#2306): each pair exactly as the callable returned it, with reviewedByUid instead of the reader-specific canReopen. Merges and decisions stay on mergeOrganizerContacts and reviewOrganizerContactMergeCandidate, fenced by the contact and decision revisions on the row. A finished one-off (host-crm-views) created views for pairs that predate the triggers.",
     "Holds the two contacts' names, phone numbers and emails, which managers already read on hostContactSummaries; never identity hashes, linked uids or identity evidence."
   ]
 }

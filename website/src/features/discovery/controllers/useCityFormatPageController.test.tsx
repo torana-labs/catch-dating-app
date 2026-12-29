@@ -41,11 +41,11 @@ describe("useCityFormatPageController", () => {
     expect(result.current.dock).toEqual({label: "See all sessions", href: "#plans"});
   });
 
-  it("tags a women-led plan and organiser from the read model", () => {
+  it("tags a women-led plan and organizer from the read model", () => {
     const {result} = renderHook(() => useCityFormatPageController(mumbaiDiscoveryCatalog, "pickleball", vi.fn()));
     expect(result.current.plans.cards[0]).toMatchObject({badge: "Women-led"});
     expect(result.current.plans.cards[0].detail).not.toMatch(/Women-led/u);
-    expect(result.current.organisers.cards[0].meta).toMatch(/^Women-led · /u);
+    expect(result.current.organizers.cards[0].meta).toMatch(/^Women-led · /u);
   });
 
   it("is the thin page below the bar, with what is here so far", () => {

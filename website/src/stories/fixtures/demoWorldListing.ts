@@ -15,12 +15,12 @@ import {
 import {hostListings} from "./hostListings";
 
 // The demo world read through the website's public listing and event models.
-// These read the generated organiser listings, which the production website
+// These read the generated organizer listings, which the production website
 // build replaces, so web captures import demoWorld.ts instead
 // (docs/marketing_app_media_pipeline.md).
 
 /**
- * The organiser's public listing at a moment. Identity and events come from
+ * The organizer's public listing at a moment. Identity and events come from
  * the world; publication policy comes from the generated Catch demo listing.
  */
 export function organizerListingAt(moment: DemoMoment): HostListing {
@@ -45,7 +45,7 @@ export function organizerListingAt(moment: DemoMoment): HostListing {
     path,
     headline: `${organizer.name} in ${city}`,
     description: organizer.description,
-    sourceSummary: `${organizer.name} is a first-party ${brand.name} demo organiser with app-created events.`,
+    sourceSummary: `${organizer.name} is a first-party ${brand.name} demo organizer with app-created events.`,
     logo: {...policy.logo, text: organizer.name.split(/\s+/u).map((word) => word[0]).join("").slice(0, 2)},
     formats,
     facts: [

@@ -9,7 +9,7 @@ const consent = (choice: "accepted" | "analytics" | "essential", version = 7) =>
   analytics: choice !== "essential", marketing: choice === "accepted", updatedAt: "2026-11-19T19:00:00.000Z"});
 const catchPixel = "1844810253539672";
 const organizerPixel = "700000000000007";
-const organizerGa = "G-ORGANISER7";
+const organizerGa = "G-ORGANIZER7";
 const eventSet: OrganizerAdDestinations = {organizerId: "harbour-line-run-club", eventId: "synthetic-run",
   metaPixelId: organizerPixel, googleMeasurementId: organizerGa};
 const profileSet: OrganizerAdDestinations = {...eventSet, eventId: null};
@@ -24,7 +24,7 @@ const meta = () => (globals().fbq?.queue ?? []).map((entry) => Array.from(entry)
 const organizerMeta = () => meta().filter(([command, pixel]) => command === "trackSingle" && pixel === organizerPixel);
 const organizerEvents = () => organizerLayer().filter(([command]) => command === "event");
 let ids = 0;
-const tags = () => createAdTags({hostAllowed: () => true, newId: () => `catch_1800000000000_organiser${++ids}`});
+const tags = () => createAdTags({hostAllowed: () => true, newId: () => `catch_1800000000000_organizer${++ids}`});
 
 function reset(path = "/events/synthetic-run/") {
   delete globals().catchTagLayer;
@@ -37,7 +37,7 @@ function reset(path = "/events/synthetic-run/") {
 }
 beforeEach(() => reset());
 
-describe("organiser destination set", () => {
+describe("organizer destination set", () => {
   it.each([null, consent("essential"), consent("analytics"), consent("accepted", 5)])(
     "loads and sends nothing without a current marketing choice (%#)", (choice) => {
       const ad = tags();
@@ -69,7 +69,7 @@ describe("organiser destination set", () => {
     expect(meta()).toContainEqual(["set", "autoConfig", false, organizerPixel]);
     expect(meta()).toContainEqual(["init", organizerPixel]);
     expect(Array.from(document.querySelectorAll("script")).map((script) => script.src)).toContain(
-      "https://www.googletagmanager.com/gtag/js?id=G-ORGANISER7&l=catchOrganizerTagLayer");
+      "https://www.googletagmanager.com/gtag/js?id=G-ORGANIZER7&l=catchOrganizerTagLayer");
     expect(ad.organizerPageView()).toBe(true);
     const [[, name, params]] = organizerEvents();
     expect(name).toBe("page_view");

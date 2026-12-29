@@ -1,0 +1,27 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "eventTeamLinkScreen"
+      ],
+      "file": "packages/catch_pages/lib/frame/routing/route_loading_screen.dart",
+      "symbol": "RouteLoadingScreen",
+      "family": "standalone",
+      "expression": "CatchScreen",
+      "bodyGeometry": "intrinsic",
+      "topEdge": "safe-area"
+    },
+    {
+      "routes": [
+        "eventTeamLinkScreen"
+      ],
+      "file": "packages/catch_ui/lib/src/patterns/catch_error_scaffold.dart",
+      "symbol": "CatchErrorScaffold",
+      "family": "standalone",
+      "expression": "CatchScreen",
+      "bodyGeometry": "intrinsic",
+      "topEdge": "body-owned"
+    }
+  ],
+  "reason": "An invite to a pair or team is a link: it reads the event, then opens the event's page. It draws only the shared loading and not-found states."
+}

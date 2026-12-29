@@ -59,7 +59,7 @@ function NewToCityAlone({page}: {page: Page}) {
   );
 }
 
-/** "A first month in {city}": four weeks, each on its format's accent, under a centred header. */
+/** "A first month in {city}": four weeks, each on its format's accent, under a centered header. */
 function NewToCityMonth({page}: {page: Page}) {
   return (
     <CatchSurface aria-labelledby="new-to-city-month" as="section" block="band">

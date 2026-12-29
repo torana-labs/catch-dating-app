@@ -18,7 +18,7 @@
     "requestAccountDeletion"
   ],
   "migrationNotes": [
-    "The view equals the summary the retired listOrganizerWhatsappThreads callable returned, without the clock-dependent serviceWindowOpen flag. The host-whatsapp-thread-views copy-forward migration creates views for threads retained before the triggers.",
+    "The view equals the summary the retired listOrganizerWhatsappThreads callable returned, without the clock-dependent serviceWindowOpen flag. A finished one-off (host-whatsapp-thread-views) created views for threads retained before the triggers.",
     "Account deletion unlinks linkedUid on the views as it does on contacts."
   ]
 }

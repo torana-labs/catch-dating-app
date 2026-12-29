@@ -45,7 +45,7 @@ for (const [path, marker] of [["/", homePageCopy.week.unavailable], ["/explore/"
   assert.ok(html.includes("<h1") && html.includes(marker), `${path} must keep its unavailable message`);
   assert.ok(seconds < 5, `${path} took ${seconds.toFixed(1)}s to say it is unavailable`);
 }
-// Organiser and event pages fail closed before rendering anything.
+// Organizer and event pages fail closed before rendering anything.
 for (const path of ["/organizers/preview-smoke-organizer/", "/events/preview-smoke-event/"]) {
   const unavailable = await get(path);
   assert.equal(unavailable.status, 503, `${path} must fail closed on public database reads`);

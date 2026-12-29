@@ -1,7 +1,7 @@
 /*
  * An illustrative app screen (the playbook kit's mock). A card is a Website v2
  * ground at radius xl with 24px inside and the card elevation, at most 460px
- * wide and centred; a flat card fills its column under a ground-card outline.
+ * wide and centered; a flat card fills its column under a ground-card outline.
  * Rows sit between hairlines, the stats on paper tiles, the bars on a track.
  * Drawn controls (choices, steppers, fields) take the control outline and
  * never the pointer. Devices hold a phone at 320px and a tablet at the

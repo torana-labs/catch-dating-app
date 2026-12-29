@@ -79,18 +79,18 @@ describe("host landing", {timeout: 20_000}, () => {
     }
   });
 
-  it("finds every host their page: each format card, chip and organisation to its own page", () => {
+  it("finds every host their page: each format card, chip and organization to its own page", () => {
     renderPage();
     const ways = within(screen.getByRole("region", {name: copy.ways.title}));
     expect(ways.getByText(copy.ways.kicker)).toBeTruthy();
     const hrefs = ways.getAllByRole("link").map((link) => link.getAttribute("href"));
-    expect(hrefs).toEqual([...hostNightFormats.map((item) => item.page), ...copy.ways.chips.map((chip) => chip.href), ...copy.ways.organisations.map((item) => item.href)]);
+    expect(hrefs).toEqual([...hostNightFormats.map((item) => item.page), ...copy.ways.chips.map((chip) => chip.href), ...copy.ways.organizations.map((item) => item.href)]);
     expect(ways.getByRole("link", {name: /Run and walk clubs/u}).textContent).toContain("For run clubs");
-    // All fifteen organiser type pages, then weddings and programmes.
+    // All fifteen organizer type pages, then weddings and programmes.
     expect(hrefs.filter((href) => href?.startsWith("/host/")).sort()).toEqual(["brands", "colleges", "communities", "creators", "facilities", "nightlife", "outdoors",
       "quiz-nights", "racket-sports", "run-clubs", "studios", "supper-clubs", "teams", "venues", "workshops"].map((type) => `/host/${type}/`));
-    expect(within(ways.getByRole("list", {name: copy.ways.organisationsTitle})).getAllByRole("link").map((link) => link.getAttribute("href")))
-      .toEqual(copy.ways.organisations.map((item) => item.href));
+    expect(within(ways.getByRole("list", {name: copy.ways.organizationsTitle})).getAllByRole("link").map((link) => link.getAttribute("href")))
+      .toEqual(copy.ways.organizations.map((item) => item.href));
   });
 
   it("follows the night a link names, moment by moment", () => {
@@ -144,7 +144,7 @@ describe("host landing", {timeout: 20_000}, () => {
     expect(pricing.getByText(hostFeeCalculatorCopy.capped)).toBeTruthy();
     expect(pricing.getByText("3.3%")).toBeTruthy();
     for (const label of copy.pricing.included) expect(pricing.getByText(label)).toBeTruthy();
-    expect(pricing.getByText(copy.pricing.organisations)).toBeTruthy();
+    expect(pricing.getByText(copy.pricing.organizations)).toBeTruthy();
     expect(typed(pricing.getByRole("link", {name: copy.pricing.talk}).getAttribute("href"))).toBe(copy.pricing.talkMessage);
     expect(pricing.getByRole("link", {name: copy.pricing.full}).getAttribute("href")).toBe("/pricing/");
   });

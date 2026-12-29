@@ -4283,6 +4283,240 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
+  "eventEntryPairTitle": "Your partner",
+  "@eventEntryPairTitle": {
+    "description": "Event page: the guest's pair or team. Section title for pairs.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryTeamTitle": "Your team",
+  "@eventEntryTeamTitle": {
+    "description": "Event page: the guest's pair or team. Section title for teams.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryLoading": "Opening your invitation…",
+  "@eventEntryLoading": {
+    "description": "Event page: the guest's pair or team. While the pair or team from a link loads.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryUnavailableTitle": "Your invitation couldn''t be opened",
+  "@eventEntryUnavailableTitle": {
+    "description": "Event page: the guest's pair or team. Reading the invitation failed.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryUnavailableBody": "Your booking isn''t affected.",
+  "@eventEntryUnavailableBody": {
+    "description": "Event page: the guest's pair or team. Under the failed invitation.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryInvitedFirst": "You''re invited to join them. Book your place first, then join here.",
+  "@eventEntryInvitedFirst": {
+    "description": "Event page: the guest's pair or team. Invited, but not booked yet. The row names the pair or team.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryInvited": "You''re invited. {places, plural, one{Room for 1 more.} other{Room for {places} more.}}",
+  "@eventEntryInvited": {
+    "description": "Event page: the guest's pair or team. Under the name of the pair or team a link points to.",
+    "placeholders": {
+      "places": {
+        "type": "int"
+      }
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryJoin": "Join",
+  "@eventEntryJoin": {
+    "description": "Event page: the guest's pair or team. Joins the pair or team from the link.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryJoinNamed": "Join {name}",
+  "@eventEntryJoinNamed": {
+    "description": "Event page: the guest's pair or team. Screen reader label for joining, and the subject of a shared invite.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryFull": "{name} is full",
+  "@eventEntryFull": {
+    "description": "Event page: the guest's pair or team. The pair or team from the link has no places left.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryGoneTitle": "Your invitation isn''t open anymore",
+  "@eventEntryGoneTitle": {
+    "description": "Event page: the guest's pair or team. The pair or team from the link is gone.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryGoneBody": "You can start your own, or do nothing and we''ll place you.",
+  "@eventEntryGoneBody": {
+    "description": "Event page: the guest's pair or team. What a guest can do when the invitation is full or gone.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryPairStart": "Start a pair",
+  "@eventEntryPairStart": {
+    "description": "Event page: the guest's pair or team. Opens the name sheet, and starts the pair.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryTeamStart": "Start a team",
+  "@eventEntryTeamStart": {
+    "description": "Event page: the guest's pair or team. Opens the name sheet, and starts the team.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryPairAlone": "Coming alone? There''s nothing to do. You''ll get a partner when pairs are made.",
+  "@eventEntryPairAlone": {
+    "description": "Event page: the guest's pair or team. Under Start a pair.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryTeamAlone": "Coming alone? There''s nothing to do. You''ll get a team when teams are made.",
+  "@eventEntryTeamAlone": {
+    "description": "Event page: the guest's pair or team. Under Start a team.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryName": "Name",
+  "@eventEntryName": {
+    "description": "Event page: the guest's pair or team. What to call the new pair or team.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryNameHint": "The organizer and anyone you invite can see it.",
+  "@eventEntryNameHint": {
+    "description": "Event page: the guest's pair or team. Under the name field.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryPlacesLeft": "{places, plural, one{Room for 1 more.} other{Room for {places} more.}} Anyone you invite books their own place.",
+  "@eventEntryPlacesLeft": {
+    "description": "Event page: the guest's pair or team. Under Share invite link.",
+    "placeholders": {
+      "places": {
+        "type": "int"
+      }
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryShare": "Share invite link",
+  "@eventEntryShare": {
+    "description": "Event page: the guest's pair or team. Opens the share sheet.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryShareText": "Join {name} at {eventTitle}. Book your place and you''ll be with us.",
+  "@eventEntryShareText": {
+    "description": "Event page: the guest's pair or team. The message shared with the invite link.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "eventTitle": {
+        "type": "String"
+      }
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryLeave": "Leave",
+  "@eventEntryLeave": {
+    "description": "Event page: the guest's pair or team. Leaves the pair or team.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryLeaveNamed": "Leave {name}",
+  "@eventEntryLeaveNamed": {
+    "description": "Event page: the guest's pair or team. Screen reader label for leaving.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryClosedTitle": "Groups can''t change anymore",
+  "@eventEntryClosedTitle": {
+    "description": "Event page: the guest's pair or team. The event has started and the guest came alone.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryPairClosedBody": "The organizer will tell you who you''re with.",
+  "@eventEntryPairClosedBody": {
+    "description": "Event page: the guest's pair or team. Under the closed notice, for pairs.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventEntryTeamClosedBody": "The organizer will tell you which team you''re in.",
+  "@eventEntryTeamClosedBody": {
+    "description": "Event page: the guest's pair or team. Under the closed notice, for teams.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "hostEventSignUpTogetherTitle": "Let friends sign up together",
+  "@hostEventSignUpTogetherTitle": {
+    "description": "Host event setup: guests may form a pair or team that stays together.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "host.live.setup"
+  },
+  "hostEventSignUpTogetherBody": "After booking, guests can form a group of up to {people} and invite the others. They always stay together. You place everyone else.",
+  "@hostEventSignUpTogetherBody": {
+    "description": "Under the sign-up-together switch.",
+    "placeholders": {
+      "people": {
+        "type": "int"
+      }
+    },
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "host.live.setup"
+  },
   "eventsEventDetailBodyTitleEventCompanion": "Event companion",
   "@eventsEventDetailBodyTitleEventCompanion": {
     "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_body.dart (title).",

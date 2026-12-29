@@ -56,7 +56,7 @@ function PricingExamplesSection({section, labels}: PlaybookCustomSectionProps) {
   return <PricingExamplesBand foot={labels.foot} ground={section.ground} id={section.id} kicker={section.kicker} title={section.title} />;
 }
 
-/** /pricing/'s organisations band (pricingOrganisations): its words beside the walkthrough request page and the weddings page. */
+/** /pricing/'s organizations band (pricingOrganisations): its words beside the walkthrough request page and the weddings page. */
 function PricingOrganisationsSection({section, labels, controller}: PlaybookCustomSectionProps) {
   if (section.type !== "custom" || !section.title) return null;
   const actions = controller.actions([

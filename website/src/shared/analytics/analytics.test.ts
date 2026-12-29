@@ -251,7 +251,7 @@ test("SPA views deduplicate a lifecycle render and count a real return visit wit
 });
 
 
-test("a choice made under another measurement mode cannot authorise the tags", () => {
+test("a choice made under another measurement mode cannot authorize the tags", () => {
   localStorage.setItem("catch_marketing_consent_v7", JSON.stringify({version: 7,
     measurementMode: "google-live-v1", choice: "accepted", analytics: true, marketing: true,
     updatedAt: new Date().toISOString()}));
@@ -259,7 +259,7 @@ test("a choice made under another measurement mode cannot authorise the tags", (
   expect(shouldShowMarketingConsentBanner()).toBe(true);
 });
 
-test("a version 5 choice, made before the banner named organisers' tags, asks again and loads nothing (#2063)", () => {
+test("a version 5 choice, made before the banner named organizers' tags, asks again and loads nothing (#2063)", () => {
   window.history.replaceState(null, "", "/host/?gclid=SyntheticGoogle123");
   localStorage.setItem("catch_marketing_consent_v5", JSON.stringify({version: 5, measurementMode: "first_party_tags",
     choice: "accepted", analytics: true, marketing: true, updatedAt: new Date().toISOString()}));
@@ -285,7 +285,7 @@ test("version two choices require fresh consent and cannot inherit marketing per
 });
 
 
-test("previous 24-hour consent cannot authorise 30-day retention", () => {
+test("previous 24-hour consent cannot authorize 30-day retention", () => {
   window.history.replaceState(null, "", "/host/?utm_campaign=host_acquisition_2026");
   localStorage.setItem("catch_marketing_consent_v3", JSON.stringify({version: 3,
     measurementMode: "disabled", choice: "accepted", analytics: true,

@@ -80,6 +80,10 @@ enum Routes {
   // `?m=<membershipId>`; it redirects to My memberships, where the member
   // renews. The website shows an open-the-app page for a member without it.
   myMembershipsLinkScreen('/app/memberships', AppRouteAudience.consumer),
+  // The website's address for an event, which an invite to a pair or team
+  // uses with `?team=<entryId>`. It names no organizer, so it reads the
+  // event, then goes to its page.
+  eventTeamLinkScreen('/events/:eventId', AppRouteAudience.consumer),
   hostHomeScreen('/host', AppRouteAudience.host),
   hostTodayScreen('/host/today', AppRouteAudience.host),
   hostStartScreen('/host/start', AppRouteAudience.host),

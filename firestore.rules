@@ -4077,12 +4077,17 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Pairs and teams, their matches or stage turns, and each judge's private
-    // mark. Server only.
+    // Pairs and teams that signed up together. Whoever may see the guest list
+    // may see their names; guests go through manageEventEntry.
     match /eventEntries/{entryId} {
-      allow read, write: if false;
+      allow read: if isAuthed()
+        && resource.data.eventId is string
+        && (eventHostCan(resource.data.eventId, ['events', 'door', 'guests'])
+          || hasActiveEventOperatorGrant(resource.data.eventId, 'viewRoster'));
+      allow write: if false;
     }
 
+    // Their matches or stage turns, and each judge's private mark. Server only.
     match /eventContests/{contestId} {
       allow read, write: if false;
     }
