@@ -4,7 +4,7 @@
 // records a hash of those inputs per card. --check recomputes the hashes
 // without a browser, so a copy, token, font or capture change that skips a
 // re-render fails CI. It also writes the wordmark, colours and fonts that the
-// per-request organizer and event cards (src/server/generatedPreviewCardImage.tsx)
+// per-request organiser and event cards (src/server/generatedPreviewCardImage.tsx)
 // draw with, and --check covers those too.
 //
 //   node scripts/renderPreviewCards.mjs --update   # render all cards (from website/)
