@@ -96,3 +96,16 @@ it("confirmed guests get their issued runtime link", () => {
   expect(links).toHaveLength(1);
   expect(links[0].getAttribute("href")).toBe("/join/runtime");
 });
+
+it("shows a guest's team only once they hold a place, and says why to book first", () => {
+  const card = (c: Controller) => <GuestEventEntryView controller={c} eventId="event" startLabel="Book now" team={<p>Your team</p>} />;
+  window.history.replaceState(null, "", "/events/event/?team=0123456789abcdef0123456789abcdef");
+  const {rerender} = render(card(signedOut()));
+  expect(screen.getByText(/Book your place first, then join them here/u)).toBeTruthy();
+  rerender(card(controller()));
+  expect(screen.queryByText("Your team")).toBeNull();
+  rerender(card(controller("registered")));
+  expect(screen.getByText("Your team")).toBeTruthy();
+  window.sessionStorage.clear();
+  window.history.replaceState(null, "", "/");
+});
