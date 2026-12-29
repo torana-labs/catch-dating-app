@@ -21,7 +21,7 @@ it("starts on a public page and still refuses to report from a private one", asy
   await openAt("/host/");
   expect(startErrorReporting).toHaveBeenCalledTimes(1);
   const {isPrivatePath} = startErrorReporting.mock.calls[0][0];
-  for (const path of ["/rsvp/token/", "/invite/token/", "/f/form/", "/join/run/", "/rehearse/run/", "/offer/", "/app/memberships/"]) {
+  for (const path of ["/rsvp/token/", "/invite/token/", "/f/form/", "/join/run/", "/rehearse/run/", "/offer/", "/app/memberships/", "/membership/checkout/"]) {
     expect(isPrivatePath(path), path).toBe(true);
   }
   for (const path of ["/", "/host/", "/events/run/"]) expect(isPrivatePath(path), path).toBe(false);

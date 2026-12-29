@@ -5064,6 +5064,27 @@
       "notes": "/app/memberships: a renewal reminder's link when the app does not open it; one CatchCtaSection saying to open the app on the phone, with the guest app's store badges (useAppDownloadCtas). Never reads ?m=; noindex, no analytics."
     },
     {
+      "id": "route_membership_checkout",
+      "kind": "route",
+      "routeIds": [
+        "membership_checkout"
+      ],
+      "owner": "features/appMemberships",
+      "source": "website/src/features/appMemberships/ui/AppMembershipsPage.tsx",
+      "exportName": "MembershipCheckoutPage",
+      "css": [
+        "packages/web-ui/src/components/CatchCtaSection.module.css",
+        "packages/web-ui/src/components/CatchStoreButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "/membership/checkout: a payment provider's return page; the same section as /app/memberships, saying to go back to the app. Claims no outcome and never reads the address; noindex, no analytics."
+    },
+    {
       "id": "route_link_unavailable",
       "kind": "route",
       "routeIds": [
