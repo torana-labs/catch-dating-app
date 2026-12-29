@@ -19,6 +19,7 @@ class OrganizerSettingsState {
     this.phone,
     this.organizerNames = const <String>[],
     this.messagesOn,
+    this.sharesUsage = false,
     this.busy = false,
     this.hasProfile = false,
     this.profileRead = true,
@@ -34,6 +35,10 @@ class OrganizerSettingsState {
 
   /// Push for guest messages; null until the profile is read.
   final bool? messagesOn;
+
+  /// Whether this device shares how the app is used. Off until the host
+  /// turns it on, and off again after the choice runs out.
+  final bool sharesUsage;
 
   /// Signing out or deleting the account.
   final bool busy;

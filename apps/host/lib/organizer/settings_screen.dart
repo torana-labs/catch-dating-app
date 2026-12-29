@@ -8,11 +8,13 @@ import 'package:catch_host_app/organizer/selection/host_organizer_selection_cont
 import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart';
 import 'package:catch_host_app/organizer/settings_body.dart';
 import 'package:catch_host_app/organizer/settings_state.dart';
+import 'package:catch_host_app/organizer/settings_usage_sharing.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/account/settings_controller.dart';
+import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -50,7 +52,10 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
     final scope = read.scope;
     final busy =
         ref.watch(AuthSessionController.signOutMutation).isPending ||
-        ref.watch(SettingsController.requestAccountDeletionMutation).isPending;
+        ref
+            .watch(SettingsController.requestAccountDeletionMutation)
+            .isPending ||
+        ref.watch(SettingsController.saveHostAnalyticsMutation).isPending;
     listenToCatchMutationErrors(
       context,
       ref,
@@ -65,6 +70,7 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
       ref,
       mutations: [
         SettingsController.savePreferenceMutation,
+        SettingsController.saveHostAnalyticsMutation,
         HostProfileController.ensureProfileMutation,
         HostProfileController.saveProfileMutation,
       ],
@@ -95,6 +101,7 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         phone: settingsMaskedPhone(profile?.phoneNumber),
         organizerNames: [for (final item in scope.organizers) item.name],
         messagesOn: profile?.prefsMessages,
+        sharesUsage: ref.read(appAnalyticsProvider).hostAnalyticsChoiceGranted,
         busy: busy,
         hasProfile: hostProfile != null,
         profileRead: hostProfileRead.hasData,
@@ -149,6 +156,26 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
     } on Object {
       // The mutation listener shows the error; the profile listener keeps
       // the switch where it was.
+    }
+  }
+
+  /// Turning sharing on first says what is shared; turning it off is
+  /// immediate.
+  Future<void> _saveUsageSharing(bool value) async {
+    if (value) {
+      final agreed = await showHostAnalyticsConsentDialog(context);
+      if (agreed != true || !mounted) return;
+    }
+    try {
+      await SettingsController.saveHostAnalyticsMutation.run(
+        ref,
+        (tx) => tx
+            .get(settingsControllerProvider.notifier)
+            .saveHostAnalytics(value),
+      );
+    } on Object {
+      // The mutation listener shows the error; the switch reads the choice
+      // the device kept.
     }
   }
 
