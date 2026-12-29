@@ -9,6 +9,7 @@ import {validateSaveEventSuccessPlanSetupCallablePayload} from
 import {requireAuth} from "../../../platform/access/auth";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import {validateCallableWithAjv} from "../../../platform/callables/validation";
+import {engineInputsForPlan} from "./assignmentPrimitiveControls";
 import {requireEventManager} from "./liveControl";
 import {planSetupRefusal, stagePlanSetupUpdate, timestampMicros} from "./planSetup";
 import {eventManagers} from "../../../platform/callables/policies";
@@ -62,6 +63,10 @@ export async function saveEventSuccessPlanSetupHandler(request: CallableRequest<
     if (timestampMicros(plan?.updatedAt) !== payload.expectedUpdatedAtMicros) {
       throw new HttpsError("aborted", "The live event guide changed on another device.", {reason: "stale_plan"});
     }
+    // Refuses pairs or teams that this event's groups can't hold, in words
+    // the host can act on, instead of when the groups are made.
+    engineInputsForPlan({...plan, ...payload.setup} as Parameters<typeof engineInputsForPlan>[0],
+      eventSnap.data()?.eventFormat);
     stagePlanSetupUpdate(tx, planRef, payload.setup, deps.serverTimestamp);
   });
   return {eventId: payload.eventId, saved: true};

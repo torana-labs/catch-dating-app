@@ -94,6 +94,41 @@ export const guestEventCopy = {
   },
 };
 
+/** Pairs and teams a booked guest can start, join from a link, or leave. */
+export const eventEntryCopy = {
+  title: {pair: "Your partner", team: "Your team"},
+  invitedFirst: "You've been invited to join someone. Book your place first, then join them here.",
+  loading: "Opening your invitation…",
+  unavailable: "Your invitation couldn't be opened. Your booking isn't affected.",
+  retry: "Try again",
+  alone: {
+    pair: "Coming alone? There's nothing to do. You'll get a partner when pairs are made.",
+    team: "Coming alone? There's nothing to do. You'll get a team when teams are made.",
+  },
+  name: {pair: "Pair name (optional)", team: "Team name (optional)"},
+  nameHint: "The organizer and anyone you invite can see it.",
+  start: {pair: "Start a pair", team: "Start a team"},
+  join: (name: string) => `Join ${name}`,
+  invitedTo: (name: string, places: number) =>
+    `You're invited to join ${name}. There's room for ${places} more.`,
+  full: (name: string) => `${name} is full.`,
+  gone: {
+    pair: "The pair you were invited to isn't taking new people.",
+    team: "The team you were invited to isn't taking new people.",
+  },
+  placesLeft: (places: number) =>
+    `Room for ${places} more. Anyone you invite books their own place.`,
+  invite: "Share invite link",
+  shareTitle: (name: string) => `Join ${name}`,
+  copied: "Invite link copied.",
+  copyFailed: (url: string) => `Copy this link to invite people: ${url}`,
+  leave: (name: string) => `Leave ${name}`,
+  closed: {
+    pair: "Pairs can't change anymore. The organizer will tell you who you're with.",
+    team: "Teams can't change anymore. The organizer will tell you which one you're in.",
+  },
+  failed: "That didn't work. Check your connection and try again.",
+};
 
 export const approvalNotificationCopy = {
   title: "Application updates (optional)",

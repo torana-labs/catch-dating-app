@@ -1,12 +1,14 @@
 import {CatchButton, CatchCheckboxInput, CatchField, CatchForm, CatchStack, CatchText} from "@catch/web-ui";
 import {TermsLine} from "../../account/ui/TermsLine";
-import {useState} from "react";
+import {useState, type ReactNode} from "react";
 import {offerCodeSent} from "../../../content/eventOffer";
-import {approvalNotificationCopy as notificationCopy, eventPageCopy, guestEventCopy as copy} from "../../../content/events";
+import {approvalNotificationCopy as notificationCopy, eventEntryCopy, eventPageCopy, guestEventCopy as copy} from "../../../content/events";
 import type {User} from "../../../shared/firebase/firebase";
 import {usePendingRequestNavigationBlocked} from "../../../shared/pendingRequest";
 import {guestEventAction, type GuestEventState} from "../model/guestEventAction";
+import {EventEntryPanel} from "./EventEntryPanel";
 import {PublicEventRegistration} from "./PublicEventRegistration";
+import {useInvitedEntry} from "../controllers/useEventEntryController";
 import {useApprovalNotificationsController} from "../controllers/useApprovalNotificationsController";
 import {useGuestEventController} from "../controllers/useGuestEventController";
 import {phoneFieldCopy} from "@content/phoneField";
@@ -24,18 +26,24 @@ const noop = () => undefined;
  * step follows the guest's live records; commands still decide admission.
  */
 export function GuestEventEntry({eventId, startLabel}: {eventId: string; startLabel?: string}) {
-  return <GuestEventEntryView controller={useGuestEventController(eventId)} eventId={eventId} startLabel={startLabel} />;
+  const controller = useGuestEventController(eventId);
+  const uid = controller.user?.phoneNumber ? controller.user.uid : null;
+  return <GuestEventEntryView controller={controller} eventId={eventId} startLabel={startLabel}
+    team={uid ? <EventEntryPanel eventId={eventId} key={uid} uid={uid} /> : null} />;
 }
 
-export function GuestEventEntryView({eventId, controller: c, startLabel}: {
+export function GuestEventEntryView({eventId, controller: c, startLabel, team = null}: {
   eventId: string; controller: Controller;
   /** The start action before the guest's state is known, such as "Book now". Without one the steps begin at once. */
   startLabel?: string;
+  /** The guest's pair or team, shown once they hold a place. */
+  team?: ReactNode;
 }) {
   const [started, setStarted] = useState(startLabel === undefined);
   const [flow, setFlow] = useState<Flow | null>(null);
   const uid = c.user?.phoneNumber ? c.user.uid : null;
   const guest = c.error ? null : c.viewer?.guest ?? null;
+  const invited = useInvitedEntry(eventId) !== null;
   const mode = guest?.action === "registerFree" ? "free" : guest?.action === "bookPaid" ? "paid" : null;
   // A status change can move a guest mid-checkout to recoverPayment, so the
   // transaction stays mounted until the guest changes identity. A guest who
@@ -49,7 +57,7 @@ export function GuestEventEntryView({eventId, controller: c, startLabel}: {
   }
   if (!uid) {
     return started || startLabel === undefined ? <PhoneStep c={c} /> :
-      <Start label={startLabel} note={copy.ready} onStart={() => setStarted(true)} />;
+      <Start label={startLabel} note={invited ? eventEntryCopy.invitedFirst : copy.ready} onStart={() => setStarted(true)} />;
   }
   const notifications = c.user && guest?.applicationStatus ?
     <ApprovalNotifications eventId={eventId} key={`${eventId}:${uid}`} user={c.user} /> : null;
@@ -57,8 +65,9 @@ export function GuestEventEntryView({eventId, controller: c, startLabel}: {
   return (
     <CatchStack gap={28}>
       {!guest ? <CatchText as="p" tone="secondary" role="status" variant="body-small">{copy.unavailable}</CatchText> :
-        next && mode ? <Start label={next.label} note={next.status} onStart={() => setFlow({uid, mode})} /> :
+        next && mode ? <Start label={next.label} note={invited ? eventEntryCopy.invitedFirst : next.status} onStart={() => setFlow({uid, mode})} /> :
           <GuestStatus eventId={eventId} guest={guest} />}
+      {guest?.action === "registered" ? team : null}
       {notifications}
       <CatchStack direction="row" gap={8} wrap>
         <CatchButton label={copy.refresh} onPressed={() => c.refresh()} size="sm" variant="quiet" />

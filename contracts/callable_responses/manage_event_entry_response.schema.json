@@ -1,0 +1,113 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/manage_event_entry_response.schema.json",
+  "title": "ManageEventEntryCallableResponse",
+  "description": "How guests enter this event, the caller's own pair or team, and the one a link points to. Only members see members' names.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "maxMembers",
+    "holdsPlace",
+    "open",
+    "mine",
+    "invited"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "person",
+        "pair",
+        "team"
+      ]
+    },
+    "maxMembers": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "holdsPlace": {
+      "type": "boolean",
+      "description": "Whether the caller has booked."
+    },
+    "open": {
+      "type": "boolean",
+      "description": "Whether pairs and teams can still change."
+    },
+    "mine": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entryId",
+            "name",
+            "memberNames",
+            "openPlaces"
+          ],
+          "properties": {
+            "entryId": {
+              "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "memberNames": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "description": "Everyone in it, the caller included."
+            },
+            "openPlaces": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
+            }
+          }
+        }
+      ]
+    },
+    "invited": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entryId",
+            "name",
+            "openPlaces"
+          ],
+          "properties": {
+            "entryId": {
+              "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "openPlaces": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
+            }
+          }
+        }
+      ],
+      "description": "Null when the link's pair or team is gone or closed."
+    }
+  }
+}

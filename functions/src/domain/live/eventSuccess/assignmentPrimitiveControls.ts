@@ -5,6 +5,7 @@ import {
   eventRunSettingsNotBuilt,
   eventRunSettingsProblems,
   type EventGroupingRule,
+  type EventRunSettings,
   type EventRunSettingsPlan,
 } from "../../formats/eventRunSettings";
 import type {
@@ -31,6 +32,8 @@ export interface AssignmentPrimitiveStructureConfig {
   clusterActivityAttributes?: unknown;
   coverActivityAttributes?: unknown;
   arrivalGroupPolicy?: unknown;
+  unitSize?: unknown;
+  rotationIntervalMinutes?: unknown;
 }
 
 const DEFAULT_MAX_PAIR_MEETINGS = 2;
@@ -54,6 +57,8 @@ export interface StructureConfigEngineInputs {
   arrivalGroupPolicy: PlannerArrivalGroupPolicy | undefined;
   /** Every rule the event groups by, in the one shape. */
   rules: EventGroupingRule[];
+  /** Whether guests sign up as one person, a pair or a team. */
+  entry: EventRunSettings["entry"];
   /** Sensitive profile signals the event named; empty when none. */
   optInProfileAttributes: ReadonlySet<AssignmentOptInProfileAttribute>;
 }
@@ -82,9 +87,11 @@ export function engineInputsForPlan(
   const formRuleIds = new Set(
     (plan.assignmentFeatureRules ?? []).map((rule) => rule.featureId));
   // Older plans carry only what the engine already does.
-  const problems = plan.runSettings === undefined ? [] : [
+  const alone = (plan.entry?.kind ?? "person") === "person";
+  const problems = plan.runSettings === undefined && alone ? [] : [
     ...eventRunSettingsProblems(settings, formRuleIds),
     ...eventRunSettingsNotBuilt(settings),
+    ...entryProblems(settings.entry, plan.structureConfig),
   ];
   if (problems.length > 0) {
     throw new HttpsError("failed-precondition", problems.join(" "));
@@ -105,10 +112,30 @@ export function engineInputsForPlan(
     arrivalGroupPolicy:
       arrivalGroupPolicyForStructureConfig(plan.structureConfig),
     rules: settings.rules,
+    entry: settings.entry,
     optInProfileAttributes: new Set(rules
       .filter(({fact}) => fact.source === "profile")
       .map(({fact}) => fact.key as AssignmentOptInProfileAttribute)),
   };
+}
+
+/** Why pairs or teams cannot stay together in groups shaped like this. */
+function entryProblems(
+  entry: EventRunSettings["entry"],
+  structure?: AssignmentPrimitiveStructureConfig
+): string[] {
+  if (entry.kind === "person") return [];
+  const problems: string[] = [];
+  if (typeof structure?.rotationIntervalMinutes === "number") {
+    problems.push("Groups change every round here, so pairs and teams " +
+      "can't stay together. Turn off rounds, or have people sign up alone.");
+  }
+  if (typeof structure?.unitSize === "number" &&
+      structure.unitSize !== entry.maxMembers) {
+    problems.push(`Groups hold ${structure.unitSize}, but a ${entry.kind} ` +
+      `has up to ${entry.maxMembers}. Use the same number for both.`);
+  }
+  return problems;
 }
 
 /**

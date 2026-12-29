@@ -176,6 +176,25 @@ module.exports = {
     const {liveControlRevision = 0} = (await planRef.get()).data();
     await step("overrideEventSuccessRotations", "owner", {eventId, expectedRevision: liveControlRevision, rounds: [{roundIndex: 0, pairings: [{uidA: PEOPLE.guest, uidB: PEOPLE.stranger}]}]});
   },
+  "two guests sign up as a pair and stay together": async (t) => {
+    const {step, db, PEOPLE} = t;
+    const structure = {unitKind: "pairs", unitSize: 2, unitCount: null, revealCountdownSeconds: 10};
+    const eventId = await openEvent(t, {startsIn: 60, format: {activityKind: "openActivity", interactionModel: "teamRotations"}, modules: ["micro_pods"], structure});
+    const {updatedAt, playbookId} = (await db.doc(`eventSuccessPlans/${eventId}`).get()).data();
+    await step("saveEventSuccessPlanSetup", "owner", {eventId, expectedUpdatedAtMicros: updatedAt.seconds * 1e6 + updatedAt.nanoseconds / 1000, setup: {playbookId, selectedModuleIds: ["micro_pods"],
+      targetAttendeeCount: 20, structureConfig: structure, hostGoal: "Everyone plays.", wingmanRequestsEnabled: false, contextualOpenersEnabled: true, compatibilityAffectsRanking: false,
+      questionnaireConfig: {templateId: "social_mixer_basic"}, conversationGraphConsentMode: "optIn", attendeePrompt: null,
+      entry: {kind: "pair", minMembers: 2, maxMembers: 2, placeSolo: true}}});
+    for (const person of ["guest", "stranger"]) await step("signUpForFreeEvent", person, {eventId});
+    const {mine: {entryId}} = await step("manageEventEntry", "guest", {eventId, action: "start", name: "Juniper"});
+    await step("manageEventEntry", "stranger", {eventId, action: "view", entryId});
+    const {mine} = await step("manageEventEntry", "stranger", {eventId, action: "join", entryId});
+    if (mine.memberNames.length !== 2) throw new Error("Both people should be in the pair.");
+    await step("generateEventSuccessPods", "owner", {eventId});
+    const {peerUids} = (await db.doc(`eventSuccessAssignments/${eventId}_micro_pods_${PEOPLE.guest}`).get()).data();
+    if (peerUids.join() !== PEOPLE.stranger) throw new Error("The pair should be in one group.");
+    await step("manageEventEntry", "stranger", {eventId, action: "leave"});
+  },
   "a crawl changes a stop and shares where it is": async (t) => {
     const {step, db} = t;
     const {eventId} = await openCrawl(t);
