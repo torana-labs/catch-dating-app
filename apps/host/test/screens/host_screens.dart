@@ -28,7 +28,14 @@ final hostViews = <String, List<String>>{
       '$_organizer&view=${view.name}',
   ],
   '/host/organizer': [
-    for (final tab in ['page', 'edit', 'settings', 'agents', 'insights'])
+    for (final tab in [
+      'page',
+      'edit',
+      'notes',
+      'settings',
+      'agents',
+      'insights',
+    ])
       '$_organizer&tab=$tab',
     '$_organizer&tab=agents&agentId=:connectionId',
     '$_organizer&editField=ageRange',

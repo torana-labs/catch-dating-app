@@ -27,6 +27,7 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
       'count',
       'monogram',
       'monogram-display',
+      'editable',
     ],
     children: [
       const WidgetbookContractStateCard(
