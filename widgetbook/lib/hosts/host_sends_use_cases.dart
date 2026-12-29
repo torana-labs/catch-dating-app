@@ -4,6 +4,7 @@ import 'package:catch_audience/domain/crm/host_campaign.dart';
 import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
 import 'package:catch_host_app/people/sends/campaign_screen.dart';
+import 'package:catch_host_app/people/sends/new_message_body.dart';
 import 'package:catch_host_app/people/sends/sends_body.dart';
 import 'package:catch_host_app/people/sends/sends_detail_body.dart';
 import 'package:catch_host_app/people/sends/sends_screen.dart';
@@ -120,19 +121,15 @@ Widget sendsQueue(BuildContext context) => _phone(
   ),
 );
 
-@widgetbook.UseCase(
-  name: 'What to send',
-  type: HostSendsChooseBody,
-  path: _path,
-)
+@widgetbook.UseCase(name: 'What to send', type: HostNewMessageBody, path: _path)
 Widget sendsChoose(BuildContext context) => _phone(
-  HostSendsChooseBody(
+  HostNewMessageBody(
     state: _state,
     onConversation: () {},
-    onCampaign: () {},
-    onAnnouncement: () {},
-    onFollowerUpdate: () {},
-    onSettings: () {},
+    onGroup: () {},
+    onEvent: () {},
+    onFollowers: () {},
+    onSetUpWhatsapp: () {},
   ),
 );
 

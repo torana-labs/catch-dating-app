@@ -35,11 +35,7 @@ extension _CatchFieldRowModes on _CatchFieldState {
       children: [
         TextSpan(
           text: addText,
-          style: CatchTextStyles.fieldRowValue(
-            context,
-            color: t.primary,
-            fontWeight: FontWeight.w600,
-          ),
+          style: CatchTextStyles.fieldRowTitle(context, color: t.primary),
         ),
         if (optionalSuffix != null)
           TextSpan(

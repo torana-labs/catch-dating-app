@@ -5,15 +5,20 @@ import {householdRsvpCopy as copy} from "../../../content/householdRsvp";
 import {websiteQueryKeys} from "../../../shared/query/queryKeys";
 import type {SubmitProgramHouseholdRsvpCallablePayload as Submission} from "../../../shared/contracts/generated/submitProgramHouseholdRsvpCallablePayload";
 import {
+  changedFoodNeeds,
   draftChanged,
   draftsFromView,
+  foodDraftsFromView,
   travelDraftChanged,
   travelDraftHasContent,
   travelDraftIncomplete,
   travelDraftsFromView,
+  withFoodNeedToggled,
   withResponseDraft,
   withTravelDraft,
   type Credential,
+  type FoodDrafts,
+  type FoodNeed,
   type HouseholdRsvpScreen,
   type ResponseDraft,
   type TravelDraft,
@@ -36,6 +41,7 @@ export function useHouseholdRsvpController(credential: Credential | null) {
   const [drafts, setDrafts] = useState<Map<string, ResponseDraft> | null>(null);
   const [travelDrafts, setTravelDrafts] =
     useState<Map<string, TravelDraft> | null>(null);
+  const [foodDrafts, setFoodDrafts] = useState<FoodDrafts | null>(null);
   const [messagingConsent, setMessagingConsent] = useState<boolean | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [notice, setNotice] = useState("");
@@ -58,6 +64,9 @@ export function useHouseholdRsvpController(credential: Credential | null) {
   const baseTravelDrafts =
     view ? travelDraftsFromView(view) : new Map<string, TravelDraft>();
   const effectiveTravelDrafts = travelDrafts ?? baseTravelDrafts;
+  const effectiveFoodDrafts: FoodDrafts =
+    foodDrafts ?? (view ? foodDraftsFromView(view) : new Map());
+  const changedFood = view ? changedFoodNeeds(effectiveFoodDrafts, view) : [];
   const effectiveConsent = messagingConsent ??
     view?.messagingConsentGranted === true;
 
@@ -67,6 +76,14 @@ export function useHouseholdRsvpController(credential: Credential | null) {
     // Functional update: batched calls in one render must compose.
     setDrafts((prev) => withResponseDraft(
       prev ?? effectiveDrafts, guestId, functionId, patch));
+    setSubmitted(false);
+    setNotice("");
+  }
+
+  function toggleFoodNeed(guestId: string, need: FoodNeed) {
+    if (locked.current) return;
+    setFoodDrafts((prev) => withFoodNeedToggled(
+      prev ?? effectiveFoodDrafts, guestId, need));
     setSubmitted(false);
     setNotice("");
   }
@@ -133,10 +150,12 @@ export function useHouseholdRsvpController(credential: Credential | null) {
       responses: [...effectiveDrafts.values()],
       messagingConsent: effectiveConsent,
       travel,
+      ...(changedFood.length > 0 ? {foodNeeds: changedFood} : {}),
     });
   }
 
   const dirty = view !== null && (
+    changedFood.length > 0 ||
     effectiveConsent !== (view.messagingConsentGranted === true) ||
     [...effectiveDrafts.values()].some((draft) => {
       const fn = view.members
@@ -166,6 +185,7 @@ export function useHouseholdRsvpController(credential: Credential | null) {
     screen = {
       kind: "ready", view, drafts: effectiveDrafts,
       travelDrafts: effectiveTravelDrafts,
+      foodDrafts: effectiveFoodDrafts,
       messagingConsent: effectiveConsent, dirty,
       pending: mutation.isPending, submitted, notice,
     };
@@ -176,12 +196,14 @@ export function useHouseholdRsvpController(credential: Credential | null) {
     setResponse,
     setConsent,
     setTravel,
+    toggleFoodNeed,
     submit,
     refreshing: query.isFetching,
     refresh: () => {
       if (!locked.current) {
         setDrafts(null);
         setTravelDrafts(null);
+        setFoodDrafts(null);
         setMessagingConsent(null);
         void query.refetch();
       }

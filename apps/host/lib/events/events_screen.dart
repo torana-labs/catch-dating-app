@@ -29,12 +29,12 @@ import 'package:material_ui/material_ui.dart';
 /// The Host app's Events tab: every coming event, the drafts still being
 /// set up and the events that are over, for the selected organizer.
 ///
-/// It is one [CatchViewScreen]: Upcoming, Drafts and Past switch in place
-/// under one header, and the view lives in the link (`?view=`). It resolves
+/// It is one [CatchViewScreen]: Upcoming and Past switch in place under
+/// one header, and the view lives in the link (`?view=`). It resolves
 /// who is signed in and which organizer is selected, watches
 /// [hostEventsControllerProvider] and turns the body's callbacks into
 /// navigation: an event opens its workspace, a draft opens creation where it
-/// stopped, New opens creation. Drafts and past events are read again when
+/// stopped, New event opens creation. Drafts and past events are read again when
 /// either returns.
 class HostEventsTabScreen extends ConsumerStatefulWidget {
   const HostEventsTabScreen({
@@ -181,7 +181,6 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
               value: view,
               label: switch (view) {
                 HostEventsView.upcoming => l10n.hostEventsTabUpcoming,
-                HostEventsView.drafts => l10n.hostEventsTabDrafts,
                 HostEventsView.past => l10n.hostEventsTabPast,
               },
               count: ready ? state.countFor(view, now) : null,

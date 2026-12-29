@@ -5141,7 +5141,7 @@
           "path": "website/src/features/home/model/homeDiscovery.test.ts",
           "contains": [
             "uses the owner's defaults for a city document built before the rules",
-            "shows organisers not on Catch only where the rules allow, surface by surface"
+            "shows organizers not on Catch only where the rules allow, surface by surface"
           ]
         }
       ],
@@ -5305,7 +5305,7 @@
           "path": "website/src/features/home/ui/ExplorePage.test.tsx",
           "contains": [
             "keeps search, format and date in the URL, and clears them together",
-            "searches organisers in the organisers view, which the directory redirects to"
+            "searches organizers in the organizers view, which the directory redirects to"
           ]
         }
       ],

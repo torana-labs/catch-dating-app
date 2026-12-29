@@ -104,7 +104,6 @@ class _HostProgramsHomeScreenState
             Routes.hostProgramWorkspaceScreen.name,
             pathParameters: {'programId': row.programId},
           ),
-          onNew: create,
           restoringId: _restoringId,
           onRestore: (row) => unawaited(_restore(row)),
           onRetry: () =>

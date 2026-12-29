@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/events/events_fixtures.dart';
 
-/// Upcoming, Drafts and Past are views of one Events screen: a switch
+/// Upcoming and Past are views of one Events screen: a switch
 /// rewrites `?view=` on the same route and keeps the page, its header and
 /// the views already shown.
 void main() {
@@ -83,7 +83,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(option('Drafts'));
+    await tester.tap(option('Past'));
     await tester.pump();
     // One frame later: a page transition would show two Events screens.
     expect(find.byType(HostEventsTabScreen), findsOneWidget);
@@ -91,10 +91,10 @@ void main() {
 
     final uri = router.routerDelegate.currentConfiguration.uri;
     expect(uri.path, Routes.hostEventsScreen.path);
-    expect(uri.queryParameters['view'], 'drafts');
+    expect(uri.queryParameters['view'], 'past');
     expect(tester.state(find.byType(HostEventsTabScreen)), same(screen));
     expect(find.byType(CatchTopBar), findsOneWidget);
-    expect(find.text('Diwali Quiz'), findsOneWidget);
+    expect(find.text('Sunday Social Run'), findsOneWidget);
 
     await tester.tap(option('Upcoming'));
     await pumpFeatureUi(tester);
@@ -104,8 +104,8 @@ void main() {
     );
     expect(tester.state(find.byType(HostEventsTabScreen)), same(screen));
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
-    // Drafts stays built offstage.
-    expect(find.text('Diwali Quiz', skipOffstage: false), findsOneWidget);
+    // Past stays built offstage.
+    expect(find.text('Sunday Social Run', skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('a link names the view it opens on', (tester) async {
@@ -113,5 +113,7 @@ void main() {
     expect(find.text('Sunday Social Run'), findsOneWidget);
     expect(find.text('Tuesday Trivia Night'), findsNothing);
     expect(hostEventsViewFromName('nonsense'), HostEventsView.upcoming);
+    // Drafts had a view of its own; its links open Upcoming, which has them.
+    expect(hostEventsViewFromName('drafts'), HostEventsView.upcoming);
   });
 }

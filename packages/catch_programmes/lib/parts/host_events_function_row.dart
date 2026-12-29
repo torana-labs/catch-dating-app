@@ -1,4 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
@@ -14,15 +13,12 @@ class HostEventsFunctionRow extends StatelessWidget {
     super.key,
     required this.program,
     required this.function,
-    this.tonight = false,
     this.onTap,
   });
 
   final OrganizerProgramListRow program;
   final OrganizerFunctionDetail function;
 
-  /// It runs today.
-  final bool tonight;
   final VoidCallback? onTap;
 
   @override
@@ -38,9 +34,7 @@ class HostEventsFunctionRow extends StatelessWidget {
         format: programBrandFormat(program.brandColor),
       ),
       onTap: onTap,
-      end: tonight
-          ? CatchRowEnd.value(context.l10n.hostEventsRowTonight)
-          : const CatchRowEnd.opens(),
+      end: const CatchRowEnd.opens(),
     );
   }
 }

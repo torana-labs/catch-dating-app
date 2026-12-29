@@ -3854,19 +3854,6 @@ projection. External-event publication/takedown must be smoke-tested through
 the Admin dry-run-then-apply actions so the immutable receipt, organizer
 ceiling, and outbound-only behavior are verified together.
 
-### Finished one-off data scripts
-
-These two finished in production and must not be applied there again. They stay
-only until `docs/data_contracts.md` stops naming them, and are then deleted.
-
-- `tool/data/purge_deck_era_records.mjs` removed what the old swipe deck
-  stored. A dry run on 29 December 2026 found nothing left in production; dev
-  still holds 11 demo decisions. Its workflow is gone.
-- `tool/data/backfill_city_interest.mjs` counted existing launch-notice
-  sign-ups by city. Applying it now would count people who signed up in the
-  app as interest in a city, because both kinds share a collection. Its
-  workflow is gone.
-
 ### Organiser takedown
 
 When an organiser asks to be removed (or a trademark, copyright, privacy,

@@ -37,7 +37,7 @@ describe("homeDiscovery", () => {
     expect(cityOrganizers(city(mixed)).map((item) => item.organizerId)).toEqual(["a", "d"]);
   });
 
-  it("shows organisers not on Catch only where the rules allow, surface by surface", () => {
+  it("shows organizers not on Catch only where the rules allow, surface by surface", () => {
     const plans = city(mixed, {discovery: {...defaultHomeDiscovery, cityOrganizers: {onCatch: true, notOnCatch: true}}});
     expect(homeOrganizers(plans).map((item) => item.organizerId)).toEqual(["a", "d"]);
     expect(cityOrganizers(plans).map((item) => item.organizerId)).toEqual(["a", "b", "c", "d"]);

@@ -6,6 +6,7 @@ import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/components/catch_page_tab_bar.dart';
 import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/patterns/catch_page_tabs_scope.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
 import 'package:flutter/foundation.dart';
@@ -494,11 +495,13 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
                                   controller: _controllerFor(view.value),
                                   // The frame scrolls a view unless the view owns
                                   // its scrolling.
-                                  child: view.fixed
-                                      ? view.body
-                                      : CatchScreenBodyViewport(
-                                          child: view.body,
-                                        ),
+                                  child: CatchPageTabsScope(
+                                    child: view.fixed
+                                        ? view.body
+                                        : CatchScreenBodyViewport(
+                                            child: view.body,
+                                          ),
+                                  ),
                                 ),
                               ),
                             ),

@@ -114,7 +114,6 @@ class HostProgramAssistantBody extends StatelessWidget {
       children: [
         CatchSection(
           title: l10n.hostProgramInboxAssistantNumber,
-          dividers: CatchSectionPlacement.none,
           children: [
             CatchIndexRow(
               key: const ValueKey<String>('host-programme-assistant-number'),
@@ -250,7 +249,6 @@ class HostProgramAssistantBody extends StatelessWidget {
         CatchSection(
           title: l10n.hostProgramInboxEverythingElse,
           empty: l10n.hostProgramInboxNoStaff,
-          dividers: CatchSectionPlacement.none,
           children: [
             for (final member in settings.staff)
               CatchIndexRow(

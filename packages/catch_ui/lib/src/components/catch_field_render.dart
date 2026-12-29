@@ -310,10 +310,9 @@ extension _CatchFieldRendering on _CatchFieldState {
           if (widget.add) {
             rowBody = Text(
               _title ?? '',
-              style: CatchTextStyles.fieldRowValue(
+              style: CatchTextStyles.fieldRowTitle(
                 context,
                 color: _toneColor(t, primaryFallback: t.primary),
-                fontWeight: FontWeight.w600,
               ),
             );
           } else if (_inlineControlAddAtRest) {

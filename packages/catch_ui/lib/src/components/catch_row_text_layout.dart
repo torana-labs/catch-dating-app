@@ -13,6 +13,17 @@ class CatchRowTextLayout extends SingleChildRenderObjectWidget {
 }
 
 class RenderCatchRowText extends RenderProxyBox {
+  /// The text's height, kept here because a box further out may read it while
+  /// it lays out, and may not read [size] then.
+  double get textHeight => _textHeight;
+  double _textHeight = 0;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    _textHeight = size.height;
+  }
+
   /// The first row text inside [node], or null when there is none. With
   /// [outsideBoxes] it looks only at what comes first in a column, and not
   /// inside a filled or outlined box.
@@ -41,6 +52,28 @@ class RenderCatchRowText extends RenderProxyBox {
     );
     return found;
   }
+
+  /// The row text at the end of [node], or null when a column ends in
+  /// something else.
+  static RenderCatchRowText? lastIn(RenderObject node) {
+    if (node is RenderCatchRowText) return node.hasSize ? node : null;
+    if (_isBox(node)) return null;
+    if (node is RenderFlex && node.direction == Axis.vertical) {
+      var last = node.lastChild;
+      while (last != null && _drawsNothing(last)) {
+        last = node.childBefore(last);
+      }
+      return last == null ? null : lastIn(last);
+    }
+    RenderCatchRowText? found;
+    node.visitChildren((child) => found = lastIn(child) ?? found);
+    return found;
+  }
+
+  /// A feature row with nothing to show, which leaves an empty box behind.
+  static bool _drawsNothing(RenderBox child) =>
+      child is RenderConstrainedBox &&
+      child.additionalConstraints.maxHeight == 0;
 
   static double _topOf(RenderBox child) =>
       (child.parentData! as BoxParentData).offset.dy;

@@ -2,6 +2,7 @@ import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
 import 'package:catch_host_app/people/people_controller.dart';
+import 'package:catch_host_app/people/people_menu.dart';
 import 'package:catch_host_app/people/people_screen.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -21,6 +22,13 @@ import '../support/people/people_fixtures.dart';
 /// Export on People: the old Customers screen's audience export, carried
 /// onto the redesigned People tab.
 void main() {
+  // A phone keeps it in the three-dot menu.
+  Future<void> export(WidgetTester tester) async {
+    await tester.tap(find.byType(HostPeopleMenu));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Export people'));
+  }
+
   Future<_Probe> pump(
     WidgetTester tester, {
     Object? failure,
@@ -59,7 +67,7 @@ void main() {
     tester,
   ) async {
     final probe = await pump(tester);
-    await tester.tap(find.byKey(const ValueKey<String>('host-people-export')));
+    await export(tester);
     await pumpFeatureUi(tester);
 
     expect(probe.customers.organizerIds, [peopleOrganizer.id]);
@@ -81,7 +89,7 @@ void main() {
     );
     await tester.enterText(find.byType(EditableText), 'Kabir');
     await pumpFeatureUi(tester);
-    await tester.tap(find.byKey(const ValueKey<String>('host-people-export')));
+    await export(tester);
     await pumpFeatureUi(tester);
     expect(probe.customers.queries.single.search, 'Kabir');
   });
@@ -89,7 +97,7 @@ void main() {
   testWidgets('a truncated export says it reached the limit', (tester) async {
     final probe = await pump(tester);
     probe.customers.truncated = true;
-    await tester.tap(find.byKey(const ValueKey<String>('host-people-export')));
+    await export(tester);
     await pumpFeatureUi(tester);
     expect(
       probe.shared.single.text,
@@ -99,19 +107,17 @@ void main() {
 
   testWidgets('a failed export says so and Export works again', (tester) async {
     final probe = await pump(tester, failure: StateError('export failed'));
-    await tester.tap(find.byKey(const ValueKey<String>('host-people-export')));
+    await export(tester);
     await pumpFeatureUi(tester);
     expect(probe.shared, isEmpty);
     expect(find.byType(CatchNotice), findsWidgets);
-    final action = tester.widget<CatchIconAction>(
-      find.byKey(const ValueKey<String>('host-people-export')),
-    );
-    expect(action.onPressed, isNotNull);
+    final menu = tester.widget<HostPeopleMenu>(find.byType(HostPeopleMenu));
+    expect(menu.onExport, isNotNull);
   });
 
-  testWidgets('wide windows export from the list header', (tester) async {
+  testWidgets('wide windows export from the same menu', (tester) async {
     final probe = await pump(tester, size: hostPeopleDesktopSize);
-    await tester.tap(find.byKey(const ValueKey<String>('host-people-export')));
+    await export(tester);
     await pumpFeatureUi(tester);
     expect(probe.customers.organizerIds, [peopleOrganizer.id]);
     expect(probe.shared, hasLength(1));

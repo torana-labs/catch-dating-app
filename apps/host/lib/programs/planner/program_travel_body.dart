@@ -109,7 +109,6 @@ class HostProgramTravelBody extends StatelessWidget {
               day: AppTimeFormatters.weekdayDayMonth(busiest.day),
             ),
             note: l10n.hostProgramPeople(count: busiest.people),
-            dividers: CatchSectionPlacement.none,
             children: [
               CatchBarIndicator.chart(
                 label: l10n.hostProgramTravelChart(

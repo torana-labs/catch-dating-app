@@ -4,6 +4,8 @@ import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:catch_forms/domain/forms/host_form_question.dart';
 import 'package:catch_forms/domain/forms/host_offer_payment_request.dart';
 import 'package:catch_forms/domain/host_application_summary.dart';
+import 'package:catch_host_app/forms/applications_body.dart';
+import 'package:catch_host_app/forms/applications_state.dart';
 import 'package:catch_host_app/forms/form_detail_body.dart';
 import 'package:catch_host_app/forms/form_new_body.dart';
 import 'package:catch_host_app/forms/form_new_state.dart';
@@ -74,7 +76,7 @@ Widget hostFormsCapture() => CatchRoot(
             value: 'forms',
             label: l10n.hostPeopleViewForms,
             button: CatchTopBarButton(
-              label: l10n.hostFormsNewFormShort,
+              label: l10n.hostFormsNewForm,
               onPressed: () {},
             ),
             body: HostFormsBody(
@@ -91,6 +93,8 @@ Widget hostFormsCapture() => CatchRoot(
               onOpenForm: (_) {},
               onCreate: () {},
               onLoadMore: () {},
+              onSearch: (_) {},
+              onFilters: () {},
             ),
           ),
         ],
@@ -199,6 +203,22 @@ Widget hostFormBuilderCapture() => _frame(
       label: l10n.hostFormsQuestionsDiscard,
       onPressed: () {},
     ),
+  ),
+);
+
+/// Everyone waiting for a decision, as Today's one row opens it.
+Widget hostApplicationsCapture() => _frame(
+  topBar: (l10n) => CatchTopBar(
+    variant: CatchTopBarVariant.tool,
+    title: l10n.hostApplicationsTitle,
+    kicker: l10n.hostApplicationsWaiting(count: formEntries.length),
+    back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
+  ),
+  body: HostApplicationsBody(
+    state: HostApplicationsState.of(formEntries),
+    now: formsNow,
+    onOpen: (_) {},
+    onLoadMore: () {},
   ),
 );
 
@@ -417,7 +437,6 @@ Widget hostFormNewCapture() {
     topBar: (l10n) => CatchTopBar(
       variant: CatchTopBarVariant.tool,
       title: l10n.hostFormsNewTitle,
-      kicker: l10n.hostFormsNewKicker,
       back: CatchTopBarBack(
         label: l10n.hostFormsClose,
         close: true,
@@ -425,19 +444,9 @@ Widget hostFormNewCapture() {
       ),
     ),
     body: HostFormNewBody(
-      state: HostFormNewState(
-        status: HostFormNewStatus.content,
-        choices: choices,
-        selectedTemplateId: 'application',
-      ),
-      onSelect: (_) {},
-    ),
-    dock: (l10n) => CatchDock(
-      primary: CatchDockAction(label: l10n.hostFormsNewNext, onPressed: () {}),
-      secondary: CatchDockAction(
-        label: l10n.hostFormsNewTemplates,
-        onPressed: () {},
-      ),
+      state: HostFormNewState(choices: choices),
+      onChoose: (_) {},
+      onTemplates: () {},
     ),
   );
 }
@@ -463,6 +472,7 @@ final hostFormsCaptures = <String, Widget Function()>{
   'host_form_new_phone': hostFormNewCapture,
   'host_form_share_phone': hostFormShareCapture,
   'host_form_builder_phone': hostFormBuilderCapture,
+  'host_applications_phone': hostApplicationsCapture,
   'host_responses_phone': hostResponsesCapture,
   'host_response_phone': hostResponseCapture,
   'host_offer_phone': hostOfferCapture,

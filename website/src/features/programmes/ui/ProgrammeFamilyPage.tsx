@@ -1,6 +1,7 @@
 import {CatchBadge, CatchChip, CatchIndexRow, CatchMetricTile, CatchSection, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
 import {getProgramFamilyView, type ProgramFamilyViewCallableResponse} from "../../../shared/firebase/firebase";
 import {programmeFamilyCopy as copy, programmeLinkCopy} from "../../../content/programmes";
+import {foodNeedLabels} from "../../../content/householdRsvp";
 import {ProgrammeLinkFrame} from "./ProgrammeLinkFrame";
 import {programmeFormat} from "../model/programmeBrandingModel";
 import {programmeDay, programmeDaysToGo, programmeDayTime, programmeTime, type ProgrammeLinkCredential, type ProgrammeLinkScreen} from "../model/programmeLinkModel";
@@ -17,8 +18,8 @@ export function ProgrammeFamilyPage({credential}: {credential: ProgrammeLinkCred
  * The family's view-only link (web only), drawn as the RbHostProgramShare
  * board: Shared by your planner and View only, the spotlight in the
  * programme's color with the dates and when it was counted, guests and
- * households replied, who is coming to each function, heads for the
- * caterer, and how many households have still to reply. The read carries
+ * households replied, who is coming to each function, heads and
+ * food needs for the caterer, and how many households have still to reply. The read carries
  * counts and function names only: no guest names, phone numbers or rooms.
  */
 export function ProgrammeFamilyView({screen, refresh, refreshing}: {
@@ -67,6 +68,16 @@ export function ProgrammeFamilyView({screen, refresh, refreshing}: {
                       <CatchChip count={fn.expectedHeads} key={fn.functionId} kind="tag" label={copy.heads(fn.name)} size="sm" />
                     ))}
                   </CatchStack>
+                  {family.foodNeeds && family.foodNeeds.length > 0 ? (
+                    <>
+                      <CatchText tone="secondary" variant="body-small">{copy.foodNeeds}</CatchText>
+                      <CatchStack direction="row" gap={6} wrap>
+                        {family.foodNeeds.map(({need, guestCount}) => (
+                          <CatchChip count={guestCount} key={need} kind="tag" label={foodNeedLabels[need]} size="sm" />
+                        ))}
+                      </CatchStack>
+                    </>
+                  ) : null}
                 </CatchStack>
               </CatchSurface>
             ) : null}

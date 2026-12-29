@@ -37,7 +37,6 @@ class EventGroupDutyBoardSection extends StatelessWidget {
       children: [
         CatchSection(
           title: label,
-          dividers: CatchSectionPlacement.none,
           children: [
             CatchStack(
               children: [

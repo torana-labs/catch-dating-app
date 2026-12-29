@@ -4,8 +4,7 @@
   "file": "packages/catch_programmes/lib/parts/host_events_function_row.dart",
   "summary": "One program function among the organizer's events as a system row: the date tile in the program's color, the function's name, its program, time and venue.",
   "states": [
-    "coming",
-    "tonight"
+    "coming"
   ],
   "governance": {
     "conceptRole": "member",

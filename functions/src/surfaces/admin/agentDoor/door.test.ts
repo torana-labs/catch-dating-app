@@ -52,7 +52,8 @@ interface Schema {
 const TEXTS = ["Checked by staff.", "2026-12", "2026-12-23T10:00:00.000Z", "2026-12-23",
   "INR", "in-mumbai", "a".repeat(64), "a".repeat(40), `lr-${"a".repeat(40)}`,
   `swi_${"a".repeat(64)}`,
-  `whatsapp-${"a".repeat(64)}`, `wt-${"a".repeat(40)}`, "https://example.test/page", "example_one", "example-one", "example", "123"];
+  `whatsapp-${"a".repeat(64)}`, `wt-${"a".repeat(40)}`, "https://example.test/page", "example_one", "example-one", "example", "123",
+  "www.example.test"];
 
 /** The smallest input a schema allows, with its first optional field if it needs one. */
 function fits(schema: Schema): unknown {

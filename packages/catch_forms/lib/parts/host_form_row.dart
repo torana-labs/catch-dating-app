@@ -6,7 +6,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// A form in Your forms: its title, the kind badge, how many answered and
-/// where it shows, and whether it is taking answers.
+/// where it shows (a draft shows nowhere yet), and whether it is taking
+/// answers.
 class HostFormRow extends StatelessWidget {
   const HostFormRow({
     super.key,
@@ -32,10 +33,16 @@ class HostFormRow extends StatelessWidget {
         label: hostFormKindLabel(l10n, form.purpose),
         tone: hostFormKindTone(form.purpose),
       ),
-      subtitle: l10n.hostFormsRowSubtitle(
-        count: form.submittedResponseCount,
-        placement: hostFormPlacementText(l10n, form.defaultTargetKind),
-      ),
+      subtitle: switch (form.status) {
+        HostFormLifecycleStatus.draft => l10n.hostFormsRowDraft,
+        HostFormLifecycleStatus.archived => l10n.hostFormsResponseCount(
+          count: form.submittedResponseCount,
+        ),
+        _ => l10n.hostFormsRowSubtitle(
+          count: form.submittedResponseCount,
+          placement: hostFormPlacementText(l10n, form.defaultTargetKind),
+        ),
+      },
       meta: hostFormStatusText(l10n, form.status),
       metaTone: form.status == HostFormLifecycleStatus.published
           ? CatchIndexRowTone.success

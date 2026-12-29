@@ -10,6 +10,7 @@
     "host_people_regular_fragment",
     "host_people_drifting_fragment",
     "host_forms_phone",
+    "host_applications_phone",
     "host_people_loading",
     "host_people_error",
     "host_people_empty",
