@@ -159,6 +159,27 @@
         }
       }
     },
+    "rooms": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Hotel rooms held for the program and how many are given to guests. Totals only: never which hotel, room or guest. Absent when no rooms are held.",
+      "required": [
+        "held",
+        "assigned"
+      ],
+      "properties": {
+        "held": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "assigned": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      }
+    },
     "branding": {
       "$ref": "../shared/program_common.schema.json#/definitions/programGuestBranding"
     },

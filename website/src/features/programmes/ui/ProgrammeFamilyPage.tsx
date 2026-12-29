@@ -18,9 +18,9 @@ export function ProgrammeFamilyPage({credential}: {credential: ProgrammeLinkCred
  * The family's view-only link (web only), drawn as the RbHostProgramShare
  * board: Shared by your planner and View only, the spotlight in the
  * programme's color with the dates and when it was counted, guests and
- * households replied, who is coming to each function, heads and
+ * households replied, rooms given out, who is coming to each function, heads and
  * food needs for the caterer, and how many households have still to reply. The read carries
- * counts and function names only: no guest names, phone numbers or rooms.
+ * counts and function names only: no guest names, phone numbers or room numbers.
  */
 export function ProgrammeFamilyView({screen, refresh, refreshing}: {
   screen: ProgrammeLinkScreen<FamilyView>;
@@ -50,6 +50,10 @@ export function ProgrammeFamilyView({screen, refresh, refreshing}: {
               <CatchMetricTile label={copy.replied} note={copy.repliedNote(waiting)}
                 noteTone={waiting === 0 ? "success" : "secondary"} value={family.householdsRepliedCount} />
             </CatchStack>
+            {family.rooms ? (
+              <CatchMetricTile label={copy.rooms} note={copy.roomsNote(family.rooms.held - family.rooms.assigned)}
+                value={copy.roomsValue(family.rooms.assigned, family.rooms.held)} />
+            ) : null}
             <CatchSection empty={copy.noFunctions} title={copy.coming}>
               {family.functions.map((fn) => (
                 <CatchIndexRow density="compact" key={fn.functionId}

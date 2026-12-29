@@ -121,6 +121,9 @@ export const HotelHandoverReady: Story = {
 export const HotelHandoverPhone: Story = {
   render: () => <ProgrammeHotelHandoverView download={noop} screen={hotelReady} {...read} />,
 };
+export const HotelHandoverNoCars: Story = {
+  render: () => <ProgrammeHotelHandoverView download={noop} screen={{kind: "ready", view: {...fixtures.hotelHandover, incomingCars: []}}} {...read} />,
+};
 export const HotelHandoverUnavailable: Story = {
   globals: desktop,
   parameters: {catchComponent: {id: "programme_hotel_view", routeIds: ["programme_hotel"], states: ["unavailable"]}},

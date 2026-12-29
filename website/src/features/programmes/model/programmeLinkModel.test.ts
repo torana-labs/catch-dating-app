@@ -3,7 +3,7 @@ import {householdRsvpViewFixture} from "../../../stories/fixtures/householdRsvp"
 import {programmeFixtures} from "../../../stories/fixtures/programmes";
 import {programmeLinkCopy} from "../../../content/programmes";
 import {itineraryOf, joinNames} from "./programmeItineraryModel";
-import {roomIdCount, roomIdLinks, roomingListCsv} from "./programmeHotelHandoverModel";
+import {incomingCarRows, roomIdCount, roomIdLinks, roomingListCsv} from "./programmeHotelHandoverModel";
 import {programmeFormat, programmeMadeWith} from "./programmeBrandingModel";
 import {programmeDaysToGo, programmeLinkFailure, programmeLinkScreen, programmeUploadProblem} from "./programmeLinkModel";
 
@@ -48,6 +48,20 @@ describe("programme link model", () => {
     expect(csv).toContain("214,Neha Mehra,");
     expect(csv).not.toContain("3307");
     expect(csv).not.toContain("https://");
+  });
+
+  it("shows the desk who is in each car and the rooms they need", () => {
+    const [family, placeless] = incomingCarRows(programmeFixtures.hotelHandover.incomingCars);
+    expect(family.title).toBe("Neha Mehra, Rohan Mehra, Ritu Kapoor");
+    expect(family.subtitle).toBe("Rooms 214, 118 · 3 people");
+    expect(family.meta).toBe("RJ 27 TA 4471 · Innova · from Udaipur airport, gate 2");
+    expect(placeless.subtitle).toBe("No room yet · 2 people");
+    expect(placeless.meta).toBe("RJ 27 TB 9012 · Sedan");
+    const [neha, rohan] = programmeFixtures.hotelHandover.incomingCars[0].passengers;
+    const [mixed] = incomingCarRows([{...programmeFixtures.hotelHandover.incomingCars[0], passengers: [neha, {...rohan, roomLabel: null}]}]);
+    expect(mixed.subtitle).toBe("Room 214 · No room yet: Rohan Mehra · 3 people");
+    const [unknown] = incomingCarRows([{...programmeFixtures.hotelHandover.incomingCars[0], passengers: []}]);
+    expect([unknown.title, unknown.subtitle]).toEqual(["3 people", ""]);
   });
 
   it("paints in the planner's colour and credits them, else rani and Catch alone", () => {

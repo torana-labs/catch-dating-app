@@ -1,10 +1,44 @@
 import type {ProgramHotelHandoverCallableResponse} from "../../../shared/firebase/firebase";
 import {programmeHotelHandoverCopy as copy} from "../../../content/programmes";
-import {programmeDayTime} from "./programmeLinkModel";
+import {programmeDayTime, programmeTime} from "./programmeLinkModel";
 
 export type HotelHandoverView = ProgramHotelHandoverCallableResponse;
 export type HandoverRoom = HotelHandoverView["rooms"][number];
 type HandoverGuest = HandoverRoom["guests"][number];
+type IncomingCar = NonNullable<HotelHandoverView["incomingCars"]>[number];
+
+export interface IncomingCarRow {
+  key: string;
+  title: string;
+  subtitle: string;
+  meta: string;
+  left: string;
+}
+
+/** The rooms a car's guests are going to, each once, then who has no room yet. */
+function carRooms(car: IncomingCar): string[] {
+  const rooms = [...new Set(car.passengers.flatMap((passenger) => passenger.roomLabel ?? []))];
+  const unplaced = car.passengers.filter((passenger) => passenger.roomLabel === null).map((passenger) => passenger.displayName);
+  return [
+    ...(rooms.length > 0 ? [copy.carRooms(rooms)] : []),
+    ...(unplaced.length > 0 ? [rooms.length > 0 ? copy.carNoRoomFor(unplaced) : copy.carNoRoom] : []),
+  ];
+}
+
+/** One row per car on its way: who is in it, their rooms, the car itself and when it left. */
+export function incomingCarRows(cars: readonly IncomingCar[]): IncomingCarRow[] {
+  return cars.map((car) => {
+    const people = copy.people(car.passengerCount);
+    const names = car.passengers.map((passenger) => passenger.displayName).join(", ");
+    return {
+      key: car.tripId,
+      title: names || people,
+      subtitle: [...carRooms(car), ...(names ? [people] : [])].join(" · "),
+      meta: [car.plateDisplay, car.vehicleLabel, car.pickupLabel && copy.carFrom(car.pickupLabel)].filter(Boolean).join(" · "),
+      left: copy.carLeft(programmeTime(car.departedAtMillis)),
+    };
+  });
+}
 
 /** One room's ID count: "2 of 2" when every guest's ID is checked. */
 export function roomIdCount(room: HandoverRoom): {accepted: number; total: number; tone: "success" | "warning"} {
