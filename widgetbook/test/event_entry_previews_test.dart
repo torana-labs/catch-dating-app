@@ -1,5 +1,6 @@
 import 'package:catch_pages/event/event_entry_section.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_workspace/events/event_entry_use_cases.dart';
@@ -17,8 +18,7 @@ void main() {
           home: Builder(builder: build),
         ),
       );
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
+      await pumpFeatureUi(tester);
       expect(tester.takeException(), isNull);
       expect(
         find.byType(
