@@ -93,9 +93,8 @@ export function decideAgentApproval(deps: DecideDeps,
         // What an agent asked for goes when it may no longer ask for it.
         const tool = AGENT_COMMAND_TOOLS.find((candidate) =>
           candidate.commandId === data.commandId);
-        if (tool && !agentScopeAllowed(organizer, uid, tool.scope)) {
-          return false;
-        }
+        if (tool && ![tool.scope, ...tool.alsoNeeds].every((scope) =>
+          agentScopeAllowed(organizer, uid, scope))) return false;
       } catch (error) {
         if (error instanceof AgentDoorRefusal) return false;
         throw error;

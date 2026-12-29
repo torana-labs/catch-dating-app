@@ -98,7 +98,7 @@ test("catch CLI requires --confirm before a publishing command applies", async (
   assert.equal(client.calls.length, 0);
 });
 
-for (const effect of ["messages-guests", "moves-money"]) {
+for (const effect of ["changes-event", "messages-guests", "moves-money"]) {
   test(`catch CLI requires --confirm and --preview-hash for ${effect}`, async () => {
     const catalog = await catalogWithEffect(effect);
     const client = recordingClient();

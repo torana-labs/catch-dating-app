@@ -15,6 +15,7 @@ import 'package:catch_host_app/live/formats/formats_rules_state.dart';
 import 'package:catch_host_app/live/formats/widgets/formats_rule_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment_features.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -363,7 +364,7 @@ void main() {
       theme: CatchThemeMode.day,
       overlay: HostFormatsRuleSheet(
         sources: [rulesSource],
-        onSave: saved.add,
+        onSave: (rule, _) => saved.add(rule),
         onRemove: () {},
       ),
     );
@@ -375,5 +376,110 @@ void main() {
     expect(saved.single.mode, 'preferDifferent');
     expect(saved.single.weight, 3);
     expect(saved.single.questionId, 'level');
+  });
+
+  group('typed answers', () {
+    Future<List<List<EventSuccessTypedAnswerGroup>?>> open(
+      WidgetTester tester, {
+      EventSuccessAssignmentFeatureRule? current,
+      List<EventSuccessTypedAnswerGroup>? sorted,
+      Map<String, int>? answers,
+    }) async {
+      final saved = <List<EventSuccessTypedAnswerGroup>?>[];
+      await _pump(
+        tester,
+        const SizedBox.shrink(),
+        theme: CatchThemeMode.day,
+        overlay: HostFormatsRuleSheet(
+          sources: [typedSource],
+          current: current,
+          coverage: current == null ? null : typedCoverage(answers),
+          typedAnswers: sorted,
+          onSave: (_, typed) => saved.add(typed),
+          onRemove: () {},
+        ),
+      );
+      return saved;
+    }
+
+    Future<void> pick(WidgetTester tester, String answer, String label) async {
+      final field = find.byKey(ValueKey('formats-typed-$answer'));
+      await tester.ensureVisible(field);
+      await pumpFeatureUi(tester);
+      await tester.tap(field);
+      await pumpFeatureUi(tester);
+      await tester.tap(find.widgetWithText(CatchMenuRow<Object?>, label));
+      await pumpFeatureUi(tester);
+    }
+
+    Future<void> save(WidgetTester tester) async {
+      final button = find.byKey(const ValueKey('formats-rule-save'));
+      await tester.ensureVisible(button);
+      await pumpFeatureUi(tester);
+      await tester.tap(button);
+    }
+
+    testWidgets('sort into an option or a group of their own', (tester) async {
+      final saved = await open(
+        tester,
+        current: typedRule(),
+        sorted: const [],
+        answers: {'north clg': 2, 'Lakeside': 1},
+      );
+      expect(find.text('2 guests'), findsOneWidget);
+      await pick(tester, 'north clg', 'North College');
+      await pick(tester, 'Lakeside', 'New group');
+      await save(tester);
+
+      final [north, lakeside] = saved.single!;
+      expect((north.groupId, north.label), ('north', 'North College'));
+      expect(north.answers, ['north clg']);
+      // Guests can see the id, so it says nothing about the answer.
+      expect((lakeside.groupId, lakeside.label), ('typed_1', 'Lakeside'));
+    });
+
+    testWidgets('sorted answers stay sorted, and can be taken back', (
+      tester,
+    ) async {
+      const group = EventSuccessTypedAnswerGroup(
+        groupId: 'typed_1',
+        label: 'Lakeside',
+        answers: ['Lakeside', 'lake side'],
+      );
+      final saved = await open(
+        tester,
+        current: typedRule(),
+        sorted: const [group],
+        answers: {},
+      );
+      await save(tester);
+      expect(saved.single!.single.toJson(), group.toJson());
+
+      await pick(tester, 'lake side', 'Not sorted');
+      await save(tester);
+      expect(saved.last!.single.answers, ['Lakeside']);
+    });
+
+    testWidgets('are hidden from a host who may not read answers', (
+      tester,
+    ) async {
+      final saved = await open(tester, current: typedRule());
+      expect(
+        find.textContaining('3 guests typed answers that aren’t sorted yet.'),
+        findsOneWidget,
+      );
+      expect(find.text('What guests typed'), findsNothing);
+      // Saving the rule leaves the sorting they can't see alone.
+      await save(tester);
+      expect(saved, [null]);
+    });
+
+    testWidgets('come after a new rule is saved', (tester) async {
+      await open(tester);
+      expect(
+        find.textContaining('Guests can type their own answer here.'),
+        findsOneWidget,
+      );
+    });
   });
 }

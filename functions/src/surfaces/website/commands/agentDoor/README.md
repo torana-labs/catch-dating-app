@@ -118,7 +118,9 @@ read that lists the `agent` surface, with its scope and input schema.
 - A command whose input requires `organizerId` works on the organizer
   instead. Its tool hides `organizerId`: the door fills it in from the
   connection and refuses a call that sends one.
-- `tools/list` shows the reads and commands whose scope the grant holds. If
+- `tools/list` shows the reads and commands whose scope, and any `alsoNeeds`
+  scopes, the grant holds. `groups.sort-answers` also needs `forms:read`, so an
+  agent that can't read answers can't try some out. If
   any command makes drafts, it also shows `apply_draft`.
 
 ### Reads
@@ -148,6 +150,9 @@ The rest follow from these rules:
 - `billing.get` is the owner's alone, and `money.summary` needs the host's
   "sales" permission, as in the app.
 - Withdrawn form answers never leave.
+- `groups.answers` counts guests per typed answer and never names one. Without
+  `people.contacts:read` it leaves out answers that hold a phone number or
+  email.
 - People exports go to `agent-exports/` in storage, behind a link that ends
   in ten minutes. Form exports are the app's own, with its 15-minute link; a
   withdrawal makes a new file, so a link never leads to withdrawn answers. The daily commands sweep deletes files a day old

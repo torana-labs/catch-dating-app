@@ -8,6 +8,7 @@ import type {
   OrganizerFormVersionDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {requireDoc} from "../../platform/callables/validation";
+import {isTypedAnswer} from "./formTypedAnswers";
 
 type AggregateEventKind = OrganizerFormAggregateEventDocument["eventKind"];
 type FormSections = OrganizerFormVersionDocument["definition"]["sections"];
@@ -162,6 +163,9 @@ export async function projectOrganizerFormResponseAggregate(
   });
 }
 
+/** Stands for every typed answer in a question's counts. */
+const TYPED_ANSWER_VALUE = "__other__";
+
 function aggregateQuestionAnswer(
   aggregate: OrganizerFormAggregateDocument,
   question: FormQuestion,
@@ -174,7 +178,11 @@ function aggregateQuestionAnswer(
     if (existing) existing.count += 1;
     else if (choices.length < 100) choices.push({value, label, count: 1});
   };
-  if (question.kind === "singleChoice" && typeof answer === "string") {
+  if (isTypedAnswer(question, answer)) {
+    // One count for every typed answer: a count each would fill the list and
+    // push the question's own choices out of it.
+    addChoice(TYPED_ANSWER_VALUE, "Other");
+  } else if (question.kind === "singleChoice" && typeof answer === "string") {
     addChoice(answer, question.options.find((option) =>
       option.value === answer)?.label ?? answer);
   } else if (question.kind === "multiChoice" && Array.isArray(answer)) {

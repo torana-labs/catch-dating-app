@@ -3,6 +3,50 @@
   "$id": "https://catch.app/contracts/shared/assignment_feature_common.schema.json",
   "title": "Event assignment feature definitions",
   "definitions": {
+    "typedAnswerSortings": {
+      "description": "What the organizer confirmed typed Other answers to mean, by rule. These are guests' words, so they never go in the event's plan, which guests can read.",
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["featureId", "groups"],
+        "properties": {
+          "featureId": {
+            "$ref": "event_common.schema.json#/definitions/documentId"
+          },
+          "groups": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["groupId", "label", "answers"],
+              "properties": {
+                "groupId": {
+                  "$ref": "event_common.schema.json#/definitions/documentId",
+                  "description": "One of the question's option ids, or a new id for a new group."
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "answers": {
+                  "type": "array",
+                  "maxItems": 500,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "featureRule": {
       "type": "object",
       "additionalProperties": false,

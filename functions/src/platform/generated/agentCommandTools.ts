@@ -20,6 +20,8 @@ export interface AgentCommandTool {
   callable: string;
   effect: string;
   scope: string;
+  /** Other scopes the grant must hold too. */
+  alsoNeeds: string[];
   /** event: the input names one. organizer: the door fills it in. */
   target: "event" | "organizer";
   summary: string;
@@ -104,6 +106,7 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
     "callable": "importGuestList",
     "effect": "draft",
     "scope": "drafts:write",
+    "alsoNeeds": [],
     "target": "event",
     "summary": "Read one guest-list file (CSV, XLSX or vCard) for an event with the converter for its format, show what would be added or updated, and save exactly the reviewed preview to the event's private guest list. The caller manages the event's organizer and has a phone verified by code. With no event named, the guests go on the caller's try-it workspace's private draft event, made if needed.",
     "inputSchema": {
@@ -281,6 +284,7 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
     "callable": "draftEvent",
     "effect": "draft",
     "scope": "drafts:write",
+    "alsoNeeds": [],
     "target": "organizer",
     "summary": "Create a private draft event for the organizer, or change a draft by naming its eventId and only the fields that change. Name the venue; a person picks its exact place and publishes the event on the review page this returns.",
     "inputSchema": {
@@ -394,12 +398,94 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
     }
   },
   {
+    "name": "groups_sort_answers",
+    "commandId": "groups.sort-answers",
+    "title": "Preview sorting typed answers",
+    "callable": "sortTypedAnswers",
+    "effect": "changes-event",
+    "scope": "drafts:write",
+    "alsoNeeds": [
+      "forms:read"
+    ],
+    "target": "event",
+    "summary": "Suggest which typed answers mean the same thing, so the event's groups can use them. Read them with groups_answers first. Put each answer under one of the question's choices or under a new group, and leave out any you're unsure of. A team member approves the sorting before it is saved.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "questions"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "The event, which must belong to the organizer this agent is connected to."
+        },
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "featureId",
+              "groups"
+            ],
+            "properties": {
+              "featureId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "groups": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 10,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "answers"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "description": "One of the question's choices, a group it already has, or the name of a new group."
+                    },
+                    "answers": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 100,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "description": "The typed answers that mean this, as guests wrote them."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
     "name": "message_event_update",
     "commandId": "message.event-update",
     "title": "Preview an update to guests",
     "callable": "prepareEventUpdate",
     "effect": "messages-guests",
     "scope": "messages:write",
+    "alsoNeeds": [],
     "target": "event",
     "summary": "Write one update to an event's booked guests, its waitlist or both, sent as an in-app notice with a push where the guest allows it. The preview shows the exact text and how many people get it. A team member approves it before anything is sent.",
     "inputSchema": {
@@ -442,6 +528,7 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
     "callable": "createPromotionKit",
     "effect": "draft",
     "scope": "drafts:write",
+    "alsoNeeds": [],
     "target": "event",
     "summary": "Create one tracked link per channel or promoter for an event the caller manages, to share or print as a QR code. Nothing is sent to anyone.",
     "inputSchema": {
@@ -765,6 +852,29 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
           "minLength": 1,
           "maxLength": 2000,
           "description": "nextCursor from the previous page, with the same other inputs."
+        }
+      }
+    }
+  },
+  {
+    "name": "groups_answers",
+    "readId": "groups.answers",
+    "title": "Read typed answers to sort",
+    "scope": "forms:read",
+    "alsoNeeds": [],
+    "summary": "Read what guests typed under \"Other\" on the questions an event makes groups by, with how many guests gave each answer and what the organizer has sorted so far. It never says who typed what.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "The event, from events_list."
         }
       }
     }
