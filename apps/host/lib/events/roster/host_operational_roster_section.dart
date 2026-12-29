@@ -343,7 +343,6 @@ class HostRuntimeClaimList extends StatelessWidget {
                   phoneLastFour: indexed.$2.phoneLastFour,
                 ),
                 meta: context.l10n.hostsOperationalRosterClaimContext,
-                density: CatchIndexRowSize.regular,
                 end: const CatchRowEnd.none(),
                 onTap: null,
                 footer: HostRuntimeClaimRow(

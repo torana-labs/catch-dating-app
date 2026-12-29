@@ -99,7 +99,6 @@ class EventAssistanceSweepSection extends StatelessWidget {
                     AssistanceVisitDisposition.unresolved =>
                       CatchIndexRowTone.warning,
                   },
-                  density: CatchIndexRowSize.regular,
                   onTap: onReview == null ? null : () => onReview!(guest.id),
                   end: onReview != null
                       ? const CatchRowEnd.opens()

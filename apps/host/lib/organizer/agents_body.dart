@@ -113,7 +113,6 @@ class OrganizerAgentsBody extends StatelessWidget {
                 key: ValueKey<String>('organizer-agent-${agent.id}'),
                 title: organizerAgentName(l10n, agent.agentName),
                 titleMaxLines: 2,
-                density: CatchIndexRowSize.regular,
                 onTap: null,
                 end: const CatchRowEnd.none(),
                 footer: CatchStack(

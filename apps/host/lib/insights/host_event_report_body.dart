@@ -132,7 +132,7 @@ class HostEventReportBody extends StatelessWidget {
             CatchSection(
               title: l10n.hostEventReportReviewsTitle,
               action: state.reviewCount > reviews.length
-                  ? CatchSectionAction(
+                  ? CatchSectionAction.opens(
                       label: l10n.hostEventReportAllReviews(
                         count: state.reviewCount,
                       ),

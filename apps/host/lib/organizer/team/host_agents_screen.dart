@@ -314,7 +314,6 @@ class OrganizerHostAgentsSection extends ConsumerWidget {
             title: organizerAgentName(l10n, agent.agentName),
             titleMaxLines: 2,
             subtitle: organizerAgentLastActive(context, agent, now),
-            density: CatchIndexRowSize.regular,
             end: const CatchRowEnd.opens(),
             onTap: onAgent == null ? null : () => onAgent(agent),
           ),

@@ -70,7 +70,7 @@ export interface CatchIndexRowProps {
   /**
    * Draws the system ListRow: the density's padding, no line of its own (the
    * Section around it draws lines) and system type. Without it the row keeps
-   * Flutter's 66px browse row.
+   * the website's 66px browse row.
    */
   density?: CatchIndexRowDensity;
   /** Lets the title and subtitle wrap instead of ending in "…". */

@@ -229,6 +229,7 @@ class CatchButton extends StatefulWidget {
     this.shape,
     this.textStyle,
     this.leading,
+    this.trailing,
     this.leadingGap = CatchSpacing.micro6,
     this.focusNode,
     this.tapTargetSize,
@@ -242,7 +243,6 @@ class CatchButton extends StatefulWidget {
        _floatingIcon = null,
        value = null,
        count = null,
-       trailing = null,
        variant = CatchButtonVariant.quiet,
        size = CatchButtonSize.lg,
        mode = CatchButtonMode.rounded,
@@ -399,14 +399,15 @@ class _CatchButtonState extends State<CatchButton> {
                   mode: CatchButtonContentRowMode.loading,
                 ),
               )
-            : widget.leading == null
+            : widget.leading == null && widget.trailing == null
             ? labelText
             : Row(
                 mainAxisSize: MainAxisSize.min,
+                spacing: widget.leadingGap,
                 children: [
-                  widget.leading!,
-                  SizedBox(width: widget.leadingGap),
+                  ?widget.leading,
                   Flexible(child: labelText),
+                  ?widget.trailing,
                 ],
               ),
       );

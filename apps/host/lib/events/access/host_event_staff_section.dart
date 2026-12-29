@@ -131,7 +131,6 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                                       ? CatchBadgeTone.warning
                                       : CatchBadgeTone.neutral,
                                 ),
-                          density: CatchIndexRowSize.regular,
                           end: indexed.$2.status == HostEventStaffStatus.active
                               ? CatchRowEnd.action(
                                   label: context.l10n.hostsEventStaffRevoke,

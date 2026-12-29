@@ -178,7 +178,7 @@ final plannerOverview = [
       flying: 80,
       replied: 0.4,
     ),
-    _row('bain', 'Bain & Co offsite', DateTime(2027, 2, 6)),
+    _row('lantern-lane', 'Lantern Lane offsite', DateTime(2027, 2, 6)),
   ])
     OrganizerProgramListRow.fromMap(row),
 ];

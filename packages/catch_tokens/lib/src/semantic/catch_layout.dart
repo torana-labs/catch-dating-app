@@ -81,7 +81,6 @@ abstract final class CatchLayout {
   static const double posterMediaRadius = CatchSpacing.micro3;
   static const double personPolaroidRadius = CatchSpacing.micro6;
   static const double personPolaroidMediaRadius = CatchSpacing.micro3;
-  static const double eventTypeIndexRowHeight = 66.0;
   static const double photoSlotDeleteExtent = CatchSpacing.s7;
   static const double photoSlotDeleteControlInset = 34.0;
   static const double countryCodeSelectorWidth = 136.0;

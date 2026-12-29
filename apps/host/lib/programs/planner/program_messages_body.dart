@@ -156,7 +156,6 @@ class HostProgramMessageRow extends StatelessWidget {
       title: message.name,
       onTap: onTap,
       end: onTap != null ? const CatchRowEnd.opens() : const CatchRowEnd.none(),
-      density: CatchIndexRowSize.regular,
       // Every message keeps its place on the timeline: a ring for one still
       // to go, the program colour for the next, a muted dot once sent.
       leading: switch (message.state) {

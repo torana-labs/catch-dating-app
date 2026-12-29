@@ -42,3 +42,11 @@ it("discards an old account's registration response after sign-out", async () =>
   expect(result.current.registeredScope).toBeNull();
   expect(result.current.stage).toBe("details");
 });
+it("tells the guest why the server refused", async () => {
+  const reason = "Finish or cancel your current checkout before registering.";
+  api.register.mockRejectedValue(Object.assign(new Error(reason), {code: "functions/failed-precondition"}));
+  const {result} = renderHook(() => useFreeEventRegistrationController("event1"), {wrapper});
+  act(() => result.current.setDisplayName("Guest"));
+  await act(() => result.current.handleSubmit(submit));
+  expect(result.current.status).toEqual({message: reason, tone: "is-error"});
+});

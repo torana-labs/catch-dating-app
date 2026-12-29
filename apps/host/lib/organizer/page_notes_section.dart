@@ -40,7 +40,6 @@ class OrganizerPageNotesSection extends StatelessWidget {
                 title: note.text,
                 titleMaxLines: 3,
                 subtitle: organizerNoteDetail(note, l10n),
-                density: CatchIndexRowSize.regular,
                 end: const CatchRowEnd.opens(),
                 onTap: busy ? null : () => onNote(note),
               ),

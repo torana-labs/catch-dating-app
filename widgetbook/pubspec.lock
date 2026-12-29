@@ -269,7 +269,7 @@ packages:
       path: "../apps/host"
       relative: true
     source: path
-    version: "1.0.8+10"
+    version: "1.0.9+11"
   catch_insights:
     dependency: "direct main"
     description:

@@ -175,7 +175,7 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostFormatsUseAnswers,
-          action: CatchSectionAction(
+          action: CatchSectionAction.opens(
             label: l10n.hostFormatsAllRules,
             onPressed: onRules,
           ),

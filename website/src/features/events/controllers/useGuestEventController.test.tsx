@@ -92,3 +92,17 @@ it("lets a guest correct the phone number after requesting a code", async () => 
   expect(result.current.codeSent).toBe(false);
   expect(result.current.code).toBe("");
 });
+
+it("says a code expired, not that it was wrong", async () => {
+  initial = null;
+  const confirm = vi.fn().mockRejectedValue(Object.assign(new Error("Firebase"), {code: "auth/code-expired"}));
+  api.otp.mockResolvedValue({confirm, clear: vi.fn()});
+  const {result} = renderHook(() => useGuestEventController("event1"), {wrapper});
+  const send = () => result.current.submit({preventDefault: vi.fn()} as unknown as React.FormEvent);
+  act(() => result.current.setPhone("+919000000001"));
+  await act(send);
+  await waitFor(() => expect(result.current.codeSent).toBe(true));
+  act(() => result.current.setCode("123456"));
+  await act(send);
+  expect(result.current.message).toMatch(/expired/u);
+});

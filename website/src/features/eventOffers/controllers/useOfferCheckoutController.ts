@@ -1,5 +1,7 @@
 import {canPay, hostedPaymentPage, openHostedPaymentPage, openSdkCheckout, sdkCheckoutAction} from "../../../shared/payments/nextAction";
 import {eventOfferCopy} from "../../../content/eventOffer";
+import {guestEventCopy} from "../../../content/events";
+import {guestErrorText} from "../../../shared/errors/guestErrorText";
 import {useCallback, useEffect, useId, useRef, useState, type FormEvent} from "react";
 import {useMutation} from "@tanstack/react-query";
 import {beginPublicEventPhoneVerification, manageEventOfferCheckout,
@@ -215,8 +217,8 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
       const next = await beginPublicEventPhoneVerification(e164, recaptchaId);
       if (!current(epoch)) {next.clear(); return;}
       challenge.current = next; setPhase("otp"); setStatus({message: "", tone: ""});
-    } catch {
-      if (current(epoch)) setStatus({message: eventOfferCopy.sendError, tone: "is-error"});
+    } catch (error) {
+      if (current(epoch)) setStatus({message: phoneCodeError(error, eventOfferCopy.sendError), tone: "is-error"});
     }
     });
   };
@@ -226,8 +228,8 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
     if (!challenge.current || !/^\d{6}$/u.test(code)) return;
     const epoch = scope.current.epoch;
     try {await challenge.current.confirm(code);}
-    catch {
-      if (current(epoch)) setStatus({message: eventOfferCopy.codeError, tone: "is-error"});
+    catch (error) {
+      if (current(epoch)) setStatus({message: phoneCodeError(error, eventOfferCopy.codeError), tone: "is-error"});
     }
     });
   };
@@ -242,4 +244,8 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
   return {hasInvitation: credential !== null, phase, phone, setPhone, code, setCode, grant, payment, admission, pending, status,
     cancellationReview, reviewCancellation, cancelAdmission, dismissCancellation,
     recaptchaId, sendCode, verifyCode, changePhone, pay, check, load};
+}
+
+function phoneCodeError(error: unknown, fallback: string): string {
+  return guestErrorText(error, {...guestEventCopy, unavailable: fallback, generic: fallback});
 }

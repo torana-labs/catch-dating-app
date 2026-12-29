@@ -149,7 +149,7 @@ export async function reservePublicPayment(input: {
       if (payment.requestHash !== requestHash) {
         throw new HttpsError(
           "already-exists",
-          "Checkout request was reused.",
+          "This checkout is out of date. Refresh the page and try again.",
         );
       }
       return {paymentId, payment, replayed: true};

@@ -79,7 +79,6 @@ class EventSuccessRotationRow extends StatelessWidget {
             ? CatchBadgeTone.success
             : CatchBadgeTone.neutral,
       ),
-      density: CatchIndexRowSize.regular,
       onTap: null,
       end: const CatchRowEnd.none(),
     );

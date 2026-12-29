@@ -78,6 +78,7 @@ class ProgramHotelRoomsScreen extends ConsumerWidget {
                       icon: CatchIcons.success,
                       message: context.l10n.programsRoomsUnplacedEmpty,
                       variant: CatchEmptyStateVariant.inline,
+                      padding: EdgeInsets.zero,
                     )
                   else
                     for (final guest in rooms.unplacedGuests)
@@ -102,6 +103,7 @@ class ProgramHotelRoomsScreen extends ConsumerWidget {
                       icon: CatchIcons.hotel,
                       message: context.l10n.programsRoomsStaysEmpty,
                       variant: CatchEmptyStateVariant.inline,
+                      padding: EdgeInsets.zero,
                     )
                   else
                     for (final stay in rooms.stays)
@@ -126,6 +128,7 @@ class ProgramHotelRoomsScreen extends ConsumerWidget {
                       icon: CatchIcons.business,
                       message: context.l10n.programsRoomsBlocksEmpty,
                       variant: CatchEmptyStateVariant.inline,
+                      padding: EdgeInsets.zero,
                     )
                   else
                     for (final block in rooms.roomBlocks)

@@ -14,7 +14,6 @@ import {
 } from "../seatIdentityAuthority";
 import {registrationUnavailable} from
   "../../events/publicRegistrationTerms";
-import {BRAND} from "../../../platform/generated/brand";
 
 /** Resolve the existing phone row before inventing an attendee ID. Import
  * provenance survives registration; ambiguity blocks collection of money.
@@ -37,7 +36,8 @@ export async function preparePublicGuestIdentity(input: {
       .limit(2),
   );
   if (matches.docs.length > 1) {
-    registrationUnavailable("Your guest records need to be reconciled.");
+    registrationUnavailable("Your number is on the guest list more than once. " +
+      "Ask the organizer to fix it.");
   }
   const attendeeId =
     matches.docs[0]?.id ?? eventAttendeeId(eventId, `phone:${phoneE164}`);
@@ -54,7 +54,8 @@ export async function preparePublicGuestIdentity(input: {
       existing.phoneE164 !== phoneE164 ||
       (existing.linkedUid !== null && existing.linkedUid !== uid))
   ) {
-    registrationUnavailable("Your guest identity needs to be reconciled.");
+    registrationUnavailable("Your number is on the guest list under another account. " +
+      "Ask the organizer for help.");
   }
   const nativeBooking = existing?.source === "catchBooking";
   const prepared =
@@ -104,7 +105,7 @@ export async function preparePublicGuestIdentity(input: {
       resolved?.revision !== prepared.identity.revision
     ) {
       registrationUnavailable(
-        `Existing ${BRAND.name} booking needs reconciliation.`,
+        "You already have a booking for this event. Ask the organizer for help.",
       );
     }
   }

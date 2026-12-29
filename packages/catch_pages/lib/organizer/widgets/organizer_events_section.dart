@@ -39,7 +39,6 @@ class OrganizerEventsSection extends StatelessWidget {
             key: ValueKey<String>('club-schedule-event-${event.eventId}'),
             title: event.title,
             titleMaxLines: 2,
-            density: CatchIndexRowSize.regular,
             date: CatchIndexRowDate(
               day: EventFormatters.shortMonth(event.localStartTime),
               date: '${event.localStartTime.day}',

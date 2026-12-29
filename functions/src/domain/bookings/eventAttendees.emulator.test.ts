@@ -238,7 +238,7 @@ test("public OTP registration denies private basics before roster reads",
       timestamp: () => admin.firestore.Timestamp.now(),
     }), (error) => error instanceof HttpsError &&
       error.code === "failed-precondition" &&
-      error.message.includes("not open for public registration"));
+      error.message.includes("isn’t open for registration"));
     assert.equal(firestore.get("onboarding_drafts/guest-1"), undefined);
   });
 

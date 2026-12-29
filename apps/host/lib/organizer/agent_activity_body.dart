@@ -50,7 +50,6 @@ class OrganizerAgentActivityBody extends StatelessWidget {
                   when.format(entry.at.toLocal()),
                   if (entry.people > 0) people(entry.people),
                 ].join(' · '),
-                density: CatchIndexRowSize.regular,
                 onTap: null,
                 end: switch (entry.outcome) {
                   null => const CatchRowEnd.none(),

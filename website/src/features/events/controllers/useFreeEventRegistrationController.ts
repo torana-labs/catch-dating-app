@@ -4,6 +4,7 @@ import {eventDetailCopy} from "../../../content/events";
 import {beginPublicEventPhoneVerification, registerPublicEvent,
   watchPublicFormAuthState, type User, type PublicEventPhoneVerification} from "../../../shared/firebase/firebase";
 import type {FormStatus as FormStatusModel} from "../../../shared/forms/types";
+import {errorCode, guestErrorText} from "../../../shared/errors/guestErrorText";
 import {eventInviteToken} from "../../../shared/eventInviteAttribution";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
@@ -150,25 +151,5 @@ export function useFreeEventRegistrationController(eventId: string, inviteTokenO
 
 function registrationError(error: unknown): string {
   const copy = eventDetailCopy.hero.webRegistration;
-  switch (errorCode(error)) {
-    case "auth/invalid-verification-code":
-      return copy.invalidCode;
-    case "auth/code-expired":
-    case "auth/session-expired":
-      return copy.verificationExpired;
-    case "auth/too-many-requests":
-    case "auth/quota-exceeded":
-    case "functions/resource-exhausted":
-      return copy.tooManyRequests;
-    case "functions/failed-precondition":
-    case "functions/not-found":
-      return copy.eventUnavailable;
-    default:
-      return copy.genericError;
-  }
-}
-
-function errorCode(error: unknown): string {
-  if (typeof error !== "object" || error === null || !("code" in error)) return "";
-  return typeof error.code === "string" ? error.code : "";
+  return guestErrorText(error, {...copy, unavailable: copy.eventUnavailable, generic: copy.genericError});
 }

@@ -34,7 +34,6 @@ class SettingsSwitchRow extends StatelessWidget {
     return CatchIndexRow(
       title: title,
       meta: note,
-      density: CatchIndexRowSize.regular,
       end: CatchRowEnd.control(
         CatchToggleInput(
           key: switchKey,
@@ -117,13 +116,13 @@ class SettingsNotificationsSection extends StatelessWidget {
           ),
         ];
     return CatchSection(
+      container: CatchSectionVariant.menu,
       title: l10n.settingsNotificationsTitle,
       children: [
         CatchIndexRow(
           key: SettingsKeys.whatsAppRow,
           title: l10n.messagingPermissionsTitle,
           meta: l10n.messagingPermissionsSettingsHelp,
-          density: CatchIndexRowSize.regular,
           onTap: onOpenWhatsApp,
           end: const CatchRowEnd.opens(),
         ),

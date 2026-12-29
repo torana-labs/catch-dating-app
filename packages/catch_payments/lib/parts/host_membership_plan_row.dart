@@ -43,7 +43,6 @@ class HostMembershipPlanRow extends StatelessWidget {
         count: plan.activeMemberCount,
       ),
       badge: CatchIndexRowBadge(label: label, tone: tone),
-      density: CatchIndexRowSize.regular,
       onTap: onTap,
       end: CatchRowEnd.value(price),
     );

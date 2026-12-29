@@ -115,7 +115,6 @@ class FormProfileReviewSkeleton extends StatelessWidget {
             CatchIndexRow(
               title: label,
               subtitle: label,
-              density: CatchIndexRowSize.regular,
               onTap: null,
               end: const CatchRowEnd.none(),
             ),

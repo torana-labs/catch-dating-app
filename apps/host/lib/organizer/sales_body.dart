@@ -283,7 +283,6 @@ class HostSalesBody extends StatelessWidget {
                     title: CatchSkeleton.samplePersonName,
                     subtitle: CatchSkeleton.sampleSupportingText,
                     meta: CatchSkeleton.sampleContextText,
-                    density: CatchIndexRowSize.regular,
                     end: const CatchRowEnd.opens(),
                     onTap: null,
                   ),
@@ -400,7 +399,6 @@ class HostSaleRow extends StatelessWidget {
       subtitle: '$amount · $detail',
       meta: DateFormat.MMMEd(locale).add_jm().format(sale.capturedAt),
       badge: hostSaleBadge(l10n, sale.status),
-      density: CatchIndexRowSize.regular,
       end: const CatchRowEnd.opens(),
       onTap: onOpen,
     );

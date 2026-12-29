@@ -217,7 +217,7 @@ class HostTodayBody extends StatelessWidget {
     };
     final weekSection = CatchSection(
       title: l10n.hostTodayThisWeekTitle,
-      action: CatchSectionAction(
+      action: CatchSectionAction.opens(
         label: l10n.hostTodayAllEvents,
         onPressed: onViewEvents,
       ),
@@ -233,7 +233,7 @@ class HostTodayBody extends StatelessWidget {
     );
     final statsSection = CatchSection(
       title: l10n.hostTodayLastThirtyDaysTitle,
-      action: CatchSectionAction(
+      action: CatchSectionAction.opens(
         label: l10n.hostTodayInsights,
         onPressed: onOpenInsights,
       ),

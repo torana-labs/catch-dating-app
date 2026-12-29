@@ -36,7 +36,6 @@ class OrganizerTeamMemberRow extends StatelessWidget {
             tone: CatchBadgeTone.warning,
           )
         : null,
-    density: CatchIndexRowSize.regular,
     onTap: onTap,
     end: onTap == null ? const CatchRowEnd.none() : const CatchRowEnd.opens(),
   );

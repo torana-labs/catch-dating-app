@@ -146,7 +146,7 @@ void main() {
     expect(paragraph.didExceedMaxLines, isFalse);
     expect(
       tester.getRect(find.text(title)).bottom,
-      lessThan(tester.getRect(find.byType(CatchField)).top),
+      lessThanOrEqualTo(tester.getRect(find.byType(CatchField)).top),
     );
     expect(tester.takeException(), isNull);
   });

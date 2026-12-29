@@ -24,7 +24,6 @@ class EventAssistanceDeliveryEntrySection extends StatelessWidget {
                 tone: CatchBadgeTone.warning,
               )
             : null,
-        density: CatchIndexRowSize.regular,
         end: const CatchRowEnd.opens(),
         onTap: onReview,
       ),

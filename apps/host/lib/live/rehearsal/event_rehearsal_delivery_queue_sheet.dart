@@ -59,7 +59,6 @@ class _EventRehearsalDeliveryQueueSheetState
                     icon: CatchIcons.refresh,
                     title: context.l10n.eventAssistanceDeliveryPending,
                     subtitle: context.l10n.eventAssistanceDeliveryPendingBody,
-                    density: CatchIndexRowSize.regular,
                     end: const CatchRowEnd.opens(),
                     onTap: () => review(scope),
                   ),

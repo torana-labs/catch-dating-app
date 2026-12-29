@@ -73,7 +73,7 @@ test("a request id reused with another surface is refused", async () => {
   const website: Record<string, unknown> = {...h.prepare};
   delete website.returnSurface;
   await assert.rejects(handle(request(website), h.deps),
-    /Checkout request was reused/u);
+    /This checkout is out of date/u);
   assert.equal(h.stored().returnSurface, "app");
 });
 

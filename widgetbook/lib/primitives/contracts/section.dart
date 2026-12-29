@@ -32,6 +32,8 @@ Widget catchSectionContractStates(BuildContext context) {
       'long-copy',
       'keyboard-focus',
       'tile',
+      'menu',
+      'link',
     ],
     children: [
       for (final (label, description, section) in [
@@ -204,6 +206,47 @@ Widget catchSectionContractStates(BuildContext context) {
                 container: CatchSectionVariant.tile,
                 title: 'Guest 2',
                 children: fields(),
+              ),
+            ],
+          ),
+        ),
+        (
+          'menu',
+          'A fixed set of doors, boxed. The heading lines up with their text.',
+          CatchSection(
+            container: CatchSectionVariant.menu,
+            title: 'Money',
+            children: [
+              CatchIndexRow(
+                title: 'Getting paid',
+                subtitle: 'How ticket money reaches you',
+                onTap: widgetbookNoop,
+                end: const CatchRowEnd.value('Connected'),
+              ),
+              CatchIndexRow(
+                title: 'Sales',
+                subtitle: 'Payments and refunds',
+                onTap: widgetbookNoop,
+                end: const CatchRowEnd.opens(),
+              ),
+            ],
+          ),
+        ),
+        (
+          'link',
+          'A link to the full list is gray with a chevron, like the rows.',
+          CatchSection(
+            title: 'This week',
+            action: const CatchSectionAction.opens(
+              label: 'All events',
+              onPressed: widgetbookNoop,
+            ),
+            children: [
+              CatchIndexRow(
+                title: 'Long table supper',
+                subtitle: '8:00 PM · 14 of 14 booked',
+                onTap: widgetbookNoop,
+                end: const CatchRowEnd.value('Full'),
               ),
             ],
           ),
