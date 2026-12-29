@@ -3,7 +3,7 @@
 // account that is not a collaborator, or name a social account (Instagram,
 // Facebook, Luma, Meetup) outside the fictional allowlist. A bare @name in
 // GitHub text notifies that account, and this repository is public: real
-// organisers live only in the production database.
+// organizers live only in the production database.
 //
 // The workflow runs this file from the base commit with the pull_request
 // event's read-only token. It reads the event payload and the GitHub API only,
@@ -70,7 +70,7 @@ export async function guardText({sections, owner, isCollaborator, allowlist}) {
     }
     for (const {line, login, team} of mentionsIn(text)) {
       if (team !== null) {
-        if (login !== owner.toLowerCase()) findings.push(`${label} line ${line}: mentions a team outside this organisation`);
+        if (login !== owner.toLowerCase()) findings.push(`${label} line ${line}: mentions a team outside this organization`);
         continue;
       }
       if (allowedBots.has(login)) continue;
@@ -174,7 +174,7 @@ async function main() {
   const report = [
     ...findings,
     "",
-    "Real organisers live only in the production database. Describe one generically or by a case id,",
+    "Real organizers live only in the production database. Describe one generically or by a case id,",
     "put code, handles and placeholders in backticks, and @-mention only collaborators you mean to notify.",
     "Edit the title or body to rerun this check; reword a commit message with a new commit or on merge.",
     "A notification already sent cannot be withdrawn.",

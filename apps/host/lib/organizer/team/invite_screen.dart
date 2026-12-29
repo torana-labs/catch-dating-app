@@ -100,7 +100,7 @@ class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
                         copy: catchFieldCopy(l10n),
                         title: l10n.hostOrganizerInvitePhone,
                         contract: CatchContractConstraints
-                            .addOrganizerHostCallablePayloadPhoneNumber,
+                            .addOrganizerManagerCallablePayloadPhoneNumber,
                         placeholder: l10n.hostOrganizerInvitePhonePlaceholder,
                         prefixText: '$dialCode ',
                         keyboardType: TextInputType.phone,

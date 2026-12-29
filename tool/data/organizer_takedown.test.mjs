@@ -132,10 +132,10 @@ test("plan counts every store and prints counts only", async () => {
   const {result, output} = await cli(w, "plan");
   assertCountsOnly(output);
   const summary = result.summary;
-  assert.equal(summary.organizers, 2, "the organiser and its copy found by a shared Instagram link");
+  assert.equal(summary.organizers, 2, "the organizer and its copy found by a shared Instagram link");
   assert.equal(summary.supplyIntakeRequests, 2);
   assert.equal(summary.externalEvents, 1);
-  assert.equal(summary.possibleNameOnlyOrganizers, 1, "a same-name organiser is reported, never included");
+  assert.equal(summary.possibleNameOnlyOrganizers, 1, "a same-name organizer is reported, never included");
   assert.deepEqual(summary.byCollection.guestPayments, {retain_finance: 1});
   assert.deepEqual(summary.byCollection.supportConversations, {retain_legal_record: 1});
   assert.deepEqual(summary.byCollection.adminAuditLogs, {redact: 1});
@@ -222,7 +222,7 @@ test("apply deletes the closure, redacts audit logs, patches peers, keeps unrela
   const applyKey = [...w.store.objects.keys()].find((key) => key.startsWith(`cases/${CASE_ID}/apply/`));
   const manifest = JSON.parse(w.store.objects.get(applyKey));
   assert.deepEqual(manifest.bigquery.organizers, [CASE_ORGANIZER, COPY_ORGANIZER].sort());
-  // A rerun (the copy organiser is already gone) finds nothing and changes nothing.
+  // A rerun (the copy organizer is already gone) finds nothing and changes nothing.
   const deletes = w.db.log.deletes.length;
   const rerun = await cli(w, "apply");
   assert.equal(rerun.result.counts.deleted, 0);
@@ -286,7 +286,7 @@ test("verify fails until everything is gone and suppressed, then passes with the
   await assert.rejects(cli(w, "verify", ["--site-origin", "https://www.example.com"]), /Verification found/u);
   w.deps.fetchImpl = createFakeFetch({sitemap: "<loc>https://www.example.com/organizers/lantern-trail-runners/</loc>"}).fetchImpl;
   await assert.rejects(cli(w, "verify", ["--site-origin", "https://www.example.com"]), /Verification found/u);
-  // A city's plans or directory still naming the organiser fails it too.
+  // A city's plans or directory still naming the organizer fails it too.
   w.deps.fetchImpl = createFakeFetch().fetchImpl;
   for (const document of ["cityPlans/pune", "organizerDirectory/pune"]) {
     w.db.docs.set(document, {organizers: [{organizerId: CASE_ORGANIZER}]});

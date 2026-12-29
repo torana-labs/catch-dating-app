@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Read-only cohort report for the programmatic organiser listings program
+// Read-only cohort report for the programmatic organizer listings program
 // (listings plan B10, owner decisions of 19 Nov 2026). It reads Firestore
 // with Application Default Credentials and prints counts only: never an
-// organiser name, id, handle, requester or link. Cohorts are the staff-chosen
+// organizer name, id, handle, requester or link. Cohorts are the staff-chosen
 // `organizers.listingProgram.cohortId` labels; cities are public market slugs.
 //
 //   node tool/analytics/listing_program_report.mjs --env prod [--json] [--no-pilot]
@@ -27,7 +27,7 @@ export const PAUSE_THRESHOLDS = Object.freeze({
   /** Request types that are a legal notice: an order, or a rights holder's trademark or copyright notice. */
   legalNoticeTypes: Object.freeze(["legalOrder", "trademark", "copyright"]),
   impersonationTypes: Object.freeze(["impersonation"]),
-  /** A removal is a remove-and-don't-list request, counted once per organiser. */
+  /** A removal is a remove-and-don't-list request, counted once per organizer. */
   removalTypes: Object.freeze(["removeAndDoNotList"]),
   pilotRemovalsIn7Days: 2,
   removalShareOver30Days: 0.03,
@@ -35,7 +35,7 @@ export const PAUSE_THRESHOLDS = Object.freeze({
 
 // Firestore `in` filters take at most 30 values.
 const IN_CHUNK = 30;
-// Past this many cohort organisers the report stops rather than undercount.
+// Past this many cohort organizers the report stops rather than undercount.
 export const ORGANIZER_READ_BOUND = 5000;
 const ALL_COHORTS = "all cohorts";
 
@@ -71,7 +71,7 @@ export async function readListingProgramSources(db) {
     .limit(ORGANIZER_READ_BOUND + 1)
     .get();
   if (organizerSnap.size > ORGANIZER_READ_BOUND) {
-    throw new Error(`More than ${ORGANIZER_READ_BOUND} cohort organisers; the report would undercount.`);
+    throw new Error(`More than ${ORGANIZER_READ_BOUND} cohort organizers; the report would undercount.`);
   }
   const organizers = organizerSnap.docs.map((doc) => {
     const data = doc.data();
@@ -125,7 +125,7 @@ function cohortCounts(organizers, sources, cityIndexed, now) {
   for (const claim of mine(sources.claimRequests)) {
     if (Object.hasOwn(claimsByStatus, claim.status)) claimsByStatus[claim.status] += 1;
   }
-  // Each organiser counts once per window, from its first removal request in it.
+  // Each organizer counts once per window, from its first removal request in it.
   const removedWithin = (windowMs) => new Set(requests
     .filter((request) => PAUSE_THRESHOLDS.removalTypes.includes(request.requestType) &&
       request.createdAt !== null && request.createdAt <= now && now - request.createdAt <= windowMs)
@@ -216,10 +216,10 @@ export function renderListingProgramReport(report) {
     }
     lines.push("");
   }
-  if (report.cohorts.length === 0) lines.push("No organiser carries a listing program cohort yet.", "");
+  if (report.cohorts.length === 0) lines.push("No organizer carries a listing program cohort yet.", "");
   for (const cohort of [...report.cohorts, report.total]) {
     lines.push(`${cohort.cohortId}`,
-      `  organisers ${cohort.organizers} · live ${cohort.live} · suspended ${cohort.suspended} · removed ${cohort.removed}`,
+      `  organizers ${cohort.organizers} · live ${cohort.live} · suspended ${cohort.suspended} · removed ${cohort.removed}`,
       `  claims: ${counted(cohort.claimsByStatus)}`,
       `  takedown requests: ${counted(cohort.takedownRequestsByType)}`,
       `  corrections: requested ${cohort.corrections.requested}, staff ${cohort.corrections.staff}`,

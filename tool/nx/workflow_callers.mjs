@@ -454,7 +454,7 @@ export const isClassified = (file, graph) => isSelector(file, graph) || graph.la
  * The lanes a tools manifest edit selects: Tools and policy, which run
  * the changed checks and validate the manifest, plus every lane whose jobs run
  * a changed or removed entry by name, or run any entry. A change the diff does
- * not recognise, or a missing diff (history unreadable), selects every lane.
+ * not recognize, or a missing diff (history unreadable), selects every lane.
  */
 export function manifestLanes(change, {graph, allLanes}) {
   if (!change || change.all) return new Set(allLanes);

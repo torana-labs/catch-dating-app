@@ -2,15 +2,15 @@ name: Organiser takedown
 
 # Runs tool/data/organizer_takedown.mjs against one Firebase environment with
 # that environment's deploy identity: preserve, then delete, then block one
-# organiser takedown case. This repository's Actions inputs, logs and
+# organizer takedown case. This repository's Actions inputs, logs and
 # summaries are public, so the only inputs are the environment, the mode and
-# an opaque case id (TD-nnnn). Which organisers the case covers is read from
+# an opaque case id (TD-nnnn). Which organizers the case covers is read from
 # the case file in the restricted preservation bucket
 # (gs://<project>-takedown-preservation/cases/<case_id>/case.json), the tool
 # prints counts only, and manifests and snapshots go to that bucket, never to
 # an artifact. Modes, in order: plan (dry run), preserve, apply, suppress,
 # verify, and bigquery at least 90 minutes after apply. Dispatch only, from
-# main only. Operator guide: docs/release_operations.md, "Organiser takedown".
+# main only. Operator guide: docs/release_operations.md, "Organizer takedown".
 
 on:
   workflow_dispatch:
@@ -187,7 +187,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
 
-      # The host marts count organisers and their events from the export
+      # The host marts count organizers and their events from the export
       # tables, so refresh them now rather than waiting for the nightly run.
       - name: Refresh the host analytics marts
         if: ${{ inputs.mode == 'bigquery' }}

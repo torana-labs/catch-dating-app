@@ -1,4 +1,4 @@
-// In-memory Firestore, Storage buckets, fetch and bq for the organiser takedown
+// In-memory Firestore, Storage buckets, fetch and bq for the organizer takedown
 // tests. They implement only what tool/data/organizer_takedown.mjs calls.
 
 const DELETE = Symbol("delete");
