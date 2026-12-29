@@ -128,9 +128,11 @@ class _RenderOverhangStack extends RenderFlex {
 /// the taps on the overhanging part.
 class CatchOverhangFitLayout extends LayoutBuilder {
   const CatchOverhangFitLayout({
-    required LayoutWidgetBuilder super.builder,
+    // The component checks read a public parameter's type from its declaration.
+    // ignore: use_super_parameters
+    required LayoutWidgetBuilder builder,
     super.key,
-  });
+  }) : super(builder: builder);
 
   @override
   RenderAbstractLayoutBuilderMixin<BoxConstraints, RenderBox>
