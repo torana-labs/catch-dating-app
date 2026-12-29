@@ -169,6 +169,12 @@
     },
     {
       "path": "functions/src/domain/live/eventSuccess/groupingInputs.ts",
+      "function": "loadCameWith",
+      "collection": "eventAttendees",
+      "reason": "Reads every guest of one event, bounded by its capacity; a partial read would split people who signed up together."
+    },
+    {
+      "path": "functions/src/domain/live/eventSuccess/groupingInputs.ts",
       "function": "loadOptedOutUids",
       "collection": "eventSuccessPreferences",
       "reason": "Event Success reads every eventSuccessPreferences row of one event (or module), bounded by its capacity; the computation needs the whole set."

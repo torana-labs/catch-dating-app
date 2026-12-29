@@ -33,6 +33,8 @@ import {entryKey, entryMembers, holdsPlace, placesOf} from
 
 const COLLECTION = "eventEntries";
 const MAX_ENTRIES = 200;
+/** One pair's or team's rows, with room for people who cancelled. */
+const MAX_ENTRY_ROWS = 200;
 
 type Entry = EventRunSettings["entry"];
 type Transaction = FirebaseFirestore.Transaction;
@@ -142,7 +144,8 @@ async function loadState(
     if (!id || id.includes("/")) return null;
     const ref = db.collection(COLLECTION).doc(id);
     const [snap, rows] = await Promise.all([tx.get(ref),
-      tx.get(attendees.where("arrivalGroup", "==", id))]);
+      tx.get(attendees.where("arrivalGroup", "==", id)
+        .limit(MAX_ENTRY_ROWS))]);
     if (!snap.exists) return null;
     const entry = requireDoc<EventEntryDocument>(snap, "EventEntryDocument");
     if (entry.eventId !== eventId || entry.status === "withdrawn") return null;

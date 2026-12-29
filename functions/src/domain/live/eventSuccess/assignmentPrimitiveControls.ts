@@ -87,8 +87,8 @@ export function engineInputsForPlan(
   const formRuleIds = new Set(
     (plan.assignmentFeatureRules ?? []).map((rule) => rule.featureId));
   // Older plans carry only what the engine already does.
-  const older = plan.runSettings === undefined && plan.entry === undefined;
-  const problems = older ? [] : [
+  const alone = (plan.entry?.kind ?? "person") === "person";
+  const problems = plan.runSettings === undefined && alone ? [] : [
     ...eventRunSettingsProblems(settings, formRuleIds),
     ...eventRunSettingsNotBuilt(settings),
     ...entryProblems(settings.entry, plan.structureConfig),

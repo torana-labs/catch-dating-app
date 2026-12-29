@@ -110,14 +110,14 @@ export const eventEntryCopy = {
   start: {pair: "Start a pair", team: "Start a team"},
   join: (name: string) => `Join ${name}`,
   invitedTo: (name: string, places: number) =>
-    `You're invited to join ${name}. ${places} ${places === 1 ? "place" : "places"} left.`,
+    `You're invited to join ${name}. There's room for ${places} more.`,
   full: (name: string) => `${name} is full.`,
   gone: {
     pair: "The pair you were invited to isn't taking new people.",
     team: "The team you were invited to isn't taking new people.",
   },
   placesLeft: (places: number) =>
-    `${places} ${places === 1 ? "place" : "places"} left. Anyone you invite books their own place.`,
+    `Room for ${places} more. Anyone you invite books their own place.`,
   invite: "Share invite link",
   shareTitle: (name: string) => `Join ${name}`,
   copied: "Invite link copied.",

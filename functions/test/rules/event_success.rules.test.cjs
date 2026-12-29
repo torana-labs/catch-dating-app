@@ -1114,7 +1114,33 @@ describe("firestore.rules", () => {
         "eventTypedAnswerSortings")));
     });
 
-    it("keeps entries, contests and judges' marks server-only", async () => {
+    it("shows pair and team names to whoever may see the guest list", async () => {
+      await seed(["organizers", "club-1"], organizer());
+      await seed(["events", "event-1"], event());
+      await seed(
+        ["eventBookings", "event-1_runner-1"],
+        eventParticipation({status: "signedUp"}),
+      );
+      await seed(["eventEntries", "one"], {
+        eventId: "event-1", organizerId: "club-1", name: "Juniper",
+        captainUid: "runner-1",
+      });
+      const ofEvent = (uid) => query(collection(authedDb(uid), "eventEntries"),
+        where("eventId", "==", "event-1"));
+      await assertSucceeds(getDocs(ofEvent("host-1")));
+      for (const uid of ["runner-1", "other-1"]) {
+        await assertFails(getDocs(ofEvent(uid)));
+        await assertFails(getDoc(doc(authedDb(uid), "eventEntries", "one")));
+      }
+      await assertFails(getDocs(collection(authedDb("host-1"), "eventEntries")));
+      for (const uid of ["runner-1", "host-1", "other-1"]) {
+        const ref = doc(authedDb(uid), "eventEntries", "one");
+        await assertFails(setDoc(ref, {eventId: "event-1"}));
+        await assertFails(deleteDoc(ref));
+      }
+    });
+
+    it("keeps contests and judges' marks server-only", async () => {
       await seed(["organizers", "club-1"], organizer());
       await seed(["events", "event-1"], event());
       await seed(
@@ -1122,7 +1148,7 @@ describe("firestore.rules", () => {
         eventParticipation({status: "signedUp"}),
       );
       for (const name of [
-        "eventEntries", "eventContests", "eventContestMarks",
+        "eventContests", "eventContestMarks",
       ]) {
         await seed([name, "one"], {
           eventId: "event-1", organizerId: "club-1", captainUid: "runner-1",

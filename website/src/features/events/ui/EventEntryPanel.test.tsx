@@ -33,7 +33,7 @@ it("joins the team from the link", async () => {
   manage.mockResolvedValueOnce({...base, invited: {entryId, name: "Juniper", openPlaces: 1}})
     .mockResolvedValueOnce({...base, mine});
   show();
-  expect(await screen.findByText("You're invited to join Juniper. 1 place left.")).toBeTruthy();
+  expect(await screen.findByText("You're invited to join Juniper. There's room for 1 more.")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", {name: "Join Juniper"}));
   expect(await screen.findByText("Asha, Dev")).toBeTruthy();
   expect(manage).toHaveBeenLastCalledWith({eventId: "event", action: "join", entryId});

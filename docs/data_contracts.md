@@ -1975,16 +1975,20 @@ contract is [assignment_engine.md](assignment_engine.md).
 how an event runs, saved as `runSettings` on its live plan: who enters (person,
 pair or team), the grouping rules, how the event moves on, and what is
 recorded. `eventRunSettingsFor` is its only reader, and works the same settings
-out of the older fields for a plan saved without them. Settings the engine
-cannot run yet are refused with the reason. The block sits beside
+out of the older fields for a plan saved without them. Who enters is also its
+own setup field, `entry`, which Host sets; `runSettings.entry` wins when both
+are saved. Settings the engine cannot run yet are refused with the reason. The block sits beside
 `structureConfig` because older Host apps rewrite that block whole.
 
-Three server-only collections hold what those settings produce:
-`eventEntries/{entryId}` (one person, pair or team; members are the attendees
-whose `arrivalGroup` is the entry's id), `eventContests/{contestId}` (one match
-with two sides, or one entry's stage turn) and
-`eventContestMarks/{contestId_scorerUid}` (one judge's private mark). Nothing
-writes them yet.
+Three collections, written only by the server, hold what those settings
+produce. `eventEntries/{entryId}` is one pair or team that signed up together.
+`manageEventEntry` writes it; its members are the attendees whose
+`arrivalGroup` is the entry's id, and that is the only record of who is in it.
+The id is also the invite link, so it is random. Whoever may read the guest
+list may read the names, and Host shows the name in place of the id.
+`eventContests/{contestId}` (one match with two sides, or one entry's stage
+turn) and `eventContestMarks/{contestId_scorerUid}` (one judge's private mark)
+stay server-only, and nothing writes them yet.
 
 An event lasts at most three days (`tool/contracts/business_rules.json`).
 Overlaps are refused by a query inside the transaction that saves the event or

@@ -3643,6 +3643,26 @@ never to decide who sits out. Both generators return `ruleResults`: one sentence
 per rule with how many groups met it and how many people had no usable answer.
 It holds counts only and never says who opted out.
 
+**Pairs and teams at booking.** A host can let friends sign up as one group
+(the plan's `entry`). Every guest still books and pays for their own place.
+Someone who has a place can then start a pair or team, join one from its
+link, or do nothing and be placed. `manageEventEntry`
+(`functions/src/domain/live/eventEntries.ts`) is the one command the app and
+the website use, after any kind of booking.
+
+- A pair or team fills exactly one group, so `entry.maxMembers` equals the
+  group size, and groups can't change every round. Setup refuses anything else
+  with the reason.
+- `planEntryGroups` (`functions/src/domain/live/eventSuccess/entryGroups.ts`)
+  gives every pair or team its own group, never split and never merged. People
+  who came alone fill the smallest ones first, by the event's grouping rules.
+- Changes close when the event starts. A cancelled member frees their place;
+  if they book again after it was taken, they come alone.
+- A link shows a name and the open places, never who is in it. A block refuses
+  in the same words as a closed team, so it is never revealed.
+- An event where guests bring teams no longer asks for a typed team name at
+  the door.
+
 The event-detail matching sheet lets a verified respondent review only their
 own eligible answer and separately allow or withdraw its use for this event.
 Its current and historical grants remain withdrawable after a mapping or
@@ -3736,7 +3756,8 @@ rather than embedded in event-type logic.
 | `eventSuccessAssignmentDrafts/{eventId_moduleId_uid}` | Server-owned, Host-readable drafts: the next round of pairs, or a whole set of tables, teams or pods. Participants cannot read or write this collection. |
 | `eventSuccessPresence/{eventId_uid}` | Server-owned heartbeat timestamps for checked-in Flutter and no-download runtime attendees. Current organizer managers get or list an event's heartbeats and derive presence on the phone; attendees cannot read them and every direct write is denied. |
 | `eventSuccessLateArrivals/{eventId_uid}` | Server-owned Host resolution for one checked-in late attendee. The attendee and event Host may get the deterministic document, and a current organizer manager may list an event's resolutions; every direct write is denied. |
-| `eventEntries/{entryId}`, `eventContests/{contestId}`, `eventContestMarks/{markId}` | Server-only entries, matches or stage turns, and judges' marks. No screen or callable writes them yet; the plan's `runSettings` decides which an event uses. |
+| `eventEntries/{entryId}` | Pairs and teams that signed up together, written only by `manageEventEntry`. Whoever may see the guest list may read their names; guests see their own through the callable. |
+| `eventContests/{contestId}`, `eventContestMarks/{markId}` | Server-only matches or stage turns, and judges' marks. No screen or callable writes them yet; the plan's `runSettings` decides which an event uses. |
 | `eventSuccessUnitOutcomes/{eventId}` | Server-owned complete round facts for completion, score, or rank outcomes. Hosts may get the event document; attendee reads, list access, and every direct write are denied. |
 | `eventSuccessStandings/{eventId}` | Server-owned score/rank snapshots through each recorded round. Authorized Hosts, active participants, and ready external runtime identities may get the event document; list and direct writes are denied. |
 | `organizerEventSuccessLayouts/{organizerId_layoutId}` | Reusable organizer-owned parametric room-layout assets. Organizer managers may read their assets; all writes use the validated callable. Participants receive only the selected layout's timestamp-free projection through an authorized callable/runtime bootstrap. |
