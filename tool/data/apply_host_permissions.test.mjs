@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {createFunctionsRequire} from "../lib/repo_paths.mjs";
-import {steps} from "./apply_host_permissions.mjs";
+import {main, steps} from "./apply_host_permissions.mjs";
 
 const {FakeFirestore} = createFunctionsRequire()("./lib/platform/testing/programFirestore.js");
 const {BEFORE_PERMISSIONS} = createFunctionsRequire()(
@@ -42,4 +42,9 @@ test("grants names what each host may do, and leaves the owner's choices", async
   assert.ok(permissions("owner").includes("money"));
   assert.deepEqual(permissions("door"), ["door"]);
   assert.deepEqual(await steps.grants(db, false), {grants: 4, toWrite: 0, organizerMissing: 1});
+});
+
+test("the command line reads the step and asks for a target", async () => {
+  await assert.rejects(main(["--step", "copies"]), /Name the target explicitly/);
+  await assert.rejects(main(["--step", "other", "--env", "dev"]), /Name one step/);
 });
