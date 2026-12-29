@@ -657,10 +657,7 @@ class CatchIndexRow extends StatelessWidget {
         );
       },
     );
-    return CatchRootScope.registerOf(context) == CatchRegister.quiet &&
-            !CatchBoxScope.of(context)
-        ? CatchSectionSurface(child: row)
-        : row;
+    return CatchBoxScope.of(context) ? row : CatchSectionSurface(child: row);
   }
 
   /// The leading part the row draws itself: the date tile, the icon tile,

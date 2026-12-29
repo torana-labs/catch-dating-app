@@ -123,11 +123,13 @@ enum CatchTextVariant {
     CatchWindowSize sizeClass, {
     CatchRegister register = CatchRegister.app,
   }) {
-    if (register == CatchRegister.quiet) {
+    final quiet = register == CatchRegister.quiet;
+    // The guest app keeps its brand font for headings, so only its rows change.
+    if (quiet || !isDisplay) {
       final android = _androidListStyle;
       if (android != null) return android;
-      if (isDisplay) return _quietStyle;
     }
+    if (quiet && isDisplay) return _quietStyle;
     final role = metrics(sizeClass);
     if (isDisplay) {
       return CatchFonts.voice(
@@ -145,7 +147,7 @@ enum CatchTextVariant {
     );
   }
 
-  /// Host on Android sets its lists as Android does: a 16 regular title over
+  /// Lists on Android are set as Android does: a 16 regular title over
   /// a 14 line, under a 14 medium heading. Null for every other role, and on
   /// Apple platforms.
   TextStyle? get _androidListStyle {

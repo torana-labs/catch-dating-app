@@ -248,26 +248,29 @@ class ProfileCompatibilitySection extends StatelessWidget {
   Widget build(BuildContext context) {
     return CatchSection(
       title: section.title,
-      dividers: CatchSectionPlacement.none,
       children: [
         CatchStack(
-          gap: CatchStackGap.g8,
           children: [
-            for (final reason in section.reasons)
-              CatchText(reason, variant: CatchTextVariant.bodyLead),
+            CatchStack(
+              gap: CatchStackGap.g8,
+              children: [
+                for (final reason in section.reasons)
+                  CatchText(reason, variant: CatchTextVariant.bodyLead),
+              ],
+            ),
+            if (section.confidence.isNotEmpty)
+              CatchStack(
+                direction: CatchStackDirection.row,
+                gap: CatchStackGap.g8,
+                wrap: true,
+                children: [
+                  for (final signal in section.confidence)
+                    CatchChip.tag(label: signal),
+                ],
+              ),
+            ?reaction,
           ],
         ),
-        if (section.confidence.isNotEmpty)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            wrap: true,
-            children: [
-              for (final signal in section.confidence)
-                CatchChip.tag(label: signal),
-            ],
-          ),
-        ?reaction,
       ],
     );
   }
@@ -284,10 +287,13 @@ class ProfilePromptSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return CatchSection(
       title: section.question,
-      dividers: CatchSectionPlacement.none,
       children: [
-        CatchText(section.answer, variant: CatchTextVariant.bodyLead),
-        ?reaction,
+        CatchStack(
+          children: [
+            CatchText(section.answer, variant: CatchTextVariant.bodyLead),
+            ?reaction,
+          ],
+        ),
       ],
     );
   }

@@ -334,9 +334,7 @@ class CatchListSection extends StatelessWidget {
             !fields &&
             !CatchBoxScope.of(context) &&
             switch (container) {
-              CatchSectionVariant.menu => true,
-              CatchSectionVariant.plain =>
-                CatchRootScope.registerOf(context) == CatchRegister.quiet,
+              CatchSectionVariant.menu || CatchSectionVariant.plain => true,
               CatchSectionVariant.tile => false,
             };
         // Tiles, options and maps bring their own boxes, so only their heading
