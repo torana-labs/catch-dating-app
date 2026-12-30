@@ -11,6 +11,8 @@ part of 'on_device_storage_provider.dart';
 /// Opens the storage for what must stay on this device, apart from the
 /// command journal because phones leave this one out of their backups. When
 /// that cannot be arranged it does not open.
+// keepalive: account-free: one database connection per Host app process; what
+// is kept in it names its account inside.
 
 @ProviderFor(onDeviceStorage)
 final onDeviceStorageProvider = OnDeviceStorageProvider._();
@@ -18,6 +20,8 @@ final onDeviceStorageProvider = OnDeviceStorageProvider._();
 /// Opens the storage for what must stay on this device, apart from the
 /// command journal because phones leave this one out of their backups. When
 /// that cannot be arranged it does not open.
+// keepalive: account-free: one database connection per Host app process; what
+// is kept in it names its account inside.
 
 final class OnDeviceStorageProvider
     extends
@@ -30,6 +34,8 @@ final class OnDeviceStorageProvider
   /// Opens the storage for what must stay on this device, apart from the
   /// command journal because phones leave this one out of their backups. When
   /// that cannot be arranged it does not open.
+  // keepalive: account-free: one database connection per Host app process; what
+  // is kept in it names its account inside.
   OnDeviceStorageProvider._()
     : super(
         from: null,

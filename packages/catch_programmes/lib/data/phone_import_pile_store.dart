@@ -42,7 +42,10 @@ class PhoneImportPileStore {
         changes = _changes.stream.listen((_) => unawaited(read()));
         unawaited(read());
       },
-      onCancel: () => changes?.cancel(),
+      onCancel: () async {
+        await changes?.cancel();
+        await piles.close();
+      },
     );
     return piles.stream;
   }

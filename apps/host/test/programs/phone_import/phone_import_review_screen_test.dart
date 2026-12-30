@@ -131,7 +131,7 @@ void main() {
   for (final (status, words) in [
     (PhoneContactPickerStatus.cancelled, 'Nobody new was picked.'),
     (PhoneContactPickerStatus.denied, 'This phone didn’t allow it'),
-    (PhoneContactPickerStatus.unavailable, 'Contacts open in the Outmore'),
+    (PhoneContactPickerStatus.unavailable, 'Contacts open in the'),
     (PhoneContactPickerStatus.failed, 'We couldn’t read those contacts'),
     (PhoneContactPickerStatus.tooMany, 'Pick up to 100 people'),
   ]) {

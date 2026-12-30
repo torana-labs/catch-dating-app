@@ -8,11 +8,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'on_device_storage_provider.g.dart';
 
-// keepalive: account-free: one database connection per Host app process; what
-// is kept in it names its account inside.
 /// Opens the storage for what must stay on this device, apart from the
 /// command journal because phones leave this one out of their backups. When
 /// that cannot be arranged it does not open.
+// keepalive: account-free: one database connection per Host app process; what
+// is kept in it names its account inside.
 @Riverpod(keepAlive: true)
 CommandJournalStorageOpener onDeviceStorage(Ref ref) {
   Future<CommandJournalStorage>? opening;
