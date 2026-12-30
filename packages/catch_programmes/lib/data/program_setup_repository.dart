@@ -382,12 +382,14 @@ class ProgramSetupRepository {
     required String mode,
     required String clientOperationId,
     required List<Map<String, Object?>> rows,
-  }) => _importManifestWithCallable(
-    callable: 'importProgramManifest',
-    programId: programId,
-    mode: mode,
-    clientOperationId: clientOperationId,
-    rows: rows,
+  }) => _importManifest(
+    'importProgramManifest',
+    ImportProgramManifestCallableRequest(
+      programId: programId,
+      mode: mode,
+      clientOperationId: clientOperationId,
+      rows: rows,
+    ),
   );
 
   /// The phone picker uses a separately gated server entry point. Both
@@ -397,36 +399,31 @@ class ProgramSetupRepository {
     required String mode,
     required String clientOperationId,
     required List<Map<String, Object?>> rows,
-  }) => _importManifestWithCallable(
-    callable: 'importWeddingPhoneContacts',
-    programId: programId,
-    mode: mode,
-    clientOperationId: clientOperationId,
-    rows: rows,
-  );
-
-  Future<ProgramManifestImportResult> _importManifestWithCallable({
-    required String callable,
-    required String programId,
-    required String mode,
-    required String clientOperationId,
-    required List<Map<String, Object?>> rows,
-  }) => _call(
-    name: callable,
-    payload: ImportProgramManifestCallableRequest(
+  }) => _importManifest(
+    'importWeddingPhoneContacts',
+    ImportProgramManifestCallableRequest(
       programId: programId,
       mode: mode,
       clientOperationId: clientOperationId,
       rows: rows,
-    ).toJson(),
-    action: mode == 'commit' ? 'import the manifest' : 'preview the import',
+    ),
+  );
+
+  Future<ProgramManifestImportResult> _importManifest(
+    String callable,
+    ImportProgramManifestCallableRequest request,
+  ) => _call(
+    name: callable,
+    payload: request.toJson(),
+    action: request.mode == 'commit'
+        ? 'import the manifest'
+        : 'preview the import',
     parse: ProgramManifestImportResult.fromCallableData,
   );
 
-  /// Changes the details of [guest] that differ from it, and no others: an
-  /// answer already given stays, and an emptied phone, email or household is
-  /// cleared. It names no revision, because every answer moves the guest's
-  /// on, and one given meanwhile must not refuse a new phone number.
+  /// Changes only the details of [guest] that differ; an emptied one is
+  /// cleared. It names no revision: every answer moves the guest's on, and one
+  /// given meanwhile must not refuse a new phone number.
   Future<ProgramMutationResult> updateGuest({
     required String programId,
     required ProgramGuestRow guest,
