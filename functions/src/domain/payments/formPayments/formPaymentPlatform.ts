@@ -1,5 +1,6 @@
 import * as admin from "firebase-admin";
-import {FormPaymentRuntimeConfig} from "./formPaymentRuntimeConfig";
+import {FormPaymentRuntimeConfig, isNotConfigured} from
+  "./formPaymentRuntimeConfig";
 import {FormPaymentCredentials} from "./formPaymentCredentials";
 import {OrganizerRazorpayConnectionService} from
   "./organizerRazorpayConnection";
@@ -20,8 +21,10 @@ function runtimeConfig(): FormPaymentRuntimeConfig {
 export async function formPaymentsConfigured(): Promise<boolean> {
   try {
     return await runtimeConfig().configured();
-  } catch {
-    return false;
+  } catch (error) {
+    // Outside a project there is no setup to read.
+    if (isNotConfigured(error)) return false;
+    throw error;
   }
 }
 

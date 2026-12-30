@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import type {HttpsError} from "firebase-functions/v2/https";
 import {FormPaymentRuntimeConfig} from "./formPaymentRuntimeConfig";
 
 const version = "projects/catch-test/secrets/FORM_PARTNER/versions/1";
@@ -73,7 +74,7 @@ test("concurrent readers cannot expose secret errors", async () => {
   for (const result of results) {
     assert.equal(result.status, "rejected");
     if (result.status === "rejected") {
-      assert.match(String(result.reason), /not configured/u);
+      assert.match(String(result.reason), /couldn’t be checked/u);
       assert.doesNotMatch(String(result.reason), /private-secret/u);
     }
   }
@@ -108,7 +109,7 @@ test("the newest version is read at runtime and recorded exactly",
 test("no stored version, or another secret answering, is unconfigured",
   async () => {
     const missing = new FormPaymentRuntimeConfig("catch-test", async () => {
-      throw new Error("NOT_FOUND private-secret");
+      throw Object.assign(new Error("NOT_FOUND private-secret"), {code: 5});
     });
     assert.equal(await missing.configured(), false);
     await assert.rejects(missing.load(), /not configured/u);
@@ -118,6 +119,33 @@ test("no stored version, or another secret answering, is unconfigured",
     const mismatched = new FormPaymentRuntimeConfig("catch-test",
       read(config, version.replace("/1", "/2")));
     await assert.rejects(mismatched.load(version), /not configured/u);
+  });
+
+test("a read that fails never says form payments are not set up",
+  async () => {
+    // Deadline exceeded, permission denied, unavailable, and a lost socket.
+    for (const code of [4, 7, 14, "ECONNRESET"]) {
+      let down = true;
+      const loader = new FormPaymentRuntimeConfig("catch-test", async () => {
+        if (down) throw Object.assign(new Error("private-secret"), {code});
+        return {name: "projects/1/secrets/FORM_RAZORPAY_PARTNER_CONFIG/" +
+          "versions/1", data: JSON.stringify(config)};
+      });
+      for (const read of [() => loader.configured(), () => loader.load()]) {
+        await assert.rejects(read(), (error: HttpsError) => {
+          assert.equal(error.code, "unavailable");
+          assert.doesNotMatch(error.message, /private-secret|configured/u);
+          return true;
+        });
+      }
+      down = false;
+      assert.equal(await loader.configured(), true, "the next read counts");
+    }
+    // A disabled or destroyed version is a decision, not a failure.
+    const disabled = new FormPaymentRuntimeConfig("catch-test", async () => {
+      throw Object.assign(new Error("DISABLED"), {code: 9});
+    });
+    assert.equal(await disabled.configured(), false);
   });
 
 test("a v2 config carries the partner webhook secret; v1 has none",

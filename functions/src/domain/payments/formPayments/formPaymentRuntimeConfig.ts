@@ -1,4 +1,5 @@
 import {SecretManagerServiceClient} from "@google-cloud/secret-manager";
+import * as logger from "firebase-functions/logger";
 import {HttpsError} from "firebase-functions/v2/https";
 import {RazorpayCredentialVault} from "./razorpayCredentialVault";
 import {RazorpayFormProvider, type RazorpayPartnerConfig} from
@@ -7,7 +8,8 @@ import {RazorpayFormProvider, type RazorpayPartnerConfig} from
 // The current partner config is this secret's newest version, read at
 // runtime, so storing a new version takes effect without a deploy. Records keep
 // the exact version they were created under and keep reading that one. With no
-// version stored, form payments stay unavailable.
+// version stored, form payments stay unavailable. A read that fails for any
+// other reason says nothing about the setup, so it is an error to try again.
 export const formRazorpayPartnerSecret = "FORM_RAZORPAY_PARTNER_CONFIG";
 
 interface PartnerSecret {
@@ -51,13 +53,14 @@ export class FormPaymentRuntimeConfig {
     if (!/^[a-z][a-z0-9-]{4,61}[a-z0-9]$/u.test(projectId)) unavailable();
   }
 
-  /** Whether a usable partner config version is stored. */
+  /** Whether a usable partner config version is stored; rejects if unread. */
   async configured(): Promise<boolean> {
     try {
       await this.loadSecret();
       return true;
-    } catch {
-      return false;
+    } catch (error) {
+      if (isNotConfigured(error)) return false;
+      throw error;
     }
   }
 
@@ -88,20 +91,23 @@ export class FormPaymentRuntimeConfig {
     if (hit && hit.until > this.now()) return hit.secret;
     const name = version ?? `projects/${this.projectId}/secrets/` +
       `${formRazorpayPartnerSecret}/versions/latest`;
-    const secret = this.readSecret(name).then((read) => {
+    const secret = this.readSecret(name).catch(readFailed).then((read) => {
       const resolved = this.resolvedVersion(read.name);
       if (resolved !== (version ?? resolved) || version === undefined &&
           !resolved.includes(`/secrets/${formRazorpayPartnerSecret}/`)) {
         unavailable();
       }
       return {version: resolved, config: parsePartnerSecret(read.data)};
-    }).catch(() => unavailable());
+    }).catch((error: unknown) => {
+      if (error instanceof HttpsError) throw error;
+      return unavailable();
+    });
     this.cached.set(key, {until: this.now() + 60_000, secret});
     try {
       return await secret;
-    } catch {
+    } catch (error) {
       if (this.cached.get(key)?.secret === secret) this.cached.delete(key);
-      unavailable();
+      throw error;
     }
   }
 
@@ -157,6 +163,26 @@ async function readGoogleSecret(name: string): Promise<SecretVersion> {
 function secret(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 &&
     value.length < 16_384 && !/\s/u.test(value);
+}
+
+// gRPC codes: no such version, and a version that is disabled or destroyed.
+const noUsableVersion = new Set<unknown>([5, 9]);
+
+/** Tells "nothing is stored" from "Secret Manager did not answer". */
+function readFailed(error: unknown): never {
+  if (error instanceof HttpsError) throw error;
+  const code = (error as {code?: unknown} | null)?.code;
+  if (noUsableVersion.has(code)) unavailable();
+  // The code alone: the message can quote what was read.
+  logger.error("Form payment setup could not be read", {
+    code: typeof code === "number" || typeof code === "string" ? code : null});
+  throw new HttpsError("unavailable",
+    "Form payments couldn’t be checked just now. Try again in a moment.");
+}
+
+/** Whether a load was refused because no usable partner config is stored. */
+export function isNotConfigured(error: unknown): boolean {
+  return error instanceof HttpsError && error.code === "failed-precondition";
 }
 
 function unavailable(): never {
