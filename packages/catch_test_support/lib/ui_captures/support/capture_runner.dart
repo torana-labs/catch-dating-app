@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:catch_test_support/repo_file.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -84,8 +84,10 @@ void runScreenCaptures(
             : (tester) async {
                 await entry.drive?.call(tester);
                 _pageScroll(tester).jumpTo(scroll);
-                await tester.pump();
-                await tester.pump(const Duration(milliseconds: 400));
+                await pumpFeatureUiFor(
+                  tester,
+                  const Duration(milliseconds: 400),
+                );
               },
         cleanup: entry.cleanup,
         device: device,
