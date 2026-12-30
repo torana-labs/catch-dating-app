@@ -88,6 +88,7 @@ void main() {
       expect(find.text("You're in."), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
       await tester.ensureVisible(find.text('Try again'));
+      await tester.pump();
       await tester.tap(find.text('Try again'));
       await tester.pump();
       await tester.pump();
@@ -245,6 +246,7 @@ void main() {
       );
 
       await tester.ensureVisible(find.text('Invite friend'));
+      await tester.pump();
       await tester.tap(find.text('Invite friend'));
       await pumpFeatureUi(tester);
 

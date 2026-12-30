@@ -277,10 +277,14 @@ void main() {
 
     testWidgets('reset takes every filter off', (tester) async {
       await pump(tester);
-      expect(find.bySemanticsLabel('Filter, 2 on'), findsOneWidget);
+      // Behind the open sheet, where a screen reader cannot reach it.
+      int count() => tester
+          .widget<CatchSearchField>(_key('host-people-search'))
+          .filterCount;
+      expect(count(), 2);
       await tester.tap(_key('host-people-filter-reset'));
       await pumpFeatureUi(tester);
-      expect(find.bySemanticsLabel('Filter, 2 on'), findsNothing);
+      expect(count(), 0);
       expect(_key('host-people-filter-reset'), findsNothing);
     });
 

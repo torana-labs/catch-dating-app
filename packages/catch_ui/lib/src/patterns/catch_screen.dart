@@ -7,6 +7,7 @@ import 'package:catch_ui/src/components/catch_banner_status_scope.dart';
 import 'package:catch_ui/src/components/catch_dock.dart';
 import 'package:catch_ui/src/components/catch_floating_action.dart';
 import 'package:catch_ui/src/components/catch_top_bar.dart';
+import 'package:catch_ui/src/foundations/catch_after_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_app_shell.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
@@ -14,7 +15,6 @@ import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_screen_title_scope.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:flutter/foundation.dart' show internal, precisionErrorTolerance;
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:material_ui/material_ui.dart';
 
@@ -361,22 +361,12 @@ class _CatchScreenState extends State<CatchScreen>
 
   /// Scrolling and metrics changes alike, so a restored or programmatic
   /// offset marks the screen scrolled as a drag does.
-  ///
-  /// A page whose content changed can move its own offset while it lays out,
-  /// when nothing may rebuild; the bar then follows in the next frame.
   bool _handleScroll(Notification notification) {
     if (notification is! ScrollNotification &&
         notification is! ScrollMetricsNotification) {
       return false;
     }
-    final scheduler = SchedulerBinding.instance;
-    if (scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks) {
-      scheduler.addPostFrameCallback((_) {
-        if (mounted) _follow(notification);
-      });
-    } else {
-      _follow(notification);
-    }
+    runAfterLayout(this, () => _follow(notification));
     return false;
   }
 
@@ -485,6 +475,7 @@ class _CatchScreenState extends State<CatchScreen>
                 // knows how much of its end is covered in the same frame.
                 child: Semantics(
                   container: floatingAction != null || underBar,
+                  explicitChildNodes: floatingAction != null || underBar,
                   sortKey: floatingAction == null && !underBar
                       ? null
                       : _DockSlot.body.readingOrder,
@@ -548,6 +539,7 @@ class _CatchScreenState extends State<CatchScreen>
                   id: _DockSlot.dock,
                   child: Semantics(
                     container: floatingAction != null || underBar,
+                    explicitChildNodes: floatingAction != null || underBar,
                     sortKey: floatingAction == null && !underBar
                         ? null
                         : _DockSlot.dock.readingOrder,
@@ -633,6 +625,7 @@ class _CatchScreenState extends State<CatchScreen>
                   id: _DockSlot.topBar,
                   child: Semantics(
                     container: true,
+                    explicitChildNodes: true,
                     sortKey: _DockSlot.topBar.readingOrder,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -685,7 +678,8 @@ enum _DockSlot {
   dock;
 
   /// Sorts the parts while one lies over another; otherwise the platform's own
-  /// order stands.
+  /// order stands. Each part keeps what it holds as nodes of their own, or a
+  /// bar's one button would merge with its title.
   OrdinalSortKey get readingOrder => OrdinalSortKey(index.toDouble());
 }
 

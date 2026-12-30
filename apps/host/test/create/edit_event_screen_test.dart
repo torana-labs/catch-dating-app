@@ -85,6 +85,7 @@ void main() {
       matching: find.byType(TextField, skipOffstage: false),
     );
     await tester.ensureVisible(field);
+    await tester.pump();
     await tester.enterText(field, value);
     await tester.pump();
   }
@@ -126,6 +127,7 @@ void main() {
     await enter(tester, CreateEventFormKeys.included, 'Water and a guide');
     final fast = find.text('Fast', skipOffstage: false);
     await tester.ensureVisible(fast);
+    await tester.pump();
     await tester.tap(fast);
     await tester.pump();
 
@@ -155,6 +157,7 @@ void main() {
     );
     expect(toggle, findsOneWidget);
     await tester.ensureVisible(toggle);
+    await tester.pump();
     await tester.tap(toggle);
     await tester.pump();
 

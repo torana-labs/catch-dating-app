@@ -24,12 +24,14 @@ void main() {
 
     await _pumpInvitation(tester, fixture.invitation, fixture);
     await tester.scrollUntilVisible(find.text('Accept and make a plan'), 180);
+    await tester.pump();
 
     expect(find.byType(CatchScreen), findsOneWidget);
     expect(find.text('Cross Paths invitation'), findsOneWidget);
     expect(find.text('Rhea Kapoor, 29'), findsOneWidget);
     expect(find.text('Accept and make a plan'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Decline'), 120);
+    await tester.pump();
     expect(find.text('Decline'), findsOneWidget);
   });
 
@@ -40,9 +42,11 @@ void main() {
 
     await _pumpInvitation(tester, fixture.invitation, fixture);
     await tester.scrollUntilVisible(find.text('Open event plan'), 180);
+    await tester.pump();
 
     expect(find.text('Open event plan'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Cancel event plan'), 120);
+    await tester.pump();
     expect(find.text('Cancel event plan'), findsOneWidget);
     expect(find.text('Accept and make a plan'), findsNothing);
   });
@@ -60,6 +64,7 @@ void main() {
       find.text('Your pair spot is held — you are not booked yet'),
       180,
     );
+    await tester.pump();
 
     expect(
       find.text('Your pair spot is held — you are not booked yet'),
@@ -71,8 +76,10 @@ void main() {
       findsOneWidget,
     );
     await tester.scrollUntilVisible(find.text('Complete booking'), 140);
+    await tester.pump();
     expect(find.text('Complete booking'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Open event plan'), 140);
+    await tester.pump();
     expect(find.text('Open event plan'), findsOneWidget);
     expect(
       tester
@@ -98,6 +105,7 @@ void main() {
       find.textContaining('waiting for the person who sent'),
       180,
     );
+    await tester.pump();
 
     expect(
       find.textContaining('waiting for the person who sent'),
@@ -130,6 +138,7 @@ void main() {
           router: router,
         );
         await tester.scrollUntilVisible(find.text('See the event'), 120);
+        await tester.pump();
 
         expect(find.text('This pair spot is no longer held'), findsOneWidget);
         expect(
@@ -180,6 +189,7 @@ void main() {
 
     await _pumpInvitation(tester, fixture.invitation, fixture, router: router);
     await tester.scrollUntilVisible(find.text('Complete booking'), 140);
+    await tester.pump();
 
     expect(
       tester

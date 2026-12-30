@@ -13,6 +13,7 @@ Future<void> _pump(
   String title = 'Sales',
   String? status,
   CatchTitleCard? card,
+  CatchDock? dock,
   Widget body = _body,
   double width = 400,
   double textScale = 1,
@@ -45,6 +46,7 @@ Future<void> _pump(
                 : const CatchTopBarBack(),
           ),
           titleCard: card,
+          dock: dock,
           body: body,
         ),
       ),
@@ -155,6 +157,9 @@ void main() {
     Future<void> show(double height) => _pump(
       tester,
       body: SizedBox(key: const ValueKey('body'), height: height),
+      dock: CatchDock(
+        primary: CatchDockAction(label: 'Save', onPressed: () {}),
+      ),
     );
     await show(2000);
     await _scrollTo(tester, 1200);
@@ -163,6 +168,18 @@ void main() {
     await pumpUi(tester);
     expect(tester.takeException(), isNull);
     expect(_scaleOf(tester, _inBar('Sales')), closeTo(large, 0.01));
+  });
+
+  testWidgets('the bar\'s button and title stay apart for a screen reader', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester);
+    final back = tester.getSemantics(find.bySemanticsLabel('Back'));
+    final title = tester.getSemantics(find.bySemanticsLabel('Sales'));
+    expect(back.id, isNot(title.id));
+    expect(title, isSemantics(label: 'Sales', isHeader: true));
+    semantics.dispose();
   });
 
   group('the ground', () {
@@ -229,7 +246,7 @@ void main() {
     );
 
     testWidgets('says the title until it goes under the bar, which then says '
-        'it with the summary', (tester) async {
+        'it with its status', (tester) async {
       final semantics = tester.ensureSemantics();
       await _pump(tester, card: card(), status: '41,400 in December');
       expect(_inCard('Sales'), findsOneWidget);

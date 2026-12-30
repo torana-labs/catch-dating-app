@@ -63,6 +63,7 @@ void main() {
       await tester.pumpWidget(_app(router, controller));
       await pumpFeatureUi(tester);
       await tester.ensureVisible(find.text('Customise rehearsal'));
+      await tester.pump();
       await tester.tap(find.text('Customise rehearsal'));
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Use simulated guests'));
