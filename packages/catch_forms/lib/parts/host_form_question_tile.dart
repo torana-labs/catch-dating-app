@@ -78,8 +78,11 @@ class HostFormQuestionTile extends StatelessWidget {
               gap: CatchStackGap.g6,
               wrap: true,
               children: [
-                for (final option in question.options)
-                  CatchChip.tag(label: option.label, size: CatchChipSize.sm),
+                for (final (index, option) in question.options.indexed)
+                  CatchChip.tag(
+                    label: hostFormChoiceLabel(l10n, option.label, index),
+                    size: CatchChipSize.sm,
+                  ),
               ],
             ),
           if (open) ...[
