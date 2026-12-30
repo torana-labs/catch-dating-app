@@ -11,7 +11,7 @@ import {websiteQueryKeys} from "../../../shared/query/queryKeys";
 import {useLiveRead} from "../../../shared/query/useLiveRead";
 import {contestStageOf} from "../model/eventBoard";
 import {useEventBoard} from "./useEventBoard";
-import {useNow, useOfflineSince} from "./useMoment";
+import {useNow, useOfflineSince} from "../../../shared/moment/useMoment";
 import {usePendingSends} from "./usePendingSends";
 
 /** One guest's matches or stage turn. The page shows nothing for events that move on another way. */

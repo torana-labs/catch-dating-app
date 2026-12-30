@@ -2,7 +2,7 @@ import {useQuery} from "@tanstack/react-query";
 import {getEventScreen, type EventScreen} from "../../../shared/firebase/firebase";
 import {websiteQueryKeys} from "../../../shared/query/queryKeys";
 import {liveReadErrorCode} from "../../../shared/query/useLiveRead";
-import {useNow} from "./useMoment";
+import {useNow} from "../../../shared/moment/useMoment";
 
 const POLL_MILLIS = 15_000;
 /** Nobody taps this screen, so a link that stopped working is asked about less often, never given up. */

@@ -16,6 +16,7 @@ export const PLAN_SETUP_FIELDS = Object.freeze([
   "playbookId", "selectedModuleIds", "targetAttendeeCount", "structureConfig", "hostGoal",
   "wingmanRequestsEnabled", "contextualOpenersEnabled", "compatibilityAffectsRanking",
   "questionnaireConfig", "conversationGraphConsentMode", "attendeePrompt", "entry", "progression", "result",
+  "messages", "guestPhotos",
 ] as const satisfies ReadonlyArray<keyof PlanSetupFields>);
 
 export type PlanSetupRefusal = "plan_missing" | "event_mismatch" | "setup_closed" | "plan_locked";

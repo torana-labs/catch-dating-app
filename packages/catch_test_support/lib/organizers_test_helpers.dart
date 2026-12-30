@@ -549,6 +549,7 @@ class FakeImageUploadRepository implements ImageUploadRepository {
     required String photoId,
     required String uploaderUid,
     required XFile image,
+    bool asGuest = false,
     ValueChanged<ImageUploadProgress>? onProgress,
     ImageUploadCancellationToken? cancellationToken,
   }) async {

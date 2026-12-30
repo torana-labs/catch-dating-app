@@ -33,6 +33,10 @@
         "progression": {"$ref": "../shared/event_run_settings.schema.json#/definitions/progression",
           "description": "Left out by apps that can't set it; the saved value then stays."},
         "result": {"$ref": "../shared/event_run_settings.schema.json#/definitions/result",
+          "description": "Left out by apps that can't set it; the saved value then stays."},
+        "messages": {"$ref": "../shared/event_run_settings.schema.json#/definitions/messages",
+          "description": "Left out by apps that can't set it; the saved value then stays."},
+        "guestPhotos": {"$ref": "../shared/event_run_settings.schema.json#/definitions/guestPhotos",
           "description": "Left out by apps that can't set it; the saved value then stays."}
       }
     }

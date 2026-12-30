@@ -3,46 +3,39 @@ import 'dart:async';
 import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_events/data/event_host_photos_repository.dart';
 import 'package:catch_events/domain/event_host_photos.dart';
-import 'package:catch_host_app/insights/host_event_photos_state.dart';
+import 'package:catch_pages/event/photos/event_photos_state.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'host_event_photos_controller.g.dart';
+part 'event_photos_controller.g.dart';
 
-typedef HostEventPhotoMutationKey = ({String eventId, String photoId});
-
-/// The host team's photos for one event's checked-in guests: the shared
-/// album, picking several photos at once, per-photo upload progress, retry,
-/// and removing a shared photo.
+/// One event's photos for whoever may see them, the same for the host team
+/// and for guests: the shared album, picking several photos at once,
+/// per-photo upload progress and retry, and showing, removing or reporting
+/// one.
 ///
 /// Uploads run one at a time so progress reads in order and a slow network
 /// is not split across several files.
 @riverpod
-class HostEventPhotosController extends _$HostEventPhotosController {
+class EventPhotosController extends _$EventPhotosController {
   static final addPhotosMutation = Mutation<void>();
-  static final removePhotoMutation = Mutation<void>();
-
-  static HostEventPhotoMutationKey removeMutationKey({
-    required String eventId,
-    required String photoId,
-  }) => (eventId: eventId, photoId: photoId);
+  static final reviewMutation = Mutation<void>();
 
   final _cancellationTokens = <String, ImageUploadCancellationToken>{};
-  final _images = <String, XFile>{};
+  final _images = <String, PickedImage>{};
   Future<void> _queue = Future.value();
 
   @override
-  Future<HostEventPhotosState> build(String eventId) async {
+  Future<EventPhotosState> build(String eventId) async {
     ref.onDispose(() {
       for (final token in _cancellationTokens.values) {
         unawaited(token.cancel());
       }
     });
     final album = await ref.watch(eventHostPhotoAlbumProvider(eventId).future);
-    return HostEventPhotosState(album: album);
+    return EventPhotosState(album: album);
   }
 
   /// Picks up to the remaining number of photos and shares each in turn.
@@ -57,11 +50,11 @@ class HostEventPhotosController extends _$HostEventPhotosController {
         );
     if (!ref.mounted || picked.isEmpty) return;
     final latest = state.value ?? current;
-    final uploads = <HostEventPhotoUpload>[];
+    final uploads = <EventPhotoUpload>[];
     for (final image in picked.take(latest.remainingSlots)) {
       final photoId = ImageUploadRepository.createMediaId();
       _images[photoId] = image;
-      uploads.add(HostEventPhotoUpload(photoId: photoId));
+      uploads.add(EventPhotoUpload(photoId: photoId));
     }
     state = AsyncData(
       latest.copyWith(uploads: [...latest.uploads, ...uploads]),
@@ -75,9 +68,9 @@ class HostEventPhotosController extends _$HostEventPhotosController {
   /// Uploads a failed photo again under the same photo id.
   Future<void> retry(String photoId) {
     final upload = _upload(photoId);
-    if (upload == null || !upload.isFailed) return Future.value();
+    if (upload == null || !upload.canRetry) return Future.value();
     _replace(
-      upload.copyWith(stage: HostEventPhotoUploadStage.preparing, progress: 0),
+      upload.copyWith(stage: EventPhotoUploadStage.preparing, progress: 0),
     );
     _enqueue(photoId);
     return _queue;
@@ -99,22 +92,74 @@ class HostEventPhotosController extends _$HostEventPhotosController {
     );
   }
 
-  /// Removes a shared photo; guests stop seeing it.
+  /// Loads the album again once its image links have run out, keeping the
+  /// uploads on their way.
+  Future<void> refreshExpired() async {
+    final expiresAt = state.value?.album.urlsExpireAt;
+    if (expiresAt == null || DateTime.now().isBefore(expiresAt)) return;
+    final album = await ref
+        .read(eventHostPhotosRepositoryProvider)
+        .listPhotos(eventId);
+    final current = state.value;
+    if (!ref.mounted || current == null) return;
+    state = AsyncData(current.copyWith(album: album));
+  }
+
+  /// Removes a shared photo; nobody sees it any longer.
   Future<void> remove(String photoId) async {
     await ref
         .read(eventHostPhotosRepositoryProvider)
         .deletePhoto(eventId: eventId, photoId: photoId);
-    if (!ref.mounted) return;
+    _dropPhoto(photoId);
+  }
+
+  /// Shows guests a held photo.
+  Future<void> show(String photoId) async {
+    final shown = await ref
+        .read(eventHostPhotosRepositoryProvider)
+        .showPhoto(eventId: eventId, photoId: photoId);
+    _replacePhoto(shown);
+  }
+
+  /// Reports a photo; answers whether it is hidden until the host looks.
+  Future<bool> report(String photoId, String reasonCode) async {
+    final hidden = await ref
+        .read(eventHostPhotosRepositoryProvider)
+        .reportPhoto(
+          eventId: eventId,
+          photoId: photoId,
+          reasonCode: reasonCode,
+        );
+    if (!ref.mounted || !hidden) return hidden;
+    if (state.value?.album.canManage ?? false) {
+      ref.invalidateSelf();
+    } else {
+      _dropPhoto(photoId);
+    }
+    return hidden;
+  }
+
+  void _dropPhoto(String photoId) => _changePhotos(
+    (photos) => [
+      for (final photo in photos)
+        if (photo.photoId != photoId) photo,
+    ],
+  );
+
+  void _replacePhoto(EventHostPhoto next) => _changePhotos(
+    (photos) => [
+      for (final photo in photos) photo.photoId == next.photoId ? next : photo,
+    ],
+  );
+
+  void _changePhotos(
+    List<EventHostPhoto> Function(List<EventHostPhoto>) change,
+  ) {
     final current = state.value;
-    if (current == null) return;
+    if (!ref.mounted || current == null) return;
     state = AsyncData(
       current.copyWith(
-        album: current.album.copyWith(
-          photos: [
-            for (final photo in current.photos)
-              if (photo.photoId != photoId) photo,
-          ],
-        ),
+        album: current.album.copyWith(photos: change(current.photos)),
       ),
     );
   }
@@ -139,6 +184,7 @@ class HostEventPhotosController extends _$HostEventPhotosController {
             photoId: photoId,
             uploaderUid: uid,
             image: image,
+            asGuest: !(state.value?.album.canManage ?? false),
             cancellationToken: token,
             onProgress: (progress) => _onProgress(photoId, progress),
           );
@@ -151,7 +197,9 @@ class HostEventPhotosController extends _$HostEventPhotosController {
       if (latest != null) {
         _replace(
           latest.copyWith(
-            stage: HostEventPhotoUploadStage.failed,
+            stage: isEventPhotoRefused(error)
+                ? EventPhotoUploadStage.refused
+                : EventPhotoUploadStage.failed,
             error: error,
           ),
         );
@@ -170,10 +218,10 @@ class HostEventPhotosController extends _$HostEventPhotosController {
     _replace(
       upload.copyWith(
         stage: switch (progress.stage) {
-          ImageUploadJobStage.uploading => HostEventPhotoUploadStage.uploading,
+          ImageUploadJobStage.uploading => EventPhotoUploadStage.uploading,
           ImageUploadJobStage.attaching ||
-          ImageUploadJobStage.complete => HostEventPhotoUploadStage.sharing,
-          _ => HostEventPhotoUploadStage.preparing,
+          ImageUploadJobStage.complete => EventPhotoUploadStage.sharing,
+          _ => EventPhotoUploadStage.preparing,
         },
         progress: progress.fraction,
       ),
@@ -200,15 +248,14 @@ class HostEventPhotosController extends _$HostEventPhotosController {
     );
   }
 
-  HostEventPhotoUpload? _upload(String photoId) {
-    for (final upload
-        in state.value?.uploads ?? const <HostEventPhotoUpload>[]) {
+  EventPhotoUpload? _upload(String photoId) {
+    for (final upload in state.value?.uploads ?? const <EventPhotoUpload>[]) {
       if (upload.photoId == photoId) return upload;
     }
     return null;
   }
 
-  void _replace(HostEventPhotoUpload next) {
+  void _replace(EventPhotoUpload next) {
     final current = state.value;
     if (current == null) return;
     state = AsyncData(

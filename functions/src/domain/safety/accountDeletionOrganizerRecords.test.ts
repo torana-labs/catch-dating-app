@@ -221,3 +221,27 @@ test("deletion erases the account's share intents", async () => {
   assert.ok(deletes(harness, "eventShareIntents/intent-1"));
   assert.ok(!deletes(harness, "eventShareIntents/intent-2"));
 });
+
+test("deletion erases the photos the account added as a guest, with their " +
+  "files, and what it was told at an event", async () => {
+  const photo = (uploadedByUid: string, addedBy?: string) => ({
+    eventId: "event1", uploadedByUid, ...addedBy ? {addedBy} : {},
+    displayStoragePath: `events/event1/hostPhotos/${uploadedByUid}/display.jpg`,
+    thumbnailStoragePath:
+      `events/event1/hostPhotos/${uploadedByUid}/thumbnail.jpg`});
+  const harness = await deleteRunnerOne({
+    "eventHostPhotos/mine": photo("runner-1", "guest"),
+    "eventHostPhotos/asHost": photo("runner-1", "host"),
+    "eventHostPhotos/older": photo("runner-1"),
+    "eventHostPhotos/theirs": photo("runner-2", "guest"),
+    "eventRunUpdates/mine": {eventId: "event1", uid: "runner-1"},
+    "eventRunUpdates/theirs": {eventId: "event1", uid: "runner-2"},
+  });
+  assert.deepEqual(harness.deletedPublicDocs.filter((path) =>
+    /^event(HostPhotos|RunUpdates)/u.test(path)).sort(),
+  ["eventHostPhotos/mine", "eventRunUpdates/mine"]);
+  assert.deepEqual(harness.deletedStorageFiles.filter((path) =>
+    path.startsWith("events/")).sort(),
+  ["events/event1/hostPhotos/runner-1/display.jpg",
+    "events/event1/hostPhotos/runner-1/thumbnail.jpg"]);
+});

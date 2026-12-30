@@ -109,6 +109,10 @@
       "area": "website",
       "readBy": "storage.rules"
     },
+    "contracts/storage/event_guest_photo_uploads.schema.json": {
+      "area": "events",
+      "readBy": "storage.rules"
+    },
     "contracts/storage/event_host_photo_uploads.schema.json": {
       "area": "events",
       "readBy": "storage.rules"

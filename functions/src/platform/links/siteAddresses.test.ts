@@ -27,6 +27,7 @@ const SENT_UNWRAPPED: Listed = {
   "domain/live/eventSuccess/operations/rcsProtocol.ts": [1, "A live event update. The address holds a private key, so nothing else may store it."],
   "domain/live/eventSuccess/operations/smsProtocol.ts": [1, "A live event update. The address holds a private key, so nothing else may store it."],
   "domain/live/eventSuccess/operations/whatsappTemplate.ts": [2, "A live event update. The address holds a private key, so nothing else may store it."],
+  "domain/messaging/eventRunUpdates/eventRunUpdateMessage.ts": [1, "The event's own page, in a live event update. Knowing who opened it changes nothing we do."],
   "domain/messaging/hostMembershipRenewals/renewalReminderMessage.ts": [1, "Opens the member's app. The app claims this address and not /go/."],
   "domain/payments/money/billNotices.ts": [1, "A bill to an organizer. Knowing who opened it changes nothing we do."],
   "surfaces/website/commands/agentDoor/reads.ts": [1, "The billing page, given to an organizer's own assistant when it asks."],

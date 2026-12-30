@@ -246,6 +246,21 @@
       ]
     },
     {
+      "id": "event-run-updates",
+      "title": "Guests hear about their team, next match, stage time, results and photos",
+      "for": "guests",
+      "state": "off",
+      "why": "What the emails cost is not agreed yet, and no real event has tried it.",
+      "next": "Agree the cost, then try a made-up tournament on dev.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [
+        "param:EVENT_RUN_UPDATES_ENABLED",
+        "param:EVENT_RUN_UPDATE_EMAIL_ENABLED",
+        "constant:packages/catch_formats/lib/domain/event_run_settings.dart#eventRunMessagesOffered"
+      ]
+    },
+    {
       "id": "payment-requests",
       "title": "A host asks a guest to pay for an offer",
       "for": "hosts",

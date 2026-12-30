@@ -4,6 +4,7 @@ import 'package:catch_events/events.dart';
 import 'package:catch_formats/formats.dart';
 import 'package:catch_kernel/event_entry_kind.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
+import 'package:collection/collection.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'event_success_plan.freezed.dart';
@@ -36,6 +37,13 @@ abstract class EventSuccessPlan with _$EventSuccessPlan {
     /// way their format does.
     EventProgression? progression,
     EventResultSettings? result,
+
+    /// What the event tells its guests by itself, and whether guests who
+    /// checked in can add photos. Both can change after guests have booked.
+    @JsonKey(fromJson: EventRunMessage.fromJson, toJson: EventRunMessage.toJson)
+    @Default(<EventRunMessage>{})
+    Set<EventRunMessage> messages,
+    @Default(false) bool guestPhotos,
     required String hostGoal,
     @Default(true) bool wingmanRequestsEnabled,
     @Default(true) bool contextualOpenersEnabled,
@@ -160,6 +168,29 @@ abstract class EventSuccessPlan with _$EventSuccessPlan {
         (entry?.kind ?? EventEntryKind.person) != EventEntryKind.person,
     progression: progression,
     result: result,
+  );
+
+  /// This plan run the way [draft] says: how the event moves on, what it
+  /// records, who signs up together and the groups that follow from them.
+  /// Messages that way can't send are turned off.
+  EventSuccessPlan runningAs(
+    EventSuccessHostDraft draft,
+    EventSuccessActivityProfile profile,
+  ) => copyWith(
+    selectedModuleIds:
+        const SetEquality<String>().equals(
+          draft.selectedModuleIds,
+          hostDraft.selectedModuleIds,
+        )
+        ? selectedModuleIds
+        : _stableModuleIds(draft.selectedModuleIds),
+    structureConfig: draft.structureConfig,
+    entry: draft.signUpTogether == hostDraft.signUpTogether
+        ? entry
+        : draft.entry,
+    progression: draft.progression,
+    result: draft.result,
+    messages: messages.intersection(draft.messagesFor(profile)),
   );
 
   bool hasModule(String moduleId) =>

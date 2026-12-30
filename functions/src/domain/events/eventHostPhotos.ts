@@ -41,23 +41,37 @@ import {privateFileLink} from "../../platform/links/privateFileLink";
 import {logHiddenCause} from "../../platform/callables/hiddenCause";
 import {uploadedFileMetadata} from "../../platform/media/uploadedFile";
 import {fromOutside} from "../../platform/callables/outsideService";
-import {organizerManagers, signedInWithin} from
+import {signedInWithin} from
   "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {flagPhoto, type ScreenPhoto, screenPhoto} from
+  "../safety/moderation/photoScreening";
+import {eventRunSettingsFor, type EventRunSettingsPlan} from
+  "../formats/eventRunSettings";
 import {isProgramEvent} from "../../platform/records/programEvents";
 
-// Host photos for checked-in guests. The host team stages one original per
-// photo at events/{eventId}/hostPhotoUploads/{photoId}/original.{ext} (the
-// Storage rules allow only organizer owners and managers, once the event has
-// started, JPEG or PNG up to 8 MB). addEventHostPhoto re-encodes it into a
+// An event's photos, for its checked-in guests. The host team stages one
+// original per photo at events/{eventId}/hostPhotoUploads/{photoId}/, and a
+// guest, when the host lets guests add photos, at
+// events/{eventId}/guestPhotoUploads/{uid}/{photoId}/ (JPEG or PNG up to
+// 8 MB). A guest's photo goes through the automatic check first: a bad one is
+// refused, and a doubtful or unchecked one waits for the host.
+// eventPhotoReview.ts shows and reports photos. addEventHostPhoto re-encodes
+// the original into a
 // display JPEG and a thumbnail JPEG without EXIF, GPS or any other metadata,
 // deletes the staged original and records the photo. Every direct read of
 // either folder is denied; listEventHostPhotos hands checked-in guests and
 // the host team short-lived signed URLs without download tokens.
 
 export const EVENT_HOST_PHOTOS_COLLECTION = "eventHostPhotos";
-/** The most photos one event can share. */
+/** The most photos the host team can share at one event. */
 export const MAX_EVENT_HOST_PHOTOS = 100;
+/** The most photos an event's guests can share, together and each. */
+export const MAX_EVENT_GUEST_PHOTOS = 200;
+export const MAX_PHOTOS_PER_GUEST = 20;
+export const MAX_EVENT_PHOTOS = MAX_EVENT_HOST_PHOTOS + MAX_EVENT_GUEST_PHOTOS;
+/** Guests can add photos until this long after the event ends. */
+const GUESTS_CAN_ADD_MILLIS = 14 * 24 * 60 * 60 * 1000;
 export const MAX_HOST_PHOTO_UPLOAD_BYTES = 8 * 1024 * 1024;
 const UPLOAD_TYPES = new Set(["image/jpeg", "image/png"]);
 const UPLOAD_FILE_NAMES = ["original.jpg", "original.jpeg", "original.png"];
@@ -83,6 +97,7 @@ export interface EventHostPhotoDeps {
   checkRateLimit: typeof checkRateLimit;
   now: () => FirebaseFirestore.Timestamp;
   reencode: (source: Buffer) => Promise<ReencodedHostPhoto>;
+  screen: ScreenPhoto;
 }
 
 export const defaultEventHostPhotoDeps: EventHostPhotoDeps = {
@@ -91,6 +106,7 @@ export const defaultEventHostPhotoDeps: EventHostPhotoDeps = {
   checkRateLimit,
   now: () => admin.firestore.Timestamp.now(),
   reencode: reencodeHostPhoto,
+  screen: screenPhoto,
 };
 
 export function eventHostPhotoDocId(eventId: string, photoId: string): string {
@@ -100,6 +116,11 @@ export function eventHostPhotoDocId(eventId: string, photoId: string): string {
 export function hostPhotoUploadPrefix(eventId: string, photoId: string):
   string {
   return `events/${eventId}/hostPhotoUploads/${photoId}/`;
+}
+
+export function guestPhotoUploadPrefix(eventId: string, uid: string,
+  photoId: string): string {
+  return `events/${eventId}/guestPhotoUploads/${uid}/${photoId}/`;
 }
 
 export function hostPhotoPaths(eventId: string, photoId: string): {
@@ -142,14 +163,14 @@ export async function reencodeHostPhoto(source: Buffer):
     width: display.info.width, height: display.info.height};
 }
 
-interface EventAuthority {
+export interface EventAuthority {
   event: EventDocument;
   organizer: OrganizerDocument;
   organizerId: string;
   isHost: boolean;
 }
 
-async function loadEventAuthority(db: FirebaseFirestore.Firestore,
+export async function loadEventAuthority(db: FirebaseFirestore.Firestore,
   eventId: string, uid: string): Promise<EventAuthority> {
   const eventSnap = await db.collection("events").doc(eventId).get();
   const event = eventSnap.data() as EventDocument | undefined;
@@ -168,21 +189,39 @@ async function loadEventAuthority(db: FirebaseFirestore.Firestore,
     isHost: organizerCan(organizer, uid, ["events", "page"])};
 }
 
-function requireHost(authority: EventAuthority): void {
+export function requireHost(authority: EventAuthority): void {
   if (!authority.isHost) {
     throw new HttpsError("permission-denied",
       "Only the event's host team can manage its photos.");
   }
 }
 
-function startMillis(event: EventDocument): number | null {
-  const start = event.startTime as unknown;
-  if (start && typeof start === "object" &&
-      typeof (start as {toMillis?: unknown}).toMillis === "function") {
-    return (start as FirebaseFirestore.Timestamp).toMillis();
+function millisOf(time: unknown): number | null {
+  if (time && typeof time === "object" &&
+      typeof (time as {toMillis?: unknown}).toMillis === "function") {
+    return (time as FirebaseFirestore.Timestamp).toMillis();
   }
   return null;
 }
+
+/** Whether the host lets checked-in guests add photos. */
+async function guestsCanAdd(db: FirebaseFirestore.Firestore, eventId: string,
+  event: EventDocument): Promise<boolean> {
+  const plan = (await db.collection("eventSuccessPlans").doc(eventId).get())
+    .data() as EventRunSettingsPlan | undefined;
+  return eventRunSettingsFor(plan ?? {}, event.eventFormat).guestPhotos;
+}
+
+/** Whether a guest's photo would come after the time to add them. */
+function closedToGuests(event: EventDocument, nowMillis: number): boolean {
+  const end = millisOf(event.endTime) ?? millisOf(event.startTime);
+  return end === null || nowMillis > end + GUESTS_CAN_ADD_MILLIS;
+}
+
+const addedByGuest = (photo: EventHostPhotoDocument) =>
+  photo.addedBy === "guest";
+export const isHeld = (photo: EventHostPhotoDocument) =>
+  photo.status === "held";
 
 /**
  * Mirrors hasCheckedInEventSuccessAccess in firestore.rules: an attended
@@ -229,8 +268,9 @@ async function signedUrl(bucket: HostPhotoBucket, path: string,
   return privateFileLink(bucket.file(path), expiresAtMillis);
 }
 
-async function photoItem(bucket: HostPhotoBucket,
-  photo: EventHostPhotoDocument, expiresAtMillis: number) {
+export async function photoItem(bucket: HostPhotoBucket,
+  photo: EventHostPhotoDocument, expiresAtMillis: number,
+  viewer: {uid: string; isHost: boolean}) {
   const [thumbnailUrl, displayUrl] = await Promise.all([
     signedUrl(bucket, photo.thumbnailStoragePath, expiresAtMillis),
     signedUrl(bucket, photo.displayStoragePath, expiresAtMillis),
@@ -238,10 +278,14 @@ async function photoItem(bucket: HostPhotoBucket,
   return {photoId: photo.photoId, thumbnailUrl, displayUrl,
     width: photo.width, height: photo.height,
     uploadedByUid: photo.uploadedByUid,
-    createdAtMillis: photo.createdAtMillis};
+    createdAtMillis: photo.createdAtMillis,
+    addedBy: photo.addedBy ?? "host",
+    mine: photo.uploadedByUid === viewer.uid,
+    status: photo.status ?? "shown",
+    heldReason: viewer.isHost ? photo.heldReason ?? null : null};
 }
 
-function requireValid<T>(validate: (value: unknown) => boolean, value: T,
+export function requireValid<T>(validate: (value: unknown) => boolean, value: T,
   label: string): T {
   if (!validate(value)) throw new HttpsError("internal", `Invalid ${label}.`);
   return value;
@@ -254,10 +298,10 @@ interface StagedUpload {
 
 /** Finds the caller's staged original and checks its binding. A staged
  *  object that breaks the upload policy is deleted and rejected. */
-async function requireStagedUpload(bucket: HostPhotoBucket, eventId: string,
-  photoId: string, uid: string): Promise<StagedUpload> {
+async function requireStagedUpload(bucket: HostPhotoBucket, prefix: string,
+  uid: string): Promise<StagedUpload> {
   for (const fileName of UPLOAD_FILE_NAMES) {
-    const path = hostPhotoUploadPrefix(eventId, photoId) + fileName;
+    const path = prefix + fileName;
     const file = bucket.file(path);
     const metadata = await uploadedFileMetadata(file);
     if (!metadata) continue;
@@ -277,6 +321,81 @@ async function requireStagedUpload(bucket: HostPhotoBucket, eventId: string,
   throw new HttpsError("failed-precondition", "Upload the photo first.");
 }
 
+/** Why this person can't add a photo now, or nothing when they can. */
+async function requireCanAdd(db: FirebaseFirestore.Firestore, eventId: string,
+  uid: string, authority: EventAuthority, nowMillis: number): Promise<void> {
+  if (!authority.isHost) {
+    const [checkedIn, open] = await Promise.all([
+      hasCheckedIn(db, eventId, uid),
+      guestsCanAdd(db, eventId, authority.event)]);
+    if (!checkedIn || !open) {
+      throw new HttpsError("permission-denied", checkedIn ?
+        "The organizer hasn't opened photos to guests." :
+        "Check in at the event to add photos.");
+    }
+    if (closedToGuests(authority.event, nowMillis)) {
+      throw new HttpsError("failed-precondition",
+        "It's too late to add photos to this event.");
+    }
+  }
+  const start = millisOf(authority.event.startTime);
+  if (start === null || start > nowMillis) {
+    throw new HttpsError("failed-precondition",
+      "Photos can be shared once the event has started.");
+  }
+}
+
+/** Why no more photos fit, or null. */
+function limitReached(photos: readonly EventHostPhotoDocument[], uid: string,
+  isHost: boolean): string | null {
+  const ofGuests = photos.filter(addedByGuest);
+  if (isHost) {
+    return photos.length - ofGuests.length < MAX_EVENT_HOST_PHOTOS ? null :
+      `An event can share up to ${MAX_EVENT_HOST_PHOTOS} photos.`;
+  }
+  if (ofGuests.length >= MAX_EVENT_GUEST_PHOTOS) {
+    return "This event has all the guest photos it can hold.";
+  }
+  return ofGuests.filter(({uploadedByUid}) => uploadedByUid === uid).length <
+    MAX_PHOTOS_PER_GUEST ? null :
+    `You can add up to ${MAX_PHOTOS_PER_GUEST} photos to an event.`;
+}
+
+async function eventPhotos(db: FirebaseFirestore.Firestore, eventId: string):
+  Promise<EventHostPhotoDocument[]> {
+  const snap = await db.collection(EVENT_HOST_PHOTOS_COLLECTION)
+    .where("eventId", "==", eventId).limit(MAX_EVENT_PHOTOS).get();
+  return snap.docs.map((doc) => doc.data() as EventHostPhotoDocument);
+}
+
+/**
+ * Checks a guest's photo before anyone sees it. A bad one is refused; a
+ * doubtful one, or one that couldn't be checked, waits for the host.
+ */
+async function screenGuestPhoto(db: FirebaseFirestore.Firestore,
+  deps: Pick<EventHostPhotoDeps, "screen" | "now">, uid: string,
+  path: string, image: Buffer):
+  Promise<Pick<EventHostPhotoDocument, "status" | "heldReason">> {
+  let screening;
+  try {
+    screening = await deps.screen(image);
+  } catch (error) {
+    logHiddenCause("checking a guest's event photo", error);
+    return {status: "held", heldReason: "unscreened"};
+  }
+  if (screening.severity === "allow") {
+    return {status: "shown", heldReason: null};
+  }
+  await flagPhoto(db, {targetUserId: uid, source: "event_photo", path,
+    results: screening.results, createdAt: deps.now()});
+  if (screening.severity === "block") {
+    throw new HttpsError("failed-precondition",
+      "This photo can't be shared. Choose another one.",
+      {reason: "photo_refused"});
+  }
+  return {status: "held", heldReason: "flagged"};
+}
+
 /** Shares one staged photo with the event's checked-in guests. */
 export async function addEventHostPhotoHandler(
   request: CallableRequest<unknown>,
@@ -285,83 +404,90 @@ export async function addEventHostPhotoHandler(
   const uid = requireAuth(request);
   const data = validateCallableWithAjv<AddEventHostPhotoCallablePayload>(
     request, validateAddEventHostPhotoCallablePayload);
+  const {eventId, photoId} = data;
   const db = deps.firestore();
   await deps.checkRateLimit(db, uid, "addEventHostPhoto",
     {maxRequests: 120, windowMs: 60 * 1000});
-  const authority = await loadEventAuthority(db, data.eventId, uid);
-  requireHost(authority);
+  const authority = await loadEventAuthority(db, eventId, uid);
+  const {isHost} = authority;
   const nowMillis = deps.now().toMillis();
-  const start = startMillis(authority.event);
-  if (start === null || start > nowMillis) {
-    throw new HttpsError("failed-precondition",
-      "Photos can be shared once the event has started.");
-  }
+  await requireCanAdd(db, eventId, uid, authority, nowMillis);
   const bucket = deps.storageBucket();
   const ref = db.collection(EVENT_HOST_PHOTOS_COLLECTION)
-    .doc(eventHostPhotoDocId(data.eventId, data.photoId));
+    .doc(eventHostPhotoDocId(eventId, photoId));
   const expiresAtMillis = nowMillis + HOST_PHOTO_READ_URL_MILLIS;
   const respond = async (photo: EventHostPhotoDocument) =>
     requireValid(validateEventHostPhotoCallableResponse, {
-      eventId: data.eventId,
-      photo: await photoItem(bucket, photo, expiresAtMillis),
+      eventId,
+      photo: await photoItem(bucket, photo, expiresAtMillis, {uid, isHost}),
       urlsExpireAtMillis: expiresAtMillis,
     }, "host photo");
 
   const existing = (await ref.get()).data() as
     EventHostPhotoDocument | undefined;
-  if (existing) return respond(existing);
+  if (existing) return respond(requireOwn(existing, uid, isHost));
 
-  const staged = await requireStagedUpload(bucket, data.eventId,
-    data.photoId, uid);
-  const shared = await db.collection(EVENT_HOST_PHOTOS_COLLECTION)
-    .where("eventId", "==", data.eventId)
-    .limit(MAX_EVENT_HOST_PHOTOS).get();
-  if (shared.size >= MAX_EVENT_HOST_PHOTOS) {
-    await discardStaged(bucket, staged.path);
-    throw new HttpsError("resource-exhausted",
-      `An event can share up to ${MAX_EVENT_HOST_PHOTOS} photos.`);
-  }
-  const [source] = await fromOutside("File storage", () =>
-    bucket.file(staged.path).download());
-  let reencoded: ReencodedHostPhoto;
+  const staged = await requireStagedUpload(bucket, isHost ?
+    hostPhotoUploadPrefix(eventId, photoId) :
+    guestPhotoUploadPrefix(eventId, uid, photoId), uid);
+  // The original carries location data, so it goes once the photo is shared or
+  // refused. When something didn't answer, it stays for the next try.
   try {
-    reencoded = await deps.reencode(source);
-  } catch (error) {
+    const full = limitReached(await eventPhotos(db, eventId), uid, isHost);
+    if (full) throw new HttpsError("resource-exhausted", full);
+    const [source] = await fromOutside("File storage", () =>
+      bucket.file(staged.path).download());
+    const reencoded = await deps.reencode(source);
+    const paths = hostPhotoPaths(eventId, photoId);
+    const screened = isHost ? {status: "shown" as const, heldReason: null} :
+      await screenGuestPhoto(db, deps, uid, paths.display, reencoded.display);
+    await fromOutside("File storage", () => Promise.all([
+      bucket.file(paths.display).save(reencoded.display,
+        {resumable: false, contentType: "image/jpeg"}),
+      bucket.file(paths.thumbnail).save(reencoded.thumbnail,
+        {resumable: false, contentType: "image/jpeg"}),
+    ]));
+    const next: EventHostPhotoDocument = {
+      eventId,
+      organizerId: authority.organizerId,
+      photoId,
+      displayStoragePath: paths.display,
+      thumbnailStoragePath: paths.thumbnail,
+      width: reencoded.width,
+      height: reencoded.height,
+      sizeBytes: reencoded.display.length,
+      uploadedByUid: uid,
+      createdAtMillis: nowMillis,
+      addedBy: isHost ? "host" : "guest",
+      ...screened,
+      reviewedAtMillis: null,
+    };
+    const stored = await db.runTransaction(async (tx) => {
+      const current = (await tx.get(ref)).data() as
+        EventHostPhotoDocument | undefined;
+      if (current) return requireOwn(current, uid, isHost);
+      tx.set(ref, requireValid(validateEventHostPhotoDocument, next,
+        "host photo document"));
+      return next;
+    });
     await discardStaged(bucket, staged.path);
+    return respond(stored);
+  } catch (error) {
+    if (error instanceof HttpsError && error.code !== "unavailable") {
+      await discardStaged(bucket, staged.path);
+    }
     throw error;
   }
-  const paths = hostPhotoPaths(data.eventId, data.photoId);
-  await fromOutside("File storage", () => Promise.all([
-    bucket.file(paths.display).save(reencoded.display,
-      {resumable: false, contentType: "image/jpeg"}),
-    bucket.file(paths.thumbnail).save(reencoded.thumbnail,
-      {resumable: false, contentType: "image/jpeg"}),
-  ]));
-  const next: EventHostPhotoDocument = {
-    eventId: data.eventId,
-    organizerId: authority.organizerId,
-    photoId: data.photoId,
-    displayStoragePath: paths.display,
-    thumbnailStoragePath: paths.thumbnail,
-    width: reencoded.width,
-    height: reencoded.height,
-    sizeBytes: reencoded.display.length,
-    uploadedByUid: uid,
-    createdAtMillis: nowMillis,
-  };
-  const stored = await db.runTransaction(async (tx) => {
-    const current = (await tx.get(ref)).data() as
-      EventHostPhotoDocument | undefined;
-    if (current) return current;
-    tx.set(ref, requireValid(validateEventHostPhotoDocument, next,
-      "host photo document"));
-    return next;
-  });
-  await discardStaged(bucket, staged.path);
-  return respond(stored);
 }
 
-/** The event's shared host photos for checked-in guests and the host team. */
+/** A guest who picks someone else's photo id learns nothing about it. */
+function requireOwn(photo: EventHostPhotoDocument, uid: string,
+  isHost: boolean): EventHostPhotoDocument {
+  if (isHost || photo.uploadedByUid === uid) return photo;
+  throw new HttpsError("already-exists", "Choose the photo again.");
+}
+
+/** The event's shared photos for checked-in guests and the host team. */
 export async function listEventHostPhotosHandler(
   request: CallableRequest<unknown>,
   deps: EventHostPhotoDeps = defaultEventHostPhotoDeps,
@@ -375,19 +501,28 @@ export async function listEventHostPhotosHandler(
   const authority = await loadEventAuthority(db, data.eventId, uid);
   const access = authority.isHost ? "host" :
     await hasCheckedIn(db, data.eventId, uid) ? "guest" : "none";
-  const expiresAtMillis = deps.now().toMillis() + HOST_PHOTO_READ_URL_MILLIS;
+  const nowMillis = deps.now().toMillis();
+  const expiresAtMillis = nowMillis + HOST_PHOTO_READ_URL_MILLIS;
+  const {isHost, event} = authority;
+  const guestPhotos = access !== "none" &&
+    await guestsCanAdd(db, data.eventId, event);
   let photos: Awaited<ReturnType<typeof photoItem>>[] = [];
+  let canAdd = false;
   if (access !== "none") {
-    const snap = await db.collection(EVENT_HOST_PHOTOS_COLLECTION)
-      .where("eventId", "==", data.eventId)
-      .limit(MAX_EVENT_HOST_PHOTOS).get();
-    const docs = snap.docs.map((doc) => doc.data() as EventHostPhotoDocument)
-      .filter((photo) => photo.organizerId === authority.organizerId)
-      .sort((a, b) => b.createdAtMillis - a.createdAtMillis ||
-        a.photoId.localeCompare(b.photoId));
+    const all = (await eventPhotos(db, data.eventId))
+      .filter((photo) => photo.organizerId === authority.organizerId);
+    const start = millisOf(event.startTime);
+    canAdd = start !== null && start <= nowMillis &&
+      (isHost || guestPhotos && !closedToGuests(event, nowMillis)) &&
+      limitReached(all, uid, isHost) === null;
     const bucket = deps.storageBucket();
-    photos = await Promise.all(docs.map((photo) =>
-      photoItem(bucket, photo, expiresAtMillis)));
+    photos = await Promise.all(all
+      .filter((photo) => !isHeld(photo) || data.includeHeld === true &&
+        (isHost || photo.uploadedByUid === uid))
+      .sort((a, b) => b.createdAtMillis - a.createdAtMillis ||
+        a.photoId.localeCompare(b.photoId))
+      .map((photo) => photoItem(bucket, photo, expiresAtMillis,
+        {uid, isHost})));
   }
   const organizerName = typeof authority.organizer.name === "string" &&
     authority.organizer.name.trim().length > 0 ?
@@ -396,13 +531,15 @@ export async function listEventHostPhotosHandler(
     eventId: data.eventId,
     organizerName,
     access,
-    maxPhotos: MAX_EVENT_HOST_PHOTOS,
+    maxPhotos: isHost ? MAX_EVENT_HOST_PHOTOS : MAX_PHOTOS_PER_GUEST,
     photos,
     urlsExpireAtMillis: expiresAtMillis,
+    canAdd,
+    guestPhotos,
   }, "host photos");
 }
 
-/** Removes a shared host photo and its files. */
+/** Removes a shared photo and its files. */
 export async function deleteEventHostPhotoHandler(
   request: CallableRequest<unknown>,
   deps: EventHostPhotoDeps = defaultEventHostPhotoDeps,
@@ -414,17 +551,25 @@ export async function deleteEventHostPhotoHandler(
   await deps.checkRateLimit(db, uid, "deleteEventHostPhoto",
     {maxRequests: 120, windowMs: 60 * 1000});
   const authority = await loadEventAuthority(db, data.eventId, uid);
-  requireHost(authority);
   const ref = db.collection(EVENT_HOST_PHOTOS_COLLECTION)
     .doc(eventHostPhotoDocId(data.eventId, data.photoId));
   const removed = await db.runTransaction(async (tx) => {
     const current = (await tx.get(ref)).data() as
       EventHostPhotoDocument | undefined;
-    if (!current) return null;
+    if (current === undefined) {
+      // Asked again after storage cut out: only leftover files remain, and
+      // whoever took the photo back may finish that.
+      if (!await hasCheckedIn(db, data.eventId, uid)) requireHost(authority);
+      return null;
+    }
     if (current.eventId !== data.eventId ||
         current.organizerId !== authority.organizerId) {
       throw new HttpsError("permission-denied",
         "Only the event's host team can manage its photos.");
+    }
+    // Guests take back their own photo, even one that is held.
+    if (!addedByGuest(current) || current.uploadedByUid !== uid) {
+      requireHost(authority);
     }
     tx.delete(ref);
     return current;
@@ -446,7 +591,8 @@ const readLimits = {timeoutSeconds: 60, maxInstances: 20};
 
 export const addEventHostPhoto = callableWithLimits(reencodeLimits, {
   name: "addEventHostPhoto",
-  policy: organizerManagers,
+  policy: signedInWithin(
+    "photos come only from the event's managers and its checked-in guests"),
   input: validateAddEventHostPhotoCallablePayload,
   handler: (request) => addEventHostPhotoHandler(request),
 });
@@ -459,7 +605,8 @@ export const listEventHostPhotos = callableWithLimits(readLimits, {
 });
 export const deleteEventHostPhoto = callableWithLimits(readLimits, {
   name: "deleteEventHostPhoto",
-  policy: organizerManagers,
+  policy: signedInWithin(
+    "the event's managers remove any photo, and guests only their own"),
   input: validateDeleteEventHostPhotoCallablePayload,
   handler: (request) => deleteEventHostPhotoHandler(request),
 });

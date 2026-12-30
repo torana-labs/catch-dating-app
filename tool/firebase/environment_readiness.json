@@ -496,6 +496,7 @@
           "functions:getProgramHotelHandover",
           "functions:listEventHostPhotos",
           "functions:addEventHostPhoto",
+          "functions:showEventHostPhoto",
           "functions:listProgramIdTracker",
           "functions:requestOrganizerFormExport",
           "functions:signProgramPhotoUrls",

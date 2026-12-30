@@ -5,7 +5,6 @@ import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_host_app/live/assistance/event_success_questionnaire_config_editor.dart';
 import 'package:catch_host_app/live/assistance/event_success_structure_config_editor.dart';
-import 'package:catch_host_app/live/assistance/widgets/event_run_settings_editor.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -273,36 +272,6 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
                 onChanged: (value) => widget.onChanged(
                   (current) => current.copyWith(structureConfig: value),
                 ),
-              ),
-            if (bucket == _EventSuccessStageBucket.during)
-              EventRunSettingsEditor(
-                draft: draft,
-                formatOutcome: profile.unitOutcome,
-                enabled: widget.editable,
-                onChanged: widget.onChanged,
-              ),
-            if (bucket == _EventSuccessStageBucket.during &&
-                draft.canSignUpTogether)
-              CatchSection(
-                children: [
-                  CatchField.toggle(
-                    copy: catchFieldCopy(context.l10n),
-                    key: const ValueKey('eventSuccessSignUpTogether'),
-                    title: context.l10n.hostEventSignUpTogetherTitle,
-                    body: context.l10n.hostEventSignUpTogetherBody(
-                      people: draft.structureConfig.unitSize,
-                    ),
-                    contractExemption:
-                        'Setup saves it as entry, which the callable checks.',
-                    value: draft.signUpTogether,
-                    onChanged: widget.editable
-                        ? (value) => widget.onChanged(
-                            (current) =>
-                                current.copyWith(signUpTogether: value),
-                          )
-                        : null,
-                  ),
-                ],
               ),
           ],
       ],
