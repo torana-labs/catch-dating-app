@@ -92,7 +92,9 @@ Future<void> _showGuestOptions(WidgetTester tester) async {
   await tester.scrollUntilVisible(
     find.byType(HostEventGuestOptionsSection),
     300,
-    scrollable: find.byType(Scrollable).at(0),
+    scrollable: findVerticalScrollable(
+      within: find.byType(HostEventPlanScreen),
+    ),
   );
   await pumpFeatureUi(tester);
 }

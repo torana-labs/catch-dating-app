@@ -85,7 +85,7 @@
       "id": "host_event_rehearsal_loading",
       "kind": "loading",
       "status": "implemented",
-      "source": "CatchSkeletonRows through CatchAsyncBoundary",
+      "source": "CatchLoadingIndicator in HostEventRehearsalStartScreen",
       "tests": [
         "apps/host/test/events/host_event_rehearsal_screen_test.dart"
       ],

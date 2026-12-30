@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:catch_tokens/generated/catch_design_tokens.g.dart';
 import 'package:catch_tokens/src/components/catch_field_tokens.dart';
 import 'package:catch_tokens/src/primitives/catch_icon_size.dart';
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
@@ -126,7 +127,8 @@ abstract final class CatchLayout {
   static const double eventSuccessVenueQrExtent = 168.0;
 
   /// The QR code on a guest's ticket, as `@catch/web-ui` draws it.
-  static const double guestTicketQrExtent = 104.0;
+  static const double guestTicketQrExtent =
+      GeneratedCatchLayoutTokens.guestTicketQrExtent;
   static const double errorIconExtent = CatchSpacing.s16;
   static const double errorIconSize = 30.0;
   static const double iconButtonSize = CatchSpacing.s11;

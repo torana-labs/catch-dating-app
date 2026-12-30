@@ -28,6 +28,15 @@ class FakeBucket {
   readonly objects = new Map<string, {size: number; contentType: string;
     metadata: Record<string, string>; data: Buffer}>();
   readonly deleted: string[] = [];
+  down = false;
+  /** One kind of request that isn't answered. */
+  lost: "download" | "save" | "delete" | null = null;
+
+  private answer(kind: string): void {
+    if (this.lost === kind) {
+      throw Object.assign(new Error("down"), {code: 503});
+    }
+  }
 
   put(path: string, params: {uploaderUid: string; contentType?: string;
     size?: number}): void {
@@ -41,16 +50,24 @@ class FakeBucket {
     return {
       getMetadata: async () => {
         const object = this.objects.get(path);
-        if (!object) throw new Error("No such object");
+        if (this.down) throw Object.assign(new Error("down"), {code: 503});
+        if (!object) {
+          throw Object.assign(new Error("No such object"), {code: 404});
+        }
         return [{size: String(object.size), contentType: object.contentType,
           metadata: object.metadata}];
       },
-      download: async () => [this.objects.get(path)!.data],
+      download: async () => {
+        this.answer("download");
+        return [this.objects.get(path)!.data];
+      },
       save: async (data: Buffer, options: {contentType: string}) => {
+        this.answer("save");
         this.objects.set(path, {size: data.length,
           contentType: options.contentType, metadata: {}, data});
       },
       delete: async () => {
+        this.answer("delete");
         this.deleted.push(path);
         this.objects.delete(path);
         return [{}];
@@ -260,3 +277,34 @@ test("re-encoding strips EXIF location and caps the size", async () => {
   assert.ok((thumbnail.width ?? 0) <= 480);
   assert.equal(out.display.includes(Buffer.from("Catch test camera")), false);
 });
+
+test("when Storage doesn't answer, nobody is told their photo is missing",
+  async () => {
+    const ctx = setup();
+    await assert.rejects(add(ctx), code("failed-precondition"));
+    ctx.bucket.put(STAGED, {uploaderUid: "manager-1"});
+    ctx.bucket.down = true;
+    await assert.rejects(add(ctx), code("unavailable"));
+    ctx.bucket.down = false;
+    await add(ctx);
+  });
+
+test("Storage stopping partway is said, and adding the photo again works",
+  async () => {
+    for (const lost of ["download", "save"] as const) {
+      const ctx = setup();
+      ctx.bucket.put(STAGED, {uploaderUid: "manager-1"});
+      ctx.bucket.lost = lost;
+      await assert.rejects(add(ctx), code("unavailable"));
+      ctx.bucket.lost = null;
+      assert.equal((await add(ctx)).photo.photoId, PHOTO);
+    }
+  });
+
+test("a photo that is shared stays shared when its original can't be removed",
+  async () => {
+    const ctx = setup();
+    ctx.bucket.put(STAGED, {uploaderUid: "manager-1"});
+    ctx.bucket.lost = "delete";
+    assert.equal((await add(ctx)).photo.photoId, PHOTO);
+  });

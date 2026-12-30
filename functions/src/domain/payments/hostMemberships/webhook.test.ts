@@ -204,3 +204,28 @@ test("a subscription without a known checkout writes only a receipt",
       subscription(), now), "evt_1"), "ignored");
     assert.equal(db.getDoc(membershipPath), undefined);
   });
+
+test("a receipt that can't be saved asks for the delivery again", async () => {
+  const db = storeWithCheckout();
+  const body = webhookBody("subscription.activated", subscription(), now);
+  const collection = db.collection.bind(db);
+  let down = true;
+  db.collection = ((name: string) => {
+    const found = collection(name);
+    if (name !== "hostMembershipWebhookReceipts") return found;
+    const doc = found.doc.bind(found);
+    found.doc = ((id: string) => {
+      const ref = doc(id);
+      const create = ref.create.bind(ref);
+      ref.create = ((data: never) => down ? Promise.reject(
+        Object.assign(new Error("UNAVAILABLE"), {code: 14})) :
+        create(data)) as typeof ref.create;
+      return ref;
+    }) as typeof found.doc;
+    return found;
+  }) as typeof db.collection;
+  await assert.rejects(deliver(db, body, "evt_1"), /UNAVAILABLE/u);
+  down = false;
+  assert.equal(await deliver(db, body, "evt_1"), "applied");
+  assert.equal(await deliver(db, body, "evt_1"), "duplicate");
+});

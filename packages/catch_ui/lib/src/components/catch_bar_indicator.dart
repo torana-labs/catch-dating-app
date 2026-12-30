@@ -130,7 +130,10 @@ class CatchBarIndicator extends StatelessWidget {
                 ],
               ),
             ),
+            // A label wider than its bar wraps between its words ("27" over
+            // "Oct"), so a narrow phone or large text never cuts the day.
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               spacing: CatchSpacing.s3,
               children: [
                 for (final bar in bars)
@@ -140,7 +143,7 @@ class CatchBarIndicator extends StatelessWidget {
                       variant: CatchTextVariant.labelAction,
                       tone: CatchTextTone.secondary,
                       align: TextAlign.center,
-                      maxLines: 1,
+                      fitWords: true,
                     ),
                   ),
               ],

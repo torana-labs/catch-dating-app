@@ -4086,9 +4086,9 @@ linked accounts, imports, and explicit WhatsApp/SMS reachability) from
 projector maintains from contact views; `summary.truncated` marks coverage that
 is not yet `exact`. It never carries attendee identity or contact fields. The
 `getOrganizerCrmSummary` callable, with its legacy bounded attendee/preference
-fallback, is retired. `listOrganizerContacts` and
-`getOrganizerContactDetail` are separate manager-authorized, server-paginated
-boundaries. They return only organizer-owned endpoints plus explainable
+fallback, and `listOrganizerContacts` are retired; the list is
+`hostContactSummaries`. `getOrganizerContactDetail` is a separate
+manager-authorized boundary. Both return only organizer-owned endpoints plus explainable
 attendance/reachability facts; no Event Success private input is a CRM field. The
 Host detail UI of older builds requests `includeHistory: false`: attendance, revenue, memory,
 permission, and source provenance remain available, while campaign, broadcast,
@@ -4221,8 +4221,7 @@ change first in live pages of 50 and read a task past `expiresAt` as expired
 and inactive on the device, so stale work is hidden before asynchronous TTL
 deletion. The documents hold the endpoint and prefill snapshots managers
 already receive from prepare and open, plus hashes and idempotency fields that
-grant nothing (the task id binds the preparing account). `listOrganizerManualSendTasks`
-stays deployed for older Host builds.
+grant nothing (the task id binds the preparing account).
 
 The communication plan also resolves a personal-device email handoff when the
 contact record carries an email address. It is an external `mailto` launch with
@@ -4287,8 +4286,8 @@ the retired `listOrganizerWhatsappThreads` callable returned, without the clock-
 `serviceWindowOpen` (the client derives it from `lastInboundAtMillis`), plus
 `expiresAtMillis`; the client hides a view past it until the retention delete
 removes the thread and, through the trigger, the view.
-`onHostWhatsappThreadViewThreadChanged` and
-`onHostWhatsappThreadViewContactChanged` keep it current, and the
+`onHostWhatsappThreadViewThreadChanged` and the `organizerContacts` projection
+`hostWhatsappThreadViewContactChanged` keep it current, and the
 `host-whatsapp-thread-views` copy-forward migration creates views for threads
 retained before them. One thread's `organizerWhatsappMessages` are read
 directly (equality on `organizerId` and `threadId`, newest first, at most 200).
@@ -4741,13 +4740,13 @@ idempotent refund processing rather than creating an application.
 `hostFormPaymentViews/{paymentId}` holds one manager row per form fee
 (`purpose: form`): `organizerId`, `paymentId`, `formId`, `status`,
 `createdAtMillis`, `version` and `row`, exactly the ledger row
-`listOrganizerFormPayments` returns (status, mode, amounts, times, receipt,
+the retired `listOrganizerFormPayments` returned (status, mode, amounts, times, receipt,
 response id and provider reference ids). A trigger on `guestPayments` keeps it
 current and the `host-form-payment-views` copy-forward migration creates rows
 for fees recorded before it. Current managers list one form's rows, optionally
 by status, newest first under rules. Answers, the respondent's identity and
 contact, the connection, the account and hashes stay on the server-only ledger
-document; `listOrganizerFormPayments` stays for older Host builds.
+document.
 
 `hostSaleViews/{paymentId}` holds one owner row per captured sale into the
 organizer's own provider account, for Host Sales: a website ticket
@@ -5806,7 +5805,7 @@ naming `uid`.
 the Moments board, kept by triggers on `organizerMoments` and
 `organizerMomentRuns` and created for existing moments by the
 `organizer-moment-views` copy-forward migration: the moment exactly as
-`listOrganizerMoments` returns it, `scopeKind`, `scopeId`, `programId` or
+the retired `listOrganizerMoments` returned it, `scopeKind`, `scopeId`, `programId` or
 `eventId`, and `plan` (anchor, messages sent across dispatched runs, the
 earliest planned run while armed). The board state that compares moments is
 the reader's. Programme rows are read by the owner and the communications duty
@@ -7912,17 +7911,16 @@ path is removed — no legacy campaigns existed, and ordinary campaigns now flow
 only through their own scheduler/worker.
 Managers read them through two views. `hostFormAutomationRuleViews/{ruleId}`
 holds `organizerId`, `ruleId`, `formId`, `version` and `row`, exactly the rule
-row `listOrganizerFormAutomationRuns` returns, with the webhook secret reduced to
+row the retired `listOrganizerFormAutomationRuns` returned, with the webhook secret reduced to
 `webhookSecretConfigured`. `hostFormAutomationRunViews/{runId}` holds
 `organizerId`, `runId`, `ruleId`, `formId`, `createdAtMillis`, `ruleName`,
-`version` and `row`, the run row the callable returns plus the rule's current
+`version` and `row`, the run row that callable returned plus the rule's current
 name (null when the rule is gone or belongs to another organizer); leases,
 error codes and source occurrence times stay on the run. Triggers on rules and
 runs keep them current, a rule rename reconciles its runs' views, and the
 `host-form-automation-views` copy-forward migration creates views for earlier
 rules and runs. Current managers list them under rules by `organizerId` and
-optionally `formId`. `listOrganizerFormAutomationRuns` stays for older Host
-builds.
+optionally `formId`.
 The backend operation catalog owns execution, retry and signed-webhook semantics.
 
 ### Event Service WhatsApp Consent Contract
@@ -8872,8 +8870,8 @@ clicks by link and fixed traffic source, booking clicks and new followers.
 `organizerFollows`, only for organisers with an owner and some activity; a
 missing day reads as zero. `organizer_follower_message_quotas.schema.json` owns
 the monthly (Asia/Kolkata) Message followers allowance as at most two request
-ids per organiser-month. `getOrganizerOwnerView` and `manageOrganizerOwnerPage`
-validate generated payloads and responses; the role comes from the organiser's
+ids per organiser-month. `manageOrganizerOwnerPage` validates generated
+payloads and responses; the role comes from the organiser's
 own authority fields. Both collections deny all client access. Every field is
 new; no existing document or command changes shape.
 

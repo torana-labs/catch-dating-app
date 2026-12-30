@@ -638,7 +638,6 @@ Widget _authenticatedShellProviderScope({
       overrides: [
         if (initialLocation != null)
           initialAppLocationProvider.overrideWith((ref) => initialLocation),
-        // ignore: scoped_providers_should_specify_dependencies
         uidProvider.overrideWith((ref) => Stream.value('runner-1')),
         fcmServiceProvider.overrideWithValue(_UnsupportedFcmService()),
         eventChatRepositoryProvider.overrideWithValue(
@@ -647,33 +646,25 @@ Widget _authenticatedShellProviderScope({
         eventChatDirectoryProvider.overrideWith(
           (ref) => Stream.value(const []),
         ),
-        // ignore: scoped_providers_should_specify_dependencies
         watchMatchesForUserProvider(
           'runner-1',
         ).overrideWith((ref) => Stream.value(const [])),
-        // ignore: scoped_providers_should_specify_dependencies
         watchEventParticipationsForUserProvider(
           'runner-1',
         ).overrideWith((ref) => Stream.value(const [])),
-        // ignore: scoped_providers_should_specify_dependencies
         watchSavedEventsForUserProvider(
           'runner-1',
         ).overrideWith((ref) => Stream.value(const [])),
-        // ignore: scoped_providers_should_specify_dependencies
         watchPaymentsForUserProvider(
           'runner-1',
         ).overrideWith((ref) => Stream.value(const [])),
-        // ignore: scoped_providers_should_specify_dependencies
         watchMyHostMembershipsProvider(
           'runner-1',
         ).overrideWith((ref) => Stream.value(const [])),
-        // ignore: scoped_providers_should_specify_dependencies
         watchUserProfileProvider.overrideWith((ref) => Stream.value(user)),
-        // ignore: scoped_providers_should_specify_dependencies
         appConnectivityProvider.overrideWith(
           (ref) => Stream.value(const [ConnectivityResult.wifi]),
         ),
-        // ignore: scoped_providers_should_specify_dependencies
         appAnalyticsProvider.overrideWithValue(
           AppAnalytics(
             reporter: _NoOpAnalyticsReporter(),

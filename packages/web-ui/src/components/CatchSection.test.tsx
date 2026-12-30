@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import {fileURLToPath} from "node:url";
 import type React from "react";
 import {cleanup, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it} from "vitest";
@@ -38,6 +41,19 @@ describe("CatchSection", () => {
     expect(placement(<CatchSection dividers="spaced"><span>Asha</span></CatchSection>)).toBe("spaced");
     expect(placement(<CatchSection columns={2} dividers="spaced"><span>Asha</span></CatchSection>)).toBe("spaced");
     expect(placement(<CatchSection columns={2} dividers="all"><span>Asha</span></CatchSection>)).toBe("none");
+  });
+
+  it("tints the tile's own list, not a list inside one of its rows", () => {
+    const css = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "CatchSection.module.css"), "utf8");
+    const selector = css.match(/^\.section\[data-container="tile"\].*\.list(?= \{)/mu)?.[0] ?? "";
+    const {container} = render(
+      <CatchSection container="tile" title="Outer"><CatchSection title="Inner"><p>Row</p></CatchSection></CatchSection>,
+    );
+    const lists = [...container.querySelectorAll("[data-dividers]")];
+    const className = (part: string) => `[class*="${part}"]`;
+    const tinted = container.querySelectorAll(selector.replace(".section", className("section")).replace(".list", className("list")));
+    expect(lists).toHaveLength(2);
+    expect([...tinted]).toEqual([lists[0]]);
   });
 
   it("shows the empty slot without children", () => {

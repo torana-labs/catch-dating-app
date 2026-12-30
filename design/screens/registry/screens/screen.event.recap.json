@@ -165,7 +165,7 @@
       "id": "recap_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "eventRecapViewModelProvider loading renders EventRecapLoadingBody under the Event recap top bar, including recap hero, attendee grid, and CTA placeholders.",
+      "source": "eventRecapViewModelProvider loading renders EventRecapScreen's skeleton for EventRecapLoading under the Event recap top bar.",
       "captureIds": [
         "event_recap_loading"
       ],
@@ -246,7 +246,7 @@
       "id": "profile_lookup_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "When the recap is resolved but publicProfilesByIdsProvider is still loading, EventRecapReadyBody preserves the hero and deck action while VibeGridSkeleton replaces unresolved attendee rows.",
+      "source": "When the recap is resolved but publicProfilesByIdsProvider is still loading, EventRecapReadyBody keeps the hero and shows a loading shape in place of the unresolved attendee rows (EventRecapProfileLookupStatus.loading).",
       "captureIds": [
         "event_recap_profile_lookup_loading"
       ],

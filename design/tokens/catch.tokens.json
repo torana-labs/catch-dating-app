@@ -4926,12 +4926,6 @@
         "unit": "px"
       }
     },
-    "passProgress": {
-      "$value": {
-        "value": 2.6,
-        "unit": "px"
-      }
-    },
     "control": {
       "$description": "Control outlines.",
       "$value": {
@@ -4977,81 +4971,10 @@
   },
   "layout": {
     "$type": "dimension",
-    "activityMapPinRestingSize": {
-      "$value": {
-        "value": 26,
-        "unit": "px"
-      }
-    },
-    "activityMapPinSelectedSize": {
-      "$value": {
-        "value": 38,
-        "unit": "px"
-      }
-    },
-    "activityMapPinFlagMaxWidth": {
-      "$value": {
-        "value": 180,
-        "unit": "px"
-      }
-    },
-    "activityMapPinNativeCanvasPadding": {
-      "$value": {
-        "value": 4,
-        "unit": "px"
-      }
-    },
-    "activityMapPinShadowBlur": {
-      "$value": {
-        "value": 3,
-        "unit": "px"
-      }
-    },
-    "activityMapPinShadowDy": {
-      "$value": {
-        "value": 2,
-        "unit": "px"
-      }
-    },
     "guestTicketQrExtent": {
       "$description": "Side of the QR code on the guest ticket.",
       "$value": {
         "value": 104,
-        "unit": "px"
-      }
-    },
-    "recordAvatarExtent": {
-      "$type": "dimension",
-      "$value": {
-        "value": 40,
-        "unit": "px"
-      }
-    },
-    "recordLeadingGap": {
-      "$type": "dimension",
-      "$value": {
-        "value": 12,
-        "unit": "px"
-      }
-    },
-    "recordVerticalPadding": {
-      "$type": "dimension",
-      "$value": {
-        "value": 8,
-        "unit": "px"
-      }
-    },
-    "recordTitleGap": {
-      "$type": "dimension",
-      "$value": {
-        "value": 4,
-        "unit": "px"
-      }
-    },
-    "recordBodyGap": {
-      "$type": "dimension",
-      "$value": {
-        "value": 8,
         "unit": "px"
       }
     },
@@ -5230,13 +5153,6 @@
       "$description": "White over a format colour for nested chips and tracks.",
       "$value": 0.55
     },
-    "badgePigmentInk": {
-      "$description": "Theme ink weight over an arbitrary soft badge pigment; mirrored by Flutter alphaBlend and CSS color-mix for AA small labels.",
-      "$value": 0.75
-    },
-    "activityMapPinShadow": {
-      "$value": 0.3
-    },
     "guestTicketSpentCode": {
       "$description": "A used or refunded ticket's code fades to this.",
       "$value": 0.35
@@ -5308,24 +5224,9 @@
       "voice": {
         "$value": "Archivo"
       },
-      "head": {
-        "$value": "{font.family.voice}"
-      },
       "function": {
         "$description": "Every non-display role on the website: Inter, self-hosted, as the design canvas sets text (blueprint D26). Flutter keeps the platform's own families at runtime (CatchFonts.functionFamily).",
         "$value": "Inter"
-      },
-      "data": {
-        "$description": "Deprecated alias of font.family.function; IBM Plex Mono retires from UI labels (blueprint D22). P7 deletes it.",
-        "$extensions": {
-          "org.catch": {
-            "deprecated": true
-          }
-        },
-        "$value": "{font.family.function}"
-      },
-      "serif": {
-        "$value": "{font.family.voice}"
       },
       "sans": {
         "$value": "{font.family.function}"
@@ -13725,14 +13626,8 @@
     "sticky": {
       "$value": 10
     },
-    "dropdown": {
-      "$value": 20
-    },
     "overlay": {
       "$value": 30
-    },
-    "modal": {
-      "$value": 40
     },
     "toast": {
       "$value": 50

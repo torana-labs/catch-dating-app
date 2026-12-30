@@ -7,6 +7,7 @@ import {readCaptureCatalogSource} from "../ui_capture/lib/capture_catalog_source
 import {buildInventory} from "../ui_capture/check_route_inventory.mjs";
 import {readScreenRegistry} from "./lib/screen_registries.mjs";
 import {loadComponentRegistry} from "./lib/component_registry.mjs";
+import {goneClassNames, sourceNames} from "./lib/screen_class_names.mjs";
 
 const schemaPath = fromRepo("design/screens/catch.screens.schema.json");
 
@@ -74,6 +75,11 @@ function validateRegistry({registry, routeInventory, componentRegistry, captureC
 
   for (const screen of registry.screens) {
     validateScreen(errors, {screen, screenIds, routeById, captureIds, componentIds});
+  }
+
+  const names = sourceNames();
+  for (const {id, field, name} of goneClassNames(registry.screens, names)) {
+    errors.push(`${id}: ${field} names ${name}, which no source file declares or uses. Name what draws or owns it now.`);
   }
 
   return errors;

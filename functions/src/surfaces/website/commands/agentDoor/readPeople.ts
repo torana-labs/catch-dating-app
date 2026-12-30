@@ -14,6 +14,7 @@ import {agentRateLimit, CONTACT_DETAILS_SCOPE, idInput, isoMillis,
   type AgentReadHandler, type Data} from
   "./readKit";
 import {AgentDoorRefusal} from "./refusal";
+import {fromOutside} from "../../../../platform/callables/outsideService";
 import {privateFileLink} from "../../../../platform/links/privateFileLink";
 
 // The people an agent may look up: the Host app's own contact list, contact
@@ -312,11 +313,12 @@ export async function exportPeople(context: AgentReadContext, input: Data,
     {organizerId, query, manualTagId: tagId}), handlerDeps(context));
   const file = deps.storageBucket()
     .file(`agent-exports/${organizerId}/${randomUUID()}.csv`);
-  await file.save(Buffer.from(result.csv, "utf8"), {
-    resumable: false,
-    contentType: "text/csv; charset=utf-8",
-    metadata: {cacheControl: "private, no-store", metadata: {organizerId}},
-  });
+  await fromOutside("File storage", () =>
+    file.save(Buffer.from(result.csv, "utf8"), {
+      resumable: false,
+      contentType: "text/csv; charset=utf-8",
+      metadata: {cacheControl: "private, no-store", metadata: {organizerId}},
+    }));
   const expires = context.now.getTime() + EXPORT_LINK_MS;
   const downloadUrl = await privateFileLink(file, expires);
   return {downloadUrl, expiresAt: isoMillis(expires),

@@ -93,7 +93,7 @@ const controller = {
   preEventFieldId: null, preEventConsent: false, offersPreferenceProfile: false, preferenceProfileEnabled: false,
   saveAsCatchPrefill: false, sensitiveConsent: false, gender: null, interestedInGenders: [], paceBand: null,
   skillBand: null, dietaryAndSeatingNotes: "", questionnaire: {title: "", questions: []}, questionAnswers: {},
-  attendeeInviteLink: null, attendeeInviteLinkLoading: false, wingmanCandidates: [], wingmanTargetUid: "",
+  attendeeInviteLink: null, attendeeInviteLinkLoading: false, wingmanCandidates: [], wingmanCandidatesFailed: false, wingmanTargetUid: "",
   eventEnded: false, conversationGraph: null, conversationGraphLoading: false, selectedConversationUids: [],
   welcomeRating: 4, structureRating: 4, metNewPeopleCount: 2, safetyConcern: false, privateNote: "",
   publicRuntimeId: "preview-runtime",

@@ -42,6 +42,7 @@ function setup(overrides: Record<string, FakeData | undefined> = {}) {
     ...overrides,
   });
   const files = new Map<string, string>();
+  const storage = {down: false};
   const bucket = {file: (path: string) => ({
     getMetadata: async () => {
       if (!files.has(path)) throw new Error("No such object");
@@ -49,7 +50,10 @@ function setup(overrides: Record<string, FakeData | undefined> = {}) {
         metadata: {uploaderUid: files.get(path)}}];
     },
     download: async () => [Buffer.from("staged")],
-    save: async () => void files.set(path, "server"),
+    save: async () => {
+      if (storage.down) throw new Error("socket hang up");
+      files.set(path, "server");
+    },
     delete: async () => void files.delete(path),
     getSignedUrl: async () => [`https://signed.example/${path}`],
   })} as unknown as HostPhotoBucket;
@@ -70,7 +74,7 @@ function setup(overrides: Record<string, FakeData | undefined> = {}) {
   const reports: Record<string, unknown>[] = [];
   const call = (data: object, uid: string) =>
     request({eventId: "event-1", ...data}, uid);
-  return {db, files, clock, check, reports,
+  return {db, files, storage, clock, check, reports,
     doc: (name: string) => db.getDoc(`eventHostPhotos/event-1_${
       photoId(name)}`),
     add: (uid: string, name = uid) => {
@@ -80,6 +84,8 @@ function setup(overrides: Record<string, FakeData | undefined> = {}) {
         `events/event-1/guestPhotoUploads/${uid}/${id}/original.jpg`, uid);
       return addEventHostPhotoHandler(call({photoId: id}, uid), deps);
     },
+    again: (uid: string) => addEventHostPhotoHandler(
+      call({photoId: photoId(uid)}, uid), deps),
     list: async (uid: string, includeHeld = true) => {
       const answer = await listEventHostPhotosHandler(
         call(includeHeld ? {includeHeld} : {}, uid), deps);
@@ -112,6 +118,16 @@ test("a guest who came adds a photo everyone there sees", async () => {
   assert.deepEqual([...h.files.keys()].sort(), [
     `events/event-1/hostPhotos/${photoId("asha")}/display.jpg`,
     `events/event-1/hostPhotos/${photoId("asha")}/thumbnail.jpg`]);
+});
+
+test("a photo cut off by storage goes through on the next try", async () => {
+  const h = setup();
+  h.storage.down = true;
+  await assert.rejects(h.add("asha"), code("unavailable"));
+  assert.equal(h.doc("asha"), undefined);
+  h.storage.down = false;
+  assert.equal((await h.again("asha")).photo.status, "shown");
+  assert.ok(![...h.files.keys()].some((path) => path.includes("Uploads")));
 });
 
 test("nobody else can add, and guests can't once the time has passed",

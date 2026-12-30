@@ -39,6 +39,7 @@ import {validateEventHostPhotoDocument} from
   "../../platform/generated/validators/eventHostPhotoDocument";
 import {privateFileLink} from "../../platform/links/privateFileLink";
 import {logHiddenCause} from "../../platform/callables/hiddenCause";
+import {uploadedFileMetadata} from "../../platform/media/uploadedFile";
 import {fromOutside} from "../../platform/callables/outsideService";
 import {signedInWithin} from
   "../../platform/callables/policies";
@@ -252,6 +253,16 @@ export async function hasCheckedIn(db: FirebaseFirestore.Firestore,
     attendee.status === "checkedIn";
 }
 
+/** Removes a staged original. One that stays, the daily clean-up removes. */
+async function discardStaged(bucket: HostPhotoBucket, path: string):
+  Promise<void> {
+  try {
+    await bucket.file(path).delete({ignoreNotFound: true});
+  } catch (error) {
+    logHiddenCause("removing a host photo's original", error);
+  }
+}
+
 async function signedUrl(bucket: HostPhotoBucket, path: string,
   expiresAtMillis: number): Promise<string> {
   return privateFileLink(bucket.file(path), expiresAtMillis);
@@ -292,12 +303,8 @@ async function requireStagedUpload(bucket: HostPhotoBucket, prefix: string,
   for (const fileName of UPLOAD_FILE_NAMES) {
     const path = prefix + fileName;
     const file = bucket.file(path);
-    let metadata: import("@google-cloud/storage").FileMetadata;
-    try {
-      [metadata] = await file.getMetadata();
-    } catch {
-      continue;
-    }
+    const metadata = await uploadedFileMetadata(file);
+    if (!metadata) continue;
     const sizeBytes = Number(metadata.size);
     const ok = Number.isSafeInteger(sizeBytes) && sizeBytes >= 1 &&
       sizeBytes <= MAX_HOST_PHOTO_UPLOAD_BYTES &&
@@ -305,7 +312,7 @@ async function requireStagedUpload(bucket: HostPhotoBucket, prefix: string,
       UPLOAD_TYPES.has(metadata.contentType) &&
       metadata.metadata?.uploaderUid === uid;
     if (!ok) {
-      await file.delete({ignoreNotFound: true});
+      await discardStaged(bucket, path);
       throw new HttpsError("failed-precondition",
         "The uploaded photo did not match its upload.");
     }
@@ -423,21 +430,23 @@ export async function addEventHostPhotoHandler(
   const staged = await requireStagedUpload(bucket, isHost ?
     hostPhotoUploadPrefix(eventId, photoId) :
     guestPhotoUploadPrefix(eventId, uid, photoId), uid);
-  // The original carries location data, so it goes whatever happens next.
+  // The original carries location data, so it goes once the photo is shared or
+  // refused. When something didn't answer, it stays for the next try.
   try {
     const full = limitReached(await eventPhotos(db, eventId), uid, isHost);
     if (full) throw new HttpsError("resource-exhausted", full);
-    const [source] = await bucket.file(staged.path).download();
+    const [source] = await fromOutside("File storage", () =>
+      bucket.file(staged.path).download());
     const reencoded = await deps.reencode(source);
     const paths = hostPhotoPaths(eventId, photoId);
     const screened = isHost ? {status: "shown" as const, heldReason: null} :
       await screenGuestPhoto(db, deps, uid, paths.display, reencoded.display);
-    await Promise.all([
+    await fromOutside("File storage", () => Promise.all([
       bucket.file(paths.display).save(reencoded.display,
         {resumable: false, contentType: "image/jpeg"}),
       bucket.file(paths.thumbnail).save(reencoded.thumbnail,
         {resumable: false, contentType: "image/jpeg"}),
-    ]);
+    ]));
     const next: EventHostPhotoDocument = {
       eventId,
       organizerId: authority.organizerId,
@@ -461,9 +470,13 @@ export async function addEventHostPhotoHandler(
         "host photo document"));
       return next;
     });
-    return await respond(stored);
-  } finally {
-    await bucket.file(staged.path).delete({ignoreNotFound: true});
+    await discardStaged(bucket, staged.path);
+    return respond(stored);
+  } catch (error) {
+    if (error instanceof HttpsError && error.code !== "unavailable") {
+      await discardStaged(bucket, staged.path);
+    }
+    throw error;
   }
 }
 

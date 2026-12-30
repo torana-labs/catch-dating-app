@@ -4223,12 +4223,11 @@ three attendee attendance schemas.
 
 ### Unified Event Success participant resolver
 
-Functions under `functions/src/domain/live/eventSuccess/` consume one shared module:
+Functions under `functions/src/domain/live/eventSuccess/` consume one shared module, `eventSuccessRoster.ts`:
 
 ```ts
-resolveEventRuntimeParticipant(db, eventId, uid)
-listEligibleEventRuntimeParticipants(db, eventId, requirements)
-resolveEventRuntimeCandidateProjection(db, eventId, viewerUid)
+loadEventSuccessRosterParticipant(db, eventId, uid)
+loadEventSuccessRoster(db, eventId, maxEntries)
 ```
 
 For Catch-native participants the resolver may project from Consumer edges and
