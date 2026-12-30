@@ -10,6 +10,10 @@ import {eventAttendeeId, normalizeRosterPhone} from
 import {catchBookingAttendeeDocument} from "./eventAttendeeProjection";
 import {bookingSharesEventProfile, eventGuestProfileData,
   eventGuestProfileRef} from "../../platform/profiles/eventGuestProfiles";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../platform/generated/validators/eventAttendeeDocument";
 
 /**
  * In-transaction roster writer for Catch bookings. The booking
@@ -82,7 +86,8 @@ export async function readCatchBookingRoster(params: {
   ]);
   const name = profileSnap.data()?.name;
   return {bookingRef, linkedAttendeeId, attendeeRef,
-    existing: attendeeSnap.data() as EventAttendeeDocument | undefined,
+    existing: readRecordIfAny(attendeeSnap,
+      validateEventAttendeeDocument),
     displayName: typeof name === "string" && name.trim() ?
       name.trim() : undefined,
     profile: guestProfileSnap.data() ?? profileSnap.data()};

@@ -2,12 +2,19 @@ import {createHash} from "crypto";
 import type {
   OrganizerApplicationDocument,
   OrganizerApplicationResponseDocument,
-  OrganizerContactOriginDocument,
-  OrganizerFormResponseDocument,
-  OrganizerFormVersionDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {genericApplicationAnswers} from "./genericApplicationAnswers";
 import {organizerContactOriginId} from "../../platform/contact/organizerContactOrigins";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerApplicationResponseDocument} from
+  "../../platform/generated/validators/organizerApplicationResponseDocument";
+import {validateOrganizerContactOriginDocument} from
+  "../../platform/generated/validators/organizerContactOriginDocument";
+import {validateOrganizerFormResponseDocument} from
+  "../../platform/generated/validators/organizerFormResponseDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../platform/generated/validators/organizerFormVersionDocument";
 
 export type ApplicationRead = (collection: string, id: string) =>
   Promise<FirebaseFirestore.DocumentSnapshot>;
@@ -34,10 +41,10 @@ export async function organizerApplicationContactId(params: {
       "hostFormResponse" : "hostApplicationResponse",
     sourceEntityId: application.latestResponseId,
   });
-  const origin = (await (params.read ?
+  const origin = readRecordIfAny((await (params.read ?
     params.read("organizerContactOrigins", originId) :
-    params.db.collection("organizerContactOrigins").doc(originId).get()))
-    .data() as OrganizerContactOriginDocument | undefined;
+    params.db.collection("organizerContactOrigins").doc(originId).get())),
+  validateOrganizerContactOriginDocument);
   return origin?.organizerId === application.organizerId ?
     origin.currentContactId : application.contactId;
 }
@@ -83,10 +90,10 @@ export async function organizerApplicationAccess(params: {
       read("organizerFormResponses", application.latestResponseId),
       read("organizerFormVersions", application.formVersionId),
     ]);
-    const submitted = submittedSnap.data() as
-      OrganizerFormResponseDocument | undefined;
-    const version = versionSnap.data() as
-      OrganizerFormVersionDocument | undefined;
+    const submitted = readRecordIfAny(submittedSnap,
+      validateOrganizerFormResponseDocument);
+    const version = readRecordIfAny(versionSnap,
+      validateOrganizerFormVersionDocument);
     if (!submitted || !version || submitted.status !== "submitted" ||
         submitted.organizerId !== application.organizerId ||
         submitted.formId !== application.formId ||
@@ -103,9 +110,9 @@ export async function organizerApplicationAccess(params: {
       identity: submitted.identity,
     };
   }
-  const response = (await read("organizerApplicationResponses",
-    application.latestResponseId)).data() as
-    OrganizerApplicationResponseDocument | undefined;
+  const response = readRecordIfAny((await read("organizerApplicationResponses",
+    application.latestResponseId)),
+  validateOrganizerApplicationResponseDocument);
   if (!response || response.applicationId !== applicationId ||
       response.organizerId !== application.organizerId ||
       response.formId !== application.formId ||

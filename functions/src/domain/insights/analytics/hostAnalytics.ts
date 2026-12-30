@@ -42,6 +42,14 @@ import {BRAND} from "../../../platform/generated/brand";
 import {adminRoles, signedInWithin} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
 import {isProgramEvent, withoutProgramEvents} from "../../../platform/records/programEvents";
+import {readRecord, readRecords} from
+  "../../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../../platform/generated/validators/eventAttendeeDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
 
 type AnalyticsGranularity = "day" | "week" | "month";
 type QueryScope = "host" | "admin";
@@ -818,7 +826,8 @@ async function resolveOrganizers(
     if (!eventSnap.exists || isProgramEvent(eventSnap.data())) {
       throw new HttpsError("not-found", "Event not found.");
     }
-    const event = eventSnap.data() as EventDocument;
+    const event = readRecord(eventSnap,
+      validateEventDocument);
     const eventOwnerId = event.organizerId;
     const requestedOwnerId = payload.organizerId;
     if (requestedOwnerId && requestedOwnerId !== eventOwnerId) {
@@ -840,9 +849,10 @@ async function resolveOrganizers(
   if (scope === "admin") {
     const snap = await db.collection("organizers").limit(
       maxAdminOrganizers).get();
-    return snap.docs.map((doc) => ({
+    return readRecords(snap.docs,
+      validateOrganizerDocument).map(({snap: doc, data: record}) => ({
       id: doc.id,
-      data: doc.data() as OrganizerDocument,
+      data: record,
     }));
   }
 
@@ -862,8 +872,9 @@ async function resolveOrganizers(
   ]);
   const byId = new Map<string, OrganizerRecord>();
   for (const snapshot of snapshots) {
-    for (const doc of snapshot.docs) {
-      byId.set(doc.id, {id: doc.id, data: doc.data() as OrganizerDocument});
+    for (const {snap: doc, data: record} of readRecords(snapshot.docs,
+      validateOrganizerDocument)) {
+      byId.set(doc.id, {id: doc.id, data: record});
     }
   }
   return [...byId.values()].filter((organizer) =>
@@ -883,7 +894,8 @@ async function resolveEvents(
     if (!snap.exists || isProgramEvent(snap.data())) {
       throw new HttpsError("not-found", "Event not found.");
     }
-    const event = snap.data() as EventDocument;
+    const event = readRecord(snap,
+      validateEventDocument);
     if (!organizers.some((organizer) =>
       organizer.id === (event.organizerId))) {
       throw new HttpsError("permission-denied", "Event scope changed.");
@@ -901,9 +913,10 @@ async function resolveEvents(
       ))
       .limit(maxAdminEvents)
       .get();
-    return withoutProgramEvents(snap.docs).map((doc) => ({
+    return readRecords(withoutProgramEvents(snap.docs),
+      validateEventDocument).map(({snap: doc, data: record}) => ({
       id: doc.id,
-      data: doc.data() as EventDocument,
+      data: record,
     }));
   }
 
@@ -913,10 +926,11 @@ async function resolveEvents(
       .limit(maxHostEventsPerOrganizer)
       .get())
   );
-  return eventSnapshots.flatMap((snapshot) => withoutProgramEvents(
-    snapshot.docs).map((doc) => ({
+  return eventSnapshots.flatMap((snapshot) => readRecords(withoutProgramEvents(
+    snapshot.docs),
+  validateEventDocument).map(({snap: doc, data: record}) => ({
     id: doc.id,
-    data: doc.data() as EventDocument,
+    data: record,
   }))).filter((event) => {
     const startTime = timestampToDate(event.data.startTime);
     return startTime !== null && inRange(startTime, range);
@@ -935,9 +949,10 @@ async function loadOperationalAttendees(
       .where("eventId", "in", chunk)
       .get())
   );
-  return snapshots.flatMap((snapshot) => snapshot.docs.map((doc) => ({
+  return snapshots.flatMap((snapshot) => readRecords(snapshot.docs,
+    validateEventAttendeeDocument).map(({snap: doc, data: record}) => ({
     id: doc.id,
-    data: doc.data() as EventAttendeeDocument,
+    data: record,
   })));
 }
 
@@ -1017,7 +1032,8 @@ async function getOrganizerRecord(
     throw new HttpsError("not-found", "Organizer not found.");
   }
   return {id: organizerSnap.id,
-    data: organizerSnap.data() as OrganizerDocument};
+    data: readRecord(organizerSnap,
+      validateOrganizerDocument)};
 }
 
 function assertCanReadOrganizer(

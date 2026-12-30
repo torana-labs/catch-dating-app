@@ -4,8 +4,9 @@ import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {callableWithLimits} from "../../../platform/callables/callable";
 import {organizerManagers} from "../../../platform/callables/policies";
 import {requireAuth} from "../../../platform/access/auth";
-import type {HostMembershipChargeDocument, OrganizerDocument} from
-  "../../../platform/generated/firestoreAdminTypes";
+import type {
+  HostMembershipChargeDocument,
+} from "../../../platform/generated/firestoreAdminTypes";
 import type {GetHostMembershipSalesCallablePayload} from
   "../../../platform/generated/getHostMembershipSalesCallablePayload";
 import type {GetHostMembershipSalesCallableResponse} from
@@ -19,6 +20,10 @@ import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {monthWindow} from "./billComputation";
 import {canReadSales, SALES_OWNER_ONLY, SALES_REPORT_CAP} from
   "./organizerSalesReport";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
 
 const pageSize = 500;
 
@@ -102,8 +107,8 @@ export async function getHostMembershipSalesHandler(
   const db = deps.firestore();
   await deps.checkRateLimit(db, uid, "getHostMembershipSales",
     {maxRequests: 60, windowMs: 60 * 1000});
-  const organizer = (await db.collection("organizers").doc(organizerId).get())
-    .data() as OrganizerDocument | undefined;
+  const organizer = readRecordIfAny((await db.collection("organizers").doc(organizerId).get()),
+    validateOrganizerDocument);
   if (!canReadSales(organizer, uid)) {
     throw new HttpsError("permission-denied", SALES_OWNER_ONLY);
   }

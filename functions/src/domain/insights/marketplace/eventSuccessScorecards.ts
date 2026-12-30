@@ -24,6 +24,22 @@ import {
   recordParticipantSignalFactsBestEffort,
 } from "./participantSignals";
 import {defineProjections} from "../../../platform/dispatch/runtime";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventBookingDocument} from
+  "../../../platform/generated/validators/eventBookingDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateEventInviteLinkDocument} from
+  "../../../platform/generated/validators/eventInviteLinkDocument";
+import {validateEventSuccessConversationGraphDocument} from
+  "../../../platform/generated/validators/eventSuccessConversationGraphDocument";
+import {validateEventWaitlistOfferDocument} from
+  "../../../platform/generated/validators/eventWaitlistOfferDocument";
+import {validateMatchDocument} from
+  "../../../platform/generated/validators/matchDocument";
+import {validatePaymentDocument} from
+  "../../../platform/generated/validators/paymentDocument";
 
 const eventSuccessFeedbackCollection = "eventSuccessFeedback";
 const eventSuccessConversationGraphsCollection =
@@ -139,7 +155,8 @@ export async function refreshEventSuccessScorecard(
   const eventSnap = await db.collection("events").doc(eventId).get();
   if (!eventSnap.exists) return;
 
-  const event = eventSnap.data() as EventDocument;
+  const event = readRecord(eventSnap,
+    validateEventDocument);
   const [
     feedbackSnap,
     conversationGraphsSnap,
@@ -174,26 +191,32 @@ export async function refreshEventSuccessScorecard(
     (doc) => doc.data() as EventSuccessFeedbackDocument
   );
   const conversationGraphs = conversationGraphsSnap.docs.map(
-    (doc) => doc.data() as EventSuccessConversationGraphDocument
+    (doc) => readRecord(doc,
+      validateEventSuccessConversationGraphDocument)
   );
   // Host inquiries may carry event provenance, but they are support threads,
   // not attendee-to-attendee connections. Keep legacy guest matches whose
   // conversationType predates the discriminator while excluding every
   // organizerHostInquiry before the shared scorecard and funnel paths.
   const matches = matchesSnap.docs
-    .map((doc) => doc.data() as MatchDocument)
+    .map((doc) => readRecord(doc,
+      validateMatchDocument))
     .filter(isDatingMatch);
   const participations = participationsSnap.docs.map(
-    (doc) => doc.data() as EventBookingDocument
+    (doc) => readRecord(doc,
+      validateEventBookingDocument)
   );
   const waitlistOffers = waitlistOffersSnap.docs.map(
-    (doc) => doc.data() as EventWaitlistOfferDocument
+    (doc) => readRecord(doc,
+      validateEventWaitlistOfferDocument)
   );
   const payments = paymentsSnap.docs.map(
-    (doc) => doc.data() as PaymentDocument
+    (doc) => readRecord(doc,
+      validatePaymentDocument)
   );
   const inviteLinks = inviteLinksSnap.docs.map(
-    (doc) => doc.data() as EventInviteLinkDocument
+    (doc) => readRecord(doc,
+      validateEventInviteLinkDocument)
   );
   const attendedUids = new Set(
     participations
@@ -556,12 +579,10 @@ export async function onEventSuccessConversationGraphWrittenHandler(
 export const onEventSuccessConversationGraphWritten = onDocumentWritten(
   "eventSuccessConversationGraphs/{graphId}",
   async (event) => {
-    const before = event.data?.before.data() as
-      | EventSuccessConversationGraphDocument
-      | undefined;
-    const after = event.data?.after.data() as
-      | EventSuccessConversationGraphDocument
-      | undefined;
+    const before = readRecordIfAny(event.data?.before,
+      validateEventSuccessConversationGraphDocument);
+    const after = readRecordIfAny(event.data?.after,
+      validateEventSuccessConversationGraphDocument);
     await onEventSuccessConversationGraphWrittenHandler(before, after);
   }
 );
@@ -583,12 +604,10 @@ export async function onEventParticipationWrittenHandler(
 export const onEventParticipationWritten = onDocumentWritten(
   "eventBookings/{participationId}",
   async (event) => {
-    const before = event.data?.before.data() as
-      | EventBookingDocument
-      | undefined;
-    const after = event.data?.after.data() as
-      | EventBookingDocument
-      | undefined;
+    const before = readRecordIfAny(event.data?.before,
+      validateEventBookingDocument);
+    const after = readRecordIfAny(event.data?.after,
+      validateEventBookingDocument);
     await onEventParticipationWrittenHandler(before, after);
   }
 );
@@ -638,12 +657,10 @@ export async function onEventWaitlistOfferWrittenHandler(
 export const onEventWaitlistOfferWritten = onDocumentWritten(
   "eventWaitlistOffers/{offerId}",
   async (event) => {
-    const before = event.data?.before.data() as
-      | EventWaitlistOfferDocument
-      | undefined;
-    const after = event.data?.after.data() as
-      | EventWaitlistOfferDocument
-      | undefined;
+    const before = readRecordIfAny(event.data?.before,
+      validateEventWaitlistOfferDocument);
+    const after = readRecordIfAny(event.data?.after,
+      validateEventWaitlistOfferDocument);
     await onEventWaitlistOfferWrittenHandler(before, after);
   }
 );
@@ -666,12 +683,10 @@ export async function onEventInviteLinkWrittenHandler(
 export const onEventInviteLinkWritten = onDocumentWritten(
   "eventInviteLinks/{inviteLinkId}",
   async (event) => {
-    const before = event.data?.before.data() as
-      | EventInviteLinkDocument
-      | undefined;
-    const after = event.data?.after.data() as
-      | EventInviteLinkDocument
-      | undefined;
+    const before = readRecordIfAny(event.data?.before,
+      validateEventInviteLinkDocument);
+    const after = readRecordIfAny(event.data?.after,
+      validateEventInviteLinkDocument);
     await onEventInviteLinkWrittenHandler(before, after);
   }
 );

@@ -15,6 +15,14 @@ import {
   topQuartileSpend,
 } from "../../../domain/audience/eventRosterInsights";
 import {withoutProgramEvents} from "../../../platform/records/programEvents";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateHostOrganizerSpendProjectionDocument} from
+  "../../../platform/generated/validators/hostOrganizerSpendProjectionDocument";
+import {validateOrganizerSpendTotalsDocument} from
+  "../../../platform/generated/validators/organizerSpendTotalsDocument";
+import {validatePaymentDocument} from
+  "../../../platform/generated/validators/paymentDocument";
 
 export const spendTotalsCollection = "organizerSpendTotals";
 export const spendProjectionsCollection = "hostOrganizerSpendProjections";
@@ -200,8 +208,8 @@ function writeSpend(
   };
   tx.set(db.collection(spendTotalsCollection).doc(params.organizerId),
     document);
-  const previous = params.projectionSnap.data() as
-    HostOrganizerSpendProjectionDocument | undefined;
+  const previous = readRecordIfAny(params.projectionSnap,
+    validateHostOrganizerSpendProjectionDocument);
   const fields = spendProjectionFields(params.totals);
   if (previous !== undefined && isDeepStrictEqual({
     topQuartileThresholdByCurrency: previous.topQuartileThresholdByCurrency,
@@ -297,8 +305,8 @@ async function applyToEvent(
       tx.get(db.collection(spendTotalsCollection).doc(organizerId)),
       tx.get(db.collection(spendProjectionsCollection).doc(organizerId)),
     ]);
-    const previous = totalsSnap.data() as
-      OrganizerSpendTotalsDocument | undefined;
+    const previous = readRecordIfAny(totalsSnap,
+      validateOrganizerSpendTotalsDocument);
     if (previous?.appliedChangeIds.includes(changeId)) {
       return {kind: "duplicate", organizerId};
     }
@@ -347,7 +355,8 @@ export async function accountSpendAtCutoff(
     .where("userId", "==", params.uid)
     .limit(maxAccountPayments + 1));
   if (snapshot.size > maxAccountPayments) return {kind: "overCap"};
-  const payments = snapshot.docs.map((doc) => doc.data() as PaymentDocument);
+  const payments = snapshot.docs.map((doc) => readRecord(doc,
+    validatePaymentDocument));
   const eventIds = [...new Set(payments.map((payment) => payment.eventId)
     .filter((eventId) => documentIdPattern.test(eventId)))];
   const events = eventIds.length === 0 ? [] : await reader.getAll(
@@ -433,8 +442,8 @@ export async function rebuildOrganizerSpend(
         tx.get(db.collection(spendTotalsCollection).doc(organizerId)),
         tx.get(db.collection(spendProjectionsCollection).doc(organizerId)),
       ]);
-      const previous = totalsSnap.data() as
-        OrganizerSpendTotalsDocument | undefined;
+      const previous = readRecordIfAny(totalsSnap,
+        validateOrganizerSpendTotalsDocument);
       writeSpend(tx, db, {organizerId, totals,
         totalsRevision: (previous?.revision ?? 0) + 1, projectionSnap,
         now: deps.now()});

@@ -6,12 +6,6 @@ import {nominatorCreditsCollection} from "../../../domain/payments/money/nominat
 import {platformCostsCollection} from "../../../domain/payments/money/platformCosts";
 import {moneyRoles} from "../../../domain/payments/money/moneySettings";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import type {
-  NominatorCreditDocument,
-  OrganizerBillDocument,
-  OrganizerGrowthFactsDocument,
-  PlatformCostDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
 import type {AdminGetGrowthCallablePayload as Payload} from
   "../../../platform/generated/adminGetGrowthCallablePayload";
 import type {AdminGetGrowthCallableResponse as Result} from
@@ -31,6 +25,16 @@ import {
 } from "../../../platform/callables/callable";
 import {adminRoles} from "../../../platform/callables/policies";
 import type {AdminContext} from "../../../platform/access/adminAuth";
+import {readRecord, readRecords} from
+  "../../../platform/records/checkedReads";
+import {validateNominatorCreditDocument} from
+  "../../../platform/generated/validators/nominatorCreditDocument";
+import {validateOrganizerBillDocument} from
+  "../../../platform/generated/validators/organizerBillDocument";
+import {validateOrganizerGrowthFactsDocument} from
+  "../../../platform/generated/validators/organizerGrowthFactsDocument";
+import {validatePlatformCostDocument} from
+  "../../../platform/generated/validators/platformCostDocument";
 
 // Pre-launch volumes; a bounded read keeps one callable within its budget.
 const readLimit = 10_000;
@@ -124,10 +128,11 @@ async function adminGetGrowthWork(
         .where("category", "in", ["ads_meta", "ads_google"]).limit(500).get(),
       db.collection("supplyNominators").limit(1000).get(),
     ]);
-  const facts = factsSnap.docs.map((doc) =>
-    doc.data() as OrganizerGrowthFactsDocument);
+  const facts = readRecords(factsSnap.docs,
+    validateOrganizerGrowthFactsDocument).map(({data: record}) => record);
   const bills = billsSnap.docs.map((doc) =>
-    doc.data() as OrganizerBillDocument);
+    readRecord(doc,
+      validateOrganizerBillDocument));
   const personNames = new Map<string, string>();
   for (const doc of nominatorsSnap.docs) {
     const {uid, displayName} = doc.data();
@@ -151,8 +156,10 @@ async function adminGetGrowthWork(
   for (const [uid, name] of users) personNames.set(uid, name);
   const result = buildGrowth({range: data.range, nowMillis: Date.now(), facts,
     bills, credits: creditsSnap.docs.map((doc) =>
-      doc.data() as NominatorCreditDocument),
-    costs: costsSnap.docs.map((doc) => doc.data() as PlatformCostDocument),
+      readRecord(doc,
+        validateNominatorCreditDocument)),
+    costs: costsSnap.docs.map((doc) => readRecord(doc,
+      validatePlatformCostDocument)),
     organizerNames, personNames, signupSources});
   if (!validateAdminGetGrowthCallableResponse(result)) {
     throw new HttpsError("internal", "Growth could not be read.");

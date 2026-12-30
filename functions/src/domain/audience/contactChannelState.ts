@@ -2,6 +2,10 @@ import * as crypto from "node:crypto";
 import * as admin from "firebase-admin";
 import type {OrganizerContactChannelStateDocument} from
   "../../platform/generated/firestoreAdminTypes";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerContactChannelStateDocument} from
+  "../../platform/generated/validators/organizerContactChannelStateDocument";
 
 function sha256(value: crypto.BinaryLike): string {
   return crypto.createHash("sha256").update(value).digest("hex");
@@ -94,9 +98,9 @@ export async function countMarketingSendAccepted(
 ): Promise<void> {
   const now = admin.firestore.Timestamp.fromMillis(nowMillis);
   await db.runTransaction(async (tx) => {
-    const existing = (await tx.get(
-      channelStateRef(db, organizerId, contactId))).data() as
-      OrganizerContactChannelStateDocument | undefined;
+    const existing = readRecordIfAny((await tx.get(
+      channelStateRef(db, organizerId, contactId))),
+    validateOrganizerContactChannelStateDocument);
     stageMarketingSendAccepted(tx, db, existing,
       {organizerId, contactId, endpointHash, now});
   });

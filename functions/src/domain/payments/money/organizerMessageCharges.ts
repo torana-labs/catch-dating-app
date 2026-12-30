@@ -7,11 +7,6 @@ import {callableWithLimits} from "../../../platform/callables/callable";
 import {organizerOwner} from "../../../platform/callables/policies";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import {validateCallableWithAjv} from "../../../platform/callables/validation";
-import type {
-  OrganizerBillDocument,
-  OrganizerBillingCycleDocument,
-  OrganizerDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
 import type {GetOrganizerMessageChargesCallablePayload as Payload} from
   "../../../platform/generated/getOrganizerMessageChargesCallablePayload";
 import type {GetOrganizerMessageChargesCallableResponse as Result} from
@@ -28,6 +23,14 @@ import {
   totalsByCategory,
   type SettledCharge,
 } from "./messageChargeTotals";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerBillDocument} from
+  "../../../platform/generated/validators/organizerBillDocument";
+import {validateOrganizerBillingCycleDocument} from
+  "../../../platform/generated/validators/organizerBillingCycleDocument";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
 
 type Db = FirebaseFirestore.Firestore;
 
@@ -128,15 +131,16 @@ async function rangeOf(db: Db, data: Payload, nowMillis: number):
     return {fromMillis, toMillis, billing: null};
   }
   if (data.period === "current") {
-    const pointer = (await db.collection("organizerBillingCycles")
-      .doc(data.organizerId).get()).data() as
-      OrganizerBillingCycleDocument | undefined;
+    const pointer = readRecordIfAny((await db.collection("organizerBillingCycles")
+      .doc(data.organizerId).get()),
+    validateOrganizerBillingCycleDocument);
     return {fromMillis: pointer?.messagesBilledThroughMillis ?? 0,
       toMillis: nowMillis, billing: "next"};
   }
   const bills = (await db.collection("organizerBills")
     .where("organizerId", "==", data.organizerId).limit(240).get()).docs
-    .map((doc) => doc.data() as OrganizerBillDocument)
+    .map((doc) => readRecord(doc,
+      validateOrganizerBillDocument))
     .filter((bill) => bill.periodKind === "cycle")
     .sort((a, b) => b.periodEndMillis - a.periodEndMillis);
   const last = bills[0];
@@ -176,8 +180,8 @@ export async function getOrganizerMessageChargesHandler(
   const db = deps.db();
   await deps.checkRateLimit(db, uid, "getOrganizerMessageCharges",
     {maxRequests: 20, windowMs: 60 * 1000});
-  const organizer = (await db.collection("organizers").doc(organizerId).get())
-    .data() as OrganizerDocument | undefined;
+  const organizer = readRecordIfAny((await db.collection("organizers").doc(organizerId).get()),
+    validateOrganizerDocument);
   if (!organizer || !isOrganizerOwner(organizer, uid)) {
     throw new HttpsError("permission-denied",
       "Only the organizer's owner can see its message charges.");

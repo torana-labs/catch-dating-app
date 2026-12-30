@@ -1,12 +1,24 @@
 import {emptyDirectory, adjustDirectory, reconcileContactSummary} from
   "./contactStore";
 import {projectContactSummary} from "./contactSummary";
-import type {HostContactSummaryDocument, HostDirectorySummaryDocument,
-  OrganizerContactDocument, OrganizerContactTraitDocument,
-  OrganizerContactChannelStateDocument, OrganizerContactTagVocabularyDocument,
-  OrganizerAudienceSummaryDocument} from
-  "../../../platform/generated/firestoreAdminTypes";
+import type {
+  HostContactSummaryDocument,
+} from "../../../platform/generated/firestoreAdminTypes";
 import {FieldPath} from "firebase-admin/firestore";
+import {readCopy, readRecordIfAny, readRecords} from
+  "../../../platform/records/checkedReads";
+import {validateHostDirectorySummaryDocument} from
+  "../../../platform/generated/validators/hostDirectorySummaryDocument";
+import {validateOrganizerAudienceSummaryDocument} from
+  "../../../platform/generated/validators/organizerAudienceSummaryDocument";
+import {validateOrganizerContactChannelStateDocument} from
+  "../../../platform/generated/validators/organizerContactChannelStateDocument";
+import {validateOrganizerContactDocument} from
+  "../../../platform/generated/validators/organizerContactDocument";
+import {validateOrganizerContactTagVocabularyDocument} from
+  "../../../platform/generated/validators/organizerContactTagVocabularyDocument";
+import {validateOrganizerContactTraitDocument} from
+  "../../../platform/generated/validators/organizerContactTraitDocument";
 
 /** Explicit organizer scope. Applying does not itself authorize SDK cutover. */
 export async function backfillContactSummaries(db: FirebaseFirestore.Firestore,
@@ -64,20 +76,21 @@ export async function activateContactSummaries(db: FirebaseFirestore.Firestore,
       tx.get(directoryRef),
     ]);
     if (!authority.exists) throw new Error("Organizer does not exist.");
-    const traitMap = new Map(traits.docs.map((doc) => [doc.id,
-      doc.data() as OrganizerContactTraitDocument]));
-    const channelMap = new Map(channels.docs.map((doc) => {
-      const value = doc.data() as OrganizerContactChannelStateDocument;
+    const traitMap = new Map(readRecords(traits.docs,
+      validateOrganizerContactTraitDocument).map(({snap: doc, data: record}) => [doc.id,
+      record]));
+    const channelMap = new Map(readRecords(channels.docs,
+      validateOrganizerContactChannelStateDocument).map(({data: value}) => {
       return [value.contactId, value] as const;
     }));
-    const vocab = vocabulary.data() as
-      OrganizerContactTagVocabularyDocument | undefined;
+    const vocab = readRecordIfAny(vocabulary,
+      validateOrganizerContactTagVocabularyDocument);
     const tags = vocab?.organizerId === organizerId ?
       vocab.tags.map(({tagId, label}) => ({tagId, label})) : [];
     const tagMap = new Map(tags.map((tag) => [tag.tagId, tag]));
     const expected = new Map<string, HostContactSummaryDocument>();
-    for (const doc of contacts.docs) {
-      const contact = doc.data() as OrganizerContactDocument;
+    for (const {snap: doc, data: contact} of readRecords(contacts.docs,
+      validateOrganizerContactDocument)) {
       if (contact.deletedAt === null && contact.hiddenAt == null &&
           contact.identityState !== "merged" && !traitMap.has(doc.id)) {
         throw new Error(`Missing traits for contact ${doc.id}.`);
@@ -99,8 +112,8 @@ export async function activateContactSummaries(db: FirebaseFirestore.Firestore,
     for (const view of expected.values()) {
       directory = adjustDirectory(directory, undefined, view);
     }
-    const source = coverage.data() as
-      OrganizerAudienceSummaryDocument | undefined;
+    const source = readRecordIfAny(coverage,
+      validateOrganizerAudienceSummaryDocument);
     directory.manualTagVocabulary = tags;
     directory.sourceCoverage = source?.sourceCoverage === "exact" ?
       "exact" : "partial";
@@ -108,8 +121,8 @@ export async function activateContactSummaries(db: FirebaseFirestore.Firestore,
     directory.projectionVersion = source?.projectionVersion ?? 1;
     directory.contactSummaryVersion = 1;
     // Preserve other independently verified read-model markers.
-    const previous = oldDirectory.data() as
-      HostDirectorySummaryDocument | undefined;
+    const previous = readCopy(oldDirectory,
+      validateHostDirectorySummaryDocument);
     tx.set(directoryRef, {...previous, ...directory});
     return expected.size;
   });

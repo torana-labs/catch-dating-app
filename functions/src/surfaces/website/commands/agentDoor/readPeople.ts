@@ -1,7 +1,5 @@
 import {randomUUID} from "node:crypto";
 import * as admin from "firebase-admin";
-import type {OrganizerContactDocument, OrganizerContactTraitDocument} from
-  "../../../../platform/generated/firestoreAdminTypes";
 import type {ListOrganizerContactsCallableResponse} from
   "../../../../platform/generated/listOrganizerContactsCallableResponse";
 import type {GetOrganizerContactDetailCallableResponse} from
@@ -16,6 +14,12 @@ import {agentRateLimit, CONTACT_DETAILS_SCOPE, idInput, isoMillis,
 import {AgentDoorRefusal} from "./refusal";
 import {fromOutside} from "../../../../platform/callables/outsideService";
 import {privateFileLink} from "../../../../platform/links/privateFileLink";
+import {readRecordIfAny} from
+  "../../../../platform/records/checkedReads";
+import {validateOrganizerContactDocument} from
+  "../../../../platform/generated/validators/organizerContactDocument";
+import {validateOrganizerContactTraitDocument} from
+  "../../../../platform/generated/validators/organizerContactTraitDocument";
 
 // The people an agent may look up: the Host app's own contact list, contact
 // page and contact export, run as the connected member. Phone numbers and
@@ -154,8 +158,10 @@ async function appCursor(context: AgentReadContext, value: unknown,
   const [contactSnap, traitSnap] = await db.getAll(
     db.collection("organizerContacts").doc(contactId),
     db.collection("organizerContactTraits").doc(contactId));
-  const contact = contactSnap.data() as OrganizerContactDocument | undefined;
-  const traits = traitSnap.data() as OrganizerContactTraitDocument | undefined;
+  const contact = readRecordIfAny(contactSnap,
+    validateOrganizerContactDocument);
+  const traits = readRecordIfAny(traitSnap,
+    validateOrganizerContactTraitDocument);
   if (!contact || contact.organizerId !== organizerId) throw refusal;
   const last = {last_seen: () => contact.lastSeenAt.toMillis(),
     most_attended: () => traits?.attendedEventCount ?? 0,

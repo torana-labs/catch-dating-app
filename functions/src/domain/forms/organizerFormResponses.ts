@@ -52,8 +52,6 @@ import type {
   OrganizerFormResponseDraftDocument,
   OrganizerFormShareLinkDocument,
   OrganizerFormVersionDocument,
-  ParticipantIntakeProfileDocument,
-  UserProfileDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {
   validateBeginOrganizerFormResponseCallablePayload,
@@ -111,6 +109,12 @@ import {linkHolder, organizerManagers, publicCallable} from
 import {acceptsSingleChoice} from "./formTypedAnswers";
 import {callableAsFormUploader, callableWithLimits} from
   "../../platform/callables/callable";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateParticipantIntakeProfileDocument} from
+  "../../platform/generated/validators/participantIntakeProfileDocument";
+import {validateUserProfileDocument} from
+  "../../platform/generated/validators/userProfileDocument";
 
 type FormDefinition = OrganizerFormVersionDocument["definition"];
 type PublicFormProjection = GetPublicOrganizerFormCallableResponse;
@@ -363,8 +367,10 @@ export async function beginOrganizerFormResponseHandler(
     if (!deleted.exists) {
       prefillSuggestions = publicFormPrefillSuggestions({
         definition: resolved.version.definition,
-        intake: intake.data() as ParticipantIntakeProfileDocument | undefined,
-        profile: profile.data() as UserProfileDocument | undefined,
+        intake: readRecordIfAny(intake,
+          validateParticipantIntakeProfileDocument),
+        profile: readRecordIfAny(profile,
+          validateUserProfileDocument),
         verifiedPhone: String(request.auth?.token.phone_number ?? ""),
       });
     }

@@ -37,6 +37,10 @@ import {stageEventAccessGrant} from "../access/eventAccessGrants";
 import {BRAND} from "../../platform/generated/brand";
 import {eventManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventStaffGrantDocument} from
+  "../../platform/generated/validators/eventStaffGrantDocument";
 
 interface EventStaffDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -118,7 +122,8 @@ export async function grantEventStaffHandler(
         .where("expiresAt", ">", now)
         .limit(maxStaff)),
     ]);
-    const current = currentSnap.data() as EventStaffGrantDocument | undefined;
+    const current = readRecordIfAny(currentSnap,
+      validateEventStaffGrantDocument);
     const currentIsActive = current?.status === "active" &&
       current.expiresAt.toMillis() > now.toMillis();
     if (!currentIsActive && activeStaffSnap.size >= maxStaff) {
@@ -190,7 +195,8 @@ export async function revokeEventStaffHandler(
   await db.runTransaction(async (tx) => {
     await requireEventManager(db, data.eventId, actorUid, tx);
     const snap = await tx.get(ref);
-    const grant = snap.data() as EventStaffGrantDocument | undefined;
+    const grant = readRecordIfAny(snap,
+      validateEventStaffGrantDocument);
     if (!grant || grant.eventId !== data.eventId) {
       throw new HttpsError("not-found", "Event staff member not found.");
     }
@@ -225,7 +231,8 @@ async function eventStaffList(
     .limit(maxStaff)
     .get();
   const members = snap.docs
-    .map((doc) => doc.data() as EventStaffGrantDocument)
+    .map((doc) => readRecord(doc,
+      validateEventStaffGrantDocument))
     .sort((a, b) => b.updatedAt.toMillis() - a.updatedAt.toMillis());
   return {
     eventId,

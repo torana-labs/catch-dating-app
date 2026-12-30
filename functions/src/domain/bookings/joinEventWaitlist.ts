@@ -3,10 +3,6 @@ import {hasEventCommunityMembership} from
   "../payments/memberships/communityMembershipAuthority";
 import {HttpsError, CallableRequest} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import type {
-  EventDocument,
-  UserProfileDocument,
-} from "../../platform/generated/firestoreAdminTypes";
 import {requireAuth} from "../../platform/access/auth";
 import {assertNoBlockingRelationshipInTransaction} from "../safety/blocking";
 import {assertAccountMayBook} from "../safety/accountStanding";
@@ -61,6 +57,12 @@ import {readEventWithCohortCounts} from
   "../events/eventCohortCounts";
 import {eligibleGuests, recordOwner} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateUserProfileDocument} from
+  "../../platform/generated/validators/userProfileDocument";
 
 interface WaitlistDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -140,8 +142,10 @@ export async function joinEventWaitlistHandler(
     await requireEventSeatLedger({db, tx, eventId});
 
     const event = await readEventWithCohortCounts(tx, db, eventId,
-      eventSnap.data() as EventDocument);
-    const user = userSnap.data() as UserProfileDocument;
+      readRecord(eventSnap,
+        validateEventDocument));
+    const user = readRecord(userSnap,
+      validateUserProfileDocument);
     if (event.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",
@@ -326,7 +330,8 @@ export async function leaveEventWaitlistHandler(
     await requireEventSeatLedger({db, tx, eventId});
 
     const event = await readEventWithCohortCounts(tx, db, eventId,
-      eventSnap.data() as EventDocument);
+      readRecord(eventSnap,
+        validateEventDocument));
     const existingParticipation = participationSnap.exists ?
       participationSnap.data() as {status?: string} :
       null;

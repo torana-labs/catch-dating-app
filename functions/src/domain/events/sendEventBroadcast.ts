@@ -15,9 +15,7 @@ import {
 } from "../../platform/push/eventBroadcasts";
 import type {
   EventDocument,
-  EventBookingDocument,
   OrganizerBroadcastSummaryDocument,
-  OrganizerContactDocument,
   UserProfileDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import type {SendEventBroadcastCallablePayload} from
@@ -41,6 +39,14 @@ import {blockDocIdsForPairs} from "../safety/blocking";
 import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
 import {eventManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventBookingDocument} from
+  "../../platform/generated/validators/eventBookingDocument";
+import {validateOrganizerContactDocument} from
+  "../../platform/generated/validators/organizerContactDocument";
+import {validateUserProfileDocument} from
+  "../../platform/generated/validators/userProfileDocument";
 
 const maxRecipients = 500;
 const fanOutConcurrency = 20;
@@ -486,7 +492,8 @@ export async function readBroadcastTargetUids(
   const participationSnap = await tx.get(participationQuery);
   if (participationSnap.size > maxRecipients) return null;
   return [...new Set(participationSnap.docs
-    .map((doc) => (doc.data() as EventBookingDocument).uid)
+    .map((doc) => readRecord(doc,
+      validateEventBookingDocument).uid)
     .filter((uid): uid is string =>
       typeof uid === "string" &&
       uid.length > 0 &&
@@ -705,7 +712,8 @@ async function resolveBroadcastContactIds(params: {
       .where("linkedUid", "in", batch)
       .get();
     for (const document of snapshot.docs) {
-      const contact = document.data() as OrganizerContactDocument;
+      const contact = readRecord(document,
+        validateOrganizerContactDocument);
       if (contact.organizerId !== params.organizerId ||
           contact.identityState !== "verified" ||
           contact.deletedAt !== null) continue;
@@ -860,7 +868,8 @@ export async function resolveRecipients(params: {
         params.db.collection("users").doc(uid).get(),
         params.db.collection("deletedUsers").doc(uid).get(),
       ]);
-      const user = userSnap.data() as UserProfileDocument | undefined;
+      const user = readRecordIfAny(userSnap,
+        validateUserProfileDocument);
       if (!userSnap.exists || deletedSnap.exists || user?.deleted === true) {
         return null;
       }

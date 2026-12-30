@@ -24,6 +24,10 @@ import {ORGANIZER_GUEST_BLOCKS, organizerGuestBlockId} from
 import {millisOf, readSafetySettings} from "./safetyPolicy";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerGuestBlockDocument} from
+  "../../platform/generated/validators/organizerGuestBlockDocument";
 
 export interface OrganizerGuestBlockDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -109,7 +113,8 @@ export async function listOrganizerGuestBlocksHandler(
   const blocks = await db.collection(ORGANIZER_GUEST_BLOCKS)
     .where("organizerId", "==", payload.organizerId).limit(500).get();
   const items = blocks.docs.map((doc) =>
-    doc.data() as OrganizerGuestBlockDocument);
+    readRecord(doc,
+      validateOrganizerGuestBlockDocument));
   const users = await Promise.all(items.map((item) =>
     db.collection("users").doc(item.uid).get()));
   return {

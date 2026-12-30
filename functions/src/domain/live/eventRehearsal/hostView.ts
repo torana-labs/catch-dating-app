@@ -5,6 +5,10 @@ import type {EventRehearsalDocument, EventRehearsalHostViewDocument} from
 import type {EventRehearsalBootstrapCallableResponse} from
   "../../../platform/generated/eventRehearsalBootstrapCallableResponse";
 import {requireDoc} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventRehearsalHostViewDocument} from
+  "../../../platform/generated/validators/eventRehearsalHostViewDocument";
 
 type Firestore = FirebaseFirestore.Firestore;
 type Bootstrap = EventRehearsalBootstrapCallableResponse;
@@ -67,7 +71,8 @@ export async function publishRehearsalHostView(
       return null;
     }
     const previous = viewSnap.exists ?
-      viewSnap.data() as EventRehearsalHostViewDocument : undefined;
+      readRecord(viewSnap,
+        validateEventRehearsalHostViewDocument) : undefined;
     const viewer = {
       uid: session.ownerUid,
       canUseInternalFaults: ownerCanUseInternalFaults ??
@@ -90,7 +95,8 @@ export async function publishRehearsalHostView(
     await db.runTransaction(async (tx) => {
       const current = await tx.get(viewRef);
       if (current.exists && compareSourceVersion(
-        current.data() as EventRehearsalHostViewDocument, next) > 0) return;
+        readRecord(current,
+          validateEventRehearsalHostViewDocument), next) > 0) return;
       tx.set(viewRef, next);
     });
     return view;

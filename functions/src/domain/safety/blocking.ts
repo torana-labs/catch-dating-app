@@ -2,10 +2,6 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {onDocumentCreated} from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
-import type {
-  BlockDocument,
-  MatchDocument,
-} from "../../platform/generated/firestoreAdminTypes";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {requireAuth} from "../../platform/access/auth";
 import type {BlockUserCallablePayload} from
@@ -24,6 +20,12 @@ import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {safetySource} from "./safetySource";
 import {signedIn} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateBlockDocument} from
+  "../../platform/generated/validators/blockDocument";
+import {validateMatchDocument} from
+  "../../platform/generated/validators/matchDocument";
 
 const BLOCKS_COLLECTION = "blocks";
 const MATCHES_COLLECTION = "matches";
@@ -251,7 +253,8 @@ async function closeMatchesForBlockedPair({
   const batch = db.batch();
   let updates = 0;
   for (const doc of snap.docs) {
-    const match = doc.data() as MatchDocument;
+    const match = readRecord(doc,
+      validateMatchDocument);
     if (!match.participantIds?.includes(userBId)) continue;
 
     batch.update(doc.ref, {
@@ -288,7 +291,8 @@ export const unblockUser = callable({
 export const onBlockCreated = onDocumentCreated(
   "blocks/{blockId}",
   async (event) => {
-    const block = event.data?.data() as BlockDocument | undefined;
+    const block = readRecordIfAny(event.data,
+      validateBlockDocument);
     if (!block) return;
 
     logger.info("Block created", {

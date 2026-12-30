@@ -8,6 +8,10 @@ import {
   reconcileEventOrganizerSummary,
 } from "./eventOrganizerSummary";
 import {defineProjections} from "../../platform/dispatch/runtime";
+import {readRecords} from
+  "../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
 
 interface SyncOrganizerNextEventDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -52,7 +56,8 @@ export async function refreshOrganizerNextEvent(
     let page = await tx.get(query.limit(1));
     let visible: EventDocument | undefined;
     while (page.docs.length > 0) {
-      visible = page.docs.map((doc) => doc.data() as EventDocument)
+      visible = readRecords(page.docs,
+        validateEventDocument).map(({data: record}) => record)
         .find((event) => isEventPubliclyAccessible(event) &&
           event.organizerId === organizerId && event.status === "active");
       if (visible) break;

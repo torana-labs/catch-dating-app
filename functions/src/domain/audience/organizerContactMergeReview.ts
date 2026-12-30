@@ -24,6 +24,16 @@ import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerContactDocument} from
+  "../../platform/generated/validators/organizerContactDocument";
+import {validateOrganizerContactIdentityClaimDocument} from
+  "../../platform/generated/validators/organizerContactIdentityClaimDocument";
+import {validateOrganizerContactIdentityLinkDocument} from
+  "../../platform/generated/validators/organizerContactIdentityLinkDocument";
+import {validateOrganizerContactMergeReviewDecisionDocument} from
+  "../../platform/generated/validators/organizerContactMergeReviewDecisionDocument";
 
 const maxClaimScan = 200;
 const maxLinkScan = 500;
@@ -96,8 +106,8 @@ export async function reviewOrganizerContactMergeCandidateHandler(
     .doc(candidateId);
   return db.runTransaction(async (tx) => {
     const snapshot = await tx.get(decisionRef);
-    const existing = snapshot.data() as
-      OrganizerContactMergeReviewDecisionDocument | undefined;
+    const existing = readRecordIfAny(snapshot,
+      validateOrganizerContactMergeReviewDecisionDocument);
     const now = deps.now();
     const decision = nextMergeReviewDecision({
       candidateId,
@@ -376,7 +386,8 @@ async function assertActiveContacts(
     db.collection("organizerContacts").doc(contactId).get()
   ));
   for (const snapshot of snapshots) {
-    const contact = snapshot.data() as OrganizerContactDocument | undefined;
+    const contact = readRecordIfAny(snapshot,
+      validateOrganizerContactDocument);
     if (!contact || contact.organizerId !== organizerId ||
         contact.deletedAt !== null || contact.hiddenAt != null ||
         contact.identityState === "merged") {
@@ -407,7 +418,8 @@ async function candidatePairExists(
       .get(),
   ]);
   const verified = claimSnapshot.docs.some((document) => {
-    const claim = document.data() as OrganizerContactIdentityClaimDocument;
+    const claim = readRecord(document,
+      validateOrganizerContactIdentityClaimDocument);
     const candidates = new Set([
       claim.verifiedContactId,
       ...claim.conflictingContactIds,
@@ -419,7 +431,8 @@ async function candidatePairExists(
     organizerId,
     linkSnapshot.docs.map((document) => ({
       id: document.id,
-      data: document.data() as OrganizerContactIdentityLinkDocument,
+      data: readRecord(document,
+        validateOrganizerContactIdentityLinkDocument),
     }))
   ).some((seed) => samePair(seed.contactIds, contactIds));
 }

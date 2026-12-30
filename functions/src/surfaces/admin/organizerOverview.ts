@@ -9,7 +9,6 @@ import type {
   OrganizerGrowthFactsDocument,
   OrganizerPaymentConnectionDocument,
   OrganizerSalesAccountDocument,
-  SalesTaskDocument,
   SupplyIntakeRequestsDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import type {AdminGetOrganizerOverviewCallablePayload} from
@@ -44,6 +43,10 @@ import {timestampIso, timestampMillis} from "../../platform/records/dates";
 import {catchEventTitle} from "../../platform/profiles/eventLabels";
 import {adminRoles} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {readRecords} from
+  "../../platform/records/checkedReads";
+import {validateSalesTaskDocument} from
+  "../../platform/generated/validators/salesTaskDocument";
 
 type Response = AdminGetOrganizerOverviewCallableResponse;
 type UpcomingEvent = Response["upcomingEvents"][number];
@@ -105,7 +108,8 @@ export async function adminGetOrganizerOverviewHandler(
         Partial<OrganizerSalesAccountDocument> | undefined),
     db.collection("salesTasks").where("organizerId", "==", organizerId)
       .orderBy("dueAt", "asc").limit(20).get()
-      .then((snap) => snap.docs.map((doc) => doc.data() as SalesTaskDocument)),
+      .then((snap) => readRecords(snap.docs,
+        validateSalesTaskDocument).map(({data: record}) => record)),
     readTermsSummary(db, organizerId),
     db.collection("organizerPaymentConnections")
       .where("organizerId", "==", organizerId).limit(10).get()

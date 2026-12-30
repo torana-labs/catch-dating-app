@@ -8,7 +8,6 @@ import type {
   EventBookingDocument,
   UserProfileDocument,
   OrganizerDocument,
-  OrganizerPublicPageDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {
   checkIpRateLimit,
@@ -63,6 +62,10 @@ import {organizerSupplyCapabilitiesFor} from
 import {eventGuests, organizerManagers, publicCallable, recordOwner} from
   "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerPublicPageDocument} from
+  "../../platform/generated/validators/organizerPublicPageDocument";
 
 /**
  * Moderation status for a freshly written review. If the comment or the
@@ -543,8 +546,8 @@ function assertHasFinishedEvent(
   pageSnap: FirebaseFirestore.DocumentSnapshot,
   now: number
 ) {
-  const page = pageSnap.data() as
-    OrganizerPublicPageDocument | undefined;
+  const page = readRecordIfAny(pageSnap,
+    validateOrganizerPublicPageDocument);
   const finished = [
     ...page?.pastMoments ?? [], ...page?.upcomingEvents ?? [],
   ].some((item) =>

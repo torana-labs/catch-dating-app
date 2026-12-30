@@ -3,11 +3,6 @@ import {onSchedule} from "firebase-functions/v2/scheduler";
 import {programMomentSends} from "../../../domain/programmes/momentSends";
 import {dispatchMomentRun} from "../../../domain/messaging/moments/momentRunner";
 import {buildMomentRunnerDeps} from "../../../domain/messaging/moments/momentWiring";
-import type {
-  OrganizerApplicationDocument,
-  OrganizerContactEventEdgeDocument,
-  OrganizerFormResponseDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
 import {organizerContactIdentityKey} from "../../../domain/audience/organizerAudienceSecrets";
 import {
   automateFormResponse,
@@ -17,6 +12,14 @@ import {
   dispatchOrganizerAttendanceAutomations,
   processDueOrganizerAutomations,
 } from "../../../domain/messaging/organizerFormAutomations";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerApplicationDocument} from
+  "../../../platform/generated/validators/organizerApplicationDocument";
+import {validateOrganizerContactEventEdgeDocument} from
+  "../../../platform/generated/validators/organizerContactEventEdgeDocument";
+import {validateOrganizerFormResponseDocument} from
+  "../../../platform/generated/validators/organizerFormResponseDocument";
 
 export const automationRunDeps: AutomationRunDeps = {
   ...automationPlatformDeps,
@@ -35,8 +38,10 @@ export const onOrganizerFormResponseAutomated = onDocumentWritten(
   (event) =>
     automateFormResponse(
       event.params.responseId,
-      event.data?.before.data() as OrganizerFormResponseDocument | undefined,
-      event.data?.after.data() as OrganizerFormResponseDocument | undefined,
+      readRecordIfAny(event.data?.before,
+        validateOrganizerFormResponseDocument),
+      readRecordIfAny(event.data?.after,
+        validateOrganizerFormResponseDocument),
       automationRunDeps,
     ),
 );
@@ -52,8 +57,10 @@ export const onOrganizerApplicationAutomated = onDocumentWritten(
   (event) =>
     dispatchOrganizerApplicationAutomations(
       event.params.applicationId,
-      event.data?.before.data() as OrganizerApplicationDocument | undefined,
-      event.data?.after.data() as OrganizerApplicationDocument | undefined,
+      readRecordIfAny(event.data?.before,
+        validateOrganizerApplicationDocument),
+      readRecordIfAny(event.data?.after,
+        validateOrganizerApplicationDocument),
       automationRunDeps,
     ),
 );
@@ -69,12 +76,10 @@ export const onOrganizerAttendanceAutomated = onDocumentWritten(
   (event) =>
     dispatchOrganizerAttendanceAutomations(
       event.params.edgeId,
-      event.data?.before.data() as
-        | OrganizerContactEventEdgeDocument
-        | undefined,
-      event.data?.after.data() as
-        | OrganizerContactEventEdgeDocument
-        | undefined,
+      readRecordIfAny(event.data?.before,
+        validateOrganizerContactEventEdgeDocument),
+      readRecordIfAny(event.data?.after,
+        validateOrganizerContactEventEdgeDocument),
       automationRunDeps,
     ),
 );

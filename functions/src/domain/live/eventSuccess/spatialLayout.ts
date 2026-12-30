@@ -7,6 +7,10 @@ import type {AssignmentConstraintConfig} from "./assignmentConstraints";
 import {HttpsError} from "firebase-functions/v2/https";
 import {organizerEventSuccessLayoutDocumentId} from
   "../../formats/layoutDocumentId";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerEventSuccessLayoutDocument} from
+  "../../../platform/generated/validators/organizerEventSuccessLayoutDocument";
 
 export type EventSuccessLayoutUnit =
   OrganizerEventSuccessLayoutDocument["units"][number];
@@ -53,7 +57,8 @@ export async function loadSelectedEventSuccessLayout(
       "The selected room layout no longer exists."
     );
   }
-  const layout = snap.data() as OrganizerEventSuccessLayoutDocument;
+  const layout = readRecord(snap,
+    validateOrganizerEventSuccessLayoutDocument);
   if (layout.organizerId !== organizerId || layout.layoutId !== plan.layoutId) {
     throw new HttpsError("failed-precondition", "Selected layout mismatch.");
   }

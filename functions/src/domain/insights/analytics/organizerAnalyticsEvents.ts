@@ -23,6 +23,10 @@ import {organizerCan} from
   "../../../platform/access/organizerPermissions";
 import {publicCallable} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
 
 interface OrganizerAnalyticsDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -154,7 +158,8 @@ async function assertOrganizerScope(
   if (!organizerSnapshot.exists) {
     throw new HttpsError("not-found", "Organizer not found.");
   }
-  const organizer = organizerSnapshot.data() as OrganizerDocument;
+  const organizer = readRecord(organizerSnapshot,
+    validateOrganizerDocument);
   const eventPage = payload.eventId ?
     `/events/${encodeURIComponent(payload.eventId)}/` : null;
   const isEventPage = eventPage !== null &&

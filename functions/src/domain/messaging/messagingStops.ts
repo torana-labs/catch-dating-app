@@ -25,6 +25,10 @@ import {validateAdminUpdateMessagingStopsCallablePayload} from
   "../../platform/generated/validators/adminUpdateMessagingStopsInput";
 import {MESSAGING_STOP_ID, MESSAGING_STOPS, parseStop} from
   "../../platform/messaging/stop";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateMessagingStopsDocument} from
+  "../../platform/generated/validators/messagingStopsDocument";
 
 /** Settings → Messages: the staff stop for each channel. */
 export interface MessagingStopDeps {
@@ -44,7 +48,8 @@ const defaultDeps: MessagingStopDeps = {
 const path = `${MESSAGING_STOPS}/${MESSAGING_STOP_ID}`;
 
 function view(snap: FirebaseFirestore.DocumentSnapshot): Stops {
-  const stored = snap.exists ? snap.data() as MessagingStopsDocument : null;
+  const stored = snap.exists ? readRecord(snap,
+    validateMessagingStopsDocument) : null;
   return {
     // Read the way the senders do: a broken stop shows everything stopped.
     channels: [...parseStop(stored)],

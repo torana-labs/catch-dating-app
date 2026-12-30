@@ -9,10 +9,8 @@ import {requireAuth} from "../../platform/access/auth";
 import type {ArchiveOrganizerSavedAudienceCallablePayload} from
   "../../platform/generated/archiveOrganizerSavedAudienceCallablePayload";
 import type {
-  OrganizerAudienceSummaryDocument,
   OrganizerContactChannelStateDocument,
   OrganizerContactDocument,
-  OrganizerContactTagVocabularyDocument,
   OrganizerContactTraitDocument,
   OrganizerSavedAudienceDocument,
 } from "../../platform/generated/firestoreAdminTypes";
@@ -50,7 +48,6 @@ import {hashCanonical} from "../../platform/records/canonicalHash";
 import {organizerContactTraitMatchesSegment} from "./organizerAudienceModel";
 import {resolveOrganizerAudienceCoverage} from
   "./organizerAudienceCoverage";
-
 import {assertSavedAudienceSources, type ReadApplicationAccess,
   savedAudienceSourceMatches} from "./organizerSavedAudienceSources";
 import {savedAudienceMemberPage} from "./organizerSavedAudienceMembers";
@@ -58,6 +55,20 @@ import {organizerContactChannelStateId} from
   "./contactChannelState";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerAudienceSummaryDocument} from
+  "../../platform/generated/validators/organizerAudienceSummaryDocument";
+import {validateOrganizerContactChannelStateDocument} from
+  "../../platform/generated/validators/organizerContactChannelStateDocument";
+import {validateOrganizerContactDocument} from
+  "../../platform/generated/validators/organizerContactDocument";
+import {validateOrganizerContactTagVocabularyDocument} from
+  "../../platform/generated/validators/organizerContactTagVocabularyDocument";
+import {validateOrganizerContactTraitDocument} from
+  "../../platform/generated/validators/organizerContactTraitDocument";
+import {validateOrganizerSavedAudienceDocument} from
+  "../../platform/generated/validators/organizerSavedAudienceDocument";
 
 export const organizerSavedAudienceDefinitionVersion = 3;
 export const organizerSavedAudienceEvaluationLimit = 2500;
@@ -119,7 +130,8 @@ export async function upsertOrganizerSavedAudienceHandler(
   const now = deps.now();
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    const existing = snap.data() as OrganizerSavedAudienceDocument | undefined;
+    const existing = readRecordIfAny(snap,
+      validateOrganizerSavedAudienceDocument);
     if (existing && existing.organizerId !== data.organizerId) {
       throw new HttpsError("already-exists", "Saved audience id collision.");
     }
@@ -166,7 +178,8 @@ export async function upsertOrganizerSavedAudienceHandler(
     else tx.create(ref, next);
   });
   return savedAudienceResponse(
-    (await ref.get()).data() as OrganizerSavedAudienceDocument,
+    readRecord((await ref.get()),
+      validateOrganizerSavedAudienceDocument),
   );
 }
 
@@ -188,7 +201,8 @@ export async function previewOrganizerSavedAudienceHandler(
   await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "guests"});
   const ref = db.collection("organizerSavedAudiences").doc(data.audienceId);
   const snap = await ref.get();
-  const audience = snap.data() as OrganizerSavedAudienceDocument | undefined;
+  const audience = readRecordIfAny(snap,
+    validateOrganizerSavedAudienceDocument);
   assertActiveAudience(audience, data.organizerId);
   assertAudienceRevision(audience!, data.expectedRevision ?? null);
   const now = deps.now();
@@ -206,8 +220,8 @@ export async function previewOrganizerSavedAudienceHandler(
     limit: data.sampleLimit ?? 10,
   });
   await db.runTransaction(async (tx) => {
-    const current = (await tx.get(ref)).data() as
-      OrganizerSavedAudienceDocument | undefined;
+    const current = readRecordIfAny((await tx.get(ref)),
+      validateOrganizerSavedAudienceDocument);
     assertActiveAudience(current, data.organizerId);
     assertAudienceRevision(current!, audience!.revision);
     tx.update(ref, {lastPreviewMatchCount: rows.length,
@@ -291,7 +305,8 @@ export async function archiveOrganizerSavedAudienceHandler(
   const now = deps.now();
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    const audience = snap.data() as OrganizerSavedAudienceDocument | undefined;
+    const audience = readRecordIfAny(snap,
+      validateOrganizerSavedAudienceDocument);
     if (!audience || audience.organizerId !== data.organizerId) {
       throw new HttpsError("not-found", "Saved audience not found.");
     }
@@ -307,7 +322,8 @@ export async function archiveOrganizerSavedAudienceHandler(
     }
   });
   return savedAudienceResponse(
-    (await ref.get()).data() as OrganizerSavedAudienceDocument,
+    readRecord((await ref.get()),
+      validateOrganizerSavedAudienceDocument),
   );
 }
 
@@ -320,8 +336,8 @@ export async function resolveSavedAudienceRows(params: {
 }): Promise<SavedAudienceEvaluationRow[]> {
   const summarySnap = await params.db.collection("organizerAudienceSummaries")
     .doc(params.organizerId).get();
-  const summary = summarySnap.data() as OrganizerAudienceSummaryDocument |
-    undefined;
+  const summary = readRecordIfAny(summarySnap,
+    validateOrganizerAudienceSummaryDocument);
   const coverage = await resolveOrganizerAudienceCoverage({
     db: params.db,
     organizerId: params.organizerId,
@@ -350,7 +366,8 @@ export async function resolveSavedAudienceRows(params: {
   }
   const contacts = contactSnap.docs.map((doc) => ({
     contactId: doc.id,
-    contact: doc.data() as OrganizerContactDocument,
+    contact: readRecord(doc,
+      validateOrganizerContactDocument),
   }));
   const traitSnaps = await getAllChunked(
     params.db,
@@ -361,7 +378,8 @@ export async function resolveSavedAudienceRows(params: {
   const traits = new Map(
     traitSnaps.filter((snap) => snap.exists).map((snap) => [
       snap.id,
-      snap.data() as OrganizerContactTraitDocument,
+      readRecord(snap,
+        validateOrganizerContactTraitDocument),
     ]),
   );
   const linkedContacts = contacts.filter((row) => row.contact.linkedUid);
@@ -384,7 +402,8 @@ export async function resolveSavedAudienceRows(params: {
   );
   const channels = new Map(channelSnaps.filter((snap) => snap.exists)
     .map((snap) => {
-      const value = snap.data() as OrganizerContactChannelStateDocument;
+      const value = readRecord(snap,
+        validateOrganizerContactChannelStateDocument);
       return [value.contactId, value] as const;
     }));
   const sourceMatches = await savedAudienceSourceMatches(
@@ -543,8 +562,8 @@ async function assertManualTagsExist(
   if (requested.length === 0) return;
   const snap = await db.collection("organizerContactTagVocabularies")
     .doc(organizerId).get();
-  const vocabulary = snap.data() as
-    OrganizerContactTagVocabularyDocument | undefined;
+  const vocabulary = readRecordIfAny(snap,
+    validateOrganizerContactTagVocabularyDocument);
   const available = new Set(
     vocabulary?.organizerId === organizerId ?
       vocabulary.tags.map((tag) => tag.tagId) : [],

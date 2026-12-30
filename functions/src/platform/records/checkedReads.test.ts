@@ -4,7 +4,8 @@ import path from "node:path";
 import test from "node:test";
 import type {ValidateFunction} from "ajv";
 import {lazyValidator} from "../generated/schemaValidationRuntime";
-import {readRecord, readRecordIfAny, readRecords} from "./checkedReads";
+import {readCopy, readRecord, readRecordIfAny, readRecords,
+  readUncheckedRecord} from "./checkedReads";
 
 interface Bill {amount: number; status: "due" | "paid"; lines?: object[]}
 const validateBill = () => lazyValidator<Bill>({
@@ -81,6 +82,17 @@ test("a list leaves out a broken record and keeps the rest", () => {
     assert.deepEqual(read.map(({data}) => data), [good, good]);
   });
   assert.match(log, /bills\/one/u);
+});
+
+test("a broken copy reads as absent, so it is written anew", () => {
+  logged(() => assert.equal(readCopy(snap({}), validateBill()), null));
+  assert.equal(readCopy(null, validateBill()), null);
+  assert.equal(readCopy(snap(good), validateBill()), good);
+});
+
+test("the unchecked read still hands over a broken record", () => {
+  assert.deepEqual(readUncheckedRecord<Bill>(snap({amount: 5})), {amount: 5});
+  assert.equal(readUncheckedRecord<Bill>(snap()), undefined);
 });
 
 test("every generated record validator can allow unknown fields", async () => {

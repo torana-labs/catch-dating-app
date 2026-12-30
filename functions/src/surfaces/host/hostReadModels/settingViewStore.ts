@@ -17,6 +17,10 @@ import {
   GuestViewDeps,
   settingViewsCollection,
 } from "./guestViewSupport";
+import {readCopy, readRecords} from
+  "../../../platform/records/checkedReads";
+import {validateHostEventAssistanceSettingViewDocument} from
+  "../../../platform/generated/validators/hostEventAssistanceSettingViewDocument";
 
 export type SettingViewsOutcome = {
   eventId: string;
@@ -53,8 +57,8 @@ export async function reconcileSettingViews(
       "revision" | "evaluatedAt">>();
     if (operable) {
       const {context, endAtMillis} = operable;
-      const previous = new Map(existing.docs.map((doc) =>
-        [doc.id, doc.data() as ViewDocument]));
+      const previous = new Map(readRecords(existing.docs,
+        validateHostEventAssistanceSettingViewDocument).map(({snap: doc, data: record}) => [doc.id, record]));
       for (const groupId of configuredGroupIds(eventSnap.data()!)) {
         for (const workflowKind of consoleSettingKinds) {
           const scope = {context, groupId, workflowKind};
@@ -87,7 +91,8 @@ export async function reconcileSettingViews(
     for (const [id, next] of desired) {
       const previous = existing.docs.find((doc) => doc.id === id);
       const plan = planViewWrite(previous ?
-        previous.data() as ViewDocument : null, next, nowStamp);
+        readCopy(previous,
+          validateHostEventAssistanceSettingViewDocument) : null, next, nowStamp);
       if (plan.unchanged) {
         result.unchanged++;
         continue;

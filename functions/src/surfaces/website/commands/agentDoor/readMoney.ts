@@ -4,11 +4,13 @@ import {canReadSales, eventSalesTotals, readOrganizerEventPayments,
   readOrganizerMonthSales, SALES_OWNER_ONLY, type SalesTotal} from
   "../../../../domain/payments/money/organizerSalesReport";
 import {BRAND} from "../../../../platform/generated/brand";
-import type {OrganizerDocument} from
-  "../../../../platform/generated/firestoreAdminTypes";
 import {agentEvent, only, text, type AgentReadContext, type AgentReadHandler,
   type Data} from "./readKit";
 import {AgentDoorRefusal} from "./refusal";
+import {readRecordIfAny} from
+  "../../../../platform/records/checkedReads";
+import {validateOrganizerDocument} from
+  "../../../../platform/generated/validators/organizerDocument";
 
 // The organizer's sales (README.md, Reads), for its owner alone, as on the
 // Host app's Sales screen.
@@ -23,8 +25,9 @@ const NOTE = "These are sales, not bank payouts. A refund counts in the " +
   "confirmed by hand aren't included.";
 
 async function requireOwner(context: AgentReadContext): Promise<void> {
-  const organizer = (await context.db.collection("organizers")
-    .doc(context.organizerId).get()).data() as OrganizerDocument | undefined;
+  const organizer = readRecordIfAny((await context.db.collection("organizers")
+    .doc(context.organizerId).get()),
+  validateOrganizerDocument);
   if (!canReadSales(organizer, context.memberUid)) {
     throw new AgentDoorRefusal(SALES_OWNER_ONLY);
   }

@@ -22,6 +22,10 @@ import {
 } from "../../../platform/callables/callable";
 import {adminRoles} from "../../../platform/callables/policies";
 import type {AdminContext} from "../../../platform/access/adminAuth";
+import {readRecords} from
+  "../../../platform/records/checkedReads";
+import {validateCityInterestDocument} from
+  "../../../platform/generated/validators/cityInterestDocument";
 
 type Window = Result["totals"];
 const dayMillis = 24 * 60 * 60 * 1000;
@@ -117,8 +121,8 @@ async function adminGetCityInterestWork(
   // One document per city: a few hundred at most.
   const snapshot = await db.collection(CITY_INTEREST_COLLECTION)
     .limit(500).get();
-  const result = buildCityInterest(snapshot.docs.map((doc) =>
-    doc.data() as CityInterestDocument), Date.now());
+  const result = buildCityInterest(readRecords(snapshot.docs,
+    validateCityInterestDocument).map(({data: record}) => record), Date.now());
   if (!validateAdminGetCityInterestCallableResponse(result)) {
     throw new HttpsError("internal", "Interest by city could not be read.");
   }

@@ -3,11 +3,14 @@ import type {Firestore} from "firebase-admin/firestore";
 import * as admin from "firebase-admin";
 import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import {isPublicConfiguredEvent} from "../../events/configuredEvent";
-import type {EventDocument} from "../../../platform/generated/firestoreAdminTypes";
 import type {HostPilotEventReviewDocument} from
   "../../../platform/generated/hostPilotEventReviewDocument";
 import type {HostOrganizerActivationDocument} from
   "../../../platform/generated/hostOrganizerActivationDocument";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
 
 export const HOST_PILOT_REVIEWS = "hostPilotEventReviews";
 export const HOST_ACTIVATIONS = "hostOrganizerActivations";
@@ -77,7 +80,8 @@ export async function recordHostPilotActivation(input: {
           .doc(after.organizerId as string)),
       ]);
     const row = current.data();
-    const event = eventSnap.data() as EventDocument | undefined;
+    const event = readRecordIfAny(eventSnap,
+      validateEventDocument);
     const review = reviewSnap.data() as
       HostPilotEventReviewDocument | undefined;
     if (restriction.exists || !organizer.exists ||

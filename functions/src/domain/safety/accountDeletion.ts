@@ -16,6 +16,8 @@ import {queueEventDataCleanup} from "./accountDeletionEventData";
 import {queueInvitationLinkCleanup} from "./accountDeletionLinks";
 import {queueOrganizerRecordCleanup} from "./accountDeletionOrganizerRecords";
 import {queueSupportRecordCleanup} from "./accountDeletionSupportRecords";
+import {readUncheckedRecord} from
+  "../../platform/records/checkedReads";
 
 type StorageBucket = ReturnType<ReturnType<typeof admin.storage>["bucket"]>;
 
@@ -297,9 +299,11 @@ async function queueOrganizerAudienceIdentityCleanup(
       }
     });
     evidence.forEach((item) => {
-      const link = item.data() as OrganizerContactIdentityLinkDocument;
-      if (link.kind !== "uid") return;
+      const link =
+        readUncheckedRecord<OrganizerContactIdentityLinkDocument>(item);
+      if (link?.kind !== "uid") return;
       writer.delete(item.ref);
+      if (!link.identityHash) return;
       writer.delete(db.collection("organizerContactIdentityClaims")
         .doc(`ocic_${link.identityHash.slice(0, 48)}`));
     });

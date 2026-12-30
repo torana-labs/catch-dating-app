@@ -4,7 +4,6 @@ import {HttpsError, type CallableRequest} from
 import {csvField} from "../../../platform/records/csv";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import type {
-  NominatorCreditDocument,
   OrganizerBillDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {AdminExportMoneyLedgerCallablePayload as Payload} from
@@ -31,6 +30,12 @@ import type {AdminContext} from "../../../platform/access/adminAuth";
 import {BRAND} from "../../../platform/generated/brand";
 import {currencyMinorUnitExponent, HOME_CURRENCY} from
   "../../../platform/locations/marketConfig";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateNominatorCreditDocument} from
+  "../../../platform/generated/validators/nominatorCreditDocument";
+import {validateOrganizerBillDocument} from
+  "../../../platform/generated/validators/organizerBillDocument";
 
 /**
  * Catch's ledger for one month, for the accountant's Zoho Books import:
@@ -116,7 +121,8 @@ export async function monthLedgerRows(db: FirebaseFirestore.Firestore,
   ]);
   const rows: LedgerRow[] = [];
   for (const doc of billed.docs) {
-    const bill = doc.data() as OrganizerBillDocument;
+    const bill = readRecord(doc,
+      validateOrganizerBillDocument);
     if (!bill.invoiceNumber || bill.sentAtMillis === null) continue;
     rows.push({date: istDate(bill.sentAtMillis), type: "Invoice",
       reference: bill.invoiceNumber, party: bill.organizerName,
@@ -125,7 +131,8 @@ export async function monthLedgerRows(db: FirebaseFirestore.Firestore,
       status: bill.status});
   }
   for (const doc of paid.docs) {
-    const bill = doc.data() as OrganizerBillDocument;
+    const bill = readRecord(doc,
+      validateOrganizerBillDocument);
     if (bill.paidAtMillis === null) continue;
     rows.push({date: istDate(bill.paidAtMillis), type: "Payment received",
       reference: bill.invoiceNumber ?? bill.billId, party: bill.organizerName,
@@ -135,7 +142,8 @@ export async function monthLedgerRows(db: FirebaseFirestore.Firestore,
       status: "paid"});
   }
   for (const doc of credits.docs) {
-    const credit = doc.data() as NominatorCreditDocument;
+    const credit = readRecord(doc,
+      validateNominatorCreditDocument);
     rows.push({date: istDate(credit.paidAtMillis ?? startMillis),
       type: "Nominator credit paid", reference: credit.creditId,
       party: credit.nominatorUid,

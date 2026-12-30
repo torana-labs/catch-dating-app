@@ -78,6 +78,16 @@ export function readRecords<T, S extends Snapshot>(snaps: readonly S[],
 }
 
 /**
+ * A copy that its reader is about to write anew from the source, or null when
+ * there is none or it is broken: refusing a broken copy would keep it broken.
+ * Not for a copy that adds up over time, whose earlier value matters.
+ */
+export function readCopy<T>(snap: Snapshot | null | undefined,
+  validate: ValidateFunction<T>): Stored<T> | null {
+  return snap ? readRecords([snap], validate)[0]?.data ?? null : null;
+}
+
+/**
  * The record as it is stored, checked against nothing. Only for deleting,
  * erasing, taking down or repairing records, where a broken one must still be
  * dealt with. Treat every field as possibly missing or wrong.

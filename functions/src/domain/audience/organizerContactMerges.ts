@@ -4,7 +4,6 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
 import type {
   OrganizerContactDocument,
-  OrganizerContactIdentityClaimDocument,
   OrganizerContactMergeReceiptDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import type {MergeOrganizerContactsCallablePayload} from
@@ -32,6 +31,12 @@ import {assertContactMergeReceiptBudget, MergeOrigin,
   prepareContactUnmergeSeats} from "./organizerContactMergeSeats";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerContactDocument} from
+  "../../platform/generated/validators/organizerContactDocument";
+import {validateOrganizerContactIdentityClaimDocument} from
+  "../../platform/generated/validators/organizerContactIdentityClaimDocument";
 
 const maxAtomicMergeDocuments = 400;
 
@@ -200,7 +205,8 @@ export async function mergeOrganizerContactsHandler(
         updatedAt: now});
     }
     for (const document of claimSnap.docs) {
-      const claim = document.data() as OrganizerContactIdentityClaimDocument;
+      const claim = readRecord(document,
+        validateOrganizerContactIdentityClaimDocument);
       if (claim.organizerId !== data.organizerId) {
         throw new HttpsError("failed-precondition", "Foreign claim in merge.");
       }
@@ -275,7 +281,8 @@ export async function unmergeOrganizerContactsHandler(
         .doc(mergeReceipt.survivorContactId)),
       ...refs.map((item) => tx.get(item.ref)),
     ]);
-    const source = sourceSnap.data() as OrganizerContactDocument | undefined;
+    const source = readRecordIfAny(sourceSnap,
+      validateOrganizerContactDocument);
     const survivor = activeContact(survivorSnap, data.organizerId);
     if (!source || source.organizerId !== data.organizerId ||
         source.identityState !== "merged" ||
@@ -405,7 +412,8 @@ function activeContact(
   snap: FirebaseFirestore.DocumentSnapshot,
   organizerId: string
 ): OrganizerContactDocument {
-  const contact = snap.data() as OrganizerContactDocument | undefined;
+  const contact = readRecordIfAny(snap,
+    validateOrganizerContactDocument);
   if (!contact || contact.organizerId !== organizerId ||
       contact.deletedAt !== null || contact.identityState === "merged") {
     throw new HttpsError("not-found", "Audience contact not found.");

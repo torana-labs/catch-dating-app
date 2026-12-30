@@ -1,8 +1,9 @@
 import * as admin from "firebase-admin";
 import {type CatchBookingRosterSlot, participationAfterPatch,
   readCatchBookingRoster, writeCatchBookingRoster} from "../catchBookingRoster";
-import type {EventDocument, UserProfileDocument} from
-  "../../../platform/generated/firestoreAdminTypes";
+import type {
+  EventDocument,
+} from "../../../platform/generated/firestoreAdminTypes";
 import {
   eventParticipationId,
   eventParticipationPatch,
@@ -19,6 +20,10 @@ import {
 import {cohortIdForUser, decrementCount, incrementCount} from "../../events/eventPolicy";
 import {registrationUnavailable} from
   "../../events/publicRegistrationTerms";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateUserProfileDocument} from
+  "../../../platform/generated/validators/userProfileDocument";
 
 const PUBLIC_PAYMENT_PREFIX = "pp_";
 
@@ -63,7 +68,8 @@ export async function prepareCatchBookingAdmission(input: {
       attendeeId: input.attendeeId}),
   ]);
   if (!userSnap.exists) return null;
-  const user = userSnap.data() as UserProfileDocument;
+  const user = readRecord(userSnap,
+    validateUserProfileDocument);
   const existing = participationSnap.data() as Participation | undefined;
   // The seat snapshot already proved this UID holds no active seat. An active
   // edge without one is drift that must not be silently overwritten.

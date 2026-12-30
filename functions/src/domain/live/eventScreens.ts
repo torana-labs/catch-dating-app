@@ -28,6 +28,10 @@ import {validateManageEventScreenLinkCallablePayload} from
 import {eventTitleLabel} from "../../platform/profiles/eventLabels";
 import {contestBoardRef} from "./eventSuccess/contestStore";
 import {requireEventManager} from "./eventSuccess/liveControl";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventScreenLinkDocument} from
+  "../../platform/generated/validators/eventScreenLinkDocument";
 
 // The big screen: matches or the stage order on a TV or projector nobody signs
 // in to. The host turns its link on and off; whoever holds the link sees what
@@ -63,8 +67,8 @@ export async function manageEventScreenLinkHandler(
   const event = await requireEventManager(db, eventId, uid);
   return db.runTransaction(async (tx) => {
     const ref = db.collection(LINKS).doc(eventId);
-    const saved = (await tx.get(ref)).data() as
-      EventScreenLinkDocument | undefined;
+    const saved = readRecordIfAny((await tx.get(ref)),
+      validateEventScreenLinkDocument);
     if (action === "turnOff") {
       if (saved) tx.delete(ref);
       return {eventId, token: null};
@@ -95,8 +99,8 @@ export async function getEventScreenHandler(
     validateCallableWithAjv<GetEventScreenCallablePayload>(
       request, validateGetEventScreenCallablePayload);
   const db = deps.firestore();
-  const link = (await db.collection(LINKS).doc(eventId).get()).data() as
-    EventScreenLinkDocument | undefined;
+  const link = readRecordIfAny((await db.collection(LINKS).doc(eventId).get()),
+    validateEventScreenLinkDocument);
   // Both are hex of one length, which the payload's own check makes sure of.
   if (!link || !timingSafeEqual(Buffer.from(link.token), Buffer.from(token))) {
     throw new HttpsError("not-found",

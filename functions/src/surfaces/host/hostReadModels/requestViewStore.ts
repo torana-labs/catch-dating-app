@@ -7,6 +7,12 @@ import type {
 } from "../../../platform/generated/firestoreAdminTypes";
 import {compareRequestRows, isOfferableWaitlistRow} from
   "../../../domain/events/organizerRequests";
+import {readRecordIfAny, readRecords} from
+  "../../../platform/records/checkedReads";
+import {validateEventBookingDocument} from
+  "../../../platform/generated/validators/eventBookingDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
 
 type Db = FirebaseFirestore.Firestore;
 type Tx = FirebaseFirestore.Transaction;
@@ -104,7 +110,8 @@ export function requestViewParticipationFacts(
 export async function hostEventRequestView(db: Db, tx: Tx, eventId: string,
   nowMillis: number): Promise<HostEventRequestViewDocument | null> {
   const eventSnap = await tx.get(db.collection("events").doc(eventId));
-  const event = eventSnap.data() as EventDocument | undefined;
+  const event = readRecordIfAny(eventSnap,
+    validateEventDocument);
   const organizerId = event?.organizerId;
   const endMillis = millisOf(event?.endTime);
   if (!event || !validId(organizerId) || event.status !== "active" ||
@@ -120,8 +127,8 @@ export async function hostEventRequestView(db: Db, tx: Tx, eventId: string,
   let position = 0;
   const entries: {row: EventBookingDocument;
     position: number | null}[] = [];
-  for (const doc of waiting.docs.slice(0, maxScannedParticipations)) {
-    const row = doc.data() as EventBookingDocument;
+  for (const {data: row} of readRecords(waiting.docs.slice(0, maxScannedParticipations),
+    validateEventBookingDocument)) {
     if (!validId(row.uid) || row.eventId !== eventId) continue;
     if (row.hostApprovalStatus === "pending") {
       entries.push({row, position: null});
@@ -244,8 +251,8 @@ export async function reconcileHostEventRequestViewsForPerson(db: Db,
     .where("status", "==", "waitlisted")
     .limit(maxScannedParticipations).get();
   const eventIds = new Set<string>();
-  for (const doc of waiting.docs) {
-    const row = doc.data() as EventBookingDocument;
+  for (const {data: row} of readRecords(waiting.docs,
+    validateEventBookingDocument)) {
     if (organizerId !== null && row.organizerId !== organizerId) continue;
     if (validId(row.eventId)) eventIds.add(row.eventId);
   }

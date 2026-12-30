@@ -55,6 +55,14 @@ import {organizerContactChannelStateId} from
   "../audience/contactChannelState";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerContactChannelStateDocument} from
+  "../../platform/generated/validators/organizerContactChannelStateDocument";
+import {validateOrganizerContactDocument} from
+  "../../platform/generated/validators/organizerContactDocument";
+import {validateOrganizerManualSendTaskDocument} from
+  "../../platform/generated/validators/organizerManualSendTaskDocument";
 
 const manualTaskTtlMillis = 30 * 24 * 60 * 60 * 1000;
 
@@ -114,8 +122,8 @@ export async function prepareOrganizerManualSendTaskHandler(
         transaction.get(contactRef),
         transaction.get(channelRef),
       ]);
-    const existing = existingSnapshot.data() as
-      OrganizerManualSendTaskDocument | undefined;
+    const existing = readRecordIfAny(existingSnapshot,
+      validateOrganizerManualSendTaskDocument);
     if (existing) {
       if (
         existing.organizerId !== data.organizerId ||
@@ -135,19 +143,20 @@ export async function prepareOrganizerManualSendTaskHandler(
       );
       return assertManualHandoffLaunchable({
         task: active,
-        contact: contactSnapshot.data() as
-          OrganizerContactDocument | undefined,
-        channelState: channelSnapshot.data() as
-          OrganizerContactChannelStateDocument | undefined,
+        contact: readRecordIfAny(contactSnapshot,
+          validateOrganizerContactDocument),
+        channelState: readRecordIfAny(channelSnapshot,
+          validateOrganizerContactChannelStateDocument),
         organizerId: data.organizerId,
       });
     }
     const contact = activeOrganizerContact(
-      contactSnapshot.data() as OrganizerContactDocument | undefined,
+      readRecordIfAny(contactSnapshot,
+        validateOrganizerContactDocument),
       data.organizerId,
     );
-    const channelState = channelSnapshot.data() as
-      OrganizerContactChannelStateDocument | undefined;
+    const channelState = readRecordIfAny(channelSnapshot,
+      validateOrganizerContactChannelStateDocument);
     const plan = currentIndividualPlan(data.contactId, contact, channelState);
     const handoff = plan.routes.find((route) =>
       route.routeId === "personalWhatsappHandoff",
@@ -317,7 +326,8 @@ export async function markOrganizerManualSendTaskHandler(
   const updated = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(taskRef);
     const task = activeManualTask(
-      snapshot.data() as OrganizerManualSendTaskDocument | undefined,
+      readRecordIfAny(snapshot,
+        validateOrganizerManualSendTaskDocument),
       data.organizerId,
       data.expectedRevision,
       now,
@@ -359,7 +369,8 @@ export async function replanOrganizerManualSendTasksHandler(
     db.collection("organizerManualSendTasks").doc(taskId),
   ));
   const tasks = taskSnapshots.map((snapshot) => {
-    const task = snapshot.data() as OrganizerManualSendTaskDocument | undefined;
+    const task = readRecordIfAny(snapshot,
+      validateOrganizerManualSendTaskDocument);
     if (!task || task.organizerId !== data.organizerId) {
       throw new HttpsError("not-found", "Manual send task not found.");
     }
@@ -376,12 +387,13 @@ export async function replanOrganizerManualSendTasksHandler(
   ));
   const contacts = new Map(contactIds.map((contactId, index) => [
     contactId,
-    contactSnapshots[index].data() as OrganizerContactDocument | undefined,
+    readRecordIfAny(contactSnapshots[index],
+      validateOrganizerContactDocument),
   ]));
   const channels = new Map(contactIds.map((contactId, index) => [
     contactId,
-    channelSnapshots[index].data() as
-      OrganizerContactChannelStateDocument | undefined,
+    readRecordIfAny(channelSnapshots[index],
+      validateOrganizerContactChannelStateDocument),
   ]));
   const now = deps.now();
   return {
@@ -548,7 +560,8 @@ async function readLaunchableManualTask(
   const taskRef = db.collection("organizerManualSendTasks").doc(taskId);
   const taskSnapshot = await transaction.get(taskRef);
   const task = activeManualTask(
-    taskSnapshot.data() as OrganizerManualSendTaskDocument | undefined,
+    readRecordIfAny(taskSnapshot,
+      validateOrganizerManualSendTaskDocument),
     organizerId,
     expectedRevision,
     now,
@@ -563,9 +576,10 @@ async function readLaunchableManualTask(
   ]);
   return assertManualHandoffLaunchable({
     task,
-    contact: contactSnapshot.data() as OrganizerContactDocument | undefined,
-    channelState: channelSnapshot.data() as
-      OrganizerContactChannelStateDocument | undefined,
+    contact: readRecordIfAny(contactSnapshot,
+      validateOrganizerContactDocument),
+    channelState: readRecordIfAny(channelSnapshot,
+      validateOrganizerContactChannelStateDocument),
     organizerId,
   });
 }

@@ -21,6 +21,10 @@ import {
   membershipViewsCollection,
   readManagerMembership,
 } from "./guestViewSupport";
+import {readCopy} from
+  "../../../platform/records/checkedReads";
+import {validateHostEventMembershipViewDocument} from
+  "../../../platform/generated/validators/hostEventMembershipViewDocument";
 
 type View = NonNullable<ViewDocument["view"]>;
 
@@ -64,7 +68,8 @@ export async function reconcileMembershipView(
     const {context, endAtMillis} = operable;
     const viewRef = db.collection(membershipViewsCollection).doc(id!);
     const previousSnap = existing.docs.find((doc) => doc.id === id);
-    const previous = previousSnap ? previousSnap.data() as ViewDocument :
+    const previous = previousSnap ? readCopy(previousSnap,
+      validateHostEventMembershipViewDocument) :
       null;
     const nowStamp = deps.now();
     const now = nowStamp.toMillis();

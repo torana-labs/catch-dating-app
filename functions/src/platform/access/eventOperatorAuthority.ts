@@ -8,6 +8,10 @@ import {
   EventOrganizerDocument,
   canForEventOrganizer,
 } from "./eventOrganizers";
+import {readRecordIfAny} from
+  "../records/checkedReads";
+import {validateEventStaffGrantDocument} from
+  "../generated/validators/eventStaffGrantDocument";
 
 export type EventOperatorPermission =
   EventStaffGrantDocument["permissions"][number];
@@ -62,7 +66,8 @@ export async function requireEventOperatorPermission(params: {
   );
   const grantSnap = params.transaction ?
     await params.transaction.get(grantRef) : await grantRef.get();
-  const grant = grantSnap.data() as EventStaffGrantDocument | undefined;
+  const grant = readRecordIfAny(grantSnap,
+    validateEventStaffGrantDocument);
   const now = params.now ?? admin.firestore.Timestamp.now();
   if (!grant || grant.eventId !== params.eventId ||
       grant.organizerId !== (params.event.organizerId) ||

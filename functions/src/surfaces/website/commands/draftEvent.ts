@@ -20,7 +20,9 @@ import {projectManagerEventSetupDefaults} from "../../../domain/formats/eventSet
 import {eventSetupDefaultsDependencies} from "../../../domain/formats/eventSetupDefaults/dependencies";
 import type {DraftEventCallablePayload} from "../../../platform/generated/draftEventCallablePayload";
 import type {DraftEventCallableResponse} from "../../../platform/generated/draftEventCallableResponse";
-import type {EventDocument, OrganizerDocument} from "../../../platform/generated/firestoreAdminTypes";
+import type {
+  EventDocument,
+} from "../../../platform/generated/firestoreAdminTypes";
 import {validateDraftEventCallablePayload} from "../../../platform/generated/validators/draftEventInput";
 import {
   assertConfirmMatches,
@@ -33,6 +35,12 @@ import {
   requirePhoneVerifiedCaller,
 } from "../../../platform/commands/envelope";
 import {eventReviewUrl} from "./eventReviewLink";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
 
 // Command event.draft (contracts/commands/catalog.json). A phone-verified
 // manager of an organizer describes an event in flat, plain fields; preview
@@ -175,8 +183,10 @@ async function apply(db: FirebaseFirestore.Firestore, deps: DraftEventDeps, uid:
     if (again) return {...again.response, status: "replayed"};
     const [eventSnap, organizerSnap] = await Promise.all([
       tx.get(db.collection("events").doc(saved.eventId)), tx.get(db.collection("organizers").doc(organizerId))]);
-    const {missing} = eventPublicationReadiness({event: eventSnap.data() as EventDocument,
-      organizer: organizerSnap.data() as OrganizerDocument, nowMillis, timestampFromMillis: deps.timestampFromMillis});
+    const {missing} = eventPublicationReadiness({event: readRecord(eventSnap,
+      validateEventDocument),
+    organizer: readRecord(organizerSnap,
+      validateOrganizerDocument), nowMillis, timestampFromMillis: deps.timestampFromMillis});
     const applied = respond(input, "applied", plan, {eventId: saved.eventId, missing,
       receiptId: commandReceiptDocumentId(db, COMMAND_ID, uid, data.idempotencyKey)});
     recordCommand(tx, db, {...receipt, response: applied});
@@ -196,7 +206,8 @@ async function planDraft(tx: FirebaseFirestore.Transaction, db: FirebaseFirestor
   const organizer = authorizeSetupManager(organizerSnap, deletedSnap, uid);
   const defaults = projectManagerEventSetupDefaults(input.organizerId, organizer, defaultsSnap.data(),
     eventSetupDefaultsDependencies(db));
-  const event = eventSnap?.data() as EventDocument | undefined;
+  const event = readRecordIfAny(eventSnap,
+    validateEventDocument);
   const none = (reason: string): Plan => ({draft: null, reasons: [reason], revision: null, city: null,
     basicsChange: false, details: {}, preferencesHash: defaults.preferencesHash,
     hash: commandPreviewHash(COMMAND_ID, uid, input, {reason})});

@@ -6,6 +6,12 @@ import type {
 } from "../../../platform/generated/firestoreAdminTypes";
 import {CALENDAR_ID, holdIdFor, offeredRange, type AvailabilitySettings, type Slot} from "./calendar";
 import {WALKTHROUGH_COLLECTIONS, managePath, type AdminBookingRow, type AvailabilityView} from "./model";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateWalkthroughAvailabilityDocument} from
+  "../../../platform/generated/validators/walkthroughAvailabilityDocument";
+import {validateWalkthroughSlotHoldDocument} from
+  "../../../platform/generated/validators/walkthroughSlotHoldDocument";
 
 // Reads and writes shared by the public and Admin walkthrough callables. The
 // slot hold is what makes a slot bookable once: its id is the calendar and
@@ -33,7 +39,8 @@ export function holdRef(db: Db, startAt: string): FirebaseFirestore.DocumentRefe
 }
 
 export function availabilityOf(snapshot: FirebaseFirestore.DocumentSnapshot): WalkthroughAvailabilityDocument | null {
-  return snapshot.exists ? snapshot.data() as WalkthroughAvailabilityDocument : null;
+  return snapshot.exists ? readRecord(snapshot,
+    validateWalkthroughAvailabilityDocument) : null;
 }
 
 export function availabilityView(doc: WalkthroughAvailabilityDocument | null): AvailabilityView | null {
@@ -45,7 +52,8 @@ export async function heldStarts(db: Db, from: string, to: string): Promise<Set<
   const snapshot = await db.collection(WALKTHROUGH_COLLECTIONS.holds)
     .where("slotStartAt", ">=", from).where("slotStartAt", "<", to)
     .orderBy("slotStartAt").limit(MAX_HOLDS_READ).get();
-  return new Set(snapshot.docs.map((doc) => doc.data() as WalkthroughSlotHoldDocument)
+  return new Set(snapshot.docs.map((doc) => readRecord(doc,
+    validateWalkthroughSlotHoldDocument))
     .filter((hold) => hold.status === "held").map((hold) => hold.slotStartAt));
 }
 
@@ -57,7 +65,8 @@ export async function heldInHorizon(db: Db, settings: AvailabilitySettings, now:
 
 /** True when another booking holds this slot now. */
 export function heldByOther(snapshot: FirebaseFirestore.DocumentSnapshot, bookingId: string): boolean {
-  const hold = snapshot.exists ? snapshot.data() as WalkthroughSlotHoldDocument : null;
+  const hold = snapshot.exists ? readRecord(snapshot,
+    validateWalkthroughSlotHoldDocument) : null;
   return hold?.status === "held" && hold.bookingId !== bookingId;
 }
 
@@ -70,7 +79,8 @@ export function writeHold(tx: Tx, db: Db, slot: Slot, bookingId: string, status:
 /** Releases a hold only while this booking holds it; reads must already be done. */
 export function releaseHoldIfOwned(tx: Tx, db: Db, snapshot: FirebaseFirestore.DocumentSnapshot,
   booking: WalkthroughBookingDocument, now: Date): void {
-  const hold = snapshot.exists ? snapshot.data() as WalkthroughSlotHoldDocument : null;
+  const hold = snapshot.exists ? readRecord(snapshot,
+    validateWalkthroughSlotHoldDocument) : null;
   if (hold?.status === "held" && hold.bookingId === booking.bookingId) {
     writeHold(tx, db, booking.slot, booking.bookingId, "released", now);
   }

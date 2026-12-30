@@ -11,8 +11,11 @@ import {
 import {clearProviderHostname, probeCustomDomain, removeCustomDomain,
   type RegistryActor} from "./domainRegistry";
 import {mayHaveOwnAddress} from "./ownerDomainContract";
-import type {OrganizerDocument} from
-  "../../../platform/generated/firestoreAdminTypes";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
+
 
 /** A live address is checked this often; one still waiting, every run. */
 const LIVE_CHECK_MS = 55 * 60 * 1000;
@@ -68,7 +71,8 @@ export async function reconcileCustomDomainsOnce(
     await attempt(async () => {
       const organizer = await db.collection("organizers")
         .doc(record.target.organizerId).get();
-      const data = organizer.data() as OrganizerDocument | undefined;
+      const data = readRecordIfAny(organizer,
+        validateOrganizerDocument);
       if (!data || !mayHaveOwnAddress(data)) {
         await removeCustomDomain(db, {fence: record, actor: lifecycle,
           reason: "The organizer is gone, archived or unclaimed"}, now);
