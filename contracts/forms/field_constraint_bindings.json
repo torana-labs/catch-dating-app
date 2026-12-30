@@ -15,7 +15,7 @@
       "wantsToHost",
       "whyCatch"
     ],
-    "addOrganizerManagerCallablePayload": [
+    "addOrganizerHostCallablePayload": [
       "phoneNumber"
     ],
     "commitEventOffersCallablePayload": [
