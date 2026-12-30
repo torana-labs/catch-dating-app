@@ -18,6 +18,31 @@ class CatchScreenCollapse extends ChangeNotifier {
   double _groundTo = 0;
   double _glide = 1;
   RenderBox? _heading;
+  bool _disposed = false;
+
+  /// Tells render objects at once that the page gained or lost its heading,
+  /// which happens as the page builds or lays out. What builds hears it through
+  /// this notifier itself, once that frame is done.
+  Listenable get headingChanged => _headingChanged;
+  final _HeadingNotifier _headingChanged = _HeadingNotifier();
+
+  void _setHeading(RenderBox? value) {
+    if (value == _heading) return;
+    final changed = (value == null) != (_heading == null);
+    _heading = value;
+    if (!changed) return;
+    _headingChanged.changed();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_disposed) notifyListeners();
+    });
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _headingChanged.dispose();
+    super.dispose();
+  }
 
   /// 0 while the page's title stands whole at the top of the page, 1 once
   /// only the bar's own small title is left.
@@ -99,6 +124,10 @@ class CatchScreenCollapse extends ChangeNotifier {
     _ground = ground;
     notifyListeners();
   }
+}
+
+class _HeadingNotifier extends ChangeNotifier {
+  void changed() => notifyListeners();
 }
 
 /// What the top of a screen shares between its bar, its title card and any
@@ -192,17 +221,17 @@ class _RenderScreenHeading extends RenderProxyBox {
     if (value == _collapse) return;
     if (attached) _leave();
     _collapse = value;
-    if (attached) _collapse?._heading = this;
+    if (attached) _collapse?._setHeading(this);
   }
 
   void _leave() {
-    if (_collapse?._heading == this) _collapse?._heading = null;
+    if (_collapse?._heading == this) _collapse?._setHeading(null);
   }
 
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _collapse?._heading = this;
+    _collapse?._setHeading(this);
   }
 
   @override

@@ -243,6 +243,30 @@ void main() {
     });
   });
 
+  testWidgets('a page that loses its title card gives the title back to its '
+      'bar', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester, card: const CatchTitleCard(line: 'Loading'));
+    expect(find.bySemanticsLabel('Sales'), findsOneWidget);
+    expect(_inBar('Sales').hitTestable(), findsNothing);
+    await _pump(tester);
+    await pumpUi(tester);
+    expect(tester.takeException(), isNull);
+    expect(_inBar('Sales').hitTestable(), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(CatchTopBar),
+        matching: find.bySemanticsLabel('Sales'),
+      ),
+      findsOneWidget,
+    );
+    await _pump(tester, card: const CatchTitleCard(line: 'Back'));
+    await pumpUi(tester);
+    expect(tester.takeException(), isNull);
+    expect(_inBar('Sales').hitTestable(), findsNothing);
+    semantics.dispose();
+  });
+
   group('a pushed page\'s pieces', () {
     Finder pieces() => find.descendant(
       of: find.byType(CatchTopBar),

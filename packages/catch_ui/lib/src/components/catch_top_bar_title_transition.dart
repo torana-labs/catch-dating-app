@@ -44,8 +44,8 @@ class _RenderLargeTitle extends RenderProxyBox {
   set collapse(CatchScreenCollapse value) {
     if (value == _collapse) return;
     if (attached) {
-      _collapse.removeListener(_moved);
-      value.addListener(_moved);
+      _unfollow();
+      _follow(value);
     }
     _collapse = value;
     _moved();
@@ -73,13 +73,25 @@ class _RenderLargeTitle extends RenderProxyBox {
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _collapse.addListener(_moved);
+    _follow(_collapse);
   }
 
   @override
   void detach() {
-    _collapse.removeListener(_moved);
+    _unfollow();
     super.detach();
+  }
+
+  void _follow(CatchScreenCollapse collapse) {
+    collapse
+      ..addListener(_moved)
+      ..headingChanged.addListener(_moved);
+  }
+
+  void _unfollow() {
+    _collapse
+      ..removeListener(_moved)
+      ..headingChanged.removeListener(_moved);
   }
 
   Matrix4 get _transform {
@@ -175,8 +187,8 @@ class _RenderTitleReveal extends RenderProxyBox {
   set collapse(CatchScreenCollapse value) {
     if (value == _collapse) return;
     if (attached) {
-      _collapse.removeListener(_moved);
-      value.addListener(_moved);
+      _unfollow();
+      _follow(value);
     }
     _collapse = value;
     _moved();
@@ -190,13 +202,25 @@ class _RenderTitleReveal extends RenderProxyBox {
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _collapse.addListener(_moved);
+    _follow(_collapse);
   }
 
   @override
   void detach() {
-    _collapse.removeListener(_moved);
+    _unfollow();
     super.detach();
+  }
+
+  void _follow(CatchScreenCollapse collapse) {
+    collapse
+      ..addListener(_moved)
+      ..headingChanged.addListener(_moved);
+  }
+
+  void _unfollow() {
+    _collapse
+      ..removeListener(_moved)
+      ..headingChanged.removeListener(_moved);
   }
 
   double get _shown => _collapse.reveal;
