@@ -4084,9 +4084,9 @@ linked accounts, imports, and explicit WhatsApp/SMS reachability) from
 projector maintains from contact views; `summary.truncated` marks coverage that
 is not yet `exact`. It never carries attendee identity or contact fields. The
 `getOrganizerCrmSummary` callable, with its legacy bounded attendee/preference
-fallback, is retired. `listOrganizerContacts` and
-`getOrganizerContactDetail` are separate manager-authorized, server-paginated
-boundaries. They return only organizer-owned endpoints plus explainable
+fallback, and `listOrganizerContacts` are retired; the list is
+`hostContactSummaries`. `getOrganizerContactDetail` is a separate
+manager-authorized boundary. Both return only organizer-owned endpoints plus explainable
 attendance/reachability facts; no Event Success private input is a CRM field. The
 Host detail UI of older builds requests `includeHistory: false`: attendance, revenue, memory,
 permission, and source provenance remain available, while campaign, broadcast,

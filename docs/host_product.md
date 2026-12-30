@@ -1617,10 +1617,10 @@ verifies/reconciles. UTM parameters alone are not a booking receipt.
 
 ### CRM and attribution API boundaries
 
-Clients receive purpose-built paginated callable/HTTP responses, not direct
-collection scans:
+Clients receive purpose-built paginated callable/HTTP responses or read models
+made for one screen, not scans of the source collections:
 
-- `listOrganizerContacts` with server filters, safe row projection and cursor;
+- the `hostContactSummaries` rows, read directly with filters and pages;
 - `getOrganizerContactDetail` with role- and field-level authorization;
 - `previewOrganizerSegment` with total/reachable/exclusion coverage;
 - `create/update/approve/cancelOrganizerCampaign` as idempotent operations;
