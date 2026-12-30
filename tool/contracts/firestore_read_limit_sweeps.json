@@ -35,18 +35,6 @@
       "reason": "Transaction reads one organizer's live domains to enforce its domain cap."
     },
     {
-      "path": "functions/src/domain/organizers/customDomains/legacyFormDomainMigration.ts",
-      "function": "applyLegacyFormDomainMigration",
-      "collection": "LEGACY_FORM_DOMAINS_COLLECTION",
-      "reason": "One-off migration applies over the whole legacy form-domain collection."
-    },
-    {
-      "path": "functions/src/domain/organizers/customDomains/legacyFormDomainMigration.ts",
-      "function": "planLegacyFormDomainMigration",
-      "collection": "LEGACY_FORM_DOMAINS_COLLECTION",
-      "reason": "One-off migration plans over the whole legacy form-domain collection."
-    },
-    {
       "path": "functions/src/surfaces/ops/demoOps/suvbotState.ts",
       "function": "buildResetPlan",
       "collection": "matches",

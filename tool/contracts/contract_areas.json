@@ -53,21 +53,9 @@
       "area": "payments",
       "readBy": "packages/catch_payments/lib/data/payment_callable_responses.dart"
     },
-    "contracts/callables/add_organizer_host_payload.schema.json": {
-      "area": "organizers",
-      "readBy": "contracts/forms/field_constraint_bindings.json"
-    },
     "contracts/callables/admin_sales_*": {
       "area": "sales",
       "readBy": "contracts/admin/actions/sales.json"
-    },
-    "contracts/callables/admin_sales_intelligence_review_payload.schema.json": {
-      "area": "sales",
-      "readBy": "tool/contracts/schema_spec_exceptions.json"
-    },
-    "contracts/callables/list_organizer_programs_payload.schema.json": {
-      "area": "programmes",
-      "readBy": "contracts/functions/runtime_modules.json"
     },
     "contracts/forms/mobile_form_state.schema.json": {
       "area": "platform",

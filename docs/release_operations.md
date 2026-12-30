@@ -1633,27 +1633,6 @@ resource deletion and client DNS removal are separate explicit operator actions;
 this command never deletes the Hosting domain. Reassignment requires a fresh
 reservation and DNS proof after coordinating remaining provider/DNS ownership.
 
-### Folding the retired `organizerFormDomains` registry
-
-Before the Functions release that ships the shared registry reaches an
-environment, count the legacy collection there. The dry run is read-only and
-prints the legacy count and each document's planned `customDomains` record:
-
-```sh
-bash tool/git/bootstrap_worktree.sh --target functions
-npm --prefix functions run build
-node tool/data/migrate_form_domains_to_custom_domains.mjs --env dev
-node tool/data/migrate_form_domains_to_custom_domains.mjs --env prod
-```
-
-A legacy count of 0 needs nothing more. Otherwise resolve every `blocked` row
-(a host the Public Suffix List policy refuses, an unready active record, or a
-different `customDomains` record already on the host), then run `--apply` to
-copy and, after checking the copies, `--apply --retire-legacy` to delete the
-exactly copied legacy documents. Production writes also need `--allow-prod`.
-Re-running either step is safe: copied records are recognised and never
-overwritten. Record the per-environment counts in the release PR.
-
 ## Public Provider IDs and Server-Side Search Secrets
 
 `ALGOLIA_APPLICATION_ID` and `RAZORPAY_PUBLIC_KEY_ID` identify the provider
