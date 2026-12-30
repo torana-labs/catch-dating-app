@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/staff/staff_arrivals_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/staff_arrival_row.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -23,7 +24,8 @@ class StaffArrivalsBody extends StatelessWidget {
   final ValueChanged<ArrivalsRosterRow> onOpen;
   final VoidCallback onRetry;
 
-  /// The offline, unsent-work and failure notices, when any show.
+  /// The offline, unsent-work and failure notices, when any show. They stay
+  /// while the roster is out: what this phone holds can still be sent.
   final Widget? notices;
 
   @override
@@ -31,15 +33,21 @@ class StaffArrivalsBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case StaffArrivalsStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
+        return CatchPageBody.screen(
+          gap: CatchPageBodyGap.tight,
+          children: [
+            ?notices,
+            const CatchSkeleton.page(CatchSkeletonBlock.rows),
+          ],
+        );
       case StaffArrivalsStatus.error:
         return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostStaffArrivalsErrorTitle,
-            message: l10n.hostStaffJobsErrorBody,
-            retryLabel: l10n.hostStaffTryAgain,
+          body: CatchLocalizedErrorState(
+            state.error ?? state.status,
+            title: l10n.loadFailedArrivals,
             onRetry: onRetry,
           ),
+          children: [?notices],
         );
       case StaffArrivalsStatus.content:
         break;
@@ -71,12 +79,12 @@ class StaffArrivalsBody extends StatelessWidget {
           ],
         ),
         ?notices,
-        if (state.needsYou.isNotEmpty)
+        if (CatchFilled.of(state.needsYou) case final needsYou?)
           CatchSection(
             title: l10n.hostStaffArrivalsNeedsYou,
             dividers: CatchSectionPlacement.spaced,
             children: [
-              for (final arrival in state.needsYou)
+              for (final arrival in needsYou)
                 _StaffArrivalNotice(
                   arrival: arrival,
                   onMove: (move) => onMove(arrival.row, move),
@@ -85,7 +93,9 @@ class StaffArrivalsBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostStaffArrivalsAtCurb,
-          empty: l10n.hostStaffArrivalsAtCurbEmpty,
+          whenEmpty: CatchEmptyReason.fillsItself(
+            title: l10n.emptyArrivalsAtTheCurbTitle,
+          ),
           children: [
             for (final arrival in state.atCurb)
               StaffArrivalRow(
@@ -100,7 +110,9 @@ class StaffArrivalsBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostStaffArrivalsLanding,
-          empty: l10n.hostStaffArrivalsLandingEmpty,
+          whenEmpty: CatchEmptyReason.allClear(
+            title: l10n.emptyArrivalsLandingNextTitle,
+          ),
           children: [
             for (final arrival in state.landing)
               StaffArrivalRow(

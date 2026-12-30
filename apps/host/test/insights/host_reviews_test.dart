@@ -176,8 +176,16 @@ void main() {
       const HostReviewsState(status: HostReviewsStatus.error),
       onRetry: () => retries++,
     );
-    expect(find.text('Your reviews didn’t load'), findsOneWidget);
+    expect(find.text('We couldn’t load reviews'), findsOneWidget);
+    expect(find.text('No reviews yet'), findsNothing);
     await tester.tap(find.text('Try again'));
     expect(retries, 1);
+
+    await _pump(
+      tester,
+      const HostReviewsState(status: HostReviewsStatus.loading),
+    );
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(find.text('No reviews yet'), findsNothing);
   });
 }

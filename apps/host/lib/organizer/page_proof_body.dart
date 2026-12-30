@@ -25,10 +25,11 @@ class OrganizerPageProofBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final attempt = state.attempt;
+    final ways = CatchFilled.of(state.ways.options);
     return CatchStack(
       children: [
         if (attempt == null)
-          if (state.ways.options.isEmpty)
+          if (ways == null)
             CatchNotice.inline(
               body: l10n.hostPageProofUnavailable(email: Brand.supportEmail),
               tone: CatchNoticeTone.neutral,
@@ -36,7 +37,7 @@ class OrganizerPageProofBody extends StatelessWidget {
           else
             CatchSection(
               children: [
-                for (final way in state.ways.options)
+                for (final way in ways)
                   CatchIndexRow(
                     key: ValueKey<String>('page-proof-${way.method.name}'),
                     title: switch (way.method) {

@@ -39,6 +39,8 @@ class OrganizerHostAgentsScreen extends StatelessWidget {
   Widget build(BuildContext context) => OrganizerTeamHostScope(
     organizerId: organizerId,
     hostId: hostId,
+    shape: CatchSkeletonBlock.form,
+    errorTitle: context.l10n.loadFailedTheseAgents,
     builder: (context, organizer, host, access) => OrganizerHostAgentsForm(
       key: ValueKey<String>('organizer-host-agents-$hostId'),
       organizer: organizer,
@@ -144,17 +146,22 @@ class _OrganizerHostAgentsFormState
                         ? null
                         : (value) => _pick(state.choose(value.single)),
                   ),
-                  OrganizerAccessText(
-                    offered.isEmpty
-                        ? l10n.hostOrganizerAgentLimitNothingNote(name: name)
-                        : switch (state.limit) {
-                            AgentLimit.off =>
-                              l10n.hostOrganizerAgentLimitOffNote(name: name),
-                            AgentLimit.limited when state.on.isEmpty =>
-                              l10n.hostOrganizerAgentLimitEmptyNote,
-                            _ => l10n.hostOrganizerAgentLimitNote,
-                          },
-                  ),
+                  if (offered.isEmpty)
+                    CatchSection(
+                      whenEmpty: CatchEmptyReason.fillsItself(
+                        title: l10n.emptyATeammatesAgentsTitle(name: name),
+                      ),
+                      children: const [],
+                    )
+                  else
+                    OrganizerAccessText(switch (state.limit) {
+                      AgentLimit.off => l10n.hostOrganizerAgentLimitOffNote(
+                        name: name,
+                      ),
+                      AgentLimit.limited when state.on.isEmpty =>
+                        l10n.hostOrganizerAgentLimitEmptyNote,
+                      _ => l10n.hostOrganizerAgentLimitNote,
+                    }),
                 ],
               ),
               if (state.limit == AgentLimit.limited)
@@ -257,8 +264,8 @@ class _OrganizerHostAgentsFormState
   }
 }
 
-/// The agents one host connected. Shows nothing while they load, or when the
-/// server can't say whose each one is.
+/// The agents one host connected. Shows nothing when the server can't say
+/// whose each one is.
 class OrganizerHostAgentsSection extends ConsumerWidget {
   const OrganizerHostAgentsSection({
     super.key,
@@ -279,20 +286,19 @@ class OrganizerHostAgentsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final onAgent = this.onAgent;
     final l10n = context.l10n;
+    final title = l10n.hostOrganizerAgentLimitConnected(name: name);
     final provider = agentConnectionsProvider(organizerId);
     final value = catchAsyncStateFromAsyncValue(ref.watch(provider));
     final agents = value.value;
     if (agents == null) {
       return value.hasError && !value.isLoading
-          ? CatchNotice.inline(
-              title: l10n.hostOrganizerAgentLimitListFailed(name: name),
-              body: l10n.hostOrganizerAgentLimitListFailedBody,
-              action: CatchNoticeAction(
-                label: l10n.sharedActionTryAgain,
-                onPressed: () => ref.invalidate(provider),
-              ),
+          ? CatchSection.failed(
+              title: title,
+              message: l10n.loadFailedTheseAgents,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: () => ref.invalidate(provider),
             )
-          : const SizedBox.shrink();
+          : CatchSection.loading(title: title);
     }
     if (agents.any((agent) => agent.memberUid == null)) {
       return const SizedBox.shrink();
@@ -301,12 +307,12 @@ class OrganizerHostAgentsSection extends ConsumerWidget {
       for (final agent in agents)
         if (agent.memberUid == hostId) agent,
     ];
-    if (theirs.isEmpty) {
-      return OrganizerAccessText(l10n.hostOrganizerAgentLimitNone(name: name));
-    }
     final now = ref.watch(appClockProvider).now();
     return CatchSection(
-      title: l10n.hostOrganizerAgentLimitConnected(name: name),
+      title: title,
+      whenEmpty: CatchEmptyReason.fillsItself(
+        title: l10n.hostOrganizerAgentsEmptyTitle,
+      ),
       children: [
         for (final agent in theirs)
           CatchIndexRow(

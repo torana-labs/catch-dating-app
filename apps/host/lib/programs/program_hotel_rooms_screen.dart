@@ -1,9 +1,9 @@
 import 'package:catch_host_app/programs/program_stay_actions_controller.dart';
+import 'package:catch_host_app/programs/staff/staff_read_retention.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -36,106 +36,78 @@ class ProgramHotelRoomsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final roomsAsync = ref.watch(programHotelRoomsProvider(programId, hotelId));
     final l10n = context.l10n;
-    final board = catchAsyncStateFromAsyncValue(roomsAsync);
+    final board = staffReadState(roomsAsync);
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('program-hotel-rooms-screen'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           kicker: l10n.programsRoomsSubtitle,
-          title: board.isSettledData
-              ? board.value?.hotelName ?? l10n.programsRoomsTitle
-              : l10n.programsRoomsTitle,
+          title: board.value?.hotelName ?? l10n.programsRoomsTitle,
           back: const CatchTopBarBack(),
         ),
         body: CatchAsyncBoundary<ProgramHotelRooms>(
-          retainDataOn: const {},
+          retainDataOn: staffRetainedData(roomsAsync),
           value: roomsAsync,
           onRetry: () =>
               ref.invalidate(programHotelRoomsProvider(programId, hotelId)),
-          loadingBuilder: (_) =>
-              const CatchPageBody.screen(child: CatchLoadingIndicator()),
+          loadingBuilder: (_) => const CatchPageBody.screen(
+            child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+          ),
           errorBuilder: (_, error, _, onBoundaryRetry) => CatchPageBody.screen(
             child: CatchLocalizedErrorState(
               error,
+              title: l10n.loadFailedHotelStays,
               context: AppErrorContext.event,
               onRetry: onBoundaryRetry,
-              retryLabel: l10n.programsRoomsRefresh,
             ),
           ),
           builder: (context, rooms) => CatchPageBody.screen(
             children: [
               CatchSection(
-                title: context.l10n.programsRoomsUnplacedTitle,
+                title: l10n.programsRoomsUnplacedTitle,
+                note: l10n.programsRoomsUnplacedSubtitle,
+                whenEmpty: CatchEmptyReason.allClear(
+                  title: l10n.emptyHotelStaysToPlaceTitle,
+                ),
                 children: [
-                  CatchText(
-                    context.l10n.programsRoomsUnplacedSubtitle,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-                  if (rooms.unplacedGuests.isEmpty)
-                    CatchEmptyState(
-                      icon: CatchIcons.success,
-                      message: context.l10n.programsRoomsUnplacedEmpty,
-                      variant: CatchEmptyStateVariant.inline,
-                      padding: EdgeInsets.zero,
-                    )
-                  else
-                    for (final guest in rooms.unplacedGuests)
-                      ProgramUnplacedGuestRow(
-                        key: ValueKey(guest.guestId),
-                        guest: guest,
-                        rooms: rooms,
-                        onChanged: _boardIsLive,
-                      ),
+                  for (final guest in rooms.unplacedGuests)
+                    ProgramUnplacedGuestRow(
+                      key: ValueKey(guest.guestId),
+                      guest: guest,
+                      rooms: rooms,
+                      onChanged: _boardIsLive,
+                    ),
                 ],
               ),
               CatchSection(
-                title: context.l10n.programsRoomsStaysTitle,
+                title: l10n.programsRoomsStaysTitle,
+                note: l10n.programsRoomsStaysSubtitle,
+                whenEmpty: CatchEmptyReason.fillsItself(
+                  title: l10n.emptyHotelStaysStaysTitle,
+                ),
                 children: [
-                  CatchText(
-                    context.l10n.programsRoomsStaysSubtitle,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-                  if (rooms.stays.isEmpty)
-                    CatchEmptyState(
-                      icon: CatchIcons.hotel,
-                      message: context.l10n.programsRoomsStaysEmpty,
-                      variant: CatchEmptyStateVariant.inline,
-                      padding: EdgeInsets.zero,
-                    )
-                  else
-                    for (final stay in rooms.stays)
-                      ProgramStayRow(
-                        key: ValueKey(stay.stayId),
-                        stay: stay,
-                        rooms: rooms,
-                        onChanged: _boardIsLive,
-                      ),
+                  for (final stay in rooms.stays)
+                    ProgramStayRow(
+                      key: ValueKey(stay.stayId),
+                      stay: stay,
+                      rooms: rooms,
+                      onChanged: _boardIsLive,
+                    ),
                 ],
               ),
               CatchSection(
-                title: context.l10n.programsRoomsBlocksTitle,
+                title: l10n.programsRoomsBlocksTitle,
+                note: l10n.programsRoomsBlocksSubtitle,
+                whenEmpty: CatchEmptyReason.fillsItself(
+                  title: l10n.emptyHotelStaysRoomsHeldTitle,
+                ),
                 children: [
-                  CatchText(
-                    context.l10n.programsRoomsBlocksSubtitle,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-                  if (rooms.roomBlocks.isEmpty)
-                    CatchEmptyState(
-                      icon: CatchIcons.business,
-                      message: context.l10n.programsRoomsBlocksEmpty,
-                      variant: CatchEmptyStateVariant.inline,
-                      padding: EdgeInsets.zero,
-                    )
-                  else
-                    for (final block in rooms.roomBlocks)
-                      ProgramRoomBlockRow(
-                        key: ValueKey(block.roomBlockId),
-                        block: block,
-                      ),
+                  for (final block in rooms.roomBlocks)
+                    ProgramRoomBlockRow(
+                      key: ValueKey(block.roomBlockId),
+                      block: block,
+                    ),
                 ],
               ),
             ],

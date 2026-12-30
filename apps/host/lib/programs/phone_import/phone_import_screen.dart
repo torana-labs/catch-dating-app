@@ -204,10 +204,11 @@ class _PhoneImportScreenState extends ConsumerState<PhoneImportScreen>
         ),
         body: CatchPageBody.screen(
           child: _loading
-              ? const CatchLoadingIndicator()
+              ? const CatchSkeleton.page(CatchSkeletonBlock.form)
               : CatchLocalizedErrorState(
                   _error!,
                   context: AppErrorContext.event,
+                  title: context.l10n.loadFailedYourContacts,
                   onRetry: _reload,
                 ),
         ),

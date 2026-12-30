@@ -1204,17 +1204,13 @@ Widget pageBodyOnScrollingFrame() =>
 DART
 expect_probe exact "catch_one_page_scroll_owner" 3
 
-# An empty place says why: no unreasoned message, no bare line, and no section
-# of rows from a list that says nothing when the list is empty.
+# An empty place says why: no section of rows from a list that says nothing when
+# the list is empty.
 stage_probe empty_state <<'DART'
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 const List<String> names = [];
-
-Widget unreasoned() => const CatchEmptyState(title: 'Nothing here yet');
-
-Widget bareLine() => const CatchSection(empty: 'None yet.', children: []);
 
 Widget silentRows() =>
     CatchSection(children: [for (final name in names) CatchText(name)]);
@@ -1228,6 +1224,7 @@ Widget silentSpread() => CatchSection(
 
 Widget reasoned() => const CatchEmptyState.because(
   CatchEmptyReason.allClear(title: 'All caught up'),
+  icon: IconData(0),
 );
 
 Widget reasonedRows() => CatchSection(
@@ -1258,7 +1255,7 @@ Widget everyValue() => CatchSection(
   ],
 );
 DART
-expect_probe exact "catch_empty_state_says_why" 4
+expect_probe exact "catch_empty_state_says_why" 2
 
 # A page or section loads as an outline. The small marks inside a button or a
 # field are other constructors, and stay.

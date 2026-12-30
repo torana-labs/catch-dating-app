@@ -297,7 +297,7 @@ void main() {
         StreamController<HostTrackingSettings>();
     addTearDown(readForB.close);
     accounts.add('account-b');
-    await pumpUntilFound(tester, find.byType(CircularProgressIndicator));
+    await pumpUntilFound(tester, find.byType(CatchSkeleton));
     expect(find.byType(HostTrackingSettingsInputSection), findsNothing);
     readForB.add(_settings('organizer-a'));
     repository.pendingRead = null;

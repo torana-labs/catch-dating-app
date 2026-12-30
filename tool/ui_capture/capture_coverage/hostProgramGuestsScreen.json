@@ -7,7 +7,17 @@
     "host_programme_guests_phone",
     "host_programme_guests_desktop",
     "host_program_guest_sheet",
-    "host_program_household_sheet"
+    "host_program_household_sheet",
+    "host_programme_guests_desktop_empty",
+    "host_programme_guests_desktop_loading",
+    "host_programme_guests_desktop_error",
+    "host_programme_households_empty",
+    "host_programme_guests_no_match",
+    "host_programme_groups_empty",
+    "host_programme_groups_loading",
+    "host_programme_groups_error",
+    "host_program_household_sheet_nobody",
+    "host_program_household_sheet_no_match"
   ],
   "reason": "The old Guests route redirects to the programme workspace's Guests view (`?view=guests`, keeping `filter`); its captures render that view and the sheets it opens for a guest and a household."
 }

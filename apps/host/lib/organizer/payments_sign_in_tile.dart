@@ -57,21 +57,16 @@ class PaymentsSignInTile extends StatelessWidget {
     void send(HostPaymentConnectionAction action) =>
         onConnection(provider, action);
     if (setup == null) {
+      final title = l10n.hostPaymentConnectionAccountTitle(
+        providerLabel: provider.label,
+      );
       return error == null
-          ? HostConnectionCard.loading(
-              title: l10n.hostPaymentConnectionAccountTitle(
-                providerLabel: provider.label,
-              ),
-            )
-          : CatchNotice.inline(
-              body: l10n.hostOrganizerPaymentAccountFailed(
-                providerLabel: provider.label,
-              ),
-              tone: CatchNoticeTone.warning,
-              action: CatchNoticeAction(
-                label: l10n.hostOrganizerRetry,
-                onPressed: () => send(HostPaymentConnectionAction.retry),
-              ),
+          ? HostConnectionCard.loading(title: title)
+          : CatchSection.failed(
+              title: title,
+              message: l10n.loadFailedTheConnection,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: () => send(HostPaymentConnectionAction.retry),
             );
     }
     final connection = setup.connectionState;

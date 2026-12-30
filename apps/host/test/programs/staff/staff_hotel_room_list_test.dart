@@ -177,7 +177,7 @@ void main() {
         StaffHotelRoomListState.fromBoard(_board, query: 'nobody'),
       );
       expect(find.byType(CatchIndexRow), findsNothing);
-      expect(find.text('Nobody matches that name.'), findsOneWidget);
+      expect(find.text('Nobody matches that name'), findsOneWidget);
     });
 
     testWidgets('an empty board says so, with no search', (tester) async {
@@ -190,26 +190,27 @@ void main() {
           ),
         ),
       );
-      expect(
-        find.text('No rooms are allocated at this hotel yet.'),
-        findsOneWidget,
-      );
+      expect(find.text('No rooms allocated yet'), findsOneWidget);
       expect(find.byType(CatchSearchField), findsNothing);
     });
 
-    testWidgets('loading spins; an error offers Try again', (tester) async {
-      await _pumpBody(tester, const StaffHotelRoomListState.loading());
-      expect(find.byType(CatchLoadingIndicator), findsOneWidget);
-      var retried = 0;
-      await _pumpBody(
-        tester,
-        const StaffHotelRoomListState.error(),
-        onRetry: () => retried++,
-      );
-      expect(find.text('The room list did not load'), findsOneWidget);
-      await tester.tap(find.text('Try again'));
-      expect(retried, 1);
-    });
+    testWidgets(
+      'loading and an error are not an empty list; an error offers Try again',
+      (tester) async {
+        await _pumpBody(tester, const StaffHotelRoomListState.loading());
+        expect(find.byType(CatchSkeleton), findsWidgets);
+        expect(find.text('No rooms allocated yet'), findsNothing);
+        var retried = 0;
+        await _pumpBody(
+          tester,
+          const StaffHotelRoomListState.error(),
+          onRetry: () => retried++,
+        );
+        expect(find.text('We couldn’t load the rooms'), findsOneWidget);
+        await tester.tap(find.text('Try again'));
+        expect(retried, 1);
+      },
+    );
   });
 
   group('screen', () {
@@ -235,7 +236,7 @@ void main() {
           ],
         ),
       );
-      await pumpUntilFound(tester, find.text('The room list did not load'));
+      await pumpUntilFound(tester, find.text('We couldn’t load the rooms'));
       await tester.tap(find.text('Try again'));
       await pumpUntilFound(tester, find.text('Lakeview Haveli'));
       expect(reads, 2);

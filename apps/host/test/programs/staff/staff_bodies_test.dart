@@ -201,6 +201,7 @@ void main() {
           onMoreExpected: () {},
           onFirstPage: () {},
           onRetry: () {},
+          onRetryRooms: () {},
         ),
       );
       expect(find.text('2 cars on the way'), findsOneWidget);

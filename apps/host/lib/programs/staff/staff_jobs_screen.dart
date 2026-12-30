@@ -1,10 +1,10 @@
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/staff/staff_jobs_body.dart';
 import 'package:catch_host_app/programs/staff/staff_jobs_state.dart';
+import 'package:catch_host_app/programs/staff/staff_read_retention.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_snapshot_reader.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
@@ -102,7 +102,7 @@ class _StaffJobsScreenState extends ConsumerState<StaffJobsScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final now = widget.now?.call() ?? DateTime.now();
-    final access = catchAsyncStateFromAsyncValue(ref.watch(_provider));
+    final access = staffReadState(ref.watch(_provider));
     final state = switch (access) {
       CatchAsyncState(hasData: true, :final value?) =>
         StaffJobsState.fromAccess(
@@ -110,7 +110,7 @@ class _StaffJobsScreenState extends ConsumerState<StaffJobsScreen> {
           now: now,
           savedAt: value.snapshotAt,
         ),
-      CatchAsyncState(hasError: true) => const StaffJobsState.error(),
+      CatchAsyncState(:final error?) => StaffJobsState.error(error),
       _ => const StaffJobsState.loading(),
     };
     final programId = access.value?.value.programId ?? widget.programId;

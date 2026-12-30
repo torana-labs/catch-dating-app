@@ -87,6 +87,12 @@ class OrganizerPageProofSheet extends ConsumerWidget {
         value: value,
         onRetry: () => ref.invalidate(provider),
         errorContext: AppErrorContext.organizer,
+        loadingBuilder: (context) => const CatchSection.loading(),
+        errorBuilder: (context, _, _, onRetry) => CatchSection.failed(
+          message: l10n.loadFailedYourPage,
+          retryLabel: l10n.sharedActionTryAgain,
+          onRetry: onRetry,
+        ),
         builder: (context, state) => OrganizerPageProofBody(
           state: state,
           onStart: (method) => unawaited(controller.start(method)),

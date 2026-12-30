@@ -7,7 +7,9 @@
     "host_organizer_bill_empty",
     "host_organizer_bill_loading",
     "host_organizer_bill_error",
-    "host_organizer_bill_locked"
+    "host_organizer_bill_locked",
+    "host_organizer_bill_plan_loading",
+    "host_organizer_bill_plan_error"
   ],
   "reason": "The route's own screen has deterministic captures of the states an owner meets, and of what anyone else sees."
 }

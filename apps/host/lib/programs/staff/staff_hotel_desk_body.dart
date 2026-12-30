@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/staff/staff_hotel_desk_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/staff_hotel_trip_card.dart';
@@ -22,6 +23,7 @@ class StaffHotelDeskBody extends StatelessWidget {
     required this.onMoreExpected,
     required this.onFirstPage,
     required this.onRetry,
+    required this.onRetryRooms,
     this.onRoomList,
     this.error,
   });
@@ -39,6 +41,9 @@ class StaffHotelDeskBody extends StatelessWidget {
   final VoidCallback onFirstPage;
   final VoidCallback onRetry;
 
+  /// Reads the room board again, for who is waiting at the desk.
+  final VoidCallback onRetryRooms;
+
   /// Opens the hotel's read-only room list; null leaves the link out.
   final VoidCallback? onRoomList;
 
@@ -50,13 +55,14 @@ class StaffHotelDeskBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case StaffHotelDeskStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.cards),
+        );
       case StaffHotelDeskStatus.error:
         return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostStaffHotelErrorTitle,
-            message: l10n.hostStaffJobsErrorBody,
-            retryLabel: l10n.hostStaffTryAgain,
+          child: CatchLocalizedErrorState(
+            state.error ?? state.status,
+            title: l10n.loadFailedArrivals,
             onRetry: onRetry,
           ),
         );
@@ -104,7 +110,9 @@ class StaffHotelDeskBody extends StatelessWidget {
         CatchSection(
           title: l10n.hostStaffHotelOnTheWayTitle,
           dividers: CatchSectionPlacement.spaced,
-          empty: l10n.hostStaffHotelOnTheWayEmpty,
+          whenEmpty: CatchEmptyReason.fillsItself(
+            title: l10n.emptyHotelDeskOnTheWayTitle,
+          ),
           action: state.moreCars
               ? CatchSectionAction(
                   label: l10n.hostStaffHotelMore,
@@ -123,39 +131,52 @@ class StaffHotelDeskBody extends StatelessWidget {
               ),
           ],
         ),
-        CatchSection(
-          title: l10n.hostStaffHotelAtDeskTitle,
-          // Without the room board nobody knows who is waiting.
-          empty: state.checkedIn == null
-              ? null
-              : l10n.hostStaffHotelAtDeskEmpty,
-          action: CatchSectionAction.opens(
-            label: l10n.hostStaffHotelRooms,
-            onPressed: onRooms,
-          ),
-          children: [
-            for (final stay in state.atDesk)
-              CatchIndexRow(
-                key: ValueKey<String>('staff-hotel-stay-${stay.stayId}'),
-                title: stay.guestDisplayName,
-                subtitle: [
-                  if (stay.roomLabel case final room?)
-                    l10n.hostStaffHotelRoom(room: room),
-                  if (stay.roomReadyAt != null) l10n.hostStaffHotelRoomReady,
-                ].join(' · '),
-                end: CatchRowEnd.action(
-                  label: l10n.hostStaffHotelGiveKeys,
-                  onPressed: busy.contains(stay.stayId)
-                      ? null
-                      : () => onGiveKeys(stay),
+        // Who is waiting comes from the room board, a read of its own: until
+        // it answers nobody knows, and the desk says that instead.
+        if (state.checkedIn == null)
+          state.roomsError == null
+              ? CatchSection.loading(title: l10n.hostStaffHotelAtDeskTitle)
+              : CatchSection.failed(
+                  title: l10n.hostStaffHotelAtDeskTitle,
+                  message: l10n.loadFailedTheDesk,
+                  retryLabel: l10n.sharedActionTryAgain,
+                  onRetry: onRetryRooms,
+                )
+        else
+          CatchSection(
+            title: l10n.hostStaffHotelAtDeskTitle,
+            whenEmpty: CatchEmptyReason.allClear(
+              title: l10n.hostApplicationsEmptyTitle,
+            ),
+            action: CatchSectionAction.opens(
+              label: l10n.hostStaffHotelRooms,
+              onPressed: onRooms,
+            ),
+            children: [
+              for (final stay in state.atDesk)
+                CatchIndexRow(
+                  key: ValueKey<String>('staff-hotel-stay-${stay.stayId}'),
+                  title: stay.guestDisplayName,
+                  subtitle: [
+                    if (stay.roomLabel case final room?)
+                      l10n.hostStaffHotelRoom(room: room),
+                    if (stay.roomReadyAt != null) l10n.hostStaffHotelRoomReady,
+                  ].join(' · '),
+                  end: CatchRowEnd.action(
+                    label: l10n.hostStaffHotelGiveKeys,
+                    onPressed: busy.contains(stay.stayId)
+                        ? null
+                        : () => onGiveKeys(stay),
+                  ),
+                  onTap: null,
                 ),
-                onTap: null,
-              ),
-          ],
-        ),
+            ],
+          ),
         CatchSection(
           title: l10n.hostStaffHotelStillTitle,
-          empty: l10n.hostStaffHotelStillEmpty,
+          whenEmpty: CatchEmptyReason.allClear(
+            title: l10n.emptyHotelDeskStillToLeaveTheAirportTitle,
+          ),
           action: state.moreExpected
               ? CatchSectionAction(
                   label: l10n.hostStaffHotelMore,

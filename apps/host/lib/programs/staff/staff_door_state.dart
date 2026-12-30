@@ -27,6 +27,7 @@ class StaffPendingWalkIn {
 class StaffDoorState {
   const StaffDoorState({
     required this.status,
+    this.error,
     this.view,
     this.outbox = const ProgramOperationOutboxSummary([]),
     this.filter = StaffDoorFilter.expected,
@@ -37,9 +38,13 @@ class StaffDoorState {
 
   const StaffDoorState.loading() : this(status: StaffDoorStatus.loading);
 
-  const StaffDoorState.error() : this(status: StaffDoorStatus.error);
+  const StaffDoorState.error([Object? error])
+    : this(status: StaffDoorStatus.error, error: error);
 
   final StaffDoorStatus status;
+
+  /// Why it could not be read. Being offline or not allowed in says so.
+  final Object? error;
 
   /// The function's door roster, once it has loaded.
   final ProgramDoorView? view;

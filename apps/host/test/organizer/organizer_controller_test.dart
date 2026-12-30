@@ -106,6 +106,36 @@ void main() {
     expect(state.can, isEmpty);
   });
 
+  test('permissions that cannot be read are failed, not nothing, and read '
+      'again', () async {
+    var reads = 0;
+    final ref = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        watchOrganizerAccessProvider('lantern-lane').overrideWith((ref) {
+          reads++;
+          return Stream.error(StateError('offline'));
+        }),
+      ],
+    );
+    addTearDown(ref.dispose);
+    final provider = organizerMemberProvider(
+      OrganizerTabRequest(organizer: lanternLane(), uid: organizerHostUid),
+    );
+    ref.listen(provider, (_, _) {});
+    await expectLater(
+      ref.read(watchOrganizerAccessProvider('lantern-lane').future),
+      throwsStateError,
+    );
+
+    final member = ref.read(provider);
+    expect(member.pending, isFalse);
+    expect(member.can, OrganizerPermission.beforePermissions);
+    member.failedAccess!.onRetry();
+    ref.read(provider);
+    expect(reads, 2);
+  });
+
   test('the stat kinds stay in board order', () {
     expect(OrganizerStatKind.values, [
       OrganizerStatKind.bookings,

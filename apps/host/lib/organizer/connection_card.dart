@@ -35,8 +35,8 @@ class HostConnectionCommand {
   final bool running;
 }
 
-/// The one card for an account the host connects: a payment
-/// provider or their WhatsApp number. It says what the connection does,
+/// The one card for something the host switches on: a payment provider, their
+/// WhatsApp number or paid memberships. It says what the connection does,
 /// where it stands, whose account it is, and holds every command for it,
 /// Disconnect included.
 class HostConnectionCard extends StatelessWidget {
@@ -50,7 +50,6 @@ class HostConnectionCard extends StatelessWidget {
     this.lines = const <String>[],
     this.warnings = const <String>[],
     this.command,
-    this.mainCommand = true,
     this.quietCommands = const <HostConnectionCommand>[],
   });
 
@@ -63,7 +62,6 @@ class HostConnectionCard extends StatelessWidget {
       lines = const <String>[],
       warnings = const <String>[],
       command = null,
-      mainCommand = true,
       quietCommands = const <HostConnectionCommand>[];
 
   final String title;
@@ -82,10 +80,6 @@ class HostConnectionCard extends StatelessWidget {
   /// connection, such as test mode.
   final List<String> warnings;
   final HostConnectionCommand? command;
-
-  /// Whether [command] is what this card is waiting for. Once connected it is
-  /// only an extra, so it is drawn quieter.
-  final bool mainCommand;
 
   /// The commands drawn as plain words. None of them leaves the app: they
   /// have no room for the arrow that says so.
@@ -162,9 +156,7 @@ class HostConnectionCard extends StatelessWidget {
                   CatchButton(
                     key: keyOf(command),
                     label: command.label,
-                    variant: mainCommand
-                        ? CatchButtonVariant.primary
-                        : CatchButtonVariant.secondary,
+                    variant: CatchButtonVariant.secondary,
                     size: CatchButtonSize.md,
                     trailing: command.opensBrowser
                         ? CatchIcon(CatchIcons.openExternal)

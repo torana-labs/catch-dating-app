@@ -7,7 +7,17 @@
     "host_staff_departures_phone",
     "host_staff_hotel_desk_loading",
     "host_staff_hotel_desk_error",
-    "host_staff_hotel_desk_empty"
+    "host_staff_hotel_desk_empty",
+    "staff_departures_loading",
+    "staff_departures_error",
+    "staff_departures_empty",
+    "staff_hotel_desk_quiet",
+    "staff_hotel_desk_waiting_loading",
+    "staff_hotel_desk_waiting_failed",
+    "staff_hotel_room_list_loading",
+    "staff_hotel_room_list_error",
+    "staff_hotel_room_list_empty",
+    "staff_hotel_room_list_no_match"
   ],
   "reason": "The staff screen on the system is captured over the wedding-weekend fixture reads (night, phone). Its loading, error and empty states are captured on the route's own screen."
 }

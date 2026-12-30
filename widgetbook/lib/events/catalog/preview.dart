@@ -25,11 +25,6 @@ class WidgetbookEventHiddenSectionState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchEmptyState(
-      title: 'Hidden',
-      message: message,
-      variant: CatchEmptyStateVariant.inline,
-      surface: true,
-    );
+    return CatchSection(title: 'Hidden', children: [CatchText(message)]);
   }
 }

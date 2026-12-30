@@ -6,6 +6,7 @@ import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart
 import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:widgetbook_workspace/support/contract_preview.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 const _path = '[P1 product surfaces]/Host/Organizer/Page preview';
@@ -18,7 +19,11 @@ Widget _preview(PageEditDraft draft, {OrganizerPage? page}) => ProviderScope(
       _organizer.id,
     ).overrideWith((ref) async => page),
   ],
-  child: OrganizerPageEditPreview(organizer: _organizer, draft: draft),
+  child: OrganizerPageEditPreview(
+    organizer: _organizer,
+    draft: draft,
+    onFinishDetails: widgetbookNoop,
+  ),
 );
 
 @widgetbook.UseCase(

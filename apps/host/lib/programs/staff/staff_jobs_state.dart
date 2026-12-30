@@ -49,6 +49,7 @@ enum StaffJobsStatus { loading, content, error }
 class StaffJobsState {
   const StaffJobsState({
     required this.status,
+    this.error,
     this.title = '',
     this.now,
     this.onNow,
@@ -61,7 +62,8 @@ class StaffJobsState {
 
   const StaffJobsState.loading() : this(status: StaffJobsStatus.loading);
 
-  const StaffJobsState.error() : this(status: StaffJobsStatus.error);
+  const StaffJobsState.error([Object? error])
+    : this(status: StaffJobsStatus.error, error: error);
 
   /// Sorts what [access] allows into the job on now, the next function and
   /// the rest, as of [now]. [savedAt] is set when the access came from this
@@ -178,6 +180,9 @@ class StaffJobsState {
   }
 
   final StaffJobsStatus status;
+
+  /// Why it could not be read. Being offline or not allowed in says so.
+  final Object? error;
 
   /// The program's name.
   final String title;

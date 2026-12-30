@@ -39,7 +39,7 @@ void main() {
       final controller = PhoneImportController(picker: picker);
       addTearDown(controller.dispose);
       await _mount(tester, controller);
-      expect(find.text('No guests selected'), findsOneWidget);
+      expect(find.text('Nobody picked yet'), findsOneWidget);
       await _tap(tester, const ValueKey('phone-import-pick'));
       final id = controller.entries.single.id;
       expect(controller.entries.single.selectedPhone, isNull);
@@ -174,7 +174,7 @@ void main() {
       await _tap(tester, const ValueKey('phone-import-discard'));
       expect(controller.entries, isEmpty);
       expect(controller.sharingConfirmed, isFalse);
-      expect(find.text('No guests selected'), findsOneWidget);
+      expect(find.text('Nobody picked yet'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

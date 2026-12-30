@@ -59,6 +59,8 @@ class HostEventReportScreen extends ConsumerWidget {
     // the signed-in account is known.
     final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
     final isOwner = organizer.isOwnedBy(uid);
+    void retry() =>
+        ref.read(hostInsightsActionsProvider).retryEventReport(request);
     listenToCatchMutationErrors(
       context,
       ref,
@@ -134,13 +136,13 @@ class HostEventReportScreen extends ConsumerWidget {
         body: state.status == HostEventReportStatus.error
             ? CatchLocalizedErrorState(
                 state.error!,
+                title: l10n.loadFailedTheResults,
                 context: AppErrorContext.event,
-                onRetry: () => ref
-                    .read(hostInsightsActionsProvider)
-                    .retryEventReport(request),
+                onRetry: retry,
               )
             : HostEventReportBody(
                 state: state,
+                onRetry: retry,
                 downloads: [
                   HostEventReportDownload.guestList,
                   // The server gives payments to the organizer's owner alone.

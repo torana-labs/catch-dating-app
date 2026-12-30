@@ -63,6 +63,8 @@ class HostEventCoachSection extends StatelessWidget {
         scorecard.wingmanRequestRate,
       ),
     ];
+    final strengths = brief.strengths.take(4).toList();
+    final recommendations = brief.recommendations.take(4).toList();
     return CatchStack(
       key: const ValueKey<String>('host-event-coach'),
       gap: CatchStackGap.section,
@@ -92,11 +94,11 @@ class HostEventCoachSection extends StatelessWidget {
               ),
           ],
         ),
-        if (brief.strengths.isNotEmpty)
+        if (CatchFilled.of(strengths) case final strengths?)
           CatchSection(
             title: l10n.eventSuccessEventSuccessFeatureBlocksTextWorkingWell,
             children: [
-              for (final strength in brief.strengths.take(4))
+              for (final strength in strengths)
                 CatchIndexRow(
                   title: strength,
                   titleMaxLines: 3,
@@ -105,12 +107,12 @@ class HostEventCoachSection extends StatelessWidget {
                 ),
             ],
           ),
-        if (brief.recommendations.isNotEmpty)
+        if (CatchFilled.of(recommendations) case final recommendations?)
           CatchSection(
             title:
                 l10n.eventSuccessEventSuccessFeatureBlocksTextImproveNextTime,
             children: [
-              for (final recommendation in brief.recommendations.take(4))
+              for (final recommendation in recommendations)
                 CatchIndexRow(
                   key: ValueKey<String>(
                     'host-event-coach-${recommendation.id}',

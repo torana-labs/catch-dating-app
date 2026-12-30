@@ -26,6 +26,8 @@ class StaffGuestsBody extends StatelessWidget {
   });
 
   final StaffGuestsState state;
+
+  /// Reads again whatever failed: the access, the guests or the groups.
   final VoidCallback onRetry;
 
   /// Opens a guest's answers, and their details for a coordinator.
@@ -51,15 +53,19 @@ class StaffGuestsBody extends StatelessWidget {
       case StaffGuestsStatus.error:
         return HostProgramStateBody(
           status: HostProgramStatus.error,
+          title: l10n.loadFailedTheGuestList,
+          error: state.error,
           onRetry: onRetry,
         );
       case StaffGuestsStatus.locked:
         return CatchPageBody.screen(
-          child: CatchEmptyState(
+          child: CatchEmptyState.because(
+            CatchEmptyReason.locked(
+              title: l10n.emptyGuestDeskNoAccessTitle,
+              message: l10n.emptyGuestDeskNoAccessBody,
+            ),
             key: const ValueKey<String>('staff-guests-locked'),
             icon: CatchIcons.locked,
-            title: l10n.programsGuestDeskAccessTitle,
-            message: l10n.programsGuestDeskAccessMessage,
           ),
         );
       case StaffGuestsStatus.content:
@@ -80,12 +86,12 @@ class StaffGuestsBody extends StatelessWidget {
             onPressed: onAddGuests,
           ),
         if (empty)
-          CatchEmptyState(
-            icon: CatchIcons.people,
-            title: l10n.programsGuestsEmptyTitle,
-            message: state.canManage
-                ? l10n.hostProgramGuestsEmptyMessage
-                : null,
+          CatchSection(
+            whenEmpty: CatchEmptyReason.fillsItself(
+              title: l10n.programsGuestsEmptyTitle,
+              message: l10n.emptyGuestDeskBody,
+            ),
+            children: const [],
           ),
         for (final entry in [
           for (final household in state.households)
@@ -128,6 +134,8 @@ class StaffGuestsBody extends StatelessWidget {
           groups: state.groups,
           hotels: state.hotels,
           onEditGroup: state.canManage ? onEditGroup : null,
+          error: state.groupsError,
+          onRetry: onRetry,
         ),
       ],
     );

@@ -26,42 +26,46 @@ class OrganizerBillBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final bills = state.bills;
+    final plan = state.plan;
     final daysLeft = state.trial?.state == HostTrialState.active
         ? state.trial?.daysLeft
         : null;
     return CatchPageBody.screen(
       children: [
-        CatchSection(
-          title: l10n.hostOrganizerPlanTitle,
-          children: [
-            CatchIndexRow(
-              key: const ValueKey<String>('bill-plan'),
-              title: _planName(context),
-              subtitle: _trialNote(context),
-              end: daysLeft == null
-                  ? const CatchRowEnd.none()
-                  : CatchRowEnd.value(
-                      l10n.hostOrganizerBillTrialLeft(days: daysLeft),
-                    ),
-              onTap: null,
-            ),
-          ],
-        ),
-        if (bills == null && state.error != null)
-          CatchNotice.inline(
-            key: const ValueKey<String>('bill-unreadable'),
-            title: l10n.hostOrganizerBillsFailedTitle,
-            body: l10n.hostOrganizerBillsFailedBody,
-            tone: CatchNoticeTone.warning,
-            footer: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: CatchButton(
-                label: l10n.hostOrganizerRetry,
-                variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.sm,
-                onPressed: onRetry,
+        if (plan != null)
+          CatchSection(
+            title: l10n.hostOrganizerPlanTitle,
+            children: [
+              CatchIndexRow(
+                key: const ValueKey<String>('bill-plan'),
+                title: _planName(context, plan),
+                subtitle: _trialNote(context),
+                end: daysLeft == null
+                    ? const CatchRowEnd.none()
+                    : CatchRowEnd.value(
+                        l10n.hostOrganizerBillTrialLeft(days: daysLeft),
+                      ),
+                onTap: null,
               ),
-            ),
+            ],
+          )
+        else if (state.planFailed)
+          CatchSection.failed(
+            key: const ValueKey<String>('bill-plan-unreadable'),
+            title: l10n.hostOrganizerPlanTitle,
+            message: l10n.loadFailedYourPlan,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetry,
+          )
+        else
+          CatchSection.loading(title: l10n.hostOrganizerPlanTitle, rows: 1),
+        if (bills == null && state.error != null)
+          CatchSection.failed(
+            key: const ValueKey<String>('bill-unreadable'),
+            title: l10n.hostOrganizerBillsTitle,
+            message: l10n.loadFailedYourBills,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetry,
           )
         else if (bills == null)
           CatchSkeleton.content(
@@ -78,7 +82,7 @@ class OrganizerBillBody extends StatelessWidget {
             now: state.now,
           ),
           // The card above already says when there is no bill yet.
-          if (bills.isNotEmpty)
+          if (CatchFilled.of(bills) case final bills?)
             CatchSection(
               title: l10n.hostOrganizerBillsTitle,
               children: [
@@ -96,9 +100,8 @@ class OrganizerBillBody extends StatelessWidget {
   }
 
   /// Tools-only is chosen and paid on the web; here it is only named.
-  String _planName(BuildContext context) {
+  String _planName(BuildContext context, HostPlanStatus plan) {
     final l10n = context.l10n;
-    final plan = state.plan;
     final day = DateFormat.yMMMd(l10n.localeName);
     final startsAt = plan.startsAt;
     return switch (plan.endsAt) {

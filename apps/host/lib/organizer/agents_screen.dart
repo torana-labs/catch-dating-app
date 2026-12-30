@@ -88,6 +88,7 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
+        errorTitle: context.l10n.loadFailedYourAgents,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else {
@@ -118,8 +119,7 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
       final askedFailed =
           asked == null &&
           (signedIn.hasError || (approvals?.hasError ?? false));
-      // All are read at once, so nothing pops in over the agents. Limits that
-      // can't be read only go unsaid: the server applies them either way.
+      // All are read at once, so nothing pops in over the agents.
       if (agents != null &&
           (asked != null || askedFailed) &&
           (access != null || limits.hasError)) {
@@ -138,6 +138,7 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
                     access: access,
                     uid: scope.uid,
                   ),
+            limitsFailed: access == null,
             approvals: OrganizerAgentApprovalsState(
               approvals: [
                 for (final approval in asked ?? const <AgentApproval>[])
@@ -154,6 +155,9 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
               unawaited(_decide(approval, decision)),
           onRetryApprovals: () =>
               ref.invalidate(requests ?? authenticatedSessionProvider),
+          onRetryLimits: () => ref
+              .read(hostOrganizerReadActionsProvider)
+              .retryAccess(organizer.id),
           onActivity: (agent) => context.goNamed(
             Routes.hostOrganizerScreen.name,
             queryParameters: {
@@ -173,11 +177,14 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
       } else if (error != null && !value.isLoading) {
         body = CatchLocalizedErrorState(
           error,
+          title: l10n.loadFailedYourAgents,
           context: AppErrorContext.organizer,
           onRetry: () => ref.invalidate(provider),
         );
       } else {
-        body = const CatchPageBody(child: CatchLoadingIndicator());
+        body = const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+        );
       }
     }
     return CatchRoot(

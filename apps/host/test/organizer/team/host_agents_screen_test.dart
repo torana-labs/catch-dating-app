@@ -120,14 +120,23 @@ void main() {
   testWidgets('a list that fails to load does not stop the limit', (
     tester,
   ) async {
+    final agents = TeamAgents(const [])..error = StateError('offline');
     await pumpOrganizerTeam(
       tester,
       at: teamHostAgentsPath,
       access: _access(),
-      agents: TeamAgents(const [])..error = StateError('offline'),
+      agents: agents,
     );
-    expect(find.text('Dev’s connected agents didn’t load'), findsOneWidget);
+    expect(find.text('We couldn’t load these agents'), findsOneWidget);
+    expect(find.text('No agents connected'), findsNothing);
     expect(find.text('Same as Dev'), findsOneWidget);
+
+    agents
+      ..error = null
+      ..agents = [_agent('one', organizerHostUid)];
+    await tapTeam(tester, 'Try again');
+    expect(find.text('We couldn’t load these agents'), findsNothing);
+    expect(find.text('Agent one'), findsOneWidget);
   });
 
   testWidgets('fits a narrow phone with large text', (tester) async {

@@ -34,7 +34,7 @@ class _OrganizerHelpScreenState extends ConsumerState<OrganizerHelpScreen> {
     final version = catchAsyncStateFromAsyncValue(
       ref.watch(appPackageInfoProvider),
     ).value?.version;
-    final links = [
+    final links = CatchFilled.of([
       if (AppConfig.helpUrl case final url?)
         (
           id: 'guides',
@@ -56,7 +56,7 @@ class _OrganizerHelpScreenState extends ConsumerState<OrganizerHelpScreen> {
           note: null,
           url: url,
         ),
-    ];
+    ]);
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-organizer-help-screen'),
@@ -74,27 +74,34 @@ class _OrganizerHelpScreenState extends ConsumerState<OrganizerHelpScreen> {
         body: CatchPageBody.screen(
           gap: CatchPageBodyGap.tight,
           children: [
-            CatchSection(
-              container: CatchSectionVariant.menu,
-              empty: l10n.hostOrganizerHelpEmpty,
-              footer: version == null
-                  ? null
-                  : CatchText(
-                      l10n.hostOrganizerHelpVersion(version: version),
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
+            // The app ships with these, so none means they did not arrive.
+            if (links == null)
+              CatchSection.failed(
+                container: CatchSectionVariant.menu,
+                message: l10n.loadFailedHelp,
+                retryLabel: l10n.sharedActionTryAgain,
+                onRetry: () => setState(() {}),
+              )
+            else
+              CatchSection(
+                container: CatchSectionVariant.menu,
+                children: [
+                  for (final link in links)
+                    CatchIndexRow(
+                      key: ValueKey<String>('help-row-${link.id}'),
+                      title: link.title,
+                      subtitle: link.note,
+                      end: const CatchRowEnd.opens(),
+                      onTap: _opening ? null : () => unawaited(_open(link.url)),
                     ),
-              children: [
-                for (final link in links)
-                  CatchIndexRow(
-                    key: ValueKey<String>('help-row-${link.id}'),
-                    title: link.title,
-                    subtitle: link.note,
-                    end: const CatchRowEnd.opens(),
-                    onTap: _opening ? null : () => unawaited(_open(link.url)),
-                  ),
-              ],
-            ),
+                ],
+              ),
+            if (version != null)
+              CatchText(
+                l10n.hostOrganizerHelpVersion(version: version),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
           ],
         ),
       ),

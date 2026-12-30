@@ -39,7 +39,9 @@ class OrganizerAgentActivityBody extends StatelessWidget {
                 l10n.hostOrganizerAgentsActivityFiles(count: log.filesToday),
             ].join(' · '),
           ),
-          empty: l10n.hostOrganizerAgentsActivityEmpty,
+          whenEmpty: CatchEmptyReason.fillsItself(
+            title: l10n.emptyAgentActivityTitle,
+          ),
           children: [
             for (final entry in log.entries)
               CatchIndexRow(

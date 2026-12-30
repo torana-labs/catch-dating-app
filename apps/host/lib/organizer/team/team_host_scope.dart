@@ -8,8 +8,10 @@ import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Builds the ready screen for the owner and what they set so far.
@@ -28,10 +30,18 @@ class OrganizerTeamOwnerScope extends ConsumerWidget {
     super.key,
     required this.organizerId,
     required this.builder,
+    this.shape = CatchSkeletonBlock.detail,
+    this.errorTitle,
   });
 
   final String organizerId;
   final OrganizerTeamAccessBuilder builder;
+
+  /// The outline of the page [builder] draws.
+  final CatchSkeletonBlock shape;
+
+  /// What that page could not load, when it is not team access.
+  final String? errorTitle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,6 +56,8 @@ class OrganizerTeamOwnerScope extends ConsumerWidget {
         body: HostOrganizerScopeBody(
           gap: read.gap,
           error: read.error,
+          shape: shape,
+          errorTitle: errorTitle ?? l10n.loadFailedTeamAccess,
           onRetry: () =>
               ref.read(hostOrganizerReadActionsProvider).retryScope(),
         ),
@@ -54,12 +66,14 @@ class OrganizerTeamOwnerScope extends ConsumerWidget {
     if (!scope.isOwner) {
       return OrganizerTeamScaffold(
         body: CatchPageBody.screen(
-          child: CatchEmptyState(
-            icon: CatchIcons.locked,
-            title: l10n.hostOrganizerTeamOwnerOnly,
-            message: l10n.hostOrganizerTeamOwnerOnlyBody(
-              owner: organizerOwnerName(organizer),
+          child: CatchEmptyState.because(
+            CatchEmptyReason.locked(
+              title: l10n.hostOrganizerTeamOwnerOnly,
+              message: l10n.hostOrganizerTeamOwnerOnlyBody(
+                owner: organizerOwnerName(organizer),
+              ),
             ),
+            icon: CatchIcons.locked,
           ),
         ),
       );
@@ -73,10 +87,11 @@ class OrganizerTeamOwnerScope extends ConsumerWidget {
       body: error != null && !value.isLoading
           ? CatchLocalizedErrorState(
               error,
+              title: errorTitle ?? l10n.loadFailedTeamAccess,
               context: AppErrorContext.organizer,
               onRetry: () => ref.invalidate(provider),
             )
-          : const CatchPageBody(child: CatchLoadingIndicator()),
+          : CatchPageBody.screen(child: CatchSkeleton.page(shape)),
     );
   }
 }
@@ -108,6 +123,8 @@ class OrganizerTeamHostScope extends StatelessWidget {
     required this.organizerId,
     required this.hostId,
     required this.builder,
+    this.shape = CatchSkeletonBlock.detail,
+    this.errorTitle,
   });
 
   final String organizerId;
@@ -119,10 +136,14 @@ class OrganizerTeamHostScope extends StatelessWidget {
     OrganizerAccess access,
   )
   builder;
+  final CatchSkeletonBlock shape;
+  final String? errorTitle;
 
   @override
   Widget build(BuildContext context) => OrganizerTeamOwnerScope(
     organizerId: organizerId,
+    shape: shape,
+    errorTitle: errorTitle,
     builder: (context, organizer, access) {
       final host = organizer.displayHostProfiles
           .where((host) => host.uid == hostId)
@@ -134,9 +155,18 @@ class OrganizerTeamHostScope extends StatelessWidget {
       }
       return OrganizerTeamScaffold(
         body: CatchPageBody.screen(
-          child: CatchEmptyState(
+          child: CatchEmptyState.because(
+            CatchEmptyReason.gone(
+              title: context.l10n.emptyTeamAccessPersonLeftTitle,
+              back: CatchEmptyAction(
+                label: context.l10n.emptyTeamAccessPersonLeftAction,
+                onPressed: () => context.goNamed(
+                  Routes.hostOrganizerTeamScreen.name,
+                  queryParameters: {'organizerId': organizerId},
+                ),
+              ),
+            ),
             icon: CatchIcons.people,
-            title: context.l10n.hostOrganizerTeamGone,
           ),
         ),
       );

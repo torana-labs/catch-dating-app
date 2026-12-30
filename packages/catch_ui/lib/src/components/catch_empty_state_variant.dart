@@ -1,1 +1,0 @@
-enum CatchEmptyStateVariant { stacked, inline }

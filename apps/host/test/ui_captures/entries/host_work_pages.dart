@@ -791,6 +791,7 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
       guests: plannerGuests.guests,
       households: plannerGuests.households,
       household: plannerGuests.households.first,
+      onAddGuests: () {},
     ),
   ),
   ScreenCaptureEntry(

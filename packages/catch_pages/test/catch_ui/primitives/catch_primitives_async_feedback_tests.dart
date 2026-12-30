@@ -1,40 +1,45 @@
 part of 'catch_primitives_test.dart';
 
 void _registerCatchPrimitivesAsyncFeedbackTests() {
-  for (final variant in CatchEmptyStateVariant.values) {
-    testWidgets(
-      'empty state action list reflows and activates both commands: $variant',
-      (tester) async {
-        final pressed = <String>[];
-        await tester.pumpWidget(
-          _wrap(
-            SizedBox(
-              width: 300,
-              child: CatchEmptyState(
-                variant: variant,
-                title: 'No results',
-                actions: [
-                  CatchButton(
-                    label: 'Explore',
-                    onPressed: () => pressed.add('explore'),
-                  ),
-                  CatchButton(
-                    label: 'Change filters',
-                    onPressed: () => pressed.add('filters'),
-                  ),
-                ],
+  testWidgets('every way to start works at large text', (tester) async {
+    final picked = <String>[];
+    await tester.pumpWidget(
+      _wrap(
+        SizedBox(
+          width: 300,
+          child: SingleChildScrollView(
+            child: CatchEmptyState.because(
+              CatchEmptyReason.waysToStart(
+                title: 'No guests yet',
+                message: 'Bring in a list or let people add themselves.',
+                waysTitle: 'Two ways to start',
+                first: CatchEmptyWay(
+                  icon: CatchIcons.people,
+                  title: 'Import',
+                  message: 'From a spreadsheet.',
+                  onTap: () => picked.add('import'),
+                ),
+                second: CatchEmptyWay(
+                  icon: CatchIcons.event,
+                  title: 'Share a form',
+                  message: 'Guests fill it in.',
+                  onTap: () => picked.add('form'),
+                ),
               ),
+              icon: CatchIcons.people,
             ),
-            textScale: 2,
           ),
-        );
-        await tester.tap(find.text('Explore'));
-        await tester.tap(find.text('Change filters'));
-        expect(pressed, ['explore', 'filters']);
-        expect(tester.takeException(), isNull);
-      },
+        ),
+        textScale: 2,
+      ),
     );
-  }
+    await tester.ensureVisible(find.text('Import'));
+    await tester.tap(find.text('Import'));
+    await tester.ensureVisible(find.text('Share a form'));
+    await tester.tap(find.text('Share a form'));
+    expect(picked, ['import', 'form']);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('error state keeps retry and every additional recovery command', (
     tester,
@@ -438,48 +443,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     expect(renderedSurfaceFinder, findsOneWidget);
     expect(messageSurface.variant, CatchBannerVariant.message);
     expect(renderedSurface.radius, CatchRadius.md);
-  });
-
-  testWidgets('CatchEmptyState defaults to the handoff quiet placeholder', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchEmptyState(
-          icon: CatchIcons.search,
-          title: 'Nothing here yet',
-          message: 'Try another filter or check back soon.',
-          actions: [CatchButton(label: 'Browse events', onPressed: () {})],
-        ),
-      ),
-    );
-
-    expect(find.byType(CatchPaintSurface), findsNothing);
-    expect(find.byType(CatchEmptyState), findsOneWidget);
-    expect(find.byType(CatchIconTile), findsOneWidget);
-
-    final icon = tester.widget<Icon>(find.byIcon(CatchIcons.search));
-    final title = tester.widget<Text>(find.text('Nothing here yet'));
-    final message = tester.widget<Text>(
-      find.text('Try another filter or check back soon.'),
-    );
-    final titleContext = tester.element(find.text('Nothing here yet'));
-    final messageContext = tester.element(
-      find.text('Try another filter or check back soon.'),
-    );
-
-    expect(icon.size, 34);
-    expect(icon.color, CatchTokens.editorialLight.ink3);
-    expect(
-      title.style?.fontSize,
-      CatchTextStyles.cardTitle(titleContext).fontSize,
-    );
-    expect(
-      message.style?.fontSize,
-      CatchTextStyles.bodyS(messageContext).fontSize,
-    );
-    expect(message.style?.color, CatchTokens.editorialLight.ink2);
-    expect(find.text('Browse events'), findsOneWidget);
   });
 
   testWidgets('CatchSheet renders the handoff plain sheet', (tester) async {

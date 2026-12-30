@@ -144,7 +144,10 @@
     "host_event_access_failed",
     "host_formats_crawl_everyone_here",
     "host_live_duty_empty",
-    "host_event_rehearsal_late_guests_empty"
+    "host_event_rehearsal_late_guests_empty",
+    "host_event_report_parts_empty",
+    "host_event_report_parts_loading",
+    "host_event_report_parts_error"
   ],
   "reason": "Every host event link opens the rebuilt screens through this route: the event workspace, guest lists, live console, run and crawl boards, and report each have deterministic captures, and the route itself has loading, error, offline, not-found and unauthorized captures on its live section. No empty page of its own: each section draws its own empty line."
 }

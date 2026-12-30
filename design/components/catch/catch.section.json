@@ -97,12 +97,12 @@
         "notes": "Where the section draws lines. It draws none beside an outlined field box or under an introductory CatchText."
       },
       {
-        "name": "empty",
-        "type": "string",
+        "name": "whenEmpty",
+        "type": "object",
         "required": false,
-        "dartType": "String?",
+        "dartType": "CatchEmptyReason?",
         "tsType": "string",
-        "notes": "The line shown when there are no children."
+        "notes": "Why there are no children, with the next step when there is one. React keeps empty, a line of text."
       },
       {
         "name": "timeline",

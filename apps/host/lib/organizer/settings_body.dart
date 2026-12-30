@@ -1,8 +1,6 @@
 import 'package:catch_host_app/organizer/settings_state.dart';
 import 'package:catch_host_app/organizer/settings_usage_sharing_row.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -36,11 +34,12 @@ class OrganizerSettingsBody extends StatelessWidget {
     final busy = state.busy;
     return CatchPageBody.screen(
       children: [
-        if (state.accountError case final error?)
-          CatchLocalizedErrorBanner(
-            error,
+        if (state.accountError != null)
+          CatchSection.failed(
             key: const ValueKey<String>('settings-account-error'),
-            context: AppErrorContext.profile,
+            container: CatchSectionVariant.menu,
+            message: l10n.loadFailedYourProfile,
+            retryLabel: l10n.sharedActionTryAgain,
             onRetry: onRetry,
           ),
         CatchSection(

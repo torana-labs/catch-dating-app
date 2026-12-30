@@ -6,12 +6,14 @@ import 'package:catch_host_app/door/door_payment_sheet.dart';
 import 'package:catch_host_app/programs/staff/staff_door_body.dart';
 import 'package:catch_host_app/programs/staff/staff_door_state.dart';
 import 'package:catch_host_app/programs/staff/staff_operations.dart';
+import 'package:catch_host_app/programs/staff/staff_read_retention.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_list.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_walk_in_sheet.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -79,14 +81,16 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
     final l10n = context.l10n;
     final operations = watchOperations();
     final offline = ref.watch(isObviouslyOfflineProvider);
-    final door = ref.watch(
-      programFunctionDoorViewWithSnapshotProvider(
-        widget.programId,
-        widget.functionId,
+    final door = staffReadState(
+      ref.watch(
+        programFunctionDoorViewWithSnapshotProvider(
+          widget.programId,
+          widget.functionId,
+        ),
       ),
     );
     final state = switch (door) {
-      AsyncData(:final value) => StaffDoorState(
+      CatchAsyncState(hasData: true, :final value?) => StaffDoorState(
         status: StaffDoorStatus.content,
         view: value.value,
         outbox: operations.outbox,
@@ -95,7 +99,7 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
         selectedGuestId: _selected,
         savedAt: value.snapshotAt,
       ),
-      AsyncError() => const StaffDoorState.error(),
+      CatchAsyncState(:final error?) => StaffDoorState.error(error),
       _ => const StaffDoorState.loading(),
     };
     final view = state.view;

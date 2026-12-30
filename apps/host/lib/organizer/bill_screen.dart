@@ -6,7 +6,6 @@ import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';
-import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -43,6 +42,8 @@ class OrganizerBillScreen extends ConsumerWidget {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
+        shape: CatchSkeletonBlock.detail,
+        errorTitle: context.l10n.loadFailedYourPlan,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else if (!member.isOwner) {
@@ -53,15 +54,16 @@ class OrganizerBillScreen extends ConsumerWidget {
       );
       final status = catchAsyncStateFromAsyncValue(
         ref.watch(hostOrganizerBillingStatusProvider(organizer.id)),
-      ).value;
+      );
       body = OrganizerBillBody(
         state: OrganizerBillState(
           currencyCode: currencyCodeForCityName(organizer.location),
           now: now ?? ref.watch(appClockProvider).now(),
           bills: bills.value,
           error: bills.error,
-          trial: status?.trial,
-          plan: status?.plan ?? HostPlanStatus.ticketing,
+          trial: status.value?.trial,
+          plan: status.value?.plan,
+          planFailed: status.value == null && status.hasError,
         ),
         onRetry: () =>
             ref.read(hostOrganizerReadActionsProvider).retryBills(organizer.id),

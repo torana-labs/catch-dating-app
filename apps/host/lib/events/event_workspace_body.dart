@@ -115,10 +115,6 @@ class HostEventWorkspaceBody extends StatelessWidget {
         end: CatchRowEnd.none(),
       ),
     );
-    final tryAgain = CatchRowEnd.action(
-      label: l10n.sharedActionTryAgain,
-      onPressed: onRetry,
-    );
     final ready = CatchSection(
       title: l10n.hostEventsReadyTitle,
       // No count while a line is still unknown: it would call it undone.
@@ -151,12 +147,12 @@ class HostEventWorkspaceBody extends StatelessWidget {
                   ),
           )
         else if (state.plan.hasError)
-          CatchIndexRow(
+          CatchFailedRow(
             key: const ValueKey<String>('host-event-ready-plan'),
-            title: l10n.loadFailedThePlan,
+            message: l10n.loadFailedThePlan,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetry,
             leading: todo,
-            onTap: null,
-            end: tryAgain,
           )
         else
           waiting,
@@ -177,12 +173,12 @@ class HostEventWorkspaceBody extends StatelessWidget {
                   ),
           )
         else if (state.door.hasError)
-          CatchIndexRow(
+          CatchFailedRow(
             key: const ValueKey<String>('host-event-ready-door'),
-            title: l10n.loadFailedTheTeam,
+            message: l10n.loadFailedTheTeam,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetry,
             leading: todo,
-            onTap: null,
-            end: tryAgain,
           )
         else
           waiting,

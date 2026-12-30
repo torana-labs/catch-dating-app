@@ -1,0 +1,27 @@
+{
+  "id": "catch.section.failed_row",
+  "symbol": "CatchFailedRow",
+  "file": "packages/catch_ui/lib/src/components/catch_failed_row.dart",
+  "summary": "The one line a part of a page shows when it could not be loaded, with Try again at its end.",
+  "states": [
+    "failed",
+    "without-retry"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Failed",
+    "comparedWith": [
+      "catch.section",
+      "catch.index_row"
+    ],
+    "reason": "CatchSection.failed draws it when nothing else is left to show; rows that are still good keep it above them. It also tells the app frame that the failure is on screen, which a plain index row does not."
+  }
+}

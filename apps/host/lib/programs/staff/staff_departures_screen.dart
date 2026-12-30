@@ -1,10 +1,10 @@
 import 'package:catch_host_app/programs/staff/staff_departures_body.dart';
 import 'package:catch_host_app/programs/staff/staff_hotel_desk_screen.dart';
 import 'package:catch_host_app/programs/staff/staff_hotel_room_list_screen.dart';
+import 'package:catch_host_app/programs/staff/staff_read_retention.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
@@ -33,7 +33,7 @@ class StaffDeparturesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final roster = catchAsyncStateFromAsyncValue(
+    final roster = staffReadState(
       ref.watch(programDeparturesRosterViewProvider(programId, hotelId)),
     );
     final value = roster.value?.value;
@@ -62,10 +62,11 @@ class StaffDeparturesScreen extends ConsumerWidget {
         body: StaffDeparturesBody(
           status: switch (roster) {
             CatchAsyncState(hasData: true) => StaffDeparturesStatus.content,
-            CatchAsyncState(hasError: true) => StaffDeparturesStatus.error,
+            CatchAsyncState(error: _?) => StaffDeparturesStatus.error,
             _ => StaffDeparturesStatus.loading,
           },
           roster: value,
+          error: roster.error,
           now: at,
           onRetry: () => ref.invalidate(
             programDeparturesStreamProvider(programId, hotelId),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_host_app/programs/staff/staff_alert_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_alerts_body.dart';
+import 'package:catch_host_app/programs/staff/staff_read_retention.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -55,7 +56,7 @@ class _StaffAlertsScreenState extends ConsumerState<StaffAlertsScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final programId = widget.programId;
-    final board = catchAsyncStateFromAsyncValue(
+    final board = staffReadState(
       ref.watch(programLiveBoardViewProvider(programId)),
     );
     final title = catchAsyncStateFromAsyncValue(
@@ -82,10 +83,11 @@ class _StaffAlertsScreenState extends ConsumerState<StaffAlertsScreen> {
         body: StaffAlertsBody(
           status: switch (board) {
             CatchAsyncState(hasData: true) => StaffAlertsStatus.content,
-            CatchAsyncState(hasError: true) => StaffAlertsStatus.error,
+            CatchAsyncState(error: _?) => StaffAlertsStatus.error,
             _ => StaffAlertsStatus.loading,
           },
           board: board.value?.value,
+          error: board.error,
           filter: _filter,
           busyAlertId: _busy,
           onFilter: (value) => setState(() => _filter = value),

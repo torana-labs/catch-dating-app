@@ -22,6 +22,9 @@ class StaffDispatchCarState {
   final int? seats;
 }
 
+/// What sending a car needs that could not be read, beside the cars.
+enum StaffDispatchMissing { arrivals, access }
+
 /// Where dispatch is: reading the plan, showing it, or unable to read it.
 enum StaffDispatchStatus { loading, content, error }
 
@@ -31,15 +34,18 @@ enum StaffDispatchStatus { loading, content, error }
 class StaffDispatchState {
   const StaffDispatchState({
     required this.status,
+    this.error,
     this.cars = const <StaffDispatchCarState>[],
     this.unplaced = const <TransportUnassignedReason>[],
     this.savedAt,
+    this.missing,
   });
 
   const StaffDispatchState.loading()
     : this(status: StaffDispatchStatus.loading);
 
-  const StaffDispatchState.error() : this(status: StaffDispatchStatus.error);
+  const StaffDispatchState.error([Object? error])
+    : this(status: StaffDispatchStatus.error, error: error);
 
   /// Names each suggestion's parties from [roster] (when it has loaded) and
   /// marks the cars [outbox] already holds a dispatch for.
@@ -49,6 +55,7 @@ class StaffDispatchState {
     required List<ProgramVehicleClass> vehicleClasses,
     ProgramArrivalsRoster? roster,
     DateTime? savedAt,
+    StaffDispatchMissing? missing,
   }) {
     final rows = {
       for (final row in roster?.rows ?? const <ArrivalsRosterRow>[])
@@ -84,10 +91,14 @@ class StaffDispatchState {
       ],
       unplaced: [for (final item in plan.unassigned) item.reason],
       savedAt: savedAt,
+      missing: missing,
     );
   }
 
   final StaffDispatchStatus status;
+
+  /// Why it could not be read. Being offline or not allowed in says so.
+  final Object? error;
   final List<StaffDispatchCarState> cars;
 
   /// Why each party the plan could not place was left out.
@@ -95,4 +106,7 @@ class StaffDispatchState {
 
   /// When this phone saved the plan it shows, while offline.
   final DateTime? savedAt;
+
+  /// The read a car cannot go out without, when it failed.
+  final StaffDispatchMissing? missing;
 }

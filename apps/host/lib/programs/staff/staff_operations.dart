@@ -5,7 +5,6 @@ import 'package:catch_host_app/programs/program_operations_controller.dart';
 import 'package:catch_host_app/programs/program_operations_notice.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_programmes/domain/program_operations.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -113,13 +112,7 @@ mixin StaffOperationsScreen<T extends ConsumerStatefulWidget>
   /// Save a copy, offered only when the phone could not read its journal.
   VoidCallback? saveCopyOf(StaffOperations operations) {
     final accountId = operations.accountId;
-    final error = operations.error;
-    if (accountId == null ||
-        error is! AppException ||
-        !const {
-          'local-journal-unavailable',
-          'local-journal-quarantined',
-        }.contains(error.code)) {
+    if (accountId == null || !isProgramJournalFailure(operations.error)) {
       return null;
     }
     return () => unawaited(

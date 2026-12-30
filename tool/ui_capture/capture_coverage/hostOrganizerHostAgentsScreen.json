@@ -4,7 +4,11 @@
   "priority": "P2",
   "captureIds": [
     "host_organizer_host_agents",
-    "host_organizer_host_agents_limited"
+    "host_organizer_host_agents_limited",
+    "host_organizer_host_agents_none",
+    "host_organizer_host_agents_loading",
+    "host_organizer_host_agents_error",
+    "host_organizer_host_agents_list_error"
   ],
   "reason": "The route's own screen has deterministic captures of the states an owner meets."
 }

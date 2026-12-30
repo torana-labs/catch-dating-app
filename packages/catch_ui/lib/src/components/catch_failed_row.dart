@@ -16,6 +16,7 @@ class CatchFailedRow extends StatefulWidget {
     required this.message,
     required this.retryLabel,
     required this.onRetry,
+    this.leading,
     this.density = CatchIndexRowSize.regular,
   });
 
@@ -24,6 +25,9 @@ class CatchFailedRow extends StatefulWidget {
 
   /// Null while there is nothing to try again.
   final VoidCallback? onRetry;
+
+  /// Only where the rows beside it have one, such as a checklist's marks.
+  final Widget? leading;
   final CatchIndexRowSize density;
 
   @override
@@ -52,6 +56,7 @@ class _CatchFailedRowState extends State<CatchFailedRow> {
   Widget build(BuildContext context) => CatchIndexRow(
     title: widget.message,
     titleMaxLines: 3,
+    leading: widget.leading,
     density: widget.density,
     onTap: null,
     end: switch (widget.onRetry) {

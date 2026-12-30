@@ -1,5 +1,3 @@
-import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -18,70 +16,31 @@ Widget hostEmptyStateStates(BuildContext context) {
     contractId: 'component.host.empty_action_card',
     children: [
       WidgetbookPageStateCard(
-        label: 'single action',
+        label: 'first event',
         child: WidgetbookHostHomeSectionFrame(
-          child: CatchEmptyState(
-            title: 'Create your first club',
-            message:
-                'Create a club to publish events, manage attendees, and run Event Success.',
-            padding: EdgeInsets.zero,
-            actions: [
-              CatchButton(
-                label: 'Create club',
-                leading: Icon(CatchIcons.add, size: CatchIconSize.md),
+          child: CatchEmptyState.because(
+            CatchEmptyReason.firstUse(
+              title: 'Create your first event',
+              message: 'Guests book it from your page.',
+              action: CatchEmptyAction(label: 'New event', onPressed: () {}),
+            ),
+            icon: CatchIcons.event,
+          ),
+        ),
+      ),
+      WidgetbookPageStateCard(
+        label: 'first organizer',
+        child: WidgetbookHostHomeSectionFrame(
+          child: CatchEmptyState.because(
+            CatchEmptyReason.firstUse(
+              title: 'No organizer yet',
+              message: 'An organizer has its own page, events and people.',
+              action: CatchEmptyAction(
+                label: 'New organizer',
                 onPressed: () {},
               ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'two actions',
-        child: WidgetbookHostHomeSectionFrame(
-          child: CatchEmptyState(
-            title: 'No active events yet',
-            message:
-                'Create an event for ${HostOperationsFixtures.primaryOrganizer.name} to start filling the host dashboard.',
-            padding: EdgeInsets.zero,
-            actions: [
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: CatchSpacing.s2,
-                runSpacing: CatchSpacing.s2,
-                children: [
-                  CatchButton(
-                    label: 'New event',
-                    leading: Icon(CatchIcons.add, size: CatchIconSize.sm),
-                    onPressed: () {},
-                  ),
-                  CatchButton(
-                    label: 'Events',
-                    variant: CatchButtonVariant.secondary,
-                    size: CatchButtonSize.md,
-                    onPressed: () {},
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'pending action',
-        child: WidgetbookHostHomeSectionFrame(
-          child: CatchEmptyState(
-            title: 'No host profile yet',
-            message:
-                'Create a professional host identity before editing profile details.',
-            padding: EdgeInsets.zero,
-            actions: [
-              CatchButton(
-                label: 'Create host profile',
-                leading: Icon(CatchIcons.business, size: CatchIconSize.md),
-                status: CatchButtonStatus.loading,
-                onPressed: null,
-              ),
-            ],
+            ),
+            icon: CatchIcons.event,
           ),
         ),
       ),

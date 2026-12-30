@@ -42,6 +42,7 @@ class OrganizerJourneyScreen extends ConsumerWidget {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
+        errorTitle: context.l10n.loadFailedTheHistory,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else if (!member.has(OrganizerPermission.page)) {
@@ -51,17 +52,22 @@ class OrganizerJourneyScreen extends ConsumerWidget {
       );
     } else {
       final journeys = organizerJourneysProvider(organizer.id);
-      body = CatchPageBody.screen(
-        child: CatchAsyncBoundary<List<OrganizerJourney>>(
-          value: ref.watch(journeys),
-          onRetry: () => ref.invalidate(journeys),
-          errorContext: AppErrorContext.organizer,
-          initialLoadTimeout: null,
-          builder: (context, journeys) => journeys.isEmpty
-              ? CatchText(
-                  l10n.hostOrganizerJourneyEmpty,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
+      body = CatchAsyncBoundary<List<OrganizerJourney>>(
+        value: ref.watch(journeys),
+        onRetry: () => ref.invalidate(journeys),
+        errorContext: AppErrorContext.organizer,
+        errorTitle: l10n.loadFailedTheHistory,
+        initialLoadTimeout: null,
+        loadingBuilder: (context) => const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+        ),
+        builder: (context, journeys) => CatchPageBody.screen(
+          child: journeys.isEmpty
+              ? CatchEmptyState.because(
+                  CatchEmptyReason.fillsItself(
+                    title: l10n.hostOrganizerJourneyEmpty,
+                  ),
+                  icon: CatchIcons.history,
                 )
               : HostOrganizerJourneySection(
                   journey: journeys.first,

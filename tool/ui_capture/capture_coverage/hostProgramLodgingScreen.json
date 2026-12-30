@@ -7,6 +7,18 @@
     "host_programme_rooms_desktop",
     "host_programme_rooms_loading",
     "host_programme_rooms_error",
-    "host_programme_rooms_empty"
+    "host_programme_rooms_empty",
+    "host_programme_rooms_none_held",
+    "host_programme_rooms_none_held_desktop",
+    "host_programme_rooms_everyone_placed",
+    "host_programme_rooms_loading_desktop",
+    "host_programme_rooms_error_desktop",
+    "host_programme_rooms_empty_desktop",
+    "host_programme_lodging_empty",
+    "host_programme_lodging_loading",
+    "host_programme_lodging_error",
+    "host_programme_lodging_no_parties",
+    "host_programme_lodging_floor_empty",
+    "host_programme_rooms_no_hotel"
   ]
 }

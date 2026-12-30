@@ -128,6 +128,8 @@ class _OrganizerWebAddressScreenState
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
+        shape: CatchSkeletonBlock.detail,
+        errorTitle: context.l10n.loadFailedYourWebAddress,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else if (!member.isOwner) {
@@ -147,6 +149,10 @@ class _OrganizerWebAddressScreenState
         value: standing,
         onRetry: () => ref.invalidate(provider),
         errorContext: AppErrorContext.organizer,
+        errorTitle: l10n.loadFailedYourWebAddress,
+        loadingBuilder: (context) => const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.detail),
+        ),
         builder: (context, standing) => switch (standing.address) {
           // An ended one is shown once, so its records can be taken down.
           final address? => WebAddressStandingBody(
@@ -167,9 +173,12 @@ class _OrganizerWebAddressScreenState
             onCopy: (text) => unawaited(_copy(text)),
           ),
           null when !standing.canManage => CatchPageBody.screen(
-            child: CatchEmptyState(
-              title: l10n.hostWebAddressTitle,
-              message: l10n.hostWebAddressUnavailable,
+            child: CatchEmptyState.because(
+              CatchEmptyReason.locked(
+                title: l10n.emptyWebAddressNotYetTitle,
+                message: l10n.hostWebAddressUnavailable,
+              ),
+              icon: CatchIcons.link,
             ),
           ),
           null => WebAddressAddBody(

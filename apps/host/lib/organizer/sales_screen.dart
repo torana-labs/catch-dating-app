@@ -13,6 +13,7 @@ import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/data/host_membership_sales_repository.dart';
 import 'package:catch_payments/data/host_sales_repository.dart';
 import 'package:catch_payments/domain/host_sales.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,6 +66,7 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
+        errorTitle: context.l10n.loadFailedYourSales,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else if (!member.has(OrganizerPermission.sales)) {
@@ -96,7 +98,7 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
       final history = [
         for (final month in _month.trailing(_historyMonths))
           month == _month
-              ? summary.value
+              ? summary
               : catchAsyncStateFromAsyncValue(
                   ref.watch(
                     hostSalesSummaryProvider(
@@ -104,8 +106,10 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
                       month: month,
                     ),
                   ),
-                ).value,
+                ),
       ];
+      bool failedToRead(CatchAsyncState<Object?> read) =>
+          read.value == null && read.hasError;
       final memberships = catchAsyncStateFromAsyncValue(
         ref.watch(
           hostMembershipSalesProvider(organizerId: organizerId, month: _month),
@@ -129,10 +133,15 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
         currentMonth: _currentMonth,
         filter: _filter,
         summary: summary.value,
-        history: history,
+        history: [for (final month in history) month.value],
         memberships: memberships.value,
         page: page.value,
-        error: page.error ?? summary.error ?? memberships.error,
+        failed: {
+          if (failedToRead(summary)) HostSalesPart.totals,
+          if (history.any(failedToRead)) HostSalesPart.history,
+          if (failedToRead(memberships)) HostSalesPart.memberships,
+          if (failedToRead(page)) HostSalesPart.payments,
+        },
       );
       // Six quiet months say nothing about the seventh, so only then is it
       // worth asking whether anything was ever sold.
@@ -205,19 +214,27 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
   void _retryRefunds(String organizerId) =>
       ref.invalidate(organizerRefundsControllerProvider(organizerId));
 
-  void _retry(String organizerId) => ref
-    ..invalidate(
-      hostSalesPageProvider(
-        organizerId: organizerId,
-        month: _month,
-        filter: _filter,
-        limit: _limit,
-      ),
-    )
-    ..invalidate(
-      hostSalesSummaryProvider(organizerId: organizerId, month: _month),
-    )
-    ..invalidate(
-      hostMembershipSalesProvider(organizerId: organizerId, month: _month),
+  /// Starts every read on the page that failed again, the earlier months in
+  /// the chart included.
+  void _retry(String organizerId) {
+    final page = hostSalesPageProvider(
+      organizerId: organizerId,
+      month: _month,
+      filter: _filter,
+      limit: _limit,
     );
+    final memberships = hostMembershipSalesProvider(
+      organizerId: organizerId,
+      month: _month,
+    );
+    if (ref.read(page).hasError) ref.invalidate(page);
+    if (ref.read(memberships).hasError) ref.invalidate(memberships);
+    for (final month in _month.trailing(_historyMonths)) {
+      final summary = hostSalesSummaryProvider(
+        organizerId: organizerId,
+        month: month,
+      );
+      if (ref.read(summary).hasError) ref.invalidate(summary);
+    }
+  }
 }

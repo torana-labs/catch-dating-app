@@ -17,12 +17,12 @@
   "absorbs": [
     "CatchErrorState"
   ],
-  "summary": "Successful empty content uses stacked page or inline section anatomy. Inline title icons occupy the heading only; message-only states omit the decorative icon and paragraphs keep the full width.",
+  "summary": "The message of a page or pane that loaded and has nothing in it. The reason says what has to be there, and what is around it decides the layout: alone it is centered with an icon; with something after it, it starts at the top with none.",
   "dart": {
     "symbol": "CatchEmptyState",
     "file": "packages/catch_ui/lib/src/components/catch_empty_state.dart",
     "constructors": [
-      "CatchEmptyState"
+      "CatchEmptyState.because"
     ]
   },
   "react": {
@@ -65,6 +65,14 @@
   "contract": {
     "props": [
       {
+        "name": "reason",
+        "type": "object",
+        "required": true,
+        "dartType": "CatchEmptyReason",
+        "tsType": "never",
+        "notes": "Flutter only: why it is empty, with the words and the next step that reason needs."
+      },
+      {
         "name": "icon",
         "type": "object",
         "required": false,
@@ -76,14 +84,16 @@
         "type": "string",
         "required": false,
         "dartType": "String?",
-        "tsType": "string"
+        "tsType": "string",
+        "notes": "Web only; Flutter reads it from reason."
       },
       {
         "name": "message",
         "type": "string",
         "required": false,
         "dartType": "String?",
-        "tsType": "string"
+        "tsType": "string",
+        "notes": "Web only; Flutter reads it from reason."
       },
       {
         "name": "actions",
@@ -91,7 +101,7 @@
         "required": false,
         "dartType": "List<Widget>",
         "tsType": "ReactNode",
-        "notes": "Defaults to an empty action list."
+        "notes": "Web only: defaults to an empty action list."
       },
       {
         "name": "surface",
@@ -99,7 +109,8 @@
         "required": false,
         "default": false,
         "dartType": "bool",
-        "tsType": "boolean"
+        "tsType": "boolean",
+        "notes": "Web only; in Flutter what is around the message decides."
       },
       {
         "name": "iconVariant",
@@ -111,7 +122,8 @@
         "values": [
           "plain",
           "bubble"
-        ]
+        ],
+        "notes": "Web only; in Flutter what is around the message decides."
       },
       {
         "name": "variant",
@@ -123,7 +135,8 @@
         "values": [
           "stacked",
           "inline"
-        ]
+        ],
+        "notes": "Web only; in Flutter what is around the message decides."
       },
       {
         "name": "kind",
@@ -136,17 +149,22 @@
           "empty",
           "done"
         ],
-        "notes": "done: a queue the person has cleared, with a success mark when no icon is given."
+        "notes": "Web only: done: a queue the person has cleared, with a success mark when no icon is given."
+      },
+      {
+        "name": "next",
+        "type": "list",
+        "required": false,
+        "dartType": "List<Widget>",
+        "tsType": "never",
+        "notes": "Flutter only: real things to pick from under the message, such as events nearby."
       }
     ],
     "states": [
-      "stacked",
-      "inline",
-      "surface",
-      "bubble-icon",
+      "alone",
       "with-action",
-      "title-only",
-      "message-only"
+      "with-next",
+      "ways-to-start"
     ],
     "slots": [
       {
@@ -155,6 +173,13 @@
         "allowedComponents": [
           "catch.button",
           "catch.button.text"
+        ]
+      },
+      {
+        "name": "next",
+        "kind": "content",
+        "allowedComponents": [
+          "catch.section"
         ]
       }
     ],
@@ -169,12 +194,9 @@
       "theme.light.color.line"
     ],
     "dartRoles": [
-      "CatchIconTileVariant",
-      "CatchEmptyStateVariant",
-      "CatchSurface",
-      "CatchTextStyles.cardTitle",
-      "CatchTextStyles.bodyS",
-      "CatchTextStyles.supporting"
+      "CatchEmptyReason",
+      "CatchTextVariant.titleRow",
+      "CatchTextVariant.bodyMeta"
     ],
     "goldens": [],
     "members": [],
@@ -199,7 +221,8 @@
     ],
     "notes": [
       "Use only for genuinely empty successful data states, not load failures.",
-      "Use CatchErrorState or CatchErrorState for error branches with retry."
+      "Use CatchLocalizedErrorState or CatchErrorState for a page that failed.",
+      "One empty part of a page is CatchSection.whenEmpty, a row in that part's box."
     ]
   },
   "governance": {

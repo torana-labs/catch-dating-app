@@ -5,6 +5,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/photos/event_photo_viewer_screen.dart';
 import 'package:catch_pages/event/photos/event_photos_controller.dart';
 import 'package:catch_pages/event/photos/event_photos_section.dart';
+import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -43,7 +44,9 @@ class EventPhotosLiveSection extends ConsumerWidget {
     final state = photos.value;
     if (photos.error case final error? when photos.isTerminalError) {
       return CatchSection.failed(
-        title: context.l10n.eventPhotosTitle,
+        title: AppConfig.appRole.isHost
+            ? context.l10n.eventPhotosHostTitle
+            : context.l10n.eventPhotosTitle,
         message: context.l10n.loadFailedPhotos,
         retryLabel: context.l10n.sharedActionTryAgain,
         onRetry: () => ref.retryFailedReads(error, composition: provider),

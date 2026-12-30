@@ -1,7 +1,9 @@
 import 'package:catch_host_app/programs/staff/staff_lead_body.dart';
 import 'package:catch_host_app/programs/staff/staff_lead_state.dart';
+import 'package:catch_host_app/programs/staff/staff_read_retention.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
@@ -26,13 +28,13 @@ class StaffLeadScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final clock = now?.call() ?? DateTime.now();
-    final access = ref.watch(programWorkEntryProvider(programId, null));
+    final access = staffReadState(
+      ref.watch(programWorkEntryProvider(programId, null)),
+    );
     final state = switch (access) {
-      AsyncData(:final value) => StaffLeadState.fromAccess(
-        value.value,
-        now: clock,
-      ),
-      AsyncError() => const StaffLeadState.error(),
+      CatchAsyncState(hasData: true, :final value?) =>
+        StaffLeadState.fromAccess(value.value, now: clock),
+      CatchAsyncState(:final error?) => StaffLeadState.error(error),
       _ => const StaffLeadState.loading(),
     };
     final current = state.current;
@@ -43,7 +45,10 @@ class StaffLeadScreen extends ConsumerWidget {
         key: const ValueKey<String>('staff-lead-screen'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.live,
-          title: current?.name ?? (state.title.isEmpty ? null : state.title),
+          // Until the work is read, the page is named by the job.
+          title:
+              current?.name ??
+              (state.title.isEmpty ? l10n.hostStaffDutyLead : state.title),
           kicker: [
             ?current?.venueName,
             AppTimeFormatters.time(clock.toLocal()),

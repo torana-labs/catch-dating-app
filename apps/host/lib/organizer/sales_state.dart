@@ -16,6 +16,9 @@ enum HostSalesAction {
   retryRefunds,
 }
 
+/// The parts of Sales that are read apart, so one can fail alone.
+enum HostSalesPart { totals, history, memberships, payments }
+
 /// Sales as plain values: one month's totals, the months before it, and the
 /// month's payments, for whoever may see sales.
 @immutable
@@ -29,7 +32,7 @@ class HostSalesState {
     this.history = const [],
     this.memberships,
     this.page,
-    this.error,
+    this.failed = const {},
     this.refunds,
     this.refundsError,
     this.confirmingRefundId,
@@ -62,8 +65,8 @@ class HostSalesState {
   /// The month's payments, newest first; null while first read.
   final HostSalesPage? page;
 
-  /// The last read failed.
-  final Object? error;
+  /// The parts that could not be read. One retry starts them all again.
+  final Set<HostSalesPart> failed;
 
   /// The refunds the organizer still makes by hand, oldest due first;
   /// null while first read and when they can't be read.
@@ -91,7 +94,7 @@ class HostSalesState {
   /// Nothing in the months on screen, so whether anything was ever sold is
   /// worth asking.
   bool get quiet =>
-      error == null &&
+      failed.isEmpty &&
       (page?.sales.isEmpty ?? false) &&
       (memberships?.isEmpty ?? false) &&
       history.every((item) => item != null && item.paymentCount == 0);

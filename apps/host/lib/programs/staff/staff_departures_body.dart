@@ -1,4 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_departures_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -16,10 +17,14 @@ class StaffDeparturesBody extends StatelessWidget {
     required this.now,
     required this.onRetry,
     this.roster,
+    this.error,
   });
 
   final StaffDeparturesStatus status;
   final ProgramDeparturesRoster? roster;
+
+  /// Why the departures could not be read.
+  final Object? error;
   final DateTime now;
   final VoidCallback onRetry;
 
@@ -28,13 +33,14 @@ class StaffDeparturesBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (status) {
       case StaffDeparturesStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+        );
       case StaffDeparturesStatus.error:
         return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostStaffDeparturesErrorTitle,
-            message: l10n.hostStaffJobsErrorBody,
-            retryLabel: l10n.hostStaffTryAgain,
+          child: CatchLocalizedErrorState(
+            error ?? status,
+            title: l10n.loadFailedDepartures,
             onRetry: onRetry,
           ),
         );
@@ -81,7 +87,9 @@ class StaffDeparturesBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostStaffDeparturesLeavingNext,
-          empty: l10n.hostStaffDeparturesEmpty,
+          whenEmpty: CatchEmptyReason.allClear(
+            title: l10n.emptyDeparturesLeavingNextTitle,
+          ),
           children: [
             for (final row in leaving)
               StaffDepartureRow(

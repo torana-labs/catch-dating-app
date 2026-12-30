@@ -320,8 +320,10 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
 - Failed looks like the empty page would: "We couldn’t load your chats" and
   "Try again" (`CatchLocalizedErrorState` with a `title`), or one row in its
   section (`CatchSection.failed`). It always has a retry.
-- A read that failed or has not answered is never shown as empty, and its
-  section is never left out.
+- A read that failed or has not answered is never shown as empty, and is never
+  counted. Its section is never left out.
+- A part that is only there when it has something, such as possible duplicates,
+  holds no place while it loads.
 - A missing value does not change what a block looks like.
 - A detail screen whose title loads late is handed the known name when it
   opens, so loading and error never show the parent list's title.

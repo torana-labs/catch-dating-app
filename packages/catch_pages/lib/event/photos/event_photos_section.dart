@@ -1,6 +1,7 @@
 import 'package:catch_events/domain/event_host_photos.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/photos/event_photos_state.dart';
+import 'package:catch_platform/app_config.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -42,7 +43,9 @@ class EventPhotosSection extends StatelessWidget {
     if (state == null) {
       return CatchSection(
         key: const ValueKey<String>('event-photos'),
-        title: l10n.eventPhotosTitle,
+        title: AppConfig.appRole.isHost
+            ? l10n.eventPhotosHostTitle
+            : l10n.eventPhotosTitle,
         children: [
           CatchSkeleton.content(
             child: CatchRail(

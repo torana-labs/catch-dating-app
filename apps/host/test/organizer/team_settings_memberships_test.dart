@@ -22,7 +22,12 @@ void main() {
       final hosts = <String>[];
       await pumpOrganizerBody(
         tester,
-        OrganizerTeamBody(state: state, onHost: (host) => hosts.add(host.uid)),
+        OrganizerTeamBody(
+          state: state,
+          onHost: (host) => hosts.add(host.uid),
+          onInvite: () => hosts.add('invite'),
+          onRetryAccess: () => hosts.add('retry'),
+        ),
       );
       return hosts;
     }
@@ -69,6 +74,42 @@ void main() {
       await tester.tap(find.text('Meher'));
       await tester.tap(find.text('Dev Patel'));
       expect(hosts, isEmpty);
+    });
+
+    testWidgets('what hosts can do that cannot be read says so and can be '
+        'read again', (tester) async {
+      final hosts = await pump(
+        tester,
+        OrganizerTeamState(
+          organizer: lanternLane(),
+          currentUid: organizerOwnerUid,
+          accessFailed: true,
+        ),
+      );
+
+      expect(find.byKey(const ValueKey('team-access-failed')), findsOneWidget);
+      expect(find.text('Dev Patel'), findsOneWidget);
+      expect(find.text('Nothing turned on'), findsNothing);
+      await tester.tap(find.text('Try again'));
+      expect(hosts, ['retry']);
+    });
+
+    testWidgets('an owner on their own is offered an invite', (tester) async {
+      final hosts = await pump(
+        tester,
+        OrganizerTeamState(
+          organizer: lanternLane().copyWith(
+            hostUserIds: const [organizerOwnerUid],
+            hostProfiles: [lanternLane().hostProfiles.first],
+          ),
+          currentUid: organizerOwnerUid,
+          access: const OrganizerAccess(),
+        ),
+      );
+
+      expect(find.text('Just you so far'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('team-invite')));
+      expect(hosts, ['invite']);
     });
   });
 
@@ -183,7 +224,7 @@ void main() {
       );
 
       expect(find.text('Off'), findsOneWidget);
-      expect(find.text('No plans yet.'), findsOneWidget);
+      expect(find.text('No plans yet'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('host-memberships-enable')));
       await tester.tap(find.text('New plan'));
       expect(actions, [

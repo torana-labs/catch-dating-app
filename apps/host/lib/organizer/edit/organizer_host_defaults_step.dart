@@ -22,7 +22,6 @@ class OrganizerPolicyDefaultsCard extends StatefulWidget {
     required this.onChanged,
     this.activityKind,
     this.onActivityChanged,
-    this.advancedOnly = false,
     this.canPrice = true,
   }) : assert(
          (activityKind == null) == (onActivityChanged == null),
@@ -34,7 +33,6 @@ class OrganizerPolicyDefaultsCard extends StatefulWidget {
   final ValueChanged<EventPolicyDefaultsUpdate> onChanged;
   final ActivityKind? activityKind;
   final ValueChanged<ActivityKind>? onActivityChanged;
-  final bool advancedOnly;
 
   /// Whether this account may change prices; without it demand pricing is
   /// left out.
@@ -220,32 +218,30 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
             icon: CatchIcons.event,
             iconColor: ActivityPalette.resolve(context, activityKind).accent,
           ),
-        if (!widget.advancedOnly)
-          CatchField<EventAdmissionDefaultPreset>.optionCards(
-            copy: catchFieldCopy(context.l10n),
-            title:
-                context.l10n.hostsOrganizerHostDefaultsStepLabelAdmissionFormat,
-            contract: CatchContractConstraints
-                .createOrganizerCallablePayloadHostDefaultsEventPolicyAdmissionPreset,
-            contractValueBuilder: (value) => value.name,
-            values: visibleAdmissionPresets,
-            itemTitleBuilder: (preset) => preset.label(context.l10n),
-            itemDescriptionBuilder: (preset) =>
-                preset.description(context.l10n),
-            selected: selectedAdmissionPreset,
-            onChanged: (preset) {
-              _emit(
-                (current) => current.copyWith(
-                  admissionPreset: preset,
-                  dynamicPricingEnabled:
-                      preset == EventAdmissionDefaultPreset.balancedSingles
-                      ? current.dynamicPricingEnabled
-                      : false,
-                ),
-              );
-            },
-            icon: CatchIcons.checkIn,
-          ),
+        CatchField<EventAdmissionDefaultPreset>.optionCards(
+          copy: catchFieldCopy(context.l10n),
+          title:
+              context.l10n.hostsOrganizerHostDefaultsStepLabelAdmissionFormat,
+          contract: CatchContractConstraints
+              .createOrganizerCallablePayloadHostDefaultsEventPolicyAdmissionPreset,
+          contractValueBuilder: (value) => value.name,
+          values: visibleAdmissionPresets,
+          itemTitleBuilder: (preset) => preset.label(context.l10n),
+          itemDescriptionBuilder: (preset) => preset.description(context.l10n),
+          selected: selectedAdmissionPreset,
+          onChanged: (preset) {
+            _emit(
+              (current) => current.copyWith(
+                admissionPreset: preset,
+                dynamicPricingEnabled:
+                    preset == EventAdmissionDefaultPreset.balancedSingles
+                    ? current.dynamicPricingEnabled
+                    : false,
+              ),
+            );
+          },
+          icon: CatchIcons.checkIn,
+        ),
         if (selectedAdmissionPreset == EventAdmissionDefaultPreset.openCapacity)
           CatchField.toggle(
             copy: catchFieldCopy(context.l10n),
@@ -438,19 +434,17 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
             ),
           ],
         ],
-        if (!widget.advancedOnly) ...[
-          EventAgeRangeField(
-            minAgeController: _minAgeController,
-            maxAgeController: _maxAgeController,
-            minimumContract: CatchContractConstraints
-                .createOrganizerCallablePayloadHostDefaultsEventPolicyMinAge,
-            maximumContract: CatchContractConstraints
-                .createOrganizerCallablePayloadHostDefaultsEventPolicyMaxAge,
-            onChangeEnd: (minAge, maxAge) => _emit(
-              (current) => current.copyWith(minAge: minAge, maxAge: maxAge),
-            ),
+        EventAgeRangeField(
+          minAgeController: _minAgeController,
+          maxAgeController: _maxAgeController,
+          minimumContract: CatchContractConstraints
+              .createOrganizerCallablePayloadHostDefaultsEventPolicyMinAge,
+          maximumContract: CatchContractConstraints
+              .createOrganizerCallablePayloadHostDefaultsEventPolicyMaxAge,
+          onChangeEnd: (minAge, maxAge) => _emit(
+            (current) => current.copyWith(minAge: minAge, maxAge: maxAge),
           ),
-        ],
+        ),
       ],
     );
   }

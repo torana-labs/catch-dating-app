@@ -90,6 +90,8 @@ class _OrganizerMessagingScreenState
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
+        shape: CatchSkeletonBlock.detail,
+        errorTitle: context.l10n.loadFailedWhatsappSetup,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else if (!member.has(OrganizerPermission.messages)) {

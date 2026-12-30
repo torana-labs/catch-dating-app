@@ -35,10 +35,10 @@ class HostProfilePreviewScreen extends StatelessWidget {
     final l10n = context.l10n;
     final role = profile.roleTitle?.trim();
     final bio = profile.bio?.trim();
-    final hosted = [
+    final hosted = CatchFilled.of([
       for (final organizer in organizers)
         if (organizer.isHostedBy(profile.uid)) organizer,
-    ];
+    ]);
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-profile-preview-screen'),
@@ -82,22 +82,27 @@ class HostProfilePreviewScreen extends StatelessWidget {
                 ],
               ),
               if (bio != null && bio.isNotEmpty) CatchText(bio),
-              CatchSection(
-                title: l10n.hostsHostOrganizerTeamScreenTitleOrganizersYouHost,
-                children: [
-                  for (final organizer in hosted)
-                    CatchIndexRow(
-                      key: ValueKey<String>('profile-preview-${organizer.id}'),
-                      title: organizer.name,
-                      end: CatchRowEnd.value(
-                        organizer.isOwnedBy(profile.uid)
-                            ? l10n.hostOrganizerTeamRoleOwner
-                            : l10n.hostOrganizerTeamRoleHost,
+              // Hidden until they host for someone.
+              if (hosted case final hosted?)
+                CatchSection(
+                  title:
+                      l10n.hostsHostOrganizerTeamScreenTitleOrganizersYouHost,
+                  children: [
+                    for (final organizer in hosted)
+                      CatchIndexRow(
+                        key: ValueKey<String>(
+                          'profile-preview-${organizer.id}',
+                        ),
+                        title: organizer.name,
+                        end: CatchRowEnd.value(
+                          organizer.isOwnedBy(profile.uid)
+                              ? l10n.hostOrganizerTeamRoleOwner
+                              : l10n.hostOrganizerTeamRoleHost,
+                        ),
+                        onTap: null,
                       ),
-                      onTap: null,
-                    ),
-                ],
-              ),
+                  ],
+                ),
             ],
           ),
         ),

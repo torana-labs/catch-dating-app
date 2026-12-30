@@ -31,7 +31,9 @@ class HostEventReportState {
     this.coach,
     this.coachWithheld,
     this.people = const <String>[],
+    this.numbersFailed = false,
     this.reviews,
+    this.reviewsFailed = false,
     this.reviewCount = 0,
     this.nextEvent,
     this.tonight = false,
@@ -72,6 +74,10 @@ class HostEventReportState {
   /// carries one.
   final EventSuccessBrief? coach;
 
+  /// The report behind the ticket sales, the pairs and the coach could not
+  /// be read, so their figures are missing rather than none.
+  final bool numbersFailed;
+
   /// Why the coach is withheld (fewer guests checked in than the
   /// group-size floor), in the server's words; null otherwise.
   final String? coachWithheld;
@@ -82,6 +88,9 @@ class HostEventReportState {
   /// The newest reviews, null until they are read, and how many there are in
   /// all.
   final List<Review>? reviews;
+
+  /// The reviews could not be read, as opposed to not read so far.
+  final bool reviewsFailed;
   final int reviewCount;
 
   /// The organizer's next coming event, which the spotlight invites to.

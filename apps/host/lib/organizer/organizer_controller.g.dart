@@ -330,7 +330,7 @@ final class OrganizerMemberProvider
   }
 }
 
-String _$organizerMemberHash() => r'69eb5d42dc2f268ecccb4e02d2a5779b7e5c5122';
+String _$organizerMemberHash() => r'73dda1716c4611ff9685a17770dcf1e2df03fc16';
 
 /// What [OrganizerTabRequest.uid] can do for the organizer, so its screens
 /// show only what works. The server decides every request by the same
@@ -530,7 +530,7 @@ final class OrganizerTabControllerProvider
 }
 
 String _$organizerTabControllerHash() =>
-    r'6a0d1e2b22cedc87f567e5bee2f7c3d12f5f4731';
+    r'6a403c07c3e2483f33ef4970610ee94dda174bc2';
 
 /// The Organizer tab composed from its read owners. Each row reads only what
 /// the signed-in person may see, and a row whose figure is missing still

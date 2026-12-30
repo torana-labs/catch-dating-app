@@ -79,6 +79,7 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
+        errorTitle: context.l10n.loadFailedTheseSettings,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else {

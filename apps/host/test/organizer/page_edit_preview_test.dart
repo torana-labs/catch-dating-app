@@ -1,5 +1,6 @@
 import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/organizer/page_edit_body.dart';
 import 'package:catch_host_app/organizer/page_edit_preview.dart';
 import 'package:catch_host_app/organizer/page_edit_screen.dart';
 import 'package:catch_host_app/organizer/page_edit_state.dart';
@@ -297,6 +298,19 @@ void main() {
       'that failed can be read again', (tester) async {
     await _pump(tester, _Pages((_) async => null));
     expect(find.text('Nothing to preview yet'), findsOneWidget);
+    expect(find.text('Add your details and a city first.'), findsOneWidget);
+    await tester.tap(find.text('Finish details'));
+    await pumpFeatureUi(tester);
+    // The first detail still missing on the left takes the cursor.
+    expect(
+      find.descendant(
+        of: find.byType(OrganizerPageEditBody),
+        matching: find.byWidgetPredicate(
+          (field) => field is EditableText && field.focusNode.hasFocus,
+        ),
+      ),
+      findsOneWidget,
+    );
 
     await tester.pumpWidget(const SizedBox());
     final pages = _Pages(

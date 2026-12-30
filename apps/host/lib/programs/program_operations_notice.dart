@@ -1,6 +1,8 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/programs/program_operations_controller.dart';
+import 'package:catch_host_app/programs/staff/staff_read_retention.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -123,37 +125,65 @@ class ProgramOperationReviewSheet extends ConsumerWidget {
     final uidState = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final accountMatches =
         uidState.isSettledData && uidState.value == accountId;
-    final operations = catchAsyncStateFromAsyncValue(
+    final read = catchAsyncStateFromAsyncValue(
       ref.watch(programOperationsStateProvider(programId)),
-    ).value;
-    final rosterState = catchAsyncStateFromAsyncValue(
+    );
+    final operations = accountMatches ? read.value : null;
+    final rosterState = staffReadState(
       ref.watch(programArrivalsRosterViewProvider(programId, pickupPointId)),
     );
-    final roster = rosterState.isSettledData ? rosterState.value?.value : null;
     final names = {
-      for (final row in roster?.rows ?? const <ArrivalsRosterRow>[])
+      for (final row
+          in rosterState.value?.value.rows ?? const <ArrivalsRosterRow>[])
         row.legId: row.guestDisplayName,
     };
-    final entries = accountMatches
-        ? operations?.outbox.entries
-                  .where(
-                    (entry) =>
-                        entry.status ==
-                        ProgramOperationOutboxStatus.needsReview,
-                  )
-                  .toList() ??
-              <ProgramOperationOutboxEntry>[]
-        : <ProgramOperationOutboxEntry>[];
+    final entries = [
+      for (final entry
+          in operations?.outbox.entries ??
+              const <ProgramOperationOutboxEntry>[])
+        if (entry.status == ProgramOperationOutboxStatus.needsReview) entry,
+    ];
+    // Why the saved changes are not known: the phone could not read them, or
+    // they belong to an account that is no longer signed in.
+    final failure = switch (uidState) {
+      CatchAsyncState(isSettledData: true) when !accountMatches =>
+        const SignInRequiredException('manage program work'),
+      CatchAsyncState(:final error?) => error,
+      _ when operations == null => read.error,
+      _ when isProgramJournalFailure(operations.error) => operations.error,
+      _ => null,
+    };
     return CatchSheet.standard(
       title: context.l10n.programsOperationsReviewTitle,
       subtitle: context.l10n.programsOperationsReviewBody,
       child: CatchStack(
         children: [
+          // What is not known is never "no changes": these are changes someone
+          // made and may have to put right.
           if (entries.isEmpty)
-            CatchText(
-              context.l10n.programsOperationsReviewEmpty,
-              variant: CatchTextVariant.bodyLead,
-            ),
+            if (failure != null)
+              CatchSection.failed(
+                key: const ValueKey<String>('program-review-failed'),
+                message: context.l10n.loadFailedSavedChanges,
+                retryLabel: context.l10n.sharedActionTryAgain,
+                onRetry: () => uidState.error != null
+                    ? ref.invalidate(uidProvider)
+                    : ref.invalidate(
+                        programOperationsControllerProvider(
+                          programId,
+                          accountId,
+                        ),
+                      ),
+              )
+            else if (operations == null)
+              const CatchSection.loading()
+            else
+              CatchSection(
+                whenEmpty: CatchEmptyReason.allClear(
+                  title: context.l10n.emptyOfflineChangesTitle,
+                ),
+                children: const [],
+              ),
           for (final entry in entries)
             CatchSurface(
               padding: CatchSurfacePadding.md,
@@ -169,23 +199,35 @@ class ProgramOperationReviewSheet extends ConsumerWidget {
                     variant: CatchTextVariant.bodyMeta,
                     tone: CatchTextTone.secondary,
                   ),
-                  CatchText(
-                    (entry.kind == ProgramOperationKind.dispatch
-                            ? (entry.payload['legIds']! as List).map(
-                                (id) =>
-                                    names[id] ??
-                                    context
-                                        .l10n
-                                        .programsOperationsGuestUnavailable,
-                              )
-                            : [
-                                names[entry.payload['legId']] ??
-                                    context
-                                        .l10n
-                                        .programsOperationsGuestUnavailable,
-                              ])
-                        .join(', '),
-                  ),
+                  switch (entry.kind) {
+                    ProgramOperationKind.walkIn => CatchText(
+                      entry.payload['displayName']! as String,
+                    ),
+                    // The names come from the arrivals: until they answer,
+                    // nobody has said they are unavailable.
+                    ProgramOperationKind.dispatch ||
+                    ProgramOperationKind.legObservation =>
+                      rosterState.hasData || rosterState.error != null
+                          ? CatchText(
+                              [
+                                for (final id
+                                    in entry.kind ==
+                                            ProgramOperationKind.dispatch
+                                        ? entry.payload['legIds']! as List
+                                        : [entry.payload['legId']])
+                                  names[id] ??
+                                      context
+                                          .l10n
+                                          .programsOperationsGuestUnavailable,
+                              ].join(', '),
+                            )
+                          : const CatchSkeleton.content(
+                              child: CatchText(CatchSkeleton.samplePersonName),
+                            ),
+                    ProgramOperationKind.doorAction => CatchText(
+                      context.l10n.programsOperationsGuestUnavailable,
+                    ),
+                  },
                   CatchButton(
                     label: context.l10n.programsOperationsDismiss,
                     variant: CatchButtonVariant.secondary,
@@ -216,13 +258,30 @@ class ProgramOperationReviewSheet extends ConsumerWidget {
 String _operationLabel(
   BuildContext context,
   ProgramOperationOutboxEntry entry,
-) => entry.kind == ProgramOperationKind.dispatch
-    ? context.l10n.programsOperationsDeparture(
-        plate: entry.payload['plateDisplay']! as String,
-      )
-    : switch (entry.payload['action']) {
-        'claim' => context.l10n.programsOperationsClaim,
-        'unclaim' => context.l10n.programsOperationsUnclaim,
-        'markReady' => context.l10n.programsOperationsReady,
-        _ => context.l10n.programsOperationsDisrupted,
-      };
+) => switch (entry.kind) {
+  ProgramOperationKind.dispatch => context.l10n.programsOperationsDeparture(
+    plate: entry.payload['plateDisplay']! as String,
+  ),
+  ProgramOperationKind.walkIn => context.l10n.hostStaffDoorWalkIn,
+  ProgramOperationKind.doorAction => switch (entry.payload['action']) {
+    'checkIn' => context.l10n.hostStaffDoorCheckIn,
+    'undoCheckIn' => context.l10n.hostStaffDoorUndoCheckIn,
+    'markNoShow' => context.l10n.hostStaffDoorMarkNoShow,
+    _ => context.l10n.programsOperationsPartySize,
+  },
+  ProgramOperationKind.legObservation => switch (entry.payload['action']) {
+    'claim' => context.l10n.programsOperationsClaim,
+    'unclaim' => context.l10n.programsOperationsUnclaim,
+    'markReady' => context.l10n.programsOperationsReady,
+    _ => context.l10n.programsOperationsDisrupted,
+  },
+};
+
+/// Whether this phone could not read its own saved work, as opposed to not
+/// being able to send it.
+bool isProgramJournalFailure(Object? error) =>
+    error is AppException &&
+    const {
+      'local-journal-unavailable',
+      'local-journal-quarantined',
+    }.contains(error.code);

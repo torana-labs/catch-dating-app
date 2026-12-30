@@ -1,6 +1,7 @@
 import 'package:catch_host_app/programs/staff/staff_door_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_operations.dart';
 import 'package:catch_programmes/parts/staff_door_guest_row.dart';
@@ -53,15 +54,21 @@ class StaffDoorBody extends StatelessWidget {
     final view = state.view;
     switch (state.status) {
       case StaffDoorStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
+        return CatchPageBody.screen(
+          gap: CatchPageBodyGap.tight,
+          children: [
+            ?notices,
+            const CatchSkeleton.page(CatchSkeletonBlock.rows),
+          ],
+        );
       case StaffDoorStatus.error:
         return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostStaffDoorErrorTitle,
-            message: l10n.hostStaffJobsErrorBody,
-            retryLabel: l10n.hostStaffTryAgain,
+          body: CatchLocalizedErrorState(
+            state.error ?? state.status,
+            title: l10n.loadFailedTheDoorList,
             onRetry: onRetry,
           ),
+          children: [?notices],
         );
       case StaffDoorStatus.content:
         break;
@@ -69,8 +76,41 @@ class StaffDoorBody extends StatelessWidget {
     final counts = view!.counts;
     final function = view.function;
     final toCome = counts.expectedHeads - counts.checkedInHeads;
+    // The guests this tab shows, then the walk-ins this phone has not sent.
+    final rows = CatchFilled.of([
+      for (final guest in state.shown) (guest: guest, unsent: null),
+      if (state.filter == StaffDoorFilter.walkIns)
+        for (final walkIn in state.pendingWalkIns)
+          (guest: null, unsent: walkIn),
+    ]);
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
+      // Always there, so the search field keeps the keyboard as its matches
+      // come and go.
+      body: rows != null
+          ? const SizedBox.shrink()
+          : state.query.trim().isNotEmpty
+          ? CatchEmptyState.because(
+              CatchEmptyReason.noMatch(
+                title: l10n.emptyProgramDoorSearchWithNoMatchTitle,
+                clear: CatchEmptyAction(
+                  key: const ValueKey<String>('staff-door-search-clear'),
+                  label: l10n.emptyChatsSearchWithNoMatchAction,
+                  onPressed: () => onSearch(''),
+                ),
+              ),
+              icon: CatchIcons.search,
+            )
+          : CatchEmptyState.because(
+              CatchEmptyReason.fillsItself(
+                title: switch (state.filter) {
+                  StaffDoorFilter.expected => l10n.emptyProgramDoorTitle,
+                  StaffDoorFilter.checkedIn => l10n.emptyDoorInTitle,
+                  StaffDoorFilter.walkIns => l10n.emptyStaffDoorWalkInsTitle,
+                },
+              ),
+              icon: CatchIcons.people,
+            ),
       children: [
         CatchStack(
           gap: CatchStackGap.g8,
@@ -137,60 +177,59 @@ class StaffDoorBody extends StatelessWidget {
                 ? l10n.hostStaffDoorCancelled
                 : l10n.hostStaffDoorClosed,
           ),
-        CatchSection(
-          empty: state.query.isEmpty
-              ? l10n.hostStaffDoorEmpty
-              : l10n.hostStaffDoorNoMatch,
-          children: [
-            for (final guest in state.shown)
-              StaffDoorGuestRow(
-                key: ValueKey<String>('staff-door-guest-${guest.guestId}'),
-                guest: guest,
-                queued: state.queuedFor(guest),
-                doorOpen: state.doorOpen,
-                onTap: () => onSelect(guest),
-                onAction: () => guest.isCheckedIn
-                    ? onUndo(guest)
-                    : onCheckIn(guest, guest.partySize ?? 1),
-                footer: state.doorOpen && state.selectedGuestId == guest.guestId
-                    ? _StaffDoorSelected(
-                        guest: guest,
-                        party: party,
-                        onParty: onParty,
-                        onCheckIn: () => onCheckIn(guest, party),
-                        onUndo: () => onUndo(guest),
-                        onNoShow: () => onNoShow(guest),
-                        onPayment: guest.invited || onWalkInPayment == null
-                            ? null
-                            : () => onWalkInPayment!(guest),
-                      )
-                    : null,
-              ),
-            if (state.filter == StaffDoorFilter.walkIns)
-              for (final walkIn in state.pendingWalkIns)
-                CatchIndexRow(
-                  key: ValueKey<String>(
-                    'staff-door-walk-in-${walkIn.operationId}',
+        if (rows != null)
+          CatchSection(
+            children: [
+              for (final row in rows)
+                if (row.guest case final guest?)
+                  StaffDoorGuestRow(
+                    key: ValueKey<String>('staff-door-guest-${guest.guestId}'),
+                    guest: guest,
+                    queued: state.queuedFor(guest),
+                    doorOpen: state.doorOpen,
+                    onTap: () => onSelect(guest),
+                    onAction: () => guest.isCheckedIn
+                        ? onUndo(guest)
+                        : onCheckIn(guest, guest.partySize ?? 1),
+                    footer:
+                        state.doorOpen && state.selectedGuestId == guest.guestId
+                        ? _StaffDoorSelected(
+                            guest: guest,
+                            party: party,
+                            onParty: onParty,
+                            onCheckIn: () => onCheckIn(guest, party),
+                            onUndo: () => onUndo(guest),
+                            onNoShow: () => onNoShow(guest),
+                            onPayment: guest.invited || onWalkInPayment == null
+                                ? null
+                                : () => onWalkInPayment!(guest),
+                          )
+                        : null,
+                  )
+                else if (row.unsent case final walkIn?)
+                  CatchIndexRow(
+                    key: ValueKey<String>(
+                      'staff-door-walk-in-${walkIn.operationId}',
+                    ),
+                    title: walkIn.name,
+                    badge: CatchIndexRowBadge(
+                      label:
+                          walkIn.status ==
+                              ProgramOperationOutboxStatus.needsReview
+                          ? l10n.hostStaffRefused
+                          : l10n.hostStaffNotSent,
+                      tone:
+                          walkIn.status ==
+                              ProgramOperationOutboxStatus.needsReview
+                          ? CatchBadgeTone.danger
+                          : CatchBadgeTone.warning,
+                      icon: CatchIcons.offline,
+                    ),
+                    onTap: null,
+                    end: const CatchRowEnd.none(),
                   ),
-                  title: walkIn.name,
-                  badge: CatchIndexRowBadge(
-                    label:
-                        walkIn.status ==
-                            ProgramOperationOutboxStatus.needsReview
-                        ? l10n.hostStaffRefused
-                        : l10n.hostStaffNotSent,
-                    tone:
-                        walkIn.status ==
-                            ProgramOperationOutboxStatus.needsReview
-                        ? CatchBadgeTone.danger
-                        : CatchBadgeTone.warning,
-                    icon: CatchIcons.offline,
-                  ),
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-          ],
-        ),
+            ],
+          ),
       ],
     );
   }

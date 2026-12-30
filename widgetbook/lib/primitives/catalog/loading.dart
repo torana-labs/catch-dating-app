@@ -163,10 +163,12 @@ Widget catchStateViewportCatalogStates(BuildContext context) {
             bottomOverlayInset: 88,
             bottomBarPlacement: CatchTabViewportScopePlacement.floating,
             child: CatchStateViewport(
-              child: CatchEmptyState(
+              child: CatchEmptyState.because(
+                const CatchEmptyReason.fillsItself(
+                  title: 'No upcoming events',
+                  message: 'The optical center excludes floating chrome.',
+                ),
                 icon: CatchIcons.date,
-                title: 'No upcoming events',
-                message: 'The optical center excludes floating chrome.',
               ),
             ),
           ),

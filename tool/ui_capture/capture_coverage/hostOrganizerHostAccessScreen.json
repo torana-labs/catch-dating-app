@@ -7,7 +7,11 @@
     "host_organizer_host_access_check",
     "host_clubs_team_pending",
     "host_clubs_team_error",
-    "host_clubs_team_offline"
+    "host_clubs_team_offline",
+    "host_organizer_host_access_locked",
+    "host_organizer_host_access_gone",
+    "host_organizer_host_access_loading",
+    "host_organizer_host_access_error"
   ],
   "reason": "The route's own screen has deterministic captures of the states an owner meets."
 }

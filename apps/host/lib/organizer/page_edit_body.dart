@@ -32,6 +32,7 @@ class OrganizerPageEditBody extends StatelessWidget {
     required this.onPhoto,
     required this.onRetryUpload,
     required this.onDropUpload,
+    this.details,
   });
 
   final OrganizerPageEditState state;
@@ -55,6 +56,10 @@ class OrganizerPageEditBody extends StatelessWidget {
 
   /// Lets a failed upload go, by its id.
   final ValueChanged<String> onDropUpload;
+
+  /// Focus for the first of the page's words that is still missing, read from
+  /// what is saved so it does not move while someone types.
+  final FocusNode? details;
 
   @override
   Widget build(BuildContext context) {
@@ -141,6 +146,12 @@ class OrganizerPageEditBody extends StatelessWidget {
       ),
     ];
     final revision = '${organizer.id}-${state.revision}';
+    // The city can't hold the cursor; the area is right above it.
+    final missing = state.isOwner && organizer.name.trim().isEmpty
+        ? PageEditField.name
+        : organizer.description.trim().isEmpty
+        ? PageEditField.about
+        : PageEditField.area;
     CatchField field(
       PageEditField id,
       String title,
@@ -153,6 +164,7 @@ class OrganizerPageEditBody extends StatelessWidget {
       key: ValueKey<String>('page-edit-${id.name}-$revision'),
       copy: copy,
       title: title,
+      focusNode: id == missing ? details : null,
       contract: switch (id) {
         PageEditField.name =>
           CatchContractConstraints.updateOrganizerCallablePayloadFieldsName,

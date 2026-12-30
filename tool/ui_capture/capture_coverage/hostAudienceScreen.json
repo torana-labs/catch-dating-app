@@ -29,7 +29,15 @@
     "host_people_duplicates_row_error",
     "host_people_removed_sheet_empty",
     "host_people_removed_sheet_loading",
-    "host_people_removed_sheet_error"
+    "host_people_removed_sheet_error",
+    "host_forms_empty",
+    "host_forms_loading",
+    "host_forms_error",
+    "host_forms_more_error",
+    "host_forms_search_no_match",
+    "host_applications_empty",
+    "host_applications_loading",
+    "host_applications_error"
   ],
-  "reason": "The Audience destination has deterministic full-shell captures for People, Groups, Forms and Responses; large-text/theme captures use these same production entries. Its loading, error and empty states are captured on the route's own screen."
+  "reason": "The Audience destination has deterministic full-shell captures for People, Groups, Forms and Responses; large-text/theme captures use these same production entries. Its loading, error and empty states, and those of Forms and Applications, are captured on the route's own screen."
 }

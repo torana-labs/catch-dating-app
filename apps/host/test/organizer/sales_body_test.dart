@@ -196,7 +196,9 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('host-sales-next')));
     expect(calls.actions, isEmpty);
-    expect(find.text('No sales in December 2026.'), findsOneWidget);
+    expect(find.text('No sales in December 2026'), findsOneWidget);
+    await tester.tap(find.text('November'));
+    expect(calls.actions, [HostSalesAction.previousMonth]);
 
     final past = await _pump(
       tester,
@@ -219,13 +221,16 @@ void main() {
         page: const HostSalesPage(sales: [], hasMore: false),
       ),
     );
-    expect(find.text('No refunds in December 2026.'), findsOneWidget);
+    expect(find.text('No refunds in December 2026'), findsOneWidget);
     await tester.tap(find.text('All'));
     expect(calls.actions, [HostSalesAction.showAll]);
   });
 
   group('months with nothing sold', () {
-    HostSalesState quiet({bool? hasSales, Object? error}) => HostSalesState(
+    HostSalesState quiet({
+      bool? hasSales,
+      Set<HostSalesPart> failed = const {},
+    }) => HostSalesState(
       currencyCode: 'INR',
       month: _december,
       currentMonth: _december,
@@ -235,7 +240,7 @@ void main() {
       memberships: const [],
       page: const HostSalesPage(sales: [], hasMore: false),
       hasSales: hasSales,
-      error: error,
+      failed: failed,
     );
 
     testWidgets('only an organizer who never sold anything sees the notice', (
@@ -268,14 +273,74 @@ void main() {
         currentMonth: _december,
         filter: HostSalesFilter.all,
         history: List.filled(6, null),
-        error: StateError('offline'),
+        failed: HostSalesPart.values.toSet(),
       ),
     );
-    expect(find.text('Your sales didn’t load'), findsOneWidget);
+    expect(find.text('We couldn’t load your numbers'), findsOneWidget);
     expect(find.text('December 2026'), findsOneWidget);
-    expect(find.text('Payments'), findsNothing);
-    await tester.tap(find.text('Try again'));
+    expect(find.text('Nothing sold yet'), findsNothing);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('host-sales-failed')),
+        matching: find.text('Try again'),
+      ),
+    );
     expect(calls.actions, [HostSalesAction.retry]);
+  });
+
+  testWidgets('a part that cannot be read stays, with a retry, beside the '
+      'parts that were', (tester) async {
+    for (final (part, key, message) in [
+      (
+        HostSalesPart.payments,
+        'host-sales-payments-failed',
+        'We couldn’t load your sales',
+      ),
+      (
+        HostSalesPart.history,
+        'host-sales-history-failed',
+        'We couldn’t load your sales',
+      ),
+      (
+        HostSalesPart.memberships,
+        'host-sales-memberships-failed',
+        'We couldn’t load your memberships',
+      ),
+    ]) {
+      final calls = await _pump(
+        tester,
+        HostSalesState(
+          currencyCode: 'INR',
+          month: _december,
+          currentMonth: _december,
+          filter: HostSalesFilter.all,
+          summary: _summary,
+          history: [
+            for (final item in _december.trailing(6))
+              part == HostSalesPart.history && item != _december
+                  ? null
+                  : _summary,
+          ],
+          memberships: part == HostSalesPart.memberships ? null : const [],
+          page: part == HostSalesPart.payments
+              ? null
+              : HostSalesPage(sales: [_sale()], hasMore: false),
+          failed: {part},
+        ),
+      );
+      final row = find.byKey(ValueKey<String>(key));
+      expect(row, findsOneWidget, reason: key);
+      expect(
+        find.descendant(of: row, matching: find.text(message)),
+        findsOneWidget,
+        reason: key,
+      );
+      expect(find.text('₹2,429.20'), findsWidgets, reason: key);
+      expect(find.byType(CatchSkeleton), findsNothing, reason: key);
+      expect(find.text('No sales in December 2026'), findsNothing);
+      await tester.tap(find.text('Try again'));
+      expect(calls.actions, [HostSalesAction.retry], reason: key);
+    }
   });
 
   group('refunds to make', () {
@@ -372,10 +437,7 @@ void main() {
         const ValueKey('host-sales-refunds-unreadable'),
       );
       expect(notice, findsOneWidget);
-      expect(
-        find.text('We couldn’t load the refunds you owe guests.'),
-        findsOneWidget,
-      );
+      expect(find.text('We couldn’t load refunds to make'), findsOneWidget);
       expect(find.byKey(const ValueKey('host-sales-refunds')), findsNothing);
       expect(tester.getTopLeft(notice).dy, lessThan(monthTop(tester)));
       await tester.tap(

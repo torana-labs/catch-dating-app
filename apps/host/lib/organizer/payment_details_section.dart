@@ -114,24 +114,14 @@ class OrganizerPaymentDetailsSectionList extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostEventDefaultsStatus.loading:
-        return CatchSection(
-          title: l10n.hostOrganizerPaidDetailsTitle,
-          children: const [CatchLoadingIndicator()],
-        );
+        return CatchSection.loading(title: l10n.hostOrganizerPaidDetailsTitle);
       case HostEventDefaultsStatus.error || HostEventDefaultsStatus.missing:
-        return CatchSection(
+        return CatchSection.failed(
+          key: const ValueKey<String>('payment-details-unreadable'),
           title: l10n.hostOrganizerPaidDetailsTitle,
-          children: [
-            CatchNotice.inline(
-              key: const ValueKey<String>('payment-details-unreadable'),
-              tone: CatchNoticeTone.warning,
-              body: l10n.hostPageProofFailed,
-              action: CatchNoticeAction(
-                label: l10n.hostOrganizerRetry,
-                onPressed: onRetry,
-              ),
-            ),
-          ],
+          message: l10n.loadFailedYourPayments,
+          retryLabel: l10n.sharedActionTryAgain,
+          onRetry: onRetry,
         );
       case HostEventDefaultsStatus.ready:
         break;

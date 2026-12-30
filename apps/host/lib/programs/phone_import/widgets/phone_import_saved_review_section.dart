@@ -12,6 +12,9 @@ class PhoneImportSavedReviewSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CatchSection(
+    whenEmpty: CatchEmptyReason.fillsItself(
+      title: context.l10n.emptyImportFromContactsTitle,
+    ),
     title: context.l10n.phoneImportConfirmedGuests,
     children: [
       for (final row in batch.rows)

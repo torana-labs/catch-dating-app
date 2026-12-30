@@ -29,14 +29,14 @@ Widget hostNavigationWorkspace(BuildContext context) =>
               variant: CatchTopBarVariant.tabHome,
               title: 'Organizer',
             ),
-            body: CatchEmptyState(title: 'Organizer editor'),
+            body: Center(child: CatchText('Organizer editor')),
           ),
           preview: const WorkspacePane(
             title: CatchTopBar(
               variant: CatchTopBarVariant.tabHome,
               title: 'Preview',
             ),
-            body: CatchEmptyState(title: 'Public organizer preview'),
+            body: Center(child: CatchText('Public organizer preview')),
           ),
         ),
       ),
@@ -80,7 +80,7 @@ Widget workspaceHeaderGroup(BuildContext context) =>
                           onPressed: () {},
                         ),
                       ),
-                      body: const CatchEmptyState(title: 'Events directory'),
+                      body: const Center(child: CatchText('Events directory')),
                     ),
                   ),
                   const CatchWorkspacePane(
@@ -91,7 +91,7 @@ Widget workspaceHeaderGroup(BuildContext context) =>
                         title: 'Program',
                         back: CatchTopBarBack(),
                       ),
-                      body: CatchEmptyState(title: 'Program detail'),
+                      body: Center(child: CatchText('Program detail')),
                     ),
                   ),
                 ],
@@ -116,16 +116,17 @@ Widget workspacePaneScope(BuildContext context) =>
       child: CatchWorkspacePaneScope(
         isSinglePane: true,
         child: Builder(
-          builder: (context) => CatchEmptyState(
-            title:
-                context
-                        .dependOnInheritedWidgetOfExactType<
-                          CatchWorkspacePaneScope
-                        >()
-                        ?.isSinglePane ==
-                    true
-                ? 'Single pane'
-                : 'Concurrent panes',
+          builder: (context) => Center(
+            child: CatchText(
+              context
+                          .dependOnInheritedWidgetOfExactType<
+                            CatchWorkspacePaneScope
+                          >()
+                          ?.isSinglePane ==
+                      true
+                  ? 'Single pane'
+                  : 'Concurrent panes',
+            ),
           ),
         ),
       ),
@@ -150,7 +151,9 @@ Widget workspaceBackScope(BuildContext context) =>
             title: 'Nested detail',
             back: CatchTopBarBack(),
           ),
-          body: CatchEmptyState(title: 'Back returns to the parent selection'),
+          body: Center(
+            child: CatchText('Back returns to the parent selection'),
+          ),
         ),
       ),
     );
@@ -177,7 +180,7 @@ Widget hostWorkspaceRouteScope(BuildContext context) =>
                 title: 'Selected program',
                 back: CatchTopBarBack(),
               ),
-              body: CatchEmptyState(title: 'Program content'),
+              body: Center(child: CatchText('Program content')),
             ),
           ),
         ],
@@ -188,7 +191,7 @@ Widget hostWorkspaceRouteScope(BuildContext context) =>
                 variant: CatchTopBarVariant.tabHome,
                 title: 'Events',
               ),
-              body: CatchEmptyState(title: 'Existing index'),
+              body: Center(child: CatchText('Existing index')),
             ),
           ),
         ),
@@ -240,7 +243,7 @@ Widget hostWorkspaceRouteFrame(BuildContext context) =>
                 variant: CatchTopBarVariant.tabHome,
                 title: 'Events',
               ),
-              body: CatchEmptyState(title: 'Events directory'),
+              body: Center(child: CatchText('Events directory')),
             ),
           ),
         ),
@@ -254,7 +257,7 @@ Widget hostWorkspaceRouteFrame(BuildContext context) =>
                   title: 'Event editor',
                   back: CatchTopBarBack(),
                 ),
-                body: CatchEmptyState(title: 'Draft event'),
+                body: Center(child: CatchText('Draft event')),
               ),
               preview: WorkspacePane(
                 title: CatchTopBar(
@@ -262,7 +265,7 @@ Widget hostWorkspaceRouteFrame(BuildContext context) =>
                   title: 'Preview',
                   back: CatchTopBarBack(),
                 ),
-                body: CatchEmptyState(title: 'Public event preview'),
+                body: Center(child: CatchText('Public event preview')),
               ),
             ),
           ),

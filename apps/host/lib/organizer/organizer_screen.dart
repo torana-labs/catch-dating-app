@@ -81,11 +81,8 @@ class OrganizerScreen extends ConsumerWidget {
           openPart(context, id, 'insights');
         case OrganizerAction.retryNumbers:
           ref.read(hostOrganizerReadActionsProvider).retryNumbers(organizer);
-        case OrganizerAction.createEvent:
-          await context.pushNamed<void>(
-            Routes.hostCreateEventScreen.name,
-            pathParameters: {'organizerId': id},
-          );
+        case OrganizerAction.retryAccess:
+          ref.read(hostOrganizerReadActionsProvider).retryAccess(id);
         case OrganizerAction.payments:
           await open(context, id, Routes.hostOrganizerPaymentsScreen);
         case OrganizerAction.sales:
@@ -200,6 +197,8 @@ class HostOrganizerScopeBody extends StatelessWidget {
     required this.gap,
     required this.error,
     required this.onRetry,
+    this.shape = CatchSkeletonBlock.rows,
+    this.errorTitle,
   });
 
   /// Null once the account is read but runs no organizer on this screen.
@@ -207,47 +206,57 @@ class HostOrganizerScopeBody extends StatelessWidget {
   final Object? error;
   final VoidCallback onRetry;
 
+  /// The outline of the page this stands in for.
+  final CatchSkeletonBlock shape;
+
+  /// What that page could not load, when it is more than the organizer.
+  final String? errorTitle;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final error = this.error;
     return switch (gap) {
-      HostOrganizerScopeGap.loading => const CatchPageBody(
-        child: CatchLoadingIndicator(),
+      HostOrganizerScopeGap.loading => CatchPageBody.screen(
+        child: CatchSkeleton.page(shape),
       ),
-      HostOrganizerScopeGap.authError when error != null =>
+      HostOrganizerScopeGap.authError || HostOrganizerScopeGap.organizersError
+          when error != null =>
         CatchLocalizedErrorState(
           error,
-          context: AppErrorContext.auth,
-          onRetry: onRetry,
-        ),
-      HostOrganizerScopeGap.organizersError when error != null =>
-        CatchLocalizedErrorState(
-          error,
-          context: AppErrorContext.organizer,
+          title: errorTitle ?? l10n.loadFailedYourOrganizer,
+          context: gap == HostOrganizerScopeGap.authError
+              ? AppErrorContext.auth
+              : AppErrorContext.organizer,
           onRetry: onRetry,
         ),
       HostOrganizerScopeGap.signedOut ||
       HostOrganizerScopeGap.authError ||
-      HostOrganizerScopeGap.organizersError => CatchErrorState(
-        title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
-        message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-        retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-        onRetry: () => context.go(Routes.authScreen.path),
+      HostOrganizerScopeGap.organizersError => CatchPageBody.screen(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.locked(
+            title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
+            message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
+            action: CatchEmptyAction(
+              label: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
+              onPressed: () => context.go(Routes.authScreen.path),
+            ),
+          ),
+          icon: CatchIcons.locked,
+        ),
       ),
-      null => CatchPageBody(
-        child: CatchEmptyState(
-          icon: CatchIcons.people,
-          title: l10n.hostsHostOrganizersScaffoldTitleNoHostOrganizersYet,
-          message: l10n.hostsHostOrganizersScaffoldBodyCreateAOrganizerOr,
-          actions: [
-            CatchButton(
-              label: l10n.hostsHostOrganizersScaffoldLabelCreateOrganizer,
-              leading: CatchIcon(CatchIcons.add),
+      null => CatchPageBody.screen(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.firstUse(
+            title: l10n.hostEventsNoOrganizerTitle,
+            message: l10n.emptyOrganizerNoneYetBody,
+            action: CatchEmptyAction(
+              label: l10n.hostEventsCreateOrganizer,
               onPressed: () =>
                   context.pushNamed(Routes.hostCreateOrganizerScreen.name),
             ),
-          ],
+          ),
+          icon: CatchIcons.organizer,
         ),
       ),
     };

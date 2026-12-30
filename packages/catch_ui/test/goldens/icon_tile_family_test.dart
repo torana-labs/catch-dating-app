@@ -39,11 +39,12 @@ void main() {
                   const CatchIconTile.error(),
                 ],
               ),
-              CatchEmptyState(
+              CatchEmptyState.because(
+                const CatchEmptyReason.fillsItself(
+                  title: 'No matches yet',
+                  message: 'Try a different filter.',
+                ),
                 icon: CatchIcons.search,
-                iconVariant: CatchIconTileVariant.bubble,
-                title: 'No matches yet',
-                message: 'Try a different filter.',
               ),
               const CatchErrorState(
                 title: 'Could not load',

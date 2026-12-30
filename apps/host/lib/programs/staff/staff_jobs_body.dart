@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/staff/staff_jobs_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/parts/staff_outbox_notice.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -27,13 +28,14 @@ class StaffJobsBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case StaffJobsStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+        );
       case StaffJobsStatus.error:
         return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostStaffJobsErrorTitle,
-            message: l10n.hostStaffJobsErrorBody,
-            retryLabel: l10n.hostStaffTryAgain,
+          child: CatchLocalizedErrorState(
+            state.error ?? state.status,
+            title: l10n.loadFailedYourJobs,
             onRetry: onRetry,
           ),
         );
@@ -42,10 +44,12 @@ class StaffJobsBody extends StatelessWidget {
     }
     if (state.isEmpty) {
       return CatchPageBody.screen(
-        child: CatchEmptyState(
-          icon: CatchIcons.locked,
-          title: l10n.hostStaffJobsEmptyTitle,
-          message: l10n.hostStaffJobsEmptyBody,
+        child: CatchEmptyState.because(
+          CatchEmptyReason.fillsItself(
+            title: l10n.emptyJobsTitle,
+            message: l10n.emptyJobsBody,
+          ),
+          icon: CatchIcons.checklist,
         ),
       );
     }
@@ -75,11 +79,11 @@ class StaffJobsBody extends StatelessWidget {
               onTap: () => onOpen(next),
             ),
           ),
-        if (state.later.isNotEmpty)
+        if (CatchFilled.of(state.later) case final later?)
           CatchSection(
             title: l10n.hostStaffJobsLater,
             children: [
-              for (final job in state.later)
+              for (final job in later)
                 CatchIndexRow(
                   key: ValueKey<String>(
                     'staff-job-${job.kind.name}-${job.placeId}',
@@ -91,11 +95,11 @@ class StaffJobsBody extends StatelessWidget {
                 ),
             ],
           ),
-        if (state.links.isNotEmpty)
+        if (CatchFilled.of(state.links) case final links?)
           CatchSection(
             title: l10n.hostStaffJobsAlso,
             children: [
-              for (final link in state.links)
+              for (final link in links)
                 CatchIndexRow(
                   key: ValueKey<String>('staff-link-${link.name}'),
                   title: _linkLabel(l10n, link),

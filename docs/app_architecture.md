@@ -2017,7 +2017,7 @@ empty, retry, stale data, and mutation failure are handled.
 |---|---|---|
 | Full-screen initial load | Screen | `CatchAsyncBoundary`, `CatchErrorScaffold`, or typed screen-state adapter |
 | Section-level load | Section widget or view model | `CatchErrorState` in inline/compact mode, section skeleton, section retry |
-| Empty success | Screen/body/section | `CatchEmptyState` or a domain-specific empty widget, never an error primitive |
+| Empty success | Screen/body/section | `CatchEmptyState.because`, or `CatchSection.whenEmpty` for one part; never an error primitive |
 | Mutation/action pending | Controller mutation + UI affordance | disabled control, spinner, optimistic state when intentional |
 | Mutation/action failure | Screen or section | `CatchLocalizedErrorBanner.mutation`, `listenToCatchMutationErrors`, or `showCatchNoticeError` |
 | Form validation | Form/controller/domain validator | field error text or inline form banner |
@@ -2045,12 +2045,9 @@ remain appropriate only where no actual child layout exists yet, such as an
 unknown remote image or chart.
 
 When the fetched data determines whether the screen has a conversation, form,
-roster, card, or empty state, there is no honest layout to skeletonize yet.
-Keep the known header and controls mounted and use
-`CatchStateViewport.loading` in the bounded body below them. It centers
-progress in the remaining visible area and accounts for a floating bottom
-navigation bar. Do not fabricate a likely
-card or row collection while the route structure is unresolved.
+roster or card, keep the known header and controls mounted and draw the usual
+shape of that page with `CatchSkeleton.page` in the body below them. A page or
+section never waits behind a spinner ([ui_rules.md](ui_rules.md), R11).
 
 The screen and its body geometry belong outside async state switches.
 For example, Today draws one `CatchScreen` and picks its body recipe once,
@@ -2182,10 +2179,12 @@ delivery channels:
 - `CatchErrorScaffold` adapts the root page. Section errors use the inline/compact modes of
   `CatchErrorState`; app-error adapters use the corresponding localized APIs.
   Every form supports primary retry and an `actions` list for additional recovery.
-- `CatchEmptyState` renders successful empty results. `CatchEmptyStateVariant`
-  selects stacked or inline content; `CatchStateViewport` owns full-screen placement.
-  Their `actions` list shares the same slot spelling while empty results retain
-  their distinct meaning and layout.
+- `CatchEmptyState.because` renders successful empty results. Its
+  `CatchEmptyReason` carries the words and the next step; what is around it
+  decides the layout. `CatchSection.whenEmpty` says it for one part of a page.
+- `CatchFailedRow` is the line of a part that failed, drawn by
+  `CatchSection.failed`. It tells the app frame that the failure is on screen,
+  so `UnexplainedFailures` leaves it out of the frame's own notice.
 - `CatchErrorBackButton` is the canonical route-exit action when retry would
   be dishonest or impossible.
 - `CatchBanner.error` is the persistent inline mutation/form error channel.

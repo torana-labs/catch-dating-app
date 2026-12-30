@@ -72,6 +72,7 @@ Widget _body(OrganizerAgentsState state) => _screen(
     address: Brand.webUri('/mcp').toString(),
     onDecide: (_, _) {},
     onRetryApprovals: () {},
+    onRetryLimits: () {},
     onActivity: (_) {},
     onDisconnect: (_) {},
     onChangeAccess: (_) {},

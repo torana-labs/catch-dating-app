@@ -47,37 +47,6 @@ void main() {
   for (final dark in [false, true]) {
     for (final scale in [1.0, 2.0]) {
       testWidgets(
-        'inline empty body uses the full lane, dark=$dark scale=$scale',
-        (tester) async {
-          await mount(
-            tester,
-            CatchEmptyState(
-              icon: CatchIcons.insights,
-              title: 'Waiting for attendee feedback',
-              message:
-                  'The report appears once attendees share feedback. There is no signal to summarize yet.',
-              variant: CatchEmptyStateVariant.inline,
-              padding: EdgeInsets.zero,
-            ),
-            dark: dark,
-            scale: scale,
-          );
-          final bounds = tester.getRect(find.byType(CatchEmptyState));
-          final body = tester.getRect(
-            find.textContaining('The report appears'),
-          );
-          final title = tester.getRect(
-            find.text('Waiting for attendee feedback'),
-          );
-          expect(body.left, bounds.left);
-          expect(body.width, bounds.width);
-          expect(body.top, greaterThan(title.bottom));
-          expect(find.byType(CatchPaintSurface), findsNothing);
-          readable(tester);
-        },
-      );
-
-      testWidgets(
         'all feedback tones preserve anatomy and wrap actions, dark=$dark scale=$scale',
         (tester) async {
           Size? firstSize;
@@ -122,22 +91,6 @@ void main() {
       );
     }
   }
-
-  testWidgets('message-only empty copy omits the decorative icon', (
-    tester,
-  ) async {
-    await mount(
-      tester,
-      CatchEmptyState(
-        icon: CatchIcons.insights,
-        message: 'No reviews yet.',
-        variant: CatchEmptyStateVariant.inline,
-        padding: EdgeInsets.zero,
-      ),
-    );
-    expect(find.byType(Icon), findsNothing);
-    readable(tester);
-  });
 
   testWidgets('retry keeps intrinsic measurement and live semantics', (
     tester,

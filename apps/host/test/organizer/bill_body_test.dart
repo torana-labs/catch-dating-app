@@ -30,6 +30,7 @@ void main() {
       OrganizerBillState(
         currencyCode: 'INR',
         now: organizerNow,
+        plan: HostPlanStatus.ticketing,
         bills: [
           organizerBill(),
           organizerBill(
@@ -144,11 +145,40 @@ void main() {
       OrganizerBillState(
         currencyCode: 'INR',
         now: organizerNow,
+        plan: HostPlanStatus.ticketing,
         error: StateError('offline'),
       ),
     );
 
-    expect(find.text('Your bills didn’t load'), findsOneWidget);
+    expect(find.text('Ticketing plan'), findsOneWidget);
+    expect(find.text('We couldn’t load your bills'), findsOneWidget);
+    expect(find.textContaining('No bills yet'), findsNothing);
+    await tester.tap(find.text('Try again'));
+    expect(calls.retries, 1);
+  });
+
+  testWidgets('a plan that is read, or that failed, is never guessed', (
+    tester,
+  ) async {
+    OrganizerBillState withoutPlan({required bool failed}) =>
+        OrganizerBillState(
+          currencyCode: 'INR',
+          now: organizerNow,
+          bills: [organizerBill()],
+          planFailed: failed,
+        );
+
+    await _pump(tester, withoutPlan(failed: false));
+    expect(find.text('Your plan'), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsOneWidget);
+    expect(find.text('Ticketing plan'), findsNothing);
+    expect(find.text('Try again'), findsNothing);
+
+    final calls = await _pump(tester, withoutPlan(failed: true));
+    expect(find.text('Your plan'), findsOneWidget);
+    expect(find.text('We couldn’t load your plan'), findsOneWidget);
+    expect(find.text('Ticketing plan'), findsNothing);
+    expect(find.text('Due November 15'), findsOneWidget);
     await tester.tap(find.text('Try again'));
     expect(calls.retries, 1);
   });
@@ -158,6 +188,7 @@ void main() {
       currencyCode: 'INR',
       now: organizerNow,
       bills: const [],
+      plan: HostPlanStatus.ticketing,
       trial: trial,
     );
 

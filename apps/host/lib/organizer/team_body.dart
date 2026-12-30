@@ -13,6 +13,8 @@ class OrganizerTeamBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.onHost,
+    required this.onInvite,
+    required this.onRetryAccess,
   });
 
   final OrganizerTeamState state;
@@ -20,40 +22,63 @@ class OrganizerTeamBody extends StatelessWidget {
   /// The owner tapped someone else on the team.
   final ValueChanged<OrganizerHostProfile> onHost;
 
+  final VoidCallback onInvite;
+  final VoidCallback onRetryAccess;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final access = state.access;
-    final alone = state.hosts.every((host) => host.uid == state.currentUid);
+    if (state.alone && state.isOwner) {
+      return CatchPageBody.screen(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.firstUse(
+            title: l10n.emptyTeamTitle,
+            message: l10n.emptyTeamBody,
+            action: CatchEmptyAction(
+              key: const ValueKey<String>('team-invite'),
+              label: l10n.hostProgramTeamInvite,
+              onPressed: onInvite,
+            ),
+          ),
+          icon: CatchIcons.people,
+        ),
+      );
+    }
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        CatchSection(
-          empty: l10n.hostOrganizerTeamEmpty,
-          children: [
-            for (final host in state.hosts)
-              OrganizerTeamMemberRow(
-                key: ValueKey<String>('team-host-${host.uid}'),
-                host: host,
-                isOwner: state.organizer.isOwnedBy(host.uid),
-                detail: host.uid == state.currentUid
-                    ? l10n.hostOrganizerTeamYou
-                    : access == null || state.organizer.isOwnedBy(host.uid)
-                    ? null
-                    : organizerAccessSummary(l10n, access.hostCan(host.uid)),
-                onTap: state.isOwner && !state.organizer.isOwnedBy(host.uid)
-                    ? () => onHost(host)
-                    : null,
-              ),
-          ],
-        ),
+        if (state.accessFailed)
+          CatchSection.failed(
+            key: const ValueKey<String>('team-access-failed'),
+            message: l10n.loadFailedTeamAccess,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetryAccess,
+          ),
+        if (CatchFilled.of(state.hosts) case final hosts?)
+          CatchSection(
+            children: [
+              for (final host in hosts)
+                OrganizerTeamMemberRow(
+                  key: ValueKey<String>('team-host-${host.uid}'),
+                  host: host,
+                  isOwner: state.organizer.isOwnedBy(host.uid),
+                  detail: host.uid == state.currentUid
+                      ? l10n.hostOrganizerTeamYou
+                      : access == null || state.organizer.isOwnedBy(host.uid)
+                      ? null
+                      : organizerAccessSummary(l10n, access.hostCan(host.uid)),
+                  onTap: state.isOwner && !state.organizer.isOwnedBy(host.uid)
+                      ? () => onHost(host)
+                      : null,
+                ),
+            ],
+          ),
         CatchText(
           !state.isOwner
               ? l10n.hostOrganizerTeamHostNote(
                   owner: organizerOwnerName(state.organizer),
                 )
-              : alone
-              ? l10n.hostOrganizerTeamAloneNote
               : l10n.hostOrganizerTeamOwnerNote,
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,

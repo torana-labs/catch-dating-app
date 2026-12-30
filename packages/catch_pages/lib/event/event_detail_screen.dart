@@ -161,18 +161,29 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     );
     final notFound = CatchPageBody.screen(
       body: CatchEmptyState.because(
-        CatchEmptyReason.gone(
-          title: isHostApp
-              ? l10n.pagePreviewUnavailableTitle
-              : l10n.emptyEventGoneTitle,
-          message: isHostApp
-              ? l10n.pagePreviewUnavailableEvent
-              : l10n.emptyGuestEventGoneBody,
-          back: CatchEmptyAction(
-            label: l10n.emptySomeonesProfileGoneAction,
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-        ),
+        isHostApp
+            ? CatchEmptyReason.needsFirst(
+                title: l10n.emptyEventPreviewTitle,
+                message: l10n.emptyEventPreviewBody,
+                action: CatchEmptyAction(
+                  label: l10n.emptyEventPreviewAction,
+                  onPressed: () => context.goNamed(
+                    Routes.hostAppEditEventScreen.name,
+                    pathParameters: {
+                      'organizerId': widget.organizerId,
+                      'eventId': widget.eventId,
+                    },
+                  ),
+                ),
+              )
+            : CatchEmptyReason.gone(
+                title: l10n.emptyEventGoneTitle,
+                message: l10n.emptyGuestEventGoneBody,
+                back: CatchEmptyAction(
+                  label: l10n.emptySomeonesProfileGoneAction,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ),
         icon: CatchIcons.event,
       ),
       children: const [],

@@ -354,18 +354,28 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
             ),
           HostOrganizerDetailNotFound() => CatchPageBody.screen(
             body: CatchEmptyState.because(
-              CatchEmptyReason.gone(
-                title: AppConfig.appRole.isHost
-                    ? context.l10n.pagePreviewUnavailableTitle
-                    : context.l10n.emptyNewEventOrganizerGoneTitle,
-                message: AppConfig.appRole.isHost
-                    ? context.l10n.pagePreviewUnavailableOrganizer
-                    : null,
-                back: CatchEmptyAction(
-                  label: context.l10n.emptySomeonesProfileGoneAction,
-                  onPressed: () => Navigator.of(context).maybePop(),
-                ),
-              ),
+              AppConfig.appRole.isHost
+                  ? CatchEmptyReason.needsFirst(
+                      title: context.l10n.pagePreviewUnavailableTitle,
+                      message: context.l10n.emptyPagePreviewBody,
+                      action: CatchEmptyAction(
+                        label: context.l10n.emptyPagePreviewAction,
+                        onPressed: () => context.goNamed(
+                          Routes.hostOrganizerScreen.name,
+                          queryParameters: {
+                            'organizerId': organizerId,
+                            'tab': 'edit',
+                          },
+                        ),
+                      ),
+                    )
+                  : CatchEmptyReason.gone(
+                      title: context.l10n.emptyNewEventOrganizerGoneTitle,
+                      back: CatchEmptyAction(
+                        label: context.l10n.emptySomeonesProfileGoneAction,
+                        onPressed: () => Navigator.of(context).maybePop(),
+                      ),
+                    ),
               icon: CatchIcons.people,
             ),
             children: const [],

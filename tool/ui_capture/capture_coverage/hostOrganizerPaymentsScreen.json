@@ -15,6 +15,7 @@
     "host_clubs_payout_setup_offline",
     "host_clubs_payout_refresh_pending",
     "host_clubs_payout_refresh_error",
-    "host_clubs_payout_refresh_offline"
+    "host_clubs_payout_refresh_offline",
+    "host_organizer_payments_off"
   ]
 }

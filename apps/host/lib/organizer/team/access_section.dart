@@ -98,6 +98,8 @@ class OrganizerAccessSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final permissions = CatchFilled.of(this.permissions);
+    if (permissions == null) return const SizedBox.shrink();
     return CatchSection(
       title: title,
       children: [

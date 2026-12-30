@@ -70,6 +70,7 @@ Future<void> _pumpSpent(WidgetTester tester, HostPersonState state) =>
           onAddTag: () {},
           onRetryHistory: () {},
           onRetry: () {},
+          onRetryCalls: () {},
         ),
       ),
     );

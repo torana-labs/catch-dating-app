@@ -2,12 +2,10 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_controller.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_input_section.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_tracking_settings_repository.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,18 +27,13 @@ class HostTrackingSettingsSection extends ConsumerWidget {
     final session = auth.isSettledData ? auth.value : null;
     final accountId = session?.uid;
     if (session == null || accountId == null || accountId.isEmpty) {
-      return CatchSection(
-        children: [
-          auth.isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : CatchLocalizedErrorState(
-                  auth.error ??
-                      const SignInRequiredException('read tracking settings'),
-                  context: AppErrorContext.organizer,
-                  onRetry: () => ref.invalidate(uidProvider),
-                ),
-        ],
-      );
+      return auth.isLoading
+          ? const CatchSection.loading(rows: 3)
+          : CatchSection.failed(
+              message: context.l10n.loadFailedTheseSettings,
+              retryLabel: context.l10n.sharedActionTryAgain,
+              onRetry: () => ref.invalidate(uidProvider),
+            );
     }
     final scope = (
       accountId: accountId,
@@ -69,17 +62,11 @@ class HostTrackingSettingsSection extends ConsumerWidget {
     return CatchAsyncBoundary<HostTrackingSettings>(
       value: privateSettings,
       onRetry: () => ref.invalidate(hostTrackingSettingsProvider(organizerId)),
-      loadingBuilder: (_) => const CatchSection(
-        children: [Center(child: CircularProgressIndicator())],
-      ),
-      errorBuilder: (_, error, _, retry) => CatchSection(
-        children: [
-          CatchLocalizedErrorState(
-            error,
-            context: AppErrorContext.organizer,
-            onRetry: retry,
-          ),
-        ],
+      loadingBuilder: (_) => const CatchSection.loading(rows: 3),
+      errorBuilder: (context, _, _, retry) => CatchSection.failed(
+        message: context.l10n.loadFailedTheseSettings,
+        retryLabel: context.l10n.sharedActionTryAgain,
+        onRetry: retry,
       ),
       builder: (_, current) => HostTrackingSettingsInputSection(
         key: ValueKey((scope: scope, revision: current.revision)),

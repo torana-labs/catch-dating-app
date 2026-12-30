@@ -6,7 +6,11 @@
     "host_work_guests",
     "host_work_guests_empty",
     "host_work_guests_loading",
-    "host_work_guests_error"
+    "host_work_guests_error",
+    "staff_guests_locked",
+    "staff_guests_groups_loading",
+    "staff_guests_groups_failed",
+    "staff_guests_none"
   ],
   "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }

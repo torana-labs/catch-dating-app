@@ -40,6 +40,7 @@ class _HostReviewsScreenState extends ConsumerState<HostReviewsScreen> {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
+        errorTitle: context.l10n.loadFailedReviews,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else {

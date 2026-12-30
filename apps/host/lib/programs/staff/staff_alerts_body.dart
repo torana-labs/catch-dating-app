@@ -1,4 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_live_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -21,11 +22,15 @@ class StaffAlertsBody extends StatelessWidget {
     required this.onFilter,
     required this.onAction,
     this.board,
+    this.error,
     this.busyAlertId,
   });
 
   final StaffAlertsStatus status;
   final ProgramLiveBoard? board;
+
+  /// Why the alerts could not be read.
+  final Object? error;
   final VoidCallback onRetry;
   final StaffAlertsFilter filter;
   final ValueChanged<StaffAlertsFilter> onFilter;
@@ -39,13 +44,14 @@ class StaffAlertsBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (status) {
       case StaffAlertsStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+        );
       case StaffAlertsStatus.error:
         return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostStaffAlertsErrorTitle,
-            message: l10n.hostStaffJobsErrorBody,
-            retryLabel: l10n.hostStaffTryAgain,
+          child: CatchLocalizedErrorState(
+            error ?? status,
+            title: l10n.loadFailedYourAlerts,
             onRetry: onRetry,
           ),
         );
@@ -53,13 +59,37 @@ class StaffAlertsBody extends StatelessWidget {
         break;
     }
     final loaded = board;
-    final items = switch (filter) {
-      StaffAlertsFilter.open => loaded?.open,
-      StaffAlertsFilter.mine => loaded?.mine,
-      StaffAlertsFilter.done => loaded?.done,
-    };
+    final items = CatchFilled.of(
+      switch (filter) {
+            StaffAlertsFilter.open => loaded?.open,
+            StaffAlertsFilter.mine => loaded?.mine,
+            StaffAlertsFilter.done => loaded?.done,
+          } ??
+          const <ProgramLiveAlert>[],
+    );
+    final truncated = loaded?.truncated == true
+        ? l10n.hostStaffAlertsTruncated
+        : null;
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
+      // Only Open says nothing needs this person: with nothing under Mine or
+      // Done there may still be alerts waiting under Open.
+      body: items != null
+          ? null
+          : CatchEmptyState.because(switch (filter) {
+              StaffAlertsFilter.open => CatchEmptyReason.allClear(
+                title: l10n.emptyLiveNeedsYouNowTitle,
+                message: truncated,
+              ),
+              StaffAlertsFilter.mine => CatchEmptyReason.fillsItself(
+                title: l10n.emptyStaffAlertsMineTitle,
+                message: truncated,
+              ),
+              StaffAlertsFilter.done => CatchEmptyReason.fillsItself(
+                title: l10n.emptyStaffAlertsDoneTitle,
+                message: truncated,
+              ),
+            }, icon: CatchIcons.success),
       children: [
         CatchPageTabBar<StaffAlertsFilter>.segmented(
           selected: filter,
@@ -83,32 +113,31 @@ class StaffAlertsBody extends StatelessWidget {
               ),
           ],
         ),
-        CatchSection(
-          note: loaded?.truncated == true
-              ? l10n.hostStaffAlertsTruncated
-              : null,
-          empty: l10n.hostStaffAlertsEmpty,
-          children: [
-            for (final alert in items ?? const <ProgramLiveAlert>[])
-              StaffLiveAlertRow(
-                key: ValueKey<String>('staff-alert-${alert.alertId}'),
-                alert: alert,
-                busy: busyAlertId == alert.alertId,
-                onAction: (action) => onAction(alert, action),
+        if (items != null) ...[
+          CatchSection(
+            note: truncated,
+            children: [
+              for (final alert in items)
+                StaffLiveAlertRow(
+                  key: ValueKey<String>('staff-alert-${alert.alertId}'),
+                  alert: alert,
+                  busy: busyAlertId == alert.alertId,
+                  onAction: (action) => onAction(alert, action),
+                ),
+            ],
+          ),
+          CatchSection(
+            title: l10n.hostStaffAlertsWhatTitle,
+            dividers: CatchSectionPlacement.none,
+            children: [
+              CatchText(
+                l10n.hostStaffAlertsWhatBody,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               ),
-          ],
-        ),
-        CatchSection(
-          title: l10n.hostStaffAlertsWhatTitle,
-          dividers: CatchSectionPlacement.none,
-          children: [
-            CatchText(
-              l10n.hostStaffAlertsWhatBody,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ],
     );
   }

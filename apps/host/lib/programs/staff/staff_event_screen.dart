@@ -72,16 +72,25 @@ class StaffEventScreen extends ConsumerWidget {
       return DoorScreen(eventId: eventId, access: doorAccessFor(value));
     }
     final l10n = context.l10n;
+    void back() =>
+        hostWorkspaceBack(context, fallback: Routes.hostWorkScreen.path);
     final Widget body = switch (access) {
-      CatchAsyncState(hasData: true) => CatchErrorState(
-        title: l10n.hostsEventOperatorCancelledTitle,
-        message: l10n.hostsEventOperatorCancelledMessage,
+      CatchAsyncState(hasData: true) => CatchEmptyState.because(
+        CatchEmptyReason.gone(
+          title: l10n.hostsEventOperatorCancelledTitle,
+          message: l10n.hostsEventOperatorCancelledMessage,
+          back: CatchEmptyAction(
+            key: const ValueKey<String>('staff-event-back'),
+            label: l10n.hostStaffBackToJobs,
+            onPressed: back,
+          ),
+        ),
         icon: CatchIcons.eventUnavailable,
-        actions: const [CatchErrorBackButton()],
       ),
       CatchAsyncState(:final error?) when !checkingDuties =>
         CatchLocalizedErrorState(
           error,
+          title: l10n.loadFailedThisEvent,
           context: AppErrorContext.event,
           // Retry the listeners access is built from, not the composition.
           onRetry: () => ref
@@ -89,7 +98,7 @@ class StaffEventScreen extends ConsumerWidget {
             ..invalidate(hostOperatorOrganizerManagerIdsProvider)
             ..invalidate(hostOwnEventStaffGrantProvider),
         ),
-      _ => const CatchLoadingIndicator(),
+      _ => const CatchSkeleton.page(CatchSkeletonBlock.rows),
     };
     return CatchRoot(
       theme: CatchThemeMode.night,
@@ -100,10 +109,7 @@ class StaffEventScreen extends ConsumerWidget {
           title: access.value?.title ?? l10n.doorTitle,
           back: CatchTopBarBack(
             label: l10n.hostStaffBackToJobs,
-            onPressed: () => hostWorkspaceBack(
-              context,
-              fallback: Routes.hostWorkScreen.path,
-            ),
+            onPressed: back,
           ),
         ),
         body: CatchPageBody.screen(child: body),

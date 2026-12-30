@@ -39,6 +39,8 @@ class OrganizerRefundsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final refunds = CatchFilled.of(this.refunds);
+    if (refunds == null) return const SizedBox.shrink();
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     String money(OrganizerRefund refund) =>

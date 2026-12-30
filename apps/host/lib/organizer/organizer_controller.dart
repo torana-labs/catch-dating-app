@@ -159,6 +159,10 @@ class HostOrganizerReadActions {
     if (report != null) _ref.invalidate(report);
   }
 
+  /// Restarts the listener on what the organizer's hosts can do.
+  void retryAccess(String organizerId) =>
+      _ref.invalidate(watchOrganizerAccessProvider(organizerId));
+
   /// Restarts the bills listener and the billing status read after a failure.
   void retryBills(String organizerId) {
     _ref
@@ -206,6 +210,7 @@ class OrganizerMember {
     required this.can,
     required this.ownerName,
     this.pending = false,
+    this.failedAccess,
   });
 
   final bool isOwner;
@@ -218,6 +223,10 @@ class OrganizerMember {
 
   /// What a host can do is still being read, so [can] says nothing yet.
   final bool pending;
+
+  /// What a host can do could not be read. Until it is, [can] is the little
+  /// every host has, and a screen it closes may well be open to them.
+  final ({Object error, VoidCallback onRetry})? failedAccess;
 
   bool has(OrganizerPermission permission) => can.contains(permission);
 }
@@ -237,9 +246,8 @@ OrganizerMember organizerMember(Ref ref, OrganizerTabRequest request) {
       ownerName: ownerName,
     );
   }
-  final access = catchAsyncStateFromAsyncValue(
-    ref.watch(watchOrganizerAccessProvider(organizer.id)),
-  );
+  final accessRead = watchOrganizerAccessProvider(organizer.id);
+  final access = catchAsyncStateFromAsyncValue(ref.watch(accessRead));
   return OrganizerMember(
     isOwner: false,
     can: switch (access) {
@@ -249,6 +257,13 @@ OrganizerMember organizerMember(Ref ref, OrganizerTabRequest request) {
     },
     ownerName: ownerName,
     pending: !access.hasData && !access.hasError,
+    failedAccess: switch (access) {
+      CatchAsyncState(value: null, :final error?) => (
+        error: error,
+        onRetry: () => ref.invalidate(accessRead),
+      ),
+      _ => null,
+    },
   );
 }
 
@@ -306,6 +321,11 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
   final refundsByHand = organizerProvidersForCurrency(
     currency,
   ).any((provider) => provider.abilities.refund == 'manual');
+  final refunds = owner && refundsByHand
+      ? catchAsyncStateFromAsyncValue(
+          ref.watch(organizerRefundsControllerProvider(id)),
+        )
+      : null;
   final memberships = money
       ? read(ref.watch(hostMembershipsControllerProvider(id)))
       : null;
@@ -315,6 +335,7 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
     isOwner: owner,
     can: member.can,
     accessPending: member.pending,
+    accessFailed: member.failedAccess != null,
     ownerName: member.ownerName,
     pageLive: live,
     hasLink: organizerPageUri(organizer) != null,
@@ -326,12 +347,8 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
         ? _paymentConnection(ref, organizer, provider)
         : null,
     paymentsProvider: provider?.label,
-    refundsToMake: owner && refundsByHand
-        ? read(
-                ref.watch(organizerRefundsControllerProvider(id)),
-              )?.refunds.length ??
-              0
-        : 0,
+    refundsToMake: refunds?.value?.refunds.length ?? 0,
+    refundsUnread: refunds != null && refunds.value == null && refunds.hasError,
     nothingSold: noEventYet && numbers.stage == OrganizerNumbers.none,
     memberCount: memberships?.program.memberCount,
     planCount: memberships?.plans

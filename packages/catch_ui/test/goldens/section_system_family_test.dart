@@ -101,7 +101,9 @@ class _Sections extends StatelessWidget {
           ),
           CatchSection(
             title: 'Needs you',
-            empty: 'Nothing needs you before doors.',
+            whenEmpty: const CatchEmptyReason.allClear(
+              title: 'Nothing needs you before doors',
+            ),
             children: const [],
           ),
         ],

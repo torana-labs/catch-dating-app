@@ -1,4 +1,3 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -23,17 +22,13 @@ Widget _hostHomeExactCatalog(BuildContext context, String focus) {
 
 Widget _hostHomePreviewFor(BuildContext context, String focus) {
   return switch (focus) {
-    'CatchEmptyState' => CatchEmptyState(
-      title: 'No clubs yet',
-      message: 'Create a club to start hosting events.',
-      padding: EdgeInsets.zero,
-      actions: [
-        CatchButton(
-          label: 'Create club',
-          leading: Icon(CatchIcons.add, size: CatchIconSize.md),
-          onPressed: () {},
-        ),
-      ],
+    'CatchEmptyState' => CatchEmptyState.because(
+      CatchEmptyReason.firstUse(
+        title: 'No organizer yet',
+        message: 'An organizer has its own page, events and people.',
+        action: CatchEmptyAction(label: 'New organizer', onPressed: () {}),
+      ),
+      icon: CatchIcons.event,
     ),
     _ => Text('No exact preview registered for $focus.'),
   };

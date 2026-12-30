@@ -177,6 +177,7 @@ Future<ProviderContainer> _pump(
   Object? sessionError,
   String uid = organizerOwnerUid,
   OrganizerAccess access = const OrganizerAccess(),
+  Stream<OrganizerAccess> Function()? readAccess,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -208,7 +209,7 @@ Future<ProviderContainer> _pump(
         uidProvider.overrideWith((ref) => Stream.value(uid)),
         watchOrganizerAccessProvider(
           'lantern-lane',
-        ).overrideWithValue(AsyncData(access)),
+        ).overrideWith((ref) => readAccess?.call() ?? Stream.value(access)),
         hostOperableOrganizersProvider(
           uid,
         ).overrideWithValue(AsyncData([lanternLane()])),
@@ -368,6 +369,29 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('Example Agent'), findsOneWidget);
     expect(agents.reads, hasLength(2));
+  });
+
+  testWidgets('limits that cannot be read say so and can be read again', (
+    tester,
+  ) async {
+    var reads = 0;
+    await _pump(
+      tester,
+      _Agents([_teammate]),
+      readAccess: () => reads++ == 0
+          ? Stream.error(StateError('offline'))
+          : Stream.value(limited([])),
+    );
+
+    final failed = find.byKey(const ValueKey('organizer-agent-limits-failed'));
+    expect(failed, findsOneWidget);
+    expect(find.text('Example Planner'), findsOneWidget);
+    await tester.tap(
+      find.descendant(of: failed, matching: find.text('Try again')),
+    );
+    await pumpFeatureUi(tester);
+    expect(failed, findsNothing);
+    expect(reads, 2);
   });
 
   testWidgets('disconnects once, after asking, and the agent goes', (
@@ -655,10 +679,7 @@ void main() {
         ..waiting.add(_request())
         ..approvalsError = StateError('offline');
       await _pump(tester, agents);
-      expect(
-        find.text('Requests from your agents could not load.'),
-        findsOneWidget,
-      );
+      expect(find.text('We couldn’t load requests'), findsOneWidget);
       expect(find.text('Example Agent'), findsOneWidget);
 
       agents.approvalsError = null;
@@ -750,7 +771,7 @@ void main() {
           nextCursor: null,
         );
       await _pump(tester, agents, tab: 'agents&agentId=mine');
-      expect(find.text('Nothing yet.'), findsOneWidget);
+      expect(find.text('Nothing in the last 30 days'), findsOneWidget);
       expect(find.text('Today: 0 people'), findsOneWidget);
     });
 

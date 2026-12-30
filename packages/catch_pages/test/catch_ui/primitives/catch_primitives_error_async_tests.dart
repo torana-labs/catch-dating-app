@@ -123,14 +123,17 @@ void _registerCatchPrimitivesErrorAsyncTests() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light,
-          home: const CatchTabViewportScope(
+          home: CatchTabViewportScope(
             index: 1,
             bottomBarPlacement: CatchTabViewportScopePlacement.floating,
             bottomOverlayInset: 100,
             child: Scaffold(
-              key: ValueKey('box-state-scaffold'),
+              key: const ValueKey('box-state-scaffold'),
               body: CatchStateViewport(
-                child: CatchEmptyState(title: 'Nothing here'),
+                child: CatchEmptyState.because(
+                  const CatchEmptyReason.fillsItself(title: 'Nothing here'),
+                  icon: CatchIcons.search,
+                ),
               ),
             ),
           ),

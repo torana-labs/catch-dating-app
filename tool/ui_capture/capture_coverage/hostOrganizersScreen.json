@@ -20,7 +20,9 @@
     "host_clubs_signed_out",
     "host_clubs_inline_edit_pending",
     "host_clubs_inline_edit_error",
-    "host_clubs_inline_edit_offline"
+    "host_clubs_inline_edit_offline",
+    "host_insights_no_organizer",
+    "host_insights_no_bookings"
   ],
   "reason": "The legacy Host Clubs utility surface remains captured for signed-out, loading, generic/offline load errors, empty, co-host edit, inline editor pending/error/offline, preview, payout provider and mutation states, host-team mutation states, text scale 2.0, reduced motion, and paired light/dark output. Primary Organizer and Insights ownership now lives on their dedicated routes."
 }

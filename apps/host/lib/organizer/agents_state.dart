@@ -65,6 +65,7 @@ class OrganizerAgentsState {
     this.disconnectingId,
     this.approvals = const OrganizerAgentApprovalsState(),
     this.limits,
+    this.limitsFailed = false,
   });
 
   final List<AgentConnection> agents;
@@ -76,6 +77,9 @@ class OrganizerAgentsState {
 
   /// What the owner set for agents; null when it could not be read.
   final OrganizerAgentLimits? limits;
+
+  /// What the owner set could not be read, so it may be that agents are off.
+  final bool limitsFailed;
 
   bool get disconnecting => disconnectingId != null;
 }

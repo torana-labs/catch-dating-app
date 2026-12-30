@@ -21,11 +21,25 @@ class OrganizerBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = this.state;
+    if (state.accessPending) {
+      return const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+      );
+    }
+    final nothingOn =
+        !state.isOwner && state.can.isEmpty && !state.accessFailed;
     final notices = [
-      if (!state.isOwner && !state.accessPending && state.can.isEmpty)
-        OrganizerNothingOnNotice(state: state)
-      else if (state.pageStep != null && state.has(OrganizerPermission.page))
+      if (state.accessFailed)
+        CatchSection.failed(
+          key: const ValueKey<String>('organizer-access-failed'),
+          container: CatchSectionVariant.menu,
+          message: l10n.loadFailedYourAccess,
+          retryLabel: l10n.sharedActionTryAgain,
+          onRetry: () => onAction(OrganizerAction.retryAccess),
+        ),
+      if (state.pageStep != null && state.has(OrganizerPermission.page))
         OrganizerPageNotice(state: state, onAction: onAction),
     ];
     final numbers = state.numbers == OrganizerNumbers.hidden
@@ -41,6 +55,23 @@ class OrganizerBody extends StatelessWidget {
         : null;
     final team = OrganizerTeamSection(state: state, onAction: onAction);
     final you = OrganizerYouSection(state: state, onAction: onAction);
+    // The team, Settings and Help are open to everyone, so they stay under
+    // the message.
+    if (nothingOn) {
+      return CatchPageBody.screen(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.locked(
+            title: l10n.hostOrganizerTabNothingTitle,
+            message: l10n.emptyOrganizerNothingOnForYouBody(
+              owner: state.ownerName,
+            ),
+          ),
+          key: const ValueKey<String>('organizer-nothing-on'),
+          icon: CatchIcons.locked,
+          next: [team, you],
+        ),
+      );
+    }
     if (CatchRootScope.sizeClassOf(context) != CatchWindowSize.expanded) {
       return CatchPageBody.screen(
         children: [...notices, ?numbers, ?page, ?money, team, you],
@@ -70,25 +101,6 @@ class OrganizerBody extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Tells a host with every switch off who can turn one on.
-class OrganizerNothingOnNotice extends StatelessWidget {
-  const OrganizerNothingOnNotice({super.key, required this.state});
-
-  final OrganizerState state;
-
-  @override
-  Widget build(BuildContext context) => CatchNotice.inline(
-    key: const ValueKey<String>('organizer-nothing-on'),
-    title: context.l10n.hostOrganizerTabNothingTitle,
-    body: context.l10n.hostOrganizerTabNothingBody(
-      owner: state.ownerName,
-      organizer: state.organizer.name,
-    ),
-    tone: CatchNoticeTone.neutral,
-    icon: CatchIcons.locked,
-  );
 }
 
 /// The page guests can't see yet, and what it needs next.
@@ -163,68 +175,43 @@ class OrganizerNumbersSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final events = state.has(OrganizerPermission.events);
+    if (state.numbers == OrganizerNumbers.failed) {
+      return CatchSection.failed(
+        key: const ValueKey<String>('organizer-numbers-failed'),
+        container: CatchSectionVariant.menu,
+        title: l10n.hostOrganizerLastThirtyDaysTitle,
+        message: l10n.loadFailedYourNumbers,
+        retryLabel: l10n.sharedActionTryAgain,
+        onRetry: () => onAction(OrganizerAction.retryNumbers),
+      );
+    }
     return CatchSection(
       container: CatchSectionVariant.menu,
       title: l10n.hostOrganizerLastThirtyDaysTitle,
       dividers: CatchSectionPlacement.none,
+      whenEmpty: CatchEmptyReason.fillsItself(
+        title: l10n.emptyOrganizerNumbersTitle,
+      ),
       children: [
-        switch (state.numbers) {
-          OrganizerNumbers.failed => CatchNotice.inline(
-            key: const ValueKey<String>('organizer-numbers-failed'),
-            title: l10n.hostOrganizerTabNumbersFailedTitle,
-            body: l10n.hostOrganizerTabNumbersFailedBody,
-            tone: CatchNoticeTone.warning,
-            footer: CatchStack(
-              direction: CatchStackDirection.row,
-              wrap: true,
-              children: [
-                CatchButton(
-                  label: l10n.hostOrganizerRetry,
-                  variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
-                  onPressed: () => onAction(OrganizerAction.retryNumbers),
-                ),
-              ],
-            ),
-          ),
-          OrganizerNumbers.none => CatchNotice.inline(
-            key: const ValueKey<String>('organizer-numbers-none'),
-            title: l10n.hostOrganizerTabNumbersNoneTitle,
-            body: l10n.hostOrganizerTabNumbersNoneBody,
-            tone: CatchNoticeTone.neutral,
-            footer: events
-                ? CatchStack(
-                    direction: CatchStackDirection.row,
-                    wrap: true,
-                    children: [
-                      CatchButton(
-                        label: l10n.hostOrganizerTabNumbersNoneAction,
-                        variant: CatchButtonVariant.secondary,
-                        size: CatchButtonSize.sm,
-                        onPressed: () => onAction(OrganizerAction.createEvent),
-                      ),
-                    ],
-                  )
-                : null,
-          ),
-          OrganizerNumbers.loading => CatchSkeleton.content(
+        if (state.numbers == OrganizerNumbers.loading)
+          CatchSkeleton.content(
             child: OrganizerStatGrid(
               stats: [
                 for (final kind in OrganizerStatKind.values)
-                  if (kind == OrganizerStatKind.ticketSales
-                      ? state.has(OrganizerPermission.sales)
-                      : events)
+                  if (state.has(
+                    kind == OrganizerStatKind.ticketSales
+                        ? OrganizerPermission.sales
+                        : OrganizerPermission.events,
+                  ))
                     OrganizerStat(kind: kind, value: 0),
               ],
             ),
-          ),
-          OrganizerNumbers.hidden ||
-          OrganizerNumbers.ready => OrganizerStatGrid(
+          )
+        else if (state.numbers != OrganizerNumbers.none)
+          OrganizerStatGrid(
             stats: state.stats,
             onOpen: () => onAction(OrganizerAction.insights),
           ),
-        },
       ],
     );
   }
@@ -411,6 +398,8 @@ class OrganizerMoneySection extends StatelessWidget {
             title: l10n.hostSalesTitle,
             note: state.refundsToMake > 0
                 ? l10n.hostOrganizerTabSalesRefunds(count: state.refundsToMake)
+                : state.refundsUnread
+                ? l10n.loadFailedRefundsToMake
                 : state.nothingSold
                 ? l10n.hostOrganizerTabSalesNone
                 : l10n.hostOrganizerTabSalesNote,

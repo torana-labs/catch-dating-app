@@ -168,7 +168,9 @@ void main() {
           title: 'This week',
           action: CatchSectionAction(label: 'All events', onPressed: () {}),
           dividers: dividers,
-          empty: 'Nothing this week.',
+          whenEmpty: const CatchEmptyReason.fillsItself(
+            title: 'Nothing this week',
+          ),
           children: rows,
         );
     final rows = [
@@ -187,7 +189,7 @@ void main() {
     await _pump(tester, section(CatchSectionPlacement.none, rows));
     expect(find.byType(CatchDivider), findsNothing);
     await _pump(tester, section(CatchSectionPlacement.between, const []));
-    expect(find.text('Nothing this week.'), findsOneWidget);
+    expect(find.text('Nothing this week'), findsOneWidget);
     expect(find.text('All events'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 

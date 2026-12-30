@@ -118,14 +118,16 @@ final class _FlakyRepository implements HostAnalyticsRepository {
 }
 
 final class _QueryRecordingRepository implements HostAnalyticsRepository {
-  _QueryRecordingRepository(this.report);
+  _QueryRecordingRepository(this.report, {this.error});
 
   final HostAnalyticsReport report;
   final queries = <HostAnalyticsQuery>[];
+  Object? error;
 
   @override
   Future<HostAnalyticsReport> getHostAnalytics(HostAnalyticsQuery query) async {
     queries.add(query);
+    if (error case final error?) throw error;
     return report;
   }
 }
@@ -360,6 +362,7 @@ void main() {
     List<Override> reads({
       required Stream<EventParticipationRoster> roster,
       List<Event> coming = const [],
+      Stream<List<Review>> Function()? reviews,
     }) => [
       watchEventParticipationRosterProvider(
         event.id,
@@ -404,7 +407,9 @@ void main() {
         ]),
       ),
       watchReviewsForEventProvider(event.id).overrideWith(
-        (ref) => Stream.value([review('1', 5), review('2', 4), review('3', 5)]),
+        (ref) =>
+            reviews?.call() ??
+            Stream.value([review('1', 5), review('2', 4), review('3', 5)]),
       ),
       watchActiveEventsForOrganizerProvider(
         ActiveOrganizerEventsQuery(organizerId: 'org-1', day: now),
@@ -491,6 +496,48 @@ void main() {
       expect(state.ticketSalesMinor, isNull);
       expect(state.stayInTouch, isNull);
       expect(state.nextEvent, isNull);
+    });
+
+    test('failed reviews and a failed report say so, and one retry reads '
+        'both again', () async {
+      var reviewReads = 0;
+      final repository = _QueryRecordingRepository(
+        _report(),
+        error: StateError('offline'),
+      );
+      final container = _container(
+        repository,
+        retry: (_, _) => null,
+        overrides: reads(
+          roster: Stream.value(
+            const EventParticipationRoster(
+              bookedIds: [],
+              checkedInIds: [],
+              waitlistedIds: [],
+            ),
+          ),
+          reviews: () => reviewReads++ == 0
+              ? Stream.error(StateError('offline'))
+              : Stream.value([review('1', 5)]),
+        ),
+      );
+      final provider = hostEventReportControllerProvider(request);
+      container.listen(provider, (_, _) {});
+      await flushTestEventQueue();
+
+      var state = container.read(provider);
+      expect(state.status, HostEventReportStatus.content);
+      expect(state.reviewsFailed, isTrue);
+      expect(state.reviews, isNull);
+      expect(state.numbersFailed, isTrue);
+
+      repository.error = null;
+      container.read(hostInsightsActionsProvider).retryEventReport(request);
+      await flushTestEventQueue();
+      state = container.read(provider);
+      expect(state.reviewsFailed, isFalse);
+      expect(state.reviews, hasLength(1));
+      expect(state.numbersFailed, isFalse);
     });
 
     test('a failed roster is the screen error', () async {

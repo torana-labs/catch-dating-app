@@ -170,7 +170,7 @@
       "Prefer content-shaped skeletons when the eventual layout is known.",
       "Both explicit shapes and derived layouts use the same Skeletonizer effect, token colors, motion duration, static reduced-motion fallback, and loading semantics.",
       "Prefer CatchSkeleton.content for detail or form layouts whose loaded composition can be rendered with representative placeholder data.",
-      "Repeated content loads through CatchSection and its real Field layout; unresolved page structure uses CatchStateViewport.loading."
+      "Repeated content loads through CatchSection and its real Field layout; a page whose layout is not known yet uses CatchSkeleton.page."
     ]
   },
   "governance": {

@@ -10,11 +10,13 @@ enum StaffHotelDeskStatus { loading, content, error }
 class StaffHotelDeskState {
   const StaffHotelDeskState({
     required this.status,
+    this.error,
     this.hotelName,
     this.onTheWay = const <ProgramTripSummary>[],
     this.atDesk = const <ProgramStay>[],
     this.stillToLeave = const <HotelExpectedLeg>[],
     this.rooms = const <String, String>{},
+    this.roomsError,
     this.checkedIn,
     this.roomsFree,
     this.generatedAt,
@@ -27,7 +29,8 @@ class StaffHotelDeskState {
   const StaffHotelDeskState.loading()
     : this(status: StaffHotelDeskStatus.loading);
 
-  const StaffHotelDeskState.error() : this(status: StaffHotelDeskStatus.error);
+  const StaffHotelDeskState.error([Object? error])
+    : this(status: StaffHotelDeskStatus.error, error: error);
 
   /// The inbound board, with the room board when it has loaded for the
   /// keys, the room numbers and the check-in and free-room counts. Both
@@ -37,6 +40,7 @@ class StaffHotelDeskState {
   factory StaffHotelDeskState.fromInbound(
     ProgramHotelInbound inbound, {
     ProgramHotelRooms? rooms,
+    Object? roomsError,
     int carsShown = 1 << 30,
     int expectedShown = 1 << 30,
     bool paged = false,
@@ -61,6 +65,7 @@ class StaffHotelDeskState {
           .take(expectedShown)
           .toList(growable: false),
       rooms: {for (final stay in stays) stay.guestDisplayName: ?stay.roomLabel},
+      roomsError: roomsError,
       checkedIn: rooms == null
           ? null
           : stays
@@ -81,6 +86,9 @@ class StaffHotelDeskState {
   }
 
   final StaffHotelDeskStatus status;
+
+  /// Why it could not be read. Being offline or not allowed in says so.
+  final Object? error;
   final String? hotelName;
   final List<ProgramTripSummary> onTheWay;
   final List<ProgramStay> atDesk;
@@ -88,6 +96,9 @@ class StaffHotelDeskState {
 
   /// Room labels by guest name.
   final Map<String, String> rooms;
+
+  /// Why the room board could not be read, when it could not.
+  final Object? roomsError;
 
   /// Guests checked in, once the room board has loaded.
   final int? checkedIn;

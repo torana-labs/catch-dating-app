@@ -33,12 +33,11 @@ class OrganizerMessagingBody extends StatelessWidget {
     return CatchPageBody.screen(
       children: [
         if (stage == null && state.error != null)
-          CatchErrorState(
-            title: l10n.hostWhatsappTitle,
-            message: l10n.hostPeopleMessagesErrorBody,
-            retryLabel: l10n.hostOrganizerRetry,
+          CatchSection.failed(
+            title: l10n.hostWhatsappFromOutmore,
+            message: l10n.loadFailedWhatsappSetup,
+            retryLabel: l10n.sharedActionTryAgain,
             onRetry: () => onAction(OrganizerMessagingAction.refresh),
-            mode: CatchErrorStateMode.inline,
           )
         else if (stage == null)
           HostConnectionCard.loading(title: l10n.hostWhatsappFromOutmore)

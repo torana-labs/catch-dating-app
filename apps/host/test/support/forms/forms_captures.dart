@@ -95,6 +95,8 @@ Widget hostFormsCapture() => CatchRoot(
               onLoadMore: () {},
               onSearch: (_) {},
               onFilters: () {},
+              onClearFilters: () {},
+              onRetry: () {},
             ),
           ),
         ],
@@ -128,6 +130,9 @@ Widget hostFormCapture() => _frame(
     onOpenResponse: (_) {},
     onLetIn: (_) {},
     onSeeAll: () {},
+    onRetryAnalytics: () {},
+    onRetryWaiting: () {},
+    onRetryLatest: () {},
     onChangeConsequences: () {},
     onShare: () {},
     onEditQuestions: () {},
@@ -267,13 +272,19 @@ Widget hostResponsesCapture() => CatchRoot(
               onFilter: (_) {},
               onOpen: (_) {},
               onLoadMore: () {},
+              onRetry: () {},
+              onShowAll: () {},
+              onShare: () {},
             ),
           ),
           CatchScreenView(
             value: HostResponsesView.results,
             label: l10n.hostFormsResponsesViewResults,
-            body: const HostResponsesResultsBody(
-              state: HostResponsesState(status: HostResponsesStatus.content),
+            body: HostResponsesResultsBody(
+              state: const HostResponsesState(
+                status: HostResponsesStatus.content,
+              ),
+              onRetry: () {},
             ),
           ),
         ],
@@ -447,6 +458,7 @@ Widget hostFormNewCapture() {
       state: HostFormNewState(choices: choices),
       onChoose: (_) {},
       onTemplates: () {},
+      onRetry: () {},
     ),
   );
 }

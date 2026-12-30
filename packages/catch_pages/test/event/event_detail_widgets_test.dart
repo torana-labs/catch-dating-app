@@ -271,6 +271,8 @@ void main() {
       );
 
       expect(find.text('Nothing to preview yet'), findsOneWidget);
+      expect(find.text('Add the place, time and price first.'), findsOneWidget);
+      expect(find.text('Edit event'), findsOneWidget);
       expect(find.text('Event not found'), findsNothing);
     });
 

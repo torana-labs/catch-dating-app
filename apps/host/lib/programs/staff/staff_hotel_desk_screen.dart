@@ -4,11 +4,11 @@ import 'package:catch_host_app/programs/program_stay_actions_controller.dart';
 import 'package:catch_host_app/programs/program_trip_actions_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_hotel_desk_body.dart';
 import 'package:catch_host_app/programs/staff/staff_hotel_desk_state.dart';
+import 'package:catch_host_app/programs/staff/staff_read_retention.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/data/program_room_views_repository.dart';
@@ -62,6 +62,9 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
   ProgramHotelInboundStreamProvider get _inbound =>
       programHotelInboundStreamProvider(widget.programId, widget.hotelId);
 
+  ProgramHotelRoomsProvider get _rooms =>
+      programHotelRoomsProvider(widget.programId, widget.hotelId);
+
   @override
   void didUpdateWidget(StaffHotelDeskScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -76,20 +79,19 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final now = widget.now?.call() ?? DateTime.now();
-    final inbound = catchAsyncStateFromAsyncValue(ref.watch(_inbound));
-    final rooms = catchAsyncStateFromAsyncValue(
-      ref.watch(programHotelRoomsProvider(widget.programId, widget.hotelId)),
-    ).value;
+    final inbound = staffReadState(ref.watch(_inbound));
+    final rooms = staffReadState(ref.watch(_rooms));
     final state = switch (inbound) {
       CatchAsyncState(hasData: true, :final value?) =>
         StaffHotelDeskState.fromInbound(
           value,
-          rooms: rooms,
+          rooms: rooms.value,
+          roomsError: rooms.error,
           carsShown: _carsShown,
           expectedShown: _expectedShown,
           paged: _carsShown > _step || _expectedShown > _step,
         ),
-      CatchAsyncState(hasError: true) => const StaffHotelDeskState.error(),
+      CatchAsyncState(:final error?) => StaffHotelDeskState.error(error),
       _ => const StaffHotelDeskState.loading(),
     };
     return CatchRoot(
@@ -162,6 +164,7 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
             _expectedShown = _step;
           }),
           onRetry: () => ref.invalidate(_inbound),
+          onRetryRooms: () => ref.invalidate(_rooms),
         ),
       ),
     );

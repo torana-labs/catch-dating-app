@@ -146,9 +146,12 @@ class HostInsightsActions {
     if (read != null) _ref.invalidate(hostAnalyticsProvider(read));
   }
 
-  /// Starts again the reads behind the event report after the roster failed.
+  /// Starts again every read behind the event report that failed.
   void retryEventReport(HostEventReportRequest request) {
-    _ref.invalidate(watchEventParticipationRosterProvider(request.event.id));
+    final roster = watchEventParticipationRosterProvider(request.event.id);
+    if (_ref.read(roster).hasError) _ref.invalidate(roster);
+    final reviews = watchReviewsForEventProvider(request.event.id);
+    if (_ref.read(reviews).hasError) _ref.invalidate(reviews);
     final read = _readNow(_ref, request.cityName, request.query);
     if (read != null && _ref.read(hostAnalyticsProvider(read)).hasError) {
       _ref.invalidate(hostAnalyticsProvider(read));
@@ -340,8 +343,8 @@ class HostEventReportRequest {
 /// the attendees (the faces), the reviews, the organizer's coming events,
 /// and the event's row in the cached host report (ticket sales, payments and
 /// pairs who matched) with its coach block, analysed by `EventSuccessCoach`
-/// with the event's playbook. A failed or pending report leaves those
-/// figures out.
+/// with the event's playbook. A pending report leaves those figures out; a
+/// failed one says so beside a retry, and so do failed reviews.
 @riverpod
 HostEventReportState hostEventReportController(
   Ref ref,
@@ -372,9 +375,10 @@ HostEventReportState hostEventReportController(
   final attendees = catchAsyncStateFromAsyncValue(
     ref.watch(watchEventAttendeesProvider(event.id)),
   ).value;
-  final reviews = catchAsyncStateFromAsyncValue(
+  final reviewsRead = catchAsyncStateFromAsyncValue(
     ref.watch(watchReviewsForEventProvider(event.id)),
-  ).value;
+  );
+  final reviews = reviewsRead.value;
   final coming = catchAsyncStateFromAsyncValue(
     ref.watch(
       watchActiveEventsForOrganizerProvider(
@@ -386,11 +390,10 @@ HostEventReportState hostEventReportController(
     ),
   ).value;
   final read = _read(ref, request.cityName, request.query);
-  final report = read == null
+  final reportRead = read == null
       ? null
-      : catchAsyncStateFromAsyncValue(
-          ref.watch(hostAnalyticsProvider(read)),
-        ).value?.data;
+      : catchAsyncStateFromAsyncValue(ref.watch(hostAnalyticsProvider(read)));
+  final report = reportRead?.value?.data;
   final coach = report?.eventCoach;
   final row = report?.topEvents
       .where((row) => row.eventId == event.id)
@@ -447,6 +450,8 @@ HostEventReportState hostEventReportController(
       for (final attendee in (attendees ?? const []).take(3))
         attendee.displayName,
     ],
+    numbersFailed: report == null && (reportRead?.hasError ?? false),
+    reviewsFailed: reviews == null && reviewsRead.hasError,
     reviews: reviews == null ? null : List.unmodifiable(reviews.take(2)),
     reviewCount: reviews?.length ?? 0,
     nextEvent: next.firstOrNull,

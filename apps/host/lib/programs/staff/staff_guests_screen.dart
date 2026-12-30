@@ -5,13 +5,13 @@ import 'package:catch_host_app/programs/planner/widgets/program_answers_sheet.da
 import 'package:catch_host_app/programs/program_workspace_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_body.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_state.dart';
+import 'package:catch_host_app/programs/staff/staff_read_retention.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_guest_directory_repository.dart';
@@ -93,22 +93,15 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
     }
   }
 
-  void _retry() {
-    final programId = widget.programId;
-    ref
-      ..invalidate(programWorkEntryProvider(programId, null))
-      ..invalidate(programGuestDirectoryStreamProvider(programId));
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final programId = widget.programId;
     final now = widget.now?.call() ?? DateTime.now();
-    final accessValue = catchAsyncStateFromAsyncValue(
+    final accessValue = staffReadState(
       ref.watch(programWorkEntryProvider(programId, null)),
     );
-    final guestsValue = catchAsyncStateFromAsyncValue(
+    final guestsValue = staffReadState(
       ref.watch(programGuestListProvider(programId)),
     );
     final access = accessValue.value?.value;
@@ -116,29 +109,50 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
         access != null &&
         (access.isManager ||
             access.hasDuty(ProgramStaffDuty.programCoordinator, now: now));
-    final state = switch ((access, accessValue.error ?? guestsValue.error)) {
-      (_, final error?) => StaffGuestsState(
+    final groups = manages
+        ? staffReadState(ref.watch(programGuestGroupListProvider(programId)))
+        : null;
+    final households = manages
+        ? staffReadState(ref.watch(programHouseholdListProvider(programId)))
+        : null;
+    // The access answers first: someone without this job is told so, whatever
+    // the guest list says to them.
+    final read = access == null
+        ? null
+        : StaffGuestsState.from(
+            access: access,
+            page: guestsValue.value,
+            now: now,
+            groups: groups?.value,
+            groupsError: groups?.error,
+            households: households?.value,
+          );
+    final error = access == null ? accessValue.error : guestsValue.error;
+    final state = switch (read) {
+      final read? when read.status != StaffGuestsStatus.loading => read,
+      _ when error != null => StaffGuestsState(
         status: StaffGuestsStatus.error,
         title: access?.title,
         error: error,
       ),
-      (final access?, null) => StaffGuestsState.from(
-        access: access,
-        page: guestsValue.value,
-        now: now,
-        groups: manages
-            ? catchAsyncStateFromAsyncValue(
-                ref.watch(programGuestGroupListProvider(programId)),
-              ).value
-            : null,
-        households: manages
-            ? catchAsyncStateFromAsyncValue(
-                ref.watch(programHouseholdListProvider(programId)),
-              ).value
-            : null,
-      ),
-      (null, null) => const StaffGuestsState(status: StaffGuestsStatus.loading),
+      _ => read ?? const StaffGuestsState(status: StaffGuestsStatus.loading),
     };
+    // Reads again only what failed, so what is already up stays.
+    void retry() {
+      if (accessValue.error != null) {
+        ref.invalidate(programWorkEntryProvider(programId, null));
+      }
+      if (guestsValue.error != null) {
+        ref.invalidate(programGuestDirectoryStreamProvider(programId));
+      }
+      if (groups?.error != null) {
+        ref.invalidate(programGuestGroupListProvider(programId));
+      }
+      if (households?.error != null) {
+        ref.invalidate(programHouseholdListProvider(programId));
+      }
+    }
+
     return CatchRoot(
       format: CatchFormat.nightsOut,
       child: CatchScreen(
@@ -157,7 +171,7 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
         ),
         body: StaffGuestsBody(
           state: state,
-          onRetry: _retry,
+          onRetry: retry,
           sharingHouseholdId: _sharing,
           onShareLink: (household) => unawaited(_shareLink(household)),
           onEditGuest: (guest) => unawaited(

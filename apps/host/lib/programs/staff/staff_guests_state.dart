@@ -43,6 +43,7 @@ class StaffGuestsState {
     this.canManage = false,
     this.canShareLinks = false,
     this.error,
+    this.groupsError,
   });
 
   /// Builds the list from the work access and the live guest list. A
@@ -53,6 +54,7 @@ class StaffGuestsState {
     required ProgramGuestListPage? page,
     required DateTime now,
     List<ProgramGuestGroupRow>? groups,
+    Object? groupsError,
     List<ProgramHouseholdRow>? households,
   }) {
     final open =
@@ -70,17 +72,24 @@ class StaffGuestsState {
         title: access.title,
       );
     }
+    final known = {
+      for (final household in page.households) household.householdId,
+    };
     final byHousehold = <String, List<ProgramGuestRow>>{};
     final unaffiliated = <ProgramGuestRow>[];
     for (final guest in page.guests) {
       final id = guest.householdId;
-      if (id == null) {
+      // A guest whose household did not come with the list is still a guest.
+      if (id == null || !known.contains(id)) {
         unaffiliated.add(guest);
       } else {
         byHousehold.putIfAbsent(id, () => []).add(guest);
       }
     }
     final archived = access.status == ProgramStatus.archived;
+    final manages =
+        access.isManager ||
+        access.hasDuty(ProgramStaffDuty.programCoordinator, now: now);
     return StaffGuestsState(
       status: StaffGuestsStatus.content,
       title: access.title,
@@ -93,16 +102,14 @@ class StaffGuestsState {
       ]..sort((a, b) => a.household.label.compareTo(b.household.label)),
       unaffiliated: unaffiliated
         ..sort((a, b) => a.displayName.compareTo(b.displayName)),
-      groups: groups ?? (page.groups.isEmpty ? null : page.groups),
+      groups: groups ?? (manages && page.groups.isEmpty ? null : page.groups),
+      groupsError: groupsError,
       allHouseholds: households ?? page.households,
       rows: {
         for (final row in page.functionGuests)
           (row.guestId, row.functionId): row,
       },
-      canManage:
-          !archived &&
-          (access.isManager ||
-              access.hasDuty(ProgramStaffDuty.programCoordinator, now: now)),
+      canManage: !archived && manages,
       canShareLinks:
           !archived &&
           (access.hasDuty(ProgramStaffDuty.guestRelations, now: now) ||
@@ -119,7 +126,8 @@ class StaffGuestsState {
 
   /// Every group and household, empty ones included, for Add guest and the
   /// group list. Groups are null until they are read, which is not the same as
-  /// having none.
+  /// having none; only someone who manages them has a list of their own to wait
+  /// for, and [groupsError] says why it could not be read.
   final List<ProgramGuestGroupRow>? groups;
   final List<ProgramHouseholdRow> allHouseholds;
 
@@ -132,6 +140,7 @@ class StaffGuestsState {
   /// Send their link.
   final bool canShareLinks;
   final Object? error;
+  final Object? groupsError;
 
   /// [guest]'s answer for [function].
   HostProgramReply reply(ProgramGuestRow guest, ProgramFunction function) =>

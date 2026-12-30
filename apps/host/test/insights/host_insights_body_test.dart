@@ -263,8 +263,9 @@ void main() {
       ),
     );
 
-    expect(find.text('No bookings in this period.'), findsOneWidget);
-    expect(find.text('No events in this period yet.'), findsOneWidget);
+    expect(find.text('No bookings in this period'), findsOneWidget);
+    // The line above already says there was nothing.
+    expect(find.text('Your fullest nights'), findsNothing);
     expect(find.text('Where visitors came from'), findsNothing);
     expect(find.byType(CatchMetricTile), findsNothing);
   });

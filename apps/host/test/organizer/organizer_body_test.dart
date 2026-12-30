@@ -4,6 +4,7 @@ import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,11 +36,17 @@ OrganizerState _state({
   int refundsToMake = 0,
   HostOrganizerBill? bill,
   DateTime? now,
+  bool accessPending = false,
+  bool accessFailed = false,
+  bool refundsUnread = false,
 }) => OrganizerState(
   organizer: lanternLane(),
   isOwner: can == null,
   can: can ?? OrganizerPermission.everything,
   ownerName: 'Meher',
+  accessPending: accessPending,
+  accessFailed: accessFailed,
+  refundsUnread: refundsUnread,
   pageLive: pageStep == null,
   hasLink: true,
   pageStep: pageStep,
@@ -136,9 +143,53 @@ void main() {
       _state(can: const {}, numbers: OrganizerNumbers.hidden),
     );
     expect(find.byKey(const ValueKey('organizer-nothing-on')), findsOneWidget);
-    expect(find.textContaining('Ask Meher'), findsOneWidget);
+    expect(find.text('Meher can choose what you see here.'), findsOneWidget);
     expect(find.text('Last 30 days'), findsNothing);
+    for (final id in ['team', 'settings', 'help']) {
+      expect(_row(id), findsOneWidget, reason: id);
+    }
+  });
+
+  testWidgets('access that is read, or that failed, is not nothing', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _state(
+        can: const {},
+        numbers: OrganizerNumbers.hidden,
+        accessPending: true,
+      ),
+    );
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(find.byKey(const ValueKey('organizer-nothing-on')), findsNothing);
+
+    final actions = await _pump(
+      tester,
+      _state(
+        can: const {},
+        numbers: OrganizerNumbers.hidden,
+        accessFailed: true,
+      ),
+    );
+    expect(find.text('We couldn’t load your access'), findsOneWidget);
+    expect(find.byKey(const ValueKey('organizer-nothing-on')), findsNothing);
     expect(_row('settings'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(actions, [OrganizerAction.retryAccess]);
+  });
+
+  testWidgets('refunds that cannot be read are said on the Sales row', (
+    tester,
+  ) async {
+    await _pump(tester, _state(refundsUnread: true));
+    expect(
+      find.descendant(
+        of: _row('sales'),
+        matching: find.text('We couldn’t load refunds to make'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a page guests can’t see says what comes next and opens its '
@@ -177,13 +228,21 @@ void main() {
     expect(find.text('Last 30 days'), findsOneWidget);
     expect(find.text('312'), findsNothing);
 
-    var actions = await _pump(tester, _state(numbers: OrganizerNumbers.failed));
+    final actions = await _pump(
+      tester,
+      _state(numbers: OrganizerNumbers.failed),
+    );
+    expect(find.text('Last 30 days'), findsOneWidget);
+    expect(find.text('We couldn’t load your numbers'), findsOneWidget);
     await tester.tap(find.text('Try again'));
     expect(actions, [OrganizerAction.retryNumbers]);
 
-    actions = await _pump(tester, _state(numbers: OrganizerNumbers.none));
-    await tester.tap(find.text('Create an event'));
-    expect(actions, [OrganizerAction.createEvent]);
+    await _pump(tester, _state(numbers: OrganizerNumbers.none));
+    expect(
+      find.text('Bookings, sales and visits show here once you have an event'),
+      findsOneWidget,
+    );
+    expect(find.text('Try again'), findsNothing);
   });
 
   testWidgets('rows say what needs doing', (tester) async {

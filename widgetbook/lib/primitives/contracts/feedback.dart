@@ -123,68 +123,74 @@ Widget catchEmptyStateContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchEmptyState',
     contractId: 'catch.empty_state',
-    states: const [
-      'stacked',
-      'inline',
-      'surface',
-      'bubble-icon',
-      'with-action',
-      'title-only',
-      'message-only',
-    ],
+    states: const ['alone', 'with-action', 'with-next', 'ways-to-start'],
     children: [
       WidgetbookContractStateCard(
-        label: 'stacked',
-        child: CatchEmptyState(
+        label: 'alone',
+        child: CatchEmptyState.because(
+          const CatchEmptyReason.fillsItself(
+            title: 'No messages yet',
+            message: 'New messages show up here.',
+          ),
           icon: CatchIcons.event,
-          title: 'No events yet',
-          message: 'Follow a host to see upcoming plans.',
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'inline',
-        child: CatchEmptyState(
-          icon: CatchIcons.search,
-          title: 'No matches',
-          message: 'Try widening your filters.',
-          variant: CatchEmptyStateVariant.inline,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'surface',
-        child: CatchEmptyState(
-          icon: CatchIcons.people,
-          title: 'Private roster',
-          message: 'Attendees appear after you join.',
-          surface: true,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'bubble-icon',
-        child: CatchEmptyState(
-          icon: CatchIcons.people,
-          title: 'Private roster',
-          iconVariant: CatchIconTileVariant.bubble,
         ),
       ),
       WidgetbookContractStateCard(
         label: 'with-action',
-        child: CatchEmptyState(
+        child: CatchEmptyState.because(
+          const CatchEmptyReason.firstUse(
+            title: 'No events yet',
+            message: 'Follow a host to see upcoming plans.',
+            action: CatchEmptyAction(
+              label: 'See hosts',
+              onPressed: widgetbookNoop,
+            ),
+          ),
           icon: CatchIcons.event,
-          title: 'No events yet',
-          message: 'Follow a host to see upcoming plans.',
-          actions: [
-            CatchButton(label: 'Explore hosts', onPressed: widgetbookNoop),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'with-next',
+        child: CatchEmptyState.because(
+          const CatchEmptyReason.firstUse(
+            title: 'Nothing booked yet',
+            message: 'Events you book show up here.',
+            action: CatchEmptyAction(
+              label: 'See events',
+              onPressed: widgetbookNoop,
+            ),
+          ),
+          icon: CatchIcons.event,
+          next: const [
+            CatchSection(
+              title: 'Near you',
+              children: [CatchText('Tuesday supper')],
+            ),
           ],
         ),
       ),
-      const WidgetbookContractStateCard(
-        label: 'title-only',
-        child: CatchEmptyState(title: 'Nothing here yet'),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'message-only',
-        child: CatchEmptyState(message: 'Try changing your filters.'),
+      WidgetbookContractStateCard(
+        label: 'ways-to-start',
+        child: CatchEmptyState.because(
+          CatchEmptyReason.waysToStart(
+            title: 'Bring in your guests',
+            message: 'Add them yourself or let them fill in a form.',
+            waysTitle: 'Two ways to start',
+            first: CatchEmptyWay(
+              icon: CatchIcons.people,
+              title: 'Import a list',
+              message: 'From a spreadsheet or another app.',
+              onTap: widgetbookNoop,
+            ),
+            second: CatchEmptyWay(
+              icon: CatchIcons.event,
+              title: 'Share a form',
+              message: 'Guests add themselves.',
+              onTap: widgetbookNoop,
+            ),
+          ),
+          icon: CatchIcons.people,
+        ),
       ),
     ],
   );
@@ -457,6 +463,35 @@ Widget catchBannerStatusContractStates(BuildContext context) {
         label: 'empty',
         child: CatchBanner.statuses(statuses: []),
       ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchFailedRow,
+  path: '[Primitives]/Feedback',
+)
+Widget catchFailedRowContractStates(BuildContext context) {
+  return WidgetbookContractFrame(
+    title: 'CatchFailedRow',
+    contractId: 'catch.section.failed_row',
+    states: const ['failed', 'without-retry'],
+    children: [
+      for (final retry in [true, false])
+        WidgetbookContractStateCard(
+          label: retry ? 'failed' : 'without-retry',
+          child: CatchSection(
+            title: 'People',
+            children: [
+              CatchFailedRow(
+                message: 'We couldn’t load more people',
+                retryLabel: 'Try again',
+                onRetry: retry ? widgetbookNoop : null,
+              ),
+            ],
+          ),
+        ),
     ],
   );
 }

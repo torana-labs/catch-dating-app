@@ -59,6 +59,7 @@ class _OrganizerPageNotesScreenState
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
+        errorTitle: context.l10n.loadFailedYourPage,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else if (!member.has(OrganizerPermission.page)) {

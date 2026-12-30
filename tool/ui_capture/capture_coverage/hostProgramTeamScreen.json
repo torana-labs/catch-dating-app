@@ -3,5 +3,11 @@
   "status": "alias",
   "priority": "P1",
   "canonicalRouteId": "hostProgramWorkspaceScreen",
-  "reason": "The old Team route redirects to the programme workspace's Team view (`?view=team`)."
+  "reason": "The old Team route redirects to the programme workspace's Team view (`?view=team`).",
+  "captureIds": [
+    "host_programme_team_empty",
+    "host_programme_team_loading",
+    "host_programme_team_error",
+    "host_programme_team_invites_error"
+  ]
 }

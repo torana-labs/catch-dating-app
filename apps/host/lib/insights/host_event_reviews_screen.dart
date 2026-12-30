@@ -40,6 +40,7 @@ class HostEventReviewsScreen extends ConsumerWidget {
           AsyncValue(:final error?, hasValue: false) =>
             CatchLocalizedErrorState(
               error,
+              title: l10n.loadFailedReviews,
               context: AppErrorContext.event,
               onRetry: () =>
                   ref.invalidate(watchReviewsForEventProvider(eventId)),
@@ -48,7 +49,9 @@ class HostEventReviewsScreen extends ConsumerWidget {
             reviews: list,
             onReview: (review) => unawaited(openReviewReply(context, review)),
           ),
-          _ => const CatchPageBody.screen(child: CatchLoadingIndicator()),
+          _ => const CatchPageBody.screen(
+            child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+          ),
         },
       ),
     );
@@ -69,12 +72,23 @@ class HostEventReviewsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final sorted = [...reviews]
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final sorted = CatchFilled.of(
+      [...reviews]..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+    );
+    if (sorted == null) {
+      return CatchPageBody.screen(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.fillsItself(
+            title: l10n.hostReviewsEmptyTitle,
+            message: l10n.emptyReviewsBody2,
+          ),
+          icon: CatchIcons.feedback,
+        ),
+      );
+    }
     return CatchPageBody.screen(
       child: CatchSection(
         kicker: l10n.hostEventReviewsReplyNote,
-        empty: l10n.hostEventReportReviewsEmpty,
         children: [
           for (final review in sorted)
             HostEventReviewRow(

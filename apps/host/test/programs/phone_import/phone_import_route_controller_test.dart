@@ -381,7 +381,8 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.byType(PhoneImportScreen), findsOneWidget);
     expect(find.byType(PhoneImportReviewScreen), findsNothing);
-    expect(find.text('Action unavailable'), findsOneWidget);
+    expect(find.text('We couldn’t load your contacts'), findsOneWidget);
+    expect(find.textContaining('do not have permission'), findsOneWidget);
     expect(f.organizers.requestedIds, isEmpty);
     expect(f.assignments.calls, 0);
     expect(tester.takeException(), isNull);

@@ -1,5 +1,6 @@
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/live/assistance/event_group_duty_board_section.dart';
+import 'package:catch_host_app/programs/staff/staff_read_retention.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_group_duty_repository.dart';
@@ -58,7 +59,7 @@ class StaffGroupsScreen extends ConsumerWidget {
             ),
             null => const AsyncLoading(),
           };
-    final shown = catchAsyncStateFromAsyncValue(duties).value;
+    final shown = staffReadState(duties).value;
     return CatchRoot(
       theme: CatchThemeMode.night,
       child: CatchScreen(
@@ -78,6 +79,8 @@ class StaffGroupsScreen extends ConsumerWidget {
         body: CatchPageBody.screen(
           child: CatchAsyncBoundary<CachedRead<EventGroupDuties>>(
             value: duties,
+            retainDataOn: staffRetainedData(duties),
+            errorTitle: l10n.loadFailedYourGroups,
             errorContext: AppErrorContext.event,
             initialLoadTimeout: CachePolicies.liveOperations.firstLoad,
             onRetry: () =>

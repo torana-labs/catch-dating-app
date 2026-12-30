@@ -6,7 +6,8 @@
     "host_work_counts",
     "host_work_counts_empty",
     "host_work_counts_loading",
-    "host_work_counts_error"
+    "host_work_counts_error",
+    "host_work_counts_all_replied"
   ],
   "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }

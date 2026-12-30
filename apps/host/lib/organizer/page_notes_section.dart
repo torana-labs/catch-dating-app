@@ -35,7 +35,7 @@ class OrganizerPageNotesSection extends StatelessWidget {
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
-        if (notes.isNotEmpty)
+        if (CatchFilled.of(notes) case final notes?)
           CatchSection(
             container: CatchSectionVariant.menu,
             children: [

@@ -278,8 +278,8 @@ String _$hostInsightsActionsHash() =>
 /// the attendees (the faces), the reviews, the organizer's coming events,
 /// and the event's row in the cached host report (ticket sales, payments and
 /// pairs who matched) with its coach block, analysed by `EventSuccessCoach`
-/// with the event's playbook. A failed or pending report leaves those
-/// figures out.
+/// with the event's playbook. A pending report leaves those figures out; a
+/// failed one says so beside a retry, and so do failed reviews.
 
 @ProviderFor(hostEventReportController)
 final hostEventReportControllerProvider = HostEventReportControllerFamily._();
@@ -289,8 +289,8 @@ final hostEventReportControllerProvider = HostEventReportControllerFamily._();
 /// the attendees (the faces), the reviews, the organizer's coming events,
 /// and the event's row in the cached host report (ticket sales, payments and
 /// pairs who matched) with its coach block, analysed by `EventSuccessCoach`
-/// with the event's playbook. A failed or pending report leaves those
-/// figures out.
+/// with the event's playbook. A pending report leaves those figures out; a
+/// failed one says so beside a retry, and so do failed reviews.
 
 final class HostEventReportControllerProvider
     extends
@@ -305,8 +305,8 @@ final class HostEventReportControllerProvider
   /// the attendees (the faces), the reviews, the organizer's coming events,
   /// and the event's row in the cached host report (ticket sales, payments and
   /// pairs who matched) with its coach block, analysed by `EventSuccessCoach`
-  /// with the event's playbook. A failed or pending report leaves those
-  /// figures out.
+  /// with the event's playbook. A pending report leaves those figures out; a
+  /// failed one says so beside a retry, and so do failed reviews.
   HostEventReportControllerProvider._({
     required HostEventReportControllerFamily super.from,
     required HostEventReportRequest super.argument,
@@ -361,15 +361,15 @@ final class HostEventReportControllerProvider
 }
 
 String _$hostEventReportControllerHash() =>
-    r'7c8b7912816c345b17890d70a3875f347b2569e4';
+    r'8ae0c9b04f95b1d38c53d8fb96416f108b1f4ee2';
 
 /// The report for one past event, composed from its read owners: the
 /// participation roster (who booked and came), the roster view (new faces),
 /// the attendees (the faces), the reviews, the organizer's coming events,
 /// and the event's row in the cached host report (ticket sales, payments and
 /// pairs who matched) with its coach block, analysed by `EventSuccessCoach`
-/// with the event's playbook. A failed or pending report leaves those
-/// figures out.
+/// with the event's playbook. A pending report leaves those figures out; a
+/// failed one says so beside a retry, and so do failed reviews.
 
 final class HostEventReportControllerFamily extends $Family
     with
@@ -391,8 +391,8 @@ final class HostEventReportControllerFamily extends $Family
   /// the attendees (the faces), the reviews, the organizer's coming events,
   /// and the event's row in the cached host report (ticket sales, payments and
   /// pairs who matched) with its coach block, analysed by `EventSuccessCoach`
-  /// with the event's playbook. A failed or pending report leaves those
-  /// figures out.
+  /// with the event's playbook. A pending report leaves those figures out; a
+  /// failed one says so beside a retry, and so do failed reviews.
 
   HostEventReportControllerProvider call(HostEventReportRequest request) =>
       HostEventReportControllerProvider._(argument: request, from: this);

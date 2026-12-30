@@ -17,11 +17,13 @@ Future<void> _pump(WidgetTester tester, Widget screen) async {
   await tester.pump();
 }
 
-final _empty = CatchEmptyState(
-  key: ValueKey<String>('empty'),
+final _empty = CatchEmptyState.because(
+  const CatchEmptyReason.fillsItself(
+    title: 'No saved events yet',
+    message: 'Save events you want to revisit before booking.',
+  ),
+  key: const ValueKey<String>('empty'),
   icon: CatchIcons.bookmark,
-  title: 'No saved events yet',
-  message: 'Save events you want to revisit before booking.',
 );
 
 CatchTopBar get _topBar =>

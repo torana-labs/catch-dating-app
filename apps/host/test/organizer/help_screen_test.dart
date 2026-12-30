@@ -86,15 +86,21 @@ void main() {
     expect(find.text('Version 4.0.1'), findsOneWidget);
   });
 
-  testWidgets('links that are not set up are hidden, and an empty screen '
-      'says so', (tester) async {
+  testWidgets('links that are not set up are hidden, and say so with a '
+      'retry', (tester) async {
     AppConfig.overrideLegalUrlDefinesForTesting(const {});
     addTearDown(AppConfig.resetLegalUrlDefinesOverrideForTesting);
     await _pump(tester);
     expect(find.text('Privacy'), findsNothing);
     expect(find.text('Terms'), findsNothing);
     expect(find.text('Guides'), findsNothing);
-    expect(find.text('Nothing to read here yet'), findsOneWidget);
+    expect(find.text('We couldn’t load help'), findsOneWidget);
+
+    _useProdLegalUrlDefines();
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(find.text('We couldn’t load help'), findsNothing);
+    expect(find.text('Guides'), findsOneWidget);
   });
 
   testWidgets('one link opens at a time, and one that will not open says so', (

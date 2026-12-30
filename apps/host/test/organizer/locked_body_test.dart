@@ -48,7 +48,31 @@ void main() {
         permission: OrganizerPermission.guests,
       ),
     );
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.byType(CatchEmptyState), findsNothing);
+  });
+
+  testWidgets('permissions that cannot be read refuse nothing and can be '
+      'read again', (tester) async {
+    var retries = 0;
+    await pumpOrganizerBody(
+      tester,
+      OrganizerLockedBody(
+        member: OrganizerMember(
+          isOwner: false,
+          can: const {},
+          ownerName: 'Meher',
+          failedAccess: (
+            error: StateError('offline'),
+            onRetry: () => retries++,
+          ),
+        ),
+        permission: OrganizerPermission.guests,
+      ),
+    );
+    expect(find.text('We couldn’t load your access'), findsOneWidget);
+    expect(find.text('You can’t see guests yet'), findsNothing);
+    await tester.tap(find.text('Try again'));
+    expect(retries, 1);
   });
 }

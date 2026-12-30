@@ -65,14 +65,12 @@ class OrganizerPaymentsBody extends StatelessWidget {
           onConnection(onboarding, action);
       onboardingCard = switch (connection) {
         null when error == null => HostConnectionCard.loading(title: title),
-        null => CatchNotice.inline(
+        null => CatchSection.failed(
           key: ValueKey<String>('$keyPrefix-unreadable'),
-          body: l10n.hostPageProofFailed,
-          tone: CatchNoticeTone.warning,
-          action: CatchNoticeAction(
-            label: l10n.hostOrganizerRetry,
-            onPressed: () => send(HostPaymentConnectionAction.retry),
-          ),
+          title: title,
+          message: l10n.loadFailedTheConnection,
+          retryLabel: l10n.sharedActionTryAgain,
+          onRetry: () => send(HostPaymentConnectionAction.retry),
         ),
         final connection => HostConnectionCard(
           key: ValueKey<String>('$keyPrefix-card'),

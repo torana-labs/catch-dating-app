@@ -26,15 +26,13 @@ class CatchSection extends StatelessWidget {
     this.note,
     this.action,
     this.dividers = CatchSectionPlacement.between,
-    this.empty,
     this.whenEmpty,
     this.timeline = false,
     this.columns,
     this.container = CatchSectionVariant.plain,
     this.footer,
     required this.children,
-  }) : assert(empty == null || whenEmpty == null, 'whenEmpty replaces empty.'),
-       _loadingRows = null,
+  }) : _loadingRows = null,
        _failure = null;
 
   /// The section before its rows arrive: its heading over [rows] rows in
@@ -51,7 +49,6 @@ class CatchSection extends StatelessWidget {
        _failure = null,
        action = null,
        dividers = CatchSectionPlacement.between,
-       empty = null,
        whenEmpty = null,
        timeline = false,
        columns = null,
@@ -75,7 +72,6 @@ class CatchSection extends StatelessWidget {
        note = null,
        action = null,
        dividers = CatchSectionPlacement.between,
-       empty = null,
        whenEmpty = null,
        timeline = false,
        columns = null,
@@ -87,7 +83,6 @@ class CatchSection extends StatelessWidget {
   final String? note;
   final CatchSectionAction? action;
   final CatchSectionPlacement dividers;
-  final String? empty;
 
   /// Why there are no [children], when there are none. A section of rows from
   /// data says this, or builds its rows from a `CatchFilled` list.
@@ -115,7 +110,6 @@ class CatchSection extends StatelessWidget {
         ? null
         : action,
     dividers: dividers,
-    empty: empty,
     timeline: timeline,
     columns: columns,
     container: container,

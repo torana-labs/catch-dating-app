@@ -143,6 +143,7 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
+        errorTitle: context.l10n.loadFailedYourPayments,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else if (!member.has(OrganizerPermission.money)) {

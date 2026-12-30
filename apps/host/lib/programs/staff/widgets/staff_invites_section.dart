@@ -5,7 +5,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// Invites waiting for the signed-in person, each with Join. The program, the
-/// job and who is asking are all they need to decide.
+/// job and who is asking are all they need to decide. With none waiting there
+/// is nothing to say.
 class StaffInvitesSection extends StatelessWidget {
   const StaffInvitesSection({
     super.key,
@@ -19,6 +20,8 @@ class StaffInvitesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final invites = CatchFilled.of(this.invites);
+    if (invites == null) return const SizedBox.shrink();
     return CatchSection(
       key: const ValueKey<String>('staff-invites'),
       title: l10n.hostStaffInvitesTitle,

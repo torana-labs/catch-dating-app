@@ -109,10 +109,12 @@ Widget catchListSectionContractStates(BuildContext context) {
         ),
         (
           'system-empty',
-          'No rows: the empty copy under the title.',
+          'No rows: one line in the box says why.',
           CatchSection(
             title: 'Needs you',
-            empty: 'Nothing needs you before doors.',
+            whenEmpty: const CatchEmptyReason.allClear(
+              title: 'Nothing needs you before doors',
+            ),
             children: const [],
           ),
         ),

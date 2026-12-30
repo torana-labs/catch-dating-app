@@ -10,6 +10,7 @@ enum StaffHotelRoomListStatus { loading, content, error }
 class StaffHotelRoomListState {
   const StaffHotelRoomListState({
     required this.status,
+    this.error,
     this.hotelName,
     this.rooms = const <ProgramLodgingHotelRoom>[],
     this.query = '',
@@ -18,8 +19,8 @@ class StaffHotelRoomListState {
   const StaffHotelRoomListState.loading()
     : this(status: StaffHotelRoomListStatus.loading);
 
-  const StaffHotelRoomListState.error()
-    : this(status: StaffHotelRoomListStatus.error);
+  const StaffHotelRoomListState.error([Object? error])
+    : this(status: StaffHotelRoomListStatus.error, error: error);
 
   /// The board's rooms sorted by room label, numbers in number order, with
   /// rooms whose exact number is still to come last.
@@ -36,6 +37,9 @@ class StaffHotelRoomListState {
   );
 
   final StaffHotelRoomListStatus status;
+
+  /// Why it could not be read. Being offline or not allowed in says so.
+  final Object? error;
   final String? hotelName;
 
   /// Every allocated room, in room order.

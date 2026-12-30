@@ -32,11 +32,21 @@ class HostKeyConnectionCard extends ConsumerWidget {
       organizerId,
       provider,
     );
+    final title = context.l10n.hostKeyConnectionTitle(
+      provider: hostKeyPaymentProviderLabel(context.l10n, provider),
+    );
     return CatchAsyncBoundary<HostKeyConnectionState>(
       value: ref.watch(controller),
       onRetry: () => ref.invalidate(controller),
       errorContext: AppErrorContext.payments,
       initialLoadTimeout: null,
+      loadingBuilder: (context) => CatchSection.loading(title: title),
+      errorBuilder: (context, _, _, onRetry) => CatchSection.failed(
+        title: title,
+        message: context.l10n.loadFailedTheConnection,
+        retryLabel: context.l10n.sharedActionTryAgain,
+        onRetry: onRetry,
+      ),
       builder: (context, state) => HostKeyConnectionSection(
         provider: provider,
         state: state,

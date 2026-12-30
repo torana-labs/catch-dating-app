@@ -42,7 +42,9 @@ void main() {
   for (final person in ['someone-gone', organizerOwnerUid]) {
     testWidgets('a link to $person has nobody to change', (tester) async {
       await pumpOrganizerTeam(tester, at: '/team/hosts/$person');
-      expect(find.text('They’re not on your team any more'), findsOneWidget);
+      expect(find.text('They’re not on your team anymore'), findsOneWidget);
+      await tapTeam(tester, 'Back to team');
+      expect(find.text('Dev Patel'), findsOneWidget);
     });
   }
 }

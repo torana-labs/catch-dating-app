@@ -11,14 +11,11 @@ import 'catch_empty_state_pending.dart';
 
 /// A place that can be empty says why, in a CatchEmptyReason.
 ///
-/// Three ways round that are closed:
-///  * `CatchEmptyState(...)`, where the screen may leave
-///    out what to do next. `CatchEmptyState.because` takes a reason.
-///  * `CatchSection(empty: '...')`, one line with nothing to do next.
-///    `CatchSection.whenEmpty` takes a reason.
-///  * A CatchSection whose rows all come from a list, with no reason: when the
-///    list is empty the section is a bare title, or nothing at all. It needs
-///    `whenEmpty`, or rows built from a CatchFilled list.
+/// The design system takes nothing else: `CatchEmptyState.because` and
+/// `CatchSection.whenEmpty` both ask for a reason. What is left to catch is a
+/// CatchSection whose rows all come from a list, with no reason: when the list
+/// is empty the section is a bare title, or nothing at all. It needs
+/// `whenEmpty`, or rows built from a CatchFilled list.
 ///
 /// The rule reads the children written in the section itself. Rows built in a
 /// variable first are left to review.
@@ -85,17 +82,8 @@ class _Visitor extends SimpleAstVisitor<void> {
         _isPending) {
       return;
     }
-    switch (constructor.enclosingElement.name) {
-      case 'CatchEmptyState' when constructor.name != 'because':
-        rule.reportAtNode(
-          node.constructorName,
-          arguments: const [
-            'Say why this is empty with CatchEmptyState.because(reason), which '
-                'carries the next step as well as the words.',
-          ],
-        );
-      case 'CatchSection':
-        _checkSection(node);
+    if (constructor.enclosingElement.name == 'CatchSection') {
+      _checkSection(node);
     }
   }
 
@@ -105,16 +93,6 @@ class _Visitor extends SimpleAstVisitor<void> {
           in node.argumentList.arguments.whereType<NamedArgument>())
         argument.name.lexeme: argument.argumentExpression,
     };
-    if (arguments['empty'] case final empty?) {
-      rule.reportAtNode(
-        empty,
-        arguments: const [
-          'Say why this section is empty with whenEmpty, which carries the '
-              'next step as well as the words.',
-        ],
-      );
-      return;
-    }
     if (arguments.containsKey('whenEmpty')) return;
     final children = arguments['children']?.unParenthesized;
     if (children is ListLiteral &&

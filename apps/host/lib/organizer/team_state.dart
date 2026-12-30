@@ -10,6 +10,7 @@ class OrganizerTeamState {
     required this.organizer,
     required this.currentUid,
     this.access,
+    this.accessFailed = false,
   });
 
   final Organizer organizer;
@@ -18,8 +19,14 @@ class OrganizerTeamState {
   /// Null for anyone but the owner, and when it could not be read.
   final OrganizerAccess? access;
 
+  /// What the hosts can do could not be read; the people themselves were.
+  final bool accessFailed;
+
   List<OrganizerHostProfile> get hosts => organizer.displayHostProfiles;
 
   /// Only the owner adds, removes and hands over.
   bool get isOwner => organizer.isOwnedBy(currentUid);
+
+  /// Nobody but the person looking.
+  bool get alone => hosts.every((host) => host.uid == currentUid);
 }

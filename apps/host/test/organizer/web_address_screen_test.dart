@@ -72,6 +72,7 @@ class _Addresses extends Fake implements OrganizerWebAddressRepository {
   final sent = <String>[];
   Object? refusal;
   WebAddressStanding? next;
+  Object? readError;
 
   Future<WebAddressStanding> _answer(String call) async {
     sent.add(call);
@@ -80,7 +81,8 @@ class _Addresses extends Fake implements OrganizerWebAddressRepository {
   }
 
   @override
-  Future<WebAddressStanding> read(String organizerId) async => standing;
+  Future<WebAddressStanding> read(String organizerId) async =>
+      readError == null ? standing : throw readError!;
 
   @override
   Future<WebAddressStanding> request(String organizerId, String hostname) =>
@@ -154,6 +156,21 @@ Future<void> _pump(
 }
 
 void main() {
+  testWidgets('an address that cannot be read says so and can be read again', (
+    tester,
+  ) async {
+    final addresses = _Addresses(_standing(null))
+      ..readError = StateError('offline');
+    await _pump(tester, addresses);
+    expect(find.text('We couldn’t load your web address'), findsOneWidget);
+    expect(find.text('You can’t add an address yet'), findsNothing);
+
+    addresses.readError = null;
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(find.text('We couldn’t load your web address'), findsNothing);
+  });
+
   testWidgets('an owner adds an address and gets the settings to copy', (
     tester,
   ) async {

@@ -87,7 +87,7 @@ void main() {
     );
   });
 
-  testWidgets('loading centers in the unobstructed bounded body', (
+  testWidgets('a state centers in the unobstructed bounded body', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -98,14 +98,16 @@ void main() {
             index: 0,
             bottomBarPlacement: CatchTabViewportScopePlacement.floating,
             bottomOverlayInset: 80,
-            child: const CatchStateViewport.loading(),
+            child: const CatchStateViewport(
+              child: Center(child: Text('State')),
+            ),
           ),
         ),
       ),
     );
 
     final viewport = tester.getRect(find.byType(CatchStateViewport));
-    final progress = tester.getCenter(find.byType(CircularProgressIndicator));
-    expect(progress.dy, closeTo(viewport.top + (viewport.height - 80) / 2, 1));
+    final state = tester.getCenter(find.text('State'));
+    expect(state.dy, closeTo(viewport.top + (viewport.height - 80) / 2, 1));
   });
 }

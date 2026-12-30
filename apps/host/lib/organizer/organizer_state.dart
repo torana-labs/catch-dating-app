@@ -61,7 +61,7 @@ enum OrganizerAction {
   journey,
   insights,
   retryNumbers,
-  createEvent,
+  retryAccess,
   payments,
   sales,
   memberships,
@@ -84,6 +84,7 @@ class OrganizerState {
     required this.isOwner,
     this.can = const {},
     this.accessPending = false,
+    this.accessFailed = false,
     this.ownerName = '',
     this.pageLive = false,
     this.hasLink = false,
@@ -94,6 +95,7 @@ class OrganizerState {
     this.payments,
     this.paymentsProvider,
     this.refundsToMake = 0,
+    this.refundsUnread = false,
     this.nothingSold = false,
     this.memberCount,
     this.planCount,
@@ -116,6 +118,10 @@ class OrganizerState {
 
   /// What they can do has not been read yet.
   final bool accessPending;
+
+  /// What they can do could not be read, so [can] is the little every host
+  /// has.
+  final bool accessFailed;
 
   /// Who to ask for more.
   final String ownerName;
@@ -142,6 +148,9 @@ class OrganizerState {
 
   /// Refunds only the owner can make, by hand.
   final int refundsToMake;
+
+  /// Whether there are any could not be read, so [refundsToMake] is no answer.
+  final bool refundsUnread;
   final bool nothingSold;
   final int? memberCount;
   final int? planCount;

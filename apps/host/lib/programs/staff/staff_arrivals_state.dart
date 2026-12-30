@@ -27,6 +27,7 @@ enum StaffArrivalsStatus { loading, content, error }
 class StaffArrivalsState {
   const StaffArrivalsState({
     required this.status,
+    this.error,
     this.needsYou = const <StaffArrival>[],
     this.atCurb = const <StaffArrival>[],
     this.landing = const <StaffArrival>[],
@@ -38,7 +39,8 @@ class StaffArrivalsState {
   const StaffArrivalsState.loading()
     : this(status: StaffArrivalsStatus.loading);
 
-  const StaffArrivalsState.error() : this(status: StaffArrivalsStatus.error);
+  const StaffArrivalsState.error([Object? error])
+    : this(status: StaffArrivalsStatus.error, error: error);
 
   /// Sorts [roster] with [outbox] folded in: every saved change shows as
   /// the party's state until the server answers.
@@ -95,6 +97,9 @@ class StaffArrivalsState {
   }
 
   final StaffArrivalsStatus status;
+
+  /// Why it could not be read. Being offline or not allowed in says so.
+  final Object? error;
   final List<StaffArrival> needsYou;
   final List<StaffArrival> atCurb;
   final List<StaffArrival> landing;

@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/staff/staff_lead_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/staff_function_row.dart';
@@ -28,13 +29,14 @@ class StaffLeadBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case StaffLeadStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.detail),
+        );
       case StaffLeadStatus.error:
         return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostStaffLeadErrorTitle,
-            message: l10n.hostStaffJobsErrorBody,
-            retryLabel: l10n.hostStaffTryAgain,
+          child: CatchLocalizedErrorState(
+            state.error ?? state.status,
+            title: l10n.loadFailedThisFunction,
             onRetry: onRetry,
           ),
         );
@@ -46,10 +48,12 @@ class StaffLeadBody extends StatelessWidget {
     final counted = state.current ?? state.next;
     if (lead == null) {
       return CatchPageBody.screen(
-        child: CatchEmptyState(
-          icon: CatchIcons.event,
-          title: l10n.hostStaffLeadEmptyTitle,
-          message: l10n.hostStaffLeadEmptyBody,
+        child: CatchEmptyState.because(
+          CatchEmptyReason.allClear(
+            title: l10n.emptyFunctionLeadTitle,
+            message: l10n.emptyFunctionLeadBody,
+          ),
+          icon: CatchIcons.success,
         ),
       );
     }
@@ -131,6 +135,10 @@ class StaffLeadBody extends StatelessWidget {
           action: CatchSectionAction.opens(
             label: l10n.hostStaffJobsLinkAlerts,
             onPressed: onAlerts,
+          ),
+          whenEmpty: CatchEmptyReason.allClear(
+            title: l10n.emptyFunctionLeadTitle,
+            message: l10n.emptyFunctionLeadBody,
           ),
           children: [
             for (final function in state.runOfShow)

@@ -20,6 +20,7 @@ class HostEventReportBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.onAllReviews,
+    required this.onRetry,
     this.onReview,
     required this.onInviteAll,
     required this.onChoose,
@@ -30,6 +31,9 @@ class HostEventReportBody extends StatelessWidget {
 
   final HostEventReportState state;
   final VoidCallback onAllReviews;
+
+  /// Starts every part of the report that could not be read again.
+  final VoidCallback onRetry;
 
   /// Opens one review to reply to it; null leaves the rows still.
   final ValueChanged<Review>? onReview;
@@ -85,6 +89,13 @@ class HostEventReportBody extends StatelessWidget {
         children: [
           header,
           _HostEventReportStats(state: state),
+          if (state.numbersFailed)
+            CatchSection.failed(
+              key: const ValueKey<String>('host-event-report-numbers-failed'),
+              message: l10n.loadFailedYourNumbers,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: onRetry,
+            ),
           if (stayInTouch != null)
             CatchSurface(
               key: const ValueKey<String>('host-event-report-stay-in-touch'),
@@ -139,7 +150,9 @@ class HostEventReportBody extends StatelessWidget {
                       onPressed: onAllReviews,
                     )
                   : null,
-              empty: l10n.hostEventReportReviewsEmpty,
+              whenEmpty: CatchEmptyReason.fillsItself(
+                title: l10n.hostReviewsEmptyTitle,
+              ),
               children: [
                 for (final review in reviews)
                   HostEventReviewRow(
@@ -154,7 +167,17 @@ class HostEventReportBody extends StatelessWidget {
                     onTap: onReview == null ? null : () => onReview!(review),
                   ),
               ],
-            ),
+            )
+          else if (state.reviewsFailed)
+            CatchSection.failed(
+              key: const ValueKey<String>('host-event-report-reviews-failed'),
+              title: l10n.hostEventReportReviewsTitle,
+              message: l10n.loadFailedReviews,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: onRetry,
+            )
+          else
+            CatchSection.loading(title: l10n.hostEventReportReviewsTitle),
           ?photos,
           if (next != null && came != null && came > 0)
             CatchSurface(
@@ -204,26 +227,27 @@ class HostEventReportBody extends StatelessWidget {
                 ],
               ),
             ),
-          CatchSection(
-            title: l10n.hostEventReportDownloadsTitle,
-            children: [
-              for (final download in downloads)
-                CatchIndexRow(
-                  key: ValueKey<String>(
-                    'host-event-report-download-${download.name}',
+          if (CatchFilled.of(downloads) case final downloads?)
+            CatchSection(
+              title: l10n.hostEventReportDownloadsTitle,
+              children: [
+                for (final download in downloads)
+                  CatchIndexRow(
+                    key: ValueKey<String>(
+                      'host-event-report-download-${download.name}',
+                    ),
+                    icon: CatchIcons.download,
+                    title: switch (download) {
+                      HostEventReportDownload.guestList =>
+                        l10n.hostEventReportDownloadGuestList,
+                      HostEventReportDownload.payments =>
+                        l10n.hostEventReportDownloadPayments,
+                    },
+                    end: CatchRowEnd.value(l10n.hostEventReportDownloadCsv),
+                    onTap: () => onDownload(download),
                   ),
-                  icon: CatchIcons.download,
-                  title: switch (download) {
-                    HostEventReportDownload.guestList =>
-                      l10n.hostEventReportDownloadGuestList,
-                    HostEventReportDownload.payments =>
-                      l10n.hostEventReportDownloadPayments,
-                  },
-                  end: CatchRowEnd.value(l10n.hostEventReportDownloadCsv),
-                  onTap: () => onDownload(download),
-                ),
-            ],
-          ),
+              ],
+            ),
         ],
       ),
     );

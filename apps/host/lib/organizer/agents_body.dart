@@ -20,6 +20,7 @@ class OrganizerAgentsBody extends StatelessWidget {
     required this.address,
     required this.onDecide,
     required this.onRetryApprovals,
+    required this.onRetryLimits,
     required this.onActivity,
     required this.onDisconnect,
     required this.onChangeAccess,
@@ -32,6 +33,7 @@ class OrganizerAgentsBody extends StatelessWidget {
   final String address;
   final void Function(AgentApproval, AgentApprovalDecision) onDecide;
   final VoidCallback onRetryApprovals;
+  final VoidCallback onRetryLimits;
   final ValueChanged<AgentConnection> onActivity;
   final ValueChanged<AgentConnection> onDisconnect;
 
@@ -50,45 +52,57 @@ class OrganizerAgentsBody extends StatelessWidget {
     );
     final limits = state.limits;
     final mine = limits?.mine ?? AgentLimit.same;
-    if (state.agents.isEmpty && limits != null && mine == AgentLimit.off) {
+    final agents = CatchFilled.of(state.agents);
+    if (agents == null && limits != null && mine == AgentLimit.off) {
       return CatchPageBody.screen(
         gap: CatchPageBodyGap.tight,
-        children: [
-          ...approvals,
-          CatchEmptyState(
-            icon: CatchIcons.locked,
+        body: CatchEmptyState.because(
+          CatchEmptyReason.locked(
             title: l10n.hostOrganizerAgentsOffEmptyTitle,
-            message: l10n.hostOrganizerAgentsOffEmptyBody(
-              owner: limits.ownerName,
-            ),
+            message: l10n.emptyAgentsOffForYouBody(owner: limits.ownerName),
           ),
-        ],
+          icon: CatchIcons.locked,
+        ),
+        children: approvals,
       );
     }
-    if (state.agents.isEmpty) {
+    final limitsFailed = state.limitsFailed
+        ? CatchSection.failed(
+            key: const ValueKey<String>('organizer-agent-limits-failed'),
+            message: l10n.loadFailedYourAccess,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetryLimits,
+          )
+        : null;
+    if (agents == null) {
       return CatchPageBody.screen(
-        gap: CatchPageBodyGap.tight,
         children: [
           ...approvals,
-          CatchEmptyState(
-            title: l10n.hostOrganizerAgentsEmptyTitle,
-            message: l10n.hostOrganizerAgentsEmptyBody,
-          ),
-          CatchSurface(
-            child: CatchStack(
-              align: CatchStackAlign.start,
-              children: [
-                CatchText(address, variant: CatchTextVariant.titleRow),
-                CatchButton(
-                  key: const ValueKey<String>('organizer-agents-copy'),
-                  label: l10n.hostOrganizerAgentsCopyAddress,
-                  variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
-                  leading: CatchIcon(CatchIcons.copy),
-                  onPressed: onCopyAddress,
-                ),
-              ],
+          ?limitsFailed,
+          CatchEmptyState.because(
+            CatchEmptyReason.fillsItself(
+              title: l10n.hostOrganizerAgentsEmptyTitle,
+              message: l10n.emptyAgentsBody,
             ),
+            icon: CatchIcons.link,
+            next: [
+              CatchSurface(
+                child: CatchStack(
+                  align: CatchStackAlign.start,
+                  children: [
+                    CatchText(address, variant: CatchTextVariant.titleRow),
+                    CatchButton(
+                      key: const ValueKey<String>('organizer-agents-copy'),
+                      label: l10n.hostOrganizerAgentsCopyAddress,
+                      variant: CatchButtonVariant.secondary,
+                      size: CatchButtonSize.sm,
+                      leading: CatchIcon(CatchIcons.copy),
+                      onPressed: onCopyAddress,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       );
@@ -97,6 +111,7 @@ class OrganizerAgentsBody extends StatelessWidget {
       gap: CatchPageBodyGap.tight,
       children: [
         ...approvals,
+        ?limitsFailed,
         if (limits != null && mine != AgentLimit.same)
           CatchNotice.inline(
             title: mine == AgentLimit.off
@@ -108,7 +123,7 @@ class OrganizerAgentsBody extends StatelessWidget {
           ),
         CatchSection(
           children: [
-            for (final agent in state.agents)
+            for (final agent in agents)
               CatchIndexRow(
                 key: ValueKey<String>('organizer-agent-${agent.id}'),
                 title: organizerAgentName(l10n, agent.agentName),

@@ -2,12 +2,19 @@
   "routeId": "hostAudienceAutomationsScreen",
   "status": "captured",
   "priority": "P2",
-  "reason": "Deterministic production-widget captures cover the listed Audience states in light and dark themes. Additional pending, failure and interaction states remain covered by focused widget tests where listed in feature contracts. Its loading, error and empty states are captured on the route's own screen.",
+  "reason": "Deterministic production-widget captures cover the listed Audience states in light and dark themes. Additional pending, failure and interaction states remain covered by focused widget tests where listed in feature contracts. Its loading, error and empty states are captured on the route's own screen, with those of the step editor and of a later page of runs.",
   "captureIds": [
     "host_automations_phone",
     "host_audience_automations",
     "host_automations_loading",
     "host_automations_error",
-    "host_automations_empty"
+    "host_automations_empty",
+    "host_audience_automations_more_error",
+    "host_automation_editor_no_form",
+    "host_automation_editor_loading",
+    "host_automation_editor_error",
+    "host_automation_editor_no_drafts",
+    "host_automation_editor_drafts_loading",
+    "host_automation_editor_drafts_error"
   ]
 }

@@ -199,7 +199,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('empty board renders inline empty states', (tester) async {
+  testWidgets('an empty board says so in each section', (tester) async {
     tester.view.physicalSize = const Size(1000, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -211,15 +211,9 @@ void main() {
         ..['unplacedGuests'] = const []);
     await _pumpSubject(tester, repository);
     await pumpFeatureUi(tester);
-    expect(
-      find.text('Everyone routed here already has a stay.'),
-      findsOneWidget,
-    );
-    expect(find.text('No stays recorded at this hotel yet.'), findsOneWidget);
-    expect(
-      find.text('No blocks reserved — stays assign ad-hoc.'),
-      findsOneWidget,
-    );
+    expect(find.text('Everyone here has a stay'), findsOneWidget);
+    expect(find.text('No stays recorded yet'), findsOneWidget);
+    expect(find.text('No rooms held here'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

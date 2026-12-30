@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_host_app/programs/staff/staff_arrivals_body.dart';
 import 'package:catch_host_app/programs/staff/staff_arrivals_state.dart';
 import 'package:catch_host_app/programs/staff/staff_operations.dart';
+import 'package:catch_host_app/programs/staff/staff_read_retention.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_arrival_sheet.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_list.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
@@ -65,7 +66,7 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final operations = watchOperations();
-    final roster = catchAsyncStateFromAsyncValue(
+    final roster = staffReadState(
       ref.watch(
         programArrivalsRosterViewProvider(
           widget.programId,
@@ -80,7 +81,7 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
           outbox: operations.outbox,
           savedAt: value.snapshotAt,
         ),
-      CatchAsyncState(hasError: true) => const StaffArrivalsState.error(),
+      CatchAsyncState(:final error?) => StaffArrivalsState.error(error),
       _ => const StaffArrivalsState.loading(),
     };
     final errorMessage = operationsErrorMessage(operations);

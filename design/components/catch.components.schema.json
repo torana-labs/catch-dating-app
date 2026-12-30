@@ -194,6 +194,7 @@
         "Editor",
         "EmptyState",
         "ErrorState",
+        "StatusState",
         "Field",
         "FieldLanes",
         "Form",

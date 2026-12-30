@@ -11,7 +11,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The loading route: a plain loading state, or the guest profile read the
+/// The loading route: the outline of a page, or the guest profile read the
 /// redirect is waiting on, with its retry.
 class RouteLoadingScreen extends ConsumerWidget {
   const RouteLoadingScreen({super.key, required this.isHostApp});
@@ -20,22 +20,24 @@ class RouteLoadingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const loading = CatchStateViewport.loading(accountForBottomOverlay: false);
+    const loading = CatchSkeleton.page(CatchSkeletonBlock.detail);
     final auth = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final needsProfile = !isHostApp && !auth.isFetching && auth.value != null;
     // Host holds its startup frame instead: the wordmark in the brand band on
     // white, where its startup screen draws it.
     final holdHostBrand = isHostApp && auth.isFetching;
-    return CatchScreen.fixed(
-      body: holdHostBrand
-          ? const Align(
-              alignment: Alignment.topCenter,
-              child: StartupBrandHeader(appRole: AppRole.host),
-            )
-          : needsProfile
-          ? CatchStateViewport(
-              accountForBottomOverlay: false,
-              child: CatchAsyncBoundary<UserProfile?>(
+    if (holdHostBrand) {
+      return const CatchScreen.fixed(
+        body: Align(
+          alignment: Alignment.topCenter,
+          child: StartupBrandHeader(appRole: AppRole.host),
+        ),
+      );
+    }
+    return CatchScreen(
+      body: CatchPageBody.screen(
+        child: needsProfile
+            ? CatchAsyncBoundary<UserProfile?>(
                 value: ref.watch(watchUserProfileProvider),
                 errorContext: AppErrorContext.profile,
                 errorTitle: context.l10n.loadFailedYourProfile,
@@ -44,9 +46,9 @@ class RouteLoadingScreen extends ConsumerWidget {
                 loadingBuilder: (_) => loading,
                 // The router refresh resumes the destination once resolved.
                 builder: (_, _) => loading,
-              ),
-            )
-          : loading,
+              )
+            : loading,
+      ),
     );
   }
 }

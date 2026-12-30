@@ -67,8 +67,8 @@ class CatchSectionAction {
 /// The section title, with the [action] as a quiet link or else the
 /// [note] as muted text at its end, sits 8 px above the rows. The section owns
 /// the lines between rows ([dividers]), so system `CatchIndexRow` rows draw
-/// none of their own. With no [children] it shows the [empty] copy, or only
-/// its title when there is none. A [kicker] sits over the title in the
+/// none of their own. With no [children] it shows only its title;
+/// `CatchSection` says why it is empty. A [kicker] sits over the title in the
 /// muted label voice, as the system SectionHeader draws it. With no title,
 /// the kicker alone is the section's small grey label: a group inside a
 /// screen, such as "Arriving" on live Needs.
@@ -96,7 +96,6 @@ class CatchListSection extends StatelessWidget {
     this.note,
     this.action,
     this.dividers = CatchSectionPlacement.between,
-    this.empty,
     this.timeline = false,
     this.columns,
     this.container = CatchSectionVariant.plain,
@@ -115,8 +114,6 @@ class CatchListSection extends StatelessWidget {
   final CatchSectionAction? action;
   final CatchSectionPlacement dividers;
 
-  /// The copy shown instead of the rows when there are none.
-  final String? empty;
   final bool timeline;
   final int? columns;
   final CatchSectionVariant container;
@@ -128,14 +125,6 @@ class CatchListSection extends StatelessWidget {
     final section = Builder(
       builder: (context) {
         final title = this.title;
-        final empty = switch (this.empty) {
-          null => null,
-          final copy => CatchText(
-            copy,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-        };
         final columns = this.columns;
         final split =
             columns != null &&
@@ -380,22 +369,7 @@ class CatchListSection extends StatelessWidget {
                   )
                 else
                   header,
-              if (children.isEmpty && empty != null)
-                if (grouped)
-                  Padding(
-                    padding: EdgeInsets.only(
-                      top: header == null ? 0 : CatchSpacing.s2,
-                    ),
-                    child: CatchSectionSurface(child: empty),
-                  )
-                else
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: CatchSpacing.s3,
-                    ),
-                    child: empty,
-                  )
-              else if (rows.isNotEmpty)
+              if (rows.isNotEmpty)
                 CatchSectionContentLayout(
                   gap: header == null ? 0 : CatchSpacing.s2,
                   child: inBox(

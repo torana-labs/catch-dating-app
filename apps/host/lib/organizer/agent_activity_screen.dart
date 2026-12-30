@@ -51,6 +51,7 @@ class OrganizerAgentActivityScreen extends ConsumerWidget {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
+        errorTitle: context.l10n.loadFailedAgentActivity,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else {
@@ -84,11 +85,14 @@ class OrganizerAgentActivityScreen extends ConsumerWidget {
       } else if (error != null && !value.isLoading) {
         body = CatchLocalizedErrorState(
           error,
+          title: l10n.loadFailedAgentActivity,
           context: AppErrorContext.organizer,
           onRetry: () => ref.invalidate(provider),
         );
       } else {
-        body = const CatchPageBody(child: CatchLoadingIndicator());
+        body = const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+        );
       }
     }
     return CatchRoot(

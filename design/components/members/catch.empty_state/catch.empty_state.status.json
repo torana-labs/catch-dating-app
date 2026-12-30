@@ -16,12 +16,11 @@
     "decisionRef": "contract-family:catch.empty_state"
   },
   "level": "L3",
-  "roleNoun": "EmptyState",
+  "roleNoun": "StatusState",
   "naming": {
-    "useCase": "Status",
+    "useCase": "",
     "comparedWith": [
-      "catch.empty_state",
-      "catch.error_state"
+      "catch.empty_state"
     ],
     "reason": "Nothing is missing and nothing failed, so neither the empty reasons nor a retry fits. It draws the same message as both, and its working form is the one place a page shows a spinner beside words."
   }

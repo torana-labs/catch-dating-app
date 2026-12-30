@@ -27,10 +27,14 @@ class OrganizerPageEditPreview extends ConsumerWidget {
     super.key,
     required this.organizer,
     required this.draft,
+    required this.onFinishDetails,
   });
 
   final Organizer organizer;
   final PageEditDraft draft;
+
+  /// Goes to the details beside it that the page still needs.
+  final VoidCallback onFinishDetails;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -77,19 +81,34 @@ class OrganizerPageEditPreview extends ConsumerWidget {
     } else if (read.hasError) {
       body = CatchLocalizedErrorState(
         read.error!,
+        title: l10n.loadFailedYourPage,
         context: AppErrorContext.organizer,
         onRetry: () => ref.retryFailedReads(read.error, composition: provider),
       );
     } else if (read.isLoading) {
-      body = const CatchStateViewport.loading(accountForBottomOverlay: false);
+      body = const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.detail),
+      );
     } else {
-      body = CatchEmptyState(
-        icon: CatchIcons.people,
-        title: l10n.pagePreviewUnavailableTitle,
-        message: l10n.hostOrganizerPagePreviewUnfinished,
+      body = CatchPageBody.screen(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.needsFirst(
+            title: l10n.pagePreviewUnavailableTitle,
+            message: l10n.emptyPagePreviewBody,
+            action: CatchEmptyAction(
+              key: const ValueKey<String>('page-preview-finish'),
+              label: l10n.emptyPagePreviewAction,
+              onPressed: onFinishDetails,
+            ),
+          ),
+          icon: CatchIcons.organizer,
+        ),
       );
     }
-    final note = !draft.listed
+    // How the page differs from what guests see, once there is a page.
+    final note = page == null
+        ? null
+        : !draft.listed
         ? l10n.hostOrganizerPagePreviewPrivate
         : draft == PageEditDraft.of(organizer)
         ? null

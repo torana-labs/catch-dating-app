@@ -12,7 +12,8 @@ class OrganizerBillState {
     this.bills,
     this.error,
     this.trial,
-    this.plan = HostPlanStatus.ticketing,
+    this.plan,
+    this.planFailed = false,
   });
 
   final String currencyCode;
@@ -29,6 +30,9 @@ class OrganizerBillState {
   /// The free trial, computed by the server; null while read or unreadable.
   final HostTrialStatus? trial;
 
-  /// Ticketing or tools-only, as status; ticketing until read.
-  final HostPlanStatus plan;
+  /// Ticketing or tools-only, as status; null while read or unreadable.
+  final HostPlanStatus? plan;
+
+  /// The plan and the trial could not be read.
+  final bool planFailed;
 }

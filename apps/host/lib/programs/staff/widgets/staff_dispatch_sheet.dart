@@ -1,4 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -29,6 +30,7 @@ class StaffDispatchSheet extends StatelessWidget {
     required this.classId,
     required this.onClass,
     required this.vendors,
+    required this.onRetryVendors,
     required this.vendorId,
     required this.onVendor,
     required this.holds,
@@ -38,7 +40,6 @@ class StaffDispatchSheet extends StatelessWidget {
     required this.busy,
     required this.onDispatch,
     required this.onClose,
-    this.vendorNote,
     this.error,
   });
 
@@ -52,12 +53,13 @@ class StaffDispatchSheet extends StatelessWidget {
   final List<StaffDispatchChoice> classes;
   final String classId;
   final ValueChanged<String> onClass;
-  final List<StaffDispatchChoice> vendors;
+
+  /// The vendors to pick from. A car can go without one, so while they load
+  /// or when they fail the rest of the sheet still works.
+  final CatchAsyncState<List<StaffDispatchChoice>> vendors;
+  final VoidCallback onRetryVendors;
   final String? vendorId;
   final ValueChanged<String?> onVendor;
-
-  /// Shown instead of the vendors while they load or when there are none.
-  final String? vendorNote;
 
   /// Parties bound for the same place, not out yet, the car could wait for.
   final List<StaffDispatchChoice> holds;
@@ -129,19 +131,18 @@ class StaffDispatchSheet extends StatelessWidget {
                   ),
               ],
             ),
-          if (vendorNote case final note?)
-            CatchText(
-              note,
+          switch (vendors) {
+            CatchAsyncState(:final value?) when value.isEmpty => CatchText(
+              l10n.hostStaffDispatchNoVendors,
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
-            )
-          else
-            CatchStack(
+            ),
+            CatchAsyncState(value: final options?) => CatchStack(
               direction: CatchStackDirection.row,
               gap: CatchStackGap.g8,
               wrap: true,
               children: [
-                for (final choice in vendors)
+                for (final choice in options)
                   CatchChip.choice(
                     label: choice.label,
                     selected: choice.id == vendorId,
@@ -152,6 +153,14 @@ class StaffDispatchSheet extends StatelessWidget {
                   ),
               ],
             ),
+            CatchAsyncState(error: _?) => CatchSection.failed(
+              key: const ValueKey<String>('staff-dispatch-vendors-failed'),
+              message: l10n.hostStaffDispatchVendorsFailed,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: onRetryVendors,
+            ),
+            _ => const CatchSection.loading(rows: 1),
+          },
           if (holds.isNotEmpty) ...[
             CatchText(
               l10n.hostStaffDispatchHold,

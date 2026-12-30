@@ -6,7 +6,13 @@
     "host_staff_door_phone",
     "host_staff_door_loading",
     "host_staff_door_error",
-    "host_staff_door_empty"
+    "host_staff_door_empty",
+    "staff_door_search_no_match",
+    "staff_door_nobody_in",
+    "staff_door_no_walk_ins",
+    "staff_saved_changes_empty",
+    "staff_saved_changes_loading",
+    "staff_saved_changes_failed"
   ],
   "reason": "The staff screen on the system is captured over the wedding-weekend fixture reads (night, phone). Its loading, error and empty states are captured on the route's own screen."
 }

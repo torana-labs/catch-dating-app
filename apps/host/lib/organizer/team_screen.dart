@@ -27,11 +27,18 @@ class OrganizerTeamScreen extends ConsumerWidget {
     final scope = read.scope;
     final organizer = scope?.organizer;
     final isOwner = scope?.isOwner ?? false;
+    void invite(String organizerId) => context.goNamed(
+      Routes.hostOrganizerInviteScreen.name,
+      queryParameters: {'organizerId': organizerId},
+    );
+    // Until there is somebody, the page itself offers to invite them.
+    var invites = false;
     final Widget body;
     if (scope == null || organizer == null) {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
+        errorTitle: l10n.loadFailedYourTeam,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else {
@@ -40,16 +47,23 @@ class OrganizerTeamScreen extends ConsumerWidget {
               ref.watch(watchOrganizerAccessProvider(organizer.id)),
             )
           : null;
-      // A failed read leaves the people without what they can do; each
-      // one's own screen says so and offers to try again.
+      final state = OrganizerTeamState(
+        organizer: organizer,
+        currentUid: scope.uid,
+        access: access?.value,
+        accessFailed: access != null && access.value == null && access.hasError,
+      );
+      invites = isOwner && !state.alone;
       body = access != null && access.value == null && !access.hasError
-          ? const CatchPageBody(child: CatchLoadingIndicator())
+          ? const CatchPageBody.screen(
+              child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+            )
           : OrganizerTeamBody(
-              state: OrganizerTeamState(
-                organizer: organizer,
-                currentUid: scope.uid,
-                access: access?.value,
-              ),
+              state: state,
+              onInvite: () => invite(organizer.id),
+              onRetryAccess: () => ref
+                  .read(hostOrganizerReadActionsProvider)
+                  .retryAccess(organizer.id),
               onHost: (host) => context.goNamed(
                 Routes.hostOrganizerHostAccessScreen.name,
                 pathParameters: {'hostId': host.uid},
@@ -65,15 +79,12 @@ class OrganizerTeamScreen extends ConsumerWidget {
           title: l10n.hostOrganizerTeamTitle,
           back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
-        dock: organizer != null && isOwner
+        dock: organizer != null && invites
             ? CatchDock(
                 primary: CatchDockAction(
                   key: const ValueKey<String>('team-invite'),
                   label: l10n.hostOrganizerInviteTitle,
-                  onPressed: () => context.goNamed(
-                    Routes.hostOrganizerInviteScreen.name,
-                    queryParameters: {'organizerId': organizer.id},
-                  ),
+                  onPressed: () => invite(organizer.id),
                 ),
               )
             : null,

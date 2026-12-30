@@ -51,6 +51,7 @@ class OrganizerLiveGuideScreen extends ConsumerWidget {
             ? HostOrganizerScopeBody(
                 gap: read.gap,
                 error: read.error,
+                shape: CatchSkeletonBlock.form,
                 onRetry: () =>
                     ref.read(hostOrganizerReadActionsProvider).retryScope(),
               )

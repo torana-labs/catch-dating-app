@@ -10,6 +10,7 @@ enum StaffLeadStatus { loading, content, error }
 class StaffLeadState {
   const StaffLeadState({
     required this.status,
+    this.error,
     this.title = '',
     this.now,
     this.current,
@@ -19,7 +20,8 @@ class StaffLeadState {
 
   const StaffLeadState.loading() : this(status: StaffLeadStatus.loading);
 
-  const StaffLeadState.error() : this(status: StaffLeadStatus.error);
+  const StaffLeadState.error([Object? error])
+    : this(status: StaffLeadStatus.error, error: error);
 
   /// Sorts the program's functions around [now]: the one running, the
   /// next to start, and the run of show for the day of whichever leads.
@@ -61,6 +63,9 @@ class StaffLeadState {
   }
 
   final StaffLeadStatus status;
+
+  /// Why it could not be read. Being offline or not allowed in says so.
+  final Object? error;
 
   /// The program's name.
   final String title;

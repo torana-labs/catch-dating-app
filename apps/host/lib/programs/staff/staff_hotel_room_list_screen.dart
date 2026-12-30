@@ -1,9 +1,9 @@
 import 'package:catch_host_app/programs/staff/staff_hotel_room_list_body.dart';
 import 'package:catch_host_app/programs/staff/staff_hotel_room_list_state.dart';
+import 'package:catch_host_app/programs/staff/staff_read_retention.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_lodging_providers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -52,11 +52,11 @@ class _StaffHotelRoomListScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final board = catchAsyncStateFromAsyncValue(ref.watch(_board));
+    final board = staffReadState(ref.watch(_board));
     final state = switch (board) {
       CatchAsyncState(hasData: true, :final value?) =>
         StaffHotelRoomListState.fromBoard(value, query: _query),
-      CatchAsyncState(hasError: true) => const StaffHotelRoomListState.error(),
+      CatchAsyncState(:final error?) => StaffHotelRoomListState.error(error),
       _ => const StaffHotelRoomListState.loading(),
     };
     return CatchRoot(

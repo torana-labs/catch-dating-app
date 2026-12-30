@@ -1,7 +1,7 @@
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/programs/staff/staff_assignments_body.dart';
+import 'package:catch_host_app/programs/staff/staff_read_retention.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/catch_async_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
 import 'package:catch_programmes/data/program_staff_invites_repository.dart';
@@ -89,12 +89,22 @@ class _StaffAssignmentsScreenState
     queryParameters: {'invite': invite.id},
   );
 
+  /// Only what failed is read again, so the other list stays on screen. The
+  /// invites need the signed-in account first, which is a read of its own.
+  void _retry() {
+    if (ref.read(hostWorkAssignmentsProvider).error != null) {
+      ref.invalidate(hostWorkAssignmentsProvider);
+    }
+    if (ref.read(myProgramStaffInvitesProvider).error != null) {
+      ref
+        ..invalidate(authStateChangesProvider)
+        ..invalidate(myProgramStaffInvitesProvider);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final assignments = catchAsyncStateFromAsyncValue(
-      ref.watch(hostWorkAssignmentsProvider),
-    );
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('staff-assignments-screen'),
@@ -103,25 +113,17 @@ class _StaffAssignmentsScreenState
           title: l10n.hostStaffWorkTitle,
         ),
         body: StaffAssignmentsBody(
-          status: switch (assignments) {
-            CatchAsyncState(hasData: true) => StaffAssignmentsStatus.content,
-            CatchAsyncState(hasError: true) => StaffAssignmentsStatus.error,
-            _ => StaffAssignmentsStatus.loading,
-          },
-          assignments:
-              assignments.value?.assignments ?? const <HostWorkAssignment>[],
-          invites:
-              catchAsyncStateFromAsyncValue(
-                ref.watch(myProgramStaffInvitesProvider),
-              ).value ??
-              const [],
+          work: staffReadState(
+            ref.watch(hostWorkAssignmentsProvider),
+          ).whenData((work) => work.assignments),
+          invites: staffReadState(ref.watch(myProgramStaffInvitesProvider)),
           onJoinInvite: _join,
           onOpen: _open,
           onTeam: (assignment) => context.pushNamed(
             Routes.hostProgramTeamScreen.name,
             pathParameters: {'programId': assignment.scopeId},
           ),
-          onRetry: () => ref.invalidate(hostWorkAssignmentsProvider),
+          onRetry: _retry,
         ),
       ),
     );

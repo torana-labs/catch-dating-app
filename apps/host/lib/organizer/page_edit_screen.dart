@@ -45,6 +45,15 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
   bool _mediaPending = false;
   bool _logoPending = false;
 
+  /// The first detail the page still needs, for the preview's Finish details.
+  final _details = FocusNode();
+
+  @override
+  void dispose() {
+    _details.dispose();
+    super.dispose();
+  }
+
   /// Photos picked but not yet on the page, by id: the latest input to send
   /// (already uploaded once it has been) and its upload state.
   final Map<String, ({HostOrganizerMediaInput input, ImageUploadJobState job})>
@@ -90,6 +99,8 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
+        shape: CatchSkeletonBlock.form,
+        errorTitle: context.l10n.loadFailedYourPage,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else {
@@ -117,6 +128,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
       );
       body = OrganizerPageEditBody(
         state: state,
+        details: _details,
         onField: (field, value) => setState(() {
           _draft = switch (field) {
             PageEditField.name => _draft!.copyWith(name: value),
@@ -200,6 +212,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
             : OrganizerPageEditPreview(
                 organizer: shown.organizer,
                 draft: shown.draft,
+                onFinishDetails: _details.requestFocus,
               ),
       ),
     );

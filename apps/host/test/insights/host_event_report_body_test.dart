@@ -63,6 +63,7 @@ class _Calls {
   int allReviews = 0;
   int inviteAll = 0;
   int choose = 0;
+  int retries = 0;
   final downloads = <HostEventReportDownload>[];
 }
 
@@ -84,6 +85,7 @@ Future<_Calls> _pump(
           body: HostEventReportBody(
             state: state,
             onAllReviews: () => calls.allReviews++,
+            onRetry: () => calls.retries++,
             onInviteAll: () => calls.inviteAll++,
             onChoose: () => calls.choose++,
             downloads: downloads,
@@ -187,8 +189,43 @@ void main() {
       ),
     );
 
-    expect(find.text('No reviews yet.'), findsNothing);
+    expect(find.text('What guests said'), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(find.text('No reviews yet'), findsNothing);
     expect(find.text('No ratings yet'), findsNothing);
+  });
+
+  testWidgets('reviews and numbers that failed stay, each with a retry', (
+    tester,
+  ) async {
+    final calls = await _pump(
+      tester,
+      HostEventReportState(
+        status: HostEventReportStatus.content,
+        event: _event,
+        booked: 24,
+        came: 26,
+        numbersFailed: true,
+        reviewsFailed: true,
+      ),
+    );
+
+    expect(find.text('What guests said'), findsOneWidget);
+    expect(find.text('No reviews yet'), findsNothing);
+    for (final (key, message) in [
+      ('host-event-report-numbers-failed', 'We couldn’t load your numbers'),
+      ('host-event-report-reviews-failed', 'We couldn’t load reviews'),
+    ]) {
+      final row = find.byKey(ValueKey<String>(key));
+      expect(
+        find.descendant(of: row, matching: find.text(message)),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.descendant(of: row, matching: find.text('Try again')),
+      );
+    }
+    expect(calls.retries, 2);
   });
 
   testWidgets('the post-event coach shows its figures and next steps', (
@@ -248,7 +285,7 @@ void main() {
     expect(find.text('of 24 booked'), findsOneWidget);
     expect(find.text('—'), findsNWidgets(3));
     expect(find.text('No ratings yet'), findsOneWidget);
-    expect(find.text('No reviews yet.'), findsOneWidget);
+    expect(find.text('No reviews yet'), findsOneWidget);
   });
 
   testWidgets('loading keeps the heading over a skeleton', (tester) async {

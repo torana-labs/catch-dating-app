@@ -80,37 +80,47 @@ class _HostInsightsScreenState extends ConsumerState<HostInsightsScreen> {
     if (uidValue.hasError && uid == null) {
       body = CatchLocalizedErrorState(
         uidValue.error!,
+        title: l10n.loadFailedYourInsights,
         context: AppErrorContext.auth,
         onRetry: () => ref.invalidate(uidProvider),
       );
     } else if (uid == null && !uidValue.isLoading) {
-      body = CatchErrorState(
-        title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
-        message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-        retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-        onRetry: () => context.go(Routes.authScreen.path),
+      body = CatchPageBody.screen(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.locked(
+            title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
+            message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
+            action: CatchEmptyAction(
+              label: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
+              onPressed: () => context.go(Routes.authScreen.path),
+            ),
+          ),
+          icon: CatchIcons.locked,
+        ),
       );
     } else if (organizersValue.hasError && organizers == null) {
       body = CatchLocalizedErrorState(
         organizersValue.error!,
+        title: l10n.loadFailedYourOrganizers,
         context: AppErrorContext.organizer,
         onRetry: () => hostOperableOrganizerReads(uid!).forEach(ref.invalidate),
       );
     } else if (organizers == null) {
       insights = HostInsightsState.loading(_range);
     } else if (organizer == null) {
-      body = CatchEmptyState(
-        icon: CatchIcons.people,
-        title: l10n.hostsHostEventsScaffoldTitleCreateYourFirstOrganizer,
-        message: l10n.hostsHostEventsScaffoldBodyCreateAOrganizerTo,
-        actions: [
-          CatchButton(
-            label: l10n.hostsHostEventsScaffoldLabelCreateOrganizer,
-            leading: CatchIcon(CatchIcons.add),
-            onPressed: () =>
-                context.pushNamed(Routes.hostCreateOrganizerScreen.name),
+      body = CatchPageBody.screen(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.firstUse(
+            title: l10n.hostEventsNoOrganizerTitle,
+            message: l10n.emptyTodayNoOrganizerYetBody,
+            action: CatchEmptyAction(
+              label: l10n.hostEventsCreateOrganizer,
+              onPressed: () =>
+                  context.pushNamed(Routes.hostCreateOrganizerScreen.name),
+            ),
           ),
-        ],
+          icon: CatchIcons.organizer,
+        ),
       );
     } else if (member != null &&
         !member.has(OrganizerPermission.events) &&
@@ -129,6 +139,7 @@ class _HostInsightsScreenState extends ConsumerState<HostInsightsScreen> {
       if (state.status == HostInsightsStatus.error) {
         body = CatchLocalizedErrorState(
           state.error!,
+          title: l10n.loadFailedYourInsights,
           context: AppErrorContext.organizer,
           onRetry: () =>
               ref.read(hostInsightsActionsProvider).retryInsights(request),

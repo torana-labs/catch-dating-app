@@ -3,6 +3,7 @@ import 'package:catch_host_app/organizer/sales_line_row.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/domain/host_membership_sales.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
@@ -36,10 +37,12 @@ class HostSalesBody extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final monthName = DateFormat.yMMMM(locale).format(state.month.firstDay);
     final summary = state.summary;
-    // A part that failed is left out: the notice says why, and a placeholder
-    // would look like it is still on its way.
-    final failed = state.error != null;
+    // The totals, the months before and the memberships are all figures: when
+    // the month's own fail, one row speaks for the three. A part that fails
+    // alone keeps its place and says so there.
+    final totalsFailed = state.failed.contains(HostSalesPart.totals);
     final page = state.page;
+    void retry() => onAction(HostSalesAction.retry);
     // A market with one provider names it: every sale there runs through it.
     final provider = switch (providersForCurrency(state.currencyCode)) {
       [final only] => only.label,
@@ -106,9 +109,9 @@ class HostSalesBody extends StatelessWidget {
           children: [
             if (summary != null)
               net
-            else if (!failed)
+            else if (!totalsFailed)
               CatchSkeleton.content(child: net),
-            if (summary != null || !failed)
+            if (summary != null || !totalsFailed)
               CatchText(
                 switch ((provider, state.isCurrentMonth)) {
                   (final name?, true) => l10n.hostSalesNetToSoFar(
@@ -127,8 +130,13 @@ class HostSalesBody extends StatelessWidget {
     );
 
     // What the net is made of: sales, refunds and the provider's fees.
-    final breakdown = summary == null && failed
-        ? null
+    final breakdown = summary == null && totalsFailed
+        ? CatchSection.failed(
+            key: const ValueKey<String>('host-sales-failed'),
+            message: l10n.loadFailedYourNumbers,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: retry,
+          )
         : summary == null
         ? CatchSkeleton.content(
             child: CatchSection(
@@ -171,29 +179,41 @@ class HostSalesBody extends StatelessWidget {
           );
 
     // Memberships renew on their own, so they stay out of the net above.
-    final totals = state.memberships ?? const [];
-    final memberships = totals.isEmpty
-        ? null
-        : CatchSection(
-            key: const ValueKey<String>('host-sales-memberships'),
-            title: l10n.hostSalesMembershipsTitle,
-            children: [
-              for (final total in totals) ...[
-                HostSalesLineRow(
-                  'members-${total.currency}',
-                  l10n.hostSalesMembershipsPaid,
-                  hostSalesMoney(locale, total.currency, total.paidMinor),
-                  l10n.hostSalesMembershipsNote(payments: total.paymentCount),
-                ),
-                if (total.receivedMinor != total.paidMinor)
-                  HostSalesLineRow(
-                    'members-received-${total.currency}',
-                    l10n.hostSalesMembershipsReceived,
-                    hostSalesMoney(locale, total.currency, total.receivedMinor),
-                  ),
-              ],
-            ],
-          );
+    final memberships = switch (CatchFilled.of(
+      state.memberships ?? const <HostMembershipSales>[],
+    )) {
+      final totals? => CatchSection(
+        key: const ValueKey<String>('host-sales-memberships'),
+        title: l10n.hostSalesMembershipsTitle,
+        children: [
+          for (final total in totals) ...[
+            HostSalesLineRow(
+              'members-${total.currency}',
+              l10n.hostSalesMembershipsPaid,
+              hostSalesMoney(locale, total.currency, total.paidMinor),
+              l10n.hostSalesMembershipsNote(payments: total.paymentCount),
+            ),
+            if (total.receivedMinor != total.paidMinor)
+              HostSalesLineRow(
+                'members-received-${total.currency}',
+                l10n.hostSalesMembershipsReceived,
+                hostSalesMoney(locale, total.currency, total.receivedMinor),
+              ),
+          ],
+        ],
+      ),
+      null
+          when !totalsFailed &&
+              state.failed.contains(HostSalesPart.memberships) =>
+        CatchSection.failed(
+          key: const ValueKey<String>('host-sales-memberships-failed'),
+          title: l10n.hostSalesMembershipsTitle,
+          message: l10n.loadFailedYourMemberships,
+          retryLabel: l10n.sharedActionTryAgain,
+          onRetry: retry,
+        ),
+      null => null,
+    };
 
     // Six months of sales on one scale, the month on screen last.
     final short = DateFormat.MMM(locale);
@@ -218,8 +238,16 @@ class HostSalesBody extends StatelessWidget {
           ),
       ],
     );
-    final history = failed && state.history.any((item) => item == null)
+    final history = totalsFailed
         ? null
+        : state.failed.contains(HostSalesPart.history)
+        ? CatchSection.failed(
+            key: const ValueKey<String>('host-sales-history-failed'),
+            title: l10n.hostSalesChartTitle,
+            message: l10n.loadFailedYourSales,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: retry,
+          )
         : CatchSection(
             title: l10n.hostSalesChartTitle,
             note: l10n.hostSalesChartNote,
@@ -261,7 +289,14 @@ class HostSalesBody extends StatelessWidget {
             ),
           ],
         ),
-        if (page == null && !failed)
+        if (page == null && state.failed.contains(HostSalesPart.payments))
+          CatchSection.failed(
+            key: const ValueKey<String>('host-sales-payments-failed'),
+            message: l10n.loadFailedYourSales,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: retry,
+          )
+        else if (page == null)
           CatchSkeleton.content(
             child: CatchSection(
               children: [
@@ -276,18 +311,22 @@ class HostSalesBody extends StatelessWidget {
               ],
             ),
           )
-        else if (page != null && page.sales.isEmpty)
-          CatchText(
-            refunds
-                ? l10n.hostSalesRefundsEmpty(month: monthName)
-                : l10n.hostSalesEmpty(month: monthName),
-            key: const ValueKey<String>('host-sales-empty'),
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          )
-        else if (page != null)
+        else
           CatchSection(
             key: const ValueKey<String>('host-sales-payments'),
+            whenEmpty: refunds
+                ? CatchEmptyReason.fillsItself(
+                    title: l10n.emptySalesRefundsNoneTitle(month: monthName),
+                  )
+                : CatchEmptyReason.noMatch(
+                    title: l10n.emptySalesAMonthWithNoneTitle(month: monthName),
+                    clear: CatchEmptyAction(
+                      label: DateFormat.MMMM(
+                        locale,
+                      ).format(state.month.previous.firstDay),
+                      onPressed: () => onAction(HostSalesAction.previousMonth),
+                    ),
+                  ),
             children: [
               for (final sale in page.sales)
                 HostSaleRow(
@@ -309,23 +348,20 @@ class HostSalesBody extends StatelessWidget {
       ],
     );
 
+    // Guests waiting for money come before what was earned. Refunds that
+    // can't be read say so; while they load, or with none, nothing shows.
     final toMake = state.refunds ?? const <OrganizerRefund>[];
-    return CatchPageBody.screen(
-      children: [
-        // Guests waiting for money come before what was earned. Refunds that
-        // can't be read say so; while they load, or with none, nothing shows.
-        if (state.refunds == null && state.refundsError != null)
-          CatchNotice.inline(
+    final refundsToMake = state.refunds == null && state.refundsError != null
+        ? CatchSection.failed(
             key: const ValueKey<String>('host-sales-refunds-unreadable'),
-            body: l10n.hostOrganizerRefundsFailed,
-            tone: CatchNoticeTone.warning,
-            action: CatchNoticeAction(
-              label: l10n.hostOrganizerRetry,
-              onPressed: () => onAction(HostSalesAction.retryRefunds),
-            ),
+            title: l10n.hostOrganizerRefundsTitle,
+            message: l10n.loadFailedRefundsToMake,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: () => onAction(HostSalesAction.retryRefunds),
           )
-        else if (toMake.isNotEmpty)
-          OrganizerRefundsSection(
+        : toMake.isEmpty
+        ? null
+        : OrganizerRefundsSection(
             refunds: toMake,
             now: state.now ?? state.currentMonth.firstDay,
             confirming: state.confirmingRefundId != null,
@@ -334,32 +370,28 @@ class HostSalesBody extends StatelessWidget {
             onConfirm: state.isOwner
                 ? (refund) => onConfirmRefund?.call(refund)
                 : null,
-          ),
-        if (state.nothingYet)
-          CatchNotice.inline(
-            key: const ValueKey<String>('host-sales-nothing'),
+          );
+    if (state.nothingYet) {
+      return CatchPageBody.screen(
+        body: CatchEmptyState.because(
+          CatchEmptyReason.fillsItself(
             title: l10n.hostSalesNothingTitle,
-            body: l10n.hostSalesNothingBody,
-            tone: CatchNoticeTone.neutral,
-          )
-        else ...[
-          monthTotal,
-          if (failed)
-            CatchNotice.inline(
-              key: const ValueKey<String>('host-sales-failed'),
-              title: l10n.hostSalesFailed,
-              body: l10n.hostSalesFailedBody,
-              tone: CatchNoticeTone.warning,
-              action: CatchNoticeAction(
-                label: l10n.hostOrganizerRetry,
-                onPressed: () => onAction(HostSalesAction.retry),
-              ),
-            ),
-          ?breakdown,
-          ?memberships,
-          ?history,
-          if (page != null || !failed) payments,
-        ],
+            message: l10n.hostSalesNothingBody,
+          ),
+          key: const ValueKey<String>('host-sales-nothing'),
+          icon: CatchIcons.payment,
+        ),
+        children: [?refundsToMake],
+      );
+    }
+    return CatchPageBody.screen(
+      children: [
+        ?refundsToMake,
+        monthTotal,
+        breakdown,
+        ?memberships,
+        ?history,
+        payments,
       ],
     );
   }

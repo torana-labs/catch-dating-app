@@ -5,6 +5,7 @@ import 'package:catch_host_app/programs/program_operations_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_dispatch_body.dart';
 import 'package:catch_host_app/programs/staff/staff_dispatch_state.dart';
 import 'package:catch_host_app/programs/staff/staff_operations.dart';
+import 'package:catch_host_app/programs/staff/staff_read_retention.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_dispatch_sheet.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_list.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
@@ -12,7 +13,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/data/program_projection_lifetime.dart';
@@ -84,7 +84,7 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final operations = watchOperations();
-    final plan = catchAsyncStateFromAsyncValue(
+    final plan = staffReadState(
       ref.watch(
         programTransportPlanViewProvider(
           widget.programId,
@@ -92,30 +92,42 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
         ),
       ),
     );
-    final roster = catchAsyncStateFromAsyncValue(
+    final arrivals = staffReadState(
       ref.watch(
         programArrivalsRosterViewProvider(
           widget.programId,
           widget.pickupPointId,
         ),
       ),
-    ).value?.value;
-    final access = catchAsyncStateFromAsyncValue(
+    );
+    final roster = arrivals.value?.value;
+    final accessRead = staffReadState(
       ref.watch(programWorkEntryProvider(widget.programId, null)),
-    ).value?.value;
+    );
+    final access = accessRead.value?.value;
     final vehicleClasses = [
       ...(access?.vehicleClasses ?? const <ProgramVehicleClass>[]),
     ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     final state = switch (plan) {
-      CatchAsyncState(hasData: true, :final value?) =>
+      // The arrivals name who is in each car, so cars wait for them.
+      CatchAsyncState(hasData: true, :final value?)
+          when value.value.groups.isEmpty ||
+              arrivals.hasData ||
+              arrivals.error != null =>
         StaffDispatchState.fromPlan(
           value.value,
           outbox: operations.outbox,
           vehicleClasses: vehicleClasses,
           roster: roster,
           savedAt: value.snapshotAt,
+          missing: !arrivals.hasData && arrivals.error != null
+              ? StaffDispatchMissing.arrivals
+              : !accessRead.hasData && accessRead.error != null
+              ? StaffDispatchMissing.access
+              : null,
         ),
-      CatchAsyncState(hasError: true) => const StaffDispatchState.error(),
+      CatchAsyncState(hasData: false, :final error?) =>
+        StaffDispatchState.error(error),
       _ => const StaffDispatchState.loading(),
     };
     final errorMessage = operationsErrorMessage(operations);
@@ -129,13 +141,16 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
             : null);
     StaffDispatchSheet? sheet;
     if (sending != null && access != null) {
-      final vendors = catchAsyncStateFromAsyncValue(
-        ref.watch(programVendorsStreamProvider(widget.programId)),
-      );
-      final active = [
-        for (final vendor in vendors.value ?? const <ProgramVendorOption>[])
-          if (vendor.active && vendor.boundToProgram) vendor,
-      ];
+      final vendors =
+          staffReadState(
+            ref.watch(programVendorsStreamProvider(widget.programId)),
+          ).whenData(
+            (vendors) => [
+              for (final vendor in vendors)
+                if (vendor.active && vendor.boundToProgram)
+                  StaffDispatchChoice(id: vendor.vendorId, label: vendor.name),
+            ],
+          );
       final holds = sending.readiness == TransportGroupReadiness.ready
           ? [
               for (final candidate
@@ -154,10 +169,10 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
         sending.passengers,
         (sum, candidate) => sum + candidate.passengers,
       );
-      final vendorName = active
-          .where((vendor) => vendor.vendorId == _vendorId)
+      final vendorName = vendors.value
+          ?.where((vendor) => vendor.id == _vendorId)
           .firstOrNull
-          ?.name;
+          ?.label;
       sheet = StaffDispatchSheet(
         vehicle:
             vehicleClasses
@@ -180,20 +195,11 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
         ],
         classId: _classId ?? sending.vehicleClassId,
         onClass: (id) => setState(() => _classId = id),
-        vendors: [
-          for (final vendor in active)
-            StaffDispatchChoice(id: vendor.vendorId, label: vendor.name),
-        ],
+        vendors: vendors,
+        onRetryVendors: () =>
+            ref.invalidate(programVendorsStreamProvider(widget.programId)),
         vendorId: _vendorId,
         onVendor: (id) => setState(() => _vendorId = id),
-        vendorNote: switch (vendors) {
-          CatchAsyncState(hasError: true) =>
-            l10n.hostStaffDispatchVendorsFailed,
-          CatchAsyncState(hasData: true) when active.isEmpty =>
-            l10n.hostStaffDispatchNoVendors,
-          CatchAsyncState(hasData: true) => null,
-          _ => l10n.hostStaffDispatchVendorsLoading,
-        },
         holds: [
           for (final candidate in holds)
             StaffDispatchChoice(
@@ -249,7 +255,7 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
         ),
         body: StaffDispatchBody(
           state: state,
-          busy: operations.busy,
+          busy: operations.busy || access == null,
           notices:
               StaffOperationsNoticeList.shows(
                 outbox: operations.outbox,
@@ -275,16 +281,31 @@ class _StaffDispatchScreenState extends ConsumerState<StaffDispatchScreen>
             _plate.clear();
             _error = null;
           }),
-          onRetry: () => ref.invalidate(
-            programTransportPlanProvider(
-              widget.programId,
-              widget.pickupPointId,
-            ),
-          ),
+          onRetry: _retry,
         ),
         overlay: sheet,
       ),
     );
+  }
+
+  /// Reads again only what failed, so what is already up stays.
+  void _retry() {
+    final programId = widget.programId;
+    final pickupPointId = widget.pickupPointId;
+    if (ref
+            .read(programTransportPlanViewProvider(programId, pickupPointId))
+            .error !=
+        null) {
+      ref.invalidate(programTransportPlanProvider(programId, pickupPointId));
+    }
+    if (ref
+            .read(programArrivalsRosterViewProvider(programId, pickupPointId))
+            .error !=
+        null) {
+      ref.invalidate(programArrivalsStreamProvider(programId, pickupPointId));
+    }
+    final access = programWorkEntryProvider(programId, null);
+    if (ref.read(access).error != null) ref.invalidate(access);
   }
 
   Future<void> _dispatch(

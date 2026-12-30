@@ -93,7 +93,9 @@ class HostInsightsBody extends StatelessWidget {
         : _HostInsightsStatRow(stats: state.stats);
     final bookings = CatchSection(
       title: bookingsTitle,
-      empty: l10n.hostInsightsBookingsEmpty,
+      whenEmpty: CatchEmptyReason.fillsItself(
+        title: l10n.emptyInsightsBookingsTitle,
+      ),
       children: [
         if (state.hasBookings)
           HostAnalyticsBarIndicator(
@@ -134,18 +136,21 @@ class HostInsightsBody extends StatelessWidget {
                 ),
             ],
           );
-    final nights = CatchSection(
-      title: l10n.hostInsightsFullestNightsTitle,
-      empty: l10n.hostInsightsFullestNightsEmpty,
-      children: [
-        for (final night in state.nights)
-          HostAnalyticsNightRow(
-            key: ValueKey<String>('host-insights-night-${night.eventId}'),
-            night: night,
-            onTap: () => onOpenNight(night),
-          ),
-      ],
-    );
+    // Left out with no nights: the bookings above already say so.
+    final nights = switch (CatchFilled.of(state.nights)) {
+      null => null,
+      final nights => CatchSection(
+        title: l10n.hostInsightsFullestNightsTitle,
+        children: [
+          for (final night in nights)
+            HostAnalyticsNightRow(
+              key: ValueKey<String>('host-insights-night-${night.eventId}'),
+              night: night,
+              onTap: () => onOpenNight(night),
+            ),
+        ],
+      ),
+    };
 
     final locale = Localizations.localeOf(context).toLanguageTag();
     String allTimeCount(int? value) =>
@@ -208,7 +213,7 @@ class HostInsightsBody extends StatelessWidget {
             ),
             CatchStack(
               gap: CatchStackGap.g28,
-              children: [?sources, nights, ?all],
+              children: [?sources, ?nights, ?all],
             ),
           ],
         ),
@@ -223,7 +228,7 @@ class HostInsightsBody extends StatelessWidget {
           ?stats,
           bookings,
           ?sources,
-          nights,
+          ?nights,
           ?all,
         ],
       ),
@@ -283,7 +288,7 @@ class _HostInsightsLoading extends StatelessWidget {
     final l10n = context.l10n;
     final row = CatchIndexRow(
       title: l10n.hostInsightsFullestNightsTitle,
-      subtitle: l10n.hostInsightsFullestNightsEmpty,
+      subtitle: l10n.hostInsightsCameBackAllTimeNote,
       onTap: null,
       end: const CatchRowEnd.none(),
     );

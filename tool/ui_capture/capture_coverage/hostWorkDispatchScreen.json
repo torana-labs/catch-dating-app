@@ -7,7 +7,11 @@
     "host_staff_dispatch_sheet_phone",
     "host_staff_dispatch_loading",
     "host_staff_dispatch_error",
-    "host_staff_dispatch_empty"
+    "host_staff_dispatch_empty",
+    "staff_dispatch_arrivals_failed",
+    "staff_dispatch_vendors_loading",
+    "staff_dispatch_vendors_failed",
+    "staff_dispatch_vendors_none"
   ],
   "reason": "The staff screen on the system is captured over the wedding-weekend fixture reads (night, phone). Its loading, error and empty states are captured on the route's own screen."
 }
