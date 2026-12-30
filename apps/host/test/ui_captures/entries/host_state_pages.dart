@@ -213,6 +213,9 @@ List<Object> _automations(HostAutomationsState state) => [
     peopleOrganizer.id,
     DateTime(peopleNow.year, peopleNow.month),
   ).overrideWithValue(state),
+  hostEventMessagesProvider(
+    peopleOrganizer.id,
+  ).overrideWithValue(eventMessagesState),
 ];
 
 // ---- Forms and answers ----------------------------------------------------

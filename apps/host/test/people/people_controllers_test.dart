@@ -617,7 +617,13 @@ void main() {
                   eventKind: 'eventAttended',
                   status: HostFormAutomationRunStatus.succeeded,
                   attemptCount: 1,
-                  actionResults: const [],
+                  // The run on the 9th tagged someone and sent nothing.
+                  actionResults: [
+                    {
+                      'kind': day == 9 ? 'addOrganizerTag' : 'campaignHandoff',
+                      'status': 'succeeded',
+                    },
+                  ],
                   errorMessage: null,
                   createdAt: DateTime(2026, day == 30 ? 9 : 10, day),
                   completedAt: null,
@@ -638,7 +644,8 @@ void main() {
     expect(state.aroundEvents.single.ruleId, 'a');
     expect(state.keepingPeople.single.ruleId, 'b');
     expect(state.onCount, 1);
-    expect(state.sentThisMonth, 2);
+    // One of October's two runs sent a message; September's is not counted.
+    expect(state.sentThisMonth, 1);
   });
 
   test('Compose starts on the next event and counts its audiences', () async {

@@ -4,6 +4,7 @@ import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_defaults_controller.dart';
+import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/events/event_defaults_saving.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/events/payment_qr_sheet.dart';
@@ -152,15 +153,9 @@ class OrganizerPaymentDetailsSectionList extends StatelessWidget {
       emptyStateOmitted: true,
       children: [
         if (onRetryUpdate case final retry?)
-          CatchNotice.inline(
+          HostEventDefaultsPendingNotice(
             key: const ValueKey<String>('payment-details-unresolved'),
-            tone: CatchNoticeTone.warning,
-            title: l10n.hostsEventDefaultsPendingUpdate,
-            body: l10n.hostsEventDefaultsPendingUpdateBody,
-            action: CatchNoticeAction(
-              label: l10n.hostsEventDefaultsRetryUpdate,
-              onPressed: saving ? null : retry,
-            ),
+            onRetry: saving ? null : retry,
           ),
         CatchSection(
           title: l10n.hostOrganizerPaidDetailsTitle,

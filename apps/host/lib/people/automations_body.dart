@@ -1,4 +1,6 @@
+import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
+import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/parts/messaging_switch_row.dart';
@@ -7,9 +9,9 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// Automatic messages in board order: the WhatsApp switch tile, how many
-/// ran this month, the rules around each event, the rules that keep people
-/// coming, and Add an automatic message.
+/// Automatic messages: what goes out around each event, starting with the
+/// two built-in messages; the rules that keep people coming; Add an automatic
+/// message; and the WhatsApp number they go out from.
 class HostAutomationsBody extends StatelessWidget {
   const HostAutomationsBody({
     super.key,
@@ -18,10 +20,26 @@ class HostAutomationsBody extends StatelessWidget {
     required this.onSwitch,
     required this.onAdd,
     required this.onRetry,
+    this.eventMessages = const HostEventMessagesHidden(),
+    this.onEventMessages,
+    this.onRetryUpdate,
+    this.saving = false,
     this.changing = const <String>{},
   });
 
   final HostAutomationsState state;
+
+  /// The reminder and the thanks, for someone who may change events.
+  final HostEventMessages eventMessages;
+
+  /// Saves the event defaults with a switch changed.
+  final void Function(ManagerEventSetupPreferences next)? onEventMessages;
+
+  /// Sends an unconfirmed defaults save again; null while there is none.
+  final VoidCallback? onRetryUpdate;
+
+  /// A defaults save is on its way.
+  final bool saving;
 
   /// Opens the WhatsApp setup, which connects or disconnects the sender.
   final VoidCallback onWhatsapp;
@@ -35,81 +53,76 @@ class HostAutomationsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final numbers = NumberFormat.decimalPattern(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
-    final whatsapp = CatchSurface(
-      padding: CatchSurfacePadding.sm,
-      // The note runs under the title and its switch, at the card's full
-      // width, so it is never cut.
-      child: CatchIndexRow(
-        key: const ValueKey<String>('host-automations-whatsapp'),
-        title: l10n.hostPeopleAutomationsWhatsapp,
-        density: CatchIndexRowSize.compact,
-        onTap: state.whatsappOn == null ? null : onWhatsapp,
-        end: CatchRowEnd.control(
-          CatchToggleInput(
-            value: state.whatsappOn ?? false,
-            onChanged: state.whatsappOn == null ? null : (_) => onWhatsapp(),
-            semanticLabel: l10n.hostPeopleAutomationsWhatsapp,
-            contractExemption: 'Opens the WhatsApp setup.',
-          ),
+    if (state.status == HostAutomationsStatus.error ||
+        eventMessages is HostEventMessagesFailed) {
+      return CatchPageBody(
+        child: CatchErrorState(
+          title: l10n.hostPeopleAutomationsErrorTitle,
+          message: l10n.hostPeopleAutomationsErrorBody,
+          retryLabel: l10n.hostPeopleRetry,
+          onRetry: onRetry,
         ),
-        footer: CatchText(
-          l10n.hostPeopleAutomationsWhatsappNote,
-          variant: CatchTextVariant.bodyMeta,
-          tone: CatchTextTone.secondary,
-        ),
-      ),
-    );
-    final Widget rules = switch (state.status) {
-      HostAutomationsStatus.loading => const CatchLoadingIndicator(),
-      HostAutomationsStatus.error => CatchErrorState(
-        title: l10n.hostPeopleAutomationsErrorTitle,
-        message: l10n.hostPeopleAutomationsErrorBody,
-        retryLabel: l10n.hostPeopleRetry,
-        onRetry: onRetry,
-        mode: CatchErrorStateMode.inline,
-      ),
-      HostAutomationsStatus.ready => CatchStack(
-        gap: CatchStackGap.g16,
+      );
+    }
+    if (state.status == HostAutomationsStatus.loading ||
+        eventMessages is HostEventMessagesLoading) {
+      return const CatchPageBody(child: CatchLoadingIndicator());
+    }
+    final save = saving || onRetryUpdate != null ? null : onEventMessages;
+    return CatchPageBody.screen(
+      child: CatchSectionList(
+        emptyStateOmitted: true,
         children: [
-          // A stat tile keeps the height of a row of tiles, which left an
-          // empty band under this one on its own; the block fits its text.
-          CatchSurface(
-            child: CatchMetricTile.stat(
-              label: l10n.hostPeopleAutomationsSent,
-              value: state.sentMore
-                  ? l10n.hostPeopleCountAtLeast(
-                      count: numbers.format(state.sentThisMonth),
-                    )
-                  : numbers.format(state.sentThisMonth),
-              mode: CatchMetricTileMode.plain,
+          if (onRetryUpdate case final retry?)
+            HostEventDefaultsPendingNotice(
+              key: const ValueKey<String>('host-automations-unresolved'),
+              onRetry: saving ? null : retry,
             ),
-          ),
-          _HostAutomationsSection(
+          CatchSection(
             title: l10n.hostPeopleAutomationsAroundTitle,
-            kicker: l10n.hostPeopleAutomationsAroundKicker,
-            rules: state.aroundEvents,
-            changing: changing,
-            onSwitch: onSwitch,
+            empty: l10n.hostPeopleAutomationsEmpty,
+            children: [
+              if (eventMessages case final HostEventMessagesReady messages) ...[
+                MessagingSwitchRow(
+                  key: const ValueKey<String>('host-automations-reminder'),
+                  title: l10n.hostEventSettingsArrival,
+                  note: l10n.hostEventSettingsArrivalBody,
+                  value: messages.reminder,
+                  onChanged: save == null
+                      ? null
+                      : (on) => save(messages.withMessages(reminder: on)),
+                ),
+                MessagingSwitchRow(
+                  key: const ValueKey<String>('host-automations-thanks'),
+                  title: l10n.hostEventSettingsThankYou,
+                  note: l10n.hostEventSettingsThankYouBody,
+                  value: messages.thanks,
+                  onChanged: save == null
+                      ? null
+                      : (on) => save(messages.withMessages(thanks: on)),
+                ),
+              ],
+              for (final rule in state.aroundEvents)
+                _RuleRow(
+                  rule: rule,
+                  changing: changing.contains(rule.ruleId),
+                  onSwitch: onSwitch,
+                ),
+            ],
           ),
-          _HostAutomationsSection(
+          CatchSection(
             title: l10n.hostPeopleAutomationsKeepingTitle,
-            kicker: l10n.hostPeopleAutomationsKeepingKicker,
-            rules: state.keepingPeople,
-            changing: changing,
-            onSwitch: onSwitch,
+            note: l10n.hostPeopleAutomationsKeepingKicker,
+            empty: l10n.hostPeopleAutomationsEmpty,
+            children: [
+              for (final rule in state.keepingPeople)
+                _RuleRow(
+                  rule: rule,
+                  changing: changing.contains(rule.ruleId),
+                  onSwitch: onSwitch,
+                ),
+            ],
           ),
-        ],
-      ),
-    };
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          whatsapp,
-          rules,
           CatchButton(
             label: l10n.hostPeopleAutomationsAdd,
             variant: CatchButtonVariant.secondary,
@@ -117,49 +130,67 @@ class HostAutomationsBody extends StatelessWidget {
             fullWidth: true,
             onPressed: onAdd,
           ),
+          CatchSection(
+            title: l10n.hostPeopleAutomationsWhatsappSection,
+            children: [
+              CatchIndexRow(
+                key: const ValueKey<String>('host-automations-whatsapp'),
+                title: l10n.hostPeopleAutomationsWhatsapp,
+                subtitle: _whatsappNote(context),
+                onTap: onWhatsapp,
+                end: switch (state.whatsappOn) {
+                  true => CatchRowEnd.value(
+                    l10n.hostOrganizerPaymentAccountConnected,
+                  ),
+                  false => CatchRowEnd.value(
+                    l10n.hostOrganizerPaymentAccountNotConnected,
+                  ),
+                  null => const CatchRowEnd.opens(),
+                },
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
+
+  /// What it costs before a number is connected; how much it sent after.
+  String? _whatsappNote(BuildContext context) {
+    final l10n = context.l10n;
+    if (state.whatsappOn == false) {
+      return l10n.hostPeopleAutomationsWhatsappNote;
+    }
+    if (state.sentThisMonth == 0) return null;
+    final sent = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(state.sentThisMonth);
+    return l10n.hostPeopleAutomationsSentCount(
+      count: state.sentMore ? l10n.hostPeopleCountAtLeast(count: sent) : sent,
+    );
+  }
 }
 
-/// One group of rules, each a switch row with when it runs.
-class _HostAutomationsSection extends StatelessWidget {
-  const _HostAutomationsSection({
-    required this.title,
-    required this.kicker,
-    required this.rules,
+/// One of the organizer's own rules with its switch.
+class _RuleRow extends StatelessWidget {
+  const _RuleRow({
+    required this.rule,
     required this.changing,
     required this.onSwitch,
   });
 
-  final String title;
-  final String kicker;
-  final List<HostFormAutomationRule> rules;
-  final Set<String> changing;
+  final HostFormAutomationRule rule;
+  final bool changing;
   final void Function(HostFormAutomationRule rule, bool enabled) onSwitch;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchSection(
-      title: title,
-      kicker: kicker,
-      empty: l10n.hostPeopleAutomationsEmpty,
-      children: [
-        for (final rule in rules)
-          MessagingSwitchRow(
-            key: ValueKey<String>('host-automation-${rule.ruleId}'),
-            title: rule.name,
-            note: hostAutomationTrigger(l10n, rule.trigger),
-            value: rule.enabled,
-            onChanged: changing.contains(rule.ruleId)
-                ? null
-                : (enabled) => onSwitch(rule, enabled),
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => MessagingSwitchRow(
+    key: ValueKey<String>('host-automation-${rule.ruleId}'),
+    title: rule.name,
+    note: hostAutomationTrigger(context.l10n, rule.trigger),
+    value: rule.enabled,
+    onChanged: changing ? null : (enabled) => onSwitch(rule, enabled),
+  );
 }
 
 /// When a rule runs, in the host's words.

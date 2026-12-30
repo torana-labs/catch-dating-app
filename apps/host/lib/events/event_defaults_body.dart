@@ -1,6 +1,7 @@
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
+import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
@@ -11,7 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 /// What every new event starts with, on one page: tickets, then each event's
-/// length, time zone and place, who can come, refunds, offers and messages.
+/// length, time zone and place, who can come, refunds and offers.
 /// Everything saves on change. How guests pay is on Getting paid.
 ///
 /// A save this phone could not confirm waits above them with Retry, and
@@ -126,9 +127,6 @@ class HostEventDefaultsBody extends StatelessWidget {
       name: currency,
     ).currencySymbol;
     final priceWhole = (preferences.startingPriceMinor ?? 0) ~/ factor;
-    final messages =
-        preferences.autoMessages ??
-        const EventAutoMessages(thankYou: false, arrival: false);
     final refunds = preferences.refundPolicy ?? fallbackRefund;
     final copy = catchFieldCopy(l10n);
     final venueId = preferences.preferredVenueId;
@@ -139,15 +137,9 @@ class HostEventDefaultsBody extends StatelessWidget {
         gap: CatchStackGap.g16,
         children: [
           if (onRetryUpdate case final retry?)
-            CatchNotice.inline(
+            HostEventDefaultsPendingNotice(
               key: const ValueKey<String>('event-defaults-unresolved'),
-              tone: CatchNoticeTone.warning,
-              title: l10n.hostsEventDefaultsPendingUpdate,
-              body: l10n.hostsEventDefaultsPendingUpdateBody,
-              action: CatchNoticeAction(
-                label: l10n.hostsEventDefaultsRetryUpdate,
-                onPressed: saving ? null : retry,
-              ),
+              onRetry: saving ? null : retry,
             ),
           CatchSection(
             title: context.l10n.hostEventSettingsTickets,
@@ -477,59 +469,6 @@ class HostEventDefaultsBody extends StatelessWidget {
                           ),
                         );
                       },
-              ),
-            ],
-          ),
-          CatchSection(
-            title: context.l10n.hostEventSettingsMessages,
-            children: [
-              CatchIndexRow(
-                title: context.l10n.hostEventSettingsThankYou,
-                subtitle: context.l10n.hostEventSettingsThankYouBody,
-                onTap: null,
-                end: CatchRowEnd.control(
-                  CatchToggleInput(
-                    key: const ValueKey<String>('host-event-defaults-thanks'),
-                    value: messages.thankYou,
-                    semanticLabel: context.l10n.hostEventSettingsThankYou,
-                    contractExemption:
-                        'An organizer default committed by its own command.',
-                    onChanged: change == null
-                        ? null
-                        : (on) => change(
-                            preferences.copyWith(
-                              autoMessages: EventAutoMessages(
-                                thankYou: on,
-                                arrival: messages.arrival,
-                              ),
-                            ),
-                          ),
-                  ),
-                ),
-              ),
-              CatchIndexRow(
-                title: context.l10n.hostEventSettingsArrival,
-                subtitle: context.l10n.hostEventSettingsArrivalBody,
-                onTap: null,
-                end: CatchRowEnd.control(
-                  CatchToggleInput(
-                    key: const ValueKey<String>('host-event-defaults-arrival'),
-                    value: messages.arrival,
-                    semanticLabel: context.l10n.hostEventSettingsArrival,
-                    contractExemption:
-                        'An organizer default committed by its own command.',
-                    onChanged: change == null
-                        ? null
-                        : (on) => change(
-                            preferences.copyWith(
-                              autoMessages: EventAutoMessages(
-                                thankYou: messages.thankYou,
-                                arrival: on,
-                              ),
-                            ),
-                          ),
-                  ),
-                ),
               ),
             ],
           ),
