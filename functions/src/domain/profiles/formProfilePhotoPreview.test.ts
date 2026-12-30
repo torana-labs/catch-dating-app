@@ -10,7 +10,8 @@ import {getParticipantFormPhotoHandler as preview} from
 import type {GetParticipantFormPhotoCallableResponse} from
   "../../platform/generated/getParticipantFormPhotoCallableResponse";
 import {contractValidator} from "../../platform/testing/contractTestValidators";
-import {seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../platform/testing/storedRecord";
 
 const validateGetParticipantFormPhotoCallableResponse =
   contractValidator<GetParticipantFormPhotoCallableResponse>(
@@ -27,11 +28,11 @@ async function fixture() {
   h.draft.answers = {name: "Sara Demo", photo: ["asset"]};
   h.store.records.set("organizerFormResponseDrafts/draft", seededRecord("organizerFormResponseDrafts/draft", {...h.draft}));
   const assetPath = "organizerFormAssets/asset";
-  h.store.records.set(assetPath, {organizerId: "org", formId: "form",
+  h.store.records.set(assetPath, seededRecord(assetPath, {organizerId: "org", formId: "form",
     versionId: "version", draftId: "draft", questionId: "photo",
     respondentUid: "person", status: "ready", deletedAt: null,
     sizeBytes: 1000, contentType: "image/jpeg", declaredSha256: "a".repeat(64),
-    storagePath: "organizerForms/form/draft/asset"});
+    storagePath: "organizerForms/form/draft/asset"}));
   const {paymentId} = await h.reserve();
   h.capture(paymentId);
   await h.finalize(paymentId);

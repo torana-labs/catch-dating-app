@@ -21,7 +21,7 @@ function fixture(send?: (request: CallableRequest<unknown>) =>
   const deps: OwnerPageDeps = {
     firestore: () => db,
     now: () => new Date("2026-11-30T20:00:00Z"),
-    timestampFromDate: (date) => ({toMillis: () => date.getTime()}),
+    timestampFromDate: (date) => Timestamp.fromDate(date),
     sendFollowerUpdate: send ?? (async (request) => {
       sent.push(request.data);
       return {};
@@ -33,7 +33,7 @@ function fixture(send?: (request: CallableRequest<unknown>) =>
 
 const link = {id: "supper", label: "Lantern Supper", subtitle: null,
   url: "https://lu.ma/supper", icon: "tickets", pinned: true,
-  showUntil: Timestamp.fromDate(new Date("2026-12-01T00:00:00.000Z"))};
+  showUntil: "2026-12-01T00:00:00.000Z"};
 
 test("owners and editors replace the links through the link policy",
   async () => {

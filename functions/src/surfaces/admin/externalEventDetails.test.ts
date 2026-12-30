@@ -1,10 +1,12 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {CallableRequest} from "firebase-functions/v2/https";
 import {
   adminListExternalEventDetailsHandler,
 } from "./externalEventDetails";
-import {copyRecord, seededRecords} from "../../platform/testing/storedRecord";
+import {copyRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -195,6 +197,7 @@ function compareValues(left: unknown, right: unknown): number {
 
 function comparableValue(value: unknown): string | number {
   if (value instanceof Date) return value.getTime();
+  if (value instanceof Timestamp) return value.toMillis();
   if (typeof value === "number") return value;
   if (typeof value === "string") return value;
   return "";

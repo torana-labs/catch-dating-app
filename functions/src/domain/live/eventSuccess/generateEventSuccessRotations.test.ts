@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {CallableRequest} from "firebase-functions/v2/https";
@@ -11,6 +12,8 @@ import {assignmentFeatureConsentId} from
 import {seededRecord, seededRecords} from
   "../../../platform/testing/storedRecord";
 
+/** When the test writes what it generates. */
+const GENERATED_AT = 1_780_000_000_000;
 type FakeData = Record<string, unknown>;
 
 class FakeDocRef {
@@ -253,7 +256,7 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
       firestore: () =>
         firestore as unknown as FirebaseFirestore.Firestore,
       serverTimestamp: () =>
-        ({__serverTimestamp: true} as unknown as
+        (Timestamp.fromMillis(GENERATED_AT) as unknown as
           FirebaseFirestore.FieldValue),
       checkRateLimit: async (
         _db: FirebaseFirestore.Firestore,
@@ -330,6 +333,7 @@ test("pickleball defaults to profile-free coverage schedules", async () => {
     "users/woman-1": user("woman", ["man"]),
     "users/woman-2": user("woman", ["man"]),
   }));
+  const planBefore = firestore.get("eventSuccessPlans/event-1");
 
   const result = await generateEventSuccessRotationsHandler(
     callableRequest("host-1"),
@@ -353,6 +357,7 @@ test("pickleball defaults to profile-free coverage schedules", async () => {
     "guided_rotations"
   );
   assert.deepEqual(firestore.get("eventSuccessPlans/event-1"), {
+    ...planBefore,
     eventId: "event-1",
     organizerId: "club-1",
     selectedModuleIds: ["guided_rotations"],
@@ -367,7 +372,7 @@ test("pickleball defaults to profile-free coverage schedules", async () => {
       rotationIntervalMinutes: 15,
       revealCountdownSeconds: 10,
     },
-    updatedAt: {__serverTimestamp: true},
+    updatedAt: Timestamp.fromMillis(GENERATED_AT),
   });
   const manOne = firestore.get(
     "eventSuccessAssignments/event-1_guided_rotations_man-1"

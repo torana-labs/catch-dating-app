@@ -13,7 +13,7 @@ import {reconcileResponseSummary, reconcileApplicationSummary,
   backfillResponseSummaries, activateResponseSummaries} from "./responseStore";
 import {responseSummaryId} from "../../../domain/forms/responseSummaryIds";
 import {prepareResponseSummaryRedaction} from "./responseSummaryRedaction";
-import {seededRecords, seededRecord} from
+import {seededRecord, seededRecords} from
   "../../../platform/testing/storedRecord";
 const now = Timestamp.fromMillis(1000);
 const source = {kind: "native", providerId: null, externalFormId: null,
@@ -56,7 +56,11 @@ function importedApplication(db: AudienceTestStore) {
   db.docs["organizerApplications/app"] = seededRecord("organizerApplications/app", {...app(), source: imported});
   db.docs["organizerApplicationResponses/evidence"] = seededRecord("organizerApplicationResponses/evidence", {
     organizerId: "org", applicationId: "app", formId: "form",
-    formVersionId: "version", linkedUid: "user", answers: [],
+    formVersionId: "version", linkedUid: "user",
+    answers: [{questionId: "about", questionKey: "about",
+      questionLabel: "About", questionKind: "shortText",
+      canonicalFieldId: null, privacyClass: "organizerCustom",
+      hostPresentation: "detailOnly", value: {kind: "text", text: "Hello"}}],
     source: imported, grantId: null});
 }
 

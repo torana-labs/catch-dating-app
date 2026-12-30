@@ -11,7 +11,8 @@ import {genericFormApplicationId, organizerApplicationAccess} from
   "./organizerApplicationAccess";
 import {reviewOrganizerApplicationHandler} from "./organizerApplications";
 import {AudienceTestStore} from "../audience/organizerAudienceTestStore";
-import {seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../platform/testing/storedRecord";
 
 const now = Timestamp.fromMillis(1800000000000);
 const applicationId = genericFormApplicationId("response-1");
@@ -237,6 +238,7 @@ test("review contact actions use authorized identity endpoints before approval",
     Object.assign(h.store.docs["organizerFormResponses/response-1"],
       genericApplicationSources([]).response);
     h.store.docs["organizerFormResponses/response-1"].identity = {
+      displayName: "Ada", searchName: "ada", origin: "respondentGranted",
       phoneE164: "+919876543210", email: "ADA@example.com",
     };
     const detail = await h.detail();

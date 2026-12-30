@@ -13,7 +13,8 @@ import {ACTIVITY_NOW, ACTIVITY_WINDOW, activityFirestore, activityHarness,
   "./programActivityFixture";
 import {contractValidator} from "../../platform/testing/contractTestValidators";
 import {programMomentSends} from "./momentSends";
-import {seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../platform/testing/storedRecord";
 
 const validateOrganizerMomentSendDocument =
   contractValidator("OrganizerMomentSendDocument");

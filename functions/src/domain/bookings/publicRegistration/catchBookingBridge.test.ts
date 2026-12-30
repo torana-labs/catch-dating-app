@@ -15,7 +15,8 @@ import {readPublicPaidAdmission} from "./admissionProof";
 import {isPublicPaymentBooking} from "./catchBookingBridge";
 import {cancelPaidEventAdmission} from
   "../eventCheckout/eventPaymentCancellation";
-import {seededRecord} from "../../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 const edge = `eventBookings/${eventId}_${uid}`;
 
@@ -80,7 +81,7 @@ test("an active edge without a seat blocks admission for refund", async () => {
   const h = await catchUserFixture();
   h.store.put(edge, {eventId, uid, organizerId: "x", status: "signedUp"});
   assert.equal(await h.finalize(), "refundPending");
-  assert.equal(h.store.get(edge)?.paymentId, undefined);
+  assert.equal(h.store.get(edge)?.paymentId ?? null, null);
 });
 
 for (const refund of [0, 10000]) {

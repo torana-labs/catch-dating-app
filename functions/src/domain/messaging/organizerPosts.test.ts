@@ -676,10 +676,10 @@ test("follower updates reject moderated copy before writing or rate limiting",
 function followerWhatsappDocs(): Record<string, FakeData> {
   return seededRecords({
     "organizerSenderConnections/conn-1": {organizerId: "organizer-1",
-      channel: "whatsapp", status: "active", phoneNumberId: "pn-1",
+      channel: "whatsapp", status: "active", phoneNumberId: "1234567",
       secretVersionResource: "projects/p/secrets/s/versions/1"},
     "organizerMessageTemplates/tpl-1": {organizerId: "organizer-1",
-      connectionId: "pn-1", name: "organizer_follower_update",
+      connectionId: "1234567", name: "organizer_follower_update",
       status: "APPROVED", hasMediaHeader: false,
       variableNames: ["update_text"], parameterBindings: [{
         variableName: "update_text", component: "body", position: 0,

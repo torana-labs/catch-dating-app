@@ -267,8 +267,8 @@ test("a code sent from another account does not claim the page",
     await startCode(deps);
     await processInstagramClaimMessages(
       [message("m1", "someoneelse", "482173")], deps);
-    assert.equal(docs.get(`organizers/${organizerId}`)?.ownerUserId,
-      undefined);
+    assert.equal(docs.get(`organizers/${organizerId}`)?.ownerUserId ?? null,
+      null);
     const attempt = docs.get(attemptPath)!;
     assert.equal(attempt.status, "awaitingProof");
     assert.equal((attempt.lastRejection as Data).reason, "wrongSender");
@@ -285,7 +285,7 @@ test("an expired code is refused with a way forward", async () => {
   clock.now += CLAIM_CODE_LIFETIME_MILLIS + 1;
   await processInstagramClaimMessages(
     [message("m1", handle, "482173")], deps);
-  assert.equal(docs.get(`organizers/${organizerId}`)?.ownerUserId, undefined);
+  assert.equal(docs.get(`organizers/${organizerId}`)?.ownerUserId ?? null, null);
   assert.equal(docs.get(attemptPath)?.status, "awaitingProof");
   assert.match(provider.replies[0].text, /expired/);
 });

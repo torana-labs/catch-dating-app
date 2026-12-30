@@ -15,7 +15,8 @@ import {
 } from "./inviteLinks";
 import {LinkTestDb} from "../../platform/links/linkTestDb";
 import {eventAttendeeId} from "../../platform/contact/rosterIdentity";
-import {seededRecords} from "../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -150,6 +151,7 @@ function attendeeWorld(): Record<string, FakeData> {
     "events/event-1": {
       organizerId: "organizer-1",
       publicationState: "published",
+      name: "Sunday Social",
       status: "active",
       startTime: new FakeTimestamp(Date.parse("2026-08-16T13:00:00.000Z")),
       endTime: new FakeTimestamp(Date.parse("2026-08-16T16:00:00.000Z")),
@@ -360,6 +362,7 @@ test("invite landing verifies its token and bounds projection", async () => {
     "events/event-1": {
       organizerId: "organizer-1",
       publicationState: "published",
+      name: "Sunday Social",
       status: "active",
       startTime: new FakeTimestamp(Date.parse("2026-08-16T13:00:00.000Z")),
       endTime: new FakeTimestamp(Date.parse("2026-08-16T16:00:00.000Z")),

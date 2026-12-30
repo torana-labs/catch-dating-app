@@ -143,7 +143,8 @@ const board = (change: Partial<EventContestDocument> = {}) => ({
 /** Saves the board and runs what its trigger runs, twice as retries do. */
 async function save(h: ReturnType<typeof setup>,
   before: EventContestDocument | undefined, after: EventContestDocument) {
-  h.store.write("eventContests/event", after as unknown as Data);
+  h.store.write("eventContests/event",
+    seededRecord("eventContests/event", after as unknown as Data));
   const told = await boardChanged(h.db, "event", before, after, h.deps);
   assert.equal(await boardChanged(h.db, "event", before, after, h.deps), 0);
   return told;
@@ -332,7 +333,7 @@ test("an event without matches tells each guest their group and next court",
       {"phone-1": "You're in Table 3, with Dev."});
     const slot = (roundIndex: number) => ({roundIndex,
       label: `Round ${roundIndex + 1}`, courtIndex: 1, peerUid: "web",
-      partnerUid: "web", opponentUids: ["quiet"]});
+      partnerUid: "web", opponentUids: ["quiet", "quiet-two"]});
     const round1 = {...base, moduleId: "guided_rotations",
       rotationSlots: [slot(0)]};
     assert.deepEqual(await show(round1),

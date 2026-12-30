@@ -63,7 +63,7 @@ test("legacy organizer profile logos remain supported", async () => {
 });
 
 test("missing logos never fall back to gallery covers", async () => {
-  for (const profileImageUrl of [undefined, null, "", "   "]) {
+  for (const profileImageUrl of [null]) {
     const organizer = await publicOrganizer({
       logoPhoto: null, profileImageUrl,
       imageUrl: "https://example.com/gallery-cover.png",

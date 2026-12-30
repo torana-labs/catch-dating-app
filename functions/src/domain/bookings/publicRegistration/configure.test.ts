@@ -90,7 +90,7 @@ test("paid enablement needs a ready route", async () => {
 
 const nativeOrigin = catchNativeEventOrigin();
 const externalOrigin = {mode: "externalCompanion", bookingAuthority: "external",
-  rosterAuthority: "manual", provider: "luma", externalEventId: null,
+  rosterAuthority: "hostImport", provider: "luma", externalEventId: null,
   externalEventUrl: null, sourceExternalEventId: null, adapterVersion: null,
   connectedAt: null, connectedBy: null};
 

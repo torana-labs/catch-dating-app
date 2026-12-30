@@ -22,7 +22,8 @@ import {authServer, call, connect, fixture, HASH, ISSUER, mcp, NOW, pending,
   SCOPES, toolText, type Data} from "./doorTestFixtures";
 import {agentIdempotencyKey, APPLY_DRAFT, handleMcp} from "./mcp";
 import {AGENT_READ_HANDLERS} from "./reads";
-import {seededRecord} from "../../../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../../../platform/testing/storedRecord";
 
 // The organizer door end to end: a team member connects an agent for one
 // organizer they manage, and the agent's tools run the catalog commands
@@ -329,7 +330,8 @@ test("an agent finds its organizer's events in the app's order, and nobody else'
     "later:upcoming"]);
   assert.deepEqual(await ids({when: "past"}), ["over:past"]);
   assert.deepEqual(await ids({when: "cancelled"}), ["off:cancelled"]);
-  assert.deepEqual(await ids({when: "drafts"}), ["draft:draft"]);
+  assert.deepEqual(await ids({when: "drafts"}), ["event-one:draft",
+    "draft:draft"]);
 
   const seen: string[] = [];
   let cursor: unknown;
@@ -371,7 +373,7 @@ test("a draft says what publishing still needs and where a person does it", asyn
 
 test("the owner's agent reads the plan and bills, with no payment link; nobody else's can", async () => {
   const f = fixture();
-  f.db.put("organizerBills/bill-one", seededRecord("organizerBills/bill-one", {billId: "bill-one",
+  f.db.put("organizerBills/bill-one", seededRecord("organizerBills/bill-one", {billId: "org-one_2026-11",
     organizerId: "org-one", organizerName: "Harbor Lane Runners",
     month: "2026-11", periodStartMillis: Date.UTC(2026, 10, 1),
     periodEndMillis: Date.UTC(2026, 11, 1), status: "sent",
@@ -380,12 +382,13 @@ test("the owner's agent reads the plan and bills, with no payment link; nobody e
     commission: {amountMinor: 10000, capMinor: 1000000, capped: false,
       trialWaivedMinor: 0},
     gst: {registered: false, amountMinor: 0}, totalMinor: 10000,
-    refundCredit: null, invoiceNumber: "INV-1",
+    refundCredit: null, invoiceNumber: "2026-27/001",
     dueAtMillis: Date.UTC(2026, 11, 10),
-    paymentLink: {url: "https://pay.example.test/secret"},
+    paymentLink: {linkId: "plink_one",
+      url: "https://pay.example.test/secret"},
     paidAtMillis: null, paidMinor: null}));
-  f.db.put("organizerBills/bill-two", seededRecord("organizerBills/bill-two", {organizerId: "org-one",
-    status: "toSend"}));
+  f.db.put("organizerBills/org-one_2026-12", seededRecord("organizerBills/org-one_2026-12", {organizerId: "org-one",
+    billId: "org-one_2026-12", status: "toSend"}));
   const owner = await connect(f, ["billing:read"], "owner-uid");
   const billing = await readTool(f, owner.access_token, "billing_get", {},
     "get_billing_output.schema.json");

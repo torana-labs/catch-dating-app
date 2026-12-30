@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
@@ -6,7 +7,8 @@ import {
   currentCrossPathsTermsVersion,
   setCrossPathsEventConsentHandler,
 } from "./setCrossPathsEventConsent";
-import {seededRecords} from "../../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -328,7 +330,7 @@ test(
         uid: "runner-1",
         enabled: false,
         termsVersion: 1,
-        consentedAt: original,
+        consentedAt: Timestamp.fromMillis(1_700_000_000_000),
         updatedAt: timestamp(1_777_777_777_000),
         revokedAt: timestamp(1_777_777_777_000),
         source: "event_detail",

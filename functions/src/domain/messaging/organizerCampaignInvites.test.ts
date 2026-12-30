@@ -22,7 +22,7 @@ function world() {
   return new FakeFirestore(seedWorkspaceFieldAssertions({
     "organizers/org-1": {ownerUserId: "owner-1", hostUserIds: [], hostProfiles: []},
     "organizerAudienceSummaries/org-1": {organizerId: "org-1", sourceCoverage: "exact"},
-    "events/event-1": {organizerId: "org-1", status: "active", publicRegistrationEnabled: true, startTime: later(24), endTime: later(26)},
+    "events/event-1": {organizerId: "org-1", status: "active", publicationState: "published", publicRegistrationEnabled: true, startTime: later(24), endTime: later(26)},
     "organizerSenderConnections/conn-1": {organizerId: "org-1", provider: "metaCloudApi", status: "active",
       secretVersionResource: "projects/p/secrets/s/versions/1", phoneNumberId: "110000000000001", wabaId: "110000000000002", revision: 1},
     "organizerMessageTemplates/tpl-1": {organizerId: "org-1", connectionId: "conn-1", status: "APPROVED",

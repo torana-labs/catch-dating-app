@@ -676,7 +676,7 @@ test("configured consented answers influence published pod groups",
       return true;
     });
     firestore.beforeTransaction = () => firestore.merge(
-      "eventSuccessPlans/event-1", {assignmentFeatureConfigHash: "new-hash"});
+      "eventSuccessPlans/event-1", {assignmentFeatureConfigHash: "b".repeat(64)});
     firestore.merge(`eventAssignmentFeatureConsents/${
       assignmentFeatureConsentId("event-1", "runner-1", "pace")}`,
     {status: "granted", receiptId: "receipt-runner-1"});

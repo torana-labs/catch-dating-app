@@ -227,12 +227,14 @@ test("a WhatsApp refusal marks the reply failed; a lost answer marks it " +
   assert.equal(conversation.status, "open");
 });
 
+const EARLY = `cwhe_${"e".repeat(64)}`;
+
 test("delivery statuses update the sent reply, early ones included",
   async () => {
     const h = harness();
     await inbound(h, "cwhe_1", "Hi");
     // A "sent" status that arrives before the send call returns.
-    h.db.setDoc(`${CATCH_RECEIPTS}/cwhe_early`, seededRecord(`${CATCH_RECEIPTS}/cwhe_early`, {...scope,
+    h.db.setDoc(`${CATCH_RECEIPTS}/${EARLY}`, seededRecord(`${CATCH_RECEIPTS}/${EARLY}`, {...scope,
       eventKind: "status", messageId: "wamid.out1", deliveryStatus: "sent",
       participantId: PHONE.slice(1), errorCodes: []}));
     h.clock.millis += 60_000;

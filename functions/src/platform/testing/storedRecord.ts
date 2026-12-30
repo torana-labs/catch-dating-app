@@ -319,17 +319,22 @@ const DELETE = FieldValue.delete();
  * deleted fields gone. An in-memory store passes every write through this, so
  * reading back what the code wrote gives a real record.
  */
-export function written<T extends object>(fields: T): T {
-  return settle(fields) as T;
+export function written<T extends object>(fields: T, before?: object): T {
+  return settle(fields, before) as T;
 }
 
-function settle(value: unknown): unknown {
+function settle(value: unknown, before?: unknown): unknown {
   if (value instanceof FieldValue) {
+    const {operand} = value as {operand?: unknown};
+    if (typeof operand === "number") {
+      return (typeof before === "number" ? before : 0) + operand;
+    }
     return value.isEqual(SERVER_TIMESTAMP) ? Timestamp.now() : value;
   }
-  if (Array.isArray(value)) return value.map(settle);
+  if (Array.isArray(value)) return value.map((item) => settle(item));
   if (!isPlain(value)) return value;
   return Object.fromEntries(Object.entries(value)
     .filter(([, item]) => !(item instanceof FieldValue && item.isEqual(DELETE)))
-    .map(([key, item]) => [key, settle(item)]));
+    .map(([key, item]) =>
+      [key, settle(item, isPlain(before) ? before[key] : undefined)]));
 }

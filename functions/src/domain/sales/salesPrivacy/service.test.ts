@@ -11,7 +11,8 @@ import {assertSalesPrivacyOpen, assertSalesPrivacyOpenRead,
 import {applySalesPrivacyBatch, previewSalesPrivacyPlan,
   getSalesPrivacyCase, restrictSalesOrganizer, reviewSalesPrivacyPlan,
   reviewSalesPrivacyPolicy, type PrivacyDeps} from "./service";
-import {copyRecord, seededRecord} from "../../../platform/testing/storedRecord";
+import {copyRecord, seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 type Data = Record<string, unknown>;
 class FakeRef {
@@ -450,17 +451,17 @@ test("unrestricted case read rechecks current owner after reading policy", async
 
 test("a restricted host's link stops recording, so a cleanup leaves no history behind", async () => {
   const h = deps();
-  const row = (path: string, data: Data) => h.db.docs.set(path,
-    {schemaVersion: 1, classification: "sales_private", organizerId: "org-a", ...data});
+  const row = (path: string, data: Data) => h.db.docs.set(path, seededRecord(
+    path, {schemaVersion: 1, classification: "sales_private", organizerId: "org-a", ...data}));
   row("organizerSalesAccounts/org-a", {suppressionStatus: "clear"});
   row("salesOutreachDrafts/draft-a", {status: "approved", trackedLink:
-    {linkId: "link-a", url: "https://example.test/go/x", expiresAt: null}});
+    {linkId: "a".repeat(64), url: "https://example.test/go/x", expiresAt: null}});
   row("salesOutreachQueue/draft-a", {state: "sent", sentAt: "2026-09-27T10:00:00.000Z"});
-  h.db.docs.set("trackedLinks/link-a", seededRecord("trackedLinks/link-a", {schemaVersion: 1, audience: "personal",
-    linkId: "link-a", purpose: "salesOutreach", messageKey: "draft-a", channel: "message",
+  h.db.docs.set(`trackedLinks/${"a".repeat(64)}`, seededRecord(`trackedLinks/${"a".repeat(64)}`, {schemaVersion: 1, audience: "personal",
+    linkId: "a".repeat(64), purpose: "salesOutreach", messageKey: "draft-a", channel: "message",
     subject: {kind: "salesAccount", id: "org-a"}, recordedOpens: 0,
     expiresAt: "2026-12-01T00:00:00.000Z"}));
-  const open = () => recordLinkOpen(h.value.db, "link-a",
+  const open = () => recordLinkOpen(h.value.db, "a".repeat(64),
     {method: "GET", purpose: null, userAgent: "Mozilla/5.0 (iPhone)"},
     {salesOutreach: outreachLinkMessage, broadcast: outreachLinkMessage, referral: outreachLinkMessage, approval: outreachLinkMessage}, new Date(at));
   const traces = () => [...h.db.docs.keys()].filter((path) => path.startsWith("trackedLinks/"));

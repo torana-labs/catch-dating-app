@@ -212,7 +212,7 @@ function event(
   status = "active"
 ) {
   return {organizerId, publicationState: "published", startTime,
-    meetingPoint, status};
+    meetingPoint, meetingLocation: {name: meetingPoint}, status};
 }
 
 /** A row without a publication state: invalid, so never public. */

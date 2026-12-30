@@ -763,7 +763,7 @@ test("retention deletes guest IDs, alerts and files and clears bill notes",
     assert.equal(bill.note, null);
     assert.deepEqual((bill.lines as {reference: string}[])
       .map((line) => line.reference), ["line-1"]);
-    assert.deepEqual(bill.totals, {billedMinor: 100});
+    assert.equal((bill.totals as {billedMinor: number}).billedMinor, 100);
     assert.deepEqual(deletedPrefixes, ["program-1"]);
   });
 

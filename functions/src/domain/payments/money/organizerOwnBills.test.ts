@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import test from "node:test";
 import type {CallableRequest} from "firebase-functions/v2/https";
@@ -25,7 +27,7 @@ function bill(month: string, status: OrganizerBillDocument["status"],
     gst: {registered: false, rateBasisPoints: 0, amountMinor: 0},
     totalMinor: 4_950, invoiceNumber: "2026-27/031", dueAtMillis: 9,
     paymentLink: {linkId: "plink_abc", url: "https://rzp.io/l/abc"},
-    sentAtMillis: 5, reminders: [{atMillis: 6, byUid: "staff"}],
+    sentAtMillis: 5, reminders: [6],
     paidAtMillis: null, paidMinor: null, paidVia: null,
     writtenOffAtMillis: null,
     history: [{atMillis: 5, action: "sent", byUid: "staff", note: "internal"}],
@@ -37,7 +39,8 @@ function deps(owner: string, bills: OrganizerBillDocument[]): OwnBillDeps {
   const db = {
     collection: (name: string) => name === "organizers" ? {
       doc: () => ({get: async () => ({data: () => (
-        {ownerUserId: owner, hostUserIds: [owner, "manager"]})})}),
+        seededRecord("organizers/org", {ownerUserId: owner,
+          hostUserIds: [owner, "manager"]}))})}),
     } : {
       where: () => ({limit: () => ({get: async () => ({
         docs: bills.map((item) => ({data: () => item})),

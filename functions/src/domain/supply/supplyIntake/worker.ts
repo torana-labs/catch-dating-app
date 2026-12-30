@@ -22,12 +22,12 @@ import {
   type IntakePageSource,
   type SupplyIntakeRequest,
 } from "./runtime";
-import {readRecord, readRecordIfAny} from
+import {readRecord, readRecordIfAny, readUncheckedRecord} from
   "../../../platform/records/checkedReads";
-import {validateSupplyIntakeRequestsDocument} from
-  "../../../platform/generated/validators/supplyIntakeRequestsDocument";
 import {validateSupplyIntakeUsageDocument} from
   "../../../platform/generated/validators/supplyIntakeUsageDocument";
+import type {SupplyIntakeRequestsDocument} from
+  "../../../platform/generated/supplyIntakeRequestsDocument";
 
 export const supplyIntakeCollections = {
   requests: "supplyIntakeRequests",
@@ -67,14 +67,16 @@ export async function processSupplyIntakeRequest(deps: SupplyIntakeWorkerDeps, r
   const ref = deps.db.collection(supplyIntakeCollections.requests).doc(requestId);
   const claim = await deps.db.runTransaction(async (tx) => {
     const snapshot = await tx.get(ref);
-    if (!snapshot.exists) return {outcome: "skipped" as const};
-    const stored = readRecord(snapshot, validateSupplyIntakeRequestsDocument);
+    // The run below checks the request and records a bad one as failed, so
+    // it stops being picked up; refusing here would retry it for ever.
+    const stored = readUncheckedRecord<SupplyIntakeRequestsDocument>(snapshot);
+    if (!stored) return {outcome: "skipped" as const};
     const now = deps.now();
     if (stored.status === "completed" || stored.status === "failed") return {outcome: "skipped" as const};
     if (stored.status === "running" && stored.leaseUntil && Date.parse(stored.leaseUntil) > now.getTime()) {
       return {outcome: "busy" as const};
     }
-    const attempts = stored.attempts + 1;
+    const attempts = (stored.attempts ?? 0) + 1;
     tx.update(ref, {status: "running", attempts, leaseUntil: new Date(now.getTime() + SUPPLY_INTAKE_LEASE_MS).toISOString(),
       updatedAt: now.toISOString()});
     return {outcome: "claimed" as const,

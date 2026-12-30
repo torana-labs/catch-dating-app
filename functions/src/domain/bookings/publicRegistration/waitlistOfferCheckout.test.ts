@@ -12,7 +12,8 @@ import {
   PUBLIC_PAYMENT_COLLECTION,
   parsePublicPayment,
 } from "../../payments/publicEventPayments";
-import {seededRecord} from "../../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 const cohort = "womenInterestedInMen";
 const offerExpiresAt = now + 60 * 60 * 1000;
@@ -109,6 +110,10 @@ async function waitlistFixture(state: OfferState | null) {
   });
   return {...h, quote, prepare, reserveWalkIn, reservedPlaces};
 }
+
+/** The event's own admission rules, to change one of. */
+const admission = (event: Record<string, unknown>) =>
+  (event.eventPolicy as {admission: object}).admission;
 
 /** Pays the prepared checkout and returns the capture's result. */
 async function pay(h: Awaited<ReturnType<typeof waitlistFixture>>,
@@ -233,7 +238,7 @@ test("an accepted offer stands in for review, not for membership",
       const event = h.store.get(`events/${eventId}`)!;
       Object.assign(event, {eventPolicy: {
         ...(event.eventPolicy as object),
-        admission: {capacityLimit: 2, format: "manualApproval",
+        admission: {...admission(event), format: "manualApproval",
           manualApprovalRequired: true, approvedMembersSkipReview: true},
       }});
       const policy = deriveEventSeatPolicy(event);
@@ -260,7 +265,7 @@ test("an accepted offer stands in for review, not for membership",
       const gated = membersOnly.store.get(`events/${eventId}`)!;
       Object.assign(gated, {eventPolicy: {
         ...(gated.eventPolicy as object),
-        admission: {capacityLimit: 2, format: "membersOnly",
+        admission: {...admission(gated), format: "membersOnly",
           membershipRequired: true},
       }});
       await assert.rejects(membersOnly.quote());

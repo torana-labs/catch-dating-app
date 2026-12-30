@@ -140,7 +140,7 @@ export async function syncAutomationCompanionMoments(params: {
     if (wantedIds.has(moment.momentId) || moment.status !== "armed") {
       continue;
     }
-    tx.set(db.collection(MOMENTS_COLLECTION).doc(moment.momentId),
+    tx.update(db.collection(MOMENTS_COLLECTION).doc(moment.momentId),
       momentToDocument(
         {...moment, status: "paused", revision: moment.revision + 1},
         nowMillis, false));
@@ -182,8 +182,10 @@ export async function syncAutomationCompanionMoments(params: {
       origin: "formAutomation",
       revision: (existing?.revision ?? 0) + 1,
     };
-    tx.set(db.collection(MOMENTS_COLLECTION).doc(momentId),
-      momentToDocument(next, nowMillis, existing === undefined));
+    // An update keeps the creation time; a set would drop it.
+    const ref = db.collection(MOMENTS_COLLECTION).doc(momentId);
+    if (existing) tx.update(ref, momentToDocument(next, nowMillis, false));
+    else tx.set(ref, momentToDocument(next, nowMillis, true));
     // Re-arm recovery: a run skipped only because the companion was
     // paused returns to planned under the same occurrence identity. A
     // rule edited during the pause pins a different ruleRevision, so its
@@ -469,8 +471,11 @@ export async function handoffAutomationMessage(params: {
         destinationKind: recipe.inviteDestinationKind,
       }), new Date(now), () => siteToken) : null;
     if (momentNext) {
-      tx.set(momentRef, momentToDocument(momentNext, now,
-        !momentSnap.exists));
+      if (momentSnap.exists) {
+        tx.update(momentRef, momentToDocument(momentNext, now, false));
+      } else {
+        tx.set(momentRef, momentToDocument(momentNext, now, true));
+      }
     }
     if (recipe.eventId && eventDoc && inviteToken) {
       const records = inviteLinkRecords({

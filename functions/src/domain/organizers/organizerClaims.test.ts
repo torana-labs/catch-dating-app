@@ -132,7 +132,7 @@ test("claim retries and approval project one private follow-up", async () => {
     .filter(([key]) => key.startsWith(prefix)).map(([, value]) => value);
   assert.equal(salesRows("salesActivities/").length, 1);
   assert.equal(salesRows("salesTasks/").length, 1);
-  assert.equal(docs.get("organizers/example-host")?.ownerUserId, undefined);
+  assert.equal(docs.get("organizers/example-host")?.ownerUserId ?? null, null);
   request.data = {requestId: first.requestId, decision: "approve"};
   await adminDecideOrganizerClaimHandler(request, deps);
   assert.deepEqual(salesRows("salesActivities/").map((row) => row.type),
@@ -237,7 +237,7 @@ test("claim rejection records outcome without ownership", async () => {
     path.startsWith("salesActivities/"));
   assert.equal(activities.length, 1);
   assert.equal(activities[0][1].type, "claim_rejected");
-  assert.equal(docs.get("organizers/example-host")?.ownerUserId, undefined);
+  assert.equal(docs.get("organizers/example-host")?.ownerUserId ?? null, null);
   assert.equal([...docs.keys()].some((path) =>
     path.startsWith("salesTasks/")), false);
 });

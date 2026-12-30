@@ -56,7 +56,8 @@ function event({players, progression = KNOCKOUT, result = MATCH,
       status: "setup", selectedModuleIds: ["micro_pods"], entry, progression,
       result, structureConfig: {unitKind: "pods", resourceCapacity:
         {concurrentUnits: courts, resourceLabelId: "court",
-          seatsPerUnit: null}}},
+          seatsPerUnit: null}, unitSize:
+        (entry as {maxMembers?: number}).maxMembers ?? 2}},
   });
   for (let index = 0; index < players; index++) {
     docs[`eventAttendees/a${index}`] = seededRecord(`eventAttendees/a${index}`, {eventId: "event", organizerId: "org",

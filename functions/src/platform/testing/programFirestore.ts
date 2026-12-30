@@ -63,8 +63,8 @@ export class FakeDocRef {
     return new FakeDocSnapshot(this.id, this,
       this.firestore.getDoc(this.path));
   }
-  async set(data: FakeData) {
-    this.firestore.setDoc(this.path, data);
+  async set(data: FakeData, options?: {merge?: boolean}) {
+    this.firestore.setDoc(this.path, data, options);
   }
   async create(data: FakeData) {
     this.firestore.createDoc(this.path, data);
@@ -151,9 +151,10 @@ class FakeTransaction {
   async getAll(...refs: FakeDocRef[]) {
     return Promise.all(refs.map((ref) => this.get(ref)));
   }
-  set(ref: FakeDocRef, data: FakeData) {
+  set(ref: FakeDocRef, data: FakeData, options?: {merge?: boolean}) {
     const queued = copyDataValue(data);
-    this.writes.push(() => this.firestore.setDoc(ref.path, queued));
+    this.writes.push(() =>
+      this.firestore.setDoc(ref.path, queued, options));
   }
   create(ref: FakeDocRef, data: FakeData) {
     const queued = copyDataValue(data);
@@ -175,9 +176,10 @@ class FakeTransaction {
 class FakeWriteBatch {
   private readonly writes: Array<() => void> = [];
   constructor(private readonly firestore: FakeFirestore) {}
-  set(ref: FakeDocRef, data: FakeData) {
+  set(ref: FakeDocRef, data: FakeData, options?: {merge?: boolean}) {
     const queued = copyDataValue(data);
-    this.writes.push(() => this.firestore.setDoc(ref.path, queued));
+    this.writes.push(() =>
+      this.firestore.setDoc(ref.path, queued, options));
   }
   update(ref: FakeDocRef, data: FakeData) {
     const queued = copyDataValue(data);
@@ -219,8 +221,10 @@ export class FakeFirestore {
   getDoc(path: string) {
     return this.docs.get(path);
   }
-  setDoc(path: string, data: FakeData) {
-    this.docs.set(path, copyDataValue(data));
+  setDoc(path: string, data: FakeData, options?: {merge?: boolean}) {
+    const copy = copyDataValue(data);
+    this.docs.set(path, options?.merge ?
+      mergeFields(this.docs.get(path) ?? {}, copy) : copy);
     this.version++;
     this.updateTimes.set(path, this.version);
   }
@@ -383,6 +387,22 @@ function applyFieldUpdate(
   const child = (target[head] ?? {}) as FakeData;
   target[head] = {...child};
   applyFieldUpdate(target[head] as FakeData, rest, value);
+}
+
+/** A merging write: maps combine at every depth, all else is replaced. */
+function mergeFields(current: FakeData, patch: FakeData): FakeData {
+  const merged = {...current};
+  for (const [key, value] of Object.entries(patch)) {
+    const before = merged[key];
+    merged[key] = isMap(before) && isMap(value) ? mergeFields(before, value) :
+      resolveSentinel(before, value);
+  }
+  return merged;
+}
+
+function isMap(value: unknown): value is FakeData {
+  return typeof value === "object" && value !== null &&
+    Object.getPrototypeOf(value) === Object.prototype;
 }
 
 function resolveSentinel(current: unknown, value: unknown) {

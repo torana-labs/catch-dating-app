@@ -328,6 +328,7 @@ function compareValues(left: unknown, right: unknown): number {
 
 function comparableValue(value: unknown): string | number {
   if (value instanceof Date) return value.getTime();
+  if (value instanceof Timestamp) return value.toMillis();
   if (typeof value === "number") return value;
   if (typeof value === "string") return value;
   return "";

@@ -82,6 +82,8 @@ const update = async (deps: EventSetupDefaultsDependencies,
 
 test("manager reads coherent public and private defaults", async () => {
   const h = harness();
+  const offerBefore = copyRecord(
+    h.rows.get("organizerEventOffers/historical")!);
   const before = await read(h.deps);
   assert.equal(before.city?.cityId, "in-city1");
   assert.equal(before.timezone, null);
@@ -98,7 +100,7 @@ test("manager reads coherent public and private defaults", async () => {
     true);
   assert.equal(h.rows.get("organizers/org1")?.eventSetup, undefined);
   assert.deepEqual(h.rows.get("organizerEventOffers/historical"),
-    {status: "offered"});
+    offerBefore);
   assert.equal(h.writes, 2);
   const receipts = [...h.rows].filter(([path]) => path.startsWith(
     "commandReceipts/updateOrganizerEventSetupDefaults_"));
@@ -169,7 +171,7 @@ test("clear, validation and changed public defaults are fenced", async () => {
   assert.equal(h.writes, writes);
   const prior = await read(h.deps);
   h.rows.set("organizers/org1", seededRecord("organizers/org1", {...h.rows.get("organizers/org1")!,
-    locationCityId: "city2"}));
+    locationCityId: "in-city2"}));
   const after = await read(h.deps);
   assert.notEqual(after.basicsReviewedHash, prior.basicsReviewedHash);
   assert.notEqual(after.reviewedDefaultsHash, prior.reviewedDefaultsHash);

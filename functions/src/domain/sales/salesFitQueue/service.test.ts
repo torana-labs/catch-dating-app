@@ -7,7 +7,8 @@ import {evaluateScore, hash, parsePolicy, type Assessment,
 import {entryVisible, projectScore, scoreExpiry,
   type FitQueueEntry} from "./model";
 import {listFitQueue, refreshFitQueue, refreshFitQueueBatch, type FitQueueDeps} from "./service";
-import {seededRecord} from "../../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 const at = "2026-09-28T10:00:00.000Z";
 const factors = ["a", "b", "c", "d", "e", "f", "g"];
@@ -19,7 +20,7 @@ const parsed = parsePolicy({policyId: "synthetic", version: "v1",
 const policy: IntelligencePolicy = {schemaVersion: 1,
   classification: "sales_private", policyRecordId: "current", revision: 2,
   updatedAt: at, updatedBy: "reviewer", ...parsed};
-const account: SalesAccount = {schemaVersion: 1, classification: "sales_private",
+const account: SalesAccount = seededRecord("organizerSalesAccounts/org-a", {schemaVersion: 1, classification: "sales_private",
   organizerId: "org-a", revision: 3, researchStatus: "qualified",
   assignedOwnerUid: "employee", summary: null, nextAction: null,
   suppressionStatus: "clear", duplicateReviewRequired: false,
@@ -27,7 +28,7 @@ const account: SalesAccount = {schemaVersion: 1, classification: "sales_private"
     policyHash: "a".repeat(64)}, name: "Synthetic Host", city: "City",
   market: null, marketLabel: null, eventTypes: [], cohortIds: [],
   searchTokens: ["synthetic"], createdAt: at, updatedAt: at,
-  updatedBy: "employee"};
+  updatedBy: "employee"});
 const assessments: Assessment[] = factors.map((factorId) => ({
   schemaVersion: 1, classification: "sales_private",
   assessmentId: `assessment-${factorId}`, organizerId: "org-a", factorId,

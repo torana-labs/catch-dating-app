@@ -28,7 +28,7 @@ import {
 import {withEventSeatLedgers} from
   "../../bookings/seatAuthority/eventSeatLedgerTestSupport";
 import {eventAttendeeId} from "../../../platform/contact/rosterIdentity";
-import {seededRecords, seededRecord} from
+import {seededRecord, seededRecords} from
   "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
@@ -203,6 +203,7 @@ function timestamp(iso = "2026-08-11T10:00:00.000Z") {
 function event(overrides: FakeData = {}): FakeData {
   return {
     organizerId: "organizer-1",
+    name: "Wednesday Social",
     startTime: timestamp("2026-08-11T12:00:00.000Z"),
     endTime: timestamp("2026-08-11T15:00:00.000Z"),
     meetingPoint: "The Courtyard",

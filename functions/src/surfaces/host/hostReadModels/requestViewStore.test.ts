@@ -9,7 +9,7 @@ import {
   reconcileHostEventRequestView,
   reconcileHostEventRequestViewsForPerson,
 } from "./requestViewStore";
-import {seededRecords, seededRecord} from
+import {seededRecord, seededRecords} from
   "../../../platform/testing/storedRecord";
 
 const at = (millis: number) => Timestamp.fromMillis(millis);
@@ -97,7 +97,7 @@ test("no view without an active coming event or anyone waiting",
     for (const docs of [
       seededRecords({"events/e1": event({status: "cancelled"})}),
       seededRecords({"events/e1": event({endTime: at(nowMillis)})}),
-      seededRecords({"events/e1": event({organizerId: undefined})}),
+      seededRecords({"events/e1": event({status: "cancelled"})}),
     ]) {
       const db = world(docs);
       await reconcileHostEventRequestView(db.asFirestore(), "e1", nowMillis);

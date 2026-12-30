@@ -1,9 +1,11 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as admin from "firebase-admin";
 import {CallableRequest} from "firebase-functions/v2/https";
 import {fetchSwipeCandidatesHandler} from "./fetchSwipeCandidates";
-import {seededRecords} from "../../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 type Filter = {field: string; op: string; value: unknown};
@@ -210,6 +212,8 @@ test("returns only eligible candidates in attendance order", async () => {
     "publicProfiles/runner-4": publicProfile("Decided", 29),
     "profileDecisions/runner-1/outgoing/runner-4": {
       targetId: "runner-4",
+      direction: "like",
+      createdAt: Timestamp.now(),
     },
     "eventBookings/event-1_runner-5": participation(
       "runner-5",

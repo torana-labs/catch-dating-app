@@ -259,8 +259,8 @@ test("a function is stored as a program event the event contract accepts",
   });
 
 test("an ordinary event can't be edited as a program's function", async () => {
-  const ordinary = {organizerId: "org-1", name: "Quiz night",
-    publicationState: "published"};
+  const ordinary = seededRecord("events/quiz", {organizerId: "org-1",
+    name: "Quiz night", publicationState: "published"});
   const db = new FakeFirestore({...resourceSeed(),
     "events/quiz": ordinary});
   await assert.rejects(upsertProgramFunctionHandler(request({

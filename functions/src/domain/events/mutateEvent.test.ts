@@ -1951,7 +1951,8 @@ test("Host roster and event offers prevent legacy policy or schedule edits",
         await assert.rejects(updateEventHandler(request("host-1",
           {eventId: "event-1", expectedSetupRevision: 1, fields}), h.deps),
         (error) => assertHttpsCode(error, "failed-precondition"));
-        assert.deepEqual(h.firestore.get("events/event-1"), event());
+        assert.deepEqual(h.firestore.get("events/event-1"),
+        seededRecord("events/event-1", event()));
         assert.deepEqual(h.notifications, []);
       }
     }
@@ -1993,7 +1994,8 @@ test("ready ledger occupancy or stale policy prevents unsafe capacity edit",
         eventId: "event-1",
         expectedSetupRevision: 1, fields: {capacityLimit: 25},
       }), h.deps), (error) => assertHttpsCode(error, "failed-precondition"));
-      assert.deepEqual(h.firestore.get("events/event-1"), event());
+      assert.deepEqual(h.firestore.get("events/event-1"),
+        seededRecord("events/event-1", event()));
       assert.deepEqual(h.firestore.get("eventSeatLedgers/event-1"),
         docs["eventSeatLedgers/event-1"]);
     }
@@ -2032,7 +2034,8 @@ test("delete preserves imported, offer, admission and migrated seat history",
       await assert.rejects(deleteEventHandler(request("host-1",
         {eventId: "event-1"}), h.deps),
       (error) => assertHttpsCode(error, "failed-precondition"));
-      assert.deepEqual(h.firestore.get("events/event-1"), event());
+      assert.deepEqual(h.firestore.get("events/event-1"),
+        seededRecord("events/event-1", event()));
       assert.deepEqual(h.deletedStoragePaths, []);
     }
   });
@@ -2060,7 +2063,8 @@ test("ledger occupancy fences schedule and price without roster projection",
       await assert.rejects(updateEventHandler(request("host-1",
         {eventId: "event-1", expectedSetupRevision: 1, fields}), h.deps),
       (error) => assertHttpsCode(error, "failed-precondition"));
-      assert.deepEqual(h.firestore.get("events/event-1"), event());
+      assert.deepEqual(h.firestore.get("events/event-1"),
+        seededRecord("events/event-1", event()));
     }
   });
 

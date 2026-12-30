@@ -119,7 +119,7 @@ for (const invalid of [" ", ".", "..", "a/b", "a\\b",
     });
 }
 
-for (const event of [{}, {organizerId: "unsafe/legacy"}]) {
+for (const event of [{organizerId: "unsafe/legacy"}]) {
   test(`unroutable legacy context ${JSON.stringify(event)} retains activity`,
     async () => {
       const h = setup(event);

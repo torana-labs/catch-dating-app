@@ -111,8 +111,11 @@ export async function saveMoment(
   now: number,
   created: boolean,
 ): Promise<void> {
-  await db.collection(MOMENTS_COLLECTION).doc(moment.momentId)
-    .set(momentToDocument(moment, now, created), {merge: true});
+  const ref = db.collection(MOMENTS_COLLECTION).doc(moment.momentId);
+  const fields = momentToDocument(moment, now, created);
+  // An update replaces each field whole, so nothing of an old audience or
+  // message lingers, and keeps the creation time.
+  await (created ? ref.set(fields) : ref.update(fields));
 }
 
 async function hasCloseOutThankYou(
@@ -145,7 +148,7 @@ export async function stepAsideEventFeedbackPrompt(
   if (current === null || current.origin !== "systemDefault") return null;
   const paused = pauseMoment(current);
   if (paused.kind === "rejected") return null;
-  await ref.set(momentToDocument(paused.moment, now, false), {merge: true});
+  await ref.update(momentToDocument(paused.moment, now, false));
   return paused.moment;
 }
 

@@ -66,7 +66,8 @@ export class Store {
         if (kind === "create") assert.equal(this.rows.has(ref.path), false);
         if (kind === "update") assert.equal(this.rows.has(ref.path), true);
         // Like Firestore, server timestamps resolve when the write commits.
-        const resolved = resolveServerTimestamps(value) as Row;
+        const resolved = resolveWrites(value,
+          this.rows.get(ref.path)) as Row;
         this.rows.set(ref.path, kind === "update" || kind === "merge" ?
           {...this.rows.get(ref.path), ...resolved} : resolved);
         this.writes.push(ref.path);
@@ -161,15 +162,19 @@ const SERVER_TIMESTAMP = FieldValue.serverTimestamp();
  * @param {unknown} value Written value.
  * @return {unknown} Value as Firestore stores it.
  */
-function resolveServerTimestamps(value: unknown): unknown {
+function resolveWrites(value: unknown, before?: unknown): unknown {
   if (value instanceof FieldValue) {
+    const {operand} = value as {operand?: unknown};
+    if (typeof operand === "number") {
+      return (typeof before === "number" ? before : 0) + operand;
+    }
     return value.isEqual(SERVER_TIMESTAMP) ? Timestamp.now() : value;
   }
-  if (Array.isArray(value)) return value.map(resolveServerTimestamps);
+  if (Array.isArray(value)) return value.map((item) => resolveWrites(item));
   if (value && typeof value === "object" &&
       Object.getPrototypeOf(value) === Object.prototype) {
     return Object.fromEntries(Object.entries(value).map(([key, item]) =>
-      [key, resolveServerTimestamps(item)]));
+      [key, resolveWrites(item, (before as Row | undefined)?.[key])]));
   }
   return value;
 }

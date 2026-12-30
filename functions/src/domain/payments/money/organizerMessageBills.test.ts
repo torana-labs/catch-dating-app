@@ -27,7 +27,8 @@ import {generateCycleBills, regenerateToSendCycleBills} from
 import {getOrganizerMessageChargesHandler, summarizeCharges} from
   "./organizerMessageCharges";
 import {ownBillView} from "./organizerOwnBills";
-import {seededRecords} from "../../../platform/testing/storedRecord";
+import {seededRecord, seededRecords} from
+  "../../../platform/testing/storedRecord";
 
 const ist = (5 * 60 + 30) * 60 * 1000;
 const firstEvent = Date.UTC(2026, 9, 10, 12) - ist;
@@ -211,12 +212,12 @@ test("message charges are never counted as what Catch earned", () => {
 test("paying for messages alone earns no nominator or referral reward",
   async () => {
     const db = seed();
-    db.setDoc("organizerGrowthFacts/org", {organizerId: "org",
+    db.setDoc("organizerGrowthFacts/org", seededRecord("organizerGrowthFacts/org", {organizerId: "org",
       nominator: {uid: "neha", role: "partner",
         nominatedAt: Timestamp.fromMillis(firstEvent)},
       milestones: {claimedAt: Timestamp.fromMillis(firstEvent),
         firstEventAt: Timestamp.fromMillis(firstEvent),
-        firstPaidBookingAt: null}} as unknown as FakeData);
+        firstPaidBookingAt: null}}) as unknown as FakeData);
     const pending: OrganizerReferralDocument = {schemaVersion: 1,
       referredOrganizerId: "org", referredOrganizerName: "Lantern Lane",
       referrerOrganizerId: "other", referrerUid: "ravi",

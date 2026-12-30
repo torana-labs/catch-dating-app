@@ -6,7 +6,8 @@ import {listFeatureRequests} from "../../../admin/agentFeatureRequests";
 import {AGENT_FEATURE_REQUESTS, REPORT_MISSING_FEATURE} from
   "./featureRequests";
 import {REPORTS_PER_DAY} from "./limits";
-import {seededRecord} from "../../../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../../../platform/testing/storedRecord";
 
 type Fixture = ReturnType<typeof fixture>;
 
@@ -97,11 +98,12 @@ test("the Owner reads reports newest first, a page at a time", async () => {
   const {Timestamp} = await import("firebase-admin/firestore");
   for (let index = 0; index < 27; index++) {
     const id = index.toString(16).padStart(64, "0");
-    f.db.put(`${AGENT_FEATURE_REQUESTS}/${id}`, {featureRequestId: id,
+    const path = `${AGENT_FEATURE_REQUESTS}/${id}`;
+    f.db.put(path, seededRecord(path, {featureRequestId: id,
       organizerId: index === 26 ? "org-gone" : "org-one",
       agentName: "Example Agent", request: `Request ${index}`,
       eventKind: null, fit: "nothing", offered: null,
-      at: Timestamp.fromMillis(NOW.getTime() + index * 1000)});
+      at: Timestamp.fromMillis(NOW.getTime() + index * 1000)}));
   }
   const first = await listFeatureRequests(f.deps, {});
   assert.equal(first.requests.length, 25);

@@ -126,7 +126,8 @@ test("free registration, membership-only events and closed events",
       {guest: "unsupported", member: "registerFree"});
     h.event.status = "cancelled";
     assert.equal((await readEntry(h.store))?.open, false);
-    h.event.publicRegistrationEnabled = false;
+    Object.assign(h.event, {publicRegistrationEnabled: false,
+      publicRegistrationMode: "closed"});
     assert.equal((await readEntry(h.store))?.registration.member,
       "unsupported");
   });
@@ -139,7 +140,7 @@ test("an unchanged entry is not rewritten; an unpublished event has none",
     assert.equal(await refreshEventGuestEntry(db, eventId, now + 5),
       "unchanged");
     Object.assign(h.event, {publicationState: "private",
-      publicRegistrationEnabled: false});
+      publicRegistrationEnabled: false, publicRegistrationMode: "closed"});
     assert.equal(await readEntry(h.store), null);
   });
 
@@ -233,8 +234,9 @@ test("going live gives a guest whose only record is a linked roster row " +
   "their row and roster link", async () => {
   const h = await publicFixture();
   const db = h.store.db();
-  const draft = {...h.event, status: "draft"};
-  h.event.status = "draft";
+  // Not live yet: the event has no record.
+  const event = {...h.event};
+  h.store.rows.delete(`events/${eventId}`);
   const at = Timestamp.fromMillis(now - 1000);
   const rosterRow = (linkedUid: string | null, status: string,
     name: string) => {
@@ -253,13 +255,13 @@ test("going live gives a guest whose only record is a linked roster row " +
   h.store.put("eventAttendees/row_own", seededRecord("eventAttendees/row_own", rosterRow(uid, "cancelled", "Guest")));
   h.store.put("eventAttendees/row_unlinked",
     seededRecord("eventAttendees/row_unlinked", rosterRow(null, "registered", "Walk-in")));
-  // On a draft the cancelled row is no record of the guest's own.
+  // Before that the cancelled row is no record of the guest's own.
   assert.equal(await readStatus(h.store, h.auth), null);
   assert.equal(await refreshGuestEventStatus(db, eventId, uid, now),
     "removed");
-  // Draft to active: the existing rows alone would miss this guest.
-  h.event.status = "active";
-  assert.equal(rosterLinksOpened(draft, h.event), true);
+  // Going live: the existing rows alone would miss this guest.
+  h.store.put(`events/${eventId}`, event);
+  assert.equal(rosterLinksOpened(undefined, event), true);
   const paging = pagingDb(h.store);
   const refreshed = new Set<string>();
   assert.equal(await refreshGuestEventStatusesForEvent(paging, eventId,

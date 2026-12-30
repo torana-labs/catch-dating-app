@@ -4,7 +4,8 @@ import {Timestamp} from "firebase-admin/firestore";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
 import {AudienceTestStore} from "../../../domain/audience/organizerAudienceTestStore";
 import {reconcileAudienceSourceView} from "./audienceSourceViewStore";
-import {seededRecords} from "../../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../../platform/testing/storedRecord";
 
 const validate = contractValidator("HostAudienceSourceViewDocument");
 
@@ -15,7 +16,7 @@ const question = (questionId: string, extra: Record<string, unknown> = {}) =>
     ...extra});
 
 function store(extra: Record<string, Record<string, unknown>> = {}) {
-  return new AudienceTestStore({
+  return new AudienceTestStore(seededRecords({
     "organizers/org": {ownerUserId: "host", hostUserIds: ["host"],
       hostProfiles: []},
     "organizerForms/form-1": {organizerId: "org", title: "Supper club",
@@ -34,7 +35,7 @@ function store(extra: Record<string, Record<string, unknown>> = {}) {
         createdAt: Timestamp.fromMillis(1)}],
       updatedAt: Timestamp.fromMillis(1)},
     ...extra,
-  });
+  }));
 }
 
 test("the view holds what audiences can name, nothing more",
@@ -67,7 +68,8 @@ test("over the source bounds the view keeps its reason, no options",
       question(`q${index}`));
     const fake = store(seededRecords({"organizerFormVersions/form-1_v1": {
       organizerId: "org", formId: "form-1", version: 1,
-      definition: {title: "Supper club", sections: [{questions: many}]}}}));
+      definition: {title: "Supper club", sections: [
+        {questions: many.slice(0, 60)}, {questions: many.slice(60)}]}}}));
     await reconcileAudienceSourceView(fake.asFirestore(), "org");
     const view = fake.docs["hostAudienceSourceViews/org"];
     assert.equal(validate(view), true, JSON.stringify(validate.errors));

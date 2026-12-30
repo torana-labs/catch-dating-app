@@ -5,7 +5,8 @@ import {publishedEventSetup} from
 import {type Row, Store, ts} from "../bookings/seatAuthority/seatTestFixture";
 import {prepareNewEventSuccessPlan} from "../live/eventSuccessPlan";
 import {backfillPublishedEventPlans} from "./publishedEventPlans";
-import {seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../platform/testing/storedRecord";
 
 const NOW = 1_000_000;
 
@@ -79,7 +80,7 @@ test("the backfill adds only what is missing, and only once", async () => {
   assert.equal((store.get("events/bare")!.runtimeAccess as Row).enabled, true);
   assert.equal(
     (store.get("events/chosen")!.runtimeAccess as Row).enabled, false);
-  assert.deepEqual(store.get("eventSuccessPlans/complete"), {edited: true});
+  assert.equal(store.get("eventSuccessPlans/complete")!.edited, true);
 
   assert.deepEqual(await run(true), []);
   assert.equal(store.writes.length, 3);

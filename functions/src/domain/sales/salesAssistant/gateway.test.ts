@@ -7,7 +7,8 @@ import {salesError} from "../errors";
 import {executeSalesRead} from "../service";
 import {merged} from "./assistantDoorTestSupport";
 import {AssistantGatewayDeps, createSalesAssistantGateway} from "./gateway";
-import {seededRecord} from "../../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 const NOW = new Date("2026-09-28T10:00:00.000Z");
 
@@ -329,12 +330,12 @@ test("actual sales receipt read enforces client and field scope", async () => {
   const hash = createHash("sha256")
     .update(`employee-uid\u0000${requestId}`).digest("hex");
   const receiptPath = `salesActionReceipts/${hash}`;
-  db.docs.set(receiptPath, {
+  db.docs.set(receiptPath, seededRecord(receiptPath, {
     actorUid: "employee-uid", clientId: "client-1",
     clientAuthUid: "client-uid", delegationId: "delegation-1",
     organizerId: "host-one", action: "fields.setValue",
     result: {fieldId: "sales.demo_language", value: "Hindi"},
-  });
+  }));
   deps.executeRead = (_db, principal, action, payload, authorization) =>
     executeSalesRead(principal, action as "receipts.get", payload, {
       firestore: () => _db, now: () => NOW, ...authorization,

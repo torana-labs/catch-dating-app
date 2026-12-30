@@ -22,7 +22,8 @@ import {seed, request, deps, row, ts, NOW} from "./programManifestFixture";
 import {FakeFirestore as MiniFirestore} from
   "../../platform/testing/programFirestore";
 import {contractValidator} from "../../platform/testing/contractTestValidators";
-import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 const validateWorkspaceFieldAssertionDocument =
   contractValidator("WorkspaceFieldAssertionDocument");
@@ -202,7 +203,7 @@ test("phone endpoint and general manifest import preview the same rows",
 test("phone endpoint requires a wedding program",
   async () => {
     const fixture = seed();
-    fixture["organizerPrograms/program-1"].kind = "conference";
+    fixture["organizerPrograms/program-1"].kind = "corporate";
     const store = new MiniFirestore(fixture);
     await assert.rejects(importWeddingPhoneContactsHandler(request({
       programId: "program-1", mode: "preview",

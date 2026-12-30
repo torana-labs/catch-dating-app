@@ -64,7 +64,7 @@ export function fixture() {
   const db = new FakeFirestore({
     "organizers/org-one": {hostUserId: "owner-uid", ownerUserId: "owner-uid",
       hostUserIds: ["owner-uid", "member-uid"], hostProfiles: []},
-    "organizers/org-two": {hostUserId: "member-uid",
+    "organizers/org-two": {name: "Alder Lane", hostUserId: "member-uid",
       ownerUserId: "member-uid", hostUserIds: ["member-uid"],
       hostProfiles: []},
     "events/event-one": {organizerId: "org-one"},

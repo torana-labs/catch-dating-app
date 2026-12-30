@@ -347,9 +347,7 @@ async function lifecycleWrite(
       "This message has moved on. Refresh to see where it is now.",
       {reason: result.reason});
   }
-  await ref.set(
-    momentToDocument(result.moment, deps.nowMillis(), false),
-    {merge: true});
+  await ref.update(momentToDocument(result.moment, deps.nowMillis(), false));
   // Lifecycle transitions replan immediately — a fresh arm never waits
   // for the sweep cursor, and pause/revise supersede pending runs now
   // rather than leaving them planned until the scan reaches the moment.

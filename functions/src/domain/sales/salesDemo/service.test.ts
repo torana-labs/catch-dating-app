@@ -17,7 +17,8 @@ import {executeDemos} from "../salesAssistant/demos";
 import {GatewayError, type AssistantPrincipal} from
   "../salesAssistant/gateway";
 import {BRAND} from "../../../platform/generated/brand";
-import {copyRecord, seededRecord} from "../../../platform/testing/storedRecord";
+import {copyRecord, seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 interface Ref {path: string; id: string}
 class MemoryDb {
@@ -1198,6 +1199,7 @@ test("preserved hidden organizer requires a real claim and never publishes " +
   db.put("organizers/organizer-001", seededRecord("organizers/organizer-001", {
     name: "Private organizer", published: false,
     claim: {state: "unclaimed"}}));
+  const organizer = copyRecord(db.docs.get("organizers/organizer-001")!);
   const saved = await createDemoContinuation(deps, intended, input);
   const before = db.writes;
   const view = await resumeDemoContinuation(deps, intended,
@@ -1209,8 +1211,7 @@ test("preserved hidden organizer requires a real claim and never publishes " +
     setupHash: setup.setupHash,
   }, true), "permission-denied");
   assert.equal(db.writes, before);
-  assert.deepEqual(db.docs.get("organizers/organizer-001"), {
-    name: "Private organizer", published: false, claim: {state: "unclaimed"}});
+  assert.deepEqual(db.docs.get("organizers/organizer-001"), organizer);
 });
 const continuationChanges = [
   "revocation", "review", "capability", "suppression", "privacy", "auth",

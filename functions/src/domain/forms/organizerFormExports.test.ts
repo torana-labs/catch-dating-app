@@ -7,7 +7,8 @@ import {processOrganizerFormExport, requestOrganizerFormExportHandler}
 import {runFirestoreResponseQuery} from
   "./organizerResponseQuery/firestoreAdapter";
 import {AudienceTestStore} from "../audience/organizerAudienceTestStore";
-import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 function exportFixture(overflow: boolean) {
   const timestamp = admin.firestore.Timestamp.fromMillis(1000);
@@ -317,10 +318,12 @@ test("typed export shows attachment presence without private asset IDs",
     const version = h.store.docs["organizerFormVersions/version-1"];
     const definition = version.definition as {sections: Array<{
       questions: unknown[]}>};
+    const [question] = definition.sections[0].questions as object[];
     definition.sections[0].questions.push(
-      {questionId: "photo", kind: "file", label: "Photo", options: []},
-      {questionId: "signature", kind: "signature", label: "Signature",
-        options: []});
+      {...question, questionId: "photo", key: "photo", kind: "file",
+        label: "Photo", options: []},
+      {...question, questionId: "signature", key: "signature",
+        kind: "signature", label: "Signature", options: []});
     Object.assign(h.store.docs["organizerFormResponses/a"].answers as object,
       {photo: ["private-photo-id"], signature: "private-signature-id"});
     const result = await runFirestoreResponseQuery(h.scope, typedQuery);

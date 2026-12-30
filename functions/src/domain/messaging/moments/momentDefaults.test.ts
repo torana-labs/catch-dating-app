@@ -152,7 +152,7 @@ test("an at-anchor run inside the grace window skips once the anchor " +
   // grace window, so it reaches pass 2 — but firing now would deliver
   // "starts now" after the fact.
   const start = NOW - 3 * 60 * 1000;
-  const runId = `e1_at_start_1_${start}`;
+  const runId = `e1_at_start_0_${start}`;
   const db = new FakeFirestore(seededRecords({
     "events/e1": activeEvent(start),
     "eventBookings/p1":
@@ -179,7 +179,7 @@ test("an at-anchor run inside the grace window skips once the anchor " +
       runId,
       momentId: "e1_at_start",
       dueAtMillis: start,
-      anchorRevision: 1,
+      anchorRevision: 0,
       status: "planned",
     },
   }));
@@ -269,9 +269,9 @@ test("a 06:30 event's start reminder goes at 06:15 despite quiet hours",
     const summary = await runMomentSweep(dawnRunner(db, pushed));
     assert.equal(summary.runsFired, 1);
     assert.deepEqual(pushed,
-      [`dawn_event_start_reminder_1_${DAWN_DUE}:u1`]);
+      [`dawn_event_start_reminder_0_${DAWN_DUE}:u1`]);
     assert.equal(db.getDoc(
-      `organizerMomentRuns/dawn_event_start_reminder_1_${DAWN_DUE}`)!.status,
+      `organizerMomentRuns/dawn_event_start_reminder_0_${DAWN_DUE}`)!.status,
     "dispatched");
   });
 

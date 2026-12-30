@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
@@ -712,7 +713,7 @@ test("setReviewResponseHandler rejects blocked response content", async () => {
 
 test("setReviewResponseHandler preserves response createdAt on edits",
   async () => {
-    const createdAt = {kind: "existingCreatedAt"};
+    const createdAt = Timestamp.fromMillis(1_000);
     const h = harness(baseDocs(seededRecords({
       "users/host-1": {displayName: "Host One"},
       "organizers/club-1": {
@@ -735,7 +736,7 @@ test("setReviewResponseHandler preserves response createdAt on edits",
           hostAvatarUrl: null,
           message: "First response.",
           createdAt,
-          updatedAt: {kind: "oldUpdatedAt"},
+          updatedAt: Timestamp.fromMillis(2_000),
         },
       },
     })));

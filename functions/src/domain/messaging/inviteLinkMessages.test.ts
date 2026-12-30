@@ -21,7 +21,8 @@ async function world(purpose: "broadcast" | "referral", secret: Record<string, u
   db.docs.set("eventInviteLinks/invite-1", seededRecord("eventInviteLinks/invite-1", {disabledAt: null, openCount: 0, likelyHumanOpenCount: 0}));
   db.docs.set("eventInviteLinkSecrets/invite-1", seededRecord("eventInviteLinkSecrets/invite-1", {openCount: 0, likelyHumanOpenCount: 0, ...secret}));
   const recipientPath = `organizerCampaignRecipients/${organizerCampaignRecipientId("campaign-1", "contact-1")}`;
-  db.docs.set(recipientPath, {sentAt: at("2026-12-24T10:00:00.000Z")});
+  db.docs.set(recipientPath, seededRecord(recipientPath,
+    {sentAt: at("2026-12-24T10:00:00.000Z")}));
   const {linkId} = await db.firestore.runTransaction((tx) => issueLink(tx, db.firestore, inviteSiteLinkRequest({
     inviteLinkId: "invite-1", purpose, eventId: "event-1", event: {}, destinationKind: "catchEvent",
     recipient: purpose === "broadcast" ? {kind: "organizerContact", id: "contact-1"} : {kind: "appUser", id: "guest-1"},

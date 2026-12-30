@@ -6,7 +6,7 @@ import {guestInstallation} from
   "../../../platform/testing/pushInstallationFixture";
 import {onMessageCreatedHandler} from "./onMessageCreated";
 import {buildChatSignalFacts} from "../../insights/marketplace/signalBuilders";
-import {copyRecord, seededRecords, seededRecord} from
+import {copyRecord, seededRecord, seededRecords} from
   "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
@@ -229,10 +229,12 @@ function harness({
 test("onMessageCreatedHandler updates match metadata and notifies recipient",
   async () => {
     const h = harness();
+    const before = h.firestore.get("matches/match-1");
 
     await onMessageCreatedHandler(event("event-1"), h.deps);
 
     assert.deepEqual(h.firestore.get("matches/match-1"), {
+      ...before,
       user1Id: "runner-1",
       user2Id: "runner-2",
       participantIds: ["runner-1", "runner-2"],

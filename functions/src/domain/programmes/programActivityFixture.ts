@@ -89,13 +89,15 @@ export function activityFirestore(request = activityRequest): FakeFirestore {
   db.setDoc("organizerMoments/m_flight",
     momentToDocument(request.moment, ACTIVITY_NOW, true));
   db.setDoc(`organizerMomentRuns/${request.run.runId}`, {...request.run});
-  db.setDoc("programStaffGrants/prog__staff", {programId: "prog",
+  db.setDoc("programStaffGrants/prog__staff", seededRecord(
+    "programStaffGrants/prog__staff", {programId: "prog",
     organizerId: "org-1", uid: "staff", status: "active", createdBy: "mgr",
     revision: 1, expiresAt: ts(until), duties: [{duty: "airportGreeter",
-      pickupPointIds: ["airport"], hotelIds: [], expiresAtMillis: until}]});
-  db.setDoc("users/staff", {});
-  db.setDoc("users/staff/pushInstallations/host-token-1",
-    {token: "token-1", appRole: "host"});
+      pickupPointIds: ["airport"], hotelIds: [], expiresAtMillis: until}]}));
+  db.setDoc("users/staff", seededRecord("users/staff", {}));
+  db.setDoc("users/staff/pushInstallations/host-token-1", seededRecord(
+    "users/staff/pushInstallations/host-token-1",
+    {token: "token-1", appRole: "host"}));
   return db;
 }
 

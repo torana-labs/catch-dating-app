@@ -105,7 +105,7 @@ test("a late-evening event's feedback request waits for 08:00", async () => {
   await sweep.run();
   assert.deepEqual(sweep.pushed, []);
   const run = db.getDoc(
-    `organizerMomentRuns/run_event_feedback_prompt_1_${end + 2 * HOUR}`);
+    `organizerMomentRuns/run_event_feedback_prompt_0_${end + 2 * HOUR}`);
   assert.equal(run!.status, "planned");
   assert.equal(run!.dueAtMillis, istMillis(25, 8, 0));
 });

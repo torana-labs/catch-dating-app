@@ -11,7 +11,7 @@ import {
   reconcileOrganizerAttention,
   sweepDueOrganizerAttention,
 } from "./attentionStore";
-import {seededRecords, seededRecord} from
+import {seededRecord, seededRecords} from
   "../../../platform/testing/storedRecord";
 
 const hourMillis = 60 * 60 * 1000;
@@ -143,7 +143,8 @@ test("a source over the cap records only the schedule and keeps the rows",
       "org", clock(nowMillis));
     assert.deepEqual(outcome, {kind: "overCap",
       incompleteSource: "organizerApplications", revision: 1});
-    assert.deepEqual(rowsOf(store), [openRow("attention-kept")]);
+    assert.deepEqual(rowsOf(store), [seededRecord(
+      "organizerAttentionItems/attention-kept", openRow("attention-kept"))]);
     const schedule = store.docs["organizerAttentionSchedules/org"];
     assert.equal(validateSchedule(schedule), true,
       JSON.stringify(validateSchedule.errors));
@@ -194,7 +195,8 @@ test("an invalid source row records only the schedule and keeps the rows",
       "operationWorkItems");
     assert.match(outcome.kind === "invalidSource" ? outcome.detail : "",
       /work:delivery:broken failed its canonical contract/);
-    assert.deepEqual(rowsOf(store), [openRow("attention-kept")],
+    assert.deepEqual(rowsOf(store), [seededRecord(
+      "organizerAttentionItems/attention-kept", openRow("attention-kept"))],
       "no attention row is written or resolved");
     const schedule = store.docs["organizerAttentionSchedules/org"];
     assert.equal(validateSchedule(schedule), true,

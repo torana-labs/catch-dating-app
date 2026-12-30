@@ -153,22 +153,22 @@ test(
       name: "Synthetic organizer",
       archived: false,
     });
-    fake.write("organizerSalesAccounts/" + scope.organizerId, {
+    fake.write("organizerSalesAccounts/" + scope.organizerId, seededRecord("organizerSalesAccounts/" + scope.organizerId, {
       classification: "sales_private",
       organizerId: scope.organizerId,
       researchStatus: "qualified",
       suppressionStatus: "clear",
       duplicateReviewRequired: false,
-    });
-    fake.write("salesPartnerMemberships/" + scope.actorUid, {
+    }));
+    fake.write("salesPartnerMemberships/" + scope.actorUid, seededRecord("salesPartnerMemberships/" + scope.actorUid, {
       uid: scope.actorUid,
       schemaVersion: 1,
       classification: "sales_private",
       status: "active",
       termsVersion: PARTNER_TERMS_VERSION,
       expiresAt: "2026-10-06T12:00:00.000Z",
-    });
-    fake.write("salesPartnerAssignments/" + scope.organizerId, {
+    }));
+    fake.write("salesPartnerAssignments/" + scope.organizerId, seededRecord("salesPartnerAssignments/" + scope.organizerId, {
       schemaVersion: 1,
       classification: "sales_private",
       organizerId: scope.organizerId,
@@ -176,11 +176,11 @@ test(
       revision: scope.assignmentRevision,
       status: "accepted",
       expiresAt: "2026-10-06T12:00:00.000Z",
-    });
-    fake.write("salesDemoBlueprints/" + source.blueprintId, {
+    }));
+    fake.write("salesDemoBlueprints/" + source.blueprintId, seededRecord("salesDemoBlueprints/" + source.blueprintId, {
       ...source,
       partnerReviewGrant: grant,
-    });
+    }));
     fake.write("salesDemoCapabilities/synthetic_forms_v1", seededRecord("salesDemoCapabilities/synthetic_forms_v1", gate));
     const before = fake.entries();
     let revoked = false;
@@ -267,22 +267,22 @@ function transactionFixture(shared = false) {
     claim: {state: "unclaimed"},
     publication: {state: "hidden"},
   });
-  fake.write("organizerSalesAccounts/" + scope.organizerId, {
+  fake.write("organizerSalesAccounts/" + scope.organizerId, seededRecord("organizerSalesAccounts/" + scope.organizerId, {
     classification: "sales_private",
     organizerId: scope.organizerId,
     researchStatus: "qualified",
     suppressionStatus: "clear",
     duplicateReviewRequired: false,
-  });
-  fake.write("salesPartnerMemberships/" + scope.actorUid, {
+  }));
+  fake.write("salesPartnerMemberships/" + scope.actorUid, seededRecord("salesPartnerMemberships/" + scope.actorUid, {
     uid: scope.actorUid,
     schemaVersion: 1,
     classification: "sales_private",
     status: "active",
     termsVersion: PARTNER_TERMS_VERSION,
     expiresAt: "2026-10-06T12:00:00.000Z",
-  });
-  fake.write("salesPartnerAssignments/" + scope.organizerId, {
+  }));
+  fake.write("salesPartnerAssignments/" + scope.organizerId, seededRecord("salesPartnerAssignments/" + scope.organizerId, {
     schemaVersion: 1,
     classification: "sales_private",
     organizerId: scope.organizerId,
@@ -290,11 +290,11 @@ function transactionFixture(shared = false) {
     revision: scope.assignmentRevision,
     status: "accepted",
     expiresAt: "2026-10-06T12:00:00.000Z",
-  });
-  fake.write("salesDemoBlueprints/" + source.blueprintId, {
+  }));
+  fake.write("salesDemoBlueprints/" + source.blueprintId, seededRecord("salesDemoBlueprints/" + source.blueprintId, {
     ...source,
     ...(shared ? {partnerReviewGrant: grant} : {}),
-  });
+  }));
   fake.write("salesDemoCapabilities/synthetic_forms_v1", seededRecord("salesDemoCapabilities/synthetic_forms_v1", gate));
   const db = fake as unknown as FirebaseFirestore.Firestore;
   const demoDeps: DemoDeps = {

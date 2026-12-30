@@ -11,7 +11,8 @@ import {listUnifiedResponses} from "./organizerUnifiedResponses";
 import {getOrganizerFormResponseDetailHandler,
   listOrganizerFormResponsesHandler} from "./organizerFormOperations";
 import {organizerContactOriginId} from "../../platform/contact/organizerContactOrigins";
-import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 type Data = Record<string, Record<string, unknown>>;
 const timestamp = (millis: number) =>
@@ -43,7 +44,11 @@ function application(id: string, time: number,
     linkedUid: null, source, revision: 1, submittedAt: timestamp(time),
   }, [`organizerApplicationResponses/${responseId}`]: {
     organizerId: "org", applicationId: id, formId: "form",
-    formVersionId: "v1", linkedUid: null, source, answers: [],
+    formVersionId: "v1", linkedUid: null, source,
+    answers: [{questionId: "about", questionKey: "about",
+      questionLabel: "About", questionKind: "shortText",
+      canonicalFieldId: null, privacyClass: "organizerCustom",
+      hostPresentation: "detailOnly", value: {kind: "text", text: "Hello"}}],
   }, "organizerFormVersions/v1": {organizerId: "org", formId: "form",
     version: 1, definition: {sections: [{sectionId: "s1", title: "Details", description: null,
       pageBreak: false, questions: []}]}}});
@@ -446,7 +451,8 @@ test("answer filters without a version bind to the active version and cursor",
       docs[`organizerFormResponses/${id}`].versionId =
         id === "old" ? "v1" : "v2";
       docs[`organizerFormResponses/${id}`].answerSnapshots = [
-        {questionId: "city", answer: "same"}];
+        {questionId: "city", key: "city", label: "City", kind: "shortText",
+          answer: "same"}];
     }
     const deps = {firestore: () => fakeDb(docs),
       checkRateLimit: async () => undefined,
@@ -497,7 +503,8 @@ test("sparse active-version matches retain continuation at the scan bound",
     Object.assign(docs, response("current", 1));
     docs["organizerFormResponses/current"].versionId = "v2";
     docs["organizerFormResponses/current"].answerSnapshots = [
-      {questionId: "city", answer: "yes"}];
+      {questionId: "city", key: "city", label: "City", kind: "shortText",
+        answer: "yes"}];
     const deps = {firestore: () => fakeDb(docs),
       checkRateLimit: async () => undefined,
       timestamp: () => timestamp(0), storageBucket: () => {

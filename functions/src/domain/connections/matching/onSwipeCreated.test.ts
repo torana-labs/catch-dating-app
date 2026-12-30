@@ -10,7 +10,8 @@ import type {
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {DemoMetadata} from "../../../platform/records/demoMetadata";
 import {buildSwipeSignalFacts} from "../../insights/marketplace/signalBuilders";
-import {seededRecords} from "../../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../../platform/testing/storedRecord";
 
 test(
   "onSwipeCreatedHandler creates a deterministic reciprocal match",
@@ -191,7 +192,8 @@ test("onSwipeCreatedHandler appends event ids to an existing match", async (
           "event-2",
           "like"
         ),
-        "matches/user-a_user-b": {eventIds: ["event-1"]},
+        "matches/user-a_user-b": {eventIds: ["event-1"],
+          participantIds: ["user-a", "user-b"]},
       }),
       created,
       updated,

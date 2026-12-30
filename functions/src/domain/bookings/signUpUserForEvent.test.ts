@@ -127,7 +127,7 @@ class FakeFirestore {
   }
 
   set(path: string, data: FakeData) {
-    this.docs[path] = written(data);
+    this.docs[path] = written(data, this.docs[path]);
   }
 
   collectionDocs(
