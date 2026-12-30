@@ -34,6 +34,32 @@ class OutsideWorldError extends Error {
   }
 }
 
+let cut = null;
+
+/** Loses one answer: the one after `skip` others. Returns what was lost, once it is. */
+function loseAnswer(skip) {
+  cut = {left: skip, host: null, answered: 0};
+  return cut;
+}
+
+/** From now on every answer arrives. */
+function keepAnswers() {
+  cut = null;
+}
+
+/** A stand-in is about to answer. Counted, and once lost, as if the service had gone down just then. */
+function aboutToAnswer(host) {
+  if (!cut || cut.host || !current.getStore()) return;
+  if (cut.left > 0) {
+    cut.left -= 1;
+    cut.answered += 1;
+    return;
+  }
+  cut.host = host;
+  noteOutside(host);
+  throw new OutsideWorldError(host);
+}
+
 /** Runs one call; `outside` holds the hosts it reached for before it ended. */
 async function followCall(work) {
   const own = {outside: [], over: false};
@@ -55,4 +81,4 @@ function refusedHost(error) {
   return String(error?.message ?? "").match(/does not let calls leave this machine \((.*?)\)/u)?.[1] ?? null;
 }
 
-module.exports = {OutsideWorldError, answerFor, answers, followCall, forgetProxy, noteOutside, refusedHost};
+module.exports = {OutsideWorldError, aboutToAnswer, answerFor, answers, followCall, forgetProxy, keepAnswers, loseAnswer, noteOutside, refusedHost};

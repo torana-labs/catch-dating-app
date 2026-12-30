@@ -10,7 +10,7 @@ const at = {organizerId: ORGANIZER};
 const REDIRECT = "https://agent.example.com/callback";
 
 /** Connects an assistant as the owner, who ticks [scopes], and returns how to call it. */
-async function connect({step, page, lib}, scopes) {
+async function connect({step, page, lib, lostOne}, scopes) {
   const {BRAND} = lib("platform/generated/brand.js");
   const headers = {"x-forwarded-host": BRAND.web.domain};
   const ask = (method, path, rest) => page("agentDoor", {method, path, ...rest, headers: {...headers, ...rest.headers}});
@@ -28,7 +28,9 @@ async function connect({step, page, lib}, scopes) {
   return {used, send,
     /** Calls one tool, which must do its work, and returns what it answers. */
     use: async (name, input = {}) => {
-      const {body} = await send("tools/call", {name, arguments: input});
+      let {body} = await send("tools/call", {name, arguments: input});
+      // A service of ours went quiet; the assistant is told which, and asks again.
+      if (body.result?.isError && lostOne() && JSON.stringify(body.result.content).includes("isn't answering right now")) ({body} = await send("tools/call", {name, arguments: input}));
       if (!body.result || body.result.isError) throw new Error(`${name}: ${JSON.stringify(body.error ?? body.result.content)}\n  sent ${JSON.stringify(input)}`);
       used.add(name);
       return body.result.structuredContent;
@@ -62,7 +64,7 @@ module.exports = {
     await use("billing_get");
     const people = keepFiles("agent-exports");
     const {downloadUrl} = await use("people_export");
-    check(downloadUrl && people().length === 1, "there is no file of the host's people");
+    check(downloadUrl && people().length > 0, "there is no file of the host's people");
     // The first call asks for the file, a worker makes it, and the next one links to it.
     const answers = keepFiles("organizer-form-exports");
     const {status: asked} = await use("forms_export", {formId});

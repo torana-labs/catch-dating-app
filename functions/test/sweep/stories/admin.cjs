@@ -82,7 +82,7 @@ module.exports = {
     const conversationId = supportConversationId("whatsapp", PHONES.guest);
     await put(`supportConversations/${conversationId}`, {...practice.data(), conversationId, channel: "whatsapp", contactAddress: PHONES.guest, status: "open", expiresAt: null, lastInboundAt: stamp(new Date(now.getTime() - 60000))});
     const reply = (body) => ({purpose: "supportConversation", conversationId, clientRequestId: newId("reply"), body, savedReplyId: null});
-    const {messageId} = await step("adminSendCatchWhatsappReply", "staff", reply("The doors open at seven."));
+    const {messageId} = await step("adminSendCatchWhatsappReply", "staff", reply("The doors open at seven."), {unsure: "couldn't confirm whether WhatsApp got this"});
     check(sent.length === 1 && sent[0].text.body === "The doors open at seven.", `one reply was sent ${sent.length} times`);
     const kept = (await db.doc(`supportConversations/${conversationId}/messages/${messageId}`).get()).data();
     check(kept?.providerMessageId === "wamid.story1", "the reply isn't in the conversation");
@@ -98,7 +98,7 @@ module.exports = {
     const intentId = HASH, phone = "+919800000099";
     await put(`salesInboundIntents/${intentId}`, {...practice.data(), intentId, source: "meta_lead_ad", status: "needs_identity_review", fullName: "Sample Lead", phone});
     const ask = () => ({purpose: "hostLeadFollowUp", intentId, clientRequestId: newId("follow")});
-    await step("adminSendCatchWhatsappReply", "staff", ask());
+    await step("adminSendCatchWhatsappReply", "staff", ask(), {unsure: "couldn't confirm whether WhatsApp got this"});
     check(sent.length === 1 && sent[0].template?.name === "host_lead_follow_up", `the follow-up was sent ${sent.length} times`);
     await refuses("adminSendCatchWhatsappReply", "staff", ask(), "one a week at most");
     check(sent.length === 1, "a second follow-up went out in the same week");

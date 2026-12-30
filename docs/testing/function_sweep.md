@@ -97,6 +97,12 @@ undone when the story ends:
 - `refuses(name, person, payload, words)` is a step that must be refused, with
   those words.
 
+A story that gets answers from outside is then told again, once without each
+answer, as if that service had gone down at that moment. The person must be told
+who isn't answering, and the same request sent again must finish the story. A
+step that must not be sent twice says so with `unsure` and its words for that.
+`stories.cjs --losing` does this by hand.
+
 Prefer a story to an entry under `unreached`.
 
 ## What this doesn't show

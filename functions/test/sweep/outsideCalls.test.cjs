@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const {OutsideWorldError, followCall, forgetProxy, noteOutside, refusedHost} = require("./outsideCalls.cjs");
+const {OutsideWorldError, aboutToAnswer, followCall, forgetProxy, keepAnswers, loseAnswer, noteOutside, refusedHost} = require("./outsideCalls.cjs");
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -44,4 +44,18 @@ test("the machine's proxy is forgotten, so no client can leave through it", () =
 test("an error that carries the refusal names its host", () => {
   assert.equal(refusedHost(new Error(`Upload failed: ${new OutsideWorldError("storage.example.com").message}`)), "storage.example.com");
   assert.equal(refusedHost(new Error("Only the host team can do this.")), null);
+});
+
+test("one answer is lost, the one asked for, and later ones arrive", async () => {
+  const lost = loseAnswer(1);
+  try {
+    const {outside} = await followCall(async () => {
+      aboutToAnswer("one.example.com");
+      assert.throws(() => aboutToAnswer("two.example.com"), OutsideWorldError);
+      aboutToAnswer("three.example.com");
+    });
+    assert.deepEqual([lost.host, outside], ["two.example.com", ["two.example.com"]]);
+  } finally {
+    keepAnswers();
+  }
 });
