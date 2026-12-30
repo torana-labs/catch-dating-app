@@ -373,6 +373,21 @@ refs, or authorize commands. `retire` checks live remote refs read-only and
 requires manual owner clearance and normal cleanup admission. Ordinary Git remains appropriate inside an
 existing task worktree; new task creation goes through the guard.
 
+### Commands That Need One Form
+
+Each of these fails quietly in its obvious form. The ones a tool could fix are
+fixed there; these are left.
+
+| Instead of | Use | Because |
+|---|---|---|
+| `git grep -E '\bname\b'` | `git grep -P '\bname\b'` | `-E` has no `\b` and finds nothing |
+| `sed 's/Name\b/…/'` on a Mac | `perl -pi -e` | the same, and it changes nothing |
+| `git show $REV:tool/x`, `for f in $files` in zsh | `"${REV}:tool/x"`, `while IFS= read -r f` | zsh reads `:t` as a modifier and doesn't split variables |
+| `npx tsc` in `functions/` | `npm run build` | the build also writes files the tests load |
+| `dart analyze <files>` before a push | `node <root>/tool/ci/complete_dart_analysis.mjs lib test --fatal-infos` in each package | plain analyze exits before the lint plugins finish |
+| `dart run build_runner build --build-filter …` | the same without the filter | the filter deletes the other generated files |
+| `verify_local.mjs --json` or `--list` as a check | `node tool/ci/local_pr_gates.mjs` | they print the gates and run none |
+
 ### Delegation Flow
 
 1. The parent records its exact base SHA and assigns non-overlapping claimed
