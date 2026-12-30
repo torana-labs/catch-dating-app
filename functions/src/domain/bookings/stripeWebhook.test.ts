@@ -74,7 +74,6 @@ test("stripeWebhookHandler queues a refund when admission rejects a capture",
         createdAt: Timestamp.fromMillis(1),
       },
     });
-    const refunds: Array<{paymentIntentId: string; amountMinor: number}> = [];
     const payload = checkoutEventPayload("checkout.session.completed");
 
     await assert.rejects(
@@ -83,9 +82,6 @@ test("stripeWebhookHandler queues a refund when admission rejects a capture",
         firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
         stripe: () => stripeClient({
           retrieveCheckoutSession: async () => checkoutSession(),
-          createRefund: async (input) => {
-            refunds.push(input);
-          },
         }),
         serverTimestamp: () => "server-now",
         signUpForEvent: async () => {
@@ -95,7 +91,6 @@ test("stripeWebhookHandler queues a refund when admission rejects a capture",
       isHttpsError("failed-precondition", "This event is full.")
     );
 
-    assert.deepEqual(refunds, []);
     assert.equal(
       (firestore.data["guestPayments/payment_1"] as
         Record<string, unknown>).status,
@@ -106,42 +101,10 @@ test("stripeWebhookHandler queues a refund when admission rejects a capture",
         .signUpFailed,
       true
     );
-  });
-
-test("Stripe webhook records refund intent before provider work",
-  async () => {
-    const firestore = new FakeFirestore({
-      "guestPayments/payment_1": {purpose: "booking",
-        status: "pending",
-        createdAt: Timestamp.fromMillis(1),
-      },
-    });
-    const payload = checkoutEventPayload("checkout.session.completed");
-
-    await assert.rejects(
-      stripeWebhookHandler(payload, stripeSignature(payload), "whsec_test", {
-        ...stripeWebhookDeps,
-        firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
-        stripe: () => stripeClient({
-          retrieveCheckoutSession: async () => checkoutSession(),
-          createRefund: async () => {
-            throw new Error("Stripe refund API unavailable.");
-          },
-        }),
-        serverTimestamp: () => "server-now",
-        signUpForEvent: async () => {
-          throw new HttpsError("failed-precondition", "This event is full.");
-        },
-      }),
-      isHttpsError("failed-precondition", "This event is full.")
-    );
-
-    const record = firestore.data["guestPayments/payment_1"] as
-      Record<string, unknown>;
-    assert.equal(record.status, "refundFailed");
-    assert.equal(record.signUpFailed, true);
-    assert.equal((record.cancellationRefund as {state: string}).state,
-      "pending");
+    // A timer sends the refund, so it is written down before anyone is asked.
+    assert.equal(((firestore.data["guestPayments/payment_1"] as
+      Record<string, unknown>).cancellationRefund as {state: string}).state,
+    "pending");
   });
 
 test("stripeWebhookHandler marks expired checkout sessions as failed",
@@ -339,9 +302,6 @@ function stripeClient(overrides: Partial<StripeClient>): StripeClient {
     },
     retrieveCheckoutSession: async () => {
       throw new Error("retrieveCheckoutSession should not be called.");
-    },
-    createRefund: async () => {
-      throw new Error("createRefund should not be called.");
     },
     ...overrides,
   };

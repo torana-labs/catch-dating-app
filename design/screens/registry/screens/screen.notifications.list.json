@@ -170,7 +170,7 @@
       "id": "uid_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "uidProvider loading renders the Activity route's notification-row skeleton through _ActivityScreenLoading.",
+      "source": "uidProvider loading renders the Activity route's notification-row skeleton through ActivityScreenSkeleton.",
       "captureIds": [
         "notifications_uid_loading"
       ],
@@ -444,7 +444,7 @@
           "file": "apps/consumer/lib/home/widgets/activity_section.dart",
           "symbol": "NotificationDayList"
         },
-        "currentOwner": "NotificationsListState + _NotificationDayGroups",
+        "currentOwner": "NotificationsListState + NotificationDayList",
         "targetOwner": "provider-free notification day groups",
         "dependencies": [
           "catch.surface"

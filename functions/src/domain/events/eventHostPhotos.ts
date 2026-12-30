@@ -39,6 +39,7 @@ import {validateEventHostPhotoDocument} from
   "../../platform/generated/validators/eventHostPhotoDocument";
 import {privateFileLink} from "../../platform/links/privateFileLink";
 import {logHiddenCause} from "../../platform/callables/hiddenCause";
+import {uploadedFileMetadata} from "../../platform/media/uploadedFile";
 import {fromOutside} from "../../platform/callables/outsideService";
 import {organizerManagers, signedInWithin} from
   "../../platform/callables/policies";
@@ -213,6 +214,16 @@ export async function hasCheckedIn(db: FirebaseFirestore.Firestore,
     attendee.status === "checkedIn";
 }
 
+/** Removes a staged original. One that stays, the daily clean-up removes. */
+async function discardStaged(bucket: HostPhotoBucket, path: string):
+  Promise<void> {
+  try {
+    await bucket.file(path).delete({ignoreNotFound: true});
+  } catch (error) {
+    logHiddenCause("removing a host photo's original", error);
+  }
+}
+
 async function signedUrl(bucket: HostPhotoBucket, path: string,
   expiresAtMillis: number): Promise<string> {
   return privateFileLink(bucket.file(path), expiresAtMillis);
@@ -248,12 +259,8 @@ async function requireStagedUpload(bucket: HostPhotoBucket, eventId: string,
   for (const fileName of UPLOAD_FILE_NAMES) {
     const path = hostPhotoUploadPrefix(eventId, photoId) + fileName;
     const file = bucket.file(path);
-    let metadata: import("@google-cloud/storage").FileMetadata;
-    try {
-      [metadata] = await file.getMetadata();
-    } catch {
-      continue;
-    }
+    const metadata = await uploadedFileMetadata(file);
+    if (!metadata) continue;
     const sizeBytes = Number(metadata.size);
     const ok = Number.isSafeInteger(sizeBytes) && sizeBytes >= 1 &&
       sizeBytes <= MAX_HOST_PHOTO_UPLOAD_BYTES &&
@@ -261,7 +268,7 @@ async function requireStagedUpload(bucket: HostPhotoBucket, eventId: string,
       UPLOAD_TYPES.has(metadata.contentType) &&
       metadata.metadata?.uploaderUid === uid;
     if (!ok) {
-      await file.delete({ignoreNotFound: true});
+      await discardStaged(bucket, path);
       throw new HttpsError("failed-precondition",
         "The uploaded photo did not match its upload.");
     }
@@ -310,25 +317,26 @@ export async function addEventHostPhotoHandler(
     .where("eventId", "==", data.eventId)
     .limit(MAX_EVENT_HOST_PHOTOS).get();
   if (shared.size >= MAX_EVENT_HOST_PHOTOS) {
-    await bucket.file(staged.path).delete({ignoreNotFound: true});
+    await discardStaged(bucket, staged.path);
     throw new HttpsError("resource-exhausted",
       `An event can share up to ${MAX_EVENT_HOST_PHOTOS} photos.`);
   }
-  const [source] = await bucket.file(staged.path).download();
+  const [source] = await fromOutside("File storage", () =>
+    bucket.file(staged.path).download());
   let reencoded: ReencodedHostPhoto;
   try {
     reencoded = await deps.reencode(source);
   } catch (error) {
-    await bucket.file(staged.path).delete({ignoreNotFound: true});
+    await discardStaged(bucket, staged.path);
     throw error;
   }
   const paths = hostPhotoPaths(data.eventId, data.photoId);
-  await Promise.all([
+  await fromOutside("File storage", () => Promise.all([
     bucket.file(paths.display).save(reencoded.display,
       {resumable: false, contentType: "image/jpeg"}),
     bucket.file(paths.thumbnail).save(reencoded.thumbnail,
       {resumable: false, contentType: "image/jpeg"}),
-  ]);
+  ]));
   const next: EventHostPhotoDocument = {
     eventId: data.eventId,
     organizerId: authority.organizerId,
@@ -349,7 +357,7 @@ export async function addEventHostPhotoHandler(
       "host photo document"));
     return next;
   });
-  await bucket.file(staged.path).delete({ignoreNotFound: true});
+  await discardStaged(bucket, staged.path);
   return respond(stored);
 }
 

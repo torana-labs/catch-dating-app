@@ -84,7 +84,7 @@
         "symbol": "EventRepository"
       }
     ],
-    "notes": "EditEventRouteScreen resolves uid, club, and event, handles loading/error/not-found/unauthorized route states, and delegates loaded state to EditEventScreen. EditEventController now owns loaded editability, schedule/policy lock derivation, field display state, save footer enabled/loading state, save error exposure, success/missing-location feedback copy, and pop-on-success policy. EditEventSaveRequest owns validated save payload construction. HostEventEditPrivateAccessState owns invite-only private-access watch and invite-code seed policy. HostEventEditFieldDisplayState owns schedule, location/details, and policy display values. EditEventScreen still owns local form controllers, location picker navigation, validation, EventBookingController.updateHostedEventMutation execution, and Navigator/snackbar side effects."
+    "notes": "EditEventRouteScreen resolves uid, club, and event, handles loading/error/not-found/unauthorized route states, and delegates the loaded state to EditEventScreen. EditEventController fills the create editor's draft from the event, works out once what bookings lock, reads an invite-only event's private access, uploads picked photos and checks the draft on Save. EditEventSaveRequest is the update an edited draft becomes. EditEventScreen runs the save and shows its result."
   },
   "designRefs": [
     {
@@ -216,7 +216,7 @@
       "id": "route_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "Club/event provider loading renders a tokenized Scaffold with HostRouteLoadingBody(showTabRail: false).",
+      "source": "Club/event provider loading renders EditEventRouteScreen's loading state.",
       "previewIds": [
         "EditEventRouteScreen/Route and section states"
       ],
@@ -339,7 +339,7 @@
       "id": "location_picker",
       "kind": "populated",
       "status": "captured",
-      "source": "MapPinTile opens LocationPickerScreen with map tiles optionally disabled for deterministic captures.",
+      "source": "EditEventScreen opens LocationPickerScreen with map tiles optionally disabled for deterministic captures.",
       "previewIds": [
         "EditEventRouteScreen/Route and section states"
       ],
@@ -487,7 +487,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "EditEventRouteScreen owns provider loading/access through EditEventRouteState. EditEventScreen owns form controllers, validation, location picker navigation, mutation execution, snackbar, and Navigator side effects while EditEventController owns loaded editability, schedule/policy locks, field display state, save footer state, save error display input, feedback copy, and pop-on-success policy; EditEventSaveRequest owns validated save payload construction; HostEventEditPrivateAccessState owns invite-only private-access watch and invite-code seed policy; HostEventEditFieldDisplayState owns schedule, location/details, and policy display values.",
+    "currentLayout": "EditEventRouteScreen owns provider loading/access through EditEventRouteState. EditEventScreen shows the create steps' forms (CreateStepForm) on one page on a phone (EditEventBody) and beside the step list and preview on an expanded window. EditEventController owns the draft, the schedule/policy locks (CreateEditFacts), the private-access read and validation; EditEventSaveRequest owns the save payload; CreateEditHandlers carries what only an edit offers.",
     "targetLayout": "Host Edit Event should keep route access in EditEventRouteState and compose provider-free form sections from the existing field display adapters.",
     "sections": [
       {
@@ -554,7 +554,7 @@
           "file": "apps/host/lib/create/create_when_body.dart",
           "symbol": "CreateWhenBody"
         },
-        "currentOwner": "CreateLockedScheduleSection",
+        "currentOwner": "CreateWhenBody",
         "targetOwner": "provider-free schedule section",
         "dependencies": [
           "catch.field",
@@ -566,7 +566,7 @@
           "schedule_locked",
           "validation_error"
         ],
-        "migration": "HostEventEditScheduleFieldState owns date/time/duration display and validation copy; EditEventController owns schedule lock state."
+        "migration": "CreateWhenBody owns date/time display; EditEventController owns the schedule lock."
       },
       {
         "id": "section.host.event_edit.location_details",
@@ -591,7 +591,7 @@
           "location_picker",
           "validation_error"
         ],
-        "migration": "HostEventEditLocationDetailsFieldState owns map pin, distance, pace, description, and picker display state."
+        "migration": "CreateWhenBody owns the place and CreateRoutePlanSection the route plan; CreateFlowState supplies their display values."
       },
       {
         "id": "section.host.event_edit.policy",
@@ -617,7 +617,7 @@
           "policy_locked",
           "private_access_loading"
         ],
-        "migration": "HostEventEditPolicyFieldState owns policy editor display switches, admission/cancellation copy, currency labels, and selected policy state; HostEventEditPrivateAccessState owns invite-only private-access watch and invite-code seed policy."
+        "migration": "EditEventPolicySection owns the admission format, invite code, caps, pricing, ages and cancellation over CreatePolicyHandlers; EditEventController owns the invite-only private-access read."
       },
       {
         "id": "section.host.event_edit.footer",
@@ -631,7 +631,7 @@
           "file": "packages/catch_ui/lib/src/components/catch_dock.dart",
           "symbol": "CatchDock"
         },
-        "currentOwner": "EditHostedEventFooter over EditEventSaveRequest",
+        "currentOwner": "EditEventScreen over EditEventSaveRequest",
         "targetOwner": "provider-free mutation footer",
         "dependencies": [
           "catch.button"
@@ -641,7 +641,7 @@
           "submit_error",
           "success_pop"
         ],
-        "migration": "EditEventController now owns save enabled/loading/error input, feedback copy, and pop-on-success policy while EditEventSaveRequest owns validated save payload construction and EditHostedEventFooter renders the CatchButton dock. HostEventEditIntent owns typed route callback payloads."
+        "migration": "EditEventController checks the draft and EditEventSaveRequest owns the save payload; EditEventScreen draws the Save dock."
       }
     ]
   },

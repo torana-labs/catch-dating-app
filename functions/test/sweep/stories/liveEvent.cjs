@@ -110,20 +110,6 @@ const consoleOf = ({lib, db, PEOPLE}) => {
 };
 
 module.exports = {
-  "a host shares a photo from the night, and takes it back": async (t) => {
-    const {step} = t;
-    const eventId = await openEvent(t, {format: {activityKind: "singlesMixer", interactionModel: "freeFormMixer"}});
-    await endEvent(t, eventId);
-    const photoId = newId("photo");
-    const bytes = await require("sharp")({create: {width: 40, height: 30, channels: 3, background: "white"}}).png().toBuffer();
-    t.keepFiles(`events/${eventId}`);
-    t.upload(`events/${eventId}/hostPhotoUploads/${photoId}/original.png`, {bytes, contentType: "image/png", metadata: {uploaderUid: t.PEOPLE.owner}});
-    await step("addEventHostPhoto", "owner", {eventId, photoId});
-    const shared = async () => (await step("listEventHostPhotos", "owner", {eventId})).photos.length;
-    t.check(await shared() === 1, "the photo is not in the event's album");
-    await step("deleteEventHostPhoto", "owner", {eventId, photoId});
-    t.check(await shared() === 0, "the photo is still in the event's album");
-  },
   "a guest who booked is ticked off at the door, and the event opens for them": async (t) => {
     const {step, db, PEOPLE, check} = t;
     const eventId = await openEvent(t, {format: {activityKind: "singlesMixer", interactionModel: "freeFormMixer"}, modules: ["wingman_requests"]});

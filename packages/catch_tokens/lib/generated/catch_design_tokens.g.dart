@@ -211,11 +211,7 @@ abstract final class GeneratedCatchRadiusTokens {
 
 abstract final class GeneratedCatchFontFamilyTokens {
   static const String voice = 'Archivo';
-  static const String head = 'Archivo';
   static const String function = 'Inter';
-  @Deprecated('Alias of font.family.function; P7 deletes it.')
-  static const String data = 'Inter';
-  static const String serif = 'Archivo';
   static const String sans = 'Inter';
   @Deprecated('Alias of font.family.function; P7 deletes it.')
   static const String mono = 'Inter';
@@ -836,18 +832,7 @@ abstract final class GeneratedCatchTypeQuietTokens {
 }
 
 abstract final class GeneratedCatchLayoutTokens {
-  static const double activityMapPinRestingSize = 26.0;
-  static const double activityMapPinSelectedSize = 38.0;
-  static const double activityMapPinFlagMaxWidth = 180.0;
-  static const double activityMapPinNativeCanvasPadding = 4.0;
-  static const double activityMapPinShadowBlur = 3.0;
-  static const double activityMapPinShadowDy = 2.0;
   static const double guestTicketQrExtent = 104.0;
-  static const double recordAvatarExtent = 40.0;
-  static const double recordLeadingGap = 12.0;
-  static const double recordVerticalPadding = 8.0;
-  static const double recordTitleGap = 4.0;
-  static const double recordBodyGap = 8.0;
   static const double selectionHorizontalPadding = 12.0;
   static const double selectionVerticalPadding = 6.0;
   static const double statusHorizontalPadding = 8.0;
@@ -973,8 +958,6 @@ abstract final class GeneratedCatchOpacityTokens {
   static const double hover = 0.04;
   static const double pressed = 0.08;
   static const double onColour = 0.55;
-  static const double badgePigmentInk = 0.75;
-  static const double activityMapPinShadow = 0.3;
   static const double guestTicketSpentCode = 0.35;
   @Deprecated('Alias of opacity.hover; P7 deletes it.')
   static const double controlOverlayHover = 0.04;
@@ -1071,7 +1054,6 @@ abstract final class GeneratedCatchStrokeTokens {
   static const double progressIndicator = 2.0;
   static const double avatarRing = 2.0;
   static const double selection = 3.0;
-  static const double passProgress = 2.6;
   static const double control = 1.5;
   static const double focus = 2.0;
   static const double selected = 2.0;

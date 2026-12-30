@@ -17,6 +17,7 @@
  * their own edge when a provider wants major units.
  */
 
+import {OutsideServiceError} from "../../platform/callables/outsideService";
 import {paymentsCatalog} from "../../platform/generated/paymentsCatalog";
 
 export type PaymentProviderId = keyof typeof paymentsCatalog.providers;
@@ -93,13 +94,13 @@ export interface ProviderRefund {
 
 /** A provider call failed. `disposition` says whether money may have moved:
  * only `outcomeUnknown` requires recovery by receipt or lookup. */
-export class PaymentProviderError extends Error {
+export class PaymentProviderError extends OutsideServiceError {
   constructor(
     message: string,
     readonly disposition: "requestNotSent" | "rejected" | "outcomeUnknown",
     readonly httpStatus: number | null = null,
   ) {
-    super(message);
+    super(message, "The payment service", disposition === "rejected");
     this.name = "PaymentProviderError";
   }
 }

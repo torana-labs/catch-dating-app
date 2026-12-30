@@ -345,47 +345,24 @@ module.exports = {
     t.providers.openSecrets({ORGANIZER_CREDENTIALS: "none yet",
       FORM_RAZORPAY_PARTNER_CONFIG: {schema: "catch.form-razorpay-partner/v2", clientId: "sample-client", clientSecret: "sample-client-key", mode: "test", credentialSecretId: "ORGANIZER_CREDENTIALS", webhookSecret: "s".repeat(40)}});
     t.providers.openRazorpaySignIn("acc_SampleStory0002");
-    const begun = await step("manageOrganizerFormPaymentConnection", "owner", {...at, action: "begin", connectionId: null});
-    const link = JSON.stringify(begun).match(/https:\/\/auth\.razorpay\.com[^"]+/u)[0];
-    const back = {method: "GET", path: "/", query: {state: new URL(link).searchParams.get("state"), code: "sample-code"}};
-    const page = await t.page("organizerFormPaymentOauthCallback", back);
+    const signIn = async () => {
+      const begun = await step("manageOrganizerFormPaymentConnection", "owner", {...at, action: "begin", connectionId: null});
+      const link = JSON.stringify(begun).match(/https:\/\/auth\.razorpay\.com[^"]+/u)[0];
+      const back = {method: "GET", path: "/", query: {state: new URL(link).searchParams.get("state"), code: "sample-code"}};
+      return {connectionId: begun.connectionId, back, page: await t.page("organizerFormPaymentOauthCallback", back)};
+    };
+    let {connectionId, back, page} = await signIn();
+    // Razorpay takes a sign-in once, so when it gets lost they are asked to start over.
+    if (t.lostOne() && page.body.includes("to reconnect")) ({connectionId, back, page} = await signIn());
     t.check(page.status === 200, `they signed in, and the page says: ${page.body}`);
-    const now = async () => (await step("manageOrganizerFormPaymentConnection", "owner", {...at, action: "list", connectionId: null})).connections[0];
-    const {connectionId, status} = await now();
+    const now = async () => (await step("manageOrganizerFormPaymentConnection", "owner", {...at, action: "list", connectionId: null})).connections.find((entry) => entry.connectionId === connectionId);
+    const {status} = await now();
     t.check(status === "ready", `they signed in, and the connection is ${status}`);
     await step("manageOrganizerFormPaymentConnection", "owner", {...at, action: "refresh", connectionId});
     await step("manageOrganizerFormPaymentConnection", "owner", {...at, action: "disconnect", connectionId});
     t.check((await now()).status === "disconnected", "they left, and guests can still pay them");
     const late = await t.page("organizerFormPaymentOauthCallback", back);
     t.check(late.status === 400, "a used sign-in link connects the account again");
-  },
-  "an organizer gives its bank details, and Razorpay opens an account": async (t) => {
-    const {step} = t;
-    await t.without("organizerPaymentConnections");
-    const razorpay = t.providers.openRazorpayRoute();
-    const person = {email: "accounts@example.com", phone: "+919800000009"};
-    await step("createRazorpayHostPaymentAccount", "owner", {...at, legalBusinessName: "Sample Events", businessType: "proprietorship", contactName: "Sample Owner", ...person, businessModel: "Small ticketed events for adults", businessPan: "ABCDE1234F",
-      bankAccountNumber: "123456789012", ifscCode: "HDFC0000001", beneficiaryName: "Sample Events", stakeholderName: "Sample Owner", stakeholderEmail: person.email, stakeholderPhone: person.phone, stakeholderPan: "ABCDE1234F",
-      stakeholderOwnershipPercent: 100, stakeholderIsDirector: false, stakeholderIsExecutive: true, termsAccepted: true});
-    t.check(razorpay.stakeholders() === 1, `one owner was sent, and Razorpay has ${razorpay.stakeholders()}`);
-    const standing = async () => (await step("refreshRazorpayHostPaymentAccount", "owner", at)).connection.onboarding.status;
-    t.check(await standing() === "pending", "Razorpay is still checking, and the account reads as ready");
-    razorpay.activate();
-    t.check(await standing() === "complete", "Razorpay said yes, and the account does not read as ready");
-  },
-  "a host looks a place up, and a guest searches": async (t) => {
-    const {step} = t;
-    t.providers.openGooglePlaces();
-    const {predictions, places} = await step("placesAutocomplete", "owner", {input: "Sample Hall"});
-    const [found] = predictions ?? places;
-    await step("placeDetails", "owner", {placeId: found.placeId});
-    process.env.ALGOLIA_APPLICATION_ID = "sampleapp";
-    try {
-      t.providers.openAlgolia("sampleapp");
-      await step("exploreSearch", "guest", {query: "social"});
-    } finally {
-      delete process.env.ALGOLIA_APPLICATION_ID;
-    }
   },
   "a guest reviews what a form says about them and keeps it": async (t) => {
     const {step, db, PEOPLE} = t;

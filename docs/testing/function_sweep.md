@@ -88,11 +88,26 @@ A story can also use a Function through its web address, as an outside program
 does. `stories/assistant.cjs` connects an assistant and uses every tool a host
 can give it, so a new tool fails there until a step uses it.
 
-A story can pay, too. `providers.cjs` stands in for Razorpay, Stripe, Khalti,
-Google places, Algolia, WhatsApp and Secret Manager: `t.providers.openStripe()`
-answers for Stripe until the story ends, in the shapes Stripe documents. What a
-stand-in doesn't know, it refuses by name, so add it there. `t.later(10,
-"reconcilePublicEventPayments")` lets ten minutes pass and starts that timer.
+A story can also stand in for what the emulator doesn't have. All of it is
+undone when the story ends:
+
+- `provider(host, answer)` answers for a provider we call;
+- `providers.openStripe()` and the others in `providers.cjs` answer in the
+  shapes a provider documents and keep what they were told, so a story can pay
+  and refund. What one doesn't know, it refuses by name: add it there;
+- `later(10, "reconcilePublicEventPayments")` lets ten minutes pass and starts
+  that timer;
+- `settings(values)` sets environment settings;
+- `swap(target, name, replacement)` replaces one method;
+- `refuses(name, person, payload, words)` is a step that must be refused, with
+  those words.
+
+A story that gets answers from outside is then told again, once without each
+answer, as if the service did its work and the line dropped before we heard. The
+person must be told who isn't answering, and the same request sent again must
+finish the story. A web hook or a timer is sent or started again, as it is in
+production. A step that must not be sent twice says so with `unsure` and its
+words for that. `stories.cjs --losing` does this by hand.
 
 Prefer a story to an entry under `unreached`.
 

@@ -10,7 +10,7 @@
 
 const net = require("node:net");
 const path = require("node:path");
-const {OutsideWorldError, noteOutside, standIns} = require("./outsideCalls.cjs");
+const {OutsideWorldError, SECRETS, askStandIn, noteOutside, standIns} = require("./outsideCalls.cjs");
 const {PEOPLE, PHONES} = require("./world.cjs");
 
 const LOCAL = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
@@ -32,7 +32,7 @@ function install(seen) {
   globalThis.fetch = async (input, init) => {
     const {hostname} = new URL(typeof input === "string" ? input : input.url ?? String(input));
     if (LOCAL.has(hostname)) return realFetch(input, init);
-    if (standIns.has(hostname)) return standIns.get(hostname)(input, init);
+    if (standIns.has(hostname)) return await askStandIn(hostname, input, init);
     noteOutside(hostname);
     // Set while the sweep asks the other question: what if they answer, and say no?
     if (process.env.SWEEP_OUTSIDE === "refuse") return Response.json({error: {message: "Refused.", code: 100}}, {status: 400});
@@ -46,9 +46,9 @@ function install(seen) {
   for (const name of Object.getOwnPropertyNames(SecretManagerServiceClient.prototype)) {
     if (!/^(?:access|add|create|delete|destroy|disable|enable|get|list|update)[A-Z]?.*Secret/u.test(name) || /Async$|Stream$/u.test(name)) continue;
     SecretManagerServiceClient.prototype[name] = async (request) => {
-      if (standIns.has("secretmanager.googleapis.com")) return standIns.get("secretmanager.googleapis.com")(name, request);
-      noteOutside("secretmanager.googleapis.com");
-      throw new OutsideWorldError("secretmanager.googleapis.com");
+      if (standIns.has(SECRETS)) return await askStandIn(SECRETS, name, request);
+      noteOutside(SECRETS);
+      throw new OutsideWorldError(SECRETS);
     };
   }
 

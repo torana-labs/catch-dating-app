@@ -495,7 +495,7 @@
           "uid_loading_or_missing",
           "populated_queries"
         ],
-        "migration": "Done: HostInboxScreen retired."
+        "migration": "Done."
       },
       {
         "id": "section.host.inbox_row_list",
@@ -556,7 +556,7 @@
         "states": [
           "broadcast_composer_lifecycle"
         ],
-        "migration": "Done: HostBroadcastComposerSheet retired."
+        "migration": "Done."
       },
       {
         "id": "section.host.messaging_sends",
@@ -617,7 +617,7 @@
         "states": [
           "customer_campaign_draft"
         ],
-        "migration": "Done: HostCampaignEditor retired.",
+        "migration": "Done.",
         "previewIds": [
           "HostCampaignScreen/Setup loading"
         ]
@@ -628,7 +628,7 @@
     {
       "id": "DS-HOST-INBOX-001",
       "status": "open",
-      "nextAction": "Compare the redesigned Messages list with the Host-v2 Inbox board; the old HostInboxScreen numbers no longer apply."
+      "nextAction": "Compare the redesigned Messages list with the Host-v2 Inbox board; the numbers measured on the old inbox screen no longer apply."
     },
     {
       "id": "DS-HOST-INBOX-002",

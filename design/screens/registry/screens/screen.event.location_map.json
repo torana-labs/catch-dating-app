@@ -135,7 +135,7 @@
       "id": "route_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "eventDetailViewModelProvider loading renders EventLocationMapLoadingBody inside _ChromelessMapScaffold with floating map controls, a map-shaped skeleton, and a directions-card placeholder.",
+      "source": "eventDetailViewModelProvider loading renders EventLocationMapLoadingBody inside ChromelessMapScaffold with floating map controls, a map-shaped skeleton, and a directions-card placeholder.",
       "tests": [
         "packages/catch_pages/test/event/events_widgets_test.dart"
       ],
@@ -164,7 +164,7 @@
       "id": "event_not_found",
       "kind": "empty",
       "status": "captured",
-      "source": "A null EventDetailViewModel event renders Event not found copy inside _ChromelessMapScaffold.",
+      "source": "A null EventDetailViewModel event renders Event not found copy inside ChromelessMapScaffold.",
       "nextAction": "Keep the missing/deleted event capture current while route-state branching moves into an adapter.",
       "previewIds": [
         "EventLocationMapRouteScreen/Route states"
@@ -426,7 +426,7 @@
     {
       "id": "DP-EVENT-MAP-004",
       "status": "blocked",
-      "nextAction": "Canonical Event Location Map reference export is blocked until design provides a standalone full-screen map route source; current Claude sources only provide MapCard, MapPicker, and MapPin primitives."
+      "nextAction": "Canonical Event Location Map reference export is blocked until design provides a standalone full-screen map route source; current Claude sources only provide map card, map picker and map pin primitives."
     },
     {
       "id": "DP-EVENT-MAP-005",

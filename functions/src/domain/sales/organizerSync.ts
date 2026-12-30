@@ -1,5 +1,6 @@
 import * as admin from "firebase-admin";
 import {isDeepStrictEqual} from "node:util";
+import {authAccountOrNull} from "../../platform/access/authAccount";
 import {defineProjections, type DispatchChange} from
   "../../platform/dispatch/runtime";
 import {prepareLinkedLeadChannel} from "../payments/growth/organizerGrowthFacts";
@@ -35,11 +36,9 @@ export interface OrganizerSyncDeps {
   phoneOf: (uid: string) => Promise<string | null>;
 }
 
-const defaultDeps: OrganizerSyncDeps = {
-  phoneOf: async (uid) => {
-    const user = await admin.auth().getUser(uid).catch(() => null);
-    return user?.phoneNumber ?? null;
-  },
+export const salesLeadDeps: OrganizerSyncDeps = {
+  // A failed lookup is thrown, so the dispatcher runs this again.
+  phoneOf: async (uid) => (await authAccountOrNull(uid))?.phoneNumber ?? null,
 };
 
 const text = (value: unknown) =>
@@ -94,7 +93,7 @@ export async function syncSalesAccountIdentity(
  * @return {Promise<string[]>} The enquiries linked now.
  */
 export async function linkLeadsAtSignup(db: FirebaseFirestore.Firestore,
-  organizerId: string, at: Date, deps: OrganizerSyncDeps = defaultDeps):
+  organizerId: string, at: Date, deps: OrganizerSyncDeps = salesLeadDeps):
   Promise<string[]> {
   const organizer = (await db.collection("organizers").doc(organizerId)
     .get()).data();

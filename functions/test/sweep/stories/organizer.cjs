@@ -3,9 +3,10 @@
 // An organizer's wider work: multi-day programs, contacts, messages,
 // connected providers, and guests' cross-paths plans.
 
-const {HOUR, ORGANIZER, PLACE, newId, openEvent} = require("./common.cjs");
+const {EVENT, HOUR, ORGANIZER, PLACE, newId, openEvent} = require("./common.cjs");
 
 const at = {organizerId: ORGANIZER};
+const {aboutToAnswer} = require("../outsideCalls.cjs");
 const longId = (what) => `${newId(what)}-0000000000000000`;
 
 /**
@@ -29,6 +30,7 @@ async function withProviders(host, answers, work) {
   globalThis.fetch = async (input, init) => {
     const url = new URL(typeof input === "string" ? input : input.url ?? String(input));
     const reply = url.hostname === host && answers[url.pathname];
+    if (reply) aboutToAnswer(host);
     return reply ? new Response(JSON.stringify(reply), {status: 200, headers: {"content-type": "application/json"}}) : await kept.fetch(input, init);
   };
   Object.assign(SecretManagerServiceClient.prototype, secrets);
@@ -292,6 +294,8 @@ module.exports = {
         const {connection: {connectionId}} = await step("completeOrganizerWhatsappConnection", "owner", {...at, authorizationCode: "sample-code-00000000000001", wabaId: waba, phoneNumberId: phone, businessId: business});
         const {templates: [template]} = await step("syncOrganizerWhatsappTemplates", "owner", {...at, connectionId});
         await step("sendOrganizerWhatsappTest", "owner", {...at, connectionId, templateId: template.templateId, toE164: "+919000000062", templateVariables: Object.fromEntries(template.variableNames.map((name) => [name, "Sample Friend"]))});
+        await step("disconnectOrganizerWhatsappConnection", "owner", {...at, connectionId});
+        t.check((await t.db.doc(`organizerSenderConnections/${connectionId}`).get()).data().status === "disconnected", "the number is still connected after leaving");
       });
     } finally {
       for (const name of ["META_WHATSAPP_APP_ID", "META_WHATSAPP_EMBEDDED_SIGNUP_CONFIG_ID", "META_WHATSAPP_GRAPH_VERSION"]) {
@@ -299,6 +303,78 @@ module.exports = {
         else process.env[name] = kept[name];
       }
     }
+  },
+  "an organizer sets up payouts with Razorpay after a slip in the bank details": async (t) => {
+    const {step, refuses, check, swap, without, db} = t;
+    await without("organizerPaymentConnections");
+    const asked = [];
+    let bankRefuses = true;
+    // Razorpay's own client, one step before the network.
+    const API = require("razorpay/dist/api.js");
+    const answer = (method) => async ({url, data}) => {
+      asked.push(`${method} ${url}`);
+      aboutToAnswer("api.razorpay.com");
+      if (method === "post" && url === "/accounts") return {id: "acc_SampleStory0001", status: "created"};
+      if (url.endsWith("/stakeholders")) return method === "get" ? {items: asked.filter((entry) => entry === `post ${url}`).map(() => ({id: "sth_Sample0001"}))} : {id: "sth_Sample0001"};
+      if (method === "post" && url.endsWith("/products")) return {id: "acc_prd_Sample0001", activation_status: "requested", requirements: []};
+      if (method === "patch" && bankRefuses) throw {statusCode: 400, error: {description: "The IFSC code is wrong."}};
+      if (url.includes("/products/")) return {id: "acc_prd_Sample0001", activation_status: "activated", requirements: []};
+      return {id: "acc_SampleStory0001", status: "activated"};
+    };
+    for (const method of ["get", "post", "patch"]) swap(API.prototype, method, answer(method));
+    const details = {...at, legalBusinessName: "Sample Evenings", businessType: "proprietorship", contactName: "Sample Owner", email: "owner@example.com", phone: "+919000000071", businessModel: "Weekly socials", businessPan: "AAAAA0000A",
+      bankAccountNumber: "000000000000", ifscCode: "SAMP0000001", beneficiaryName: "Sample Owner", stakeholderName: "Sample Owner", stakeholderEmail: "owner@example.com", stakeholderPhone: "+919000000071", stakeholderPan: "AAAAA0000A",
+      stakeholderOwnershipPercent: 100, stakeholderIsDirector: false, stakeholderIsExecutive: true, termsAccepted: true};
+    await refuses("createRazorpayHostPaymentAccount", "owner", details, "The IFSC code is wrong.");
+    bankRefuses = false;
+    const made = await step("createRazorpayHostPaymentAccount", "owner", details);
+    check(made.onboardingStatus === "complete", `the account is ${made.onboardingStatus}`);
+    for (const once of ["post /accounts", "post /accounts/acc_SampleStory0001/stakeholders", "post /accounts/acc_SampleStory0001/products"]) {
+      check(asked.filter((entry) => entry === once).length === 1, `trying again did "${once}" ${asked.filter((entry) => entry === once).length} times: ${asked.join(", ")}`);
+    }
+    const {connection} = await step("refreshRazorpayHostPaymentAccount", "owner", at);
+    check(connection.accountId === made.accountId, "a refresh lost the account");
+    const {docs} = await db.collection("organizerPaymentConnections").get();
+    check(docs.length === 1, `${docs.length} connections for one account`);
+  },
+  "an organizer sets up payouts with Stripe and comes back to finish": async (t) => {
+    const {step, check, providers, without, db} = t;
+    await without("organizerPaymentConnections");
+    const stripe = providers.openStripe();
+    for (let visit = 0; visit < 2; visit += 1) {
+      const {onboardingUrl} = await step("createStripeHostOnboardingLink", "owner", {...at, country: "us", defaultCurrency: "usd"});
+      check(onboardingUrl === "https://connect.stripe.com/setup/sample", "there is no page to finish on");
+    }
+    check(stripe.accounts() === 1, `one organizer has ${stripe.accounts()} accounts`);
+    await step("refreshStripeHostPaymentAccount", "owner", at);
+    const {docs} = await db.collection("organizerPaymentConnections").get();
+    check(docs.length === 1, `${docs.length} connections for one account`);
+  },
+  "a host shares a photo from the night and takes it back": async (t) => {
+    const {step, check, put, db, upload, keepFiles, swap, stamp, now, PEOPLE} = t;
+    const sharp = require("sharp");
+    const {File} = require("@google-cloud/storage");
+    await t.without("eventHostPhotos");
+    const removed = new Set();
+    swap(File.prototype, "delete", async function gone() {
+      aboutToAnswer("storage.googleapis.com");
+      removed.add(this.name);
+      return [{}];
+    });
+    const event = db.doc(`events/${EVENT}`), photoId = "storyPhoto0000000001";
+    await put(event.path, {...(await event.get()).data(), startTime: stamp(new Date(now.getTime() - HOUR)), endTime: stamp(new Date(now.getTime() + HOUR))});
+    const original = `events/${EVENT}/hostPhotoUploads/${photoId}/original.jpg`, folder = `events/${EVENT}/hostPhotos/${photoId}`;
+    const saved = keepFiles(folder);
+    upload(original, {bytes: await sharp({create: {width: 60, height: 40, channels: 3, background: "#3366cc"}}).jpeg().toBuffer(), contentType: "image/jpeg", metadata: {uploaderUid: PEOPLE.owner}});
+    const on = {eventId: EVENT, photoId};
+    const {photo} = await step("addEventHostPhoto", "owner", on);
+    check(photo.width === 60 && photo.height === 40 && saved().length === 2, `the photo was kept as ${saved().length} files, ${photo.width} by ${photo.height}`);
+    check(removed.has(original), "the original, with where it was taken, is still there");
+    const {photos} = await step("listEventHostPhotos", "owner", {eventId: EVENT});
+    check(photos.some((entry) => entry.photoId === photoId), "the photo isn't on the event");
+    await step("deleteEventHostPhoto", "owner", on);
+    check((await db.collection("eventHostPhotos").get()).empty, "the photo is still on the event");
+    check([...removed].filter((name) => name.startsWith(folder)).length === 2, `taking it back left files behind: ${[...removed].join(", ")}`);
   },
   "two guests plan to go to an event together, and one calls it off": async (t) => {
     const {step, backstage, db, put, lib, stamp, days, PEOPLE} = t;

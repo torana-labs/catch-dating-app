@@ -8,7 +8,7 @@
 const {createHmac} = require("node:crypto");
 const {standIns} = require("./outsideCalls.cjs");
 
-module.exports = {openAlgolia, openGooglePlaces, openKhalti, openRazorpay, openRazorpaySignIn, openRazorpayRoute, openSecrets, openStripe, openWhatsapp};
+module.exports = {openKhalti, openRazorpay, openRazorpaySignIn, openSecrets, openStripe};
 
 let made = 0;
 const newId = (prefix) => `${prefix}Sample${String(made += 1).padStart(8, "0")}`;
@@ -128,10 +128,11 @@ function openStripe() {
   standIn("api.stripe.com", ({method, path, query, headers, body}) => {
     const [, kind, id] = /^\/v1\/(checkout\/sessions|payment_intents|refunds)(?:\/(\w+))?$/u.exec(path) ?? [];
     if (path === "/v2/core/accounts") {
-      const account = {id: newId("acct_"), object: "v2.core.account", identity: {country: body.identity.country}, defaults: body.defaults, requirements: null, configuration: null};
-      accounts.set(account.id, account);
-      open(account, "restricted", [{awaiting_action_from: "user", description: "representative.dob", errors: [], minimum_deadline: {status: "currently_due"}}]);
-      return shown(account, body.include);
+      return shown(once(headers["idempotency-key"] ?? newId("key"), () => {
+        const account = {id: newId("acct_"), object: "v2.core.account", identity: {country: body.identity.country}, defaults: body.defaults, requirements: null, configuration: null};
+        accounts.set(account.id, account);
+        return open(account, "restricted", [{awaiting_action_from: "user", description: "representative.dob", errors: [], minimum_deadline: {status: "currently_due"}}]);
+      }), body.include);
     }
     if (path.startsWith("/v2/core/accounts/")) return shown(accounts.get(path.split("/")[4]), Object.entries(query).filter(([key]) => /^include\[\d+\]$/u.test(key)).map(([, part]) => part));
     if (path === "/v2/core/account_links") return {object: "v2.core.account_link", account: body.account, url: "https://connect.stripe.com/setup/sample", expires_at: new Date(Date.now() + 300000).toISOString()};
@@ -165,6 +166,7 @@ function openStripe() {
     return {payment_intents: intents, refunds}[kind]?.get(id);
   });
   return {
+    accounts: () => accounts.size,
     refunds: () => [...refunds.values()],
     /** The organizer gives Stripe the last thing it asked for. */
     finish: (accountId) => open(accounts.get(accountId), "active", []),
@@ -195,50 +197,8 @@ function openRazorpaySignIn(accountId) {
   });
 }
 
-/** Razorpay Route, where we open an account for an organizer. */
-function openRazorpayRoute() {
-  const accountId = newId("acc_"), productId = newId("acc_prd_"), stakeholders = [];
-  let status = "requested";
-  standIn("api.razorpay.com", ({method, path, body}) => {
-    const at = path.replace(accountId, ":account").replace(productId, ":product");
-    if (at === "/v2/accounts" && method === "POST") return {id: accountId, type: "route", status: "created", email: body.email};
-    if (at === "/v2/accounts/:account") return {id: accountId, type: "route", status: "created"};
-    if (at === "/v2/accounts/:account/stakeholders") {
-      if (method === "POST") stakeholders.push({id: newId("sth_"), name: body.name});
-      return method === "POST" ? stakeholders.at(-1) : {entity: "collection", count: stakeholders.length, items: stakeholders};
-    }
-    if (at.startsWith("/v2/accounts/:account/products")) return {id: productId, account_id: accountId, product_name: "route", activation_status: status, requirements: status === "activated" ? [] : [{field_reference: "settlements.account_number", reason_code: "document_missing", status: "required"}]};
-    return null;
-  });
-  return {activate: () => void (status = "activated"), stakeholders: () => stakeholders.length};
-}
-
 /** Khalti: takes every key but one. */
 function openKhalti(refused) {
   standIns.set("dev.khalti.com", async (_, {headers}) => String(new Headers(headers).get("authorization")).includes(refused) ?
     Response.json({detail: "Invalid token.", status_code: 401}, {status: 401}) : Response.json({purchase_order_id: ["This field is required."], error_key: "validation_error"}, {status: 400}));
-}
-
-/** WhatsApp's own service, taking whatever we send. */
-function openWhatsapp() {
-  const sent = [];
-  standIn("graph.facebook.com", ({method, path, body}) => {
-    if (method !== "POST" || !path.endsWith("/messages")) return null;
-    const id = newId("wamid.");
-    sent.push({id, body});
-    return {messaging_product: "whatsapp", contacts: [{input: body.to, wa_id: body.to}], messages: [{id}]};
-  });
-  return {sent};
-}
-
-/** Google's place search: one hall. */
-function openGooglePlaces() {
-  standIn("places.googleapis.com", ({path}) => path.endsWith(":autocomplete") ?
-    {suggestions: [{placePrediction: {placeId: "sample-place", text: {text: "Sample Hall, 1 Sample Street"}, structuredFormat: {mainText: {text: "Sample Hall"}, secondaryText: {text: "1 Sample Street"}}}}]} :
-    {id: "sample-place", displayName: {text: "Sample Hall"}, formattedAddress: "1 Sample Street", location: {latitude: 22.7, longitude: 75.8}, addressComponents: []});
-}
-
-/** Algolia's search: nothing found, in as many lists as were asked for. */
-function openAlgolia(appId) {
-  standIn(`${appId}.algolia.net`.toLowerCase(), ({body}) => ({results: (body.requests ?? []).map(() => ({hits: [], nbHits: 0, page: 0, nbPages: 0, hitsPerPage: 20}))}));
 }

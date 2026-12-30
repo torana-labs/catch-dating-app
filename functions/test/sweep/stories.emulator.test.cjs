@@ -13,7 +13,7 @@ const needsEmulator = !process.env.FIRESTORE_EMULATOR_HOST && "needs the Firesto
 const files = fs.readdirSync(path.join(__dirname, "stories")).filter((file) => file !== "common.cjs").map((file) => file.replace(".cjs", ""));
 
 test("work that takes several steps can be finished, and so can the jobs each step starts", {skip: needsEmulator, timeout: 15 * 60 * 1000}, async () => {
-  const reports = await runApart("stories.cjs", files.map((file) => ["--jobs", `--file=${file}`]));
+  const reports = await runApart("stories.cjs", files.map((file) => ["--jobs", "--losing", `--file=${file}`]));
   const failed = reports.flatMap((report) => report.failed);
   assert.equal(failed.length, 0, `\n${failed.map(({title, why}) => `${title}: ${why}`).join("\n")}\nSee docs/testing/function_sweep.md.`);
   assert.deepEqual(reports.flatMap(({repeats}) => repeats).map(({title, name, why}) => `${title}: ${name} ${why}`), [],

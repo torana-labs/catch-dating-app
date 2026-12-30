@@ -35,6 +35,7 @@ export interface StripeAccountSnapshot {
 }
 
 export interface StripeAccountCreateInput {
+  organizerId: string;
   contactEmail: string;
   displayName: string;
   country: string;
@@ -96,10 +97,6 @@ export interface StripeClient {
   retrieveCheckoutSession(
     sessionId: string
   ): Promise<StripeCheckoutSessionSnapshot>;
-  createRefund(input: {
-    paymentIntentId: string;
-    amountMinor: number;
-  }): Promise<void>;
 }
 
 export function createStripeClient(): StripeClient {
@@ -218,8 +215,11 @@ class StripeRestClient implements StripeClient {
       },
       include: ACCOUNT_PARTS,
     };
+    // If Stripe's answer is lost, the same details again find the same account.
+    const repeatKey = crypto.createHash("sha256")
+      .update(JSON.stringify([input.organizerId, body])).digest("hex");
     return normalizeStripeAccount(
-      await this.requestJson("POST", "/v2/core/accounts", body)
+      await this.requestJson("POST", "/v2/core/accounts", body, repeatKey)
     );
   }
 
@@ -322,20 +322,11 @@ class StripeRestClient implements StripeClient {
     );
   }
 
-  async createRefund(input: {
-    paymentIntentId: string;
-    amountMinor: number;
-  }): Promise<void> {
-    const body = new URLSearchParams();
-    body.append("payment_intent", input.paymentIntentId);
-    body.append("amount", String(input.amountMinor));
-    await this.requestForm("POST", "/v1/refunds", body);
-  }
-
   private async requestJson(
     method: "GET" | "POST",
     path: string,
-    body?: Record<string, unknown>
+    body?: Record<string, unknown>,
+    repeatKey?: string
   ): Promise<unknown> {
     const response = await askStripe(path, {
       method,
@@ -343,6 +334,7 @@ class StripeRestClient implements StripeClient {
         "Authorization": `Bearer ${this.secretKey}`,
         "Content-Type": "application/json",
         "Stripe-Version": stripeApiVersion,
+        ...(repeatKey ? {"Idempotency-Key": repeatKey} : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
