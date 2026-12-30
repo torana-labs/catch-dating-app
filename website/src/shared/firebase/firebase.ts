@@ -63,6 +63,16 @@ export type {
   EventScreen,
 } from "./eventMatches";
 export {
+  addEventPhoto,
+  listEventPhotos,
+  removeEventPhoto,
+  reportEventPhoto,
+} from "./eventPhotos";
+export type {
+  EventPhoto,
+  EventPhotoAlbum,
+} from "./eventPhotos";
+export {
   getPublicOrganizerForm,
   listParticipantFormActivity,
   beginOrganizerFormResponse,

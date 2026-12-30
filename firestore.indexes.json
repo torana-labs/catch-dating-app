@@ -273,6 +273,24 @@
       ]
     },
     {
+      "collectionGroup": "eventRunUpdates",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "eventId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "kind",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAtMillis",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "eventSuccessLateArrivals",
       "queryScope": "COLLECTION",
       "fields": [
@@ -9047,6 +9065,12 @@
     {
       "collectionGroup": "salesOutreachLinks",
       "fieldPath": "deleteAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "eventRunUpdates",
+      "fieldPath": "expireAt",
       "ttl": true,
       "indexes": []
     },

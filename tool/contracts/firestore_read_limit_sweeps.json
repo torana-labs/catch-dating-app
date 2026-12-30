@@ -3,6 +3,12 @@
   "issue": "https://github.com/torana-labs/catch-dating-app/issues/1055",
   "sites": [
     {
+      "path": "functions/src/domain/messaging/eventRunUpdates/tellGuests.ts",
+      "function": "guestsOf",
+      "collection": "eventAttendees",
+      "reason": "Tells every guest with a place at one event; missing any would leave them unheard."
+    },
+    {
       "path": "functions/src/domain/insights/analytics/hostAnalytics.ts",
       "function": "loadOperationalAttendees",
       "collection": "eventAttendees",

@@ -1,0 +1,13 @@
+{
+  "owners": [
+    {
+      "file": "packages/catch_pages/lib/event/photos/event_photo_viewer_screen.dart",
+      "symbol": "_EventPhotoViewerScreenState",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "The live event, after-event and Host report screens push an event's photos full screen on night; the viewer is a CatchScreen with a tool top bar and a non-scrolling paged body."
+}

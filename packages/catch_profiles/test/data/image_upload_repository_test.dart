@@ -452,6 +452,19 @@ final _uploadCases = <UploadCase>[
     ),
   ),
   UploadCase(
+    name: 'stageEventHostPhoto as a guest',
+    schemaFileName: 'event_guest_photo_uploads.schema.json',
+    expectedPathPrefix:
+        'events/event-1/guestPhotoUploads/guest-1/hostPhoto0000000001/original',
+    invoke: (repository, image) => repository.stageEventHostPhoto(
+      eventId: 'event-1',
+      photoId: 'hostPhoto0000000001',
+      uploaderUid: 'guest-1',
+      image: image,
+      asGuest: true,
+    ),
+  ),
+  UploadCase(
     name: 'uploadChatImageWithMetadata',
     schemaFileName: 'match_chat_images.schema.json',
     expectedPathPrefix: 'matches/match-1/images/message-1_',

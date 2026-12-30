@@ -1,6 +1,7 @@
 import type {ReportDocument} from "../../platform/generated/firestoreAdminTypes";
 
-type SafetySource = Exclude<ReportDocument["source"], "organizer">;
+type SafetySource = Exclude<ReportDocument["source"],
+  "organizer" | "eventPhoto">;
 
 const SOURCES: ReadonlySet<string> = new Set<SafetySource>(
   ["profile", "chat", "match", "support"]);

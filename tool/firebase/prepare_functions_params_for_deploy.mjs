@@ -65,6 +65,8 @@ export const materializedNonSecretParams = [
   "HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED",
   "HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED",
   "HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED",
+  "EVENT_RUN_UPDATES_ENABLED",
+  "EVENT_RUN_UPDATE_EMAIL_ENABLED",
   "PAYMENT_REQUEST_EMAIL_ENABLED",
   "PAYMENT_REQUEST_WHATSAPP_ENABLED",
   "CUSTOM_DOMAINS_ENABLED",
@@ -318,6 +320,12 @@ function normalizedProviderParams(environment = process.env, projectId) {
     "CATCH_WHATSAPP_REPLIES_ENABLED");
   const prepaidExpiryEnabled = normalizedBooleanParam(
     environment, "HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED");
+  // News of a running event for its guests: in the app, and by email for
+  // guests the app can't reach, which needs the first switch too.
+  const eventRunUpdatesEnabled = normalizedBooleanParam(
+    environment, "EVENT_RUN_UPDATES_ENABLED");
+  const eventRunUpdateEmailEnabled = normalizedBooleanParam(
+    environment, "EVENT_RUN_UPDATE_EMAIL_ENABLED");
   // Requests to pay an event offer off-checkout, through the same bridge.
   const paymentRequestEmailEnabled = normalizedBooleanParam(
     environment, "PAYMENT_REQUEST_EMAIL_ENABLED");
@@ -463,6 +471,8 @@ function normalizedProviderParams(environment = process.env, projectId) {
     HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED:
       renewalReminderWhatsappEnabled,
     HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED: prepaidExpiryEnabled,
+    EVENT_RUN_UPDATES_ENABLED: eventRunUpdatesEnabled,
+    EVENT_RUN_UPDATE_EMAIL_ENABLED: eventRunUpdateEmailEnabled,
     PAYMENT_REQUEST_EMAIL_ENABLED: paymentRequestEmailEnabled,
     PAYMENT_REQUEST_WHATSAPP_ENABLED: paymentRequestWhatsappEnabled,
     CUSTOM_DOMAINS_ENABLED: customDomainsEnabled,

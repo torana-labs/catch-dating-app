@@ -13,6 +13,7 @@ class CompanionPaperScaffold extends StatelessWidget {
     required this.selfCheckInActionState,
     required this.onSelfCheckIn,
     this.matches,
+    this.photos,
   });
 
   final Event event;
@@ -25,6 +26,9 @@ class CompanionPaperScaffold extends StatelessWidget {
 
   /// The guest's matches or stage turn, under the ticket.
   final Widget? matches;
+
+  /// Photos the guests add, once this guest has checked in.
+  final Widget? photos;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +57,7 @@ class CompanionPaperScaffold extends StatelessWidget {
             showSelfCheckIn: showSelfCheckIn,
             eventEnded: eventEnded,
           ),
+          ?photos,
           if (!showSelfCheckIn)
             CompanionPrivacySection(text: presentation.privacyLine),
         ],

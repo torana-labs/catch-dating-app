@@ -11,26 +11,62 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_host_photos_repository.g.dart';
 
-/// Photos an event's host team shares with the guests who checked in.
+/// Photos an event's host team, and its guests when the host lets them, share
+/// with everyone who checked in.
 ///
-/// The host team stages an original in private Storage, then
+/// Whoever adds one stages an original in private Storage, then
 /// `addEventHostPhoto` re-encodes it without EXIF or location metadata.
 /// Guests and hosts read photos only through short-lived signed URLs.
 abstract interface class EventHostPhotosRepository {
+  /// Includes held photos for the people who may see them: every one for the
+  /// host team, and their own for a guest.
   Future<EventHostPhotoAlbum> listPhotos(String eventId);
 
-  /// Stages [image] and shares it. [photoId] makes a retry replay safely.
+  /// Stages [image] and shares it. [photoId] makes a retry replay safely. A
+  /// photo from a guest ([asGuest]) is checked first, so it can come back
+  /// held, or be refused ([isEventPhotoRefused]).
   Future<EventHostPhoto> addPhoto({
     required String eventId,
     required String photoId,
     required String uploaderUid,
     required XFile image,
+    bool asGuest = false,
     ValueChanged<ImageUploadProgress>? onProgress,
     ImageUploadCancellationToken? cancellationToken,
   });
 
   Future<void> deletePhoto({required String eventId, required String photoId});
+
+  /// The host team shows a held photo to the event's guests.
+  Future<EventHostPhoto> showPhoto({
+    required String eventId,
+    required String photoId,
+  });
+
+  /// Reports a photo; answers whether guests stopped seeing it.
+  Future<bool> reportPhoto({
+    required String eventId,
+    required String photoId,
+    required String reasonCode,
+  });
+
+  /// Whether the host can tell guests the photos are ready, and when they
+  /// did. [send] tells everyone who came and hasn't heard.
+  Future<EventPhotosReadyNotice> photosReady(
+    String eventId, {
+    required bool send,
+  });
 }
+
+/// Whether [error] is the server turning a photo down for what it shows, so
+/// sending the same one again can't work.
+bool isEventPhotoRefused(Object? error) =>
+    error != null &&
+    backendCallableErrorDetails(
+          error,
+          code: 'failed-precondition',
+        )?['reason'] ==
+        'photo_refused';
 
 class FirebaseEventHostPhotosRepository implements EventHostPhotosRepository {
   const FirebaseEventHostPhotosRepository(this._functions, this._uploads);
@@ -41,8 +77,11 @@ class FirebaseEventHostPhotosRepository implements EventHostPhotosRepository {
   @override
   Future<EventHostPhotoAlbum> listPhotos(String eventId) => _call(
     name: 'listEventHostPhotos',
-    payload: ListEventHostPhotosCallableRequest(eventId: eventId).toJson(),
-    action: 'load host photos',
+    payload: ListEventHostPhotosCallableRequest(
+      eventId: eventId,
+      includeHeld: true,
+    ).toJson(),
+    action: 'load event photos',
     parse: (data) => EventHostPhotoAlbum.fromMap(_requiredMap(data)),
   );
 
@@ -52,6 +91,7 @@ class FirebaseEventHostPhotosRepository implements EventHostPhotosRepository {
     required String photoId,
     required String uploaderUid,
     required XFile image,
+    bool asGuest = false,
     ValueChanged<ImageUploadProgress>? onProgress,
     ImageUploadCancellationToken? cancellationToken,
   }) async {
@@ -60,6 +100,7 @@ class FirebaseEventHostPhotosRepository implements EventHostPhotosRepository {
       photoId: photoId,
       uploaderUid: uploaderUid,
       image: image,
+      asGuest: asGuest,
       onProgress: onProgress,
       cancellationToken: cancellationToken,
     );
@@ -69,9 +110,8 @@ class FirebaseEventHostPhotosRepository implements EventHostPhotosRepository {
         eventId: eventId,
         photoId: photoId,
       ).toJson(),
-      action: 'share host photo',
-      parse: (data) =>
-          EventHostPhoto.fromMap(_requiredMap(_requiredMap(data)['photo'])),
+      action: 'share event photo',
+      parse: _photo,
     );
   }
 
@@ -85,8 +125,52 @@ class FirebaseEventHostPhotosRepository implements EventHostPhotosRepository {
       eventId: eventId,
       photoId: photoId,
     ).toJson(),
-    action: 'remove host photo',
+    action: 'remove event photo',
     parse: (_) {},
+  );
+
+  @override
+  Future<EventHostPhoto> showPhoto({
+    required String eventId,
+    required String photoId,
+  }) => _call(
+    name: 'showEventHostPhoto',
+    payload: ShowEventHostPhotoCallableRequest(
+      eventId: eventId,
+      photoId: photoId,
+    ).toJson(),
+    action: 'show event photo',
+    parse: _photo,
+  );
+
+  @override
+  Future<bool> reportPhoto({
+    required String eventId,
+    required String photoId,
+    required String reasonCode,
+  }) => _call(
+    name: 'reportEventHostPhoto',
+    payload: ReportEventHostPhotoCallableRequest(
+      eventId: eventId,
+      photoId: photoId,
+      reasonCode: reasonCode,
+    ).toJson(),
+    action: 'report event photo',
+    parse: (data) => _requiredMap(data)['hidden'] == true,
+  );
+
+  @override
+  Future<EventPhotosReadyNotice> photosReady(
+    String eventId, {
+    required bool send,
+  }) => _call(
+    name: 'tellEventGuestsPhotosReady',
+    payload: TellEventGuestsPhotosReadyCallableRequest(
+      eventId: eventId,
+      action: send ? 'send' : 'view',
+    ).toJson(),
+    action: 'tell guests the photos are ready',
+    parse: (data) => EventPhotosReadyNotice.fromMap(_requiredMap(data)),
   );
 
   Future<T> _call<T>({
@@ -118,10 +202,13 @@ EventHostPhotosRepository eventHostPhotosRepository(Ref ref) =>
       ref.watch(imageUploadRepositoryProvider),
     );
 
-/// The event's shared host photos for the signed-in viewer.
+/// The event's shared photos for the signed-in viewer.
 @riverpod
 Future<EventHostPhotoAlbum> eventHostPhotoAlbum(Ref ref, String eventId) =>
     ref.watch(eventHostPhotosRepositoryProvider).listPhotos(eventId);
+
+EventHostPhoto _photo(Object? data) =>
+    EventHostPhoto.fromMap(_requiredMap(_requiredMap(data)['photo']));
 
 Map<Object?, Object?> _requiredMap(Object? value) {
   if (value is Map<Object?, Object?>) return value;

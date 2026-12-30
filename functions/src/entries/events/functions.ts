@@ -66,6 +66,7 @@ export {
   deleteEventHostPhoto,
   listEventHostPhotos,
 } from "../../domain/events/eventHostPhotos";
+export {showEventHostPhoto} from "../../domain/events/eventPhotoReview";
 export {
   cleanUpStagedHostPhotosDaily,
 } from "../../domain/events/eventHostPhotoStagingCleanup";

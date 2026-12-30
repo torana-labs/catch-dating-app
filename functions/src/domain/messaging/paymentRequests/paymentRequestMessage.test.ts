@@ -84,7 +84,8 @@ function harness(patches: Record<string, Row> = {}) {
   const config: BridgeConfig = {
     lanes: {guestPaymentReceipt: {email: false, whatsapp: false},
       hostMembershipRenewalReminder: {email: false, whatsapp: false},
-      paymentRequest: {email: true, whatsapp: true}},
+      paymentRequest: {email: true, whatsapp: true},
+      eventRunUpdate: {email: false, whatsapp: false}},
     catchWhatsapp: {wabaId: "100", phoneNumberId: "200"},
   };
   const worker = new TransactionalMessageWorker(db as unknown as Firestore, {

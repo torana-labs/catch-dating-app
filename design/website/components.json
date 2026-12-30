@@ -2249,6 +2249,111 @@
       "notes": "Pure guest-phone presentation used by the route and deterministic Storybook fixtures; all remote state remains in the feature controller. Visual promotion remains planned until reviewed Darwin and pinned Linux baselines exist. Drawn on @catch/web-ui since P4.6; event-runtime.css stays only for the map primitives."
     },
     {
+      "id": "event_guest_photos",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "features/eventPhotos",
+      "source": "website/src/features/eventPhotos/ui/EventPhotos.tsx",
+      "exportName": "EventPhotosView",
+      "css": [
+        "packages/web-ui/src/components/CatchAdaptiveSheet.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchErrorState.module.css",
+        "packages/web-ui/src/components/CatchHeroImage.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
+        "packages/web-ui/src/components/CatchPhotoTile.module.css",
+        "packages/web-ui/src/components/CatchRail.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventPhotos.stories.tsx",
+        "exportName": "Shared",
+        "states": [
+          "shared",
+          "none-yet",
+          "uploading",
+          "from-host",
+          "offline",
+          "failed",
+          "own-photo",
+          "report"
+        ]
+      },
+      "notes": "Photos the host and guests shared, on the live page: add, view, remove your own, report another's."
+    },
+    {
+      "id": "event_guest_photos_container",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "features/eventPhotos",
+      "source": "website/src/features/eventPhotos/ui/EventPhotos.tsx",
+      "exportName": "EventPhotos",
+      "css": [
+        "packages/web-ui/src/components/CatchAdaptiveSheet.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchErrorState.module.css",
+        "packages/web-ui/src/components/CatchHeroImage.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
+        "packages/web-ui/src/components/CatchPhotoTile.module.css",
+        "packages/web-ui/src/components/CatchRail.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventPhotos.stories.tsx",
+        "exportName": "Shared",
+        "states": [
+          "shared",
+          "none-yet",
+          "uploading",
+          "from-host",
+          "offline",
+          "failed",
+          "own-photo",
+          "report"
+        ]
+      },
+      "notes": "The live data and actions behind the event's photos."
+    },
+    {
+      "id": "event_update_email",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "features/eventRuntime",
+      "source": "website/src/features/eventRuntime/ui/EventUpdateEmailPanel.tsx",
+      "exportName": "EventUpdateEmailPanel",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventPhotos.stories.tsx",
+        "exportName": "UpdatesByEmail",
+        "states": [
+          "email"
+        ]
+      },
+      "notes": "Asks a guest without an email for one, so an event's messages reach them without the app."
+    },
+    {
       "id": "event_guest_matches",
       "kind": "supporting-component",
       "routeIds": [

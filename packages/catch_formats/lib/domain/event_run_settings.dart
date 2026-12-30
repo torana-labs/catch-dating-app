@@ -175,3 +175,27 @@ class EventResultSettings {
   @override
   int get hashCode => Object.hash(kind, allowDraw, minimumMark, maximumMark);
 }
+
+/// Whether hosts can turn on messages to guests. Off until what they cost is
+/// agreed; the server sends nothing while `EVENT_RUN_UPDATES_ENABLED` is off,
+/// so the two are turned on together.
+const eventRunMessagesOffered = false;
+
+/// What an event tells each guest by itself: `definitions/messages` in
+/// contracts/shared/event_run_settings.schema.json.
+enum EventRunMessage {
+  start,
+  upNext,
+  results;
+
+  /// Leaves out a kind this build does not know.
+  static Set<EventRunMessage> fromJson(Object? json) => {
+    for (final name in json is List ? json : const <Object?>[])
+      ?values.asNameMap()[name],
+  };
+
+  static List<String> toJson(Set<EventRunMessage> messages) => [
+    for (final message in values)
+      if (messages.contains(message)) message.name,
+  ];
+}

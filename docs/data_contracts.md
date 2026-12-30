@@ -5936,39 +5936,62 @@ archived programme.
 
 ### Event Host Photos
 
-`eventHostPhotos/{eventId}_{photoId}` holds one photo the event's host team
-shared with guests after the event started. Organizer owners and managers
+`eventHostPhotos/{eventId}_{photoId}` holds one photo shared after an event
+started, by its host team or, where the plan's `guestPhotos` is on, by a guest
+who checked in (`addedBy`). Organizer owners and managers
 (the organizer's host fields or an active owner/manager team edge) stage one
 original with the Firebase Storage SDK at
-`events/{eventId}/hostPhotoUploads/{photoId}/original.{jpg|jpeg|png}`. Storage
-rules allow only that create, once `events/{eventId}.startTime` has passed,
-for `image/jpeg` or `image/png` up to 8 MB, with `uploaderUid` metadata naming
-the uploader; reads, overwrites and deletes are denied. `addEventHostPhoto`
-checks the staged object's binding, decodes it with sharp (40 megapixel input
-cap), bakes in the EXIF orientation and writes a display JPEG (2048 px long
-edge) and a thumbnail JPEG (480 px) to `events/{eventId}/hostPhotos/{photoId}/`.
-sharp copies no EXIF, GPS, XMP, IPTC or ICC metadata, so location never leaves
-the upload. It deletes the staged original, records the photo and replays an
-existing one; an event holds at most 100 photos. Every direct read of the
-re-encoded files is denied. `listEventHostPhotos` signs fifteen-minute read
-URLs, without download tokens, for the host team and for guests who checked
-in: an `attended` booking, or a ready runtime participant whose linked roster
-row is `checkedIn`, matching `hasCheckedInEventSuccessAccess` in
-`firestore.rules`. Anyone else receives `access: none` and an empty list.
-Firestore rules give the same people read access to the documents; every
-client write is denied. `deleteEventHostPhoto` lets the host team remove a
-photo and its files.
+`events/{eventId}/hostPhotoUploads/{photoId}/original.{jpg|jpeg|png}`; a guest
+stages theirs at
+`events/{eventId}/guestPhotoUploads/{uid}/{photoId}/original.{jpg|jpeg|png}`.
+Storage rules allow only that create, once `events/{eventId}.startTime` has
+passed, for `image/jpeg` or `image/png` up to 8 MB, with `uploaderUid` metadata
+naming the uploader; reads, overwrites and deletes are denied.
+`addEventHostPhoto` checks the staged object's binding, decodes it with sharp
+(40 megapixel input cap), bakes in the EXIF orientation and writes a display
+JPEG (2048 px long edge) and a thumbnail JPEG (480 px) to
+`events/{eventId}/hostPhotos/{photoId}/`. sharp copies no EXIF, GPS, XMP, IPTC
+or ICC metadata, so location never leaves the upload. It deletes the staged
+original, records the photo and replays an existing one. An event holds at most
+100 photos from its host and 200 from its guests, 20 from any one guest, and
+guests can add until 14 days after it ends.
+
+**Checking a guest's photo.** `addEventHostPhoto` runs a guest's photo through
+SafeSearch before anyone sees it, by the same thresholds as profile photos
+(`functions/src/domain/safety/moderation/photoScreening.ts`). A bad photo is
+refused (`photo_refused`) and nothing is stored. A doubtful one, or one that
+couldn't be checked, is saved with `status: held` and waits for the host. Bad
+and doubtful photos also leave a `moderationFlags` row for staff. A host's own
+photos aren't screened.
+
+**Reports.** Anyone who can see a photo, except whoever added it, can report it
+with `reportEventHostPhoto`, which files a safety report (source `eventPhoto`)
+and holds the photo until the host looks. `showEventHostPhoto` shows a held
+photo again and sets `reviewedAtMillis`; after that, more reports reach staff
+but no longer hide it.
+
+Every direct read of the re-encoded files is denied. `listEventHostPhotos`
+signs fifteen-minute read URLs, without download tokens, for the host team and
+for guests who checked in: an `attended` booking, or a ready runtime
+participant whose linked roster row is `checkedIn`, matching
+`hasCheckedInEventSuccessAccess` in `firestore.rules`. Anyone else receives
+`access: none` and an empty list. A held photo is listed only for the host and
+whoever added it, and only when the caller sends `includeHeld`, which older
+apps don't. Firestore rules give the same people read access to the documents;
+every client write is denied. `deleteEventHostPhoto` lets the host team remove
+any photo and its files, and a guest remove their own. Deleting an account
+deletes the photos that guest added.
 
 Product defaults pending owner review: guests cannot download photos (the
 apps show no download action), and photos are kept for as long as the
 event's chat history is kept. There is no retention sweep yet, so photos last
-until the host team removes them. A staged original whose add never runs
+until someone removes them. A staged original whose add never runs
 (the app was killed mid-upload) still carries its EXIF and GPS data, so
 `cleanUpStagedHostPhotosDaily` deletes every object under
-`events/*/hostPhotoUploads/` created more than 24 hours earlier. The bucket is
-not managed by `infra/`, so this scheduled sweep stands in for a Storage
-lifecycle rule; a run handles at most 20 pages of 500 objects and the next run
-continues any backlog.
+`events/*/hostPhotoUploads/` and `events/*/guestPhotoUploads/` created more
+than 24 hours earlier. The bucket is not managed by `infra/`, so this scheduled
+sweep stands in for a Storage lifecycle rule; a run handles at most 20 pages of
+500 objects and the next run continues any backlog.
 
 ### Programme Guest IDs, Hampers, Photos And Vendor Bills
 
@@ -7189,6 +7212,36 @@ Every lane is off until `GUEST_RECEIPT_EMAIL_ENABLED` or
 needs `CATCH_WHATSAPP_REPLIES_ENABLED`, the number's ids and Meta's approval
 of the `guest_payment_receipt` and `guest_refund_receipt` templates
 (`functions/src/domain/messaging/catchMessaging/catchTemplates.ts`).
+
+## Event Run Updates
+
+`eventRunUpdates/{id}` records that one guest was told one thing while an event
+runs: who they are with and when they start (`start`), that they are up next
+(`upNext`), the results (`results`) or that the photos are ready (`photos`).
+The id is a hash of the event, the guest and what happened, and it is written
+before anything is sent, so a repeated trigger tells nobody twice. Someone
+booked twice is one person. `functions/src/domain/messaging/eventRunUpdates/`
+owns it.
+
+The first three follow `messages` in the event's plan and go out by themselves
+from three triggers: `onEventContestsRunUpdate` (matches and stage turns),
+`onEventGroupRunUpdate` (groups and rounds) and `onEventPlanRunUpdate` (the host
+finished an event with a scoreboard). Photos go out only when the host presses
+the button (`tellEventGuestsPhotosReady`), and only to guests who checked in.
+
+A guest hears in the app when their phone can show it, else by email, through
+the messaging bridge (`eventRunUpdate`, subject the update's id). The email's
+words are read again when it is sent, so one that no longer holds isn't sent,
+and "up next" lapses after 15 minutes. A guest with neither hears nothing and
+still sees it on the event page; the web event page asks for an email when the
+event sends messages and the account has none confirmed. Cancelled, practice
+and demonstration events send nothing. Clients can't read or write the records,
+which expire after 90 days (TTL on `expireAt`); deleting an account deletes its
+own.
+
+Everything is off until `EVENT_RUN_UPDATES_ENABLED` is on for the environment;
+emails also need `EVENT_RUN_UPDATE_EMAIL_ENABLED`. Catch Host shows the choices
+once `eventRunMessagesOffered` is on in the app.
 
 ## Payment Requests
 

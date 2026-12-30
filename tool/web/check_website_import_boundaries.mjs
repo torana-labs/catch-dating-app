@@ -30,7 +30,7 @@ const allowedFeatureImports = new Map([
   // Verified event text preferences are shared by registration and guest runtime.
   ["eventAssistance", new Set(["eventMessaging"])],
   // The guest's live page shows their matches or stage turn in place.
-  ["eventRuntime", new Set(["eventMessaging", "eventMatches"])],
+  ["eventRuntime", new Set(["eventMessaging", "eventMatches", "eventPhotos"])],
   // A judge signs in with the one shared sign-in sheet.
   ["eventMatches", new Set(["account"])],
   // The guest list try-it tool shares the try-it tools' phone step (the one

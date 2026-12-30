@@ -836,6 +836,35 @@ describe("storage.rules", () => {
       ));
     });
 
+    it("lets a guest who came stage a photo under their own account only", async () => {
+      await seedStartedEvent();
+      await seedFirestore(["eventRuntimeParticipants", "event-1_door-1"], {
+        eventId: "event-1", uid: "door-1", accessStatus: "ready",
+      });
+      await seedFirestore(["eventRuntimeParticipants", "event-1_door-2"], {
+        eventId: "event-1", uid: "door-2", accessStatus: "pending",
+      });
+      await seedFirestore(["eventBookings", "event-1_booked-1"], {
+        eventId: "event-1", uid: "booked-1", status: "signedUp",
+      });
+      const guestPath = (uid, fileName = "original.jpg") =>
+        `events/event-1/guestPhotoUploads/${uid}/${photoId}/${fileName}`;
+
+      await assertSucceeds(uploadHostPhoto("guest-1", guestPath("guest-1")));
+      await assertSucceeds(uploadHostPhoto("door-1", guestPath("door-1")));
+      for (const uid of ["door-2", "booked-1", "stranger-1"]) {
+        await assertFails(uploadHostPhoto(uid, guestPath(uid)));
+      }
+      await assertFails(uploadHostPhoto("door-1", guestPath("guest-1", "original.png"),
+        {contentType: "image/png"}));
+      await assertFails(uploadHostPhoto("guest-1", guestPath("guest-1", "holiday.jpg")));
+      await assertFails(uploadHostPhoto("guest-1", guestPath("guest-1", "original.png"),
+        {contentType: "image/gif"}));
+      await assertFails(uploadHostPhoto("guest-1", guestPath("guest-1", "original.jpeg"),
+        {customMetadata: {uploaderUid: "door-1"}}));
+      await assertFails(authedStorage("guest-1").ref(guestPath("guest-1")).getMetadata());
+    });
+
     it("denies uploads that break the type, size, name or uploader binding", async () => {
       await seedStartedEvent();
 

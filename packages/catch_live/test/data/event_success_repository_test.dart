@@ -89,6 +89,8 @@ void main() {
               'targetAttendeeCount': edited.targetAttendeeCount,
               'structureConfig': edited.structureConfig.toJson(),
               'entry': edited.entry!.toJson(),
+              'messages': <String>[],
+              'guestPhotos': false,
               'hostGoal': edited.hostGoal,
               'wingmanRequestsEnabled': edited.wingmanRequestsEnabled,
               'contextualOpenersEnabled': edited.contextualOpenersEnabled,
