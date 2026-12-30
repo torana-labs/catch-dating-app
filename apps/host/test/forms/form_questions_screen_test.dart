@@ -548,7 +548,12 @@ void main() {
       expect(pace().label, 'Your pace');
 
       // Closed, a choice with no wording still has a name.
-      await tester.tap(find.text('Your pace').first);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CatchIndexRow),
+          matching: find.text('Your pace'),
+        ),
+      );
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect(find.text('Choice 2'), findsOneWidget);
