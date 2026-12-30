@@ -1537,7 +1537,7 @@ describe("firestore.rules", () => {
         target: {kind: "organizerPage", organizerId: "organizer-1"},
         status: "active",
         generation: 1,
-        ownershipChallenge: "catch-verification=Qx7Lr2Vb9Tn4Hc6Md1Ks8Wp3Yf5Ga0Ze",
+        ownershipChallenge: "domain-verification=Qx7Lr2Vb9Tn4Hc6Md1Ks8Wp3Yf5Ga0Ze",
         createdByUid: "owner-1",
       };
       await seed(["customDomains", "www.example-club.test"], record);

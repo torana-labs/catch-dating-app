@@ -478,3 +478,16 @@ test("pages that break their contract are withheld before writing", () => {
   assert.deepEqual(contractValidPages({organizerPage: brokenOrganizer,
     eventPages}, builtAt), {organizerPage: null, eventPages: []});
 });
+
+test("the organizer's own web address is on the page only while it serves",
+  () => {
+    const {organizerPage} = built({servedHostname: "www.example-events.test"});
+    assert.deepEqual(organizerPage.customDomain,
+      {hostname: "www.example-events.test",
+        origin: "https://www.example-events.test"});
+    assert.equal(validateOrganizerPublicPageDocument(stored(organizerPage)),
+      true, JSON.stringify(validateOrganizerPublicPageDocument.errors));
+    assert.equal("customDomain" in built().organizerPage, false);
+    assert.equal("customDomain" in
+      built({servedHostname: null}).organizerPage, false);
+  });

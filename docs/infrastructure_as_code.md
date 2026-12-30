@@ -455,6 +455,10 @@ then run the same plan and apply.
   setup steps are in
   [`infra/cron-dispatcher/README.md`](../infra/cron-dispatcher/README.md).
   A change there still wakes Infra Plan, which plans only `infra/firebase`.
+- **The Worker for organizers' own web addresses**
+  (`infra/custom-domain-worker`) is deployed the same way, in a Cloudflare zone
+  of its own; see
+  [`infra/custom-domain-worker/README.md`](../infra/custom-domain-worker/README.md).
 - **No API exists** for some console work: linking the Play Integrity API's
   Cloud project in Play Console, creating a Play app record and its first
   bundle upload, and accepting Apple's agreements in App Store Connect. A local

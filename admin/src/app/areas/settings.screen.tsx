@@ -10,6 +10,7 @@ const PaymentSettingsRouteScreen = lazy(() => import("../../features/settings/ui
 const SafetySettingsRouteScreen = lazy(() => import("../../features/safety/ui/SafetySettingsRouteScreen").then((m) => ({default: m.SafetySettingsRouteScreen})));
 const AssistantConnectionRouteScreen = lazy(() => import("../../features/settings/ui/AssistantConnectionRouteScreen").then((m) => ({default: m.AssistantConnectionRouteScreen})));
 const MessagingStopsRouteScreen = lazy(() => import("../../features/settings/ui/MessagingStopsRouteScreen").then((m) => ({default: m.MessagingStopsRouteScreen})));
+const WebAddressesRouteScreen = lazy(() => import("../../features/settings/ui/WebAddressesRouteScreen").then((m) => ({default: m.WebAddressesRouteScreen})));
 const DiscoverySettingsRouteScreen = lazy(() => import("../../features/discovery/ui/DiscoverySettingsRouteScreen").then((m) => ({default: m.DiscoverySettingsRouteScreen})));
 
 const render: AdminAreaRender = ({adminRoles: claims, canOpen, mode, navigate, route, setError, setNotice, userUid}) => {
@@ -67,6 +68,9 @@ const render: AdminAreaRender = ({adminRoles: claims, canOpen, mode, navigate, r
       ...(adminRoles.some((role) => ["admin", "adminOwner", "support"].includes(role)) ? [{
         id: "messages", title: "Messages", subtitle: "Stop a channel for everyone",
         render: () => <MessagingStopsRouteScreen adminRoles={adminRoles} onError={setError} onNotice={setNotice} />,
+      }, {
+        id: "web-addresses", title: "Web addresses", subtitle: "Organizers' own addresses",
+        render: () => <WebAddressesRouteScreen onError={setError} onNotice={setNotice} />,
       }] : []),
       // Every role but Sales staff reads Discovery; only the owner changes it.
       ...(adminRoles.some((role) => role !== "salesStaff") ? [{
