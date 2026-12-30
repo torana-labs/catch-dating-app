@@ -32,10 +32,10 @@ const payload = (overrides: Record<string, unknown> = {}) => ({
   formats: ["runClubs", "quizNights"], ...overrides,
 });
 
-function deps(db: FakeFirestore) {
+function deps(db: FakeFirestore, now = NOW) {
   return {
     firestore: () => db as unknown as Firestore,
-    now: () => NOW,
+    now: () => now,
     serverTimestamp: () => "SERVER_TIMESTAMP" as unknown as FirebaseFirestore.FieldValue,
   };
 }
@@ -54,8 +54,9 @@ test("an associate's nomination queues one intake request and an audit log", asy
   assert.equal(stored.status, "queued");
   assert.equal(db.entries().filter(([path]) => path.startsWith("adminAuditLogs/")).length, 1);
 
-  // A retried submission returns the same request and writes nothing new.
-  const replay = await adminNominateOrganizerHandler(nominationRequest("associate-1", payload()), deps(db));
+  // A submission sent again seconds later returns the same request and writes nothing new.
+  const replay = await adminNominateOrganizerHandler(nominationRequest("associate-1", payload()),
+    deps(db, new Date(NOW.getTime() + 5000)));
   assert.deepEqual(replay, {...response, created: false});
   assert.equal(db.entries().filter(([path]) => path.startsWith("adminAuditLogs/")).length, 1);
   // The same nominator request id with different content is refused.

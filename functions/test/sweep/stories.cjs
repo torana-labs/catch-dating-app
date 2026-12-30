@@ -13,6 +13,7 @@ const path = require("node:path");
 const {bind} = require("./world.cjs");
 const {build} = require("./contractValues.cjs");
 const {outsiders} = require("./verdict.cjs");
+const {askAgain} = require("./sweep.cjs");
 
 /** Every story, or one file's. */
 function stories(file) {
@@ -51,7 +52,7 @@ function keepUploads() {
 }
 
 /** What one story may do: call as a person, and set the stage. */
-function teller({stage, call, now, uploads}, {title, done, log, turnAway}) {
+function teller({stage, call, now, uploads}, {title, done, log, turnAway, repeats}) {
   const {Timestamp} = require("firebase-admin/firestore");
   const {db, seen} = stage;
   const paths = new Set();
@@ -90,6 +91,9 @@ function teller({stage, call, now, uploads}, {title, done, log, turnAway}) {
       if (wrong.length) throw new Stopped(`${name} as ${person}: ${wrong.join("; ")}\n  sent ${JSON.stringify(payload).slice(0, 600)}`);
       done.add(name);
       log({title, name, payload, result});
+      const again = outcome.kind === "ok" ? await askAgain(call, name, person, payload) : null;
+      for (const entry of again?.answer.paths ?? []) paths.add(entry);
+      for (const why of again?.faults ?? []) repeats.push({title, name, why});
       return result;
     },
     /** Asks a Function that serves web requests, such as an assistant's door, and returns its whole answer. */
@@ -130,6 +134,7 @@ async function tellStories(opened, {only = null, file = null, keep = false, othe
   opened.uploads ??= keepUploads();
   const done = new Set();
   const failed = [];
+  const repeats = [];
   const made = new Map();
   const refused = {};
   const policies = require(path.join(LIB, "platform/callables/callable.js")).declaredCallables();
@@ -146,7 +151,7 @@ async function tellStories(opened, {only = null, file = null, keep = false, othe
   };
   for (const [title, run] of stories(file)) {
     if (only && !title.includes(only)) continue;
-    const {paths, tools} = teller(opened, {title, done, log, turnAway});
+    const {paths, tools} = teller(opened, {title, done, log, turnAway, repeats});
     try {
       await run(tools);
     } catch (error) {
@@ -161,7 +166,7 @@ async function tellStories(opened, {only = null, file = null, keep = false, othe
   // Only now, so that no story meets what another one left behind.
   for (const [at, data] of made) await opened.stage.db.doc(at).set(data);
   await opened.world.adopt(made.keys());
-  return {failed, reached: [...done].sort(), refused};
+  return {failed, reached: [...done].sort(), refused, repeats};
 }
 
 /** Tells the stories in a practice world of their own. */
@@ -173,7 +178,8 @@ async function runStories(options = {}) {
 
 if (require.main === module) {
   const flag = (name) => process.argv.find((entry) => entry.startsWith(`--${name}`));
-  runStories({only: flag("only")?.split("=")[1] ?? null, file: flag("file")?.split("=")[1] ?? null, ...(flag("log") ? {log: ({title, name, result}) => console.log(`${title}: ${name} ${JSON.stringify(result)?.slice(0, 160)}`)} : {})}).then(({failed, reached}) => {
+  runStories({only: flag("only")?.split("=")[1] ?? null, file: flag("file")?.split("=")[1] ?? null, ...(flag("log") ? {log: ({title, name, result}) => console.log(`${title}: ${name} ${JSON.stringify(result)?.slice(0, 160)}`)} : {})}).then(({failed, reached, repeats}) => {
+    for (const {title, name, why} of repeats) console.error(`↻ ${name} (${title}): ${why}`);
     for (const {title, why} of failed) console.error(`✗ ${title}\n  ${why}`);
     console.log(`${reached.length} Functions did their work; ${failed.length} stories stopped.`);
     process.exit(failed.length ? 1 : 0);
