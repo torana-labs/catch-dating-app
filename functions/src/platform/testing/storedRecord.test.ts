@@ -15,6 +15,6 @@ test("fills what the contract requires and keeps what the test gave", () => {
 test("refuses a record its contract would refuse", () => {
   assert.throws(() => storedRecord("MatchDocument", {status: "lost"}),
     /MatchDocument can't be stored: .*status/u);
-  assert.throws(() => storedRecord("MatchDocument", {clubId: "old"}),
-    /clubId/u);
+  assert.throws(() => storedRecord("MatchDocument", {oldName: "old"}),
+    /oldName/u);
 });

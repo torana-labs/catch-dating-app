@@ -5,6 +5,7 @@ import * as admin from "firebase-admin";
 import {crmContactConversionTarget, convertOrganizerFormResponseHandler} from
   "./organizerFormConversions";
 import type {CallableRequest} from "firebase-functions/v2/https";
+import {seededRecord} from "../../platform/testing/storedRecord";
 import {AudienceTestStore} from "../audience/organizerAudienceTestStore";
 import {withdrawOrganizerFormResponseHandler} from "./organizerFormResponses";
 import {deriveEventSeatPolicy} from "../events/eventSeatPolicy";
@@ -125,7 +126,7 @@ function conversionFixture(kind: "application" | "crmContact") {
       versionId: "version1", status: "submitted", withdrawnAt: null,
       respondentUid: "person", submittedAt, consentVersion: "v1",
       identity: {displayName: "Ada", email: "ada@example.com", phoneE164: null,
-        origin: "submitted"},
+        origin: "respondentGranted"},
       answerSnapshots: [{questionId: "answer", key: "answer", label: "Answer",
         answer: "Private response"}]},
   });
@@ -283,10 +284,11 @@ for (const kind of ["application", "crmContact"] as const) {
 test("CRM endpoint match cannot append new provenance after withdrawal",
   async () => {
     const h = conversionFixture("crmContact");
-    h.store.docs["organizerContacts/matched"] = {organizerId: "org1",
-      displayName: "Existing", email: "ada@example.com", linkedUid: null,
-      deletedAt: null, hiddenAt: null, mergedIntoContactId: null,
-      sourceCount: 1, revision: 1};
+    h.store.docs["organizerContacts/matched"] =
+        seededRecord("organizerContacts/matched", {organizerId: "org1",
+          displayName: "Existing", email: "ada@example.com", linkedUid: null,
+          deletedAt: null, hiddenAt: null, mergedIntoContactId: null,
+          sourceCount: 1, revision: 1});
     h.store.beforeCommit = async () => {
       h.withdraw();
     };
@@ -343,10 +345,11 @@ for (const kind of ["application", "crmContact"] as const) {
 
 test("CRM adds a matched contact's provenance once", async () => {
   const h = conversionFixture("crmContact");
-  h.store.docs["organizerContacts/matched"] = {organizerId: "org1",
-    displayName: "Existing", email: "ada@example.com", linkedUid: null,
-    deletedAt: null, hiddenAt: null, mergedIntoContactId: null,
-    sourceCount: 1, revision: 1};
+  h.store.docs["organizerContacts/matched"] =
+        seededRecord("organizerContacts/matched", {organizerId: "org1",
+          displayName: "Existing", email: "ada@example.com", linkedUid: null,
+          deletedAt: null, hiddenAt: null, mergedIntoContactId: null,
+          sourceCount: 1, revision: 1});
   const result = await h.convert();
   assert.equal(result.resultId, "matched");
   assert.deepEqual(await h.convert(), result);
@@ -361,8 +364,9 @@ for (const status of ["completed", "pending", "failed"] as const) {
       const h = conversionFixture("crmContact");
       await h.convert();
       h.records("organizerFormConversionReceipts")[0][1].status = status;
-      h.store.docs["events/event1"] = {organizerId: "org1",
-        status: "published", eventFormat: {activityKind: "singlesMixer"}};
+      h.store.docs["events/event1"] =
+        seededRecord("events/event1", {organizerId: "org1",
+          status: "active", eventFormat: {activityKind: "singlesMixer"}});
       h.store.beforeCommit = async () => {
         h.withdraw();
       };
@@ -381,10 +385,12 @@ for (const change of ["withdraw", "revoke", "delete", "move"] as const) {
     async () => {
       const h = conversionFixture("crmContact");
       await h.convert();
-      h.store.docs["events/event1"] = {organizerId: "org1",
-        status: "published", eventFormat: {activityKind: "singlesMixer"}};
-      h.store.docs["organizers/other"] = {ownerUserId: "manager",
-        hostUserIds: [], hostProfiles: []};
+      h.store.docs["events/event1"] =
+        seededRecord("events/event1", {organizerId: "org1",
+          status: "active", eventFormat: {activityKind: "singlesMixer"}});
+      h.store.docs["organizers/other"] =
+        seededRecord("organizers/other", {ownerUserId: "manager",
+          hostUserIds: [], hostProfiles: []});
       const original = h.store.runTransaction.bind(h.store);
       let transactions = 0;
       h.store.runTransaction = async (body) => {
@@ -476,12 +482,14 @@ test("Firestore conversion authority, receipts and attendee handoff",
         seed.set(db.doc(path), data);
       }
       seed.update(db.doc("organizerForms/form1"), {submittedResponseCount: 1});
-      seed.set(db.doc("events/event1"), event);
-      seed.set(db.doc("eventSeatLedgers/event1"), {eventId: "event1",
-        capacity: 2,
-        occupied: 0, revision: 1, capacityRevision: 1,
-        policyVersion: policy.policyVersion, policyHash: policy.policyHash,
-        migrationRevision: 1, state: "ready"});
+      seed.set(db.doc("events/event1"),
+        seededRecord("events/event1", event));
+      seed.set(db.doc("eventSeatLedgers/event1"),
+        seededRecord("eventSeatLedgers/event1", {eventId: "event1",
+          capacity: 2,
+          occupied: 0, revision: 1, capacityRevision: 1,
+          policyVersion: policy.policyVersion, policyHash: policy.policyHash,
+          migrationRevision: 1, state: "ready"}));
       seed.set(db.doc("payments/control"), {synthetic: true,
         status: "captured"});
       await seed.commit();

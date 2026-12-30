@@ -7,8 +7,6 @@ import {validateHostProfileDocument} from
   "../generated/validators/hostProfileDocument";
 import {validateStoredUser} from "../records/storedUser";
 
-export type {HostProfileDocument} from "../generated/firestoreAdminTypes";
-
 /**
  * Returns a professional host snapshot for club/event display.
  * Host profile data wins over guest profile data. User profile fields are

@@ -69,14 +69,3 @@ export function requireDoc<T>(
   }
   return data as T;
 }
-
-/**
- * Reads a record that may be missing. The type says so, and the compiler makes
- * the caller answer for it.
- *
- * @param {Readable|null|undefined} snap A Firestore snapshot, if there is one.
- * @return {T|undefined} The document data cast to T, or undefined.
- */
-export function docIfAny<T>(snap: Readable | null | undefined): T | undefined {
-  return snap?.data() as T | undefined;
-}

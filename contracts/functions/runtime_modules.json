@@ -571,7 +571,6 @@
     "ManageEventApprovalNotificationsCallablePayload",
     "ManageEventChatMemberCallablePayload",
     "ManageEventContestsCallablePayload",
-    "MessagingStopsDocument",
     "OnboardingDraftDocument",
     "OrganizerApplicationResponseDocument",
     "OrganizerAudienceSummaryDocument",

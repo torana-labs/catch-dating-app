@@ -586,7 +586,7 @@ function protectedFormContactProvenance(source) {
         const receipt = declaration(equals(parent.expression, "status", "completed"), parent, callback);
         const value = unwrap(receipt?.initializer);
         if (!value || !ts.isConditionalExpression(value)) continue;
-        const decoded = call(value.whenTrue, "requireDoc");
+        const decoded = call(value.whenTrue, "readRecord");
         const snapshotName = member(value.condition, "exists");
         if (!snapshotName || !ts.isIdentifier(snapshotName) ||
             !id(decoded?.arguments[0], snapshotName.text)) continue;

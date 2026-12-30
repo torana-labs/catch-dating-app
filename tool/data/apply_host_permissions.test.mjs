@@ -27,8 +27,10 @@ test("copies writes what is missing, and nothing the second time", async () => {
   const path = "hostReducedCopies/namesOnly/eventAttendees/a1";
   assert.equal(db.getDoc(path), undefined, "a dry run writes nothing");
   await steps.copies(db, true);
-  assert.deepEqual(db.getDoc(path), {eventId: "e1", organizerId: "o1", displayName: "Ada",
-    searchName: "ada", phoneE164: null, email: null});
+  const {revenueAmountMinor, ...rest} = db.getDoc("eventAttendees/a1");
+  assert.equal(revenueAmountMinor, 50000);
+  assert.equal(rest.phoneE164, "+919876543210");
+  assert.deepEqual(db.getDoc(path), {...rest, phoneE164: null, email: null});
   assert.deepEqual(await steps.copies(db, false), {records: 1, toWrite: 0});
 });
 

@@ -94,8 +94,10 @@ export function readCopy<T>(snap: Snapshot | null | undefined,
  * where money, access or safety turns on it, refuse that one with a null
  * check, or use readRecordIfAny.
  */
-export const readListed: <T>(snap: Snapshot | null | undefined,
-  validate: ValidateFunction<T>) => Stored<T> | null = readCopy;
+export function readListed<T>(snap: Snapshot | null | undefined,
+  validate: ValidateFunction<T>): Stored<T> | null {
+  return readCopy(snap, validate);
+}
 
 /**
  * Runs one item of a job that serves many, giving null when a broken record

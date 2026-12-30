@@ -57,7 +57,7 @@ test("form provenance accepts protected new and matched contact writes", (t) => 
     'const receiptRef = db.collection("organizerFormConversionReceipts").doc(receiptId);\n' +
     "return db.runTransaction").replace("const source =",
     'const receiptSnap = await transaction.get(receiptRef);\n' +
-    'const receipt = receiptSnap.exists ? requireDoc(receiptSnap, "Receipt") : null;\n' +
+    'const receipt = receiptSnap.exists ? readRecord(receiptSnap, validateReceipt) : null;\n' +
     'if (receipt?.status === "completed") return conversionProjection(receiptId, receipt);\n' +
     "const source =");
   for (const source of [protectedFormConversion,
