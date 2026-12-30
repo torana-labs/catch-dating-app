@@ -19,10 +19,9 @@
   "level": "L3",
   "roleNoun": "Card",
   "naming": {
-    "useCase": "ScreenTitle",
+    "useCase": "Title",
     "comparedWith": [
-      "catch.screen",
-      "catch.section"
+      "catch.screen"
     ],
     "reason": "CatchScreen places it and owns how its title moves into the bar. A section groups rows under a heading; this card is the page's own heading, so a page has one, and it says nothing the bar is saying at the same time."
   }

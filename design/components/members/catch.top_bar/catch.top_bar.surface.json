@@ -1,7 +1,7 @@
 {
-  "id": "catch.top_bar.ground",
-  "symbol": "CatchTopBarGround",
-  "file": "packages/catch_ui/lib/src/components/catch_top_bar_collapse.dart",
+  "id": "catch.top_bar.surface",
+  "symbol": "CatchTopBarSurface",
+  "file": "packages/catch_ui/lib/src/components/catch_top_bar_title_transition.dart",
   "summary": "The ground of a bar the page scrolls under: nothing at the top of the page, then a see-through, blurred strip of the page's ground with a hairline. Solid with high contrast.",
   "states": [
     "rest",

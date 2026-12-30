@@ -7,7 +7,7 @@ import 'package:catch_ui/src/components/catch_row_text_layout.dart';
 import 'package:catch_ui/src/components/catch_section.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_page_body.dart';
-import 'package:catch_ui/src/patterns/catch_screen_collapse.dart';
+import 'package:catch_ui/src/patterns/catch_screen_title_scope.dart';
 import 'package:catch_ui/src/patterns/catch_skeleton.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -101,7 +101,7 @@ class CatchTitleCard extends StatelessWidget {
           align: CatchStackAlign.center,
           wrap: true,
           children: [
-            CatchScreenHeading(
+            CatchScreenTitleMarker(
               child: Semantics(
                 header: true,
                 child: CatchText(title, variant: CatchTextVariant.pageTitle),

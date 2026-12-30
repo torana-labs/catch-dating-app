@@ -77,7 +77,7 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart`.
     short fact under it. A pushed page passes `titleCard` for this. Up to two
     buttons, and never the only copy of something that needs an answer.
 - A page with a heading of its own over a photo or a colour marks it with
-  `CatchScreenHeading`. The bar is clear until that heading reaches it.
+  `CatchScreenTitleMarker`. The bar is clear until that heading reaches it.
 - The small bar is a see-through, blurred strip of the page's ground with a
   hairline. It is solid with high contrast. Its height never changes as the page
   moves, and with reduced motion the title changes size at once.

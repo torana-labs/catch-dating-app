@@ -114,7 +114,7 @@ class OrganizerPageHeader extends StatelessWidget {
               organizerPageKicker(page),
               variant: CatchTextVariant.labelKicker,
             ),
-            CatchScreenHeading(
+            CatchScreenTitleMarker(
               child: CatchText(
                 page.name,
                 variant: CatchTextVariant.pageTitle,

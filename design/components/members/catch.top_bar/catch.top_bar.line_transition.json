@@ -1,7 +1,7 @@
 {
-  "id": "catch.top_bar.title_neighbor",
-  "symbol": "CatchTopBarTitleNeighbor",
-  "file": "packages/catch_ui/lib/src/components/catch_top_bar_collapse.dart",
+  "id": "catch.top_bar.line_transition",
+  "symbol": "CatchTopBarLineTransition",
+  "file": "packages/catch_ui/lib/src/components/catch_top_bar_title_transition.dart",
   "summary": "Holds the context line or the status line clear of a large title, and lets it back in as the title shrinks.",
   "states": [
     "rest",
@@ -15,9 +15,9 @@
     "decisionRef": "pattern-family:top-bar-recipes"
   },
   "level": "L3",
-  "roleNoun": "Text",
+  "roleNoun": "Transition",
   "naming": {
-    "useCase": "TopBarTitle",
+    "useCase": "TopBarLine",
     "comparedWith": [
       "catch.top_bar"
     ],

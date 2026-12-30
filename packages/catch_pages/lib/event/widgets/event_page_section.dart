@@ -26,7 +26,7 @@ class EventPageHeader extends StatelessWidget {
     children: [
       if (kicker case final kicker?)
         CatchText(kicker, variant: CatchTextVariant.labelKicker),
-      CatchScreenHeading(
+      CatchScreenTitleMarker(
         child: CatchText(title, variant: CatchTextVariant.pageTitle),
       ),
     ],

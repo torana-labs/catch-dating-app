@@ -1868,8 +1868,8 @@ Team) draws `CatchViewScreen`:
 | Home dashboard | Keep one scroll view under `CatchScreen`; do not reintroduce Dashboard/Activity tabs without a product decision. |
 | Explore | Keep sliver-native. This remains the strongest mixed event/club discovery pattern. |
 | Chats list | Keep sliver shell; make populated body sliver-native only if list scale or tests demand it. |
-| Event detail | A box body in `CatchScreen` under a `subject` bar; its heading is marked with `CatchScreenHeading`. |
-| Organizer page | A box body in `CatchScreen` under a `subject` bar; the name is marked with `CatchScreenHeading`. |
+| Event detail | A box body in `CatchScreen` under a `subject` bar; its heading is marked with `CatchScreenTitleMarker`. |
+| Organizer page | A box body in `CatchScreen` under a `subject` bar; the name is marked with `CatchScreenTitleMarker`. |
 | User profile | Draw the profile's peer views with `CatchViewScreen`; each view keeps its own body and scroll position. |
 | Map-heavy screens | Keep the stable full-bleed viewport, drawn as an immersive `CatchScreen.fullBleed`; overlays continue to own their local safe-area insets. |
 | Attendance sheet | Keep box-based while it remains a modal/sheet. |

@@ -17,7 +17,7 @@
   "level": "L4",
   "roleNoun": "PageBody",
   "naming": {
-    "useCase": "ScreenBody",
+    "useCase": "Sliver",
     "comparedWith": [
       "catch.screen"
     ],

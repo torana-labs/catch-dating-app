@@ -5,14 +5,14 @@ import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_search_field.dart';
-import 'package:catch_ui/src/components/catch_top_bar_collapse.dart';
 import 'package:catch_ui/src/components/catch_top_bar_parts.dart';
 import 'package:catch_ui/src/components/catch_top_bar_scope.dart';
 import 'package:catch_ui/src/components/catch_top_bar_search.dart';
+import 'package:catch_ui/src/components/catch_top_bar_title_transition.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
-import 'package:catch_ui/src/patterns/catch_screen_collapse.dart';
+import 'package:catch_ui/src/patterns/catch_screen_title_scope.dart';
 import 'package:catch_ui/src/patterns/catch_workspace_back_scope.dart';
 import 'package:catch_ui/src/patterns/catch_workspace_header_layout.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -405,7 +405,7 @@ class CatchTopBar extends StatelessWidget {
           );
     if (titleText != null && collapse != null && subBrand == null) {
       // Enlarged text already makes the title large, so it grows less.
-      titleText = CatchTopBarLargeTitle(
+      titleText = CatchTopBarTitleTransition(
         collapse: collapse,
         largeScale: math.max(
           1,
@@ -436,14 +436,14 @@ class CatchTopBar extends StatelessWidget {
 
     if (collapse != null) {
       if (contextText != null) {
-        contextText = CatchTopBarTitleNeighbor(
+        contextText = CatchTopBarLineTransition(
           collapse: collapse,
           away: -CatchTopBarTokens.largeTitleClearance,
           child: contextText,
         );
       }
       if (statusText != null) {
-        statusText = CatchTopBarTitleNeighbor(
+        statusText = CatchTopBarLineTransition(
           collapse: collapse,
           away: CatchTopBarTokens.largeTitleClearance,
           child: statusText,
@@ -531,7 +531,7 @@ class CatchTopBar extends StatelessWidget {
           ? scope?.collapse
           : collapse;
       if (revealed != null) {
-        titles = CatchTopBarTitleReveal(collapse: revealed, child: titles);
+        titles = CatchTopBarRevealTransition(collapse: revealed, child: titles);
       }
     }
 
@@ -703,7 +703,7 @@ class CatchTopBar extends StatelessWidget {
                 child: Stack(
                   children: [
                     Positioned.fill(
-                      child: CatchTopBarGround(collapse: collapse),
+                      child: CatchTopBarSurface(collapse: collapse),
                     ),
                     bar,
                   ],

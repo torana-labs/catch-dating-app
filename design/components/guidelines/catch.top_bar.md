@@ -7,7 +7,7 @@ Every bar has one title role, `titleTopBar` (20, semibold, the platform font), o
 
 - **tab-home**: a tab's own screen. The title is the tab's name (Today, Events, People; Organizer takes the organizer's name). Nothing at its start and no kicker: the Organizer tab's icon already says who the app acts as.
 - **tool**: a pushed screen. A bare back glyph at the start; the optional context line (`kicker`) above the title names the event, form or program the screen belongs to, never the organizer; `status` reads under the title.
-- **subject**: a pushed screen over a hero photo or poster. Transparent, its controls on translucent circles, until the page's own heading (`CatchScreenHeading`) reaches it.
+- **subject**: a pushed screen over a hero photo or poster. Transparent, its controls on translucent circles, until the page's own heading (`CatchScreenTitleMarker`) reaches it.
 - **step**: a step in a flow. Its position is the context line and a segmented meter runs under the row.
 - **live**: a night console. The live badge leads the trailing items; the status line carries the count.
 - **moment**: a full-screen moment. Close alone, at the start.

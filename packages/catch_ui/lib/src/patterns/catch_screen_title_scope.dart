@@ -26,7 +26,7 @@ class CatchScreenCollapse extends ChangeNotifier {
   /// 0 while nothing has scrolled under the bar, 1 once its ground shows.
   double get ground => _ground;
 
-  /// Whether the page has a heading of its own ([CatchScreenHeading]), which
+  /// Whether the page has a heading of its own ([CatchScreenTitleMarker]), which
   /// the bar's title waits for.
   bool get headed => _heading != null;
 
@@ -84,7 +84,7 @@ class CatchScreenCollapse extends ChangeNotifier {
 }
 
 /// What the top of a screen shares between its bar, its title card and any
-/// [CatchScreenHeading] in its body.
+/// [CatchScreenTitleMarker] in its body.
 @immutable
 class CatchScreenTitle {
   const CatchScreenTitle({
@@ -145,8 +145,8 @@ class CatchScreenTitleScope extends InheritedWidget {
 /// A title card marks its title itself. A page with a drawn heading, such as an
 /// organizer's name under their photo, wraps that heading in one of these. A
 /// page has one heading. Outside a screen it does nothing.
-class CatchScreenHeading extends SingleChildRenderObjectWidget {
-  const CatchScreenHeading({super.key, required Widget super.child});
+class CatchScreenTitleMarker extends SingleChildRenderObjectWidget {
+  const CatchScreenTitleMarker({super.key, required Widget super.child});
 
   @override
   RenderObject createRenderObject(BuildContext context) =>

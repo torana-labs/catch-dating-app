@@ -5,9 +5,8 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 // Internal types identify the rendered owner for corpus coverage only.
-import 'package:catch_ui/src/components/catch_top_bar_collapse.dart';
+import 'package:catch_ui/src/components/catch_top_bar_title_transition.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
-import 'package:catch_ui/src/patterns/catch_screen_collapse.dart';
 import 'package:catch_ui/src/patterns/catch_sliver_page_body.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -422,7 +421,7 @@ Widget catchTitleCardContractStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Contract states',
-  type: CatchScreenHeading,
+  type: CatchScreenTitleMarker,
   path: '[Core patterns]/Viewport',
 )
 Widget catchScreenHeadingContractStates(BuildContext context) {
@@ -431,7 +430,7 @@ Widget catchScreenHeadingContractStates(BuildContext context) {
     children: [
       Padding(
         padding: EdgeInsets.symmetric(horizontal: CatchSpacing.s5),
-        child: CatchScreenHeading(
+        child: CatchScreenTitleMarker(
           child: CatchText('Guests', variant: CatchTextVariant.pageTitle),
         ),
       ),
@@ -439,8 +438,8 @@ Widget catchScreenHeadingContractStates(BuildContext context) {
     ],
   );
   return WidgetbookContractFrame(
-    title: 'CatchScreenHeading',
-    contractId: 'catch.screen.heading',
+    title: 'CatchScreenTitleMarker',
+    contractId: 'catch.screen.title_marker',
     states: const ['rest', 'scrolled'],
     children: [
       for (final (label, description, offset) in const [
@@ -492,36 +491,36 @@ Widget _titleMotion(
 
 @widgetbook.UseCase(
   name: 'Contract states',
-  type: CatchTopBarLargeTitle,
+  type: CatchTopBarTitleTransition,
   path: '[Core primitives]/Navigation',
 )
 Widget catchTopBarLargeTitleContractStates(BuildContext context) =>
     _titleMotion(
-      'catch.top_bar.large_title',
+      'catch.top_bar.title_transition',
       rest: 'Drawn large from its start edge.',
       scrolled: 'At the bar title\'s own size.',
     );
 
 @widgetbook.UseCase(
   name: 'Contract states',
-  type: CatchTopBarTitleNeighbor,
+  type: CatchTopBarLineTransition,
   path: '[Core primitives]/Navigation',
 )
 Widget catchTopBarTitleNeighborContractStates(BuildContext context) =>
     _titleMotion(
-      'catch.top_bar.title_neighbor',
+      'catch.top_bar.line_transition',
       rest: 'The context line stands clear of the large title.',
       scrolled: 'The two lines sit together.',
     );
 
 @widgetbook.UseCase(
   name: 'Contract states',
-  type: CatchTopBarTitleReveal,
+  type: CatchTopBarRevealTransition,
   path: '[Core primitives]/Navigation',
 )
 Widget catchTopBarTitleRevealContractStates(BuildContext context) =>
     _titleMotion(
-      'catch.top_bar.title_reveal',
+      'catch.top_bar.reveal_transition',
       rest: 'The card says the title, so the bar does not.',
       scrolled: 'The card has gone, so the bar says it.',
       titleCard: _statusCard(),
@@ -529,11 +528,11 @@ Widget catchTopBarTitleRevealContractStates(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Contract states',
-  type: CatchTopBarGround,
+  type: CatchTopBarSurface,
   path: '[Core primitives]/Navigation',
 )
 Widget catchTopBarGroundContractStates(BuildContext context) => _titleMotion(
-  'catch.top_bar.ground',
+  'catch.top_bar.surface',
   rest: 'Nothing under the bar.',
   scrolled: 'A see-through strip of the page\'s ground, with a hairline.',
 );

@@ -1,7 +1,7 @@
 {
   "id": "catch.screen.title_scope",
   "symbol": "CatchScreenTitleScope",
-  "file": "packages/catch_ui/lib/src/patterns/catch_screen_collapse.dart",
+  "file": "packages/catch_ui/lib/src/patterns/catch_screen_title_scope.dart",
   "summary": "Publishes the page's title, whether the page scrolls under its bar and how far the title has moved into it; CatchScreen is its only provider, and the top bar, the title card and a page heading read it.",
   "states": [
     "rest",

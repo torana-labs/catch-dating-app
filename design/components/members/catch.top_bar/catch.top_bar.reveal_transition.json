@@ -1,7 +1,7 @@
 {
-  "id": "catch.top_bar.title_reveal",
-  "symbol": "CatchTopBarTitleReveal",
-  "file": "packages/catch_ui/lib/src/components/catch_top_bar_collapse.dart",
+  "id": "catch.top_bar.reveal_transition",
+  "symbol": "CatchTopBarRevealTransition",
+  "file": "packages/catch_ui/lib/src/components/catch_top_bar_title_transition.dart",
   "summary": "The bar's titles on a page with a heading of its own: hidden, from screen readers too, until that heading goes under the bar, then rising into place.",
   "states": [
     "rest",
@@ -17,7 +17,7 @@
   "level": "L3",
   "roleNoun": "Transition",
   "naming": {
-    "useCase": "TopBarTitle",
+    "useCase": "TopBarReveal",
     "comparedWith": [
       "catch.top_bar"
     ],

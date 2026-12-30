@@ -318,7 +318,7 @@ void main() {
       body: const Column(
         children: [
           SizedBox(height: 300),
-          CatchScreenHeading(child: SizedBox(height: 40, width: 200)),
+          CatchScreenTitleMarker(child: SizedBox(height: 40, width: 200)),
           SizedBox(height: 2000),
         ],
       ),

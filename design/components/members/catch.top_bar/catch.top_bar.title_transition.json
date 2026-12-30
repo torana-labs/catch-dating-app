@@ -1,7 +1,7 @@
 {
-  "id": "catch.top_bar.large_title",
-  "symbol": "CatchTopBarLargeTitle",
-  "file": "packages/catch_ui/lib/src/components/catch_top_bar_collapse.dart",
+  "id": "catch.top_bar.title_transition",
+  "symbol": "CatchTopBarTitleTransition",
+  "file": "packages/catch_ui/lib/src/components/catch_top_bar_title_transition.dart",
   "summary": "The bar's title drawn large at the top of the page and shrinking to its own size as the page scrolls. It lays out at the small size and only paints larger, as far as it fits, so the row and the page under it never move.",
   "states": [
     "rest",
@@ -15,7 +15,7 @@
     "decisionRef": "pattern-family:top-bar-recipes"
   },
   "level": "L3",
-  "roleNoun": "Text",
+  "roleNoun": "Transition",
   "naming": {
     "useCase": "TopBarTitle",
     "comparedWith": [

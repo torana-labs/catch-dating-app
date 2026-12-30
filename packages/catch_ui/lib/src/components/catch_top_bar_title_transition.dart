@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/patterns/catch_screen_collapse.dart';
+import 'package:catch_ui/src/patterns/catch_screen_title_scope.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -13,8 +13,8 @@ import 'package:flutter/widgets.dart';
 /// It lays out at the bar's size and paints up to [largeScale] times that from
 /// its start, so the row, its actions and the page under it never move. A title
 /// with less room beside it grows only as far as it fits.
-class CatchTopBarLargeTitle extends SingleChildRenderObjectWidget {
-  const CatchTopBarLargeTitle({
+class CatchTopBarTitleTransition extends SingleChildRenderObjectWidget {
+  const CatchTopBarTitleTransition({
     super.key,
     required this.collapse,
     required this.largeScale,
@@ -118,8 +118,8 @@ class _RenderLargeTitle extends RenderProxyBox {
 
 /// A line beside a large title, standing [away] from it until the title is
 /// small: the context line above it, the status line under it.
-class CatchTopBarTitleNeighbor extends StatelessWidget {
-  const CatchTopBarTitleNeighbor({
+class CatchTopBarLineTransition extends StatelessWidget {
+  const CatchTopBarLineTransition({
     super.key,
     required this.collapse,
     required this.away,
@@ -144,13 +144,13 @@ class CatchTopBarTitleNeighbor extends StatelessWidget {
 }
 
 /// The bar's titles, which on a page with a heading of its own
-/// ([CatchScreenHeading], such as a title card's) rise into place as that
+/// ([CatchScreenTitleMarker], such as a title card's) rise into place as that
 /// heading goes under the bar; until then nothing shows or is read. On any
 /// other page they are simply there.
 ///
 /// It asks as it paints, so a page never has to say that it has a heading.
-class CatchTopBarTitleReveal extends SingleChildRenderObjectWidget {
-  const CatchTopBarTitleReveal({
+class CatchTopBarRevealTransition extends SingleChildRenderObjectWidget {
+  const CatchTopBarRevealTransition({
     super.key,
     required this.collapse,
     required Widget super.child,
@@ -244,8 +244,8 @@ class _RenderTitleReveal extends RenderProxyBox {
 /// The ground of a bar the page scrolls under: nothing at the top of the page,
 /// then a see-through, blurred strip of the page's own ground with a hairline.
 /// With high contrast the strip is solid.
-class CatchTopBarGround extends StatelessWidget {
-  const CatchTopBarGround({super.key, required this.collapse});
+class CatchTopBarSurface extends StatelessWidget {
+  const CatchTopBarSurface({super.key, required this.collapse});
 
   final CatchScreenCollapse collapse;
 

@@ -1,7 +1,7 @@
 {
-  "id": "catch.screen.heading",
-  "symbol": "CatchScreenHeading",
-  "file": "packages/catch_ui/lib/src/patterns/catch_screen_collapse.dart",
+  "id": "catch.screen.title_marker",
+  "symbol": "CatchScreenTitleMarker",
+  "file": "packages/catch_ui/lib/src/patterns/catch_screen_title_scope.dart",
   "summary": "Marks a page's own drawn heading, such as an organizer's name under their photo, so the top bar shows its title only once that heading has scrolled under it. A title card marks its title itself.",
   "states": [
     "rest",
@@ -17,10 +17,9 @@
   "level": "L4",
   "roleNoun": "Marker",
   "naming": {
-    "useCase": "Screen",
+    "useCase": "ScreenTitle",
     "comparedWith": [
-      "catch.screen",
-      "catch.top_bar"
+      "catch.screen"
     ],
     "reason": "It draws nothing: it tells the screen where the page's heading is, so the bar and the page never say one title at the same time."
   }

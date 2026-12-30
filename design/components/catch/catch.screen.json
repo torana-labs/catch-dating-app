@@ -155,7 +155,7 @@
       "CatchScreenScopeData",
       "CatchShellScope",
       "CatchTitleCard",
-      "CatchScreenHeading"
+      "CatchScreenTitleMarker"
     ],
     "goldens": [
       "app_shell_family"

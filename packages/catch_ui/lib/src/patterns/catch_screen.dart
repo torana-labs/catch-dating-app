@@ -11,7 +11,7 @@ import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_app_shell.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
-import 'package:catch_ui/src/patterns/catch_screen_collapse.dart';
+import 'package:catch_ui/src/patterns/catch_screen_title_scope.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:flutter/foundation.dart' show internal, precisionErrorTolerance;
 import 'package:flutter/scheduler.dart';
@@ -34,7 +34,7 @@ class CatchScreenScopeData {
   final bool scrolled;
 
   /// Whether a `subject` bar has turned solid: once the page's own heading
-  /// ([CatchScreenHeading]) reaches it, or with [scrolled] on a page that marks
+  /// ([CatchScreenTitleMarker]) reaches it, or with [scrolled] on a page that marks
   /// none. Its title follows as that heading goes under it.
   final bool titled;
 
