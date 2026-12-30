@@ -39,6 +39,6 @@ export const hackathonPlan: EventRunPlan = {
     {...tournamentPlan.questions[1], key: "idea", label: "What would you like to build?", kind: "shortText", options: [], usedForGrouping: false,
       required: false},
   ],
-  schedule: {entryCount: 15, contestCount: 15, startsAtMillis: at(7), endsAtMillis: at(8, 43), spareMinutes: 17, stages: [
-    {stage: "turn", roundIndex: 0, contestCount: 15, startsAtMillis: at(7), endsAtMillis: at(8, 43)}]},
+  schedule: {entryCount: 15, contestCount: 15, startsAtMillis: at(25, 47), endsAtMillis: at(27, 30), spareMinutes: 1337, stages: [
+    {stage: "turn", roundIndex: 0, contestCount: 15, startsAtMillis: at(25, 47), endsAtMillis: at(27, 30)}]},
 };

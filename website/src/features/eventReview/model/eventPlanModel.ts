@@ -73,7 +73,8 @@ function scheduleRows({schedule}: EventRunPlan, event: EventTimes): DetailRow[] 
     const times = timeRange(Math.min(...runs.map((item) => item.startsAtMillis)), Math.max(...runs.map((item) => item.endsAtMillis)), event);
     return [{title: run.stages[stage], value: fill(words, {count, times})}];
   });
-  return [...rows, {title: run.spare, value: minutes(schedule.spareMinutes)}];
+  // Stage turns end with the event, so what is left is the event itself.
+  return schedule.stages.some(({stage}) => stage === "turn") ? rows : [...rows, {title: run.spare, value: minutes(schedule.spareMinutes)}];
 }
 
 type EventTimes = Pick<ReviewedEvent, "startTimeMillis" | "timezone">;

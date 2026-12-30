@@ -21,10 +21,11 @@ it("reads a hackathon's plan the same way", () => {
   expect(values(groupRows(hackathonPlan))).toMatchObject({"Signs up as": "A team of 2 to 4", "Your college": "Spread out",
     "What do you do?": "One of each"});
   expect(values(runRows(hackathonPlan, zone))).toMatchObject({Format: "One at a time on stage", Result: "Judges' marks, 1 to 10",
-    "On stage": expect.stringMatching(/^15 turns, 12:30/u)});
-  // A stage on the event's second day says which day.
-  expect(values(runRows(hackathonPlan, {...zone, startTimeMillis: zone.startTimeMillis - 86_400_000}))["On stage"]).toMatch(/Sat/u);
-  expect(runRows(hackathonPlan, zone).map(({title}) => title)).not.toContain(copy.run.courts);
+    // The next morning, so it says the day.
+    "On stage": expect.stringMatching(/^15 turns, Sun,? 7:17.*9:00\sAM$/u)});
+  const titles = runRows(hackathonPlan, zone).map(({title}) => title);
+  expect(titles).not.toContain(copy.run.courts);
+  expect(titles).not.toContain(copy.run.spare);
   expect(hackathonPlan.questions.slice(1).map(questionRow).map(({value}) => value))
     .toEqual(["Harbor College, Lantern Institute, Other", "Developer, Designer, Product", copy.form.typed]);
   expect(messageRows({...hackathonPlan, messages: ["results"], guestPhotos: false}).map(({value}) => value)).toEqual(["Off", "Off", "On", "Off"]);
