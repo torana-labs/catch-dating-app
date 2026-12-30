@@ -180,7 +180,7 @@ async function run({args, projectId, deps}) {
   const preserved = await readLatestPreserveManifest(store, args.caseId);
   const plan = async () => buildTakedownPlan({db, bucket: appBucket, caseFile, inventory,
     extraOrganizerIds: preserved?.value.organizerIds ?? []});
-  console.log(`Organiser takedown ${args.caseId}: ${args.mode} (${isFirebaseProductionTarget({env: args.env, projectId}) ? "prod" : projectId})`);
+  console.log(`Organizer takedown ${args.caseId}: ${args.mode} (${isFirebaseProductionTarget({env: args.env, projectId}) ? "prod" : projectId})`);
 
   if (args.mode === "plan" || args.mode === "preserve") {
     const current = await plan();

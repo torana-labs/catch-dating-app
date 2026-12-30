@@ -1,4 +1,4 @@
-name: Organiser takedown
+name: Organizer takedown
 
 # Runs tool/data/organizer_takedown.mjs against one Firebase environment with
 # that environment's deploy identity: preserve, then delete, then block one
@@ -61,7 +61,7 @@ jobs:
           TARGET_ENV: ${{ inputs.environment }}
 
   takedown:
-    name: Organiser takedown in ${{ inputs.environment }} (${{ inputs.mode }})
+    name: Organizer takedown in ${{ inputs.environment }} (${{ inputs.mode }})
     needs: approve
     if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
@@ -84,7 +84,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
-            echo "::error::The organiser takedown runs only from main, not $GITHUB_REF."
+            echo "::error::The organizer takedown runs only from main, not $GITHUB_REF."
             exit 1
           fi
 
@@ -179,7 +179,7 @@ jobs:
           node tool/data/organizer_takedown.mjs "${args[@]}" > takedown-report.txt 2>&1 || status=$?
           cat takedown-report.txt
           {
-            echo "## Organiser takedown $CASE_ID: $TARGET_ENV ($MODE)"
+            echo "## Organizer takedown $CASE_ID: $TARGET_ENV ($MODE)"
             echo
             echo '```text'
             cat takedown-report.txt
