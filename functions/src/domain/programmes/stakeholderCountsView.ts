@@ -23,6 +23,7 @@ import {
 } from "../../platform/generated/validators/programIdInput";
 import {
   computeStakeholderCounts,
+  countFoodNeeds,
   type StakeholderFunctionGuestRow,
   type StakeholderFunctionRow,
   type StakeholderGuestRow,
@@ -189,6 +190,7 @@ export async function getProgramStakeholderCountsHandler(
     guestCount: counts.guestCount,
     householdCount: counts.householdCount,
     functions: counts.functions,
+    foodNeeds: countFoodNeeds({guests, functions, functionGuests}),
     hotels,
   };
 }

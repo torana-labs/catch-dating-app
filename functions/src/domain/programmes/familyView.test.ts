@@ -116,6 +116,30 @@ test("the caterer's food needs count guests who are coming, once each",
       {need: "jain", guestCount: 1}, {need: "nutAllergy", guestCount: 1}]);
   });
 
+test("the family sees room totals across hotels, and none when none are held",
+  async () => {
+    const token = mintWebLinkToken({kind: "family", programId: "program-1",
+      subjectId: "program-1", expiresAtMillis: now.toMillis() + 1000},
+    SECRET);
+    const read = (data: Record<string, FakeData>) =>
+      getProgramFamilyViewHandler(request({token}, "anyone"),
+        linkDeps(new FakeFirestore(data)));
+    const block = (over: FakeData): FakeData => ({programId: "program-1",
+      organizerId: "org-1", hotelId: "hotel-1", label: "Garden wing",
+      totalRooms: 40, assignedCount: 38, ...over});
+    const none = Object.fromEntries(Object.entries(seed())
+      .filter(([path]) => !path.startsWith("programRoomBlocks/")));
+    assert.equal((await read(none)).rooms, undefined);
+    const view = await read({...none,
+      "programRoomBlocks/a": block({}),
+      "programRoomBlocks/b": block({hotelId: "hotel-2", totalRooms: 22,
+        assignedCount: 20}),
+      "programRoomBlocks/other": block({organizerId: "org-2"}),
+      "programRoomBlocks/elsewhere": block({programId: "program-2"})});
+    assert.deepEqual(view.rooms, {held: 62, assigned: 58});
+    assert.equal(JSON.stringify(view).includes("Garden wing"), false);
+  });
+
 test("the family link is the manager's, for the programme itself",
   async () => {
     const db = new FakeFirestore(seed());

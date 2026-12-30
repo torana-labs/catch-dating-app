@@ -435,6 +435,13 @@ ProgramStakeholderCounts _stakeholderCounts({required bool any}) =>
           ),
         ],
       ],
+      foodNeeds: [
+        if (any) ...const [
+          (need: ProgramFoodNeed.jain, guests: 64),
+          (need: ProgramFoodNeed.vegan, guests: 18),
+          (need: ProgramFoodNeed.nutAllergy, guests: 7),
+        ],
+      ],
     );
 
 List<Object> _counts(HostProgramShareState state) => [

@@ -275,6 +275,10 @@ final _stakeholderCounts = ProgramStakeholderCounts(
       legCount: 14,
     ),
   ],
+  foodNeeds: const [
+    (need: ProgramFoodNeed.jain, guests: 24),
+    (need: ProgramFoodNeed.nutAllergy, guests: 3),
+  ],
 );
 
 ProgramOperationsState _reviewOperationsState() => ProgramOperationsState(
