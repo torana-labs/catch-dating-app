@@ -1,0 +1,197 @@
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_events/data/event_draft_repository.dart';
+import 'package:catch_events/data/read_models/host_event_summary_reads.dart';
+import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/domain/private_event_setup_basics.dart';
+import 'package:catch_events/domain/private_event_setup_inventory.dart';
+import 'package:catch_host_app/events/host_events_timeline_controller.dart';
+import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
+import 'package:catch_host_app/today/host_today_unfinished_section.dart';
+import 'package:catch_l10n/l10n.dart';
+import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/organizers_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+final _day = DateTime(2026, 11, 3);
+final _organizer = buildOrganizer();
+
+EventDraft _draft(
+  String id, {
+  String? date,
+  String? kind,
+  String? eventId,
+  DateTime? savedAt,
+}) => EventDraft(
+  id: id,
+  organizerId: _organizer.id,
+  savedAt: savedAt ?? _day,
+  name: 'Draft $id',
+  activityKind: kind,
+  eventLocalDate: date,
+  eventCreateReceiptEventId: eventId,
+);
+
+PrivateEventSetupInventoryItem _saved(String id, DateTime start) =>
+    PrivateEventSetupInventoryItem(
+      eventId: id,
+      name: 'Saved $id',
+      city: const EventSetupCity(
+        cityId: 'in-mh-mumbai',
+        marketId: 'in-mh-mumbai',
+      ),
+      localDate: '2026-11-20',
+      localStartTime: '19:30',
+      timezone: 'Asia/Kolkata',
+      startTimeMillis: start.millisecondsSinceEpoch,
+      setupRevision: 2,
+      detailsConfigured: true,
+    );
+
+Future<List<HostTodayUnfinished>> _read({
+  Stream<List<EventDraft>> phone = const Stream.empty(),
+  Stream<HostEventDraftWindow> saved = const Stream.empty(),
+}) async {
+  final container = ProviderContainer.test(
+    overrides: [
+      uidProvider.overrideWith((ref) => Stream.value('host-1')),
+      organizerEventDraftsProvider(
+        organizerId: _organizer.id,
+      ).overrideWith((ref) => phone),
+      hostEventDraftsProvider(_organizer.id, _day).overrideWith((ref) => saved),
+    ],
+  );
+  final provider = hostTodayUnfinishedProvider(
+    organizer: _organizer,
+    day: _day,
+  );
+  container.listen(provider, (_, _) {});
+  await flushTestEventQueue();
+  return container.read(provider);
+}
+
+void main() {
+  setUpAll(loadCatchTestFonts);
+
+  test('the nearest day comes first and drafts without one last', () async {
+    final items = await _read(
+      phone: Stream.value([
+        _draft('undated'),
+        _draft('late', date: '2026-12-05'),
+        // The team has this one, so it is listed once, from there.
+        _draft('kept', eventId: 'event-1'),
+      ]),
+      saved: Stream.value(
+        HostEventDraftWindow(
+          events: [_saved('event-1', DateTime(2026, 11, 20, 19, 30))],
+          hasMore: false,
+        ),
+      ),
+    );
+    expect(items.map((item) => item.id), [
+      'event-event-1',
+      'phone-late',
+      'phone-undated',
+    ]);
+  });
+
+  test('a phone draft counts what is still to set', () async {
+    final items = await _read(
+      phone: Stream.value([
+        _draft('quiz', date: '2026-11-20', kind: 'pubQuiz'),
+        _draft('run', kind: 'socialRun'),
+      ]),
+    );
+    final [quiz, run] = items.cast<HostTodayPhoneDraft>();
+    // A start, a place and a price.
+    expect((quiz.left, quiz.total), (3, 6));
+    // Those, a date, and a run's distance and pace.
+    expect((run.left, run.total), (6, 8));
+  });
+
+  test('drafts that cannot be read leave the others', () async {
+    final items = await _read(
+      phone: Stream.value([_draft('here')]),
+      saved: Stream.error(StateError('offline')),
+    );
+    expect(items.single.id, 'phone-here');
+  });
+
+  group('the section', () {
+    Future<(List<HostTodayUnfinished>, List<String>)> pump(
+      WidgetTester tester,
+      List<HostTodayUnfinished> items, {
+      double width = 390,
+      double textScale = 1,
+    }) async {
+      tester.view.physicalSize = Size(width, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final opened = <HostTodayUnfinished>[];
+      final all = <String>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
+          home: CatchRoot(
+            child: CatchScreen(
+              body: CatchPageBody(
+                child: HostTodayUnfinishedSection(
+                  items: items,
+                  onOpen: opened.add,
+                  onViewAll: () => all.add('all'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      return (opened, all);
+    }
+
+    HostTodayPhoneDraft phone(String id, {int left = 3}) => HostTodayPhoneDraft(
+      draft: _draft(id, date: '2026-11-20'),
+      left: left,
+      total: 6,
+    );
+
+    testWidgets('each row says what is left and opens its draft', (
+      tester,
+    ) async {
+      final saved = HostTodayEventDraft(_saved('event-1', _day));
+      final (opened, _) = await pump(tester, [phone('one'), saved]);
+      expect(find.text('Pick up where you left off'), findsOneWidget);
+      expect(find.text('3 left'), findsOneWidget);
+      expect(find.text('Event draft · only on this phone'), findsOneWidget);
+      expect(find.text('Event draft · ready to publish'), findsOneWidget);
+      expect(find.textContaining('All '), findsNothing);
+      await tester.tap(find.text('Saved event-1'));
+      expect(opened.single, saved);
+    });
+
+    testWidgets('past three it links to all of them', (tester) async {
+      final (_, all) = await pump(tester, [
+        for (final id in ['a', 'b', 'c', 'd', 'e']) phone(id),
+      ]);
+      expect(find.text('Draft c'), findsOneWidget);
+      expect(find.text('Draft d'), findsNothing);
+      await tester.tap(find.text('All 5'));
+      expect(all, ['all']);
+    });
+
+    testWidgets('it fits at 320 with double text', (tester) async {
+      await pump(tester, [phone('one')], width: 320, textScale: 2);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
