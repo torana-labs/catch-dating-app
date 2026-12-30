@@ -52,13 +52,14 @@ function keepUploads() {
 }
 
 /** What one story may do: call as a person, and set the stage. */
-function teller({stage, call, now, uploads}, {title, done, log, turnAway, repeats}) {
+function teller({stage, call, now, uploads}, {title, done, log, turnAway, repeats, follow}) {
   const {Timestamp} = require("firebase-admin/firestore");
   const {db, seen} = stage;
   const paths = new Set();
   const put = async (at, data) => {
     paths.add(at);
     await db.doc(at).set(data);
+    await follow([at]);
   };
   return {paths, tools: {
     db, now, put, build, bind,
@@ -94,6 +95,7 @@ function teller({stage, call, now, uploads}, {title, done, log, turnAway, repeat
       const again = outcome.kind === "ok" ? await askAgain(call, name, person, payload) : null;
       for (const entry of again?.answer.paths ?? []) paths.add(entry);
       for (const why of again?.faults ?? []) repeats.push({title, name, why});
+      await follow([...wrote, ...(again?.answer.paths ?? [])]);
       return result;
     },
     /** Asks a Function that serves web requests, such as an assistant's door, and returns its whole answer. */
@@ -104,13 +106,16 @@ function teller({stage, call, now, uploads}, {title, done, log, turnAway, repeat
         ...invalid.map((why) => `stores a record outside its contract: ${why}`)];
       if (wrong.length) throw new Stopped(`${name} at ${request.path}: ${wrong.join("; ")}\n  sent ${JSON.stringify(request.body ?? {}).slice(0, 600)}`);
       log({title, name, payload: request, result});
+      await follow(wrote);
       return result;
     },
     /** Does work no Function offers, remembering what it wrote. */
     backstage: async (work) => {
       seen.written.clear();
       const result = await work();
-      for (const entry of seen.written) paths.add(entry);
+      const wrote = [...seen.written];
+      for (const entry of wrote) paths.add(entry);
+      await follow(wrote);
       return result;
     },
     /** Takes every practice record of one kind away for this story. */
@@ -118,6 +123,7 @@ function teller({stage, call, now, uploads}, {title, done, log, turnAway, repeat
       for (const {ref} of (await db.collection(collection).get()).docs) {
         paths.add(ref.path);
         await ref.delete();
+        await follow([ref.path]);
       }
     },
   }};
@@ -130,7 +136,7 @@ function teller({stage, call, now, uploads}, {title, done, log, turnAway, repeat
  * @return {Promise<{failed: object[], reached: string[], refused: object}>}
  *   What stopped, every Function that did its work, and whom each turned away.
  */
-async function tellStories(opened, {only = null, file = null, keep = false, others = false, log = () => {}} = {}) {
+async function tellStories(opened, {only = null, file = null, keep = false, others = false, jobs = false, log = () => {}} = {}) {
   opened.uploads ??= keepUploads();
   const done = new Set();
   const failed = [];
@@ -149,11 +155,26 @@ async function tellStories(opened, {only = null, file = null, keep = false, othe
       else failed.push({title, why: `${name} doesn't refuse the ${person} (${outcome.kind}${outcome.why ? `, ${outcome.why}` : ""}), but its policy is ${policy ?? "not declared"}`});
     }
   };
+  const unattended = jobs ? require("./jobs.cjs").openJobs(opened) : null;
+  const troubles = [];
+  const started = new Set();
   for (const [title, run] of stories(file)) {
     if (only && !title.includes(only)) continue;
-    const {paths, tools} = teller(opened, {title, done, log, turnAway, repeats});
+    const reached = new Set();
+    // What each step starts in production starts here as well.
+    const note = ({faults, touched}) => {
+      for (const at of touched) reached.add(at);
+      troubles.push(...faults.map((fault) => ({title, ...fault})));
+    };
+    const follow = async (changed) => unattended && note(await unattended.settle(changed, {started}));
+    const {paths, tools} = teller(opened, {title, done, log, turnAway, repeats, follow});
     try {
       await run(tools);
+      for (const days of unattended ? [0, 3, 40] : []) {
+        const passed = await unattended.timers(days);
+        note(passed);
+        await follow([...passed.touched]);
+      }
     } catch (error) {
       failed.push({title, why: error instanceof Stopped ? error.message : String(error.stack ?? error)});
     }
@@ -161,12 +182,13 @@ async function tellStories(opened, {only = null, file = null, keep = false, othe
       const snap = opened.world.baseline.has(at) ? null : await opened.stage.db.doc(at).get();
       if (snap?.exists && !made.has(at)) made.set(at, snap.data());
     }
-    await opened.world.putBack(paths);
+    await opened.world.putBack(new Set([...paths, ...reached]));
+    unattended?.forget();
   }
   // Only now, so that no story meets what another one left behind.
   for (const [at, data] of made) await opened.stage.db.doc(at).set(data);
   await opened.world.adopt(made.keys());
-  return {failed, reached: [...done].sort(), refused, repeats};
+  return {failed, reached: [...done].sort(), refused, repeats, troubles, started: [...started].sort()};
 }
 
 /** Tells the stories in a practice world of their own. */
@@ -178,7 +200,10 @@ async function runStories(options = {}) {
 
 if (require.main === module) {
   const flag = (name) => process.argv.find((entry) => entry.startsWith(`--${name}`));
-  runStories({only: flag("only")?.split("=")[1] ?? null, file: flag("file")?.split("=")[1] ?? null, ...(flag("log") ? {log: ({title, name, result}) => console.log(`${title}: ${name} ${JSON.stringify(result)?.slice(0, 160)}`)} : {})}).then(({failed, reached, repeats}) => {
+  runStories({jobs: Boolean(flag("jobs")), only: flag("only")?.split("=")[1] ?? null, file: flag("file")?.split("=")[1] ?? null, ...(flag("log") ? {log: ({title, name, result}) => console.log(`${title}: ${name} ${JSON.stringify(result)?.slice(0, 160)}`)} : {})}).then(({failed, reached, repeats, troubles, started}) => {
+    const out = flag("out")?.split("=")[1];
+    if (out) fs.writeFileSync(out, JSON.stringify({failed, troubles, started, reached, repeats}, null, 1));
+    else for (const {title, name, label, why, where} of troubles) console.error(`! ${name} (${title}, ${label}): ${why}${where ? ` (${where})` : ""}`);
     for (const {title, name, why} of repeats) console.error(`↻ ${name} (${title}): ${why}`);
     for (const {title, why} of failed) console.error(`✗ ${title}\n  ${why}`);
     console.log(`${reached.length} Functions did their work; ${failed.length} stories stopped.`);

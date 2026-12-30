@@ -34,7 +34,7 @@ function noteOutside(host) {
 
 /** The host an error says was refused, for a client two calls share. */
 function refusedHost(error) {
-  return String(error?.message ?? "").match(/does not let calls leave this machine \((.*?)\)/u)?.[1] ?? null;
+  return `${error?.message ?? ""} ${error?.cause?.message ?? ""}`.match(/does not let calls leave this machine \((.*?)\)/u)?.[1] ?? null;
 }
 
 module.exports = {OutsideWorldError, followCall, noteOutside, refusedHost};

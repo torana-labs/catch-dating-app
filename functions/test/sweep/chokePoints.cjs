@@ -33,7 +33,8 @@ function install(seen) {
     noteOutside(hostname);
     // Set while the sweep asks the other question: what if they answer, and say no?
     if (process.env.SWEEP_OUTSIDE === "refuse") return Response.json({error: {message: "Refused.", code: 100}}, {status: 400});
-    throw new OutsideWorldError(hostname);
+    // In the words fetch uses for a host it cannot reach.
+    throw new TypeError("fetch failed", {cause: new OutsideWorldError(hostname)});
   };
 
   // Secret Manager retries a refused connection for minutes, in the background,
