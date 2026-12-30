@@ -106,6 +106,17 @@ Future<void> _pump(
   await tester.pump();
 }
 
+/// Opens the row that holds who can come, the terms and the waitlist.
+Future<void> _openTerms(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byKey(const ValueKey<String>('create-terms')),
+      matching: find.text(l10n.hostCreateWhoCanCome),
+    ),
+  );
+  await tester.pump();
+}
+
 void main() {
   group('the basics', () {
     Widget body(CreateFlowState state, {List<Object>? calls}) =>
@@ -249,20 +260,78 @@ void main() {
       expect(find.text(l10n.hostCreateFormatNeeded), findsOneWidget);
     });
 
-    testWidgets('photos wait for the event, then add', (tester) async {
+    testWidgets('photos can be picked before there is an event', (
+      tester,
+    ) async {
       final calls = <Object>[];
       await _pump(tester, body(_state(), calls: calls));
-      expect(find.text(l10n.hostCreateAddPhotoLater), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('create-add-photo')));
-      expect(calls, isEmpty);
+      expect(calls, ['photo']);
 
+      // A saved event takes photos once it has been read.
+      await _pump(tester, body(_state(eventId: 'event-1'), calls: calls));
+      await tester.tap(find.byKey(const ValueKey('create-add-photo')));
+      expect(calls, ['photo']);
       await _pump(
         tester,
         body(_state(eventId: 'event-1', canAddPhotos: true), calls: calls),
       );
-      expect(find.text(l10n.hostCreateAddPhotoLater), findsNothing);
       await tester.tap(find.byKey(const ValueKey('create-add-photo')));
-      expect(calls, ['photo']);
+      expect(calls, ['photo', 'photo']);
+    });
+
+    testWidgets('what the event needs comes before what it can do without', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        body(_state(draft: _trivia.copyWith(activityKind: 'socialRun'))),
+      );
+      double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
+      final order = [
+        for (final key in [
+          'create-name',
+          'create-format-run',
+          'create-distance',
+          'create-add-photo',
+          'create-description',
+        ])
+          top(key),
+      ];
+      expect(order, [...order]..sort());
+    });
+
+    testWidgets('no format picked says nothing about what one changes', (
+      tester,
+    ) async {
+      await _pump(tester, body(_state()));
+      expect(
+        find.text(l10n.hostCreateFormatNote(format: CreateFormat.quiz.name)),
+        findsNothing,
+      );
+    });
+
+    testWidgets('guest information waits behind one row', (tester) async {
+      await _pump(
+        tester,
+        CreateBasicsBody(
+          state: _state(draft: _trivia),
+          onName: (_) {},
+          onFormat: (_) {},
+          onDescription: (_) {},
+          onDistance: (_) {},
+          onPace: (_) {},
+          onAddPhoto: () {},
+          onIncluded: (_) {},
+          onAccessibility: (_) {},
+        ),
+      );
+      expect(find.byKey(CreateEventFormKeys.included), findsNothing);
+      expect(find.text(l10n.hostCreateGuestDetailsNote), findsOneWidget);
+      await tester.tap(find.text(l10n.hostsEventGuestDetailsTitle));
+      await tester.pump();
+      expect(find.byKey(CreateEventFormKeys.included), findsOneWidget);
+      expect(find.byKey(CreateEventFormKeys.accessibility), findsOneWidget);
     });
   });
 
@@ -386,6 +455,14 @@ void main() {
       expect(find.text(l10n.hostCreatePricePerPlace), findsOneWidget);
       expect(find.text(l10n.hostCreatePlaces), findsOneWidget);
       expect(find.text(l10n.hostCreatePayoutNotice), findsOneWidget);
+      // The terms are one row that says how they stand.
+      expect(find.byKey(CreateEventFormKeys.minAge), findsNothing);
+      expect(
+        find.textContaining(EventAdmissionPreset.openCapacity.title(l10n)),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Waitlist on'), findsOneWidget);
+      await _openTerms(tester);
       // A paid event chooses its cancellation policy.
       expect(
         find.text(l10n.hostsEditHostedEventScreenLabelCancellationPolicy),
@@ -516,6 +593,7 @@ void main() {
           ),
         ),
       );
+      await _openTerms(tester);
       expect(find.byKey(CreateEventFormKeys.maxMen), findsOneWidget);
       expect(find.byKey(CreateEventFormKeys.maxWomen), findsOneWidget);
 
@@ -556,6 +634,7 @@ void main() {
           onApproveEach: approve.add,
         ),
       );
+      await _openTerms(tester);
       expect(find.text("Waitlist when it's full"), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey<String>('create-waitlist')));
       await tester.tap(
@@ -578,6 +657,7 @@ void main() {
           ),
         ),
       );
+      await _openTerms(tester);
       expect(
         find.byKey(const ValueKey<String>('create-approve-each')),
         findsNothing,

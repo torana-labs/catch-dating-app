@@ -8,6 +8,7 @@ import 'package:catch_host_app/onboarding/setup_done_screen.dart';
 import 'package:catch_host_app/onboarding/setup_find_screen.dart';
 import 'package:catch_host_app/onboarding/setup_payments_screen.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/claimable_organizer.dart';
 import 'package:catch_organizers/domain/organizer_draft.dart';
 import 'package:catch_platform/app_config.dart';
@@ -193,10 +194,10 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
     final state = ref.read(hostSetupControllerProvider);
     if (!state.detailsComplete) return;
     final draft = state.draft;
-    String? organizerId;
+    CreatedOrganizer? result;
     try {
       await CreateOrganizerController.submitMutation.run(ref, (tx) async {
-        organizerId = await tx
+        result = await tx
             .get(createOrganizerControllerProvider.notifier)
             .submit(
               name: draft.name!.trim(),
@@ -212,9 +213,13 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
       // The mutation holds the error; the details step shows it.
       return;
     }
-    final created = organizerId;
+    final created = result;
     if (!mounted || created == null) return;
-    ref.read(hostSetupControllerProvider.notifier).created(created);
+    if (created.logoMissing) {
+      showCatchNotice(context, context.l10n.hostOnboardingLogoNotAdded);
+    }
+    ref.read(hostSetupControllerProvider.notifier).created(created.organizerId);
+    final logger = ref.read(errorLoggerProvider);
     unawaited(
       CreateOrganizerDraftController.deleteDraftMutation
           .run(
@@ -223,7 +228,14 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
                 .get(createOrganizerDraftControllerProvider.notifier)
                 .deleteDraft(),
           )
-          .catchError((Object _) {}),
+          .catchError(
+            // The organizer exists, so a draft left behind stops nothing.
+            (Object error, StackTrace stackTrace) => logger.logError(
+              error,
+              stackTrace,
+              reason: 'delete the organizer draft',
+            ),
+          ),
     );
   }
 
@@ -249,6 +261,7 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
       ),
       HostSetupStep.details => HostSetupDetailsScreen(
         onPickLogo: () => unawaited(_pickLogo()),
+        logoBytes: _logo?.bytes,
         onCreate: () => unawaited(_create()),
       ),
       HostSetupStep.payments when organizerId != null =>

@@ -93,6 +93,10 @@
         "symbol": "OrganizerPageEditScreen"
       },
       {
+        "file": "apps/host/lib/organizer/page_notes_screen.dart",
+        "symbol": "OrganizerPageNotesScreen"
+      },
+      {
         "file": "apps/host/lib/organizer/page_note_screen.dart",
         "symbol": "OrganizerPageNoteScreen"
       },
@@ -894,6 +898,29 @@
           "failed"
         ],
         "migration": "Carries every field, photo and listing control of the old editor."
+      },
+      {
+        "id": "section.host.clubs_page_notes",
+        "name": "Notes",
+        "status": "implemented_local",
+        "layer": "screen-adapter",
+        "claudeComponents": [],
+        "flutter": {
+          "file": "apps/host/lib/organizer/page_notes_screen.dart",
+          "symbol": "OrganizerPageNotesScreen"
+        },
+        "currentOwner": "OrganizerPageNotesScreen",
+        "targetOwner": "OrganizerPageNotesScreen",
+        "dependencies": [
+          "catch.screen"
+        ],
+        "states": [
+          "empty",
+          "populated",
+          "full",
+          "locked"
+        ],
+        "migration": "The page's notes, moved out of the page editor to a row on the Organizer tab."
       },
       {
         "id": "section.host.clubs_settings",

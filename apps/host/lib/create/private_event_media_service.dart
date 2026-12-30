@@ -1,4 +1,5 @@
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_host_app/create/event_photos.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
@@ -119,5 +120,26 @@ class EventPhotoQueue {
   void clear() {
     _toUpload = const [];
     _uploaded = const [];
+  }
+}
+
+/// The files behind the photos picked before their event exists.
+class PickedPhotoFiles {
+  final _files = <String, XFile>{};
+  int _held = 0;
+
+  /// Keeps [image], and gives the photo the form shows for it.
+  Future<CreatePickedPhoto> hold(XFile image) async {
+    final bytes = await image.readAsBytes();
+    final id = 'picked-${_held++}';
+    _files[id] = image;
+    return CreatePickedPhoto(id: id, bytes: bytes);
+  }
+
+  /// The files of [photos], in their order, which are then let go.
+  List<XFile> take(List<CreatePickedPhoto> photos) {
+    final files = [for (final photo in photos) ?_files[photo.id]];
+    _files.clear();
+    return files;
   }
 }

@@ -1,4 +1,5 @@
 import 'package:catch_host_app/organizer/page_note_screen.dart';
+import 'package:catch_host_app/organizer/page_notes_screen.dart';
 import 'package:catch_host_app/organizer/page_notes_section.dart';
 import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,3 +61,11 @@ Widget organizerPageNoteScreenPreview(BuildContext context) =>
     const ProviderScope(
       child: OrganizerPageNoteScreen(organizerId: 'lantern-lane'),
     );
+
+@widgetbook.UseCase(
+  name: 'Notes',
+  type: OrganizerPageNotesScreen,
+  path: '[P1 product surfaces]/Host/Organizer',
+)
+Widget organizerPageNotesScreenPreview(BuildContext context) =>
+    const ProviderScope(child: OrganizerPageNotesScreen());

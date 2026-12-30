@@ -2473,7 +2473,10 @@ Storage rules that call Firestore have a second, live dependency which the
 emulators cannot prove. Every environment's Firebase Storage service agent must
 hold `roles/firebaserules.firestoreServiceAgent`; the checked preflight and
 idempotent provisioner are documented in `docs/release_operations.md`. Keep
-each Storage evaluation within Firebase's Firestore document-access limit.
+each Storage evaluation within Firebase's Firestore document-access limit: two
+documents. Production refuses the third read and with it the upload; the
+emulator does not count, so `functions/test/storageRulesDocumentReads.test.cjs`
+does.
 Match chat images therefore authorize from the canonical match document, whose
 `status: blocked` projection is owned by the block callable/trigger. Their
 contract also requires immutable `uploaderUid` custom object metadata: only

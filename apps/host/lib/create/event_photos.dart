@@ -1,4 +1,17 @@
 import 'package:catch_platform/media/uploaded_photo.dart';
+import 'package:flutter/foundation.dart';
+
+/// A photo the host picked that the event does not have yet: before the
+/// event exists it waits on the phone, and it is sent once there is an event.
+@immutable
+class CreatePickedPhoto {
+  const CreatePickedPhoto({required this.id, required this.bytes});
+
+  final String id;
+
+  /// What its square shows until it is uploaded.
+  final Uint8List bytes;
+}
 
 /// What a host can do with one of an event's photos.
 enum EventPhotoAction {
@@ -23,8 +36,18 @@ List<UploadedPhoto>? eventPhotosAfter(
   String url,
   EventPhotoAction action,
 ) {
-  final index = photos.indexWhere((photo) => photo.url == url);
-  if (index == -1 || !action.isPossible(index, photos.length)) return null;
+  final next = photosAfter(
+    photos,
+    photos.indexWhere((photo) => photo.url == url),
+    action,
+  );
+  return next == null ? null : numberedEventPhotos(next);
+}
+
+/// [photos] after [action] on the one at [index], or null when there is no
+/// such photo or it cannot do it.
+List<T>? photosAfter<T>(List<T> photos, int index, EventPhotoAction action) {
+  if (index < 0 || !action.isPossible(index, photos.length)) return null;
   final next = [...photos];
   final photo = next.removeAt(index);
   switch (action) {
@@ -37,7 +60,7 @@ List<UploadedPhoto>? eventPhotosAfter(
     case EventPhotoAction.remove:
       break;
   }
-  return numberedEventPhotos(next);
+  return next;
 }
 
 /// [photos] with each one's position its place in the list.

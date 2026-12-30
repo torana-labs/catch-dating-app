@@ -81,22 +81,24 @@ class CreateEditorPreview extends StatelessWidget {
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
-        CatchStack(
-          gap: CatchStackGap.g4,
-          children: [
-            CatchText(
-              context.l10n.hostCreateStillToSet,
-              variant: CatchTextVariant.labelAction,
-            ),
-            CatchText(
-              stillToSet.isEmpty
-                  ? context.l10n.hostCreateNothingToSet
-                  : stillToSet.join(' · '),
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-          ],
-        ),
+        // The plan step lists what is left itself, each opening its field.
+        if (state.step != CreateStep.plan || stillToSet.isEmpty)
+          CatchStack(
+            gap: CatchStackGap.g4,
+            children: [
+              CatchText(
+                context.l10n.hostCreateStillToSet,
+                variant: CatchTextVariant.labelAction,
+              ),
+              CatchText(
+                stillToSet.isEmpty
+                    ? context.l10n.hostCreateNothingToSet
+                    : stillToSet.join(' · '),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            ],
+          ),
       ],
     );
   }
