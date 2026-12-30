@@ -8,9 +8,10 @@ part of 'host_today_unfinished_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// What this host started for [organizer] and has not finished: the drafts on
-/// this phone and the ones saved for the team, the nearest day first and
-/// those without one after, last touched first.
+/// What this host started for [organizer] and has not finished. Contacts
+/// picked for a wedding lead, because only this row leads back to them. Then
+/// the drafts on this phone and the ones saved for the team, the nearest day
+/// first and those without one after, last touched first.
 ///
 /// It is a reminder, not a task, so a read that is missing or failed leaves
 /// its drafts out; the Events tab says when drafts could not be read.
@@ -18,9 +19,10 @@ part of 'host_today_unfinished_controller.dart';
 @ProviderFor(hostTodayUnfinished)
 final hostTodayUnfinishedProvider = HostTodayUnfinishedFamily._();
 
-/// What this host started for [organizer] and has not finished: the drafts on
-/// this phone and the ones saved for the team, the nearest day first and
-/// those without one after, last touched first.
+/// What this host started for [organizer] and has not finished. Contacts
+/// picked for a wedding lead, because only this row leads back to them. Then
+/// the drafts on this phone and the ones saved for the team, the nearest day
+/// first and those without one after, last touched first.
 ///
 /// It is a reminder, not a task, so a read that is missing or failed leaves
 /// its drafts out; the Events tab says when drafts could not be read.
@@ -33,9 +35,10 @@ final class HostTodayUnfinishedProvider
           List<HostTodayUnfinished>
         >
     with $Provider<List<HostTodayUnfinished>> {
-  /// What this host started for [organizer] and has not finished: the drafts on
-  /// this phone and the ones saved for the team, the nearest day first and
-  /// those without one after, last touched first.
+  /// What this host started for [organizer] and has not finished. Contacts
+  /// picked for a wedding lead, because only this row leads back to them. Then
+  /// the drafts on this phone and the ones saved for the team, the nearest day
+  /// first and those without one after, last touched first.
   ///
   /// It is a reminder, not a task, so a read that is missing or failed leaves
   /// its drafts out; the Events tab says when drafts could not be read.
@@ -96,11 +99,12 @@ final class HostTodayUnfinishedProvider
 }
 
 String _$hostTodayUnfinishedHash() =>
-    r'42ab2a7962cb1b54305e7d17a53e9690a8b630db';
+    r'4e9f3895d42ea9dd040820cb317bda9ca55f5153';
 
-/// What this host started for [organizer] and has not finished: the drafts on
-/// this phone and the ones saved for the team, the nearest day first and
-/// those without one after, last touched first.
+/// What this host started for [organizer] and has not finished. Contacts
+/// picked for a wedding lead, because only this row leads back to them. Then
+/// the drafts on this phone and the ones saved for the team, the nearest day
+/// first and those without one after, last touched first.
 ///
 /// It is a reminder, not a task, so a read that is missing or failed leaves
 /// its drafts out; the Events tab says when drafts could not be read.
@@ -120,9 +124,10 @@ final class HostTodayUnfinishedFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// What this host started for [organizer] and has not finished: the drafts on
-  /// this phone and the ones saved for the team, the nearest day first and
-  /// those without one after, last touched first.
+  /// What this host started for [organizer] and has not finished. Contacts
+  /// picked for a wedding lead, because only this row leads back to them. Then
+  /// the drafts on this phone and the ones saved for the team, the nearest day
+  /// first and those without one after, last touched first.
   ///
   /// It is a reminder, not a task, so a read that is missing or failed leaves
   /// its drafts out; the Events tab says when drafts could not be read.

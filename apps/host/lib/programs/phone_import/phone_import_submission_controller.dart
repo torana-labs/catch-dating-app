@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_host_app/programs/phone_import/phone_import_controller.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
@@ -10,18 +12,25 @@ import 'package:flutter/foundation.dart';
 
 enum PhoneImportSubmissionPhase {
   loading,
+
+  /// Nothing is on its way: the host works through the pile.
   review,
-  previewing,
-  ready,
-  sharing,
+
+  /// People are being added to the guest list.
+  adding,
+
+  /// A lot went out and no answer came back, so it may have gone through.
   retry,
-  completed,
+
+  /// The saved lot could not be read.
   recovery,
 }
 
 // provider-graph: ownership-listenable:PhoneImportSubmissionController:reactive-state planned CAT156 -- PhoneImportSubmissionController is a verified existing business-state Listenable owner (the EventPreferencesEditorController entry is the shared abstract base). Migrate its manual loaded/operation/error publication to an immutable generated owner in the bounded CAT156 slice, preserving identity, cancellation, in-flight deduplication and any journal/idempotency guarantees.
-/// Explicit preview/commit over the canonical gateway. A confirmed command is
-/// persisted before any commit, and restored commands never replay themselves.
+/// Puts ready people on the guest list through the canonical gateway, a lot
+/// at a time: each is checked first, saved, then sent. Whoever is refused
+/// goes back to the pile with why; the rest leave it. A saved lot whose
+/// answer never came is only sent again when the host asks.
 class PhoneImportSubmissionController extends ChangeNotifier {
   PhoneImportSubmissionController({
     required this.review,
@@ -31,10 +40,13 @@ class PhoneImportSubmissionController extends ChangeNotifier {
     required this.programId,
     required this.organizerId,
     required Map<PhoneImportFamilySide, String> familySideLabels,
+    this.savePile,
   }) : familySideLabels = Map.unmodifiable(familySideLabels) {
-    review.addListener(_reviewChanged);
     review.setSubmissionLocked(true);
   }
+
+  /// The most guests one request carries.
+  static const lotSize = 100;
 
   final PhoneImportController review;
   final PhoneImportAdapter adapter;
@@ -43,30 +55,26 @@ class PhoneImportSubmissionController extends ChangeNotifier {
   final String programId;
   final String organizerId;
   final Map<PhoneImportFamilySide, String> familySideLabels;
+
+  /// Saves the pile without the people just added, before the lot they went
+  /// in is forgotten.
+  final Future<void> Function()? savePile;
+
   PhoneImportSubmissionPhase _phase = PhoneImportSubmissionPhase.loading;
   PhoneImportBatch? _batch;
-  ProgramManifestImportResult? _result;
   AppException? _error;
   bool _disposed = false;
   bool _initialized = false;
-  bool _settingPhase = false;
 
   PhoneImportSubmissionPhase get phase => _phase;
+
+  /// The lot that is on its way, or whose answer never came.
   PhoneImportBatch? get batch => _batch;
-  ProgramManifestImportResult? get result => _result;
   AppException? get error => _error;
-  bool get busy => switch (_phase) {
-    PhoneImportSubmissionPhase.loading ||
-    PhoneImportSubmissionPhase.previewing ||
-    PhoneImportSubmissionPhase.sharing => true,
-    _ => false,
-  };
-  bool get canPreview =>
+  bool get canAdd =>
       _initialized &&
       _phase == PhoneImportSubmissionPhase.review &&
-      review.canReview;
-  bool get canShare =>
-      _phase == PhoneImportSubmissionPhase.ready && review.canReview;
+      !review.picking;
   bool get canRetry => _phase == PhoneImportSubmissionPhase.retry;
 
   Future<void> initialize() async {
@@ -87,172 +95,178 @@ class PhoneImportSubmissionController extends ChangeNotifier {
             : PhoneImportSubmissionPhase.retry,
       );
     } catch (error) {
-      if (_disposed) return;
-      _error = normalizeBackendError(
-        error,
-        context: const BackendErrorContext(
-          service: BackendService.unknown,
-          action: 'review or share wedding guests',
-          resource: 'phone-import',
-        ),
-      );
-      _setPhase(PhoneImportSubmissionPhase.recovery);
+      _fail(error, PhoneImportSubmissionPhase.recovery);
     }
   }
 
-  Future<void> preview() async {
-    if (!canPreview || _disposed) return;
-    final snapshot = review.prepareReview();
-    if (snapshot == null) return;
+  /// Adds every ready person, or only [id]. Returns how many are now on the
+  /// guest list who were not before.
+  Future<int> add([String? id]) async {
+    if (!canAdd || _disposed) return 0;
+    final wanted = [
+      for (final entry in review.ready)
+        if (id == null || entry.id == id) entry,
+    ];
+    if (wanted.isEmpty) return 0;
     _error = null;
-    _result = null;
+    _setPhase(PhoneImportSubmissionPhase.adding);
+    var added = 0;
+    for (var start = 0; start < wanted.length; start += lotSize) {
+      final lot = await _check(wanted.skip(start).take(lotSize).toList());
+      if (_disposed || _phase != PhoneImportSubmissionPhase.adding) {
+        return added;
+      }
+      if (lot == null) continue;
+      added += await _send(lot);
+      if (_disposed || _phase != PhoneImportSubmissionPhase.adding) {
+        return added;
+      }
+    }
+    _setPhase(PhoneImportSubmissionPhase.review);
+    return added;
+  }
+
+  /// Asks the guest list about [entries] without adding anyone, and leaves
+  /// out whoever it refuses. Null when nobody is left to send.
+  Future<PhoneImportBatch?> _check(List<PhoneImportEntry> entries) async {
+    var lot = entries;
     try {
-      final batch = PhoneImportBatch.fromReview(
-        review: snapshot,
-        accountId: accountId,
-        programId: programId,
-        organizerId: organizerId,
-        familySideLabels: familySideLabels,
-      );
-      _setPhase(PhoneImportSubmissionPhase.previewing);
-      final result = await adapter.preview(batch);
-      if (_disposed) return;
-      _result = result;
-      _batch = result.rowErrors.isEmpty ? batch : null;
-      _setPhase(
-        result.rowErrors.isEmpty
-            ? PhoneImportSubmissionPhase.ready
-            : PhoneImportSubmissionPhase.review,
-      );
+      while (lot.isNotEmpty) {
+        final batch = PhoneImportBatch.fromReview(
+          review: PhoneImportController.review(lot),
+          accountId: accountId,
+          programId: programId,
+          organizerId: organizerId,
+          familySideLabels: familySideLabels,
+        );
+        final result = await adapter.preview(batch);
+        if (_disposed) return null;
+        if (result.rowErrors.isEmpty) return batch;
+        final issues = _issues(batch, result);
+        review.markIssues(issues);
+        lot = [
+          for (final entry in lot)
+            if (!issues.containsKey(entry.id)) entry,
+        ];
+      }
     } catch (error) {
-      if (_disposed) return;
-      _error = normalizeBackendError(
-        error,
-        context: const BackendErrorContext(
-          service: BackendService.unknown,
-          action: 'review or share wedding guests',
-          resource: 'phone-import',
-        ),
-      );
-      _batch = null;
-      _setPhase(PhoneImportSubmissionPhase.review);
+      // Nothing was sent, so the pile is as it was.
+      _fail(error, PhoneImportSubmissionPhase.review);
     }
+    return null;
   }
 
-  Future<void> share() async {
-    if (!canShare || _disposed) return;
-    final batch = _batch;
-    if (batch == null) return;
-    await _send(batch, previewAgain: false);
-  }
-
-  Future<void> retry() async {
-    if (!canRetry || _disposed) return;
-    final batch = _batch;
-    if (batch == null) return;
-    await _send(batch, previewAgain: true);
-  }
-
-  Future<void> _send(
-    PhoneImportBatch batch, {
-    required bool previewAgain,
-  }) async {
-    _error = null;
-    _result = null;
-    _setPhase(PhoneImportSubmissionPhase.sharing);
+  Future<int> _send(PhoneImportBatch batch) async {
     try {
-      // The same transactional save is required on retry, including when the
-      // original local write outcome was uncertain. No writer runs on failure.
+      // Saved before it is sent, so an answer that never comes can be checked
+      // after a restart. Nothing is sent when it cannot be saved.
       await retryStore.save(batch);
-      if (_disposed) return;
-      if (previewAgain) {
-        final preview = await adapter.preview(batch);
-        if (_disposed) return;
-        if (preview.rowErrors.isNotEmpty) {
-          _result = preview;
-          _setPhase(PhoneImportSubmissionPhase.retry);
-          return;
-        }
-      }
-      final result = await adapter.commit(batch);
-      if (_disposed) return;
-      _result = result;
-      if (result.rowErrors.isNotEmpty) {
-        _setPhase(PhoneImportSubmissionPhase.retry);
-        return;
-      }
-      // A matching receipt is necessary before deleting the retained command.
-      // If local cleanup fails, the successful receipt remains visible and a
-      // later explicit retry resolves the same server operation idempotently.
-      await retryStore.clear(batch);
-      if (_disposed) return;
-      _setPhase(PhoneImportSubmissionPhase.completed);
     } catch (error) {
-      if (_disposed) return;
-      _error = normalizeBackendError(
-        error,
-        context: const BackendErrorContext(
-          service: BackendService.unknown,
-          action: 'review or share wedding guests',
-          resource: 'phone-import',
-        ),
-      );
-      _setPhase(PhoneImportSubmissionPhase.retry);
+      _fail(error, PhoneImportSubmissionPhase.review);
+      return 0;
+    }
+    if (_disposed) return 0;
+    _batch = batch;
+    try {
+      final result = await adapter.commit(batch);
+      if (_disposed) return 0;
+      return await _settle(batch, result);
+    } catch (error) {
+      _fail(error, PhoneImportSubmissionPhase.retry);
+      return 0;
     }
   }
 
-  /// The UI must first explain that an issued request may already have applied
-  /// and obtain an explicit dismissal. This never deletes workspace guests.
+  /// The answer names everyone in [batch] as added or refused, so the saved
+  /// lot is done with either way.
+  Future<int> _settle(
+    PhoneImportBatch batch,
+    ProgramManifestImportResult result,
+  ) async {
+    final issues = _issues(batch, result);
+    final added = [
+      for (final id in batch.entryIds)
+        if (!issues.containsKey(id)) id,
+    ];
+    review
+      ..markAdded(added)
+      ..markIssues(issues);
+    await savePile?.call();
+    if (_disposed) return added.length;
+    await retryStore.clear(batch);
+    _batch = null;
+    return added.length;
+  }
+
+  static Map<String, String> _issues(
+    PhoneImportBatch batch,
+    ProgramManifestImportResult result,
+  ) => {
+    for (final row in result.rowErrors) batch.entryIds[row.index]: row.message,
+  };
+
+  /// Sends the saved lot again as it was. The same guests are never added
+  /// twice. Returns how many are on the guest list with it.
+  Future<int> retry() async {
+    final batch = _batch;
+    if (!canRetry || _disposed || batch == null) return 0;
+    _error = null;
+    _setPhase(PhoneImportSubmissionPhase.adding);
+    try {
+      final checked = await adapter.preview(batch);
+      if (_disposed) return 0;
+      // Refused now, so it cannot go as it was. The pile still has them all.
+      final added = checked.rowErrors.isEmpty
+          ? await _settle(batch, await adapter.commit(batch))
+          : 0;
+      if (_disposed) return added;
+      if (checked.rowErrors.isNotEmpty) {
+        review.markIssues(_issues(batch, checked));
+        await retryStore.clear(batch);
+        if (_disposed) return 0;
+        _batch = null;
+      }
+      _setPhase(PhoneImportSubmissionPhase.review);
+      return added;
+    } catch (error) {
+      _fail(error, PhoneImportSubmissionPhase.retry);
+      return 0;
+    }
+  }
+
+  /// Stops asking about the saved lot. Whoever was in it is still in the
+  /// pile, and adding someone who did go through does not repeat them.
   Future<void> dismissPending() async {
-    if (!canRetry || _disposed || _batch == null) return;
-    final batch = _batch!;
-    _setPhase(PhoneImportSubmissionPhase.sharing);
+    final batch = _batch;
+    if (!canRetry || _disposed || batch == null) return;
+    _error = null;
+    _setPhase(PhoneImportSubmissionPhase.adding);
     try {
       await retryStore.clear(batch);
       if (_disposed) return;
       _batch = null;
-      _result = null;
-      _error = null;
       _setPhase(PhoneImportSubmissionPhase.review);
-      review.discard();
     } catch (error) {
-      if (_disposed) return;
-      _error = normalizeBackendError(
-        error,
-        context: const BackendErrorContext(
-          service: BackendService.unknown,
-          action: 'review or share wedding guests',
-          resource: 'phone-import',
-        ),
-      );
-      _setPhase(PhoneImportSubmissionPhase.retry);
+      _fail(error, PhoneImportSubmissionPhase.retry);
     }
   }
 
-  void _reviewChanged() {
-    if (_disposed ||
-        _settingPhase ||
-        busy ||
-        _phase == PhoneImportSubmissionPhase.retry ||
-        _phase == PhoneImportSubmissionPhase.completed ||
-        _phase == PhoneImportSubmissionPhase.recovery) {
-      return;
-    }
-    _batch = null;
-    _result = null;
-    _error = null;
-    _phase = PhoneImportSubmissionPhase.review;
-    notifyListeners();
+  void _fail(Object error, PhoneImportSubmissionPhase next) {
+    if (_disposed) return;
+    _error = normalizeBackendError(
+      error,
+      context: const BackendErrorContext(
+        service: BackendService.unknown,
+        action: 'add wedding guests from the phone',
+        resource: 'phone-import',
+      ),
+    );
+    _setPhase(next);
   }
 
   void _setPhase(PhoneImportSubmissionPhase value) {
     _phase = value;
-    _settingPhase = true;
-    review.setSubmissionLocked(
-      value != PhoneImportSubmissionPhase.review &&
-          value != PhoneImportSubmissionPhase.ready,
-    );
-    _settingPhase = false;
+    review.setSubmissionLocked(value != PhoneImportSubmissionPhase.review);
     if (!_disposed) notifyListeners();
   }
 
@@ -260,7 +274,6 @@ class PhoneImportSubmissionController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     adapter.dispose();
-    review.removeListener(_reviewChanged);
     // The route owns and disposes the review after this controller. Retained
     // commands remain private to their original account/wedding until resolved.
     super.dispose();

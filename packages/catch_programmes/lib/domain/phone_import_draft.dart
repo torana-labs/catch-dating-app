@@ -4,7 +4,14 @@ enum PhoneImportFamilySide { unassigned, partnerOne, partnerTwo, both }
 
 enum PhoneImportEntrySource { systemContactPicker, manualHouseholdMember }
 
-/// Local review state, deliberately without a persistence or workspace adapter.
+/// Where a picked person stands: they can be added as they are, one of their
+/// numbers is still to choose, or something about them needs a fix first.
+enum PhoneImportEntryStage { ready, chooseNumber, fix }
+
+/// What keeps a picked person off the guest list.
+enum PhoneImportEntryProblem { refused, name, number, countryCode, length }
+
+/// One picked person as the host has them so far. It stays on their phone.
 class PhoneImportEntry {
   PhoneImportEntry({
     required this.id,
@@ -16,6 +23,7 @@ class PhoneImportEntry {
     this.source = PhoneImportEntrySource.systemContactPicker,
     this.originalName = '',
     this.reviewedInternationalPhone,
+    this.issue,
   }) : numbers = List.unmodifiable(numbers);
   final String id;
   final String displayName;
@@ -26,6 +34,38 @@ class PhoneImportEntry {
   final PhoneImportEntrySource source;
   final String originalName;
   final String? reviewedInternationalPhone;
+
+  /// Why the guest list refused them, until something about them changes.
+  final String? issue;
+
+  /// The longest name or household the guest list takes.
+  static const maxText = 140;
+
+  /// The number as the host sees it, before formatting is taken off.
+  String? get shownPhone => reviewedInternationalPhone ?? selectedPhone;
+
+  /// The first thing to put right, or null when they can be added.
+  PhoneImportEntryProblem? get problem {
+    if (issue != null) return PhoneImportEntryProblem.refused;
+    if (source == PhoneImportEntrySource.systemContactPicker) {
+      if (selectedPhone == null) return PhoneImportEntryProblem.number;
+      if (phoneForImport == null) return PhoneImportEntryProblem.countryCode;
+    }
+    if (displayName.trim().isEmpty) return PhoneImportEntryProblem.name;
+    if (displayName.trim().length > maxText ||
+        household.trim().length > maxText) {
+      return PhoneImportEntryProblem.length;
+    }
+    return null;
+  }
+
+  PhoneImportEntryStage get stage => switch (problem) {
+    null => PhoneImportEntryStage.ready,
+    PhoneImportEntryProblem.number when numbers.length > 1 =>
+      PhoneImportEntryStage.chooseNumber,
+    _ => PhoneImportEntryStage.fix,
+  };
+
   String? get phoneForImport {
     final raw = reviewedInternationalPhone ?? selectedPhone;
     if (raw == null) return null;
@@ -35,9 +75,6 @@ class PhoneImportEntry {
         : null;
   }
 
-  bool get nameEdited =>
-      source == PhoneImportEntrySource.systemContactPicker &&
-      displayName != originalName;
   bool get valid =>
       displayName.trim().isNotEmpty &&
       (source == PhoneImportEntrySource.manualHouseholdMember ||
@@ -45,6 +82,7 @@ class PhoneImportEntry {
               numbers.any((number) => number.value == selectedPhone) &&
               phoneForImport != null));
 
+  /// Any change takes [issue] off, because it was about what they had before.
   PhoneImportEntry copyWith({
     String? displayName,
     String? selectedPhone,
@@ -54,6 +92,7 @@ class PhoneImportEntry {
     PhoneImportFamilySide? familySide,
     String? household,
     List<PhoneContactNumber>? numbers,
+    String? issue,
   }) => PhoneImportEntry(
     id: id,
     displayName: displayName ?? this.displayName,
@@ -66,6 +105,7 @@ class PhoneImportEntry {
     reviewedInternationalPhone: clearReviewedPhone
         ? null
         : reviewedInternationalPhone ?? this.reviewedInternationalPhone,
+    issue: issue,
   );
 }
 

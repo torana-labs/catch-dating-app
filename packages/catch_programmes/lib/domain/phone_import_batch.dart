@@ -205,6 +205,12 @@ class PhoneImportBatch {
   final String operationId;
   final List<Map<String, Object?>> rows;
 
+  /// The picked person each row stands for, in row order.
+  List<String> get entryIds => [
+    for (final row in rows)
+      (row['externalReference']! as String).split(':').last,
+  ];
+
   /// Includes actor, destination and row order, not just the callable payload.
   String get contentKey =>
       jsonEncode([accountId, programId, organizerId, operationId, rows]);

@@ -4,8 +4,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Pick up where you left off: the nearest unfinished drafts, each opening
-/// where it stopped, and the way to all of them when there are more.
+/// Pick up where you left off: contacts picked for a wedding, then the nearest
+/// unfinished drafts, each opening where it stopped, and the way to every
+/// draft when there are more.
 class HostTodayUnfinishedSection extends StatelessWidget {
   const HostTodayUnfinishedSection({
     super.key,
@@ -20,23 +21,30 @@ class HostTodayUnfinishedSection extends StatelessWidget {
   /// Opens the Events tab, which lists every draft.
   final VoidCallback onViewAll;
 
-  /// The rows Today has room for.
+  /// The drafts Today has room for.
   static const shown = 3;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final drafts = [
+      for (final item in items)
+        if (item is! HostTodayPhoneContacts) item,
+    ];
     return CatchSection(
       key: const ValueKey<String>('host-today-unfinished'),
       title: l10n.hostTodayUnfinishedTitle,
-      action: items.length > shown
+      action: drafts.length > shown
           ? CatchSectionAction.opens(
-              label: l10n.hostTodayUnfinishedAll(count: items.length),
+              label: l10n.hostTodayUnfinishedAll(count: drafts.length),
               onPressed: onViewAll,
             )
           : null,
       children: [
-        for (final item in items.take(shown))
+        for (final item in [
+          ...items.whereType<HostTodayPhoneContacts>(),
+          ...drafts.take(shown),
+        ])
           HostTodayUnfinishedRow(item: item, onTap: () => onOpen(item)),
       ],
     );

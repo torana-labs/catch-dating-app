@@ -1,3 +1,4 @@
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/data/event_draft_repository.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/private_event_setup_inventory.dart';
@@ -6,6 +7,8 @@ import 'package:catch_host_app/create/create_requirements.dart';
 import 'package:catch_host_app/events/host_events_timeline_controller.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_programmes/data/phone_import_pile_store.dart';
+import 'package:catch_programmes/domain/phone_import_pile.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -63,9 +66,26 @@ class HostTodayEventDraft extends HostTodayUnfinished {
   DateTime get day => DateTime.fromMillisecondsSinceEpoch(item.startTimeMillis);
 }
 
-/// What this host started for [organizer] and has not finished: the drafts on
-/// this phone and the ones saved for the team, the nearest day first and
-/// those without one after, last touched first.
+/// Contacts picked for a wedding on this phone and not on its guest list yet.
+class HostTodayPhoneContacts extends HostTodayUnfinished {
+  const HostTodayPhoneContacts(this.pile);
+
+  final PhoneImportPile pile;
+
+  @override
+  String get id => 'contacts-${pile.programId}';
+
+  @override
+  String get name => pile.weddingName;
+
+  @override
+  DateTime? get day => null;
+}
+
+/// What this host started for [organizer] and has not finished. Contacts
+/// picked for a wedding lead, because only this row leads back to them. Then
+/// the drafts on this phone and the ones saved for the team, the nearest day
+/// first and those without one after, last touched first.
 ///
 /// It is a reminder, not a task, so a read that is missing or failed leaves
 /// its drafts out; the Events tab says when drafts could not be read.
@@ -81,6 +101,12 @@ List<HostTodayUnfinished> hostTodayUnfinished(
   final saved = catchAsyncStateFromAsyncValue(
     ref.watch(hostEventDraftsProvider(organizer.id, day)),
   ).value;
+  final account = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
+  final piles = account == null
+      ? null
+      : catchAsyncStateFromAsyncValue(
+          ref.watch(phoneImportPilesProvider(account)),
+        ).value;
   final items = <HostTodayUnfinished>[
     for (final draft in onPhone ?? const <EventDraft>[])
       if (draft.onlyOnPhone)
@@ -98,6 +124,9 @@ List<HostTodayUnfinished> hostTodayUnfinished(
       if (item.day != null) item,
   ]..sort((a, b) => a.day!.compareTo(b.day!));
   return List.unmodifiable([
+    for (final pile in piles ?? const <PhoneImportPile>[])
+      if (pile.organizerId == organizer.id && pile.left > 0)
+        HostTodayPhoneContacts(pile),
     ...dated,
     for (final item in items)
       if (item.day == null) item,
