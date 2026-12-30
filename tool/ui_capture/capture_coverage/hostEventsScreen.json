@@ -17,7 +17,8 @@
     "host_events_parts_failed",
     "host_events_past_empty",
     "host_events_past_loading",
-    "host_events_past_failed"
+    "host_events_past_failed",
+    "host_events_nothing_picked_empty"
   ],
   "reason": "The first-class Events branch has deterministic full-shell captures of the Events tab, with tonight, the coming nights, a draft, a past event and a programme, at phone, medium, tablet and desktop widths; host_home_events_list is the canonical capture compared against the pinned Events source reference. Its loading, error and empty states are captured on the route's own screen."
 }

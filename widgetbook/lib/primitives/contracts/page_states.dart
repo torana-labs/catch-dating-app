@@ -99,7 +99,17 @@ Widget catchSkeletonPageLayoutContractStates(BuildContext context) =>
     WidgetbookContractFrame(
       title: 'CatchSkeletonPageLayout',
       contractId: 'catch.skeleton.page_layout',
-      states: [for (final shape in CatchSkeletonBlock.values) shape.name],
+      states: const [
+        'rows',
+        'cards',
+        'chat',
+        'detail',
+        'form',
+        'numbers',
+        'photos',
+        'table',
+        'map',
+      ],
       children: [
         for (final shape in CatchSkeletonBlock.values)
           WidgetbookContractStateCard(

@@ -34,7 +34,13 @@ final class HostDirectoryWorkspace<T extends Object> extends HostWorkspaceSpec {
       id: selection == null
           ? 'placeholder'
           : (recordId?.call(selection!) ?? 'record'),
-      child: selection == null ? unselected : detailBuilder(selection!),
+      // The message brings no page of its own; without one its text has no
+      // style to stand on.
+      child: selection == null
+          ? CatchRoot(
+              child: CatchScreen(body: CatchPageBody.screen(child: unselected)),
+            )
+          : detailBuilder(selection!),
     ),
   ];
   @override

@@ -33,15 +33,15 @@ Future<void> _pump(
 void _nothing() {}
 
 const _act = CatchEmptyAction(label: 'New event', onPressed: _nothing);
-const _way = CatchEmptyWay(
-  icon: Icons.add,
+final _way = CatchEmptyWay(
+  icon: CatchIcons.add,
   title: 'Share a form',
   message: 'Answers land here.',
   onTap: _nothing,
 );
 
 /// One of each; [_isListed] stops compiling when a reason is added.
-const _reasons = <CatchEmptyReason>[
+final _reasons = <CatchEmptyReason>[
   CatchEmptyReason.firstUse(title: 'Title', message: 'Why.', action: _act),
   CatchEmptyReason.waysToStart(
     title: 'Title',
@@ -72,7 +72,7 @@ bool _isListed(CatchEmptyReason reason) => switch (reason) {
 };
 
 Widget _state(CatchEmptyReason reason, {List<Widget> next = const []}) =>
-    CatchEmptyState.because(reason, icon: Icons.event, next: next);
+    CatchEmptyState.because(reason, icon: CatchIcons.event, next: next);
 
 void main() {
   for (final reason in _reasons) {
@@ -94,7 +94,7 @@ void main() {
         if (!hasWays) {
           expect(title.center.dy, greaterThan(_size.height * 0.35));
           expect(title.center.dy, lessThan(_size.height * 0.7));
-          expect(find.byIcon(Icons.event), findsOneWidget);
+          expect(find.byIcon(CatchIcons.event), findsOneWidget);
         }
         expect(tester.takeException(), isNull);
       });
@@ -115,7 +115,7 @@ void main() {
       expect(title.top, lessThan(_size.height * 0.25));
       expect(title.left, next.left);
       expect(next.top, greaterThan(title.bottom));
-      expect(find.byIcon(Icons.event), findsNothing);
+      expect(find.byIcon(CatchIcons.event), findsNothing);
     });
 
     testWidgets('$name never has a filled button', (tester) async {
@@ -163,7 +163,7 @@ void main() {
         children: const [SizedBox(height: 100, child: Text('Search'))],
       ),
     );
-    final icon = tester.getRect(find.byIcon(Icons.event));
+    final icon = tester.getRect(find.byIcon(CatchIcons.event));
     final title = tester.getRect(find.text('Title'));
     final top = tester.getRect(find.text('Search')).top + 100;
     final middle = (icon.top + title.bottom) / 2;

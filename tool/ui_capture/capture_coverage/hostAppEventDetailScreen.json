@@ -2,8 +2,11 @@
   "routeId": "hostAppEventDetailScreen",
   "status": "captured",
   "priority": "P1",
-  "reason": "Host app Event Detail capture renders the host role state with consumer booking actions suppressed. The page is the guest app's Event Detail, whose loading and error states are captured there under eventDetailScreen. It has no empty state.",
+  "reason": "Host app Event Detail capture renders the host role state with consumer booking actions suppressed. The page is the guest app's Event Detail; its missing, loading and failed states are captured here with the host's own words.",
   "captureIds": [
-    "event_detail_host_app"
+    "event_detail_host_app",
+    "host_event_preview_empty",
+    "host_event_preview_loading",
+    "host_event_preview_error"
   ]
 }

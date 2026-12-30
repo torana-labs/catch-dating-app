@@ -404,7 +404,7 @@ void main() {
         find.byKey(const ValueKey('payments-stripe-unreadable')),
         findsOneWidget,
       );
-      await tester.tap(find.text(_l10n.hostOrganizerRetry));
+      await tester.tap(find.text(_l10n.sharedActionTryAgain));
       expect(calls.connections, [(stripe, HostPaymentConnectionAction.retry)]);
     });
   });

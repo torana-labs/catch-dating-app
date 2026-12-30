@@ -87,7 +87,7 @@ void main() {
     expect(find.byType(HostTodayScreen, skipOffstage: false), findsOneWidget);
     expect(find.text('Needs you'), findsOneWidget);
     expect(find.text('This week'), findsOneWidget);
-    expect(find.text('Nothing else on this week.'), findsOneWidget);
+    expect(find.text('Nothing else this week'), findsOneWidget);
     expect(find.widgetWithText(CatchButton, 'New event'), findsWidgets);
     expectHostSurfaceLoaded(tester, backend, surface: 'first-launch Today');
     await unmountHostAppShell(tester);
@@ -365,16 +365,18 @@ void main() {
     await tester.tap(find.byKey(ValueKey('host-events-tonight-${event.id}')));
     await pumpAppShellFrames(tester, frames: 30);
     // The event's Live action runs a night that is on now; a run opens the
-    // run console, whose Guests action is the door, where guests are
-    // checked in.
+    // run console. This one has no plan yet, so Guests, the door where people
+    // are checked in, is in the menu.
     await tester.tap(find.byKey(const ValueKey('host-event-open-live')));
     await pumpAppShellFrames(tester, frames: 30);
-    final guests = find.descendant(
-      of: find.byType(HostFormatsRunScreen),
-      matching: find.byKey(const ValueKey('formats-run-guests')),
+    await tester.tap(
+      find.descendant(
+        of: find.byType(HostFormatsRunScreen),
+        matching: find.byKey(const ValueKey('formats-more')),
+      ),
     );
-    await tester.ensureVisible(guests);
-    await tester.tap(guests);
+    await pumpAppShellFrames(tester, frames: 30);
+    await tester.tap(find.widgetWithText(CatchMenuRow<VoidCallback>, 'Guests'));
     await pumpAppShellFrames(tester, frames: 30);
     expect(find.byType(DoorScreen), findsOneWidget);
     expect(find.text('Asha Rao'), findsOneWidget);

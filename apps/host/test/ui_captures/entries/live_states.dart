@@ -59,6 +59,7 @@ import 'package:catch_tokens/src/semantic/catch_theme_mode.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 import '../../live/matches_fixtures.dart';
@@ -1215,6 +1216,10 @@ final liveStateCaptures = <ScreenCaptureEntry>[
           onReview: (_) {},
           loading: true,
         ),
+        EventAssistanceBreaksSection(
+          event: liveEvent,
+          attendees: const AsyncValue<List<EventAttendee>>.loading(),
+        ),
         EventSuccessRoomSetupSection(
           layoutsState: const CatchAsyncState.loading(),
           selectedLayoutId: null,
@@ -1240,6 +1245,13 @@ final liveStateCaptures = <ScreenCaptureEntry>[
           onReview: (_) {},
           error: _failure,
           onReload: () {},
+        ),
+        EventAssistanceBreaksSection(
+          event: liveEvent,
+          attendees: AsyncValue<List<EventAttendee>>.error(
+            _failure,
+            StackTrace.empty,
+          ),
         ),
         EventSuccessRoomSetupSection(
           layoutsState: CatchAsyncState.error(_failure),
@@ -1410,5 +1422,25 @@ final liveStateCaptures = <ScreenCaptureEntry>[
         ),
       ]),
     ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_live_roster_search_no_match',
+    routeIds: const <String>['hostAppEventManageScreen'],
+    device: hostLivePhone,
+    disableAnimations: true,
+    providerOverrides: _with(const []),
+    builder: (context) => _host(
+      _parts([
+        EventAssistanceDepartureRosterSection(
+          guests: const [
+            (id: 'guest-1', name: 'Tara Menon'),
+            (id: 'guest-2', name: 'Rohan Iyer'),
+          ],
+          selectedIds: const {},
+          onChanged: (_) {},
+        ),
+      ]),
+    ),
+    drive: (tester) => tester.enterText(find.byType(EditableText), 'Zoya'),
   ),
 ];

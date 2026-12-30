@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_audience/data/host_provider_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/data/private_event_setup_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/door/door_controller.dart';
@@ -26,24 +27,28 @@ import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_host_app/events/events_controller.dart';
 import 'package:catch_host_app/events/events_screen.dart';
 import 'package:catch_host_app/events/events_state.dart';
+import 'package:catch_host_app/events/host_events_timeline_controller.dart';
 import 'package:catch_host_app/events/roster/host_luma_connection_sheet.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_host_app/onboarding/onboarding_controller.dart';
 import 'package:catch_host_app/onboarding/setup_screen.dart';
-import 'package:catch_host_app/routing/host_workspace_index_screen.dart';
+import 'package:catch_host_app/routing/host_router.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/claimable_organizer.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
+import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_safety/data/organizer_guest_safety_repository.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/app_role_capture.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -88,6 +93,15 @@ HostRoutedShellCapture _eventsScreen({
   ),
 );
 
+final class _NoDrafts extends Fake implements PrivateEventSetupRepository {
+  @override
+  Stream<HostEventDraftWindow> watchDrafts({
+    required String organizerId,
+    required DateTime from,
+    int limit = 0,
+  }) => Stream.value(const HostEventDraftWindow(events: [], hasMore: false));
+}
+
 /// The guest's view of an event that is still a draft.
 List<Object> _preview(AsyncValue<EventDetailViewModel?> event) => [
   ..._signedIn(),
@@ -95,12 +109,18 @@ List<Object> _preview(AsyncValue<EventDetailViewModel?> event) => [
     'draft-event',
     draftOf: HostOperationsFixtures.primaryOrganizer.id,
   ).overrideWithValue(event),
+  fetchOrganizerProvider(
+    HostOperationsFixtures.primaryOrganizer.id,
+  ).overrideWithValue(AsyncData(HostOperationsFixtures.primaryOrganizer)),
 ];
 
-EventDetailScreen _previewScreen() => EventDetailScreen(
-  enableMapNetworkTiles: false,
-  organizerId: HostOperationsFixtures.primaryOrganizer.id,
-  eventId: 'draft-event',
+AppRoleCapture _previewScreen() => AppRoleCapture(
+  role: AppRole.host,
+  child: EventDetailScreen(
+    enableMapNetworkTiles: false,
+    organizerId: HostOperationsFixtures.primaryOrganizer.id,
+    eventId: 'draft-event',
+  ),
 );
 
 /// One event, opened by [uid].
@@ -731,7 +751,15 @@ final eventsStateCaptures = <ScreenCaptureEntry>[
     routeIds: const <String>['hostEventsScreen'],
     device: CaptureDevice.auditDesktop,
     disableAnimations: true,
-    providerOverrides: _signedIn(),
+    providerOverrides: [
+      ..._signedIn(),
+      privateEventSetupTimelineRepositoryProvider.overrideWithValue(
+        _NoDrafts(),
+      ),
+      organizerProgramRowsStreamProvider(
+        HostOperationsFixtures.primaryOrganizer.id,
+      ).overrideWithValue(const AsyncData([])),
+    ],
     builder: (context) => HostRoutedShellCapture(
       initialLocation: '/host/events',
       activeIndex: 1,

@@ -52,6 +52,7 @@
     "host_post_event_report",
     "host_post_event_report_more",
     "host_live_no_plan",
+    "host_live_roster_search_no_match",
     "host_live_loading",
     "host_live_failed",
     "host_live_now_empty",

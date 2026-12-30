@@ -117,7 +117,8 @@ class _OrganizerMomentsScreenState
             ),
           ),
           builder: (context, state) {
-            if (state.moments.isEmpty) {
+            final moments = CatchFilled.of(state.moments);
+            if (moments == null) {
               return CatchPageBody.screen(
                 child: CatchEmptyState.because(
                   CatchEmptyReason.firstUse(
@@ -137,7 +138,7 @@ class _OrganizerMomentsScreenState
               child: CatchSection(
                 title: l.hostMomentsTitle,
                 children: [
-                  for (final moment in state.moments)
+                  for (final moment in moments)
                     CatchIndexRow(
                       key: ValueKey('moment-${moment.momentId}'),
                       icon: CatchIcons.magic,
