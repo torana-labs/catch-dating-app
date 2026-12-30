@@ -249,10 +249,10 @@ test("organizer overview reads the journey from nomination on", async () => {
 test("a cancelled event takes no place among an organizer's upcoming ones", async () => {
   const db = seed();
   for (let day = 1; day <= 12; day++) {
-    db.write(`events/more-${day}`, {organizerId: "lantern",
+    db.write(`events/more-${day}`, seededRecord(`events/more-${day}`, {organizerId: "lantern",
       name: `Supper ${day}`, status: day > 3 ? "active" : "cancelled",
       publicationState: day === 4 ? "private" : "published",
-      startTime: at(`2026-11-${String(day + 5).padStart(2, "0")}T14:00:00Z`)});
+      startTime: at(`2026-11-${String(day + 5).padStart(2, "0")}T14:00:00Z`)}));
   }
   const lantern = await adminGetOrganizerOverviewHandler(
     request({organizerId: "lantern"}), deps(db));

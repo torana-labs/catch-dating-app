@@ -779,9 +779,10 @@ test("tag appends preserve existing tags and are idempotent", async () => {
     NEW_TAG,
   ]);
   assert.equal(h.store.docs["organizerContacts/person"].revision, 2);
-  h.store.docs["organizerContactTagVocabularies/org"].tags = [
-    {tagId: EXISTING_TAG},
-  ];
+  h.store.docs["organizerContactTagVocabularies/org"] = seededRecord("organizerContactTagVocabularies/org", {
+    organizerId: "org",
+    tags: [{tagId: EXISTING_TAG}],
+  });
   await assert.rejects(addExistingOrganizerContactTag(params), {
     code: "failed-precondition",
   });

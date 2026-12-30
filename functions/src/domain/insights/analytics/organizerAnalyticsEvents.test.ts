@@ -163,10 +163,10 @@ test("recordOrganizerAnalyticsEvent rejects mismatched scope", async () => {
         eventName: "eventView",
         pagePath: "/organizers/neemwood-run-club/",
       }),
-      deps(new FakeFirestore({
+      deps(new FakeFirestore(seededRecords({
         ...baseDocs(),
         "events/event-2": {organizerId: "club-2"},
-      }), new FakeBigQuery())
+      })), new FakeBigQuery())
     ),
     (error: unknown) =>
       typeof error === "object" &&
@@ -184,13 +184,13 @@ test("recordOrganizerAnalyticsEvent rejects unpublished pages", async () => {
         eventName: "listingView",
         pagePath: "/organizers/neemwood-run-club/",
       }),
-      deps(new FakeFirestore({
+      deps(new FakeFirestore(seededRecords({
         ...baseDocs(),
         "organizers/club-1": organizerDoc({
           publishStatus: "qa",
           robots: "noindex, follow",
         }),
-      }), new FakeBigQuery())
+      })), new FakeBigQuery())
     ),
     (error: unknown) =>
       typeof error === "object" &&
@@ -284,9 +284,9 @@ for (const overrides of [
     await assert.rejects(() => recordOrganizerAnalyticsEventHandler(
       callableRequest({organizerId: "club-1", eventId: "event-1",
         eventName: "eventView", pagePath: "/events/event-1/"}),
-      deps(new FakeFirestore({...baseDocs(), "events/event-1": {
+      deps(new FakeFirestore(seededRecords({...baseDocs(), "events/event-1": {
         organizerId: "club-1", ...overrides,
-      }}), bigQuery)
+      }})), bigQuery)
     ), {code: "failed-precondition"});
     assert.equal(bigQuery.inserted.length, 0);
   });
@@ -318,9 +318,9 @@ for (const external of [
     await assert.rejects(() => recordOrganizerAnalyticsEventHandler(
       callableRequest({organizerId: "club-1", eventId: "external-1",
         eventName: "eventView", pagePath: "/events/external-1/"}),
-      deps(new FakeFirestore({...baseDocs(), "externalEvents/external-1": {
+      deps(new FakeFirestore(seededRecords({...baseDocs(), "externalEvents/external-1": {
         status: "active", ...external,
-      }}), bigQuery)
+      }})), bigQuery)
     ));
     assert.equal(bigQuery.inserted.length, 0);
   });

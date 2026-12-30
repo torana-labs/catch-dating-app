@@ -245,7 +245,8 @@ test("basics edit keeps the city its mapped venue placed the event in",
 test("basics edit preserves venue city and existing plan dependencies",
   async () => {
     for (const patch of [{meetingPoint: "Existing venue"},
-      {eventSuccessPlanId: "existing-plan"}, {endTime: {}},
+      {eventSuccessPlanId: "existing-plan"},
+      {endTime: Timestamp.fromMillis(Date.UTC(2030, 0, 1))},
       {organizerId: "foreign"}]) {
       const h = setup();
       const created = await createPrivateEventSetup({actorUid: "host1",

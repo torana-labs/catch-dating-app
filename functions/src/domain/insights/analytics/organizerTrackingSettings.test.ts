@@ -96,8 +96,11 @@ test("live enable and invalid/unclaimed writes blocked", async () => {
     await assert.rejects(setOrganizerTrackingSettingsHandler(request(
       {...command, ...extra}), deps), {code: "invalid-argument"});
   }
-  docs["organizers/org-1"].ownership = {state: "programmatic"};
-  docs["organizers/org-1"].claim = {state: "claimed"};
+  docs["organizers/org-1"].ownership = {state: "programmatic",
+    ownerUserId: null, primaryHostUserId: null, hostUserIds: [],
+    claimedAt: null, claimedByUid: null};
+  docs["organizers/org-1"].claim = {state: "claimed",
+    claimHref: null, lastClaimRequestId: null};
   await assert.rejects(setOrganizerTrackingSettingsHandler(request(command),
     deps), {code: "failed-precondition"});
 });

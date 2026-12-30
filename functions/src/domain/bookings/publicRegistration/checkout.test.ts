@@ -57,8 +57,15 @@ test("changed terms or unavailable identities block checkout", async () => {
     const reviewed = h.quote();
     if (kind === "quote") h.event.priceInPaise = 20000;
     if (kind === "currency") h.event.currency = "USD";
-    if (kind === "closed") h.event.publicRegistrationEnabled = false;
-    if (kind === "private") h.event.publicationState = "private";
+    if (kind === "closed") {
+      Object.assign(h.event, {publicRegistrationMode: "closed",
+        publicRegistrationEnabled: false});
+    }
+    if (kind === "private") {
+      Object.assign(h.event, {publicationState: "private",
+        publicRegistrationMode: "closed", publicRegistrationEnabled: false,
+        eventCityId: "in-mp-indore", eventMarketId: "in-mp-indore"});
+    }
     if (kind === "deleted") h.store.put(`deletedUsers/${uid}`, seededRecord(`deletedUsers/${uid}`, {}));
     if (kind === "full") {
       h.store.get(`eventSeatLedgers/${eventId}`)!.occupied = 2;
@@ -128,7 +135,9 @@ test("closing preserves a hold; unpublishing refunds it", async () => {
   });
   assert.equal(await h.finalize(), "admitted");
   const unpublished = await publicCapturedFixture();
-  unpublished.event.publicationState = "private";
+  Object.assign(unpublished.event, {publicationState: "private",
+    publicRegistrationMode: "closed", publicRegistrationEnabled: false,
+    eventCityId: "in-mp-indore", eventMarketId: "in-mp-indore"});
   assert.equal(await unpublished.finalize(), "refundPending");
   assert.equal(
     unpublished.store.get(`eventSeatLedgers/${eventId}`)?.occupied,
