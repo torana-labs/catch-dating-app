@@ -58,7 +58,8 @@ Typed handoffs:
 | `OrganizerPageEditScreen` | `apps/host/lib/organizer/page_edit_screen.dart` | Actions: update_organizer, update_organizer_media. |
 | `OrganizerPageNotesScreen` | `apps/host/lib/organizer/page_notes_screen.dart` | Actions: pin_page_note, remove_page_note. |
 | `OrganizerPageNoteScreen` | `apps/host/lib/organizer/page_note_screen.dart` | Actions: add_page_note. |
-| `OrganizerSettingsScreen` | `apps/host/lib/organizer/settings_screen.dart` | Actions: save_host_profile, open_legal_link, request_account_deletion, sign_out. |
+| `OrganizerSettingsScreen` | `apps/host/lib/organizer/settings_screen.dart` | Actions: open_legal_link, request_account_deletion, sign_out. |
+| `HostProfileEditScreen` | `apps/host/lib/organizer/profile_edit_screen.dart` | Actions: save_host_profile. |
 | `OrganizerAgentsScreen` | `apps/host/lib/organizer/agents_screen.dart` | Actions: approve_agent_request, decline_agent_request, open_agent_activity, disconnect_agent, copy_agent_address. |
 | `OrganizerAgentActivityScreen` | `apps/host/lib/organizer/agent_activity_screen.dart` | Actions: load_more_agent_activity. |
 | `HostOrganizerEditController` | `apps/host/lib/organizer/edit/host_organizer_edit_controller.dart` | Actions: update_organizer, update_organizer_media. |

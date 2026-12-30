@@ -4,7 +4,7 @@ import 'package:catch_host_app/organizer/locked_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
-import 'package:catch_host_app/organizer/sale_sheet.dart';
+import 'package:catch_host_app/organizer/sale_screen.dart';
 import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_kernel/city_catalog.dart';
@@ -153,7 +153,7 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
               .confirm(refund),
         ),
         onOpenSale: (sale) => unawaited(
-          showHostSaleSheet(context, sale: sale, currencyCode: currencyCode),
+          openHostSale(context, sale: sale, currencyCode: currencyCode),
         ),
       );
     }

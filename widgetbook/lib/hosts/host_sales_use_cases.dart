@@ -1,5 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/organizer/sale_sheet.dart';
+import 'package:catch_host_app/organizer/sale_screen.dart';
 import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_screen.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
@@ -115,11 +115,9 @@ Widget hostSalesBodyLoadingPreview(BuildContext context) => _frame(
   HostSalesBody(state: _state(), onAction: (_) {}, onOpenSale: (_) {}),
 );
 
-@widgetbook.UseCase(name: 'Part refunded', type: HostSaleSheet, path: _path)
-Widget hostSaleSheetPreview(BuildContext context) => _frame(
-  CatchPageBody.screen(
-    child: HostSaleSheet(sale: _sales[1], currencyCode: 'INR'),
-  ),
+@widgetbook.UseCase(name: 'Part refunded', type: HostSaleScreen, path: _path)
+Widget hostSaleScreenPreview(BuildContext context) => WidgetbookHostDeviceFrame(
+  child: HostSaleScreen(sale: _sales[1], currencyCode: 'INR'),
 );
 
 @widgetbook.UseCase(name: 'Signed out', type: HostSalesScreen, path: _path)

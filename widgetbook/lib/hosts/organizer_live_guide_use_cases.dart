@@ -3,7 +3,7 @@ import 'package:catch_host_app/events/event_defaults_screen.dart';
 import 'package:catch_host_app/organizer/event_policy_section.dart';
 import 'package:catch_host_app/organizer/live_guide_body.dart';
 import 'package:catch_host_app/organizer/live_guide_screen.dart';
-import 'package:catch_host_app/organizer/profile_preview_sheet.dart';
+import 'package:catch_host_app/organizer/profile_preview_screen.dart';
 import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -53,11 +53,11 @@ Widget organizerLiveGuideScreenUseCase(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Active host with a bio',
-  type: HostProfilePreviewSheet,
+  type: HostProfilePreviewScreen,
   path: _path,
 )
-Widget hostProfilePreviewSheetUseCase(BuildContext context) =>
-    HostProfilePreviewSheet(
+Widget hostProfilePreviewScreenUseCase(BuildContext context) =>
+    HostProfilePreviewScreen(
       profile: HostProfile(
         uid: HostOperationsFixtures.hostUid,
         displayName: 'Meher',

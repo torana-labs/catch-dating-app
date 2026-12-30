@@ -6,10 +6,9 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/organizer/host_organizer_journey_section.dart';
-import 'package:catch_host_app/organizer/host_profile_controller.dart';
 import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
+import 'package:catch_host_app/organizer/profile_edit_screen.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
-import 'package:catch_host_app/organizer/settings_screen.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_invites_section.dart';
 import 'package:catch_host_app/today/host_today_body.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
@@ -123,12 +122,6 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final now = _now;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [HostProfileController.saveProfileMutation],
-      errorContext: AppErrorContext.profile,
-    );
     listenToCatchMutationErrors(
       context,
       ref,
@@ -319,7 +312,11 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
                   .retryHostTodayReads(request),
               invites: invites,
               onJoinInvite: _joinProgram,
-              onAddName: askName ? () => unawaited(_addName()) : null,
+              onAddName: askName
+                  ? () => unawaited(
+                      openHostProfileEditor(context, hostProfile: null),
+                    )
+                  : null,
               setupSteps: ref.watch(
                 hostTodaySetupProvider(organizer: organizer, accountId: uid),
               ),
@@ -343,24 +340,6 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
     pathParameters: {'programId': invite.programId},
     queryParameters: {'invite': invite.id},
   );
-
-  Future<void> _addName() async {
-    final draft = await showHostProfileSheet(
-      context: context,
-      hostProfile: null,
-    );
-    if (draft == null || !mounted) return;
-    try {
-      await HostProfileController.saveProfileMutation.run(
-        ref,
-        (tx) => tx
-            .get(hostProfileControllerProvider.notifier)
-            .saveDraft(draft, hasProfile: false),
-      );
-    } on Object {
-      // The mutation listener shows the error.
-    }
-  }
 
   void _openSetupStep(Organizer organizer, HostTodaySetupStep step) {
     switch (step) {

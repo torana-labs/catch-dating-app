@@ -12,13 +12,12 @@ import 'package:material_ui/material_ui.dart';
 /// Which page field a change is for.
 enum PageEditField { name, about, area, instagram, phone, email }
 
-/// Your page in board order: the logo, the photos, the fields, the kinds of
-/// night, the links and what shows on the page. It holds no draft: every
+/// The Edit page: whether guests can see it, the logo, the photos, the
+/// fields, the kinds of night and the links. It holds no draft: every
 /// change goes back to the screen, which keeps it until Save changes.
 ///
-/// Only the owner changes the page details; a manager sees them read-only
-/// with a note saying so, and still changes the logo and photos, as the server
-/// allows.
+/// Only the owner sees the switch and changes the name and type; a host
+/// changes the rest, as far as the owner lets them.
 class OrganizerPageEditBody extends StatelessWidget {
   const OrganizerPageEditBody({
     super.key,
@@ -64,7 +63,7 @@ class OrganizerPageEditBody extends StatelessWidget {
     final draft = state.draft;
     final organizer = state.organizer;
     final busy = state.saving || state.mediaPending;
-    final editable = state.isOwner && !state.saving;
+    final kind = HostOrganizerPublicationState.fromOrganizer(organizer).kind;
     final cities = _cityOptions(draft.city);
     final photos = state.photoUrls;
     final tiles = <Widget>[
@@ -73,7 +72,7 @@ class OrganizerPageEditBody extends StatelessWidget {
           key: ValueKey<String>('page-edit-photo-$index'),
           block: CatchSurfaceBlock.plain,
           semanticLabel: l10n.coreOrderedPhotoPickerActionPhotoOptions,
-          onPress: busy ? null : () => onPhoto(index),
+          onPress: busy || !state.canEditPage ? null : () => onPhoto(index),
           child: CatchNetworkImage(
             url,
             aspect: 1,
@@ -137,7 +136,7 @@ class OrganizerPageEditBody extends StatelessWidget {
           title: l10n.hostOrganizerPagePhotoAdd,
           contract: CatchContractConstraints
               .updateOrganizerCallablePayloadFieldsOrganizerPhotos,
-          onTap: busy ? null : onAddPhotos,
+          onTap: busy || !state.canEditPage ? null : onAddPhotos,
         ),
       ),
     ];
@@ -149,6 +148,7 @@ class OrganizerPageEditBody extends StatelessWidget {
       int? minLines,
       TextInputType? keyboardType,
       String? prefixText,
+      String? placeholder,
     }) => CatchField.input(
       key: ValueKey<String>('page-edit-${id.name}-$revision'),
       copy: copy,
@@ -174,7 +174,11 @@ class OrganizerPageEditBody extends StatelessWidget {
       minLines: minLines,
       keyboardType: keyboardType,
       prefixText: prefixText,
-      inputMode: state.isOwner
+      placeholder: placeholder,
+      helperText: id == PageEditField.name && !state.isOwner
+          ? l10n.hostOrganizerPageNameOwnerOnly(owner: state.ownerName)
+          : null,
+      inputMode: (id == PageEditField.name ? state.isOwner : state.canEditPage)
           ? CatchTextInputMode.editable
           : CatchTextInputMode.readOnly,
       errorText: id == PageEditField.email && !draft.emailValid
@@ -185,11 +189,39 @@ class OrganizerPageEditBody extends StatelessWidget {
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        if (!state.isOwner)
-          CatchNotice.inline(
-            key: const ValueKey<String>('page-edit-owner-only'),
-            tone: CatchNoticeTone.neutral,
-            body: l10n.coreAppErrorMessageVisiblecopyOnlyTheOrganizerOwner,
+        // The switch waits for the words a page needs; off always works.
+        if (state.isOwner)
+          CatchSection(
+            children: [
+              CatchIndexRow(
+                title: l10n.hostOrganizerPageShow,
+                subtitle: draft.listed
+                    ? l10n.hostOrganizerPageShowOn
+                    : !state.canList
+                    ? l10n.hostOrganizerPageShowBlocked
+                    : switch (kind) {
+                        // The app and the website out of step say which is which.
+                        HostOrganizerPublicationKind.catchOnly =>
+                          l10n.hostsHostOrganizerPublicationBodyCatchOnly,
+                        HostOrganizerPublicationKind.websiteOnly =>
+                          l10n.hostsHostOrganizerPublicationBodyWebsiteOnly,
+                        HostOrganizerPublicationKind.private ||
+                        HostOrganizerPublicationKind.everywhere =>
+                          l10n.hostOrganizerPageShowOff,
+                      },
+                end: CatchRowEnd.control(
+                  CatchToggleInput(
+                    key: const ValueKey<String>('page-edit-listed'),
+                    value: draft.listed,
+                    semanticLabel: l10n.hostOrganizerPageShow,
+                    contract: CatchContractConstraints
+                        .updateOrganizerCallablePayloadFieldsPublicListingEnabled,
+                    onChanged: busy || !state.canList ? null : onListed,
+                  ),
+                ),
+                onTap: null,
+              ),
+            ],
           ),
         CatchStack(
           direction: CatchStackDirection.row,
@@ -206,12 +238,14 @@ class OrganizerPageEditBody extends StatelessWidget {
               editLabel: organizer.logoPhotoUrl == null
                   ? l10n.hostOrganizerPageAddLogo
                   : l10n.hostOrganizerPageChangeLogo,
-              onEdit: busy ? null : onLogo,
+              onEdit: busy || !state.canEditPage ? null : onLogo,
             ),
             Expanded(
               child: CatchText(
                 state.logoPending
                     ? l10n.coreOrderedPhotoPickerStatusUploading
+                    : organizer.logoPhotoUrl == null
+                    ? l10n.hostOrganizerPageLogoAddNote
                     : l10n.hostOrganizerPageLogoNote,
                 variant: CatchTextVariant.bodySmall,
                 tone: CatchTextTone.secondary,
@@ -243,23 +277,18 @@ class OrganizerPageEditBody extends StatelessWidget {
           ],
         ),
         field(PageEditField.name, l10n.hostOrganizerPageName, draft.name),
-        CatchFieldLanes.single(
-          child: CatchField<OrganizerType>.select(
-            key: ValueKey<String>('page-edit-type-$revision'),
-            copy: copy,
-            title: l10n.hostsOrganizerTypeLabel,
-            contract: CatchContractConstraints
-                .updateOrganizerCallablePayloadFieldsOrganizerType,
-            contractValueBuilder: (type) => type.name,
-            values: OrganizerType.values,
-            itemLabelBuilder: (type) => organizerTypeLabel(l10n, type),
-            value: draft.type,
-            onChanged: editable
-                ? (type) {
-                    if (type != null) onType(type);
-                  }
-                : null,
-          ),
+        field(
+          PageEditField.about,
+          l10n.hostOrganizerPageAbout,
+          draft.about,
+          minLines: 4,
+          placeholder: l10n.hostOrganizerPageAboutHint,
+        ),
+        field(
+          PageEditField.area,
+          l10n.hostOrganizerPageArea,
+          draft.area,
+          placeholder: l10n.hostOrganizerPageAreaHint,
         ),
         CatchFieldLanes.single(
           child: CatchField<String>.select(
@@ -272,20 +301,31 @@ class OrganizerPageEditBody extends StatelessWidget {
             itemLabelBuilder: (id) =>
                 cities.firstWhere((city) => city.$1 == id).$2,
             value: _cityId(draft.city),
-            onChanged: editable
+            onChanged: state.canEditPage && !state.saving
                 ? (city) {
                     if (city != null) onCity(city);
                   }
                 : null,
           ),
         ),
-        field(
-          PageEditField.about,
-          l10n.hostOrganizerPageAbout,
-          draft.about,
-          minLines: 4,
+        CatchFieldLanes.single(
+          child: CatchField<OrganizerType>.select(
+            key: ValueKey<String>('page-edit-type-$revision'),
+            copy: copy,
+            title: l10n.hostsOrganizerTypeLabel,
+            contract: CatchContractConstraints
+                .updateOrganizerCallablePayloadFieldsOrganizerType,
+            contractValueBuilder: (type) => type.name,
+            values: OrganizerType.values,
+            itemLabelBuilder: (type) => organizerTypeLabel(l10n, type),
+            value: draft.type,
+            onChanged: state.isOwner && !state.saving
+                ? (type) {
+                    if (type != null) onType(type);
+                  }
+                : null,
+          ),
         ),
-        field(PageEditField.area, l10n.hostOrganizerPageArea, draft.area),
         CatchStack(
           children: [
             CatchText(
@@ -312,7 +352,7 @@ class OrganizerPageEditBody extends StatelessWidget {
                     mode: CatchChipMode.multiple,
                     dot: format,
                     colourWhenSelected: true,
-                    onPressed: busy || !state.isOwner
+                    onPressed: busy || !state.canEditFormats
                         ? null
                         : () => onFormat(format),
                   ),
@@ -344,38 +384,6 @@ class OrganizerPageEditBody extends StatelessWidget {
             ),
           ],
         ),
-        if (state.isOwner)
-          CatchSection(
-            title: l10n.hostOrganizerPageOnYourPage,
-            children: [
-              CatchIndexRow(
-                title: l10n.hostOrganizerPageListed,
-                subtitle: switch (HostOrganizerPublicationState.fromOrganizer(
-                  organizer,
-                ).kind) {
-                  // Catch and the website out of step say which is which.
-                  HostOrganizerPublicationKind.catchOnly =>
-                    l10n.hostsHostOrganizerPublicationBodyCatchOnly,
-                  HostOrganizerPublicationKind.websiteOnly =>
-                    l10n.hostsHostOrganizerPublicationBodyWebsiteOnly,
-                  HostOrganizerPublicationKind.private ||
-                  HostOrganizerPublicationKind.everywhere =>
-                    l10n.hostOrganizerPageListedNote,
-                },
-                end: CatchRowEnd.control(
-                  CatchToggleInput(
-                    key: const ValueKey<String>('page-edit-listed'),
-                    value: draft.listed,
-                    semanticLabel: l10n.hostOrganizerPageListed,
-                    contract: CatchContractConstraints
-                        .updateOrganizerCallablePayloadFieldsPublicListingEnabled,
-                    onChanged: busy ? null : onListed,
-                  ),
-                ),
-                onTap: null,
-              ),
-            ],
-          ),
       ],
     );
   }

@@ -1,24 +1,29 @@
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_host_app/organizer/connection_card.dart';
 import 'package:catch_host_app/organizer/messaging_state.dart';
+import 'package:catch_host_app/organizer/messaging_test_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 /// The organizer's own WhatsApp number: one connection card that says who
-/// messages come from, where the number stands and what to do next, and what
-/// the number sent lately. Counts only: Meta bills the organizer for these
+/// messages come from, where the number stands and what to do next, then a
+/// test to the host's own phone and what the number sent lately. Counts only: Meta bills the organizer for these
 /// messages, and the app shows no charge.
 class OrganizerMessagingBody extends StatelessWidget {
   const OrganizerMessagingBody({
     super.key,
     required this.state,
     required this.onAction,
+    required this.onSendTest,
   });
 
   final OrganizerMessagingState state;
   final ValueChanged<OrganizerMessagingAction> onAction;
+
+  /// Sends a test to the phone number the host typed.
+  final ValueChanged<String> onSendTest;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +44,17 @@ class OrganizerMessagingBody extends StatelessWidget {
           HostConnectionCard.loading(title: l10n.hostWhatsappFromOutmore)
         else
           OrganizerWhatsappCard(stage: stage, state: state, onAction: onAction),
+        if (stage != null && state.canSendTest)
+          OrganizerMessagingTestSection(
+            note: stage == OrganizerMessagingStage.cardNeeded
+                ? l10n.hostWhatsappTestAfterCard
+                : l10n.hostWhatsappTestSheetBody,
+            sendLabel: stage == OrganizerMessagingStage.checking
+                ? l10n.hostWhatsappSendAgain
+                : l10n.hostWhatsappTestSubmit,
+            sending: state.sendingTest,
+            onSend: state.busy ? null : onSendTest,
+          ),
         if (counts != null && counts.sent > 0)
           OrganizerMessageCountsTile(counts),
       ],
@@ -78,13 +94,6 @@ class OrganizerWhatsappCard extends StatelessWidget {
       OrganizerMessagingAction.disconnect,
       l10n.hostOrganizerPaymentAccountDisconnect,
     );
-    final test = state.canSendTest
-        ? command(OrganizerMessagingAction.sendTest, switch (stage) {
-            OrganizerMessagingStage.cardNeeded => l10n.hostWhatsappCardAdded,
-            OrganizerMessagingStage.checking => l10n.hostWhatsappSendAgain,
-            _ => l10n.hostWhatsappSendTest,
-          })
-        : null;
     final testWarnings = [
       if (connection?.testStatus == 'failed')
         connection?.testFailure == 'paymentNeeded'
@@ -136,7 +145,7 @@ class OrganizerWhatsappCard extends StatelessWidget {
           l10n.hostWhatsappAddCard,
           opensBrowser: true,
         ),
-        quietCommands: [?test, disconnect],
+        quietCommands: [disconnect],
       ),
       OrganizerMessagingStage.approvalWaiting => HostConnectionCard(
         title: l10n.hostWhatsappFromYou,
@@ -185,7 +194,7 @@ class OrganizerWhatsappCard extends StatelessWidget {
         accountName: connection?.verifiedName,
         accountDetail: connection?.displayPhoneNumber,
         lines: [l10n.hostWhatsappCheckingBody],
-        quietCommands: [?test, disconnect],
+        quietCommands: [disconnect],
       ),
       OrganizerMessagingStage.connected => HostConnectionCard(
         title: l10n.hostWhatsappFromYou,
@@ -195,8 +204,6 @@ class OrganizerWhatsappCard extends StatelessWidget {
         accountDetail: connection?.displayPhoneNumber,
         lines: [l10n.hostWhatsappMetaBillsBody],
         warnings: testWarnings,
-        command: test,
-        mainCommand: false,
         quietCommands: [disconnect],
       ),
       OrganizerMessagingStage.needsReconnect => HostConnectionCard(

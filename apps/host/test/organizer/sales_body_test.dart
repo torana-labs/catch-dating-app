@@ -1,4 +1,4 @@
-import 'package:catch_host_app/organizer/sale_sheet.dart';
+import 'package:catch_host_app/organizer/sale_screen.dart';
 import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_kernel/brand.dart';
@@ -487,9 +487,9 @@ void main() {
   testWidgets('a payment opens with its amounts and provider id', (
     tester,
   ) async {
-    await pumpOrganizerBody(
+    await pumpOrganizerPage(
       tester,
-      HostSaleSheet(
+      HostSaleScreen(
         sale: _sale(refundedMinor: 20000, status: HostSaleStatus.partRefunded),
         currencyCode: 'INR',
       ),

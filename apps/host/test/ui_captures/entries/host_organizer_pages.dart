@@ -16,16 +16,22 @@ import 'package:catch_host_app/insights/host_reviews_screen.dart';
 import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/onboarding/host_start_screen.dart';
 import 'package:catch_host_app/organizer/live_guide_screen.dart';
+import 'package:catch_host_app/organizer/memberships/host_membership_plan_screen.dart';
 import 'package:catch_host_app/organizer/messaging_screen.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/organizer/profile_edit_screen.dart';
+import 'package:catch_host_app/organizer/profile_preview_screen.dart';
+import 'package:catch_host_app/organizer/sale_screen.dart';
 import 'package:catch_host_app/organizer/sales_screen.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/frame/routing/route_loading_screen.dart';
 import 'package:catch_pages/reviews/review_reply_screen.dart';
 import 'package:catch_pages/startup/splash_screen.dart';
 import 'package:catch_payments/data/host_membership_sales_repository.dart';
 import 'package:catch_payments/data/host_sales_repository.dart';
+import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_payments/domain/host_membership_sales.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
@@ -286,6 +292,39 @@ List<Object> _salesReads(
           : const AsyncLoading<HostSalesSummary>(),
     ),
 ];
+
+// ---- Pages opened from Memberships and Settings ---------------------------
+
+final _plan = HostMembershipPlan(
+  id: 'plan-regulars',
+  organizerId: _organizerId,
+  name: 'Regulars',
+  description: 'For people who come most weeks.',
+  status: HostMembershipPlanStatus.published,
+  monthlyPriceInPaise: 150000,
+  annualPriceInPaise: 1500000,
+  memberCap: null,
+  activeMemberCount: 34,
+  trialDays: 0,
+  benefits: const [
+    HostMembershipEventDiscount(20),
+    HostMembershipEarlyAccess(),
+  ],
+  perks: const ['A coffee on the house after each run'],
+  maxUpcomingMemberPricedBookings: null,
+  sortOrder: 0,
+  revision: 1,
+);
+
+final _profile = HostProfile(
+  uid: HostOperationsFixtures.hostUid,
+  displayName: 'Meher',
+  roleTitle: 'Quizmaster',
+  bio: 'Runs the Tuesday quiz and the summer pub crawl.',
+  status: HostProfileStatus.active,
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);
 
 // ---- Reviews --------------------------------------------------------------
 
@@ -565,6 +604,46 @@ final hostOrganizerPageCaptures = <ScreenCaptureEntry>[
     ),
     builder: (context) =>
         HostSalesScreen(organizerId: _organizerId, now: _salesNow),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_sale',
+    routeIds: const <String>['hostOrganizerSalesScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _signedIn(),
+    builder: (context) => HostSaleScreen(
+      sale: _sale(3, 'Dev Patel', 'Long Table Supper', 499800),
+      currencyCode: 'INR',
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_membership_plan',
+    routeIds: const <String>['hostOrganizerMembershipsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _signedIn(),
+    builder: (context) => HostMembershipPlanScreen(
+      organizerId: _organizerId,
+      currencyCode: 'INR',
+      plan: _plan,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_profile_edit',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _signedIn(),
+    builder: (context) => HostProfileEditScreen(hostProfile: _profile),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_profile_preview',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _signedIn(),
+    builder: (context) =>
+        HostProfilePreviewScreen(profile: _profile, organizers: [_organizer]),
   ),
   ScreenCaptureEntry(
     id: 'host_organizer_reviews',

@@ -113,6 +113,22 @@ HostFormPaymentSetup razorpaySetup({
   ],
 );
 
+/// Pumps a whole Host page, which brings its own bar and scrolling.
+Future<void> pumpOrganizerPage(WidgetTester tester, Widget page) async {
+  tester.view.physicalSize = const Size(390, 1600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: CatchTheme.light,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: page,
+    ),
+  );
+  await tester.pump();
+}
+
 /// Pumps [body] in a phone-sized system screen with an optional dock.
 Future<void> pumpOrganizerBody(
   WidgetTester tester,
