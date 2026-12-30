@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
-import {execFileSync} from "node:child_process";
+import {execFileSync, spawnSync} from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {repoRoot} from "../lib/repo_paths.mjs";
-import {contractsFinding, dartProblem, emulatorFindings, generatedProblem, npmProblem, setupFindings} from "./check_setup.mjs";
-import {findFlutter, findJava, machineSettings, pinnedEnvironment, readPins} from "./pinned_toolchain.mjs";
+import {bareCommandNote, contractsFinding, dartProblem, emulatorFindings, generatedProblem, installLaunchers, npmProblem,
+  setupFindings} from "./check_setup.mjs";
+import {findFlutter, findJava, launcherNumber, machineSettings, pinnedEnvironment, readPins} from "./pinned_toolchain.mjs";
 
 const pinned = readPins().FLUTTER_VERSION;
 
@@ -66,6 +67,109 @@ test("no pinned Flutter says what is there and what to do", (t) => {
   const result = pinnedEnvironment({env: env(root, "flutter"), home: root, platform: "linux"});
   assert.equal(result.changed, false);
   assert.match(result.problem, new RegExp(`needs Flutter ${pinned}; the one on PATH is 1\\.0\\.0.*CATCH_FLUTTER_ROOT`, "u"));
+});
+
+// SDKs whose commands say who they are, two projects, and the launchers installed as on a real machine.
+function launched(t, files = {}) {
+  const says = (sdkName, version) => ({...sdk(sdkName, version), ...Object.fromEntries(["flutter", "dart"].map((name) =>
+    [`${sdkName}/bin/${name}`, `#!/bin/sh\necho "${name} ${version} [$*] git=\${GIT_DIR:-none}"\nexit 3\n`]))});
+  const root = folder(t, {...says("sdks/flutter", "1.0.0"), ...says("sdks/flutter-2.0.0", "2.0.0"), ...says("sdks/flutter-3.0.0", "3.0.0"),
+    "project/tool/ci/toolchain.env": "# pins\nNODE_VERSION=24\nFLUTTER_VERSION=2.0.0\n", "project/apps/host/pubspec.yaml": "",
+    "project/.claude/worktrees/newer/tool/ci/toolchain.env": "FLUTTER_VERSION=3.0.0", "elsewhere/file": "", ...files});
+  const links = installLaunchers({sdkRoot: `${root}/sdks/flutter-2.0.0`, home: root});
+  const PATH = `${links}:${root}/sdks/flutter/bin:/usr/bin:/bin`;
+  const run = (name, from, {args = [], ...extra} = {}) => {
+    const result = spawnSync(name, args, {cwd: path.join(root, from), env: {HOME: root, PATH, ...extra}, encoding: "utf8", timeout: 20_000});
+    return {status: result.status, out: result.stdout.trim(), error: result.stderr.trim()};
+  };
+  return {root, links, PATH, run};
+}
+
+test("a bare command opens the version the nearest project pins, and the default elsewhere", (t) => {
+  const {run} = launched(t);
+  assert.deepEqual(run("flutter", "project", {args: ["test", "a b"]}), {status: 3, out: "flutter 2.0.0 [test a b] git=none", error: ""});
+  assert.match(run("dart", "project/apps/host").out, /^dart 2\.0\.0 /u);
+  assert.match(run("flutter", "project/.claude/worktrees/newer").out, /^flutter 3\.0\.0 /u);
+  assert.match(run("flutter", "elsewhere").out, /^flutter 1\.0\.0 /u);
+  assert.match(run("dart", "elsewhere", {GIT_DIR: "/kept"}).out, /^dart 1\.0\.0 .*git=\/kept$/u);
+});
+
+test("a bare command inside a Git hook opens the pinned version without the hook's GIT_DIR", (t) => {
+  const {run} = launched(t);
+  assert.equal(run("dart", "project", {GIT_DIR: "/somewhere/.git", GIT_INDEX_FILE: "index"}).out, "dart 2.0.0 [] git=none");
+});
+
+test("a missing pinned version stops the bare command with one sentence", (t) => {
+  const {root, run} = launched(t, {"other/tool/ci/toolchain.env": "FLUTTER_VERSION=9.0.0\n"});
+  const missing = `This project needs Flutter 9.0.0, which isn't on this machine: install it in ${root}/sdks/flutter-9.0.0, ` +
+    "or set CATCH_FLUTTER_ROOT to its folder.";
+  assert.deepEqual(run("flutter", "other"), {status: 127, out: "", error: missing});
+  fs.renameSync(`${root}/sdks/flutter-3.0.0`, `${root}/sdks/flutter-9.0.0`);
+  assert.equal(run("flutter", "other").error, missing, "a folder's name is not proof of its version");
+});
+
+test("the launcher never opens itself or another copy of itself", (t) => {
+  const {root, links, run} = launched(t);
+  fs.mkdirSync(`${root}/copy`);
+  fs.copyFileSync(path.join(repoRoot, "tool/env/bin/flutter_launcher.sh"), `${root}/copy/flutter`);
+  const launchersOnly = `${links}:${root}/copy:${root}/sdks/flutter-launcher/bin:/usr/bin:/bin`;
+  const nothing = run("flutter", "elsewhere", {PATH: launchersOnly});
+  assert.equal(nothing.status, 127);
+  assert.match(nothing.error, /^There is no default flutter on this machine's PATH[^\n]+$/u);
+  assert.match(run("flutter", "project", {PATH: launchersOnly}).out, /^flutter 2\.0\.0 /u);
+  assert.match(run("flutter", "elsewhere", {PATH: `${launchersOnly}:${root}/sdks/flutter/bin`}).out, /^flutter 1\.0\.0 /u);
+});
+
+test("the launcher finds an SDK by its release tag, by CATCH_FLUTTER_ROOT and through a link", (t) => {
+  const {root, run} = launched(t);
+  const kept = `${root}/kept`;
+  fs.renameSync(`${root}/sdks/flutter-2.0.0`, kept);
+  assert.equal(run("flutter", "project").status, 127);
+  assert.match(run("flutter", "project", {CATCH_FLUTTER_ROOT: kept}).out, /^flutter 2\.0\.0 /u);
+  fs.rmSync(`${kept}/bin/cache`, {recursive: true});
+  const git = (...args) => execFileSync("git", ["-C", kept, "-c", "user.name=Test", "-c", "user.email=test@example.com",
+    "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", ...args], {env: {PATH: process.env.PATH}});
+  git("init", "-q");
+  git("add", ".");
+  git("commit", "-qm", "release");
+  git("tag", "2.0.0");
+  assert.match(run("flutter", "project", {CATCH_FLUTTER_ROOT: kept, GIT_DIR: "/somewhere/.git"}).out, /^flutter 2\.0\.0 /u);
+  fs.mkdirSync(`${root}/linked`);
+  fs.symlinkSync(`${kept}/bin/flutter`, `${root}/linked/flutter`);
+  assert.match(run("flutter", "project", {PATH: `${root}/.local/bin:${root}/linked:/usr/bin:/bin`}).out, /^flutter 2\.0\.0 /u);
+});
+
+test("project commands look past the launcher to the SDK behind it, and beside it", (t) => {
+  const {root, links, PATH} = launched(t);
+  const find = (given) => findFlutter({version: "2.0.0", env: {PATH: given}, home: root});
+  assert.deepEqual(find(PATH), {root: `${root}/sdks/flutter-2.0.0`, activeRoot: `${root}/sdks/flutter`, activeVersion: "1.0.0"});
+  assert.equal(find(`${links}:/usr/bin`).root, `${root}/sdks/flutter-2.0.0`);
+});
+
+test("setup says what a bare command would open, until the launchers come first", (t) => {
+  const {root, PATH} = launched(t);
+  const note = (given) => bareCommandNote({version: "2.0.0", paths: [["this shell", PATH], ["a new shell", given]]});
+  assert.equal(note(PATH), null);
+  assert.equal(note(null), null);
+  assert.equal(note(`${root}/sdks/flutter-2.0.0/bin`), null);
+  assert.equal(note(`${root}/sdks/flutter/bin:${PATH}`), "in a new shell, flutter opens Flutter 1.0.0");
+  const launcher = `${root}/sdks/flutter-launcher/bin/flutter`;
+  fs.writeFileSync(launcher, fs.readFileSync(launcher, "utf8").replace(/launcher \d+/u, "launcher 0"));
+  assert.equal(note(PATH), "the installed launchers are out of date");
+});
+
+test("installing again updates the launchers, and never replaces somebody else's command", (t) => {
+  const {root, links} = launched(t);
+  const install = () => installLaunchers({sdkRoot: `${root}/sdks/flutter-2.0.0`, home: root});
+  fs.rmSync(`${root}/sdks/flutter-launcher`, {recursive: true});
+  assert.equal(launcherNumber(`${links}/dart`), null);
+  install();
+  assert.ok(launcherNumber(`${links}/dart`) > 0);
+  assert.equal(fs.realpathSync(`${links}/dart`), `${root}/sdks/flutter-launcher/bin/dart`);
+  fs.rmSync(`${links}/dart`);
+  fs.writeFileSync(`${links}/dart`, "#!/bin/sh\n");
+  assert.throws(install, /dart is something else/u);
+  assert.equal(fs.readFileSync(`${links}/dart`, "utf8"), "#!/bin/sh\n");
 });
 
 test("a Mac's linked temporary folder and missing language are corrected, and nothing else", (t) => {
