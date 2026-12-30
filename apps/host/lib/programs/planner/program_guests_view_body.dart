@@ -29,7 +29,6 @@ class HostProgramGuestsActions {
     required this.onOpenGuest,
     required this.onNewHousehold,
     required this.onEditGroup,
-    required this.onShareWithFamily,
   });
 
   final ValueChanged<HostProgramHousehold> onOpenHousehold;
@@ -40,7 +39,6 @@ class HostProgramGuestsActions {
   /// Opens a new household, started from a suggestion when one was tapped.
   final ValueChanged<HostProgramHouseholdSuggestion?> onNewHousehold;
   final ValueChanged<ProgramGuestGroupRow?> onEditGroup;
-  final VoidCallback onShareWithFamily;
 }
 
 /// The program's Guests view: every person, or every household, with the
@@ -114,18 +112,4 @@ class HostProgramGuestsViewBody extends StatelessWidget {
           label: context.l10n.hostProgramAddGuests,
           onPressed: actions.onAddGuests,
         );
-
-  /// The view's other header action on an expanded window, first in the
-  /// screen's More menu: Share with the family.
-  static List<CatchMenuItem<Object>> headerMenuItems(
-    BuildContext context, {
-    required HostProgramGuestsActions actions,
-  }) => [
-    CatchMenuItem<Object>(
-      value: 'host-programme-share-family',
-      label: context.l10n.hostProgramShareFamily,
-      icon: CatchIcons.share,
-      onSelected: (_) => actions.onShareWithFamily(),
-    ),
-  ];
 }

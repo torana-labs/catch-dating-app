@@ -20,6 +20,7 @@ export const programmeFixtures = {
     hotelId: "fixture-hotel",
     hotelName: "Lakeview Haveli",
     programTitle: "Aditi and Kabir's wedding",
+    timezone: "Asia/Kolkata",
     organizerName: "Meher Shah Weddings",
     counts: {rooms: 3, guests: 5, idsAccepted: 3, idsMissing: 1},
     rooms: [
@@ -34,6 +35,18 @@ export const programmeFixtures = {
         {guestId: "g-arjun", displayName: "Arjun Iyer", idStatus: "missing" as const, idKind: null, numberLast4: null, frontUrl: null, backUrl: null, visaUrl: null},
         {guestId: "g-meera", displayName: "Meera Iyer", idStatus: "accepted" as const, idKind: "licence" as const, numberLast4: "1180", frontUrl: "https://example.com/front-meera", backUrl: null, visaUrl: null},
       ]},
+    ],
+    incomingCars: [
+      {tripId: "trip-1", plateDisplay: "RJ 27 TA 4471", vehicleLabel: "Innova", pickupLabel: "Udaipur airport, gate 2",
+        departedAtMillis: base - 20 * 60_000, passengerCount: 3, passengers: [
+          {displayName: "Neha Mehra", people: 1, roomLabel: "214"},
+          {displayName: "Rohan Mehra", people: 1, roomLabel: "214"},
+          {displayName: "Ritu Kapoor", people: 1, roomLabel: "118"},
+        ]},
+      {tripId: "trip-2", plateDisplay: "RJ 27 TB 9012", vehicleLabel: "Sedan", pickupLabel: null,
+        departedAtMillis: base - 5 * 60_000, passengerCount: 2, passengers: [
+          {displayName: "Kiran Shah", people: 2, roomLabel: null},
+        ]},
     ],
     urlsExpireAtMillis: base + 600_000,
     expiresAtMillis: base + 168 * hour,
@@ -94,6 +107,7 @@ export const programmeFixtures = {
       {need: "vegan" as const, guestCount: 18},
       {need: "nutAllergy" as const, guestCount: 7},
     ],
+    rooms: {held: 62, assigned: 58},
     branding: {color: "marigold" as const, coverImagePath: null, creditLine: "Meher Shah Weddings"},
     expiresAtMillis: base + 76 * hour,
   },
