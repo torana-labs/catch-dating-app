@@ -50,12 +50,14 @@ class ChatController extends _$ChatController {
     required String matchId,
     required String senderId,
   }) async {
+    // Both are read before the picker opens: a caller that is not listening
+    // lets this controller go while the host picks, and the Ref then throws.
     final imageUploadRepository = ref.read(imageUploadRepositoryProvider);
+    final conversationRepository = ref.read(conversationRepositoryProvider);
     final image = await imageUploadRepository.pickImage(
       purpose: ImageUploadPurpose.chatImage,
     );
     if (image == null) return; // User cancelled
-    final conversationRepository = ref.read(conversationRepositoryProvider);
     final messageId = await conversationRepository.createMessageId(
       conversationId: matchId,
     );

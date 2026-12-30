@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_host_app/organizer/organizer_controller.dart';
-import 'package:catch_host_app/organizer/page_edit_screen.dart';
+import 'package:catch_host_app/organizer/page_notes_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/domain/organizer_note.dart';
@@ -10,6 +10,7 @@ import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -111,16 +112,50 @@ void main() {
     expect(screen, findsNothing);
   });
 
+  testWidgets('lists the pinned note first, then the newest', (tester) async {
+    await _pump(
+      tester,
+      _Pages(),
+      notes: [
+        _note('old', 'Bring a light.', DateTime(2026, 10, 2)),
+        _note('new', 'We meet at the north gate.', DateTime(2026, 11, 2)),
+        _note('pin', 'Quiz starts at eight.', DateTime(2026, 9), pinned: true),
+      ],
+    );
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(
+      top('Quiz starts at eight.'),
+      lessThan(top('We meet at the north gate.')),
+    );
+    expect(top('We meet at the north gate.'), lessThan(top('Bring a light.')));
+    expect(find.textContaining('Pinned · '), findsOneWidget);
+  });
+
+  testWidgets('five notes leave no room for another', (tester) async {
+    await _pump(
+      tester,
+      _Pages(),
+      notes: [
+        for (var i = 0; i < 5; i += 1)
+          _note('$i', 'Note $i', DateTime(2026, 10, i + 1)),
+      ],
+    );
+    final add = tester.widget<CatchButton>(
+      find.byKey(const ValueKey('page-notes-add')),
+    );
+    expect(add.onPressed, isNull);
+  });
+
   testWidgets('keeps a note first, and removes one', (tester) async {
     final pages = _Pages();
     await _pump(tester, pages);
-    await _tap(tester, 'page-edit-note-gate');
-    await _tap(tester, 'page-edit-note-pin');
+    await _tap(tester, 'page-notes-gate');
+    await _tap(tester, 'page-notes-pin');
     expect(pages.calls.single.$1, 'pin');
     expect(pages.calls.single.$3, 'gate true');
 
-    await _tap(tester, 'page-edit-note-gate');
-    await _tap(tester, 'page-edit-note-remove');
+    await _tap(tester, 'page-notes-gate');
+    await _tap(tester, 'page-notes-remove');
     expect(pages.calls.last.$1, 'remove');
     expect(pages.calls.last.$3, 'gate');
   });
@@ -150,22 +185,27 @@ Future<void> _tap(WidgetTester tester, String key) async {
   await pumpFeatureUi(tester);
 }
 
-Future<void> _openNote(WidgetTester tester) =>
-    _tap(tester, 'page-edit-note-add');
+Future<void> _openNote(WidgetTester tester) => _tap(tester, 'page-notes-add');
 
-Future<ProviderContainer> _pump(WidgetTester tester, _Pages pages) async {
+OrganizerNote _note(
+  String id,
+  String text,
+  DateTime createdAt, {
+  bool pinned = false,
+}) => OrganizerNote(id: id, text: text, pinned: pinned, createdAt: createdAt);
+
+Future<ProviderContainer> _pump(
+  WidgetTester tester,
+  _Pages pages, {
+  List<OrganizerNote>? notes,
+}) async {
   tester.view.physicalSize = const Size(390, 2600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final organizer = lanternLane().copyWith(
-    notes: [
-      OrganizerNote(
-        id: 'gate',
-        text: 'We meet at the north gate.',
-        pinned: false,
-        createdAt: DateTime(2026, 11, 2),
-      ),
-    ],
+    notes:
+        notes ??
+        [_note('gate', 'We meet at the north gate.', DateTime(2026, 11, 2))],
   );
   final container = ProviderContainer(
     overrides: [
@@ -190,7 +230,7 @@ Future<ProviderContainer> _pump(WidgetTester tester, _Pages pages) async {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: MaterialSdkBridge.builder(),
-        home: OrganizerPageEditScreen(initialOrganizerId: organizer.id),
+        home: OrganizerPageNotesScreen(initialOrganizerId: organizer.id),
       ),
     ),
   );

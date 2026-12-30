@@ -53,6 +53,7 @@ class CreateHandlers {
     this.onRetryPhotos,
     this.onSavedPlaces,
     this.onSavePlace,
+    this.onNeed,
   });
 
   /// Back a step, or close on the first.
@@ -108,7 +109,7 @@ class CreateHandlers {
   final ValueChanged<String>? onIncluded;
   final ValueChanged<String>? onAccessibility;
 
-  /// The options of the photo at this address; null leaves photos untappable.
+  /// The options of the photo with this id; null leaves photos untappable.
   final ValueChanged<String>? onPhoto;
 
   /// Sends the photos, or the photo change, that did not go through.
@@ -119,4 +120,7 @@ class CreateHandlers {
 
   /// Keep the picked place for next time.
   final VoidCallback? onSavePlace;
+
+  /// Opens the field that publishing still needs.
+  final ValueChanged<CreateProblem>? onNeed;
 }

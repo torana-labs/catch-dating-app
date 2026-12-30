@@ -26,6 +26,7 @@ EventDraft createDraftFromSaved(
   final format = details.eventFormat;
   final terms = details.admissionTerms;
   final place = details.meetingLocation;
+  final bookingUrl = event.eventSettings.externalBookingUrl;
   final start = createMinutesOf(event.localStartTime);
   final end = details.endTimeMillis;
   return draft.copyWith(
@@ -33,6 +34,10 @@ EventDraft createDraftFromSaved(
     eventLocalDate: event.localDate,
     eventLocalStartTime: event.localStartTime,
     description: details.description ?? draft.description,
+    // Without these a resumed event reads as sold on Catch, and saving its
+    // tickets would clear the booking page.
+    externalBookingMode: bookingUrl != null || draft.externalBookingMode,
+    externalEventUrl: bookingUrl ?? draft.externalEventUrl,
     activityKind: format?.activityKind.name ?? draft.activityKind,
     interactionModel: format?.interactionModel.name ?? draft.interactionModel,
     customActivityLabel: format == null
@@ -150,6 +155,26 @@ EventFormatSnapshot _ownKindOver(
       ...chosen.eventSuccessPrimitives,
     },
     activityDetails: saved.activityDetails,
+  );
+}
+
+/// Selling elsewhere saves the booking page on the event; selling on Catch
+/// again clears a saved one, [savedUrl]. The patch is empty when neither has
+/// anything to send.
+PrivateEventDetailsPatch createBookingPagePatch(
+  EventDraft draft, {
+  required String? savedUrl,
+}) {
+  if (!draft.externalBookingMode) {
+    return PrivateEventDetailsPatch(
+      externalBooking: savedUrl == null ? null : const EventSetupValue.clear(),
+    );
+  }
+  final booking = PrivateEventExternalBooking.forUrl(
+    (draft.externalEventUrl ?? '').trim(),
+  );
+  return PrivateEventDetailsPatch(
+    externalBooking: booking.isValid ? EventSetupValue.set(booking) : null,
   );
 }
 

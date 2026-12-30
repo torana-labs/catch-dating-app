@@ -75,7 +75,7 @@ final class PhotoUploadControllerProvider
 }
 
 String _$photoUploadControllerHash() =>
-    r'10f96d31661d69f7b5831b93bd8cac4120bdeb5a';
+    r'f1c6d5a35cb2f498c38a412bcc40b457a86c78f5';
 
 /// **Pattern B: State controller with record state + Mutation**
 ///

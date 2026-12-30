@@ -27,6 +27,7 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
       'count',
       'monogram',
       'monogram-display',
+      'editable',
     ],
     children: [
       const WidgetbookContractStateCard(
@@ -95,6 +96,16 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
           ground: CatchBandGround.coral,
           borderWidth: WidgetbookPreviewLayout.displayAvatarBorderWidth,
           borderColor: CatchTokens.editorialWhite,
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'editable',
+        child: CatchAvatar.system(
+          size: CatchAvatarSize.xl,
+          name: 'Host team',
+          variant: CatchAvatarVariant.square,
+          editLabel: 'Change logo',
+          onEdit: () {},
         ),
       ),
     ],

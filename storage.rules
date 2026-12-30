@@ -147,14 +147,18 @@ service firebase.storage {
     // by the same accessGrants/organizer__{organizerId}__{uid} document
     // Firestore rules and requireOrganizerManager read (#2474 step 3). Every
     // command that changes an organiser's owner, hosts or what they can do
-    // writes it in that change's transaction; a document without the list
-    // lets a host do nothing.
+    // writes it in that change's transaction, deleting the organiser included;
+    // a document without the list lets a host do nothing.
     function canWriteOrganizerMedia(organizerId, needs) {
       return isSignedIn()
         && firestore.exists(
           /databases/(default)/documents/organizers/$(organizerId)
         )
-        && firestore.exists(organizerAccessPath(organizerId))
+        && hasOrganizerAccess(organizerId, needs);
+    }
+
+    function hasOrganizerAccess(organizerId, needs) {
+      return firestore.exists(organizerAccessPath(organizerId))
         && organizerAccessAllows(
           firestore.get(organizerAccessPath(organizerId)).data, needs);
     }
@@ -172,10 +176,15 @@ service firebase.storage {
             && grant.reach.organizerPermissions.hasAny(needs)));
     }
 
+    // Storage rules may read two Firestore documents for one request, and
+    // production denies the request at the third; the emulator does not. An
+    // event's photos read the event and the caller's access document, which
+    // is gone once the organiser is, so the organiser is not read as well.
+    // functions/test/storageRulesDocumentReads.test.cjs counts them.
     function canWriteEventMedia(eventId) {
       return isSignedIn()
         && firestore.exists(/databases/(default)/documents/events/$(eventId))
-        && canWriteOrganizerMedia(
+        && hasOrganizerAccess(
           firestore.get(
             /databases/(default)/documents/events/$(eventId)
           ).data.organizerId,

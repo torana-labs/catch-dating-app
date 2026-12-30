@@ -543,6 +543,13 @@ final _createDraft = EventDraft(
   itinerary: createPlanTemplate(AppLocalizationsEn(), CreateFormat.quiz, 150),
 );
 
+/// What a host starts from.
+final _emptyDraft = EventDraft(
+  id: 'capture-new',
+  organizerId: hostTodayOrganizer.id,
+  savedAt: _createToday,
+);
+
 CreateFlowState _createState(CreateStep step, {EventDraft? draft}) =>
     CreateFlowState(
       organizer: hostTodayOrganizer,
@@ -599,6 +606,9 @@ final _createHandlers = CreateHandlers(
   onShareStory: () {},
   onShareWhatsApp: () {},
   onDone: () {},
+  onPhoto: _ignore,
+  onRetryPhotos: () {},
+  onNeed: _ignore,
 );
 
 Widget _createCapture(Widget screen) => CatchRoot(child: screen);
@@ -2622,6 +2632,17 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
+    id: 'host_create_step_basics_new',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (context) => _createCapture(
+      CreateBasicsScreen(
+        state: _createState(CreateStep.basics, draft: _emptyDraft),
+        handlers: _createHandlers,
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'host_create_step_when',
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
@@ -2681,6 +2702,24 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
+    id: 'host_create_step_plan_still_to_set',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (context) => _createCapture(
+      CreatePlanScreen(
+        state: _createState(
+          CreateStep.plan,
+          draft: _createDraft.copyWith(
+            meetingPoint: null,
+            price: null,
+            itinerary: const [],
+          ),
+        ),
+        handlers: _createHandlers,
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'host_create_step_share',
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
@@ -2701,7 +2740,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         state: _createState(CreateStep.basics),
         handlers: _createHandlers,
         today: _createToday,
-        stillToSet: const ['Date and place', 'Tickets', 'The plan'],
+        stillToSet: const ['Pick where it is', 'Set a price, or 0 for free'],
       ),
     ),
   ),

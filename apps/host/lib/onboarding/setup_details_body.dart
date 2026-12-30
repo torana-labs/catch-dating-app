@@ -20,6 +20,7 @@ class HostSetupDetailsBody extends StatelessWidget {
     required this.onDescriptionChanged,
     required this.onToggleFormat,
     required this.onSignupSourceChanged,
+    this.logoBytes,
     this.createError,
   });
 
@@ -27,6 +28,9 @@ class HostSetupDetailsBody extends StatelessWidget {
 
   /// Null while the page is being created.
   final VoidCallback? onPickLogo;
+
+  /// The picked logo, which uploads once the page exists.
+  final Uint8List? logoBytes;
   final ValueChanged<String> onDescriptionChanged;
   final ValueChanged<HostSetupFormat> onToggleFormat;
 
@@ -50,33 +54,24 @@ class HostSetupDetailsBody extends StatelessWidget {
           align: CatchStackAlign.center,
           children: [
             CatchAvatar.system(
+              key: const ValueKey<String>('host-setup-logo'),
               size: CatchAvatarSize.xl,
               name: state.name,
+              imageBytes: logoBytes,
               color: _avatarColor(formats),
               variant: CatchAvatarVariant.square,
+              editLabel: state.hasLogo
+                  ? l10n.hostOnboardingDetailsChangeLogo
+                  : l10n.hostOnboardingDetailsAddLogo,
+              onEdit: onPickLogo,
             ),
             Expanded(
-              child: CatchStack(
-                gap: CatchStackGap.g4,
-                align: CatchStackAlign.start,
-                children: [
-                  CatchText(
-                    state.hasLogo
-                        ? l10n.hostOnboardingDetailsLogoAdded
-                        : l10n.hostOnboardingDetailsLogoNote,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-                  CatchButton(
-                    key: const ValueKey<String>('host-setup-logo'),
-                    label: state.hasLogo
-                        ? l10n.hostOnboardingDetailsChangeLogo
-                        : l10n.hostOnboardingDetailsAddLogo,
-                    onPressed: onPickLogo,
-                    variant: CatchButtonVariant.quiet,
-                    size: CatchButtonSize.sm,
-                  ),
-                ],
+              child: CatchText(
+                state.hasLogo
+                    ? l10n.hostOnboardingDetailsLogoAdded
+                    : l10n.hostOnboardingDetailsLogoNote,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               ),
             ),
           ],

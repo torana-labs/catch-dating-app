@@ -1,9 +1,12 @@
+import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_policy_handlers.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
+import 'package:catch_host_app/create/validators.dart';
+import 'package:catch_host_app/create/widgets/create_optional_section.dart';
 import 'package:catch_host_app/create/widgets/edit_event_policy_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
@@ -23,10 +26,12 @@ const _elsewhereAdmissions = {
   EventAdmissionPreset.inviteOnly: 'invite',
 };
 
-/// Step three in board order: where tickets are sold, the price beside the
-/// places, who can come and on what terms (the admission format with its
-/// invite code, cohort caps or demand pricing, the age range and a paid
-/// event's cancellation policy), the waitlist, and how payouts work.
+/// Step three: where tickets are sold and the price beside the places, which
+/// is all an event needs. Who can come and on what terms (the admission
+/// format with its invite code, cohort caps or demand pricing, the age range,
+/// a paid event's cancellation policy, the waitlist and approval) is one row
+/// that says how it stands until the host opens it. How payouts work closes
+/// the step.
 /// Selling elsewhere keeps the price, places and terms off the event and
 /// asks only whether anyone can book or it is invite only. A
 /// request-to-join format always asks the host, so its approval toggle
@@ -201,6 +206,9 @@ class CreateTicketsBody extends StatelessWidget {
               placeholder: context.l10n.hostCreateBookingLinkHint,
               keyboardType: TextInputType.url,
               onChanged: onBookingLink!,
+              errorText: state.problems.contains(CreateProblem.bookingLink)
+                  ? context.l10n.hostCreateBookingLinkNeeded
+                  : null,
             ),
           ),
         if (!elsewhere)
@@ -251,7 +259,6 @@ class CreateTicketsBody extends StatelessWidget {
               ),
             ],
           ),
-        if (!elsewhere) EditEventPolicySection(state: state, handlers: policy),
         // Selling elsewhere keeps the two simple choices, saved as the
         // event's admission preference.
         if (elsewhere)
@@ -283,47 +290,94 @@ class CreateTicketsBody extends StatelessWidget {
             ],
           ),
         if (!elsewhere)
-          CatchStack(
-            gap: CatchStackGap.none,
-            children: [
-              CatchIndexRow(
-                title: context.l10n.hostCreateWaitlist,
-                subtitle: context.l10n.hostCreateWaitlistBody,
-                onTap: null,
-                end: CatchRowEnd.control(
-                  CatchToggleInput(
-                    key: const ValueKey<String>('create-waitlist'),
-                    value: state.waitlist,
-                    semanticLabel: context.l10n.hostCreateWaitlist,
-                    contractExemption:
-                        'An event preference saved with the tickets step.',
-                    onChanged: onWaitlist,
-                  ),
-                ),
-              ),
-              if (!reviewed)
-                CatchIndexRow(
-                  title: context.l10n.hostCreateApproveEach,
-                  subtitle: context.l10n.hostCreateApproveEachBody,
-                  onTap: null,
-                  end: CatchRowEnd.control(
-                    CatchToggleInput(
-                      key: const ValueKey<String>('create-approve-each'),
-                      value: state.approveEach,
-                      semanticLabel: context.l10n.hostCreateApproveEach,
-                      contractExemption:
-                          'An event preference saved with the tickets step.',
-                      onChanged: onApproveEach,
+          CreateOptionalSection(
+            key: const ValueKey<String>('create-terms'),
+            title: context.l10n.hostCreateWhoCanCome,
+            summary: _termsSummary(context, state),
+            // A field in here that needs an answer opens it.
+            open: state.problems.any(_termsProblems.contains),
+            child: CatchStack(
+              gap: CatchStackGap.g24,
+              children: [
+                EditEventPolicySection(state: state, handlers: policy),
+                CatchStack(
+                  gap: CatchStackGap.none,
+                  children: [
+                    CatchIndexRow(
+                      title: context.l10n.hostCreateWaitlist,
+                      subtitle: context.l10n.hostCreateWaitlistBody,
+                      onTap: null,
+                      end: CatchRowEnd.control(
+                        CatchToggleInput(
+                          key: const ValueKey<String>('create-waitlist'),
+                          value: state.waitlist,
+                          semanticLabel: context.l10n.hostCreateWaitlist,
+                          contractExemption:
+                              'An event preference saved with the tickets step.',
+                          onChanged: onWaitlist,
+                        ),
+                      ),
                     ),
-                  ),
+                    if (!reviewed)
+                      CatchIndexRow(
+                        title: context.l10n.hostCreateApproveEach,
+                        subtitle: context.l10n.hostCreateApproveEachBody,
+                        onTap: null,
+                        end: CatchRowEnd.control(
+                          CatchToggleInput(
+                            key: const ValueKey<String>('create-approve-each'),
+                            value: state.approveEach,
+                            semanticLabel: context.l10n.hostCreateApproveEach,
+                            contractExemption:
+                                'An event preference saved with the tickets step.',
+                            onChanged: onApproveEach,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-            ],
+              ],
+            ),
           ),
         if (!elsewhere)
           CatchNotice.inline(body: _payoutNotice(context, state.trial)),
       ],
     );
   }
+}
+
+const _termsProblems = {
+  CreateProblem.inviteCode,
+  CreateProblem.cohortCaps,
+  CreateProblem.demandPricing,
+};
+
+/// Who can come as it stands: how they book, the ages, a paid event's
+/// cancellation terms, and the waitlist.
+String _termsSummary(BuildContext context, CreateFlowState state) {
+  final l10n = context.l10n;
+  final draft = state.draft;
+  final admission = editAdmissionPreset(draft);
+  final price = createPriceMinor(
+    draft.price,
+    currencyCode: createCurrencyOf(state),
+  );
+  final minAge = int.tryParse(draft.minAge ?? '') ?? 0;
+  final maxAge = int.tryParse(draft.maxAge ?? '') ?? 0;
+  return [
+    admission.title(l10n),
+    if (state.approveEach && !admission.requiresReview)
+      l10n.hostCreateApproveEach,
+    if (minAge > 0 || maxAge > 0)
+      l10n.hostCreateTermsAges(
+        ages: maxAge > 0 ? '$minAge–$maxAge' : '$minAge+',
+      ),
+    if (price != null && price > 0)
+      l10n.hostCreateTermsCancellation(
+        policy: policyFor(editCancellationPolicy(draft)).title,
+      ),
+    l10n.hostCreateTermsWaitlist(waitlist: state.waitlist ? 'on' : 'off'),
+  ].join(' · ');
 }
 
 /// The fee note, with this organizer's own free days: the whole trial before

@@ -80,7 +80,7 @@ void main() {
     expect(find.textContaining('Google and Meta'), findsNothing);
 
     await tester.tap(find.text('Social runs'));
-    await tester.tap(find.text('Add a logo'));
+    await tester.tap(find.byKey(const ValueKey('host-setup-logo')));
     expect(formats, [HostSetupFormat.run]);
     expect(logo, 1);
   });

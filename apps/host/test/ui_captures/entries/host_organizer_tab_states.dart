@@ -7,17 +7,20 @@ import 'package:catch_host_app/organizer/help_screen.dart';
 import 'package:catch_host_app/organizer/journey_screen.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
+import 'package:catch_host_app/organizer/page_notes_screen.dart';
 import 'package:catch_host_app/organizer/sales_screen.dart';
 import 'package:catch_host_app/people/people_screen.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_organizers/data/organizer_journey_repository.dart';
 import 'package:catch_organizers/domain/organizer_journey.dart';
+import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
@@ -145,6 +148,51 @@ final _journey = OrganizerJourney(
   next: OrganizerJourneyNext.runYourPage,
 );
 
+final _notes = [
+  OrganizerNote(
+    id: 'gate',
+    text: 'We meet at the north gate, by the ticket office.',
+    pinned: true,
+    createdAt: DateTime(2026, 11, 2),
+  ),
+  OrganizerNote(
+    id: 'light',
+    text: 'Bring a light for the walk back.',
+    pinned: false,
+    createdAt: DateTime(2026, 10, 20),
+  ),
+];
+
+List<Object> _withNotes(List<OrganizerNote> notes) => [
+  ..._with(),
+  hostOrganizerScopeProvider(organizerId: _id).overrideWithValue((
+    scope: HostOrganizerScope(
+      uid: HostOperationsFixtures.hostUid,
+      organizer: _organizer.copyWith(notes: notes),
+      organizers: [_organizer],
+    ),
+    gap: null,
+    error: null,
+  )),
+];
+
+/// Opens the field named [title] after moving the page up by [scroll].
+Future<void> _openField(
+  WidgetTester tester,
+  String title, {
+  double scroll = 0,
+}) async {
+  if (scroll > 0) {
+    await tester.drag(
+      find.byKey(const ValueKey<String>('page-edit-logo')),
+      Offset(0, -scroll - kDragSlopDefault),
+    );
+    await pumpFeatureUi(tester);
+  }
+  await tester.tap(find.text(title));
+  await pumpFeatureUi(tester);
+}
+
 Widget _bill() => OrganizerBillScreen(organizerId: _id, now: organizerNow);
 
 final hostOrganizerTabStateCaptures = <ScreenCaptureEntry>[
@@ -194,6 +242,39 @@ final hostOrganizerTabStateCaptures = <ScreenCaptureEntry>[
       ).overrideWith((ref) => Stream.value([_journey])),
     ],
     builder: (context) => OrganizerJourneyScreen(initialOrganizerId: _id),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_page_notes',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _withNotes(_notes),
+    builder: (context) => OrganizerPageNotesScreen(initialOrganizerId: _id),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_page_notes_empty',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _withNotes(const []),
+    builder: (context) => OrganizerPageNotesScreen(initialOrganizerId: _id),
+  ),
+  // Low on the screen, a menu opens over its field, never on it.
+  ScreenCaptureEntry(
+    id: 'host_organizer_page_edit_type_menu',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _with(),
+    builder: (context) => organizerPageEditCapture(),
+    includeOverlays: true,
+    drive: (tester) => _openField(tester, 'Organizer type'),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_page_edit_city_menu',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _with(),
+    builder: (context) => organizerPageEditCapture(),
+    includeOverlays: true,
+    drive: (tester) => _openField(tester, 'City', scroll: 60),
   ),
   ScreenCaptureEntry(
     id: 'host_organizer_help',
