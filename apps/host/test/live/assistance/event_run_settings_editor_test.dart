@@ -1,5 +1,5 @@
 import 'package:catch_formats/formats.dart';
-import 'package:catch_host_app/live/assistance/event_run_settings_editor.dart';
+import 'package:catch_host_app/live/assistance/widgets/event_run_settings_editor.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';

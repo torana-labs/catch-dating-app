@@ -428,7 +428,7 @@ final class EventScreenLinkProvider
   }
 }
 
-String _$eventScreenLinkHash() => r'b22a0a7766b5864ff6d19850f16cac2a116ef515';
+String _$eventScreenLinkHash() => r'5b8049a3236b52e8a3c29fb39094e11c8c3ecfe3';
 
 /// The big screen's link as it stands, read when the host opens it.
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_consumer_app/companion/matches/companion_matches_controller.dart';
-import 'package:catch_consumer_app/companion/matches/companion_matches_section.dart';
+import 'package:catch_consumer_app/companion/matches/widgets/companion_matches_section.dart';
 import 'package:catch_live/actions/event_contest_scores.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
@@ -13,8 +13,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The guest's matches or stage turn in the companion, live.
-class CompanionMatchesPanel extends ConsumerStatefulWidget {
-  const CompanionMatchesPanel({
+class CompanionMatchesLiveSection extends ConsumerStatefulWidget {
+  const CompanionMatchesLiveSection({
     super.key,
     required this.eventId,
     required this.turns,
@@ -30,11 +30,12 @@ class CompanionMatchesPanel extends ConsumerStatefulWidget {
   final CatchSurfaceColor color;
 
   @override
-  ConsumerState<CompanionMatchesPanel> createState() =>
-      _CompanionMatchesPanelState();
+  ConsumerState<CompanionMatchesLiveSection> createState() =>
+      _CompanionMatchesLiveSectionState();
 }
 
-class _CompanionMatchesPanelState extends ConsumerState<CompanionMatchesPanel> {
+class _CompanionMatchesLiveSectionState
+    extends ConsumerState<CompanionMatchesLiveSection> {
   DateTime? _asOf;
 
   @override

@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// The two scores somebody types for one match, and what is wrong with them.
-class EventContestScoreEntry extends ChangeNotifier {
+class EventContestScoreEntry {
   EventContestScoreEntry(List<int>? scores)
     : fields = [
         for (final index in [0, 1])
@@ -19,7 +19,8 @@ class EventContestScoreEntry extends ChangeNotifier {
   String? get problem => _problem;
   String? _problem;
 
-  /// The scores, or null with a [problem] that says what to change.
+  /// The scores, or null with a [problem] that says what to change. Whoever
+  /// shows the fields rebuilds after it.
   List<int>? read(
     AppLocalizations l10n,
     EventContestBoard board,
@@ -36,22 +37,19 @@ class EventContestScoreEntry extends ChangeNotifier {
         : decided
         ? null
         : l10n.eventMatchesNeedsWinner;
-    notifyListeners();
     return decided ? scores : null;
   }
 
-  @override
   void dispose() {
     for (final field in fields) {
       field.dispose();
     }
-    super.dispose();
   }
 }
 
 /// One field a side, named after who plays on it.
-class EventContestScoreFields extends StatelessWidget {
-  const EventContestScoreFields({
+class EventContestScoreSection extends StatelessWidget {
+  const EventContestScoreSection({
     super.key,
     required this.board,
     required this.contest,
@@ -65,33 +63,28 @@ class EventContestScoreFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return ListenableBuilder(
-      listenable: entry,
-      builder: (context, _) => CatchFieldLanes.divided(
-        children: [
-          for (final (index, side) in contest.sides.indexed)
-            CatchField.input(
-              key: ValueKey<String>('event-contest-score-$index'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.contestSide(board, side),
-              titleMaxLines: 3,
-              contractExemption:
-                  'One of the two scores; the callable checks the pair.',
-              controller: entry.fields[index],
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(3),
-              ],
-              textInputAction: index == 0
-                  ? TextInputAction.next
-                  : TextInputAction.done,
-              errorText: index == contest.sides.length - 1
-                  ? entry.problem
-                  : null,
-            ),
-        ],
-      ),
+    return CatchFieldLanes.divided(
+      children: [
+        for (final (index, side) in contest.sides.indexed)
+          CatchField.input(
+            key: ValueKey<String>('event-contest-score-$index'),
+            copy: catchFieldCopy(l10n),
+            title: contestSide(l10n, board, side),
+            titleMaxLines: 3,
+            contractExemption:
+                'One of the two scores; the callable checks the pair.',
+            controller: entry.fields[index],
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(3),
+            ],
+            textInputAction: index == 0
+                ? TextInputAction.next
+                : TextInputAction.done,
+            errorText: index == contest.sides.length - 1 ? entry.problem : null,
+          ),
+      ],
     );
   }
 }

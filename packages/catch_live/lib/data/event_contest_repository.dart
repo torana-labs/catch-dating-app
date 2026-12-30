@@ -1,4 +1,6 @@
 import 'package:catch_live/domain/event_contest_board.dart';
+import 'package:catch_live/domain/live_tags.dart';
+import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
@@ -281,6 +283,9 @@ Stream<Map<String, List<String>>> watchEventEntryAttendees(
 
 /// The big screen's link as it stands, read when the host opens it.
 @riverpod
-Future<String?> eventScreenLink(Ref ref, String eventId) => ref
-    .watch(eventContestRepositoryProvider)
-    .screenLink(eventId, EventScreenLinkAction.view);
+Future<String?> eventScreenLink(Ref ref, String eventId) {
+  ref.providesTags({LiveTags.screenLink(eventId)});
+  return ref
+      .watch(eventContestRepositoryProvider)
+      .screenLink(eventId, EventScreenLinkAction.view);
+}

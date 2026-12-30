@@ -85,7 +85,7 @@ class HostMatchesBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final board = state.board;
-    if (board == null) return _HostMatchesBefore(view: this);
+    if (board == null) return HostMatchesBeforeSection(view: this);
     final offline = online
         ? null
         : CatchNotice.inline(
@@ -100,20 +100,20 @@ class HostMatchesBody extends StatelessWidget {
           );
     final needsYou = needs([
       for (final need in state.needs)
-        _HostMatchesNeedRow(view: this, need: need),
+        HostMatchesNeedRow(view: this, need: need),
     ]);
     final missing = state.missing(now).isEmpty && state.noShows.isEmpty
         ? null
-        : _HostMatchesMissingSection(view: this);
+        : HostMatchesMissingSection(view: this);
     final onNow = CatchSection(
       title: board.hasTurns ? l10n.eventMatchesOnStage : l10n.eventMatchesOnNow,
       children: [
         for (final place in state.places)
-          _HostMatchesPlaceRow(view: this, place: place),
+          HostMatchesPlaceRow(view: this, place: place),
       ],
     );
-    final upNext = _HostMatchesUpNext(view: this);
-    final done = _HostMatchesDone(view: this);
+    final upNext = HostMatchesUpNextSection(view: this);
+    final done = HostMatchesDoneSection(view: this);
     final links = CatchSection(
       children: [
         CatchIndexRow(
@@ -152,7 +152,7 @@ class HostMatchesBody extends StatelessWidget {
                 children: [
                   needsYou,
                   ?missing,
-                  _HostMatchesFinish(view: this),
+                  HostMatchesFinishSection(view: this),
                   links,
                   ?redraw,
                   footer,
@@ -172,7 +172,7 @@ class HostMatchesBody extends StatelessWidget {
           onNow,
           upNext,
           ?missing,
-          _HostMatchesFinish(view: this),
+          HostMatchesFinishSection(view: this),
           done,
           links,
           ?redraw,
@@ -184,8 +184,8 @@ class HostMatchesBody extends StatelessWidget {
 }
 
 /// Before a draw: loading, unable to load, or the one thing the draw needs.
-class _HostMatchesBefore extends StatelessWidget {
-  const _HostMatchesBefore({required this.view});
+class HostMatchesBeforeSection extends StatelessWidget {
+  const HostMatchesBeforeSection({super.key, required this.view});
 
   final HostMatchesBody view;
 
@@ -250,8 +250,8 @@ class _HostMatchesBefore extends StatelessWidget {
 }
 
 /// A score or a turn only the host can settle.
-class _HostMatchesNeedRow extends StatelessWidget {
-  const _HostMatchesNeedRow({required this.view, required this.need});
+class HostMatchesNeedRow extends StatelessWidget {
+  const HostMatchesNeedRow({super.key, required this.view, required this.need});
 
   final HostMatchesBody view;
   final HostMatchesNeed need;
@@ -265,7 +265,7 @@ class _HostMatchesNeedRow extends StatelessWidget {
     final reports = contest.reports;
     return CatchIndexRow(
       key: ValueKey<String>('host-matches-need-${contest.id}'),
-      title: l10n.contestName(board, contest),
+      title: contestName(l10n, board, contest),
       titleMaxLines: 3,
       body: switch (need.refused) {
         final send? => l10n.hostMatchesRefused(
@@ -282,7 +282,7 @@ class _HostMatchesNeedRow extends StatelessWidget {
             score: contestScore(reports.first.scores),
             place: place,
           ),
-        null => l10n.contestPart(board, contest),
+        null => contestPart(l10n, board, contest),
       },
       marker: CatchIndexRowTone.warning,
       onTap: null,
@@ -295,8 +295,12 @@ class _HostMatchesNeedRow extends StatelessWidget {
 }
 
 /// A court or the stage: who is on it, or that it is free.
-class _HostMatchesPlaceRow extends StatelessWidget {
-  const _HostMatchesPlaceRow({required this.view, required this.place});
+class HostMatchesPlaceRow extends StatelessWidget {
+  const HostMatchesPlaceRow({
+    super.key,
+    required this.view,
+    required this.place,
+  });
 
   final HostMatchesBody view;
   final HostMatchesPlace place;
@@ -315,7 +319,7 @@ class _HostMatchesPlaceRow extends StatelessWidget {
         titleMaxLines: 2,
         body: next == null
             ? l10n.hostMatchesNothingNext
-            : l10n.hostMatchesFreeNext(match: l10n.contestName(board, next)),
+            : l10n.hostMatchesFreeNext(match: contestName(l10n, board, next)),
         onTap: null,
         end: CatchRowEnd.value(
           l10n.hostMatchesFree,
@@ -329,17 +333,17 @@ class _HostMatchesPlaceRow extends StatelessWidget {
     final turn = on.stage == EventContestStage.turn;
     return CatchIndexRow(
       key: key,
-      title: turn ? l10n.contestName(board, on) : place.place.label,
+      title: turn ? contestName(l10n, board, on) : place.place.label,
       titleMaxLines: 3,
-      body: turn ? l10n.contestPart(board, on) : l10n.contestName(board, on),
+      body: turn ? contestPart(l10n, board, on) : contestName(l10n, board, on),
       meta: waiting == null ? null : _notSent(l10n, waiting),
       onTap: () => view.actions.onCheck(on),
       end: switch (left) {
         _ when !view.online && startsAt != null => CatchRowEnd.value(
-          l10n.contestStarted(startsAt),
+          contestStarted(l10n, startsAt),
         ),
         final left? => CatchRowEnd.value(
-          l10n.contestClock(left),
+          contestClock(l10n, left),
           tone: contestClockTone(left),
         ),
         null => const CatchRowEnd.opens(),
@@ -349,8 +353,8 @@ class _HostMatchesPlaceRow extends StatelessWidget {
 }
 
 /// Everything still to call, soonest first.
-class _HostMatchesUpNext extends StatelessWidget {
-  const _HostMatchesUpNext({required this.view});
+class HostMatchesUpNextSection extends StatelessWidget {
+  const HostMatchesUpNextSection({super.key, required this.view});
 
   final HostMatchesBody view;
 
@@ -359,7 +363,7 @@ class _HostMatchesUpNext extends StatelessWidget {
     final l10n = context.l10n;
     final board = view.state.board!;
     final upNext = board.upNext;
-    return _HostMatchesFoldedSection(
+    return HostMatchesFoldedSection(
       title: l10n.eventMatchesUpNext,
       shown: 3,
       note: board.shown ? null : l10n.hostFormatsOnlyYouSee,
@@ -369,12 +373,12 @@ class _HostMatchesUpNext extends StatelessWidget {
           CatchIndexRow(
             key: ValueKey<String>('host-matches-next-${contest.id}'),
             title: board.hasTurns
-                ? l10n.contestName(board, contest)
-                : board.placeOf(contest) ?? l10n.contestPart(board, contest),
+                ? contestName(l10n, board, contest)
+                : board.placeOf(contest) ?? contestPart(l10n, board, contest),
             titleMaxLines: 3,
             body: board.hasTurns
-                ? l10n.contestPart(board, contest)
-                : l10n.contestName(board, contest),
+                ? contestPart(l10n, board, contest)
+                : contestName(l10n, board, contest),
             onTap: view.busy ? null : () => view.actions.onPlan(contest),
             end: switch (contest.startsAt) {
               final startsAt? => CatchRowEnd.value(
@@ -389,8 +393,8 @@ class _HostMatchesUpNext extends StatelessWidget {
 }
 
 /// Who is due soon and not here, and who was marked as a no-show.
-class _HostMatchesMissingSection extends StatelessWidget {
-  const _HostMatchesMissingSection({required this.view});
+class HostMatchesMissingSection extends StatelessWidget {
+  const HostMatchesMissingSection({super.key, required this.view});
 
   final HostMatchesBody view;
 
@@ -452,8 +456,8 @@ class _HostMatchesMissingSection extends StatelessWidget {
 }
 
 /// When the last match or turn is planned to end.
-class _HostMatchesFinish extends StatelessWidget {
-  const _HostMatchesFinish({required this.view});
+class HostMatchesFinishSection extends StatelessWidget {
+  const HostMatchesFinishSection({super.key, required this.view});
 
   final HostMatchesBody view;
 
@@ -489,8 +493,8 @@ class _HostMatchesFinish extends StatelessWidget {
 }
 
 /// What is over, the latest first.
-class _HostMatchesDone extends StatelessWidget {
-  const _HostMatchesDone({required this.view});
+class HostMatchesDoneSection extends StatelessWidget {
+  const HostMatchesDoneSection({super.key, required this.view});
 
   final HostMatchesBody view;
 
@@ -498,21 +502,25 @@ class _HostMatchesDone extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final done = view.state.done;
-    return _HostMatchesFoldedSection(
+    return HostMatchesFoldedSection(
       title: l10n.eventMatchesDone,
       shown: 2,
       empty: l10n.hostMatchesDoneNone,
       children: [
         for (final contest in done)
-          _HostMatchesDoneRow(view: view, contest: contest),
+          HostMatchesDoneRow(view: view, contest: contest),
       ],
     );
   }
 }
 
 /// One that is over, with its score or mark.
-class _HostMatchesDoneRow extends StatelessWidget {
-  const _HostMatchesDoneRow({required this.view, required this.contest});
+class HostMatchesDoneRow extends StatelessWidget {
+  const HostMatchesDoneRow({
+    super.key,
+    required this.view,
+    required this.contest,
+  });
 
   final HostMatchesBody view;
   final EventContest contest;
@@ -524,14 +532,14 @@ class _HostMatchesDoneRow extends StatelessWidget {
     final waiting = view.state.waitingFor(contest);
     final turn = contest.stage == EventContestStage.turn;
     final place = turn ? null : board.placeOf(contest);
-    final part = l10n.contestPart(board, contest);
+    final part = contestPart(l10n, board, contest);
     final mark = turn ? view.state.markOf(contest) : null;
     final opens =
         contest.status == EventContestStatus.finished ||
         contest.status == EventContestStatus.reported;
     return CatchIndexRow(
       key: ValueKey<String>('host-matches-done-${contest.id}'),
-      title: l10n.contestName(board, contest),
+      title: contestName(l10n, board, contest),
       titleMaxLines: 3,
       body: place == null ? part : '$place · $part',
       meta: waiting == null ? null : _notSent(l10n, waiting),
@@ -548,8 +556,9 @@ class _HostMatchesDoneRow extends StatelessWidget {
 }
 
 /// A section that shows its first rows until the host asks for all of them.
-class _HostMatchesFoldedSection extends StatefulWidget {
-  const _HostMatchesFoldedSection({
+class HostMatchesFoldedSection extends StatefulWidget {
+  const HostMatchesFoldedSection({
+    super.key,
     required this.title,
     required this.empty,
     required this.shown,
@@ -564,11 +573,11 @@ class _HostMatchesFoldedSection extends StatefulWidget {
   final List<Widget> children;
 
   @override
-  State<_HostMatchesFoldedSection> createState() =>
+  State<HostMatchesFoldedSection> createState() =>
       _HostMatchesFoldedSectionState();
 }
 
-class _HostMatchesFoldedSectionState extends State<_HostMatchesFoldedSection> {
+class _HostMatchesFoldedSectionState extends State<HostMatchesFoldedSection> {
   var _all = false;
 
   @override

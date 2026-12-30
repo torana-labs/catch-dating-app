@@ -3,7 +3,8 @@ import 'package:catch_host_app/live/matches/matches_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/parts/event_contest_labels.dart';
-import 'package:catch_live/parts/event_contest_standings.dart';
+import 'package:catch_pages/live_room/widgets/event_contest_places_section.dart';
+import 'package:catch_pages/live_room/widgets/event_contest_pool_section.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -51,21 +52,21 @@ class HostMatchesStandingsBody extends StatelessWidget {
           if (board.placings.isNotEmpty)
             EventContestPlacesSection(board: board)
           else if (board.isJudged)
-            _HostMatchesMarksSection(state: state, board: board),
+            HostMatchesMarksSection(state: state, board: board),
           for (final (index, _) in board.pools.indexed)
             EventContestPoolSection(board: board, index: index),
           for (final (index, round) in rounds.indexed)
             CatchSection(
-              title: l10n.contestRound(rounds.length - 1 - index),
+              title: contestRound(l10n, rounds.length - 1 - index),
               children: [
                 for (final contest in round)
-                  _HostMatchesMatchRow(board: board, contest: contest),
+                  HostMatchesMatchRow(board: board, contest: contest),
               ],
             ),
           if (board.thirdPlace case final contest?)
             CatchSection(
               title: l10n.eventMatchesThirdPlace,
-              children: [_HostMatchesMatchRow(board: board, contest: contest)],
+              children: [HostMatchesMatchRow(board: board, contest: contest)],
             ),
         ],
       ),
@@ -75,8 +76,12 @@ class HostMatchesStandingsBody extends StatelessWidget {
 
 /// The marks so far, the highest first. Only the host's team sees them before
 /// the results are shown.
-class _HostMatchesMarksSection extends StatelessWidget {
-  const _HostMatchesMarksSection({required this.state, required this.board});
+class HostMatchesMarksSection extends StatelessWidget {
+  const HostMatchesMarksSection({
+    super.key,
+    required this.state,
+    required this.board,
+  });
 
   final HostMatchesState state;
   final EventContestBoard board;
@@ -101,7 +106,7 @@ class _HostMatchesMarksSection extends StatelessWidget {
       children: [
         for (final (contest, mark) in marked)
           CatchIndexRow(
-            title: l10n.contestName(board, contest),
+            title: contestName(l10n, board, contest),
             titleMaxLines: 3,
             body: l10n.hostMatchesMarks(
               count: state.marksOf(contest).length,
@@ -118,8 +123,12 @@ class _HostMatchesMarksSection extends StatelessWidget {
 }
 
 /// One knockout match: its score, or when it is planned.
-class _HostMatchesMatchRow extends StatelessWidget {
-  const _HostMatchesMatchRow({required this.board, required this.contest});
+class HostMatchesMatchRow extends StatelessWidget {
+  const HostMatchesMatchRow({
+    super.key,
+    required this.board,
+    required this.contest,
+  });
 
   final EventContestBoard board;
   final EventContest contest;
@@ -128,7 +137,7 @@ class _HostMatchesMatchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchIndexRow(
-      title: l10n.contestName(board, contest),
+      title: contestName(l10n, board, contest),
       titleMaxLines: 3,
       body: board.placeOf(contest),
       density: CatchIndexRowSize.compact,

@@ -900,14 +900,16 @@
       "title": "Run a tournament or judged stage turns: draw, scores, no-shows and marks",
       "for": "hosts",
       "state": "unfinished",
-      "why": "The backend works, but no screen uses it yet.",
-      "next": "Build the host board, guest page, judge scoring and big screen.",
+      "why": "The screens are built, but no real event has run on them.",
+      "next": "Run a made-up tournament and demo day on dev, then release the apps.",
       "waitingOn": "engineering",
       "review": "2027-01-31",
       "gates": [
         "callable:manageEventContests",
         "callable:reportEventContestResult",
-        "callable:saveEventContestMark"
+        "callable:saveEventContestMark",
+        "callable:manageEventScreenLink",
+        "callable:getEventScreen"
       ]
     }
   ]

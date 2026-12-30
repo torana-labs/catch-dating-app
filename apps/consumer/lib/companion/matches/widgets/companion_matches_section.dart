@@ -2,8 +2,9 @@ import 'package:catch_consumer_app/companion/matches/companion_matches_state.dar
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/parts/event_contest_labels.dart';
-import 'package:catch_live/parts/event_contest_score_fields.dart';
-import 'package:catch_live/parts/event_contest_standings.dart';
+import 'package:catch_pages/live_room/widgets/event_contest_places_section.dart';
+import 'package:catch_pages/live_room/widgets/event_contest_pool_section.dart';
+import 'package:catch_pages/live_room/widgets/event_contest_score_section.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -126,7 +127,7 @@ class CompanionMatchesSection extends StatelessWidget {
             children: [
               for (final contest in matches)
                 CatchIndexRow(
-                  title: l10n.contestName(board!, contest),
+                  title: contestName(l10n, board!, contest),
                   titleMaxLines: 3,
                   body: board.placeOf(contest),
                   density: CatchIndexRowSize.compact,
@@ -181,10 +182,10 @@ class CompanionMatchesHeroSection extends StatelessWidget {
         title: contest.stage == EventContestStage.turn
             ? l10n.guestMatchesOnStageNow
             : board.placeOf(contest) ?? l10n.eventMatchesOnNow,
-        body: l10n.contestName(board, contest),
+        body: contestName(l10n, board, contest),
         // Without a connection nobody can say whether it is still on.
         trailing: switch (online ? board.minutesLeft(contest, now) : null) {
-          final minutes? => l10n.contestClock(minutes),
+          final minutes? => contestClock(l10n, minutes),
           null => null,
         },
       ),
@@ -208,7 +209,7 @@ class CompanionMatchesHeroSection extends StatelessWidget {
         trailing: null,
       ),
       CompanionMatchesTurnDone(:final contest) => (
-        kicker: l10n.contestName(board, contest),
+        kicker: contestName(l10n, board, contest),
         title: l10n.guestMatchesTurnDone,
         body: l10n.guestMatchesTurnDoneBody,
         trailing: null,
@@ -293,7 +294,7 @@ class CompanionMatchesHeroSection extends StatelessWidget {
           title: court == null
               ? at
               : l10n.guestMatchesCourtAt(court: court, time: at),
-          body: l10n.contestName(board, contest),
+          body: contestName(l10n, board, contest),
           trailing: null,
         );
 }
@@ -339,8 +340,8 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
     final board = widget.board;
     final task = widget.task;
     final contest = task.contest;
-    final other = l10n.contestSide(board, contest.sides[1 - task.side]);
-    final match = l10n.contestName(board, contest);
+    final other = contestSide(l10n, board, contest.sides[1 - task.side]);
+    final match = contestName(l10n, board, contest);
     if (_editing) {
       return CatchSurface(
         child: CatchStack(
@@ -349,7 +350,7 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
               l10n.guestMatchesEnterTitle,
               variant: CatchTextVariant.titleBar,
             ),
-            EventContestScoreFields(
+            EventContestScoreSection(
               board: board,
               contest: contest,
               entry: _entry,
@@ -395,7 +396,7 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
             ),
             for (final (index, side) in contest.sides.indexed)
               CatchIndexRow(
-                title: l10n.contestSide(board, side),
+                title: contestSide(l10n, board, side),
                 titleMaxLines: 3,
                 density: CatchIndexRowSize.compact,
                 onTap: null,
@@ -466,6 +467,7 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
 
   void _send() {
     final scores = _entry.read(context.l10n, widget.board, widget.task.contest);
+    setState(() {});
     if (scores == null) return;
     widget.onSend(scores);
     if (widget.task.step != CompanionScoreStep.enter) {
@@ -518,7 +520,7 @@ class _CompanionStageOrderSectionState
       for (final (index, turn) in turns.indexed)
         if (_all || index >= start && index < start + shown || isMine(turn))
           CatchIndexRow(
-            title: l10n.contestName(board, turn),
+            title: contestName(l10n, board, turn),
             titleMaxLines: 3,
             rank: index + 1,
             density: CatchIndexRowSize.compact,

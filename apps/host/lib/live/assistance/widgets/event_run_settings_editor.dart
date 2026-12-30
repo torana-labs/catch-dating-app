@@ -81,7 +81,7 @@ class EventRunSettingsEditor extends StatelessWidget {
           CatchSection(
             children: [
               if (kind.hasPools)
-                _EventRunNumberRow(
+                EventRunNumberRow(
                   title: l10n.hostRunPoolSize,
                   value: progression.poolSize,
                   min: 3,
@@ -91,7 +91,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                   ),
                 ),
               if (kind == EventProgressionKind.poolsThenKnockout)
-                _EventRunNumberRow(
+                EventRunNumberRow(
                   title: l10n.hostRunAdvance,
                   value: progression.advancePerPool,
                   min: 1,
@@ -101,7 +101,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                   ),
                 ),
               if (kind.hasMatches)
-                _EventRunNumberRow(
+                EventRunNumberRow(
                   title: l10n.hostRunMatchMinutes,
                   value: progression.matchMinutes,
                   min: 3,
@@ -111,7 +111,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                   ),
                 )
               else
-                _EventRunNumberRow(
+                EventRunNumberRow(
                   title: l10n.hostRunTurnMinutes,
                   value: progression.turnMinutes,
                   min: 1,
@@ -120,7 +120,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                     (run, value) => run.copyWith(turnMinutes: value),
                   ),
                 ),
-              _EventRunNumberRow(
+              EventRunNumberRow(
                 title: l10n.hostRunChangeover,
                 value: progression.changeoverMinutes,
                 min: 0,
@@ -130,7 +130,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                 ),
               ),
               if (kind.hasKnockout)
-                _EventRunSwitchRow(
+                EventRunSwitchRow(
                   title: l10n.hostRunThirdPlace,
                   value: progression.thirdPlace,
                   onChanged: enabled
@@ -140,7 +140,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                 ),
               // Someone has to go through from a knockout.
               if (kind == EventProgressionKind.pools)
-                _EventRunSwitchRow(
+                EventRunSwitchRow(
                   title: l10n.hostRunAllowDraw,
                   value: result?.allowDraw ?? false,
                   onChanged: enabled
@@ -149,7 +149,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                       : null,
                 ),
               if (kind == EventProgressionKind.turns)
-                _EventRunSwitchRow(
+                EventRunSwitchRow(
                   title: l10n.hostRunJudged,
                   value: result?.kind == EventResultKind.judged,
                   onChanged: enabled
@@ -163,7 +163,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                       : null,
                 ),
               if (result != null && result.kind == EventResultKind.judged) ...[
-                _EventRunNumberRow(
+                EventRunNumberRow(
                   title: l10n.hostRunMinimumMark,
                   value: result.minimumMark,
                   min: 0,
@@ -172,7 +172,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                     (result, mark) => result.copyWith(minimumMark: mark),
                   ),
                 ),
-                _EventRunNumberRow(
+                EventRunNumberRow(
                   title: l10n.hostRunMaximumMark,
                   value: result.maximumMark,
                   min: result.minimumMark + 1,
@@ -223,8 +223,9 @@ class EventRunSettingsEditor extends StatelessWidget {
   ) => enabled ? (value) => _result((result) => change(result, value)) : null;
 }
 
-class _EventRunNumberRow extends StatelessWidget {
-  const _EventRunNumberRow({
+class EventRunNumberRow extends StatelessWidget {
+  const EventRunNumberRow({
+    super.key,
     required this.title,
     required this.value,
     required this.min,
@@ -262,8 +263,9 @@ class _EventRunNumberRow extends StatelessWidget {
   }
 }
 
-class _EventRunSwitchRow extends StatelessWidget {
-  const _EventRunSwitchRow({
+class EventRunSwitchRow extends StatelessWidget {
+  const EventRunSwitchRow({
+    super.key,
     required this.title,
     required this.value,
     required this.onChanged,

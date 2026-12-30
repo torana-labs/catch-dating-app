@@ -44,7 +44,6 @@ class EventSuccessCompanionScreen extends StatefulWidget {
     this.onSelfCheckIn,
     this.onPlayLiveEffect,
     this.onPlayAmbientBed,
-    this.matches,
   });
 
   final Event event;
@@ -94,10 +93,6 @@ class EventSuccessCompanionScreen extends StatefulWidget {
   final Future<void> Function(EventSuccessLiveEffectKind kind)?
   onPlayLiveEffect;
   final Future<void> Function(EventSuccessAmbientBed bed)? onPlayAmbientBed;
-
-  /// The guest's matches or stage turn, for an event that runs on them. They
-  /// take the spotlight's place once check-in is behind the guest.
-  final Widget? matches;
 
   @override
   State<EventSuccessCompanionScreen> createState() =>
@@ -482,7 +477,17 @@ class _EventSuccessCompanionScreenState
         ),
       );
     }
-    final matches = widget.matches;
+    // The guest's matches or stage turn, for an event that runs on them. They
+    // take the spotlight's place once check-in is behind the guest.
+    final matches = switch (plan.progression?.kind) {
+      final kind? when kind.hasContests => CompanionMatchesLiveSection(
+        eventId: event.id,
+        turns: !kind.hasMatches,
+        now: referenceNow,
+        color: _companionSpotlightColor(event),
+      ),
+      _ => null,
+    };
     final matchesLead = matches != null && attendeeMoment.leavesRoomForMatches;
     if (matches != null) {
       if (matchesLead) {

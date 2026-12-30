@@ -23,7 +23,7 @@ class EventContestPoolSection extends StatelessWidget {
     final l10n = context.l10n;
     final progression = board.progression;
     return CatchSection(
-      title: l10n.contestPool(index),
+      title: contestPool(l10n, index),
       note: progression.kind == EventProgressionKind.poolsThenKnockout
           ? l10n.eventMatchesAdvance(count: progression.advancePerPool)
           : null,
@@ -42,36 +42,4 @@ class EventContestPoolSection extends StatelessWidget {
       ],
     );
   }
-}
-
-/// The final places, best first, with the mark each turn got.
-class EventContestPlacesSection extends StatelessWidget {
-  const EventContestPlacesSection({
-    super.key,
-    required this.board,
-    this.mine = const {},
-  });
-
-  final EventContestBoard board;
-  final Set<String> mine;
-
-  @override
-  Widget build(BuildContext context) => CatchSection(
-    title: context.l10n.eventMatchesFinalPlaces,
-    children: [
-      for (final place in board.finalPlaces)
-        CatchIndexRow(
-          title: board.entry(place.entryId)?.name ?? '',
-          titleMaxLines: 3,
-          rank: place.place,
-          density: CatchIndexRowSize.compact,
-          selected: mine.contains(place.entryId),
-          onTap: null,
-          end: switch (board.markOf(place.entryId)) {
-            final mark? => CatchRowEnd.value(contestScore([mark])),
-            null => const CatchRowEnd.none(),
-          },
-        ),
-    ],
-  );
 }

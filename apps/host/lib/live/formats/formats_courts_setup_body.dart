@@ -1,5 +1,5 @@
 import 'package:catch_host_app/live/formats/formats_courts_setup_state.dart';
-import 'package:catch_host_app/live/formats/formats_rule_results_section.dart';
+import 'package:catch_host_app/live/formats/widgets/formats_rule_results_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';

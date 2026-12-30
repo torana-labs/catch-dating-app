@@ -314,15 +314,29 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
       onTeams: () => actions.openFormatBoard(HostLiveFormatView.mix),
     );
     final board = live.board;
+    final step = state.status == HostLiveStatus.running
+        ? live.nextStep(
+            busy: busy,
+            onFinish: () => unawaited(_finish(context, state, actions)),
+          )
+        : null;
     return (
       state: matches,
       onRetry: board.onRetry,
-      dock: state.status == HostLiveStatus.running
-          ? live.dock(
-              busy: busy,
-              onFinish: () => unawaited(_finish(context, state, actions)),
-            )
-          : null,
+      dock: step == null
+          ? null
+          : CatchDock(
+              header: switch (step.caption) {
+                final caption? => CatchText(
+                  caption,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+                null => null,
+              },
+              primary: step.primary,
+              secondary: step.secondary,
+            ),
       body: HostMatchesBody(
         state: matches,
         now: _now,
@@ -341,7 +355,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
           onAllNeeds: actions.openNeeds,
           onRetry: retryNeeds,
         ),
-        footer: HostLiveNightButtons(
+        footer: HostLiveNightSection(
           onMessage: actions.messageEveryone,
           onTools: () => openHostLiveTools(context, event),
         ),

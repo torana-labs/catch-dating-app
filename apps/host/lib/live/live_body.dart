@@ -197,7 +197,7 @@ class HostLiveBody extends StatelessWidget {
           ),
       ],
     );
-    final message = HostLiveNightButtons(
+    final message = HostLiveNightSection(
       onMessage: onMessage,
       onTools: onTools,
     );
@@ -355,8 +355,8 @@ class HostLiveNeedsSection extends StatelessWidget {
 }
 
 /// Message everyone and Night tools, at the end of the live view.
-class HostLiveNightButtons extends StatelessWidget {
-  const HostLiveNightButtons({
+class HostLiveNightSection extends StatelessWidget {
+  const HostLiveNightSection({
     super.key,
     required this.onMessage,
     required this.onTools,

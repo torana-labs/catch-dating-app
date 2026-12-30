@@ -29181,8 +29181,6 @@
   "@hostMatchesStandingsNone": {"description": "Standings: no draw.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostMatchesStandingsTurnsNone": "Marks show up here once the first turn is over.",
   "@hostMatchesStandingsTurnsNone": {"description": "Standings: no marks.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostMatchesKnockout": "Knockout",
-  "@hostMatchesKnockout": {"description": "Standings: heading before the rounds are known.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostMatchesShareTitle": "Judges and big screen",
   "@hostMatchesShareTitle": {"description": "Live board section.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostMatchesScreen": "Big screen",

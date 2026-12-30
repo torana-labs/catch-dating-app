@@ -5,9 +5,13 @@ import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/live/live_screen.dart';
 import 'package:catch_host_app/live/matches/matches_body.dart';
 import 'package:catch_host_app/live/matches/matches_controller.dart';
+import 'package:catch_host_app/live/matches/matches_decision.dart';
 import 'package:catch_host_app/live/matches/matches_links_sheet.dart';
-import 'package:catch_host_app/live/matches/matches_sheets.dart';
 import 'package:catch_host_app/live/matches/matches_state.dart';
+import 'package:catch_host_app/live/matches/widgets/matches_courts_sheet.dart';
+import 'package:catch_host_app/live/matches/widgets/matches_marks_sheet.dart';
+import 'package:catch_host_app/live/matches/widgets/matches_plan_sheet.dart';
+import 'package:catch_host_app/live/matches/widgets/matches_score_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_contest_scores.dart';
 import 'package:catch_live/actions/formats_plan_actions.dart';
@@ -23,6 +27,13 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+/// The one thing to do next, as the dock shows it.
+typedef HostMatchesStep = ({
+  CatchDockAction primary,
+  CatchDockAction? secondary,
+  String? caption,
+});
 
 /// What the live board does: each change is one `manageEventContests` action,
 /// and a score can wait on this device for a connection. Whatever the server
@@ -77,22 +88,19 @@ class HostMatchesLiveActions {
 
   /// The one thing to do next: plan, show, call, end the last turn, show the
   /// results, then finish the event.
-  CatchDock? dock({required bool busy, required VoidCallback onFinish}) {
+  HostMatchesStep? nextStep({
+    required bool busy,
+    required VoidCallback onFinish,
+  }) {
     final l10n = context.l10n;
     final board = state.board;
-    CatchDock one(
+    HostMatchesStep one(
       String label,
       VoidCallback? onPressed, {
       CatchDockAction? secondary,
       String? caption,
-    }) => CatchDock(
-      header: caption == null
-          ? null
-          : CatchText(
-              caption,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
+    }) => (
+      caption: caption,
       primary: CatchDockAction(
         key: const ValueKey<String>('host-matches-dock'),
         label: label,
@@ -130,7 +138,7 @@ class HostMatchesLiveActions {
           ),
         ),
         caption: l10n.hostMatchesCaption(
-          match: l10n.contestName(board, contest),
+          match: contestName(l10n, board, contest),
           place: place.label,
         ),
       );
@@ -140,7 +148,7 @@ class HostMatchesLiveActions {
         return one(
           l10n.hostMatchesFinishTurn,
           () => unawaited(_manage(EventContestAction.finish, contest: last)),
-          caption: l10n.contestName(board, last),
+          caption: contestName(l10n, board, last),
         );
       }
     }
@@ -292,8 +300,7 @@ class HostMatchesLiveActions {
     if (board == null) return;
     final decision = await showCatchBottomSheet<HostMatchesDecision>(
       context: context,
-      builder: (_) =>
-          HostMatchesPlanSheet(board: board, contest: contest, now: now),
+      builder: (_) => HostMatchesPlanSheet(board: board, contest: contest),
     );
     if (decision != null && context.mounted) await _decide(contest, decision);
   }

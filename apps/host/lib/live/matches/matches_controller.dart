@@ -10,6 +10,8 @@ import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/domain/event_contest_unsent.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_live/domain/live_tags.dart';
+import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -165,6 +167,7 @@ class HostMatchesCommands extends _$HostMatchesCommands {
           eventId,
           on ? EventScreenLinkAction.turnOn : EventScreenLinkAction.turnOff,
         );
-    if (ref.mounted) ref.invalidate(eventScreenLinkProvider(eventId));
+    if (!ref.mounted) return;
+    ref.read(cacheTagsProvider).invalidate({LiveTags.screenLink(eventId)});
   }
 }

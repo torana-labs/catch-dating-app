@@ -1,6 +1,6 @@
 import 'package:catch_bookings/domain/event_entry.dart';
-import 'package:catch_consumer_app/companion/matches/companion_matches_section.dart';
 import 'package:catch_consumer_app/companion/matches/companion_matches_state.dart';
+import 'package:catch_consumer_app/companion/matches/widgets/companion_matches_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/domain/event_contest_unsent.dart';
@@ -52,6 +52,11 @@ Widget guestMatchesApp(
       ),
     ),
   ),
+);
+
+Finder _score(int side) => find.descendant(
+  of: find.byKey(ValueKey<String>('event-contest-score-$side')),
+  matching: find.byType(EditableText),
 );
 
 void main() {
@@ -159,9 +164,8 @@ void main() {
       ),
     );
     Future<void> type(String first, String second) async {
-      final fields = find.byType(EditableText);
-      await tester.enterText(fields.first, first);
-      await tester.enterText(fields.last, second);
+      await tester.enterText(_score(0), first);
+      await tester.enterText(_score(1), second);
       final send = find.byKey(const ValueKey('companion-score-send'));
       await tester.tap(send);
       await tester.pump();
