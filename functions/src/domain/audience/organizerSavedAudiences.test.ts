@@ -1,3 +1,6 @@
+import {organizerContactChannelStateId} from
+  "./contactChannelState";
+import {AudienceTestStore} from "./organizerAudienceTestStore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as admin from "firebase-admin";
@@ -10,6 +13,7 @@ import type {
 import {
   canonicalSavedAudienceDefinition,
   isReachableForOrganizerWhatsappCampaign,
+  resolveSavedAudienceRows,
   savedAudienceReachSummary,
   savedAudienceDefinitionMatches,
   SavedAudienceEvaluationRow,
@@ -184,4 +188,29 @@ test("saved directory filters preserve OR within groups and AND across them",
       false);
     const canonical = canonicalSavedAudienceDefinition(definition);
     assert.deepEqual(canonicalSavedAudienceDefinition(canonical), canonical);
+  });
+
+test("someone whose stop can't be read is left out of the audience",
+  async () => {
+    const person = (id: string) => ({
+      [`organizerContacts/${id}`]: {organizerId: "org", displayName: id,
+        deletedAt: null, hiddenAt: null},
+      [`organizerContactTraits/${id}`]: {organizerId: "org", contactId: id,
+        segmentIds: ["regular"]},
+    });
+    const stateId = (id: string) => "organizerContactChannelStates/" +
+      organizerContactChannelStateId("org", id);
+    const db = new AudienceTestStore({
+      "organizerAudienceSummaries/org": {organizerId: "org",
+        sourceCoverage: "exact"},
+      ...person("asha"), ...person("meera"), ...person("riya"),
+      [stateId("asha")]: {organizerId: "org", contactId: "asha"},
+      [stateId("meera")]: {organizerId: "org", contactId: "meera",
+        updatedAt: "damaged"},
+    });
+    const rows = await resolveSavedAudienceRows({db: db.asFirestore(),
+      organizerId: "org", now, definition: {join: "all",
+        predicates: [{kind: "computedSegment", segmentId: "regular"}]} as never,
+      applicationAccess: (async () => null) as never});
+    assert.deepEqual(rows.map((found) => found.contactId), ["asha", "riya"]);
   });

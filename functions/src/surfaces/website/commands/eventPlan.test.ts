@@ -1,4 +1,5 @@
 /* eslint-disable max-len */
+import {seededRecord} from "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import type {FakeData} from "../../../platform/testing/fakeFirestore";
@@ -27,8 +28,8 @@ function finishByHand(h: ReturnType<typeof harness>, eventId: string) {
   h.db.put(`events/${eventId}`, {...event, meetingLocation: {name: event.meetingPoint, address: "1 Harbor Lane",
     placeId: "place-one", latitude: 18.9, longitude: 72.8, notes: null}, locationDetails: null,
   startingPointLat: 18.9, startingPointLng: 72.8});
-  h.db.put("organizers/org-one", {...h.db.get("organizers/org-one") as FakeData, appVisibility: "discoverable",
-    publicPage: {publishStatus: "published"}});
+  h.db.put("organizers/org-one", seededRecord("organizers/org-one", {...h.db.get("organizers/org-one") as FakeData,
+    appVisibility: "discoverable", publicPage: {publishStatus: "published"}}));
 }
 
 test("the tournament prompt becomes a plan, and one approval makes it public with booking open", async () => {

@@ -322,3 +322,10 @@ test("a listed organizer's event on someone else's page is left out with the pag
   assert.equal(after.snapshots.length, 0);
   assert.equal(JSON.stringify(after.projection).includes(title), false);
 });
+
+test("a damaged request ends as failed instead of coming back for ever", async () => {
+  const damaged = setup({request: "not a request", attempts: "none", approval: 7});
+  assert.equal(await processSupplyIntakeRequest(damaged.deps, "nom-moonmoth-1"), "failed");
+  assert.equal(await processSupplyIntakeRequest(damaged.deps, "nom-moonmoth-1"), "skipped");
+  assert.deepEqual(damaged.requested, []);
+});

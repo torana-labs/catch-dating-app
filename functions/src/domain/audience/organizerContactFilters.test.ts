@@ -150,3 +150,24 @@ test("a host without contact details gets names, and can't look a number up",
     await assert.rejects(exportOrganizerContactsHandler(h.request({}), h.deps),
       /turn this on/u);
   });
+
+test("a whole page of damaged people is stepped over, in every order",
+  async () => {
+    const h = harness();
+    const at = (millis: number) => admin.firestore.Timestamp.fromMillis(millis);
+    // More than one scan page, all sorted ahead of everyone readable.
+    for (let index = 0; index < 120; index++) {
+      const id = `a-damaged-${String(index).padStart(3, "0")}`;
+      h.store.docs[`organizerContacts/${id}`] = {organizerId: "org-1",
+        searchName: id, deletedAt: null, lastSeenAt: at(5000)};
+      h.store.docs[`organizerContactTraits/${id}`] = {organizerId: "org-1",
+        attendedEventCount: 9};
+    }
+    for (const sort of ["name", "lastSeen", "mostAttended"]) {
+      const page = await listOrganizerContactsHandler(
+        h.request({limit: 25, sort}), h.deps);
+      const found = page.contacts.map((contact) => contact.contactId);
+      assert.ok(found.includes("asha"), sort);
+      assert.ok(found.every((id) => !id.startsWith("a-damaged")), sort);
+    }
+  });

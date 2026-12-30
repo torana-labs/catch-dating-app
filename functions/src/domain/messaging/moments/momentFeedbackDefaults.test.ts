@@ -1,3 +1,5 @@
+import {contractValidator} from
+  "../../../platform/testing/contractTestValidators";
 import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -130,6 +132,10 @@ test("a paused feedback request stays paused and sends nothing",
     await provision(db, start - HOUR);
     const paused = await stepAsideEventFeedbackPrompt(db as never, "run", 5);
     assert.equal(paused?.status, "paused");
+    const stored = db.getDoc("organizerMoments/run_event_feedback_prompt")!;
+    const wellFormed = contractValidator("OrganizerMomentDocument");
+    assert.equal(stored.createdAtMillis, start - HOUR);
+    assert.ok(wellFormed(stored), JSON.stringify(wellFormed.errors));
     assert.equal(
       await stepAsideEventFeedbackPrompt(db as never, "run", 6), null);
     // The next sweep neither re-arms it nor sends it.

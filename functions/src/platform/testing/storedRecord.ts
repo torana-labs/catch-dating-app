@@ -87,7 +87,7 @@ export function seededRecords(records: object): object {
 function complete(fields: Fields, schema: Schema,
   validate: ValidateFunction<unknown>): Fields {
   // A record that is whole already gets nothing it could do without.
-  if (validate(fields)) return fields;
+  if (validate(fields)) return liveTimes(fields) as Fields;
   const added = new Set<string>();
   const record = fill(fields, schema, "", added) as Fields;
   for (let round = 0; round < 6 && !validate(record); round++) {
@@ -184,6 +184,18 @@ function time(value: unknown): unknown {
   const seconds = given?.seconds ?? given?._seconds;
   return typeof seconds === "number" ? new Timestamp(seconds,
     given?.nanoseconds ?? given?._nanoseconds ?? 0) : value;
+}
+
+/** The same record with each serialized time as the Timestamp a read gives. */
+function liveTimes(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(liveTimes);
+  if (!isPlain(value)) return value;
+  if (typeof value._seconds === "number") return time(value);
+  for (const [key, inner] of Object.entries(value)) {
+    const live = liveTimes(inner);
+    if (live !== inner && !Object.isFrozen(value)) value[key] = live;
+  }
+  return value;
 }
 
 /** The plainest value a schema allows: null, zero, empty, the first choice. */

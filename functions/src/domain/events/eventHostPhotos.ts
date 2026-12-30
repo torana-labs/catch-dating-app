@@ -46,7 +46,7 @@ import {signedInWithin} from
 import {callableWithLimits} from "../../platform/callables/callable";
 import {flagPhoto, type ScreenPhoto, screenPhoto} from
   "../safety/moderation/photoScreening";
-import {eventRunSettingsFor, type EventRunSettingsPlan} from
+import {eventRunSettingsFor} from
   "../formats/eventRunSettings";
 import {isProgramEvent} from "../../platform/records/programEvents";
 import {readRecordIfAny, readRecords} from
@@ -55,6 +55,8 @@ import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
 import {validateOrganizerDocument} from
   "../../platform/generated/validators/organizerDocument";
+import {validateEventSuccessPlanDocument} from
+  "../../platform/generated/validators/eventSuccessPlanDocument";
 
 // An event's photos, for its checked-in guests. The host team stages one
 // original per photo at events/{eventId}/hostPhotoUploads/{photoId}/, and a
@@ -213,8 +215,9 @@ function millisOf(time: unknown): number | null {
 /** Whether the host lets checked-in guests add photos. */
 async function guestsCanAdd(db: FirebaseFirestore.Firestore, eventId: string,
   event: EventDocument): Promise<boolean> {
-  const plan = (await db.collection("eventSuccessPlans").doc(eventId).get())
-    .data() as EventRunSettingsPlan | undefined;
+  const plan = readRecordIfAny(
+    await db.collection("eventSuccessPlans").doc(eventId).get(),
+    validateEventSuccessPlanDocument);
   return eventRunSettingsFor(plan ?? {}, event.eventFormat).guestPhotos;
 }
 

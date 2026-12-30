@@ -54,7 +54,7 @@ import {
 import {momentFromDocument} from "./moments/momentDocuments";
 import {countMarketingSendAccepted, organizerContactChannelStateId} from
   "../audience/contactChannelState";
-import {readRecordIfAny} from
+import {readListed, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
@@ -74,6 +74,8 @@ import {validateOrganizerMessageTemplateDocument} from
   "../../platform/generated/validators/organizerMessageTemplateDocument";
 import {validateOrganizerSenderConnectionDocument} from
   "../../platform/generated/validators/organizerSenderConnectionDocument";
+import {validateOrganizerMomentDocument} from
+  "../../platform/generated/validators/organizerMomentDocument";
 
 /** Claim-time submission evidence for webhook status correlation. */
 export const AUTOMATION_WHATSAPP_DISPATCHES = WHATSAPP_DISPATCHES;
@@ -144,7 +146,7 @@ async function readAutomationFacts(
     ]);
   const rule = readRecordIfAny(ruleSnap,
     validateOrganizerFormAutomationRuleDocument);
-  const momentDoc = momentSnap.data() as Record<string, unknown> | undefined;
+  const momentDoc = readListed(momentSnap, validateOrganizerMomentDocument);
   const recipe = readRecordIfAny(recipeSnap, validateOrganizerCampaignDocument);
   const organizer = readRecordIfAny(organizerSnap, validateOrganizerDocument);
 

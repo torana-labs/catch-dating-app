@@ -71,6 +71,20 @@ async function list(docs: Data, overrides: Partial<Query> = {},
     })});
 }
 
+test("a whole page of damaged answers is stepped over", async () => {
+  const docs: Data = {...response("good", 10)};
+  for (let index = 0; index < 120; index++) {
+    docs[`organizerFormResponses/damaged-${index}`] = {organizerId: "org",
+      submittedAt: timestamp(1000 + index)};
+  }
+  // Damaged in the very field the list is sorted by.
+  docs["organizerFormResponses/undated"] = {organizerId: "org",
+    submittedAt: 999};
+  const page = await list(docs);
+  assert.deepEqual(page.items.map((row) => row.responseId), ["good"]);
+  assert.equal(page.nextCursor, null);
+});
+
 test(
   "combines native and imported sources once, globally ordered across pages",
   async () => {

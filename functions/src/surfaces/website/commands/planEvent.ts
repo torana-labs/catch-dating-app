@@ -195,7 +195,8 @@ async function apply(db: FirebaseFirestore.Firestore, deps: PlanEventDeps, uid: 
         organizerId, eventId: saved.eventId, formId, requestId: requestId("rules"), nowMillis});
     }
     const {missing} = eventPublicationReadiness({event,
-      organizer: readRecord(organizerSnap, validateOrganizerDocument), nowMillis, timestampFromMillis: deps.timestampFromMillis});
+      organizer: readRecord(organizerSnap, validateOrganizerDocument),
+      nowMillis, timestampFromMillis: deps.timestampFromMillis});
     const applied = respond(input, "applied", plan, {eventId: saved.eventId, missing,
       receiptId: commandReceiptDocumentId(db, COMMAND_ID, uid, data.idempotencyKey)});
     // Receipts hold 4 KB, so a replay reads the plan back from the event.

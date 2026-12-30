@@ -1169,3 +1169,25 @@ test("an organizer-routed paid booking is not cancelled natively",
     assert.equal(h.firestore.get("events/event-1")?.bookedCount, 1);
     assert.deepEqual(h.refunds, []);
   });
+
+test("a waitlisted guest whose record is damaged doesn't block a cancellation",
+  async () => {
+    const h = harness(seededRecords({
+      "events/event-1": event({bookedCount: 1, waitlistedCount: 2}),
+      "users/runner-1": user(),
+      "users/runner-2": {...user(), firstName: 7},
+      "users/runner-3": user(),
+      "eventBookings/event-1_runner-1": participation("runner-1", "signedUp"),
+      "eventBookings/event-1_runner-2":
+        participation("runner-2", "waitlisted"),
+      "eventBookings/event-1_runner-3": {
+        ...participation("runner-3", "waitlisted"),
+        waitlistedAt: Timestamp.fromMillis(2),
+      },
+    }));
+    await cancelEventSignUpHandler(request("runner-1"), h.deps);
+    const status = (uid: string) =>
+      h.firestore.get(`eventBookings/event-1_${uid}`)?.status;
+    assert.deepEqual(["runner-1", "runner-2", "runner-3"].map(status),
+      ["cancelled", "waitlisted", "signedUp"]);
+  });

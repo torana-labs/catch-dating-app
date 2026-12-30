@@ -14,7 +14,7 @@ import {genericFormApplicationId, organizerApplicationAccess,
   organizerApplicationContactId} from "./organizerApplicationAccess";
 import {customerApplicationAccountUid, customerApplicationMatches} from
   "./organizerApplications";
-import {readCopy, readRecordIfAny, readRecords} from
+import {readCopy, readRecordIfAny, readRecords, readUncheckedRecord} from
   "../../platform/records/checkedReads";
 import {validateOrganizerContactDocument} from
   "../../platform/generated/validators/organizerContactDocument";
@@ -78,6 +78,7 @@ export async function listUnifiedResponses(params: {
   const matches: FirebaseFirestore.QueryDocumentSnapshot[] = [];
   let scanned = 0;
   let last: FirebaseFirestore.QueryDocumentSnapshot | null = null;
+  let cutoff: Position | null = null;
   let responseExhausted = false;
   // One extra matching response proves the merged page has a successor.
   while (matches.length <= data.limit && scanned < responseScanLimit) {
@@ -106,6 +107,11 @@ export async function listUnifiedResponses(params: {
       // A damaged response is left out, but the scan still moves past it.
       scanned++;
       last = doc;
+      const submittedAt = readUncheckedRecord<OrganizerFormResponseDocument>(
+        doc)?.submittedAt;
+      if (submittedAt instanceof admin.firestore.Timestamp) {
+        cutoff = responsePosition(doc.id, {submittedAt});
+      }
       const response = readCopy(doc, validateOrganizerFormResponseDocument);
       if (!response || !after(responsePosition(doc.id, response))) continue;
       const application = applicationBySource.get(doc.id);
@@ -140,8 +146,6 @@ export async function listUnifiedResponses(params: {
       responseExhausted = true; break;
     }
   }
-  const cutoff = last ? responsePosition(last.id,
-    last.data() as Pick<OrganizerFormResponseDocument, "submittedAt">) : null;
   // An application beyond a response scan boundary must wait: unseen responses
   // may sort before it. A short/empty page advances the scan cursor honestly.
   const safeApplications = responseExhausted ? applicationEntries :

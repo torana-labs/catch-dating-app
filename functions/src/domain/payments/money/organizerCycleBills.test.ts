@@ -210,3 +210,24 @@ test("a bill not yet sent picks up refunds made after its cycle closed",
     assert.equal(bill.revision, 2);
     assert.equal(bill.history.at(-1)?.action, "regenerated");
   });
+
+test("an organizer whose records are damaged is not billed, and others are",
+  async () => {
+    const damaged = "guestPayments/damaged";
+    const db = seed({
+      ...payment(trialEnd + dayMillis, 100_000),
+      "organizers/broken": {name: "Harbor Lane", ownerUserId: "owner-two"},
+      "organizerGrowthFacts/broken": {organizerId: "broken", milestones: {
+        firstEventAt: Timestamp.fromMillis(firstEvent),
+        firstPaidBookingAt: null}},
+      "organizerBillingCycles/broken": {organizerId: "broken",
+        nextCycleNumber: "one"},
+      [damaged]: {purpose: "publicEvent", organizerId: "broken",
+        eventId: "ev2", capturedAt: Timestamp.fromMillis(trialEnd + dayMillis),
+        amountPaise: 100_000, refundedAmountPaise: 0,
+        routing: {selection: {route: "razorpayOAuth"}}},
+    });
+    assert.equal(await generateCycleBills(deps(db, trialEnd + cycle +
+      2 * dayMillis), null), 1);
+    assert.deepEqual(bills(db).map((bill) => bill.organizerId), ["org"]);
+  });

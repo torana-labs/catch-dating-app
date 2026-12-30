@@ -1,3 +1,4 @@
+import {seededRecord} from "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import test from "node:test";
 import type {CallableRequest} from "firebase-functions/v2/https";
@@ -148,7 +149,8 @@ test("without settings or a verified address, only push goes out",
     assert.equal(result?.email.state, "notConfigured");
     assert.equal(result?.push.state, "sent");
     assert.equal(sent.length, 0);
-    db.setDoc("organizers/org", {name: "Lantern Lane", ownerUserId: "other"});
+    db.setDoc("organizers/org", seededRecord("organizers/org",
+      {name: "Lantern Lane", ownerUserId: "other"}));
     db.setDoc("billingNoticeSettings/platform", settings);
     await enqueueBillNotice(deps, {...sentBill, reminders: [1]}, "reminder");
     assert.equal((await deliverBillNotice(deps, "org_c2026-11-09_reminder1"))

@@ -1,3 +1,5 @@
+import {contractValidator} from
+  "../../platform/testing/contractTestValidators";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {createHash} from "node:crypto";
@@ -710,6 +712,7 @@ test("companion sync pauses on disable and re-plans skipped runs on " +
     });
   });
   let moment = db.getDoc(`organizerMoments/${momentId}`)!;
+  const wellFormed = contractValidator("OrganizerMomentDocument");
   assert.equal(moment.status, "armed");
   // Disable: the companion pauses.
   await db.runTransaction(async (tx) => {
@@ -725,6 +728,9 @@ test("companion sync pauses on disable and re-plans skipped runs on " +
   });
   moment = db.getDoc(`organizerMoments/${momentId}`)!;
   assert.equal(moment.status, "paused");
+  // Saving it again keeps when it was made, which its contract requires.
+  assert.equal(moment.createdAtMillis, NOW_MS);
+  assert.ok(wellFormed(moment), JSON.stringify(wellFormed.errors));
   // A run skipped only because the companion was paused re-plans when
   // the rule re-enables at the same revision the run pinned — but a
   // rule edit bumps the revision, leaving stale runs skipped.

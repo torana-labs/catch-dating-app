@@ -4,8 +4,8 @@ import path from "node:path";
 import test from "node:test";
 import type {ValidateFunction} from "ajv";
 import {lazyValidator} from "../generated/schemaValidationRuntime";
-import {readCopy, readRecord, readRecordIfAny, readRecords,
-  readUncheckedRecord} from "./checkedReads";
+import {readCopy, readListed, readRecord, readRecordIfAny, readRecordParts,
+  readRecords, readUncheckedRecord, unlessBroken} from "./checkedReads";
 
 interface Bill {amount: number; status: "due" | "paid"; lines?: object[]}
 const validateBill = () => lazyValidator<Bill>({
@@ -88,6 +88,51 @@ test("a broken copy reads as absent, so it is written anew", () => {
   logged(() => assert.equal(readCopy(snap({}), validateBill()), null));
   assert.equal(readCopy(null, validateBill()), null);
   assert.equal(readCopy(snap(good), validateBill()), good);
+});
+
+test("a broken record in a list is null for its own line only", () => {
+  const log = logged(() =>
+    assert.equal(readListed(snap({amount: 1}), validateBill()), null));
+  assert.match(log, /status: required/u);
+  assert.equal(readListed(snap(good), validateBill()), good);
+  assert.equal(readListed(snap(), validateBill()), null);
+});
+
+test("a job goes on past a broken record, and past nothing else",
+  async () => {
+    const write = process.stderr.write;
+    process.stderr.write = () => true;
+    try {
+      assert.equal(await unlessBroken(async () =>
+        readRecord(snap({}), validateBill())), null);
+    } finally {
+      process.stderr.write = write;
+    }
+    assert.equal(await unlessBroken(async () => 7), 7);
+    await assert.rejects(unlessBroken(async () => {
+      throw new Error("offline");
+    }), /offline/u);
+  });
+
+test("chosen fields are checked without the ones left out", () => {
+  const validate = lazyValidator<Bill>({
+    type: "object", additionalProperties: false,
+    required: ["amount", "status"], minProperties: 2,
+    properties: {
+      amount: {type: "integer"}, status: {enum: ["due", "paid"]},
+      // A field that is called what a schema keyword is called.
+      required: {type: "boolean"},
+      lines: {type: "array", items: {type: "object", required: ["fee"],
+        properties: {fee: {type: "integer"}}}},
+    },
+    if: {properties: {status: {const: "due"}}}, then: {required: ["lines"]},
+  });
+  const rows = [snap({status: "due"}), snap({lines: [{}]}), snap({}),
+    snap({status: "lost"}), snap({lines: [{fee: "1"}]}),
+    snap({required: "yes"})];
+  logged(() => assert.deepEqual(
+    readRecordParts(rows, validate).map(({data}) => data),
+    [{status: "due"}, {lines: [{}]}, {}]));
 });
 
 test("the unchecked read still hands over a broken record", () => {

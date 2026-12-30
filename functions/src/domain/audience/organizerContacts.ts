@@ -122,7 +122,12 @@ import {
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithLimits, callableWithSecrets} from
   "../../platform/callables/callable";
-import {readListed, readRecord, readRecordIfAny, readRecords} from
+import {
+  readListed,
+  readRecord,
+  readRecordIfAny,
+  readRecords,
+} from
   "../../platform/records/checkedReads";
 import {validateChatMessageDocument} from
   "../../platform/generated/validators/chatMessageDocument";
@@ -2307,8 +2312,9 @@ async function listDirectContactSort(params: {
   }
   const eligible: ContactDocumentRow[] = [];
   let scanned = 0;
-  let scanValue = params.cursor?.value ?? null;
-  let scanContactId = params.cursor?.contactId ?? null;
+  const scanValue = params.cursor?.value ?? null;
+  const scanContactId = params.cursor?.contactId ?? null;
+  let lastScanned: FirebaseFirestore.QueryDocumentSnapshot | null = null;
   while (eligible.length <= params.limit) {
     const remaining = maxSortedCandidateScan + 1 - scanned;
     if (remaining <= 0) throwSortScanLimit();
@@ -2317,7 +2323,9 @@ async function listDirectContactSort(params: {
       remaining + 1
     );
     let pageQuery = baseQuery;
-    if (scanValue !== null && scanContactId !== null) {
+    if (lastScanned) {
+      pageQuery = pageQuery.startAfter(lastScanned);
+    } else if (scanValue !== null && scanContactId !== null) {
       pageQuery = params.sort === "name" ?
         pageQuery.startAfter(scanValue, scanContactId) :
         pageQuery.startAfter(
@@ -2325,7 +2333,8 @@ async function listDirectContactSort(params: {
           scanContactId
         );
     }
-    const snapshot = await pageQuery.limit(batchLimit).get();
+    const snapshot: FirebaseFirestore.QuerySnapshot =
+      await pageQuery.limit(batchLimit).get();
     const allowed = snapshot.docs.slice(0, remaining);
     const rows = readRecords(allowed,
       validateOrganizerContactDocument).map(({snap: document, data: record}) => ({
@@ -2341,11 +2350,7 @@ async function listDirectContactSort(params: {
     if (snapshot.size > allowed.length) throwSortScanLimit();
     if (snapshot.size < batchLimit || allowed.length === 0) break;
     // The last stored row, even a damaged one, so the scan always moves on.
-    const lastScanned = allowed[allowed.length - 1];
-    scanValue = contactSortValue({id: lastScanned.id,
-      data: lastScanned.data() as OrganizerContactDocument}, undefined,
-    params.sort);
-    scanContactId = lastScanned.id;
+    lastScanned = allowed[allowed.length - 1];
   }
   const selected = eligible.slice(0, params.limit);
   const last = selected.at(-1);
@@ -2372,8 +2377,9 @@ async function listDirectAttendanceSort(params: {
     trait: OrganizerContactTraitDocument;
   }> = [];
   let scanned = 0;
-  let scanValue = params.cursor?.value ?? null;
-  let scanContactId = params.cursor?.contactId ?? null;
+  const scanValue = params.cursor?.value ?? null;
+  const scanContactId = params.cursor?.contactId ?? null;
+  let lastScanned: FirebaseFirestore.QueryDocumentSnapshot | null = null;
   while (eligible.length <= params.limit) {
     const remaining = maxSortedCandidateScan - scanned;
     if (remaining <= 0) throwSortScanLimit();
@@ -2382,10 +2388,13 @@ async function listDirectAttendanceSort(params: {
       remaining + 1
     );
     let pageQuery = baseQuery;
-    if (scanValue !== null && scanContactId !== null) {
+    if (lastScanned) {
+      pageQuery = pageQuery.startAfter(lastScanned);
+    } else if (scanValue !== null && scanContactId !== null) {
       pageQuery = pageQuery.startAfter(Number(scanValue), scanContactId);
     }
-    const snapshot = await pageQuery.limit(batchLimit).get();
+    const snapshot: FirebaseFirestore.QuerySnapshot =
+      await pageQuery.limit(batchLimit).get();
     const allowed = snapshot.docs.slice(0, remaining);
     const rows = readRecords(allowed,
       validateOrganizerContactTraitDocument).map(({snap: document, data: record}) => ({
@@ -2405,9 +2414,8 @@ async function listDirectAttendanceSort(params: {
     if (eligible.length > params.limit) break;
     if (snapshot.size > allowed.length) throwSortScanLimit();
     if (snapshot.size < batchLimit || allowed.length === 0) break;
-    const lastScanned = allowed[allowed.length - 1];
-    scanValue = String(lastScanned.data().attendedEventCount);
-    scanContactId = lastScanned.id;
+    // The last stored row, even a damaged one, so the scan always moves on.
+    lastScanned = allowed[allowed.length - 1];
   }
   const selected = eligible.slice(0, params.limit);
   const last = selected.at(-1);

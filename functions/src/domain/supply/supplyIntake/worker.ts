@@ -76,7 +76,9 @@ export async function processSupplyIntakeRequest(deps: SupplyIntakeWorkerDeps, r
     if (stored.status === "running" && stored.leaseUntil && Date.parse(stored.leaseUntil) > now.getTime()) {
       return {outcome: "busy" as const};
     }
-    const attempts = (stored.attempts ?? 0) + 1;
+    // A damaged count is treated as the last try, so the request can end.
+    const attempts = Number.isInteger(stored.attempts ?? 0) ?
+      (stored.attempts ?? 0) + 1 : SUPPLY_INTAKE_MAX_ATTEMPTS;
     tx.update(ref, {status: "running", attempts, leaseUntil: new Date(now.getTime() + SUPPLY_INTAKE_LEASE_MS).toISOString(),
       updatedAt: now.toISOString()});
     return {outcome: "claimed" as const,

@@ -9,7 +9,7 @@ import test from "node:test";
  * readRecordIfAny or readRecords (platform/records/checkedReads.ts). These
  * counts only go down; lower them when you convert some.
  */
-const left = {programs: 256, elsewhere: 70};
+const left = {programs: 256, elsewhere: 67};
 
 const uncheckedRead = /\.data\(\s*\)!?\)*\s+as\s/gu;
 const src = join(__dirname, "../../../src");
