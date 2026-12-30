@@ -43,11 +43,14 @@ export function EventPhotosView({controller}: {controller: EventPhotosController
         <CatchStack gap={12}>
           {photos.length ? (
             <CatchRail itemWidth={132} label={guests ? copy.title : copy.fromHostTitle} wrap="never">
-              {photos.map((photo, index) => (
-                <CatchPhotoTile ground="ink" imageUrl={photo.thumbnailUrl} key={photo.photoId} onPress={() => setOpen(photo.photoId)}
-                  caption={photo.status === "held" ? album.access === "host" ? copy.heldForHost : copy.waiting : undefined}
-                  semanticLabel={copy.photoLabel(index + 1, photos.length)} />
-              ))}
+              {photos.map((photo, index) => {
+                const waiting = photo.status !== "held" ? undefined : album.access === "host" ? copy.heldForHost : copy.waiting;
+                const label = copy.photoLabel(index + 1, photos.length);
+                return (
+                  <CatchPhotoTile caption={waiting} ground="ink" imageUrl={photo.thumbnailUrl} key={photo.photoId}
+                    onPress={() => setOpen(photo.photoId)} semanticLabel={waiting ? `${label}. ${waiting}` : label} />
+                );
+              })}
             </CatchRail>
           ) : adding ? null : <CatchText tone="secondary" variant="body">{copy.empty}</CatchText>}
           {adding ? <CatchIndexRow density="regular" icon="addPhoto" subtitle={copy.addingBody} title={copy.adding(adding)} /> : null}

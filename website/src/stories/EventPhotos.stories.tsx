@@ -60,13 +60,13 @@ export const Uploading: Story = view({uploads: [
 export const FromHost: Story = view({canAdd: false}, {guestPhotos: false, canAdd: false, photos: photos.slice(1)});
 export const Offline: Story = view({online: false});
 export const Failed: Story = view({album: null, status: "failed", canAdd: false});
-const opens = (index: number, then?: string): Story["play"] => async ({canvasElement}) => {
+const opens = (name: string, then?: string): Story["play"] => async ({canvasElement}) => {
   const document = within(canvasElement.ownerDocument.body);
-  await userEvent.click(within(canvasElement).getByRole("button", {name: eventPhotosCopy.photoLabel(index, 3)}));
+  await userEvent.click(within(canvasElement).getByRole("button", {name}));
   if (then) await userEvent.click(await document.findByRole("button", {name: then}));
 };
-export const OwnPhoto: Story = {...view(), play: opens(1)};
-export const Report: Story = {...view(), play: opens(2, eventPhotosCopy.report)};
+export const OwnPhoto: Story = {...view(), play: opens(`${eventPhotosCopy.photoLabel(1, 3)}. ${eventPhotosCopy.waiting}`)};
+export const Report: Story = {...view(), play: opens(eventPhotosCopy.photoLabel(2, 3), eventPhotosCopy.report)};
 
 export const UpdatesByEmail: Story = {
   render: () => page(<EventUpdateEmailPanel email={null} eventId="sunday-doubles" uid="guest-1" />),
