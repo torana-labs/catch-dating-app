@@ -144,12 +144,15 @@ class EventChatPageBody extends StatelessWidget {
         Expanded(
           child: state.messages.isEmpty
               ? CatchPane(
-                  child: CatchPageBody(
-                    child: CatchEmptyState(
+                  child: CatchPageBody.screen(
+                    body: CatchEmptyState.because(
+                      CatchEmptyReason.fillsItself(
+                        title: l.emptyANewEventGroupTitle,
+                        message: l.emptyANewEventGroupBody,
+                      ),
                       icon: CatchIcons.chat,
-                      title: l.eventChatEmptyTitle,
-                      message: l.eventChatEmptyBody,
                     ),
+                    children: const [],
                   ),
                 )
               // The state keeps the newest message first.

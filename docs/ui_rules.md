@@ -326,8 +326,8 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
 - A detail screen whose title loads late is handed the known name when it
   opens, so loading and error never show the parent list's title.
 
-Check: `catch_empty_state_says_why` in the Catch UI lints; capture coverage
-under `tool/ui_capture/capture_coverage`.
+Check: `catch_empty_state_says_why` and `catch_loading_is_an_outline` in the
+Catch UI lints; capture coverage under `tool/ui_capture/capture_coverage`.
 
 ## R12. Words
 

@@ -326,18 +326,19 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
                       organizer.name,
                       variant: CatchTextVariant.pageTitle,
                     ),
-                    const Center(child: CatchLoadingIndicator()),
+                    const CatchSkeleton.page(CatchSkeletonBlock.rows),
                   ],
                 ),
               ),
             ],
           ),
-          HostOrganizerDetailLoading() => const CatchStateViewport.loading(
-            accountForBottomOverlay: false,
+          HostOrganizerDetailLoading() => const CatchPageBody.screen(
+            child: CatchSkeleton.page(CatchSkeletonBlock.detail),
           ),
           HostOrganizerDetailError(:final error, :final retryIntent) =>
             CatchLocalizedErrorState(
               error,
+              title: context.l10n.loadFailedThisOrganizer,
               context: AppErrorContext.organizer,
               onRetry: () {
                 switch (retryIntent) {
@@ -351,19 +352,23 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
                 }
               },
             ),
-          HostOrganizerDetailNotFound() => CatchErrorState(
-            title: AppConfig.appRole.isHost
-                ? context.l10n.pagePreviewUnavailableTitle
-                : context
-                      .l10n
-                      .organizersOrganizerDetailScreenTitleOrganizerNotFound,
-            message: AppConfig.appRole.isHost
-                ? context.l10n.pagePreviewUnavailableOrganizer
-                : context
-                      .l10n
-                      .organizersOrganizerDetailScreenMessageThisOrganizerIsNo,
-            icon: CatchIcons.people,
-            actions: const [CatchErrorBackButton()],
+          HostOrganizerDetailNotFound() => CatchPageBody.screen(
+            body: CatchEmptyState.because(
+              CatchEmptyReason.gone(
+                title: AppConfig.appRole.isHost
+                    ? context.l10n.pagePreviewUnavailableTitle
+                    : context.l10n.emptyNewEventOrganizerGoneTitle,
+                message: AppConfig.appRole.isHost
+                    ? context.l10n.pagePreviewUnavailableOrganizer
+                    : null,
+                back: CatchEmptyAction(
+                  label: context.l10n.emptySomeonesProfileGoneAction,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ),
+              icon: CatchIcons.people,
+            ),
+            children: const [],
           ),
           HostOrganizerDetailContent() => const SizedBox.shrink(),
         },

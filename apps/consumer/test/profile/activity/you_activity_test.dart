@@ -87,7 +87,13 @@ class _Repository implements UserAnalyticsRepository {
 void main() {
   const range = YouActivityRange.month;
 
-  Future<void> pumpBody(WidgetTester tester, YouActivityState state) async {
+  Future<void> pumpBody(
+    WidgetTester tester,
+    YouActivityState state, {
+    ValueChanged<YouActivityRange>? onRange,
+    VoidCallback? onRetry,
+    VoidCallback? onSeeEvents,
+  }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 1200);
     addTearDown(tester.view.resetPhysicalSize);
@@ -96,7 +102,12 @@ void main() {
       MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
-          body: YouActivityBody(state: state, onRange: (_) {}, onRetry: () {}),
+          body: YouActivityBody(
+            state: state,
+            onRange: onRange ?? (_) {},
+            onRetry: onRetry ?? () {},
+            onSeeEvents: onSeeEvents ?? () {},
+          ),
         ),
       ),
     );
@@ -197,15 +208,69 @@ void main() {
     expect(find.textContaining('From'), findsNothing);
   });
 
-  testWidgets('says plainly when the range has no event', (tester) async {
+  testWidgets('a guest who has been nowhere is shown to the events', (
+    tester,
+  ) async {
+    var opened = 0;
     await pumpBody(
       tester,
       youActivityStateOf(range: range, report: report(events: 0)),
+      onSeeEvents: () => opened++,
     );
 
-    expect(find.byKey(const ValueKey('you-activity-empty')), findsOneWidget);
-    expect(find.text('No nights out in this range'), findsOneWidget);
+    expect(find.text('No nights out yet'), findsOneWidget);
+    expect(find.byKey(const ValueKey('you-activity-ranges')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('you-activity-see-events')));
+    expect(opened, 1);
+  });
+
+  testWidgets('an empty range offers the widest one, until it is picked', (
+    tester,
+  ) async {
+    YouActivityRange? picked;
+    await pumpBody(
+      tester,
+      youActivityStateOf(
+        range: range,
+        report: report(events: 0),
+        attendedBefore: true,
+      ),
+      onRange: (range) => picked = range,
+    );
+
+    expect(find.text('No nights out in these dates'), findsOneWidget);
     expect(find.byKey(const ValueKey('you-activity-ranges')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('you-activity-widest-range')));
+    expect(picked, YouActivityRange.quarter);
+
+    await pumpBody(
+      tester,
+      youActivityStateOf(
+        range: YouActivityRange.quarter,
+        report: report(events: 0),
+        attendedBefore: true,
+      ),
+    );
+    expect(find.text('No nights out in these dates'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('you-activity-widest-range')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a failed read keeps the ranges and tries again', (tester) async {
+    var retries = 0;
+    await pumpBody(
+      tester,
+      youActivityStateOf(range: range, error: StateError('offline')),
+      onRetry: () => retries++,
+    );
+
+    expect(find.text('We couldn’t load your activity'), findsOneWidget);
+    expect(find.textContaining('No nights out'), findsNothing);
+    expect(find.byKey(const ValueKey('you-activity-ranges')), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(retries, 1);
   });
 
   testWidgets('a range chip asks for that range', (tester) async {

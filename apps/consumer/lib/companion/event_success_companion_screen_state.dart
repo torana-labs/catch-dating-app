@@ -36,19 +36,23 @@ enum EventSuccessCompanionRetryIntent {
   standings,
   preference,
   wingmanRequest,
-  wingmanCandidates,
 }
 
 @immutable
 class EventSuccessCompanionRouteMessage {
   const EventSuccessCompanionRouteMessage({
+    required this.kind,
     required this.title,
     required this.message,
   });
 
+  final EventSuccessCompanionMessageKind kind;
   final String title;
   final String message;
 }
+
+/// Why the companion has nothing to open, which decides the way out.
+enum EventSuccessCompanionMessageKind { eventGone, notBooked, notEnabled }
 
 @immutable
 class EventSuccessCompanionRouteState {
@@ -78,6 +82,8 @@ class EventSuccessCompanionRouteState {
     required this.shouldLoadStandings,
     required this.feedback,
     required this.wingmanRequestCandidates,
+    this.wingmanCandidatesLoading = false,
+    this.wingmanCandidatesFailed = false,
     required this.wingmanRequest,
     required this.assignment,
     required this.rotationAssignment,
@@ -110,10 +116,9 @@ class EventSuccessCompanionRouteState {
     }
     if (event == null) {
       return EventSuccessCompanionRouteState.message(
-        title:
-            l10n.eventSuccessEventSuccessCompanionScreenStateTitleEventNotFound,
-        message: l10n
-            .eventSuccessEventSuccessCompanionScreenStateMessageThisEventIsNo,
+        kind: EventSuccessCompanionMessageKind.eventGone,
+        title: l10n.emptyEventGoneTitle,
+        message: l10n.emptyGuestEventGoneBody,
       );
     }
 
@@ -130,13 +135,8 @@ class EventSuccessCompanionRouteState {
     }
     final uid = uidState.value;
     if (uid == null) {
-      return EventSuccessCompanionRouteState.message(
-        title: l10n
-            .eventSuccessEventSuccessCompanionScreenStateTitleSignInRequired,
-        message: l10n
-            .eventSuccessEventSuccessCompanionScreenStateMessageSignInToOpen,
-        event: event,
-      );
+      // The router is on its way to sign-in.
+      return EventSuccessCompanionRouteState.loading(event: event);
     }
 
     final profile = profileState;
@@ -181,6 +181,7 @@ class EventSuccessCompanionRouteState {
     final eventParticipation = participation.value;
     if (userProfile == null || eventParticipation == null) {
       return EventSuccessCompanionRouteState.message(
+        kind: EventSuccessCompanionMessageKind.notBooked,
         title: l10n
             .eventSuccessEventSuccessCompanionScreenStateTitleNoBookingFound,
         message: l10n
@@ -193,6 +194,7 @@ class EventSuccessCompanionRouteState {
     final plan = planState.value;
     if (plan == null) {
       return EventSuccessCompanionRouteState.message(
+        kind: EventSuccessCompanionMessageKind.notEnabled,
         title: l10n
             .eventSuccessEventSuccessCompanionScreenStateTitleCompanionNotAvailable,
         message: l10n
@@ -267,6 +269,7 @@ class EventSuccessCompanionRouteState {
   }
 
   factory EventSuccessCompanionRouteState.message({
+    required EventSuccessCompanionMessageKind kind,
     required String title,
     required String message,
     Event? event,
@@ -277,6 +280,7 @@ class EventSuccessCompanionRouteState {
     return EventSuccessCompanionRouteState._empty(
       status: EventSuccessCompanionRouteStatus.message,
       message: EventSuccessCompanionRouteMessage(
+        kind: kind,
         title: title,
         message: message,
       ),
@@ -375,6 +379,8 @@ class EventSuccessCompanionRouteState {
   final bool shouldLoadStandings;
   final EventSuccessFeedback? feedback;
   final List<PublicProfile> wingmanRequestCandidates;
+  final bool wingmanCandidatesLoading;
+  final bool wingmanCandidatesFailed;
   final EventSuccessWingmanRequest? wingmanRequest;
   final EventSuccessAssignment? assignment;
   final EventSuccessAssignment? rotationAssignment;
@@ -485,10 +491,6 @@ class EventSuccessCompanionRouteState {
       (standingsState, EventSuccessCompanionRetryIntent.standings),
       (preferenceState, EventSuccessCompanionRetryIntent.preference),
       (wingmanRequestState, EventSuccessCompanionRetryIntent.wingmanRequest),
-      (
-        wingmanCandidatesState,
-        EventSuccessCompanionRetryIntent.wingmanCandidates,
-      ),
     ]);
     if (error != null) {
       return _withRouteStatus(
@@ -504,6 +506,12 @@ class EventSuccessCompanionRouteState {
       feedback: feedbackState.value,
       wingmanRequestCandidates:
           wingmanCandidatesState.value ?? const <PublicProfile>[],
+      // The people to ask about are one part of the page: it says for itself
+      // that they are loading or failed, and the rest of the page stays.
+      wingmanCandidatesLoading:
+          wingmanCandidatesState.status == CatchAsyncStatus.loading,
+      wingmanCandidatesFailed:
+          wingmanCandidatesState.status == CatchAsyncStatus.error,
       wingmanRequest: wingmanRequestState.value,
       assignment: assignmentState.value,
       rotationAssignment: rotationState.value,
@@ -545,6 +553,8 @@ class EventSuccessCompanionRouteState {
       shouldLoadStandings: shouldLoadStandings,
       feedback: feedback,
       wingmanRequestCandidates: wingmanRequestCandidates,
+      wingmanCandidatesLoading: wingmanCandidatesLoading,
+      wingmanCandidatesFailed: wingmanCandidatesFailed,
       wingmanRequest: wingmanRequest,
       assignment: assignment,
       rotationAssignment: rotationAssignment,
@@ -565,6 +575,8 @@ class EventSuccessCompanionRouteState {
     bool? shouldLoadStandings,
     EventSuccessFeedback? feedback,
     List<PublicProfile>? wingmanRequestCandidates,
+    bool? wingmanCandidatesLoading,
+    bool? wingmanCandidatesFailed,
     EventSuccessWingmanRequest? wingmanRequest,
     EventSuccessAssignment? assignment,
     EventSuccessAssignment? rotationAssignment,
@@ -601,6 +613,10 @@ class EventSuccessCompanionRouteState {
       feedback: feedback ?? this.feedback,
       wingmanRequestCandidates:
           wingmanRequestCandidates ?? this.wingmanRequestCandidates,
+      wingmanCandidatesLoading:
+          wingmanCandidatesLoading ?? this.wingmanCandidatesLoading,
+      wingmanCandidatesFailed:
+          wingmanCandidatesFailed ?? this.wingmanCandidatesFailed,
       wingmanRequest: wingmanRequest ?? this.wingmanRequest,
       assignment: assignment ?? this.assignment,
       rotationAssignment: rotationAssignment ?? this.rotationAssignment,

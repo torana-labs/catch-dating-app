@@ -3,6 +3,7 @@ import 'package:analysis_server_plugin/registry.dart';
 
 import 'src/catch_architecture_rules.dart';
 import 'src/catch_empty_state_rule.dart';
+import 'src/catch_loading_outline_rule.dart';
 import 'src/catch_page_scroll_owner_rule.dart';
 import 'src/catch_row_ownership_rules.dart';
 import 'src/catch_top_bar_button_rule.dart';
@@ -25,5 +26,6 @@ class _CatchUiLintsPlugin extends Plugin {
     registry.registerWarningRule(CatchTopBarButtonRule());
     registry.registerWarningRule(CatchPageScrollOwnerRule());
     registry.registerWarningRule(CatchEmptyStateRule());
+    registry.registerWarningRule(CatchLoadingOutlineRule());
   }
 }

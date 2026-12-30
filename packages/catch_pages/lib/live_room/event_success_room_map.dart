@@ -335,21 +335,22 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
           },
         ),
         if (widget.interactive) ...[
-          CatchSection(
-            title: context.l10n.eventSuccessRoomMapSelectAttendee,
-            children: [
-              for (final assignment in widget.assignments)
-                EventSuccessAttendeeSpatialRow(
-                  assignment: assignment,
-                  profile: profileByUid[assignment.uid],
-                  unitLabel: unitById(assignment.layoutUnitId)?.label,
-                  selected: _selected?.uid == assignment.uid,
-                  pending: _pending,
-                  canDrag: canDrag,
-                  onSelect: _selectAssignment,
-                ),
-            ],
-          ),
+          if (CatchFilled.of(widget.assignments) case final assignments?)
+            CatchSection(
+              title: context.l10n.eventSuccessRoomMapSelectAttendee,
+              children: [
+                for (final assignment in assignments)
+                  EventSuccessAttendeeSpatialRow(
+                    assignment: assignment,
+                    profile: profileByUid[assignment.uid],
+                    unitLabel: unitById(assignment.layoutUnitId)?.label,
+                    selected: _selected?.uid == assignment.uid,
+                    pending: _pending,
+                    canDrag: canDrag,
+                    onSelect: _selectAssignment,
+                  ),
+              ],
+            ),
           if (canDrag)
             CatchText(
               context.l10n.eventSuccessRoomMapDragHint,

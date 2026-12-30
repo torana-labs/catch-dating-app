@@ -22,24 +22,21 @@ final _l10n = AppLocalizationsEn();
 
 void main() {
   group('dashboardHomeScreenStateProvider', () {
-    test(
-      'returns the signed-out empty state without notification chrome',
-      () async {
-        final container = ProviderContainer(
-          overrides: [
-            watchUserProfileProvider.overrideWithValue(
-              const AsyncData<UserProfile?>(null),
-            ),
-          ],
-        );
-        addTearDown(container.dispose);
+    test('a brand-new account is empty, without the bell', () async {
+      final container = ProviderContainer(
+        overrides: [
+          watchUserProfileProvider.overrideWithValue(
+            const AsyncData<UserProfile?>(null),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
 
-        final state = container.read(dashboardHomeScreenStateProvider);
-        expect(state.status, DashboardHomeScreenStatus.empty);
-        expect(state.notificationUid, isNull);
-        expect(state.header.title(_l10n), "Let's find your first event");
-      },
-    );
+      final state = container.read(dashboardHomeScreenStateProvider);
+      expect(state.status, DashboardHomeScreenStatus.empty);
+      expect(state.notificationUid, isNull);
+      expect(state.header.title(_l10n, DateTime(2026, 5, 18, 10)), 'Morning');
+    });
 
     test('surfaces membership failures with a typed retry target', () async {
       final user = buildUser();
@@ -193,7 +190,10 @@ void main() {
       expect(state.status, DashboardHomeScreenStatus.full);
       expect(healthReads, 0);
       expect(state.viewModel?.following.data?.map((e) => e.id), ['followed']);
-      expect(state.header.title(_l10n), 'Morning, Runner');
+      expect(
+        state.header.title(_l10n, DateTime(2026, 5, 18, 10)),
+        'Morning, Runner',
+      );
       expect(state.followedOrganizerIds, ['club-a']);
       expect(state.viewModel?.nextEvent?.eventId, event.id);
     });
@@ -376,7 +376,7 @@ void main() {
         now: now,
       );
       final state = DashboardHomeScreenState.full(
-        header: DashboardHomeHeaderModel.full(user: user, now: now),
+        header: DashboardHomeHeaderModel.full(user: user),
         user: user,
         viewModel: viewModel,
         followedOrganizerIds: const ['club-1'],

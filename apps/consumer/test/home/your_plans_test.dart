@@ -107,16 +107,20 @@ void main() {
         uid: AsyncError<String?>(Exception('auth failed'), StackTrace.empty),
       );
 
-      expect(find.text('Sign in problem'), findsOneWidget);
+      expect(find.text('We couldn’t load your plans'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
     });
 
-    testWidgets('shows empty plans when signed out', (tester) async {
+    testWidgets('signed out never reads as an account with no plans', (
+      tester,
+    ) async {
       await _pumpCalendar(tester, uid: const AsyncData<String?>(null));
 
-      expect(find.byType(CatchSkeleton), findsNothing);
+      // The router moves a signed-out person to sign-in; until it does, the
+      // outline stays.
+      expect(find.byType(CatchSkeleton), findsWidgets);
       expect(find.text('Your plans'), findsOneWidget);
-      expect(find.text('Nothing planned yet'), findsOneWidget);
+      expect(find.text('Nothing booked yet'), findsNothing);
       expect(find.byKey(const ValueKey('your-plans-days')), findsNothing);
     });
 
@@ -247,7 +251,7 @@ void main() {
       await tester.pump();
 
       expect(find.text(_title(later)), findsNothing);
-      expect(find.text('Nothing on that day'), findsWidgets);
+      expect(find.text('Nothing booked that day'), findsWidgets);
     });
 
     testWidgets('a day gone by shows the booking on it', (tester) async {

@@ -3,7 +3,6 @@
   "status": "captured",
   "priority": "P3",
   "captureIds": [
-    "reviews_history_signed_out",
     "reviews_history_profile_loading",
     "reviews_history_profile_error",
     "reviews_history_reviews_loading",

@@ -14,10 +14,14 @@ class EventChatDirectorySection extends ConsumerWidget {
   const EventChatDirectorySection({
     super.key,
     required this.onSelected,
+    required this.onSeeEvents,
     this.selectedEventId,
   });
 
   final ValueChanged<String> onSelected;
+
+  /// Opens Explore: a group comes with every event the guest is going to.
+  final VoidCallback onSeeEvents;
 
   /// The group open beside the list on a wide window.
   final String? selectedEventId;
@@ -26,16 +30,30 @@ class EventChatDirectorySection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) =>
       CatchAsyncBoundary<List<EventChatAccess>>(
         value: ref.watch(eventChatDirectoryProvider),
+        errorTitle: context.l10n.loadFailedYourGroups,
         retainDataOn: const {},
+        loadingBuilder: (_) => const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+        ),
         onRetry: () => ref.invalidate(eventChatDirectoryProvider),
         // Before the guest is in any event group: the same empty state, type
         // and alignment as the People view's.
         builder: (context, rooms) => rooms.isEmpty
-            ? CatchEmptyState(
-                key: const ValueKey<String>('chats-event-groups-empty'),
-                icon: CatchIcons.people,
-                title: context.l10n.eventChatsEmptyTitle,
-                message: context.l10n.eventChatsEmptyBody,
+            ? CatchPageBody.screen(
+                body: CatchEmptyState.because(
+                  CatchEmptyReason.firstUse(
+                    title: context.l10n.eventChatsEmptyTitle,
+                    message: context.l10n.emptyChatsGroupsBody,
+                    action: CatchEmptyAction(
+                      key: const ValueKey<String>('chats-groups-see-events'),
+                      label: context.l10n.emptyYourPlansBookedAction,
+                      onPressed: onSeeEvents,
+                    ),
+                  ),
+                  key: const ValueKey<String>('chats-event-groups-empty'),
+                  icon: CatchIcons.people,
+                ),
+                children: const [],
               )
             : CatchPageBody.screen(
                 child: EventChatDirectoryRowList(
@@ -64,10 +82,12 @@ class EventChatDirectoryRowList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final filled = CatchFilled.of(rooms);
+    if (filled == null) return const SizedBox.shrink();
     return CatchSection(
       key: const ValueKey<String>('chats-event-groups'),
       children: [
-        for (final room in rooms)
+        for (final room in filled)
           CatchIndexRow(
             key: ValueKey<String>('event-chat-${room.eventId}'),
             date: switch (room.eventStartAtMillis) {

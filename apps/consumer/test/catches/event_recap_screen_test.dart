@@ -75,6 +75,9 @@ void main() {
     WidgetTester tester, {
     Set<String> followed = const {},
     bool socialReady = true,
+    Stream<UserProfile?>? profile,
+    bool eventGone = false,
+    bool settle = true,
   }) async {
     tester.view.physicalSize = const Size(430, 2400);
     tester.view.devicePixelRatio = 1;
@@ -92,15 +95,17 @@ void main() {
         overrides: [
           uidProvider.overrideWith((ref) => Stream.value(_viewer)),
           watchUserProfileProvider.overrideWith(
-            (ref) => Stream<UserProfile?>.value(
-              socialReady
-                  ? buildSocialReadyUser(uid: _viewer)
-                  : buildUser(uid: _viewer),
-            ),
+            (ref) =>
+                profile ??
+                Stream<UserProfile?>.value(
+                  socialReady
+                      ? buildSocialReadyUser(uid: _viewer)
+                      : buildUser(uid: _viewer),
+                ),
           ),
           watchEventProvider(
             event.id,
-          ).overrideWith((ref) => Stream.value(event)),
+          ).overrideWith((ref) => Stream.value(eventGone ? null : event)),
           swipeCandidatesProvider(event.id).overrideWith(
             (ref) async => [
               buildPublicProfile(uid: 'rhea', name: 'Rhea'),
@@ -182,6 +187,11 @@ void main() {
         ),
       ),
     );
+    if (!settle) {
+      await tester.pump();
+      await tester.pump();
+      return;
+    }
     await pumpFeatureUi(tester);
   }
 
@@ -277,9 +287,41 @@ void main() {
     await pump(tester, socialReady: false);
 
     expect(find.byKey(SwipeKeys.afterEventFinishProfile), findsOneWidget);
-    expect(find.text('Finish your profile'), findsOneWidget);
+    expect(find.text('Add a photo'), findsOneWidget);
     expect(find.byKey(SwipeKeys.afterEventPerson('rhea')), findsNothing);
     expect(find.byKey(SwipeKeys.afterEventGroupChat), findsOneWidget);
     expect(find.byKey(SwipeKeys.afterEventRatingStar(1)), findsOneWidget);
+  });
+
+  testWidgets('a guest with no profile is asked for one, not left waiting', (
+    tester,
+  ) async {
+    await pump(tester, profile: Stream.value(null));
+
+    expect(find.byKey(SwipeKeys.afterEventFinishProfile), findsOneWidget);
+  });
+
+  testWidgets('a failed profile read says so in the people section', (
+    tester,
+  ) async {
+    await pump(tester, profile: Stream.error(StateError('offline')));
+
+    expect(find.text('We couldn’t load who came'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('after-event-people-failed')),
+        matching: find.text('Try again'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(SwipeKeys.afterEventFinishProfile), findsNothing);
+    expect(find.byKey(SwipeKeys.afterEventRatingStar(1)), findsOneWidget);
+  });
+
+  testWidgets('an event that is gone says so and leads back', (tester) async {
+    await pump(tester, eventGone: true);
+
+    expect(find.text('This event isn’t here anymore'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
   });
 }

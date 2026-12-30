@@ -105,7 +105,7 @@ void main() {
     expect(find.text('No mapped events yet'), findsNothing);
   });
 
-  testWidgets('shows an empty state when no map events are available', (
+  testWidgets('with no events the map and its distance ring stay', (
     tester,
   ) async {
     await pumpEventsTestApp(
@@ -113,26 +113,6 @@ void main() {
       const EventMap(
         viewModel: AsyncData(EventMapViewModel(events: [], pinnedEvents: [])),
         enableNetworkTiles: false,
-      ),
-      overrides: [
-        deviceLocationProvider.overrideWith(() => _FakeDeviceLocation(null)),
-        selectedExploreCityProvider.overrideWithValue(_mumbai),
-      ],
-    );
-
-    expect(find.text('No mapped events yet'), findsOneWidget);
-    expect(find.text('Nearby events'), findsNothing);
-  });
-
-  testWidgets('preserveCanvasWhenEmpty keeps map and distance ring visible', (
-    tester,
-  ) async {
-    await pumpEventsTestApp(
-      tester,
-      const EventMap(
-        viewModel: AsyncData(EventMapViewModel(events: [], pinnedEvents: [])),
-        enableNetworkTiles: false,
-        preserveCanvasWhenEmpty: true,
         distanceRingRadiusKm: 3,
         distanceRingLabel: 'WITHIN 3 KM',
       ),

@@ -336,11 +336,13 @@ class CompanionExpectationSection extends StatelessWidget {
       showSelfCheckIn: showSelfCheckIn,
       eventEnded: eventEnded,
     );
+    final filled = CatchFilled.of(items);
+    if (filled == null) return const SizedBox.shrink();
     return CatchSection(
       title:
           context.l10n.eventSuccessEventSuccessCompanionSharedLabelWhatToExpect,
       children: [
-        for (final item in items) CompanionExpectationRow._(item: item),
+        for (final item in filled) CompanionExpectationRow._(item: item),
       ],
     );
   }

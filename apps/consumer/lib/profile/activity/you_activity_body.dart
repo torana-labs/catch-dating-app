@@ -14,11 +14,13 @@ class YouActivityBody extends StatelessWidget {
     required this.state,
     required this.onRange,
     required this.onRetry,
+    required this.onSeeEvents,
   });
 
   final YouActivityState state;
   final ValueChanged<YouActivityRange> onRange;
   final VoidCallback onRetry;
+  final VoidCallback onSeeEvents;
 
   @override
   Widget build(BuildContext context) {
@@ -88,27 +90,60 @@ class YouActivityBody extends StatelessWidget {
       ),
       null => null,
     };
+    // Before the first event no range has anything in it.
+    final showRanges =
+        state.status != YouActivityStatus.empty || state.attendedBefore;
     return CatchPageBody.screen(
-      lane: CatchPageBodySize.reading,
+      lane: showRanges ? CatchPageBodySize.reading : CatchPageBodySize.full,
+      body: switch (state.status) {
+        YouActivityStatus.loading || YouActivityStatus.content => null,
+        YouActivityStatus.error => CatchLocalizedErrorState(
+          state.error!,
+          title: l10n.loadFailedYourActivity,
+          context: AppErrorContext.profile,
+          onRetry: onRetry,
+        ),
+        YouActivityStatus.empty when !state.attendedBefore =>
+          CatchEmptyState.because(
+            CatchEmptyReason.firstUse(
+              title: l10n.emptyYourActivityTitle,
+              message: l10n.youActivityEmptyMessage,
+              action: CatchEmptyAction(
+                key: const ValueKey<String>('you-activity-see-events'),
+                label: l10n.emptyYourPlansBookedAction,
+                onPressed: onSeeEvents,
+              ),
+            ),
+            key: const ValueKey<String>('you-activity-empty'),
+            icon: CatchIcons.insights,
+          ),
+        // Nothing wider to offer once the longest range is picked.
+        YouActivityStatus.empty when state.range == YouActivityRange.quarter =>
+          CatchEmptyState.because(
+            CatchEmptyReason.fillsItself(
+              title: l10n.emptyYourActivityRangeWithNoneTitle,
+            ),
+            key: const ValueKey<String>('you-activity-range-empty'),
+            icon: CatchIcons.search,
+          ),
+        YouActivityStatus.empty => CatchEmptyState.because(
+          CatchEmptyReason.noMatch(
+            title: l10n.emptyYourActivityRangeWithNoneTitle,
+            clear: CatchEmptyAction(
+              key: const ValueKey<String>('you-activity-widest-range'),
+              label: l10n.youActivityRange90,
+              onPressed: () => onRange(YouActivityRange.quarter),
+            ),
+          ),
+          key: const ValueKey<String>('you-activity-range-empty'),
+          icon: CatchIcons.search,
+        ),
+      },
       children: [
-        ranges,
+        if (showRanges) ranges,
         ...switch (state.status) {
           YouActivityStatus.loading => [CatchSkeleton.content(child: stats)],
-          YouActivityStatus.error => [
-            CatchLocalizedErrorState(
-              state.error!,
-              context: AppErrorContext.profile,
-              onRetry: onRetry,
-            ),
-          ],
-          YouActivityStatus.empty => [
-            CatchEmptyState(
-              key: const ValueKey<String>('you-activity-empty'),
-              icon: CatchIcons.insights,
-              title: l10n.youActivityEmptyTitle,
-              message: l10n.youActivityEmptyMessage,
-            ),
-          ],
+          YouActivityStatus.error || YouActivityStatus.empty => const [],
           YouActivityStatus.content => [
             stats,
             CatchSection(

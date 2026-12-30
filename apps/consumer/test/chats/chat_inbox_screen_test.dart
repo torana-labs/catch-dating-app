@@ -388,7 +388,7 @@ void main() {
     expect(find.byType(TextField), findsNothing);
     expect(
       find.text(
-        'When you and someone you met both pick each other after an event, your conversation opens here with that event as context.',
+        'When you and someone you met both pick each other after an event, your chat starts here.',
       ),
       findsOneWidget,
     );
@@ -436,12 +436,13 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.byType(TextField), findsOneWidget);
-    expect(find.text('No chats match your search'), findsOneWidget);
-    expect(
-      find.text('Try another name or clear the search field.'),
-      findsOneWidget,
-    );
+    expect(find.text('No chats match “zara”'), findsOneWidget);
     expect(find.text('No messages yet'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey<String>('chats-clear-search')));
+    await pumpFeatureUi(tester);
+    expect(container.read(chatSearchQueryProvider), isEmpty);
+    expect(find.text('No chats match “zara”'), findsNothing);
   });
 
   testWidgets('collapses duplicate match docs into one chat row per person', (

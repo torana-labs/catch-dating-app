@@ -22,8 +22,9 @@ part 'explore_view_model.g.dart';
 
 /// The stretch of time Explore lists: tonight, the coming seven days or the
 /// seven after them. Compact windows show the week as Tonight, This weekend
-/// and Coming up; expanded windows offer all three as chips.
-enum ExploreTimeFilter { tonight, thisWeek, nextWeek }
+/// and Coming up; expanded windows offer those three as chips. Every date is
+/// the way out of a stretch with nothing on: the empty states offer it.
+enum ExploreTimeFilter { tonight, thisWeek, nextWeek, everyDate }
 
 /// Explore opens on the coming week.
 const ExploreTimeFilter defaultExploreTimeFilter = ExploreTimeFilter.thisWeek;
@@ -76,6 +77,11 @@ ExploreTimeWindow exploreTimeWindowFor(ExploreTimeFilter filter, DateTime now) {
         start: start,
         end: start.add(const Duration(days: 7)),
       );
+    case ExploreTimeFilter.everyDate:
+      return ExploreTimeWindow(
+        start: now,
+        end: now.add(const Duration(days: 365)),
+      );
   }
 }
 
@@ -91,9 +97,7 @@ ExploreTimeWindow exploreQueryWindowFor(
   DateTime now,
 ) {
   final window = exploreTimeWindowFor(
-    filter == ExploreTimeFilter.nextWeek
-        ? ExploreTimeFilter.nextWeek
-        : ExploreTimeFilter.thisWeek,
+    filter == ExploreTimeFilter.tonight ? ExploreTimeFilter.thisWeek : filter,
     CacheTimeBucket.hour(now).start,
   );
   return ExploreTimeWindow(

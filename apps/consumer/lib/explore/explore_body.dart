@@ -13,8 +13,10 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_price_copy.dart';
 import 'package:catch_pages/event/tiles/event_tile_data.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/l10n/distance_formatter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -44,6 +46,8 @@ class ExploreBody extends StatefulWidget {
     required this.onLoadMore,
     required this.onChangeCity,
     required this.filterActions,
+    required this.onRetry,
+    this.nearby = const [],
     this.onOpenPersonEvent,
     this.onOpenPerson,
     this.onPersonSeen,
@@ -73,6 +77,13 @@ class ExploreBody extends StatefulWidget {
 
   /// What the applied-filter chips and the empty state's clear action do.
   final ExploreFilterActions filterActions;
+
+  /// Reads the part that failed again.
+  final ValueChanged<ExploreRetryTarget> onRetry;
+
+  /// Real events in the city, under the message when a search or the filters
+  /// leave nothing.
+  final List<Widget> nearby;
 
   /// Cross Paths: the person's event, their profile preview, and the first
   /// time their card shows.
@@ -105,9 +116,6 @@ class _ExploreBodyState extends State<ExploreBody> {
       city: state.city.label,
       count: state.entries.length,
     );
-    final windowEmpty = state.searching
-        ? l10n.exploreSearchEmptyMessage
-        : l10n.exploreEmptyMessage;
     final formatChips = [
       for (final option in exploreFormatOptions)
         CatchChip.choice(
@@ -122,30 +130,33 @@ class _ExploreBodyState extends State<ExploreBody> {
     ];
     // Cross Paths people beside the events they are going to: two across on
     // a wide window, stacked otherwise.
-    final people = CatchSection(
-      key: const ValueKey<String>('explore-people'),
-      dividers: CatchSectionPlacement.spaced,
-      columns: expanded ? 2 : null,
-      children: [
-        for (final person in state.people)
-          CrossPathsExploreCard(
-            key: ValueKey<String>(
-              'explore-person-${person.suggestion.suggestionToken}',
-            ),
-            suggestion: person.suggestion,
-            event: person.item.event,
-            onProfileSelected: body.onOpenPerson == null
-                ? null
-                : () => body.onOpenPerson!(person),
-            onEventSelected: body.onOpenPersonEvent == null
-                ? null
-                : () => body.onOpenPersonEvent!(person),
-            onImpression: body.onPersonSeen == null
-                ? null
-                : () => body.onPersonSeen!(person),
-          ),
-      ],
-    );
+    final crossPaths = CatchFilled.of(state.people);
+    final people = crossPaths == null
+        ? null
+        : CatchSection(
+            key: const ValueKey<String>('explore-people'),
+            dividers: CatchSectionPlacement.spaced,
+            columns: expanded ? 2 : null,
+            children: [
+              for (final person in crossPaths)
+                CrossPathsExploreCard(
+                  key: ValueKey<String>(
+                    'explore-person-${person.suggestion.suggestionToken}',
+                  ),
+                  suggestion: person.suggestion,
+                  event: person.item.event,
+                  onProfileSelected: body.onOpenPerson == null
+                      ? null
+                      : () => body.onOpenPerson!(person),
+                  onEventSelected: body.onOpenPersonEvent == null
+                      ? null
+                      : () => body.onOpenPersonEvent!(person),
+                  onImpression: body.onPersonSeen == null
+                      ? null
+                      : () => body.onPersonSeen!(person),
+                ),
+            ],
+          );
     // The editorial rails: events picked for the viewer, then Cross Paths
     // people, after the first group of the feed.
     final forYou = state.forYou;
@@ -192,13 +203,57 @@ class _ExploreBodyState extends State<ExploreBody> {
             ),
           ],
         ),
-      if (state.people.isNotEmpty) people,
+      ?people,
     ];
     final organizers = state.organizers;
-    final shownOrganizers = _allOrganizers
-        ? organizers
-        : organizers.take(exploreOrganizerPreviewCount).toList();
+    final shownOrganizers = CatchFilled.of(
+      _allOrganizers
+          ? organizers
+          : organizers.take(exploreOrganizerPreviewCount).toList(),
+    );
+    final empty = state.status == ExploreStatus.empty ? _emptyPage(l10n) : null;
+    // The message leads when there are events to put under it, and sits in
+    // the middle of the page when it is alone.
+    final emptyLeads = empty != null && body.nearby.isNotEmpty;
+    final failedTarget = state.retryTarget;
+    final onChangeCity = body.onChangeCity;
     return CatchPageBody.screen(
+      body: switch (state.status) {
+        ExploreStatus.launching => CatchEmptyState.because(
+          onChangeCity == null
+              // The city list is not in, so there is no other city to offer.
+              ? CatchEmptyReason.fillsItself(
+                  title: l10n.emptyExploreCityNotOpenYetTitle(
+                    city: state.city.label,
+                  ),
+                )
+              : CatchEmptyReason.needsFirst(
+                  title: l10n.emptyExploreCityNotOpenYetTitle(
+                    city: state.city.label,
+                  ),
+                  message: l10n.emptyExploreCityNotOpenYetBody,
+                  action: CatchEmptyAction(
+                    label: l10n.exploreChangeCity,
+                    onPressed: onChangeCity,
+                  ),
+                ),
+          icon: CatchIcons.city,
+        ),
+        ExploreStatus.empty when !emptyLeads => CatchEmptyState.because(
+          empty!,
+          icon: state.searching ? CatchIcons.search : CatchIcons.explore,
+        ),
+        ExploreStatus.error when failedTarget != null =>
+          CatchLocalizedErrorState(
+            state.error!,
+            title: failedTarget == ExploreRetryTarget.search
+                ? l10n.loadFailedTheSearch
+                : l10n.loadFailedEvents,
+            context: AppErrorContext.explore,
+            onRetry: () => body.onRetry(failedTarget),
+          ),
+        _ => null,
+      },
       children: [
         if (!expanded)
           CatchSearchField(
@@ -239,15 +294,19 @@ class _ExploreBodyState extends State<ExploreBody> {
                       gap: CatchStackGap.g8,
                       children: [
                         for (final filter in ExploreTimeFilter.values)
-                          CatchChip.choice(
-                            key: ValueKey<String>(
-                              'explore-time-${filter.name}',
+                          // Every date is offered where a stretch has nothing
+                          // on, and shows here once it is picked.
+                          if (filter != ExploreTimeFilter.everyDate ||
+                              state.filters.timeFilter == filter)
+                            CatchChip.choice(
+                              key: ValueKey<String>(
+                                'explore-time-${filter.name}',
+                              ),
+                              label: _timeLabel(l10n, filter),
+                              selected: state.filters.timeFilter == filter,
+                              mode: CatchChipMode.single,
+                              onPressed: () => body.onTimeSelected(filter),
                             ),
-                            label: _timeLabel(l10n, filter),
-                            selected: state.filters.timeFilter == filter,
-                            mode: CatchChipMode.single,
-                            onPressed: () => body.onTimeSelected(filter),
-                          ),
                       ],
                     ),
                   ],
@@ -268,7 +327,6 @@ class _ExploreBodyState extends State<ExploreBody> {
             onToggleActivityTag: filterActions.onToggleActivityTag,
             onToggleArea: filterActions.onToggleArea,
           ),
-        // The screen draws errors in place of the body.
         if (state.status == ExploreStatus.loading)
           CatchSkeleton.content(
             child: CatchSection(
@@ -288,58 +346,11 @@ class _ExploreBodyState extends State<ExploreBody> {
               ],
             ),
           ),
-        if (state.status == ExploreStatus.launching)
-          CatchEmptyState(
-            icon: CatchIcons.city,
-            title: l10n.exploreLaunchingTitle(city: state.city.label),
-            message: l10n.exploreLaunchingMessage(city: state.city.label),
-            actions: [
-              if (body.onChangeCity != null)
-                CatchButton(
-                  label: l10n.exploreChangeCity,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: body.onChangeCity,
-                ),
-            ],
-          ),
-        if (state.status == ExploreStatus.empty)
-          CatchEmptyState(
-            icon: state.searching ? CatchIcons.noResults : CatchIcons.explore,
-            title: state.searching
-                ? l10n.exploreSearchEmptyTitle(query: state.query.trim())
-                : l10n.exploreEmptyTitle(city: state.city.label),
-            message: windowEmpty,
-            actions: [
-              if (state.searching && state.sheetFilterCount > 0)
-                CatchButton(
-                  key: const ValueKey<String>('explore-clear-search-filters'),
-                  label: l10n.exploreExploreScreenLabelClearSearchAndFilters,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: () {
-                    body.onQueryChanged('');
-                    filterActions.onClearFilters();
-                  },
-                )
-              else if (state.searching)
-                CatchButton(
-                  label: l10n.exploreClearSearch,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: () => body.onQueryChanged(''),
-                )
-              else if (state.format != null)
-                CatchButton(
-                  label: l10n.exploreShowEveryFormat,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: () => body.onFormatSelected(null),
-                ),
-              if (!state.searching && state.sheetFilterCount > 0)
-                CatchButton(
-                  key: const ValueKey<String>('explore-clear-filters'),
-                  label: l10n.exploreExploreScreenLabelClearFilters,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: filterActions.onClearFilters,
-                ),
-            ],
+        if (emptyLeads)
+          CatchEmptyState.because(
+            empty,
+            icon: CatchIcons.search,
+            next: body.nearby,
           ),
         if (state.status == ExploreStatus.content) ...[
           if (expanded) ...editorial,
@@ -347,7 +358,7 @@ class _ExploreBodyState extends State<ExploreBody> {
             CatchSection(
               title: windowTitle,
               dividers: CatchSectionPlacement.none,
-              empty: windowEmpty,
+              whenEmpty: _emptySection(l10n),
               children: [
                 if (state.entries.isNotEmpty)
                   CatchRail(
@@ -369,48 +380,51 @@ class _ExploreBodyState extends State<ExploreBody> {
             )
           else
             for (final (index, section) in state.sections.indexed) ...[
-              CatchSection(
-                key: ValueKey<String>('explore-section-${section.kind.name}'),
-                title: _sectionTitle(l10n, section.kind, windowTitle),
-                dividers: CatchSectionPlacement.spaced,
-                empty: section.kind == ExploreSectionKind.tonight
-                    ? (state.format == null
-                          ? l10n.exploreTonightEmpty
-                          : l10n.exploreTonightEmptyFormat)
-                    : windowEmpty,
-                children: [
-                  // Tonight leads with full-width covers.
-                  if (section.kind == ExploreSectionKind.tonight)
-                    for (final entry in section.entries)
-                      ExploreEventCard(
-                        key: ValueKey<String>('explore-event-${entry.id}'),
-                        entry: entry,
-                        now: body.now,
-                        variant: CatchEventCardVariant.cover,
-                        onTap: () => body.onOpenEntry(entry),
-                      )
-                  // Later days are compact cards that scroll sideways on a
-                  // phone and wrap into rows on a wider window, in time order.
-                  else if (section.entries.isNotEmpty)
-                    CatchRail(
-                      label: _sectionTitle(l10n, section.kind, windowTitle),
-                      wrap: compact
-                          ? CatchRailMode.never
-                          : CatchRailMode.always,
-                      itemWidth: CatchLayout.recommendationRailItemMinWidth,
-                      children: [
-                        for (final entry in section.entries)
-                          ExploreEventCard(
-                            key: ValueKey<String>('explore-event-${entry.id}'),
-                            entry: entry,
-                            now: body.now,
-                            variant: CatchEventCardVariant.compact,
-                            onTap: () => body.onOpenEntry(entry),
-                          ),
-                      ],
-                    ),
-                ],
-              ),
+              // A search or the filters answer for the whole week, so an
+              // empty evening among other results is not worth a row.
+              if (section.entries.isNotEmpty ||
+                  (!state.searching && state.sheetFilterCount == 0) ||
+                  (!state.searching && state.entries.isEmpty))
+                CatchSection(
+                  key: ValueKey<String>('explore-section-${section.kind.name}'),
+                  title: _sectionTitle(l10n, section.kind, windowTitle),
+                  dividers: CatchSectionPlacement.spaced,
+                  whenEmpty: _emptySection(l10n, section.kind),
+                  children: [
+                    // Tonight leads with full-width covers.
+                    if (section.kind == ExploreSectionKind.tonight)
+                      for (final entry in section.entries)
+                        ExploreEventCard(
+                          key: ValueKey<String>('explore-event-${entry.id}'),
+                          entry: entry,
+                          now: body.now,
+                          variant: CatchEventCardVariant.cover,
+                          onTap: () => body.onOpenEntry(entry),
+                        )
+                    // Later days are compact cards that scroll sideways on a
+                    // phone and wrap into rows on a wider window, in time order.
+                    else if (section.entries.isNotEmpty)
+                      CatchRail(
+                        label: _sectionTitle(l10n, section.kind, windowTitle),
+                        wrap: compact
+                            ? CatchRailMode.never
+                            : CatchRailMode.always,
+                        itemWidth: CatchLayout.recommendationRailItemMinWidth,
+                        children: [
+                          for (final entry in section.entries)
+                            ExploreEventCard(
+                              key: ValueKey<String>(
+                                'explore-event-${entry.id}',
+                              ),
+                              entry: entry,
+                              now: body.now,
+                              variant: CatchEventCardVariant.compact,
+                              onTap: () => body.onOpenEntry(entry),
+                            ),
+                        ],
+                      ),
+                  ],
+                ),
               if (index == 0) ...editorial,
             ],
           if (state.hasMore)
@@ -424,9 +438,29 @@ class _ExploreBodyState extends State<ExploreBody> {
               fullWidth: !expanded,
               onPressed: state.isLoadingMore ? null : body.onLoadMore,
             ),
+          if (state.searchFailed)
+            CatchSection.failed(
+              key: const ValueKey<String>('explore-search-failed'),
+              message: l10n.loadFailedTheSearch,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: () => body.onRetry(ExploreRetryTarget.search),
+            ),
+          if (state.organizersLoading)
+            CatchSection.loading(
+              key: const ValueKey<String>('explore-organizers-loading'),
+              title: l10n.exploreOrganizersTitle,
+            ),
+          if (state.organizersFailed)
+            CatchSection.failed(
+              key: const ValueKey<String>('explore-organizers-failed'),
+              title: l10n.exploreOrganizersTitle,
+              message: l10n.loadFailedOrganizers,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: () => body.onRetry(ExploreRetryTarget.organizers),
+            ),
           // Organisers near the viewer: a short list with a link under it
           // that shows the rest in place.
-          if (organizers.isNotEmpty)
+          if (shownOrganizers != null)
             CatchStack(
               gap: CatchStackGap.g8,
               align: CatchStackAlign.start,
@@ -487,6 +521,129 @@ class _ExploreBodyState extends State<ExploreBody> {
       ],
     );
   }
+
+  /// Why the whole page has nothing, and the way out of it.
+  CatchEmptyReason _emptyPage(AppLocalizations l10n) {
+    final state = widget.state;
+    final clearFilters = widget.filterActions.onClearFilters;
+    final filtered = state.sheetFilterCount > 0;
+    if (state.searching) {
+      return CatchEmptyReason.noMatch(
+        title: l10n.emptyExploreSearchWithNoMatchTitle(
+          search: state.query.trim(),
+        ),
+        message: l10n.emptyExploreSearchWithNoMatchBody,
+        clear: filtered
+            ? CatchEmptyAction(
+                key: const ValueKey<String>('explore-clear-search-filters'),
+                label: l10n.exploreExploreScreenLabelClearSearchAndFilters,
+                onPressed: () {
+                  widget.onQueryChanged('');
+                  clearFilters();
+                },
+              )
+            : CatchEmptyAction(
+                key: const ValueKey<String>('explore-clear-search'),
+                label: l10n.exploreClearSearch,
+                onPressed: () => widget.onQueryChanged(''),
+              ),
+      );
+    }
+    if (filtered || state.format != null) {
+      return CatchEmptyReason.noMatch(
+        title: l10n.emptyExploreFiltersWithNoMatchTitle,
+        clear: filtered
+            ? CatchEmptyAction(
+                key: const ValueKey<String>('explore-clear-filters'),
+                label: l10n.exploreExploreScreenLabelClearFilters,
+                onPressed: clearFilters,
+              )
+            : CatchEmptyAction(
+                key: const ValueKey<String>('explore-every-format'),
+                label: l10n.exploreShowEveryFormat,
+                onPressed: () => widget.onFormatSelected(null),
+              ),
+      );
+    }
+    final title = l10n.emptyExploreNothingInTheCityTitle(
+      city: state.city.label,
+    );
+    final message = l10n.emptyExploreNothingInTheCityBody;
+    if (state.filters.timeFilter == ExploreTimeFilter.everyDate) {
+      return CatchEmptyReason.fillsItself(title: title, message: message);
+    }
+    return CatchEmptyReason.noMatch(
+      title: title,
+      message: message,
+      clear: CatchEmptyAction(
+        key: const ValueKey<String>('explore-every-date'),
+        label: l10n.exploreSeeEveryDate,
+        onPressed: () => widget.onTimeSelected(ExploreTimeFilter.everyDate),
+      ),
+    );
+  }
+
+  /// Why one group of the feed has nothing, while the page still has more to
+  /// show. [kind] is null for the one window an expanded screen lists.
+  CatchEmptyReason _emptySection(
+    AppLocalizations l10n, [
+    ExploreSectionKind? kind,
+  ]) {
+    final state = widget.state;
+    if (state.searching) {
+      return CatchEmptyReason.noMatch(
+        title: l10n.emptyExploreSearchWithNoMatchTitle(
+          search: state.query.trim(),
+        ),
+        clear: CatchEmptyAction(
+          label: l10n.exploreExploreScreenLabelClear,
+          onPressed: () => widget.onQueryChanged(''),
+        ),
+      );
+    }
+    if (state.sheetFilterCount > 0) {
+      return CatchEmptyReason.noMatch(
+        title: l10n.emptyExploreFiltersWithNoMatchTitle,
+        clear: CatchEmptyAction(
+          label: l10n.exploreExploreScreenLabelClear,
+          onPressed: widget.filterActions.onClearFilters,
+        ),
+      );
+    }
+    final time = state.filters.timeFilter;
+    final tonight =
+        kind == ExploreSectionKind.tonight || time == ExploreTimeFilter.tonight;
+    if (state.format != null) {
+      return CatchEmptyReason.noMatch(
+        title: tonight
+            ? l10n.emptyExploreTonightOneFormatPickedTitle
+            : l10n.emptyExploreFiltersWithNoMatchTitle,
+        clear: CatchEmptyAction(
+          key: const ValueKey<String>('explore-section-every-format'),
+          label: l10n.emptyExploreTonightOneFormatPickedAction,
+          onPressed: () => widget.onFormatSelected(null),
+        ),
+      );
+    }
+    if (tonight) {
+      return CatchEmptyReason.fillsItself(title: l10n.emptyExploreTonightTitle);
+    }
+    if (time == ExploreTimeFilter.everyDate) {
+      return CatchEmptyReason.fillsItself(
+        title: l10n.emptyExploreNothingInTheCityTitle(city: state.city.label),
+      );
+    }
+    return CatchEmptyReason.noMatch(
+      title: time == ExploreTimeFilter.nextWeek
+          ? l10n.emptyExploreNextWeekTitle
+          : l10n.emptyExploreOnATabletTheWeeksRowTitle,
+      clear: CatchEmptyAction(
+        key: const ValueKey<String>('explore-section-every-date'),
+        label: l10n.emptyExploreOnATabletTheWeeksRowAction,
+        onPressed: () => widget.onTimeSelected(ExploreTimeFilter.everyDate),
+      ),
+    );
+  }
 }
 
 String _sectionTitle(
@@ -529,6 +686,8 @@ String _timeLabel(AppLocalizations l10n, ExploreTimeFilter filter) =>
       ExploreTimeFilter.tonight => l10n.exploreExploreFilterRailLabelTonight,
       ExploreTimeFilter.thisWeek => l10n.exploreExploreFilterRailLabelThisWeek,
       ExploreTimeFilter.nextWeek => l10n.exploreTimeNextWeek,
+      ExploreTimeFilter.everyDate =>
+        l10n.emptyExploreOnATabletTheWeeksRowAction,
     };
 
 String exploreFormatLabel(AppLocalizations l10n, CatchFormat? format) =>

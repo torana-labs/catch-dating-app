@@ -80,23 +80,14 @@ class OrganizerQuietSection extends StatelessWidget {
   final bool follows;
 
   @override
-  Widget build(BuildContext context) => CatchSurface(
-    child: CatchStack(
-      gap: CatchStackGap.g2,
-      children: [
-        CatchText(
-          context.l10n.organizerPageQuietTitle,
-          variant: CatchTextVariant.titleRow,
-        ),
-        CatchText(
-          follows
-              ? context.l10n.organizerPageFollowNote
-              : context.l10n.organizerPageQuietNote,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-      ],
+  Widget build(BuildContext context) => CatchSection(
+    whenEmpty: CatchEmptyReason.fillsItself(
+      title: context.l10n.organizerPageQuietTitle,
+      message: follows
+          ? context.l10n.organizerPageFollowNote
+          : context.l10n.emptyOrganizerPageNoEventsBody,
     ),
+    children: const [],
   );
 }
 
@@ -121,45 +112,44 @@ class OrganizerLinksSection extends StatelessWidget {
     final l10n = context.l10n;
     final openLink = onLinkSelected;
     final openAction = onActionSelected;
+    final rows = [
+      for (final link in links)
+        CatchIndexRow(
+          key: ValueKey<String>('organizer-link-${link.id}'),
+          icon: organizerPageLinkIcon(link),
+          title: link.label,
+          titleMaxLines: 2,
+          subtitle: link.subtitle ?? link.address,
+          end: openLink == null
+              ? const CatchRowEnd.none()
+              : const CatchRowEnd.opens(),
+          onTap: openLink == null ? null : () => openLink(link),
+        ),
+      for (final action in actions)
+        CatchIndexRow(
+          key: ValueKey<String>('organizer-social-${action.kind.name}'),
+          icon: switch (action.kind) {
+            OrganizerContactActionKind.instagram => CatchIcons.photo,
+            OrganizerContactActionKind.phone => CatchIcons.phone,
+            OrganizerContactActionKind.email => CatchIcons.email,
+          },
+          title: switch (action.kind) {
+            OrganizerContactActionKind.instagram => l10n.organizerPageInstagram,
+            OrganizerContactActionKind.phone => l10n.organizerPageCall,
+            OrganizerContactActionKind.email => l10n.organizerPageEmail,
+          },
+          subtitle: action.label,
+          end: openAction == null
+              ? const CatchRowEnd.none()
+              : const CatchRowEnd.opens(),
+          onTap: openAction == null ? null : () => openAction(action),
+        ),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
     return Semantics(
       container: true,
       label: l10n.organizerPageSocialsLabel,
-      child: CatchSection(
-        children: [
-          for (final link in links)
-            CatchIndexRow(
-              key: ValueKey<String>('organizer-link-${link.id}'),
-              icon: organizerPageLinkIcon(link),
-              title: link.label,
-              titleMaxLines: 2,
-              subtitle: link.subtitle ?? link.address,
-              end: openLink == null
-                  ? const CatchRowEnd.none()
-                  : const CatchRowEnd.opens(),
-              onTap: openLink == null ? null : () => openLink(link),
-            ),
-          for (final action in actions)
-            CatchIndexRow(
-              key: ValueKey<String>('organizer-social-${action.kind.name}'),
-              icon: switch (action.kind) {
-                OrganizerContactActionKind.instagram => CatchIcons.photo,
-                OrganizerContactActionKind.phone => CatchIcons.phone,
-                OrganizerContactActionKind.email => CatchIcons.email,
-              },
-              title: switch (action.kind) {
-                OrganizerContactActionKind.instagram =>
-                  l10n.organizerPageInstagram,
-                OrganizerContactActionKind.phone => l10n.organizerPageCall,
-                OrganizerContactActionKind.email => l10n.organizerPageEmail,
-              },
-              subtitle: action.label,
-              end: openAction == null
-                  ? const CatchRowEnd.none()
-                  : const CatchRowEnd.opens(),
-              onTap: openAction == null ? null : () => openAction(action),
-            ),
-        ],
-      ),
+      child: CatchSection(children: rows),
     );
   }
 }

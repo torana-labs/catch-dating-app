@@ -44,9 +44,8 @@ class PaymentHistoryScreen extends ConsumerWidget {
         retry: PaymentHistoryRetry.session,
       );
     } else if (userId == null) {
-      state = uid.isLoading
-          ? const PaymentHistoryState.loading()
-          : const PaymentHistoryState.signedOut();
+      // Signed out, the router is on its way to sign-in.
+      state = const PaymentHistoryState.loading();
     } else if (history?.value case final value?) {
       state = PaymentHistoryState(
         status: PaymentHistoryStatus.content,

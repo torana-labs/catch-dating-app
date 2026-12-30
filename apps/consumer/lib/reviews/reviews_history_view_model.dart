@@ -7,47 +7,39 @@ import 'package:catch_reviews/domain/review.dart';
 
 ReviewsHistoryState buildReviewsHistoryState({
   required AppLocalizations l10n,
-  required String? uid,
+  required CatchAsyncState<String?> uid,
   required CatchAsyncState<UserProfile?> user,
   CatchAsyncState<List<Review>>? reviews,
   CatchAsyncState<Map<String, GuestEventCard>>? events,
 }) {
-  if (uid == null) {
-    return ReviewsHistoryEmpty(
-      title: l10n.reviewsReviewsHistoryViewModelTitleSignInToSee,
-      message: l10n.reviewsReviewsHistoryViewModelMessageYourPastEventReviews,
+  if (uid.value == null && uid.hasError) {
+    return ReviewsHistoryError(
+      error: uid.error!,
+      retryTarget: ReviewsHistoryRetryTarget.session,
     );
   }
+  // Signed out, the router is on its way to sign-in.
+  if (uid.value == null) return const ReviewsHistoryLoading();
 
   if (user.hasError) {
     return ReviewsHistoryError(
-      title: l10n.reviewsReviewsHistoryViewModelTitleReviewsUnavailable,
-      message: l10n.reviewsReviewsHistoryViewModelMessageCouldNotLoadYour,
+      error: user.error!,
       retryTarget: ReviewsHistoryRetryTarget.profile,
     );
   }
 
-  final profile = user.value;
-  if (profile == null || reviews == null) {
-    return const ReviewsHistoryLoading();
-  }
+  if (user.isLoading || reviews == null) return const ReviewsHistoryLoading();
 
   if (reviews.hasError) {
     return ReviewsHistoryError(
-      title: l10n.reviewsReviewsHistoryViewModelTitleReviewsUnavailable,
-      message: l10n.reviewsReviewsHistoryViewModelMessageCouldNotLoadYourb38403,
+      error: reviews.error!,
       retryTarget: ReviewsHistoryRetryTarget.reviews,
     );
   }
   if (reviews.isLoading) return const ReviewsHistoryLoading();
 
   final reviewValues = reviews.value ?? const <Review>[];
-  if (reviewValues.isEmpty) {
-    return ReviewsHistoryEmpty(
-      title: l10n.reviewsReviewsHistoryViewModelTitleNoReviewsYet,
-      message: l10n.reviewsReviewsHistoryViewModelMessageAfterYouReviewA,
-    );
-  }
+  if (reviewValues.isEmpty) return const ReviewsHistoryEmpty();
 
   final eventsById = events?.value ?? const <String, GuestEventCard>{};
   final rows = [
@@ -59,7 +51,7 @@ ReviewsHistoryState buildReviewsHistoryState({
       ),
   ];
 
-  return ReviewsHistoryContent(user: profile, rows: rows);
+  return ReviewsHistoryContent(user: user.value, rows: rows);
 }
 
 ReviewsHistoryRow _row(

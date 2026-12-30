@@ -7,9 +7,18 @@ class CrossPathsInvitationUnavailableState extends StatelessWidget {
   const CrossPathsInvitationUnavailableState({super.key});
 
   @override
-  Widget build(BuildContext context) => CatchErrorState(
-    title: context.l10n.crossPathsInvitationScreenUnavailableTitle,
-    message: context.l10n.crossPathsInvitationScreenUnavailableBody,
-    actions: const [CatchErrorBackButton()],
+  Widget build(BuildContext context) => CatchPageBody.screen(
+    body: CatchEmptyState.because(
+      CatchEmptyReason.gone(
+        title: context.l10n.crossPathsInvitationScreenUnavailableTitle,
+        message: context.l10n.crossPathsInvitationScreenUnavailableBody,
+        back: CatchEmptyAction(
+          label: context.l10n.emptySomeonesProfileGoneAction,
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+      ),
+      icon: CatchIcons.event,
+    ),
+    children: const [],
   );
 }

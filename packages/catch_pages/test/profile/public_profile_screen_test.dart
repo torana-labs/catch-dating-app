@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_kernel/brand.dart';
 import 'package:catch_pages/profile/profile_surface/profile_body.dart';
 import 'package:catch_pages/profile/profile_surface/profile_surface.dart';
 import 'package:catch_pages/profile/public_profile_controller.dart';
@@ -99,11 +98,8 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(find.byType(CatchEmptyState), findsOneWidget);
-      expect(find.text('Profile unavailable'), findsOneWidget);
-      expect(
-        find.text('This profile is no longer available on ${Brand.name}.'),
-        findsOneWidget,
-      );
+      expect(find.text('This profile isn’t here anymore'), findsOneWidget);
+      expect(find.text('Go back'), findsOneWidget);
     },
   );
 
@@ -119,8 +115,8 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.bySubtype<CatchErrorState>(), findsOneWidget);
-    expect(find.text('Profile unavailable'), findsOneWidget);
-    expect(find.text('Reload profile'), findsOneWidget);
+    expect(find.text('We couldn’t load this profile'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('PublicProfileScreen scrolls the page in one vertical scroll', (

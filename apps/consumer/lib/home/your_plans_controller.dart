@@ -9,8 +9,8 @@ part 'your_plans_controller.g.dart';
 /// Your plans for [uid] as of [now].
 ///
 /// Bookings and saves are listeners on the guest's own event cards. The
-/// nights-out count is a quiet extra: while it loads or fails, the screen
-/// shows without it.
+/// nights-out count is an extra: the screen shows while it loads, and says so
+/// in its place when it fails.
 @riverpod
 YourPlansState yourPlansState(
   Ref ref, {
@@ -34,7 +34,8 @@ YourPlansState yourPlansState(
   return buildYourPlansState(
     signedUp: signedUp.value ?? const <GuestEventCard>[],
     savedCards: saved.value ?? const <GuestEventCard>[],
-    attended: attended.hasError ? null : attended.value,
+    attended: attended.value,
+    attendedFailed: attended.hasError && attended.value == null,
     now: now,
   );
 }

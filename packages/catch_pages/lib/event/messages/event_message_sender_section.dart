@@ -30,7 +30,7 @@ class EventMessageSenderSection extends ConsumerWidget {
     switch (state) {
       case EventSenderPreferenceLoading():
         summary = l.eventMessagesLoading;
-        child = const CatchLoadingIndicator();
+        child = const CatchSection.loading(rows: 1);
       case EventSenderPreferenceHidden():
         summary = l.eventMessagesUnavailable;
         child = CatchButton(

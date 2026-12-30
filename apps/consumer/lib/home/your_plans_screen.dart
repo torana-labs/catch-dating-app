@@ -1,8 +1,12 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/data/guest_event_cards_repository.dart';
+import 'package:catch_consumer_app/home/near_you_events.dart';
+import 'package:catch_consumer_app/home/widgets/near_you_section.dart';
 import 'package:catch_consumer_app/home/your_plans_body.dart';
 import 'package:catch_consumer_app/home/your_plans_controller.dart';
 import 'package:catch_consumer_app/home/your_plans_state.dart';
+import 'package:catch_discovery/data/event_discovery_repository.dart';
+import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_name_lookup.dart';
@@ -61,26 +65,13 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
     if (uidState.hasError) {
       body = CatchLocalizedErrorState(
         uidState.error!,
+        title: l10n.loadFailedYourPlans,
         context: AppErrorContext.auth,
         onRetry: () => ref.invalidate(uidProvider),
       );
     } else if (uid == null) {
-      // Signed out there is nothing to read: the auth read is still going,
-      // or the plans are empty.
-      body = YourPlansBody(
-        state: uidState.isLoading
-            ? const YourPlansState.loading()
-            : buildYourPlansState(
-                signedUp: const <GuestEventCard>[],
-                savedCards: const <GuestEventCard>[],
-                attended: null,
-                now: widget.now,
-              ),
-        onSelectDay: (_) {},
-        onOpenEvent: (_) {},
-        onAllSaved: () {},
-        onExplore: _openExplore,
-      );
+      // Signed out, the router is already on its way to sign-in.
+      body = const CatchPageBody(child: YourPlansSkeleton());
     } else {
       final state = ref.watch(
         yourPlansStateProvider(uid: uid, now: widget.now),
@@ -98,6 +89,7 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
       body = state.status == YourPlansStatus.error
           ? CatchLocalizedErrorState(
               state.error!,
+              title: l10n.loadFailedYourPlans,
               context: AppErrorContext.event,
               onRetry: () {
                 ref.invalidate(watchSignedUpEventCardsProvider(uid));
@@ -120,6 +112,25 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
               onAllSaved: () =>
                   context.pushNamed(Routes.savedEventsScreen.name),
               onExplore: _openExplore,
+              onRetryNightsOut: () =>
+                  ref.invalidate(watchAttendedEventCardsProvider(uid)),
+              nearby: [
+                if (state.isEmpty)
+                  if (ref.watch(nearYouEventsProvider()) case (
+                    :final city,
+                    :final events,
+                  ) when events.data?.isNotEmpty ?? true)
+                    NearYouSection(
+                      events: events,
+                      city: city,
+                      onOpenEvent: (event) => context.pushNamed(
+                        Routes.calendarEventDetailScreen.name,
+                        pathParameters: event.detailRouteParameters,
+                        extra: event,
+                      ),
+                      onRetry: () => ref.invalidate(discoverableEventsProvider),
+                    ),
+              ],
             );
     }
 

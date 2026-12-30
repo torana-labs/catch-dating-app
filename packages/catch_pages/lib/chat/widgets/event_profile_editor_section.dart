@@ -5,7 +5,6 @@ import 'package:catch_pages/chat/event_profile_copy.dart';
 import 'package:catch_pages/chat/widgets/event_profile_answer_field.dart';
 import 'package:catch_pages/chat/widgets/event_profile_photo_field.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -156,6 +155,9 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
           ),
           CatchSection(
             title: l.eventProfileCore,
+            whenEmpty: CatchEmptyReason.fillsItself(
+              title: l.emptyWhatYouShareProfileDetailsTitle,
+            ),
             children: [
               for (final field in current.settings.coreFields)
                 EventProfileAnswerField.share(
@@ -176,13 +178,10 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
           ),
           CatchSection(
             title: l.eventProfilePhoto,
+            whenEmpty: CatchEmptyReason.fillsItself(
+              title: l.emptyWhatYouSharePhotoTitle,
+            ),
             children: [
-              if (current.settings.photoIds.isEmpty)
-                CatchText(
-                  l.eventProfileNoPhoto,
-                  variant: CatchTextVariant.bodyMeta,
-                  tone: CatchTextTone.secondary,
-                ),
               for (final (index, id) in current.settings.photoIds.indexed)
                 if (widget.photos[id] case final image?)
                   EventProfilePhotoField(
@@ -204,70 +203,76 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
                   ),
             ],
           ),
-          CatchSection(
-            title: l.eventProfileCard,
-            children: [
-              CatchText(
-                l.eventProfileCardDisclosure,
-                variant: CatchTextVariant.bodyMeta,
-                tone: CatchTextTone.secondary,
+          // With no cards at all the row says so, and how sharing one works
+          // can wait until there is one. A card that failed to load, or more
+          // cards still to read, is not "none".
+          if (current.cardError == null || choices.isNotEmpty)
+            CatchSection(
+              title: l.eventProfileCard,
+              whenEmpty: CatchEmptyReason.fillsItself(
+                title: l.emptyWhatYouShareCardTitle,
               ),
-              if (choices.isNotEmpty)
-                CatchField<String>.select(
-                  copy: catchFieldCopy(l),
-                  title: l.eventProfileChooseCard,
-                  values: ['', ...choices.keys],
-                  value: current.card?.responseId ?? '',
-                  contractExemption:
-                      'Only owned claimed cards from this event organizer can be selected.',
-                  itemLabelBuilder: (id) =>
-                      id.isEmpty ? l.eventProfileNoCard : choices[id]!,
-                  onChanged: disabled
-                      ? null
-                      : (id) => widget.onChooseCard(id == '' ? null : id),
-                ),
-              if (choices.isEmpty &&
-                  current.nextCursor == null &&
-                  current.cardError == null)
-                CatchText(
-                  l.eventProfileNoCards,
-                  variant: CatchTextVariant.bodyMeta,
-                  tone: CatchTextTone.secondary,
-                ),
-              for (final field in fields)
-                CatchStack(
-                  gap: CatchStackGap.none,
-                  children: [
-                    EventProfileAnswerField.share(
-                      label: field.label,
-                      answer: field.answerText(
-                        yes: l.formProfileYes,
-                        no: l.formProfileNo,
-                        empty: l.formProfileEmptyAnswer,
-                        attachment: l.formProfileAttachment,
+              children: [
+                if (choices.isNotEmpty || current.nextCursor != null)
+                  CatchText(
+                    l.eventProfileCardDisclosure,
+                    variant: CatchTextVariant.bodyMeta,
+                    tone: CatchTextTone.secondary,
+                  ),
+                if (choices.isNotEmpty)
+                  CatchField<String>.select(
+                    copy: catchFieldCopy(l),
+                    title: l.eventProfileChooseCard,
+                    values: ['', ...choices.keys],
+                    value: current.card?.responseId ?? '',
+                    contractExemption:
+                        'Only owned claimed cards from this event organizer can be selected.',
+                    itemLabelBuilder: (id) =>
+                        id.isEmpty ? l.eventProfileNoCard : choices[id]!,
+                    onChanged: disabled
+                        ? null
+                        : (id) => widget.onChooseCard(id == '' ? null : id),
+                  ),
+                for (final field in fields)
+                  CatchStack(
+                    gap: CatchStackGap.none,
+                    children: [
+                      EventProfileAnswerField.share(
+                        label: field.label,
+                        answer: field.answerText(
+                          yes: l.formProfileYes,
+                          no: l.formProfileNo,
+                          empty: l.formProfileEmptyAnswer,
+                          attachment: l.formProfileAttachment,
+                        ),
+                        selected: _draft.questionIds.contains(field.questionId),
+                        onChanged: disabled
+                            ? null
+                            : (value) => setState(() {
+                                if (value) {
+                                  _draft.questionIds.add(field.questionId);
+                                } else {
+                                  _draft.questionIds.remove(field.questionId);
+                                }
+                              }),
                       ),
-                      selected: _draft.questionIds.contains(field.questionId),
-                      onChanged: disabled
-                          ? null
-                          : (value) => setState(() {
-                              if (value) {
-                                _draft.questionIds.add(field.questionId);
-                              } else {
-                                _draft.questionIds.remove(field.questionId);
-                              }
-                            }),
-                    ),
-                    CatchText(
-                      l.eventProfileQuestionAudience,
-                      variant: CatchTextVariant.bodyMeta,
-                      tone: CatchTextTone.secondary,
-                    ),
-                  ],
-                ),
-            ],
-          ),
-          if (current.cardError case final error?)
-            CatchLocalizedErrorState(error, onRetry: widget.onReload),
+                      CatchText(
+                        l.eventProfileQuestionAudience,
+                        variant: CatchTextVariant.bodyMeta,
+                        tone: CatchTextTone.secondary,
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          if (current.cardError != null)
+            CatchSection.failed(
+              key: const ValueKey<String>('event-profile-cards-failed'),
+              title: choices.isEmpty ? l.eventProfileCard : null,
+              message: l.loadFailedYourCards,
+              retryLabel: l.sharedActionTryAgain,
+              onRetry: widget.onReload,
+            ),
           if (current.nextCursor != null)
             CatchButton(
               label: l.eventProfileMoreCards,

@@ -48,6 +48,7 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -60,6 +61,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -194,13 +196,11 @@ class CompanionErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CompanionScaffold(
-      body: CatchPageBody.screen(
-        child: CatchLocalizedErrorState(
-          error,
-          context: errorContext,
-          onRetry: onRetry,
-          mode: CatchErrorStateMode.inline,
-        ),
+      body: CatchLocalizedErrorState(
+        error,
+        title: context.l10n.loadFailedThisEvent,
+        context: errorContext,
+        onRetry: onRetry,
       ),
     );
   }
@@ -209,22 +209,46 @@ class CompanionErrorState extends StatelessWidget {
 class CompanionEmptyState extends StatelessWidget {
   const CompanionEmptyState({
     super.key,
-    required this.title,
     required this.message,
+    required this.onBack,
+    required this.onSeeEvent,
   });
 
-  final String title;
-  final String message;
+  final EventSuccessCompanionRouteMessage message;
+  final VoidCallback onBack;
+
+  /// Opens the event's page, where it can be booked.
+  final VoidCallback onSeeEvent;
 
   @override
   Widget build(BuildContext context) {
     return CompanionScaffold(
       body: CatchPageBody.screen(
-        child: CatchErrorState(
-          title: title,
-          message: message,
-          mode: CatchErrorStateMode.inline,
-        ),
+        body: CatchEmptyState.because(switch (message.kind) {
+          EventSuccessCompanionMessageKind.eventGone => CatchEmptyReason.gone(
+            title: message.title,
+            message: message.message,
+            back: CatchEmptyAction(
+              label: context.l10n.emptySomeonesProfileGoneAction,
+              onPressed: onBack,
+            ),
+          ),
+          EventSuccessCompanionMessageKind.notBooked =>
+            CatchEmptyReason.needsFirst(
+              title: message.title,
+              message: message.message,
+              action: CatchEmptyAction(
+                label: context.l10n.exploreMapSeeEvent,
+                onPressed: onSeeEvent,
+              ),
+            ),
+          EventSuccessCompanionMessageKind.notEnabled =>
+            CatchEmptyReason.fillsItself(
+              title: message.title,
+              message: message.message,
+            ),
+        }, icon: CatchIcons.event),
+        children: const [],
       ),
     );
   }
@@ -360,16 +384,6 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
                 watchUserEventSuccessWingmanRequestProvider(
                   eventId: eventId,
                   uid: uid,
-                ),
-              );
-            }
-          case EventSuccessCompanionRetryIntent.wingmanCandidates:
-            final profile = state.profile;
-            if (profile != null) {
-              ref.invalidate(
-                wingmanRequestCandidatesProvider(
-                  eventId: eventId,
-                  currentUser: profile,
                 ),
               );
             }
@@ -616,6 +630,15 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       userProfile: profile,
       participation: participation,
       wingmanRequestCandidates: routeState.wingmanRequestCandidates,
+      wingmanCandidatesLoading: routeState.wingmanCandidatesLoading,
+      onRetryWingmanCandidates: routeState.wingmanCandidatesFailed
+          ? () => ref.invalidate(
+              wingmanRequestCandidatesProvider(
+                eventId: eventId,
+                currentUser: profile,
+              ),
+            )
+          : null,
       wingmanRequest: routeState.wingmanRequest,
       compatibilityResponse: routeState.compatibilityResponse,
       existingFeedback: routeState.feedback,
@@ -784,8 +807,18 @@ class _CompanionRouteGate extends StatelessWidget {
   Widget build(BuildContext context) => switch (state.status) {
     EventSuccessCompanionRouteStatus.loading => const CompanionSkeleton(),
     EventSuccessCompanionRouteStatus.message => CompanionEmptyState(
-      title: state.message!.title,
-      message: state.message!.message,
+      message: state.message!,
+      onBack: () => _companionCanPop(context)
+          ? _popCompanion(context)
+          : context.goNamed(Routes.dashboardScreen.name),
+      onSeeEvent: () {
+        final event = state.event;
+        if (event == null) return;
+        context.pushNamed(
+          Routes.eventDetailScreen.name,
+          pathParameters: event.detailRouteParameters,
+        );
+      },
     ),
     EventSuccessCompanionRouteStatus.error => CompanionErrorState(
       error: state.error!,

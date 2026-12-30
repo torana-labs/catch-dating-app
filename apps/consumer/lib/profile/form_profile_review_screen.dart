@@ -52,6 +52,7 @@ class FormProfileReviewScreen extends ConsumerWidget {
         topBar: topBar,
         body: CatchLocalizedErrorState(
           error,
+          title: context.l10n.loadFailedThisForm,
           context: AppErrorContext.profile,
           onRetry: reload,
         ),
@@ -192,12 +193,14 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final core = widget.review.fields.where(
-      (f) => f.destination == FormProfileDestination.catchProfile,
-    );
-    final card = widget.review.fields.where(
-      (f) => f.destination == FormProfileDestination.organizerCard,
-    );
+    final core = CatchFilled.of([
+      for (final field in widget.review.fields)
+        if (field.destination == FormProfileDestination.catchProfile) field,
+    ]);
+    final card = CatchFilled.of([
+      for (final field in widget.review.fields)
+        if (field.destination == FormProfileDestination.organizerCard) field,
+    ]);
     return CatchScreen(
       topBar: CatchTopBar(
         variant: CatchTopBarVariant.tool,
@@ -241,7 +244,7 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                 ),
               ],
             ),
-            if (core.isNotEmpty)
+            if (core != null)
               CatchSection(
                 title: l10n.formProfileCoreTitle,
                 children: [
@@ -318,7 +321,7 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                   ),
               ],
             ),
-            if (card.isNotEmpty)
+            if (card != null)
               CatchSection(
                 title: l10n.formProfileCardTitle,
                 children: [

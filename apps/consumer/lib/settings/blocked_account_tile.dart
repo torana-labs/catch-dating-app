@@ -72,6 +72,7 @@ class SettingsPrivacySection extends StatelessWidget {
           SettingsBlockedAccountsStatus.error => [
             CatchLocalizedErrorState(
               blocked.error!,
+              title: l10n.loadFailedBlockedPeople,
               mode: CatchErrorStateMode.compact,
               onRetry: onRetryBlocked,
             ),

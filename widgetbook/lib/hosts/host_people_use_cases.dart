@@ -57,6 +57,9 @@ Widget hostPeopleBody(BuildContext context) => _phone(
       onFilters: () {},
       onOpenPerson: (_) {},
       onLoadMore: () {},
+      onClearFilters: () {},
+      onShareForm: () {},
+      onCreateEvent: () {},
       onRetry: () {},
     ),
   ),
@@ -221,6 +224,7 @@ Widget hostPersonMessages(BuildContext context) => _phone(
       status: HostPersonHistoryStatus.ready,
       messages: _messages,
     ),
+    onMessage: () {},
     onRetry: () {},
   ),
 );
@@ -233,6 +237,7 @@ Widget hostPersonMessages(BuildContext context) => _phone(
 Widget hostPersonMessagesError(BuildContext context) => _phone(
   HostPersonMessagesSection(
     history: const HostPersonHistory(status: HostPersonHistoryStatus.error),
+    onMessage: () {},
     onRetry: () {},
   ),
 );
@@ -244,28 +249,32 @@ Widget hostPersonMessagesError(BuildContext context) => _phone(
 )
 Widget hostPersonOrigins(BuildContext context) => _phone(
   HostPersonOriginsSection(
-    origins: [
-      HostCustomerOrigin(
-        originId: 'form',
-        sourceKind: HostCustomerOriginSourceKind.hostForm,
-        sourceEntityKind: 'hostFormResponse',
-        formId: 'supper',
-        formTitle: 'Supper club sign-up',
-        eventId: null,
-        eventTitle: null,
-        observedAt: DateTime(2026, 9, 14),
-      ),
-      HostCustomerOrigin(
-        originId: 'booking',
-        sourceKind: HostCustomerOriginSourceKind.catchBooking,
-        sourceEntityKind: 'eventAttendee',
-        formId: null,
-        formTitle: null,
-        eventId: 'trivia',
-        eventTitle: 'Tuesday Trivia',
-        observedAt: DateTime(2026, 3, 3),
-      ),
-    ],
+    onRetry: () {},
+    history: HostPersonHistory(
+      status: HostPersonHistoryStatus.ready,
+      origins: [
+        HostCustomerOrigin(
+          originId: 'form',
+          sourceKind: HostCustomerOriginSourceKind.hostForm,
+          sourceEntityKind: 'hostFormResponse',
+          formId: 'supper',
+          formTitle: 'Supper club sign-up',
+          eventId: null,
+          eventTitle: null,
+          observedAt: DateTime(2026, 9, 14),
+        ),
+        HostCustomerOrigin(
+          originId: 'booking',
+          sourceKind: HostCustomerOriginSourceKind.catchBooking,
+          sourceEntityKind: 'eventAttendee',
+          formId: null,
+          formTitle: null,
+          eventId: 'trivia',
+          eventTitle: 'Tuesday Trivia',
+          observedAt: DateTime(2026, 3, 3),
+        ),
+      ],
+    ),
   ),
 );
 

@@ -1,9 +1,12 @@
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/memberships/my_memberships_screen.dart';
 import 'package:catch_consumer_app/memberships/my_memberships_state.dart';
 import 'package:catch_pages/memberships/host_membership_plans_section.dart';
 import 'package:catch_pages/memberships/host_membership_upsell_banner.dart';
+import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_event_facts.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/host_membership_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -114,6 +117,36 @@ void main() {
       expect(find.text('Paused by organizer'), findsOneWidget);
       expect(find.text('Billing paused by the organizer'), findsOneWidget);
       expect(find.text('Resume membership'), findsNothing);
+    });
+
+    testWidgets('memberships that can’t load are never called empty', (
+      tester,
+    ) async {
+      var reads = 0;
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          observers: [FailedReadRecorder()],
+          overrides: [
+            uidProvider.overrideWithValue(const AsyncData<String?>('member')),
+            watchMyHostMembershipsProvider('member').overrideWith((ref) {
+              reads++;
+              return Stream<List<HostMembership>>.error(StateError('offline'));
+            }),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const MyMembershipsScreen(),
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      expect(find.text('We couldn’t load your memberships'), findsOneWidget);
+      expect(find.text('No memberships yet'), findsNothing);
+      final before = reads;
+      await tester.tap(find.text('Try again'));
+      await pumpFeatureUi(tester);
+      expect(reads, greaterThan(before));
     });
 
     testWidgets('renders an empty state', (tester) async {

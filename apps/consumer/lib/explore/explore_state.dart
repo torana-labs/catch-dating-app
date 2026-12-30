@@ -15,7 +15,7 @@ import 'package:flutter/foundation.dart';
 enum ExploreStatus { loading, error, launching, empty, content }
 
 /// Which read failed, so a retry restarts only that read.
-enum ExploreRetryTarget { feed, organizers }
+enum ExploreRetryTarget { feed, organizers, search }
 
 /// A group of events in the feed. On compact and medium windows the week
 /// reads as [tonight], [thisWeekend] and [comingUp]; a window other than the
@@ -113,6 +113,9 @@ class ExploreState {
     this.mappableCount = 0,
     this.hasMore = false,
     this.isLoadingMore = false,
+    this.organizersLoading = false,
+    this.organizersFailed = false,
+    this.searchFailed = false,
     this.error,
     this.retryTarget,
   });
@@ -130,6 +133,9 @@ class ExploreState {
        mappableCount = 0,
        hasMore = false,
        isLoadingMore = false,
+       organizersLoading = false,
+       organizersFailed = false,
+       searchFailed = false,
        error = null,
        retryTarget = null;
 
@@ -176,8 +182,7 @@ class ExploreState {
       for (final item in feedValue.externalItems) ExploreEntry.external(item),
     ]..sort((a, b) => a.startTime.compareTo(b.startTime));
 
-    // Organisers are a quiet extra: while they load or fail the feed still
-    // shows, and with a format picked only those listing it stay.
+    // With a format picked only the organisers listing it stay.
     final organizerValue = organizers.value;
     final formatOrganizerIds = filters.format == null
         ? null
@@ -199,6 +204,31 @@ class ExploreState {
             ),
           ),
     ];
+
+    // With nothing to list, "nothing here" has to wait for every read that
+    // could still bring something, and a read that failed says so instead.
+    if (entries.isEmpty && organizerEntries.isEmpty) {
+      final searchError = feedValue.searchError;
+      final failure = searchError != null
+          ? (error: searchError, target: ExploreRetryTarget.search)
+          : organizers.hasError && organizerValue == null
+          ? (error: organizers.error, target: ExploreRetryTarget.organizers)
+          : null;
+      if (failure != null) {
+        return ExploreState(
+          status: ExploreStatus.error,
+          city: city,
+          filters: filters,
+          query: query,
+          error: failure.error,
+          retryTarget: failure.target,
+        );
+      }
+      if (feedValue.searchPending ||
+          (organizers.isLoading && organizerValue == null)) {
+        return ExploreState.loading(city: city, filters: filters, query: query);
+      }
+    }
 
     final mappable =
         feedValue.items
@@ -231,6 +261,9 @@ class ExploreState {
       mappableCount: mappable,
       hasMore: feedValue.hasMore,
       isLoadingMore: feedValue.isLoadingMore,
+      organizersLoading: organizers.isLoading && organizerValue == null,
+      organizersFailed: organizers.hasError && organizerValue == null,
+      searchFailed: feedValue.searchError != null,
     );
   }
 
@@ -258,6 +291,13 @@ class ExploreState {
   final int mappableCount;
   final bool hasMore;
   final bool isLoadingMore;
+
+  /// The organisers section on its own, under events that are already in.
+  final bool organizersLoading;
+  final bool organizersFailed;
+
+  /// The full search failed; what shows is only what was already read.
+  final bool searchFailed;
   final Object? error;
   final ExploreRetryTarget? retryTarget;
 

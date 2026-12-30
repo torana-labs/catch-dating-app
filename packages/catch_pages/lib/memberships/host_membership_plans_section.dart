@@ -78,10 +78,12 @@ class HostMembershipPlansList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final filled = CatchFilled.of(plans);
+    if (filled == null) return const SizedBox.shrink();
     return CatchSection(
       title: l10n.membershipsPlansSectionTitle,
       children: [
-        for (final plan in plans)
+        for (final plan in filled)
           CatchField.nav(
             copy: catchFieldCopy(l10n),
             key: ValueKey('host-membership-plan-${plan.id}'),

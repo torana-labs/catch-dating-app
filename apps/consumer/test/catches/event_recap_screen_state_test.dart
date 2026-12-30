@@ -6,6 +6,7 @@ import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _l10n = AppLocalizationsEn();
@@ -122,12 +123,34 @@ void main() {
       expect(ready.next?.kicker, startsWith('Next · '));
     });
 
+    test('says nothing about who is there until the guest is known', () {
+      final loading = _ready(
+        attendeeIds: const [],
+        viewerRead: const CatchAsyncState<void>.loading(),
+      ).people;
+      expect(loading.status, EventRecapProfileLookupStatus.loading);
+      expect(loading.empty, isNull);
+      expect(loading.needsProfile, isFalse);
+
+      final failed = _ready(
+        attendeeIds: const [],
+        viewerRead: CatchAsyncState<void>.error(StateError('offline')),
+      ).people;
+      expect(failed.status, EventRecapProfileLookupStatus.error);
+      expect(failed.error, isStateError);
+      expect(failed.empty, isNull);
+    });
+
+    test('asks a guest without a profile to finish one', () {
+      expect(_ready(profileMissing: true).people.needsProfile, isTrue);
+    });
+
     test('explains an empty list without dating language', () {
       final ready = _ready(attendeeIds: const []);
 
       final empty = ready.people.empty;
       expect(empty, isNotNull);
-      for (final text in [empty!.title, empty.message]) {
+      for (final text in [empty!.title, ?catchEmptyWords(empty).message]) {
         expect(text.toLowerCase(), isNot(contains('catch')));
         expect(text.toLowerCase(), isNot(contains('match')));
       }
@@ -143,6 +166,8 @@ EventRecapScreenState _state({
   EventChatAccess? chat,
   List<dynamic> organizerEvents = const [],
   Set<String> pickedIds = const {},
+  CatchAsyncState<void> viewerRead = const CatchAsyncState<void>.data(null),
+  bool profileMissing = false,
 }) => buildEventRecapScreenState(
   eventId: 'recap-event',
   l10n: _l10n,
@@ -155,6 +180,8 @@ EventRecapScreenState _state({
     chatAccess: chat,
     organizerEvents: organizerEvents.cast(),
     pickedIds: pickedIds,
+    viewerRead: viewerRead,
+    profileMissing: profileMissing,
   ),
 );
 
@@ -166,6 +193,8 @@ EventRecapReady _ready({
   Set<String> pickedIds = const {},
   List<String> attendeeIds = const ['rhea', 'tara', 'dev'],
   Duration endedAgo = const Duration(hours: 2),
+  CatchAsyncState<void> viewerRead = const CatchAsyncState<void>.data(null),
+  bool profileMissing = false,
 }) {
   final event = buildEvent(
     id: 'recap-event',
@@ -197,6 +226,8 @@ EventRecapReady _ready({
         chat: chat,
         organizerEvents: organizerEvents,
         pickedIds: pickedIds,
+        viewerRead: viewerRead,
+        profileMissing: profileMissing,
       )
       as EventRecapReady;
 }

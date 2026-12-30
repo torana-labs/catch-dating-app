@@ -423,7 +423,11 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     final body = CatchAsyncBoundary<EventChatState>(
       value: value,
       retainDataOn: const {},
+      errorTitle: l.loadFailedThisGroup,
       onRetry: () => unawaited(_controller.refresh()),
+      loadingBuilder: (_) => const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.chat),
+      ),
       builder: (context, state) => EventChatPageBody(
         state: state,
         draft: _draft,

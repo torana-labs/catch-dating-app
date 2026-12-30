@@ -6,7 +6,9 @@ import 'package:catch_pages/event/photos/event_photos_controller.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,7 +65,8 @@ class _EventPhotoViewerScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final state = catchAsyncStateFromAsyncValue(ref.watch(_provider)).value;
+    final read = catchAsyncStateFromAsyncValue(ref.watch(_provider));
+    final state = read.value;
     final photos = state?.photos ?? const <EventHostPhoto>[];
     final host = state?.album.canManage ?? false;
     final busy = ref.watch(EventPhotosController.reviewMutation).isPending;
@@ -122,7 +125,20 @@ class _EventPhotoViewerScreenState
                 ),
         ),
         body: photos.isEmpty
-            ? const CatchLoadingIndicator()
+            ? switch (read.error) {
+                final error? when state == null => CatchLocalizedErrorState(
+                  error,
+                  title: l10n.loadFailedPhotos,
+                  context: AppErrorContext.event,
+                  onRetry: () =>
+                      ref.retryFailedReads(error, composition: _provider),
+                ),
+                _ => const Center(
+                  child: CatchSkeleton.content(
+                    child: CatchNetworkImage('', aspect: 1),
+                  ),
+                ),
+              }
             : PageView.builder(
                 controller: _pages,
                 itemCount: photos.length,

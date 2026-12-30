@@ -37,6 +37,7 @@ class YouActivityState {
     this.eventsByPeriod = const [],
     this.tip,
     this.error,
+    this.attendedBefore = false,
   });
 
   final YouActivityStatus status;
@@ -54,5 +55,8 @@ class YouActivityState {
   /// Nights out in each period, oldest first.
   final List<(DateTime, int)> eventsByPeriod;
   final YouActivityTip? tip;
+
+  /// Whether the guest has been to any event, in this range or before it.
+  final bool attendedBefore;
   final Object? error;
 }

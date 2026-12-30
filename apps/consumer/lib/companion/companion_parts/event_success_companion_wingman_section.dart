@@ -15,9 +15,17 @@ class WingmanRequestSection extends StatefulWidget {
     required this.onSaveRequest,
     required this.onWithdrawRequest,
     this.existingRequest,
+    this.candidatesLoading = false,
+    this.onRetryCandidates,
   });
 
   final List<PublicProfile> candidates;
+
+  /// The people here are still being read.
+  final bool candidatesLoading;
+
+  /// Reads the people here again; set when they could not be read.
+  final VoidCallback? onRetryCandidates;
   final WingmanRequestActionState actionState;
   final Future<void> Function(PublicProfile target, String note) onSaveRequest;
   final Future<void> Function() onWithdrawRequest;
@@ -122,13 +130,20 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
               maxLines: 2,
             ),
           ),
-          if (widget.candidates.isEmpty)
-            CatchText(
-              l10n.eventSuccessEventSuccessCompanionWingmanTextNoCheckedInAttendees,
-              tone: CatchTextTone.secondary,
+          if (widget.candidatesLoading)
+            const CatchSection.loading()
+          else if (widget.onRetryCandidates case final retry?)
+            CatchSection.failed(
+              key: const ValueKey<String>('companion-intro-people-failed'),
+              message: l10n.loadFailedWhoIsHere,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: retry,
             )
           else
             CatchSection(
+              whenEmpty: CatchEmptyReason.fillsItself(
+                title: l10n.emptyAtTheEventAskForAnIntroTitle,
+              ),
               children: [
                 for (final candidate in widget.candidates)
                   CatchIndexRow(

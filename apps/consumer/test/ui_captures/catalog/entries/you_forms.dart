@@ -1,6 +1,8 @@
 // Review captures for Your forms and the review of one form. Synthetic
 // organisers and answers only.
 
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/profile/form_profile_review_screen.dart';
 import 'package:catch_consumer_app/profile/form_profiles_controller.dart';
@@ -25,6 +27,26 @@ final youFormsCaptures = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     providerOverrides: <Object>[
       formProfilesControllerProvider.overrideWith(_CaptureNoForms.new),
+    ],
+    builder: (context) => const FormProfilesScreen(),
+  ),
+  ScreenCaptureEntry(
+    id: 'form_profiles_loading',
+    routeIds: const <String>['formProfilesScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: <Object>[
+      formProfilesControllerProvider.overrideWith(_CapturePendingForms.new),
+    ],
+    builder: (context) => const FormProfilesScreen(),
+  ),
+  ScreenCaptureEntry(
+    id: 'form_profiles_error',
+    routeIds: const <String>['formProfilesScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: <Object>[
+      formProfilesControllerProvider.overrideWith(_CaptureRefusedForms.new),
     ],
     builder: (context) => const FormProfilesScreen(),
   ),
@@ -54,6 +76,16 @@ class _CaptureNoForms extends FormProfilesController {
   Future<FormProfilesState> build() async => FormProfilesState(
     page: FormProfilePage(items: const [], nextCursor: null),
   );
+}
+
+class _CapturePendingForms extends FormProfilesController {
+  @override
+  Future<FormProfilesState> build() => Completer<FormProfilesState>().future;
+}
+
+class _CaptureRefusedForms extends FormProfilesController {
+  @override
+  Future<FormProfilesState> build() async => throw StateError('Read refused');
 }
 
 final _forms = <FormProfileSummary>[

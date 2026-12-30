@@ -26,14 +26,16 @@ class EventLocationMapScreen extends StatelessWidget {
 
     if (!state.hasExactStartingPoint) {
       return SafeArea(
-        child: CatchErrorState(
-          title: context
-              .l10n
-              .eventsEventLocationMapBodyScreenTitleLocationUnavailable,
-          message: context
-              .l10n
-              .eventsEventLocationMapBodyScreenMessageThisEventDoesNot,
-          actions: const [CatchErrorBackButton()],
+        child: CatchEmptyState.because(
+          CatchEmptyReason.fillsItself(
+            title: context
+                .l10n
+                .eventsEventLocationMapBodyScreenTitleLocationUnavailable,
+            message: context
+                .l10n
+                .eventsEventLocationMapBodyScreenMessageThisEventDoesNot,
+          ),
+          icon: CatchIcons.location,
         ),
       );
     }

@@ -6,7 +6,9 @@ import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
 import 'package:catch_pages/reviews/write_review_sheet.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
@@ -21,8 +23,7 @@ class ReviewsHistoryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final uidAsync = ref.watch(uidProvider);
-    final uidState = catchAsyncStateFromAsyncValue(uidAsync);
+    final uidState = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final uid = uidState.value;
     final userAsync = uid == null
         ? const AsyncData<UserProfile?>(null)
@@ -50,19 +51,12 @@ class ReviewsHistoryScreen extends ConsumerWidget {
         : const AsyncData<Map<String, GuestEventCard>>({});
 
     final l10n = context.l10n;
-    final state = uidAsync.when<ReviewsHistoryState>(
-      loading: () => const ReviewsHistoryLoading(),
-      error: (_, _) => ReviewsHistoryEmpty(
-        title: l10n.reviewsReviewsHistoryScreenTitleSignInToSee,
-        message: l10n.reviewsReviewsHistoryScreenMessageYourPastEventReviews,
-      ),
-      data: (uid) => buildReviewsHistoryState(
-        l10n: l10n,
-        uid: uid,
-        user: catchAsyncStateFromAsyncValue(userAsync),
-        reviews: reviewsState,
-        events: catchAsyncStateFromAsyncValue(eventsAsync),
-      ),
+    final state = buildReviewsHistoryState(
+      l10n: l10n,
+      uid: uidState,
+      user: catchAsyncStateFromAsyncValue(userAsync),
+      reviews: reviewsState,
+      events: catchAsyncStateFromAsyncValue(eventsAsync),
     );
 
     return CatchRoot(
@@ -75,11 +69,13 @@ class ReviewsHistoryScreen extends ConsumerWidget {
         ),
         body: ReviewsHistoryBody(
           state: state,
+          onRetrySession: () => ref.invalidate(uidProvider),
           onRetryProfile: () => ref.invalidate(watchUserProfileProvider),
           onRetryReviews: uid == null
               ? null
               : () => ref.invalidate(watchReviewsByUserProvider(uid)),
-          onEditReview: state is ReviewsHistoryContent
+          // Someone without a profile has nothing to sign an edit with.
+          onEditReview: state is ReviewsHistoryContent && state.user != null
               ? (row) => _showEditReviewSheet(context, state, row)
               : null,
         ),
@@ -92,41 +88,50 @@ class ReviewsHistoryBody extends StatelessWidget {
   const ReviewsHistoryBody({
     super.key,
     required this.state,
+    required this.onRetrySession,
     required this.onRetryProfile,
     required this.onRetryReviews,
     required this.onEditReview,
   });
 
   final ReviewsHistoryState state;
+  final VoidCallback onRetrySession;
   final VoidCallback onRetryProfile;
   final VoidCallback? onRetryReviews;
   final ValueChanged<ReviewsHistoryRow>? onEditReview;
 
   @override
   Widget build(BuildContext context) {
-    final child = switch (state) {
-      ReviewsHistoryLoading() => const ReviewsHistorySkeleton(),
-      ReviewsHistoryEmpty(:final title, :final message) => CatchEmptyState(
-        icon: CatchIcons.feedback,
-        title: title,
-        message: message,
+    final l10n = context.l10n;
+    return switch (state) {
+      ReviewsHistoryLoading() => const CatchPageBody.screen(
+        children: [ReviewsHistorySkeleton()],
       ),
-      ReviewsHistoryError(:final title, :final message, :final retryTarget) =>
-        CatchErrorState(
-          retryLabel: context.l10n.sharedActionTryAgain,
-          title: title,
-          message: message,
+      ReviewsHistoryEmpty() => CatchPageBody.screen(
+        body: CatchEmptyState.because(
+          CatchEmptyReason.fillsItself(
+            title: l10n.reviewsReviewsHistoryViewModelTitleNoReviewsYet,
+            message: l10n.emptyReviewsBody,
+          ),
+          icon: CatchIcons.feedback,
+        ),
+        children: const [],
+      ),
+      ReviewsHistoryError(:final error, :final retryTarget) =>
+        CatchLocalizedErrorState(
+          error,
+          title: l10n.loadFailedYourReviews,
+          context: AppErrorContext.profile,
           onRetry: switch (retryTarget) {
+            ReviewsHistoryRetryTarget.session => onRetrySession,
             ReviewsHistoryRetryTarget.profile => onRetryProfile,
             ReviewsHistoryRetryTarget.reviews => onRetryReviews,
           },
         ),
-      ReviewsHistoryContent(:final rows) => ReviewsHistoryList(
-        rows: rows,
-        onEditReview: onEditReview,
+      ReviewsHistoryContent(:final rows) => CatchPageBody.screen(
+        children: [ReviewsHistoryList(rows: rows, onEditReview: onEditReview)],
       ),
     };
-    return CatchPageBody.screen(children: [child]);
   }
 }
 
@@ -142,10 +147,12 @@ class ReviewsHistoryList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final filled = CatchFilled.of(rows);
+    if (filled == null) return const SizedBox.shrink();
     return CatchSection(
       title: context.l10n.reviewsHistoryWrittenTitle,
       children: [
-        for (final row in rows)
+        for (final row in filled)
           ReviewHistoryRow(row: row, onEditReview: onEditReview),
       ],
     );
@@ -236,12 +243,13 @@ Future<void> _showEditReviewSheet(
   ReviewsHistoryRow row,
 ) {
   final eventId = row.editEventId;
-  if (eventId == null) return Future<void>.value();
+  final reviewer = state.user;
+  if (eventId == null || reviewer == null) return Future<void>.value();
   return showWriteReviewSheet(
     context: context,
     organizerId: row.review.organizerId,
     eventId: eventId,
-    reviewer: state.user,
+    reviewer: reviewer,
     existingReview: row.review,
   );
 }

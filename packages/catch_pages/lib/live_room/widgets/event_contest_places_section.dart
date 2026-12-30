@@ -16,22 +16,26 @@ class EventContestPlacesSection extends StatelessWidget {
   final Set<String> mine;
 
   @override
-  Widget build(BuildContext context) => CatchSection(
-    title: context.l10n.eventMatchesFinalPlaces,
-    children: [
-      for (final place in board.finalPlaces)
-        CatchIndexRow(
-          title: board.entry(place.entryId)?.name ?? '',
-          titleMaxLines: 3,
-          rank: place.place,
-          density: CatchIndexRowSize.compact,
-          selected: mine.contains(place.entryId),
-          onTap: null,
-          end: switch (board.markOf(place.entryId)) {
-            final mark? => CatchRowEnd.value(contestScore([mark])),
-            null => const CatchRowEnd.none(),
-          },
-        ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final places = CatchFilled.of(board.finalPlaces);
+    if (places == null) return const SizedBox.shrink();
+    return CatchSection(
+      title: context.l10n.eventMatchesFinalPlaces,
+      children: [
+        for (final place in places)
+          CatchIndexRow(
+            title: board.entry(place.entryId)?.name ?? '',
+            titleMaxLines: 3,
+            rank: place.place,
+            density: CatchIndexRowSize.compact,
+            selected: mine.contains(place.entryId),
+            onTap: null,
+            end: switch (board.markOf(place.entryId)) {
+              final mark? => CatchRowEnd.value(contestScore([mark])),
+              null => const CatchRowEnd.none(),
+            },
+          ),
+      ],
+    );
+  }
 }

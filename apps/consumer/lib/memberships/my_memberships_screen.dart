@@ -14,6 +14,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,17 +39,12 @@ class MyMembershipsScreen extends ConsumerWidget {
         body: CatchAsyncBoundary<String?>(
           value: ref.watch(uidProvider),
           errorContext: AppErrorContext.auth,
+          errorTitle: l10n.loadFailedYourMemberships,
+          loadingBuilder: (_) => const MyMembershipsSkeleton(),
           onRetry: () => ref.invalidate(uidProvider),
           builder: (context, uid) => uid == null
-              ? CatchPageBody.screen(
-                  children: [
-                    CatchEmptyState(
-                      icon: CatchIcons.locked,
-                      title: l10n.membershipsSignInTitle,
-                      message: l10n.membershipsSignInBody,
-                    ),
-                  ],
-                )
+              // Signed out, the router is on its way to sign-in.
+              ? const MyMembershipsSkeleton()
               : MyMembershipsBody(uid: uid),
         ),
       ),
@@ -175,10 +171,15 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
         ? refresh
         : null;
     final failed = change.hasError ? change : renewalFailed;
+    final memberships = ref.watch(provider);
     return CatchAsyncBoundary<MyMembershipsState>(
-      value: ref.watch(provider),
+      value: memberships,
       errorContext: AppErrorContext.payments,
-      onRetry: () => ref.invalidate(provider),
+      errorTitle: context.l10n.loadFailedYourMemberships,
+      loadingBuilder: (_) => const MyMembershipsSkeleton(),
+      // The page is built from other reads; the one that failed starts again.
+      onRetry: () =>
+          ref.retryFailedReads(memberships.error, composition: provider),
       builder: (context, state) => MyMembershipsList(
         state: state,
         now: DateTime.now(),
@@ -243,6 +244,16 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
   }
 }
 
+/// Memberships still loading: rows, as Payments loads.
+class MyMembershipsSkeleton extends StatelessWidget {
+  const MyMembershipsSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => const CatchPageBody.screen(
+    child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+  );
+}
+
 /// Provider-free list for previews and tests.
 class MyMembershipsList extends StatelessWidget {
   const MyMembershipsList({
@@ -278,13 +289,14 @@ class MyMembershipsList extends StatelessWidget {
     final l10n = context.l10n;
     if (state.isEmpty) {
       return CatchPageBody.screen(
-        children: [
-          CatchEmptyState(
-            icon: CatchIcons.membership,
+        body: CatchEmptyState.because(
+          CatchEmptyReason.fillsItself(
             title: l10n.membershipsEmptyTitle,
-            message: l10n.membershipsEmptyBody,
+            message: l10n.emptyMembershipsBody,
           ),
-        ],
+          icon: CatchIcons.membership,
+        ),
+        children: const [],
       );
     }
     return CatchPageBody.screen(

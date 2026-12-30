@@ -1,5 +1,6 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/launch_access_repository.dart';
+import 'package:catch_account/domain/launch_access_application.dart';
 import 'package:catch_consumer_app/launch_access/launch_access_application_screen.dart';
 import 'package:catch_consumer_app/launch_access/launch_access_controller.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -34,6 +35,63 @@ void main() {
     expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.text('Join the next city drop'), findsNothing);
   });
+
+  testWidgets('a guest who is not signed in is asked for a phone first', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [uidProvider.overrideWithValue(const AsyncData(null))],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const LaunchAccessApplicationScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(
+      find.byKey(const ValueKey('launch-access-verify-phone')),
+      findsOneWidget,
+    );
+    expect(findByTooltip('Back'), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsNothing);
+  });
+
+  for (final (status, title) in [
+    (LaunchAccessApplicationStatus.paused, 'Under review'),
+    (LaunchAccessApplicationStatus.invited, 'Invited'),
+  ]) {
+    testWidgets('a ${status.name} application says where it stands', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            uidProvider.overrideWithValue(const AsyncData('runner-1')),
+            watchLaunchAccessApplicationProvider('runner-1').overrideWithValue(
+              AsyncData(
+                LaunchAccessApplication(
+                  uid: 'runner-1',
+                  status: status,
+                  city: 'in-mh-mumbai',
+                ),
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const LaunchAccessApplicationScreen(),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text(title), findsOneWidget);
+      expect(find.text('Your application is saved.'), findsOneWidget);
+      expect(find.byType(CatchEmptyState), findsNothing);
+    });
+  }
 
   testWidgets('launch access form uses CatchField toggle for host interest', (
     tester,

@@ -7,33 +7,17 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Activity for a guest who is not signed in.
-class ActivitySignedOutEmptyState extends StatelessWidget {
-  const ActivitySignedOutEmptyState({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchEmptyState(
-      icon: CatchIcons.notifications,
-      title: context.l10n.dashboardActivitySectionTitleNoActivityYet,
-      message: context.l10n.dashboardActivitySectionMessageSignInAndBook,
-    );
-  }
-}
-
 /// The Activity list in whatever state it is in: rows grouped by day,
 /// the empty state, the loading rows or the error with a retry.
 class ActivitySection extends StatelessWidget {
   const ActivitySection.fromState({
     super.key,
     required this.state,
-    this.showEmptyState = true,
     this.onRetry,
     this.onOpenRoute,
   });
 
   final NotificationsListState state;
-  final bool showEmptyState;
   final VoidCallback? onRetry;
   final ValueChanged<String>? onOpenRoute;
 
@@ -45,32 +29,23 @@ class ActivitySection extends StatelessWidget {
       NotificationsAccessLoading() => const ActivitySectionSkeleton(count: 2),
       NotificationsAccessError(:final error) => CatchLocalizedErrorState(
         error,
+        title: l10n.loadFailedYourActivity,
         context: AppErrorContext.auth,
-        mode: CatchErrorStateMode.compact,
         onRetry: onRetry,
       ),
-      NotificationsActivityError(:final error?) => CatchLocalizedErrorState(
+      NotificationsActivityError(:final error) => CatchLocalizedErrorState(
         error,
+        title: l10n.loadFailedYourActivity,
         context: AppErrorContext.dashboard,
-        mode: CatchErrorStateMode.compact,
         onRetry: onRetry,
       ),
-      NotificationsActivityError() => CatchErrorState(
-        retryLabel: l10n.sharedActionTryAgain,
-        title: l10n.dashboardActivitySectionTitleActivityUnavailable,
-        message: l10n.dashboardActivitySectionMessageCouldNotLoadActivity,
-        mode: CatchErrorStateMode.compact,
-        onRetry: onRetry,
+      NotificationsEmpty() => CatchEmptyState.because(
+        CatchEmptyReason.allClear(
+          title: l10n.emptyActivityTitle,
+          message: l10n.emptyActivityBody,
+        ),
+        icon: CatchIcons.success,
       ),
-      NotificationsEmpty() || NotificationsSignedOut() =>
-        showEmptyState
-            ? CatchEmptyState(
-                icon: CatchIcons.notifications,
-                title: l10n.dashboardActivitySectionTitleNoNewActivity,
-                message:
-                    l10n.dashboardActivitySectionMessageNewCatchesBookingsAnd,
-              )
-            : const SizedBox.shrink(),
       NotificationsContent(:final groups) => NotificationDayList(
         groups: groups,
         onOpenRoute: onOpenRoute,
@@ -98,23 +73,24 @@ class NotificationDayList extends StatelessWidget {
       gap: CatchStackGap.section,
       children: [
         for (final group in groups)
-          CatchSection(
-            title: group.label,
-            children: [
-              for (final row in group.rows)
-                NotificationRow(
-                  type: row.type,
-                  title: row.title,
-                  time: row.timeLabel,
-                  body: row.subtitle,
-                  unread: row.isUnread,
-                  onTap: switch (row.route) {
-                    final route? => () => open(route),
-                    null => null,
-                  },
-                ),
-            ],
-          ),
+          if (CatchFilled.of(group.rows) case final rows?)
+            CatchSection(
+              title: group.label,
+              children: [
+                for (final row in rows)
+                  NotificationRow(
+                    type: row.type,
+                    title: row.title,
+                    time: row.timeLabel,
+                    body: row.subtitle,
+                    unread: row.isUnread,
+                    onTap: switch (row.route) {
+                      final route? => () => open(route),
+                      null => null,
+                    },
+                  ),
+              ],
+            ),
       ],
     );
   }
@@ -129,17 +105,15 @@ class ActivitySectionSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final row = NotificationRow(
+      title: l10n.dashboardActivitySectionTitleNoNewActivity,
+      body: l10n.dashboardActivitySectionMessageNewCatchesBookingsAnd,
+      time: l10n.dashboardNotificationsListStateVisiblecopyNow,
+    );
     return CatchSkeleton.content(
       child: CatchSection(
         title: l10n.dashboardNotificationsListStateLabelToday,
-        children: [
-          for (var index = 0; index < count; index += 1)
-            NotificationRow(
-              title: l10n.dashboardActivitySectionTitleNoNewActivity,
-              body: l10n.dashboardActivitySectionMessageNewCatchesBookingsAnd,
-              time: l10n.dashboardNotificationsListStateVisiblecopyNow,
-            ),
-        ],
+        children: [row, for (var index = 1; index < count; index += 1) row],
       ),
     );
   }

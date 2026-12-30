@@ -120,11 +120,6 @@
       "notes": "Activity route capture for uidProvider failure with explicit auth-context retry."
     },
     {
-      "id": "notifications_signed_out",
-      "status": "captured",
-      "notes": "Activity route capture for signed-out or missing uid state."
-    },
-    {
       "id": "notifications_activity_loading",
       "status": "captured",
       "notes": "Activity route capture for notification stream loading row."
@@ -183,27 +178,14 @@
       "id": "uid_error",
       "kind": "error",
       "status": "captured",
-      "source": "uidProvider failure renders CatchErrorState with AppErrorContext.auth and an identity retry instead of ActivitySignedOutEmptyState.",
+      "source": "uidProvider failure renders CatchErrorState with AppErrorContext.auth and an identity retry. A signed-out person never reaches this page: the router sends them to sign-in.",
       "captureIds": [
         "notifications_uid_error"
       ],
       "tests": [
         "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
-      "nextAction": "Keep identity failure visually distinct from the successfully resolved signed-out state.",
-      "previewIds": [
-        "ActivityScreen/Screen states"
-      ]
-    },
-    {
-      "id": "signed_out",
-      "kind": "permission",
-      "status": "captured",
-      "source": "A successfully resolved null uid alone renders ActivitySignedOutEmptyState; uidProvider failures use the separate uid_error state.",
-      "captureIds": [
-        "notifications_signed_out"
-      ],
-      "nextAction": "Separately confirm whether a real signed-out session should redirect through the shell.",
+      "nextAction": "Keep identity failure visually distinct from an empty activity list.",
       "previewIds": [
         "ActivityScreen/Screen states"
       ]
@@ -395,7 +377,6 @@
         ],
         "states": [
           "uid_loading",
-          "signed_out",
           "notifications_activity",
           "mark_all_read"
         ],
@@ -497,7 +478,7 @@
     {
       "id": "DP-NOTIFICATIONS-002",
       "status": "closed",
-      "nextAction": "Closed by deterministic captures for mark-all-read pending/error UI and notification deep-link failure feedback, alongside the existing loading, empty, error, signed-out, text scale, reduced-motion, and paired light/dark captures."
+      "nextAction": "Closed by deterministic captures for mark-all-read pending/error UI and notification deep-link failure feedback, alongside the existing loading, empty, error, text scale, reduced-motion, and paired light/dark captures."
     },
     {
       "id": "DP-NOTIFICATIONS-003",
@@ -507,7 +488,7 @@
     {
       "id": "DP-NOTIFICATIONS-004",
       "status": "closed",
-      "nextAction": "Closed. Activity preserves uidProvider failure as a branded auth error with retry, keeps resolved null uid as the distinct signed-out state, and has focused screen proof that identity failure never renders No activity yet."
+      "nextAction": "Closed. Activity preserves uidProvider failure as a branded auth error with retry, leaves signed-out people to the router's sign-in redirect, and has focused screen proof that identity failure never renders No activity yet."
     }
   ]
 }

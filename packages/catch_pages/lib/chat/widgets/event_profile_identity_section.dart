@@ -109,27 +109,27 @@ class _EventProfileIdentitySectionState
           ],
         ),
         if (isEmpty)
-          CatchEmptyState(
-            icon: CatchIcons.person,
-            title: l.eventProfileEmpty,
-            message: l.eventProfileEmptyBody,
+          CatchText(
+            l.eventProfileEmpty,
+            key: const ValueKey<String>('event-profile-only-name'),
+            tone: CatchTextTone.secondary,
           ),
-        if (profile.coreFields.isNotEmpty)
+        if (CatchFilled.of(profile.coreFields) case final coreFields?)
           CatchSection(
             title: l.eventProfileCore,
             children: [
-              for (final field in profile.coreFields)
+              for (final field in coreFields)
                 EventProfileAnswerField.read(
                   label: l.hostFormPersonFieldName(field: field.id),
                   answer: eventProfileValue(context, field),
                 ),
             ],
           ),
-        if (profile.cardFields.isNotEmpty)
+        if (CatchFilled.of(profile.cardFields) case final cardFields?)
           CatchSection(
             title: l.eventProfileSelectedAnswers,
             children: [
-              for (final field in profile.cardFields)
+              for (final field in cardFields)
                 EventProfileAnswerField.read(
                   label: field.id,
                   answer: eventProfileValue(context, field, core: false),

@@ -91,11 +91,6 @@
       "notes": "Payment History uid loading route capture."
     },
     {
-      "id": "payment_history_signed_out",
-      "status": "captured",
-      "notes": "Payment History signed out route capture."
-    },
-    {
       "id": "payment_history_uid_error",
       "status": "captured",
       "notes": "Payment History uid error route capture."
@@ -196,19 +191,6 @@
       ],
       "captureIds": [
         "payment_history_uid_error"
-      ]
-    },
-    {
-      "id": "signed_out",
-      "kind": "permission",
-      "status": "captured",
-      "source": "payment_history_signed_out captures the Sign in required CatchEmptyState.",
-      "nextAction": "Confirm shell redirect policy before deciding whether signed-out route access should remain visible.",
-      "previewIds": [
-        "PaymentHistoryScreen/Screen states"
-      ],
-      "captureIds": [
-        "payment_history_signed_out"
       ]
     },
     {
@@ -542,7 +524,7 @@
     {
       "id": "DP-PAYMENT-HISTORY-001",
       "status": "closed",
-      "nextAction": "Widgetbook now covers empty, loading, error, signed-out, populated rows, status badges, refund failure, missing event title, explicit receipt sheet, help action, and addon-driven theme/accessibility review."
+      "nextAction": "Widgetbook now covers empty, loading, error, populated rows, status badges, refund failure, missing event title, explicit receipt sheet, help action, and addon-driven theme/accessibility review."
     },
     {
       "id": "DP-PAYMENT-HISTORY-002",

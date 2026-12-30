@@ -92,7 +92,41 @@ void main() {
       });
     }
   }
+  testWidgets('groups that can’t load are never called empty', (tester) async {
+    var reads = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          eventChatDirectoryProvider.overrideWith((_) {
+            reads++;
+            return Stream<List<EventChatAccess>>.error(StateError('offline'));
+          }),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: EventChatDirectorySection(
+              onSelected: (_) {},
+              onSeeEvents: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.text('We couldn’t load your groups'), findsOneWidget);
+    expect(find.text('No event groups yet'), findsNothing);
+    final before = reads;
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(reads, greaterThan(before));
+  });
+
   testWidgets('an empty directory explains itself', (tester) async {
+    var sawEvents = false;
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -104,15 +138,20 @@ void main() {
           theme: AppTheme.light,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: EventChatDirectorySection(onSelected: (_) {})),
+          home: Scaffold(
+            body: EventChatDirectorySection(
+              onSelected: (_) {},
+              onSeeEvents: () => sawEvents = true,
+            ),
+          ),
         ),
       ),
     );
     await pumpFeatureUi(tester);
-    expect(find.byType(CatchButton), findsNothing);
     expect(find.byType(CatchEmptyState), findsOneWidget);
     expect(find.text('No event groups yet'), findsOneWidget);
-    expect(find.textContaining('its group chat appears here'), findsOneWidget);
+    await tester.tap(find.text('See events'));
+    expect(sawEvents, isTrue);
     expect(tester.takeException(), isNull);
   });
 }

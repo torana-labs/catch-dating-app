@@ -55,6 +55,18 @@ class HostMembershipPlanSheet extends ConsumerWidget {
       value: ref.watch(provider),
       onRetry: () => ref.invalidate(provider),
       errorContext: AppErrorContext.payments,
+      loadingBuilder: (context) => CatchSheet.standard(
+        title: context.l10n.membershipsPlansSectionTitle,
+        child: const CatchSection.loading(),
+      ),
+      errorBuilder: (context, _, _, retry) => CatchSheet.standard(
+        title: context.l10n.membershipsPlansSectionTitle,
+        child: CatchSection.failed(
+          message: context.l10n.loadFailedThePlan,
+          retryLabel: context.l10n.sharedActionTryAgain,
+          onRetry: retry ?? () => ref.invalidate(provider),
+        ),
+      ),
       builder: (context, plans) {
         final plan = plans.where((plan) => plan.id == planId).firstOrNull;
         if (plan == null) {

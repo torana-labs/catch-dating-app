@@ -1,6 +1,7 @@
 import 'package:catch_events/data/event_host_photos_repository.dart';
 import 'package:catch_events/domain/event_host_photos.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/event/photos/event_photo_viewer_screen.dart';
 import 'package:catch_pages/event/photos/event_photos_live_section.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
@@ -192,6 +193,43 @@ void main() {
   ) async {
     await _pump(tester, _Photos(EventHostPhotoAccess.none, const []));
     expect(find.byKey(const ValueKey('event-photos')), findsNothing);
+  });
+
+  testWidgets('a photo that can’t load says so instead of waiting forever', (
+    tester,
+  ) async {
+    final photos = _Photos(EventHostPhotoAccess.guest, [_photo(0)])
+      ..failure = StateError('unreachable');
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        observers: [FailedReadRecorder()],
+        overrides: [
+          eventHostPhotosRepositoryProvider.overrideWithValue(photos),
+          isObviouslyOfflineProvider.overrideWithValue(false),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const EventPhotoViewerScreen(
+            eventId: 'event-1',
+            initialPhotoId: 'photo-0',
+          ),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.text('We couldn’t load photos'), findsOneWidget);
+    expect(findByTooltip('Close photos'), findsOneWidget);
+
+    photos.failure = null;
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(
+      find.byKey(const ValueKey<String>('event-photo-viewer-0')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('photos that can’t load say so and load again', (tester) async {

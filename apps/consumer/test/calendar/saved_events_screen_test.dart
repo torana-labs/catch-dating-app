@@ -85,7 +85,7 @@ void main() {
       );
 
       expect(find.byType(CatchSkeleton), findsWidgets);
-      expect(find.text('No saved events yet'), findsNothing);
+      expect(find.text('Nothing saved yet'), findsNothing);
     });
 
     testWidgets('shows an auth error when the session fails to load', (
@@ -98,9 +98,9 @@ void main() {
         child: const SavedEventsScreen(),
       );
 
-      expect(find.text('Sign in problem'), findsOneWidget);
+      expect(find.text('We couldn’t load your saved events'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
-      expect(find.text('No saved events yet'), findsNothing);
+      expect(find.text('Nothing saved yet'), findsNothing);
     });
 
     testWidgets('shows an empty state when there are no saved events', (
@@ -112,11 +112,8 @@ void main() {
         child: const SavedEventsScreen(),
       );
 
-      expect(find.text('No saved events yet'), findsOneWidget);
-      expect(
-        find.text('Save events you want to revisit before booking.'),
-        findsOneWidget,
-      );
+      expect(find.text('Nothing saved yet'), findsOneWidget);
+      expect(find.text('See events'), findsOneWidget);
     });
 
     testWidgets('orders upcoming saved events before past saved events', (

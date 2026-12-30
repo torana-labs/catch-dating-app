@@ -135,6 +135,7 @@ Widget reviewsHistoryBodyStates(BuildContext context) {
               user: widgetbookUtilityViewer,
               rows: rows,
             ),
+            onRetrySession: widgetbookNoop,
             onRetryProfile: widgetbookNoop,
             onRetryReviews: widgetbookNoop,
             onEditReview: _noopReviewHistoryEdit,
@@ -146,10 +147,8 @@ Widget reviewsHistoryBodyStates(BuildContext context) {
         child: SizedBox(
           height: WidgetbookPreviewLayout.sliverPreviewHeight,
           child: ReviewsHistoryBody(
-            state: const ReviewsHistoryEmpty(
-              title: 'No reviews yet',
-              message: 'Reviews you write after events will appear here.',
-            ),
+            state: const ReviewsHistoryEmpty(),
+            onRetrySession: widgetbookNoop,
             onRetryProfile: widgetbookNoop,
             onRetryReviews: widgetbookNoop,
             onEditReview: _noopReviewHistoryEdit,
@@ -161,11 +160,11 @@ Widget reviewsHistoryBodyStates(BuildContext context) {
         child: SizedBox(
           height: WidgetbookPreviewLayout.sliverPreviewHeight,
           child: ReviewsHistoryBody(
-            state: const ReviewsHistoryError(
-              title: 'Reviews unavailable',
-              message: 'Could not load your reviews.',
+            state: ReviewsHistoryError(
+              error: StateError('Reviews failed'),
               retryTarget: ReviewsHistoryRetryTarget.reviews,
             ),
+            onRetrySession: widgetbookNoop,
             onRetryProfile: widgetbookNoop,
             onRetryReviews: widgetbookNoop,
             onEditReview: _noopReviewHistoryEdit,

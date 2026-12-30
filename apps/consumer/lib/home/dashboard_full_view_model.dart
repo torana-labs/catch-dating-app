@@ -76,6 +76,7 @@ class DashboardFullViewModel {
     required this.windowedEvents,
     required this.pendingReviewEvent,
     required this.attendedEventsSection,
+    this.afterEventFailed = false,
     this.weekEvents = const <GuestEventCard>[],
     this.nearYou = const DashboardSectionModel<List<Event>>.data(<Event>[]),
     this.following = const DashboardSectionModel<List<Event>>.data(<Event>[]),
@@ -92,6 +93,10 @@ class DashboardFullViewModel {
   final List<DashboardCatchWindow> windowedEvents;
   final GuestEventCard? pendingReviewEvent;
   final DashboardSectionModel<List<GuestEventCard>> attendedEventsSection;
+
+  /// Whether the guest's nights out, or the reviews they wrote, could not be
+  /// read, so Home cannot say what is waiting for them.
+  final bool afterEventFailed;
 
   /// The guest's other bookings this week, after [nextEvent].
   final List<GuestEventCard> weekEvents;
@@ -166,33 +171,28 @@ class DashboardHomeLoadError {
 /// The top bar's copy: a greeting with the guest's first name, and the
 /// date with their city over it.
 class DashboardHomeHeaderModel {
-  const DashboardHomeHeaderModel._({this.userName, this.now, this.city});
+  const DashboardHomeHeaderModel._({this.userName, this.city});
 
   final String? userName;
-  final DateTime? now;
 
   /// The city the guest set up, as the catalog labels it.
   final String? city;
 
+  /// Before it is known who the guest is: the greeting without a name.
   const factory DashboardHomeHeaderModel.empty() = DashboardHomeHeaderModel._;
 
-  factory DashboardHomeHeaderModel.full({
-    required UserProfile user,
-    required DateTime now,
-  }) => DashboardHomeHeaderModel._(
-    userName: user.greetingDisplayName,
-    now: now,
-    city: cityOptionByName(user.city)?.label ?? _trimmed(user.city),
-  );
+  factory DashboardHomeHeaderModel.full({required UserProfile user}) =>
+      DashboardHomeHeaderModel._(
+        userName: user.greetingDisplayName,
+        city: cityOptionByName(user.city)?.label ?? _trimmed(user.city),
+      );
 
-  String title(AppLocalizations l10n) {
+  String title(AppLocalizations l10n, DateTime now) {
+    final greeting = dashboardGreeting(l10n, now);
     final name = userName;
-    final timestamp = now;
-    if (name == null || timestamp == null) {
-      return l10n.dashboardDashboardFullViewModelTitleLetSFindYour;
-    }
+    if (name == null) return greeting;
     return l10n.dashboardDashboardFullViewModelTitleDashboardgreetingName(
-      dashboardGreeting: dashboardGreeting(l10n, timestamp),
+      dashboardGreeting: greeting,
       name: name,
     );
   }
@@ -334,9 +334,9 @@ DateTime dashboardHomeWeekEnd(DateTime now) =>
     _startOfDay(now).add(const Duration(days: dashboardHomeWeekDays));
 
 /// Events still to start, not booked and not cancelled, soonest first.
-List<Event> _openEvents(
+List<Event> openDashboardEvents(
   Iterable<Event> events, {
-  required Set<String> bookedEventIds,
+  Set<String> bookedEventIds = const <String>{},
   required DateTime now,
   required int limit,
   Set<String> excludedEventIds = const <String>{},
@@ -399,7 +399,9 @@ DashboardFullViewModel buildDashboardFullViewModel({
           .whereType<String>()
           .toSet() ??
       const <String>{};
-  final pendingReviewEvent = attendedEventsSection.data == null
+  // Until the reviews are read, nobody knows which event still waits for one.
+  final pendingReviewEvent =
+      attendedEventsSection.data == null || reviewsByUserState.value == null
       ? null
       : _latestUnreviewedAttendedEvent(
           attendedEventsSection.data!,
@@ -416,7 +418,7 @@ DashboardFullViewModel buildDashboardFullViewModel({
   final following = DashboardSectionModel<List<Event>>.from(followingAsync);
   final followingEvents = following.data == null
       ? null
-      : _openEvents(
+      : openDashboardEvents(
           following.data!,
           bookedEventIds: bookedEventIds,
           now: effectiveNow,
@@ -425,7 +427,7 @@ DashboardFullViewModel buildDashboardFullViewModel({
   final nearYou = DashboardSectionModel<List<Event>>.from(nearYouAsync);
   final nearYouEvents = nearYou.data == null
       ? null
-      : _openEvents(
+      : openDashboardEvents(
           nearYou.data!.where((event) => event.startTime.isBefore(weekEnd)),
           bookedEventIds: bookedEventIds,
           now: effectiveNow,
@@ -443,6 +445,9 @@ DashboardFullViewModel buildDashboardFullViewModel({
     windowedEvents: windowedEvents,
     pendingReviewEvent: pendingReviewEvent,
     attendedEventsSection: attendedEventsSection,
+    afterEventFailed:
+        attendedEventsSection.hasError ||
+        (reviewsByUserState.hasError && reviewsByUserState.value == null),
     weekEvents: List.unmodifiable(weekEvents),
     nearYou: nearYouEvents == null
         ? nearYou
@@ -473,14 +478,17 @@ GuestEventCard? _latestUnreviewedAttendedEvent(
 /// its cache, stay the same all day; Home drops what has already started.
 EventDiscoveryQuery? dashboardNearYouQuery(UserProfile user, DateTime now) {
   final city = cityOptionByName(user.city);
-  if (city == null) return null;
-  return EventDiscoveryQuery.forCity(
-    marketId: city.effectiveMarketId,
-    startAt: _startOfDay(now),
-    endBefore: dashboardHomeWeekEnd(now),
-    limit: dashboardHomeNearYouLimit * 2,
-  );
+  return city == null ? null : dashboardWeekQuery(city.effectiveMarketId, now);
 }
+
+/// Home's week in the city with [marketId].
+EventDiscoveryQuery dashboardWeekQuery(String marketId, DateTime now) =>
+    EventDiscoveryQuery.forCity(
+      marketId: marketId,
+      startAt: _startOfDay(now),
+      endBefore: dashboardHomeWeekEnd(now),
+      limit: dashboardHomeNearYouLimit * 2,
+    );
 
 /// Combines the guest's bookings, attended events and discovery reads into
 /// the time-axis Home model.
@@ -529,7 +537,6 @@ DashboardFullViewModel dashboardFullViewModel(
 /// here.
 @riverpod
 DashboardHomeScreenState dashboardHomeScreenState(Ref ref) {
-  final now = ref.watch(dashboardNowProvider);
   final userAsync = ref.watch(watchUserProfileProvider);
 
   return userAsync.when(
@@ -595,7 +602,7 @@ DashboardHomeScreenState dashboardHomeScreenState(Ref ref) {
       );
 
       return DashboardHomeScreenState.full(
-        header: DashboardHomeHeaderModel.full(user: user, now: now),
+        header: DashboardHomeHeaderModel.full(user: user),
         user: user,
         viewModel: viewModel,
         followedOrganizerIds: followedOrganizerIds,

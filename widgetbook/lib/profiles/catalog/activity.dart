@@ -53,8 +53,16 @@ Widget youActivityBodyStates(BuildContext context) {
           ),
         ),
         (
-          'no nights out in the range',
+          'no nights out ever',
           const YouActivityState(status: YouActivityStatus.empty, range: range),
+        ),
+        (
+          'no nights out in the range',
+          const YouActivityState(
+            status: YouActivityStatus.empty,
+            range: range,
+            attendedBefore: true,
+          ),
         ),
         (
           'loading',
@@ -80,6 +88,7 @@ Widget youActivityBodyStates(BuildContext context) {
               state: state,
               onRange: _ignoreRange,
               onRetry: _ignoreTap,
+              onSeeEvents: _ignoreTap,
             ),
           ),
         ),

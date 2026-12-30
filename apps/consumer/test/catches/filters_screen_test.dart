@@ -77,17 +77,35 @@ void main() {
     expect(find.byType(CatchChip), findsNWidgets(Gender.values.length));
   });
 
-  testWidgets('shows a retryable profile state instead of a blank body', (
-    tester,
-  ) async {
-    var watchCount = 0;
-
+  testWidgets('asks a guest without a profile to set one up', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          watchUserProfileProvider.overrideWith((ref) => Stream.value(null)),
+        ],
+        child: MaterialApp(theme: AppTheme.light, home: const FiltersScreen()),
+      ),
+    );
+    await pumpFeatureUi(tester);
+
+    expect(
+      find.byKey(const ValueKey<String>('filters-set-up-profile')),
+      findsOneWidget,
+    );
+    // Trying again would not make a profile, and there is nothing to save.
+    expect(find.text('Try again'), findsNothing);
+    expect(find.byKey(SwipeKeys.ageRangeSlider), findsNothing);
+  });
+
+  testWidgets('a failed profile read is an error with a retry', (tester) async {
+    var reads = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
           watchUserProfileProvider.overrideWith((ref) {
-            watchCount += 1;
-            return Stream.value(null);
+            reads++;
+            return Stream<UserProfile?>.error(StateError('offline'));
           }),
         ],
         child: MaterialApp(theme: AppTheme.light, home: const FiltersScreen()),
@@ -95,20 +113,14 @@ void main() {
     );
     await pumpFeatureUi(tester);
 
-    expect(find.text('Profile not available'), findsOneWidget);
     expect(
-      find.text(
-        'You can review submitted details in Forms & cards before setting up '
-        'the rest of your profile.',
-      ),
-      findsOneWidget,
+      find.byKey(const ValueKey<String>('filters-set-up-profile')),
+      findsNothing,
     );
-    expect(find.text('Try again'), findsOneWidget);
-    expect(find.byKey(SwipeKeys.ageRangeSlider), findsNothing);
-
+    final before = reads;
     await tester.tap(find.text('Try again'));
     await pumpFeatureUi(tester);
-    expect(watchCount, greaterThanOrEqualTo(2));
+    expect(reads, greaterThan(before));
   });
 
   testWidgets('saves filters through the controller mutation and pops', (

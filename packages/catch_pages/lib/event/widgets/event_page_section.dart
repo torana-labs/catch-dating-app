@@ -409,27 +409,28 @@ class EventWelcomeSection extends StatelessWidget {
           l10n.eventPageWelcomeTitle,
           variant: CatchTextVariant.sectionTitle,
         ),
-        CatchSection(
-          children: [
-            for (final item in welcome)
-              CatchIndexRow(
-                title: switch (item) {
-                  EventPageWelcome.introductions =>
-                    l10n.eventPageWelcomeHelloTitle,
-                  EventPageWelcome.sharedActivities =>
-                    l10n.eventPageWelcomeTogetherTitle,
-                },
-                body: switch (item) {
-                  EventPageWelcome.introductions =>
-                    l10n.eventPageWelcomeHelloBody,
-                  EventPageWelcome.sharedActivities =>
-                    l10n.eventPageWelcomeTogetherBody,
-                },
-                end: const CatchRowEnd.none(),
-                onTap: null,
-              ),
-          ],
-        ),
+        if (CatchFilled.of(welcome) case final welcome?)
+          CatchSection(
+            children: [
+              for (final item in welcome)
+                CatchIndexRow(
+                  title: switch (item) {
+                    EventPageWelcome.introductions =>
+                      l10n.eventPageWelcomeHelloTitle,
+                    EventPageWelcome.sharedActivities =>
+                      l10n.eventPageWelcomeTogetherTitle,
+                  },
+                  body: switch (item) {
+                    EventPageWelcome.introductions =>
+                      l10n.eventPageWelcomeHelloBody,
+                    EventPageWelcome.sharedActivities =>
+                      l10n.eventPageWelcomeTogetherBody,
+                  },
+                  end: const CatchRowEnd.none(),
+                  onTap: null,
+                ),
+            ],
+          ),
       ],
     );
     return quiet
@@ -449,7 +450,8 @@ class EventPlanSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final steps = plan.steps;
+    final steps = CatchFilled.of(plan.steps);
+    if (steps == null) return const SizedBox.shrink();
     return CatchSection(
       title: plan.title,
       timeline: true,
@@ -521,18 +523,22 @@ class EventGoodToKnowSection extends StatelessWidget {
   final List<EventPageNote> notes;
 
   @override
-  Widget build(BuildContext context) => CatchSection(
-    title: context.l10n.eventsEventDetailOverviewSectionTitleGoodToKnow,
-    children: [
-      for (final note in notes)
-        CatchIndexRow(
-          title: note.label,
-          body: note.body,
-          end: const CatchRowEnd.none(),
-          onTap: null,
-        ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final filled = CatchFilled.of(notes);
+    if (filled == null) return const SizedBox.shrink();
+    return CatchSection(
+      title: context.l10n.eventsEventDetailOverviewSectionTitleGoodToKnow,
+      children: [
+        for (final note in filled)
+          CatchIndexRow(
+            title: note.label,
+            body: note.body,
+            end: const CatchRowEnd.none(),
+            onTap: null,
+          ),
+      ],
+    );
+  }
 }
 
 /// How many are going. The page names nobody.
@@ -565,10 +571,12 @@ class EventPageReviewsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final respond = onRespond;
+    final filled = CatchFilled.of(reviews);
+    if (filled == null) return const SizedBox.shrink();
     return CatchSection(
       title: context.l10n.eventPageReviewsTitle,
       children: [
-        for (final review in reviews)
+        for (final review in filled)
           CatchIndexRow(
             title: review.name,
             badge: CatchIndexRowBadge(
@@ -602,22 +610,26 @@ class EventMoreSection extends StatelessWidget {
   final ValueChanged<PageEvent> onOpenEvent;
 
   @override
-  Widget build(BuildContext context) => CatchSection(
-    title: context.l10n.eventPageMoreTitle,
-    children: [
-      for (final EventPageMoreEvent(:event, :detail, :format) in events.take(3))
-        CatchIndexRow(
-          date: CatchIndexRowDate(
-            day: EventFormatters.shortMonth(event.localStartTime),
-            date: '${event.localStartTime.day}',
-            format: format,
+  Widget build(BuildContext context) {
+    final filled = CatchFilled.of(events.take(3).toList());
+    if (filled == null) return const SizedBox.shrink();
+    return CatchSection(
+      title: context.l10n.eventPageMoreTitle,
+      children: [
+        for (final EventPageMoreEvent(:event, :detail, :format) in filled)
+          CatchIndexRow(
+            date: CatchIndexRowDate(
+              day: EventFormatters.shortMonth(event.localStartTime),
+              date: '${event.localStartTime.day}',
+              format: format,
+            ),
+            title: event.title,
+            titleMaxLines: 2,
+            subtitle: detail,
+            end: CatchRowEnd.value(event.priceLabel),
+            onTap: () => onOpenEvent(event),
           ),
-          title: event.title,
-          titleMaxLines: 2,
-          subtitle: detail,
-          end: CatchRowEnd.value(event.priceLabel),
-          onTap: () => onOpenEvent(event),
-        ),
-    ],
-  );
+      ],
+    );
+  }
 }

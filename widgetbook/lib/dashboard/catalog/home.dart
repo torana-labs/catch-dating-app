@@ -1,5 +1,6 @@
 import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
 import 'package:catch_consumer_app/home/dashboard_home_body.dart';
+import 'package:catch_consumer_app/home/widgets/near_you_section.dart';
 import 'package:catch_consumer_app/home/your_plans_body.dart';
 import 'package:catch_consumer_app/home/your_plans_screen.dart';
 import 'package:catch_consumer_app/home/your_plans_state.dart';
@@ -36,6 +37,7 @@ final _actions = DashboardHomeActions(
   onExplore: () {},
   onRetryNearYou: () {},
   onRetryFollowing: () {},
+  onRetryAfterEvent: () {},
   onResetCheckInError: () {},
 );
 
@@ -105,6 +107,44 @@ Widget dashboardHomeSkeletonReview(BuildContext context) {
 }
 
 @widgetbook.UseCase(
+  name: 'Section states',
+  type: NearYouSection,
+  path: '[P1 product surfaces]/Dashboard home',
+)
+Widget nearYouSectionReview(BuildContext context) {
+  return WidgetbookPageCatalogFrame(
+    title: 'NearYouSection',
+    contractId: 'dashboard.home.near_you',
+    children: [
+      for (final (label, events) in [
+        (
+          'events',
+          DashboardSectionModel.data([
+            DashboardSurfaceFixtures.recommendationEvent,
+          ]),
+        ),
+        ('loading', const DashboardSectionModel<List<Event>>.loading()),
+        (
+          'failed',
+          const DashboardSectionModel<List<Event>>.error('unavailable'),
+        ),
+      ])
+        WidgetbookPageStateCard(
+          label: label,
+          child: WidgetbookDashboardPrimitiveFrame(
+            child: NearYouSection(
+              events: events,
+              onOpenEvent: _ignore,
+              onRetry: () {},
+              onExplore: () {},
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
   name: 'Your plans states',
   type: YourPlansBody,
   path: '[P1 product surfaces]/Dashboard home',
@@ -131,6 +171,7 @@ Widget yourPlansBodyReview(BuildContext context) {
               onSelectDay: _ignore,
               onOpenEvent: _ignore,
               onAllSaved: () {},
+              onExplore: () {},
               organizerNames: _organizerNames,
             ),
           ),

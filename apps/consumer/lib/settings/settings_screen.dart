@@ -361,6 +361,7 @@ class SettingsAccountSection extends StatelessWidget {
         if (profile.isError)
           CatchLocalizedErrorState(
             profile.error!,
+            title: l10n.loadFailedYourProfile,
             mode: CatchErrorStateMode.compact,
             onRetry: onRetryProfile,
           )

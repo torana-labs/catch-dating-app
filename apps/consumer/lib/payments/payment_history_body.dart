@@ -32,36 +32,28 @@ class PaymentHistoryBody extends StatelessWidget {
     switch (state.status) {
       case PaymentHistoryStatus.loading:
         return const CatchPageBody.screen(children: [PaymentHistorySkeleton()]);
-      case PaymentHistoryStatus.signedOut:
-        return CatchPageBody.screen(
-          children: [
-            CatchEmptyState(
-              icon: CatchIcons.locked,
-              title: l10n.paymentsPaymentHistoryScreenTitleSignInRequired,
-              message: l10n.paymentsPaymentHistoryScreenMessageSignInAgainTo,
-            ),
-          ],
-        );
       case PaymentHistoryStatus.error:
         final retry = state.retry;
         return CatchLocalizedErrorState(
           state.error!,
+          title: l10n.loadFailedYourPayments,
           context: AppErrorContext.payments,
           onRetry: retry == null ? null : () => onRetry(retry),
         );
       case PaymentHistoryStatus.content:
         break;
     }
-    if (history == null || history.isEmpty) {
+    final rows = CatchFilled.of(history?.rows ?? const <PaymentHistoryRow>[]);
+    if (history == null || rows == null) {
       return CatchPageBody.screen(
-        children: [
-          CatchEmptyState(
-            icon: CatchIcons.receipt,
-            title: l10n.paymentsPaymentHistoryScreenTitleNoPaymentsYet,
-            message:
-                l10n.paymentsPaymentHistoryScreenMessageEventBookingsAndRefunds,
+        body: CatchEmptyState.because(
+          CatchEmptyReason.fillsItself(
+            title: l10n.youPaymentsNone,
+            message: l10n.emptyPaymentsBody,
           ),
-        ],
+          icon: CatchIcons.receipt,
+        ),
+        children: const [],
       );
     }
     final refunds = _refundsCopy(l10n, history.refundsOnTheirWay);
@@ -91,7 +83,7 @@ class PaymentHistoryBody extends StatelessWidget {
           CatchSection(
             title: l10n.paymentsHistoryPaidTitle,
             children: [
-              for (final row in history.rows)
+              for (final row in rows)
                 PaymentHistoryRowTile(row: row, onTap: () => onOpen(row)),
             ],
           ),

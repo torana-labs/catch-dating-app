@@ -90,11 +90,6 @@
   ],
   "captures": [
     {
-      "id": "reviews_history_signed_out",
-      "status": "captured",
-      "notes": "Reviews History signed out route capture."
-    },
-    {
       "id": "reviews_history_profile_loading",
       "status": "captured",
       "notes": "Reviews History profile loading route capture."
@@ -141,22 +136,6 @@
     }
   ],
   "states": [
-    {
-      "id": "uid_missing",
-      "kind": "permission",
-      "status": "captured",
-      "source": "reviews_history_signed_out captures the Sign in to see reviews empty state through ReviewsHistoryState.",
-      "nextAction": "Confirm shell redirect policy before deciding whether signed-out route access should remain visible.",
-      "previewIds": [
-        "ReviewsHistoryScreen/Screen states"
-      ],
-      "tests": [
-        "apps/consumer/test/reviews/reviews_widgets_test.dart"
-      ],
-      "captureIds": [
-        "reviews_history_signed_out"
-      ]
-    },
     {
       "id": "profile_loading",
       "kind": "loading",
@@ -343,7 +322,6 @@
           "catch.top_bar"
         ],
         "states": [
-          "uid_missing",
           "profile_loading",
           "reviews_loading",
           "reviews_history_list"
@@ -427,7 +405,6 @@
           "catch.surface"
         ],
         "states": [
-          "uid_missing",
           "empty_reviews"
         ],
         "migration": "Keep feature-specific empty copy local while sharing CatchEmptyState primitives.",
@@ -446,7 +423,7 @@
     {
       "id": "DP-REVIEWS-HISTORY-002",
       "status": "closed",
-      "nextAction": "Reviews History route captures now cover signed-out, profile loading/error, reviews loading/error, empty, populated rows, missing event-context fallback, text scale, reduced motion, and light/dark. Remaining visual work moves to reference export, edit-sheet/supporting sheet captures, and pixel comparison."
+      "nextAction": "Reviews History route captures now cover profile loading/error, reviews loading/error, empty, populated rows, missing event-context fallback, text scale, reduced motion, and light/dark. Remaining visual work moves to reference export, edit-sheet/supporting sheet captures, and pixel comparison."
     },
     {
       "id": "DP-REVIEWS-HISTORY-003",

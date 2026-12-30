@@ -22,6 +22,9 @@ class EventSuccessStandingsSection extends StatelessWidget {
     return CatchSection(
       title:
           l10n.eventSuccessEventSuccessLiveRevealWidgetsTitleUnlockedTogether,
+      whenEmpty: CatchEmptyReason.fillsItself(
+        title: l10n.emptyMatchesStandingsTitle,
+      ),
       children: [
         for (final entry in entries)
           CatchIndexRow(

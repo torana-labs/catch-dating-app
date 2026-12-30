@@ -1,10 +1,14 @@
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_consumer_app/profile/activity/you_activity_body.dart';
 import 'package:catch_consumer_app/profile/activity/you_activity_state.dart';
 import 'package:catch_insights/data/user_analytics_repository.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Your activity, pushed from the You tab: the guest's nights out, profile
@@ -26,10 +30,24 @@ class _YouActivityScreenState extends ConsumerState<YouActivityScreen> {
     final report = catchAsyncStateFromAsyncValue(
       ref.watch(userAnalyticsProvider(query)),
     );
+    final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
+    // Only an empty range needs to know about the nights before it.
+    final attended =
+        uid == null ||
+            !report.hasData ||
+            report.value?.connectionSummary.eventsAttended != 0
+        ? null
+        : catchAsyncStateFromAsyncValue(
+            ref.watch(watchAttendedEventCardsProvider(uid)),
+          );
     final state = youActivityStateOf(
       range: _range,
-      report: report.hasData ? report.value : null,
+      report: report.hasData && !(attended?.isLoading ?? false)
+          ? report.value
+          : null,
       error: report.hasError ? report.error : null,
+      // Unread, the page speaks for the range alone, which is still true.
+      attendedBefore: attended?.value?.isNotEmpty ?? true,
     );
     return CatchRoot(
       child: CatchScreen(
@@ -43,6 +61,7 @@ class _YouActivityScreenState extends ConsumerState<YouActivityScreen> {
           state: state,
           onRange: (range) => setState(() => _range = range),
           onRetry: () => ref.invalidate(userAnalyticsProvider(query)),
+          onSeeEvents: () => context.goNamed(Routes.exploreScreen.name),
         ),
       ),
     );
@@ -72,6 +91,7 @@ YouActivityState youActivityStateOf({
   required YouActivityRange range,
   UserAnalyticsReport? report,
   Object? error,
+  bool attendedBefore = false,
 }) {
   if (error != null) {
     return YouActivityState(
@@ -93,6 +113,7 @@ YouActivityState youActivityStateOf({
   return YouActivityState(
     status: events == 0 ? YouActivityStatus.empty : YouActivityStatus.content,
     range: range,
+    attendedBefore: attendedBefore || events > 0,
     eventsAttended: events,
     chatsStarted: report.connectionSummary.chatsStarted,
     profileViews: report.profileSummary.profileViews,

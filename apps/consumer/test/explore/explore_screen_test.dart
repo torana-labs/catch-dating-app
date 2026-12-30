@@ -140,6 +140,17 @@ final _filterButton = find.descendant(
   matching: find.byType(CatchSearchFilterButton),
 );
 
+Future<void> _search(WidgetTester tester, String query) async {
+  await tester.enterText(
+    find.descendant(
+      of: find.byKey(const ValueKey('explore-search')),
+      matching: find.byType(EditableText),
+    ),
+    query,
+  );
+  await tester.pump();
+}
+
 Future<_Harness> _pumpExplore(
   WidgetTester tester, {
   AsyncValue<ExploreFeedViewModel> feed = const AsyncData(
@@ -332,7 +343,7 @@ void main() {
       );
 
       expect(_section(ExploreSectionKind.tonight), findsOneWidget);
-      expect(find.text('Nothing on tonight yet.'), findsOneWidget);
+      expect(find.text('Nothing on tonight yet'), findsOneWidget);
     });
 
     testWidgets('format chips set the format filter', (tester) async {
@@ -369,7 +380,7 @@ void main() {
         tester.element(find.byType(ExploreScreen)),
       );
       expect(container.read(exploreSearchQueryProvider), 'quiz');
-      expect(find.text('Nothing matches “quiz”'), findsOneWidget);
+      expect(find.text('No events match “quiz”'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(CatchButton, 'Clear search'));
       await tester.pump();
@@ -810,8 +821,74 @@ void main() {
         feed: AsyncError(StateError('feed down'), StackTrace.empty),
       );
 
-      expect(find.byType(CatchErrorState), findsOneWidget);
-      expect(find.byKey(const ValueKey('explore-search')), findsNothing);
+      expect(find.text('We couldn’t load events'), findsOneWidget);
+      expect(find.widgetWithText(CatchButton, 'Try again'), findsOneWidget);
+      expect(find.textContaining('No events'), findsNothing);
+      expect(find.byKey(const ValueKey('explore-search')), findsOneWidget);
+    });
+
+    testWidgets('a search still running never says nothing matches', (
+      tester,
+    ) async {
+      await _pumpExplore(
+        tester,
+        feed: const AsyncData(
+          ExploreFeedViewModel(items: [], searchPending: true),
+        ),
+        settle: false,
+      );
+      await _search(tester, 'quiz');
+
+      expect(find.byType(CatchSkeleton), findsWidgets);
+      expect(find.text('No events match “quiz”'), findsNothing);
+      expect(find.byKey(const ValueKey('explore-search')), findsOneWidget);
+    });
+
+    testWidgets('a search that failed says so and can be tried again', (
+      tester,
+    ) async {
+      await _pumpExplore(
+        tester,
+        feed: AsyncData(
+          ExploreFeedViewModel(
+            items: const [],
+            searchError: StateError('offline'),
+          ),
+        ),
+      );
+      await _search(tester, 'quiz');
+
+      expect(find.text('We couldn’t load the search'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('No events match “quiz”'), findsNothing);
+      expect(find.byKey(const ValueKey('explore-search')), findsOneWidget);
+    });
+
+    testWidgets('a format with nothing tonight offers every format', (
+      tester,
+    ) async {
+      final organizer = buildOrganizer(id: 'club-format');
+      await _pumpExplore(
+        tester,
+        feed: AsyncData(
+          ExploreFeedViewModel(
+            items: [_item('thursday', organizer, DateTime(2026, 7, 2, 19))],
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('explore-format-run')));
+      await pumpFeatureUi(tester);
+
+      expect(find.text('Nothing tonight in this format'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey('explore-section-every-format')),
+      );
+      await pumpFeatureUi(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ExploreScreen)),
+      );
+      expect(container.read(exploreFiltersProvider).format, isNull);
+      expect(find.text('Nothing on tonight yet'), findsOneWidget);
     });
 
     testWidgets('shows a skeleton while the feed loads', (tester) async {

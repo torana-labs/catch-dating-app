@@ -42,22 +42,23 @@ class CrossPathsInvitationScreen extends ConsumerWidget {
           title: context.l10n.crossPathsInvitationScreenTitle,
           back: const CatchTopBarBack(),
         ),
-        body: CatchPageBody.screen(
-          child: invitationAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            // The rules refuse an invitation that is gone or someone else's.
-            error: (error, _) => isPermissionDenied(error)
-                ? const CrossPathsInvitationUnavailableState()
-                : CatchLocalizedErrorState(
-                    error,
-                    onRetry: () => ref.invalidate(
-                      watchCrossPathsInvitationProvider(invitationId),
-                    ),
-                  ),
-            data: (invitation) => invitation == null
-                ? const CrossPathsInvitationUnavailableState()
-                : _InvitationDetail(invitation: invitation),
+        body: invitationAsync.when(
+          loading: () => const CatchPageBody.screen(
+            child: CatchSkeleton.page(CatchSkeletonBlock.detail),
           ),
+          // The rules refuse an invitation that is gone or someone else's.
+          error: (error, _) => isPermissionDenied(error)
+              ? const CrossPathsInvitationUnavailableState()
+              : CatchLocalizedErrorState(
+                  error,
+                  title: context.l10n.loadFailedThisInvitation,
+                  onRetry: () => ref.invalidate(
+                    watchCrossPathsInvitationProvider(invitationId),
+                  ),
+                ),
+          data: (invitation) => invitation == null
+              ? const CrossPathsInvitationUnavailableState()
+              : _InvitationDetail(invitation: invitation),
         ),
       ),
     );
@@ -73,7 +74,13 @@ class _InvitationDetail extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final uidAsync = ref.watch(uidProvider);
     final uid = catchAsyncStateFromAsyncValue(uidAsync).value;
-    if (uid == null || !invitation.participantIds.contains(uid)) {
+    // Signed out, the router is on its way to sign-in.
+    if (uid == null) {
+      return const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.detail),
+      );
+    }
+    if (!invitation.participantIds.contains(uid)) {
       return const CrossPathsInvitationUnavailableState();
     }
     final otherUid = invitation.senderUid == uid
@@ -90,13 +97,16 @@ class _InvitationDetail extends ConsumerWidget {
     if (profileState.isLoading ||
         eventState.isLoading ||
         pairHoldState.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.detail),
+      );
     }
     if (profileState.hasError ||
         eventState.hasError ||
         pairHoldState.hasError) {
       return CatchLocalizedErrorState(
         profileState.error ?? eventState.error ?? pairHoldState.error!,
+        title: context.l10n.loadFailedThisInvitation,
         onRetry: () {
           ref.invalidate(watchPublicProfileProvider(otherUid));
           ref.invalidate(watchEventProvider(invitation.eventId));
@@ -113,12 +123,14 @@ class _InvitationDetail extends ConsumerWidget {
     if (profile == null || event == null) {
       return const CrossPathsInvitationUnavailableState();
     }
-    return _InvitationDetailBody(
-      invitation: invitation,
-      profile: profile,
-      event: event,
-      currentUid: uid,
-      pairHold: pairHoldState.value,
+    return CatchPageBody.screen(
+      child: _InvitationDetailBody(
+        invitation: invitation,
+        profile: profile,
+        event: event,
+        currentUid: uid,
+        pairHold: pairHoldState.value,
+      ),
     );
   }
 }

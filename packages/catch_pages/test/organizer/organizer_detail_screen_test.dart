@@ -212,7 +212,8 @@ void main() {
 
     expect(find.text('Initial Club'), findsWidgets);
     expect(find.byType(OrganizerPageCover), findsOneWidget);
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(find.byType(CatchLoadingIndicator), findsNothing);
   });
 
   testWidgets('shows detail-provider errors', (tester) async {
@@ -226,7 +227,8 @@ void main() {
       ),
     );
 
-    expect(find.text(_error), findsOneWidget);
+    expect(find.text('We couldn’t load this organizer'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('shows a not-found state', (tester) async {
@@ -240,8 +242,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Organizer not found'), findsOneWidget);
-    expect(find.text('This organizer is no longer available.'), findsOneWidget);
+    expect(find.text('This organizer isn’t here anymore'), findsOneWidget);
+    expect(find.text('Go back'), findsOneWidget);
   });
 
   for (final leaving in [false, true]) {

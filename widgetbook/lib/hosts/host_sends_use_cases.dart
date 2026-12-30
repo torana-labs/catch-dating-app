@@ -130,6 +130,8 @@ Widget sendsChoose(BuildContext context) => _phone(
     onEvent: () {},
     onFollowers: () {},
     onSetUpWhatsapp: () {},
+    onNewEvent: () {},
+    onRetry: () {},
   ),
 );
 

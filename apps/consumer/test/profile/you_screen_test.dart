@@ -87,6 +87,7 @@ void main() {
           Routes.reviewsHistoryScreen,
           Routes.paymentHistoryScreen,
           Routes.settingsScreen,
+          Routes.onboardingScreen,
         ])
           GoRoute(
             path: route.path == Routes.formProfilesScreen.path
@@ -281,6 +282,31 @@ void main() {
     expect(find.byType(ProfileEditScreen), findsOneWidget);
   });
 
+  testWidgets('a guest without a profile is asked to set one up', (
+    tester,
+  ) async {
+    final router = await pumpYou(tester, profile: Stream.value(null));
+
+    expect(find.text('Finish your profile'), findsOneWidget);
+    expect(find.byKey(const ValueKey('you-row-plans')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('you-set-up-profile')));
+    await pumpFeatureUi(tester);
+    expect(router.state.uri.path, Routes.onboardingScreen.path);
+  });
+
+  testWidgets('editing without a profile leads to setting one up', (
+    tester,
+  ) async {
+    final router = await pumpYou(tester, profile: Stream.value(null));
+    router.go(Routes.profileEditScreen.path);
+    await pumpFeatureUi(tester);
+
+    expect(find.text('Finish your profile'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('profile-edit-set-up')));
+    await pumpFeatureUi(tester);
+    expect(router.state.uri.path, Routes.onboardingScreen.path);
+  });
+
   testWidgets('hides the strength tile once everything is done', (
     tester,
   ) async {
@@ -305,6 +331,7 @@ void main() {
             ),
             onOpen: (_) {},
             onRetry: () {},
+            onSetUp: () {},
           ),
         ),
       ),
@@ -329,7 +356,7 @@ void main() {
   ) async {
     await pumpYou(tester, profile: Stream<UserProfile?>.value(null));
 
-    expect(find.byType(CatchEmptyState), findsOneWidget);
+    expect(find.byKey(const ValueKey('you-set-up-profile')), findsOneWidget);
     expect(find.byKey(const ValueKey('you-row-payments')), findsOneWidget);
     expect(find.byKey(const ValueKey('you-settings')), findsOneWidget);
   });

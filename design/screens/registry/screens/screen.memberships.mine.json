@@ -105,16 +105,6 @@
       "nextAction": "Capture the routed empty state once memberships leave test mode."
     },
     {
-      "id": "signed_out",
-      "kind": "permission",
-      "status": "implemented",
-      "source": "MyMembershipsScreen renders a sign-in empty state when uidProvider resolves null.",
-      "nextAction": "Capture the routed signed-out state once memberships leave test mode.",
-      "previewIds": [
-        "MyMembershipsScreen/Screen states"
-      ]
-    },
-    {
       "id": "self_serve_change",
       "kind": "mutation",
       "status": "implemented",

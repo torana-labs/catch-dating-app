@@ -1,4 +1,5 @@
 import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
+import 'package:catch_consumer_app/home/widgets/near_you_section.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
@@ -7,7 +8,6 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -27,6 +27,7 @@ class DashboardHomeActions {
     required this.onExplore,
     required this.onRetryNearYou,
     required this.onRetryFollowing,
+    required this.onRetryAfterEvent,
     required this.onResetCheckInError,
   });
 
@@ -41,6 +42,10 @@ class DashboardHomeActions {
   final VoidCallback onExplore;
   final VoidCallback onRetryNearYou;
   final VoidCallback onRetryFollowing;
+
+  /// Reads the nights out and the reviews behind the after-event prompts
+  /// again.
+  final VoidCallback onRetryAfterEvent;
   final VoidCallback onResetCheckInError;
 }
 
@@ -90,23 +95,10 @@ class DashboardHomeBody extends StatelessWidget {
 
     // The next booking as the screen's poster, with what to do about it
     // under it: check in once doors open, otherwise open it; directions;
-    // and, where there is room, the event's group chat. Before the first
-    // booking: where the next one will show, and the way to Explore.
-    final Widget nextUp;
+    // and, where there is room, the event's group chat.
+    final Widget? nextUp;
     if (next == null) {
-      nextUp = CatchEmptyState(
-        key: const ValueKey<String>('dashboard-home-nothing-booked'),
-        icon: CatchIcons.date,
-        title: l10n.dashboardHomeNothingBookedTitle,
-        message: l10n.dashboardHomeNothingBookedBody,
-        actions: [
-          CatchButton(
-            key: actionKey('findEvent'),
-            label: l10n.dashboardHomeFindSomething,
-            onPressed: actions.onExplore,
-          ),
-        ],
-      );
+      nextUp = null;
     } else {
       final start = next.localStartTime;
       final organizerName = organizerNames[next.organizerId];
@@ -189,153 +181,89 @@ class DashboardHomeBody extends StatelessWidget {
     }
 
     // The stay-in-touch windows still open and the latest event waiting
-    // for a review, as rows on one tile.
+    // for a review, as rows on one tile. When what they are made from could
+    // not be read, a line says so.
     final review = viewModel.pendingReviewEvent;
-    final Widget? afterEvent =
-        viewModel.windowedEvents.isEmpty && review == null
-        ? null
-        : CatchSurface(
-            key: const ValueKey<String>('dashboard-home-after-event'),
-            padding: CatchSurfacePadding.sm,
-            child: CatchSection(
-              children: [
-                for (final window in viewModel.windowedEvents)
-                  CatchIndexRow(
-                    key: ValueKey<String>(
-                      'dashboard-home-window-${window.event.eventId}',
-                    ),
-                    icon: CatchIcons.people,
-                    iconTone: CatchIndexRowTone.success,
-                    title: l10n.dashboardHomeStayInTouchTitle(
-                      eventName: window.event.title,
-                    ),
-                    subtitle: l10n.dashboardHomeStayInTouchBody(
-                      hours: _hoursLeft(window.windowClosesAt, now),
-                    ),
-                    titleMaxLines: 2,
-                    onTap: () => actions.onStayInTouch(window.event),
-                    end: const CatchRowEnd.opens(),
-                  ),
-                if (review != null)
-                  CatchIndexRow(
-                    key: ValueKey<String>(
-                      'dashboard-home-review-${review.eventId}',
-                    ),
-                    icon: CatchIcons.feedback,
-                    iconTone: CatchIndexRowTone.info,
-                    title: l10n.dashboardHomeReviewTitle(
-                      eventName: review.title,
-                    ),
-                    subtitle: l10n.dashboardHomeReviewBody,
-                    titleMaxLines: 2,
-                    onTap: () => actions.onReview(review),
-                    end: const CatchRowEnd.opens(),
-                  ),
-              ],
-            ),
-          );
+    final afterEvent = <Widget>[
+      if (CatchFilled.of([
+            for (final window in viewModel.windowedEvents)
+              CatchIndexRow(
+                key: ValueKey<String>(
+                  'dashboard-home-window-${window.event.eventId}',
+                ),
+                icon: CatchIcons.people,
+                iconTone: CatchIndexRowTone.success,
+                title: l10n.dashboardHomeStayInTouchTitle(
+                  eventName: window.event.title,
+                ),
+                subtitle: l10n.dashboardHomeStayInTouchBody(
+                  hours: _hoursLeft(window.windowClosesAt, now),
+                ),
+                titleMaxLines: 2,
+                onTap: () => actions.onStayInTouch(window.event),
+                end: const CatchRowEnd.opens(),
+              ),
+            if (review != null)
+              CatchIndexRow(
+                key: ValueKey<String>(
+                  'dashboard-home-review-${review.eventId}',
+                ),
+                icon: CatchIcons.feedback,
+                iconTone: CatchIndexRowTone.info,
+                title: l10n.dashboardHomeReviewTitle(eventName: review.title),
+                subtitle: l10n.dashboardHomeReviewBody,
+                titleMaxLines: 2,
+                onTap: () => actions.onReview(review),
+                end: const CatchRowEnd.opens(),
+              ),
+          ])
+          case final rows?)
+        CatchSurface(
+          key: const ValueKey<String>('dashboard-home-after-event'),
+          padding: CatchSurfacePadding.sm,
+          child: CatchSection(children: [...rows]),
+        ),
+      if (viewModel.afterEventFailed)
+        CatchSection.failed(
+          key: const ValueKey<String>('dashboard-home-after-event-failed'),
+          message: l10n.loadFailedPastEvents,
+          retryLabel: l10n.sharedActionTryAgain,
+          onRetry: actions.onRetryAfterEvent,
+        ),
+    ];
 
     // The guest's other bookings this week.
-    final Widget? week = viewModel.weekEvents.isEmpty
-        ? null
-        : CatchSection(
-            key: const ValueKey<String>('dashboard-home-week'),
-            title: l10n.dashboardHomeLaterThisWeek,
-            children: [
-              for (final event in viewModel.weekEvents)
-                CatchIndexRow(
-                  key: ValueKey<String>(
-                    'dashboard-home-booking-${event.eventId}',
-                  ),
-                  date: _dateTile(event.localStartTime, event.activityKind),
-                  title: event.title,
-                  meta: [
-                    EventFormatters.time(event.localStartTime),
-                    ?organizerNames[event.organizerId],
-                  ].join(' · '),
-                  onTap: () => actions.onOpenBooking(event),
-                  end: const CatchRowEnd.opens(),
-                ),
-            ],
-          );
+    final Widget? week = switch (CatchFilled.of(viewModel.weekEvents)) {
+      null => null,
+      final events => CatchSection(
+        key: const ValueKey<String>('dashboard-home-week'),
+        title: l10n.dashboardHomeLaterThisWeek,
+        children: [
+          for (final event in events)
+            CatchIndexRow(
+              key: ValueKey<String>('dashboard-home-booking-${event.eventId}'),
+              date: _dateTile(event.localStartTime, event.activityKind),
+              title: event.title,
+              meta: [
+                EventFormatters.time(event.localStartTime),
+                ?organizerNames[event.organizerId],
+              ].join(' · '),
+              onTap: () => actions.onOpenBooking(event),
+              end: const CatchRowEnd.opens(),
+            ),
+        ],
+      ),
+    };
 
-    // Events this week in the guest's city: a rail of posters on phones,
-    // a grid wider, with the way to Explore under it.
+    // Events this week in the guest's city, with the way to Explore under
+    // them unless the page already leads with it.
     final nearYou = viewModel.nearYou;
-    final nearYouEvents = nearYou.data;
-    final Widget? nearYouSection = (nearYouEvents?.isNotEmpty ?? true)
-        ? CatchStack(
-            key: const ValueKey<String>('dashboard-home-near-you'),
-            children: [
-              CatchSection(
-                title: l10n.dashboardHomeNearYouTitle,
-                dividers: CatchSectionPlacement.none,
-                children: [
-                  if (nearYou.hasError)
-                    CatchLocalizedErrorState(
-                      nearYou.error!,
-                      context: AppErrorContext.dashboard,
-                      mode: CatchErrorStateMode.compact,
-                      onRetry: actions.onRetryNearYou,
-                    )
-                  else
-                    CatchSkeleton.content(
-                      enabled: nearYou.isLoading,
-                      child: CatchRail(
-                        label: l10n.dashboardHomeNearYouTitle,
-                        itemWidth: CatchLayout.recommendationRailItemMinWidth,
-                        wrap: size == CatchWindowSize.compact
-                            ? CatchRailMode.never
-                            : CatchRailMode.always,
-                        children: [
-                          if (nearYouEvents == null)
-                            for (var index = 0; index < 2; index += 1)
-                              CatchEventCard(
-                                variant: CatchEventCardVariant.compact,
-                                title: l10n.dashboardHomeNearYouTitle,
-                                format: CatchFormat.games,
-                                when: l10n.dashboardHomeLaterThisWeek,
-                                place: l10n.dashboardHomeYourPlans,
-                              )
-                          else
-                            for (final event in nearYouEvents)
-                              CatchEventCard(
-                                key: ValueKey<String>(
-                                  'dashboard-home-near-you-${event.id}',
-                                ),
-                                title: event.title,
-                                format: catchFormatForActivity(
-                                  event.activityKind,
-                                ),
-                                variant: CatchEventCardVariant.compact,
-                                formatLabel: event.eventFormat.label,
-                                when: _dayAndTime(event.localStartTime),
-                                flag: event.isFull
-                                    ? l10n.dashboardHomeFull
-                                    : null,
-                                place: event.locationName,
-                                price: _price(l10n, event),
-                                imageUrl: event.photoUrl,
-                                status: event.isFull
-                                    ? CatchEventCardStatus.soldOut
-                                    : null,
-                                onTap: () => actions.onOpenEvent(event),
-                              ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-              if (nearYouEvents != null)
-                CatchButton(
-                  key: actionKey('explore'),
-                  label: l10n.dashboardHomeSeeMoreOnExplore,
-                  variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
-                  trailing: CatchIcon(CatchIcons.forward),
-                  onPressed: actions.onExplore,
-                ),
-            ],
+    final Widget? nearYouSection = (nearYou.data?.isNotEmpty ?? true)
+        ? NearYouSection(
+            events: nearYou,
+            onOpenEvent: actions.onOpenEvent,
+            onRetry: actions.onRetryNearYou,
+            onExplore: next == null ? null : actions.onExplore,
           )
         : null;
 
@@ -343,31 +271,26 @@ class DashboardHomeBody extends StatelessWidget {
     // is.
     final following = viewModel.following;
     final followingEvents = following.data;
-    final Widget? followingSection = (followingEvents?.isNotEmpty ?? true)
-        ? CatchSection(
+    final Widget? followingSection = following.hasError
+        ? CatchSection.failed(
             key: const ValueKey<String>('dashboard-home-following'),
             title: l10n.dashboardHomeFollowingTitle,
-            children: [
-              if (following.hasError)
-                CatchLocalizedErrorState(
-                  following.error!,
-                  context: AppErrorContext.dashboard,
-                  mode: CatchErrorStateMode.compact,
-                  onRetry: actions.onRetryFollowing,
-                )
-              else if (followingEvents == null)
-                for (var index = 0; index < 2; index += 1)
-                  CatchSkeleton.content(
-                    child: CatchIndexRow(
-                      title: l10n.dashboardHomeFollowingTitle,
-                      meta: l10n.dashboardHomeLaterThisWeek,
-                      date: const CatchIndexRowDate(day: '', date: ''),
-                      onTap: null,
-                      end: const CatchRowEnd.none(),
-                    ),
-                  )
-              else
-                for (final event in followingEvents)
+            message: l10n.loadFailedEvents,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: actions.onRetryFollowing,
+          )
+        : followingEvents == null
+        ? CatchSection.loading(
+            key: const ValueKey<String>('dashboard-home-following'),
+            title: l10n.dashboardHomeFollowingTitle,
+          )
+        : switch (CatchFilled.of(followingEvents)) {
+            null => null,
+            final events => CatchSection(
+              key: const ValueKey<String>('dashboard-home-following'),
+              title: l10n.dashboardHomeFollowingTitle,
+              children: [
+                for (final event in events)
                   CatchIndexRow(
                     key: ValueKey<String>(
                       'dashboard-home-following-${event.id}',
@@ -376,7 +299,7 @@ class DashboardHomeBody extends StatelessWidget {
                     title: event.title,
                     meta: [
                       ?event.organizerSummary?.name,
-                      _price(l10n, event),
+                      dashboardEventPrice(l10n, event),
                     ].join(' · '),
                     progress: CatchIndexRowProgress(
                       value: event.signedUpCount,
@@ -395,13 +318,36 @@ class DashboardHomeBody extends StatelessWidget {
                           : CatchIndexRowTone.neutral,
                     ),
                   ),
-            ],
-          )
-        : null;
+              ],
+            ),
+          };
+
+    final discover = <Widget>[?nearYouSection, ?followingSection];
+
+    // Before the first booking the message leads, and what there is to do
+    // follows it.
+    if (nextUp == null) {
+      return CatchPageBody(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.firstUse(
+            title: l10n.dashboardPlansBookedEmpty,
+            message: l10n.emptyHomeBody,
+            action: CatchEmptyAction(
+              key: actionKey('findEvent'),
+              label: l10n.dashboardHomeFindSomething,
+              onPressed: actions.onExplore,
+            ),
+          ),
+          key: const ValueKey<String>('dashboard-home-nothing-booked'),
+          icon: CatchIcons.date,
+          next: [...afterEvent, ...discover],
+        ),
+      );
+    }
 
     final yours = <Widget>[
       nextUp,
-      ?afterEvent,
+      ...afterEvent,
       ?week,
       // The way into every plan sits under what it summarises.
       CatchButton(
@@ -413,7 +359,6 @@ class DashboardHomeBody extends StatelessWidget {
         onPressed: actions.onOpenPlans,
       ),
     ];
-    final discover = <Widget>[?nearYouSection, ?followingSection];
 
     if (size == CatchWindowSize.expanded) {
       return CatchPageBody(
@@ -435,10 +380,8 @@ class DashboardHomeBody extends StatelessWidget {
   }
 }
 
-String _dayAndTime(DateTime start) =>
-    '${EventFormatters.shortWeekday(start)} ${EventFormatters.time(start)}';
-
-String _price(AppLocalizations l10n, Event event) => event.isFree
+/// What an event costs, as Home says it.
+String dashboardEventPrice(AppLocalizations l10n, Event event) => event.isFree
     ? l10n.dashboardHomeFree
     : EventFormatters.priceInPaise(
         event.priceInPaise,

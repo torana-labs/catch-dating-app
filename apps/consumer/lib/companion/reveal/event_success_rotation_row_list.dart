@@ -22,26 +22,25 @@ class EventSuccessRotationRowList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (peersLoading) {
-      return CatchBadge(
-        label:
-            l10n.eventSuccessEventSuccessLiveRevealWidgetsLabelLoadingPartners,
-        icon: CatchIcons.pending,
-      );
-    }
-    return EventSuccessAssignmentSurface(
-      title:
-          l10n.eventSuccessEventSuccessLiveRevealWidgetsTitleUnlockedTogether,
-      child: CatchSection(
-        children: [
-          for (final slot in slots)
-            EventSuccessRotationRow(
-              slot: slot,
-              peerName:
-                  profilesByUid[slot.peerUid]?.name ??
-                  l10n.eventSuccessEventSuccessLiveRevealWidgetsVisiblecopyPartner,
-            ),
-        ],
+    final filled = CatchFilled.of(slots);
+    if (filled == null) return const SizedBox.shrink();
+    // Times and tables are known; who it is with is still on its way.
+    return CatchSkeleton.content(
+      enabled: peersLoading,
+      child: EventSuccessAssignmentSurface(
+        title:
+            l10n.eventSuccessEventSuccessLiveRevealWidgetsTitleUnlockedTogether,
+        child: CatchSection(
+          children: [
+            for (final slot in filled)
+              EventSuccessRotationRow(
+                slot: slot,
+                peerName:
+                    profilesByUid[slot.peerUid]?.name ??
+                    l10n.eventSuccessEventSuccessLiveRevealWidgetsVisiblecopyPartner,
+              ),
+          ],
+        ),
       ),
     );
   }

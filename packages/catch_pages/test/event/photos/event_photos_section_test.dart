@@ -195,7 +195,8 @@ void main() {
 
   testWidgets('a guest adds photos, or only sees the host’s', (tester) async {
     await _pump(tester, _state(access: EventHostPhotoAccess.guest));
-    expect(find.text('No photos yet. Add the first one.'), findsOneWidget);
+    expect(find.text('No photos yet'), findsOneWidget);
+    expect(find.text('Add the first one.'), findsOneWidget);
     expect(find.text('Add photos'), findsOneWidget);
 
     await _pump(

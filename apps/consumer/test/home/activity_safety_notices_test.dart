@@ -27,6 +27,7 @@ Future<void> _pump(
   WidgetTester tester, {
   required List<SafetyNotice> notices,
   ValueChanged<SafetyNotice>? onAppeal,
+  VoidCallback? onRetryNotices,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -40,6 +41,7 @@ Future<void> _pump(
             onOpenRoute: (_) {},
             notices: notices,
             onAppeal: onAppeal,
+            onRetryNotices: onRetryNotices,
           ),
         ),
       ),
@@ -91,5 +93,15 @@ void main() {
       find.byKey(const ValueKey<String>('activity-safety-notices')),
       findsNothing,
     );
+  });
+
+  testWidgets('notices that could not be read say so and try again', (
+    tester,
+  ) async {
+    var retried = 0;
+    await _pump(tester, notices: const [], onRetryNotices: () => retried++);
+    expect(find.text('We couldn’t load messages'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(retried, 1);
   });
 }

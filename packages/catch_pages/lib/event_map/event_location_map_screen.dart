@@ -80,6 +80,7 @@ class _EventLocationMapRouteScreenState
       errorBuilder: (_, error, _, onBoundaryRetry) => ChromelessMapScaffold(
         child: CatchLocalizedErrorState(
           error,
+          title: context.l10n.loadFailedTheMap,
           context: AppErrorContext.event,
           onRetry: onBoundaryRetry,
         ),
@@ -88,12 +89,16 @@ class _EventLocationMapRouteScreenState
         final event = vm?.event;
         if (event == null) {
           return ChromelessMapScaffold(
-            child: CatchErrorState(
-              title:
-                  context.l10n.eventsEventLocationMapScreenTitleEventNotFound,
-              message:
-                  context.l10n.eventsEventLocationMapScreenMessageThisEventIsNo,
-              actions: const [CatchErrorBackButton()],
+            child: CatchEmptyState.because(
+              CatchEmptyReason.gone(
+                title: context.l10n.emptyEventGoneTitle,
+                message: context.l10n.emptyGuestEventGoneBody,
+                back: CatchEmptyAction(
+                  label: context.l10n.emptySomeonesProfileGoneAction,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ),
+              icon: CatchIcons.event,
             ),
           );
         }

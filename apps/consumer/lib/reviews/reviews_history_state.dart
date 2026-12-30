@@ -21,30 +21,23 @@ final class ReviewsHistoryLoading extends ReviewsHistoryState {
 }
 
 final class ReviewsHistoryEmpty extends ReviewsHistoryState {
-  const ReviewsHistoryEmpty({required this.title, required this.message});
-
-  final String title;
-  final String message;
+  const ReviewsHistoryEmpty();
 }
 
-enum ReviewsHistoryRetryTarget { profile, reviews }
+enum ReviewsHistoryRetryTarget { session, profile, reviews }
 
 final class ReviewsHistoryError extends ReviewsHistoryState {
-  const ReviewsHistoryError({
-    required this.title,
-    required this.message,
-    required this.retryTarget,
-  });
+  const ReviewsHistoryError({required this.error, required this.retryTarget});
 
-  final String title;
-  final String message;
+  final Object error;
   final ReviewsHistoryRetryTarget retryTarget;
 }
 
 final class ReviewsHistoryContent extends ReviewsHistoryState {
   const ReviewsHistoryContent({required this.user, required this.rows});
 
-  final UserProfile user;
+  /// Who edits a review; null before the guest has a profile.
+  final UserProfile? user;
   final List<ReviewsHistoryRow> rows;
 }
 

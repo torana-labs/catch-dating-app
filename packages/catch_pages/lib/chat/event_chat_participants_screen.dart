@@ -139,6 +139,17 @@ class _EventChatParticipantsScreenState
     final active =
         _resumed && ((ModalRoute.isCurrentOf(context) ?? true) || _ownedDialog);
     _syncActive(active);
+    // A page can hold nobody this person may see while later pages do. Read
+    // on until someone is found or the list ends, rather than say "nobody".
+    ref.listen(provider, (_, next) {
+      final page = next.asData?.value.page;
+      if (page == null || page.items.isNotEmpty || page.nextCursor == null) {
+        return;
+      }
+      scheduleMicrotask(() {
+        if (mounted) unawaited(ref.read(provider.notifier).loadMore());
+      });
+    });
     final l = context.l10n;
     return CatchRoot(
       child: CatchScreen(
@@ -157,41 +168,42 @@ class _EventChatParticipantsScreenState
             ),
           ],
         ),
-        body: CatchPageBody.screen(
-          lane: CatchPageBodySize.reading,
-          child: !active
-              ? const SizedBox.shrink()
-              : CatchAsyncBoundary<EventChatParticipantsState>(
-                  value: value,
-                  retainDataOn: const {},
-                  onRetry: () =>
-                      unawaited(ref.read(provider.notifier).refresh()),
-                  builder: (context, state) => EventChatParticipantsRowList(
-                    state: state,
-                    onOpen: (uid) => context.pushNamed(
-                      Routes.eventParticipantProfileScreen.name,
-                      pathParameters: {
-                        'eventId': widget.eventId,
-                        'participantUid': uid,
-                      },
-                      queryParameters: GoRouterState.of(
-                        context,
-                      ).uri.queryParameters,
-                    ),
-                    onLoadMore: () =>
-                        unawaited(ref.read(provider.notifier).loadMore()),
-                    onManage: (person, action) =>
-                        unawaited(_manageMember(state, person, action)),
-                  ),
+        body: !active
+            ? const SizedBox.shrink()
+            : CatchAsyncBoundary<EventChatParticipantsState>(
+                value: value,
+                retainDataOn: const {},
+                errorTitle: l.loadFailedWhoIsHere,
+                loadingBuilder: (_) => const CatchPageBody.screen(
+                  lane: CatchPageBodySize.reading,
+                  child: CatchSkeleton.page(CatchSkeletonBlock.rows),
                 ),
-        ),
+                onRetry: () => unawaited(ref.read(provider.notifier).refresh()),
+                builder: (context, state) => EventChatParticipantsRowList(
+                  state: state,
+                  onOpen: (uid) => context.pushNamed(
+                    Routes.eventParticipantProfileScreen.name,
+                    pathParameters: {
+                      'eventId': widget.eventId,
+                      'participantUid': uid,
+                    },
+                    queryParameters: GoRouterState.of(
+                      context,
+                    ).uri.queryParameters,
+                  ),
+                  onLoadMore: () =>
+                      unawaited(ref.read(provider.notifier).loadMore()),
+                  onManage: (person, action) =>
+                      unawaited(_manageMember(state, person, action)),
+                ),
+              ),
       ),
     );
   }
 }
 
-/// Everyone in the room: each person's avatar, name and role or standing,
-/// opening their event profile; a host can remove, ban or reinstate from
+/// Everyone in the room, or that nobody is there yet: each person's avatar,
+/// name and role or standing, opening their event profile; a host can remove, ban or reinstate from
 /// each row. More people load under the list.
 class EventChatParticipantsRowList extends StatelessWidget {
   const EventChatParticipantsRowList({
@@ -209,19 +221,32 @@ class EventChatParticipantsRowList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final canManage = state.access?.canManage == true && onManage != null;
-    return CatchStack(
-      gap: CatchStackGap.section,
+    final people = CatchFilled.of(state.page.items);
+    if (people == null) {
+      return state.page.nextCursor == null
+          ? CatchPageBody.screen(
+              body: CatchEmptyState.because(
+                CatchEmptyReason.fillsItself(title: l.emptyGroupWhoIsHereTitle),
+                icon: CatchIcons.people,
+              ),
+              children: const [],
+            )
+          // More pages are on their way.
+          : const CatchPageBody.screen(
+              lane: CatchPageBodySize.reading,
+              child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+            );
+    }
+    return CatchPageBody.screen(
+      lane: CatchPageBodySize.reading,
       children: [
         CatchText(
           l.eventChatParticipantsDescription,
           tone: CatchTextTone.secondary,
         ),
         CatchSection(
-          empty: state.page.nextCursor == null
-              ? l.eventChatParticipantsEmpty
-              : l.eventChatParticipantsContinue,
           children: [
-            for (final person in state.page.items)
+            for (final person in people)
               CatchIndexRow(
                 key: ValueKey('event-participant-${person.uid}'),
                 leading: CatchAvatar.system(

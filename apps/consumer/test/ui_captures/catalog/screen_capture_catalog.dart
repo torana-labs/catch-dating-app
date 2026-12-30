@@ -7516,13 +7516,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const ActivityScreen(),
   ),
   ScreenCaptureEntry(
-    id: 'notifications_signed_out',
-    routeIds: const <String>['notificationsScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: [uidProvider.overrideWithValue(const AsyncData(null))],
-    builder: (context) => const ActivityScreen(),
-  ),
-  ScreenCaptureEntry(
     id: 'notifications_activity_loading',
     routeIds: const <String>['notificationsScreen'],
     device: CaptureDevice.reviewPhone,
@@ -9086,15 +9079,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => _publicProfileCapture(),
   ),
   ScreenCaptureEntry(
-    id: 'reviews_history_signed_out',
-    routeIds: const <String>['reviewsHistoryScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _reviewsHistoryProviderOverrides(
-      uid: const AsyncData<String?>(null),
-    ),
-    builder: (context) => const ReviewsHistoryScreen(),
-  ),
-  ScreenCaptureEntry(
     id: 'reviews_history_profile_loading',
     routeIds: const <String>['reviewsHistoryScreen'],
     device: CaptureDevice.reviewPhone,
@@ -9559,15 +9543,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     providerOverrides: _paymentHistoryProviderOverrides(
       uid: const AsyncLoading<String?>(),
-    ),
-    builder: (context) => const PaymentHistoryScreen(),
-  ),
-  ScreenCaptureEntry(
-    id: 'payment_history_signed_out',
-    routeIds: const <String>['paymentHistoryScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _paymentHistoryProviderOverrides(
-      uid: const AsyncData<String?>(null),
     ),
     builder: (context) => const PaymentHistoryScreen(),
   ),

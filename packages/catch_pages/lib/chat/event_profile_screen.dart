@@ -141,6 +141,9 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
                   ? CatchAsyncBoundary<EventProfileEditorState>(
                       value: editorValue!,
                       retainDataOn: const {},
+                      errorTitle: context.l10n.loadFailedYourProfile,
+                      loadingBuilder: (_) =>
+                          const CatchSkeleton.page(CatchSkeletonBlock.form),
                       onRetry: () =>
                           unawaited(ref.read(editor.notifier).refresh()),
                       builder: (context, state) => EventProfileEditorSection(
@@ -268,6 +271,9 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
                   : CatchAsyncBoundary<EventParticipantProfile>(
                       value: ref.watch(viewer),
                       retainDataOn: const {},
+                      errorTitle: context.l10n.loadFailedThisProfile,
+                      loadingBuilder: (_) =>
+                          const CatchSkeleton.page(CatchSkeletonBlock.detail),
                       onRetry: () =>
                           unawaited(ref.read(viewer.notifier).refresh()),
                       builder: (context, value) => EventProfileIdentitySection(

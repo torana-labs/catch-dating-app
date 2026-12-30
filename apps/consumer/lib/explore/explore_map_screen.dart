@@ -6,6 +6,7 @@ import 'package:catch_consumer_app/explore/event_map_screen.dart' show EventMap;
 import 'package:catch_consumer_app/explore/explore_body.dart';
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
+import 'package:catch_consumer_app/explore/explore_filter_state.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
@@ -253,6 +254,8 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
         ExploreTimeFilter.thisWeek =>
           l10n.exploreExploreFilterRailLabelThisWeek,
         ExploreTimeFilter.nextWeek => l10n.exploreTimeNextWeek,
+        ExploreTimeFilter.everyDate =>
+          l10n.emptyExploreOnATabletTheWeeksRowAction,
       },
       city: city.label,
     );
@@ -276,52 +279,96 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
         onPressed: changeDistance,
       ),
     );
-    final emptyState = feed?.isEmpty != true
+    // Nothing to pin: a card over the map says why, and offers the way out.
+    final timeFilter = filters.timeFilter;
+    final narrowed =
+        filters.format != null ||
+        activeExploreFilterCount(
+              filters.copyWith(timeFilter: defaultExploreTimeFilter),
+            ) >
+            0;
+    final query = ref.watch(exploreSearchQueryProvider).trim();
+    final emptyReason = feed == null || !feed.isEmpty || feed.searchPending
         ? null
-        : CatchEmptyState(
-            surface: true,
-            variant: CatchEmptyStateVariant.inline,
-            icon: emptyDistanceKm != null ? CatchIcons.nearMe : CatchIcons.map,
-            title: emptyDistanceKm != null
-                ? l10n.exploreExploreMapScreenTitleNoEventsWithinDistance(
-                    distanceKm: emptyDistanceKm,
+        : query.isNotEmpty
+        ? CatchEmptyReason.noMatch(
+            title: l10n.emptyExploreSearchWithNoMatchTitle(search: query),
+            clear: CatchEmptyAction(
+              key: const ValueKey<String>('explore-map-clear-search'),
+              label: l10n.exploreClearSearch,
+              onPressed: () =>
+                  ref.read(exploreSearchQueryProvider.notifier).setQuery(''),
+            ),
+          )
+        : emptyDistanceKm != null
+        ? CatchEmptyReason.noMatch(
+            title: l10n.emptyMapNothingInRangeTitle(distance: distanceValue),
+            clear: widerFilter != null && widerKm != null
+                ? CatchEmptyAction(
+                    key: const ValueKey<String>('explore-map-widen'),
+                    label: l10n.emptyMapNothingInRangeAction(
+                      distance: l10n.exploreExploreMapScreenValueDistanceKm(
+                        distanceKm: widerKm,
+                      ),
+                    ),
+                    onPressed: () =>
+                        unawaited(_applyDistanceFilter(widerFilter)),
                   )
-                : filters.hasActiveFilters
-                ? l10n.exploreExploreMapScreenTitleNoEventsMatchMap
-                : l10n.exploreEmptyTitle(city: city.label),
-            message: emptyDistanceKm != null
-                ? l10n.exploreExploreMapScreenMessageTryWiderOrShowCity(
-                    cityLabel: city.label,
-                  )
-                : filters.hasActiveFilters
-                ? l10n.exploreExploreMapScreenMessageChangeFiltersToBringEventsBack
-                : l10n.exploreEmptyMessage,
-            actions: [
-              if (widerFilter != null && widerKm != null)
-                CatchButton(
-                  label: l10n.exploreExploreMapScreenActionExpandToDistance(
-                    distanceKm: widerKm,
+                : CatchEmptyAction(
+                    key: const ValueKey<String>('explore-map-any-distance'),
+                    label: l10n.exploreExploreMapScreenActionShowAll,
+                    onPressed: () => unawaited(
+                      _applyDistanceFilter(ExploreDistanceFilter.any),
+                    ),
                   ),
-                  size: CatchButtonSize.md,
-                  onPressed: () => unawaited(_applyDistanceFilter(widerFilter)),
-                ),
-              if (emptyDistanceKm != null)
-                CatchButton(
-                  label: l10n.exploreExploreMapScreenActionShowAll,
-                  size: CatchButtonSize.md,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: () => unawaited(
-                    _applyDistanceFilter(ExploreDistanceFilter.any),
+          )
+        : narrowed
+        ? CatchEmptyReason.noMatch(
+            title: l10n.emptyExploreFiltersWithNoMatchTitle,
+            clear: CatchEmptyAction(
+              key: const ValueKey<String>('explore-map-clear'),
+              label: l10n.exploreExploreScreenLabelClear,
+              onPressed: () =>
+                  ref.read(exploreFiltersProvider.notifier).clear(),
+            ),
+          )
+        : timeFilter == ExploreTimeFilter.everyDate
+        ? CatchEmptyReason.fillsItself(
+            title: l10n.emptyExploreNothingInTheCityTitle(city: city.label),
+          )
+        : CatchEmptyReason.noMatch(
+            title: l10n.emptyExploreNothingInTheCityTitle(city: city.label),
+            clear: CatchEmptyAction(
+              key: const ValueKey<String>('explore-map-every-date'),
+              label: l10n.emptyExploreOnATabletTheWeeksRowAction,
+              onPressed: () => ref
+                  .read(exploreFiltersProvider.notifier)
+                  .setTimeFilter(ExploreTimeFilter.everyDate),
+            ),
+          );
+    final emptyState = emptyReason == null
+        ? null
+        : CatchSheet.contained(
+            key: const ValueKey<String>('explore-map-empty'),
+            scrim: false,
+            overMap: true,
+            // The card is the box already, so the words and the way out sit
+            // straight on it.
+            child: CatchStack(
+              direction: CatchStackDirection.row,
+              align: CatchStackAlign.center,
+              children: [
+                Expanded(child: CatchText(emptyReason.title)),
+                if (catchEmptyWords(emptyReason).action case final action?)
+                  CatchButton(
+                    key: action.key,
+                    label: action.label,
+                    size: CatchButtonSize.sm,
+                    variant: CatchButtonVariant.secondary,
+                    onPressed: action.onPressed,
                   ),
-                )
-              else if (filters.hasActiveFilters)
-                CatchButton(
-                  label: l10n.exploreExploreScreenLabelClearFilters,
-                  size: CatchButtonSize.md,
-                  onPressed: () =>
-                      ref.read(exploreFiltersProvider.notifier).clear(),
-                ),
-            ],
+              ],
+            ),
           );
 
     const listKey = ValueKey<String>('explore-map-list');
@@ -341,10 +388,6 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
       CatchSpacing.s2,
       CatchSpacing.s2,
     );
-    final emptyInset = CatchInsets.contentHorizontal.copyWith(
-      top: CatchSpacing.s4,
-      bottom: chromePadding.bottom,
-    );
 
     final overlay = wide
         ? Stack(
@@ -360,7 +403,15 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                 ),
               ),
               if (emptyState != null)
-                Align(alignment: Alignment.bottomCenter, child: emptyState),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: CatchLayout.noticeMaxWidth,
+                    ),
+                    child: emptyState,
+                  ),
+                ),
             ],
           )
         : Stack(
@@ -440,18 +491,11 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                     ),
                     // The sheet floats 8 in from the edges; 8 more lines it up
                     // with the controls above it.
-                    if (sheet != null)
+                    if (sheet ?? emptyState case final card?)
                       Flexible(
                         child: SingleChildScrollView(
                           padding: sheetInset,
-                          child: sheet,
-                        ),
-                      )
-                    else if (emptyState != null)
-                      Flexible(
-                        child: SingleChildScrollView(
-                          padding: emptyInset,
-                          child: emptyState,
+                          child: card,
                         ),
                       )
                     else
@@ -476,7 +520,6 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
       showOverviewControl: wide,
       overviewRequest: _overviewRequest,
       chromePadding: wide ? EdgeInsets.zero : chromePadding,
-      preserveCanvasWhenEmpty: true,
       selectedEventId: _selectedId,
       overlay: overlay,
       onRetry: () => ref.retryFailedReads(

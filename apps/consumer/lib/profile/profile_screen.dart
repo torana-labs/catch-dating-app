@@ -14,6 +14,7 @@ import 'package:catch_platform/brand/live_brand.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/profile_insights.dart';
@@ -103,6 +104,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           state: state,
           onOpen: _open,
           onRetry: () => ref.invalidate(watchUserProfileProvider),
+          onSetUp: () => unawaited(
+            context.push(
+              profileCompletionLocation(from: Routes.profileScreen.path),
+            ),
+          ),
         ),
       ),
     );

@@ -7,10 +7,10 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -129,7 +129,8 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                   : null,
             ),
           ),
-          dock: profileState.isLoading || ready != null
+          // Without a profile there is nothing to choose, so nothing to apply.
+          dock: !profileState.hasData || ready != null
               ? CatchDock(
                   secondary: CatchDockAction(
                     label: l10n.swipesFiltersScreenLabelCancel,
@@ -148,24 +149,28 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
           body: switch (profileAsync) {
             AsyncError(:final error) => CatchLocalizedErrorState(
               error,
+              title: l10n.loadFailedYourProfile,
               context: AppErrorContext.profile,
               onRetry: _retryProfile,
             ),
-            AsyncData(value: null) => CatchEmptyState(
-              icon: CatchIcons.personRemoved,
-              title: l10n.userProfileProfileScreenTitleProfileNotAvailable,
-              message:
-                  l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,
-              actions: [
-                CatchButton(
-                  label: l10n.sharedActionTryAgain,
-                  onPressed: _retryProfile,
-                  leading: CatchIcon(
-                    CatchIcons.refresh,
-                    size: CatchIconSize.md,
+            AsyncData(value: null) => CatchPageBody.screen(
+              body: CatchEmptyState.because(
+                CatchEmptyReason.needsFirst(
+                  title: l10n.afterEventNeedsProfileAction,
+                  message: l10n.emptyWhoYouMeetNoProfileYetBody,
+                  action: CatchEmptyAction(
+                    key: const ValueKey<String>('filters-set-up-profile'),
+                    label: l10n.emptyEditProfileNoProfileYetAction,
+                    onPressed: () => context.push(
+                      profileCompletionLocation(
+                        from: Routes.filtersScreen.path,
+                      ),
+                    ),
                   ),
                 ),
-              ],
+                icon: CatchIcons.person,
+              ),
+              children: const [],
             ),
             _ when ready != null => FiltersBody(
               state: ready.content,

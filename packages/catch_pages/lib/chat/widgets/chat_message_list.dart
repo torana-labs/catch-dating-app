@@ -10,8 +10,7 @@ import 'package:flutter/widgets.dart';
 
 /// A one-to-one conversation, oldest first: a line on how the two people know
 /// each other, then each day's messages under its date. The screen loads the
-/// messages; [ChatMessageSkeleton] and [ChatMessageErrorState] stand in until
-/// they arrive.
+/// messages; [ChatMessageSkeleton] stands in until they arrive.
 ///
 /// [showEventContext] draws that first line. The top bar names the event.
 /// Public for Widgetbook.
@@ -54,18 +53,15 @@ class ChatMessageList extends StatelessWidget {
         : null;
     if (messages.isEmpty) {
       return CatchPane(
-        child: CatchPageBody(
-          child: CatchStack(
-            gap: CatchStackGap.section,
-            children: [
-              ?header,
-              CatchEmptyState(
-                icon: CatchIcons.chat,
-                title: l10n.chatsChatMessageListTitleSayHi,
-                message: chatEmptyThreadMessageFor(l10n, conversationContext),
-              ),
-            ],
+        child: CatchPageBody.screen(
+          body: CatchEmptyState.because(
+            CatchEmptyReason.fillsItself(
+              title: l10n.emptyANewChatTitle,
+              message: chatEmptyThreadMessageFor(l10n, conversationContext),
+            ),
+            icon: CatchIcons.chat,
           ),
+          children: [?header],
         ),
       );
     }
@@ -130,25 +126,6 @@ class ChatMessageSkeleton extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// The thread could not load; [onRetry] reads it again.
-class ChatMessageErrorState extends StatelessWidget {
-  const ChatMessageErrorState({super.key, required this.onRetry});
-
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchErrorState(
-      retryLabel: l10n.sharedActionTryAgain,
-      title: l10n.chatsChatMessageListTitleMessagesUnavailable,
-      message: l10n.chatsChatMessageListMessageUnableToLoadMessages,
-      icon: CatchIcons.chat,
-      onRetry: onRetry,
     );
   }
 }

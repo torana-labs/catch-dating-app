@@ -2,6 +2,10 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/bookings.dart';
 import 'package:catch_consumer_app/calendar/saved_events_body.dart';
 import 'package:catch_consumer_app/calendar/saved_events_state.dart';
+import 'package:catch_consumer_app/home/near_you_events.dart';
+import 'package:catch_consumer_app/home/widgets/near_you_section.dart';
+import 'package:catch_discovery/data/event_discovery_repository.dart';
+import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_name_lookup.dart';
@@ -31,9 +35,10 @@ class SavedEventsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final uidState = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final uid = uidState.value;
+    // Signed out, the router is already on its way to sign-in.
     final savesState = catchAsyncStateFromAsyncValue(
       uid == null
-          ? const AsyncData(<GuestEventCard>[])
+          ? const AsyncLoading<List<GuestEventCard>>()
           : ref.watch(watchSavedEventCardsProvider(uid)),
     );
     final cards = uidState.isLoading ? null : savesState.value;
@@ -55,12 +60,14 @@ class SavedEventsScreen extends ConsumerWidget {
     if (uidState.hasError) {
       body = CatchLocalizedErrorState(
         uidState.error!,
+        title: l10n.loadFailedYourSavedEvents,
         context: AppErrorContext.auth,
         onRetry: () => ref.invalidate(uidProvider),
       );
     } else if (savesState.hasError && cards == null) {
       body = CatchLocalizedErrorState(
         savesState.error!,
+        title: l10n.loadFailedYourSavedEvents,
         context: AppErrorContext.event,
         onRetry: () => ref.invalidate(watchSavedEventCardsProvider(uid!)),
       );
@@ -68,6 +75,24 @@ class SavedEventsScreen extends ConsumerWidget {
       body = SavedEventsBody(
         state: saves,
         organizerNames: organizerNames ?? const <String, String>{},
+        onExplore: () => context.go(Routes.exploreScreen.path),
+        nearby: [
+          if (saves?.isEmpty ?? false)
+            if (ref.watch(nearYouEventsProvider()) case (
+              :final city,
+              :final events,
+            ) when events.data?.isNotEmpty ?? true)
+              NearYouSection(
+                events: events,
+                city: city,
+                onOpenEvent: (event) => context.pushNamed(
+                  Routes.savedEventDetailScreen.name,
+                  pathParameters: event.detailRouteParameters,
+                  extra: event,
+                ),
+                onRetry: () => ref.invalidate(discoverableEventsProvider),
+              ),
+        ],
         onOpenEvent: (event) => context.pushNamed(
           Routes.savedEventDetailScreen.name,
           pathParameters: {

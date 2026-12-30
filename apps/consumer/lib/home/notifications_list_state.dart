@@ -27,18 +27,14 @@ final class NotificationsAccessError extends NotificationsListState {
   final Object error;
 }
 
-final class NotificationsSignedOut extends NotificationsListState {
-  const NotificationsSignedOut();
-}
-
 final class NotificationsActivityLoading extends NotificationsListState {
   const NotificationsActivityLoading({required super.uid});
 }
 
 final class NotificationsActivityError extends NotificationsListState {
-  const NotificationsActivityError({required super.uid, this.error});
+  const NotificationsActivityError({required super.uid, required this.error});
 
-  final Object? error;
+  final Object error;
 }
 
 final class NotificationsEmpty extends NotificationsListState {

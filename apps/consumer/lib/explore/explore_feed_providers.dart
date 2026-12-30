@@ -108,6 +108,10 @@ AsyncValue<ExploreFeedViewModel> exploreFeedViewModel(Ref ref) {
           ),
         );
   final searchState = catchAsyncStateFromAsyncValue(searchAsync);
+  final searchPending =
+      normalizedQuery.length >= 2 &&
+      (debouncedQuery.trim().toLowerCase() != normalizedQuery ||
+          searchState.isLoading);
   final deviceLocationAsync = distanceFilterKm == null
       ? const AsyncData<LocationCoordinate?>(null)
       : ref.watch(deviceLocationProvider);
@@ -386,6 +390,8 @@ AsyncValue<ExploreFeedViewModel> exploreFeedViewModel(Ref ref) {
       isExhaustive: discoveryWindow.isExhaustive,
       isLoadingMore: discoveryWindow.isLoadingMore,
       windowRequest: windowRequest,
+      searchPending: searchPending,
+      searchError: searchPending ? null : searchState.error,
     ),
   );
 }

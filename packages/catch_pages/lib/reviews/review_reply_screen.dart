@@ -166,15 +166,28 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen> {
               : read.hasError
               ? CatchLocalizedErrorState(
                   read.error!,
+                  title: l10n.loadFailedThisReview,
                   context: AppErrorContext.event,
                   onRetry: () =>
                       ref.invalidate(watchReviewProvider(widget.reviewId)),
                 )
               : read.isLoading
-              ? const CatchPageBody(child: CatchLoadingIndicator())
-              : CatchEmptyState(
-                  title: l10n.reviewReplyGoneTitle,
-                  message: l10n.reviewReplyGoneBody,
+              ? const CatchPageBody.screen(
+                  child: CatchSkeleton.page(CatchSkeletonBlock.form),
+                )
+              : CatchPageBody.screen(
+                  body: CatchEmptyState.because(
+                    CatchEmptyReason.gone(
+                      title: l10n.reviewReplyGoneTitle,
+                      message: l10n.reviewReplyGoneBody,
+                      back: CatchEmptyAction(
+                        label: l10n.emptySomeonesProfileGoneAction,
+                        onPressed: () => Navigator.of(context).maybePop(),
+                      ),
+                    ),
+                    icon: CatchIcons.feedback,
+                  ),
+                  children: const [],
                 ),
         ),
       ),

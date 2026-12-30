@@ -20,11 +20,15 @@ class YouBody extends StatelessWidget {
     required this.state,
     required this.onOpen,
     required this.onRetry,
+    required this.onSetUp,
   });
 
   final YouState state;
   final ValueChanged<YouDestination> onOpen;
   final VoidCallback onRetry;
+
+  /// Starts the profile, for a guest who has none.
+  final VoidCallback onSetUp;
 
   @override
   Widget build(BuildContext context) {
@@ -36,16 +40,24 @@ class YouBody extends StatelessWidget {
       ),
       YouStatus.error => CatchLocalizedErrorState(
         state.error!,
+        title: l10n.loadFailedYourProfile,
         context: AppErrorContext.profile,
         onRetry: onRetry,
       ),
       YouStatus.unavailable => CatchPageBody.screen(
         lane: CatchPageBodySize.reading,
         children: [
-          CatchEmptyState(
-            icon: CatchIcons.personRemoved,
-            title: l10n.userProfileProfileScreenTitleProfileNotAvailable,
-            message: l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,
+          CatchSection(
+            whenEmpty: CatchEmptyReason.needsFirst(
+              title: l10n.afterEventNeedsProfileAction,
+              message: l10n.emptyYouNoProfileYetBody,
+              action: CatchEmptyAction(
+                key: const ValueKey<String>('you-set-up-profile'),
+                label: l10n.emptyYouNoProfileYetAction,
+                onPressed: onSetUp,
+              ),
+            ),
+            children: const [],
           ),
           YouPlaceList(state: state, onOpen: onOpen),
         ],
@@ -223,10 +235,10 @@ class YouStrengthSection extends StatelessWidget {
             ],
           ),
         ),
-        if (quality.suggestions.isNotEmpty)
+        if (CatchFilled.of(quality.suggestions) case final suggestions?)
           CatchSection(
             children: [
-              for (final suggestion in quality.suggestions)
+              for (final suggestion in suggestions)
                 if (suggestion.kind.copy(l10n) case (
                   :final title,
                   :final detail,
@@ -269,42 +281,48 @@ class YouPlaceList extends StatelessWidget {
         : state.paymentsLoaded
         ? l10n.youPaymentsNone
         : null;
-    final rows = <(YouDestination, String, String?)>[
-      (
-        YouDestination.plans,
-        l10n.youPlansTitle,
-        switch ((state.upcomingCount, state.savedCount)) {
-          (null, _) => null,
-          (final upcoming?, final saved?) when saved > 0 => [
-            l10n.youPlansSubtitle(count: upcoming),
-            l10n.youPlansSavedCount(count: saved),
-          ].join(' · '),
-          (final upcoming?, _) => l10n.youPlansSubtitle(count: upcoming),
-        },
-      ),
-      (
-        YouDestination.activity,
-        l10n.youActivityTitle,
-        l10n.youActivitySubtitle,
-      ),
-      (YouDestination.forms, l10n.youFormsTitle, l10n.youFormsSubtitle),
-      (
-        YouDestination.memberships,
-        l10n.youMembershipsTitle,
-        switch (state.activeMembershipCount) {
-          final count? when count > 0 => l10n.membershipsProfileCount(
-            count: count,
-          ),
-          _ => l10n.youMembershipsSubtitle,
-        },
-      ),
-      (YouDestination.reviews, l10n.youReviewsTitle, l10n.youReviewsSubtitle),
-      (YouDestination.payments, l10n.youPaymentsTitle, payments),
-    ];
     return CatchSection(
       container: CatchSectionVariant.menu,
       children: [
-        for (final (destination, title, subtitle) in rows)
+        for (final (destination, title, subtitle)
+            in <(YouDestination, String, String?)>[
+              (
+                YouDestination.plans,
+                l10n.youPlansTitle,
+                switch ((state.upcomingCount, state.savedCount)) {
+                  (null, _) => null,
+                  (final upcoming?, final saved?) when saved > 0 => [
+                    l10n.youPlansSubtitle(count: upcoming),
+                    l10n.youPlansSavedCount(count: saved),
+                  ].join(' · '),
+                  (final upcoming?, _) => l10n.youPlansSubtitle(
+                    count: upcoming,
+                  ),
+                },
+              ),
+              (
+                YouDestination.activity,
+                l10n.youActivityTitle,
+                l10n.youActivitySubtitle,
+              ),
+              (YouDestination.forms, l10n.youFormsTitle, l10n.youFormsSubtitle),
+              (
+                YouDestination.memberships,
+                l10n.youMembershipsTitle,
+                switch (state.activeMembershipCount) {
+                  final count? when count > 0 => l10n.membershipsProfileCount(
+                    count: count,
+                  ),
+                  _ => l10n.youMembershipsSubtitle,
+                },
+              ),
+              (
+                YouDestination.reviews,
+                l10n.youReviewsTitle,
+                l10n.youReviewsSubtitle,
+              ),
+              (YouDestination.payments, l10n.youPaymentsTitle, payments),
+            ])
           CatchIndexRow(
             key: ValueKey<String>('you-row-${destination.name}'),
             title: title,

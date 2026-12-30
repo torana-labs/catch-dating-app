@@ -264,7 +264,7 @@ class ForceUpdateCheckErrorScreen extends StatelessWidget {
 
     return CatchErrorScaffold(
       icon: CatchIcons.offline,
-      title: l10n.sharedForceUpdateCheckErrorTitle,
+      title: l10n.loadFailedTheAppVersion,
       message: l10n.sharedForceUpdateCheckErrorBody,
       onRetry: onRetry,
       retryLabel: l10n.sharedActionTryAgain,

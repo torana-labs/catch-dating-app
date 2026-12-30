@@ -18,12 +18,20 @@ class SavedEventsBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.onOpenEvent,
+    required this.onExplore,
+    this.nearby = const <Widget>[],
     this.organizerNames = const <String, String>{},
   });
 
   /// Null while the saves load.
   final SavedEventsListState? state;
   final ValueChanged<GuestEventCard> onOpenEvent;
+
+  /// Opens Explore, where there is something to save.
+  final VoidCallback onExplore;
+
+  /// Real events under the message when nothing is saved.
+  final List<Widget> nearby;
 
   /// Organizer names by id; a missing name leaves the card on its place.
   final Map<String, String> organizerNames;
@@ -70,10 +78,19 @@ class SavedEventsBody extends StatelessWidget {
 
     if (saves.isEmpty) {
       return CatchPageBody(
-        child: CatchEmptyState(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.firstUse(
+            title: l10n.emptyYourPlansSavedTitle,
+            message: l10n.emptySavedBody,
+            action: CatchEmptyAction(
+              key: const ValueKey<String>('saved-events-explore'),
+              label: l10n.emptyYourPlansBookedAction,
+              onPressed: onExplore,
+            ),
+          ),
+          key: const ValueKey<String>('saved-events-empty'),
           icon: CatchIcons.bookmark,
-          title: l10n.eventsSavedEventsScreenTitleNoSavedEventsYet,
-          message: l10n.eventsSavedEventsScreenMessageSaveEventsYouWant,
+          next: nearby,
         ),
       );
     }

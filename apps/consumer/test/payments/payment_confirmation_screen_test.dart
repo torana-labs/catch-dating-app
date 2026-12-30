@@ -322,8 +322,8 @@ void main() {
       await tester.pump();
 
       expect(find.byType(CatchScreen), findsOneWidget);
-      expect(find.text('Event not found'), findsOneWidget);
-      expect(find.text('This event is no longer available.'), findsOneWidget);
+      expect(find.text('This event isn’t here anymore'), findsOneWidget);
+      expect(find.text('View payment history'), findsOneWidget);
     });
   });
 }

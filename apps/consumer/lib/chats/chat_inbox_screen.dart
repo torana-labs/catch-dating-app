@@ -112,64 +112,66 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
                       .setQuery,
                 )
               : null;
-          // People: loading rows, the error, the empty state or the rows.
-          final Widget people = switch (screenState.displayState) {
-            // With nothing to search, the empty state is centred in the
-            // view, as the Groups view's is.
-            ChatsListEmpty(kind: ChatsListEmptyKind.noThreads)
-                when search == null =>
-              const ChatsEmptyState(),
-            final display => CatchPageBody.screen(
-              children: [
-                ?search,
-                switch (display) {
-                  ChatsListLoading() => CatchSkeleton.content(
-                    child: CatchSection(
-                      children: [
-                        for (var row = 0; row < 4; row++)
-                          CatchIndexRow(
-                            leading: CatchAvatar.system(
-                              size: CatchAvatarSize.md,
-                              name: l.chatsViewPeople,
-                            ),
-                            title: l.chatsViewPeople,
-                            subtitle: l.chatsEmptyStateNoCatchesTitle,
-                            onTap: null,
-                            end: const CatchRowEnd.none(),
+          void seeEvents() => context.goNamed(Routes.exploreScreen.name);
+          final display = screenState.displayState;
+          // People: loading rows, the error, the empty state or the rows. A
+          // message sits in the middle of the room under the search field.
+          final people = CatchPageBody.screen(
+            body: switch (display) {
+              ChatsListError(:final error) => CatchLocalizedErrorState(
+                error,
+                title: l.loadFailedYourChats,
+                context: AppErrorContext.chat,
+                onRetry: () => ref.retryFailedReads(
+                  error,
+                  composition: chatsListViewModelProvider,
+                ),
+              ),
+              ChatsListEmpty(kind: ChatsListEmptyKind.noSearchResults) =>
+                ChatsEmptyState.noSearchResults(
+                  search: searchValue.trim(),
+                  onClearSearch: () =>
+                      ref.read(chatSearchQueryProvider.notifier).setQuery(''),
+                ),
+              ChatsListEmpty() => ChatsEmptyState(onSeeEvents: seeEvents),
+              _ => null,
+            },
+            children: [
+              ?search,
+              if (display is ChatsListLoading)
+                CatchSkeleton.content(
+                  child: CatchSection(
+                    children: [
+                      for (var row = 0; row < 4; row++)
+                        CatchIndexRow(
+                          leading: CatchAvatar.system(
+                            size: CatchAvatarSize.md,
+                            name: l.chatsViewPeople,
                           ),
-                      ],
-                    ),
-                  ),
-                  ChatsListError(:final error) => CatchLocalizedErrorState(
-                    error,
-                    context: AppErrorContext.chat,
-                    mode: CatchErrorStateMode.inline,
-                    onRetry: () => ref.retryFailedReads(
-                      error,
-                      composition: chatsListViewModelProvider,
-                    ),
-                  ),
-                  ChatsListEmpty(:final kind) => switch (kind) {
-                    ChatsListEmptyKind.noSearchResults =>
-                      const ChatsEmptyState.noSearchResults(),
-                    ChatsListEmptyKind.noThreads => const ChatsEmptyState(),
-                  },
-                  ChatsListContent(:final viewModel) => ChatConversationsList(
-                    matches: [
-                      ...viewModel.newMatches,
-                      ...viewModel.conversations,
+                          title: l.chatsViewPeople,
+                          subtitle: CatchSkeleton.sampleRecordTitle,
+                          onTap: null,
+                          end: const CatchRowEnd.none(),
+                        ),
                     ],
-                    selectedMatchId: split ? _matchId : null,
-                    onThreadSelected: (preview) =>
-                        _openPerson(preview.matchId, split: split),
                   ),
-                },
-              ],
-            ),
-          };
+                ),
+              if (display case ChatsListContent(:final viewModel))
+                ChatConversationsList(
+                  matches: [
+                    ...viewModel.newMatches,
+                    ...viewModel.conversations,
+                  ],
+                  selectedMatchId: split ? _matchId : null,
+                  onThreadSelected: (preview) =>
+                      _openPerson(preview.matchId, split: split),
+                ),
+            ],
+          );
           final groups = EventChatDirectorySection(
             selectedEventId: split ? _eventId : null,
             onSelected: (eventId) => _openGroup(eventId, split: split),
+            onSeeEvents: seeEvents,
           );
           final peopleCount = switch (screenState.displayState) {
             ChatsListContent(:final viewModel) => viewModel.visibleThreadCount,
@@ -177,11 +179,10 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
           };
           // On a wider window each view's list keeps its open conversation
           // beside it, or "Pick a chat" until one is chosen.
-          final pick = CatchEmptyState(
+          final pick = CatchEmptyState.because(
+            CatchEmptyReason.pickOne(title: l.chatsPickTitle),
             key: const ValueKey<String>('chats-pick'),
             icon: CatchIcons.chat,
-            title: l.chatsPickTitle,
-            message: l.chatsPickBody,
           );
           return CatchViewScreen<ChatsView>(
             key: const ValueKey<String>('chats-screen'),

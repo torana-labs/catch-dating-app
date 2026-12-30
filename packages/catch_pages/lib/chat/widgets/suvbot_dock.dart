@@ -160,14 +160,14 @@ class SuvbotDock extends StatelessWidget {
                       status: status,
                       leading: CatchIcon(_iconFor(matchAction.icon)),
                     ),
-                  if (resetActions.isNotEmpty)
+                  if (CatchFilled.of(resetActions) case final resets?)
                     CatchButton(
                       label: l10n.chatsSuvbotActionBarLabelReset,
                       onPressed: pending
                           ? null
                           : () => _showResetSheet(
                               context,
-                              actions: resetActions,
+                              actions: resets,
                               pending: pending,
                               onAction: onAction,
                             ),
@@ -192,14 +192,19 @@ class SuvbotDock extends StatelessWidget {
             ],
           );
         }(),
-        CatchAsyncStatus.loading => const CatchLoadingIndicator(),
-        CatchAsyncStatus.error => CatchButton(
-          label: l10n.chatsSuvbotActionBarLabelReloadControls,
-          onPressed: onRetry,
-          variant: CatchButtonVariant.secondary,
-          size: CatchButtonSize.md,
-          fullWidth: true,
-          leading: CatchIcon(CatchIcons.sync),
+        CatchAsyncStatus.loading => CatchSkeleton.content(
+          child: CatchButton(
+            label: l10n.chatsSuvbotActionBarLabelRefreshAll,
+            variant: CatchButtonVariant.secondary,
+            size: CatchButtonSize.md,
+            fullWidth: true,
+            onPressed: null,
+          ),
+        ),
+        CatchAsyncStatus.error => CatchSection.failed(
+          message: l10n.loadFailedTheControls,
+          retryLabel: l10n.sharedActionTryAgain,
+          onRetry: onRetry,
         ),
       },
     );
@@ -208,7 +213,7 @@ class SuvbotDock extends StatelessWidget {
 
 Future<void> _showResetSheet(
   BuildContext context, {
-  required List<SuvbotActionItem> actions,
+  required CatchFilled<SuvbotActionItem> actions,
   required bool pending,
   required SuvbotActionCallback onAction,
 }) {

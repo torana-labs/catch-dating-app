@@ -1,5 +1,6 @@
 import 'package:catch_consumer_app/companion/event_success_companion_loading_page_body.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
+import 'package:catch_consumer_app/companion/event_success_companion_screen_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -84,7 +85,7 @@ Widget companionErrorStateStates(BuildContext context) {
   path: '[P1 product surfaces]/Event Success companion',
 )
 Widget companionEmptyStateStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
+  return WidgetbookPageCatalogFrame(
     title: 'CompanionEmptyState',
     contractId: 'state.event_success.companion.route_message',
     children: [
@@ -92,8 +93,13 @@ Widget companionEmptyStateStates(BuildContext context) {
         label: 'no booking',
         child: WidgetbookCompanionDeviceFrame(
           child: CompanionEmptyState(
-            title: 'No booking for this event',
-            message: 'Book a spot to open the live guide.',
+            message: const EventSuccessCompanionRouteMessage(
+              kind: EventSuccessCompanionMessageKind.notBooked,
+              title: 'No booking found',
+              message: 'Book this event before opening the companion.',
+            ),
+            onBack: () {},
+            onSeeEvent: () {},
           ),
         ),
       ),

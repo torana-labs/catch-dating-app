@@ -159,14 +159,23 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     final organizerState = _catchAsyncState(
       ref.watch(fetchOrganizerProvider(widget.organizerId)),
     );
-    final notFound = CatchErrorState(
-      title: isHostApp
-          ? l10n.pagePreviewUnavailableTitle
-          : l10n.eventsEventDetailScreenTitleEventNotFound,
-      message: isHostApp
-          ? l10n.pagePreviewUnavailableEvent
-          : l10n.eventsEventDetailScreenMessageThisEventIsNo,
-      actions: const [CatchErrorBackButton()],
+    final notFound = CatchPageBody.screen(
+      body: CatchEmptyState.because(
+        CatchEmptyReason.gone(
+          title: isHostApp
+              ? l10n.pagePreviewUnavailableTitle
+              : l10n.emptyEventGoneTitle,
+          message: isHostApp
+              ? l10n.pagePreviewUnavailableEvent
+              : l10n.emptyGuestEventGoneBody,
+          back: CatchEmptyAction(
+            label: l10n.emptySomeonesProfileGoneAction,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+        ),
+        icon: CatchIcons.event,
+      ),
+      children: const [],
     );
     final opening = _initialEventMatchesRoute ? widget.initialEvent : null;
 
@@ -488,6 +497,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     } else if (vmState.hasError) {
       body = CatchLocalizedErrorState(
         vmState.error!,
+        title: l10n.loadFailedThisEvent,
         context: AppErrorContext.event,
         onRetry: () =>
             ref.retryFailedReads(vmState.error, composition: viewModel),

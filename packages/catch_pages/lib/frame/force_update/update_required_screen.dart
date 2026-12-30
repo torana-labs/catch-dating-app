@@ -54,8 +54,8 @@ class UpdateRequiredScreen extends ConsumerWidget {
 
 /// Provider-free full-screen update prompt rendered by [UpdateRequiredScreen].
 ///
-/// Drawn as the app's standard empty state, like the other full-screen
-/// states: an icon tile, a section title, a short message and one action.
+/// Where the app stands, drawn like the other full-screen messages: an icon
+/// tile, a title, a short message and one action.
 class UpdateRequiredBody extends StatelessWidget {
   const UpdateRequiredBody({super.key, required this.onUpdateNow});
 
@@ -65,18 +65,19 @@ class UpdateRequiredBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchScreen(
-      body: CatchEmptyState(
-        icon: CatchIcons.appUpdate,
-        title: l10n.forceUpdateUpdateRequiredScreenTextUpdateRequired,
-        message: l10n.forceUpdateUpdateRequiredScreenTextANewVersionOf,
-        actions: [
-          CatchButton(
+      body: CatchPageBody.screen(
+        body: CatchStatusState(
+          icon: CatchIcons.download,
+          title: l10n.emptyUpdateRequiredTitle,
+          message: l10n.emptyUpdateRequiredBody,
+          action: CatchEmptyAction(
             key: UpdateRequiredKeys.updateNowButton,
-            label: l10n.forceUpdateUpdateRequiredScreenLabelUpdateNow,
+            label: l10n.emptyUpdateRequiredAction,
+            icon: CatchIcons.openExternal,
             onPressed: onUpdateNow,
-            leading: CatchIcon(CatchIcons.openExternal),
           ),
-        ],
+        ),
+        children: const [],
       ),
     );
   }

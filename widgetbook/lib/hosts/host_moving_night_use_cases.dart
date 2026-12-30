@@ -128,6 +128,7 @@ Widget hostFormatsRunBodyUseCase(BuildContext context) => _night(
     onAccounted: (_) {},
     onCall: (_) {},
     onClose: widgetbookNoop,
+    onChooseFormat: widgetbookNoop,
     onRetry: widgetbookNoop,
   ),
 );

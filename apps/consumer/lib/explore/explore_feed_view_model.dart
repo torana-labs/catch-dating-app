@@ -14,6 +14,8 @@ class ExploreFeedViewModel {
     this.isExhaustive = true,
     this.isLoadingMore = false,
     this.windowRequest,
+    this.searchPending = false,
+    this.searchError,
   });
 
   final List<ExploreEventItem> items;
@@ -21,6 +23,14 @@ class ExploreFeedViewModel {
   final bool isExhaustive;
   final bool isLoadingMore;
   final ExploreDiscoveryWindowRequest? windowRequest;
+
+  /// Whether the full search is still on its way. Until it is in, the lists
+  /// hold only what the events already read say about the query, so an empty
+  /// list is not an answer yet.
+  final bool searchPending;
+
+  /// Why the full search failed, when it did.
+  final Object? searchError;
 
   bool get isEmpty => items.isEmpty && externalItems.isEmpty;
   int get count => items.length + externalItems.length;

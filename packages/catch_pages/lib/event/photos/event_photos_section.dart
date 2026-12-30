@@ -81,7 +81,13 @@ class EventPhotosSection extends StatelessWidget {
       note: state.isFull
           ? l10n.eventPhotosCount(count: album.used, max: album.maxPhotos)
           : null,
-      empty: host ? l10n.eventPhotosHostEmpty : l10n.eventPhotosGuestEmpty,
+      // Adding is the section's own action, just above.
+      whenEmpty: CatchEmptyReason.fillsItself(
+        title: l10n.eventPhotosNoneTitle,
+        message: host
+            ? l10n.eventPhotosHostEmpty
+            : l10n.eventPhotosGuestNoneBody,
+      ),
       children: [
         if (state.waitingForHost > 0)
           CatchText(

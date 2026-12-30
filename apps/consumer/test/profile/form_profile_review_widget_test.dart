@@ -243,6 +243,20 @@ void main() {
       expect(loaded, true);
     },
   );
+  testWidgets('forms that can’t load are never called empty', (tester) async {
+    var retried = false;
+    await _pump(
+      tester,
+      _formsScreen(
+        CatchAsyncState.error(StateError('offline')),
+        onRetry: () => retried = true,
+      ),
+    );
+    expect(find.text('We couldn’t load your forms'), findsOneWidget);
+    expect(find.text('No forms yet'), findsNothing);
+    await tester.tap(find.text('Try again'));
+    expect(retried, isTrue);
+  });
   testWidgets('an empty list says so', (tester) async {
     await _pump(
       tester,
@@ -262,6 +276,7 @@ Widget _formsScreen(
   CatchAsyncState<FormProfilesState> forms, {
   ValueChanged<String>? onOpen,
   VoidCallback? onLoadMore,
+  VoidCallback? onRetry,
 }) => CatchScreen(
   topBar: const CatchTopBar(
     variant: CatchTopBarVariant.tool,
@@ -272,7 +287,7 @@ Widget _formsScreen(
     forms: forms,
     onOpen: onOpen ?? (_) {},
     onLoadMore: onLoadMore ?? () {},
-    onRetry: () {},
+    onRetry: onRetry ?? () {},
   ),
 );
 

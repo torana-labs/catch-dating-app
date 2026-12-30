@@ -209,5 +209,6 @@ Widget peopleDuplicatesRow(BuildContext context) => SizedBox(
       atLeast: false,
     ),
     onTap: () {},
+    onRetry: () {},
   ),
 );

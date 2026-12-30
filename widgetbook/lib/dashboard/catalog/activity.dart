@@ -10,26 +10,6 @@ import '../../support/page_preview.dart';
 import 'preview.dart';
 
 @widgetbook.UseCase(
-  name: 'Signed-out state',
-  type: ActivitySignedOutEmptyState,
-  path: '[P1 product surfaces]/Dashboard activity',
-)
-Widget dashboardActivitySignedOutStateReview(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'ActivitySignedOutEmptyState',
-    contractId: 'dashboard.activity.signed_out',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'signed out',
-        child: WidgetbookDashboardPrimitiveFrame(
-          child: ActivitySignedOutEmptyState(),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Grouped rows',
   type: NotificationDayList,
   path: '[P1 product surfaces]/Dashboard activity',

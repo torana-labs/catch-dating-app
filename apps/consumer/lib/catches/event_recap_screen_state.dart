@@ -14,6 +14,7 @@ import 'package:catch_profiles/domain/profile_readiness.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
 
 /// After the event (RbAppAfter, RbAppDinnerAfter): a private rating, the
 /// event's group chat, the people you'd like to see again, and the next
@@ -131,7 +132,7 @@ class EventRecapPeopleState {
   final Object? error;
 
   /// Why there's nobody to pick, when the list is empty.
-  final SwipeEmptyContent? empty;
+  final CatchEmptyReason? empty;
 
   /// Picks need a social profile; the section asks for one instead.
   final bool needsProfile;
@@ -191,6 +192,8 @@ class EventRecapInputs {
     this.organizerName,
     this.currentUser,
     this.participation,
+    this.viewerRead = const CatchAsyncState<void>.data(null),
+    this.profileMissing = false,
     this.feedback,
     this.assignment,
     this.chatAccess,
@@ -205,6 +208,13 @@ class EventRecapInputs {
   final String? organizerName;
   final UserProfile? currentUser;
   final EventParticipation? participation;
+
+  /// The reads behind [currentUser] and [participation]. Until both are in,
+  /// nobody can say whether there is someone to pick.
+  final CatchAsyncState<void> viewerRead;
+
+  /// Whether the guest is known to have no profile at all.
+  final bool profileMissing;
   final EventSuccessFeedback? feedback;
   final EventSuccessAssignment? assignment;
   final EventChatAccess? chatAccess;
@@ -320,7 +330,23 @@ EventRecapPeopleState _peopleState({
       : l10n.afterEventPicksClosed;
   final attendeeIds = viewModel.attendeeIds;
   final user = inputs.currentUser;
-  if (user != null && canPick && !user.hasSocialReadyProfileOn(now)) {
+  final viewer = inputs.viewerRead;
+  if (viewer.isLoading || viewer.hasError) {
+    return EventRecapPeopleState(
+      status: viewer.hasError
+          ? EventRecapProfileLookupStatus.error
+          : EventRecapProfileLookupStatus.loading,
+      rows: const [],
+      attendeeIds: List.unmodifiable(attendeeIds),
+      windowNote: windowNote,
+      countNote: null,
+      canPick: canPick,
+      error: viewer.error,
+    );
+  }
+  if (canPick &&
+      (inputs.profileMissing ||
+          (user != null && !user.hasSocialReadyProfileOn(now)))) {
     return EventRecapPeopleState(
       status: EventRecapProfileLookupStatus.ready,
       rows: const [],
@@ -339,10 +365,9 @@ EventRecapPeopleState _peopleState({
       windowNote: windowNote,
       countNote: null,
       canPick: canPick,
-      empty: buildSwipeEmptyContent(
+      empty: swipeEmptyReason(
         l10n: l10n,
         event: event,
-        currentUser: inputs.currentUser,
         currentUserParticipation: inputs.participation,
         now: now,
       ),

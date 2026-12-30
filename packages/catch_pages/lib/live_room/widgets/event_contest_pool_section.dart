@@ -22,13 +22,15 @@ class EventContestPoolSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final progression = board.progression;
+    final rows = CatchFilled.of(board.pools[index]);
+    if (rows == null) return const SizedBox.shrink();
     return CatchSection(
       title: contestPool(l10n, index),
       note: progression.kind == EventProgressionKind.poolsThenKnockout
           ? l10n.eventMatchesAdvance(count: progression.advancePerPool)
           : null,
       children: [
-        for (final row in board.pools[index])
+        for (final row in rows)
           CatchIndexRow(
             title: board.entry(row.entryId)?.name ?? '',
             titleMaxLines: 3,

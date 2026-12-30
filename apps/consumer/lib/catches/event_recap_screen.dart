@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
+import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_connections/data/swipe_candidate_repository.dart';
 import 'package:catch_consumer_app/catches/event_recap_controller.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen_state.dart';
@@ -63,10 +64,16 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
     );
     final viewModel = viewModelState.value;
     final event = viewModel?.event;
-    final user = catchAsyncStateFromAsyncValue(
+    final userState = catchAsyncStateFromAsyncValue(
       ref.watch(watchUserProfileProvider),
-    ).value;
+    );
+    final user = userState.value;
     final uid = user?.uid;
+    final participationState = uid == null
+        ? const CatchAsyncState<EventParticipation?>.data(null)
+        : catchAsyncStateFromAsyncValue(
+            ref.watch(watchEventParticipationProvider(eventId, uid)),
+          );
     final state = buildEventRecapScreenState(
       eventId: eventId,
       l10n: context.l10n,
@@ -80,9 +87,16 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
                 ref.watch(watchOrganizerProvider(event.organizerId)),
               )?.name,
         currentUser: user,
-        participation: uid == null
-            ? null
-            : _value(ref.watch(watchEventParticipationProvider(eventId, uid))),
+        participation: participationState.value,
+        profileMissing: userState.isSettledData && user == null,
+        viewerRead: userState.isLoading || participationState.isLoading
+            ? const CatchAsyncState<void>.loading()
+            : switch (userState.error ?? participationState.error) {
+                final error?
+                    when userState.hasError || participationState.hasError =>
+                  CatchAsyncState<void>.error(error),
+                _ => const CatchAsyncState<void>.data(null),
+              },
         feedback: uid == null
             ? null
             : _value(
@@ -155,18 +169,28 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
         ),
         body: switch (state) {
           EventRecapLoading() => const CatchPageBody.screen(
-            child: CatchLoadingIndicator(),
+            child: CatchSkeleton.page(CatchSkeletonBlock.rows),
           ),
           EventRecapError(:final error, :final retryIntent) =>
             CatchLocalizedErrorState(
               error,
+              title: context.l10n.loadFailedThisRecap,
               context: AppErrorContext.event,
               onRetry: () => _retry(retryIntent),
             ),
-          EventRecapMissingEvent() => CatchErrorState(
-            title: context.l10n.swipesEventRecapScreenTitleEventNotFound,
-            message: context.l10n.swipesEventRecapScreenMessageThisEventIsNo,
-            actions: const [CatchErrorBackButton()],
+          EventRecapMissingEvent() => CatchPageBody.screen(
+            body: CatchEmptyState.because(
+              CatchEmptyReason.gone(
+                title: context.l10n.emptyEventGoneTitle,
+                message: context.l10n.emptyGuestEventGoneBody,
+                back: CatchEmptyAction(
+                  label: context.l10n.emptySomeonesProfileGoneAction,
+                  onPressed: _close,
+                ),
+              ),
+              icon: CatchIcons.event,
+            ),
+            children: const [],
           ),
           EventRecapReady ready => EventRecapReadyBody(
             state: ready,
@@ -184,7 +208,7 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
             ),
             onFilters: () => context.pushNamed(Routes.filtersScreen.name),
             onPick: _pick,
-            onRetryPeople: () => _retryRosterProfiles(ready.people.attendeeIds),
+            onRetryPeople: () => _retryPeople(uid, ready.people.attendeeIds),
             onFinishProfile: () => context.push(
               profileCompletionLocation(
                 from: Routes.eventRecapScreen.path.replaceFirst(
@@ -240,7 +264,15 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
     ref.invalidate(uidProvider);
   }
 
-  void _retryRosterProfiles(Iterable<String> attendeeIds) {
+  void _retryPeople(String? uid, Iterable<String> attendeeIds) {
+    if (catchAsyncStateFromAsyncValue(
+      ref.read(watchUserProfileProvider),
+    ).hasError) {
+      ref.invalidate(watchUserProfileProvider);
+    }
+    if (uid != null) {
+      ref.invalidate(watchEventParticipationProvider(widget.eventId, uid));
+    }
     ref.invalidate(
       publicProfilesByIdsProvider(PublicProfilesQuery(attendeeIds)),
     );
@@ -368,39 +400,6 @@ class EventRecapReadyBody extends StatelessWidget {
     final people = state.people;
     final next = state.next;
     final organizerName = state.organizerName;
-    final peopleEmpty = people.empty;
-    // Null when there are people to pick; their rows follow the note instead.
-    final Widget? peopleList = people.needsProfile
-        ? CatchEmptyState(
-            key: SwipeKeys.afterEventFinishProfile,
-            icon: CatchIcons.person,
-            title: l10n.afterEventNeedsProfileTitle,
-            message: l10n.afterEventNeedsProfileBody,
-            actions: [
-              CatchButton(
-                label: l10n.afterEventNeedsProfileAction,
-                variant: CatchButtonVariant.secondary,
-                onPressed: onFinishProfile,
-              ),
-            ],
-          )
-        : peopleEmpty != null
-        ? CatchEmptyState(
-            icon: peopleEmpty.icon,
-            title: peopleEmpty.title,
-            message: peopleEmpty.message,
-          )
-        : switch (people.status) {
-            EventRecapProfileLookupStatus.loading =>
-              const CatchLoadingIndicator(),
-            EventRecapProfileLookupStatus.error => CatchLocalizedErrorState(
-              people.error!,
-              context: AppErrorContext.profile,
-              onRetry: onRetryPeople,
-              mode: CatchErrorStateMode.inline,
-            ),
-            EventRecapProfileLookupStatus.ready => null,
-          };
     return CatchPageBody.screen(
       children: [
         CatchStack(
@@ -454,23 +453,59 @@ class EventRecapReadyBody extends StatelessWidget {
             ],
           ),
         ?photos,
-        CatchSection(
-          title: l10n.afterEventStayInTouchTitle,
-          action: CatchSectionAction(
-            label: l10n.afterEventFilters,
-            onPressed: onFilters,
-          ),
-          children: [
-            CatchText(
-              l10n.afterEventStayInTouchBody,
-              tone: CatchTextTone.secondary,
+        if (people.needsProfile)
+          CatchEmptyState.because(
+            CatchEmptyReason.needsFirst(
+              title: l10n.afterEventNeedsProfileTitle,
+              message: l10n.emptyRecapNoPhotoYetBody,
+              action: CatchEmptyAction(
+                label: l10n.emptyRecapNoPhotoYetAction,
+                onPressed: onFinishProfile,
+              ),
             ),
-            CatchText(
-              [?people.countNote, people.windowNote].join(' · '),
-              variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.secondary,
+            key: SwipeKeys.afterEventFinishProfile,
+            icon: CatchIcons.person,
+          )
+        else if (people.status == EventRecapProfileLookupStatus.loading)
+          CatchSection.loading(title: l10n.afterEventStayInTouchTitle)
+        else if (people.status == EventRecapProfileLookupStatus.error)
+          CatchSection.failed(
+            key: const ValueKey<String>('after-event-people-failed'),
+            title: l10n.afterEventStayInTouchTitle,
+            message: l10n.loadFailedWhoCame,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetryPeople,
+          )
+        else if (people.empty case final reason?)
+          CatchSection(
+            title: l10n.afterEventStayInTouchTitle,
+            whenEmpty: reason,
+            // Picks can still open up when the filters are why nobody shows.
+            action: people.canPick
+                ? CatchSectionAction(
+                    label: l10n.afterEventFilters,
+                    onPressed: onFilters,
+                  )
+                : null,
+            children: const [],
+          )
+        else
+          CatchSection(
+            title: l10n.afterEventStayInTouchTitle,
+            action: CatchSectionAction(
+              label: l10n.afterEventFilters,
+              onPressed: onFilters,
             ),
-            if (peopleList == null)
+            children: [
+              CatchText(
+                l10n.afterEventStayInTouchBody,
+                tone: CatchTextTone.secondary,
+              ),
+              CatchText(
+                [?people.countNote, people.windowNote].join(' · '),
+                variant: CatchTextVariant.labelKicker,
+                tone: CatchTextTone.secondary,
+              ),
               for (final row in people.rows)
                 CatchIndexRow(
                   key: SwipeKeys.afterEventPerson(row.attendeeId),
@@ -495,9 +530,8 @@ class EventRecapReadyBody extends StatelessWidget {
                         : () => onPick(row.attendeeId),
                   ),
                 ),
-          ],
-        ),
-        ?peopleList,
+            ],
+          ),
         if (next != null)
           CatchSurface(
             key: SwipeKeys.afterEventNext,

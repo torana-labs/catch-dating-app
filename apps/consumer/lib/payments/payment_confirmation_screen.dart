@@ -44,19 +44,33 @@ class PaymentConfirmationScreen extends ConsumerWidget {
       loadingBuilder: (_) => const PaymentConfirmationLoadingScreen(),
       errorBuilder: (_, e, _, onBoundaryRetry) => CatchLocalizedErrorScaffold(
         e,
+        title: context.l10n.loadFailedThisTicket,
         context: AppErrorContext.payments,
         onRetry: onBoundaryRetry,
       ),
       builder: (context, event) {
         if (event == null) {
-          return CatchErrorScaffold(
-            title: context
-                .l10n
-                .paymentsPaymentConfirmationScreenTitleEventNotFound,
-            message: context
-                .l10n
-                .paymentsPaymentConfirmationScreenMessageThisEventIsNo,
-            actions: const [CatchErrorBackButton()],
+          return CatchRoot(
+            child: CatchScreen(
+              body: CatchPageBody.screen(
+                body: CatchEmptyState.because(
+                  CatchEmptyReason.gone(
+                    title: context.l10n.emptyEventGoneTitle,
+                    message: context.l10n.emptyGuestEventGoneBody,
+                    // Nothing sits under this page after a checkout.
+                    back: CatchEmptyAction(
+                      label: context
+                          .l10n
+                          .paymentsPaymentConfirmationScreenLabelViewPaymentHistory,
+                      onPressed: () =>
+                          context.goNamed(Routes.paymentHistoryScreen.name),
+                    ),
+                  ),
+                  icon: CatchIcons.event,
+                ),
+                children: const [],
+              ),
+            ),
           );
         }
         if (data.isPendingExternalCheckout) {

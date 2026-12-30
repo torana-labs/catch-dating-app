@@ -195,16 +195,27 @@ Widget eventChatDirectoryPreview(BuildContext context) =>
             (_) => Stream.value([_state().access]),
           ),
         ],
-        child: EventChatDirectorySection(onSelected: (_) {}),
+        child: EventChatDirectorySection(
+          onSelected: (_) {},
+          onSeeEvents: () {},
+        ),
       ),
     );
 
 @widgetbook.UseCase(
   name: 'Empty directory',
-  type: EventChatDirectoryRowList,
+  type: EventChatDirectorySection,
   path: '[P3 utility surfaces]/Event chat',
 )
 Widget eventChatDirectoryEmptyPreview(BuildContext context) =>
     WidgetbookUtilityDeviceFrame(
-      child: EventChatDirectoryRowList(rooms: const [], onSelected: (_) {}),
+      child: WidgetbookFixtureScope(
+        overrides: [
+          eventChatDirectoryProvider.overrideWith((_) => Stream.value([])),
+        ],
+        child: EventChatDirectorySection(
+          onSelected: (_) {},
+          onSeeEvents: () {},
+        ),
+      ),
     );

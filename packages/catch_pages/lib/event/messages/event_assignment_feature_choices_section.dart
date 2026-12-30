@@ -155,10 +155,11 @@ class _EventAssignmentFeatureChoicesSectionState
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    if (_loading) return const CatchLoadingIndicator();
-    if (_error case final error?) {
-      return CatchLocalizedErrorBanner(
-        error,
+    if (_loading) return const CatchSection.loading();
+    if (_error != null) {
+      return CatchSection.failed(
+        message: l.loadFailedYourChoices,
+        retryLabel: l.sharedActionTryAgain,
         onRetry: () => _reload(clearMutationError: true),
       );
     }

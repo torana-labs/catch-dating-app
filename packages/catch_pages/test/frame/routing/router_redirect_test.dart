@@ -673,6 +673,31 @@ void main() {
       );
     });
 
+    test(
+      'signed-out links to an account page go to sign-in, not a blank page',
+      () {
+        for (final route in [
+          Routes.notificationsScreen,
+          Routes.paymentHistoryScreen,
+          Routes.myMembershipsScreen,
+          Routes.reviewsHistoryScreen,
+        ]) {
+          expect(
+            _redirect(
+              uidAsync: const AsyncData(null),
+              userProfileAsync: const AsyncData(null),
+              location: route.path,
+            ),
+            Uri(
+              path: Routes.startScreen.path,
+              queryParameters: {'from': route.path},
+            ).toString(),
+            reason: route.name,
+          );
+        }
+      },
+    );
+
     test('event companion deep links require authentication', () {
       expect(
         _redirect(

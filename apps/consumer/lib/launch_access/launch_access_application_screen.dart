@@ -8,10 +8,12 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LaunchAccessApplicationScreen extends ConsumerWidget {
@@ -19,6 +21,7 @@ class LaunchAccessApplicationScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final uidAsync = ref.watch(uidProvider);
 
     return CatchRoot(
@@ -30,57 +33,73 @@ class LaunchAccessApplicationScreen extends ConsumerWidget {
               .launchAccessLaunchAccessApplicationScreenTitleApplyForAccess,
           back: const CatchTopBarBack(),
         ),
-        body: CatchPageBody.screen(
-          child: CatchAsyncBoundary<String?>(
-            value: uidAsync,
-            builder: (context, uid) {
-              if (uid == null || uid.isEmpty) {
-                return Center(
-                  child: CatchEmptyState(
-                    icon: CatchIcons.mobile,
-                    title: context
-                        .l10n
-                        .launchAccessLaunchAccessApplicationScreenTitleVerifyYourPhone,
-                    message: context
-                        .l10n
-                        .launchAccessLaunchAccessApplicationScreenMessagePhoneVerificationIsRequired,
-                  ),
-                );
-              }
-              final applicationAsync = ref.watch(
-                watchLaunchAccessApplicationProvider(uid),
-              );
-              return CatchAsyncBoundary<LaunchAccessApplication?>(
-                value: applicationAsync,
-                loadingBuilder: (_) => const LaunchAccessLoadingBody(),
-                errorContext: AppErrorContext.auth,
-                onRetry: () =>
-                    ref.invalidate(watchLaunchAccessApplicationProvider(uid)),
-                builder: (context, application) {
-                  if (application != null &&
-                      !application.status.canEditApplication) {
-                    return Center(
-                      child: CatchEmptyState(
-                        icon: application.status.unlocksProfileCreation
-                            ? CatchIcons.success
-                            : CatchIcons.pending,
-                        title: application.status.label,
-                        message: application.status.unlocksProfileCreation
-                            ? context
-                                  .l10n
-                                  .launchAccessLaunchAccessApplicationScreenMessageAccessIsApprovedProfile
-                            : context
-                                  .l10n
-                                  .launchAccessLaunchAccessApplicationScreenMessageYourApplicationIsSaved,
+        body: CatchAsyncBoundary<String?>(
+          value: uidAsync,
+          errorTitle: l10n.loadFailedYourAccess,
+          errorContext: AppErrorContext.auth,
+          loadingBuilder: (_) =>
+              const CatchPageBody.screen(child: LaunchAccessLoadingBody()),
+          onRetry: () => ref.invalidate(uidProvider),
+          builder: (context, uid) {
+            if (uid == null || uid.isEmpty) {
+              return CatchPageBody.screen(
+                body: CatchEmptyState.because(
+                  CatchEmptyReason.needsFirst(
+                    title: l10n.emptyEarlyAccessPhoneNeededTitle,
+                    message: l10n.emptyEarlyAccessPhoneNeededBody,
+                    action: CatchEmptyAction(
+                      key: const ValueKey<String>('launch-access-verify-phone'),
+                      label: l10n.emptyEarlyAccessPhoneNeededAction,
+                      onPressed: () => context.push(
+                        Uri(
+                          path: Routes.authScreen.path,
+                          queryParameters: {
+                            'from': Routes.launchAccessScreen.path,
+                          },
+                        ).toString(),
                       ),
-                    );
-                  }
-                  return LaunchAccessApplicationForm(application: application);
-                },
+                    ),
+                  ),
+                  icon: CatchIcons.mobile,
+                ),
+                children: const [],
               );
-            },
-            onRetry: () => ref.invalidate(uidProvider),
-          ),
+            }
+            return CatchAsyncBoundary<LaunchAccessApplication?>(
+              value: ref.watch(watchLaunchAccessApplicationProvider(uid)),
+              errorTitle: l10n.loadFailedYourAccess,
+              errorContext: AppErrorContext.auth,
+              loadingBuilder: (_) =>
+                  const CatchPageBody.screen(child: LaunchAccessLoadingBody()),
+              onRetry: () =>
+                  ref.invalidate(watchLaunchAccessApplicationProvider(uid)),
+              builder: (context, application) {
+                if (application != null &&
+                    !application.status.canEditApplication) {
+                  final approved = application.status.unlocksProfileCreation;
+                  return CatchPageBody.screen(
+                    body: CatchStatusState(
+                      icon: approved ? CatchIcons.success : CatchIcons.pending,
+                      // Someone already invited is not under review.
+                      title:
+                          approved ||
+                              application.status ==
+                                  LaunchAccessApplicationStatus.invited
+                          ? application.status.label
+                          : l10n.emptyEarlyAccessSentTitle,
+                      message: approved
+                          ? l10n.launchAccessLaunchAccessApplicationScreenMessageAccessIsApprovedProfile
+                          : l10n.emptyEarlyAccessSentBody,
+                    ),
+                    children: const [],
+                  );
+                }
+                return CatchPageBody.screen(
+                  child: LaunchAccessApplicationForm(application: application),
+                );
+              },
+            );
+          },
         ),
       ),
     );

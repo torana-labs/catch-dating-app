@@ -23,7 +23,9 @@ class YourPlansBody extends StatelessWidget {
     required this.onSelectDay,
     required this.onOpenEvent,
     required this.onAllSaved,
-    this.onExplore,
+    required this.onExplore,
+    this.onRetryNightsOut,
+    this.nearby = const <Widget>[],
     this.selectedDay,
     this.organizerNames = const <String, String>{},
     this.monthView = false,
@@ -40,9 +42,14 @@ class YourPlansBody extends StatelessWidget {
   final ValueChanged<GuestEventCard> onOpenEvent;
   final VoidCallback onAllSaved;
 
-  /// Opens Explore from the empty plans; null leaves the empty state without
-  /// a button.
-  final VoidCallback? onExplore;
+  /// Opens Explore, where there is something to book or save.
+  final VoidCallback onExplore;
+
+  /// Reads the nights out again after they could not be read.
+  final VoidCallback? onRetryNightsOut;
+
+  /// Real events under the message when there are no plans at all.
+  final List<Widget> nearby;
   final Map<String, String> organizerNames;
 
   /// Whether the whole month shows in place of the two-week strip.
@@ -64,24 +71,33 @@ class YourPlansBody extends StatelessWidget {
       return const CatchPageBody(child: YourPlansSkeleton());
     }
     final l10n = context.l10n;
-    // Nothing booked, saved or gone to: one centred empty state, not an empty
-    // calendar over two empty sections.
-    if (state.booked.isEmpty && state.saved.isEmpty && state.history.isEmpty) {
-      final onExplore = this.onExplore;
+    // How many nights out there were is a line of its own; when it could not
+    // be read, that line says so.
+    final nightsOutFailed = state.nightsOutFailed
+        ? CatchSection.failed(
+            key: const ValueKey<String>('your-plans-nights-out-failed'),
+            message: l10n.loadFailedPastEvents,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetryNightsOut,
+          )
+        : null;
+    // Nothing booked, saved or gone to: one message, not an empty calendar
+    // over two empty sections.
+    if (state.isEmpty) {
       return CatchPageBody(
-        child: CatchEmptyState(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.firstUse(
+            title: l10n.dashboardPlansEmptyTitle,
+            message: l10n.emptyYourPlansBody,
+            action: CatchEmptyAction(
+              key: const ValueKey<String>('your-plans-explore'),
+              label: l10n.dashboardHomeFindSomething,
+              onPressed: onExplore,
+            ),
+          ),
           key: const ValueKey<String>('your-plans-empty'),
           icon: CatchIcons.event,
-          title: l10n.dashboardPlansEmptyTitle,
-          message: l10n.dashboardPlansEmptyBody,
-          actions: [
-            if (onExplore != null)
-              CatchButton(
-                key: const ValueKey<String>('your-plans-explore'),
-                label: l10n.dashboardHomeFindSomething,
-                onPressed: onExplore,
-              ),
-          ],
+          next: [?nightsOutFailed, ...nearby],
         ),
       );
     }
@@ -247,27 +263,46 @@ class YourPlansBody extends StatelessWidget {
       CatchSection(
         key: const ValueKey<String>('your-plans-booked'),
         title: l10n.dashboardPlansBookedTitle,
-        empty: day == null
-            ? l10n.dashboardPlansBookedEmpty
-            : l10n.dashboardPlansNothingThatDay,
+        whenEmpty: day == null
+            ? CatchEmptyReason.firstUse(
+                title: l10n.dashboardPlansBookedEmpty,
+                action: CatchEmptyAction(
+                  label: l10n.emptyYourPlansBookedAction,
+                  onPressed: onExplore,
+                ),
+              )
+            : CatchEmptyReason.noMatch(
+                title: l10n.emptyYourPlansBookedOneDayPickedTitle,
+                clear: CatchEmptyAction(
+                  key: const ValueKey<String>('your-plans-show-all'),
+                  label: l10n.exploreExploreMapScreenActionShowAll,
+                  onPressed: () => onSelectDay(day),
+                ),
+              ),
         children: rows[0],
       ),
       // "All saved" is the section's own link, beside its title, and only
-      // when there is something saved to see.
-      CatchSection(
-        key: const ValueKey<String>('your-plans-saved'),
-        title: l10n.dashboardPlansSavedTitle,
-        action: state.saved.isEmpty
-            ? null
-            : CatchSectionAction.opens(
-                label: l10n.dashboardPlansAllSaved,
-                onPressed: onAllSaved,
-              ),
-        empty: day == null
-            ? l10n.dashboardPlansSavedEmpty
-            : l10n.dashboardPlansNothingThatDay,
-        children: rows[1],
-      ),
+      // when there is something saved to see. With a day picked, or nothing
+      // booked either, Booked already says there is nothing.
+      if (saved.isNotEmpty || (day == null && state.booked.isNotEmpty))
+        CatchSection(
+          key: const ValueKey<String>('your-plans-saved'),
+          title: l10n.dashboardPlansSavedTitle,
+          action: state.saved.isEmpty
+              ? null
+              : CatchSectionAction.opens(
+                  label: l10n.dashboardPlansAllSaved,
+                  onPressed: onAllSaved,
+                ),
+          whenEmpty: CatchEmptyReason.firstUse(
+            title: l10n.emptyYourPlansSavedTitle,
+            action: CatchEmptyAction(
+              label: l10n.emptyYourPlansBookedAction,
+              onPressed: onExplore,
+            ),
+          ),
+          children: rows[1],
+        ),
     ];
 
     // "14 nights out since July", with the formats the guest went to most,
@@ -323,7 +358,10 @@ class YourPlansBody extends StatelessWidget {
           pattern: CatchPaneLayoutMode.feed,
           children: [
             CatchStack(gap: CatchStackGap.g28, children: plans),
-            CatchStack(gap: CatchStackGap.g28, children: [?insight]),
+            CatchStack(
+              gap: CatchStackGap.g28,
+              children: [?insight, ?nightsOutFailed],
+            ),
           ],
         ),
       );
@@ -331,7 +369,7 @@ class YourPlansBody extends StatelessWidget {
     return CatchPageBody(
       child: CatchStack(
         gap: CatchStackGap.section,
-        children: [...plans, ?insight],
+        children: [...plans, ?insight, ?nightsOutFailed],
       ),
     );
   }

@@ -128,14 +128,46 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('review history prompts signed-out users', (tester) async {
-    await _pumpReviewsHistory(tester, uid: null);
-
-    expect(find.text('Sign in to see reviews'), findsOneWidget);
-    expect(
-      find.text('Your past event reviews will appear here.'),
-      findsOneWidget,
+  testWidgets('a failed sign-in check is an error with a retry', (
+    tester,
+  ) async {
+    var reads = 0;
+    final container = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        uidProvider.overrideWith((ref) {
+          reads++;
+          return Stream<String?>.error(Exception('offline'));
+        }),
+      ],
     );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const ReviewsHistoryScreen(),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+
+    expect(find.text('We couldn’t load your reviews'), findsOneWidget);
+    expect(find.textContaining('Sign in'), findsNothing);
+    final before = reads;
+    await tester.tap(find.text('Try again'));
+    await tester.pump();
+    expect(reads, before + 1);
+  });
+
+  testWidgets('a guest without a profile sees the page, not a wait', (
+    tester,
+  ) async {
+    await _pumpReviewsHistory(tester, uid: 'runner-1');
+
+    expect(find.byType(ReviewsHistorySkeleton), findsNothing);
+    expect(find.text('No reviews yet'), findsOneWidget);
   });
 
   testWidgets('review history shows loading while reviews resolve', (
@@ -167,8 +199,8 @@ void main() {
       userStream: Stream<UserProfile?>.error(Exception('profile failed')),
     );
 
-    expect(find.text('Reviews unavailable'), findsOneWidget);
-    expect(find.text('Could not load your profile.'), findsOneWidget);
+    expect(find.text('We couldn’t load your reviews'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('review history shows review load errors', (tester) async {
@@ -185,8 +217,9 @@ void main() {
       ),
     );
 
-    expect(find.text('Reviews unavailable'), findsOneWidget);
-    expect(find.text('Could not load your reviews.'), findsOneWidget);
+    expect(find.text('We couldn’t load your reviews'), findsOneWidget);
+    expect(find.text('No reviews yet'), findsNothing);
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('review history shows empty reviews state', (tester) async {
@@ -196,7 +229,9 @@ void main() {
 
     expect(find.text('No reviews yet'), findsOneWidget);
     expect(
-      find.text('After you review a completed event, it will appear here.'),
+      find.text(
+        'After an event you can say how it went. What you write is kept here.',
+      ),
       findsOneWidget,
     );
   });

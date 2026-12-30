@@ -1,7 +1,6 @@
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/messages/event_assignment_feature_choices_section.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,8 +22,12 @@ class EventAssignmentFeatureSheet extends ConsumerWidget {
           eventId: eventId,
           session: value,
         ),
-        AsyncError(:final error) => CatchLocalizedErrorBanner(error),
-        AsyncLoading() => const CatchLoadingIndicator(),
+        AsyncError() => CatchSection.failed(
+          message: context.l10n.loadFailedYourChoices,
+          retryLabel: context.l10n.sharedActionTryAgain,
+          onRetry: () => ref.invalidate(authenticatedSessionProvider),
+        ),
+        AsyncLoading() => const CatchSection.loading(),
       },
     );
   }

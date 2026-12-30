@@ -38,10 +38,10 @@ void _registerChatScreenSuvbotTests() {
 
       await pumpFeatureUi(tester);
 
-      expect(find.text('Reload controls'), findsOneWidget);
+      expect(find.text('We couldn’t load the controls'), findsOneWidget);
       final buildsBeforeRetry = actionsProviderBuilds;
 
-      await tester.tap(find.text('Reload controls'));
+      await tester.tap(find.text('Try again'));
       await pumpFeatureUi(tester);
 
       expect(actionsProviderBuilds, greaterThan(buildsBeforeRetry));

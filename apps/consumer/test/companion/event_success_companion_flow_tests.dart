@@ -252,6 +252,46 @@ void _registerEventSuccessCompanionFlowTests() {
     expect(find.textContaining('Rhea'), findsNothing);
   });
 
+  testWidgets('people still loading, or that failed, are never “nobody”', (
+    tester,
+  ) async {
+    var retried = false;
+    Future<void> pump({bool loading = false, VoidCallback? onRetry}) =>
+        tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.light,
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: WingmanRequestSection(
+                    candidates: const [],
+                    candidatesLoading: loading,
+                    onRetryCandidates: onRetry,
+                    actionState: const WingmanRequestActionState(),
+                    onSaveRequest: (_, _) async {},
+                    onWithdrawRequest: () async {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+    final nobody = find.text('Nobody else has checked in yet');
+
+    await pump();
+    expect(nobody, findsOneWidget);
+
+    await pump(loading: true);
+    expect(nobody, findsNothing);
+    expect(find.byType(CatchSkeleton), findsWidgets);
+
+    await pump(onRetry: () => retried = true);
+    expect(nobody, findsNothing);
+    expect(find.text('We couldn’t load who is here'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(retried, isTrue);
+  });
+
   testWidgets('a live step is said once, under the event and its place', (
     tester,
   ) async {
@@ -643,6 +683,9 @@ void _registerEventSuccessCompanionFlowTests() {
             watchEventSuccessPlanProvider(
               event.id,
             ).overrideWith((ref) => Stream.value(plan)),
+            wingmanRequestCandidatesProvider.overrideWith(
+              (ref, _) async => const [],
+            ),
             eventSuccessRepositoryProvider.overrideWithValue(
               EventSuccessRepository(firestore),
             ),
@@ -783,8 +826,8 @@ void _registerEventSuccessCompanionFlowTests() {
       expect(find.byType(CatchScreen), findsOneWidget);
       expect(find.text('Event companion'), findsOneWidget);
       expect(find.byType(EventSuccessCompanionLoadingPageBody), findsOneWidget);
-      expect(find.byType(CatchSkeleton), findsNothing);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
     },
   );
 
@@ -849,7 +892,8 @@ void _registerEventSuccessCompanionFlowTests() {
 
     await tester.pump();
 
-    expect(find.text('Sign in problem'), findsOneWidget);
+    expect(find.text('We couldn’t load this event'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
     expect(find.text('Sign in required'), findsNothing);
   });
 }

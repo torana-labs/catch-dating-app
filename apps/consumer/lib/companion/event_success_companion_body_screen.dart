@@ -9,6 +9,8 @@ class EventSuccessCompanionScreen extends StatefulWidget {
     required this.userProfile,
     required this.participation,
     required this.wingmanRequestCandidates,
+    this.wingmanCandidatesLoading = false,
+    this.onRetryWingmanCandidates,
     this.wingmanRequest,
     this.compatibilityResponse,
     this.existingFeedback,
@@ -52,6 +54,12 @@ class EventSuccessCompanionScreen extends StatefulWidget {
   final UserProfile userProfile;
   final EventParticipation participation;
   final List<PublicProfile> wingmanRequestCandidates;
+
+  /// The people a guest can ask an intro to are still being read.
+  final bool wingmanCandidatesLoading;
+
+  /// Reads them again; set when they could not be read.
+  final VoidCallback? onRetryWingmanCandidates;
   final EventSuccessWingmanRequest? wingmanRequest;
   final EventSuccessCompatibilityResponse? compatibilityResponse;
   final EventSuccessFeedback? existingFeedback;
@@ -449,6 +457,8 @@ class _EventSuccessCompanionScreenState
       addMomentContent(
         WingmanRequestSection(
           candidates: screenState.wingmanCandidates,
+          candidatesLoading: widget.wingmanCandidatesLoading,
+          onRetryCandidates: widget.onRetryWingmanCandidates,
           existingRequest: widget.wingmanRequest,
           actionState: wingmanActionState,
           onSaveRequest: widget.onSaveWingmanRequest ?? _noopSaveWingmanRequest,
@@ -501,9 +511,7 @@ class _EventSuccessCompanionScreenState
         ? EventPhotosLiveSection(eventId: event.id)
         : null;
     if (photos != null) momentContents.add(photos);
-    if (!attendeeMoment.hasVisibleModule &&
-        matches == null &&
-        photos == null) {
+    if (!attendeeMoment.hasVisibleModule && matches == null && photos == null) {
       addMomentContent(
         const CompanionActionsEmptyState(),
         momentKey: screenState.transitionKey(

@@ -55,6 +55,7 @@ class YourPlansState {
     this.saved = const <GuestEventCard>[],
     this.history = const <GuestEventCard>[],
     this.nightsOut,
+    this.nightsOutFailed = false,
   });
 
   const YourPlansState.loading() : this._(status: YourPlansStatus.loading);
@@ -69,6 +70,7 @@ class YourPlansState {
     required List<GuestEventCard> saved,
     List<GuestEventCard> history = const <GuestEventCard>[],
     YourPlansNightsOut? nightsOut,
+    bool nightsOutFailed = false,
   }) : this._(
          status: YourPlansStatus.ready,
          today: today,
@@ -77,6 +79,7 @@ class YourPlansState {
          saved: saved,
          history: history,
          nightsOut: nightsOut,
+         nightsOutFailed: nightsOutFailed,
        );
 
   final YourPlansStatus status;
@@ -96,8 +99,18 @@ class YourPlansState {
   /// shows when it is picked.
   final List<GuestEventCard> history;
 
-  /// Null until the guest has been to something, or while that read fails.
+  /// Null until the guest has been to something.
   final YourPlansNightsOut? nightsOut;
+
+  /// Whether the nights out could not be read, which is not the same as none.
+  final bool nightsOutFailed;
+
+  /// Whether there is nothing booked, saved or gone by.
+  bool get isEmpty =>
+      status == YourPlansStatus.ready &&
+      booked.isEmpty &&
+      saved.isEmpty &&
+      history.isEmpty;
 
   /// The organizers behind the plans, for their names.
   Set<String> get organizerIds => {
@@ -178,6 +191,7 @@ YourPlansState buildYourPlansState({
   required List<GuestEventCard> savedCards,
   required List<GuestEventCard>? attended,
   required DateTime now,
+  bool attendedFailed = false,
 }) {
   final booked = _coming(signedUp, now);
   final bookedIds = {for (final event in signedUp) event.eventId};
@@ -208,6 +222,7 @@ YourPlansState buildYourPlansState({
     saved: plans.saved,
     history: plans.history,
     nightsOut: plans.nightsOut,
+    nightsOutFailed: attendedFailed,
   );
 }
 

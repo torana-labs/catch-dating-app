@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:catch_consumer_app/profile/form_profiles_controller.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_profiles/domain/form_profile.dart';
@@ -36,7 +35,12 @@ class FormProfilePhotoField extends ConsumerWidget {
     return CatchAsyncBoundary<FormProfilePhotoPreview>(
       value: ref.watch(provider),
       retainDataOn: const {},
-      errorContext: AppErrorContext.profile,
+      loadingBuilder: (_) => const CatchSection.loading(rows: 1),
+      errorBuilder: (context, _, _, retry) => CatchSection.failed(
+        message: context.l10n.loadFailedPhotos,
+        retryLabel: context.l10n.sharedActionTryAgain,
+        onRetry: retry ?? () => ref.invalidate(provider),
+      ),
       onRetry: () => ref.invalidate(provider),
       builder: (context, photo) => FormProfilePhotoSelectionField(
         key: ObjectKey(photo),

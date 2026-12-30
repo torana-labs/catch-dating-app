@@ -70,6 +70,7 @@ class FormProfilesBody extends StatelessWidget {
     if (state == null && error != null) {
       return CatchLocalizedErrorState(
         error,
+        title: l10n.loadFailedYourForms,
         context: AppErrorContext.profile,
         onRetry: onRetry,
       );
@@ -84,14 +85,14 @@ class FormProfilesBody extends StatelessWidget {
     final page = state.page;
     if (page.items.isEmpty && page.nextCursor == null) {
       return CatchPageBody.screen(
-        lane: CatchPageBodySize.reading,
-        children: [
-          CatchEmptyState(
-            icon: CatchIcons.person,
+        body: CatchEmptyState.because(
+          CatchEmptyReason.fillsItself(
             title: l10n.formProfilesEmptyTitle,
-            message: l10n.formProfilesEmptyBody,
+            message: l10n.emptyYourFormsBody,
           ),
-        ],
+          icon: CatchIcons.document,
+        ),
+        children: const [],
       );
     }
     final rows = [...page.items]
@@ -99,7 +100,7 @@ class FormProfilesBody extends StatelessWidget {
     return CatchPageBody.screen(
       lane: CatchPageBodySize.reading,
       children: [
-        if (rows.isNotEmpty)
+        if (CatchFilled.of(rows) case final rows?)
           CatchSection(
             children: [
               for (final row in rows)
@@ -110,12 +111,18 @@ class FormProfilesBody extends StatelessWidget {
             ],
           ),
         if (state.error case final error?)
-          CatchLocalizedErrorState(
-            error,
-            context: AppErrorContext.profile,
+          CatchSection.failed(
+            key: const ValueKey<String>('form-profiles-more-failed'),
+            message: appErrorMessage(
+              error,
+              l10n: l10n,
+              context: AppErrorContext.profile,
+            ),
+            retryLabel: l10n.sharedActionTryAgain,
             onRetry: onLoadMore,
           ),
-        if (page.nextCursor != null)
+        // The failed row above already asks for the next page again.
+        if (page.nextCursor != null && state.error == null)
           CatchButton(
             label: l10n.formProfilesLoadMore,
             status: state.loadingMore

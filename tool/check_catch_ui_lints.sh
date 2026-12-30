@@ -1260,6 +1260,24 @@ Widget everyValue() => CatchSection(
 DART
 expect_probe exact "catch_empty_state_says_why" 4
 
+# A page or section loads as an outline. The small marks inside a button or a
+# field are other constructors, and stay.
+stage_probe loading_outline <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+Widget pageSpinner() => const Center(child: CatchLoadingIndicator());
+
+Widget rawSpinner() => const CircularProgressIndicator();
+
+Widget busyMark(Color color) => CatchLoadingIndicator.dots(color: color);
+
+Widget fieldMark(Color color) => CatchLoadingIndicator.inline(color: color);
+
+Widget outline() => const CatchSkeleton.page(CatchSkeletonBlock.rows);
+DART
+expect_probe exact "catch_loading_is_an_outline" 2
+
 # A top bar's labelled button goes in its button slot, which sizes it for the
 # window and holds one; a quiet text button is its action. A CatchButton built
 # anywhere in actions, in any branch or constructor, is a second, hand-sized

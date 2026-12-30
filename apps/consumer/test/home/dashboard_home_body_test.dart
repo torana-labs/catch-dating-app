@@ -218,26 +218,27 @@ void main() {
   });
 
   group('DashboardHomeBody your week', () {
-    testWidgets('with nothing booked, offers Explore and Your plans', (
-      tester,
-    ) async {
-      final actions = _RecordingActions();
-      await _pumpBody(tester, viewModel: _viewModel(), actions: actions);
+    testWidgets(
+      'with nothing booked, offers Explore and not an empty Your plans',
+      (tester) async {
+        final actions = _RecordingActions();
+        await _pumpBody(tester, viewModel: _viewModel(), actions: actions);
 
-      expect(find.text('Nothing booked yet'), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey<String>('dashboard-home-next')),
-        findsNothing,
-      );
-      expect(
-        find.byKey(const ValueKey<String>('dashboard-home-week')),
-        findsNothing,
-      );
+        expect(find.text('Nothing booked yet'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey<String>('dashboard-home-next')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey<String>('dashboard-home-week')),
+          findsNothing,
+        );
 
-      await tester.tap(find.byKey(DashboardHomeBody.actionKey('findEvent')));
-      await tester.tap(find.byKey(DashboardHomeBody.actionKey('plans')));
-      expect(actions.calls, ['explore', 'plans']);
-    });
+        await tester.tap(find.byKey(DashboardHomeBody.actionKey('findEvent')));
+        expect(find.byKey(DashboardHomeBody.actionKey('plans')), findsNothing);
+        expect(actions.calls, ['explore']);
+      },
+    );
 
     testWidgets('lists later bookings this week as rows', (tester) async {
       final actions = _RecordingActions();
@@ -326,6 +327,59 @@ void main() {
       );
     });
 
+    testWidgets('a failed read of nights out says so and tries again', (
+      tester,
+    ) async {
+      final actions = _RecordingActions();
+      await _pumpBody(
+        tester,
+        viewModel: buildDashboardFullViewModel(
+          signedUpEvents: const [],
+          uid: 'runner-1',
+          attendedEventsAsync: AsyncError(Exception('boom'), StackTrace.empty),
+          now: _now,
+        ),
+        actions: actions,
+      );
+
+      expect(find.text('We couldn’t load past events'), findsOneWidget);
+      await tester.tap(find.text('Try again'));
+      expect(actions.calls, ['retry after event']);
+    });
+
+    testWidgets('asks for no review until the reviews are read', (
+      tester,
+    ) async {
+      for (final reviews in <AsyncValue<List<Review>>>[
+        const AsyncLoading(),
+        AsyncError(Exception('boom'), StackTrace.empty),
+      ]) {
+        await _pumpBody(
+          tester,
+          viewModel: buildDashboardFullViewModel(
+            signedUpEvents: const [],
+            uid: 'runner-1',
+            attendedEventsAsync: AsyncData(guestEventCardsOf([attended])),
+            reviewsByUserAsync: reviews,
+            now: _now,
+          ),
+        );
+
+        expect(
+          find.byKey(const ValueKey<String>('dashboard-home-review-attended')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey<String>('dashboard-home-window-attended')),
+          findsOneWidget,
+        );
+        expect(
+          find.text('We couldn’t load past events'),
+          reviews.hasError ? findsOneWidget : findsNothing,
+        );
+      }
+    });
+
     testWidgets('shows no prompts tile without windows or reviews', (
       tester,
     ) async {
@@ -360,7 +414,16 @@ void main() {
       final actions = _RecordingActions();
       await _pumpBody(
         tester,
-        viewModel: _viewModel(nearYou: AsyncData([nearEvent])),
+        viewModel: _viewModel(
+          signedUp: [
+            buildEvent(
+              id: 'booked',
+              bookedCount: 1,
+              startTime: DateTime(2026, 5, 14, 9),
+            ),
+          ],
+          nearYou: AsyncData([nearEvent]),
+        ),
         actions: actions,
       );
 
@@ -385,6 +448,20 @@ void main() {
       await tester.pump();
       await tester.tap(explore);
       expect(actions.calls, ['event near', 'explore']);
+    });
+
+    testWidgets('with nothing booked, Explore is offered once', (tester) async {
+      await _pumpBody(
+        tester,
+        viewModel: _viewModel(nearYou: AsyncData([nearEvent])),
+      );
+
+      expect(find.text('Rooftop sketch walk'), findsOneWidget);
+      expect(
+        find.byKey(DashboardHomeBody.actionKey('findEvent')),
+        findsOneWidget,
+      );
+      expect(find.byKey(DashboardHomeBody.actionKey('explore')), findsNothing);
     });
 
     testWidgets('a loading near-you read shows placeholders, not Explore', (
@@ -531,7 +608,16 @@ void main() {
 
       await _pumpBody(
         tester,
-        viewModel: _viewModel(following: AsyncData([nearEvent])),
+        viewModel: _viewModel(
+          signedUp: [
+            buildEvent(
+              id: 'booked',
+              bookedCount: 1,
+              startTime: DateTime(2026, 5, 14, 9),
+            ),
+          ],
+          following: AsyncData([nearEvent]),
+        ),
         size: CatchWindowSize.expanded,
       );
 
@@ -611,6 +697,7 @@ class _RecordingActions {
     onExplore: () => calls.add('explore'),
     onRetryNearYou: () => calls.add('retry near you'),
     onRetryFollowing: () => calls.add('retry following'),
+    onRetryAfterEvent: () => calls.add('retry after event'),
     onResetCheckInError: () => calls.add('reset check-in'),
   );
 }

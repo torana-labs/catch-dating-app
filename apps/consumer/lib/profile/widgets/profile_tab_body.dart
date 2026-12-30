@@ -160,13 +160,9 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
                   ),
               dividers: CatchSectionPlacement.none,
               children: [
-                for (var index = 0; index < prompts.length; index++)
-                  Padding(
-                    padding: index == 0
-                        ? _firstPromptPadding
-                        : _promptCardPadding,
-                    child: prompts[index],
-                  ),
+                Padding(padding: _firstPromptPadding, child: prompts.first),
+                for (final prompt in prompts.skip(1))
+                  Padding(padding: _promptCardPadding, child: prompt),
               ],
             ),
           ),
@@ -181,23 +177,24 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
               errorTextBuilder: _profileSaveErrorText,
             ),
           ),
-          CatchPageBody(
-            padding: CatchInsets.pageHorizontal,
-            child: CatchSection(
-              title: context.l10n.userProfileProfileTabTitleLifestyle,
-              children: [
-                for (final row in editState.lifestyleRows)
-                  ProfileFieldRow(
-                    descriptor: row,
-                    isExpanded: _fieldAccordion.isExpanded,
-                    onToggle: _fieldAccordion.toggle,
-                    onSaved: _fieldAccordion.collapse,
-                    onCancel: _fieldAccordion.collapse,
-                    saver: widget.saver,
-                  ),
-              ],
+          if (CatchFilled.of(editState.lifestyleRows) case final rows?)
+            CatchPageBody(
+              padding: CatchInsets.pageHorizontal,
+              child: CatchSection(
+                title: context.l10n.userProfileProfileTabTitleLifestyle,
+                children: [
+                  for (final row in rows)
+                    ProfileFieldRow(
+                      descriptor: row,
+                      isExpanded: _fieldAccordion.isExpanded,
+                      onToggle: _fieldAccordion.toggle,
+                      onSaved: _fieldAccordion.collapse,
+                      onCancel: _fieldAccordion.collapse,
+                      saver: widget.saver,
+                    ),
+                ],
+              ),
             ),
-          ),
           // Who sees the answers above, on the same screen as the answers.
           CatchPageBody(
             padding: CatchInsets.pageHorizontal,

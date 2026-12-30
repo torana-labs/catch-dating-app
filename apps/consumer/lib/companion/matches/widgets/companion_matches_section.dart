@@ -43,18 +43,18 @@ class CompanionMatchesSection extends StatelessWidget {
     final board = state.board;
     switch (state.status) {
       case CompanionMatchesStatus.loading:
-        return const CatchLoadingIndicator();
+        return CatchSection.loading(title: l10n.guestMatchesYours);
       case CompanionMatchesStatus.error:
-        return CatchErrorState(
-          title: l10n.guestMatchesFailedTitle,
-          message: l10n.guestMatchesFailedBody,
-          retryLabel: l10n.guestMatchesRetry,
+        return CatchSection.failed(
+          title: l10n.guestMatchesYours,
+          message: l10n.loadFailedYourMatches,
+          retryLabel: l10n.sharedActionTryAgain,
           onRetry: onRetry,
-          mode: CatchErrorStateMode.inline,
         );
       case CompanionMatchesStatus.notYet:
-        return CatchSurface(
-          child: CatchEmptyState(
+        return CatchSection(
+          key: const ValueKey<String>('companion-matches-not-yet'),
+          whenEmpty: CatchEmptyReason.fillsItself(
             title: state.turns
                 ? l10n.guestMatchesNoTurnTitle
                 : l10n.guestMatchesNoMatchTitle,
@@ -62,6 +62,7 @@ class CompanionMatchesSection extends StatelessWidget {
                 ? l10n.guestMatchesNoTurnBody
                 : l10n.guestMatchesNoMatchBody,
           ),
+          children: const [],
         );
       case CompanionMatchesStatus.ready:
         break;
@@ -107,11 +108,12 @@ class CompanionMatchesSection extends StatelessWidget {
           ),
         for (final team in state.playing)
           // Someone who plays alone is already named above.
-          if (team.memberNames.length > 1)
+          if (CatchFilled.of(team.memberNames) case final names?
+              when names.length > 1)
             CatchSection(
               title: team.name,
               children: [
-                for (final name in team.memberNames)
+                for (final name in names)
                   CatchIndexRow(
                     title: name,
                     titleMaxLines: 3,
@@ -121,7 +123,7 @@ class CompanionMatchesSection extends StatelessWidget {
                   ),
               ],
             ),
-        if (matches.isNotEmpty)
+        if (CatchFilled.of(matches) case final matches?)
           CatchSection(
             title: l10n.guestMatchesYours,
             children: [
@@ -243,8 +245,9 @@ class CompanionMatchesHeroSection extends StatelessWidget {
       );
     }
     if (kicker.isEmpty) {
-      return CatchSurface(
-        child: CatchEmptyState(title: title, message: body),
+      return CatchSection(
+        whenEmpty: CatchEmptyReason.fillsItself(title: title, message: body),
+        children: const [],
       );
     }
     return CatchSurface(

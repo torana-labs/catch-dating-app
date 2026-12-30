@@ -55,6 +55,7 @@ Widget _body(ExploreState state) => CatchScreen(
     onFollow: (_) {},
     onLoadMore: () {},
     onChangeCity: () {},
+    onRetry: (_) {},
     filterActions: ExploreFilterActions(
       showJoinedOnly: true,
       onDistanceFilterSelected: (_) {},

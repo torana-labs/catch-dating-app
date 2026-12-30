@@ -52,7 +52,6 @@ class ProfilePhotosSkeletonSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return CatchSection(
       title: context.l10n.userProfileProfileTabSkeletonTitlePhotos,
-      note: context.l10n.userProfileProfileTabSkeletonVisiblecopyLoading,
       // Photos have their own shape, so they take no box.
       dividers: CatchSectionPlacement.none,
       children: [
@@ -91,7 +90,8 @@ class ProfileInfoSkeletonSection extends StatelessWidget {
     return CatchSection(
       title: title,
       children: [
-        for (var index = 0; index < rows; index++)
+        const ProfileInfoSkeletonTile(),
+        for (var index = 1; index < rows; index++)
           const ProfileInfoSkeletonTile(),
       ],
     );

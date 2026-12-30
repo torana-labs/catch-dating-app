@@ -176,10 +176,12 @@ class CelebrationDetailsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final filled = CatchFilled.of(details);
+    if (filled == null) return const SizedBox.shrink();
     return CatchSection(
       dividers: CatchSectionPlacement.all,
       children: [
-        for (final detail in details)
+        for (final detail in filled)
           CatchIndexRow(
             title: detail.value,
             subtitle: detail.label,

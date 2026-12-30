@@ -4,8 +4,8 @@ import 'package:catch_payments/domain/payment.dart';
 enum PaymentEventTitleStatus { loading, error, ready }
 
 /// Where Payments and refunds is: finding who is signed in or reading the
-/// payments, nobody signed in, a read that failed, or the payments.
-enum PaymentHistoryStatus { loading, signedOut, error, content }
+/// payments, a read that failed, or the payments.
+enum PaymentHistoryStatus { loading, error, content }
 
 /// The read Payments and refunds starts again after it failed.
 enum PaymentHistoryRetry { session, payments, eventTitles }
@@ -22,12 +22,6 @@ class PaymentHistoryState {
 
   const PaymentHistoryState.loading()
     : status = PaymentHistoryStatus.loading,
-      history = null,
-      error = null,
-      retry = null;
-
-  const PaymentHistoryState.signedOut()
-    : status = PaymentHistoryStatus.signedOut,
       history = null,
       error = null,
       retry = null;

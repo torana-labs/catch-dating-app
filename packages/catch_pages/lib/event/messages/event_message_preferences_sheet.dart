@@ -7,7 +7,6 @@ import 'package:catch_pages/event/messages/event_message_sender_section.dart';
 import 'package:catch_pages/event/messages/event_participant_context_provider.dart';
 import 'package:catch_pages/event/messages/event_sender_preference_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -74,12 +73,15 @@ class _EventMessagePreferencesSheetState
         value: page,
         retainDataOn: const {},
         onRetry: reload,
-        loadingBuilder: (_) => const CatchLoadingIndicator(),
-        errorBuilder: (_, error, _, retry) =>
-            CatchLocalizedErrorBanner(error, onRetry: retry),
+        loadingBuilder: (_) => const CatchSection.loading(rows: 3),
+        errorBuilder: (_, _, _, retry) => CatchSection.failed(
+          message: l.loadFailedMessageSettings,
+          retryLabel: l.sharedActionTryAgain,
+          onRetry: retry ?? reload,
+        ),
         builder: (_, review) {
           final identity = review.view.identity;
-          if (!review.isCurrent) return const CatchLoadingIndicator();
+          if (!review.isCurrent) return const CatchSection.loading(rows: 3);
           return switch (identity) {
             EventParticipantUnlinked() => Column(
               mainAxisSize: MainAxisSize.min,

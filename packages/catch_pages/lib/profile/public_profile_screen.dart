@@ -213,20 +213,23 @@ class PublicProfileScreenBody extends StatelessWidget {
         return CatchPane(
           child: CatchLocalizedErrorState(
             state.error!,
+            title: context.l10n.loadFailedThisProfile,
             context: AppErrorContext.profile,
             onRetry: onRetry,
           ),
         );
       case PublicProfileRouteStatus.unavailable:
         return CatchPane(
-          child: CatchEmptyState(
+          child: CatchEmptyState.because(
+            CatchEmptyReason.gone(
+              title: context.l10n.emptySomeonesProfileGoneTitle,
+              back: CatchEmptyAction(
+                key: const ValueKey<String>('public-profile-go-back'),
+                label: context.l10n.emptySomeonesProfileGoneAction,
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+            ),
             icon: CatchIcons.personRemoved,
-            title: context
-                .l10n
-                .publicProfilePublicProfileScreenTitleProfileUnavailable,
-            message: context
-                .l10n
-                .publicProfilePublicProfileScreenMessageThisProfileIsNo,
           ),
         );
       case PublicProfileRouteStatus.ready:

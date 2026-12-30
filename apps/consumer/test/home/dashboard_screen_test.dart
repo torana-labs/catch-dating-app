@@ -177,15 +177,10 @@ void main() {
         ),
       );
 
-      await pumpUntilFound(
-        tester,
-        find.text('Something went wrong. Please try again.'),
-      );
+      await pumpUntilFound(tester, find.text('We couldn’t load your events'));
 
-      expect(
-        find.text('Something went wrong. Please try again.'),
-        findsOneWidget,
-      );
+      expect(find.text('We couldn’t load your events'), findsOneWidget);
+      expect(find.text('Check your connection and try again.'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
       expect(find.text('Nothing booked yet'), findsNothing);
     });
@@ -213,15 +208,10 @@ void main() {
         ),
       );
 
-      await pumpUntilFound(tester, find.text('Connection issue'));
+      await pumpUntilFound(tester, find.text('We couldn’t load your events'));
 
-      expect(find.text('Connection issue'), findsOneWidget);
-      expect(
-        find.text(
-          'We are having trouble connecting. Please check your internet and try again.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('We couldn’t load your events'), findsOneWidget);
+      expect(find.text('Check your connection and try again.'), findsOneWidget);
       expect(find.text('Dashboard unavailable'), findsNothing);
       expect(find.text('Try again'), findsOneWidget);
     });
@@ -250,9 +240,7 @@ void main() {
       expect(tester.widget(empty), isA<CatchEmptyState>());
       expect(find.text('Nothing booked yet'), findsOneWidget);
       expect(
-        find.text(
-          'Book something and it shows up here, with the rest of your week.',
-        ),
+        find.text('Events you book show up here, with the rest of your week.'),
         findsOneWidget,
       );
       expect(
@@ -260,11 +248,14 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Find something to do'), findsOneWidget);
-      // The way into Your plans stays even with nothing booked.
-      expect(find.byKey(DashboardHomeBody.actionKey('plans')), findsOneWidget);
+      // Your plans would open an empty page.
+      expect(find.byKey(DashboardHomeBody.actionKey('plans')), findsNothing);
     });
 
-    testWidgets('signed-out Home offers the find-event action', (tester) async {
+    testWidgets('a brand-new account is offered real events nearby', (
+      tester,
+    ) async {
+      final soon = DateTime.now().add(const Duration(days: 1));
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -272,6 +263,15 @@ void main() {
               (ref) => Stream<UserProfile?>.value(null),
             ),
             uidProvider.overrideWithValue(const AsyncData<String?>(null)),
+            discoverableEventsProvider.overrideWith(
+              (ref, query) async => [
+                buildEvent(
+                  id: 'nearby',
+                  name: 'Rooftop sketch walk',
+                  startTime: soon,
+                ),
+              ],
+            ),
           ],
           child: MaterialApp(
             theme: AppTheme.light,
@@ -283,11 +283,45 @@ void main() {
       await _pumpDashboardUi(tester);
 
       expect(find.byType(CatchEmptyState), findsOneWidget);
-      expect(find.text("Let's find your first event"), findsWidgets);
+      expect(find.text('Find your first night out'), findsOneWidget);
       expect(find.text('Find something to do'), findsOneWidget);
+      expect(find.text('Rooftop sketch walk'), findsOneWidget);
+      // Not this guest's own city, so the heading names it.
+      expect(find.textContaining('This week in '), findsOneWidget);
+      expect(find.text('This week near you'), findsNothing);
       expect(
         find.byKey(const ValueKey<String>('dashboard-home-activity')),
         findsNothing,
+      );
+    });
+
+    testWidgets('with nothing on nearby the message is alone', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            watchUserProfileProvider.overrideWith(
+              (ref) => Stream<UserProfile?>.value(null),
+            ),
+            uidProvider.overrideWithValue(const AsyncData<String?>(null)),
+            discoverableEventsProvider.overrideWith((ref, query) async => []),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const DashboardScreen(),
+          ),
+        ),
+      );
+
+      await _pumpDashboardUi(tester);
+
+      expect(find.text('Find your first night out'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('dashboard-home-near-you')),
+        findsNothing,
+      );
+      expect(
+        tester.getCenter(find.text('Find your first night out')).dx,
+        moreOrLessEquals(tester.getSize(find.byType(MaterialApp)).width / 2),
       );
     });
 
@@ -740,9 +774,9 @@ void main() {
       );
       await _pumpDashboardUi(tester);
 
-      expect(find.text('Sign in problem'), findsOneWidget);
+      expect(find.text('We couldn’t load your activity'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
-      expect(find.text('No activity yet'), findsNothing);
+      expect(find.text('You’re all caught up'), findsNothing);
       expect(find.text('Mark all read'), findsNothing);
     });
 

@@ -23,6 +23,7 @@ class MessagingPermissionsScreen extends ConsumerWidget {
         child: CatchAsyncBoundary<MessagingPermissionsState>(
           value: ref.watch(messagingPermissionsControllerProvider),
           retainDataOn: const {},
+          errorTitle: context.l10n.loadFailedTheseSettings,
           onRetry: () => ref.invalidate(messagingPermissionsControllerProvider),
           builder: (context, state) => MessagingPermissionsPageBody(
             state: state,
@@ -159,6 +160,7 @@ class MessagingPermissionsPageBody extends StatelessWidget {
           gapH24,
           CatchLocalizedErrorState(
             error,
+            title: l10n.loadFailedTheseSettings,
             mode: CatchErrorStateMode.compact,
             onRetry: state.busy ? null : onRefresh,
             retryLabel: l10n.messagingPermissionsRefresh,

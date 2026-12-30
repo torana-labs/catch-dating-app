@@ -250,6 +250,7 @@ Widget youBodyStates(BuildContext context) {
               state: state,
               onOpen: _ignoreDestination,
               onRetry: _ignoreTap,
+              onSetUp: _ignoreTap,
             ),
           ),
         ),

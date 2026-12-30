@@ -18,7 +18,6 @@ class ChatConversationsList extends StatelessWidget {
     required this.onThreadSelected,
     this.title,
     this.note,
-    this.empty,
     this.previewTextFor,
     this.timestampTextFor,
     this.selectedMatchId,
@@ -31,8 +30,6 @@ class ChatConversationsList extends StatelessWidget {
   /// The section heading and the note beside it ("3").
   final String? title, note;
 
-  /// Shown in place of the rows when [matches] is empty.
-  final String? empty;
   final ChatPreviewTextBuilder? previewTextFor;
   final ChatTimestampTextBuilder? timestampTextFor;
   final String? selectedMatchId;
@@ -41,13 +38,15 @@ class ChatConversationsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    // The page says why there is nobody; an empty list draws nothing.
+    final people = CatchFilled.of(matches);
+    if (people == null) return const SizedBox.shrink();
     return CatchSection(
       key: const ValueKey<String>('chats-people'),
       title: title,
       note: note,
-      empty: empty,
       children: [
-        for (final preview in matches)
+        for (final preview in people)
           CatchIndexRow(
             key: ValueKey<String>(preview.matchId),
             leading: CatchAvatar.system(

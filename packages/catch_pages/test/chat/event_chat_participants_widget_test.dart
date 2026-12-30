@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -439,38 +440,53 @@ void main() {
     expect(managed, ['sara/reinstate']);
     expect(tester.takeException(), isNull);
   });
-  testWidgets(
-    'empty filtered page preserves continuation instead of declaring the room empty',
-    (tester) async {
-      var continued = 0;
-      await tester.pumpWidget(
-        MaterialApp(
+  testWidgets('a page with nobody on it is read past, never called empty', (
+    tester,
+  ) async {
+    final controller = _LatePeopleController();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          eventChatParticipantsControllerProvider(
+            'event',
+          ).overrideWith(() => controller),
+        ],
+        child: MaterialApp(
           theme: AppTheme.light,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: CatchRoot(
-            child: CatchScreen(
-              topBar: const CatchTopBar(
-                variant: CatchTopBarVariant.tool,
-                title: 'Participants',
-              ),
-              body: CatchPageBody.screen(
-                lane: CatchPageBodySize.reading,
-                child: EventChatParticipantsRowList(
-                  state: fixture(empty: true, more: true),
-                  onOpen: (_) {},
-                  onLoadMore: () => continued++,
-                ),
-              ),
-            ),
-          ),
+          home: const EventChatParticipantsScreen(eventId: 'event'),
         ),
-      );
-      await pumpFeatureUi(tester);
-      expect(find.textContaining('Continue to check'), findsOneWidget);
-      expect(find.text('No participants are available to show.'), findsNothing);
-      await tester.tap(find.text('Show more participants'));
-      expect(continued, 1);
-    },
-  );
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(find.byType(CatchEmptyState), findsNothing);
+
+    controller.arrive();
+    await pumpFeatureUi(tester);
+    expect(find.text('Sara RSVP Demo'), findsOneWidget);
+  });
+}
+
+/// Its first page holds nobody; the next one does, once it [arrive]s.
+class _LatePeopleController extends EventChatParticipantsController {
+  final _next = Completer<void>();
+
+  void arrive() => _next.complete();
+
+  @override
+  Future<EventChatParticipantsState> build(String eventId) async =>
+      fixture(empty: true, more: true);
+
+  @override
+  Future<void> loadMore() async {
+    await _next.future;
+    state = AsyncData(fixture());
+  }
+
+  @override
+  void setForeground(bool value) {}
 }

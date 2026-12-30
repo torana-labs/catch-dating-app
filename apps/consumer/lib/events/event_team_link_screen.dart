@@ -1,9 +1,11 @@
 import 'package:catch_consumer_app/events/event_team_link_view_model.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/frame/routing/route_loading_screen.dart';
 import 'package:catch_pages/frame/routing/route_not_found_screen.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:flutter/widgets.dart';
@@ -40,8 +42,13 @@ class EventTeamLinkScreen extends ConsumerWidget {
     });
     return CatchAsyncBoundary<Event?>(
       value: ref.watch(link),
-      errorContext: AppErrorContext.event,
       onRetry: () => ref.invalidate(link),
+      errorBuilder: (context, error, _, retry) => CatchLocalizedErrorScaffold(
+        error,
+        title: context.l10n.loadFailedThisEvent,
+        context: AppErrorContext.event,
+        onRetry: retry,
+      ),
       loadingBuilder: (_) => const RouteLoadingScreen(isHostApp: false),
       builder: (_, event) => event == null
           ? const RouteNotFoundScreen(isHostApp: false)

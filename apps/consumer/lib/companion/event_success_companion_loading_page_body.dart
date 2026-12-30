@@ -7,6 +7,7 @@ class EventSuccessCompanionLoadingPageBody extends StatelessWidget {
   const EventSuccessCompanionLoadingPageBody({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const CatchStateViewport.loading(accountForBottomOverlay: false);
+  Widget build(BuildContext context) => const CatchPageBody.screen(
+    child: CatchSkeleton.page(CatchSkeletonBlock.detail),
+  );
 }

@@ -77,10 +77,8 @@ void main() {
         ],
       );
 
-      expect(
-        find.text('Something went wrong. Please try again.'),
-        findsWidgets,
-      );
+      expect(find.text('We couldn’t load this event'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
     });
 
     testWidgets('renders the missing state', (tester) async {
@@ -101,8 +99,9 @@ void main() {
         ],
       );
 
-      expect(find.text('Event not found'), findsOneWidget);
-      expect(find.text('This event is no longer available.'), findsOneWidget);
+      expect(find.text('This event isn’t here anymore'), findsOneWidget);
+      expect(find.text('Go back'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
     });
 
     testWidgets('renders the offline state with recovery', (tester) async {

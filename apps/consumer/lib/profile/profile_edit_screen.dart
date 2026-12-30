@@ -7,9 +7,12 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The guest's own profile to edit, pushed from the You tab's Edit link:
@@ -38,17 +41,26 @@ class ProfileEditScreen extends ConsumerWidget {
       SelfProfileRouteStatus.loading => const ProfileTabSkeleton(),
       SelfProfileRouteStatus.error => CatchLocalizedErrorState(
         state.error!,
+        title: l10n.loadFailedYourProfile,
         context: AppErrorContext.profile,
         onRetry: () => ref.invalidate(watchUserProfileProvider),
       ),
       SelfProfileRouteStatus.unavailable => CatchPageBody.screen(
-        children: [
-          CatchEmptyState(
-            icon: CatchIcons.personRemoved,
-            title: l10n.userProfileProfileScreenTitleProfileNotAvailable,
-            message: l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,
+        body: CatchEmptyState.because(
+          CatchEmptyReason.needsFirst(
+            title: l10n.afterEventNeedsProfileAction,
+            message: l10n.emptyYouNoProfileYetBody,
+            action: CatchEmptyAction(
+              key: const ValueKey<String>('profile-edit-set-up'),
+              label: l10n.emptyEditProfileNoProfileYetAction,
+              onPressed: () => context.push(
+                profileCompletionLocation(from: Routes.profileEditScreen.path),
+              ),
+            ),
           ),
-        ],
+          icon: CatchIcons.person,
+        ),
+        children: const [],
       ),
       SelfProfileRouteStatus.ready => ProfileEditor(
         user: state.user!,

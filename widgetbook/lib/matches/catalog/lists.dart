@@ -36,18 +36,6 @@ Widget chatConversationsListStates(BuildContext context) {
             ),
           ),
         ),
-        WidgetbookPageStateCard(
-          label: 'search found nobody',
-          child: WidgetbookMatchesPrimitiveReviewFrame(
-            height: WidgetbookPreviewLayout.profileSectionPreviewHeight,
-            child: ChatConversationsList(
-              title: 'People you met',
-              matches: const [],
-              empty: 'No chats match your search',
-              onThreadSelected: (_) {},
-            ),
-          ),
-        ),
       ],
     ),
   );
@@ -64,19 +52,22 @@ Widget chatsEmptyStateVariants(BuildContext context) {
     child: WidgetbookPageCatalogFrame(
       title: 'ChatsEmptyState',
       contractId: 'component.messaging.chats_empty_state',
-      children: const [
+      children: [
         WidgetbookPageStateCard(
           label: 'no conversations',
           child: WidgetbookMatchesPrimitiveReviewFrame(
             height: WidgetbookPreviewLayout.profileSectionPreviewHeight,
-            child: ChatsEmptyState(),
+            child: ChatsEmptyState(onSeeEvents: () {}),
           ),
         ),
         WidgetbookPageStateCard(
           label: 'search empty',
           child: WidgetbookMatchesPrimitiveReviewFrame(
             height: WidgetbookPreviewLayout.profileSectionPreviewHeight,
-            child: ChatsEmptyState.noSearchResults(),
+            child: ChatsEmptyState.noSearchResults(
+              search: 'Kavya',
+              onClearSearch: () {},
+            ),
           ),
         ),
       ],

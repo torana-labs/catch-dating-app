@@ -10,6 +10,7 @@ import 'package:catch_consumer_app/home/widgets/activity_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/data/activity_notification_repository.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
@@ -39,14 +40,13 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final notificationsAsync = uid == null
         ? null
         : ref.watch(watchActivityNotificationsProvider(uid));
-    // Safety notices are a quiet extra: while they load or fail to load,
-    // Activity shows without them.
+    // Safety notices come from their own read, so Activity shows while they
+    // load, and says so when they could not be read.
     final notices = uid == null
-        ? const <SafetyNotice>[]
+        ? const CatchAsyncState<List<SafetyNotice>>.loading()
         : catchAsyncStateFromAsyncValue(
-                ref.watch(watchSafetyNoticesProvider(uid)),
-              ).value ??
-              const <SafetyNotice>[];
+            ref.watch(watchSafetyNoticesProvider(uid)),
+          );
     final markAllReadMutation = ref.watch(
       ActivityController.markAllReadMutation,
     );
@@ -86,48 +86,30 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           back: const CatchTopBarBack(),
           action: markAllRead,
         ),
-        body: CatchAsyncBoundary<String?>(
-          value: uidAsync,
-          errorContext: AppErrorContext.auth,
-          onRetry: () => ref.invalidate(uidProvider),
+        body: CatchAsyncBoundary<Object?>(
+          value: uid == null ? uidAsync : notificationsAsync!,
           loadingBuilder: (_) => const ActivityScreenSkeleton(),
+          onRetry: () => uid == null
+              ? ref.invalidate(uidProvider)
+              : ref.invalidate(watchActivityNotificationsProvider(uid)),
           errorBuilder: (context, error, _, onRetry) => ActivityScreenBody(
-            state: NotificationsAccessError(error: error),
+            state: uid == null
+                ? NotificationsAccessError(error: error)
+                : NotificationsActivityError(uid: uid, error: error),
+            notices: notices.value ?? const <SafetyNotice>[],
+            onAppeal: (notice) => unawaited(_appeal(notice)),
             onRetry: onRetry,
             onOpenRoute: _openNotificationRoute,
           ),
-          builder: (context, uid) {
-            if (uid == null) {
-              return const CatchPageBody(child: ActivitySignedOutEmptyState());
-            }
-            return CatchAsyncBoundary<List<ActivityNotification>>(
-              value:
-                  notificationsAsync ??
-                  const AsyncLoading<List<ActivityNotification>>(),
-              loadingBuilder: (_) => const ActivityScreenSkeleton(),
-              onRetry: () =>
-                  ref.invalidate(watchActivityNotificationsProvider(uid)),
-              errorBuilder: (context, error, _, onBoundaryRetry) =>
-                  ActivityScreenBody(
-                    state: NotificationsActivityError(uid: uid, error: error),
-                    onRetry: onBoundaryRetry,
-                    onOpenRoute: _openNotificationRoute,
-                  ),
-              builder: (context, _) => ActivityScreenBody(
-                state: state,
-                notices: notices,
-                onAppeal: (notice) => unawaited(_appeal(notice)),
-                onRetry: state.uid == null
-                    ? null
-                    : () {
-                        ref.invalidate(
-                          watchActivityNotificationsProvider(state.uid!),
-                        );
-                      },
-                onOpenRoute: _openNotificationRoute,
-              ),
-            );
-          },
+          builder: (context, _) => ActivityScreenBody(
+            state: state,
+            notices: notices.value ?? const <SafetyNotice>[],
+            onAppeal: (notice) => unawaited(_appeal(notice)),
+            onRetryNotices: uid != null && notices.hasError
+                ? () => ref.invalidate(watchSafetyNoticesProvider(uid))
+                : null,
+            onOpenRoute: _openNotificationRoute,
+          ),
         ),
       ),
     );
@@ -290,6 +272,7 @@ class ActivityScreenBody extends StatelessWidget {
     required this.onOpenRoute,
     this.notices = const <SafetyNotice>[],
     this.onAppeal,
+    this.onRetryNotices,
   });
 
   final NotificationsListState state;
@@ -302,6 +285,9 @@ class ActivityScreenBody extends StatelessWidget {
   /// Appeals the decision a notice is about; null hides Appeal.
   final ValueChanged<SafetyNotice>? onAppeal;
 
+  /// Reads the safety notices again; set only when they could not be read.
+  final VoidCallback? onRetryNotices;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -309,46 +295,57 @@ class ActivityScreenBody extends StatelessWidget {
       Localizations.localeOf(context).toLanguageTag(),
     );
     final appeal = onAppeal;
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          if (notices.isNotEmpty)
-            CatchSection(
-              key: const ValueKey<String>('activity-safety-notices'),
-              title: l10n.dashboardActivityFromCatch,
-              children: [
-                for (final notice in notices)
-                  CatchIndexRow(
-                    key: ValueKey<String>(
-                      'activity-safety-notice-${notice.id}',
-                    ),
-                    icon: CatchIcons.info,
-                    iconTone: CatchIndexRowTone.warning,
-                    title: notice.title,
-                    titleMaxLines: 2,
-                    body: notice.body,
-                    meta: switch (notice.createdAt) {
-                      final createdAt? => dates.format(createdAt),
-                      null => null,
-                    },
-                    onTap: null,
-                    end: notice.canAppeal && appeal != null
-                        ? CatchRowEnd.action(
-                            label: l10n.dashboardActivityAppeal,
-                            onPressed: () => appeal(notice),
-                          )
-                        : const CatchRowEnd.none(),
-                  ),
-              ],
-            ),
-          ActivitySection.fromState(
-            state: state,
-            onRetry: onRetry,
-            onOpenRoute: onOpenRoute,
-          ),
-        ],
-      ),
+    final fromTheTeam = <Widget>[
+      if (onRetryNotices case final retry?)
+        CatchSection.failed(
+          key: const ValueKey<String>('activity-safety-notices-failed'),
+          title: l10n.dashboardActivityFromCatch,
+          message: l10n.loadFailedMessages,
+          retryLabel: l10n.sharedActionTryAgain,
+          onRetry: retry,
+        ),
+      if (CatchFilled.of(notices) case final notices?)
+        CatchSection(
+          key: const ValueKey<String>('activity-safety-notices'),
+          title: l10n.dashboardActivityFromCatch,
+          children: [
+            for (final notice in notices)
+              CatchIndexRow(
+                key: ValueKey<String>('activity-safety-notice-${notice.id}'),
+                icon: CatchIcons.info,
+                iconTone: CatchIndexRowTone.warning,
+                title: notice.title,
+                titleMaxLines: 2,
+                body: notice.body,
+                meta: switch (notice.createdAt) {
+                  final createdAt? => dates.format(createdAt),
+                  null => null,
+                },
+                onTap: null,
+                end: notice.canAppeal && appeal != null
+                    ? CatchRowEnd.action(
+                        label: l10n.dashboardActivityAppeal,
+                        onPressed: () => appeal(notice),
+                      )
+                    : const CatchRowEnd.none(),
+              ),
+          ],
+        ),
+    ];
+    final section = ActivitySection.fromState(
+      state: state,
+      onRetry: onRetry,
+      onOpenRoute: onOpenRoute,
     );
+    return switch (state) {
+      // A message takes the room the notices leave.
+      NotificationsEmpty() ||
+      NotificationsAccessError() ||
+      NotificationsActivityError() => CatchPageBody.screen(
+        body: section,
+        children: fromTheTeam,
+      ),
+      _ => CatchPageBody.screen(children: [...fromTheTeam, section]),
+    };
   }
 }

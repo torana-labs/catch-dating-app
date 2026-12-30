@@ -5,43 +5,42 @@ import 'package:flutter/widgets.dart';
 /// What Chats says when there are no conversations yet, or none match the
 /// search.
 class ChatsEmptyState extends StatelessWidget {
-  const ChatsEmptyState({super.key, this.title, this.message})
-    : _variant = _ChatsEmptyStateVariant.noCatches;
+  /// Nobody to talk to yet: chats start at events, so it offers those.
+  const ChatsEmptyState({super.key, required VoidCallback onSeeEvents})
+    : _search = null,
+      _onPressed = onSeeEvents;
 
-  const ChatsEmptyState.noSearchResults({super.key})
-    : title = null,
-      message = null,
-      _variant = _ChatsEmptyStateVariant.noSearchResults;
+  /// Nobody called [search].
+  const ChatsEmptyState.noSearchResults({
+    super.key,
+    required String this._search,
+    required VoidCallback onClearSearch,
+  }) : _onPressed = onClearSearch;
 
-  final String? title;
-  final String? message;
-  final _ChatsEmptyStateVariant _variant;
+  final String? _search;
+  final VoidCallback _onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final resolvedTitle = title ?? _variant.title(context.l10n);
-    final resolvedMessage = message ?? _variant.message(context.l10n);
-    return CatchEmptyState(
-      icon: CatchIcons.chat,
-      title: resolvedTitle,
-      message: resolvedMessage,
-    );
+    final l10n = context.l10n;
+    return CatchEmptyState.because(switch (_search) {
+      null => CatchEmptyReason.firstUse(
+        title: l10n.emptyChatsPeopleTitle,
+        message: l10n.emptyChatsPeopleBody,
+        action: CatchEmptyAction(
+          key: const ValueKey<String>('chats-see-events'),
+          label: l10n.emptyChatsPeopleAction,
+          onPressed: _onPressed,
+        ),
+      ),
+      final search => CatchEmptyReason.noMatch(
+        title: l10n.emptyChatsSearchWithNoMatchTitle(search: search),
+        clear: CatchEmptyAction(
+          key: const ValueKey<String>('chats-clear-search'),
+          label: l10n.emptyChatsSearchWithNoMatchAction,
+          onPressed: _onPressed,
+        ),
+      ),
+    }, icon: _search == null ? CatchIcons.chat : CatchIcons.search);
   }
-}
-
-enum _ChatsEmptyStateVariant {
-  noCatches,
-  noSearchResults;
-
-  String title(AppLocalizations l10n) => switch (this) {
-    _ChatsEmptyStateVariant.noCatches => l10n.chatsEmptyStateNoCatchesTitle,
-    _ChatsEmptyStateVariant.noSearchResults =>
-      l10n.chatsEmptyStateNoSearchResultsTitle,
-  };
-
-  String message(AppLocalizations l10n) => switch (this) {
-    _ChatsEmptyStateVariant.noCatches => l10n.chatsEmptyStateNoCatchesMessage,
-    _ChatsEmptyStateVariant.noSearchResults =>
-      l10n.chatsEmptyStateNoSearchResultsMessage,
-  };
 }

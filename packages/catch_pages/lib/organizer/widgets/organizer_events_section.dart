@@ -31,10 +31,12 @@ class OrganizerEventsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final select = onEventSelected;
+    final filled = CatchFilled.of(events);
+    if (filled == null) return const SizedBox.shrink();
     return CatchSection(
       title: l10n.organizerPageMoreDates,
       children: [
-        for (final event in events)
+        for (final event in filled)
           CatchIndexRow(
             key: ValueKey<String>('club-schedule-event-${event.eventId}'),
             title: event.title,

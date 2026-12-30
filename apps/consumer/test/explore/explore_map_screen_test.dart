@@ -196,6 +196,47 @@ void main() {
       expect(find.byType(CatchDistanceOverlay), findsNothing);
     });
 
+    testWidgets('nothing in range offers a wider one', (tester) async {
+      _usePhone(tester);
+      await _pumpMap(
+        tester,
+        location: FixedDeviceLocation.new,
+        feed: () => const ExploreFeedViewModel(items: []),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ExploreMapScreen)),
+      );
+      container
+          .read(exploreFiltersProvider.notifier)
+          .setDistanceFilter(ExploreDistanceFilter.threeKm);
+      await pumpFeatureUi(tester);
+
+      expect(find.text('No events within 3 km'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('explore-map-widen')));
+      await pumpFeatureUi(tester);
+      expect(
+        container.read(exploreFiltersProvider).distanceFilter,
+        ExploreDistanceFilter.fiveKm,
+      );
+    });
+
+    testWidgets('filters with no match can be cleared on the map', (
+      tester,
+    ) async {
+      _usePhone(tester);
+      await _pumpMap(tester, feed: () => const ExploreFeedViewModel(items: []));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ExploreMapScreen)),
+      );
+      container.read(exploreFiltersProvider.notifier).toggleHighRatedOnly();
+      await pumpFeatureUi(tester);
+
+      expect(find.text('No events match these filters'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('explore-map-clear')));
+      await pumpFeatureUi(tester);
+      expect(container.read(exploreFiltersProvider).highRatedOnly, isFalse);
+    });
+
     testWidgets('a desktop window keeps its top bar', (tester) async {
       tester.view
         ..physicalSize = const Size(1280, 800)

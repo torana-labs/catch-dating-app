@@ -341,20 +341,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           child: authError != null
               ? CatchLocalizedErrorState(
                   authError,
+                  title: l10n.loadFailedThisChat,
                   context: AppErrorContext.auth,
                   onRetry: () => ref.invalidate(uidProvider),
                 )
               : routeError == null
               ? CatchAsyncBoundary<List<ChatMessage>>(
                   value: _asyncValue(routeState.displayMessagesAsync),
-                  onRetry: chatState.messagesRetryIntent == null
-                      ? null
-                      : () => _retryController.retry(
-                          chatState.messagesRetryIntent!,
-                        ),
+                  errorTitle: l10n.loadFailedThisChat,
+                  errorContext: AppErrorContext.chat,
+                  // Also when the read takes too long rather than fails.
+                  onRetry: () => _retryController.retry(
+                    chatState.messagesRetryIntent ??
+                        HostChatRetryIntent.reloadMessages,
+                  ),
                   loadingBuilder: (_) => const ChatMessageSkeleton(),
-                  errorBuilder: (_, _, _, onRetry) =>
-                      ChatMessageErrorState(onRetry: onRetry),
                   builder: (context, messages) => ChatMessageList(
                     messages: messages,
                     currentUid: routeState.uid,
@@ -366,16 +367,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     scrollController: _scroll,
                   ),
                 )
-              : CatchErrorState(
-                  title: l10n.chatsChatScreenTitleMessagesUnavailable,
-                  message: appErrorMessage(
-                    routeError.error,
-                    l10n: l10n,
-                    context: AppErrorContext.chat,
-                  ),
-                  icon: CatchIcons.chat,
+              : CatchLocalizedErrorState(
+                  routeError.error,
+                  title: l10n.loadFailedThisChat,
+                  context: AppErrorContext.chat,
                   onRetry: () => _retryController.retry(routeError.retryIntent),
-                  retryLabel: l10n.chatsChatScreenCatcherrorstateReloadMessages,
                 ),
         ),
         if (routeState.showSuvbotActionBar)

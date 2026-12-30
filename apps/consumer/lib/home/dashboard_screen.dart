@@ -8,6 +8,8 @@ import 'package:catch_consumer_app/home/dashboard_event_focus_controller.dart';
 import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
 import 'package:catch_consumer_app/home/dashboard_home_body.dart';
 import 'package:catch_consumer_app/home/event_check_in_celebration_screen.dart';
+import 'package:catch_consumer_app/home/near_you_events.dart';
+import 'package:catch_consumer_app/home/widgets/near_you_section.dart';
 import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -26,6 +28,7 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -98,19 +101,33 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       DashboardHomeScreenStatus.loading => const DashboardHomeSkeleton(),
       DashboardHomeScreenStatus.error => CatchLocalizedErrorState(
         state.error!.error,
+        title: l10n.loadFailedYourEvents,
         context: AppErrorContext.dashboard,
         onRetry: () => _retry(state.error!),
       ),
       DashboardHomeScreenStatus.empty => CatchPageBody(
-        child: CatchEmptyState(
-          icon: CatchIcons.explore,
-          title: l10n.dashboardDashboardFullViewModelTitleLetSFindYour,
-          message: l10n.dashboardHomeNothingBookedBody,
-          actions: [
-            CatchButton(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.firstUse(
+            title: l10n.emptyHomeBrandNewAccountTitle,
+            message: l10n.emptyHomeBody,
+            action: CatchEmptyAction(
+              key: DashboardHomeBody.actionKey('findEvent'),
               label: l10n.dashboardHomeFindSomething,
               onPressed: _openExplore,
             ),
+          ),
+          icon: CatchIcons.explore,
+          next: [
+            if (ref.watch(nearYouEventsProvider()) case (
+              :final city,
+              :final events,
+            ) when events.data?.isNotEmpty ?? true)
+              NearYouSection(
+                events: events,
+                city: city,
+                onOpenEvent: _openEvent,
+                onRetry: () => ref.invalidate(discoverableEventsProvider),
+              ),
           ],
         ),
       ),
@@ -129,7 +146,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         key: const ValueKey<String>('dashboard-home-scroll-view'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tabHome,
-          title: header.title(l10n),
+          title: header.title(l10n, now),
           // The day and city read under the title; the You tab carries the
           // guest's own avatar.
           status: _status(context, now, header.city),
@@ -224,14 +241,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           reviewer: user,
         );
       },
-      onOpenEvent: (Event event) {
-        _logAction('discover', 'view_event');
-        context.pushNamed(
-          Routes.eventDetailScreen.name,
-          pathParameters: event.detailRouteParameters,
-          extra: event,
-        );
-      },
+      onOpenEvent: _openEvent,
       onOpenPlans: () {
         _logAction('header', 'plans');
         unawaited(context.pushNamed(Routes.calendarScreen.name));
@@ -239,6 +249,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       onExplore: _openExplore,
       onRetryNearYou: () => ref.invalidate(discoverableEventsProvider),
       onRetryFollowing: () => ref.invalidate(exploreRecommendedEventsProvider),
+      onRetryAfterEvent: () {
+        ref.invalidate(watchAttendedEventCardsProvider(user.uid));
+        ref.invalidate(watchReviewsByUserProvider(user.uid));
+      },
       onResetCheckInError: () =>
           DashboardEventFocusController(ref: ref).resetSelfCheckInError(),
     );
@@ -274,6 +288,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   void _openActivity() {
     _logAction('header', 'notifications');
     context.pushNamed(Routes.notificationsScreen.name);
+  }
+
+  void _openEvent(Event event) {
+    _logAction('discover', 'view_event');
+    context.pushNamed(
+      Routes.eventDetailScreen.name,
+      pathParameters: event.detailRouteParameters,
+      extra: event,
+    );
   }
 
   void _openExplore() {

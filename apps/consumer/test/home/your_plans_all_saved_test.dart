@@ -17,6 +17,9 @@ Future<void> _pump(
   List<GuestEventCard> signedUp = const <GuestEventCard>[],
   VoidCallback? onAllSaved,
   VoidCallback? onExplore,
+  VoidCallback? onRetryNightsOut,
+  DateTime? selectedDay,
+  ValueChanged<DateTime>? onSelectDay,
 }) async {
   tester.view.physicalSize = const Size(390, 1600);
   tester.view.devicePixelRatio = 1;
@@ -33,12 +36,15 @@ Future<void> _pump(
               signedUp: signedUp,
               savedCards: saved,
               attended: null,
+              attendedFailed: onRetryNightsOut != null,
               now: _now,
             ),
-            onSelectDay: (_) {},
+            onSelectDay: onSelectDay ?? (_) {},
             onOpenEvent: (_) {},
             onAllSaved: onAllSaved ?? () {},
-            onExplore: onExplore,
+            onExplore: onExplore ?? () {},
+            selectedDay: selectedDay,
+            onRetryNightsOut: onRetryNightsOut,
           ),
         ),
       ),
@@ -78,7 +84,54 @@ void main() {
       ]),
     );
     expect(find.text('All saved'), findsNothing);
-    expect(find.text('Save events on Explore to keep them here'), findsOne);
+    final saved = find.byKey(const ValueKey('your-plans-saved'));
+    expect(
+      find.descendant(of: saved, matching: find.text('Nothing saved yet')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: saved, matching: find.text('See events')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a day with nothing on it says so once, and shows all', (
+    tester,
+  ) async {
+    final picked = <DateTime>[];
+    final day = DateTime(_now.year, _now.month, _now.day + 3);
+    await _pump(
+      tester,
+      guestEventCardsOf([
+        buildEvent(id: 'saved', startTime: _now.add(const Duration(days: 2))),
+      ]),
+      signedUp: guestEventCardsOf([
+        buildEvent(id: 'run', startTime: _now.add(const Duration(days: 1))),
+      ]),
+      selectedDay: day,
+      onSelectDay: picked.add,
+    );
+    expect(find.text('Nothing booked that day'), findsOneWidget);
+    expect(find.byKey(const ValueKey('your-plans-saved')), findsNothing);
+    await tester.tap(find.text('Show all'));
+    expect(picked, [day]);
+  });
+
+  testWidgets('a failed read of nights out is not the same as none', (
+    tester,
+  ) async {
+    var retried = 0;
+    await _pump(
+      tester,
+      const <GuestEventCard>[],
+      signedUp: guestEventCardsOf([
+        buildEvent(id: 'run', startTime: _now.add(const Duration(days: 1))),
+      ]),
+      onRetryNightsOut: () => retried++,
+    );
+    expect(find.text('We couldn’t load past events'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(retried, 1);
   });
 
   testWidgets('no plans at all is one empty state that opens Explore', (

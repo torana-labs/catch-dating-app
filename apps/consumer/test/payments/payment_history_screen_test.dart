@@ -333,6 +333,13 @@ void main() {
       },
     );
 
+    testWidgets('says plainly when there are no payments', (tester) async {
+      await _pumpPaymentHistory(tester, payments: const [], events: const {});
+
+      expect(find.text('No payments yet'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+    });
+
     testWidgets('keeps event-title loading distinct from missing events', (
       tester,
     ) async {

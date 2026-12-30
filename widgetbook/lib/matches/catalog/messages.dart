@@ -3,6 +3,7 @@ import 'package:catch_messaging/domain/chat_message.dart';
 import 'package:catch_pages/chat/widgets/chat_message_list.dart';
 import 'package:catch_pages/chat/widgets/message_bubble.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -211,7 +212,8 @@ class _ChatMessageListFrameState extends State<_ChatMessageListFrame> {
                   scrollController: _scrollController,
                 ),
                 loading: () => const ChatMessageSkeleton(),
-                error: (_, _) => ChatMessageErrorState(onRetry: () {}),
+                error: (error, _) =>
+                    CatchLocalizedErrorState(error, onRetry: () {}),
               ),
             ),
           );

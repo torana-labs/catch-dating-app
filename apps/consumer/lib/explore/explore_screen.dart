@@ -14,11 +14,14 @@ import 'package:catch_consumer_app/explore/explore_state.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_consumer_app/explore/widgets/explore_city_picker.dart';
 import 'package:catch_consumer_app/explore/widgets/explore_filter_rail.dart';
+import 'package:catch_consumer_app/home/near_you_events.dart';
+import 'package:catch_consumer_app/home/widgets/near_you_section.dart';
 import 'package:catch_discovery/data/city_repository.dart';
+import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_discovery/data/explore_search_repository.dart';
 import 'package:catch_discovery/domain/explore_event_recommendation.dart';
-import 'package:catch_events/domain/event_extensions.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/actions/organizer_follow_controller.dart';
@@ -32,7 +35,6 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/provider_settled.dart';
@@ -144,57 +146,65 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     void openMap() => context.pushNamed(Routes.exploreMapScreen.name);
 
     final filtersNotifier = ref.read(exploreFiltersProvider.notifier);
-    final Widget body;
-    if (state.status == ExploreStatus.error) {
-      body = CatchLocalizedErrorState(
-        state.error!,
-        context: AppErrorContext.explore,
-        onRetry: () => _retry(feedState.error, city),
-      );
-    } else {
-      body = ExploreBody(
-        state: state,
-        now: now,
-        onQueryChanged: setQuery,
-        filterCount: filterButton.activeCount,
-        onFilter: _openFilters,
-        onFormatSelected: (format) =>
-            ref.read(exploreFiltersProvider.notifier).setFormat(format),
-        onTimeSelected: (filter) =>
-            ref.read(exploreFiltersProvider.notifier).setTimeFilter(filter),
-        onOpenEntry: _openEntry,
-        onOpenPersonEvent: (person) => _openCrossPathsEvent(person),
-        onOpenPerson: _openCrossPathsProfile,
-        onPersonSeen: _logCrossPathsImpression,
-        onOpenRecommendation: _openRecommendation,
-        filterActions: ExploreFilterActions(
-          showJoinedOnly: showAccountControls,
-          onDistanceFilterSelected: (filter) =>
-              unawaited(_applyDistanceFilter(filter)),
-          onToggleJoinedOnly: filtersNotifier.toggleJoinedOnly,
-          onToggleHighRatedOnly: filtersNotifier.toggleHighRatedOnly,
-          onToggleActivityTag: filtersNotifier.toggleActivityTag,
-          onToggleArea: filtersNotifier.toggleArea,
-          onClearFilters: filtersNotifier.clear,
-        ),
-        onOpenOrganizer: (entry) => context.pushNamed(
-          Routes.organizerDetailScreen.name,
-          pathParameters: {'organizerId': entry.organizer.id},
-          extra: entry.organizer,
-        ),
-        onFollow: _follow,
-        onLoadMore: () => unawaited(_loadMore()),
-        onChangeCity: cityPicker.enabled
-            ? () => unawaited(
-                showExploreCityPickerSheet(
-                  context: context,
-                  state: cityPicker,
-                  onSelected: selectCity,
-                ),
-              )
-            : null,
-      );
-    }
+    final body = ExploreBody(
+      state: state,
+      now: now,
+      onQueryChanged: setQuery,
+      filterCount: filterButton.activeCount,
+      onFilter: _openFilters,
+      onFormatSelected: (format) =>
+          ref.read(exploreFiltersProvider.notifier).setFormat(format),
+      onTimeSelected: (filter) =>
+          ref.read(exploreFiltersProvider.notifier).setTimeFilter(filter),
+      onOpenEntry: _openEntry,
+      onOpenPersonEvent: (person) => _openCrossPathsEvent(person),
+      onOpenPerson: _openCrossPathsProfile,
+      onPersonSeen: _logCrossPathsImpression,
+      onOpenRecommendation: _openRecommendation,
+      filterActions: ExploreFilterActions(
+        showJoinedOnly: showAccountControls,
+        onDistanceFilterSelected: (filter) =>
+            unawaited(_applyDistanceFilter(filter)),
+        onToggleJoinedOnly: filtersNotifier.toggleJoinedOnly,
+        onToggleHighRatedOnly: filtersNotifier.toggleHighRatedOnly,
+        onToggleActivityTag: filtersNotifier.toggleActivityTag,
+        onToggleArea: filtersNotifier.toggleArea,
+        onClearFilters: filtersNotifier.clear,
+      ),
+      onOpenOrganizer: (entry) => context.pushNamed(
+        Routes.organizerDetailScreen.name,
+        pathParameters: {'organizerId': entry.organizer.id},
+        extra: entry.organizer,
+      ),
+      onFollow: _follow,
+      onLoadMore: () => unawaited(_loadMore()),
+      onChangeCity: cityPicker.enabled
+          ? () => unawaited(
+              showExploreCityPickerSheet(
+                context: context,
+                state: cityPicker,
+                onSelected: selectCity,
+              ),
+            )
+          : null,
+      onRetry: (target) => _retry(target, state.error, city),
+      // A search or filters with no match still leave the city's week.
+      nearby: [
+        if (state.status == ExploreStatus.empty &&
+            (state.searching ||
+                state.sheetFilterCount > 0 ||
+                state.format != null))
+          if (ref.watch(nearYouEventsProvider(marketId: city.effectiveMarketId))
+              case (city: final named, :final events)
+              when events.data?.isNotEmpty ?? false)
+            NearYouSection(
+              events: events,
+              city: named,
+              onOpenEvent: _openNearbyEvent,
+              onRetry: () => ref.invalidate(discoverableEventsProvider),
+            ),
+      ],
+    );
 
     return CatchRoot(
       child: Builder(
@@ -308,11 +318,35 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     );
   }
 
-  void _retry(Object? error, CityData city) {
-    ref.invalidate(exploreDiscoveryWindowProvider);
-    ref.invalidate(watchOrganizersByLocationProvider(city.effectiveMarketId));
-    ref.retryFailedReads(error, composition: exploreFeedViewModelProvider);
+  void _retry(ExploreRetryTarget target, Object? error, CityData city) {
+    switch (target) {
+      case ExploreRetryTarget.search:
+        ref.invalidate(exploreServerSearchProvider);
+      case ExploreRetryTarget.organizers:
+        ref.invalidate(
+          watchOrganizersByLocationProvider(city.effectiveMarketId),
+        );
+        ref.retryFailedReads(
+          error ??
+              catchAsyncStateFromAsyncValue(
+                ref.read(exploreOrganizersViewModelProvider),
+              ).error,
+          composition: exploreOrganizersViewModelProvider,
+        );
+      case ExploreRetryTarget.feed:
+        ref.invalidate(exploreDiscoveryWindowProvider);
+        ref.invalidate(
+          watchOrganizersByLocationProvider(city.effectiveMarketId),
+        );
+        ref.retryFailedReads(error, composition: exploreFeedViewModelProvider);
+    }
   }
+
+  void _openNearbyEvent(Event event) => context.pushNamed(
+    Routes.eventDetailScreen.name,
+    pathParameters: event.detailRouteParameters,
+    extra: EventDetailRouteExtra(initialEvent: event),
+  );
 
   void _openRecommendation(ExploreEventRecommendation recommendation) {
     final event = recommendation.event;

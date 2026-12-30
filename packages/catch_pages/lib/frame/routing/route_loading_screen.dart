@@ -1,4 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/startup/splash_screen.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -37,6 +38,7 @@ class RouteLoadingScreen extends ConsumerWidget {
               child: CatchAsyncBoundary<UserProfile?>(
                 value: ref.watch(watchUserProfileProvider),
                 errorContext: AppErrorContext.profile,
+                errorTitle: context.l10n.loadFailedYourProfile,
                 retainDataOn: const {},
                 onRetry: () => ref.invalidate(watchUserProfileProvider),
                 loadingBuilder: (_) => loading,

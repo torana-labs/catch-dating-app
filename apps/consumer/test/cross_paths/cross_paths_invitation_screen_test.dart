@@ -199,6 +199,53 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  for (final (name, read, title) in [
+    (
+      'an invitation that is gone offers the way back',
+      () => Stream<CrossPathsInvitation?>.value(null),
+      null,
+    ),
+    (
+      'an invitation that can’t load is never called gone',
+      () => Stream<CrossPathsInvitation?>.error(StateError('offline')),
+      'We couldn’t load this invitation',
+    ),
+  ]) {
+    testWidgets(name, (tester) async {
+      var reads = 0;
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            uidProvider.overrideWith((ref) => Stream.value('viewer-1')),
+            watchCrossPathsInvitationProvider('missing').overrideWith((ref) {
+              reads++;
+              return read();
+            }),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const CrossPathsInvitationScreen(invitationId: 'missing'),
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+
+      expect(
+        find.text('Go back'),
+        title == null ? findsOneWidget : findsNothing,
+      );
+      if (title == null) return;
+      expect(find.text(title), findsOneWidget);
+      final before = reads;
+      await tester.tap(find.text('Try again'));
+      await pumpFeatureUi(tester);
+      expect(reads, greaterThan(before));
+    });
+  }
 }
 
 Future<void> _pumpInvitation(

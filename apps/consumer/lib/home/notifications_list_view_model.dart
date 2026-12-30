@@ -22,8 +22,9 @@ NotificationsListState buildNotificationsListState({
   }
 
   final userId = uidState.value;
+  // Signed out, the router is already on its way to sign-in.
   if (userId == null) {
-    return const NotificationsSignedOut();
+    return const NotificationsAccessLoading();
   }
 
   final notificationsAsync = notifications;
