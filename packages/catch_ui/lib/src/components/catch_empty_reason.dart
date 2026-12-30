@@ -43,10 +43,10 @@ class CatchEmptyWay {
 
 /// Why there is nothing here.
 ///
-/// The reason chooses the layout, so a screen never does, and each reason asks
-/// for what that layout needs: a first visit cannot be written without a next
-/// step, and a search with no match cannot be written without a way to clear
-/// it. Every reader switches over all of them.
+/// The reason asks for what the person needs to be told: a first visit cannot
+/// be written without a next step, and a search with no match cannot be written
+/// without a way to clear it. It never changes how the message looks. What is
+/// around the message does that: see `CatchEmptyState.because`.
 @immutable
 sealed class CatchEmptyReason {
   const CatchEmptyReason({required this.title});
@@ -56,7 +56,6 @@ sealed class CatchEmptyReason {
     required String title,
     String? message,
     required CatchEmptyAction action,
-    List<Widget> more,
   }) = CatchEmptyFirstUse;
 
   /// Nothing has been made yet, and there are several ways to start.
@@ -74,7 +73,6 @@ sealed class CatchEmptyReason {
   const factory CatchEmptyReason.fillsItself({
     required String title,
     String? message,
-    IconData? icon,
   }) = CatchEmptyFillsItself;
 
   /// Something else has to exist first; [CatchEmptyNeedsFirst.action] makes it
@@ -82,7 +80,6 @@ sealed class CatchEmptyReason {
   const factory CatchEmptyReason.needsFirst({
     required String title,
     String? message,
-    required IconData icon,
     required CatchEmptyAction action,
   }) = CatchEmptyNeedsFirst;
 
@@ -112,14 +109,11 @@ sealed class CatchEmptyReason {
     required String title,
     required CatchEmptyAction back,
     String? message,
-    IconData? icon,
   }) = CatchEmptyGone;
 
   /// The pane beside a list, before anything in the list is picked.
-  const factory CatchEmptyReason.pickOne({
-    required String title,
-    IconData? icon,
-  }) = CatchEmptyPickOne;
+  const factory CatchEmptyReason.pickOne({required String title}) =
+      CatchEmptyPickOne;
 
   /// What is missing, in a few words. On its own it is enough for a section
   /// among full ones; a page usually says a little more under it.
@@ -144,16 +138,11 @@ final class CatchEmptyFirstUse extends CatchEmptyReason {
     required super.title,
     this.message,
     required this.action,
-    this.more = const <Widget>[],
   });
 
   /// What will be here, and what puts it here.
   final String? message;
   final CatchEmptyAction action;
-
-  /// Real things to pick from under the button, such as events nearby. Shown
-  /// only when this is the page's one message.
-  final List<Widget> more;
 }
 
 final class CatchEmptyWaysToStart extends CatchEmptyReason {
@@ -178,23 +167,20 @@ final class CatchEmptyWaysToStart extends CatchEmptyReason {
 }
 
 final class CatchEmptyFillsItself extends CatchEmptyReason {
-  const CatchEmptyFillsItself({required super.title, this.message, this.icon});
+  const CatchEmptyFillsItself({required super.title, this.message});
 
   /// Who or what fills it, and when.
   final String? message;
-  final IconData? icon;
 }
 
 final class CatchEmptyNeedsFirst extends CatchEmptyReason {
   const CatchEmptyNeedsFirst({
     required super.title,
     this.message,
-    required this.icon,
     required this.action,
   });
 
   final String? message;
-  final IconData icon;
   final CatchEmptyAction action;
 }
 
@@ -227,16 +213,12 @@ final class CatchEmptyGone extends CatchEmptyReason {
     required super.title,
     required this.back,
     this.message,
-    this.icon,
   });
 
   final CatchEmptyAction back;
   final String? message;
-  final IconData? icon;
 }
 
 final class CatchEmptyPickOne extends CatchEmptyReason {
-  const CatchEmptyPickOne({required super.title, this.icon});
-
-  final IconData? icon;
+  const CatchEmptyPickOne({required super.title});
 }

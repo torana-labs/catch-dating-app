@@ -40,8 +40,7 @@ const _way = CatchEmptyWay(
   onTap: _nothing,
 );
 
-/// One of each. The switch in [_startsAtTop] stops compiling when a reason is
-/// added, so this list cannot fall behind.
+/// One of each; [_isListed] stops compiling when a reason is added.
 const _reasons = <CatchEmptyReason>[
   CatchEmptyReason.firstUse(title: 'Title', message: 'Why.', action: _act),
   CatchEmptyReason.waysToStart(
@@ -52,12 +51,7 @@ const _reasons = <CatchEmptyReason>[
     second: _way,
   ),
   CatchEmptyReason.fillsItself(title: 'Title', message: 'Why.'),
-  CatchEmptyReason.needsFirst(
-    title: 'Title',
-    message: 'Why.',
-    icon: Icons.event,
-    action: _act,
-  ),
+  CatchEmptyReason.needsFirst(title: 'Title', message: 'Why.', action: _act),
   CatchEmptyReason.noMatch(title: 'Title', clear: _act),
   CatchEmptyReason.allClear(title: 'Title'),
   CatchEmptyReason.locked(title: 'Title', message: 'Why.'),
@@ -65,48 +59,81 @@ const _reasons = <CatchEmptyReason>[
   CatchEmptyReason.pickOne(title: 'Title'),
 ];
 
-bool _startsAtTop(CatchEmptyReason reason) => switch (reason) {
+bool _isListed(CatchEmptyReason reason) => switch (reason) {
   CatchEmptyFirstUse() ||
   CatchEmptyWaysToStart() ||
-  CatchEmptyNoMatch() => true,
+  CatchEmptyNoMatch() ||
   CatchEmptyFillsItself() ||
   CatchEmptyNeedsFirst() ||
   CatchEmptyAllClear() ||
   CatchEmptyLocked() ||
   CatchEmptyGone() ||
-  CatchEmptyPickOne() => false,
+  CatchEmptyPickOne() => true,
 };
+
+Widget _state(CatchEmptyReason reason, {List<Widget> below = const []}) =>
+    CatchEmptyState.because(reason, icon: Icons.event, below: below);
 
 void main() {
   for (final reason in _reasons) {
     final name = reason.runtimeType;
+    final hasWays = reason is CatchEmptyWaysToStart;
     for (final fixed in [true, false]) {
-      testWidgets('$name sits where its reason says, fixed: $fixed', (
-        tester,
-      ) async {
+      testWidgets('$name alone is centered, fixed: $fixed', (tester) async {
+        expect(_isListed(reason), isTrue);
         await _pump(
           tester,
-          CatchPageBody.screen(child: CatchEmptyState.because(reason)),
+          CatchPageBody.screen(child: _state(reason)),
           fixed: fixed,
         );
         final title = tester.getRect(find.text('Title'));
-        if (_startsAtTop(reason)) {
-          expect(title.top, lessThan(_size.height * 0.25));
-          expect(title.left, lessThan(48));
-        } else {
-          expect(title.center.dx, moreOrLessEquals(195, epsilon: 1));
+        expect(
+          title.center.dx,
+          hasWays ? lessThan(100) : moreOrLessEquals(195, epsilon: 1),
+        );
+        if (!hasWays) {
           expect(title.center.dy, greaterThan(_size.height * 0.35));
           expect(title.center.dy, lessThan(_size.height * 0.7));
+          expect(find.byIcon(Icons.event), findsOneWidget);
         }
         expect(tester.takeException(), isNull);
       });
     }
 
+    testWidgets('$name leads what is below it', (tester) async {
+      await _pump(
+        tester,
+        CatchPageBody.screen(
+          child: _state(
+            reason,
+            below: const [
+              SizedBox(width: double.infinity, child: Text('Next')),
+            ],
+          ),
+        ),
+      );
+      final title = tester.getRect(find.text('Title'));
+      final next = tester.getRect(find.text('Next'));
+      expect(title.top, lessThan(_size.height * 0.25));
+      expect(title.left, next.left);
+      expect(next.top, greaterThan(title.bottom));
+      expect(find.byIcon(Icons.event), findsNothing);
+    });
+
+    testWidgets('$name never has a filled button', (tester) async {
+      await _pump(tester, CatchPageBody.screen(child: _state(reason)));
+      for (final button in tester.widgetList<CatchButton>(
+        find.byType(CatchButton),
+      )) {
+        expect(button.variant, CatchButtonVariant.secondary);
+      }
+    });
+
     testWidgets('$name fits at twice the text size', (tester) async {
       await _pump(
         tester,
-        CatchPageBody.screen(child: CatchEmptyState.because(reason)),
-        fixed: !_startsAtTop(reason),
+        CatchPageBody.screen(child: _state(reason)),
+        fixed: !hasWays,
         textScale: 2,
       );
       expect(tester.takeException(), isNull);
@@ -127,6 +154,24 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('under a search field it centers in the room left', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      CatchPageBody.screen(
+        children: const [SizedBox(height: 100, child: Text('Search'))],
+        rest: _state(const CatchEmptyReason.pickOne(title: 'Title')),
+      ),
+    );
+    final icon = tester.getRect(find.byIcon(Icons.event));
+    final title = tester.getRect(find.text('Title'));
+    final top = tester.getRect(find.text('Search')).top + 100;
+    final middle = (icon.top + title.bottom) / 2;
+    expect(middle, greaterThan(top + (_size.height - top) * 0.35));
+    expect(middle, lessThan(top + (_size.height - top) * 0.65));
+  });
 
   testWidgets('a section shows the second line when it is given one', (
     tester,
@@ -177,10 +222,7 @@ void main() {
       message: 'Why.',
       action: CatchEmptyAction(label: 'New event', onPressed: () => taps++),
     );
-    await _pump(
-      tester,
-      CatchPageBody.screen(child: CatchEmptyState.because(reason)),
-    );
+    await _pump(tester, CatchPageBody.screen(child: _state(reason)));
     await tester.tap(find.text('New event'));
     await _pump(
       tester,

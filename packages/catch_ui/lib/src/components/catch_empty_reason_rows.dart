@@ -2,74 +2,34 @@ import 'package:catch_ui/src/components/catch_empty_reason.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
-import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:flutter/widgets.dart';
 
-/// What a reason says, whichever reason it is and wherever it is drawn.
-typedef CatchEmptyWords = ({
-  String title,
-  String? message,
-  IconData? icon,
-  CatchEmptyAction? action,
-});
-
-/// The words of [reason].
-CatchEmptyWords catchEmptyWords(CatchEmptyReason reason) => switch (reason) {
-  CatchEmptyWaysToStart(:final title, :final message) => (
-    title: title,
+/// The second line and the next step of [reason], whichever reason it is.
+({String? message, CatchEmptyAction? action}) catchEmptyWords(
+  CatchEmptyReason reason,
+) => switch (reason) {
+  CatchEmptyFirstUse(:final message, :final action) ||
+  CatchEmptyNeedsFirst(
+    :final message,
+    :final action,
+  ) => (message: message, action: action),
+  CatchEmptyNoMatch(:final message, :final clear) => (
     message: message,
-    icon: null,
-    action: null,
-  ),
-  CatchEmptyFirstUse(:final title, :final message, :final action) => (
-    title: title,
-    message: message,
-    icon: null,
-    action: action,
-  ),
-  CatchEmptyNoMatch(:final title, :final message, :final clear) => (
-    title: title,
-    message: message,
-    icon: null,
     action: clear,
   ),
-  CatchEmptyNeedsFirst(
-    :final title,
-    :final message,
-    :final icon,
-    :final action,
-  ) =>
-    (title: title, message: message, icon: icon, action: action),
-  CatchEmptyFillsItself(:final title, :final message, :final icon) => (
-    title: title,
+  CatchEmptyGone(:final message, :final back) => (
     message: message,
-    icon: icon,
-    action: null,
-  ),
-  CatchEmptyAllClear(:final title, :final message) => (
-    title: title,
-    message: message,
-    icon: CatchIcons.success,
-    action: null,
-  ),
-  CatchEmptyLocked(:final title, :final message, :final action) => (
-    title: title,
-    message: message,
-    icon: CatchIcons.locked,
-    action: action,
-  ),
-  CatchEmptyGone(:final title, :final message, :final icon, :final back) => (
-    title: title,
-    message: message,
-    icon: icon,
     action: back,
   ),
-  CatchEmptyPickOne(:final title, :final icon) => (
-    title: title,
-    message: null,
-    icon: icon,
-    action: null,
+  CatchEmptyLocked(:final message, :final action) => (
+    message: message,
+    action: action,
   ),
+  // The ways to start are rows of their own.
+  CatchEmptyWaysToStart(:final message) => (message: message, action: null),
+  CatchEmptyFillsItself(:final message) ||
+  CatchEmptyAllClear(:final message) => (message: message, action: null),
+  CatchEmptyPickOne() => (message: null, action: null),
 };
 
 /// The rows a section shows for [reason], in place of the ones it has not got:
@@ -94,14 +54,12 @@ List<Widget> catchEmptyReasonRows(CatchEmptyReason reason) {
         ),
     ];
   }
-  final (:title, :message, :icon, :action) = catchEmptyWords(reason);
+  final (:message, :action) = catchEmptyWords(reason);
   return [
     CatchIndexRow(
-      title: title,
+      title: reason.title,
       titleMaxLines: 3,
       subtitle: message,
-      // A cleared list keeps its tick; other icons are for a whole page.
-      icon: reason is CatchEmptyAllClear ? icon : null,
       onTap: null,
       end: action == null
           ? const CatchRowEnd.none()

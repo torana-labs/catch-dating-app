@@ -38,10 +38,14 @@ class CatchPageBody extends StatelessWidget {
   /// medium and 48 on expanded. Set [lane] to [CatchPageBodySize.reading] for
   /// reading and forms: the content is capped at the 600 reading lane and
   /// centred once the window is wider.
+  ///
+  /// [rest] goes under [children], in the middle of the room they leave: the
+  /// message of an empty page that keeps its search field or tabs.
   const CatchPageBody.screen({
     super.key,
     Widget? child,
     List<Widget>? children,
+    Widget? rest,
     CatchPageBodyGap gap = CatchPageBodyGap.section,
     CatchPageBodySize lane = CatchPageBodySize.full,
     bool gutter = true,
@@ -52,10 +56,12 @@ class CatchPageBody extends StatelessWidget {
          (child == null) != (children == null),
          'CatchPageBody.screen takes a child or children, not both.',
        ),
+       assert(rest == null || children != null, 'rest goes under children.'),
        _inset = null,
        _screen = (
          child: child,
          children: children,
+         rest: rest,
          gap: gap,
          lane: lane,
          gutter: gutter,
@@ -68,6 +74,7 @@ class CatchPageBody extends StatelessWidget {
   final ({
     Widget? child,
     List<Widget>? children,
+    Widget? rest,
     CatchPageBodyGap gap,
     CatchPageBodySize lane,
     bool gutter,
@@ -92,18 +99,29 @@ class CatchPageBody extends StatelessWidget {
             horizontal,
             screen.pb ?? CatchSpacing.screenPb,
           );
-      Widget content = SizedBox(
-        width: double.infinity,
-        child:
-            screen.child ??
-            CatchStack(
+      final stack = screen.children == null
+          ? null
+          : CatchStack(
               gap: switch (screen.gap) {
                 CatchPageBodyGap.section => CatchStackGap.section,
                 CatchPageBodyGap.tight => CatchStackGap.g16,
                 CatchPageBodyGap.none => CatchStackGap.none,
               },
               children: screen.children!,
-            ),
+            );
+      Widget content = SizedBox(
+        width: double.infinity,
+        child:
+            screen.child ??
+            (screen.rest == null
+                ? stack
+                // The page holds this open to its height, so the space left
+                // over splits evenly above and below the message.
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [stack!, screen.rest!, const SizedBox.shrink()],
+                  )),
       );
       if (screen.lane == CatchPageBodySize.reading) {
         content = Align(

@@ -35,25 +35,39 @@ class CatchEmptyState extends StatelessWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s6),
     this.titleStyle,
     this.messageStyle,
-  }) : reason = null;
+  }) : reason = null,
+       below = const [];
 
-  /// The whole message of a page or pane with nothing in it. An empty section
-  /// among full ones takes `CatchSection.whenEmpty` instead.
-  const CatchEmptyState.because(CatchEmptyReason this.reason, {super.key})
-    : icon = null,
-      title = null,
-      message = null,
-      actions = const [],
-      surface = false,
-      iconVariant = CatchIconTileVariant.plain,
-      variant = CatchEmptyStateVariant.stacked,
-      iconSize = null,
-      iconContainerSize = null,
-      padding = EdgeInsets.zero,
-      titleStyle = null,
-      messageStyle = null;
+  /// The message of a page or pane with nothing in it.
+  ///
+  /// How it looks follows from what is around it, never from [reason]:
+  /// - alone, it is centered with its [icon];
+  /// - with something [below] it, or ways to start, it is the first thing on
+  ///   the page, so it starts at the top on the same edge as what follows;
+  /// - an empty section among others is not this: `CatchSection.whenEmpty`
+  ///   makes it a row in that section's box.
+  const CatchEmptyState.because(
+    CatchEmptyReason this.reason, {
+    super.key,
+    required IconData this.icon,
+    this.below = const [],
+  }) : title = null,
+       message = null,
+       actions = const [],
+       surface = false,
+       iconVariant = CatchIconTileVariant.plain,
+       variant = CatchEmptyStateVariant.stacked,
+       iconSize = null,
+       iconContainerSize = null,
+       padding = EdgeInsets.zero,
+       titleStyle = null,
+       messageStyle = null;
 
   final CatchEmptyReason? reason;
+
+  /// Real things to pick from under the message, such as events nearby. When
+  /// there are none the message is alone, and centers.
+  final List<Widget> below;
 
   final IconData? icon;
   final String? title;
@@ -71,73 +85,65 @@ class CatchEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (reason case final reason?) {
-      final (:title, :message, :icon, :action) = catchEmptyWords(reason);
+      final (:message, :action) = catchEmptyWords(reason);
+      final button = action == null
+          ? null
+          : CatchButton(
+              key: action.key,
+              label: action.label,
+              leading: switch (action.icon) {
+                null => null,
+                final icon => CatchIcon(icon),
+              },
+              variant: CatchButtonVariant.secondary,
+              onPressed: action.onPressed,
+            );
 
-      // A first visit starts at the top, in line with what will be there, and
-      // leads with what to do. So does a search, under its field.
-      if (reason is CatchEmptyFirstUse ||
-          reason is CatchEmptyWaysToStart ||
-          reason is CatchEmptyNoMatch) {
-        return Align(
-          alignment: AlignmentDirectional.topStart,
-          heightFactor: 1,
-          child: SizedBox(
-            width: double.infinity,
-            child: CatchStack(
-              gap: CatchStackGap.section,
-              children: [
-                if (reason is! CatchEmptyNoMatch)
+      if (below.isNotEmpty || reason is CatchEmptyWaysToStart) {
+        return SizedBox(
+          width: double.infinity,
+          child: CatchStack(
+            gap: CatchStackGap.section,
+            children: [
+              CatchStack(
+                gap: CatchStackGap.g16,
+                align: CatchStackAlign.start,
+                children: [
                   CatchStack(
-                    gap: CatchStackGap.g16,
+                    gap: CatchStackGap.g8,
+                    align: CatchStackAlign.start,
                     children: [
-                      CatchStack(
-                        gap: CatchStackGap.g8,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: CatchText(
-                              title,
-                              // Host stays plain; the guest app speaks in the
-                              // brand's voice.
-                              variant:
-                                  CatchRootScope.registerOf(context) ==
-                                      CatchRegister.quiet
-                                  ? CatchTextVariant.displaySm
-                                  : CatchTextVariant.displaySection,
-                            ),
-                          ),
-                          if (message != null)
-                            CatchText(message, tone: CatchTextTone.secondary),
-                        ],
-                      ),
-                      if (action != null)
-                        CatchButton(
-                          key: action.key,
-                          label: action.label,
-                          leading: switch (action.icon) {
-                            null => null,
-                            final icon => CatchIcon(icon),
-                          },
-                          fullWidth: true,
-                          onPressed: action.onPressed,
+                      Semantics(
+                        header: true,
+                        child: CatchText(
+                          reason.title,
+                          // Host stays plain; the guest app speaks in the
+                          // brand's voice.
+                          variant:
+                              CatchRootScope.registerOf(context) ==
+                                  CatchRegister.quiet
+                              ? CatchTextVariant.displaySm
+                              : CatchTextVariant.displaySection,
                         ),
+                      ),
+                      if (message != null)
+                        CatchText(message, tone: CatchTextTone.secondary),
                     ],
                   ),
-                if (reason is! CatchEmptyFirstUse)
-                  CatchListSection(
-                    title: reason is CatchEmptyWaysToStart
-                        ? reason.waysTitle
-                        : null,
-                    children: catchEmptyReasonRows(reason),
-                  ),
-                if (reason is CatchEmptyFirstUse) ...reason.more,
-              ],
-            ),
+                  ?button,
+                ],
+              ),
+              if (reason is CatchEmptyWaysToStart)
+                CatchListSection(
+                  title: reason.waysTitle,
+                  children: catchEmptyReasonRows(reason),
+                ),
+              ...below,
+            ],
           ),
         );
       }
 
-      // Everything else is one message, in the middle of the room it is given.
       return LayoutBuilder(
         builder: (context, constraints) {
           final content = SizedBox(
@@ -147,12 +153,10 @@ class CatchEmptyState extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (icon != null) ...[
-                    CatchIconTile.empty(icon: icon),
-                    gapH12,
-                  ],
+                  CatchIconTile.empty(icon: icon!),
+                  gapH12,
                   CatchText(
-                    title,
+                    reason.title,
                     variant: CatchTextVariant.titleRow,
                     align: TextAlign.center,
                   ),
@@ -165,22 +169,7 @@ class CatchEmptyState extends StatelessWidget {
                       align: TextAlign.center,
                     ),
                   ],
-                  if (action != null) ...[
-                    gapH16,
-                    CatchButton(
-                      key: action.key,
-                      label: action.label,
-                      leading: switch (action.icon) {
-                        null => null,
-                        final icon => CatchIcon(icon),
-                      },
-                      // Going back is a way out, not the thing to do here.
-                      variant: reason is CatchEmptyGone
-                          ? CatchButtonVariant.secondary
-                          : CatchButtonVariant.primary,
-                      onPressed: action.onPressed,
-                    ),
-                  ],
+                  if (button != null) ...[gapH16, button],
                 ],
               ),
             ),
@@ -197,8 +186,8 @@ class CatchEmptyState extends StatelessWidget {
           }
           return constraints.minHeight > 0
               ? Center(child: content)
-              // Under other things in a stack there is no middle to sit in, so
-              // it takes the room of a message instead of clinging to the top.
+              // Under a search field the page body centers it in what is
+              // left; this is the least room it keeps around itself there.
               : Padding(
                   padding: const EdgeInsets.symmetric(
                     vertical: CatchSpacing.s16,
