@@ -34,7 +34,7 @@
     "react": "^19.0.0"
   },
   "dependencies": {
-    "libphonenumber-js": "1.13.18",
+    "libphonenumber-js": "1.13.19",
     "lottie-web": "5.13.0",
     "lucide-react": "^1.94.0",
     "qrcode-generator": "2.0.4"
@@ -42,7 +42,7 @@
   "devDependencies": {
     "@catch/brand": "0.1.0",
     "@catch/web-ui-react18": "^0.1.0",
-    "@storybook/react-vite": "^10.6.10",
+    "@storybook/react-vite": "^10.6.11",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
