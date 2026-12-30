@@ -66,7 +66,7 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
     event: widget.event,
     now: widget.now,
   );
-  bool _calendarOpen = false;
+  CreateCalendar? _calendar;
   DateTime? _calendarPick;
   EventItineraryItem? _editing;
   bool _editingNew = false;
@@ -108,7 +108,9 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
           setState(() => _editing = null);
         },
       ),
-      null when _calendarOpen => CreateCalendarSheet(
+      null when _calendar != null => CreateCalendarSheet(
+        picks: _calendar!,
+        draft: state.draft,
         today: today,
         value: _calendarPick,
         marked: _marked(today),
@@ -116,9 +118,15 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
         last: today.add(BusinessRules.eventEditDatePickerWindow),
         onChanged: (day) => setState(() => _calendarPick = day),
         onUse: () {
-          final pick = _calendarPick;
-          if (pick != null) _controller.setDate(pick);
-          setState(() => _calendarOpen = false);
+          if (_calendarPick case final pick?) {
+            switch (_calendar!) {
+              case CreateCalendar.date:
+                _controller.setDate(pick);
+              case CreateCalendar.endDate:
+                _controller.setEndDate(pick);
+            }
+          }
+          setState(() => _calendar = null);
         },
       ),
       null => null,
@@ -128,7 +136,7 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (didPop || overlay == null) return;
         setState(() {
-          _calendarOpen = false;
+          _calendar = null;
           _editing = null;
         });
       },
@@ -210,11 +218,15 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
       onDate: controller.setDate,
       onPickDate: () => setState(() {
         _calendarPick = DateTime.tryParse(state.draft.eventLocalDate ?? '');
-        _calendarOpen = true;
+        _calendar = CreateCalendar.date;
       }),
       onStart: () => unawaited(_pickStart(state)),
       onEnd: () => unawaited(_pickEnd(state)),
-      onEndDate: () => unawaited(_pickEndDate(state)),
+      onMultiDay: controller.setMultiDay,
+      onEndDate: () => setState(() {
+        _calendarPick = createEndDates(state.draft)?.now;
+        _calendar = CreateCalendar.endDate;
+      }),
       onPlace: () => unawaited(_pickPlace(state)),
       onDirections: (value) =>
           controller.edit((d) => d.copyWith(locationDetails: value)),
@@ -360,20 +372,6 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
       title: context.l10n.hostCreateEnds,
     );
     if (time != null && mounted) _controller.setEnd(time.hour, time.minute);
-  }
-
-  Future<void> _pickEndDate(CreateFlowState state) async {
-    final ends = createEndDates(state.draft);
-    if (ends == null) return;
-    final date = await showCatchDatePicker(
-      copy: catchDatePickerCopy(context.l10n),
-      context: context,
-      initialDate: ends.now,
-      firstDate: ends.first,
-      lastDate: ends.last,
-      title: context.l10n.hostCreateEnds,
-    );
-    if (date != null && mounted) _controller.setEndDate(date);
   }
 
   /// The map picker, opening on [current] or else the organizer's city.

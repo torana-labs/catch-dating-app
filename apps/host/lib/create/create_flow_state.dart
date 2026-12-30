@@ -1,6 +1,8 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
+import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_prefill.dart';
 import 'package:catch_host_app/create/create_saved_places.dart';
 import 'package:catch_host_app/create/event_photos.dart';
@@ -196,6 +198,7 @@ class CreateFlowState {
     this.approveEach = false,
     this.planVisible = true,
     this.repeatWeekly = false,
+    this.multiDayChoice,
     this.seriesEventIds = const <String>[],
     this.edit,
     this.error,
@@ -258,6 +261,9 @@ class CreateFlowState {
   /// Every week on the event's weekday: Publish sets up the next eight.
   final bool repeatWeekly;
 
+  /// The host's answer to More than one day; null until they give one.
+  final bool? multiDayChoice;
+
   /// The series' events after Publish, the first one included.
   final List<String> seriesEventIds;
 
@@ -269,6 +275,19 @@ class CreateFlowState {
   /// it is read, when it cannot be read and for a host who is not the owner:
   /// the note then says nothing about free days.
   final HostTrialStatus? trial;
+
+  /// The event ends on a later date than it starts. Without an answer from
+  /// the host, an event past its own night does.
+  bool get multiDay {
+    if (draft.durationMinutes >= Duration.minutesPerDay) return true;
+    final start = createMinutesOf(draft.eventLocalStartTime);
+    return multiDayChoice ??
+        (start != null &&
+            EventFormatters.endsAnotherDay(
+              DateTime(2000, 1, 1, 0, start),
+              DateTime(2000, 1, 1, 0, start + draft.durationMinutes),
+            ));
+  }
 
   /// Fields can change: false while saving and on a cancelled event.
   bool get canChange => !working && !(edit?.cancelled ?? false);
@@ -299,6 +318,7 @@ class CreateFlowState {
     bool? approveEach,
     bool? planVisible,
     bool? repeatWeekly,
+    bool? multiDayChoice,
     List<String>? seriesEventIds,
     CreateEditFacts? edit,
     Object? error,
@@ -328,6 +348,7 @@ class CreateFlowState {
     approveEach: approveEach ?? this.approveEach,
     planVisible: planVisible ?? this.planVisible,
     repeatWeekly: repeatWeekly ?? this.repeatWeekly,
+    multiDayChoice: multiDayChoice ?? this.multiDayChoice,
     seriesEventIds: seriesEventIds ?? this.seriesEventIds,
     edit: edit ?? this.edit,
     error: clearError ? null : error ?? this.error,

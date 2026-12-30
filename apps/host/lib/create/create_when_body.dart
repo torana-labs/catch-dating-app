@@ -5,6 +5,7 @@ import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_saved_places.dart';
+import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -35,6 +36,7 @@ class CreateWhenBody extends StatelessWidget {
     required this.onPickDate,
     required this.onStart,
     required this.onEnd,
+    required this.onMultiDay,
     required this.onEndDate,
     required this.onPlace,
     required this.onDirections,
@@ -55,7 +57,10 @@ class CreateWhenBody extends StatelessWidget {
   final VoidCallback onStart;
   final VoidCallback onEnd;
 
-  /// Ends on another day, for an event that runs over more than one.
+  /// Whether the event ends on a later date than it starts.
+  final ValueChanged<bool> onMultiDay;
+
+  /// Picks that date; asked only of an event over more than one day.
   final VoidCallback onEndDate;
   final VoidCallback onPlace;
   final ValueChanged<String> onDirections;
@@ -93,8 +98,10 @@ class CreateWhenBody extends StatelessWidget {
       draft.eventLocalStartTime,
       draft.durationMinutes,
       locale,
-      date: picked,
+      // The end date has a field of its own.
+      date: state.multiDay ? null : picked,
     );
+    final ends = createEndDates(draft);
     final lat = draft.startingPointLat;
     final lng = draft.startingPointLng;
     final place = draft.meetingPoint;
@@ -251,18 +258,44 @@ class CreateWhenBody extends StatelessWidget {
               ),
             ],
           ),
-          if (end != null && picked != null)
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: CatchButton(
-                key: const ValueKey<String>('create-end-date'),
-                label: context.l10n.hostCreateEndDate,
-                variant: CatchButtonVariant.quiet,
-                size: CatchButtonSize.sm,
-                leading: CatchIcon(CatchIcons.date),
-                onPressed: onEndDate,
+          if (ends != null) ...[
+            CatchIndexRow(
+              title: context.l10n.hostCreateMultiDay,
+              subtitle: context.l10n.hostCreateMultiDayBody(
+                days:
+                    BusinessRules.eventMaxDurationMinutes ~/
+                    Duration.minutesPerDay,
+              ),
+              onTap: null,
+              end: CatchRowEnd.control(
+                CatchToggleInput(
+                  key: const ValueKey<String>('create-multi-day'),
+                  value: state.multiDay,
+                  semanticLabel: context.l10n.hostCreateMultiDay,
+                  contractExemption:
+                      'Asks for an end date, saved as the event\'s length.',
+                  onChanged: onMultiDay,
+                ),
               ),
             ),
+            if (state.multiDay)
+              CatchFieldLanes.single(
+                child: MergeSemantics(
+                  child: CatchField.input(
+                    key: const ValueKey<String>('create-end-date'),
+                    copy: copy,
+                    title: context.l10n.hostCreateEndDateField,
+                    contractExemption: _timeExemption,
+                    initialValue: DateFormat(
+                      'EEE d MMM',
+                      locale,
+                    ).format(ends.now),
+                    inputMode: CatchTextInputMode.readOnlyWithoutSelection,
+                    onTap: onEndDate,
+                  ),
+                ),
+              ),
+          ],
           if (state.problems.contains(CreateProblem.schedule))
             CatchText(
               context.l10n.hostsEventEditInvalidSchedule,

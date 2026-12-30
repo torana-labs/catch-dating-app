@@ -255,11 +255,13 @@ class CreateScreenHarness {
     locationMarketId: 'in-mh-mumbai',
   );
 
+  /// [frame] puts the screen inside what the app draws around it.
   Future<void> pump(
     WidgetTester tester, {
     double width = 390,
     double textScale = 1,
     EventDraft Function(EventDraft draft)? draft,
+    Widget Function(Widget page)? frame,
   }) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = Size(width, 3200);
@@ -325,16 +327,13 @@ class CreateScreenHarness {
       eventLocalStartTime: '19:30',
       eventCreateReceiptEventId: 'event-1',
     );
-    await show(
-      tester,
-      CreateScreen(
-        organizer: organizer,
-        userId: 'host-1',
-        initialDraft: draft?.call(start) ?? start,
-        now: DateTime(2026, 11, 27),
-      ),
-      textScale: textScale,
+    final page = CreateScreen(
+      organizer: organizer,
+      userId: 'host-1',
+      initialDraft: draft?.call(start) ?? start,
+      now: DateTime(2026, 11, 27),
     );
+    await show(tester, frame?.call(page) ?? page, textScale: textScale);
   }
 
   /// Replaces the page, as leaving it does.

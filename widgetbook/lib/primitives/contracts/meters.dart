@@ -231,6 +231,7 @@ Widget catchCalendarContractStates(BuildContext context) {
   Widget calendar({
     DateTime? value,
     DateTime? min,
+    DateTime? max,
     List<DateTime> marked = const [],
     List<DateTime> repeats = const [],
     bool legend = false,
@@ -239,6 +240,7 @@ Widget catchCalendarContractStates(BuildContext context) {
     month: DateTime(2026, 11),
     value: value,
     min: min,
+    max: max,
     marked: marked,
     repeats: repeats,
     onChanged: (_) {},
@@ -252,6 +254,7 @@ Widget catchCalendarContractStates(BuildContext context) {
       'month',
       'selected',
       'min',
+      'max',
       'marked',
       'repeats',
       'legend',
@@ -275,6 +278,15 @@ Widget catchCalendarContractStates(BuildContext context) {
         label: 'min',
         description: 'Days before the first bookable day are muted.',
         child: calendar(min: DateTime(2026, 11, 10)),
+      ),
+      _state(
+        context,
+        label: 'max',
+        description: 'Only the days a longer event can end on.',
+        child: calendar(
+          min: DateTime(2026, 11, 10),
+          max: DateTime(2026, 11, 12),
+        ),
       ),
       _state(
         context,

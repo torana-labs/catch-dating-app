@@ -7,15 +7,14 @@ import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
-import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_policy_fields.dart';
+import 'package:catch_host_app/create/create_schedule_fields.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/event_photos.dart';
 import 'package:catch_host_app/create/private_event_media_service.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
-import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,7 +43,7 @@ class EditEventArgs {
 /// changes nothing on the event itself.
 @riverpod
 class EditEventController extends _$EditEventController
-    with CreatePolicyFields {
+    with CreatePolicyFields, CreateScheduleFields {
   ProviderSubscription<AsyncValue<EventPrivateAccess?>>? _invite;
   bool _inviteSeeded = false;
 
@@ -93,33 +92,6 @@ class EditEventController extends _$EditEventController
   void goTo(CreateStep step) {
     if (state.working || step == CreateStep.share) return;
     state = state.copyWith(step: step);
-  }
-
-  void setDate(DateTime date) =>
-      edit((draft) => draft.copyWith(eventLocalDate: createLocalDate(date)));
-
-  void setStart(int hour, int minute) => edit(
-    (draft) =>
-        draft.copyWith(eventLocalStartTime: createLocalTime(hour, minute)),
-  );
-
-  /// The end as minutes after the start, crossing midnight when earlier,
-  /// kept within the length an event can run.
-  void setEnd(int hour, int minute) {
-    final duration = createDurationTo(state.draft, hour, minute);
-    if (duration == null) return;
-    final clamped = duration.clamp(
-      BusinessRules.eventMinDurationMinutes,
-      BusinessRules.eventMaxDurationMinutes,
-    );
-    edit((draft) => draft.copyWith(durationMinutes: clamped));
-  }
-
-  /// Another day to end on, at the same time.
-  void setEndDate(DateTime date) {
-    final duration = createDurationToDate(state.draft, date);
-    if (duration == null) return;
-    edit((draft) => draft.copyWith(durationMinutes: duration));
   }
 
   /// A picked place; its name replaces the shown name when it has one.
