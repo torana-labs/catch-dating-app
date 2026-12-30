@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/manage_event_contests_payload.schema.json",
+  "title": "ManageEventContestsCallablePayload",
+  "description": "manageEventContests: the host's side of matches and stage turns. draw makes the schedule from the event's pairs, teams or guests, and can be repeated until something begins. show lets guests see it. call sends a match or turn on now. finish ends a stage turn; calling the next one does too. move sets the earliest time and the court for one that hasn't begun. record sets the final score, or corrects it. reopen undoes a call or a result. withdraw takes an entry out and its opponents go through; restore undoes that. bringForward plans everything not begun from now. reveal combines the judges' marks and shows them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "action"
+  ],
+  "properties": {
+    "eventId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "draw",
+        "show",
+        "call",
+        "finish",
+        "move",
+        "record",
+        "reopen",
+        "withdraw",
+        "restore",
+        "bringForward",
+        "reveal"
+      ]
+    },
+    "contestId": {
+      "type": "string",
+      "pattern": "^(pool|knockout|turn)-[a-z0-9-]{1,40}$",
+      "description": "For call, finish, move, record and reopen."
+    },
+    "sideEntryIds": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+      },
+      "description": "Required with contestId: the sides the host sees that are known, in order. Refused when the match has changed since."
+    },
+    "entryId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "description": "For withdraw and restore."
+    },
+    "entryIds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+      },
+      "description": "For draw: the order to use, strongest first, or in stage order. Every entry, once."
+    },
+    "resourceUnitId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$",
+      "description": "For call and move: the court to use."
+    },
+    "startsAtMillis": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "For draw: when the first one starts, when it isn't worked out from the event's times. For move: the earliest it may start."
+    },
+    "scores": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9999
+      },
+      "description": "For record, in the order of the match's sides."
+    },
+    "withoutAllMarks": {
+      "type": "boolean",
+      "description": "For reveal: go ahead although some turns have no mark."
+    }
+  }
+}

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/event_entries.schema.json",
   "title": "EventEntryDocument",
-  "description": "One person, pair or team entered in an event, stored at eventEntries/{entryId}. A pair's or team's members are the event's attendees whose arrivalGroup is this entry's id.",
+  "description": "One person, pair or team entered in an event, stored at eventEntries/{entryId}. Guests who signed up together are the attendees whose arrivalGroup is this entry's id; attendeeIds is who the draw put in it.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "eventEntries",
@@ -62,6 +62,16 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 20,
+      "x-catch-ownership": "callable-owned"
+    },
+    "attendeeIds": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+      },
+      "description": "The bookings playing as this entry, set when the draw is made. Only these people can enter its scores. Absent before a draw.",
       "x-catch-ownership": "callable-owned"
     },
     "seed": {

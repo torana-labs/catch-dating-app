@@ -778,6 +778,12 @@
       "reason": "Account deletion and safety retention must find every eventSeatIdentityAliases row tied to the account."
     },
     {
+      "path": "functions/src/domain/live/eventSuccess/contestNameErasure.ts",
+      "function": "removeNameFromContests",
+      "collection": "eventAttendees",
+      "reason": "Account deletion and safety retention must find every eventAttendees row tied to the account."
+    },
+    {
       "path": "functions/src/domain/safety/accountDeletionSupportRecords.ts",
       "function": "byField",
       "collection": "collection",

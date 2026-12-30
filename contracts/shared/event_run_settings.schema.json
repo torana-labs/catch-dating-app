@@ -131,7 +131,9 @@
           "additionalProperties": false,
           "required": [
             "kind",
-            "poolSize"
+            "poolSize",
+            "matchMinutes",
+            "changeoverMinutes"
           ],
           "properties": {
             "kind": {
@@ -142,6 +144,16 @@
               "type": "integer",
               "minimum": 3,
               "maximum": 12
+            },
+            "matchMinutes": {
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 180
+            },
+            "changeoverMinutes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 30
             }
           }
         },
@@ -150,7 +162,9 @@
           "additionalProperties": false,
           "required": [
             "kind",
-            "thirdPlace"
+            "thirdPlace",
+            "matchMinutes",
+            "changeoverMinutes"
           ],
           "properties": {
             "kind": {
@@ -159,6 +173,16 @@
             },
             "thirdPlace": {
               "type": "boolean"
+            },
+            "matchMinutes": {
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 180
+            },
+            "changeoverMinutes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 30
             }
           }
         },
@@ -169,7 +193,9 @@
             "kind",
             "poolSize",
             "advancePerPool",
-            "thirdPlace"
+            "thirdPlace",
+            "matchMinutes",
+            "changeoverMinutes"
           ],
           "properties": {
             "kind": {
@@ -188,6 +214,16 @@
             },
             "thirdPlace": {
               "type": "boolean"
+            },
+            "matchMinutes": {
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 180
+            },
+            "changeoverMinutes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 30
             }
           }
         },

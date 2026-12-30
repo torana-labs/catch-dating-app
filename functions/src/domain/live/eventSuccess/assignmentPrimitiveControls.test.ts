@@ -186,8 +186,15 @@ test("saved run settings drive the engine, or are refused with a reason",
       {...runSettings, entry: pair}, structureConfig: {unitSize: 2}}).entry,
     pair);
     refused({entry: {...pair, placeSolo: false}}, /People who come alone/u);
-    refused({progression: {kind: "knockout", thirdPlace: false},
-      result: {kind: "match", allowDraw: false}}, /knockouts/u);
+    const knockout = {progression: {kind: "knockout" as const,
+      thirdPlace: false, matchMinutes: 20, changeoverMinutes: 5},
+    result: {kind: "match" as const, allowDraw: false}};
+    assert.throws(() => engineInputsForPlan({...knockout,
+      structureConfig: {rotationIntervalMinutes: 15}}), /Turn off rounds/u);
+    assert.doesNotThrow(() => engineInputsForPlan(knockout));
+    // Chosen on their own, the older formats' own settings can't be swapped.
+    assert.throws(() => engineInputsForPlan({result: {kind: "rank"}}),
+      /format decides/u);
     refused({rules: [{...rule, fact: {source: "attendance",
       key: "favourite"}}]}, /Groups can't use favourite yet/u);
     refused({result: {kind: "match", allowDraw: false}}, /needs pools/u);
