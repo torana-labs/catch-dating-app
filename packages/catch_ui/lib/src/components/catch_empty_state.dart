@@ -17,9 +17,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// Canonical successful-empty content with bounded and inline layout.
 ///
-/// Use [CatchEmptyState.because]: the reason decides the layout and what has to
-/// be there. The unnamed constructor leaves both to the screen, and goes once
-/// the last screen has moved.
+/// Use [CatchEmptyState.because]: the reason says what has to be there, and
+/// what else is on the page decides the layout. The unnamed constructor leaves
+/// both to the screen, and goes once the last screen has moved.
 class CatchEmptyState extends StatelessWidget {
   const CatchEmptyState({
     super.key,

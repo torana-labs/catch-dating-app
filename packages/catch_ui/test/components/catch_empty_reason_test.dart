@@ -161,8 +161,8 @@ void main() {
     await _pump(
       tester,
       CatchPageBody.screen(
-        children: const [SizedBox(height: 100, child: Text('Search'))],
         rest: _state(const CatchEmptyReason.pickOne(title: 'Title')),
+        children: const [SizedBox(height: 100, child: Text('Search'))],
       ),
     );
     final icon = tester.getRect(find.byIcon(Icons.event));

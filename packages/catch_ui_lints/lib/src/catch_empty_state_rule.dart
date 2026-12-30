@@ -12,7 +12,7 @@ import 'catch_empty_state_pending.dart';
 /// A place that can be empty says why, in a CatchEmptyReason.
 ///
 /// Three ways round that are closed:
-///  * `CatchEmptyState(...)`, where the screen picks the layout and may leave
+///  * `CatchEmptyState(...)`, where the screen may leave
 ///    out what to do next. `CatchEmptyState.because` takes a reason.
 ///  * `CatchSection(empty: '...')`, one line with nothing to do next.
 ///    `CatchSection.whenEmpty` takes a reason.
@@ -50,8 +50,7 @@ class CatchEmptyStateRule extends AnalysisRule {
     if (!path.contains('/lib/') ||
         path.contains('/widgetbook/') ||
         path.endsWith('.g.dart') ||
-        path.endsWith('.freezed.dart') ||
-        catchEmptyStatePending.any(path.endsWith)) {
+        path.endsWith('.freezed.dart')) {
       return;
     }
     // The design system draws the reasons.
@@ -60,20 +59,30 @@ class CatchEmptyStateRule extends AnalysisRule {
         library?.path.startsWith('catch_ui/') == true) {
       return;
     }
-    registry.addInstanceCreationExpression(this, _Visitor(this));
+    registry.addInstanceCreationExpression(this, _Visitor(this, context));
   }
 }
 
 class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
+  _Visitor(this.rule, this.context);
 
   final CatchEmptyStateRule rule;
+  final RuleContext context;
+
+  /// The list names files, and a `part` is a file of its own. The context's
+  /// path is the library's, so a part has to be looked up by the unit in hand.
+  bool get _isPending => catchEmptyStatePending.any(
+    (context.currentUnit ?? context.definingUnit).file.path
+        .replaceAll(r'\', '/')
+        .endsWith,
+  );
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     final constructor = node.constructorName.element?.baseElement;
     if (constructor is! ConstructorElement ||
-        !constructor.library.uri.toString().startsWith('package:catch_ui/')) {
+        !constructor.library.uri.toString().startsWith('package:catch_ui/') ||
+        _isPending) {
       return;
     }
     switch (constructor.enclosingElement.name) {
@@ -81,8 +90,8 @@ class _Visitor extends SimpleAstVisitor<void> {
         rule.reportAtNode(
           node.constructorName,
           arguments: const [
-            'Say why this is empty with CatchEmptyState.because(reason); the '
-                'reason decides the layout and asks for the next step.',
+            'Say why this is empty with CatchEmptyState.because(reason), which '
+                'carries the next step as well as the words.',
           ],
         );
       case 'CatchSection':
