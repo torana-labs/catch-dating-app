@@ -16,6 +16,7 @@ import {
   CatchSurface,
   CatchText,
   CatchTopBar,
+  CatchViewport,
 } from "@catch/web-ui";
 import {publicSiteCopy} from "@content/site";
 import {useState, type ReactNode} from "react";
@@ -40,12 +41,13 @@ export function JudgeScoringPage() {
 export function JudgeScoringView({controller}: {controller: JudgeScoringController}) {
   return (
     <CatchRoot theme="night">
-      <CatchTopBar homeHref="/" title={publicSiteCopy.wordmark} variant="site" />
-      <WebsitePageMain id="event-judging">
-        <CatchPageBody gutter={false} pb="s8" pt="s4">
-          <CatchPaneLayout main={<CatchStack gap={20}><Stage controller={controller} /></CatchStack>} pattern="reading" />
-        </CatchPageBody>
-      </WebsitePageMain>
+      <CatchViewport topBar={<CatchTopBar homeHref="/" title={publicSiteCopy.wordmark} variant="site" />}>
+        <WebsitePageMain id="event-judging">
+          <CatchPageBody gutter={false} pb="s8" pt="s4">
+            <CatchPaneLayout main={<CatchStack gap={20}><Stage controller={controller} /></CatchStack>} pattern="reading" />
+          </CatchPageBody>
+        </WebsitePageMain>
+      </CatchViewport>
     </CatchRoot>
   );
 }
