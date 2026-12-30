@@ -68,6 +68,8 @@ module.exports = {
     const ask = () => step("adminGetUserAnalytics", "staff", {userId: PEOPLE.guest, rangePreset: "7d"});
     numbersFrom(t, {mart_user_analytics_daily: [row]});
     check((await ask()).connectionSummary.eventsAttended === 2, "the person's events are missing");
+    // The guest sees the same numbers in the app.
+    check((await step("getUserAnalytics", "guest", {rangePreset: "7d"})).connectionSummary.eventsAttended === 2, "the guest's own numbers differ");
     // Someone new has no rows at all.
     numbersFrom(t, {mart_user_analytics_daily: []});
     check((await ask()).connectionSummary.eventsAttended === 0, "someone with no numbers yet has some");
