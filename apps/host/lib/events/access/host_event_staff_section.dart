@@ -117,20 +117,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                               indexed.$2.expiresAt,
                             ),
                           ),
-                          badge:
-                              indexed.$2.status == HostEventStaffStatus.active
-                              ? null
-                              : CatchIndexRowBadge(
-                                  label: _statusLabel(
-                                    context,
-                                    indexed.$2.status,
-                                  ),
-                                  tone:
-                                      indexed.$2.status ==
-                                          HostEventStaffStatus.expired
-                                      ? CatchBadgeTone.warning
-                                      : CatchBadgeTone.neutral,
-                                ),
+                          badge: _badge(context, indexed.$2),
                           end: indexed.$2.status == HostEventStaffStatus.active
                               ? CatchRowEnd.action(
                                   label: context.l10n.hostsEventStaffRevoke,
@@ -243,6 +230,21 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
       if (mounted) showCatchNoticeError(context, error);
     }
   }
+}
+
+/// Whether access is over, or that they came to give marks.
+CatchIndexRowBadge? _badge(BuildContext context, HostEventStaffMember member) {
+  if (member.status == HostEventStaffStatus.active) {
+    return member.isJudge
+        ? CatchIndexRowBadge(label: context.l10n.hostMatchesJudgeBadge)
+        : null;
+  }
+  return CatchIndexRowBadge(
+    label: _statusLabel(context, member.status),
+    tone: member.status == HostEventStaffStatus.expired
+        ? CatchBadgeTone.warning
+        : CatchBadgeTone.neutral,
+  );
 }
 
 String _statusLabel(BuildContext context, HostEventStaffStatus status) =>

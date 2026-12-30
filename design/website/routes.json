@@ -311,6 +311,98 @@
       }
     },
     {
+      "id": "event_judging",
+      "kind": "clientDynamic",
+      "pathPattern": "/judge/:eventId/",
+      "pageKey": "event_judging",
+      "source": "website/src/features/eventMatches/ui/JudgeScoringPage.tsx",
+      "metaKey": "event_judging",
+      "renderedBy": "private-page",
+      "indexing": "noindex-follow",
+      "sitemap": "excluded",
+      "notes": "A judge's page for an event with stage turns: who is on, one mark, a private note and the marks so far. The judge signs in with the phone number the host gave the judge role; Firestore rules decide what the page reads, and marks go through saveEventContestMark. A mark made without a connection waits on the device. Private: noindex, out of the sitemap.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "signed-out",
+          "not-a-judge",
+          "nobody-on-stage",
+          "on-stage",
+          "marked",
+          "unsent",
+          "revealed",
+          "loading",
+          "offline",
+          "failed"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "signed-out",
+            "not-a-judge",
+            "nobody-on-stage",
+            "on-stage",
+            "marked",
+            "unsent",
+            "revealed",
+            "loading",
+            "offline",
+            "failed"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
+      "id": "event_screen",
+      "kind": "clientDynamic",
+      "pathPattern": "/screen/:eventId/:token/",
+      "pageKey": "event_screen",
+      "source": "website/src/features/eventMatches/ui/EventScreenPage.tsx",
+      "metaKey": "event_screen",
+      "renderedBy": "private-page",
+      "indexing": "noindex-follow",
+      "sitemap": "excluded",
+      "notes": "An event's big screen, opened from a private link the host can turn off: what is on now and next beside the pools, the bracket, the stage order or the final places. Reads getEventScreen every 15 seconds, keeps the last picture without a connection, and never shows a judge's mark. Private: noindex, out of the sitemap.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "bracket",
+          "pools",
+          "stage-order",
+          "final-places",
+          "empty",
+          "loading",
+          "offline",
+          "gone",
+          "failed"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "bracket",
+            "pools",
+            "stage-order",
+            "final-places",
+            "empty",
+            "loading",
+            "offline",
+            "gone",
+            "failed"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
       "id": "event_invite",
       "kind": "clientDynamic",
       "pathPattern": "/invite/:inviteToken/",

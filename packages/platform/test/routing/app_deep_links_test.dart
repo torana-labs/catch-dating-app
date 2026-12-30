@@ -26,6 +26,20 @@ void main() {
       }
     });
 
+    test("the judge's page and the big screen are website pages", () {
+      expect(
+        AppDeepLinks.eventJudge('event-1').toString(),
+        '${Brand.webOrigin}/judge/event-1/',
+      );
+      expect(
+        AppDeepLinks.eventScreen(
+          eventId: 'event-1',
+          token: 'secret',
+        ).toString(),
+        '${Brand.webOrigin}/screen/event-1/secret/',
+      );
+    });
+
     test('a team invite is the event page with the team in it', () {
       expect(
         AppDeepLinks.eventTeam(

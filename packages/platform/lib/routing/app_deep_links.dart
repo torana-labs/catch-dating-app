@@ -50,6 +50,14 @@ class AppDeepLinks {
 
   static const teamParam = 'team';
 
+  /// Where a judge signs in to give marks. The event's staff list says who
+  /// may, so the address holds no secret.
+  static Uri eventJudge(String eventId) => _websitePage(['judge', eventId]);
+
+  /// The page for a TV or projector. [token] is the secret that opens it.
+  static Uri eventScreen({required String eventId, required String token}) =>
+      _websitePage(['screen', eventId, token]);
+
   static Uri hostOperatorEvent(String eventId) => _httpsRoute(
     Routes.hostOperatorEventScreen.path,
     pathParameters: {'eventId': eventId},

@@ -61,4 +61,45 @@ void main() {
       const EventEntrySettings.person(),
     );
   });
+
+  test('matches and turns bring a result they can use and end rotations', () {
+    const none = EventSuccessUnitOutcome.none;
+    final rounds = draft(
+      rounds: 15,
+    ).withModuleSelection(EventSuccessModuleCatalog.guidedRotations.id, true);
+    final pools = rounds.withProgression(
+      const EventProgression(
+        kind: EventProgressionKind.pools,
+        poolSize: 3,
+        advancePerPool: 4,
+      ),
+      formatOutcome: none,
+    );
+    expect(pools.hasContests, isTrue);
+    expect(pools.structureConfig.rotationIntervalMinutes, isNull);
+    expect(
+      pools.selectedModuleIds,
+      isNot(contains(EventSuccessModuleCatalog.guidedRotations.id)),
+    );
+    expect(pools.progression?.advancePerPool, 2);
+    expect(pools.result?.kind, EventResultKind.match);
+
+    // A knockout match needs a winner; a turn is marked or nothing.
+    final drawn = pools.copyWith(
+      result: pools.result!.copyWith(allowDraw: true),
+    );
+    EventSuccessHostDraft to(EventProgressionKind kind) =>
+        drawn.withProgression(
+          drawn.progression!.copyWith(kind: kind),
+          formatOutcome: EventSuccessUnitOutcome.score,
+        );
+    expect(to(EventProgressionKind.pools).result?.allowDraw, isTrue);
+    expect(to(EventProgressionKind.knockout).result?.allowDraw, isFalse);
+    expect(to(EventProgressionKind.turns).result?.kind, EventResultKind.judged);
+
+    // Back to the usual way, the format's own result is saved again.
+    final usual = to(EventProgressionKind.continuous);
+    expect(usual.hasContests, isFalse);
+    expect(usual.result?.kind, EventResultKind.points);
+  });
 }

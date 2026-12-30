@@ -209,6 +209,8 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `manageEventContests` | `src/domain/live/eventContests.ts` | The host draws an event's matches or stage turns, shows them, sends them on, settles scores, handles no-shows and reveals judges' marks. Each change plans everything not begun again |
 | `reportEventContestResult` | `src/domain/live/eventContests.ts` | Someone in a match enters its score. The same score from both sides is final; different ones wait for the host |
 | `saveEventContestMark` | `src/domain/live/eventContestMarks.ts` | A judge gives one entry's stage turn a private mark, which can change until the host reveals the results |
+| `manageEventScreenLink` | `src/domain/live/eventScreens.ts` | The host turns the private link to an event's big screen on or off |
+| `getEventScreen` | `src/domain/live/eventScreens.ts` | Whoever holds the big screen's link reads the names, schedule, settled scores and final places, never marks |
 | `setEventSuccessAccountabilityResolution` | `src/domain/live/eventSuccess/accountability.ts` | Acknowledge the configured completion sweep and resolve checked-in attendees |
 | `manageEventApprovalNotifications` | `src/domain/messaging/approvalNotifications/preferences.ts` | Account-bound optional application-update choices and immutable permission receipts |
 | `onEventApplicationApprovalNotification` / `onEventApprovalNotificationMessage` / `onEventApprovalWhatsappReceipt` / `retryEventApprovalNotifications` | `src/domain/messaging/approvalNotifications/triggers.ts` | Durable approval jobs, shared outbox, correlated WhatsApp failure fallback, independent email and bounded recovery |

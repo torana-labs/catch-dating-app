@@ -78,6 +78,7 @@ void main() {
       onPickDate: () {},
       onStart: () => calls.add('start'),
       onEnd: () => calls.add('end'),
+      onEndDate: () => calls.add('end date'),
       onPlace: () {},
       onDirections: (_) {},
     );

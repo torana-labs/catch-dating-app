@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/manage_event_screen_link_payload.schema.json",
+  "title": "ManageEventScreenLinkCallablePayload",
+  "description": "manageEventScreenLink: the host sees, turns on or turns off the link to the event's big screen.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "action"
+  ],
+  "properties": {
+    "eventId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "view",
+        "turnOn",
+        "turnOff"
+      ]
+    }
+  }
+}

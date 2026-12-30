@@ -11,11 +11,17 @@ import {AudienceTestStore} from "../audience/organizerAudienceTestStore";
 import {saveEventContestMarkHandler} from "./eventContestMarks";
 import {manageEventContestsHandler, reportEventContestResultHandler} from
   "./eventContests";
+import {manageEventEntryHandler} from "./eventEntries";
+import {getEventScreenHandler, manageEventScreenLinkHandler} from
+  "./eventScreens";
 
 const valid = {
   board: contractValidator("EventContestDocument"),
   entry: contractValidator("EventEntryDocument"),
   mark: contractValidator("EventContestMarkDocument"),
+  link: contractValidator("EventScreenLinkDocument"),
+  mine: contractValidator("ManageEventEntryCallableResponse"),
+  screen: contractValidator("GetEventScreenCallableResponse"),
 };
 const MINUTE = 60_000;
 const START = Date.UTC(2027, 0, 9, 8);
@@ -75,6 +81,7 @@ function event({players, progression = KNOCKOUT, result = MATCH,
     firestore: () => store.asFirestore(),
     now: () => Timestamp.fromMillis(clock.now),
     newEntryId: () => `entry${++ids}`,
+    newToken: () => (++ids).toString(16).padStart(40, "0"),
     checkRateLimit: async () => undefined,
   };
   const request = (uid: string, data: object) => ({auth: {uid, token: {}},
@@ -101,6 +108,20 @@ function event({players, progression = KNOCKOUT, result = MATCH,
     judge: (uid: string, contestId: string, mark: number, note?: string) =>
       saveEventContestMarkHandler(request(uid, {entryId: sidesOf(contestId)[0],
         mark, ...note === undefined ? {} : {note}}), deps),
+    playingAs: async (uid: string) => {
+      const answer = await manageEventEntryHandler(
+        request(uid, {action: "view"}), deps);
+      assert.ok(valid.mine(answer), JSON.stringify(valid.mine.errors));
+      return answer.playing;
+    },
+    screenLink: async (action: string, uid = "host") =>
+      (await manageEventScreenLinkHandler(request(uid, {action}), deps)).token,
+    screen: async (token: string | null) => {
+      const answer = await getEventScreenHandler(
+        {data: {eventId: "event", token}} as CallableRequest<unknown>, deps);
+      assert.ok(valid.screen(answer), JSON.stringify(valid.screen.errors));
+      return answer;
+    },
     sidesOf,
     contest: (id: string) => {
       const found = board().contests.find((contest) => contest.id === id);
@@ -117,6 +138,76 @@ const refused = (reason: string) => (error: unknown) =>
   (error.details as {reason?: string} | undefined)?.reason === reason;
 const denied = (error: unknown) =>
   error instanceof HttpsError && error.code === "permission-denied";
+
+test("a guest learns who they play as, once the matches are shown",
+  async () => {
+    const alone = event({players: 3});
+    await alone.host("draw");
+    assert.deepEqual(await alone.playingAs("p1"), []);
+    await alone.host("show");
+    const [mine] = await alone.playingAs("p1");
+    assert.deepEqual([mine.name, mine.memberNames], ["Player 1", ["Player 1"]]);
+    assert.equal(alone.nameOf(mine.entryId), "Player 1");
+    assert.deepEqual(await alone.playingAs("nobody"), []);
+
+    // Someone placed in a pair by the draw sees it too, and who with.
+    const pairs = event({players: 4, entry: PAIRS,
+      groups: [["p0", "p3"], ["p1", "p2"]]});
+    await pairs.host("draw");
+    await pairs.host("show");
+    const [pair] = await pairs.playingAs("p3");
+    assert.deepEqual([...pair.memberNames].sort(), ["Player 0", "Player 3"]);
+    assert.deepEqual(await pairs.playingAs("p0"), [pair]);
+    assert.notEqual((await pairs.playingAs("p1"))[0].entryId, pair.entryId);
+  });
+
+test("the big screen opens from a link the host can turn off", async () => {
+  const day = event({players: 2, docs: {}});
+  assert.equal(await day.screenLink("view"), null);
+  const token = await day.screenLink("turnOn");
+  assert.ok(valid.link(day.store.docs["eventScreenLinks/event"]));
+  assert.equal(await day.screenLink("turnOn"), token);
+  assert.equal(await day.screenLink("view"), token);
+  await assert.rejects(day.screenLink("turnOn", "p0"), denied);
+  await day.host("draw");
+  assert.equal((await day.screen(token)).board, null);
+  await day.host("show");
+  day.clock.now = START;
+  await day.player("p0", "knockout-0-0", [11, 5]);
+  // One side's score stays between the players and the host.
+  const {board} = await day.screen(token);
+  assert.deepEqual(board?.contests[0].reports, []);
+  assert.equal(board?.contests[0].scores, null);
+  await day.player("p1", "knockout-0-0", [11, 5]);
+  assert.deepEqual((await day.screen(token)).board?.contests[0].scores,
+    [11, 5]);
+
+  const gone = (error: unknown) =>
+    error instanceof HttpsError && error.code === "not-found";
+  await assert.rejects(day.screen("0".repeat(40)), gone);
+  assert.equal(await day.screenLink("turnOff"), null);
+  await assert.rejects(day.screen(token), gone);
+  const fresh = await day.screenLink("turnOn");
+  assert.notEqual(fresh, token);
+  await assert.rejects(day.screen(token), gone);
+});
+
+test("the big screen shows places after the reveal, never marks", async () => {
+  const day = event({players: 2, progression: TURNS, result: JUDGED});
+  const token = await day.screenLink("turnOn");
+  await day.host("draw");
+  day.clock.now = END - 11 * MINUTE;
+  await day.host("call", {contestId: "turn-0"});
+  await day.judge("judge1", "turn-0", 7);
+  await day.host("call", {contestId: "turn-1"});
+  await day.judge("judge1", "turn-1", 9);
+  assert.deepEqual((await day.screen(token)).board?.placings, []);
+  await day.host("reveal");
+  const {board} = await day.screen(token);
+  assert.deepEqual(board?.placings.map(({entryId, place}) =>
+    [day.nameOf(entryId), place]), [["Player 1", 1], ["Player 0", 2]]);
+  assert.ok(board?.contests.every(({scores}) => scores === null));
+});
 
 test("players score their own matches and the bracket moves on", async () => {
   const day = event({players: 4});

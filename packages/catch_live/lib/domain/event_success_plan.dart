@@ -31,6 +31,11 @@ abstract class EventSuccessPlan with _$EventSuccessPlan {
     /// Who one sign-up is for; null on plans that predate it, where everyone
     /// comes alone.
     EventEntrySettings? entry,
+
+    /// How the event moves on and what it records; null on plans that run the
+    /// way their format does.
+    EventProgression? progression,
+    EventResultSettings? result,
     required String hostGoal,
     @Default(true) bool wingmanRequestsEnabled,
     @Default(true) bool contextualOpenersEnabled,
@@ -119,6 +124,8 @@ abstract class EventSuccessPlan with _$EventSuccessPlan {
       targetAttendeeCount: draft.targetAttendeeCount,
       structureConfig: draft.structureConfig,
       entry: draft.entry,
+      progression: draft.progression,
+      result: draft.result,
       hostGoal: _persistedHostGoal(draft),
       // Legacy flags intentionally use their hardcoded `true` defaults.
       compatibilityAffectsRanking: draft.compatibilityAffectsRanking,
@@ -151,6 +158,8 @@ abstract class EventSuccessPlan with _$EventSuccessPlan {
     conversationGraphConsentMode: conversationGraphConsentMode,
     signUpTogether:
         (entry?.kind ?? EventEntryKind.person) != EventEntryKind.person,
+    progression: progression,
+    result: result,
   );
 
   bool hasModule(String moduleId) =>

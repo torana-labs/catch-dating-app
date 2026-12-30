@@ -1,7 +1,7 @@
 import {createHash} from "node:crypto";
 import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
-import type {EventContestDocument} from
+import type {EventContestDocument, EventEntryDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import {requireDoc} from "../../../platform/callables/validation";
 import type {ContestProgression} from "../../formats/eventRunSettings";
@@ -30,6 +30,22 @@ export async function loadContestBoard(
   const snap = await tx.get(contestBoardRef(db, eventId));
   return snap.exists ?
     requireDoc<EventContestDocument>(snap, "EventContestDocument") : null;
+}
+
+/** The entries these bookings play as, which only the draw sets. */
+export async function entriesPlayedBy(
+  db: FirebaseFirestore.Firestore,
+  tx: FirebaseFirestore.Transaction,
+  eventId: string,
+  attendeeIds: readonly string[]
+): Promise<Array<{id: string; entry: EventEntryDocument}>> {
+  const snaps = await Promise.all(attendeeIds.map((attendeeId) =>
+    tx.get(db.collection("eventEntries")
+      .where("attendeeIds", "array-contains", attendeeId).limit(20))));
+  const entries = new Map(snaps.flatMap(({docs}) => docs.map((doc) =>
+    [doc.id, doc.data() as EventEntryDocument] as const)));
+  return [...entries].map(([id, entry]) => ({id, entry}))
+    .filter(({entry}) => entry.eventId === eventId);
 }
 
 /** Saves the board and says which version it is now. */

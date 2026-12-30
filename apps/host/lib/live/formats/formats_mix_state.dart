@@ -28,10 +28,13 @@ class HostFormatsMixState {
     this.revealRoundIndex = 0,
     this.countingDown = false,
     this.revealed = false,
+    this.roundsLeft = true,
     this.countdownSeconds = 10,
     this.openers = true,
     this.editable = const <EventSuccessAssignment>[],
     this.compatibility = false,
+    this.waiting = false,
+    this.forContests = false,
     this.error,
   });
 
@@ -58,6 +61,9 @@ class HostFormatsMixState {
 
   /// The new tables are already on every phone.
   final bool revealed;
+
+  /// A reveal is still to come, so phones can count down to it.
+  final bool roundsLeft;
   final int countdownSeconds;
 
   /// A first hello shows on every phone.
@@ -69,7 +75,21 @@ class HostFormatsMixState {
 
   /// The night asks the compatibility questions.
   final bool compatibility;
+
+  /// The tables shown here are the host's own draft: guests don't see them
+  /// until the host shows them.
+  final bool waiting;
+
+  /// The event has matches or stage turns, so the groups are who plays, made
+  /// once and never mixed again at half-time.
+  final bool forContests;
   final Object? error;
+
+  /// Phones count down to new tables, but not to who plays for whom.
+  bool get countsDown => roundsLeft && !forContests;
+
+  /// Guests have yet to see what is here.
+  bool get canShow => waiting || (countsDown && !revealed);
 
   /// Everyone with a seat at a new table.
   int get seated => tables.fold(0, (sum, table) => sum + table.people.length);

@@ -29,6 +29,7 @@ class HostEventStaffController {
     required String eventId,
     required String phoneNumber,
     required HostEventStaffGrantWindow window,
+    HostEventStaffRole role = HostEventStaffRole.checkInOperator,
   }) async {
     final tags = _ref.read(cacheTagsProvider);
     final staff = await _ref
@@ -37,6 +38,7 @@ class HostEventStaffController {
           eventId: eventId,
           phoneNumber: phoneNumber,
           expiresAt: window.expiresFrom(_ref.read(appClockProvider).now()),
+          role: role,
         );
     tags.invalidate({OrganizerTags.eventStaff(eventId)});
     return staff;

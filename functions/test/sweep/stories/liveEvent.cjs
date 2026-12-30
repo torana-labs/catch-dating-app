@@ -208,6 +208,11 @@ module.exports = {
     for (const person of ["guest", "stranger"]) await step("signUpForFreeEvent", person, {eventId});
     const contestId = "knockout-0-0";
     for (const action of ["draw", "show"]) await step("manageEventContests", "owner", {eventId, action});
+    const {playing} = await step("manageEventEntry", "guest", {eventId, action: "view"});
+    if (playing.length !== 1) throw new Error("The guest should see who they play as.");
+    const {token} = await step("manageEventScreenLink", "owner", {eventId, action: "turnOn"});
+    const {board} = await step("getEventScreen", "nobody", {eventId, token});
+    if (board.contests.length !== 1) throw new Error("The big screen should show the match.");
     const sideEntryIds = (await db.doc(`eventContests/${eventId}`).get()).data().contests[0].sides.map(({entryId}) => entryId);
     await step("manageEventContests", "owner", {eventId, action: "call", contestId, sideEntryIds});
     for (const person of ["guest", "stranger"]) await step("reportEventContestResult", person, {eventId, contestId, sideEntryIds, scores: [11, 7]});
@@ -222,6 +227,7 @@ module.exports = {
       progression: {kind: "turns", turnMinutes: 5, changeoverMinutes: 1}, result: {kind: "judged", minimumMark: 1, maximumMark: 10}});
     await step("signUpForFreeEvent", "guest", {eventId});
     await step("grantEventStaff", "owner", {eventId, phoneNumber: PHONES.staff, expiresAtMillis: Date.now() + 90 * MINUTE, role: "judge"});
+    for (const action of ["turnOn", "turnOff"]) await step("manageEventScreenLink", "owner", {eventId, action});
     await step("manageEventContests", "owner", {eventId, action: "draw"});
     const [{entryId}] = (await db.doc(`eventContests/${eventId}`).get()).data().entries;
     await step("manageEventContests", "owner", {eventId, action: "call", contestId: "turn-0", sideEntryIds: [entryId]});

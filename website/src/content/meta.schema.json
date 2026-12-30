@@ -20,6 +20,8 @@
         "host",
         "event_runtime",
         "event_rehearsal",
+        "event_judging",
+        "event_screen",
         "event_assistance",
         "event_offer",
         "event_invite",
@@ -58,6 +60,12 @@
           "$ref": "#/$defs/staticMeta"
         },
         "event_rehearsal": {
+          "$ref": "#/$defs/staticMeta"
+        },
+        "event_judging": {
+          "$ref": "#/$defs/staticMeta"
+        },
+        "event_screen": {
           "$ref": "#/$defs/staticMeta"
         },
         "event_assistance": {

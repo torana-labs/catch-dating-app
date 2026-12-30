@@ -4108,6 +4108,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // The secret in a big screen's link. Only the server reads it.
+    match /eventScreenLinks/{eventId} {
+      allow read, write: if false;
+    }
+
     match /eventSuccessStandings/{eventId} {
       // Standings not worked out yet read as missing to the people there.
       allow get: if isAuthed() && resource == null

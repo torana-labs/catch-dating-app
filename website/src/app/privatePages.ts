@@ -9,6 +9,8 @@
 const linkPages = {
   join: "event_runtime",
   booking: "event_booking",
+  judge: "event_judging",
+  screen: "event_screen",
   "event-update": "event_assistance",
   rehearse: "event_rehearsal",
   invite: "event_invite",

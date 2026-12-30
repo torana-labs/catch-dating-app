@@ -27,6 +27,13 @@ mixin CreateFormFields {
     edit((draft) => draft.copyWith(durationMinutes: duration));
   }
 
+  /// Another day to end on, at the same time.
+  void setEndDate(DateTime date) {
+    final duration = createDurationToDate(state.draft, date);
+    if (duration == null) return;
+    edit((draft) => draft.copyWith(durationMinutes: duration));
+  }
+
   void setPlace(EventMeetingLocation place) => edit(
     (draft) => draft.copyWith(
       meetingPoint: place.name,

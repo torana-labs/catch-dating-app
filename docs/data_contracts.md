@@ -1994,7 +1994,9 @@ record, because each result replans the rest. `manageEventContests` and
 `reportEventContestResult` write it. It names entries, never accounts, so
 guests can read it once the host has shown it. `eventContestMarks` holds one
 record per judge per turn, written by `saveEventContestMark`; only that judge
-and the event's hosts can read it.
+and the event's hosts can read it. `eventScreenLinks/{eventId}` holds the secret
+in an event's big-screen link. No client can read it; the host gets the link
+from `manageEventScreenLink`, and turning it off deletes the record.
 
 An event lasts at most three days (`tool/contracts/business_rules.json`).
 Overlaps are refused by a query inside the transaction that saves the event or
