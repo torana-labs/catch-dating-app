@@ -56,7 +56,7 @@ void main() {
       'downloaded or added', (tester) async {
     await pump(tester, {OrganizerPermission.guests});
     expect(find.text('Rhea Kapoor'), findsWidgets);
-    expect(key('host-people-export'), findsNothing);
+    expect(key('host-people-menu'), findsNothing);
     expect(key('host-people-add'), findsNothing);
   });
 
@@ -65,7 +65,7 @@ void main() {
       OrganizerPermission.guests,
       OrganizerPermission.contacts,
     });
-    expect(key('host-people-export'), findsOneWidget);
+    expect(key('host-people-menu'), findsOneWidget);
     expect(key('host-people-add'), findsOneWidget);
   });
 

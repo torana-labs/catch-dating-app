@@ -60,6 +60,48 @@ async function openProgram({step, days, now}) {
 }
 
 module.exports = {
+  "an organizer's page moves to their own web address": async ({step, put, db, check}) => {
+    const {SecretManagerServiceClient} = require("@google-cloud/secret-manager");
+    const dns = require("node:dns/promises");
+    const zone = "a".repeat(32);
+    // The word "payments" makes the screening hold it for staff.
+    const hostname = "www.sunday-payments.test";
+    const target = "pages.organizer-sites.test";
+    const saved = async () => (await db.doc(`customDomains/${hostname}`).get()).data();
+    const live = {id: "b".repeat(32), hostname, status: "active", ssl: {status: "active"}};
+    const site = `/client/v4/zones/${zone}/custom_hostnames`;
+    const names = ["CUSTOM_DOMAINS_ENABLED", "CUSTOM_DOMAINS_CNAME_TARGET", "CUSTOM_DOMAINS_ZONE_ID", "CUSTOM_DOMAINS_TOKEN_VERSION"];
+    const organizer = db.doc(`organizers/${ORGANIZER}`);
+    const page = (await organizer.get()).data();
+    await put(organizer.path, {...page, ownership: {...page.ownership, state: "userCreated"}});
+    // The practice organizer has an address already; this one starts without.
+    for (const doc of (await db.collection("customDomains").get()).docs) await doc.ref.delete();
+    const before = names.map((name) => [name, process.env[name]]);
+    const lookups = {resolveTxt: dns.resolveTxt, resolveCname: dns.resolveCname};
+    try {
+      await withProviders("api.cloudflare.com", {[site]: {success: true, result: [live]}, [`${site}/${live.id}`]: {success: true, result: live}}, async () => {
+        const [{name: token}] = await new SecretManagerServiceClient().addSecretVersion({parent: "projects/sample/secrets/SAMPLE_TOKEN", payload: {data: "sample-token"}});
+        Object.assign(process.env, Object.fromEntries(names.map((name, index) => [name, ["true", target, zone, token][index]])));
+        const asked = await step("requestOrganizerDomain", "owner", {...at, hostname});
+        const on = {hostname, generation: asked.domain.generation};
+        await step("adminManageCustomDomains", "staff", {action: "approve", ...on, note: null});
+        const {ownershipChallenge} = await saved();
+        dns.resolveTxt = async () => [[ownershipChallenge]];
+        dns.resolveCname = async () => [target];
+        await step("checkOrganizerDomain", "owner", {...at, ...on});
+        check((await saved()).status === "active", `the address is ${(await saved()).status} after its records were found`);
+        await step("adminManageCustomDomains", "staff", {action: "suspend", ...on, note: "Reported"});
+        const paused = await step("getOrganizerDomain", "owner", at);
+        check(paused.domain?.problemCode === "suspended", "the owner isn't told the address is paused");
+        await step("adminManageCustomDomains", "staff", {action: "unsuspend", ...on, note: "Sorted out"});
+        await step("removeOrganizerDomain", "owner", {...at, ...on});
+        check((await saved()).status === "removed", "the address still holds after it was removed");
+      });
+    } finally {
+      Object.assign(dns, lookups);
+      for (const [name, value] of before) value === undefined ? delete process.env[name] : process.env[name] = value;
+    }
+  },
   "a household answers, sends its IDs and gets a room": async (t) => {
     const {step, upload, now, check} = t;
     const {on, programId, guests, householdId, functionId, hotelId, ms} = await openProgram(t);

@@ -4,6 +4,8 @@
 // touches the database and never emits PII (no names, phones, or notes).
 
 export type ProgramRsvpStatus = "pending" | "attending" | "declined" | "maybe";
+export type ProgramFoodNeed = "vegetarian" | "jain" | "vegan" | "halal" |
+  "glutenFree" | "nutAllergy";
 export type ProgramInvitationStatus =
   "notInvited" | "invited" | "delivered" | "responded";
 export type FunctionAttendanceStatus = "expected" | "checkedIn" | "noShow";
@@ -14,6 +16,7 @@ export type LegReadiness =
 
 export interface StakeholderGuestRow {
   guestId: string;
+  foodNeeds?: readonly ProgramFoodNeed[];
   householdId: string | null;
   invitationStatus: ProgramInvitationStatus;
 }
@@ -168,4 +171,34 @@ export function computeStakeholderCounts(params: {
     functions,
     hotels,
   };
+}
+
+/**
+ * How many guests have each food need, most first: the caterer's list. Only
+ * guests coming to a function that is still on count, once each however many
+ * functions they come to.
+ */
+export function countFoodNeeds(params: {
+  guests: ReadonlyArray<StakeholderGuestRow>;
+  functions: ReadonlyArray<StakeholderFunctionRow>;
+  functionGuests: ReadonlyArray<StakeholderFunctionGuestRow>;
+}): Array<{need: ProgramFoodNeed; guestCount: number}> {
+  const modes = new Map(params.functions
+    .filter((fn) => fn.status !== "cancelled")
+    .map((fn) => [fn.functionId, fn.invitationMode ?? "allGuests"]));
+  const coming = new Set(params.functionGuests
+    .filter((row) => row.rsvpStatus === "attending" &&
+      modes.has(row.functionId) &&
+      (row.invited || modes.get(row.functionId) === "allGuests"))
+    .map((row) => row.guestId));
+  const counts = new Map<ProgramFoodNeed, number>();
+  for (const guest of params.guests) {
+    if (!coming.has(guest.guestId)) continue;
+    for (const need of guest.foodNeeds ?? []) {
+      counts.set(need, (counts.get(need) ?? 0) + 1);
+    }
+  }
+  return [...counts].map(([need, guestCount]) => ({need, guestCount}))
+    .sort((a, b) => b.guestCount - a.guestCount ||
+      a.need.localeCompare(b.need));
 }

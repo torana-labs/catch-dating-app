@@ -98,8 +98,10 @@ void main() {
         people: peopleContacts.take(1).toList(),
       ),
     );
-    expect(find.text('1,284 people, most recent first'), findsOneWidget);
-    expect(find.text('Regulars'), findsOneWidget);
+    expect(
+      find.text('1,284 people, most recent first · Regulars'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('loading, error and empty', (tester) async {

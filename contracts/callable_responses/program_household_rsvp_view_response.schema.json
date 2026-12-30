@@ -150,6 +150,9 @@
               }
             }
           },
+          "foodNeeds": {
+            "$ref": "../shared/program_common.schema.json#/definitions/programFoodNeeds"
+          },
           "travel": {
             "type": "array",
             "maxItems": 6,

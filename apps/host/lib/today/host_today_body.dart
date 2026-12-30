@@ -8,6 +8,7 @@ import 'package:catch_host_app/today/host_today_setup_section.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
+import 'package:catch_insights/parts/host_applications_row.dart';
 import 'package:catch_insights/parts/host_attention_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_staff_invite.dart';
@@ -24,7 +25,8 @@ import 'package:flutter/widgets.dart';
 /// Needs you is one list: what the host's own agents ask them to approve, the
 /// attention items, then the coming events
 /// whose join requests or waitlist no item covers yet. A join request or
-/// waitlist row with someone waiting opens the requests queue there.
+/// waitlist row with someone waiting opens the requests queue there. Two or
+/// more applications are one row that opens the list of them.
 class HostTodayBody extends StatelessWidget {
   const HostTodayBody({
     super.key,
@@ -34,6 +36,7 @@ class HostTodayBody extends StatelessWidget {
     required this.onOpenAttention,
     required this.onOpenRequests,
     required this.onOpenAgentApprovals,
+    required this.onOpenApplications,
     required this.onAction,
     required this.onViewEvents,
     required this.onOpenInsights,
@@ -58,6 +61,9 @@ class HostTodayBody extends StatelessWidget {
 
   /// Opens Connected agents, where the requests are read and answered.
   final VoidCallback onOpenAgentApprovals;
+
+  /// Opens everyone waiting on an application.
+  final VoidCallback onOpenApplications;
   final ValueChanged<HostTodayAction> onAction;
   final VoidCallback onViewEvents;
   final VoidCallback onOpenInsights;
@@ -122,6 +128,7 @@ class HostTodayBody extends StatelessWidget {
       ],
     );
     final needsYou = state.needsYou;
+    final applications = needsYou.applications;
     final needsYouSection = CatchSection(
       title: l10n.hostTodayNeedsYouTitle,
       note: needsYou.checking
@@ -167,14 +174,21 @@ class HostTodayBody extends StatelessWidget {
             density: CatchIndexRowSize.roomy,
           ),
         for (final item in needsYou.items)
-          HostAttentionRow(
-            key: ValueKey<String>('host-today-attention-${item.id}'),
-            item: item,
-            onOpen: switch (needsYou.requestFocusOf(item)) {
-              final focus? => () => onOpenRequests(focus),
-              null => () => onOpenAttention(item),
-            },
-          ),
+          if (applications.length < 2 || !applications.contains(item))
+            HostAttentionRow(
+              key: ValueKey<String>('host-today-attention-${item.id}'),
+              item: item,
+              onOpen: switch (needsYou.requestFocusOf(item)) {
+                final focus? => () => onOpenRequests(focus),
+                null => () => onOpenAttention(item),
+              },
+            )
+          else if (item == applications.first)
+            HostApplicationsRow(
+              key: const ValueKey<String>('host-today-applications'),
+              items: applications,
+              onOpen: onOpenApplications,
+            ),
         // Waiting people no item covers, in the attention row's shape and
         // copy.
         for (final group in needsYou.requestGroups)

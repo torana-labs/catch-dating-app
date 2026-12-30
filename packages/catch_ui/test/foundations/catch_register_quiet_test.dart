@@ -37,6 +37,7 @@ void main() {
       for (final size in CatchWindowSize.values) {
         test('${variant.name} at ${size.name}: Archivo in app, platform in '
             'quiet', () {
+          _onPlatform(TargetPlatform.iOS);
           final role = variant.metrics(size);
           final app = variant.style(size);
           expect(app.fontFamily, contains(CatchFonts.voiceFamily));
@@ -46,7 +47,13 @@ void main() {
           expect(app.letterSpacing, role.letterSpacing);
 
           final quiet = variant.style(size, register: CatchRegister.quiet);
-          expect(quiet.fontFamily, _platformFamily);
+          expect(
+            quiet.fontFamily,
+            CatchFonts.functionFamilyForPlatform(
+              defaultTargetPlatform,
+              fontSize: quiet.fontSize,
+            ),
+          );
           expect(quiet.fontWeight, FontWeight.w600);
           final bar = CatchTextVariant.titleTopBar.metrics(
             CatchWindowSize.compact,
@@ -81,6 +88,7 @@ void main() {
     }
 
     test('every other role is the same in both registers', () {
+      _onPlatform(TargetPlatform.iOS);
       for (final variant in CatchTextVariant.values.where(
         (v) => !v.isDisplay,
       )) {
@@ -95,11 +103,33 @@ void main() {
     });
   });
 
+  test('Host lists on Android: a 16 regular title over a 14 line, under a 14 '
+      'medium heading; the guest app keeps its own', () {
+    _onPlatform(TargetPlatform.android);
+    const list = {
+      CatchTextVariant.sectionTitle: (14.0, FontWeight.w500),
+      CatchTextVariant.titleRow: (16.0, FontWeight.w400),
+      CatchTextVariant.bodyInput: (16.0, FontWeight.w400),
+      CatchTextVariant.bodySmall: (14.0, FontWeight.w400),
+    };
+    for (final size in CatchWindowSize.values) {
+      for (final variant in CatchTextVariant.values) {
+        final quiet = variant.style(size, register: CatchRegister.quiet);
+        if (list[variant] case final expected?) {
+          expect((quiet.fontSize, quiet.fontWeight), expected);
+          expect(quiet.fontFamily, _platformFamily);
+        } else if (!variant.isDisplay) {
+          expect(quiet, variant.style(size), reason: variant.name);
+        }
+      }
+    }
+  });
+
   group('where the register comes from', () {
     testWidgets('a root speaks in the app register by default', (tester) async {
       await tester.pumpWidget(_app(const CatchRoot(child: _Heading())));
       expect(_style(tester).fontFamily, contains(CatchFonts.voiceFamily));
-    });
+    }, variant: TargetPlatformVariant.mobile());
 
     testWidgets('the app default reaches roots that pass no register, roots '
         'nested in them and text outside every root', (tester) async {
@@ -118,10 +148,10 @@ void main() {
       );
       for (final key in ['nested', 'outside']) {
         final style = _style(tester, find.byKey(Key(key)));
-        expect(style.fontSize, 17, reason: key);
+        expect(style.fontSize, _headingSize, reason: key);
         expect(style.fontFamily, _platformFamily);
       }
-    });
+    }, variant: TargetPlatformVariant.mobile());
 
     testWidgets('a root that passes its register wins over the default', (
       tester,
@@ -131,7 +161,7 @@ void main() {
         _app(const CatchRoot(register: CatchRegister.app, child: _Heading())),
       );
       expect(_style(tester).fontFamily, contains(CatchFonts.voiceFamily));
-    });
+    }, variant: TargetPlatformVariant.mobile());
 
     testWidgets('a surface passes its register to what it holds', (
       tester,
@@ -144,8 +174,8 @@ void main() {
           ),
         ),
       );
-      expect(_style(tester).fontSize, 17);
-    });
+      expect(_style(tester).fontSize, _headingSize);
+    }, variant: TargetPlatformVariant.mobile());
 
     testWidgets('an island under a quiet root speaks in the app register', (
       tester,
@@ -170,14 +200,17 @@ void main() {
           ),
         ),
       );
-      expect(_style(tester, find.byKey(const Key('quiet'))).fontSize, 17);
+      expect(
+        _style(tester, find.byKey(const Key('quiet'))).fontSize,
+        _headingSize,
+      );
       final island = _style(tester, find.byKey(const Key('app')));
       expect(island.fontFamily, contains(CatchFonts.voiceFamily));
       expect(
         island.fontSize,
         CatchTextVariant.sectionTitle.metrics(CatchWindowSize.compact).fontSize,
       );
-    });
+    }, variant: TargetPlatformVariant.mobile());
 
     testWidgets('a root inside an island takes the island register', (
       tester,
@@ -198,7 +231,7 @@ void main() {
         ),
       );
       expect(_style(tester).fontFamily, contains(CatchFonts.voiceFamily));
-    });
+    }, variant: TargetPlatformVariant.mobile());
   });
 
   group('pieces that build their own value style', () {
@@ -298,6 +331,15 @@ class _Heading extends StatelessWidget {
   Widget build(BuildContext context) =>
       const CatchText('Details', variant: CatchTextVariant.sectionTitle);
 }
+
+void _onPlatform(TargetPlatform platform) {
+  debugDefaultTargetPlatformOverride = platform;
+  addTearDown(() => debugDefaultTargetPlatformOverride = null);
+}
+
+/// A Host section heading: the row title's size on iPhone, Android's own 14.
+double get _headingSize =>
+    defaultTargetPlatform == TargetPlatform.iOS ? 17 : 14;
 
 String get _platformFamily =>
     CatchFonts.functionFamilyForPlatform(defaultTargetPlatform);

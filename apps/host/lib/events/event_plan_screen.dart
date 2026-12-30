@@ -109,7 +109,6 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
         CatchSection(
           key: const ValueKey<String>('host-event-plan-setup'),
           title: l10n.eventSuccessEventSuccessSetupBodyTitleBeforeTheEvent,
-          dividers: CatchSectionPlacement.none,
           children: [
             if (state.readinessIssues.isNotEmpty)
               EventSuccessReadinessField(issues: state.readinessIssues),

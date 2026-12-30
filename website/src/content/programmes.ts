@@ -181,6 +181,7 @@ export const programmeFamilyCopy = {
   comingProgress: (name: string, coming: number, invited: number) => `${name}: ${coming} of ${invited} invited`,
   noFunctions: "No functions planned yet.",
   caterer: "For the caterer",
+  foodNeeds: "Food needs of guests who are coming",
   heads: (name: string) => name,
   waiting: "Still to hear from",
   waitingLine: (households: number) => households === 0 ? "Every household has replied." :

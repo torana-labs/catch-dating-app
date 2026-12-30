@@ -11,7 +11,7 @@ import {
 } from "./ownerDomainContract";
 
 const now = 1_700_000_000_000;
-const challenge = "catch-verification=Qx7Lr2Vb9Tn4Hc6Md1Ks8Wp3Yf5Ga0Ze";
+const challenge = "domain-verification=Qx7Lr2Vb9Tn4Hc6Md1Ks8Wp3Yf5Ga0Ze";
 const context = {atMillis: now, actor: "owner" as const, actorUid: "owner-1",
   reason: null};
 

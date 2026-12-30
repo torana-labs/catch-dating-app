@@ -8,10 +8,11 @@ import 'package:flutter/widgets.dart';
 /// Where an event row sits in the Events tab: tonight, coming, or over.
 enum HostEventsRowKind { tonight, coming, past }
 
-/// One host event as a system list row: the day-and-date tile in the
-/// format tint, the start time with places booked (and the waitlist
-/// tonight), how it stands (Tonight, N left, Full, Cancelled, N came) and
-/// the booked meter. It draws nothing of its own.
+/// One host event as a system list row: the day-and-date tile in the format
+/// tint, the start time with places booked (tonight with how many wait, once
+/// over how many came), the booked meter and, at the end, only what the line
+/// leaves out: how many places are left, Full or Cancelled. It draws nothing
+/// of its own.
 class HostEventsEventRow extends StatelessWidget {
   const HostEventsEventRow({
     super.key,
@@ -33,45 +34,39 @@ class HostEventsEventRow extends StatelessWidget {
     final counted = capacity > 0;
     final cancelled = event.status == EventLifecycleStatus.cancelled;
     final time = EventFormatters.time(start);
-    final meta = !counted
-        ? time
-        : kind == HostEventsRowKind.tonight && event.waitlistCount > 0
-        ? l10n.hostEventsRowMetaWaiting(
-            time: time,
-            booked: booked,
-            capacity: capacity,
-            waiting: event.waitlistCount,
-          )
-        : l10n.hostEventsRowMeta(
-            time: time,
-            booked: booked,
-            capacity: capacity,
-          );
-    final (String? status, CatchIndexRowTone tone) = switch (kind) {
-      _ when cancelled => (
+    final came = event.attendedCount;
+    final meta = switch (kind) {
+      HostEventsRowKind.past when !cancelled =>
+        booked >= came && booked > 0
+            ? l10n.hostEventsRowMetaCame(time: time, came: came, booked: booked)
+            : l10n.hostEventsRowMetaCameAll(time: time, came: came),
+      _ when !counted => time,
+      HostEventsRowKind.tonight when event.waitlistCount > 0 =>
+        l10n.hostEventsRowMetaWaiting(
+          time: time,
+          booked: booked,
+          waiting: event.waitlistCount,
+        ),
+      _ => l10n.hostEventsRowMeta(
+        time: time,
+        booked: booked,
+        capacity: capacity,
+      ),
+    };
+    final end = switch (kind) {
+      _ when cancelled => CatchRowEnd.value(
         l10n.hostEventsRowWasCancelled,
-        CatchIndexRowTone.danger,
+        tone: CatchIndexRowTone.danger,
       ),
-      HostEventsRowKind.tonight => (
-        l10n.hostEventsRowTonight,
-        CatchIndexRowTone.neutral,
-      ),
-      HostEventsRowKind.coming when !counted => (
-        null,
-        CatchIndexRowTone.neutral,
-      ),
-      HostEventsRowKind.coming when event.isFull => (
-        l10n.hostEventsRowFull,
-        CatchIndexRowTone.success,
-      ),
-      HostEventsRowKind.coming => (
+      HostEventsRowKind.coming when counted && event.isFull =>
+        CatchRowEnd.value(
+          l10n.hostEventsRowFull,
+          tone: CatchIndexRowTone.success,
+        ),
+      HostEventsRowKind.coming when counted => CatchRowEnd.value(
         l10n.hostEventsRowLeft(count: event.spotsRemaining),
-        CatchIndexRowTone.neutral,
       ),
-      HostEventsRowKind.past => (
-        l10n.hostEventsRowCame(count: event.attendedCount),
-        CatchIndexRowTone.neutral,
-      ),
+      _ => const CatchRowEnd.opens(),
     };
     return CatchIndexRow(
       title: event.title,
@@ -89,7 +84,7 @@ class HostEventsEventRow extends StatelessWidget {
               max: capacity,
               label: l10n.hostEventsBooked,
             ),
-      end: CatchRowEnd.value(status, tone: tone),
+      end: end,
     );
   }
 }

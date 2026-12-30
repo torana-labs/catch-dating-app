@@ -44,6 +44,8 @@ void main() {
           onOpenForm: opened.add,
           onCreate: () {},
           onLoadMore: () {},
+          onSearch: (_) {},
+          onFilters: () {},
         ),
       );
 
@@ -51,7 +53,7 @@ void main() {
       expect(find.text('Join the Sunday run'), findsOneWidget);
       expect(find.text('61 responses · on your page'), findsOneWidget);
       expect(find.text('Application'), findsNWidgets(2));
-      expect(find.text('Enquiry'), findsOneWidget);
+      expect(find.text('Inquiry'), findsOneWidget);
       expect(find.text('Interest list'), findsOneWidget);
       // Three rows plus the Taking answers stat.
       expect(find.text('Taking answers'), findsNWidgets(4));
@@ -81,6 +83,8 @@ void main() {
           onOpenForm: (_) {},
           onCreate: () {},
           onLoadMore: () {},
+          onSearch: (_) {},
+          onFilters: () {},
         ),
       );
 
@@ -136,6 +140,8 @@ void main() {
           onOpenForm: (_) {},
           onCreate: () {},
           onLoadMore: () {},
+          onSearch: (_) {},
+          onFilters: () {},
         ),
       );
 
@@ -156,12 +162,46 @@ void main() {
           onOpenForm: (_) {},
           onCreate: () => created++,
           onLoadMore: () {},
+          onSearch: (_) {},
+          onFilters: () {},
         ),
       );
 
       expect(find.text('No forms yet'), findsOneWidget);
       await tester.tap(find.text('New form'));
       expect(created, 1);
+    });
+
+    testWidgets('a filter names the list, drops the totals and never says '
+        'there are no forms', (tester) async {
+      var filters = 0;
+      final searched = <String>[];
+      Future<void> pump(List<HostFormSummary> forms) => pumpFormsBody(
+        tester,
+        HostFormsBody(
+          state: HostFormsState(
+            status: HostFormsStatus.content,
+            forms: forms,
+            purpose: HostFormPurpose.application,
+          ),
+          onOpenForm: (_) {},
+          onCreate: () {},
+          onLoadMore: () {},
+          onSearch: searched.add,
+          onFilters: () => filters++,
+        ),
+      );
+      await pump([formsList.first]);
+      expect(find.text('Applications'), findsOneWidget);
+      expect(find.byKey(const ValueKey('host-forms-stat-new')), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Filter, 1 on'));
+      expect(filters, 1);
+      await tester.enterText(find.byType(EditableText), 'run');
+      expect(searched, ['run']);
+
+      await pump(const []);
+      expect(find.text('No forms match'), findsOneWidget);
+      expect(find.text('No forms yet'), findsNothing);
     });
 
     testWidgets('another page shows Load more, and a failed page Try again', (
@@ -180,6 +220,8 @@ void main() {
           onOpenForm: (_) {},
           onCreate: () {},
           onLoadMore: () => more++,
+          onSearch: (_) {},
+          onFilters: () {},
         ),
       );
 
@@ -197,6 +239,8 @@ void main() {
           onOpenForm: (_) {},
           onCreate: () {},
           onLoadMore: () {},
+          onSearch: (_) {},
+          onFilters: () {},
         ),
       );
 
@@ -231,26 +275,42 @@ void main() {
       await pumpFormsBody(
         tester,
         HostFormNewBody(
-          state: HostFormNewState(
-            status: HostFormNewStatus.content,
-            choices: HostFormNewState.kinds(templates),
-            selectedTemplateId: 'run_application',
-          ),
-          onSelect: picked.add,
+          state: HostFormNewState(choices: HostFormNewState.kinds(templates)),
+          onChoose: picked.add,
+          onTemplates: () => picked.add('templates'),
         ),
       );
 
       expect(find.text('What happens after someone answers?'), findsOneWidget);
       expect(find.text('Application'), findsOneWidget);
       expect(
-        find.text(
-          'You decide who gets in before they can book. Then: you offer a '
-          'place to the people you pick',
-        ),
+        find.text('You decide who gets in, then offer them a place'),
         findsOneWidget,
       );
       await tester.tap(find.text('Feedback'));
-      expect(picked, ['feedback']);
+      await tester.tap(find.text('Start from a template'));
+      // One tap each, with nothing to confirm.
+      expect(picked, ['feedback', 'templates']);
+      expect(find.byType(CatchDock), findsNothing);
+    });
+
+    testWidgets('while a form is made nothing else can be tapped', (
+      tester,
+    ) async {
+      await pumpFormsBody(
+        tester,
+        HostFormNewBody(
+          state: HostFormNewState(
+            choices: HostFormNewState.kinds(templates),
+            creatingTemplateId: 'feedback',
+          ),
+          onChoose: (_) {},
+          onTemplates: () {},
+        ),
+      );
+      final rows = tester.widgetList<CatchIndexRow>(find.byType(CatchIndexRow));
+      expect(rows.every((row) => row.onTap == null), isTrue);
+      expect(find.byType(CatchLoadingIndicator), findsOneWidget);
     });
 
     testWidgets('the template list names each template', (tester) async {
@@ -258,11 +318,11 @@ void main() {
         tester,
         HostFormNewBody(
           state: HostFormNewState(
-            status: HostFormNewStatus.content,
             choices: HostFormNewState.templateChoices(templates),
             templates: true,
           ),
-          onSelect: (_) {},
+          onChoose: (_) {},
+          onTemplates: () {},
         ),
       );
 
@@ -330,10 +390,14 @@ void main() {
         onOpenForm: (_) => taps++,
         onCreate: () {},
         onLoadMore: () {},
+        onSearch: (_) {},
+        onFilters: () {},
       ),
     );
 
     expect(find.text('Draft'), findsOneWidget);
+    // Nobody can see a draft, so it names no place it shows.
+    expect(find.text('Only you can see it until you publish'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('host-forms-row-join-the-run')));
     expect(taps, 1);
   });

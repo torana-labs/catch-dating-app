@@ -63,6 +63,8 @@
     "AdminListSupportConversationsCallablePayload",
     "AdminListSupportSavedRepliesCallablePayload",
     "AdminManageAdMatchingOptOutCallablePayload",
+    "AdminManageCustomDomainsCallablePayload",
+    "AdminManageCustomDomainsCallableResponse",
     "AdminManageFoundingHostOffersCallablePayload",
     "AdminManageFoundingHostOffersCallableResponse",
     "AdminManageListingProgramCallablePayload",

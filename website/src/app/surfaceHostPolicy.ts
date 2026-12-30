@@ -35,18 +35,34 @@ export function requestHostname(authority: string | null): string | null {
   } catch {return null;}
 }
 
+const PRODUCTION_FIREBASE_HOSTS: readonly string[] =
+  ["catch-dating-app-64e51.web.app", "catch-dating-app-64e51.firebaseapp.com"];
+
+/** What the Worker in front of organizers' own addresses reads: their page, and the files a page draws itself with. */
+const ownAddressPath = /^\/(?:site|_next|assets|fonts)\/|^\/favicon\.ico$/u;
+
+/**
+ * Whether this is infra/custom-domain-worker reading for an organizer's own
+ * address. It reads the Firebase Hosting domain, because the primary domain's
+ * bot protection would take it for a bot and cannot be told otherwise. Anyone
+ * may make the same request: these answers are public and hold no session.
+ */
+export function isOwnAddressRead(hostname: string | null, pathname: string): boolean {
+  return hostname !== null && PRODUCTION_FIREBASE_HOSTS.includes(hostname) && ownAddressPath.test(pathname);
+}
+
 /**
  * The production site is also reachable on its Firebase Hosting domains, which
  * bypass the Cloudflare protection in front of the primary domain. A production
  * runtime answers those hosts with a permanent redirect to the canonical
- * domain. Firebase's reserved `/__/` paths (Auth handlers) and API calls are
+ * domain, except for organizers' own addresses (isOwnAddressRead). Firebase's reserved `/__/` paths (Auth handlers) and API calls are
  * left alone; preview channels (`site--channel.web.app`) never redirect.
  */
 export function canonicalProductionRedirect(hostname: string | null, pathname: string, search: string,
   production: boolean): string | null {
   if (!production || !hostname) return null;
-  const firebaseHost = ["catch-dating-app-64e51.web.app", "catch-dating-app-64e51.firebaseapp.com"].includes(hostname);
-  if (!firebaseHost && !isRetiredWebsiteHost(hostname)) return null;
+  if (!PRODUCTION_FIREBASE_HOSTS.includes(hostname) && !isRetiredWebsiteHost(hostname)) return null;
+  if (isOwnAddressRead(hostname, pathname)) return null;
   if (pathname.startsWith("/__/") || pathname.startsWith("/api/")) return null;
   // App link files must keep answering 200 on the retired domain, or links
   // already sent out stop opening the installed apps.

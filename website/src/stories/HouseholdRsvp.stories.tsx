@@ -3,7 +3,7 @@ import {expect, within} from "storybook/test";
 import {householdRsvpCopy} from "../content/householdRsvp";
 import {householdRsvpViewFixture} from "./fixtures/householdRsvp";
 import {HouseholdRsvpView} from "../features/householdRsvp/ui/HouseholdRsvpPage";
-import {draftsFromView, travelDraftsFromView, type HouseholdRsvpScreen} from "../features/householdRsvp/model/householdRsvpModel";
+import {draftsFromView, foodDraftsFromView, travelDraftsFromView, type HouseholdRsvpScreen} from "../features/householdRsvp/model/householdRsvpModel";
 
 // The household reply page, each state of the RbProgRsvp board on the white
 // ground at the board's phone width. The fixture is synthetic.
@@ -11,11 +11,11 @@ type Props = Parameters<typeof HouseholdRsvpView>[0];
 const noop = () => undefined;
 const view = householdRsvpViewFixture;
 const ready: Extract<HouseholdRsvpScreen, {kind: "ready"}> = {
-  kind: "ready", view, drafts: draftsFromView(view), travelDrafts: travelDraftsFromView(view),
+  kind: "ready", view, drafts: draftsFromView(view), travelDrafts: travelDraftsFromView(view), foodDrafts: foodDraftsFromView(view),
   messagingConsent: false, dirty: true, pending: false, submitted: false, notice: "",
 };
 const args: Props = {credential: {token: "fixture-household-token-0000"}, screen: ready, setResponse: noop, setConsent: noop,
-  setTravel: noop, submit: noop, refresh: noop, refreshing: false};
+  setTravel: noop, toggleFoodNeed: noop, submit: noop, refresh: noop, refreshing: false};
 
 /** The board's phone frame at 390 and a desktop at 1280. */
 const viewports = {

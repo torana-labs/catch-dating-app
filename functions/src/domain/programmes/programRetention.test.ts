@@ -86,6 +86,7 @@ function retentionSeed(): Record<string, FakeData> {
   };
   seed["programGuests/guest-1"] = {
     ...seed["programGuests/guest-1"]!,
+    foodNeeds: ["jain", "nutAllergy"],
     householdId: "house-1",
     contactId: "contact-1",
     email: "rohan@example.com",
@@ -597,6 +598,7 @@ test("anonymizeProgram scrubs identity and preserves operational truth",
     assert.equal(guest.phoneE164, null);
     assert.equal(guest.email, null);
     assert.equal(guest.externalReference, null);
+    assert.deepEqual(guest.foodNeeds, []);
     assert.equal(guest.contactId, "contact-1"); // CRM link survives
     assert.equal(guest.rsvpStatus, "attending");
     assert.ok(guest.anonymizedAt);

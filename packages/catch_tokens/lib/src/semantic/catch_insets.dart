@@ -20,13 +20,6 @@ abstract final class CatchInsets {
     horizontal: CatchSpacing.screenPx,
   );
 
-  /// Host Events: closes the Programs section, whose cards carry no row
-  /// padding, with an event row's bottom inset, so the gap to the next section
-  /// matches the gap after a row.
-  static const EdgeInsets hostEventsProgramsEnd = EdgeInsets.only(
-    bottom: CatchSpacing.s3,
-  );
-
   /// Sign-in's page: the wordmark row on a top bar's line, the form under
   /// it, and the terms and Send code low, above the keyboard.
   static const EdgeInsets signInBody = EdgeInsets.fromLTRB(

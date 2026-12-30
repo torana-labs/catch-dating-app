@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/program_guest_ids.schema.json",
   "title": "ProgramGuestIdDocument",
-  "description": "One guest's ID for the hotels, at programGuestIds/{programId}_{guestId}. The household submits it through its RSVP link; guest relations accept it or ask again; the hotel front desk sees accepted IDs through its handover link, and each look is recorded in hotelViews. Only the last four characters of the ID number are kept; the images live in private Storage (programs/{programId}/guestIds/). Server-only. The archive retention sweep deletes these documents and their files.",
+  "description": "One guest's ID for the hotels, at programGuestIds/{programId}_{guestId}. The household submits it through its RSVP link; guest relations accept it or ask again; the hotel front desk sees accepted IDs through its handover link, and each look is recorded in hotelViews. Only the last four characters of the ID number are kept; the images live in private Storage (programs/{programId}/guestIds/). Server-only. The nightly clean-up deletes these documents and their files three days after the guest's last checkout, or after the program ends when no stay has a date; anonymizing an archived program deletes any left.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "programGuestIds",

@@ -86,6 +86,43 @@ export function draftChanged(
     (draft.responseNote ?? null) !== (fn.responseNote ?? null);
 }
 
+export type FoodNeed = NonNullable<MemberView["foodNeeds"]>[number];
+/** What each member eats, by guest id. */
+export type FoodDrafts = ReadonlyMap<string, readonly FoodNeed[]>;
+
+export function foodDraftsFromView(view: View): FoodDrafts {
+  return new Map(view.members.map((member) => [member.guestId, member.foodNeeds ?? []]));
+}
+
+/** Adds the need, or takes it away when it was already chosen. */
+export function withFoodNeedToggled(drafts: FoodDrafts, guestId: string, need: FoodNeed): FoodDrafts {
+  const chosen = drafts.get(guestId) ?? [];
+  return new Map(drafts).set(guestId, chosen.includes(need) ?
+    chosen.filter((item) => item !== need) : [...chosen, need]);
+}
+
+/** Only members whose answer differs from what is saved, whatever the order. */
+export function changedFoodNeeds(drafts: FoodDrafts, view: View): NonNullable<Submission["foodNeeds"]> {
+  return view.members.flatMap((member) => {
+    const saved = member.foodNeeds ?? [];
+    const needs = drafts.get(member.guestId) ?? saved;
+    const same = needs.length === saved.length && needs.every((need) => saved.includes(need));
+    return same ? [] : [{guestId: member.guestId, needs: [...needs]}];
+  });
+}
+
+/**
+ * Who is asked what they eat: members coming, or maybe coming, to something.
+ * A server that doesn't send food needs can't save them, so nobody is asked.
+ */
+export function membersAskedAboutFood(view: View, drafts: ReadonlyMap<string, ResponseDraft>): MemberView[] {
+  return view.members.filter((member) => member.foodNeeds !== undefined &&
+    member.functions.some((fn) => {
+      const status = draftFor(drafts, member.guestId, fn.functionId)?.rsvpStatus ?? fn.rsvpStatus;
+      return status === "attending" || status === "maybe";
+    }));
+}
+
 const travelKey = (guestId: string, kind: TravelKind) =>
   JSON.stringify([guestId, kind]);
 
@@ -175,6 +212,7 @@ export type HouseholdRsvpScreen =
     view: View;
     drafts: Map<string, ResponseDraft>;
     travelDrafts: Map<string, TravelDraft>;
+    foodDrafts: FoodDrafts;
     messagingConsent: boolean;
     dirty: boolean;
     pending: boolean;

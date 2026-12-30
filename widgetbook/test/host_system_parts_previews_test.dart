@@ -9,7 +9,7 @@ import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_li
 import 'package:catch_live/parts/formats_court_row.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/parts/host_events_function_row.dart';
-import 'package:catch_programmes/parts/host_events_program_tile.dart';
+import 'package:catch_programmes/parts/host_events_program_row.dart';
 import 'package:catch_programmes/parts/staff_dispatch_car_card.dart';
 import 'package:catch_programmes/parts/staff_hotel_trip_card.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,7 +29,7 @@ void main() {
     (StaffOperationsNoticeList, staffOperationsNoticeListUseCase, 2),
     (HostEventCloseOutRow, hostEventCloseOutRowUseCase, 2),
     (HostEventGuestRow, hostEventGuestRowUseCase, 2),
-    (HostEventsProgramTile, hostEventsProgramTileUseCase, 2),
+    (HostEventsProgramRow, hostEventsProgramRowUseCase, 2),
     (HostEventsFunctionRow, hostEventsFunctionRowUseCase, 2),
     (HostEventsProgramsSection, hostEventsProgramsSectionUseCase, 1),
   ];
