@@ -16,9 +16,13 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Adding, checking or removing the address, one at a time.
+final organizerWebAddressMutation = Mutation<void>();
 
 /// The organizer's own web address: add one, copy what to set up where it was
 /// bought, check it and remove it. Only the owner changes it.
@@ -36,7 +40,6 @@ class _OrganizerWebAddressScreenState
     extends ConsumerState<OrganizerWebAddressScreen> {
   final _hostname = TextEditingController();
   WebAddressTask? _task;
-  String? _error;
 
   @override
   void dispose() {
@@ -44,30 +47,20 @@ class _OrganizerWebAddressScreenState
     super.dispose();
   }
 
-  Future<void> _run(WebAddressTask task, Future<void> Function() send) async {
-    if (_task != null) return;
-    setState(() {
-      _task = task;
-      _error = null;
-    });
-    String? error;
+  /// Runs one [task]. What went wrong shows from the mutation.
+  Future<void> _run(
+    WebAddressTask task,
+    Future<void> Function(MutationTransaction tx) change,
+  ) async {
+    if (ref.read(organizerWebAddressMutation).isPending) return;
+    setState(() => _task = task);
     try {
-      await send();
-      if (task == WebAddressTask.add) _hostname.clear();
-    } on Object catch (cause) {
-      if (mounted) {
-        error = appErrorMessage(
-          cause,
-          l10n: context.l10n,
-          context: AppErrorContext.organizer,
-        );
-      }
+      await organizerWebAddressMutation.run(ref, change);
+      if (mounted && task == WebAddressTask.add) _hostname.clear();
+    } on Object {
+      // The page shows it.
     }
-    if (!mounted) return;
-    setState(() {
-      _task = null;
-      _error = error;
-    });
+    if (mounted) setState(() => _task = null);
   }
 
   Future<void> _remove(String organizerId, OrganizerWebAddress address) async {
@@ -84,8 +77,8 @@ class _OrganizerWebAddressScreenState
     if (confirmed != true || !mounted) return;
     await _run(
       WebAddressTask.remove,
-      () => ref
-          .read(organizerWebAddressStandingProvider(organizerId).notifier)
+      (tx) => tx
+          .get(organizerWebAddressStandingProvider(organizerId).notifier)
           .remove(address),
     );
   }
@@ -142,6 +135,14 @@ class _OrganizerWebAddressScreenState
     } else {
       final provider = organizerWebAddressStandingProvider(organizer.id);
       final standing = ref.watch(provider);
+      final error = switch (ref.watch(organizerWebAddressMutation)) {
+        MutationError(:final error) => appErrorMessage(
+          error,
+          l10n: l10n,
+          context: AppErrorContext.organizer,
+        ),
+        _ => null,
+      };
       body = CatchAsyncBoundary<WebAddressStanding>(
         value: standing,
         onRetry: () => ref.invalidate(provider),
@@ -153,11 +154,11 @@ class _OrganizerWebAddressScreenState
             canManage:
                 standing.canManage && address.status != WebAddressStatus.ended,
             task: _task,
-            error: _error,
+            error: error,
             onCheck: () => unawaited(
               _run(
                 WebAddressTask.check,
-                () => ref.read(provider.notifier).check(address),
+                (tx) => tx.get(provider.notifier).check(address),
               ),
             ),
             onRemove: () => unawaited(_remove(organizer.id, address)),
@@ -174,8 +175,9 @@ class _OrganizerWebAddressScreenState
           null => WebAddressAddBody(
             controller: _hostname,
             busy: _task != null,
-            error: _error,
-            onChanged: (_) => setState(() => _error = null),
+            error: error,
+            onChanged: (_) =>
+                setState(() => organizerWebAddressMutation.reset(ref)),
           ),
         },
       );
@@ -191,7 +193,7 @@ class _OrganizerWebAddressScreenState
                 : () => unawaited(
                     _run(
                       WebAddressTask.add,
-                      () => ref.read(provider.notifier).request(_hostname.text),
+                      (tx) => tx.get(provider.notifier).request(_hostname.text),
                     ),
                   ),
           ),
