@@ -58,7 +58,8 @@ The website receives six request headers (`FORWARDED_HEADERS` in
    ```
 
    Then add the route `*/*` for this Worker in the zone (Workers Routes), with
-   its failure mode set to fail closed. Pass both `--var`s on every deploy:
+   its failure mode set to fail closed. Add it in the dashboard: on 30 December
+   2026 the command refused `*/*` even with Cloudflare for SaaS on. Pass both `--var`s on every deploy:
    without them the Worker refuses every request.
 4. **API token.** Create a token with the permission **SSL and Certificates:
    Write** on this zone only. Keep it in Secret Manager as

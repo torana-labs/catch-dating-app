@@ -188,18 +188,6 @@ test("an approval that stops at any step finishes when it is repeated, and doubl
   }
 });
 
-test("a decision sent again because its answer was lost gets the same answer", {skip: !enabled}, async () => {
-  await host("twice-one");
-  await bot.tool("outreach_propose", proposal("twice-one", "twice-propose-1"));
-  const card = await waitingFor("twice-one") as Data;
-  const words = {decision: "edit", observation: "Your monthly walks fill up."};
-  assert.deepEqual(await decide(card, words), await decide(card, words));
-  const edited = await waitingFor("twice-one") as Data;
-  assert.deepEqual(await approve(edited), await approve(edited));
-  assert.equal((await rows("salesOutreachQueue", "twice-one")).length, 1, "it is queued once");
-  await assert.rejects(decide(edited, {decision: "reject", reason: "No."}), /already decided/u);
-});
-
 test("an approval whose last write was lost can only be finished, not sent back", {skip: !enabled}, async () => {
   await host("late-one");
   await bot.tool("outreach_propose", proposal("late-one", "late-propose-1"));
@@ -207,7 +195,9 @@ test("an approval whose last write was lost can only be finished, not sent back"
   await approve(card);
   await db.doc(`salesOutreachProposals/${card.proposalId}`).update({status: "approving", draftId: null, reviewedAt: null});
   await assert.rejects(decide(card, {decision: "reject", reason: "No."}), refusal("already_queued"));
-  assert.equal((await approve(card)).status, "approved");
+  const finished = await approve(card);
+  assert.equal(finished.status, "approved");
+  assert.deepEqual(await approve(card), finished, "sent again because its answer was lost, it gets the same answer");
   assert.equal((await rows("salesOutreachQueue", "late-one")).length, 1);
 });
 
@@ -219,12 +209,17 @@ test("the Owner can reword the opening line or send it back, and a new call repl
   await bot.tool("outreach_propose", {...second, message: {...second.message, observation: "Your walks fill up."}});
   await assert.rejects(approve(first), /already decided or replaced/u);
   const card = await waitingFor("edit-one") as Data;
-  assert.equal((await decide(card, {decision: "edit", observation: "Your monthly walks fill up."})).status, "pending");
+  const words = {decision: "edit", observation: "Your monthly walks fill up."};
+  const reworded = await decide(card, words);
+  assert.equal(reworded.status, "pending");
+  assert.deepEqual(await decide(card, words), reworded, "the same edit sent again");
   await assert.rejects(approve(card), /changed since you opened it/u);
   const edited = await waitingFor("edit-one") as Data;
   assert.ok(String(edited.text).startsWith("Your monthly walks fill up.\n\n"));
   assert.equal(linkIn(edited.text), linkIn(card.text), "new words keep their link");
-  await decide(edited, {decision: "reject", reason: "Name their next walk."});
+  const no = {decision: "reject", reason: "Name their next walk."};
+  const sentBack = await decide(edited, no);
+  assert.deepEqual(await decide(edited, no), sentBack, "the same no sent again");
   const outcomes = (await bot.tool("drafting_drafts", {organizerId: "edit-one"})).proposals as Data[];
   assert.deepEqual(outcomes.map((row) => [row.status, row.reason]).sort(),
     [["rejected", "Name their next walk."], ["replaced", null]]);

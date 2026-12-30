@@ -22,6 +22,8 @@ the same few sample people. It then calls each Function:
 - with the least its input contract allows, the most, and each optional field
   and each listed value on its own;
 - twice at the same moment;
+- once more a moment later, if the call works and carries a repeat id
+  (`requestId` and the like), as an app does when its answer never arrives;
 - with every record it reads in its oldest form (required fields only), and
   with each record it changes missing.
 
@@ -39,6 +41,7 @@ A refusal that says why is fine. These are not:
 | A query has no index | Production refuses it. Add the index to `firestore.indexes.json`. |
 | It stores a record outside its contract | Part of a record was saved where none existed, or the contract is wrong. |
 | It takes over 20 seconds | |
+| It refuses the same request sent again, or does the work twice | The saved request is compared with a clock reading in it, or the revision is checked before asking whether this change is already saved. Give the first answer again. |
 | It crashes when a provider is down or refuses | A bare `fetch` or SDK call. Use `fromOutside`. |
 
 Nothing leaves the machine: network calls stop at the edge. That is a provider
@@ -72,6 +75,10 @@ step has to succeed:
 ```bash
 node functions/test/sweep/stories.cjs --only="a quote" --log
 ```
+
+Every step that works is sent again too, and must get an answer and make nothing
+new. `ONCE_ONLY` in `sweep.cjs` names the calls whose id isn't a repeat id, with
+the reason.
 
 Before each step, someone signed out and a passer-by send the very same call,
 unless the policy or `reviewed.json` lets them in, and must be refused. The call

@@ -263,12 +263,21 @@ const REPEAT_IDS = ["requestId", "idempotencyKey", "clientOperationId", "operati
 const COUNTS_CALLS = new Set(["rateLimits"]);
 
 /**
+ * Calls whose id is not one the caller made up for a repeat. In the first
+ * five it names the thing being decided, and a second decision is refused,
+ * or for a recommendation written down again. The last never keeps the reply
+ * it wrote, so it has nothing to give back.
+ */
+const ONCE_ONLY = new Set(["adminDecideAssistantConnection", "adminDecideOrganizerClaim", "adminRecommendOrganizerClaim",
+  "adminUpdateTakedownRequest", "decideAgentConnection", "previewProgramAssistantReply"]);
+
+/**
  * Sends a call that has just worked again, a moment later, as an app does
  * when the first answer never arrived. It must work, and make nothing new.
  * The first call's records must still be there.
  */
 async function askAgain(call, name, person, payload) {
-  if (!REPEAT_IDS.some((key) => typeof payload?.[key] === "string")) return null;
+  if (ONCE_ONLY.has(name) || !REPEAT_IDS.some((key) => typeof payload?.[key] === "string")) return null;
   await new Promise((resolve) => setTimeout(resolve, 5));
   const answer = await call(name, person, payload, {leave: true});
   const added = answer.made.filter((at) => !COUNTS_CALLS.has(at.split("/").at(-2)));
