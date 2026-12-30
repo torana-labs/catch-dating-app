@@ -8,6 +8,7 @@
 //   writes    every document a call wrote, so it can be checked and undone
 //   payloads  which contract a call checked its input against
 
+const {createRequire} = require("node:module");
 const net = require("node:net");
 const path = require("node:path");
 const {OutsideWorldError, SECRETS, askStandIn, noteOutside, standIns} = require("./outsideCalls.cjs");
@@ -27,8 +28,8 @@ function install(seen) {
     return this;
   };
   const realFetch = globalThis.fetch;
-  // Razorpay's library calls out through axios, which can use fetch too.
-  require("axios").defaults.adapter = "fetch";
+  // Razorpay's library calls out through its own axios, which can use fetch too.
+  createRequire(require.resolve("razorpay"))("axios").defaults.adapter = "fetch";
   globalThis.fetch = async (input, init) => {
     const {hostname} = new URL(typeof input === "string" ? input : input.url ?? String(input));
     if (LOCAL.has(hostname)) return realFetch(input, init);
