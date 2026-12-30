@@ -2,7 +2,6 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_controller.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_input_section.dart';
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_tracking_settings_repository.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -16,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// An organizer's own Meta Pixel and Google Analytics ids. The settings
 /// document is read through a listener; saves stay on the revision-fenced
-/// callable. No screen opens it until tracking can be turned on.
+/// callable.
 /// @feature organizer-tracking
 class HostTrackingSettingsSection extends ConsumerWidget {
   const HostTrackingSettingsSection({super.key, required this.organizerId});
@@ -31,7 +30,6 @@ class HostTrackingSettingsSection extends ConsumerWidget {
     final accountId = session?.uid;
     if (session == null || accountId == null || accountId.isEmpty) {
       return CatchSection(
-        title: context.l10n.hostsTrackingSettingsTitle,
         children: [
           auth.isLoading
               ? const Center(child: CircularProgressIndicator())
@@ -71,12 +69,10 @@ class HostTrackingSettingsSection extends ConsumerWidget {
     return CatchAsyncBoundary<HostTrackingSettings>(
       value: privateSettings,
       onRetry: () => ref.invalidate(hostTrackingSettingsProvider(organizerId)),
-      loadingBuilder: (_) => CatchSection(
-        title: context.l10n.hostsTrackingSettingsTitle,
-        children: const [Center(child: CircularProgressIndicator())],
+      loadingBuilder: (_) => const CatchSection(
+        children: [Center(child: CircularProgressIndicator())],
       ),
       errorBuilder: (_, error, _, retry) => CatchSection(
-        title: context.l10n.hostsTrackingSettingsTitle,
         children: [
           CatchLocalizedErrorState(
             error,

@@ -1,5 +1,7 @@
+import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/people/automations_body.dart';
+import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/compose_body.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
@@ -246,15 +248,18 @@ void main() {
     expect(find.text('No event to message about'), findsOneWidget);
   });
 
-  testWidgets('Automatic messages shows the WhatsApp tile, the stat and the '
-      'two sections of switches', (tester) async {
+  testWidgets('Automatic messages starts with the reminder and the thanks, '
+      'and ends with WhatsApp', (tester) async {
     final switched = <(String, bool)>[];
+    final saved = <EventAutoMessages?>[];
     var whatsapp = 0;
     var add = 0;
     await pumpPeopleBody(
       tester,
       HostAutomationsBody(
         state: automationsState,
+        eventMessages: eventMessagesState,
+        onEventMessages: (next) => saved.add(next.autoMessages),
         onWhatsapp: () => whatsapp++,
         onSwitch: (HostFormAutomationRule rule, bool enabled) =>
             switched.add((rule.ruleId, enabled)),
@@ -263,39 +268,81 @@ void main() {
       ),
     );
 
-    expect(find.text('Messages on WhatsApp'), findsOneWidget);
-    expect(find.text('Sent this month'), findsOneWidget);
-    expect(find.text('1,204'), findsOneWidget);
-    expect(find.text('Around each event'), findsOneWidget);
-    expect(find.text('Keeping people coming'), findsOneWidget);
-    // The note runs under the switch at the card's full width, uncut.
-    final note = tester.widget<Text>(
-      find.textContaining('You pay what WhatsApp charges'),
-    );
-    expect(note.maxLines, isNull);
-    final whatsappRow = find.byKey(const ValueKey('host-automations-whatsapp'));
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Around each event'), lessThan(top('Reminder the day before')));
     expect(
-      tester.getRect(find.textContaining('You pay what WhatsApp charges')).top,
-      greaterThanOrEqualTo(
-        tester
-            .getRect(
-              find.descendant(
-                of: whatsappRow,
-                matching: find.byType(CatchToggleInput),
-              ),
-            )
-            .bottom,
-      ),
+      top('Reminder the day before'),
+      lessThan(top('Thanks the morning after')),
     );
-    expect(find.text('After someone comes to a night'), findsOneWidget);
+    expect(
+      top('Thanks the morning after'),
+      lessThan(top('Welcome when you let someone in')),
+    );
+    expect(find.text('Keeping people coming'), findsOneWidget);
+    expect(find.text('Connected'), findsOneWidget);
+    expect(
+      find.text('1,204 sent this month by messages you added'),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.text('Welcome, here’s what’s on'));
+    await tester.tap(find.text('Reminder the day before'));
+    await tester.tap(find.text('Thanks the morning after'));
+    expect(saved, [
+      const EventAutoMessages(thankYou: true, arrival: false),
+      const EventAutoMessages(thankYou: false, arrival: true),
+    ]);
+    await tester.tap(find.text('Welcome when you let someone in'));
+    expect(switched, [('welcome-in', true)]);
+    await tester.ensureVisible(find.text('Messages on WhatsApp'));
     await tester.tap(find.text('Messages on WhatsApp'));
-    await tester.ensureVisible(find.text('Add an automatic message'));
     await tester.tap(find.text('Add an automatic message'));
-    expect(switched, [('answer', true)]);
     expect(whatsapp, 1);
     expect(add, 1);
+  });
+
+  testWidgets('without WhatsApp the row says what it costs, and a save that '
+      'was not confirmed locks the two switches', (tester) async {
+    final saved = <Object>[];
+    var retried = 0;
+    await pumpPeopleBody(
+      tester,
+      HostAutomationsBody(
+        state: const HostAutomationsState(
+          status: HostAutomationsStatus.ready,
+          whatsappOn: false,
+        ),
+        eventMessages: eventMessagesState,
+        onEventMessages: saved.add,
+        onRetryUpdate: () => retried++,
+        onWhatsapp: () {},
+        onSwitch: (_, _) {},
+        onAdd: () {},
+        onRetry: () {},
+      ),
+    );
+    expect(find.text('Not connected'), findsOneWidget);
+    expect(find.textContaining('You pay what WhatsApp charges'), findsOne);
+    await tester.tap(find.text('Reminder the day before'));
+    expect(saved, isEmpty);
+    await tester.tap(find.text('Retry previous defaults save'));
+    expect(retried, 1);
+  });
+
+  testWidgets('someone who can’t change events sees only the rules', (
+    tester,
+  ) async {
+    await pumpPeopleBody(
+      tester,
+      HostAutomationsBody(
+        state: automationsState,
+        onWhatsapp: () {},
+        onSwitch: (_, _) {},
+        onAdd: () {},
+        onRetry: () {},
+      ),
+    );
+    expect(find.text('Reminder the day before'), findsNothing);
+    expect(find.text('Welcome when you let someone in'), findsOneWidget);
   });
 
   testWidgets('a saved group shows its rules, the stepper and who matches', (

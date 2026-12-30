@@ -1858,7 +1858,7 @@ service cloud.firestore {
         || hostSummaryCan(resource.data.organizerId, ['events', 'door']);
       allow list, write: if false;
     }
-    // One application exactly as getOrganizerApplicationDetail returns it:
+    // One application exactly as getOrganizerApplicationDetail returned it:
     // the submitted answers (none once the response is withdrawn), outreach
     // derived from them, the People link and the applicant's membership.
     // Only the organizer's current managers read it, by id; review and
@@ -4106,6 +4106,11 @@ service cloud.firestore {
         && (resource.data.scorerUid == request.auth.uid
           || eventHostCan(resource.data.eventId, ['events', 'door']));
       allow write: if false;
+    }
+
+    // The secret in a big screen's link. Only the server reads it.
+    match /eventScreenLinks/{eventId} {
+      allow read, write: if false;
     }
 
     match /eventSuccessStandings/{eventId} {

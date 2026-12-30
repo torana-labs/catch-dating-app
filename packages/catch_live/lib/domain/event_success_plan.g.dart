@@ -26,6 +26,12 @@ _EventSuccessPlan _$EventSuccessPlanFromJson(
   entry: json['entry'] == null
       ? null
       : EventEntrySettings.fromJson(json['entry'] as Map<String, dynamic>),
+  progression: json['progression'] == null
+      ? null
+      : EventProgression.fromJson(json['progression'] as Map<String, dynamic>),
+  result: json['result'] == null
+      ? null
+      : EventResultSettings.fromJson(json['result'] as Map<String, dynamic>),
   hostGoal: json['hostGoal'] as String,
   wingmanRequestsEnabled: json['wingmanRequestsEnabled'] as bool? ?? true,
   contextualOpenersEnabled: json['contextualOpenersEnabled'] as bool? ?? true,
@@ -91,6 +97,8 @@ Map<String, dynamic> _$EventSuccessPlanToJson(_EventSuccessPlan instance) =>
       'targetAttendeeCount': instance.targetAttendeeCount,
       'structureConfig': instance.structureConfig.toJson(),
       'entry': instance.entry?.toJson(),
+      'progression': instance.progression?.toJson(),
+      'result': instance.result?.toJson(),
       'hostGoal': instance.hostGoal,
       'wingmanRequestsEnabled': instance.wingmanRequestsEnabled,
       'contextualOpenersEnabled': instance.contextualOpenersEnabled,

@@ -434,7 +434,7 @@
           "symbol": "PaymentHistoryScreen"
         },
         "currentOwner": "PaymentHistoryScreen + paymentHistoryViewModelProvider",
-        "targetOwner": "PaymentHistory view-model/state adapter",
+        "targetOwner": "payment-history view-model/state adapter",
         "dependencies": [
           "catch.top_bar"
         ],
@@ -445,7 +445,7 @@
           "payment_history_empty",
           "populated_payments"
         ],
-        "migration": "Keep payment rows and batched event-title lookup in the PaymentHistory view-model; continue moving retry intents, access/offline copy, and support-action routing into typed display state.",
+        "migration": "Keep payment rows and batched event-title lookup in the payment-history view-model; continue moving retry intents, access/offline copy, and support-action routing into typed display state.",
         "previewIds": [
           "PaymentHistoryScreen/Screen states"
         ]

@@ -9,7 +9,7 @@ const needsEmulator = !process.env.FIRESTORE_EMULATOR_HOST && "needs the Firesto
 if (!needsEmulator) require("./sweep.cjs");
 
 test("work that takes several steps can be finished", {skip: needsEmulator, timeout: 10 * 60 * 1000}, async () => {
-  const {failed, reached, repeats} = await require("./stories.cjs").runStories();
+  const {failed, reached, repeats} = await require("./stories.cjs").runStories({losing: true});
   assert.equal(failed.length, 0, `\n${failed.map(({title, why}) => `${title}: ${why}`).join("\n")}\nSee docs/testing/function_sweep.md.`);
   assert.deepEqual(repeats.map(({title, name, why}) => `${title}: ${name} ${why}`), [],
     "an app sends a request again when its answer never arrives; the second must get the same answer and make nothing new");

@@ -7,6 +7,7 @@
     "host_organizer_memberships",
     "host_organizer_memberships_loading",
     "host_organizer_memberships_error",
-    "host_organizer_memberships_empty"
+    "host_organizer_memberships_empty",
+    "host_organizer_membership_plan"
   ]
 }

@@ -20,9 +20,10 @@ import type {ManageEventEntryCallableResponse} from
   "../../platform/generated/manageEventEntryCallableResponse";
 import {validateManageEventEntryCallablePayload} from
   "../../platform/generated/validators/manageEventEntryInput";
-import {eventRunSettingsFor, type EventRunSettings} from
+import {contestProgressionFor, eventRunSettingsFor, type EventRunSettings} from
   "../formats/eventRunSettings";
 import {blockDocId} from "../safety/blocking";
+import {entriesPlayedBy, loadContestBoard} from "./eventSuccess/contestStore";
 import {entryKey, entryMembers, entryName, holdsPlace, placesOf} from
   "./eventSuccess/entryGroups";
 
@@ -110,6 +111,7 @@ interface State {
   me: Member | null;
   mine: Group | null;
   invited: Group | null;
+  playing: ManageEventEntryCallableResponse["playing"];
 }
 
 /** Everything any action reads, before anything is written. */
@@ -132,13 +134,15 @@ async function loadState(
   }
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   const plan = planSnap.data() as EventSuccessPlanDocument | undefined;
-  const settings = eventRunSettingsFor(
+  const run = eventRunSettingsFor(
     (plan ?? {}) as Parameters<typeof eventRunSettingsFor>[0],
-    event.eventFormat).entry;
-  const me = own.docs
+    event.eventFormat);
+  const settings = run.entry;
+  const places = own.docs
     .map((doc) => ({ref: doc.ref, row: doc.data() as EventAttendeeDocument}))
     .filter(({row}) => holdsPlace(row))
-    .sort((a, b) => a.ref.id.localeCompare(b.ref.id))[0] ?? null;
+    .sort((a, b) => a.ref.id.localeCompare(b.ref.id));
+  const me = places[0] ?? null;
 
   const load = async (id: string | null | undefined): Promise<Group | null> => {
     if (!id || id.includes("/")) return null;
@@ -155,17 +159,48 @@ async function loadState(
     }), settings.maxMembers).get(entryKey(id) ?? "") ?? [];
     return {ref, entry, members: members.map(({member}) => member)};
   };
-  const [group, invited] = settings.kind === "person" ? [null, null] :
-    await Promise.all([load(me?.row.arrivalGroup), load(entryId)]);
+  const [[group, invited], playing] = await Promise.all([
+    settings.kind === "person" ? [null, null] :
+      Promise.all([load(me?.row.arrivalGroup), load(entryId)]),
+    contestProgressionFor(run) === null ? [] :
+      playedBy(db, tx, eventId, places),
+  ]);
   // Someone whose place was taken after they cancelled is no longer in it.
   const mine = group?.members.some(({ref}) => ref.id === me?.ref.id) ?
     group : null;
   return {
     db, tx, uid, eventId, organizerId: event.organizerId, now, settings, me,
-    mine, invited,
+    mine, invited, playing,
     open: event.status === "active" && settings.kind !== "person" &&
       event.startTime.toMillis() > now.toMillis() && plan?.status === "setup",
   };
+}
+
+/** Who the caller plays as, once the host has shown the matches. */
+async function playedBy(
+  db: FirebaseFirestore.Firestore, tx: Transaction, eventId: string,
+  places: Member[]
+): Promise<State["playing"]> {
+  const board = places.length === 0 ? null :
+    await loadContestBoard(db, tx, eventId);
+  if (!board?.shownAt) return [];
+  const drawn = new Set(board.entries.map(({entryId}) => entryId));
+  const entries = (await entriesPlayedBy(db, tx, eventId,
+    places.map(({ref}) => ref.id))).filter(({id}) => drawn.has(id));
+  return Promise.all(entries.map(async ({id, entry}) => {
+    const members = await Promise.all((entry.attendeeIds ?? []).map((member) =>
+      tx.get(db.collection("eventAttendees").doc(member))));
+    return {entryId: id, name: entry.name,
+      memberNames: entry.kind === "person" ? [entry.name] :
+        members.flatMap((doc) => {
+          const row = doc.data() as EventAttendeeDocument | undefined;
+          return row && holdsPlace(row) ? namesOn(row) : [];
+        })};
+  }));
+}
+
+function namesOn(row: EventAttendeeDocument): string[] {
+  return [row.displayName, ...row.guestNames ?? []];
 }
 
 function openPlaces(state: State, members: Member[]): number {
@@ -184,8 +219,7 @@ function describe(state: State): ManageEventEntryCallableResponse {
     mine: mine && {
       entryId: mine.ref.id,
       name: mine.entry.name,
-      memberNames: mine.members.flatMap(({row}) =>
-        [row.displayName, ...row.guestNames ?? []]),
+      memberNames: mine.members.flatMap(({row}) => namesOn(row)),
       openPlaces: openPlaces(state, mine.members),
     },
     invited: invited && invited.entry.status !== "locked" ? {
@@ -193,6 +227,7 @@ function describe(state: State): ManageEventEntryCallableResponse {
       name: invited.entry.name,
       openPlaces: openPlaces(state, invited.members),
     } : null,
+    playing: state.playing,
   };
 }
 

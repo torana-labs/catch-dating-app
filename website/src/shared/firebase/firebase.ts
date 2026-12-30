@@ -47,6 +47,22 @@ export type {
   EventEntryView,
 } from "./eventEntries";
 export {
+  getEventScreen,
+  reportEventContestResult,
+  saveEventContestMark,
+  watchEventBoard,
+  watchEventProgressionKind,
+  watchOwnEventMarks,
+} from "./eventMatches";
+export type {
+  EventBoard,
+  EventBoardRecord,
+  EventContestMarkInput,
+  EventContestMarks,
+  EventContestReport,
+  EventScreen,
+} from "./eventMatches";
+export {
   getPublicOrganizerForm,
   listParticipantFormActivity,
   beginOrganizerFormResponse,

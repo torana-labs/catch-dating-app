@@ -820,8 +820,8 @@ server-owned; clients write nothing.
   with its frozen commercial terms. `hostCollected` charges deduct nothing
   and transfer nothing; `platformSplit` charges are split with a payment-level
   Route transfer under a lease, and `reconcileHostMembershipCharges` retries
-  with read-before-resend recovery. `listHostMembershipChargesForStatement`
-  is the commission statement's membership source.
+  with read-before-resend recovery. `billSources.ts` reads the charges for the
+  organizer's bill.
 - Prepaid billing (a provider whose payments catalog recurring ability is
   `prepaid`; Khalti today, eSewa refused until it is built) takes each period
   as one `guestPayments` payment with `purpose: membership` and an `mp_` id,
@@ -927,6 +927,7 @@ collections by owner decision (12 Nov 2026).
 | `eventEntries/{entryId}` | `manageEventEntry`, and `manageEventContests` when the draw is made | Whoever may see the guest list may read names. Every direct client write is denied. |
 | `eventContests/{eventId}` | `manageEventContests`, `reportEventContestResult` | Hosts and judges may get it; participants may get it once shown. Lists and every direct client write are denied. |
 | `eventContestMarks/{markId}` | `saveEventContestMark` | The judge who gave the mark and the event's hosts. Every direct client write is denied. |
+| `eventScreenLinks/{eventId}` | `manageEventScreenLink` | Server-only. Every direct client read and write is denied; `getEventScreen` checks the secret in the link. |
 | `eventSuccessUnitOutcomes/{eventId}` | `recordEventSuccessUnitOutcomes` callable | Event Host get only. Lists, attendee reads, and every direct client write are denied. |
 | `eventSuccessStandings/{eventId}` | `recordEventSuccessUnitOutcomes` callable | Authorized Host, active participant, or ready external runtime identity may get the event projection. Lists and every direct client write are denied. |
 | `eventInviteLinkSecrets`, `eventInviteTouches`, `eventShareIntents`, `eventInviteAttributions` | Invite bearer-token, measurement and verified-fact attribution callables/triggers | Server-only. Touch and intent evidence use TTL; raw tokens and immutable attribution facts are never directly exposed. |
@@ -1071,7 +1072,7 @@ form scopes.
 Host automations, the form automation screen and the rule editor read rules
 and runs through listeners: `onHostFormAutomationRuleChanged` writes each rule's
 row (`hostFormAutomationRuleViews/{ruleId}`) exactly as
-`listOrganizerFormAutomationRuns` returns it, the webhook secret reduced to
+the retired `listOrganizerFormAutomationRuns` returned it, the webhook secret reduced to
 `webhookSecretConfigured`, and `onHostFormAutomationRunChanged` writes each run's
 row (`hostFormAutomationRunViews/{runId}`) with its rule's current name joined
 in; a rename or owner change reconciles that rule's run views in pages of 100.

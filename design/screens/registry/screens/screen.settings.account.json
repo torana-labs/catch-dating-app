@@ -397,7 +397,7 @@
       "id": "blocked_accounts_loading_error",
       "kind": "loading",
       "status": "captured",
-      "source": "Blocked accounts footer renders _BlockedAccountsSkeleton while loading and CatchLocalizedErrorState (inline/compact mode) with retry on failure.",
+      "source": "Blocked accounts footer renders a loading shape and CatchLocalizedErrorState (inline/compact mode) with retry on failure.",
       "captureIds": [
         "settings_blocked_loading",
         "settings_blocked_error"

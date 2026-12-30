@@ -220,6 +220,12 @@ void main() {
       expect(ids.first, 'past-${ReadLimitPolicy.directoryPage}');
       expect(ids, isNot(contains('past-${ReadLimitPolicy.directoryPage + 1}')));
       expect(ids, isNot(contains('cancelled')));
+
+      // The hosted count is whole, and leaves out coming and cancelled ones.
+      expect(
+        await clocked.countHostedEvents('club-2'),
+        ReadLimitPolicy.directoryPage + 5,
+      );
     });
 
     test('watchEventsForOrganizer excludes synthetic QA events', () async {

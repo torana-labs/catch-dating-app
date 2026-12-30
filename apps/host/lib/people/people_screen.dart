@@ -57,6 +57,7 @@ class HostPeopleScreen extends ConsumerStatefulWidget {
     this.initialOrganizerId,
     this.view = HostAudienceView.people,
     this.initialContactId,
+    this.initialFilter = HostPeopleFilter.everyone,
     this.threadId,
     this.threadScope,
     this.messagesScope,
@@ -72,6 +73,9 @@ class HostPeopleScreen extends ConsumerStatefulWidget {
 
   /// A person to select in the list pane on an expanded window.
   final String? initialContactId;
+
+  /// The People filter the link asks for.
+  final HostPeopleFilter initialFilter;
 
   /// Messages: the conversation open beside the list on a wider window,
   /// and the scope it is read in.
@@ -90,7 +94,7 @@ class HostPeopleScreen extends ConsumerStatefulWidget {
 }
 
 class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
-  HostPeopleFilter _filter = HostPeopleFilter.everyone;
+  late HostPeopleFilter _filter = widget.initialFilter;
   Set<HostAudienceSegment> _more = const {};
   Set<String> _tagIds = const {};
   String _search = '';

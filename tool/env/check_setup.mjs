@@ -7,12 +7,14 @@
 //   node tool/env/check_setup.mjs          # what is ready and what isn't
 //   node tool/env/check_setup.mjs --fix    # install and generate what is missing
 //   node tool/env/check_setup.mjs --only root,functions,flutter
+//   node tool/env/check_setup.mjs --launchers   # make a bare flutter or dart open the pinned version
 import {spawnSync} from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
 import {repoRoot} from "../lib/repo_paths.mjs";
-import {javaVersion, onPath, pinnedEnvironment, readPins} from "./pinned_toolchain.mjs";
+import {findFlutter, flutterVersion, javaVersion, launcherNumber, onPath, pinnedEnvironment, readPins} from "./pinned_toolchain.mjs";
 
 export const FAMILIES = ["root", "functions", "flutter"];
 
@@ -93,6 +95,89 @@ export function emulatorFindings({pins, java, firebase}) {
   ];
 }
 
+const LAUNCHER = path.join(repoRoot, "tool/env/bin/flutter_launcher.sh");
+const COMMANDS = ["flutter", "dart"];
+
+/** The PATH of a new shell that runs one command, as tools start them; null where that isn't known. */
+export function newShellPath({platform = process.platform, home = os.homedir()} = {}) {
+  if (platform !== "darwin") return null;
+  const result = spawnSync("/bin/zsh", ["-c", 'print -r -- "$PATH"'],
+    {env: {HOME: home, PATH: "/usr/bin:/bin:/usr/sbin:/sbin"}, encoding: "utf8", timeout: 10_000});
+  return result.status === 0 ? result.stdout.trim().split("\n").at(-1) || null : null;
+}
+
+/** Why a flutter or dart typed directly wouldn't open the pinned version, or null. */
+export function bareCommandNote({version, paths}) {
+  for (const [where, PATH] of paths) {
+    for (const name of COMMANDS) {
+      const command = PATH && onPath(name, {PATH});
+      if (!command) continue;
+      const number = launcherNumber(command);
+      if (number !== null && number < launcherNumber(LAUNCHER)) return "the installed launchers are out of date";
+      if (number !== null) continue;
+      const found = flutterVersion(path.resolve(command, "../.."));
+      if (found !== version) return `in ${where}, ${name} opens ${found ? `Flutter ${found}` : command}`;
+    }
+  }
+  return null;
+}
+
+/**
+ * Installs the launchers in `flutter-launcher` beside the pinned SDK, where
+ * neither a deleted worktree nor an older checkout's lookup loses them, and
+ * links them from ~/.local/bin. Returns the folder to have on PATH.
+ */
+export function installLaunchers({sdkRoot, home = os.homedir()}) {
+  const folder = path.join(path.dirname(sdkRoot), "flutter-launcher/bin");
+  const links = path.join(home, ".local/bin");
+  const replaceable = (file) => {
+    const entry = fs.lstatSync(file, {throwIfNoEntry: false});
+    return !entry || launcherNumber(file) !== null ||
+      // A link left behind when the launcher folder went.
+      (entry.isSymbolicLink() && /\/flutter-launcher\/bin\/\w+$/u.test(fs.readlinkSync(file)));
+  };
+  const kept = COMMANDS.flatMap((name) => [path.join(folder, name), path.join(links, name)]).find((file) => !replaceable(file));
+  if (kept) throw new Error(`${kept} is something else; move it away, then run this again.`);
+  // Renamed into place: a shell may be reading the old one.
+  const place = (file, write) => {
+    const temporary = `${file}.${process.pid}.new`;
+    write(temporary);
+    fs.renameSync(temporary, file);
+  };
+  fs.mkdirSync(folder, {recursive: true});
+  fs.mkdirSync(links, {recursive: true});
+  for (const name of COMMANDS) {
+    place(path.join(folder, name), (file) => {
+      fs.copyFileSync(LAUNCHER, file);
+      fs.chmodSync(file, 0o755);
+    });
+    place(path.join(links, name), (file) => fs.symlinkSync(path.join(folder, name), file));
+  }
+  return links;
+}
+
+function runInstallLaunchers() {
+  const version = readPins().FLUTTER_VERSION;
+  const {root} = findFlutter({version});
+  if (!root) {
+    console.error(pinnedEnvironment().problem);
+    return 1;
+  }
+  let links;
+  try {
+    links = installLaunchers({sdkRoot: root});
+  } catch (error) {
+    console.error(error.message);
+    return 1;
+  }
+  console.log(`Installed flutter and dart launchers in ${links}.`);
+  const note = bareCommandNote({version, paths: [["this shell", process.env.PATH], ["a new shell", newShellPath()]]});
+  if (!note) return 0;
+  console.log(`They don't come first yet (${note}).\n` +
+    `Put "$HOME/.local/bin" before any other Flutter in your shell's PATH, in ~/.zshenv on a Mac, then open a new shell.`);
+  return 1;
+}
+
 const CONTRACTS = "tool/contracts/generate_schema_contracts.mjs";
 
 /** Whether the schema contract outputs match their sources: a merge changes the sources only. Takes about 15 seconds. */
@@ -102,7 +187,8 @@ export function contractsFinding({run = (args) => spawnSync(process.execPath, ar
 }
 
 /** Every finding, as {name, problem, family}; a null problem is ready and a note is only a difference. */
-export function setupFindings({root = repoRoot, families = FAMILIES, env: given = process.env, nodeVersion = process.version} = {}) {
+export function setupFindings({root = repoRoot, families = FAMILIES, env: given = process.env, nodeVersion = process.version,
+  shellPath = newShellPath} = {}) {
   const {env} = pinnedEnvironment({env: given, root});
   const pins = readPins(root);
   const node = nodeVersion.replace(/^v/u, "").split(".")[0];
@@ -117,6 +203,9 @@ export function setupFindings({root = repoRoot, families = FAMILIES, env: given 
   }
   if (families.includes("flutter")) {
     findings.push({name: `Flutter ${pins.FLUTTER_VERSION}`, problem: pinnedEnvironment({env, root}).problem});
+    const bare = bareCommandNote({version: pins.FLUTTER_VERSION, paths: [["this shell", given.PATH], ["a new shell", shellPath()]]});
+    findings.push({name: "A bare flutter or dart command", problem: null,
+      note: bare && `${bare}: node tool/env/check_setup.mjs --launchers`});
     findings.push({name: "App packages", family: "flutter", problem: dartProblem(root, pins.FLUTTER_VERSION)});
   }
   for (const family of families) findings.push({name: `Generated files (${family})`, family, problem: generatedProblem(root, family)});
@@ -125,13 +214,14 @@ export function setupFindings({root = repoRoot, families = FAMILIES, env: given 
 
 function main(args) {
   if (args.includes("--help")) {
-    console.log("Usage: node tool/env/check_setup.mjs [--fix] [--only root,functions,flutter]");
+    console.log("Usage: node tool/env/check_setup.mjs [--fix] [--only root,functions,flutter] | --launchers");
     return 0;
   }
+  if (args.length === 1 && args[0] === "--launchers") return runInstallLaunchers();
   const only = args.includes("--only") ? args[args.indexOf("--only") + 1]?.split(",") ?? [] : FAMILIES;
   const known = new Set(["--fix", "--only", only.join(",")]);
   if (args.some((arg) => !known.has(arg)) || only.length === 0 || only.some((family) => !FAMILIES.includes(family))) {
-    console.error("Usage: node tool/env/check_setup.mjs [--fix] [--only root,functions,flutter]");
+    console.error("Usage: node tool/env/check_setup.mjs [--fix] [--only root,functions,flutter] | --launchers");
     return 64;
   }
   const report = (findings) => {

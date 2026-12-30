@@ -9,7 +9,6 @@ enum OrganizerMessagingAction {
   /// message for approval.
   openManager,
   disconnect,
-  sendTest,
 
   /// Read the connection again.
   refresh,
@@ -51,6 +50,7 @@ class OrganizerMessagingState {
     this.embeddedSignupSupported = false,
     this.connectsInBrowser = false,
     this.running,
+    this.sendingTest = false,
   });
 
   /// Null while it is first read, or after the read failed.
@@ -66,7 +66,10 @@ class OrganizerMessagingState {
   /// The command running; null when none is.
   final OrganizerMessagingAction? running;
 
-  bool get busy => running != null;
+  /// A test is being sent.
+  final bool sendingTest;
+
+  bool get busy => running != null || sendingTest;
 
   HostWhatsappConnection? get connection =>
       setup?.connection?.status == 'disconnected' ? null : setup?.connection;

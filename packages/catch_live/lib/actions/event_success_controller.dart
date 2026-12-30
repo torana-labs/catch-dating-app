@@ -29,8 +29,9 @@ class EventSuccessController extends _$EventSuccessController {
   static final firstHelloStartMutation = Mutation<void>();
   static final firstHelloCompleteMutation = Mutation<void>();
   static final wingmanRequestMutation = Mutation<void>();
-  static final generateMicroPodsMutation = Mutation<void>();
-  static final generateGuidedRotationsMutation = Mutation<void>();
+  static final generateMicroPodsMutation = Mutation<List<String>>();
+  static final generateGuidedRotationsMutation = Mutation<List<String>>();
+  static final publishGroupsMutation = Mutation<void>();
   static final overrideGuidedRotationsMutation = Mutation<void>();
   static final overrideGroupAssignmentsMutation = Mutation<void>();
   static final microPodsOptOutMutation = Mutation<void>();
@@ -302,19 +303,27 @@ class EventSuccessController extends _$EventSuccessController {
         .withdrawWingmanRequest(event: event);
   }
 
-  Future<void> generateMicroPods({required String eventId}) async {
+  /// Makes the groups for the host to look over, and says how each grouping
+  /// rule turned out.
+  Future<List<String>> generateMicroPods({
+    required String eventId,
+    required int expectedRevision,
+  }) async {
     requireSignedInUid(ref, action: 'generate event micro-pods');
-    await ref
+    return ref
         .read(eventSuccessRepositoryProvider)
-        .generateMicroPodAssignments(eventId: eventId);
+        .generateMicroPodAssignments(
+          eventId: eventId,
+          expectedRevision: expectedRevision,
+        );
   }
 
-  Future<void> generateGuidedRotations({
+  Future<List<String>> generateGuidedRotations({
     required String eventId,
     required int expectedRevision,
   }) async {
     requireSignedInUid(ref, action: 'generate event rotations');
-    await ref
+    return ref
         .read(eventSuccessRepositoryProvider)
         .generateGuidedRotations(
           eventId: eventId,
@@ -352,6 +361,44 @@ class EventSuccessController extends _$EventSuccessController {
         );
   }
 
+  /// Shows guests the groups the host has looked over, and returns the plan's
+  /// new revision.
+  Future<int> publishGroups({
+    required String eventId,
+    required int expectedRevision,
+  }) async {
+    requireSignedInUid(ref, action: 'show event groups');
+    return ref
+        .read(eventSuccessRepositoryProvider)
+        .publishGroupingRound(
+          eventId: eventId,
+          expectedRevision: expectedRevision,
+          confirmed: true,
+        );
+  }
+
+  /// Publishes the groups when some wait, then starts the countdown to them.
+  Future<void> revealGroups({
+    required String eventId,
+    required int roundIndex,
+    required int expectedRevision,
+    required bool publish,
+  }) async {
+    final revision = publish
+        ? await publishGroups(
+            eventId: eventId,
+            expectedRevision: expectedRevision,
+          )
+        : expectedRevision;
+    if (!ref.mounted) return;
+    await startRevealCountdown(
+      eventId: eventId,
+      roundIndex: roundIndex,
+      expectedRevision: revision,
+      confirmed: true,
+    );
+  }
+
   Future<void> publishGuidedRotationRound({
     required String eventId,
     required int roundIndex,
@@ -361,8 +408,9 @@ class EventSuccessController extends _$EventSuccessController {
     requireSignedInUid(ref, action: 'publish event rotation round');
     await ref
         .read(eventSuccessRepositoryProvider)
-        .publishGuidedRotationRound(
+        .publishGroupingRound(
           eventId: eventId,
+          moduleId: 'guided_rotations',
           roundIndex: roundIndex,
           expectedRevision: expectedRevision,
           confirmed: confirmed,
@@ -371,12 +419,17 @@ class EventSuccessController extends _$EventSuccessController {
 
   Future<void> overrideGroupAssignments({
     required String eventId,
+    required int expectedRevision,
     required List<EventSuccessGroupOverrideRound> rounds,
   }) async {
     requireSignedInUid(ref, action: 'override event groups');
     await ref
         .read(eventSuccessRepositoryProvider)
-        .overrideGroupAssignments(eventId: eventId, rounds: rounds);
+        .overrideGroupAssignments(
+          eventId: eventId,
+          expectedRevision: expectedRevision,
+          rounds: rounds,
+        );
   }
 
   Future<void> setMicroPodsOptOut({

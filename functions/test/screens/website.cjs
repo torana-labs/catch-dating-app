@@ -29,6 +29,7 @@ const eventId = idFor("eventId");
 const SIGNED_IN = {
   "/account/": "guest", "/app/memberships/": "guest", "/membership/checkout/": "guest", "/booking/:eventId/": "guest", "/offer/": "guest",
   "/host/billing/": "owner", "/host/agents/": "owner", "/host/events/review/": "owner", "/agents/connect/": "owner",
+  "/judge/:eventId/": "staff",
 };
 
 /** Google's visitor check, which only ever says yes here. */
@@ -93,6 +94,8 @@ const LINKS = {
   getEventRehearsalGuestBootstrap: (phone, {publicRehearsalId}) => ({"/rehearse/:publicRehearsalId/": `/rehearse/${publicRehearsalId}/`}),
   getEventAssistanceGuestView: (view, {linkId, secret}) => ({"/event-update/:linkId/": `/event-update/${linkId}/#${secret}`}),
   manageEventOfferCheckout: (offer, {action, token}) => action === "claim" ? {"/offer/": `/offer/#${token}`} : {},
+  getEventScreen: (screen, {eventId, token}) => ({"/screen/:eventId/:token/": `/screen/${eventId}/${token}/`}),
+  grantEventStaff: (grant, {eventId, role}) => role === "judge" ? {"/judge/:eventId/": `/judge/${eventId}/`} : {},
   adminIssueSalesDemoInvitation: ({invitationId, grantToken}) => ({"/demo/:invitationId/": `/demo/${invitationId}/#${grantToken}`}),
   bookWalkthrough: ({bookingId}, {manageToken}) => ({"/start/walkthrough/manage/": `/start/walkthrough/manage/?booking=${bookingId}#t=${manageToken}`}),
 };
@@ -184,7 +187,7 @@ async function sweepWebsite({shard = 1, shards = 1, only = null, workers = 3, sh
   };
   try {
     const rows = [];
-    for (const person of [null, "guest", "owner"]) {
+    for (const person of [null, "guest", "owner", "staff"]) {
       rows.push(...await walkAs(person, pages.filter(({pattern}) => (SIGNED_IN[pattern] ?? null) === person)));
     }
     return {rows, unopened: mine.filter((route) => !rows.some(({pattern}) => pattern === route)), said: site.said.join("").slice(-4000)};

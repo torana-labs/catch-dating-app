@@ -8,6 +8,7 @@ import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/create/create_basics_screen.dart';
 import 'package:catch_host_app/create/create_controller.dart';
+import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_editor_screen.dart';
 import 'package:catch_host_app/create/create_event_prefill.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
@@ -298,6 +299,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
       }),
       onStart: () => unawaited(_pickStart(state)),
       onEnd: () => unawaited(_pickEnd(state)),
+      onEndDate: () => unawaited(_pickEndDate(state)),
       onPlace: () => unawaited(_pickPlace(state)),
       onSavedPlaces: () => unawaited(_chooseSavedPlace()),
       onSavePlace: () => unawaited(_savePlace(state)),
@@ -479,6 +481,20 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
       title: context.l10n.hostCreateEnds,
     );
     if (time != null && mounted) _controller.setEnd(time.hour, time.minute);
+  }
+
+  Future<void> _pickEndDate(CreateFlowState state) async {
+    final ends = createEndDates(state.draft);
+    if (ends == null) return;
+    final date = await showCatchDatePicker(
+      copy: catchDatePickerCopy(context.l10n),
+      context: context,
+      initialDate: ends.now,
+      firstDate: ends.first,
+      lastDate: ends.last,
+      title: context.l10n.hostCreateEnds,
+    );
+    if (date != null && mounted) _controller.setEndDate(date);
   }
 
   Future<void> _photoOptions(CreateFlowState state, String id) async {

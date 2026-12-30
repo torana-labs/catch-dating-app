@@ -41,8 +41,10 @@ String hostLiveViewLabel(
   AppLocalizations l10n,
   HostLiveView view, {
   required EventSuccessUnitOutcome outcome,
+  bool contests = false,
 }) => switch (view) {
   HostLiveView.now => l10n.hostLiveViewNow,
+  HostLiveView.scores when contests => l10n.hostMatchesStandings,
   HostLiveView.scores =>
     outcome == EventSuccessUnitOutcome.score
         ? l10n.hostLiveViewScores
@@ -116,9 +118,6 @@ class HostLiveBody extends StatelessWidget {
   /// in Needs you now that opens the full list.
   final HostLiveNightAlerts alerts;
 
-  /// Needs you now shows this many rows; All N opens the rest.
-  static const int needsShown = 2;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -173,68 +172,13 @@ class HostLiveBody extends StatelessWidget {
             onResume: onResume,
           );
     final stats = _HostLiveStats(state: state);
-    final needsChecking = state.needsChecking || alerts.checking;
-    final needsError = state.needsError ?? alerts.error;
-    final needs = CatchSection(
-      title: l10n.hostLiveNeedsTitle,
-      note: needsChecking ? l10n.hostLiveNeedsChecking : null,
-      action: state.needs.length > needsShown || !alerts.isEmpty
-          ? CatchSectionAction.opens(
-              label: l10n.hostLiveNeedsAll(
-                count:
-                    state.needs.length +
-                    alerts.leftOut.length +
-                    alerts.intros.length,
-              ),
-              onPressed: onAllNeeds,
-            )
-          : null,
-      empty: needsChecking || needsError != null
-          ? null
-          : l10n.hostLiveNeedsEmpty,
-      children: [
-        if (needsError case final error?)
-          CatchLocalizedErrorBanner(
-            error,
-            key: const ValueKey<String>('host-live-needs-error'),
-            onRetry: onRetry,
-          ),
-        if (alerts.leftOut.isNotEmpty)
-          CatchIndexRow(
-            key: const ValueKey<String>('host-live-left-out'),
-            title: l10n.eventSuccessControlRoomExclusionAlertTitle,
-            subtitle: l10n.eventSuccessControlRoomExclusionAlertBody(
-              count: alerts.leftOut.length,
-              minutes: alerts.leftOutMinutes,
-            ),
-            marker: CatchIndexRowTone.warning,
-            end: const CatchRowEnd.opens(),
-            density: expanded
-                ? CatchIndexRowSize.compact
-                : CatchIndexRowSize.roomy,
-            onTap: onAllNeeds,
-          ),
-        if (alerts.intros.isNotEmpty)
-          CatchIndexRow(
-            key: const ValueKey<String>('host-live-intros'),
-            title: l10n.eventSuccessEventSuccessHostSharedTextHelpMeSayHi,
-            end: CatchRowEnd.value('${alerts.intros.length}'),
-            density: expanded
-                ? CatchIndexRowSize.compact
-                : CatchIndexRowSize.roomy,
-            onTap: onAllNeeds,
-          ),
-        for (final need in state.needs.take(needsShown))
-          HostLiveNeedRow(
-            key: ValueKey<String>('host-live-need-${need.id}'),
-            need: need,
-            now: now,
-            density: expanded
-                ? CatchIndexRowSize.compact
-                : CatchIndexRowSize.roomy,
-            onAction: () => onOpenNeed(need),
-          ),
-      ],
+    final needs = HostLiveNeedsSection(
+      state: state,
+      now: now,
+      alerts: alerts,
+      onOpenNeed: onOpenNeed,
+      onAllNeeds: onAllNeeds,
+      onRetry: onRetry,
     );
     final plan = CatchSection(
       title: l10n.hostLivePlanTitle,
@@ -253,30 +197,10 @@ class HostLiveBody extends StatelessWidget {
           ),
       ],
     );
-    final messageButton = CatchButton(
-      label: l10n.hostLiveMessageEveryone,
-      leading: CatchIcon(CatchIcons.chat, size: CatchIconSize.md),
-      variant: CatchButtonVariant.secondary,
-      fullWidth: true,
-      onPressed: onMessage,
+    final message = HostLiveNightSection(
+      onMessage: onMessage,
+      onTools: onTools,
     );
-    final tools = onTools;
-    final message = tools == null
-        ? messageButton
-        : CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              messageButton,
-              CatchButton(
-                key: const ValueKey<String>('host-live-tools'),
-                label: l10n.hostLiveTools,
-                leading: CatchIcon(CatchIcons.settings, size: CatchIconSize.md),
-                variant: CatchButtonVariant.secondary,
-                fullWidth: true,
-                onPressed: tools,
-              ),
-            ],
-          );
 
     if (expanded) {
       final scores = state.scores
@@ -333,6 +257,139 @@ class HostLiveBody extends StatelessWidget {
         gap: CatchStackGap.section,
         children: [spotlight, ?actions, stats, needs, plan, message],
       ),
+    );
+  }
+}
+
+/// Needs you now: what the format itself needs first, then guests asking for
+/// help, waiting for a place or missing a message, and the night's alerts.
+class HostLiveNeedsSection extends StatelessWidget {
+  const HostLiveNeedsSection({
+    super.key,
+    required this.state,
+    required this.now,
+    required this.onOpenNeed,
+    required this.onAllNeeds,
+    required this.onRetry,
+    this.alerts = const HostLiveNightAlerts(),
+    this.leading = const [],
+  });
+
+  final HostLiveState state;
+  final DateTime now;
+  final ValueChanged<HostLiveNeed> onOpenNeed;
+  final VoidCallback onAllNeeds;
+  final VoidCallback onRetry;
+  final HostLiveNightAlerts alerts;
+
+  /// Rows the format adds: a match score to check.
+  final List<Widget> leading;
+
+  /// It shows this many requests; All N opens the rest.
+  static const int needsShown = 2;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final density =
+        CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded
+        ? CatchIndexRowSize.compact
+        : CatchIndexRowSize.roomy;
+    final checking = state.needsChecking || alerts.checking;
+    final error = state.needsError ?? alerts.error;
+    return CatchSection(
+      title: l10n.hostLiveNeedsTitle,
+      note: checking ? l10n.hostLiveNeedsChecking : null,
+      action: state.needs.length > needsShown || !alerts.isEmpty
+          ? CatchSectionAction.opens(
+              label: l10n.hostLiveNeedsAll(
+                count:
+                    state.needs.length +
+                    alerts.leftOut.length +
+                    alerts.intros.length,
+              ),
+              onPressed: onAllNeeds,
+            )
+          : null,
+      empty: checking || error != null ? null : l10n.hostLiveNeedsEmpty,
+      children: [
+        ...leading,
+        if (error != null)
+          CatchLocalizedErrorBanner(
+            error,
+            key: const ValueKey<String>('host-live-needs-error'),
+            onRetry: onRetry,
+          ),
+        if (alerts.leftOut.isNotEmpty)
+          CatchIndexRow(
+            key: const ValueKey<String>('host-live-left-out'),
+            title: l10n.eventSuccessControlRoomExclusionAlertTitle,
+            subtitle: l10n.eventSuccessControlRoomExclusionAlertBody(
+              count: alerts.leftOut.length,
+              minutes: alerts.leftOutMinutes,
+            ),
+            marker: CatchIndexRowTone.warning,
+            end: const CatchRowEnd.opens(),
+            density: density,
+            onTap: onAllNeeds,
+          ),
+        if (alerts.intros.isNotEmpty)
+          CatchIndexRow(
+            key: const ValueKey<String>('host-live-intros'),
+            title: l10n.eventSuccessEventSuccessHostSharedTextHelpMeSayHi,
+            end: CatchRowEnd.value('${alerts.intros.length}'),
+            density: density,
+            onTap: onAllNeeds,
+          ),
+        for (final need in state.needs.take(needsShown))
+          HostLiveNeedRow(
+            key: ValueKey<String>('host-live-need-${need.id}'),
+            need: need,
+            now: now,
+            density: density,
+            onAction: () => onOpenNeed(need),
+          ),
+      ],
+    );
+  }
+}
+
+/// Message everyone and Night tools, at the end of the live view.
+class HostLiveNightSection extends StatelessWidget {
+  const HostLiveNightSection({
+    super.key,
+    required this.onMessage,
+    required this.onTools,
+  });
+
+  final VoidCallback onMessage;
+
+  /// Null hides Night tools.
+  final VoidCallback? onTools;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return CatchStack(
+      gap: CatchStackGap.g8,
+      children: [
+        CatchButton(
+          label: l10n.hostLiveMessageEveryone,
+          leading: CatchIcon(CatchIcons.chat, size: CatchIconSize.md),
+          variant: CatchButtonVariant.secondary,
+          fullWidth: true,
+          onPressed: onMessage,
+        ),
+        if (onTools != null)
+          CatchButton(
+            key: const ValueKey<String>('host-live-tools'),
+            label: l10n.hostLiveTools,
+            leading: CatchIcon(CatchIcons.settings, size: CatchIconSize.md),
+            variant: CatchButtonVariant.secondary,
+            fullWidth: true,
+            onPressed: onTools,
+          ),
+      ],
     );
   }
 }

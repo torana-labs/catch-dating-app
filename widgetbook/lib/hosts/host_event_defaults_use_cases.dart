@@ -4,6 +4,7 @@ import 'package:catch_events/domain/event_meeting_location.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
+import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/organizer/payment_details_section.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
@@ -101,3 +102,11 @@ Widget organizerPaymentDetailsLoadingUseCase(BuildContext context) =>
         ),
       ),
     );
+
+@widgetbook.UseCase(
+  name: 'A change not confirmed',
+  type: HostEventDefaultsPendingNotice,
+  path: _path,
+)
+Widget hostEventDefaultsPendingNotice(BuildContext context) =>
+    CatchPageBody.screen(child: HostEventDefaultsPendingNotice(onRetry: () {}));

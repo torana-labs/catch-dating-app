@@ -91,6 +91,7 @@
     "states": [
       "partial-period",
       "zero-values",
+      "written-values",
       "chart"
     ],
     "slots": [],

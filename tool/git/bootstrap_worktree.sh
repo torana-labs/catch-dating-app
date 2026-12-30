@@ -106,6 +106,8 @@ if [[ $target == all || $target == flutter ]]; then
   (
     cd "$repo_root"
     flutter pub get
+    # Its own package, outside the workspace: the widget checks run from it.
+    dart pub get -C tool/widget_dedupe
   )
   generate_contracts
 fi

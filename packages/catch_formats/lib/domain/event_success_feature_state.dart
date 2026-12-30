@@ -1,4 +1,5 @@
 import 'package:catch_formats/domain/event_entry_settings.dart';
+import 'package:catch_formats/domain/event_run_settings.dart';
 import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_formats/domain/event_success_compatibility_response.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
@@ -24,6 +25,8 @@ class EventSuccessHostDraft {
     this.conversationGraphConsentMode =
         EventSuccessConversationGraphConsentMode.optIn,
     this.signUpTogether = false,
+    this.progression,
+    this.result,
     this.revealShowsStandings = false,
   }) : assert(targetAttendeeCount > 0);
 
@@ -99,6 +102,62 @@ class EventSuccessHostDraft {
   EventEntrySettings get entry => signUpTogether && canSignUpTogether
       ? EventEntrySettings.together(structureConfig.unitSize)
       : const EventEntrySettings.person();
+
+  /// How the event moves on and what it records, once the host has chosen;
+  /// null while it runs the way its format does.
+  final EventProgression? progression;
+  final EventResultSettings? result;
+
+  /// Matches or stage turns instead of rounds that everyone changes at once.
+  bool get hasContests => progression?.kind.hasContests ?? false;
+
+  /// Moves the event on another way, with a result that way can use. Matches
+  /// and turns have their own schedule, so rotations end with them.
+  EventSuccessHostDraft withProgression(
+    EventProgression next, {
+    required EventSuccessUnitOutcome formatOutcome,
+  }) {
+    final kind = next.kind;
+    final before = result;
+    final EventResultSettings after;
+    if (kind.hasMatches) {
+      after =
+          (before?.kind == EventResultKind.match
+                  ? before!
+                  : const EventResultSettings(kind: EventResultKind.match))
+              // Someone has to go through from a knockout match.
+              .copyWith(allowDraw: kind.hasKnockout ? false : null);
+    } else if (kind == EventProgressionKind.turns) {
+      after = switch (before?.kind) {
+        EventResultKind.judged || EventResultKind.none => before!,
+        _ => const EventResultSettings(kind: EventResultKind.judged),
+      };
+    } else {
+      after = EventResultSettings(
+        kind: switch (formatOutcome) {
+          EventSuccessUnitOutcome.none => EventResultKind.none,
+          EventSuccessUnitOutcome.completion => EventResultKind.completion,
+          EventSuccessUnitOutcome.score => EventResultKind.points,
+          EventSuccessUnitOutcome.rank => EventResultKind.rank,
+        },
+      );
+    }
+    final moved = kind.hasContests
+        ? withModuleSelection(
+            EventSuccessModuleCatalog.guidedRotations.id,
+            false,
+          )
+        : this;
+    return moved.copyWith(
+      progression: next.advancePerPool < next.poolSize
+          ? next
+          : next.copyWith(advancePerPool: next.poolSize - 1),
+      result: after,
+      structureConfig: kind.hasContests
+          ? moved.structureConfig.copyWith(rotationIntervalMinutes: null)
+          : null,
+    );
+  }
 
   /// Whether the live reveal can show score or rank standings on its own,
   /// without a pod or rotation assignment to reveal. Mirrors the runtime's
@@ -190,6 +249,8 @@ class EventSuccessHostDraft {
     EventSuccessQuestionnaireConfig? questionnaireConfig,
     EventSuccessConversationGraphConsentMode? conversationGraphConsentMode,
     bool? signUpTogether,
+    EventProgression? progression,
+    EventResultSettings? result,
     bool? revealShowsStandings,
   }) {
     final resolvedPlaybook = playbook ?? this.playbook;
@@ -228,6 +289,8 @@ class EventSuccessHostDraft {
       conversationGraphConsentMode:
           conversationGraphConsentMode ?? this.conversationGraphConsentMode,
       signUpTogether: signUpTogether ?? this.signUpTogether,
+      progression: progression ?? this.progression,
+      result: result ?? this.result,
       revealShowsStandings: revealShowsStandings ?? this.revealShowsStandings,
     );
   }

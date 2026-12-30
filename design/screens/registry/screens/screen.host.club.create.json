@@ -37,7 +37,7 @@
     "symbol": "HostCreateOrganizerScreen"
   },
   "stateController": {
-    "primary": "HostCreateOrganizerScreen + CreateOrganizerScreen + CreateOrganizerController + CreateOrganizerDraftController",
+    "primary": "HostCreateOrganizerScreen + HostSetupScreen + HostSetupController + CreateOrganizerController + CreateOrganizerDraftController",
     "files": [
       {
         "file": "apps/host/lib/onboarding/host_create_organizer_screen.dart",
@@ -78,7 +78,7 @@
         "symbol": "ImageUploadRepository"
       }
     ],
-    "notes": "HostCreateOrganizerScreen is the route-facing wrapper for the create-only CreateOrganizerScreen. CreateOrganizerScreen owns PageController step state, form controllers, draft restoration/saving, cover/profile photo picking, host defaults, Event Success defaults, submit mutation execution, and the actual Navigator pop side effect. HostOrganizerCreateState owns the visible step title, footer labels/enabled state, media enabled state, media display values, field/city display state, mutation error copy, draft-load retry state, and typed primary/save-draft/draft-restore intents; HostOrganizerCreateRouteIntent owns route callback dispatch; HostOrganizerCreateDraftRequest and HostOrganizerCreateSubmitRequest own draft/submit request construction; HostOrganizerSubmitOutcomeState owns the submit-success close-route decision."
+    "notes": "HostCreateOrganizerScreen is the route-facing wrapper for HostSetupScreen, organizer setup in steps: find or start the page, details, payments, done. HostSetupController holds the step and what the host typed (HostSetupState) over the draft CreateOrganizerDraftController keeps; CreateOrganizerController creates the page; HostOrganizerClaimController sends the claim for a page Catch already has."
   },
   "designRefs": [
     {
@@ -116,7 +116,7 @@
       "id": "route_entry",
       "kind": "populated",
       "status": "implemented",
-      "source": "HostCreateOrganizerScreen delegates directly to CreateOrganizerScreen for the create route.",
+      "source": "HostCreateOrganizerScreen delegates directly to HostSetupScreen for the create route.",
       "previewIds": [
         "HostCreateOrganizerScreen/Route and wizard states"
       ],
@@ -136,7 +136,7 @@
       "id": "success_pop",
       "kind": "mutation",
       "status": "tested",
-      "source": "Successful create deletes the draft, then HostOrganizerSubmitOutcomeState maps the pending-to-success transition to close-route before CreateOrganizerScreen performs the Navigator pop.",
+      "source": "Successful create deletes the draft, then HostSetupScreen moves on to payments and HostSetupDoneScreen.",
       "previewIds": [
         "HostCreateOrganizerScreen/Route and wizard states"
       ],
@@ -174,7 +174,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "HostCreateOrganizerScreen delegates to the create-only CreateOrganizerScreen, where route-level form state, draft persistence, form validation, media value ownership, and Navigator side effects still live beside visual sections; HostOrganizerCreateState owns step title, footer action state, media enabled state, mutation error copy, and primary/save-draft intents. HostOrganizerSubmitOutcomeState owns the submit-success close-route decision.",
+    "currentLayout": "HostCreateOrganizerScreen delegates to HostSetupScreen, which shows one step at a time: HostSetupFindScreen, HostSetupDetailsScreen, HostSetupPaymentsScreen and HostSetupDoneScreen, each over a provider-free body. HostSetupController owns the step state and HostSetupState its display values.",
     "targetLayout": "Host Create Club has route, wizard, mutation, accessibility, and theme coverage. Continue only state-specific reference export/pixel work unless product changes the wizard behavior.",
     "sections": [
       {
@@ -190,7 +190,7 @@
           "file": "apps/host/lib/organizer/edit/organizer_host_defaults_step.dart",
           "symbol": "OrganizerPolicyDefaultsCard"
         },
-        "currentOwner": "CreateOrganizerScreen",
+        "currentOwner": "OrganizerPolicyDefaultsCard",
         "targetOwner": "provider-free host defaults sections",
         "dependencies": [
           "catch.chip",

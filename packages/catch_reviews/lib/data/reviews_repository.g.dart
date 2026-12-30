@@ -226,3 +226,163 @@ final class WatchReviewsByUserFamily extends $Family
   @override
   String toString() => r'watchReviewsByUserProvider';
 }
+
+/// The organizer's newest published reviews, up to
+/// [ReadLimitPolicy.historyPage] of them.
+
+@ProviderFor(watchReviewsForOrganizer)
+final watchReviewsForOrganizerProvider = WatchReviewsForOrganizerFamily._();
+
+/// The organizer's newest published reviews, up to
+/// [ReadLimitPolicy.historyPage] of them.
+
+final class WatchReviewsForOrganizerProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Review>>,
+          List<Review>,
+          Stream<List<Review>>
+        >
+    with $FutureModifier<List<Review>>, $StreamProvider<List<Review>> {
+  /// The organizer's newest published reviews, up to
+  /// [ReadLimitPolicy.historyPage] of them.
+  WatchReviewsForOrganizerProvider._({
+    required WatchReviewsForOrganizerFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'watchReviewsForOrganizerProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchReviewsForOrganizerHash();
+
+  @override
+  String toString() {
+    return r'watchReviewsForOrganizerProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Review>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Review>> create(Ref ref) {
+    final argument = this.argument as String;
+    return watchReviewsForOrganizer(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WatchReviewsForOrganizerProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$watchReviewsForOrganizerHash() =>
+    r'e04b376ae6913744b25c937c8a65e233651960b5';
+
+/// The organizer's newest published reviews, up to
+/// [ReadLimitPolicy.historyPage] of them.
+
+final class WatchReviewsForOrganizerFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Review>>, String> {
+  WatchReviewsForOrganizerFamily._()
+    : super(
+        retry: null,
+        name: r'watchReviewsForOrganizerProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The organizer's newest published reviews, up to
+  /// [ReadLimitPolicy.historyPage] of them.
+
+  WatchReviewsForOrganizerProvider call(String organizerId) =>
+      WatchReviewsForOrganizerProvider._(argument: organizerId, from: this);
+
+  @override
+  String toString() => r'watchReviewsForOrganizerProvider';
+}
+
+@ProviderFor(watchReview)
+final watchReviewProvider = WatchReviewFamily._();
+
+final class WatchReviewProvider
+    extends $FunctionalProvider<AsyncValue<Review?>, Review?, Stream<Review?>>
+    with $FutureModifier<Review?>, $StreamProvider<Review?> {
+  WatchReviewProvider._({
+    required WatchReviewFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'watchReviewProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchReviewHash();
+
+  @override
+  String toString() {
+    return r'watchReviewProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<Review?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<Review?> create(Ref ref) {
+    final argument = this.argument as String;
+    return watchReview(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WatchReviewProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$watchReviewHash() => r'd18798b983eeb66d2b5b7c836c26d60e06f2d60a';
+
+final class WatchReviewFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<Review?>, String> {
+  WatchReviewFamily._()
+    : super(
+        retry: null,
+        name: r'watchReviewProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  WatchReviewProvider call(String reviewId) =>
+      WatchReviewProvider._(argument: reviewId, from: this);
+
+  @override
+  String toString() => r'watchReviewProvider';
+}

@@ -283,6 +283,44 @@ int? createDurationTo(EventDraft draft, int hour, int minute) {
   return first + days.clamp(0, (longest - first) ~/ day) * day;
 }
 
+/// The days [draft]'s event can end on, and the one it ends on now, or null
+/// before it has a date and a start.
+({DateTime first, DateTime last, DateTime now})? createEndDates(
+  EventDraft draft,
+) {
+  final date = DateTime.tryParse(draft.eventLocalDate ?? '');
+  final start = createMinutesOf(draft.eventLocalStartTime);
+  if (date == null || start == null) return null;
+  DateTime after(int minutes) => DateTime(
+    date.year,
+    date.month,
+    date.day + (start + minutes) ~/ Duration.minutesPerDay,
+  );
+  return (
+    first: date,
+    last: after(BusinessRules.eventMaxDurationMinutes),
+    now: after(draft.durationMinutes),
+  );
+}
+
+/// The length that ends [draft]'s event on [endDate] at the time it ends now,
+/// kept within the length an event can run.
+int? createDurationToDate(EventDraft draft, DateTime endDate) {
+  final ends = createEndDates(draft);
+  if (ends == null) return null;
+  // Whole days on the calendar, whatever the clocks do in between.
+  final days = DateTime.utc(endDate.year, endDate.month, endDate.day)
+      .difference(DateTime.utc(ends.now.year, ends.now.month, ends.now.day))
+      .inDays;
+  const day = Duration.minutesPerDay;
+  final duration = draft.durationMinutes + days * day;
+  // That time has passed on the first day, or runs too long on the last.
+  if (duration <= 0) return duration + day;
+  return duration > BusinessRules.eventMaxDurationMinutes
+      ? BusinessRules.eventMaxDurationMinutes
+      : duration;
+}
+
 int? createMinutesOf(String? localTime) {
   final parts = localTime?.split(':');
   if (parts == null || parts.length != 2) return null;

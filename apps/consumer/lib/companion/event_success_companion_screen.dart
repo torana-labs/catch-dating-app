@@ -13,6 +13,7 @@ import 'package:catch_consumer_app/companion/event_success_live_effects_controll
 import 'package:catch_consumer_app/companion/event_success_moment_presentation_state.dart';
 import 'package:catch_consumer_app/companion/event_success_motion_contract.dart';
 import 'package:catch_consumer_app/companion/event_success_reveal_cinematic_overlay.dart';
+import 'package:catch_consumer_app/companion/matches/companion_matches_live_section.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_attendee_reveal_surface.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_reveal_assignment_kind.dart';
 import 'package:catch_events/data/event_repository.dart';

@@ -12,7 +12,8 @@ test("nothing that runs a live event looks at what type of event it is", () => {
   const root = path.resolve(__dirname, "../../../..");
   const live = path.join(root, "src/domain/live");
   const files = [
-    ...["eventContests.ts", "eventContestMarks.ts", "eventEntries.ts"]
+    ...["eventContests.ts", "eventContestMarks.ts", "eventEntries.ts",
+      "eventScreens.ts"]
       .map((name) => path.join(live, name)),
     ...readdirSync(path.join(live, "eventSuccess"))
       .filter((name) => name.endsWith(".ts") && !name.endsWith(".test.ts") &&

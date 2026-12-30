@@ -4,11 +4,12 @@ import 'package:catch_host_app/organizer/connection_card.dart';
 import 'package:catch_host_app/organizer/messaging_body.dart';
 import 'package:catch_host_app/organizer/messaging_screen.dart';
 import 'package:catch_host_app/organizer/messaging_state.dart';
-import 'package:catch_host_app/organizer/messaging_test_sheet.dart';
+import 'package:catch_host_app/organizer/messaging_test_section.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/hosts/operations/preview.dart';
 import 'package:widgetbook_workspace/support/host_preview.dart';
 import 'package:widgetbook_workspace/support/page_preview.dart';
 
@@ -81,7 +82,11 @@ Widget _body(OrganizerMessagingState state) => SizedBox(
   height: WidgetbookPreviewLayout.hostEditorViewportHeight,
   child: hostPreview(
     CatchScreen(
-      body: OrganizerMessagingBody(state: state, onAction: (_) {}),
+      body: OrganizerMessagingBody(
+        state: state,
+        onAction: (_) {},
+        onSendTest: (_) {},
+      ),
     ),
   ),
 );
@@ -209,15 +214,19 @@ Widget messagingNeedsReconnect(BuildContext context) => _body(
 
 @widgetbook.UseCase(
   name: 'Ask for a phone',
-  type: OrganizerMessagingTestSheet,
+  type: OrganizerMessagingTestSection,
   path: _path,
 )
-Widget messagingTestSheet(BuildContext context) => hostPreview(
-  const SizedBox(
-    width: WidgetbookPreviewLayout.phoneChromeWidth,
-    child: OrganizerMessagingTestSheet(),
-  ),
-);
+Widget messagingTestSection(BuildContext context) =>
+    WidgetbookHostComponentFrame(
+      child: OrganizerMessagingTestSection(
+        note:
+            'We’ll send one WhatsApp message to check that your number works.',
+        sendLabel: 'Send test',
+        sending: false,
+        onSend: (_) {},
+      ),
+    );
 
 @widgetbook.UseCase(
   name: 'Every status',

@@ -3691,6 +3691,12 @@ older formats record. Nothing reads the event type to decide either.
   to the entry, so it survives a new stage order. Their marks stay
   private in `eventContestMarks`; the average appears only when the host
   reveals it, and no mark can change after that.
+- A guest learns which entry is theirs from `playing` in `manageEventEntry`'s
+  answer, once the host shows the matches. The board itself names no accounts.
+- The big screen is a private link the host turns on and off
+  (`functions/src/domain/live/eventScreens.ts`). `getEventScreen` answers
+  whoever holds it with the names, schedule and settled scores. One side's
+  unconfirmed score and judges' marks and averages are never sent.
 - Rounds can't run beside matches. Double elimination and best of
   three are not built.
 
@@ -3789,6 +3795,7 @@ rather than embedded in event-type logic.
 | `eventSuccessLateArrivals/{eventId_uid}` | Server-owned Host resolution for one checked-in late attendee. The attendee and event Host may get the deterministic document, and a current organizer manager may list an event's resolutions; every direct write is denied. |
 | `eventEntries/{entryId}` | Pairs and teams that signed up together, written only by `manageEventEntry`. Whoever may see the guest list may read their names; guests see their own through the callable. |
 | `eventContests/{eventId}`, `eventContestMarks/{eventId_entryId_scorerUid}` | Server-written. One record holds an event's matches or stage turns. Hosts and judges may get it; participants may get it once `shownAt` is set. A mark is readable only by the judge who gave it and the event's hosts. |
+| `eventScreenLinks/{eventId}` | Server-only. The secret in the big screen's link; deleted when the host turns the link off. |
 | `eventSuccessUnitOutcomes/{eventId}` | Server-owned complete round facts for completion, score, or rank outcomes. Hosts may get the event document; attendee reads, list access, and every direct write are denied. |
 | `eventSuccessStandings/{eventId}` | Server-owned score/rank snapshots through each recorded round. Authorized Hosts, active participants, and ready external runtime identities may get the event document; list and direct writes are denied. |
 | `organizerEventSuccessLayouts/{organizerId_layoutId}` | Reusable organizer-owned parametric room-layout assets. Organizer managers may read their assets; all writes use the validated callable. Participants receive only the selected layout's timestamp-free projection through an authorized callable/runtime bootstrap. |
@@ -4203,12 +4210,11 @@ three attendee attendance schemas.
 
 ### Unified Event Success participant resolver
 
-Functions under `functions/src/domain/live/eventSuccess/` consume one shared module:
+Functions under `functions/src/domain/live/eventSuccess/` consume one shared module, `eventSuccessRoster.ts`:
 
 ```ts
-resolveEventRuntimeParticipant(db, eventId, uid)
-listEligibleEventRuntimeParticipants(db, eventId, requirements)
-resolveEventRuntimeCandidateProjection(db, eventId, viewerUid)
+loadEventSuccessRosterParticipant(db, eventId, uid)
+loadEventSuccessRoster(db, eventId, maxEntries)
 ```
 
 For Catch-native participants the resolver may project from Consumer edges and

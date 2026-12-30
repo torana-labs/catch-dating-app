@@ -36,6 +36,7 @@ import {WebsitePageMain} from "../../../shared/site";
 import {EventRcsPreferencesPanel} from "../../eventMessaging/ui/EventRcsPreferencesPanel";
 import {EventSmsPreferencePanel} from "../../eventMessaging/ui/EventSmsPreferencePanel";
 import {EventWhatsappPreferencesPanel} from "../../eventMessaging/ui/EventWhatsappPreferencesPanel";
+import {GuestMatches} from "../../eventMatches/ui/GuestMatches";
 import {useEventRuntimeController} from "../controllers/useEventRuntimeController";
 import {
   eventVenueSessionTokenFromFragment,
@@ -231,6 +232,7 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
       return (
         <>
           <JoinHead body={copy.venueBody} event={event} title={copy.venueTitle} />
+          {event && controller.uid ? <GuestMatches eventId={event.eventId} format={format} uid={controller.uid} /> : null}
           {event ? <ArrivalGuidance event={event} /> : null}
           <MessagingPreferences controller={controller} />
           <RuntimeStatus status={controller.status} />
@@ -411,7 +413,10 @@ function LiveRuntime({controller, format}: {controller: EventRuntimeController; 
         </>
       ) : (
         <>
-          <NowSpotlight controller={controller} format={format} />
+          {controller.uid ? (
+            <GuestMatches eventId={event.eventId} format={format} note={plan?.attendeePrompt}
+              otherwise={<NowSpotlight controller={controller} format={format} />} uid={controller.uid} />
+          ) : <NowSpotlight controller={controller} format={format} />}
           <LiveModules controller={controller} />
           <ArrivalGuidance event={event} />
           <ShareTile controller={controller} />
@@ -666,7 +671,9 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
                   (candidate) => candidate.uid === controller.wingmanTargetUid) ?? null}
                 values={controller.wingmanCandidates}
               />
-            ) : <CatchText tone="secondary" variant="body-small">{copy.wingmanEmpty}</CatchText>}
+            ) : <CatchText tone="secondary" variant="body-small">
+              {controller.wingmanCandidatesFailed ? copy.wingmanLoadFailed : copy.wingmanEmpty}
+            </CatchText>}
             {controller.liveState.wingmanTargetUid ? (
               <CatchButton label={copy.wingmanWithdraw} onPressed={() => void controller.withdrawWingmanRequest()}
                 size="sm" variant="secondary" />
