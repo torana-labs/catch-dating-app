@@ -55,6 +55,7 @@ enum OrganizerPageStep {
 /// What a row or button on the Organizer tab asks for.
 enum OrganizerAction {
   editPage,
+  pageNotes,
   copyLink,
   journey,
   insights,

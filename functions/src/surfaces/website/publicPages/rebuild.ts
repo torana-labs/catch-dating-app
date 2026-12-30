@@ -28,6 +28,8 @@ import {
 import {publicCatchEventAuthorized} from "./sourceProjections";
 import {publicExternalEvent} from "./publicExternalEvent";
 import {projectPublicOrganizer} from "./publicOrganizer";
+import {isServable, parseCustomDomain} from
+  "../../../domain/organizers/customDomains/domainPolicy";
 import {isProgramEvent} from "../../../platform/records/programEvents";
 
 type Firestore = FirebaseFirestore.Firestore;
@@ -139,6 +141,21 @@ async function readRecommendationCandidates(db: Firestore) {
 }
 
 /**
+ * The organizer's own web address while it may serve, or null.
+ * @feature organizer-web-address
+ */
+async function readServedHostname(
+  db: Firestore, organizerId: string
+): Promise<string | null> {
+  const found = await db.collection("customDomains")
+    .where("target.organizerId", "==", organizerId)
+    .where("status", "==", "active").limit(10).get();
+  return found.docs.map((doc) => parseCustomDomain(doc.data()))
+    .find((record) => record?.target.kind === "organizerPage" &&
+      isServable(record))?.hostname ?? null;
+}
+
+/**
  * Reads everything one organizer's pages show. An organizer that fails the
  * publication rules reads nothing further and builds no pages. A preview reads
  * the same documents as publishing would leave them, drafts included.
@@ -167,7 +184,7 @@ export async function readOrganizerScope(
   const events = db.collection("events");
   const external = db.collection("externalEvents");
   const [peers, byOrganizer, externalEvents, reviews, reviewCounts,
-    recommendationCandidates] = await Promise.all([
+    recommendationCandidates, servedHostname] = await Promise.all([
     db.collection("organizers")
       .where("publicPage.publishStatus", "==", "published")
       .where("publicPage.canonicalPath", "==", listing.path)
@@ -187,6 +204,7 @@ export async function readOrganizerScope(
     reviewsReadable ?
       readReviewCounts(db, organizerId) : Promise.resolve(emptyCounts()),
     readRecommendationCandidates(db),
+    readServedHostname(db, organizerId),
   ]);
   sources.pathConflict = peers.docs.some((doc) => doc.id !== organizerId &&
     projectPublicOrganizer(doc.id, doc.data(), liveMarkets)?.path ===
@@ -213,7 +231,7 @@ export async function readOrganizerScope(
   }
   return {...sources, catchEvents, externalEvents,
     ambiguousEventIds: ambiguous, reviews, reviewCounts,
-    recommendationCandidates};
+    recommendationCandidates, servedHostname};
 }
 
 export interface CommitResult {

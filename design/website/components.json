@@ -6391,6 +6391,74 @@
         ]
       },
       "notes": "The analytics consent banner: a corner card on wide pages and a bottom sheet on phones that pads the page so nothing hides behind it. MarketingConsentBanner supplies the copy and choices."
+    },
+    {
+      "id": "own_domain_shell",
+      "kind": "section",
+      "routeIds": [
+        "organizer_listing_canonical"
+      ],
+      "owner": "features/ownDomain",
+      "source": "website/src/features/ownDomain/ui/OwnDomainChrome.tsx",
+      "exportName": "OwnDomainShell",
+      "css": [
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchTopBar.module.css",
+        "packages/web-ui/src/components/CatchSiteFooter.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "The site header and footer around a page on an organizer's own web address (#1110), with every link leading to the main site. OwnDomainPage.test.tsx keeps its links and words the same as PublicSiteHeader's and PublicSiteFooter's."
+    },
+    {
+      "id": "own_domain_page",
+      "kind": "section",
+      "routeIds": [
+        "organizer_listing_canonical"
+      ],
+      "owner": "features/ownDomain",
+      "source": "website/src/features/ownDomain/ui/OwnDomainPage.tsx",
+      "exportName": "OwnDomainPage",
+      "css": [
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "claimed"
+        ]
+      },
+      "notes": "The organizer page on the organizer's own web address (website/app/site/[hostname]): HostListingSections with a controller that hands follow, booking, reviews and claims to the main site and calls no backend."
+    },
+    {
+      "id": "own_domain_notice",
+      "kind": "section",
+      "routeIds": [
+        "organizer_listing_canonical"
+      ],
+      "owner": "features/ownDomain",
+      "source": "website/src/features/ownDomain/ui/OwnDomainNotice.tsx",
+      "exportName": "OwnDomainNotice",
+      "css": [
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchBandHeader.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "missing",
+          "failed"
+        ]
+      },
+      "notes": "What an organizer's own web address shows when no page is live on it, or when its page failed to open."
     }
   ]
 }

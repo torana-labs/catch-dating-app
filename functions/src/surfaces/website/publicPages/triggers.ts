@@ -18,6 +18,8 @@ import {
   reviewContribution,
   reviewOrganizerIds,
 } from "./sourceProjections";
+import {isServable, parseCustomDomain} from
+  "../../../domain/organizers/customDomains/domainPolicy";
 import {defineProjections} from "../../../platform/dispatch/runtime";
 
 type Raw = Record<string, unknown> | undefined;
@@ -144,6 +146,28 @@ export const onPublicPageReviewWritten = onDocumentWritten({
   if (reviewContribution(reviewId, before) ===
       reviewContribution(reviewId, after)) return;
   await rebuildAll(reviewOrganizerIds(before, after), "review");
+});
+
+/** The organizer page an address serves now, or null when it serves none. */
+function servedPage(data: Raw): string | null {
+  const record = parseCustomDomain(data);
+  return record?.target.kind === "organizerPage" && isServable(record) ?
+    record.target.organizerId : null;
+}
+
+/**
+ * An address that starts or stops serving reaches the page at once, so a
+ * suspended or removed one is gone within seconds.
+ * @feature organizer-web-address
+ */
+export const onPublicPageCustomDomainWritten = onDocumentWritten({
+  ...options, document: "customDomains/{hostname}",
+}, async (event) => {
+  const before = servedPage(event.data?.before.data() as Raw);
+  const after = servedPage(event.data?.after.data() as Raw);
+  if (before === after) return;
+  await rebuildAll([before, after].filter((id) => id !== null),
+    "customDomain");
 });
 
 /** Follower counts reach pages in batches rather than on every follow. */

@@ -1,9 +1,10 @@
-import {CatchButton, CatchMetricTile, CatchStack, CatchSurface, CatchTable, CatchText, type CatchTableColumn} from "@catch/web-ui";
+import {CatchButton, CatchIndexRow, CatchMetricTile, CatchSection, CatchStack, CatchSurface, CatchTable, CatchText, type CatchTableColumn} from "@catch/web-ui";
 import {getProgramHotelHandover} from "../../../shared/firebase/firebase";
 import {programmeHotelHandoverCopy as copy} from "../../../content/programmes";
 import {ProgrammeLinkFrame, ProgrammePrivacyNote} from "./ProgrammeLinkFrame";
 import {
   downloadRoomingList,
+  incomingCarRows,
   roomIdCount,
   roomIdLinks,
   type HandoverRoom,
@@ -51,8 +52,8 @@ function rowsOf(view: HotelHandoverView): RoomRow[] {
       room: room.roomLabel ?? copy.noRoom,
       guests: {title: room.guests.map((guest) => guest.displayName).join(", ")},
       arrives: {
-        title: room.arrivesAtMillis === null ? "" : programmeDayTime(room.arrivesAtMillis),
-        subtitle: room.departsAtMillis === null ? undefined : copy.departs(programmeDay(room.departsAtMillis)),
+        title: room.arrivesAtMillis === null ? "" : programmeDayTime(room.arrivesAtMillis, view.timezone),
+        subtitle: room.departsAtMillis === null ? undefined : copy.departs(programmeDay(room.departsAtMillis, view.timezone)),
       },
       ids: {label: copy.idsOf(count.accepted, count.total), tone: count.tone},
       source: room,
@@ -63,8 +64,8 @@ function rowsOf(view: HotelHandoverView): RoomRow[] {
 /**
  * The hotel front desk's rooming list (web link, 1280), drawn as the
  * RbProgHotelHandover board: the site bar with the hotel, who it is from,
- * the title and lead, Download the rooming list, four figures, the floating
- * table with each room's ID status and the accepted IDs to open, and the
+ * the title and lead, Download the rooming list, four figures, the cars on
+ * their way with who is in each and their rooms, the floating table with each room's ID status and the accepted IDs to open, and the
  * privacy notice. Only accepted IDs carry photos, signed for a few minutes.
  */
 export function ProgrammeHotelHandoverView({screen, refresh, refreshing, download}: {
@@ -84,7 +85,7 @@ export function ProgrammeHotelHandoverView({screen, refresh, refreshing, downloa
             <CatchText tone="secondary" variant="label-kicker">{copy.kicker(view.organizerName, view.programTitle)}</CatchText>
             <CatchText as="h1" variant="display-lg">{copy.title}</CatchText>
             <CatchText tone="secondary" variant="body-lead">
-              {copy.lead(view.counts.guests, view.counts.rooms, programmeDay(view.expiresAtMillis))}
+              {copy.lead(view.counts.guests, view.counts.rooms, programmeDay(view.expiresAtMillis, view.timezone))}
             </CatchText>
             <CatchStack align="start">
               <CatchButton label={copy.download} leadingIcon="download" onPressed={() => download(view)} variant="secondary" />
@@ -97,9 +98,21 @@ export function ProgrammeHotelHandoverView({screen, refresh, refreshing, downloa
             <CatchMetricTile label={copy.statMissing} note={view.counts.idsMissing > 0 ? copy.statMissingNote : undefined}
               noteTone="warning" value={view.counts.idsMissing} />
           </CatchStack>
-          <CatchSurface block="floating">
-            <CatchTable columns={columns} label={copy.table} rowKey="key" rows={rowsOf(view)} />
-          </CatchSurface>
+          {view.incomingCars ? (
+            <CatchSection
+              action={{label: refreshing ? copy.refreshing : copy.refresh, onPressed: refresh}}
+              empty={copy.noCars} title={copy.carsTitle}>
+              {incomingCarRows(view.incomingCars, view.timezone).map((car) => (
+                <CatchIndexRow density="compact" key={car.key} meta={car.meta} subtitle={car.subtitle || undefined}
+                  title={car.title} value={car.left} wrap />
+              ))}
+            </CatchSection>
+          ) : null}
+          <CatchSection title={copy.roomsTitle}>
+            <CatchSurface block="floating">
+              <CatchTable columns={columns} label={copy.table} rowKey="key" rows={rowsOf(view)} />
+            </CatchSurface>
+          </CatchSection>
           <CatchText tone="secondary" variant="body-small">{copy.photosExpire}</CatchText>
           <ProgrammePrivacyNote>{copy.privacy}</ProgrammePrivacyNote>
         </>

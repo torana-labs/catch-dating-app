@@ -167,8 +167,6 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
           ),
         );
       },
-      onShareWithFamily: () =>
-          unawaited(_shareWithFamily(state.program?.title)),
     );
   }
 
@@ -241,19 +239,6 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
           final guestActions = guestReads == null
               ? null
               : _guestActions(state, guestReads);
-          // Only the wide grid moves its actions into the header: Add guests
-          // as the bar's button and the rest first in the More menu. A phone
-          // keeps them in the list.
-          final guestHeader =
-              expanded &&
-              widget.view == HostProgramView.guests &&
-              guestReads != null;
-          final guestItems = guestHeader
-              ? HostProgramGuestsViewBody.headerMenuItems(
-                  context,
-                  actions: guestActions!,
-                )
-              : const <CatchMenuItem<Object>>[];
           return CatchViewScreen<HostProgramView>(
             key: const ValueKey<String>('host-programme-screen'),
             label: l10n.hostProgramViewsLabel,
@@ -270,25 +255,34 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
               ),
               title: program?.title,
               actions: [
-                // The setup pages sit behind one More menu, after the guest
-                // grid's own actions while it shows.
+                // One More menu: what the family and the caterer need, then
+                // the setup pages.
                 CatchMenu<Object>.anchored(
                   items: [
-                    ...guestItems,
-                    if (program != null && !archived)
+                    if (program != null && !archived) ...[
+                      CatchMenuItem<Object>(
+                        value: 'host-programme-share-family',
+                        label: l10n.hostProgramShareFamily,
+                        icon: CatchIcons.share,
+                        onSelected: (_) =>
+                            unawaited(_shareWithFamily(program.title)),
+                      ),
+                      CatchMenuItem<Object>(
+                        value: HostProgramPage.counts,
+                        label: l10n.hostProgramCountsTitle,
+                        icon: CatchIcons.dining,
+                      ),
                       CatchMenuItem<Object>(
                         value: HostProgramPage.details,
                         label: l10n.hostProgramDetailsTitle,
                         icon: CatchIcons.edit,
-                        startsSection: guestItems.isNotEmpty,
+                        startsSection: true,
                       ),
+                    ],
                     CatchMenuItem<Object>(
                       value: HostProgramPage.branding,
                       label: l10n.hostProgramBrandingTitle,
                       icon: CatchIcons.brand,
-                      startsSection:
-                          guestItems.isNotEmpty &&
-                          (program == null || archived),
                     ),
                     CatchMenuItem<Object>(
                       value: HostProgramPage.photos,

@@ -7,6 +7,8 @@ import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_organizers/domain/organizer_signup_source.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
+import 'package:catch_platform/errors/app_error_context.dart';
+import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -29,6 +31,10 @@ class PickedOrganizerProfileImage extends PickedOrganizerImage {
   });
 }
 
+/// The organizer that was created, and whether the logo picked for it is on
+/// it. A logo that fails leaves the organizer as it is, to add from its page.
+typedef CreatedOrganizer = ({String organizerId, bool logoMissing});
+
 /// **Pattern A: Action controller + static Mutations**
 ///
 /// Handles create and edit club submission. [submitMutation] tracks the
@@ -38,7 +44,7 @@ class PickedOrganizerProfileImage extends PickedOrganizerImage {
 class CreateOrganizerController extends _$CreateOrganizerController {
   static final submitMutation = Mutation<void>();
 
-  Future<String>? _submitInFlight;
+  Future<CreatedOrganizer>? _submitInFlight;
 
   @override
   void build() {}
@@ -62,8 +68,8 @@ class CreateOrganizerController extends _$CreateOrganizerController {
     );
   }
 
-  /// Creates the organizer and returns its id.
-  Future<String> submit({
+  /// Creates the organizer, then puts its logo on it.
+  Future<CreatedOrganizer> submit({
     required String name,
     required String location,
     required String area,
@@ -79,7 +85,7 @@ class CreateOrganizerController extends _$CreateOrganizerController {
     final existingRequest = _submitInFlight;
     if (existingRequest != null) return existingRequest;
 
-    late final Future<String> trackedRequest;
+    late final Future<CreatedOrganizer> trackedRequest;
     trackedRequest =
         _submit(
           name: name,
@@ -102,7 +108,7 @@ class CreateOrganizerController extends _$CreateOrganizerController {
     return trackedRequest;
   }
 
-  Future<String> _submit({
+  Future<CreatedOrganizer> _submit({
     required String name,
     required String location,
     required String area,
@@ -117,7 +123,12 @@ class CreateOrganizerController extends _$CreateOrganizerController {
   }) async {
     final uid = requireSignedInUid(ref, action: 'create an organizer');
 
+    // Read before the first await: the provider may be gone after it.
     final organizersRepo = ref.read(organizersRepositoryProvider);
+    final uploads = profileImage == null
+        ? null
+        : ref.read(imageUploadRepositoryProvider);
+    final logError = ref.read(errorLoggerProvider);
     final reservedOrganizerId = profileImage != null
         ? organizersRepo.generateId()
         : null;
@@ -139,42 +150,51 @@ class CreateOrganizerController extends _$CreateOrganizerController {
     );
 
     reportCreated();
+    if (profileImage == null || uploads == null) {
+      return (organizerId: createdOrganizerId, logoMissing: false);
+    }
     String? logoStoragePath;
     try {
-      if (profileImage != null) {
-        final upload = await ref
-            .read(imageUploadRepositoryProvider)
-            .uploadOrganizerLogo(
-              uid: uid,
-              organizerId: createdOrganizerId,
-              image: profileImage,
-            );
-        logoStoragePath = upload.storagePath;
-        final logoPhoto = UploadedPhoto.fromUpload(
-          url: upload.url,
-          storagePath: upload.storagePath,
-          position: 0,
-        );
-        await organizersRepo.updateOrganizer(
-          organizerId: createdOrganizerId,
-          patch: UpdateOrganizerPatch.raw({
-            'profileImageUrl': logoPhoto.url,
-            'logoPhoto': logoPhoto.toJson(),
-          }),
-        );
-      }
-      return createdOrganizerId;
-    } catch (_) {
+      final upload = await uploads.uploadOrganizerLogo(
+        uid: uid,
+        organizerId: createdOrganizerId,
+        image: profileImage,
+      );
+      logoStoragePath = upload.storagePath;
+      final logoPhoto = UploadedPhoto.fromUpload(
+        url: upload.url,
+        storagePath: upload.storagePath,
+        position: 0,
+      );
+      await organizersRepo.updateOrganizer(
+        organizerId: createdOrganizerId,
+        patch: UpdateOrganizerPatch(
+          profileImageUrl: logoPhoto.url,
+          logoPhoto: logoPhoto,
+        ),
+      );
+      return (organizerId: createdOrganizerId, logoMissing: false);
+    } on Object catch (error, stackTrace) {
+      // The organizer exists: failing here would ask the host to create it
+      // again. The caller says the logo is missing.
+      logAppError(
+        error,
+        stackTrace: stackTrace,
+        context: const AppErrorContext(
+          operation: AppOperation.ui,
+          action: 'add the logo to a new organizer',
+          resource: 'organizers',
+        ),
+        logError: logError,
+      );
       if (logoStoragePath != null) {
         try {
-          await ref
-              .read(imageUploadRepositoryProvider)
-              .deleteByPath(logoStoragePath);
+          await uploads.deleteByPath(logoStoragePath);
         } catch (_) {
-          // Preserve the create failure; cleanup is best effort.
+          // Cleanup is best effort.
         }
       }
-      rethrow;
+      return (organizerId: createdOrganizerId, logoMissing: true);
     }
   }
 }

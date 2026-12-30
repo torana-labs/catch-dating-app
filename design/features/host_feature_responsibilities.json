@@ -807,6 +807,12 @@
           "role": "Actions: update_organizer, update_organizer_media."
         },
         {
+          "id": "page_notes",
+          "file": "apps/host/lib/organizer/page_notes_screen.dart",
+          "symbol": "OrganizerPageNotesScreen",
+          "role": "Actions: pin_page_note, remove_page_note."
+        },
+        {
           "id": "page_note",
           "file": "apps/host/lib/organizer/page_note_screen.dart",
           "symbol": "OrganizerPageNoteScreen",

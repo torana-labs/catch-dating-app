@@ -1,10 +1,8 @@
 import 'package:catch_host_app/organizer/edit/host_organizer_publication_state.dart';
 import 'package:catch_host_app/organizer/page_edit_state.dart';
-import 'package:catch_host_app/organizer/page_notes_section.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -19,8 +17,8 @@ enum PageEditField { name, about, area, instagram, phone, email }
 /// change goes back to the screen, which keeps it until Save changes.
 ///
 /// Only the owner changes the page details; a manager sees them read-only
-/// with a note saying so, and still changes the logo, photos and notes, as
-/// the server allows.
+/// with a note saying so, and still changes the logo and photos, as the server
+/// allows.
 class OrganizerPageEditBody extends StatelessWidget {
   const OrganizerPageEditBody({
     super.key,
@@ -30,19 +28,14 @@ class OrganizerPageEditBody extends StatelessWidget {
     required this.onCity,
     required this.onFormat,
     required this.onListed,
-    required this.onChangeLogo,
+    required this.onLogo,
     required this.onAddPhotos,
     required this.onPhoto,
     required this.onRetryUpload,
     required this.onDropUpload,
-    required this.onAddNote,
-    required this.onNote,
-    this.onRemoveLogo,
   });
 
   final OrganizerPageEditState state;
-  final VoidCallback onAddNote;
-  final ValueChanged<OrganizerNote> onNote;
   final void Function(PageEditField field, String value) onField;
   final ValueChanged<OrganizerType> onType;
 
@@ -50,11 +43,10 @@ class OrganizerPageEditBody extends StatelessWidget {
   final ValueChanged<String> onCity;
   final ValueChanged<CatchFormat> onFormat;
   final ValueChanged<bool> onListed;
-  final VoidCallback onChangeLogo;
-  final VoidCallback onAddPhotos;
 
-  /// Takes the logo off the page; null while there is none.
-  final VoidCallback? onRemoveLogo;
+  /// The logo was tapped, to change it or take it off.
+  final VoidCallback onLogo;
+  final VoidCallback onAddPhotos;
 
   /// The photo at this place on the page, to move or remove.
   final ValueChanged<int> onPhoto;
@@ -136,13 +128,17 @@ class OrganizerPageEditBody extends StatelessWidget {
             ],
           ),
         ),
-      CatchChoiceTile(
-        key: const ValueKey<String>('page-edit-add-photo'),
-        variant: CatchChoiceTileVariant.add,
-        title: l10n.hostOrganizerPagePhotoAdd,
-        contract: CatchContractConstraints
-            .updateOrganizerCallablePayloadFieldsOrganizerPhotos,
-        onTap: busy ? null : onAddPhotos,
+      // As tall as the photos beside it.
+      AspectRatio(
+        aspectRatio: CatchAspectRatio.square,
+        child: CatchChoiceTile(
+          key: const ValueKey<String>('page-edit-add-photo'),
+          variant: CatchChoiceTileVariant.add,
+          title: l10n.hostOrganizerPagePhotoAdd,
+          contract: CatchContractConstraints
+              .updateOrganizerCallablePayloadFieldsOrganizerPhotos,
+          onTap: busy ? null : onAddPhotos,
+        ),
       ),
     ];
     final revision = '${organizer.id}-${state.revision}';
@@ -201,49 +197,24 @@ class OrganizerPageEditBody extends StatelessWidget {
           align: CatchStackAlign.center,
           children: [
             CatchAvatar.system(
+              key: const ValueKey<String>('page-edit-logo'),
               size: CatchAvatarSize.xl,
               name: draft.name,
               imageUrl: organizer.logoPhotoUrl,
               color: _avatarColor(draft.formats),
               variant: CatchAvatarVariant.square,
+              editLabel: organizer.logoPhotoUrl == null
+                  ? l10n.hostOrganizerPageAddLogo
+                  : l10n.hostOrganizerPageChangeLogo,
+              onEdit: busy ? null : onLogo,
             ),
             Expanded(
-              child: CatchStack(
-                gap: CatchStackGap.g8,
-                align: CatchStackAlign.start,
-                children: [
-                  CatchText(
-                    l10n.hostOrganizerPageLogoNote,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-                  CatchStack(
-                    direction: CatchStackDirection.row,
-                    gap: CatchStackGap.g8,
-                    wrap: true,
-                    children: [
-                      CatchButton(
-                        key: const ValueKey<String>('page-edit-change-logo'),
-                        label: l10n.hostOrganizerPageChangeLogo,
-                        variant: CatchButtonVariant.secondary,
-                        size: CatchButtonSize.sm,
-                        status: state.mediaPending
-                            ? CatchButtonStatus.loading
-                            : CatchButtonStatus.idle,
-                        onPressed: busy ? null : onChangeLogo,
-                      ),
-                      if (onRemoveLogo case final remove?)
-                        CatchButton(
-                          key: const ValueKey<String>('page-edit-remove-logo'),
-                          label: l10n
-                              .hostsCreateOrganizerPhotosPickerActionRemoveLogo,
-                          variant: CatchButtonVariant.quiet,
-                          size: CatchButtonSize.sm,
-                          onPressed: busy ? null : remove,
-                        ),
-                    ],
-                  ),
-                ],
+              child: CatchText(
+                state.logoPending
+                    ? l10n.coreOrderedPhotoPickerStatusUploading
+                    : l10n.hostOrganizerPageLogoNote,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               ),
             ),
           ],
@@ -300,7 +271,7 @@ class OrganizerPageEditBody extends StatelessWidget {
             values: [for (final (id, _) in cities) id],
             itemLabelBuilder: (id) =>
                 cities.firstWhere((city) => city.$1 == id).$2,
-            value: draft.city,
+            value: _cityId(draft.city),
             onChanged: editable
                 ? (city) {
                     if (city != null) onCity(city);
@@ -348,12 +319,6 @@ class OrganizerPageEditBody extends StatelessWidget {
               ],
             ),
           ],
-        ),
-        OrganizerPageNotesSection(
-          notes: organizerNotesInOrder(organizer.notes),
-          busy: state.notePending,
-          onAdd: onAddNote,
-          onNote: onNote,
         ),
         CatchSection(
           title: l10n.hostOrganizerPageLinks,
@@ -415,15 +380,20 @@ class OrganizerPageEditBody extends StatelessWidget {
     );
   }
 
+  /// The id [city] has in the list: older organizers hold its name.
+  static String _cityId(String city) =>
+      cityOptionByName(city)?.effectiveMarketId ?? city;
+
   /// The cities a host can pick, with the organizer own city kept even when
   /// it is not one of them.
   static List<(String, String)> _cityOptions(String current) => [
     for (final city in defaultCityOptions.where((city) => city.hostCreatable))
       (city.effectiveMarketId, city.label),
     if (!defaultCityOptions.any(
-      (city) => city.hostCreatable && city.effectiveMarketId == current,
+      (city) =>
+          city.hostCreatable && city.effectiveMarketId == _cityId(current),
     ))
-      (current, cityLabel(current)),
+      (_cityId(current), cityLabel(current)),
   ];
 
   static const _placeholders = [

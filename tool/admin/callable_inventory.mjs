@@ -9,7 +9,11 @@ export function adminCallableNames(source) {
   // manageCommercialTerms) is an admin callable when the console reaches it
   // through the validated invokeAdminCallable boundary.
   const named = [...source.matchAll(/\binvokeAdminCallable(?:<[^()]+>)?\s*\(\s*["']([a-z][A-Za-z0-9]+)["']/gu)];
-  return [...new Set([...direct, ...wrappers, ...named].map(match => match[1]))].sort();
+  // `const name = "adminX"`, then `httpsCallable(functions, name)`.
+  const passed = new Set([...source.matchAll(/\(\s*functions,\s*([A-Za-z_$][\w$]*)\s*\)/gu)].map(match => match[1]));
+  const held = [...source.matchAll(/\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*["'](admin[A-Z][A-Za-z0-9]+)["']/gu)]
+    .filter(([, variable]) => passed.has(variable)).map(([match, , name]) => [match, name]);
+  return [...new Set([...direct, ...wrappers, ...named, ...held].map(match => match[1]))].sort();
 }
 
 export function readAdminCallableSources(repoRoot) {

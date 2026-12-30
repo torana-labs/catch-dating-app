@@ -224,7 +224,7 @@ class OrganizerPageEditState {
     this.isOwner = false,
     this.saving = false,
     this.mediaPending = false,
-    this.notePending = false,
+    this.logoPending = false,
     this.pageLink,
     this.uploads = const <PageEditUpload>[],
   });
@@ -241,8 +241,8 @@ class OrganizerPageEditState {
   /// A logo or photo is uploading.
   final bool mediaPending;
 
-  /// A note is being pinned or removed.
-  final bool notePending;
+  /// The logo is what is uploading.
+  final bool logoPending;
 
   /// The page address for the top bar, without its scheme.
   final String? pageLink;

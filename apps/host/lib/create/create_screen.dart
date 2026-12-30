@@ -14,6 +14,7 @@ import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_handlers.dart';
 import 'package:catch_host_app/create/create_plan_body.dart';
 import 'package:catch_host_app/create/create_plan_screen.dart';
+import 'package:catch_host_app/create/create_requirements.dart';
 import 'package:catch_host_app/create/create_saved_places.dart';
 import 'package:catch_host_app/create/create_share_screen.dart';
 import 'package:catch_host_app/create/create_tickets_screen.dart';
@@ -116,6 +117,15 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
           context,
           error,
           errorContext: AppErrorContext.event,
+        );
+      }
+    });
+    ref.listen(provider.select((s) => s.publishRefused), (_, refused) {
+      if (refused && mounted) {
+        showCatchNotice(
+          context,
+          context.l10n.hostCreatePublishRefused,
+          tone: CatchNoticeTone.danger,
         );
       }
     });
@@ -280,6 +290,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
       onAddPhoto: () => unawaited(controller.addPhotos()),
       onPhoto: (url) => unawaited(_photoOptions(state, url)),
       onRetryPhotos: () => unawaited(controller.retryPhotos()),
+      onNeed: controller.openNeed,
       onDate: controller.setDate,
       onPickDate: () => setState(() {
         _calendarPick = DateTime.tryParse(state.draft.eventLocalDate ?? '');
@@ -356,29 +367,9 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     ];
   }
 
-  List<String> _stillToSet(BuildContext context, CreateFlowState state) {
-    final l10n = context.l10n;
-    if (state.eventId != null && state.stillToSet.isNotEmpty) {
-      return [
-        for (final item in state.stillToSet)
-          switch (item) {
-            'futureActive' => l10n.hostsPublicationNeedsFuture,
-            'organizerVisibility' => l10n.hostsPublicationNeedsOrganizer,
-            'duration' => l10n.hostsEventDefaultsUsualDuration,
-            'venue' => l10n.hostsPrivateEventDetailPickLocation,
-            'format' => l10n.hostsPrivateEventDetailFormat,
-            'description' => l10n.hostsEventDetailsStepTitleDescription,
-            'admissionTerms' => l10n.hostsPrivateEventAdmissionTerms,
-            'distancePace' => l10n.hostsPublicationNeedsDistance,
-            _ => l10n.hostsPublicationNeedsReview,
-          },
-      ];
-    }
-    return [
-      for (final step in state.unsetSteps)
-        context.l10n.hostCreateRailTitle(step: step.name),
-    ];
-  }
+  List<String> _stillToSet(BuildContext context, CreateFlowState state) => [
+    for (final need in createNeeds(state)) createNeedLabel(context.l10n, need),
+  ];
 
   String _link(CreateFlowState state) {
     final eventId = state.eventId;
@@ -408,13 +399,27 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     if (!mounted || ref.read(createControllerProvider(_args)).error != null) {
       return;
     }
+    _saidDraftSaved();
+  }
+
+  /// A draft holds no pictures, so photos the event does not have yet are
+  /// named rather than lost without a word.
+  void _saidDraftSaved() {
+    final photosLeft = ref
+        .read(createControllerProvider(_args))
+        .pickedPhotos
+        .isNotEmpty;
     ref
         .read(catchNoticeControllerProvider.notifier)
         .show(
           CatchNoticeData(
             id: 'create-draft-saved',
-            title: context.l10n.hostCreateDraftSaved,
-            tone: CatchNoticeTone.success,
+            title: photosLeft
+                ? context.l10n.hostCreateDraftSavedNoPhotos
+                : context.l10n.hostCreateDraftSaved,
+            tone: photosLeft
+                ? CatchNoticeTone.neutral
+                : CatchNoticeTone.success,
           ),
         );
   }
@@ -426,7 +431,8 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
         state.eventId == null &&
         ((draft.name ?? '').trim().isNotEmpty ||
             draft.eventLocalDate != null ||
-            draft.activityKind != null);
+            draft.activityKind != null ||
+            state.pickedPhotos.isNotEmpty);
     if (touched) {
       final decision = await showHostDraftExitDialog(context);
       if (!mounted) return;
@@ -438,6 +444,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
         case HostDraftExitDecision.saveDraftAndExit:
           await _controller.saveDraft();
           if (!mounted) return;
+          if (state.pickedPhotos.isNotEmpty) _saidDraftSaved();
       }
     }
     if (_leaving) return;
@@ -474,13 +481,17 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     if (time != null && mounted) _controller.setEnd(time.hour, time.minute);
   }
 
-  Future<void> _photoOptions(CreateFlowState state, String url) async {
+  Future<void> _photoOptions(CreateFlowState state, String id) async {
+    // A picked photo moves among the picked ones, the event's among its own.
+    final own = state.photoUrls.indexOf(id);
     final action = await showEventPhotoSheet(
       context,
-      index: state.photoUrls.indexOf(url),
-      count: state.photoUrls.length,
+      index: own != -1
+          ? own
+          : state.pickedPhotos.indexWhere((photo) => photo.id == id),
+      count: own != -1 ? state.photoUrls.length : state.pickedPhotos.length,
     );
-    if (action != null && mounted) await _controller.changePhoto(url, action);
+    if (action != null && mounted) await _controller.changePhoto(id, action);
   }
 
   /// Chooses from the saved places as they are now: a removed one leaves the

@@ -3,6 +3,7 @@ import {cache} from "react";
 import {readRouteCatalog} from "./publicCatalog";
 import type {PublicCatalog} from "../app/next/publicCatalogTypes";
 import {readPublicContact} from "./publicContact";
+import {organizerCanonicalUrl} from "../features/ownDomain/model/mainSite";
 import {cityForPath, isLegalPageKey, pageMeta, pageMetaForCity, pageMetaForListingRequestsPath, pageMetaForWeddingsPath, pageMetaForListing, pageMetaForEvent, pageMetaForPlaybook, type PageKey} from "../app/pageMeta";
 import {loadPlaybookPage, resolvePlaybookPage} from "../features/playbook/model/playbookPages";
 import {matchDiscoveryRoute} from "../features/discovery/model/discoveryModel";
@@ -56,7 +57,7 @@ export const resolvePublicRoute = cache(async (pathname: string) => {
   const image = generated ? generatedPreviewCardImage(generated) :
     ogImage ? {url: `${brand.web.origin}${ogImage}`, alt: playbook?.page.meta.title} : previewCardImage(previewCardFor(meta.canonicalPath));
   const metadata: Metadata = {title: meta.title, description: meta.description,
-    alternates: {canonical: `${brand.web.origin}${meta.canonicalPath}`},
+    alternates: {canonical: listingRoute ? organizerCanonicalUrl(meta.canonicalPath, catalog.ownOrigin) : `${brand.web.origin}${meta.canonicalPath}`},
     // A cancelled event keeps its page for people with the link, but leaves search.
     robots: productionIndexing() && !catalog.eventPage?.cancelled ? meta.robots ?? "index, follow" : "noindex, follow", openGraph: {title: meta.title, description: meta.description,
       url: `${brand.web.origin}${meta.canonicalPath}`, type: "website", images: [image]},

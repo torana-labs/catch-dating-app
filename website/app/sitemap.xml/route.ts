@@ -1,5 +1,5 @@
 import {publicReader, readOrganizerDirectory} from "../../src/server/publicCatalog";
-import {readIndexedDiscoveryPaths} from "../../src/server/discoverySitemap";
+import {readIndexedDiscoveryPaths, readIndexedOrganizerPaths} from "../../src/server/discoverySitemap";
 import {searchablePagePaths} from "../../src/server/searchablePages";
 import {brand} from "@catch/brand";
 import {approvedPlaybookPaths} from "../../src/features/playbook/model/playbookPages";
@@ -9,9 +9,9 @@ const xml = (text: string) => text.replace(/[<>&"']/g, ch => ({"<": "&lt;", ">":
 export async function GET() {
   const headers = {"Cache-Control": "private, no-store", "Content-Type": "application/xml; charset=utf-8"};
   try {
-    const indexed = (await readOrganizerDirectory()).filter(organizer => organizer.indexed);
     const paths = [...searchablePagePaths,
-      ...indexed.map(organizer => organizer.path), ...indexed.flatMap(organizer => organizer.eventPaths),
+      // Without the organizer pages that are live on an address of their own.
+      ...await readIndexedOrganizerPaths(await publicReader(), await readOrganizerDirectory()),
       // Redesign pages enter the sitemap only once the owner approves them (their meta.noindex is false).
       ...await approvedPlaybookPaths(),
       // Every city's new-to-the-city page, and the city-by-format pages the backend indexes (formatPages[format].indexing).
