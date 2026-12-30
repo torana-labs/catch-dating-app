@@ -74,6 +74,7 @@ class _Calls {
   final attention = <HostAttentionItem>[];
   final requests = <HostTodayRequestFocus>[];
   final actions = <HostTodayAction>[];
+  int refunds = 0;
   int agentApprovals = 0;
   int applications = 0;
   int viewEvents = 0;
@@ -103,6 +104,7 @@ Future<_Calls> _pump(
             onOpenEvent: calls.events.add,
             onOpenAttention: calls.attention.add,
             onOpenRequests: calls.requests.add,
+            onOpenRefunds: () => calls.refunds++,
             onOpenAgentApprovals: () => calls.agentApprovals++,
             onOpenApplications: () => calls.applications++,
             onAction: calls.actions.add,
@@ -165,6 +167,52 @@ void main() {
     await _pump(tester, waiting(1));
     expect(find.byType(HostApplicationsRow), findsNothing);
     expect(find.byType(HostAttentionRow), findsOneWidget);
+  });
+
+  testWidgets('refunds to make lead Needs you with the total and the wait', (
+    tester,
+  ) async {
+    HostTodayState owed(int count, Map<String, int> amounts, Duration waited) =>
+        HostTodayState(
+          status: HostTodayStatus.empty,
+          needsYou: HostTodayNeedsYou(
+            refunds: HostTodayRefunds(
+              count: count,
+              amounts: amounts,
+              dueSince: todayNow.subtract(waited),
+            ),
+            agentApprovals: const HostTodayAgentApprovals(
+              headline: 'Update to 38 guests of Harbor Night Run',
+              count: 1,
+            ),
+          ),
+        );
+    final calls = await _pump(
+      tester,
+      owed(2, {'INR': 180000}, const Duration(days: 4, hours: 2)),
+    );
+    expect(
+      tester.getTopLeft(find.text('Make 2 refunds')).dy,
+      lessThan(
+        tester.getTopLeft(find.text('Your agent needs your approval')).dy,
+      ),
+    );
+    await tester.tap(
+      find.text('₹1,800 to send back. The first has waited 4 days.'),
+    );
+    expect(calls.refunds, 1);
+
+    await _pump(tester, owed(1, {'INR': 120000}, Duration.zero));
+    expect(find.text('Make 1 refund'), findsOneWidget);
+    expect(find.text('₹1,200 to send back. Due today.'), findsOneWidget);
+    await _pump(
+      tester,
+      owed(2, {'INR': 120000, 'USD': 4999}, const Duration(days: 1)),
+    );
+    expect(
+      find.text(r'₹1,200 + $49.99 to send back. The first has waited 1 day.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('what an agent asks to approve leads Needs you', (tester) async {

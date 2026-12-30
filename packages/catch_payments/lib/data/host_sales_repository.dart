@@ -75,6 +75,26 @@ class HostSalesRepository {
     );
   }
 
+  /// Whether the organizer has sold anything, in any month.
+  Future<bool> hasSales(String organizerId) async {
+    if (!_documentId.hasMatch(organizerId)) {
+      throw ArgumentError.value(organizerId, 'organizerId');
+    }
+    final snapshot = await withBackendErrorContext(
+      () => _firestore
+          .collection(views)
+          .where('organizerId', isEqualTo: organizerId)
+          .limit(1)
+          .get(),
+      context: const BackendErrorContext(
+        service: BackendService.firestore,
+        action: 'check for organizer sales',
+        resource: views,
+      ),
+    );
+    return snapshot.docs.isNotEmpty;
+  }
+
   /// The month added up with one Firestore aggregate query (a count and four
   /// sums), so a busy month costs a read per thousand sales, not one each.
   Future<HostSalesSummary> summary({
@@ -130,6 +150,12 @@ Stream<HostSalesPage> hostSalesPage(
       filter: filter,
       limit: limit,
     );
+
+/// Whether the organizer has sold anything yet, for Sales before the first
+/// paid booking.
+@riverpod
+Future<bool> hostHasSales(Ref ref, String organizerId) =>
+    ref.watch(hostSalesRepositoryProvider).hasSales(organizerId);
 
 /// One month's totals. The screen refetches it when that month's sales
 /// listener changes.

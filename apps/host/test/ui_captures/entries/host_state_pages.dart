@@ -65,6 +65,7 @@ import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_payments/domain/host_membership_admin.dart';
+import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
@@ -98,17 +99,21 @@ final _failure = StateError('The read was refused');
 final _organizer = HostOperationsFixtures.primaryOrganizer;
 final _now = DateTime(2026, 10, 27, 16);
 
-List<Object> _signedIn() => [
+List<Object> _signedIn({List<OrganizerRefund> refunds = const []}) => [
   ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
   ...hostOperationsProviderOverrides(
+    refunds: refunds,
     hostedOrganizers: [_organizer],
     ownedOrganizers: [_organizer],
   ),
 ];
 
 /// Today with every read of its own answered as [state].
-List<Object> _today(HostTodayState state) => [
-  ..._signedIn(),
+List<Object> _today(
+  HostTodayState state, {
+  List<OrganizerRefund> refunds = const [],
+}) => [
+  ..._signedIn(refunds: refunds),
   hostTodayControllerProvider(
     HostTodayRequest(
       organizerId: _organizer.id,
@@ -596,6 +601,29 @@ final hostStatePageCaptures = <ScreenCaptureEntry>[
     disableAnimations: true,
     providerOverrides: _today(
       const HostTodayState(status: HostTodayStatus.empty),
+    ),
+    builder: (context) => _todayScreen(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_today_refunds',
+    routeIds: const <String>['hostTodayScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _today(
+      const HostTodayState(status: HostTodayStatus.empty),
+      refunds: [
+        for (final (index, amountMinor, days) in const [
+          (1, 120000, 4),
+          (2, 60000, 0),
+        ])
+          OrganizerRefund(
+            source: OrganizerRefundSource.publicEvent,
+            paymentId: 'pp_${'$index' * 32}',
+            amountMinor: amountMinor,
+            currency: 'INR',
+            dueSince: _now.subtract(Duration(days: days, hours: 2)),
+          ),
+      ],
     ),
     builder: (context) => _todayScreen(),
   ),

@@ -216,6 +216,8 @@ final _refundsToMake = [
     amountMinor: 150000,
     currency: 'INR',
     dueSince: _salesNow.subtract(const Duration(days: 3, hours: 2)),
+    guestName: 'Asha Verma',
+    itemName: 'Long Table Supper',
   ),
   OrganizerRefund(
     source: OrganizerRefundSource.offer,
@@ -223,6 +225,8 @@ final _refundsToMake = [
     amountMinor: 80000,
     currency: 'INR',
     dueSince: _salesNow.subtract(const Duration(hours: 5)),
+    guestName: 'Dev Patel',
+    itemName: 'Tuesday Trivia',
   ),
 ];
 
@@ -233,6 +237,7 @@ List<Object> _salesReads(
 }) => [
   ..._signedIn(),
   organizerCaptureRefunds(refunds),
+  hostHasSalesProvider(_organizerId).overrideWithValue(AsyncData(sold)),
   hostSalesPageProvider(
     organizerId: _organizerId,
     month: _december,

@@ -2,6 +2,7 @@ import 'package:catch_bookings/domain/host_request.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/parts/host_event_poster.dart';
 import 'package:catch_events/parts/host_event_week_row.dart';
+import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_invites_section.dart';
 import 'package:catch_host_app/today/host_today_setup_controller.dart';
 import 'package:catch_host_app/today/host_today_setup_section.dart';
@@ -22,7 +23,8 @@ import 'package:flutter/widgets.dart';
 /// Needs you, the setup and the stats on the right. Program staff invites
 /// waiting for this person lead Needs you.
 ///
-/// Needs you is one list: what the host's own agents ask them to approve, the
+/// Needs you is one list: the refunds the owner makes by hand, what the
+/// host's own agents ask them to approve, the
 /// attention items, then the coming events
 /// whose join requests or waitlist no item covers yet. A join request or
 /// waitlist row with someone waiting opens the requests queue there. Two or
@@ -35,6 +37,7 @@ class HostTodayBody extends StatelessWidget {
     required this.onOpenEvent,
     required this.onOpenAttention,
     required this.onOpenRequests,
+    required this.onOpenRefunds,
     required this.onOpenAgentApprovals,
     required this.onOpenApplications,
     required this.onAction,
@@ -58,6 +61,9 @@ class HostTodayBody extends StatelessWidget {
 
   /// Opens the requests queue on the first person waiting there.
   final ValueChanged<HostTodayRequestFocus> onOpenRequests;
+
+  /// Opens Sales, where the refunds are marked done.
+  final VoidCallback onOpenRefunds;
 
   /// Opens Connected agents, where the requests are read and answered.
   final VoidCallback onOpenAgentApprovals;
@@ -84,6 +90,22 @@ class HostTodayBody extends StatelessWidget {
   final List<HostTodaySetupStep> setupSteps;
   final ValueChanged<HostTodaySetupStep>? onSetupStep;
   final VoidCallback? onHideSetup;
+
+  /// "₹1,800 to send back. The first has waited 4 days."
+  String _refundsLine(BuildContext context, HostTodayRefunds refunds) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final amount = [
+      for (final MapEntry(key: currency, value: minor)
+          in refunds.amounts.entries)
+        hostSalesMoney(locale, currency, minor),
+    ].join(' + ');
+    final waited = now.difference(refunds.dueSince).inDays;
+    final days = waited < 0 ? 0 : waited;
+    return refunds.count == 1
+        ? l10n.hostTodayRefundBody(amount: amount, days: days)
+        : l10n.hostTodayRefundsBody(amount: amount, days: days);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -155,6 +177,16 @@ class HostTodayBody extends StatelessWidget {
             subtitle: l10n.hostTodayAddNameBody,
             onTap: addName,
             marker: CatchIndexRowTone.info,
+            end: const CatchRowEnd.opens(),
+            density: CatchIndexRowSize.roomy,
+          ),
+        if (needsYou.refunds case final refunds?)
+          CatchIndexRow(
+            key: const ValueKey<String>('host-today-refunds'),
+            title: l10n.hostTodayRefundsTitle(count: refunds.count),
+            subtitle: _refundsLine(context, refunds),
+            onTap: onOpenRefunds,
+            marker: CatchIndexRowTone.warning,
             end: const CatchRowEnd.opens(),
             density: CatchIndexRowSize.roomy,
           ),
