@@ -15,9 +15,9 @@ import {currencyFractionDigits, majorUnitValue, newOrganizerTagEventId, organize
  *   and only under a current choice. Essential loads nothing.
  * - Analytics only: Google Analytics alone, with Consent Mode granting
  *   analytics storage and denying ad storage, ad user data and ad
- *   personalisation. No Google Ads tag, no Meta Pixel, no contact data.
+ *   personalization. No Google Ads tag, no Meta Pixel, no contact data.
  * - Analytics and marketing: the Google Ads tag and the Meta Pixel join it;
- *   Consent Mode grants ad storage and ad user data, ad personalisation stays
+ *   Consent Mode grants ad storage and ad user data, ad personalization stays
  *   denied, and Meta gets `fbq('consent', 'grant')`.
  * - Downgrading to analytics revokes the ad tags (Consent Mode ad signals
  *   denied, `fbq('consent', 'revoke')`) and removes their cookies; withdrawing

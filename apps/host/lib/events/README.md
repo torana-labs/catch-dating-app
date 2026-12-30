@@ -69,7 +69,6 @@ Typed handoffs:
 ## Data contracts
 
 - `contracts/callables/create_organizer_program_payload.schema.json`
-- `contracts/callables/list_organizer_programs_payload.schema.json`
 - `contracts/firestore/events.schema.json`
 - `contracts/firestore/organizer_programs.schema.json`
 - `contracts/firestore/organizer_team_memberships.schema.json`

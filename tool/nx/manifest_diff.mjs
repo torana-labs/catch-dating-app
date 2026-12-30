@@ -4,7 +4,7 @@
 // (tool_impact.mjs, the planner, tool/nx/**, ci.yml) stays a selector; only
 // this data file selects by semantic diff.
 //
-// Any change this module does not recognise selects every lane: a version
+// Any change this module does not recognize selects every lane: a version
 // that fails to parse, a change outside `tools[]` (bookkeeping `version` and
 // `updated` aside), a duplicate id, or an entry field outside knownEntryFields.
 

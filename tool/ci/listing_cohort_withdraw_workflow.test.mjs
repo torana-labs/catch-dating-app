@@ -35,7 +35,7 @@ test("runs only when dispatched from main, with exactly environment, mode, cohor
   assert.match(workflow, /city:\n {8}description: [^\n]+\n {8}required: false\n {8}type: string\n {8}default: ""\n/u);
   assert.match(workflow, /manifest_sha256:\n {8}description: [^\n]+\n {8}required: false\n {8}type: string\n {8}default: ""\n/u);
   assert.deepEqual([...workflow.matchAll(/\n {6}([a-z_0-9-]+):\n {8}description:/gu)].map((m) => m[1]),
-    ["environment", "mode", "cohort_id", "city", "manifest_sha256"], "no organiser id, handle, slug or URL can be an input");
+    ["environment", "mode", "cohort_id", "city", "manifest_sha256"], "no organizer id, handle, slug or URL can be an input");
 });
 
 test("runs in the target's GitHub environment with keyless Workload Identity and least permissions", () => {

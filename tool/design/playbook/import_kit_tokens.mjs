@@ -119,7 +119,7 @@ const normalHex = (hex) => {
   return `#${digits.length === 3 ? [...digits].map((digit) => digit + digit).join("") : digits}`;
 };
 
-/** Every hex colour the kit uses, with the selectors that use it. */
+/** Every hex color the kit uses, with the selectors that use it. */
 export function kitHexes(rules) {
   const hexes = new Map();
   for (const rule of rules) {
@@ -163,7 +163,7 @@ export function kitLiteral(literal, type) {
 
 /**
  * A box-shadow of one or more layers, each `x y blur [spread] rgba(...)`, as
- * DTCG shadow layers; null for anything else (inset, named colours, hex).
+ * DTCG shadow layers; null for anything else (inset, named colors, hex).
  */
 function kitShadow(text) {
   const layers = splitTopLevel(text, ",");

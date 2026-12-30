@@ -2,11 +2,11 @@ name: Listing cohort withdraw
 
 # Runs tool/data/listing_cohort_withdraw.mjs against one Firebase environment
 # with that environment's deploy identity: take every public, unclaimed
-# organiser page in one listing cohort (organizers.listingProgram.cohortId)
+# organizer page in one listing cohort (organizers.listingProgram.cohortId)
 # off the site in one owner-approved run. This repository's Actions inputs,
 # logs and summaries are public, so the inputs are the environment, the mode,
 # the cohort id, an optional city slug and, for apply, the manifest SHA-256
-# the approved plan printed. The tool prints counts only; organiser ids can
+# the approved plan printed. The tool prints counts only; organizer ids can
 # carry a name, so no manifest or id list is written to an artifact. Modes, in
 # order: plan (dry run), apply with the plan's hash, then verify. Dispatch
 # only, from main only. Operator guide: docs/release_operations.md,
@@ -28,11 +28,11 @@ on:
         options: [plan, apply, verify]
         default: plan
       cohort_id:
-        description: The listing cohort id, such as pilot-indore-1. Never an organiser name, handle or slug.
+        description: The listing cohort id, such as pilot-indore-1. Never an organizer name, handle or slug.
         required: true
         type: string
       city:
-        description: Optional. Only organisers whose page is in this city slug, such as indore. Use the same value for plan, apply and verify.
+        description: Optional. Only organizers whose page is in this city slug, such as indore. Use the same value for plan, apply and verify.
         required: false
         type: string
         default: ""
@@ -101,7 +101,7 @@ jobs:
           fi
 
       # The free-text inputs must be a cohort id, a city slug and a hash, so no
-      # organiser name, handle or slug can reach a public log through them.
+      # organizer name, handle or slug can reach a public log through them.
       # A refused value is never echoed.
       - name: Check the inputs
         shell: bash

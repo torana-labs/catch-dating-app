@@ -27,7 +27,7 @@ export const kitFiles = {
   // The homepage board's own stylesheet: the sections only the homepage draws
   // (entry tiles, format cards, the hero's notify card and plan chip, the
   // bento app band, the refer panel). It lends declarations only; its one-off
-  // inks are not kit colours, so it is left out of the hex coverage check.
+  // inks are not kit colors, so it is left out of the hex coverage check.
   home: "design/source_packs/website-playbook/oneoff/PlaybookHome.dc.html",
   // The host landing's and the pricing page's own stylesheets: the route and
   // stage cards, the night timeline, the fee band's foot line and the cap bar.
@@ -53,7 +53,7 @@ export const colorMap = [
   color("#8C9BF2", "palette.indigo", ".pg .m-indigo", {roles: ["ground.indigo.fill"]}),
   color("#E58AC8", "palette.magenta", ".pg .m-magenta", {roles: ["ground.magenta.fill"]}),
   // Palette extension (17 Nov, product pages v2): sky fills the mint–indigo
-  // gap, and soft tints colour secondary tiles.
+  // gap, and soft tints color secondary tiles.
   color("#5EC2E6", "palette.sky", ".pg .m-sky", {
     roles: ["ground.sky.fill"],
     description: "Sky: a page colour between mint and indigo, for a band or a tile. Canvas-owned (product pages v2).",
