@@ -199,11 +199,7 @@ class _RenderTitleReveal extends RenderProxyBox {
     super.detach();
   }
 
-  double get _shown {
-    if (!_collapse.headed) return 1;
-    const start = CatchTopBarTokens.titleRevealStart;
-    return ((_collapse.title - start) / (1 - start)).clamp(0, 1);
-  }
+  double get _shown => _collapse.reveal;
 
   Offset get _rise =>
       Offset(0, CatchTopBarTokens.titleRevealRise * (1 - _shown));
@@ -234,6 +230,10 @@ class _RenderTitleReveal extends RenderProxyBox {
   @override
   void applyPaintTransform(RenderObject child, Matrix4 transform) =>
       transform.translateByDouble(0, _rise.dy, 0, 1);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      _shown == 1 && super.hitTestChildren(result, position: position);
 
   @override
   void visitChildrenForSemantics(RenderObjectVisitor visitor) {

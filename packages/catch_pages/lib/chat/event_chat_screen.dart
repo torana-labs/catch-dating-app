@@ -402,18 +402,20 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
             onSelected: (action) =>
                 unawaited(_handleAccessAction(action, current.uid)),
           );
-    final people = current?.access.canReadMessages == true
+    final canSeePeople = current?.access.canReadMessages == true;
+    final openPeople = !canSeePeople || current!.busy
+        ? null
+        : () => context.pushNamed(
+            Routes.eventChatParticipantsScreen.name,
+            pathParameters: {'eventId': widget.eventId},
+            queryParameters: _routeQuery(context),
+          );
+    final people = canSeePeople
         ? CatchIconAction.toolbar(
             key: const ValueKey<String>('event-chat-participants'),
             tooltip: l.eventChatParticipantsTitle,
             icon: CatchIcons.people,
-            onPressed: current!.busy
-                ? null
-                : () => context.pushNamed(
-                    Routes.eventChatParticipantsScreen.name,
-                    pathParameters: {'eventId': widget.eventId},
-                    queryParameters: _routeQuery(context),
-                  ),
+            onPressed: openPeople,
           )
         : null;
     final title = current?.access.title ?? l.eventChatTitle;
@@ -511,14 +513,21 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     }
 
     return CatchRoot(
-      child: CatchScreen.fixed(
+      child: CatchScreen.thread(
         key: const ValueKey<String>('event-chat-screen'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: title,
-          kicker: kicker,
+          status: kicker,
+          // The name opens who is here, so the bar needs no icon for it.
+          identity: CatchTopBarIdentity(
+            name: title,
+            shape: CatchAvatarVariant.square,
+            label: l.eventChatParticipantsTitle,
+            onPressed: openPeople,
+          ),
           back: const CatchTopBarBack(),
-          actions: [?people, ?profile, ?manage, ?menu],
+          actions: [?profile, ?manage, ?menu],
         ),
         body: body,
       ),

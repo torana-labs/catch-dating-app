@@ -2,7 +2,7 @@
   "id": "catch.top_bar.surface",
   "symbol": "CatchTopBarSurface",
   "file": "packages/catch_ui/lib/src/components/catch_top_bar_title_transition.dart",
-  "summary": "The ground of a bar the page scrolls under: nothing at the top of the page, then a see-through, blurred strip of the page's ground with a hairline. Solid with high contrast.",
+  "summary": "The ground of a tab's bar, which the page scrolls under: nothing at the top of the page, then a see-through, blurred strip of the page's ground with a hairline. Solid with high contrast.",
   "states": [
     "rest",
     "scrolled"
@@ -21,6 +21,6 @@
     "comparedWith": [
       "catch.top_bar"
     ],
-    "reason": "Only a bar over a page has it; every other bar sits on the page's own ground."
+    "reason": "Only a tab's bar over its page has it; a pushed page's bar is floating pieces, and every other bar sits on the page's own ground."
   }
 }

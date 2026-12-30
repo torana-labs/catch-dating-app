@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_top_bar_capsule_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -75,8 +76,9 @@ double _scaleOf(WidgetTester tester, Finder text) =>
     tester.getRect(text).width / tester.getSize(text).width;
 
 void main() {
-  const large =
-      CatchTopBarTokens.largeTitleSize / 20; // The bar title role is 20.
+  // A tab's title is 20 in its bar; a pushed page's is 17 in its capsule.
+  const large = CatchTopBarTokens.largeTitleSize / 20;
+  const largePushed = CatchTopBarTokens.largeTitleSize / 17;
 
   group('a title on the bar\'s own line', () {
     testWidgets('starts large and shrinks as the page scrolls', (tester) async {
@@ -131,7 +133,7 @@ void main() {
     testWidgets('changes at once with reduced motion', (tester) async {
       await _pump(tester, reducedMotion: true);
       await _scrollTo(tester, CatchTopBarTokens.titleCollapseExtent - 1);
-      expect(_scaleOf(tester, _inBar('Sales')), closeTo(large, 0.01));
+      expect(_scaleOf(tester, _inBar('Sales')), closeTo(largePushed, 0.01));
       await _scrollTo(tester, CatchTopBarTokens.titleCollapseExtent);
       expect(_scaleOf(tester, _inBar('Sales')), 1);
     });
@@ -167,7 +169,7 @@ void main() {
     await show(100);
     await pumpUi(tester);
     expect(tester.takeException(), isNull);
-    expect(_scaleOf(tester, _inBar('Sales')), closeTo(large, 0.01));
+    expect(_scaleOf(tester, _inBar('Sales')), closeTo(largePushed, 0.01));
   });
 
   testWidgets('the bar\'s button and title stay apart for a screen reader', (
@@ -182,21 +184,25 @@ void main() {
     semantics.dispose();
   });
 
-  group('the ground', () {
+  group('a tab\'s ground', () {
     Finder glass() => find.descendant(
       of: find.byType(CatchTopBar),
       matching: find.byType(BackdropFilter),
     );
 
     testWidgets('is see-through once the page has scrolled', (tester) async {
-      await _pump(tester);
+      await _pump(tester, variant: CatchTopBarVariant.tabHome);
       expect(glass(), findsNothing);
       await _scrollTo(tester, 100);
       expect(glass(), findsOneWidget);
     });
 
     testWidgets('is solid with high contrast', (tester) async {
-      await _pump(tester, highContrast: true);
+      await _pump(
+        tester,
+        variant: CatchTopBarVariant.tabHome,
+        highContrast: true,
+      );
       await _scrollTo(tester, 100);
       expect(glass(), findsNothing);
       final solid = tester.widgetList<DecoratedBox>(
@@ -234,6 +240,118 @@ void main() {
       expect(taps, 0);
       await tester.tapAt(Offset(bar.center.dx, bar.bottom + 20));
       expect(taps, 1);
+    });
+  });
+
+  group('a pushed page\'s pieces', () {
+    Finder pieces() => find.descendant(
+      of: find.byType(CatchTopBar),
+      matching: find.byType(BackdropFilter),
+    );
+
+    testWidgets('start as back alone, and the title gets a capsule as it '
+        'shrinks', (tester) async {
+      await _pump(tester);
+      expect(pieces(), findsOneWidget);
+      await _scrollTo(tester, 100);
+      expect(pieces(), findsNWidgets(2));
+    });
+
+    testWidgets('are solid with high contrast', (tester) async {
+      await _pump(tester, highContrast: true);
+      await _scrollTo(tester, 100);
+      expect(pieces(), findsNothing);
+      expect(find.byType(CatchTopBarCapsuleSurface), findsNWidgets(2));
+    });
+
+    Future<void> show(WidgetTester tester, CatchScreen screen) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(400, 800);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CatchRoot(theme: CatchThemeMode.day, child: screen),
+        ),
+      );
+      await tester.pump();
+    }
+
+    CatchMessageList<int> messages() => CatchMessageList<int>(
+      messages: [for (var i = 0; i < 40; i++) i],
+      itemBuilder: (_, message, _, _) =>
+          SizedBox(height: 60, child: Text('message $message')),
+    );
+
+    testWidgets('a thread runs under them and its oldest message ends clear', (
+      tester,
+    ) async {
+      var opened = 0;
+      await show(
+        tester,
+        CatchScreen.thread(
+          topBar: CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: 'Aanya',
+            status: 'Doubles Ladder',
+            identity: CatchTopBarIdentity(
+              name: 'Aanya',
+              label: 'View profile',
+              onPressed: () => opened++,
+            ),
+            back: const CatchTopBarBack(),
+          ),
+          body: messages(),
+        ),
+      );
+      final bar = tester.getRect(find.byType(CatchTopBar));
+      expect(tester.getRect(find.byType(ListView)).top, 0);
+      // The title is small from the start, in a capsule with the avatar.
+      expect(_scaleOf(tester, _inBar('Aanya')), 1);
+      expect(pieces(), findsNWidgets(2));
+
+      final semantics = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(find.text('Aanya')),
+        isSemantics(isButton: true, hint: 'View profile'),
+      );
+      semantics.dispose();
+      await tester.tap(find.text('Doubles Ladder'));
+      expect(opened, 1);
+
+      final list = tester.state<ScrollableState>(find.byType(Scrollable));
+      // A lazy list knows its whole length only at its end.
+      for (var i = 0; i < 3; i++) {
+        list.position.jumpTo(list.position.maxScrollExtent);
+        await tester.pump();
+      }
+      expect(
+        tester.getRect(find.text('message 0')).top,
+        greaterThanOrEqualTo(bar.bottom),
+      );
+    });
+
+    testWidgets('any other body that scrolls itself starts below them', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        CatchScreen.fixed(
+          topBar: const CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: 'Rooms',
+            back: CatchTopBarBack(),
+          ),
+          body: ListView(
+            padding: EdgeInsets.zero,
+            children: const [SizedBox(key: ValueKey('row'), height: 60)],
+          ),
+        ),
+      );
+      expect(_scaleOf(tester, _inBar('Rooms')), 1);
+      expect(
+        tester.getRect(find.byKey(const ValueKey('row'))).top,
+        tester.getRect(find.byType(CatchTopBar)).bottom,
+      );
     });
   });
 

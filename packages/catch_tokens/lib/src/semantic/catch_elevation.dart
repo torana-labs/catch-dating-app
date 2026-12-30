@@ -36,6 +36,18 @@ abstract final class CatchElevation {
       ? GeneratedCatchThemeElevationTokens.darkFloat
       : GeneratedCatchThemeElevationTokens.lightFloat;
 
+  /// [iconButtonFloat] around a see-through piece: only outside its edge, where
+  /// it would otherwise darken what shows through. [shown] fades it in.
+  static List<BoxShadow> glass({double shown = 1}) => [
+    for (final shadow in iconButtonFloat)
+      BoxShadow(
+        color: shadow.color.withValues(alpha: shadow.color.a * shown),
+        blurRadius: shadow.blurRadius,
+        offset: shadow.offset,
+        blurStyle: BlurStyle.outer,
+      ),
+  ];
+
   /// Bottom sheets and docks over content.
   static List<BoxShadow> sheet(Brightness brightness) =>
       brightness == Brightness.dark

@@ -169,7 +169,6 @@ class _HostConversationScreenState
         : CatchActionMenu<HostConversationAction>(
             key: ValueKey<String>('${state.person?.key}/actions'),
             tooltip: l10n.chatsChatScreenTooltipChatActions,
-            variant: CatchIconActionVariant.plain,
             onSelected: _acting
                 ? null
                 : (action) =>
@@ -221,7 +220,7 @@ class _HostConversationScreenState
     );
     if (widget.presentation == HostConversationPresentation.pane) return body;
     final person = state.person;
-    return CatchScreen.fixed(
+    return CatchScreen.thread(
       key: const ValueKey<String>('host-conversation-screen'),
       topBar: CatchTopBar(
         variant: CatchTopBarVariant.tool,
@@ -230,7 +229,13 @@ class _HostConversationScreenState
           onPressed: widget.onBack,
         ),
         title: hostConversationTitle(l10n, state),
-        kicker: person == null ? null : hostConversationKicker(l10n, state),
+        status: person == null ? null : hostConversationKicker(l10n, state),
+        identity: person == null
+            ? null
+            : CatchTopBarIdentity(
+                name: person.displayName,
+                imageUrl: person.photoUrl,
+              ),
         actions: [?actions],
       ),
       body: body,

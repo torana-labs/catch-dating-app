@@ -5,6 +5,8 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 // Internal types identify the rendered owner for corpus coverage only.
+import 'package:catch_ui/src/components/catch_top_bar_capsule_surface.dart';
+import 'package:catch_ui/src/components/catch_top_bar_fade_surface.dart';
 import 'package:catch_ui/src/components/catch_top_bar_title_transition.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_sliver_page_body.dart';
@@ -63,11 +65,13 @@ class _ScrolledScreen extends StatefulWidget {
     this.titleCard,
     this.offset = 96,
     this.body = const _Guests(),
+    this.topBar,
   });
 
   final CatchTitleCard? titleCard;
   final double offset;
   final Widget body;
+  final CatchTopBar? topBar;
 
   @override
   State<_ScrolledScreen> createState() => _ScrolledScreenState();
@@ -86,7 +90,7 @@ class _ScrolledScreenState extends State<_ScrolledScreen> {
   Widget build(BuildContext context) => PrimaryScrollController(
     controller: _controller,
     child: CatchScreen(
-      topBar: widget.titleCard == null ? _tool : _carded,
+      topBar: widget.topBar ?? (widget.titleCard == null ? _tool : _carded),
       titleCard: widget.titleCard,
       body: widget.body,
     ),
@@ -97,6 +101,17 @@ const _tool = CatchTopBar(
   variant: CatchTopBarVariant.tool,
   kicker: 'Thursday social run',
   title: 'Guests',
+);
+
+/// A tab's bar: one see-through strip.
+const _tab = CatchTopBar(variant: CatchTopBarVariant.tabHome, title: 'People');
+
+/// A pushed page's bar: pieces that float.
+const _pieces = CatchTopBar(
+  variant: CatchTopBarVariant.tool,
+  title: 'Guests',
+  status: '26 of 40 places taken',
+  back: CatchTopBarBack(),
 );
 
 /// The bar of a page with a title card: its status is what the small bar keeps.
@@ -467,6 +482,7 @@ Widget _titleMotion(
   required String rest,
   required String scrolled,
   CatchTitleCard? titleCard,
+  CatchTopBar? topBar,
 }) => WidgetbookContractFrame(
   title: contractId,
   contractId: contractId,
@@ -483,7 +499,11 @@ Widget _titleMotion(
           width: WidgetbookShellLayout.phone,
           height: WidgetbookShellLayout.screenHeight,
           sizeClass: CatchWindowSize.compact,
-          child: _ScrolledScreen(titleCard: titleCard, offset: offset),
+          child: _ScrolledScreen(
+            titleCard: titleCard,
+            topBar: topBar,
+            offset: offset,
+          ),
         ),
       ),
   ],
@@ -535,6 +555,31 @@ Widget catchTopBarGroundContractStates(BuildContext context) => _titleMotion(
   'catch.top_bar.surface',
   rest: 'Nothing under the bar.',
   scrolled: 'A see-through strip of the page\'s ground, with a hairline.',
+  topBar: _tab,
+);
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchTopBarCapsuleSurface,
+  path: '[Core primitives]/Navigation',
+)
+Widget catchTopBarCapsuleContractStates(BuildContext context) => _titleMotion(
+  'catch.top_bar.capsule_surface',
+  rest: 'Back floats alone; the large title stands on the page.',
+  scrolled: 'The small title has a capsule of its own.',
+  topBar: _pieces,
+);
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchTopBarFadeSurface,
+  path: '[Core primitives]/Navigation',
+)
+Widget catchTopBarFadeContractStates(BuildContext context) => _titleMotion(
+  'catch.top_bar.fade_surface',
+  rest: 'The page stands whole under the pieces.',
+  scrolled: 'The page fades out behind them.',
+  topBar: _pieces,
 );
 
 @widgetbook.UseCase(

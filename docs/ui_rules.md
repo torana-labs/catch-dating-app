@@ -64,8 +64,9 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart`.
 
 ## R3. Top bar
 
-- Every screen has one `CatchTopBar`. Its title is always the bar title role:
-  20 / 600 in the platform font. A screen never sets a title size or style.
+- Every screen has one `CatchTopBar`. Its title is the bar title role, 20 / 600
+  in the platform font, or `title-row` in the floating capsule of a pushed phone
+  page. A screen never sets a title size or style.
 - On a phone the page scrolls under the bar of a tab or a pushed page, and the
   page's title starts large (28) and shrinks into that bar. There are two
   layouts, and the screen frame draws both:
@@ -77,24 +78,30 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart`.
     short fact under it. A pushed page passes `titleCard` for this. Up to two
     buttons, and never the only copy of something that needs an answer.
 - A page with a heading of its own over a photo or a colour marks it with
-  `CatchScreenTitleMarker`. The bar is clear until that heading reaches it.
-- The small bar is a see-through, blurred strip of the page's ground with a
-  hairline. It is solid with high contrast. Its height never changes as the page
-  moves, and with reduced motion the title changes size at once.
-- A `step`, `live` or `moment` bar, and a bar over a body that scrolls itself,
-  stay still with the small title. So does the one-row bar of a wide window.
+  `CatchScreenTitleMarker`. The bar's title waits for that heading to go.
+- On a phone a tab's small bar is one see-through, blurred strip of the page's
+  ground with a hairline. A pushed page has no strip: back, the title and the
+  actions float, each in its own see-through capsule, and the page fades out
+  behind them. Both are solid with high contrast. The height never changes as
+  the page moves, and with reduced motion the title changes size at once.
+- A chat uses `CatchScreen.thread`, so its messages run under the pieces, and
+  passes `identity`: the avatar and the name are one button that opens the
+  person. No separate profile icon.
+- A `step`, `live` or `moment` bar stays still with the small title, and so does
+  the bar over a body that scrolls itself and the one-row bar of a wide window.
 - The bar has six kinds, chosen by what the screen is: `tabHome` (a tab's
   root), `tool` (a pushed working screen), `subject` (one event, person or
   form), `step` (one step of a flow), `live` (during an event, on ink) and
   `moment` (welcome, done, published).
-- A tab root has nothing at its start. A pushed screen starts with a bare back
-  glyph; a covering one with close. No outlined back or close button.
+- A tab root has nothing at its start. A pushed screen starts with back; a
+  covering one with close. No outlined back or close button.
 - The small context line above the title names the parent record, or the step
   ("Step 2 of 3") with the progress line under the bar. No context line on a
   tab root or a moment.
-- No filled or outlined button in the bar: the title is the heaviest thing in
-  it. A labeled action is ink text in `label-action`, last in the bar, ending
-  on the page's edge. Other bar actions are bare glyphs, before it.
+- On a phone's tab and pushed pages the small actions share one capsule, and the
+  main action (`button`) after it is the bar's one solid control. Everywhere
+  else a labeled action is ink text in `label-action`, last in the bar, ending
+  on the page's edge, with bare glyphs before it. Never an outlined button.
 - The title gives way last. When it and the labels do not both fit on a phone,
   a labeled action with a glyph shows the glyph, then a label takes a second
   line, and only then is the title shortened.
@@ -240,7 +247,7 @@ audit fit findings on row second lines; the row kinds by eye.
 
 - **Buttons.** Height follows the place: 48 on the page, in a block and in the
   dock; 36 in a row, where it is the row's action chip: tile fill, no outline,
-  never primary. A top bar has text actions, not buttons (R3). Corners 10.
+  never primary. A top bar draws its own (R3). Corners 10.
   Kinds: primary (filled), secondary, quiet (text), danger, and light for use
   on color.
 - **The dock** has no surface and no line on a phone. The page scrolls under it

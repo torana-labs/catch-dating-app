@@ -10,6 +10,8 @@ import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/pump_helpers.dart';
+
 const _tokens = CatchTokens.dark;
 final _pressed = _tokens.ink.withValues(
   alpha: CatchOpacity.controlOverlayPressed,
@@ -59,8 +61,8 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
 
 Future<TestGesture> _press(WidgetTester tester, Finder target) async {
   final gesture = await tester.startGesture(tester.getCenter(target));
-  await tester.pump(const Duration(milliseconds: 150));
-  await tester.pump(const Duration(milliseconds: 300));
+  await pumpUiFor(tester, const Duration(milliseconds: 150));
+  await pumpUiFor(tester, const Duration(milliseconds: 300));
   return gesture;
 }
 
@@ -146,7 +148,7 @@ void main() {
     expect(tester.renderObject(_lines.at(0)), isNot(_ownLine));
     expect(tester.renderObject(_lines.at(1)), isNot(_ownLine));
     await gesture.up();
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(tester.renderObject(_lines.at(0)), _ownLine);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 

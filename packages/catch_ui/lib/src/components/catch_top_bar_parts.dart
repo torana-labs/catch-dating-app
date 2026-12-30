@@ -1,3 +1,4 @@
+import 'package:catch_ui/src/components/catch_avatar_variant.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:flutter/widgets.dart';
 
@@ -17,6 +18,38 @@ class CatchTopBarBack {
   final bool close;
 }
 
+/// Who or what a screen is about, such as the person in a chat: the avatar
+/// beside the bar's title, and where a tap on the two goes.
+///
+/// A phone's floating bar draws the avatar and the title in one capsule. Any
+/// other bar keeps the title, which takes the tap.
+@immutable
+class CatchTopBarIdentity {
+  const CatchTopBarIdentity({
+    required this.name,
+    this.imageUrl,
+    this.shape = CatchAvatarVariant.circle,
+    this.label,
+    this.onPressed,
+  }) : assert(
+         onPressed == null || label != null,
+         'A title that opens something says what: "View profile".',
+       );
+
+  /// Whose initials show without a picture.
+  final String name;
+  final String? imageUrl;
+
+  /// A circle for a person, a square for an event or a group.
+  final CatchAvatarVariant shape;
+
+  /// What a tap opens, for the tooltip and screen readers.
+  final String? label;
+
+  /// Null draws the title as plain text.
+  final VoidCallback? onPressed;
+}
+
 /// The one text action at the end of a top bar: "Reset", "Preview", "Save".
 @immutable
 class CatchTopBarAction {
@@ -29,9 +62,9 @@ class CatchTopBarAction {
 }
 
 /// The one main action of a top bar, such as "New event" or "Save changes".
-/// The bar draws it as plain ink text, never a filled or outlined button, so
-/// the title stays the heaviest thing in the bar. The screen picks only its
-/// label, status and how it shows on a compact row.
+/// On a phone's tab and pushed pages it is the bar's one solid button; anywhere
+/// else it is plain ink text. The screen picks only its label, status and how
+/// it shows on a compact row.
 @immutable
 class CatchTopBarButton {
   const CatchTopBarButton({

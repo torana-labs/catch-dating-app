@@ -28,6 +28,7 @@
     "constructors": [
       "CatchScreen",
       "CatchScreen.fixed",
+      "CatchScreen.thread",
       "CatchScreen.fullBleed"
     ]
   },
@@ -185,8 +186,8 @@
     ],
     "notes": [
       "Every screen is one CatchScreen: a CatchTopBar variant, a body and an optional CatchDock. CatchScaffold, CatchRouteScaffold and CatchRootScreenScaffold are deleted; CatchScreen hosts the one Material Scaffold.",
-      "The screen is the only owner of the page's vertical scroll: it scrolls the body and ends it clear of a floating bar, or of the safe area outside a shell. CatchScreen.fixed holds a body that scrolls itself (a message list, a pane layout); that body ends with CatchTabViewportScope.scrollTerminalClearanceOf. fullBleed draws a map edge to edge. Either way the screen hears the vertical scroll and tells the top bar.",
-      "A page's title has two layouts and one behaviour. A pushed page with something to report (a status, a number, a main action) takes a titleCard; every other page's title starts large on the bar's own line. Both shrink into the same small see-through bar. A screen picks by passing a titleCard or not; it never sizes a title.",
+      "The screen is the only owner of the page's vertical scroll: it scrolls the body and ends it clear of a floating bar, or of the safe area outside a shell. CatchScreen.fixed holds a body that scrolls itself (a pane layout, a map), below the bar; that body ends with CatchTabViewportScope.scrollTerminalClearanceOf. CatchScreen.thread holds a message thread, which runs under the bar on a phone; CatchMessageList and CatchPane keep both their ends clear. fullBleed draws a map edge to edge. Either way the screen hears the vertical scroll and tells the top bar.",
+      "A page's title has two layouts and one behaviour. A pushed page with something to report (a status, a number, a main action) takes a titleCard; every other page's title starts large on the bar's own line. Both shrink into the same small bar: a strip on a tab, floating pieces on a pushed page. A screen picks by passing a titleCard or not; it never sizes a title.",
       "The screen hosts its frame in the canonical Material scaffold, so snackbars, keyboard insets and Material ink behave as on every screen.",
       "A root screen whose segmented switcher picks between peer views of one place is one CatchViewScreen, never a CatchScreen per view or a switcher inside each body: the views share the route, and the switch only rewrites the query that names the view.",
       "A view's labelled button goes in CatchScreenView.button, which takes the bar's one button slot while the view shows; its actions hold icon actions and menus only (catch_top_bar_button_uses_slot)."

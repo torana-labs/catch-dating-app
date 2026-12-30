@@ -30,12 +30,33 @@ class CatchScreenCollapse extends ChangeNotifier {
   /// the bar's title waits for.
   bool get headed => _heading != null;
 
+  /// How much of the bar's title shows: all of it, unless the page has a
+  /// heading of its own to go under the bar first.
+  double get reveal => headed ? _after(CatchTopBarTokens.titleRevealStart) : 1;
+
+  /// How much of the capsule around a floating title shows: none while the
+  /// title is large or away.
+  double get capsule =>
+      headed ? reveal : _after(CatchTopBarTokens.capsuleStart);
+
+  /// How far a bar over a hero has turned from floating on it to standing over
+  /// the page: from the heading reaching the bar until its title shows.
+  double get offHero =>
+      (_title / CatchTopBarTokens.titleRevealStart).clamp(0, 1);
+
+  double _after(double start) => ((_title - start) / (1 - start)).clamp(0, 1);
+
   /// Follows the page's scroll. With [steps] (reduced motion) the title
   /// changes at once instead of along the way. [hidden] is how much of the
   /// scroll's own start a bar over it covers, for a bar the page keeps no
   /// pinned room for.
   void follow(ScrollMetrics metrics, {required bool steps, double hidden = 0}) {
     final heading = _heading;
+    // A message list runs from its newest message up, so what has gone under
+    // the bar is what is left above.
+    final above = metrics.axisDirection == AxisDirection.up
+        ? metrics.extentAfter
+        : metrics.pixels;
     final double title;
     if (heading != null && heading.attached && heading.hasSize) {
       // The scroll offset at which the heading's top meets the bar's bottom:
@@ -49,13 +70,10 @@ class CatchScreenCollapse extends ChangeNotifier {
           ? 0
           : (metrics.pixels - start) / heading.size.height;
     } else {
-      title = metrics.pixels / CatchTopBarTokens.titleCollapseExtent;
+      title = above / CatchTopBarTokens.titleCollapseExtent;
     }
     _titleTo = steps ? (title < 1 ? 0 : 1) : title.clamp(0, 1);
-    _groundTo = (metrics.pixels / CatchTopBarTokens.groundFadeExtent).clamp(
-      0,
-      1,
-    );
+    _groundTo = (above / CatchTopBarTokens.groundFadeExtent).clamp(0, 1);
     _apply();
   }
 
@@ -91,6 +109,7 @@ class CatchScreenTitle {
     required this.collapse,
     required this.overBody,
     required this.carded,
+    this.settled = false,
     this.title,
     this.kicker,
   });
@@ -104,6 +123,9 @@ class CatchScreenTitle {
   /// Whether the page starts with a title card, which then shows [title] and
   /// [kicker] in the bar's place.
   final bool carded;
+
+  /// Whether the bar's title is always small: over a body that scrolls itself.
+  final bool settled;
   final String? title;
   final String? kicker;
 
@@ -113,11 +135,13 @@ class CatchScreenTitle {
       other.collapse == collapse &&
       other.overBody == overBody &&
       other.carded == carded &&
+      other.settled == settled &&
       other.title == title &&
       other.kicker == kicker;
 
   @override
-  int get hashCode => Object.hash(collapse, overBody, carded, title, kicker);
+  int get hashCode =>
+      Object.hash(collapse, overBody, carded, settled, title, kicker);
 }
 
 /// Publishes a screen's [CatchScreenTitle]. `CatchScreen` provides it.

@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:material_ui/material_ui.dart';
@@ -283,7 +284,10 @@ class CatchPane extends StatelessWidget {
             maxWidth: constraints.maxWidth,
           ),
           child: Padding(
-            padding: EdgeInsets.only(bottom: clearance),
+            padding: EdgeInsets.only(
+              top: CatchFieldVisibilityScope.topObstructionOf(context),
+              bottom: clearance,
+            ),
             child: child,
           ),
         ),

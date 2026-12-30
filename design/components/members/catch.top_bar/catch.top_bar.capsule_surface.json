@@ -1,0 +1,27 @@
+{
+  "id": "catch.top_bar.capsule_surface",
+  "symbol": "CatchTopBarCapsuleSurface",
+  "file": "packages/catch_ui/lib/src/components/catch_top_bar_capsule_surface.dart",
+  "summary": "One floating piece of a phone's top bar: a see-through, blurred capsule around back, the title or the actions. The title's shows as the large title settles into it. Solid with high contrast.",
+  "states": [
+    "rest",
+    "scrolled"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.top_bar",
+    "parentConceptId": "catch.top_bar",
+    "qualifier": "anatomy",
+    "decisionRef": "pattern-family:top-bar-recipes"
+  },
+  "level": "L3",
+  "roleNoun": "Surface",
+  "naming": {
+    "useCase": "TopBarCapsule",
+    "comparedWith": [
+      "catch.top_bar",
+      "catch.top_bar.surface"
+    ],
+    "reason": "It holds one piece of the bar and floats over the page; catch.top_bar.surface is the one strip behind a whole tab bar."
+  }
+}

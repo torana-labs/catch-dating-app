@@ -4461,8 +4461,9 @@ content branches retain the same title voice and back behavior instead of
 building competing scaffolds.
 
 `CatchScreen` scrolls its body by default, and a page body never scrolls
-itself. `CatchScreen.fixed` holds a body that owns its scroll (a message list,
-a map, or `CatchPane`s in a split), and `CatchScreen.fullBleed` is the
+itself. `CatchScreen.fixed` holds a body that owns its scroll (a map, or
+`CatchPane`s in a split), `CatchScreen.thread` a message thread that runs under
+its bar on a phone, and `CatchScreen.fullBleed` is the
 deliberate edge-owned exception. The body's `CatchPageBody` recipe owns
 the lane and gutters, so feature routes cannot toggle responsive width or
 terminal-padding policy with booleans. Every variant publishes the same shell
@@ -5312,7 +5313,8 @@ A top bar has three action slots, in this order. `action` is the one quiet
 text action (`CatchTopBarAction`). `button` is the one labelled button
 (`CatchTopBarButton`): the bar sizes it as it does the text action, medium on
 compact windows and small on the wide 56 px row, and the screen picks only its
-label, icon and status. A compact row measures its title and labels: when they
+label, icon and status. On a phone's tab and pushed pages it is the bar's one
+solid control, and the other actions share a capsule before it. A compact row measures its title and labels: when they
 do not both fit, a button with an `icon` is drawn as an icon action whose
 tooltip and screen-reader label are the button's label, and a label without one
 takes a second line. `compact: CatchTopBarButtonMode.icon` asks for the icon on
