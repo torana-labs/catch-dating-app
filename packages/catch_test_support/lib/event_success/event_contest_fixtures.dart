@@ -9,17 +9,17 @@ final contestFixtureNow = contestFixtureAt(101);
 DateTime contestFixtureAt(int minutes) =>
     contestFixtureStart.add(Duration(minutes: minutes));
 
-typedef _Json = Map<String, dynamic>;
+typedef EventContestJson = Map<String, dynamic>;
 
 /// A doubles tournament mid-morning, as the server stores it: two pools of
 /// four on three courts, then semifinals, a final and third place.
-_Json matchBoardData({
+EventContestJson matchBoardData({
   bool shown = true,
   bool begun = true,
   Set<String> withdrawn = const {},
 }) {
   var order = 0;
-  _Json match(
+  EventContestJson match(
     String a,
     String b, {
     String status = 'scheduled',
@@ -44,11 +44,11 @@ _Json matchBoardData({
     );
   }
 
-  _Json knockout(
+  EventContestJson knockout(
     String id,
     int round,
     int order,
-    List<_Json> sides, {
+    List<EventContestJson> sides, {
     required int court,
     required int at,
   }) => _contest(
@@ -156,14 +156,14 @@ _Json matchBoardData({
             [
               _row('feet', 1, played: 1, won: 1, scored: 11, conceded: 7),
               _row('lob', 2, played: 1, won: 1, scored: 11, conceded: 8),
-              _row('ducks', 3, played: 1, won: 0, scored: 8, conceded: 11),
-              _row('thunder', 4, played: 1, won: 0, scored: 7, conceded: 11),
+              _row('ducks', 3, played: 1, scored: 8, conceded: 11),
+              _row('thunder', 4, played: 1, scored: 7, conceded: 11),
             ],
             [
               _row('cardigans', 1, played: 1, won: 1, scored: 11, conceded: 9),
               _row('teapots', 2),
               _row('otters', 3),
-              _row('biscuits', 4, played: 1, won: 0, scored: 9, conceded: 11),
+              _row('biscuits', 4, played: 1, scored: 9, conceded: 11),
             ],
           ]
         : [
@@ -191,7 +191,7 @@ _Json matchBoardData({
 
 /// A demo day mid-morning, as the server stores it: five teams on one stage,
 /// the third on now. [revealed] puts the judges' marks out.
-_Json turnBoardData({bool shown = true, bool revealed = false}) {
+EventContestJson turnBoardData({bool shown = true, bool revealed = false}) {
   const teams = {
     'lantern': 'Paper Lantern',
     'kettle': 'Loose Kettle',
@@ -258,18 +258,18 @@ EventContestBoard matchBoard({
 EventContestBoard turnBoard({bool shown = true, bool revealed = false}) =>
     EventContestBoard.fromData(turnBoardData(shown: shown, revealed: revealed));
 
-_Json _board({
+EventContestJson _board({
   required bool shown,
   bool revealed = false,
-  required _Json progression,
-  required _Json result,
+  required EventContestJson progression,
+  required EventContestJson result,
   required int endsAt,
   required Map<String, String> entries,
   Set<String> withdrawn = const {},
   required Map<String, String> resources,
-  required List<_Json> contests,
-  List<List<_Json>> pools = const [],
-  List<_Json> placings = const [],
+  required List<EventContestJson> contests,
+  List<List<EventContestJson>> pools = const [],
+  List<EventContestJson> placings = const [],
 }) => {
   'eventId': 'event-1',
   'organizerId': 'org-1',
@@ -296,13 +296,13 @@ _Json _board({
   'placings': placings,
 };
 
-_Json _contest({
+EventContestJson _contest({
   required String id,
   required String stage,
   int? poolIndex,
   int roundIndex = 0,
   required int order,
-  required List<_Json> sides,
+  required List<EventContestJson> sides,
   required String status,
   int? court,
   String? resource,
@@ -333,13 +333,13 @@ _Json _contest({
   'winnerEntryId': winner,
 };
 
-_Json _side(String? entryId, {String? from, String? takes}) => {
+EventContestJson _side(String? entryId, {String? from, String? takes}) => {
   'entryId': entryId,
   'fromContestId': from,
   'takes': takes,
 };
 
-_Json _row(
+EventContestJson _row(
   String entryId,
   int place, {
   int played = 0,

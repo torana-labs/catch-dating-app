@@ -174,11 +174,17 @@ void main() {
     await tester.tap(finder);
     // The sheet or dialog opens, then finishes sliding in.
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.pump(const Duration(milliseconds: 500));
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 500));
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 500));
   }
 
   Finder key(String value) => find.byKey(ValueKey<String>(value));
+  final checkScore = find.descendant(
+    of: find.byKey(
+      const ValueKey<String>('host-matches-need-pool-ducks-thunder'),
+    ),
+    matching: find.text('Check'),
+  );
   Finder dialogButton(String label) =>
       find.descendant(of: find.byType(Dialog), matching: find.text(label));
 
@@ -208,7 +214,7 @@ void main() {
     tester,
   ) async {
     await pump(tester, matchesBoardState());
-    await tap(tester, find.text('Check').first);
+    await tap(tester, checkScore);
     expect(find.byType(HostMatchesScoreSheet), findsOneWidget);
     await tap(tester, find.text('Confirm score'));
     expect(contests.calls, ['record pool-ducks-thunder 7-11']);
@@ -216,15 +222,13 @@ void main() {
 
   testWidgets('a no-show asks first, then leaves the draw', (tester) async {
     await pump(tester, matchesBoardState());
-    await tap(tester, find.text('Check').first);
+    await tap(tester, checkScore);
     await tap(
       tester,
-      find
-          .descendant(
-            of: find.byType(HostMatchesScoreSheet),
-            matching: find.text('No-show'),
-          )
-          .first,
+      find.descendant(
+        of: key('host-matches-absent-ducks'),
+        matching: find.text('No-show'),
+      ),
     );
     expect(contests.calls, isEmpty);
     await tap(tester, dialogButton('Mark no-show'));
@@ -236,10 +240,10 @@ void main() {
   ) async {
     await pump(tester, matchesBoardState(), offline: true);
     expect(key('host-matches-offline'), findsOneWidget);
-    await tap(tester, find.text('Check').first);
+    await tap(tester, checkScore);
     await tap(tester, find.text('Confirm score'));
     for (var turn = 0; turn < 10; turn++) {
-      await tester.pump(const Duration(milliseconds: 10));
+      await pumpFeatureUiFor(tester, const Duration(milliseconds: 10));
     }
     expect(contests.calls, isEmpty);
     expect(

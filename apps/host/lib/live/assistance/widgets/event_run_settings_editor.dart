@@ -55,6 +55,8 @@ class EventRunSettingsEditor extends StatelessWidget {
           title: l10n.hostRunTitle,
           children: [
             CatchChoiceInput<EventRunStyle>.described(
+              contractExemption:
+                  'Picks which progression to save; the choice itself is not a stored field.',
               values: EventRunStyle.values,
               itemKeyBuilder: (style) =>
                   ValueKey<String>('event-run-style-${style.name}'),

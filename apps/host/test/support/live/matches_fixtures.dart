@@ -23,7 +23,6 @@ import 'live_fixtures.dart';
 /// 10:41 AM.
 
 final matchesEvent = buildEvent(
-  id: 'event-1',
   organizerId: 'org-1',
   name: 'Summer Doubles',
   startTime: contestFixtureStart,
@@ -86,7 +85,6 @@ HostMatchesState matchesBoardState({
     'otters': ['a-1', 'a-2'],
     'biscuits': ['a-3', 'a-4'],
   },
-  attendees: const [],
 );
 
 HostMatchesState turnsBoardState({

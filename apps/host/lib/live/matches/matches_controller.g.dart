@@ -140,7 +140,7 @@ final class HostMatchesCommandsProvider
 }
 
 String _$hostMatchesCommandsHash() =>
-    r'ccfe6410b38153ab8b49da814c369a2cae2308cc';
+    r'a8f286ae5a25b46cc6de1683a5e35ead848f2a83';
 
 /// What the host does to the matches. The board's listener brings back the
 /// result of each, so nothing here invalidates a read.

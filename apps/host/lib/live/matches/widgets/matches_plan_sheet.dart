@@ -56,6 +56,8 @@ class _HostMatchesPlanSheetState extends State<HostMatchesPlanSheet> {
         children: [
           if (board.resources.length > 1)
             CatchChoiceInput<String>.form(
+              contractExemption:
+                  'Lists the courts this board already has; the server checks the one sent.',
               label: l10n.hostMatchesCourt,
               copy: catchFieldLabelTextCopy(l10n),
               values: [for (final court in board.resources) court.id],

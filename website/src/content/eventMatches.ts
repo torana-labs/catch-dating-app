@@ -78,7 +78,6 @@ export const guestMatchesCopy = {
   notAgreed: "Not confirmed yet",
   points: (points: number) => points === 1 ? "1 point" : `${points} points`,
   record: (played: number, won: number) => `${played} played, ${won} won`,
-  you: "You",
   showAll: (count: number) => `Show all ${count}`,
 };
 

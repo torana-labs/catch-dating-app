@@ -23,6 +23,7 @@ class HostMatchesAbsentSection extends StatelessWidget {
         for (final entryId in contest.sideEntryIds)
           if (board.entry(entryId) case final entry? when !entry.withdrawn)
             CatchIndexRow(
+              key: ValueKey<String>('host-matches-absent-${entry.entryId}'),
               title: entry.name,
               titleMaxLines: 3,
               onTap: null,
