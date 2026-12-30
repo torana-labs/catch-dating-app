@@ -5,6 +5,8 @@ import {leaveEventWaitlistHandler, safetyLeaveWaitlistDeps} from
   "../../../domain/bookings/joinEventWaitlist";
 import {callable, callableWithLimits} from
   "../../../platform/callables/callable";
+import {reportEventHostPhotoEndpoint} from
+  "../../../domain/events/eventPhotoReview";
 import {guestRequest} from "../../../domain/safety/accountActionBookings";
 import {
   accountActionPlatformDeps,
@@ -15,6 +17,7 @@ import {
   expireAccountSafetyActionsNow,
 } from "../../../domain/safety/accountActions";
 import {
+  fileSafetyReport,
   type ReportingDeps,
   reportGuestEndpoint,
   reportingPlatformDeps,
@@ -87,3 +90,6 @@ export const reportGuest = callable({
   input: validateReportGuestCallablePayload,
   handler: (request) => reportGuestEndpoint(request, reportingDeps),
 });
+
+export const reportEventHostPhoto = reportEventHostPhotoEndpoint((input) =>
+  fileSafetyReport(reportingDeps, input));

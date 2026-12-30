@@ -44,6 +44,7 @@ const SERVER_ONLY = [
   "eventApprovalNotificationSettings",
   "eventPlanChanges",
   "eventRosterHandoffs",
+  "eventRunUpdates",
   "eventSeatIdentityAliases",
   "eventSeatLedgers",
   "eventSeatRequestReceipts",

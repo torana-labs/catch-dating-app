@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callables/list_event_host_photos_payload.schema.json",
   "title": "ListEventHostPhotosCallablePayload",
-  "description": "The photos the event's host team shared, newest first. Guests who checked in and the organizer's owner and managers see them; anyone else receives an empty list with access none.",
+  "description": "The photos the event's host team and its guests shared, newest first. Guests who checked in and the organizer's owner and managers see them; anyone else receives an empty list with access none.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -13,6 +13,10 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 180
+    },
+    "includeHeld": {
+      "type": "boolean",
+      "description": "Sent by apps that can mark a held photo: the host team then also gets every held photo, and a guest their own. Apps that leave it out get only shown photos."
     }
   }
 }

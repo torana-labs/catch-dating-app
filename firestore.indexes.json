@@ -9051,6 +9051,12 @@
       "indexes": []
     },
     {
+      "collectionGroup": "eventRunUpdates",
+      "fieldPath": "expireAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
       "collectionGroup": "eventGuestDisclosures",
       "fieldPath": "expiresAt",
       "ttl": true,

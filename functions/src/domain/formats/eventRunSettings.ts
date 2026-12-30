@@ -13,17 +13,19 @@ import {
 // shape and never check which kind of event it is.
 
 export type EventRunSettings =
-  NonNullable<EventSuccessPlanDocument["runSettings"]>;
+  Required<NonNullable<EventSuccessPlanDocument["runSettings"]>>;
 export type EventGroupingRule = EventRunSettings["rules"][number];
 
 type GroupingMode = EventGroupingRule["mode"];
 
 /** The parts of a plan that say how its event runs, as they were saved. */
 export interface EventRunSettingsPlan {
-  runSettings?: EventRunSettings;
+  runSettings?: EventSuccessPlanDocument["runSettings"];
   entry?: EventRunSettings["entry"];
   progression?: EventRunSettings["progression"];
   result?: EventRunSettings["result"];
+  messages?: EventRunSettings["messages"];
+  guestPhotos?: EventRunSettings["guestPhotos"];
   structureConfig?: {
     balanceActivityAttributes?: unknown;
     clusterActivityAttributes?: unknown;
@@ -72,7 +74,10 @@ export function eventRunSettingsFor(
   plan: EventRunSettingsPlan,
   eventFormat: EventFormatSnapshot | undefined
 ): EventRunSettings {
-  if (plan.runSettings) return plan.runSettings;
+  // Nothing is sent and no guest adds a photo until the host says so.
+  if (plan.runSettings) {
+    return {messages: [], guestPhotos: false, ...plan.runSettings};
+  }
   const {durationShape, unitOutcome} = eventSuccessPrimitivesFor(eventFormat);
   return {
     version: 1,
@@ -81,6 +86,8 @@ export function eventRunSettingsFor(
     rules: rulesFromOlderFields(plan),
     progression: plan.progression ?? {kind: progressionFor(durationShape)},
     result: plan.result ?? {kind: resultFor(unitOutcome)},
+    messages: plan.messages ?? [],
+    guestPhotos: plan.guestPhotos ?? false,
   };
 }
 
@@ -105,7 +112,7 @@ export function eventRunSettingsProblems(
   settings: EventRunSettings,
   formRuleIds: ReadonlySet<string> = new Set()
 ): string[] {
-  const {entry, progression, result, rules} = settings;
+  const {entry, messages, progression, result, rules} = settings;
   const problems: string[] = [];
   if (entry.minMembers > entry.maxMembers) {
     problems.push("The smallest entry is larger than the largest.");
@@ -146,6 +153,15 @@ export function eventRunSettingsProblems(
     if (result.minimumMark >= result.maximumMark) {
       problems.push("The lowest mark must be below the highest.");
     }
+  }
+  if (messages.includes("upNext") && progression.kind === "continuous") {
+    problems.push("Guests can't be told when they're up next, because this " +
+      "event has no rounds, matches or stage turns.");
+  }
+  if (messages.includes("results") &&
+      (result.kind === "none" || result.kind === "completion")) {
+    problems.push("Guests can't be told the results, because this event " +
+      "doesn't record any.");
   }
   const seen = new Set<string>();
   for (const {fact} of rules) {

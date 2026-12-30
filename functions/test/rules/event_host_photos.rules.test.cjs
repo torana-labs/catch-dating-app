@@ -91,6 +91,21 @@ describe("firestore.rules", () => {
       }
     });
 
+    it("keeps a held photo to the host team", async () => {
+      await seedHostPhotoEvent();
+      await seed(["eventHostPhotos", photoId], hostPhoto({
+        addedBy: "guest", uploadedByUid: "attended-1", status: "held",
+      }));
+      for (const uid of ["attended-1", "door-1"]) {
+        await assertFails(getDoc(doc(authedDb(uid), "eventHostPhotos", photoId)));
+      }
+      await assertSucceeds(getDoc(doc(authedDb("host-1"), "eventHostPhotos", photoId)));
+      await seed(["eventHostPhotos", photoId], hostPhoto({
+        addedBy: "guest", uploadedByUid: "attended-1", status: "shown",
+      }));
+      await assertSucceeds(getDoc(doc(authedDb("door-1"), "eventHostPhotos", photoId)));
+    });
+
     it("denies guests who did not check in, strangers and signed-out readers", async () => {
       await seedHostPhotoEvent();
 

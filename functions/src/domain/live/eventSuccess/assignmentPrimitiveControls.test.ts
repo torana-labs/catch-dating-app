@@ -165,7 +165,8 @@ test("saved run settings drive the engine, or are refused with a reason",
       mode: "balance" as const, strength: "medium" as const};
     const runSettings: EventRunSettings = {version: 1,
       entry: {kind: "person", minMembers: 1, maxMembers: 1, placeSolo: true},
-      rules: [rule], progression: {kind: "rounds"}, result: {kind: "points"}};
+      rules: [rule], progression: {kind: "rounds"}, result: {kind: "points"},
+      messages: [], guestPhotos: false};
     assert.deepEqual(engineInputsForPlan({runSettings,
       structureConfig: {clusterActivityAttributes: ["paceBand"]},
     }).constraints, {activity: {balanceAttributes: ["skillBand"],

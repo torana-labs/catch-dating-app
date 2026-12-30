@@ -69,6 +69,7 @@ function seed(overrides: Record<string, FakeData | undefined> = {}) {
   return {
     "events/event-1": {organizerId: "org-1",
       startTime: admin.firestore.Timestamp.fromMillis(now.toMillis() - 1000)},
+    "eventSuccessPlans/event-1": {eventId: "event-1", guestPhotos: true},
     "organizers/org-1": {name: "Saturday Supper Club", hostUserId: "owner-1",
       ownerUserId: "owner-1", hostUserIds: ["owner-1", "manager-1"]},
     "eventBookings/event-1_guest-1": {eventId: "event-1",
@@ -97,6 +98,7 @@ function setup(overrides: Record<string, FakeData | undefined> = {}) {
     now: () => now,
     reencode: async () => ({display: Buffer.from("display-jpeg"),
       thumbnail: Buffer.from("thumb"), width: 2048, height: 1536}),
+    screen: async () => ({severity: "allow", results: {}}),
   };
   return {db, bucket, deps};
 }
@@ -132,6 +134,7 @@ test("the organizer owner can share too; guests and strangers cannot",
     const ctx = setup();
     ctx.bucket.put(STAGED, {uploaderUid: "owner-1"});
     await add(ctx, "owner-1");
+    ctx.db.setDoc("eventSuccessPlans/event-1", {eventId: "event-1"});
     for (const uid of ["guest-1", "stranger-1"]) {
       await assert.rejects(add(ctx, uid, "zzzzzzzzzzzzzzzzzzzz0000"),
         code("permission-denied"));

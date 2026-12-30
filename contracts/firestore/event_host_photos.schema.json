@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/event_host_photos.schema.json",
   "title": "EventHostPhotoDocument",
-  "description": "One photo the event's host team shared with guests after the event started, at eventHostPhotos/{eventId}_{photoId}. addEventHostPhoto re-encodes the host's staged upload into display and thumbnail JPEGs without EXIF or location metadata; the files live in private Storage under events/{eventId}/hostPhotos/{photoId}/ and leave the server only as short-lived signed URLs from listEventHostPhotos. Guests who checked in and the organizer's owner and managers may read the document; deleteEventHostPhoto removes the document and its files. Kept for as long as the event's chat history is kept.",
+  "description": "One photo of an event, shared after it started by the host team or by a guest who checked in, at eventHostPhotos/{eventId}_{photoId}. addEventHostPhoto re-encodes the staged upload into display and thumbnail JPEGs without EXIF or location metadata; the files live in private Storage under events/{eventId}/hostPhotos/{photoId}/ and leave the server only as short-lived signed URLs from listEventHostPhotos. Guests who checked in and the organizer's owner and managers may read a shown photo's document, and only the host team a held one's; deleteEventHostPhoto removes the document and its files. Kept for as long as the event's chat history is kept.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "eventHostPhotos",
@@ -76,6 +76,31 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 9007199254740991,
+      "x-catch-ownership": "callable-owned"
+    },
+    "addedBy": {
+      "type": "string",
+      "enum": ["host", "guest"],
+      "description": "Missing on photos from before guests could add them: the host team added those.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["shown", "held"],
+      "description": "held: only the host team and whoever added it see it, until the host shows or removes it. Missing means shown.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "heldReason": {
+      "type": ["string", "null"],
+      "enum": ["unscreened", "flagged", "reported", null],
+      "description": "Why it is held. unscreened: the automatic check couldn't run. flagged: the check found something to look at. reported: someone at the event reported it.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "reviewedAtMillis": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "When the host last chose to show it. A later report no longer hides it by itself.",
       "x-catch-ownership": "callable-owned"
     }
   }
