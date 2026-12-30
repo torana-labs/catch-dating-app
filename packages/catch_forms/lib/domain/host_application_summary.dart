@@ -9,6 +9,18 @@ enum HostApplicationReviewStatus {
   withdrawn,
 }
 
+/// The organizer team's own pile for someone nobody has answered yet: a
+/// plan, not a decision, and never shown to them. To sort is no pile.
+enum HostApplicationPile {
+  letIn,
+  maybe,
+  notNow;
+
+  static HostApplicationPile? fromNullable(Object? value) => value == null
+      ? null
+      : formOperationEnumByName(values, '$value', 'application pile');
+}
+
 enum HostApplicationSourceKind { native, tabularImport, connector }
 
 class HostApplicationSummary {
@@ -24,6 +36,7 @@ class HostApplicationSummary {
     required this.providerId,
     required this.submittedAt,
     required this.revision,
+    this.pile,
   });
 
   factory HostApplicationSummary.fromMap(Map<Object?, Object?> map) =>
@@ -50,6 +63,7 @@ class HostApplicationSummary {
         providerId: formOperationNullableString(map['providerId']),
         submittedAt: formOperationDateTime(map, 'submittedAtMillis'),
         revision: formOperationRequiredInt(map, 'revision'),
+        pile: HostApplicationPile.fromNullable(map['pile']),
       );
 
   final String applicationId;
@@ -63,4 +77,7 @@ class HostApplicationSummary {
   final String? providerId;
   final DateTime submittedAt;
   final int revision;
+
+  /// Null when it is still to sort, or already answered.
+  final HostApplicationPile? pile;
 }

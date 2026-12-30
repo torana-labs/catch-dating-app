@@ -170,6 +170,7 @@ import '../support/people/people_fixtures.dart';
 import '../support/programs/planner_captures.dart';
 import '../support/programs/staff_captures.dart';
 import 'entries/host_application_detail.dart';
+import 'entries/host_application_sort.dart';
 import 'entries/host_automations_phone.dart';
 import 'entries/host_chat_pages.dart';
 import 'entries/host_create_colleges.dart';
@@ -2401,6 +2402,7 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 };
 
 final screenCaptureCatalog = <ScreenCaptureEntry>[
+  ...hostApplicationSortCaptures,
   ...hostChatPageCaptures,
   ...hostEventPageCaptures,
   ...hostOrganizerAgentCaptures,

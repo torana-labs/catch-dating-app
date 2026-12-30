@@ -6187,7 +6187,14 @@ snapshot and per-question consent evidence. Canonical contact fields and
 organizer-only custom answers remain distinct even when they arrived in the
 same spreadsheet row. An application is not the Consumer launch-access
 `accessApplications/{uid}` document, a CRM contact, an event booking, or a
-public dating profile. The manager accept operation now atomically approves
+public dating profile. While an application waits for an answer its row may
+carry `pile` (`letIn`, `maybe` or `notNow`; absent or null means still to
+sort). `sortOrganizerApplications` writes it for up to 100 rows and reports an
+outcome for each. A pile is the team's own working state: it is shared by every
+manager, moves no `reviewStatus`, bumps no revision and notifies nobody. The
+last move wins; a reviewer note sent with a move still needs the revision it
+was read at. Answering the application clears its pile.
+The manager accept operation now atomically approves
 and creates or links an organizer contact through the shared contact writer.
 It resolves a unique active contact by provenance or exact endpoint/linked-UID
 candidates; conflicts require duplicate review. An exact retry reuses the
