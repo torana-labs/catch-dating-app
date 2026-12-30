@@ -5,6 +5,7 @@ import {beforeEach, describe, expect, it, vi} from "vitest";
 
 const runtime = vi.hoisted(() => ({user: null as null | {uid: string}}));
 const getEventRuntimeBootstrap = vi.hoisted(() => vi.fn());
+const fetchEventRuntimeWingmanCandidates = vi.hoisted(() => vi.fn());
 const getEventSuccessConversationGraph = vi.hoisted(() => vi.fn());
 const submitEventSuccessConversationGraph = vi.hoisted(() => vi.fn());
 const checkInEventRuntime = vi.hoisted(() => vi.fn());
@@ -26,7 +27,7 @@ vi.mock("../../../shared/firebase/firebase", () => ({
   claimEventRuntimeAccess: vi.fn(),
   completeEventRuntimeFirstHello: vi.fn(),
   createEventRuntimeAttendeeInviteLink,
-  fetchEventRuntimeWingmanCandidates: vi.fn(),
+  fetchEventRuntimeWingmanCandidates,
   getEventRuntimeBootstrap,
   getEventSuccessConversationGraph,
   heartbeatEventRuntimePresence,
@@ -122,6 +123,42 @@ describe("useEventRuntimeController", () => {
     );
     await waitFor(() => expect(result.current.stage).toBe("phone"));
     expect(result.current.bootstrap?.event.title).toBe("Courtyard Social");
+  });
+
+  it("says the people to meet didn't load, and keeps them through a failed refresh", async () => {
+    vi.useFakeTimers({shouldAdvanceTime: true});
+    try {
+      runtime.user = {uid: "guest-1"};
+      const live = bootstrap({
+        accessStatus: "ready",
+        attendanceStatus: "checkedIn",
+        eventId: "event-1",
+        organizerId: "club-1",
+        requiredFieldIds: ["displayName"],
+        completedFieldIds: ["displayName"],
+        runtimeProfile: null,
+      });
+      live.event.moduleIds = ["wingman_requests"] as never;
+      getEventRuntimeBootstrap.mockImplementation(async () => ({...live}));
+      const rhea = {uid: "guest-2", displayName: "Rhea"};
+      fetchEventRuntimeWingmanCandidates
+        .mockRejectedValueOnce(new Error("offline"))
+        .mockResolvedValueOnce({candidates: [rhea]})
+        .mockRejectedValueOnce(new Error("offline"));
+      const {result} = renderHook(
+        () => useEventRuntimeController("runtime_123456789012345678901234"),
+        {wrapper: wrapper()}
+      );
+      await waitFor(() => expect(result.current.wingmanCandidatesFailed).toBe(true));
+      await act(() => vi.advanceTimersByTimeAsync(15_000));
+      expect(result.current.wingmanCandidates).toEqual([rhea]);
+      expect(result.current.wingmanCandidatesFailed).toBe(false);
+      await act(() => vi.advanceTimersByTimeAsync(15_000));
+      expect(fetchEventRuntimeWingmanCandidates).toHaveBeenCalledTimes(3);
+      expect(result.current.wingmanCandidates).toEqual([rhea]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("opens live tools for a ready checked-in runtime identity", async () => {
