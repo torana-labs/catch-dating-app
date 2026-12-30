@@ -3,6 +3,7 @@ import {eventReviewCopy as copy} from "../../../content/eventReview";
 import {
   currencyOf,
   detailRows,
+  lengthText,
   meetingLocation,
   parseBooking,
   parseReviewedEvent,
@@ -36,6 +37,10 @@ it("shows every detail in the reader's words, at the event's own time", () => {
   expect(rows[copy.details.when]).toMatch(/Sun, Jan 10, 2027.*7:00\sAM.*90 minutes/u);
   expect(rows).toMatchObject({[copy.details.activity]: "Social run", [copy.details.price]: "₹500", [copy.details.places]: "30",
     [copy.details.refunds]: "Standard", [copy.details.distance]: "5 km · Easy pace", [copy.details.description]: about});
+});
+
+it("says long lengths in hours", () => {
+  expect([90, 240, 270, 1440].map(lengthText)).toEqual(["90 minutes", "4 hours", "4 hours 30 minutes", "24 hours"]);
 });
 
 it("says what isn't set, and leaves out what doesn't apply", () => {

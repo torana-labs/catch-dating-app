@@ -80,8 +80,7 @@ class OrganizerAgentActivityBody extends StatelessWidget {
 /// "Used a tool".
 String organizerAgentActionLabel(AppLocalizations l10n, String action) =>
     switch (action) {
-      'event.plan' ||
-      'event.draft' => l10n.hostOrganizerAgentsDidEventDraft,
+      'event.plan' || 'event.draft' => l10n.hostOrganizerAgentsDidEventDraft,
       'promotion.create-kit' => l10n.hostOrganizerAgentsDidPromotionKit,
       'guests.import-list' => l10n.hostOrganizerAgentsDidGuestImport,
       'message.event-update' => l10n.hostOrganizerAgentsDidEventUpdate,

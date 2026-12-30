@@ -67,11 +67,16 @@ test("the tournament prompt becomes a plan, and one approval makes it public wit
   assert.equal(ready.result.booking, "paid");
   assert.deepEqual(ready.result.plan, shown);
   let opened: FakeData | null = null;
+  const answered: unknown[] = [];
   const approved = await h.approve("apply", eventId, {confirm: {commandId: "event.approve-plan", previewHash: ready.previewHash}},
     {openBooking: async (request) => {
       opened = request.data as FakeData;
+    }, answerRequests: async (_, uid, event) => {
+      answered.push([uid, event]);
     }});
   assert.equal(approved.status, "applied");
+  // An assistant's waiting request for this event is answered by it.
+  assert.deepEqual(answered, [[UID, {organizerId: "org-one", eventId}]]);
   assert.equal(approved.result.bookingOpen, true);
   assert.equal(opened!.mode, "paid");
   assert.equal(h.event(eventId).publicationState, "published");

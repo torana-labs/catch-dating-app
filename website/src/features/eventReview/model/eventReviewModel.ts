@@ -129,6 +129,14 @@ export function currencyOf({terms, marketId}: ReviewedEvent): string {
   return terms?.currency ?? websiteCountries.find((item) => item.isoCode === city?.countryIsoCode.toUpperCase())?.currencyCode ?? "INR";
 }
 
+/** Up to two hours in minutes, and longer ones in hours. */
+export function lengthText(minutes: number): string {
+  const {details} = copy;
+  const rest = minutes % 60;
+  return minutes < 120 ? fill(details.minutes, {minutes}) : rest === 0 ? fill(details.hours, {hours: minutes / 60}) :
+    fill(details.hoursAndMinutes, {hours: Math.floor(minutes / 60), minutes: rest});
+}
+
 export interface DetailRow {
   title: string;
   value: string;
@@ -139,7 +147,7 @@ export function detailRows(event: ReviewedEvent): DetailRow[] {
   const {terms} = event;
   const rows: DetailRow[] = [
     {title: details.when, value: [whenLabel(event),
-      event.durationMinutes === null ? null : fill(details.minutes, {minutes: event.durationMinutes})].filter(Boolean).join(" · ")},
+      event.durationMinutes === null ? null : lengthText(event.durationMinutes)].filter(Boolean).join(" · ")},
     {title: details.activity, value: event.activity && Object.hasOwn(copy.activities, event.activity) ?
       copy.activities[event.activity as keyof typeof copy.activities] : details.missing},
     {title: details.price, value: !terms ? details.missing : terms.priceMinor === 0 ? details.free :

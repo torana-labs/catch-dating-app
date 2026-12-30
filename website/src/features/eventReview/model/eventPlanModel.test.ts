@@ -6,7 +6,7 @@ import {hackathonPlan, tournamentPlan} from "../../../stories/fixtures/eventPlan
 import {changedFields, contestsOf, formEditable, groupRows, messageRows, newQuestion, progressionAs, questionDrafts, questionRow, questionsChange,
   resultFor, ruleChoices, runRows, withRule} from "./eventPlanModel";
 
-const zone = "Asia/Kolkata";
+const zone = {timezone: "Asia/Kolkata", startTimeMillis: Date.UTC(2027, 0, 9, 3, 30)};
 const values = (rows: ReadonlyArray<{title: string; value: string}>) => Object.fromEntries(rows.map(({title, value}) => [title, value]));
 
 it("reads a tournament's plan in plain words, at the event's own time", () => {
@@ -22,6 +22,8 @@ it("reads a hackathon's plan the same way", () => {
     "What do you do?": "One of each"});
   expect(values(runRows(hackathonPlan, zone))).toMatchObject({Format: "One at a time on stage", Result: "Judges' marks, 1 to 10",
     "On stage": expect.stringMatching(/^15 turns, 12:30/u)});
+  // A stage on the event's second day says which day.
+  expect(values(runRows(hackathonPlan, {...zone, startTimeMillis: zone.startTimeMillis - 86_400_000}))["On stage"]).toMatch(/Sat/u);
   expect(runRows(hackathonPlan, zone).map(({title}) => title)).not.toContain(copy.run.courts);
   expect(hackathonPlan.questions.slice(1).map(questionRow).map(({value}) => value))
     .toEqual(["Harbor College, Lantern Institute, Other", "Developer, Designer, Product", copy.form.typed]);

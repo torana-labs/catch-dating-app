@@ -318,6 +318,12 @@ async function main() {
     renderTsEventPlanPresets(readContractJson(
       "catalogs/event_plan_presets.json"))
   );
+  addTextOutput(
+    "packages/platform/lib/schema_contracts/generated/" +
+      "event_plan_presets.g.dart",
+    renderDartEventPlanPresets(readContractJson(
+      "catalogs/event_plan_presets.json"))
+  );
   const whatsappMessageRateCatalog = readContractJson(
     "catalogs/whatsapp_message_rates.json"
   );
@@ -1885,6 +1891,56 @@ export const eventPlanPresets: Readonly<Record<EventPlanPresetId,
   Readonly<Pick<Input, "entry" | "rules" | "progression" | "result" |
     "messages" | "guestPhotos" | "questions">>>> = ${
   JSON.stringify(settings, null, 2)};
+`;
+}
+
+/** The same values for the Host app, with the words it lists them by. */
+function renderDartEventPlanPresets(catalog) {
+  const literal = (value) => Array.isArray(value) ?
+    `[${value.map(literal).join(", ")}]` :
+    value !== null && typeof value === "object" ?
+      `<String, dynamic>{${Object.entries(value).map(([key, item]) =>
+        `${dartString(key)}: ${literal(item)}`).join(", ")}}` :
+      typeof value === "string" ? dartString(value) : dartLiteral(value);
+  const entries = catalog.presets.map(({id, label, summary, settings}) => {
+    const {entry, rules, progression, result} = settings;
+    return `  EventPlanPresetContract(
+    id: ${dartString(id)},
+    label: ${dartString(label)},
+    summary: ${dartString(summary)},
+    entry: ${literal(entry)},
+    rules: ${literal(rules)},
+    progression: ${literal(progression)},
+    result: ${literal(result)},
+  ),`;
+  }).join("\n");
+  return `${dartGeneratedHeader()}// Source: contracts/catalogs/event_plan_presets.json.
+
+/// Setting values an event can start from. Values only: nothing reads the id
+/// after they are filled in.
+class EventPlanPresetContract {
+  const EventPlanPresetContract({
+    required this.id,
+    required this.label,
+    required this.summary,
+    required this.entry,
+    required this.rules,
+    required this.progression,
+    required this.result,
+  });
+
+  final String id;
+  final String label;
+  final String summary;
+  final Map<String, dynamic> entry;
+  final List<Map<String, dynamic>> rules;
+  final Map<String, dynamic> progression;
+  final Map<String, dynamic> result;
+}
+
+const eventPlanPresetContracts = <EventPlanPresetContract>[
+${entries}
+];
 `;
 }
 

@@ -51,7 +51,7 @@ export function EventPlanSections({event, plan, retry}: {event: ReviewedEvent; p
       {plan.editing === "groups" ? <GroupsEditor plan={plan} run={run} /> :
         <PlanTile action={copy.groups.edit} part="groups" plan={plan} rows={groupRows(run)} title={copy.groups.title} />}
       {plan.editing === "run" && contests ? <RunEditor contests={contests} plan={plan} run={run} /> :
-        <PlanTile action={copy.run.edit} part={contests ? "run" : undefined} plan={plan} rows={runRows(run, event.timezone)} title={copy.run.title} />}
+        <PlanTile action={copy.run.edit} part={contests ? "run" : undefined} plan={plan} rows={runRows(run, event)} title={copy.run.title} />}
       {plan.editing === "form" ? <FormEditor plan={plan} run={run} /> :
         <CatchSection action={outside && !plan.saving && formEditable(run) ? {label: copy.form.edit, onPressed: () => plan.edit("form")} : undefined} container="tile"
           dividers="between" empty={<CatchIndexRow density="compact" title={copy.form.empty} wrap />}

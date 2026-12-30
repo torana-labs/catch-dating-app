@@ -21,6 +21,7 @@ import 'package:catch_organizers/domain/agent_connection.dart';
 import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/clipboard.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -32,6 +33,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../support/organizer/organizer_fixtures.dart';
 
@@ -142,6 +144,7 @@ AgentApproval _request({
   List<String> lines = const ['Doors open at 7 now.', 'See you there!'],
   String hash = 'hash-1',
   bool started = false,
+  String? eventId,
 }) => AgentApproval(
   id: id,
   organizerId: 'lantern-lane',
@@ -152,6 +155,7 @@ AgentApproval _request({
   askedAt: DateTime(2026, 12, 22, 14),
   approveBy: DateTime(2026, 12, 23, 14),
   started: started,
+  eventId: eventId,
 );
 
 Finder _approve([String id = 'ap_1']) =>
@@ -172,6 +176,7 @@ Future<ProviderContainer> _pump(
   _Agents agents, {
   String tab = 'agents',
   List<String?>? copied,
+  List<Uri>? opened,
   Size size = const Size(390, 1600),
   double textScale = 1,
   Object? sessionError,
@@ -221,6 +226,16 @@ Future<ProviderContainer> _pump(
         if (sessionError != null)
           authenticatedSessionProvider.overrideWithValue(
             AsyncError(sessionError, StackTrace.empty),
+          ),
+        if (opened != null)
+          externalLinkControllerProvider.overrideWithValue(
+            ExternalLinkController((
+              uri, {
+              mode = LaunchMode.platformDefault,
+            }) async {
+              opened.add(uri);
+              return true;
+            }),
           ),
         appClockProvider.overrideWithValue(AppClock.custom(() => _now)),
         clipboardSetterProvider.overrideWithValue(
@@ -489,6 +504,21 @@ void main() {
           tester.getTopLeft(find.text('Connected by you on Dec 12, 2026')).dy,
         ),
       );
+      expect(agents.decisions, isEmpty);
+    });
+
+    testWidgets('a whole event plan is reviewed on its page, never approved '
+        'here', (tester) async {
+      final opened = <Uri>[];
+      final agents = _Agents([_mine])
+        ..waiting.add(_request(eventId: 'event-one'));
+      await _pump(tester, agents, opened: opened);
+      expect(_approve(), findsNothing);
+      expect(_decline(), findsOneWidget);
+      await tester.tap(find.text('Review the plan'));
+      await tester.pump();
+      expect(opened.single.path, '/host/events/review/');
+      expect(opened.single.queryParameters, {'eventId': 'event-one'});
       expect(agents.decisions, isEmpty);
     });
 

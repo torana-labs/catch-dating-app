@@ -1,7 +1,7 @@
 import {interpolateContent as fill} from "@content/interpolate";
 import {eventReviewCopy as copy} from "../../../content/eventReview";
 import type {EventPlanInput, EventRunPlan} from "../../../shared/firebase/firebase";
-import type {DetailRow} from "./eventReviewModel";
+import {lengthText, type DetailRow, type ReviewedEvent} from "./eventReviewModel";
 
 /** One saved change to the plan: the fields event.plan takes, but for the event they are about. */
 export type PlanChange = Omit<EventPlanInput, "organizerId" | "eventId" | "startFrom">;
@@ -42,9 +42,9 @@ export function groupRows(plan: EventRunPlan): DetailRow[] {
   return [...rows, ...plan.rules.map((rule) => ({title: factLabel(rule.fact, plan.questions), value: groups.modes[rule.mode]}))];
 }
 
-const minutes = (count: number) => count === 1 ? copy.run.minute : fill(copy.run.minutes, {minutes: count});
+const minutes = (count: number) => count === 1 ? copy.run.minute : lengthText(count);
 
-export function runRows(plan: EventRunPlan, timezone: string): DetailRow[] {
+export function runRows(plan: EventRunPlan, event: EventTimes): DetailRow[] {
   const {run} = copy;
   const contests = contestsOf(plan);
   const kind = run.kinds[plan.progression.kind];
@@ -57,11 +57,11 @@ export function runRows(plan: EventRunPlan, timezone: string): DetailRow[] {
   if (plan.courts !== null) rows.push({title: run.courts, value: String(plan.courts)});
   rows.push({title: run.result, value: plan.result.kind === "judged" ?
     fill(run.results.judged, {minimum: plan.result.minimumMark, maximum: plan.result.maximumMark}) : run.results[plan.result.kind]});
-  return [...rows, ...scheduleRows(plan, timezone)];
+  return [...rows, ...scheduleRows(plan, event)];
 }
 
 /** Pools, knockout and stage, each as one run of matches or turns. */
-function scheduleRows({schedule}: EventRunPlan, timezone: string): DetailRow[] {
+function scheduleRows({schedule}: EventRunPlan, event: EventTimes): DetailRow[] {
   if (!schedule) return [];
   const {run} = copy;
   const rows = (["pool", "knockout", "turn"] as const).flatMap((stage): DetailRow[] => {
@@ -70,15 +70,19 @@ function scheduleRows({schedule}: EventRunPlan, timezone: string): DetailRow[] {
     const count = runs.reduce((total, item) => total + item.contestCount, 0);
     const words = stage === "turn" ? count === 1 ? run.contests.turn : run.contests.turns :
       count === 1 ? run.contests.match : run.contests.matches;
-    const times = timeRange(Math.min(...runs.map((item) => item.startsAtMillis)), Math.max(...runs.map((item) => item.endsAtMillis)), timezone);
+    const times = timeRange(Math.min(...runs.map((item) => item.startsAtMillis)), Math.max(...runs.map((item) => item.endsAtMillis)), event);
     return [{title: run.stages[stage], value: fill(words, {count, times})}];
   });
   return [...rows, {title: run.spare, value: minutes(schedule.spareMinutes)}];
 }
 
-/** Both ends where the event is; the days too when they differ. */
-export function timeRange(from: number, to: number, timezone: string): string {
-  return new Intl.DateTimeFormat("en-US", {hour: "numeric", minute: "2-digit", timeZone: timezone})
+type EventTimes = Pick<ReviewedEvent, "startTimeMillis" | "timezone">;
+
+/** Both ends where the event is, with the day when it isn't the event's first. */
+function timeRange(from: number, to: number, {startTimeMillis, timezone}: EventTimes): string {
+  const day = new Intl.DateTimeFormat("en-CA", {dateStyle: "short", timeZone: timezone});
+  const later = day.format(to) !== day.format(startTimeMillis);
+  return new Intl.DateTimeFormat("en-US", {...(later ? {weekday: "short"} : {}), hour: "numeric", minute: "2-digit", timeZone: timezone})
     .formatRange(new Date(from), new Date(to));
 }
 

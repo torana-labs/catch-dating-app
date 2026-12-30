@@ -216,8 +216,10 @@ event public, so it isn't a tool and doesn't list the agent surface: the
 catalog names it as `event.plan`'s `approvedBy`. An agent calls
 `ask_for_approval` with tool `event_plan` and only the `eventId`. The first
 call answers with what approving does and what is still missing; calling again
-with that `previewHash` stores the request. The person's own approval runs the
-command.
+with that `previewHash` stores the request. The link the agent gets, and the
+request in the person's list, open `/host/events/review/`: a whole plan is read,
+changed and approved there. Approving on that page answers the person's waiting
+requests for the event (`answerPlanRequests`), whichever agent asked.
 
 `event.plan` also ends with a link to `/host/events/review/`, where a
 person who manages the organizer:
@@ -226,9 +228,16 @@ person who manages the organizer:
   results are shown to people, with Google's attribution, and never go to an
   agent.
 - makes the organizer's page public, if they own it and it isn't.
-- publishes, then opens website booking.
+- changes any part of the plan: the event, who takes part and how they are
+  grouped, how it runs, the sign-up form, messages and photos. Each part is
+  saved through `event.plan` itself (`surface: "website"`), so a person's
+  change meets the same checks as an agent's, with the same fixes to take.
+- approves it all once with `event.approve-plan`, which publishes the event and
+  opens its sign-up form or booking. The page sends the hash of the plan on
+  screen, so a plan that changed since has to be read again.
 
-The page calls the Host app's own callables as the signed-in member. Nothing
+The page's other steps call the Host app's own callables as the signed-in
+member. Nothing
 an agent sends can start any of these steps.
 
 ### Missing features

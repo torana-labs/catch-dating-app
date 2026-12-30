@@ -220,11 +220,11 @@ function PublishSection(props: Ready) {
   const {event, plan, canPublish, publishing, publishFailed, settling} = props;
   const {booking, plan: run} = plan.approval;
   const reach = [event.linkOnly ? copy.publish.link : copy.publish.listed, ...(booking ? [copy.publish[booking]] : []),
-    ...(run?.messages.length ? [run.messagesOn ? copy.publish.messagesOn : copy.publish.messages] : [])].join(" ");
+    ...(run?.messages.length ? [copy.publish.messages] : [])].join(" ");
   return (
     <CatchStack gap={8}>
       <CatchText as="p" tone="secondary" variant="body-small">
-        {canPublish || publishing || settling ? reach : copy.publish.blocked}
+        {canPublish || publishing || settling ? reach : plan.editing ? copy.publish.editing : copy.publish.blocked}
       </CatchText>
       <CatchStack align="start">
         <CatchButton label={copy.publish.action} onPressed={canPublish ? props.publish : null} size="md"

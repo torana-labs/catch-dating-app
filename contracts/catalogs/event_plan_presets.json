@@ -6,6 +6,7 @@
     {
       "id": "tournament",
       "label": "Tournament",
+      "summary": "Pairs of even skill. Pools, then a knockout.",
       "settings": {
         "entry": {
           "kind": "pair",
@@ -47,6 +48,7 @@
     {
       "id": "hackathon",
       "label": "Hackathon",
+      "summary": "Teams of up to 4. One turn each on stage, with judges' marks.",
       "settings": {
         "entry": {
           "kind": "team",
