@@ -87,11 +87,15 @@ class CatchBarIndicator extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.end,
                         spacing: CatchSpacing.micro6,
                         children: [
-                          CatchText(
-                            '${bar.value}',
-                            variant: CatchTextVariant.labelAction,
-                            numeric: true,
-                            maxLines: 1,
+                          // A cut number reads as another number, so a value
+                          // wider than its column gets smaller instead.
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: CatchText(
+                              '${bar.value}',
+                              variant: CatchTextVariant.labelAction,
+                              numeric: true,
+                            ),
                           ),
                           AnimatedContainer(
                             duration: duration,
@@ -118,7 +122,10 @@ class CatchBarIndicator extends StatelessWidget {
                 ],
               ),
             ),
+            // A label wider than its bar wraps between its words ("27" over
+            // "Oct"), so a narrow phone or large text never cuts the day.
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               spacing: CatchSpacing.s3,
               children: [
                 for (final bar in bars)
@@ -128,7 +135,7 @@ class CatchBarIndicator extends StatelessWidget {
                       variant: CatchTextVariant.labelAction,
                       tone: CatchTextTone.secondary,
                       align: TextAlign.center,
-                      maxLines: 1,
+                      fitWords: true,
                     ),
                   ),
               ],
