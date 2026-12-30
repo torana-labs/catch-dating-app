@@ -5,6 +5,7 @@ import {requireAuth} from "../../../platform/access/auth";
 import type {
   EventAttendeeDocument,
   EventDocument,
+  EventLivePositionDocument,
   EventFormatSnapshot,
   EventRuntimeClaimRequestDocument,
   EventRuntimeParticipantDocument,
@@ -108,10 +109,6 @@ import {eventAttendeeId, normalizeRosterPhone} from
 import {eventGuests, eventTeam, publicCallable, withPhone}
   from "../../../platform/callables/policies";
 import {callable, callableWithSecrets} from "../../../platform/callables/callable";
-import {readRecords} from
-  "../../../platform/records/checkedReads";
-import {validateEventLivePositionDocument} from
-  "../../../platform/generated/validators/eventLivePositionDocument";
 
 
 interface EventRuntimeDeps {
@@ -974,8 +971,8 @@ async function publicLivePositions(
     .limit(20)
     .get();
   const nowMillis = now.toMillis();
-  return readRecords(snapshot.docs,
-    validateEventLivePositionDocument).flatMap(({data: position}) => {
+  return snapshot.docs.flatMap((doc) => {
+    const position = doc.data() as EventLivePositionDocument;
     const recordedAtMillis = position.recordedAt?.toMillis?.();
     const expiresAtMillis = position.expiresAt?.toMillis?.();
     const staleAtMillis = typeof recordedAtMillis === "number" ?

@@ -36,10 +36,6 @@ import {
 import {organizerManagers} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
 import {usesChannel} from "../../platform/messaging/messageTypes";
-import {readRecord} from
-  "../../platform/records/checkedReads";
-import {validateOrganizerPostDeliveryOperationDocument} from
-  "../../platform/generated/validators/organizerPostDeliveryOperationDocument";
 
 
 const weeklyQuota = 3;
@@ -102,15 +98,14 @@ export async function createOrganizerPostHandler(
     .doc(postId);
   const existingOperation = await operationRef.get();
   if (existingOperation.exists) {
-    const operation = readRecord(existingOperation,
-      validateOrganizerPostDeliveryOperationDocument);
+    const operation = existingOperation.data() as
+      OrganizerPostDeliveryOperationDocument;
     requireMatchingReplay(operation, {authorUid, payloadHash, data});
     const dispatched = await deps.dispatchDelivery?.(postId);
     if (dispatched) return {...dispatched, idempotentReplay: true};
     const refreshed = await operationRef.get();
     return operationResponse(
-      readRecord(refreshed,
-        validateOrganizerPostDeliveryOperationDocument),
+      refreshed.data() as OrganizerPostDeliveryOperationDocument,
       true,
     );
   }
@@ -151,8 +146,8 @@ export async function createOrganizerPostHandler(
         Promise.resolve(null),
     ]);
     if (operationSnap.exists) {
-      const operation = readRecord(operationSnap,
-        validateOrganizerPostDeliveryOperationDocument);
+      const operation = operationSnap.data() as
+        OrganizerPostDeliveryOperationDocument;
       requireMatchingReplay(operation, {
         authorUid,
         payloadHash,
@@ -257,8 +252,8 @@ export async function createOrganizerPostHandler(
 
   const dispatched = await deps.dispatchDelivery?.(postId);
   if (dispatched) return {...dispatched, idempotentReplay};
-  const operation = readRecord((await operationRef.get()),
-    validateOrganizerPostDeliveryOperationDocument);
+  const operation = (await operationRef.get()).data() as
+    OrganizerPostDeliveryOperationDocument;
   return operationResponse(operation, idempotentReplay);
 }
 

@@ -1,9 +1,5 @@
 import type {OnboardingDraftDocument} from
   "../../platform/generated/firestoreAdminTypes";
-import {readRecord} from
-  "../../platform/records/checkedReads";
-import {validateOnboardingDraftDocument} from
-  "../../platform/generated/validators/onboardingDraftDocument";
 
 // The private onboarding draft a verified guest finds in the app. Booking,
 // checkout and event-day commands start one inside their own transaction.
@@ -58,8 +54,7 @@ export async function prepareOnboardingPrefill(
   const ref = draftRef(db, uid);
   const snap = await tx.get(ref);
   return {
-    existing: snap.exists ? readRecord(snap,
-      validateOnboardingDraftDocument) : null,
+    existing: snap.exists ? snap.data() as OnboardingDraftDocument : null,
     apply: (patch) => {
       tx.set(ref, patch, {merge: true});
     },

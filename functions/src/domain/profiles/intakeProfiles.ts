@@ -1,9 +1,5 @@
 import type {ParticipantIntakeProfileDocument} from
   "../../platform/generated/firestoreAdminTypes";
-import {readRecordIfAny} from
-  "../../platform/records/checkedReads";
-import {validateParticipantIntakeProfileDocument} from
-  "../../platform/generated/validators/participantIntakeProfileDocument";
 
 /**
  * Reads a guest's private intake profile so a submitted form can keep the
@@ -26,8 +22,7 @@ export async function prepareReusableIntakeFields(
     tx.get(db.collection("deletedUsers").doc(uid)),
   ]);
   if (deleted.exists) return () => undefined;
-  const previous = readRecordIfAny(snap,
-    validateParticipantIntakeProfileDocument);
+  const previous = snap.data() as ParticipantIntakeProfileDocument | undefined;
   const byId = new Map((previous?.fields ?? []).map((field) =>
     [field.canonicalFieldId, field]));
   for (const field of fields) byId.set(field.canonicalFieldId, field);

@@ -23,10 +23,6 @@ import {
   checkoutPaymentFacts,
   nativePaymentFacts,
 } from "./organizerGrowthTriggers";
-import {readRecord} from
-  "../../../platform/records/checkedReads";
-import {validateOrganizerGrowthFactsDocument} from
-  "../../../platform/generated/validators/organizerGrowthFactsDocument";
 
 /**
  * Firestore holds every growth fact; BigQuery's copy is streamed once and a
@@ -314,8 +310,7 @@ async function loadReplaySources(db: FirebaseFirestore.Firestore):
     }
   }
   return {
-    facts: facts.map((doc) => readRecord(doc,
-      validateOrganizerGrowthFactsDocument)),
+    facts: facts.map((doc) => doc.data() as OrganizerGrowthFactsDocument),
     checkouts: checkoutSources.flatMap((source, index) =>
       checkouts[index].map((doc) => ({source, id: doc.id, data: doc.data()}))),
     nativePayments: native.map((doc) => ({id: doc.id, data: doc.data(),

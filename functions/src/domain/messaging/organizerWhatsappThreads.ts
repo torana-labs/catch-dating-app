@@ -5,10 +5,14 @@ import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
 import type {
+  OrganizerCampaignDocument,
   OrganizerCampaignRecipientDocument,
+  OrganizerContactChannelStateDocument,
   OrganizerContactDocument,
+  OrganizerContactEventEdgeDocument,
   HostWhatsappThreadViewDocument,
   OrganizerMessagingWebhookEventDocument,
+  OrganizerSenderConnectionDocument,
   OrganizerWhatsappMessageDocument,
   OrganizerWhatsappReplyOperationDocument,
   OrganizerWhatsappThreadDocument,
@@ -49,24 +53,6 @@ import {BRAND} from "../../platform/generated/brand";
 import {logHiddenCause} from "../../platform/callables/hiddenCause";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableAsWhatsappReader} from "../../platform/callables/callable";
-import {readRecord, readRecordIfAny} from
-  "../../platform/records/checkedReads";
-import {validateOrganizerCampaignDocument} from
-  "../../platform/generated/validators/organizerCampaignDocument";
-import {validateOrganizerContactChannelStateDocument} from
-  "../../platform/generated/validators/organizerContactChannelStateDocument";
-import {validateOrganizerContactDocument} from
-  "../../platform/generated/validators/organizerContactDocument";
-import {validateOrganizerContactEventEdgeDocument} from
-  "../../platform/generated/validators/organizerContactEventEdgeDocument";
-import {validateOrganizerSenderConnectionDocument} from
-  "../../platform/generated/validators/organizerSenderConnectionDocument";
-import {validateOrganizerWhatsappMessageDocument} from
-  "../../platform/generated/validators/organizerWhatsappMessageDocument";
-import {validateOrganizerWhatsappReplyOperationDocument} from
-  "../../platform/generated/validators/organizerWhatsappReplyOperationDocument";
-import {validateOrganizerWhatsappThreadDocument} from
-  "../../platform/generated/validators/organizerWhatsappThreadDocument";
 
 const dayMillis = 24 * 60 * 60 * 1000;
 export const whatsappServiceWindowMillis = dayMillis;
@@ -123,8 +109,7 @@ export async function persistInboundWhatsappMessage(params: {
       .where("contactId", "==", params.contactId).limit(50).get(),
   ]);
   const eventIds = new Set(edgeSnapshot.docs.flatMap((document) => {
-    const edge = readRecord(document,
-      validateOrganizerContactEventEdgeDocument);
+    const edge = document.data() as OrganizerContactEventEdgeDocument;
     return edge.organizerId === organizerId ? [edge.eventId] : [];
   }));
   if (campaignEventId) eventIds.add(campaignEventId);
@@ -138,8 +123,8 @@ export async function persistInboundWhatsappMessage(params: {
       tx.get(threadRef),
     ]);
     if (existingMessage.exists) return;
-    const existing = readRecordIfAny(existingThreadSnapshot,
-      validateOrganizerWhatsappThreadDocument);
+    const existing = existingThreadSnapshot.data() as
+      OrganizerWhatsappThreadDocument | undefined;
     const lastInboundAt = laterTimestamp(existing?.lastInboundAt, occurredAt);
     const serviceWindowExpiresAt = admin.firestore.Timestamp.fromMillis(
       lastInboundAt.toMillis() + whatsappServiceWindowMillis
@@ -252,8 +237,8 @@ export async function sendOrganizerWhatsappReplyHandler(
         tx.get(messageRef),
         tx.get(threadRef),
       ]);
-    const existingMessage = readRecordIfAny(messageSnapshot,
-      validateOrganizerWhatsappMessageDocument);
+    const existingMessage = messageSnapshot.data() as
+      OrganizerWhatsappMessageDocument | undefined;
     if (existingMessage) {
       if (existingMessage.organizerId !== data.organizerId ||
           existingMessage.threadId !== data.threadId ||
@@ -272,8 +257,8 @@ export async function sendOrganizerWhatsappReplyHandler(
         } satisfies SendOrganizerWhatsappReplyCallableResponse,
       };
     }
-    const operation = readRecordIfAny(operationSnapshot,
-      validateOrganizerWhatsappReplyOperationDocument);
+    const operation = operationSnapshot.data() as
+      OrganizerWhatsappReplyOperationDocument | undefined;
     if (operation) {
       assertMatchingReplyOperation(operation, {
         organizerId: data.organizerId,
@@ -291,8 +276,8 @@ export async function sendOrganizerWhatsappReplyHandler(
       );
     }
     if (!whatsapp) throw new HttpsError("unavailable", WHATSAPP_PAUSED);
-    const thread = readRecordIfAny(threadSnapshot,
-      validateOrganizerWhatsappThreadDocument);
+    const thread = threadSnapshot.data() as
+      OrganizerWhatsappThreadDocument | undefined;
     if (!thread || thread.organizerId !== data.organizerId ||
         thread.expiresAt.toMillis() <= now.toMillis()) {
       throw new HttpsError("not-found", "WhatsApp thread not found.");
@@ -336,12 +321,12 @@ export async function sendOrganizerWhatsappReplyHandler(
         .where("endpointHash", "==", thread.endpointHash)
         .limit(SHARED_NUMBER_LIMIT)) : null,
     ]);
-    const contact = readRecordIfAny(contactSnapshot,
-      validateOrganizerContactDocument);
-    const connection = readRecordIfAny(connectionSnapshot,
-      validateOrganizerSenderConnectionDocument);
-    const channel = readRecordIfAny(channelSnapshot,
-      validateOrganizerContactChannelStateDocument);
+    const contact = contactSnapshot.data() as OrganizerContactDocument |
+      undefined;
+    const connection = connectionSnapshot.data() as
+      OrganizerSenderConnectionDocument | undefined;
+    const channel = channelSnapshot.data() as
+      OrganizerContactChannelStateDocument | undefined;
     let phoneE164: string | null = null;
     if (unknownSender) {
       phoneE164 = thread.senderPhoneE164 ?? null;
@@ -465,8 +450,8 @@ export async function sendOrganizerWhatsappReplyHandler(
           tx.get(messageRef),
           tx.get(threadRef),
         ]);
-      const liveOperation = readRecordIfAny(liveOperationSnapshot,
-        validateOrganizerWhatsappReplyOperationDocument);
+      const liveOperation = liveOperationSnapshot.data() as
+        OrganizerWhatsappReplyOperationDocument | undefined;
       if (!liveOperation || liveOperation.state !== "pending" ||
           liveOperation.bodyHash !== bodyHash) {
         throw new HttpsError(
@@ -480,8 +465,8 @@ export async function sendOrganizerWhatsappReplyHandler(
           "WhatsApp reply message changed before completion."
         );
       }
-      const liveThread = readRecordIfAny(liveThreadSnapshot,
-        validateOrganizerWhatsappThreadDocument);
+      const liveThread = liveThreadSnapshot.data() as
+        OrganizerWhatsappThreadDocument | undefined;
       if (!liveThread || liveThread.organizerId !== data.organizerId) {
         throw new HttpsError("not-found", "WhatsApp thread not found.");
       }
@@ -573,8 +558,8 @@ async function deletePendingReplyOperation(
 ): Promise<void> {
   await db.runTransaction(async (tx) => {
     const snapshot = await tx.get(operationRef);
-    const operation = readRecordIfAny(snapshot,
-      validateOrganizerWhatsappReplyOperationDocument);
+    const operation = snapshot.data() as
+      OrganizerWhatsappReplyOperationDocument | undefined;
     if (operation?.state === "pending" && operation.bodyHash === bodyHash) {
       tx.delete(operationRef);
     }
@@ -589,8 +574,8 @@ async function markReplyOperationUnknown(
 ): Promise<void> {
   await db.runTransaction(async (tx) => {
     const snapshot = await tx.get(operationRef);
-    const operation = readRecordIfAny(snapshot,
-      validateOrganizerWhatsappReplyOperationDocument);
+    const operation = snapshot.data() as
+      OrganizerWhatsappReplyOperationDocument | undefined;
     if (operation?.state === "pending" && operation.bodyHash === bodyHash) {
       tx.update(operationRef, {state: "unknown", updatedAt: now});
     }
@@ -619,8 +604,7 @@ async function loadRecipientEventId(
   if (!recipient) return null;
   const snapshot = await db.collection("organizerCampaigns")
     .doc(recipient.campaignId).get();
-  const campaign = readRecordIfAny(snapshot,
-    validateOrganizerCampaignDocument);
+  const campaign = snapshot.data() as OrganizerCampaignDocument | undefined;
   return campaign?.organizerId === recipient.organizerId ?
     campaign.eventId : null;
 }

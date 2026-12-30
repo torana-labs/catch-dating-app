@@ -4,6 +4,8 @@ import * as logger from "firebase-functions/logger";
 import type {
   HostOrganizerBillingViewDocument,
   HostOrganizerEntitlementViewDocument,
+  OrganizerBillingPlanDocument,
+  OrganizerGrowthFactsDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {OrganizerEntitlementsDocument} from
   "../../../platform/generated/organizerEntitlementsDocument";
@@ -18,12 +20,6 @@ import {trialAnchorsFromFacts, trialWindow} from "../../../domain/payments/money
 import {organizerBillingPlansCollection, planStatusView} from
   "../../../domain/payments/money/organizerBillingPlan";
 import {grantRemaining} from "../../../domain/payments/entitlements/entitlementPolicy";
-import {readRecordIfAny} from
-  "../../../platform/records/checkedReads";
-import {validateOrganizerBillingPlanDocument} from
-  "../../../platform/generated/validators/organizerBillingPlanDocument";
-import {validateOrganizerGrowthFactsDocument} from
-  "../../../platform/generated/validators/organizerGrowthFactsDocument";
 
 export const hostOrganizerBillingViewsCollection = "hostOrganizerBillingViews";
 export const hostOrganizerEntitlementViewsCollection =
@@ -57,8 +53,7 @@ async function readTrial(db: Db, tx: Tx, organizerId: string):
   const facts = await tx.get(db.collection(growthFactsCollection)
     .doc(organizerId));
   const window = days === null ? null : trialWindow(trialAnchorsFromFacts(
-    readRecordIfAny(facts,
-      validateOrganizerGrowthFactsDocument)), days);
+    facts.data() as OrganizerGrowthFactsDocument | undefined), days);
   return {days, anchor: window?.anchor ?? null,
     startsAtMillis: window?.startsAtMillis ?? null,
     endsAtMillis: window?.endsAtMillis ?? null};
@@ -83,8 +78,8 @@ export async function readOrganizerBillingView(db: Db, tx: Tx,
   const plan = await tx.get(db.collection(organizerBillingPlansCollection)
     .doc(organizerId));
   return {organizerId, trial,
-    plan: planStatusView(readRecordIfAny(plan,
-      validateOrganizerBillingPlanDocument)), version: 1};
+    plan: planStatusView(plan.data() as OrganizerBillingPlanDocument |
+      undefined), version: 1};
 }
 
 /**

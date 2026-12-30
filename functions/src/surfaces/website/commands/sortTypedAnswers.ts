@@ -30,10 +30,6 @@ import type {SortTypedAnswersCallableResponse as Response} from
 import {validateSortTypedAnswersCallablePayload} from
   "../../../platform/generated/validators/sortTypedAnswersInput";
 import {eventTitleLabel} from "../../../platform/profiles/eventLabels";
-import {readRecordIfAny} from
-  "../../../platform/records/checkedReads";
-import {validateEventSuccessPlanDocument} from
-  "../../../platform/generated/validators/eventSuccessPlanDocument";
 
 // Command groups.sort-answers (contracts/commands/catalog.json). An assistant
 // suggests which typed "Other" answers mean the same thing. The summary lists
@@ -280,9 +276,8 @@ async function apply(run: Run, data: Payload, nowMillis: number):
   // The save and the receipt are two writes. A retry after a crash between
   // them finds its own save, which this request's id marks on the plan.
   const requestId = `sort_${commandReceiptKey(uid, idempotencyKey)}`;
-  const plan = readRecordIfAny((await db.collection("eventSuccessPlans").doc(input.eventId)
-    .get()),
-  validateEventSuccessPlanDocument);
+  const plan = (await db.collection("eventSuccessPlans").doc(input.eventId)
+    .get()).data() as EventSuccessPlanDocument | undefined;
   if (plan?.assignmentFeatureRequestId !== requestId) {
     assertConfirmMatches(COMMAND_ID, confirm, evaluation.hash);
     if (evaluation.reasons.length > 0) return previewed(run, evaluation);

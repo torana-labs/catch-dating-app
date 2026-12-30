@@ -24,12 +24,6 @@ import {
 } from "./organizerSpendStore";
 import {SourceInvalidError} from "./support/sourceInvalid";
 import {planViewWrite, ViewOutcome} from "./support/viewWrite";
-import {readCopy, readRecordIfAny} from
-  "../../../platform/records/checkedReads";
-import {validateHostEventRosterInsightViewDocument} from
-  "../../../platform/generated/validators/hostEventRosterInsightViewDocument";
-import {validateOrganizerSpendTotalsDocument} from
-  "../../../platform/generated/validators/organizerSpendTotalsDocument";
 
 export const rosterInsightViewsCollection = "hostEventRosterInsightViews";
 export const maxRosterAttendees = 1000;
@@ -239,8 +233,7 @@ export async function reconcileRosterInsightView(
       return {kind: "removed", existed: viewSnap.exists};
     }
     const previous = viewSnap.exists ?
-      readCopy(viewSnap,
-        validateHostEventRosterInsightViewDocument) : null;
+      viewSnap.data() as HostEventRosterInsightViewDocument : null;
     const startTime = event.startTime;
     if (!isTimestamp(startTime) || !isNullableTimestamp(event.endTime)) {
       return recordInvalid(tx, viewRef, {eventId, organizerId, previous, now,
@@ -265,8 +258,7 @@ export async function reconcileRosterInsightView(
     const totalsSnap = await tx.get(db.collection(spendTotalsCollection)
       .doc(organizerId));
     const spend = await rosterSpend(db, tx, {organizerId, cutoffAtMillis,
-      totals: readRecordIfAny(totalsSnap,
-        validateOrganizerSpendTotalsDocument),
+      totals: totalsSnap.data() as OrganizerSpendTotalsDocument | undefined,
       uids: [...sources.contacts.values()]
         .map((contact) => contact.data.linkedUid)
         .filter((uid): uid is string => uid !== null)});

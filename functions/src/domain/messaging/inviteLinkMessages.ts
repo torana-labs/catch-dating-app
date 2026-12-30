@@ -1,12 +1,9 @@
-
+import type {OrganizerCampaignRecipientDocument} from
+  "../../platform/generated/firestoreAdminTypes";
 import type {LinkMessageReaders} from "../../platform/links/siteLinks";
 import {inviteLinkPeople} from "../events/inviteLinkStore";
 import {organizerCampaignRecipientId} from
   "./organizerCampaignModel";
-import {readRecordIfAny} from
-  "../../platform/records/checkedReads";
-import {validateOrganizerCampaignRecipientDocument} from
-  "../../platform/generated/validators/organizerCampaignRecipientDocument";
 
 /**
  * What an event invitation says when its site link is opened. An open is a
@@ -39,9 +36,9 @@ export const broadcastLinkMessage: LinkMessageReaders["broadcast"] =
       return {record: true, sendState: "confirmed", sentAt: null,
         total: secretRef};
     }
-    const recipient = readRecordIfAny((await tx.get(db.collection("organizerCampaignRecipients")
-      .doc(organizerCampaignRecipientId(campaignId, contactId)))),
-    validateOrganizerCampaignRecipientDocument);
+    const recipient = (await tx.get(db.collection("organizerCampaignRecipients")
+      .doc(organizerCampaignRecipientId(campaignId, contactId)))).data() as
+        OrganizerCampaignRecipientDocument | undefined;
     const sentAt = recipient?.sentAt ?? recipient?.acceptedAt ?? null;
     return {record: recipient !== undefined,
       sendState: sentAt ? "confirmed" : "unconfirmed",

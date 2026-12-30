@@ -16,10 +16,6 @@ import {
   writeCatchBookingRoster,
 } from "./catchBookingRoster";
 import {updateEventBookingCounters} from "../events/eventDocumentWrites";
-import {readRecordIfAny} from
-  "../../platform/records/checkedReads";
-import {validateEventBookingDocument} from
-  "../../platform/generated/validators/eventBookingDocument";
 
 /** A booking that moved with its guest's place on the list. */
 export interface MovedBooking {
@@ -45,8 +41,7 @@ export function setBookingArrival(params: {
   now: FirebaseFirestore.Timestamp | FirebaseFirestore.FieldValue;
 }): MovedBooking | null {
   const {tx, bookingSnap, arrived, now} = params;
-  const booking = readRecordIfAny(bookingSnap,
-    validateEventBookingDocument);
+  const booking = bookingSnap?.data() as EventBookingDocument | undefined;
   if (!bookingSnap || !booking ||
       booking.status !== (arrived ? "signedUp" : "attended")) return null;
   tx.update(bookingSnap.ref, {

@@ -1,5 +1,7 @@
 import {createHash} from "crypto";
 import {HttpsError} from "firebase-functions/v2/https";
+import type {EventBookingDocument} from
+  "../../platform/generated/firestoreAdminTypes";
 import {FirestoreSeatIdentityAuthority, seatIdentityAliasId,
   seatIdentityValueHash,
   seatVerifiedPhoneProofId} from
@@ -13,10 +15,6 @@ import {
 import {deriveEventSeatPolicy} from "../events/eventSeatPolicy";
 import {type EventBookingCountersPatch, updateEventBookingCounters} from
   "../events/eventDocumentWrites";
-import {readUncheckedRecord} from
-  "../../platform/records/checkedReads";
-import type {EventBookingDocument} from
-  "../../platform/generated/firestoreAdminTypes";
 
 const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/u;
 
@@ -81,7 +79,8 @@ export async function deleteAccountEventParticipations(params: {
     const found = byEvent.get(eventId);
     await db.runTransaction(async (tx) => {
       const currentSnap = found ? await tx.get(found.ref) : null;
-      const current = readUncheckedRecord<EventBookingDocument>(currentSnap);
+      const current = currentSnap?.data() as EventBookingDocument |
+        undefined;
       if (current && (current.uid !== uid || current.eventId !== eventId)) {
         unavailable("Current participation identity is malformed.");
       }

@@ -41,10 +41,6 @@ import {
 } from "../../../domain/organizers/organizerPageWrites";
 import {organizerManagers} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
-import {readRecord} from
-  "../../../platform/records/checkedReads";
-import {validateOrganizerDocument} from
-  "../../../platform/generated/validators/organizerDocument";
 
 export interface OwnerPageDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -130,8 +126,7 @@ async function previewPage(
 ): Promise<ManageOrganizerOwnerPageCallableResponse> {
   const snap = await db.collection("organizers").doc(data.organizerId).get();
   if (!snap.exists ||
-      !ownerViewRole(readRecord(snap,
-        validateOrganizerDocument), uid)) {
+      !ownerViewRole(snap.data() as OrganizerDocument, uid)) {
     throw new HttpsError("permission-denied",
       "Only this organizer's team can preview the page.");
   }

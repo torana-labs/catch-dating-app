@@ -25,10 +25,6 @@ import {
 } from "./momentTravel";
 import {PROGRAM_FUNCTION_LIMIT, programFunctionOf} from
   "../../../platform/records/programEvents";
-import {readRecordIfAny} from
-  "../../../platform/records/checkedReads";
-import {validateOrganizerProgramDocument} from
-  "../../../platform/generated/validators/organizerProgramDocument";
 
 /**
  * Document <-> domain boundary for the moments collections. Documents are
@@ -474,8 +470,8 @@ export async function resolveMomentRecipients(
     const recipients = await db.runTransaction(async (tx) => {
       const grants = await staffGrantsFor(db, scope, tx);
       const program = scope.kind === "program" ?
-        readRecordIfAny((await tx.get(db.collection("organizerPrograms").doc(scope.programId))),
-          validateOrganizerProgramDocument) : undefined;
+        (await tx.get(db.collection("organizerPrograms").doc(scope.programId)))
+          .data() as OrganizerProgramDocument | undefined : undefined;
       const recipients: ResolvedRecipient[] = [];
       for (const doc of grants.docs) {
         const data = doc.data() as Record<string, unknown>;

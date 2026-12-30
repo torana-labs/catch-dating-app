@@ -4,15 +4,11 @@ import * as logger from "firebase-functions/logger";
 import type {
   HostFormAutomationRuleViewDocument,
   HostFormAutomationRunViewDocument,
+  OrganizerFormAutomationRuleDocument,
+  OrganizerFormAutomationRunDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import {ruleProjection, runProjection} from
   "../../../domain/messaging/organizerFormAutomations";
-import {readRecordIfAny} from
-  "../../../platform/records/checkedReads";
-import {validateOrganizerFormAutomationRuleDocument} from
-  "../../../platform/generated/validators/organizerFormAutomationRuleDocument";
-import {validateOrganizerFormAutomationRunDocument} from
-  "../../../platform/generated/validators/organizerFormAutomationRunDocument";
 
 export const hostFormAutomationRuleViewsCollection =
   "hostFormAutomationRuleViews";
@@ -37,8 +33,8 @@ export async function readHostFormAutomationRuleView(
   ruleId: string): Promise<HostFormAutomationRuleViewDocument | null> {
   const snapshot = await tx.get(db.collection("organizerFormAutomationRules")
     .doc(ruleId));
-  const rule = readRecordIfAny(snapshot,
-    validateOrganizerFormAutomationRuleDocument);
+  const rule = snapshot.data() as OrganizerFormAutomationRuleDocument |
+    undefined;
   if (!rule || !nonEmpty(rule.organizerId)) return null;
   return {organizerId: rule.organizerId, ruleId,
     formId: nonEmpty(rule.formId) ? rule.formId : null,
@@ -60,8 +56,8 @@ export async function readHostFormAutomationRunView(
   runId: string): Promise<HostFormAutomationRunViewDocument | null> {
   const snapshot = await tx.get(db.collection("organizerFormAutomationRuns")
     .doc(runId));
-  const run = readRecordIfAny(snapshot,
-    validateOrganizerFormAutomationRunDocument);
+  const run = snapshot.data() as OrganizerFormAutomationRunDocument |
+    undefined;
   if (!run || !nonEmpty(run.organizerId) || !nonEmpty(run.ruleId)) {
     return null;
   }

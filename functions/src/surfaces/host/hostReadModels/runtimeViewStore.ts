@@ -15,10 +15,6 @@ import {
   GuestViewDeps,
   runtimeViewsCollection,
 } from "./guestViewSupport";
-import {readCopy} from
-  "../../../platform/records/checkedReads";
-import {validateHostEventRuntimeViewDocument} from
-  "../../../platform/generated/validators/hostEventRuntimeViewDocument";
 
 /**
  * Re-evaluates the event's late-join automation view in one transaction:
@@ -51,8 +47,7 @@ export async function reconcileRuntimeView(
       .doc(context.organizerId));
     const viewRef = db.collection(runtimeViewsCollection).doc(id!);
     const previousSnap = existing.docs.find((doc) => doc.id === id);
-    const previous = previousSnap ? readCopy(previousSnap,
-      validateHostEventRuntimeViewDocument) :
+    const previous = previousSnap ? previousSnap.data() as ViewDocument :
       null;
     const nowStamp = deps.now();
     const now = nowStamp.toMillis();

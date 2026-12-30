@@ -6,6 +6,8 @@ import {
   recordMatchSignal,
   recordSwipeSignal,
 } from "../../../domain/insights/marketplace/signalRecorders";
+import type {SwipeDocument} from
+  "../../../platform/generated/firestoreAdminTypes";
 import {schemaProfileDecisionTriggerPath} from
   "../../../platform/generated/schemaPaths";
 import {
@@ -23,10 +25,6 @@ import {
   type SwipeCreatedDeps,
   swipeCreatedPlatformDeps,
 } from "../../../domain/connections/matching/onSwipeCreated";
-import {readRecordIfAny} from
-  "../../../platform/records/checkedReads";
-import {validateSwipeDocument} from
-  "../../../platform/generated/validators/swipeDocument";
 
 const matchCreatedDeps: MatchCreatedDeps = {
   ...matchCreatedPlatformDeps,
@@ -64,7 +62,6 @@ export const onSwipeCreated = onDocumentCreated(
   (event) => onSwipeCreatedHandler({
     swiperId: event.params.swiperId,
     targetId: event.params.targetId,
-    swipeData: readRecordIfAny(event.data,
-      validateSwipeDocument),
+    swipeData: event.data?.data() as SwipeDocument | undefined,
   }, swipeCreatedDeps)
 );

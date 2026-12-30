@@ -1,18 +1,9 @@
 import {createHash} from "crypto";
 import {eventAttendeeId} from "../../platform/contact/rosterIdentity";
 import {organizerContactOriginId} from "../../platform/contact/organizerContactOrigins";
-import type {
-  EventAttendeeDocument,
-  OrganizerFormConversionReceiptDocument,
-} from "../../platform/generated/firestoreAdminTypes";
-import {readRecordIfAny} from
-  "../../platform/records/checkedReads";
-import {validateOrganizerContactDocument} from
-  "../../platform/generated/validators/organizerContactDocument";
-import {validateOrganizerContactOriginDocument} from
-  "../../platform/generated/validators/organizerContactOriginDocument";
-import {validateOrganizerFormConversionReceiptDocument} from
-  "../../platform/generated/validators/organizerFormConversionReceiptDocument";
+import type {EventAttendeeDocument, OrganizerContactDocument,
+  OrganizerContactOriginDocument, OrganizerFormConversionReceiptDocument} from
+  "../../platform/generated/firestoreAdminTypes";
 
 type Kind = OrganizerFormConversionReceiptDocument["kind"];
 
@@ -35,10 +26,10 @@ export async function formAdmissionContactId(params: {
   const responseId = attendee.externalReference;
   if (attendee.source !== "hostManual" || !responseId ||
       attendee.sourceRowId !== responseId.slice(0, 120)) return null;
-  const receipt = readRecordIfAny((await db.collection("organizerFormConversionReceipts")
+  const receipt = (await db.collection("organizerFormConversionReceipts")
     .doc(formConversionReceiptId(responseId, "eventAttendeeProposal",
-      attendee.eventId)).get()),
-  validateOrganizerFormConversionReceiptDocument);
+      attendee.eventId)).get()).data() as
+    OrganizerFormConversionReceiptDocument | undefined;
   if (!receipt || receipt.organizerId !== attendee.organizerId ||
       receipt.responseId !== responseId ||
       receipt.kind !== "eventAttendeeProposal" || receipt.status === "failed") {
@@ -56,19 +47,19 @@ export async function formAdmissionContactId(params: {
   // A completed immutable receipt may point at the legacy phone/email key.
   // Pending writes must use the current attendee-level reference identity.
   if (!expectedAttendeeId || expectedAttendeeId !== attendeeId) return null;
-  const origin = readRecordIfAny((await db.collection("organizerContactOrigins")
+  const origin = (await db.collection("organizerContactOrigins")
     .doc(organizerContactOriginId({organizerId: attendee.organizerId,
       sourceKind: "hostForm", sourceEntityKind: "hostFormResponse",
-      sourceEntityId: responseId})).get()),
-  validateOrganizerContactOriginDocument);
+      sourceEntityId: responseId})).get()).data() as
+    OrganizerContactOriginDocument | undefined;
   if (!origin || origin.organizerId !== attendee.organizerId ||
       origin.sourceEntityId !== responseId ||
       origin.formId !== receipt.formId) {
     return null;
   }
-  const contact = readRecordIfAny((await db.collection("organizerContacts")
-    .doc(origin.currentContactId).get()),
-  validateOrganizerContactDocument);
+  const contact = (await db.collection("organizerContacts")
+    .doc(origin.currentContactId).get()).data() as
+    OrganizerContactDocument | undefined;
   if (!contact || contact.organizerId !== attendee.organizerId ||
       contact.deletedAt || contact.hiddenAt || contact.mergedIntoContactId) {
     return null;

@@ -24,10 +24,6 @@ import {
   eventSuccessPresencePolicy,
   loadLikelyDepartedEventSuccessUids,
 } from "./presence";
-import {readRecord} from
-  "../../../platform/records/checkedReads";
-import {validateEventAttendeeDocument} from
-  "../../../platform/generated/validators/eventAttendeeDocument";
 
 const MAX_IN_FILTER_VALUES = 30;
 
@@ -213,8 +209,7 @@ async function loadCameWith(
 ): Promise<Map<string, {group: string | null; heldPlaces: number}>> {
   const snap = await db.collection("eventAttendees")
     .where("eventId", "==", eventId).get();
-  const rows = snap.docs.map((doc) => readRecord(doc,
-    validateEventAttendeeDocument));
+  const rows = snap.docs.map((doc) => doc.data() as EventAttendeeDocument);
   const heldPlaces = (some: EventAttendeeDocument[]) => some.reduce(
     (sum, row) => sum + placesOf(row) - (row.linkedUid ? 1 : 0), 0);
   const cameWith = new Map<string,

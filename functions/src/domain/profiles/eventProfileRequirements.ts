@@ -4,10 +4,6 @@ import type {
   UserProfileDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {eventAgeRange} from "../../platform/profiles/profileReadiness";
-import {readRecordIfAny} from
-  "../../platform/records/checkedReads";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
 
 export function eventAgeEligibility(
   event: EventDocument,
@@ -50,10 +46,9 @@ export async function assertPublicEventAge(input: {
   nowMillis: number;
 }): Promise<void> {
   if (!eventAgeRange(input.event)) return;
-  const user = readRecordIfAny((
+  const user = (
     await input.tx.get(input.db.collection("users").doc(input.uid))
-  ),
-  validateUserProfileDocument);
+  ).data() as UserProfileDocument | undefined;
   const eligibility = eventAgeEligibility(
     input.event,
     user,

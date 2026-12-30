@@ -7,6 +7,7 @@ import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import type {
   OrganizerBillDocument,
+  OrganizerDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {ListOrganizerBillsCallablePayload as Payload} from
   "../../../platform/generated/listOrganizerBillsCallablePayload";
@@ -17,10 +18,6 @@ import {validateListOrganizerBillsCallablePayload} from
 import {validateListOrganizerBillsCallableResponse} from
   "../../../platform/generated/validators/listOrganizerBillsOutput";
 import {organizerBillsCollection} from "./organizerBills";
-import {readRecordIfAny} from
-  "../../../platform/records/checkedReads";
-import {validateOrganizerDocument} from
-  "../../../platform/generated/validators/organizerDocument";
 
 type Bill = OrganizerBillDocument;
 type VisibleStatus = Result["bills"][number]["status"];
@@ -100,8 +97,7 @@ export async function listOrganizerBillsHandler(
     {maxRequests: 60, windowMs: 60 * 1000});
   const organizerSnap = await db.collection("organizers").doc(organizerId)
     .get();
-  const organizer = readRecordIfAny(organizerSnap,
-    validateOrganizerDocument);
+  const organizer = organizerSnap.data() as OrganizerDocument | undefined;
   if (!organizer || !isOrganizerOwner(organizer, uid)) {
     throw new HttpsError("permission-denied",
       "Only the organizer's owner can see its bills.");

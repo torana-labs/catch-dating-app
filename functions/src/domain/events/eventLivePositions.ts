@@ -23,10 +23,6 @@ import {requireDoc, validateCallableWithAjv} from "../../platform/callables/vali
 import {requireScheduledEvent} from "./configuredEvent";
 import {eventTeam} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
-import {readRecord} from
-  "../../platform/records/checkedReads";
-import {validateEventLivePositionDocument} from
-  "../../platform/generated/validators/eventLivePositionDocument";
 
 interface EventLivePositionDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -139,8 +135,7 @@ export async function publishEventLivePositionHandler(
       recordedAt: now,
       expiresAt,
       createdAt: current.exists ?
-        readRecord(current,
-          validateEventLivePositionDocument).createdAt : now,
+        (current.data() as EventLivePositionDocument).createdAt : now,
       updatedAt: now,
     };
     transaction.set(positionRef, document);

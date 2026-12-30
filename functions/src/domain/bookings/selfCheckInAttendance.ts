@@ -14,6 +14,7 @@ import {
 } from "../../platform/generated/validators/selfCheckInAttendanceInput";
 import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
+import type {EventDocument} from "../../platform/generated/firestoreAdminTypes";
 import {eventParticipationId} from "../../platform/access/relationshipDocuments";
 import {normalizeEventIdPayload} from "../events/eventPayloadNormalization";
 import {incrementInviteLinkCounterBestEffort} from "../events/inviteLinks";
@@ -25,10 +26,6 @@ import {
   requireEventVenueSessionDocument,
   verifyEventVenueSessionToken,
 } from "../events/venueSessions";
-import {readRecord} from
-  "../../platform/records/checkedReads";
-import {validateEventDocument} from
-  "../../platform/generated/validators/eventDocument";
 
 export interface SelfCheckInDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -106,8 +103,7 @@ export async function selfCheckInAttendanceHandler(
     if (!eventSnap.exists) {
       throw new HttpsError("not-found", "Event not found.");
     }
-    const event = readRecord(eventSnap,
-      validateEventDocument);
+    const event = eventSnap.data() as EventDocument;
     if (event.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",

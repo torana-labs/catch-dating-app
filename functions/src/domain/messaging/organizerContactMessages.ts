@@ -8,7 +8,10 @@ import {requireAuth} from "../../platform/access/auth";
 import {callableWithLimits} from "../../platform/callables/callable";
 import type {
   EventBroadcastDocument,
+  OrganizerBroadcastSummaryDocument,
   OrganizerCampaignDocument,
+  OrganizerCampaignRecipientDocument,
+  OrganizerContactDocument,
   OrganizerMomentSendDocument,
   OrganizerPostDeliveryRecipientDocument,
   OrganizerPostDocument,
@@ -24,18 +27,6 @@ import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {organizerFollowerReceiptId} from "./organizerPostDelivery";
 import {isUnknownWhatsappSender} from "./unknownWhatsappSender";
-import {readRecord, readRecordIfAny, readRecords} from
-  "../../platform/records/checkedReads";
-import {validateOrganizerBroadcastSummaryDocument} from
-  "../../platform/generated/validators/organizerBroadcastSummaryDocument";
-import {validateOrganizerCampaignRecipientDocument} from
-  "../../platform/generated/validators/organizerCampaignRecipientDocument";
-import {validateOrganizerContactDocument} from
-  "../../platform/generated/validators/organizerContactDocument";
-import {validateOrganizerMomentSendDocument} from
-  "../../platform/generated/validators/organizerMomentSendDocument";
-import {validateOrganizerPostDocument} from
-  "../../platform/generated/validators/organizerPostDocument";
 
 const maxMessages = 200;
 const maxPerSource = 100;
@@ -123,8 +114,7 @@ async function resolvePerson(
   if (data.contactId) {
     const read = async (id: string) => {
       const snapshot = await contacts.doc(id).get();
-      const contact = readRecordIfAny(snapshot,
-        validateOrganizerContactDocument);
+      const contact = snapshot.data() as OrganizerContactDocument | undefined;
       return contact?.organizerId === data.organizerId &&
         contact.deletedAt === null ? contact : null;
     };
@@ -146,8 +136,7 @@ async function resolvePerson(
     .limit(5)
     .get();
   const contact = linked.docs.find((document) => {
-    const value = readRecord(document,
-      validateOrganizerContactDocument);
+    const value = document.data() as OrganizerContactDocument;
     return value.deletedAt === null && value.identityState !== "merged";
   });
   return {contactId: contact?.id ?? null, uid};
@@ -173,9 +162,8 @@ async function eventUpdates(
     .orderBy("sentAt", "desc")
     .limit(maxPerSource + 1)
     .get();
-  const summaries = readRecords(snapshot.docs.slice(0, maxPerSource),
-    validateOrganizerBroadcastSummaryDocument)
-    .map(({data: record}) => record);
+  const summaries = snapshot.docs.slice(0, maxPerSource)
+    .map((document) => document.data() as OrganizerBroadcastSummaryDocument);
   const broadcasts = await readAll<EventBroadcastDocument>(db,
     summaries.map(
       (summary) => db.collection("eventBroadcasts").doc(summary.broadcastId)));
@@ -205,9 +193,8 @@ async function campaigns(
     .orderBy(admin.firestore.FieldPath.documentId(), "desc")
     .limit(maxPerSource + 1)
     .get();
-  const recipients = readRecords(snapshot.docs.slice(0, maxPerSource),
-    validateOrganizerCampaignRecipientDocument)
-    .map(({data: record}) => record)
+  const recipients = snapshot.docs.slice(0, maxPerSource)
+    .map((document) => document.data() as OrganizerCampaignRecipientDocument)
     // Still waiting, or held back: nothing went out.
     .filter(({status}) =>
       !["pending", "sending", "suppressed"].includes(status));
@@ -249,8 +236,7 @@ async function followerUpdates(
   const receipts = await readAll<OrganizerPostDeliveryRecipientDocument>(db,
     posts.map((post) => db.collection("organizerPostDeliveryRecipients")
       .doc(organizerFollowerReceiptId(post.id, uid))));
-  const messages = readRecords(posts,
-    validateOrganizerPostDocument).flatMap(({snap: document, data: record}): Message[] => {
+  const messages = posts.flatMap((document): Message[] => {
     const receipt = receipts.get(organizerFollowerReceiptId(document.id, uid));
     if (!receipt || receipt.organizerId !== organizerId || receipt.excluded) {
       return [];
@@ -260,7 +246,7 @@ async function followerUpdates(
       kind: "followerUpdate",
       channel: "app",
       name: null,
-      text: postWords(record),
+      text: postWords(document.data() as OrganizerPostDocument),
       recipientCount: null,
       delivery: receipt.activityStatus === "failed" ? "failed" : "sent",
       sentAtMillis: receipt.createdAt.toMillis(),
@@ -278,10 +264,9 @@ async function automaticMessages(
     .orderBy("dayKey", "desc")
     .limit(maxPerSource + 1)
     .get();
-  const sends = readRecords(snapshot.docs.slice(0, maxPerSource),
-    validateOrganizerMomentSendDocument)
-    .map(({snap: document, data: record}) => ({
-      id: document.id, data: record,
+  const sends = snapshot.docs.slice(0, maxPerSource)
+    .map((document) => ({
+      id: document.id, data: document.data() as OrganizerMomentSendDocument,
     }))
     .filter(({data}) => data.decision === "sent" &&
       data.actionKind !== "staffAttention");

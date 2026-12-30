@@ -18,10 +18,6 @@ import {
   GuestViewDeps,
   readManagerMembership,
 } from "./guestViewSupport";
-import {readCopy} from
-  "../../../platform/records/checkedReads";
-import {validateHostEventAccountabilityViewDocument} from
-  "../../../platform/generated/validators/hostEventAccountabilityViewDocument";
 
 export function accountabilityViewId(eventId: string, attendeeId: string) {
   return `${eventId}_${attendeeId}`;
@@ -49,8 +45,7 @@ export async function reconcileAccountabilityView(
     const [viewSnap, eventSnap, attendeeSnap] = await tx.getAll(viewRef,
       db.collection("events").doc(eventId),
       db.collection("eventAttendees").doc(attendeeId));
-    const previous = viewSnap.exists ? readCopy(viewSnap,
-      validateHostEventAccountabilityViewDocument) : null;
+    const previous = viewSnap.exists ? viewSnap.data() as ViewDocument : null;
     const event = eventSnap.data();
     const attendee = attendeeSnap.data();
     const operable = operableEvent(eventId, event);

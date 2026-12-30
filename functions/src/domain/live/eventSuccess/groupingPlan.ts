@@ -1,7 +1,6 @@
 import {HttpsError} from "firebase-functions/v2/https";
-import type {
-  EventDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
+import type {EventDocument, OrganizerFormVersionDocument} from
+  "../../../platform/generated/firestoreAdminTypes";
 import type {AssignmentTopology} from "../../formats/assignmentTopology";
 import {eventSuccessPrimitivesFor} from "../../formats/formatPrimitives";
 import type {
@@ -27,10 +26,6 @@ import {isDoublesCourt} from "../../formats/doublesSlots";
 import {assignmentConstraintsForSpatialPlan} from "./spatialLayout";
 import {planEntryGroups} from "./entryGroups";
 import type {GroupingKind} from "./groupingInputs";
-import {readRecordIfAny} from
-  "../../../platform/records/checkedReads";
-import {validateOrganizerFormVersionDocument} from
-  "../../../platform/generated/validators/organizerFormVersionDocument";
 
 /** The plan fields that say which guest answers may shape the groups. */
 export interface MatchingPlan {
@@ -144,8 +139,7 @@ export async function describeGroupingResults(params: {
     [...new Set(features.rules.map((rule) => rule.versionId))].map((id) =>
       db.collection("organizerFormVersions").doc(id).get())))
     .map((snap) => [snap.id,
-      readRecordIfAny(snap,
-        validateOrganizerFormVersionDocument)]));
+      snap.data() as OrganizerFormVersionDocument | undefined]));
   const labels = new Map([
     ...features.facts.map((fact) => [fact.ruleId, fact.label] as const),
     ...features.rules.map((rule) => [rule.featureId,

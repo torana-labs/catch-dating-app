@@ -3,6 +3,8 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
 import {requireAuth} from "../../platform/access/auth";
+import type {OrganizerContactDocument} from
+  "../../platform/generated/firestoreAdminTypes";
 import type {ListRemovedOrganizerContactsCallablePayload} from
   "../../platform/generated/listRemovedOrganizerContactsCallablePayload";
 import type {ListRemovedOrganizerContactsCallableResponse} from
@@ -12,10 +14,6 @@ import {validateListRemovedOrganizerContactsCallablePayload} from
 import {requireOrganizerManager} from "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {validateCallableWithAjv} from "../../platform/callables/validation";
-import {readRecords} from
-  "../../platform/records/checkedReads";
-import {validateOrganizerContactDocument} from
-  "../../platform/generated/validators/organizerContactDocument";
 
 const maxRemovedPeople = 100;
 
@@ -52,11 +50,10 @@ export async function listRemovedOrganizerContactsHandler(
     .orderBy("hiddenAt", "desc")
     .limit(maxRemovedPeople + 1)
     .get();
-  const people = readRecords(snapshot.docs.slice(0, maxRemovedPeople),
-    validateOrganizerContactDocument)
-    .map(({snap: document, data: record}) => ({
+  const people = snapshot.docs.slice(0, maxRemovedPeople)
+    .map((document) => ({
       contactId: document.id,
-      contact: record,
+      contact: document.data() as OrganizerContactDocument,
     }))
     // Deleted and merged records cannot come back to People.
     .filter(({contact}) => contact.deletedAt === null &&

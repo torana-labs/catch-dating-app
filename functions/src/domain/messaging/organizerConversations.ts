@@ -5,6 +5,7 @@ import {requireAuth} from "../../platform/access/auth";
 import type {
   EventDocument,
   MatchDocument,
+  OrganizerContactDocument,
   OrganizerDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
@@ -33,10 +34,6 @@ import {stageOrganizerInquiry} from
 import {organizerManagers, signedIn} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
 import {isProgramEvent} from "../../platform/records/programEvents";
-import {readRecordIfAny} from
-  "../../platform/records/checkedReads";
-import {validateOrganizerContactDocument} from
-  "../../platform/generated/validators/organizerContactDocument";
 
 interface OrganizerConversationDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -97,8 +94,7 @@ export async function startOrganizerContactConversationHandler(
   });
   const contactSnap = await db.collection("organizerContacts")
     .doc(data.contactId).get();
-  const contact = readRecordIfAny(contactSnap,
-    validateOrganizerContactDocument);
+  const contact = contactSnap.data() as OrganizerContactDocument | undefined;
   if (!contact || contact.organizerId !== data.organizerId ||
       contact.deletedAt !== null || contact.hiddenAt != null ||
       contact.mergedIntoContactId !== null ||

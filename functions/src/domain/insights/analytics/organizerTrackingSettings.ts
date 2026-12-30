@@ -6,21 +6,19 @@ import {requireOrganizerManager} from "../../../platform/access/organizerManager
 import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {organizerTrackingPublicationPolicy,
   trackingConfigurationEligible} from "./organizerTrackingPublicationPolicy";
+import type {OrganizerDocument} from "../../../platform/generated/firestoreAdminTypes";
 import type {OrganizerTrackingSettingsDocument} from
   "../../../platform/generated/organizerTrackingSettingsDocument";
 import {validateSetOrganizerTrackingSettingsCallablePayload} from
   "../../../platform/generated/validators/setOrganizerTrackingSettingsInput";
 import {validateOrganizerTrackingSettingsDocument} from
   "../../../platform/generated/validators/organizerTrackingSettingsDocument";
+
 import {validateOrganizerTrackingSettingsCallableResponse} from
   "../../../platform/generated/validators/organizerTrackingSettingsOutput";
 import {BRAND} from "../../../platform/generated/brand";
 import {organizerManagers} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
-import {readRecord} from
-  "../../../platform/records/checkedReads";
-import {validateOrganizerDocument} from
-  "../../../platform/generated/validators/organizerDocument";
 
 export interface TrackingSettingsDependencies {
   firestore: () => FirebaseFirestore.Firestore;
@@ -72,8 +70,7 @@ export async function setOrganizerTrackingSettingsHandler(
       actorUid, transaction, need: "page"});
     const organizerSnapshot = await transaction.get(db.collection("organizers")
       .doc(command.organizerId));
-    const organizer = readRecord(organizerSnapshot,
-      validateOrganizerDocument);
+    const organizer = organizerSnapshot.data() as OrganizerDocument;
     if (!trackingConfigurationEligible(organizer)) {
       throw new HttpsError("failed-precondition",
         "Tracking settings require a first-party " +

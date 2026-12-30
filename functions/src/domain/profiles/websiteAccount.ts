@@ -21,12 +21,9 @@ import {userProfileDocumentSchema} from
 import type {ManageWebsiteAccountCallableResponse as Account} from
   "../../platform/generated/manageWebsiteAccountCallableResponse";
 import type {
+  UserProfileDocument as Profile,
   EventDocument,
 } from "../../platform/generated/firestoreAdminTypes";
-import {readRecord, readRecordIfAny} from
-  "../../platform/records/checkedReads";
-import {validateEventDocument} from
-  "../../platform/generated/validators/eventDocument";
 
 export interface AccountDeps {
   db: () => FirebaseFirestore.Firestore;
@@ -80,8 +77,7 @@ export async function manageWebsiteAccountHandler(
           tx.get(db.collection("events").doc(data.eventId)) :
           null,
       ]);
-    const current = readRecordIfAny(snapshot,
-      validateUserProfileDocument);
+    const current = snapshot.data() as Profile | undefined;
     if (
       authUser.uid !== uid ||
       authUser.disabled ||
@@ -95,8 +91,7 @@ export async function manageWebsiteAccountHandler(
       throw new HttpsError("not-found", "Event not found.");
     }
     const event = eventSnapshot ?
-      deps.requirePublicEvent(readRecord(eventSnapshot,
-        validateEventDocument)) :
+      deps.requirePublicEvent(eventSnapshot.data() as EventDocument) :
       null;
     const phone = authUser.phoneNumber ?? null;
     let profile = current;

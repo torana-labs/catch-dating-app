@@ -11,10 +11,6 @@ import {
 } from "../../../domain/messaging/organizerWhatsappThreads";
 import {isUnknownWhatsappSender} from
   "../../../domain/messaging/unknownWhatsappSender";
-import {readRecordIfAny} from
-  "../../../platform/records/checkedReads";
-import {validateOrganizerContactDocument} from
-  "../../../platform/generated/validators/organizerContactDocument";
 
 export const hostWhatsappThreadViewsCollection = "hostWhatsappThreadViews";
 
@@ -73,8 +69,7 @@ export async function readHostWhatsappThreadView(
   const contact = typeof contactId === "string" && contactId ?
     await tx.get(db.collection("organizerContacts").doc(contactId)) : null;
   return hostWhatsappThreadView(threadId, thread.data(),
-    readRecordIfAny(contact,
-      validateOrganizerContactDocument), nowMillis);
+    contact?.data() as OrganizerContactDocument | undefined, nowMillis);
 }
 
 /**

@@ -3,6 +3,10 @@ import {hasEventCommunityMembership} from
 import {CallableRequest, HttpsError} from
   "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
+import type {
+  EventDocument,
+  UserProfileDocument,
+} from "../../platform/generated/firestoreAdminTypes";
 import {signUpUserForEvent} from "./signUpUserForEvent";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {requireAuth} from "../../platform/access/auth";
@@ -42,12 +46,6 @@ import {
 } from "../payments/hostMemberships/entitlementReader";
 import {fetchEventWithCohortCounts} from
   "../events/eventCohortCounts";
-import {readRecord} from
-  "../../platform/records/checkedReads";
-import {validateEventDocument} from
-  "../../platform/generated/validators/eventDocument";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
 
 export interface SignUpForFreeEventDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -122,10 +120,8 @@ export async function signUpForFreeEventHandler(
   }
 
   const event = await fetchEventWithCohortCounts(db, eventId,
-    requirePublicConfiguredEvent(readRecord(eventSnap,
-      validateEventDocument)));
-  const user = readRecord(userSnap,
-    validateUserProfileDocument);
+    requirePublicConfiguredEvent(eventSnap.data() as EventDocument));
+  const user = userSnap.data() as UserProfileDocument;
   const policy = eventPolicyFromEvent(event);
   const cohortId = cohortIdForUser(user);
   const roster = await rosterWithReservedWaitlistOffers(

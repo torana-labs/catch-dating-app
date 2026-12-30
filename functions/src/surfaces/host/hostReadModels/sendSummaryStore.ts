@@ -3,6 +3,10 @@ import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import type {
   HostSendSummaryDocument,
+  OrganizerBroadcastSummaryDocument,
+  OrganizerCampaignDocument,
+  OrganizerPostDeliveryOperationDocument,
+  OrganizerPostDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import {
   announcementSendRow,
@@ -10,16 +14,6 @@ import {
   followerUpdateSendRow,
   type SendRow,
 } from "../../../domain/messaging/organizerSends";
-import {readRecordIfAny} from
-  "../../../platform/records/checkedReads";
-import {validateOrganizerBroadcastSummaryDocument} from
-  "../../../platform/generated/validators/organizerBroadcastSummaryDocument";
-import {validateOrganizerCampaignDocument} from
-  "../../../platform/generated/validators/organizerCampaignDocument";
-import {validateOrganizerPostDeliveryOperationDocument} from
-  "../../../platform/generated/validators/organizerPostDeliveryOperationDocument";
-import {validateOrganizerPostDocument} from
-  "../../../platform/generated/validators/organizerPostDocument";
 
 export const hostSendSummariesCollection = "hostSendSummaries";
 
@@ -95,8 +89,7 @@ export async function readHostSendSummary(db: FirebaseFirestore.Firestore,
   case "campaign": {
     const snapshot = await tx.get(db.collection("organizerCampaigns")
       .doc(source.campaignId));
-    const campaign = readRecordIfAny(snapshot,
-      validateOrganizerCampaignDocument);
+    const campaign = snapshot.data() as OrganizerCampaignDocument | undefined;
     if (!campaign || !nonEmpty(campaign.organizerId)) return null;
     const organizerId = campaign.organizerId;
     const templateName = nonEmpty(campaign.templateId) ? await ownedName(tx,
@@ -112,8 +105,8 @@ export async function readHostSendSummary(db: FirebaseFirestore.Firestore,
   case "announcement": {
     const snapshot = await tx.get(db.collection("organizerBroadcastSummaries")
       .doc(source.broadcastId));
-    const announcement = readRecordIfAny(snapshot,
-      validateOrganizerBroadcastSummaryDocument);
+    const announcement = snapshot.data() as
+      OrganizerBroadcastSummaryDocument | undefined;
     if (!announcement || !nonEmpty(announcement.organizerId) ||
         announcement.broadcastId !== source.broadcastId) return null;
     return summary(announcement.organizerId, source,
@@ -126,11 +119,10 @@ export async function readHostSendSummary(db: FirebaseFirestore.Firestore,
       tx.get(db.collection("organizerPostDeliveryOperations")
         .doc(source.postId)),
     ]);
-    const post = readRecordIfAny(postSnapshot,
-      validateOrganizerPostDocument);
+    const post = postSnapshot.data() as OrganizerPostDocument | undefined;
     if (!post) return null;
-    const operation = readRecordIfAny(operationSnapshot,
-      validateOrganizerPostDeliveryOperationDocument);
+    const operation = operationSnapshot.data() as
+      OrganizerPostDeliveryOperationDocument | undefined;
     return summary(source.organizerId, source, followerUpdateSendRow(
       source.postId, post,
       operation?.organizerId === source.organizerId ? operation : undefined));

@@ -2,16 +2,13 @@ import {isDeepStrictEqual} from "node:util";
 import * as logger from "firebase-functions/logger";
 import type {
   HostApplicationDetailViewDocument,
+  OrganizerApplicationDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import {genericFormApplicationId} from
   "../../../domain/forms/organizerApplicationAccess";
 import {organizerApplicationDetail} from
   "../../../domain/forms/organizerApplications";
 import {stageWithReducedCopies} from "./reducedCopies";
-import {readRecordIfAny} from
-  "../../../platform/records/checkedReads";
-import {validateOrganizerApplicationDocument} from
-  "../../../platform/generated/validators/organizerApplicationDocument";
 
 export const hostApplicationDetailViewsCollection =
   "hostApplicationDetailViews";
@@ -35,8 +32,8 @@ export async function readHostApplicationDetailView(
 ): Promise<HostApplicationDetailViewDocument | null> {
   const snapshot = await tx.get(db.collection("organizerApplications")
     .doc(applicationId));
-  const application = readRecordIfAny(snapshot,
-    validateOrganizerApplicationDocument);
+  const application = snapshot.data() as
+    OrganizerApplicationDocument | undefined;
   if (!application || typeof application.organizerId !== "string" ||
       !application.organizerId) return null;
   return {

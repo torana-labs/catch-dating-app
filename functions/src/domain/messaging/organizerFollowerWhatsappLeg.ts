@@ -29,14 +29,6 @@ import {
 import {followerWhatsappTermsVersion} from
   "../organizers/followerWhatsappConsent";
 import {hashCanonical} from "../../platform/records/canonicalHash";
-import {readRecordIfAny, readRecords} from
-  "../../platform/records/checkedReads";
-import {validateOrganizerCampaignDocument} from
-  "../../platform/generated/validators/organizerCampaignDocument";
-import {validateOrganizerMessageTemplateDocument} from
-  "../../platform/generated/validators/organizerMessageTemplateDocument";
-import {validateOrganizerSenderConnectionDocument} from
-  "../../platform/generated/validators/organizerSenderConnectionDocument";
 
 /**
  * The WhatsApp leg of a follower update. It never sends anything itself:
@@ -105,10 +97,11 @@ export async function findFollowerWhatsappSender(
       .where("status", "==", "APPROVED")
       .limit(20)),
   ]);
-  for (const {snap: connectionSnap, data: connection} of readRecords(connections.docs,
-    validateOrganizerSenderConnectionDocument)) {
-    for (const {snap: templateSnap, data: template} of readRecords(templates.docs,
-      validateOrganizerMessageTemplateDocument)) {
+  for (const connectionSnap of connections.docs) {
+    const connection = connectionSnap.data() as
+      OrganizerSenderConnectionDocument;
+    for (const templateSnap of templates.docs) {
+      const template = templateSnap.data() as OrganizerMessageTemplateDocument;
       if (followerUpdateTemplateReady({organizerId,
         connectionId: connectionSnap.id, connection, template})) {
         return {connectionId: connectionSnap.id, connection,
@@ -214,9 +207,9 @@ export async function prepareFollowerWhatsappPage(params: {
   Promise<FollowerWhatsappDecision>) | null> {
   const leg = params.operation.whatsapp;
   if (!leg || leg.status !== "collecting") return null;
-  const campaign = readRecordIfAny((await params.db.collection("organizerCampaigns")
-    .doc(leg.campaignId).get()),
-  validateOrganizerCampaignDocument);
+  const campaign = (await params.db.collection("organizerCampaigns")
+    .doc(leg.campaignId).get()).data() as OrganizerCampaignDocument |
+    undefined;
   if (!campaign || campaign.organizerId !== params.operation.organizerId) {
     throw new Error("follower-whatsapp-campaign-missing");
   }
@@ -351,9 +344,8 @@ export async function syncFollowerWhatsappLeg(
       Operation | undefined;
     const leg = operation?.whatsapp;
     if (!leg || leg.status !== "sending") return leg ?? null;
-    const campaign = readRecordIfAny((await tx.get(db.collection("organizerCampaigns")
-      .doc(leg.campaignId))),
-    validateOrganizerCampaignDocument);
+    const campaign = (await tx.get(db.collection("organizerCampaigns")
+      .doc(leg.campaignId))).data() as OrganizerCampaignDocument | undefined;
     if (!campaign) return leg;
     const counts = campaign.deliveryCounts;
     const settled = ["completed", "partiallyFailed", "cancelled"]

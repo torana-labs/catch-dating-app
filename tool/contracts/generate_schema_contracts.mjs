@@ -61,10 +61,6 @@ const FIRESTORE_ADMIN_EMBEDDED_SPECS = [
     source: "embedded/activity_preferences.schema.json",
   },
   {
-    name: "EventOrigin",
-    source: "embedded/event_origin.schema.json",
-  },
-  {
     name: "OrganizerSupplyCapabilities",
     source: "embedded/organizer_supply_capabilities.schema.json",
   },
@@ -2768,7 +2764,6 @@ export function lazyValidator<T>(
   Object.defineProperty(validate, "errors", {
     get: () => compiled?.errors ?? null,
   });
-  Object.defineProperty(validate, "schema", {value: schema});
   return validate;
 }
 

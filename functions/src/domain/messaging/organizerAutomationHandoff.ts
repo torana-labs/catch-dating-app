@@ -4,7 +4,10 @@ import * as admin from "firebase-admin";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {
+  EventDocument,
+  OrganizerCampaignDocument,
   OrganizerFormAutomationRuleDocument,
+  OrganizerMessageTemplateDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import type {AutomationDeliveryMessageIntent as MessageIntent} from
   "../../platform/generated/automationDeliveryMessageIntent";
@@ -25,16 +28,6 @@ import {
   momentFromDocument, momentToDocument, MOMENT_RUNS_COLLECTION,
   MOMENTS_COLLECTION,
 } from "./moments/momentDocuments";
-import {readRecordIfAny} from
-  "../../platform/records/checkedReads";
-import {validateEventDocument} from
-  "../../platform/generated/validators/eventDocument";
-import {validateOrganizerCampaignDocument} from
-  "../../platform/generated/validators/organizerCampaignDocument";
-import {validateOrganizerFormAutomationRuleDocument} from
-  "../../platform/generated/validators/organizerFormAutomationRuleDocument";
-import {validateOrganizerMessageTemplateDocument} from
-  "../../platform/generated/validators/organizerMessageTemplateDocument";
 
 /**
  * The typed messaging handoff between the automation engine and Moments.
@@ -122,8 +115,7 @@ export async function syncAutomationCompanionMoments(params: {
   ]);
   const recipes = new Map(recipeIds.map((id, index) => [
     id,
-    readRecordIfAny(recipeSnaps[index],
-      validateOrganizerCampaignDocument),
+    recipeSnaps[index].data() as OrganizerCampaignDocument | undefined,
   ]));
   const wantedIds = new Set(companionIds);
   const companions = boundSnap.docs
@@ -250,10 +242,11 @@ export async function handoffAutomationMessage(params: {
         tx.get(ruleRef), tx.get(recipeRef),
         tx.get(momentRef), tx.get(runRef),
       ]);
-    const liveRule = readRecordIfAny(ruleSnap,
-      validateOrganizerFormAutomationRuleDocument);
-    const recipe = readRecordIfAny(recipeSnap,
-      validateOrganizerCampaignDocument);
+    const liveRule = ruleSnap.data() as
+      | OrganizerFormAutomationRuleDocument
+      | undefined;
+    const recipe = recipeSnap.data() as OrganizerCampaignDocument |
+      undefined;
     if (!liveRule || liveRule.organizerId !== rule.organizerId ||
         !liveRule.enabled || liveRule.revision !== rule.revision) {
       throw new HttpsError(
@@ -290,14 +283,14 @@ export async function handoffAutomationMessage(params: {
         inviteLinkRef ? tx.get(inviteLinkRef) : null,
         inviteSecretRef ? tx.get(inviteSecretRef) : null,
       ]);
-    const template = readRecordIfAny(templateSnap,
-      validateOrganizerMessageTemplateDocument);
+    const template = templateSnap.data() as
+      | OrganizerMessageTemplateDocument
+      | undefined;
     if (!template || template.organizerId !== rule.organizerId) {
       throw new HttpsError(
         "failed-precondition", "Automation message template missing.");
     }
-    const eventDoc = readRecordIfAny(eventSnap,
-      validateEventDocument);
+    const eventDoc = eventSnap?.data() as EventDocument | undefined;
     if (recipe.eventId &&
         (!eventDoc || (eventDoc.organizerId) !==
           rule.organizerId)) {

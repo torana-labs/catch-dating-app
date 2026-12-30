@@ -5,6 +5,7 @@ import type {
   HostFormAnalyticsViewDocument,
   HostFormEditorViewDocument,
   HostFormSourceViewDocument,
+  OrganizerFormAggregateDocument,
   OrganizerFormDocument,
   OrganizerFormDraftDocument,
   OrganizerFormVersionDocument,
@@ -13,10 +14,6 @@ import {requireDoc} from "../../../platform/callables/validation";
 import {projectEditor} from "../../../domain/forms/organizerForms";
 import {formSourceFunnels, formVersionAnalytics} from
   "../../../domain/forms/organizerFormOperations";
-import {readRecords} from
-  "../../../platform/records/checkedReads";
-import {validateOrganizerFormAggregateDocument} from
-  "../../../platform/generated/validators/organizerFormAggregateDocument";
 
 export const hostFormEditorViewsCollection = "hostFormEditorViews";
 export const hostFormAnalyticsViewsCollection = "hostFormAnalyticsViews";
@@ -87,8 +84,8 @@ export async function readFormAnalyticsView(db: Db, tx: Tx,
     formId: version.formId,
     versionId,
     version,
-    aggregates: readRecords(aggregates.docs,
-      validateOrganizerFormAggregateDocument).map(({data: record}) => record),
+    aggregates: aggregates.docs.map((doc) =>
+      doc.data() as OrganizerFormAggregateDocument),
     now,
   });
   return {...analytics, formVersion, version: 1};

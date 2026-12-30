@@ -23,10 +23,6 @@ import {
 } from "./support/viewWrite";
 import {withoutProgramEvents} from "../../../platform/records/programEvents";
 import {stageWithReducedCopies} from "./reducedCopies";
-import {readCopy} from
-  "../../../platform/records/checkedReads";
-import {validateHostEventSetupViewDocument} from
-  "../../../platform/generated/validators/hostEventSetupViewDocument";
 
 export const eventSetupViewsCollection = "hostEventSetupViews";
 
@@ -139,8 +135,7 @@ export async function reconcileEventSetupView(
     const committed = shapeEditable ?
       await hasEventCommitment(tx, db, eventId) : false;
     const previous = viewSnap.exists ?
-      readCopy(viewSnap,
-        validateHostEventSetupViewDocument) : null;
+      viewSnap.data() as HostEventSetupViewDocument : null;
     let summary: PrivateEventSetupSummary | null;
     let invalid: EventSetupSourceInvalidError | null = null;
     try {

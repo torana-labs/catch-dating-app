@@ -2,10 +2,6 @@ import type {CommercialTerms} from "../commercialTerms/terms";
 import type {OrganizerBillingPlanDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import type {CycleWindow} from "./billCycles";
-import {readRecordIfAny} from
-  "../../../platform/records/checkedReads";
-import {validateOrganizerBillingPlanDocument} from
-  "../../../platform/generated/validators/organizerBillingPlanDocument";
 
 /**
  * Which plan one billing cycle is billed on. A host is billed for tools-only
@@ -72,8 +68,8 @@ export async function billingPlanForCycle(input: {
   db: FirebaseFirestore.Firestore; organizerId: string; cycle: CycleWindow;
   terms: CommercialTerms;
 }): Promise<BillingPlan> {
-  const plan = readRecordIfAny((await input.db.collection(plansCollection)
-    .doc(input.organizerId).get()),
-  validateOrganizerBillingPlanDocument);
+  const plan = (await input.db.collection(plansCollection)
+    .doc(input.organizerId).get()).data() as OrganizerBillingPlanDocument |
+    undefined;
   return planForCycle(plan, input.cycle, input.terms);
 }

@@ -1,12 +1,8 @@
 import {FieldPath} from "firebase-admin/firestore";
+import type {EventDocument, OrganizerDocument} from
+  "../../platform/generated/firestoreAdminTypes";
 import type {PrepareNewEventPlan} from "./newEventPlan";
 import {publishedRuntimeAccessPatch} from "./runtimeAccess";
-import {readRecordIfAny} from
-  "../../platform/records/checkedReads";
-import {validateEventDocument} from
-  "../../platform/generated/validators/eventDocument";
-import {validateOrganizerDocument} from
-  "../../platform/generated/validators/organizerDocument";
 
 export interface EventPlanBackfillRow {
   eventId: string;
@@ -51,16 +47,14 @@ export async function backfillPublishedEventPlans(params: {
     try {
       const row = await db.runTransaction(async (tx) => {
         const ref = db.collection("events").doc(eventId);
-        const event = readRecordIfAny((await tx.get(ref)),
-          validateEventDocument);
+        const event = (await tx.get(ref)).data() as EventDocument | undefined;
         if (!event || event.publicationState !== "published" ||
             event.status !== "active" || !event.organizerId ||
             (event.endTime ?? event.startTime).toMillis() <= nowMillis) {
           return null;
         }
-        const organizer = readRecordIfAny((await tx.get(db.collection("organizers")
-          .doc(event.organizerId))),
-        validateOrganizerDocument);
+        const organizer = (await tx.get(db.collection("organizers")
+          .doc(event.organizerId))).data() as OrganizerDocument | undefined;
         const plan = await prepareNewPlan({db, tx,
           savedGuide: {hostDefaults: organizer?.hostDefaults}, eventId, event,
           organizerId: event.organizerId, serverTimestamp});

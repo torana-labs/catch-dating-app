@@ -6,10 +6,6 @@ import type {EventContestDocument, EventEntryDocument} from
 import {requireDoc} from "../../../platform/callables/validation";
 import type {ContestProgression} from "../../formats/eventRunSettings";
 import {planContests, type SavedContest} from "./contestPlan";
-import {readRecord} from
-  "../../../platform/records/checkedReads";
-import {validateEventEntryDocument} from
-  "../../../platform/generated/validators/eventEntryDocument";
 
 // An event's matches or stage turns as saved, and the one way they change:
 // someone edits a contest or an entry, then everything not begun is planned
@@ -47,8 +43,7 @@ export async function entriesPlayedBy(
     tx.get(db.collection("eventEntries")
       .where("attendeeIds", "array-contains", attendeeId).limit(20))));
   const entries = new Map(snaps.flatMap(({docs}) => docs.map((doc) =>
-    [doc.id, readRecord(doc,
-      validateEventEntryDocument)] as const)));
+    [doc.id, doc.data() as EventEntryDocument] as const)));
   return [...entries].map(([id, entry]) => ({id, entry}))
     .filter(({entry}) => entry.eventId === eventId);
 }

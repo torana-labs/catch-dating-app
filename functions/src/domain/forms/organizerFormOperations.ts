@@ -23,11 +23,15 @@ import type {GetOrganizerFormResponseDetailCallableResponse} from
 import type {GetOrganizerFormAnalyticsCallableResponse} from
   "../../platform/generated/getOrganizerFormAnalyticsCallableResponse";
 import type {
+  OrganizerApplicationDocument,
   OrganizerApplicationFormDocument,
   OrganizerApplicationFormVersionDocument,
+  OrganizerContactOriginDocument,
   OrganizerFormAggregateDocument,
+  OrganizerFormAssetDocument,
   OrganizerFormDocument,
   OrganizerFormResponseDocument,
+  OrganizerFormShareLinkDocument,
   OrganizerFormVersionDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {
@@ -38,6 +42,7 @@ import {
   validateListOrganizerFormResponsesCallablePayload,
 } from
   "../../platform/generated/validators/listOrganizerFormResponsesInput";
+
 import {listUnifiedResponses} from "./organizerUnifiedResponses";
 import {genericFormApplicationId} from "./organizerApplicationAccess";
 import {organizerContactOriginId} from "../../platform/contact/organizerContactOrigins";
@@ -47,20 +52,6 @@ import {privateFileLink} from "../../platform/links/privateFileLink";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableAsFormReviewer, callableWithLimits} from
   "../../platform/callables/callable";
-import {readRecord, readRecordIfAny, readRecords} from
-  "../../platform/records/checkedReads";
-import {validateOrganizerApplicationDocument} from
-  "../../platform/generated/validators/organizerApplicationDocument";
-import {validateOrganizerContactOriginDocument} from
-  "../../platform/generated/validators/organizerContactOriginDocument";
-import {validateOrganizerFormAssetDocument} from
-  "../../platform/generated/validators/organizerFormAssetDocument";
-import {validateOrganizerFormDocument} from
-  "../../platform/generated/validators/organizerFormDocument";
-import {validateOrganizerFormShareLinkDocument} from
-  "../../platform/generated/validators/organizerFormShareLinkDocument";
-import {validateOrganizerFormVersionDocument} from
-  "../../platform/generated/validators/organizerFormVersionDocument";
 
 type ResponseRow = ListOrganizerFormResponsesCallableResponse["items"][number];
 
@@ -335,8 +326,7 @@ export async function getOrganizerFormResponseDetailHandler(
     response.formId
   );
   const source = sourceSnap?.exists ?
-    readRecord(sourceSnap,
-      validateOrganizerFormShareLinkDocument) : null;
+    sourceSnap.data() as OrganizerFormShareLinkDocument : null;
   const row = responseRow(
     responseSnap.id,
     response,
@@ -358,8 +348,8 @@ export async function getOrganizerFormResponseDetailHandler(
     ...assetIds.map((assetId) =>
       db.collection("organizerFormAssets").doc(assetId))
   );
-  const assets = new Map(readRecords(assetSnaps,
-    validateOrganizerFormAssetDocument).map(({snap, data: record}) => [snap.id, record]));
+  const assets = new Map(assetSnaps.filter((snap) => snap.exists).map((snap) =>
+    [snap.id, snap.data() as OrganizerFormAssetDocument]));
   const expiresAtMillis = deps.timestamp().toMillis() + downloadLifetimeMs;
   const signedUrls = new Map<string, string>();
   await Promise.all([...assets.entries()].map(async ([assetId, asset]) => {
@@ -377,10 +367,10 @@ export async function getOrganizerFormResponseDetailHandler(
     })).get(),
     readResponsePayment(db, data.responseId, response),
   ]);
-  const application = readRecordIfAny(applicationSnap,
-    validateOrganizerApplicationDocument);
-  const origin = readRecordIfAny(originSnap,
-    validateOrganizerContactOriginDocument);
+  const application = applicationSnap.data() as
+    OrganizerApplicationDocument | undefined;
+  const origin = originSnap.data(
+  ) as OrganizerContactOriginDocument | undefined;
   return {
     payment,
     applicationId: application?.organizerId === data.organizerId ?
@@ -496,8 +486,8 @@ export function formVersionAnalytics(params: {
 export function formSourceFunnels(
   docs: FirebaseFirestore.QueryDocumentSnapshot[]
 ): GetOrganizerFormAnalyticsCallableResponse["sources"] {
-  return readRecords(docs,
-    validateOrganizerFormShareLinkDocument).map(({snap: doc, data: source}) => {
+  return docs.map((doc) => {
+    const source = doc.data() as OrganizerFormShareLinkDocument;
     return {
       sourceLinkId: doc.id,
       label: source.label,
@@ -571,14 +561,13 @@ async function responseRows(
         snapshots.map((snap) => snap.id)
       ),
     ]);
-  const forms = new Map(readRecords(formSnaps,
-    validateOrganizerFormDocument).map(({snap, data: record}) => [snap.id, record]));
-  const versions = new Map(readRecords(versionSnaps,
-    validateOrganizerFormVersionDocument)
-    .map(({snap, data: record}) => [snap.id, record]));
-  const sources = new Map(readRecords(sourceSnaps,
-    validateOrganizerFormShareLinkDocument)
-    .map(({snap, data: record}) => [snap.id, record]));
+  const forms = new Map(formSnaps.filter((snap) => snap.exists).map((snap) =>
+    [snap.id, snap.data() as OrganizerFormDocument]));
+  const versions = new Map(versionSnaps.filter((snap) => snap.exists)
+    .map((snap) => [snap.id, snap.data() as OrganizerFormVersionDocument]));
+  const sources = new Map(sourceSnaps.filter((snap) => snap.exists)
+    .map((snap) =>
+      [snap.id, snap.data() as OrganizerFormShareLinkDocument]));
   return snapshots.flatMap((snap, index) => {
     const response = responses[index];
     const form = forms.get(response.formId);

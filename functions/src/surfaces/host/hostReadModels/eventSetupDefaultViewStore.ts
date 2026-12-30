@@ -2,6 +2,7 @@ import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
 import type {
   HostEventSetupDefaultViewDocument,
+  OrganizerDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import {
   EventSetupDefaultsDependencies,
@@ -18,12 +19,6 @@ import {
 } from "../../../domain/formats/eventSetupDefaults/collectionMethods";
 import {SourceInvalidError, stage} from "./support/sourceInvalid";
 import {planViewWrite, ViewOutcome} from "./support/viewWrite";
-import {readCopy, readRecord} from
-  "../../../platform/records/checkedReads";
-import {validateHostEventSetupDefaultViewDocument} from
-  "../../../platform/generated/validators/hostEventSetupDefaultViewDocument";
-import {validateOrganizerDocument} from
-  "../../../platform/generated/validators/organizerDocument";
 
 export const eventSetupDefaultViewsCollection = "hostEventSetupDefaultViews";
 
@@ -97,8 +92,7 @@ export async function reconcileEventSetupDefaultView(
       return {kind: "removed", existed: viewSnap.exists};
     }
     const previous = viewSnap.exists ?
-      readCopy(viewSnap,
-        validateHostEventSetupDefaultViewDocument) : null;
+      viewSnap.data() as HostEventSetupDefaultViewDocument : null;
     const raw = defaultsSnap.data();
     let view: ManagerDefaults | null;
     let collectionMethods: OrganizerCollectionMethods | null;
@@ -109,8 +103,7 @@ export async function reconcileEventSetupDefaultView(
       const source = raw === undefined ? "organizers" :
         "organizerEventSetupDefaults";
       const projected = stage(source, () => projectManagerEventSetupDefaults(
-        organizerId, readRecord(organizerSnap,
-          validateOrganizerDocument), raw,
+        organizerId, organizerSnap.data() as OrganizerDocument, raw,
         {...deps.defaults(db), db,
           serverTimestamp: admin.firestore.FieldValue.serverTimestamp}));
       // Published Host apps refuse preference keys they do not know, so

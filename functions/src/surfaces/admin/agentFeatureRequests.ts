@@ -2,11 +2,8 @@ import {FieldPath, type Timestamp} from "firebase-admin/firestore";
 import {OAuthError} from "../../platform/agentAccess/oauth";
 import type {AdminListAgentFeatureRequestsCallableResponse} from
   "../../platform/generated/adminListAgentFeatureRequestsCallableResponse";
-import {readRecords} from
-  "../../platform/records/checkedReads";
-import {validateAgentFeatureRequestDocument} from
-  "../../platform/generated/validators/agentFeatureRequestDocument";
-
+import type {AgentFeatureRequestDocument} from
+  "../../platform/generated/firestoreAdminTypes";
 
 // What organizers asked their agents for that no tool does, as the agents
 // reported it (surfaces/website/commands/agentDoor/featureRequests.ts). The text comes from
@@ -30,9 +27,8 @@ export async function listFeatureRequests(deps: {
   }
   const found = (await (after ? newest.startAfter(after) : newest)
     .limit(PAGE + 1).get()).docs;
-  const page = readRecords(found.slice(0, PAGE),
-    validateAgentFeatureRequestDocument)
-    .map(({data: record}) => record);
+  const page = found.slice(0, PAGE)
+    .map((doc) => doc.data() as AgentFeatureRequestDocument);
   const ids = [...new Set(page.map((report) => report.organizerId))];
   const names = new Map((ids.length ? await deps.db.getAll(...ids
     .map((id) => deps.db.collection("organizers").doc(id))) : [])

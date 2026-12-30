@@ -36,10 +36,6 @@ import {
 } from "./movementViewSupport";
 import {parsing, SourceInvalidError} from "./support/sourceInvalid";
 import {planViewWrite} from "./support/viewWrite";
-import {readCopy} from
-  "../../../platform/records/checkedReads";
-import {validateHostEventDepartureViewDocument} from
-  "../../../platform/generated/validators/hostEventDepartureViewDocument";
 
 export type DepartureViewOutcome =
   | {kind: "removed"; existed: boolean}
@@ -85,8 +81,7 @@ export async function reconcileDepartureView(
     const viewRef = db.collection(departureViewsCollection).doc(rosterId);
     const [rosterSnap, viewSnap] = await tx.getAll(
       db.collection(DEPARTURE_ROSTERS).doc(rosterId), viewRef);
-    const previous = viewSnap.exists ? readCopy(viewSnap,
-      validateHostEventDepartureViewDocument) : null;
+    const previous = viewSnap.exists ? viewSnap.data() as ViewDocument : null;
     const remove = (): DepartureViewOutcome => {
       if (viewSnap.exists) tx.delete(viewRef);
       return {kind: "removed", existed: viewSnap.exists};

@@ -1,20 +1,11 @@
 import {bookingPayments} from "../payments/bookingPayments";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {
-  OrganizerContactDocument,
-  OrganizerSavedAudienceDocument,
+  EventDocument, OrganizerContactDocument, OrganizerSavedAudienceDocument,
   PaymentDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {catchSpendProjection} from "./eventRosterInsights";
 import {withoutProgramEvents} from "../../platform/records/programEvents";
-import {readRecord, readRecordIfAny} from
-  "../../platform/records/checkedReads";
-import {validateEventDocument} from
-  "../../platform/generated/validators/eventDocument";
-import {validateOrganizerContactDocument} from
-  "../../platform/generated/validators/organizerContactDocument";
-import {validatePaymentDocument} from
-  "../../platform/generated/validators/paymentDocument";
 
 type Predicate =
   OrganizerSavedAudienceDocument["definition"]["predicates"][number];
@@ -47,8 +38,7 @@ export async function resolveStaticAudienceSelection(
       const snapshots = await db.getAll(...ids.map((id) =>
         db.collection("organizerContacts").doc(id)));
       for (const snap of snapshots) {
-        const contact = readRecordIfAny(snap,
-          validateOrganizerContactDocument);
+        const contact = snap.data() as OrganizerContactDocument | undefined;
         if (contact && contact.organizerId !== organizerId) {
           throw new HttpsError("not-found", "Selected person is unavailable.");
         }
@@ -124,8 +114,7 @@ export async function savedAudienceSpendMatches(params: {
   ]);
   const events = new Map(eventSnapshots.flatMap((snap) =>
     withoutProgramEvents(snap.docs).map((doc) =>
-      [doc.id, readRecord(doc,
-        validateEventDocument)] as const)));
+      [doc.id, doc.data() as EventDocument] as const)));
   if (events.size > maxEvents ||
       eventSnapshots.some((snap) => snap.size > maxEvents)) {
     throw new HttpsError("resource-exhausted",
@@ -138,8 +127,7 @@ export async function savedAudienceSpendMatches(params: {
     const snap = await bookingPayments(db)
       .where("eventId", "in", eventIds.slice(offset, offset + 30))
       .limit(maxPayments - payments.length + 1).get();
-    payments.push(...snap.docs.map((doc) => readRecord(doc,
-      validatePaymentDocument)));
+    payments.push(...snap.docs.map((doc) => doc.data() as PaymentDocument));
     if (payments.length > maxPayments) {
       throw new HttpsError("resource-exhausted",
         "Exact spend evaluation exceeds 5,000 payment records.");
@@ -157,8 +145,7 @@ export async function savedAudienceSpendMatches(params: {
   const byUid = new Map<string, string[]>();
   const uidCounts = new Map<string, number>();
   for (const snap of contacts.docs) {
-    const contact = readRecord(snap,
-      validateOrganizerContactDocument);
+    const contact = snap.data() as OrganizerContactDocument;
     if (contact.linkedUid && !contact.mergedIntoContactId) {
       uidCounts.set(contact.linkedUid,
         (uidCounts.get(contact.linkedUid) ?? 0) + 1);

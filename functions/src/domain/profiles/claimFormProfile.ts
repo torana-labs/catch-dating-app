@@ -37,10 +37,6 @@ import {profilePhotoPolicy} from
   "../../platform/generated/catalogs/profilePhotoPolicy";
 import {recordOwner, withPhone} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
-import {readRecordIfAny} from
-  "../../platform/records/checkedReads";
-import {validateParticipantIntakeProfileDocument} from
-  "../../platform/generated/validators/participantIntakeProfileDocument";
 
 interface ClaimDeps {
   db: () => FirebaseFirestore.Firestore;
@@ -111,8 +107,7 @@ export async function claimParticipantFormProfileHandler(
         "Only the reviewed profile and organizer-card fields can be claimed.");
     }
     assertReviewedSelections(data, proposal.fields);
-    const intake = readRecordIfAny(intakeSnap,
-      validateParticipantIntakeProfileDocument);
+    const intake = intakeSnap.data() as Intake | undefined;
     if (data.reviewedLinkedinUrl !== undefined &&
         (intake?.revision ?? 0) !== data.expectedIntakeRevision) {
       throw new HttpsError("aborted",

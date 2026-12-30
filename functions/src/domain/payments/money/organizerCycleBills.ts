@@ -7,6 +7,7 @@ import {growthFactsCollection} from "../growth/organizerGrowthFacts";
 import type {
   OrganizerBillDocument,
   OrganizerBillingCycleDocument,
+  OrganizerBillingPlanDocument as PlanDocument,
   OrganizerGrowthFactsDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import {validateOrganizerBillDocument} from
@@ -50,12 +51,6 @@ import {
 } from "./organizerReferrals";
 import {billingPlanForCycle, planOfBill, type BillingPlan} from
   "./billingPlan";
-import {readRecord, readRecordIfAny} from
-  "../../../platform/records/checkedReads";
-import {validateOrganizerBillingPlanDocument} from
-  "../../../platform/generated/validators/organizerBillingPlanDocument";
-import {validateOrganizerGrowthFactsDocument} from
-  "../../../platform/generated/validators/organizerGrowthFactsDocument";
 
 /**
  * Rolling cycle bills (#1126): once a day, every organizer whose free trial
@@ -255,8 +250,7 @@ async function candidateOrganizers(db: Db):
     const snap: FirebaseFirestore.QuerySnapshot = await (cursor ?
       query.startAfter(cursor) : query).get();
     for (const doc of snap.docs) {
-      const facts = readRecord(doc,
-        validateOrganizerGrowthFactsDocument);
+      const facts = doc.data() as OrganizerGrowthFactsDocument;
       const milestones = facts.milestones;
       if (milestones?.firstEventAt || milestones?.firstPaidBookingAt) {
         result.set(doc.id, facts);
@@ -449,8 +443,7 @@ export async function generateCycleBills(deps: CycleBillDeps,
             billSnap.exists) {
           return false;
         }
-        const storedPlan = readRecordIfAny(planSnap,
-          validateOrganizerBillingPlanDocument);
+        const storedPlan = planSnap.data() as PlanDocument | undefined;
         // The web purchase prepaid the first tools-only cycle, once.
         const prepaid = plan.kind === "toolsOnly" ? plan.prepaid : null;
         const usesPrepaid = prepaid !== null &&

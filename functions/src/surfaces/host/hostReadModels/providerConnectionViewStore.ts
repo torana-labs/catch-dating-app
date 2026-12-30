@@ -1,13 +1,12 @@
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
+import type {
+  HostProviderConnectionViewDocument,
+} from "../../../platform/generated/firestoreAdminTypes";
 import type {OrganizerProviderSetupCallableResponse} from
   "../../../platform/generated/organizerProviderSetupCallableResponse";
 import {SourceInvalidError} from "./support/sourceInvalid";
 import {planViewWrite, ViewOutcome} from "./support/viewWrite";
-import {readCopy} from
-  "../../../platform/records/checkedReads";
-import {validateHostProviderConnectionViewDocument} from
-  "../../../platform/generated/validators/hostProviderConnectionViewDocument";
 
 export const providerConnectionViewsCollection = "hostProviderConnectionViews";
 const connectionsCollection = "organizerProviderConnections";
@@ -122,8 +121,7 @@ export async function reconcileProviderConnectionView(
       return {kind: "removed", existed: viewSnap.exists};
     }
     const previous = viewSnap.exists ?
-      readCopy(viewSnap,
-        validateHostProviderConnectionViewDocument) : null;
+      viewSnap.data() as HostProviderConnectionViewDocument : null;
     let connections: ProviderConnectionRow[];
     let invalid: SourceInvalidError | null = null;
     try {

@@ -17,10 +17,6 @@ import {
   defaultCollectionMethods, OrganizerCollectionMethods, organizerCountry,
   parseCollectionMethods, validateCollectionMethods,
 } from "./collectionMethods";
-import {readRecord} from
-  "../../../platform/records/checkedReads";
-import {validateOrganizerDocument} from
-  "../../../platform/generated/validators/organizerDocument";
 
 export interface EventSetupPreferences {
   timezone?: string;
@@ -226,8 +222,7 @@ function authorize(organizerSnap: FirebaseFirestore.DocumentSnapshot,
   if (deletedSnap.exists || !organizerSnap.exists) {
     throw new HttpsError("permission-denied", "Manager access unavailable.");
   }
-  const organizer = readRecord(organizerSnap,
-    validateOrganizerDocument);
+  const organizer = organizerSnap.data() as OrganizerDocument;
   if (!organizerCan(organizer, actorUid, "events") || organizer.archived ||
       organizer.status !== "active") {
     throw new HttpsError("permission-denied", "Manager access unavailable.");

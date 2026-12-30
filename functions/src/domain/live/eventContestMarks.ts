@@ -21,10 +21,6 @@ import {validateSaveEventContestMarkCallablePayload} from
 import {drawnBoard, type EventContestDeps, loadContestState} from
   "./eventContests";
 import {refuse} from "./eventSuccess/contestStore";
-import {readRecordIfAny} from
-  "../../platform/records/checkedReads";
-import {validateEventContestMarkDocument} from
-  "../../platform/generated/validators/eventContestMarkDocument";
 
 // saveEventContestMark: one judge's own mark for one stage turn. Judges can
 // all save at once, because each mark is its own record. The host can read the
@@ -75,8 +71,8 @@ export async function saveEventContestMarkHandler(
     }
     const ref = db.collection("eventContestMarks")
       .doc(`${eventId}__${entryId}__${uid}`);
-    const previous = readRecordIfAny((await tx.get(ref)),
-      validateEventContestMarkDocument);
+    const previous = (await tx.get(ref)).data() as
+      EventContestMarkDocument | undefined;
     tx.set(ref, {
       eventId,
       organizerId: event.organizerId,

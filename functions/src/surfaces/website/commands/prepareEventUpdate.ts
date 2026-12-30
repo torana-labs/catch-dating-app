@@ -42,12 +42,6 @@ import {
   replayCommand,
   requirePhoneVerifiedCaller,
 } from "../../../platform/commands/envelope";
-import {readRecord, readRecordIfAny} from
-  "../../../platform/records/checkedReads";
-import {validateEventAttendeeDocument} from
-  "../../../platform/generated/validators/eventAttendeeDocument";
-import {validateEventDocument} from
-  "../../../platform/generated/validators/eventDocument";
 
 // Command message.event-update (contracts/commands/catalog.json). A
 // phone-verified manager of an event's organizer writes one update to its
@@ -200,8 +194,7 @@ function unreachable(roster: FirebaseFirestore.QuerySnapshot, reached: string[])
   if (roster.size > ROSTER_SCAN_LIMIT) return null;
   const uids = new Set(reached);
   return roster.docs.filter((doc) => {
-    const {linkedUid} = readRecord(doc,
-      validateEventAttendeeDocument);
+    const {linkedUid} = doc.data() as EventAttendeeDocument;
     return !linkedUid || !uids.has(linkedUid);
   }).length;
 }
@@ -264,8 +257,7 @@ async function apply(db: FirebaseFirestore.Firestore, deps: PrepareEventUpdateDe
   }
 
   const event = evaluation?.target.event ??
-    readRecordIfAny((await db.collection("events").doc(input.eventId).get()),
-      validateEventDocument);
+    (await db.collection("events").doc(input.eventId).get()).data() as EventDocument | undefined;
   const applied = appliedResponse(input, sent, {
     eventName: event ? eventTitleLabel(event) : "your event",
     // A broadcast that started earlier keeps the organizer and title it froze.

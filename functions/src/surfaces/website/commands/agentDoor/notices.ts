@@ -3,11 +3,9 @@ import * as logger from "firebase-functions/logger";
 import type {MessageType} from "../../../../platform/messaging/messageTypes";
 import {sendMessage} from "../../../../platform/messaging/sendMessage";
 import {notificationCopy} from "../../../../platform/push/notificationCopy";
+import type {OrganizerDocument} from
+  "../../../../platform/generated/firestoreAdminTypes";
 import {organizerOwnerUserId} from "../../../../platform/access/organizerHosts";
-import {readRecordIfAny} from
-  "../../../../platform/records/checkedReads";
-import {validateOrganizerDocument} from
-  "../../../../platform/generated/validators/organizerDocument";
 
 // The two things the Host app tells a person about their agents. A push
 // carries no guest data, and a failed one never fails the agent's call: the
@@ -42,9 +40,8 @@ export const agentNotices: AgentNotices = {
       notificationCopy("agentApprovalAsked", {agentName})),
   unusualReading: ({organizerId, agentName, people}) =>
     push(async () => {
-      const organizer = readRecordIfAny((await admin.firestore().collection("organizers")
-        .doc(organizerId).get()),
-      validateOrganizerDocument);
+      const organizer = (await admin.firestore().collection("organizers")
+        .doc(organizerId).get()).data() as OrganizerDocument | undefined;
       return organizer ? organizerOwnerUserId(organizer) : null;
     }, organizerId, "agentUnusualReading",
     notificationCopy("agentUnusualReading", {agentName,

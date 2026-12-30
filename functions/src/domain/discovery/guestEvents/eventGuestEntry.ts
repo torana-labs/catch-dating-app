@@ -1,9 +1,7 @@
 import {HttpsError} from "firebase-functions/v2/https";
-import type {
-  EventDocument,
-  EventGuestEntryDocument,
-  OrganizerDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
+import type {EventDocument, EventGuestEntryDocument, OrganizerDocument,
+  OrganizerFormDocument, OrganizerFormVersionDocument} from
+  "../../../platform/generated/firestoreAdminTypes";
 import {validateOrganizerFormVersionDocument} from
   "../../../platform/generated/validators/organizerFormVersionDocument";
 import {eventOrganizerRef} from "../../../platform/access/eventOrganizers";
@@ -12,14 +10,6 @@ import {assertPublicRegistrationPolicy} from
   "../../bookings/publicRegistration/policy";
 import {publicRegistrationMode} from "../../events/publicRegistrationTerms";
 import {canonicalJson} from "../../formats/eventSetupPreferences/resolve";
-import {readRecord, readRecordIfAny} from
-  "../../../platform/records/checkedReads";
-import {validateEventDocument} from
-  "../../../platform/generated/validators/eventDocument";
-import {validateOrganizerDocument} from
-  "../../../platform/generated/validators/organizerDocument";
-import {validateOrganizerFormDocument} from
-  "../../../platform/generated/validators/organizerFormDocument";
 
 /**
  * eventGuestEntries/{eventId}: how a phone-verified guest with no record of
@@ -57,12 +47,11 @@ export async function eventPublicFormId(
     .where("purpose", "==", "application")
     .where("status", "==", "published").limit(2));
   if (forms.size !== 1) return null;
-  const form = readRecord(forms.docs[0],
-    validateOrganizerFormDocument);
+  const form = forms.docs[0].data() as OrganizerFormDocument;
   if (!form.activeVersionId) return null;
-  const version = readRecordIfAny((await tx.get(db.collection("organizerFormVersions")
-    .doc(form.activeVersionId))),
-  validateOrganizerFormVersionDocument);
+  const version = (await tx.get(db.collection("organizerFormVersions")
+    .doc(form.activeVersionId))).data() as
+      OrganizerFormVersionDocument | undefined;
   if (!version || !validateOrganizerFormVersionDocument(version) ||
       form.organizerId !== organizerId ||
       form.defaultTargetKind !== "event" ||
@@ -123,14 +112,13 @@ export async function eventGuestEntry(
   eventId: string,
   nowMillis: number,
 ): Promise<EventGuestEntry | null> {
-  const event = readRecordIfAny((await tx.get(db.collection("events").doc(eventId))),
-    validateEventDocument);
+  const event = (await tx.get(db.collection("events").doc(eventId)))
+    .data() as EventDocument | undefined;
   if (!event || !isEventPubliclyAccessible(event) ||
       typeof event.organizerId !== "string" ||
       typeof event.startTime?.toMillis !== "function") return null;
   const organizerSnap = await tx.get(eventOrganizerRef(db, event));
-  const organizer = readRecordIfAny(organizerSnap,
-    validateOrganizerDocument);
+  const organizer = organizerSnap.data() as OrganizerDocument | undefined;
   if (!organizer) return null;
   const startAtMillis = event.startTime.toMillis();
   const publicFormId = await eventPublicFormId(db, tx, eventId,

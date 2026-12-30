@@ -1,6 +1,8 @@
 import * as logger from "firebase-functions/logger";
 import {validateHostMembershipDocument} from
   "../../../platform/generated/validators/hostMembershipDocument";
+import type {HostMembershipDocument} from
+  "../../../platform/generated/firestoreAdminTypes";
 import {
   applyPrepaidIntent,
   applySubscriptionSnapshot,
@@ -14,8 +16,6 @@ import {
   providerFor,
   type HostMembershipRuntime,
 } from "./runtime";
-import {readRecord} from
-  "../../../platform/records/checkedReads";
 
 /**
  * Stops billing for every membership of a deleted account before its
@@ -38,8 +38,7 @@ export async function endAccountHostMemberships(uid: string,
   let ended = 0;
   for (const doc of live) {
     try {
-      const membership = readRecord(doc,
-        validateHostMembershipDocument);
+      const membership = doc.data() as HostMembershipDocument;
       if (membership.billing === "prepaid") {
         await applyPrepaidIntent({db, membershipId: doc.id,
           intent: "accountDeleted", nowMillis: runtime.nowMillis()});
