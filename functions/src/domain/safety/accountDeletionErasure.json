@@ -730,10 +730,6 @@
       "handling": "kept",
       "reason": "Names the host team member who authored, changed or ran an organiser's shared business record; kept as its authorship history. A deleted host's personal Host projections are removed by removeOrganizerHostIdentity."
     },
-    "organizerApplicationImportReceipts": {
-      "handling": "kept",
-      "reason": "Names the host team member who authored, changed or ran an organiser's shared business record; kept as its authorship history. A deleted host's personal Host projections are removed by removeOrganizerHostIdentity."
-    },
     "organizerApplicationResponses": {
       "handling": "anonymised",
       "how": "queueOrganizerRecordCleanup clears linkedUid, as organizerContacts does; the organiser keeps the answers (#2468).",

@@ -60,6 +60,7 @@ import 'package:catch_host_app/organizer/team/access_screen.dart';
 import 'package:catch_host_app/organizer/team/host_agents_screen.dart';
 import 'package:catch_host_app/organizer/team/invite_screen.dart';
 import 'package:catch_host_app/organizer/team_screen.dart';
+import 'package:catch_host_app/organizer/web_address_screen.dart';
 import 'package:catch_host_app/people/add_person_screen.dart';
 import 'package:catch_host_app/people/automations_screen.dart';
 import 'package:catch_host_app/people/compose_screen.dart';
@@ -175,6 +176,7 @@ Widget hostOrganizerScreenForUri(Uri uri) {
     },
     'help' => OrganizerHelpScreen(initialOrganizerId: organizerId),
     'journey' => OrganizerJourneyScreen(initialOrganizerId: organizerId),
+    'webAddress' => OrganizerWebAddressScreen(initialOrganizerId: organizerId),
     'insights' => HostInsightsScreen(initialOrganizerId: organizerId),
     'preview' when organizerId != null && organizerId.isNotEmpty =>
       OrganizerDetailScreen(organizerId: organizerId),

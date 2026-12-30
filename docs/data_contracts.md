@@ -2097,9 +2097,7 @@ and reservation revisions), `eventSetupReceipts` (setup workflow state: seat
 reconciliation and details read discarded receipts), `hostRosterIntakeReceipts`
 (applied-roster review the Host reopens; holds the reviewed payload with guest
 contact data), `operationActionReceipts` (append-only audit of Operations
-actions; checkpoint verification and the takedown tool read it),
-`organizerApplicationImportReceipts` (import provenance applications point to;
-its replay result can exceed 4096 bytes) and
+actions; checkpoint verification and the takedown tool read it) and
 `eventAttendanceDispositionReceipts` (the only history of earlier no-show
 decisions and who made them; the disposition document is overwritten).
 Five more stay for these reasons: `salesActionReceipts` is a sales-review
@@ -6207,14 +6205,9 @@ permission-filtered detail projection and presents answers as a dated
 submission, without copying them into editable CRM fields. Approval still
 changes review state only; it does not implicitly create a customer.
 
-The provider-neutral import runtime accepts locally decoded CSV/XLSX tables, requires an
-explicit mapping for every source column, imports at most 200 rows atomically,
-and records a hash-bound idempotent receipt in
-`organizerApplicationImportReceipts/{receiptId}`. Known identity/profile
-headers map to canonical fields; all other columns remain organizer-only
-questions. Hosts list, search, sort, inspect, and review only through manager
+Hosts list, search, sort, inspect, and review only through manager
 callables. Direct client access to forms, versions, applications, responses,
-assets, source mappings, receipts, private intake profiles, and grants is
+assets, private intake profiles, and grants is
 denied. Authenticated native form load/submission/revocation now use these same
 contracts: suggestions are private and review-required, response snapshots are
 server-built from the published question version, and grant-aware Host reads
@@ -8833,8 +8826,7 @@ new; no existing document or command changes shape.
 
 `custom_domains.schema.json` owns `customDomains/{hostname}`, the one registry
 of exact hostnames Catch serves for an organiser. `target` binds the host to the
-organiser page (`organizerPage`) or to one public form (`form`, the shape that
-replaces `organizerFormDomains`). The hostname is the document id, so a record
+organiser page (`organizerPage`) or to one public form (`form`). The hostname is the document id, so a record
 that is not `removed` or `expired` blocks every other organiser, and a new owner
 must pass a fresh `ownershipChallenge` in a new `generation`; a dangling CNAME
 never transfers a domain. Shared hostname, status, DNS-instruction and
@@ -8887,14 +8879,10 @@ activation only on fresh DNS proof plus fresh provider evidence for the exact
 after, and suspension that returns to the interrupted status. No provider is
 called there; callers pass trusted evidence.
 
-Organiser form domains now live here as `target.kind: "form"` records on the
+Organizer form domains live here as `target.kind: "form"` records on the
 `firebaseHosting` provider: `resolvePublicFormDomain` and
 `tool/firebase/form_domain_operator.mjs` read and write `customDomains`, and
-the operator's revoke is a `removed` transition. The `organizerFormDomains`
-schema, rules match and contract entry are retired; the path stays denied by
-default. `tool/data/migrate_form_domains_to_custom_domains.mjs` folds any
-remaining legacy documents (`pending` to `pendingDns`, `revoked` to `removed`)
-as described in `contracts/migrations/organizer_form_domains_to_custom_domains.json`.
+the operator's revoke is a `removed` transition.
 
 
 ## WhatsApp messages from our own number

@@ -1104,7 +1104,6 @@ describe("firestore.rules", () => {
         ["organizerApplicationFormVersions", "version-1"],
         ["organizerApplications", "application-1"],
         ["organizerApplicationResponses", "response-1"],
-        ["organizerApplicationImportReceipts", "receipt-1"],
         ["participantIntakeProfiles", "profile-1"],
       ];
       for (const path of paths) {

@@ -818,6 +818,12 @@
           "role": "Actions: add_page_note."
         },
         {
+          "id": "web_address",
+          "file": "apps/host/lib/organizer/web_address_screen.dart",
+          "symbol": "OrganizerWebAddressScreen",
+          "role": "Actions: add_web_address, check_web_address, remove_web_address, open_web_address, copy_web_address_record."
+        },
+        {
           "id": "settings",
           "file": "apps/host/lib/organizer/settings_screen.dart",
           "symbol": "OrganizerSettingsScreen",
@@ -981,7 +987,8 @@
         "apps/host/test/organizer/payments_body_test.dart",
         "apps/host/test/events/event_defaults_details_test.dart",
         "apps/host/test/events/event_defaults_retry_test.dart",
-        "apps/host/test/organizer/agents_screen_test.dart"
+        "apps/host/test/organizer/agents_screen_test.dart",
+        "apps/host/test/organizer/web_address_screen_test.dart"
       ]
     }
   ]

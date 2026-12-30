@@ -58,6 +58,7 @@ Typed handoffs:
 | `OrganizerPageEditScreen` | `apps/host/lib/organizer/page_edit_screen.dart` | Actions: update_organizer, update_organizer_media. |
 | `OrganizerPageNotesScreen` | `apps/host/lib/organizer/page_notes_screen.dart` | Actions: pin_page_note, remove_page_note. |
 | `OrganizerPageNoteScreen` | `apps/host/lib/organizer/page_note_screen.dart` | Actions: add_page_note. |
+| `OrganizerWebAddressScreen` | `apps/host/lib/organizer/web_address_screen.dart` | Actions: add_web_address, check_web_address, remove_web_address, open_web_address, copy_web_address_record. |
 | `OrganizerSettingsScreen` | `apps/host/lib/organizer/settings_screen.dart` | Actions: open_legal_link, request_account_deletion, sign_out. |
 | `HostProfileEditScreen` | `apps/host/lib/organizer/profile_edit_screen.dart` | Actions: save_host_profile. |
 | `OrganizerAgentsScreen` | `apps/host/lib/organizer/agents_screen.dart` | Actions: approve_agent_request, decline_agent_request, open_agent_activity, disconnect_agent, copy_agent_address. |
@@ -132,6 +133,7 @@ Typed handoffs:
 - `apps/host/test/events/event_defaults_details_test.dart`
 - `apps/host/test/events/event_defaults_retry_test.dart`
 - `apps/host/test/organizer/agents_screen_test.dart`
+- `apps/host/test/organizer/web_address_screen_test.dart`
 
 ## Maintenance
 
