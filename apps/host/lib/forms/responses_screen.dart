@@ -16,12 +16,15 @@ import 'package:catch_host_app/forms/responses_body.dart';
 import 'package:catch_host_app/forms/responses_filter_sheet.dart';
 import 'package:catch_host_app/forms/responses_query_workspace.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
+import 'package:catch_host_app/forms/sort/application_answer_controller.dart';
+import 'package:catch_host_app/forms/sort/application_answer_state.dart';
 import 'package:catch_host_app/forms/sort/application_balance_controller.dart';
 import 'package:catch_host_app/forms/sort/application_balance_state.dart';
 import 'package:catch_host_app/forms/sort/application_sort_body.dart';
 import 'package:catch_host_app/forms/sort/application_sort_controller.dart';
 import 'package:catch_host_app/forms/sort/application_sort_feedback.dart';
 import 'package:catch_host_app/forms/sort/application_sort_state.dart';
+import 'package:catch_host_app/forms/sort/widgets/answer_sheet.dart';
 import 'package:catch_host_app/forms/sort/widgets/balance_sheet.dart';
 import 'package:catch_host_app/forms/sort/widgets/pile_choice_row.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -378,11 +381,32 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         });
       });
     }
+    final answer = ref.watch(_answer);
+    final letIn = sort.count(HostPileFilter.letIn);
+    final notNow = sort.count(HostPileFilter.notNow);
     return CatchScreenView(
       value: HostResponsesView.sort,
       label: l10n.hostSortView,
       dock: picked == null
-          ? null
+          ? !answer.started && letIn + notNow == 0
+                ? null
+                : CatchDock(
+                    header: CatchText(
+                      answer.sending
+                          ? l10n.hostAnswerProgress(
+                              count: answer.outcomes.length,
+                              total: answer.people.length,
+                            )
+                          : l10n.hostAnswerReady(letIn: letIn, notNow: notNow),
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
+                    ),
+                    primary: CatchDockAction(
+                      key: const ValueKey<String>('host-sort-review'),
+                      label: l10n.hostAnswerTitle,
+                      onPressed: () => unawaited(_review(request)),
+                    ),
+                  )
           : CatchDock.custom(
               header: CatchText(
                 picked.isEmpty
@@ -452,6 +476,45 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         organizerId: widget.organizerId,
         formId: _formId,
       );
+
+  HostApplicationAnswerControllerProvider get _answer =>
+      hostApplicationAnswerControllerProvider(
+        organizerId: widget.organizerId,
+        formId: _formId,
+      );
+
+  /// Reviews what goes out, sends it and shows how it went. Who is listed is
+  /// settled when it opens, so a teammate's move never adds someone unseen.
+  Future<void> _review(HostFormResponseListRequest request) async {
+    final sort = ref.read(hostApplicationSortControllerProvider(request));
+    final count = catchAsyncStateFromAsyncValue(ref.read(_balance)).value;
+    final people = <String, HostAnswerPerson>{
+      for (final pile in const [HostPileFilter.letIn, HostPileFilter.notNow])
+        for (final entry in sort.inTab(pile))
+          entry.application!.applicationId: (
+            name: hostFormEntryName(entry) ?? context.l10n.hostFormsAnonymous,
+            pile: pile.pile!,
+          ),
+    };
+    await showCatchBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => Consumer(
+        builder: (_, ref, _) => HostAnswerSheet(
+          people: people,
+          toSort: sort.count(HostPileFilter.toSort),
+          maybe: sort.count(HostPileFilter.maybe),
+          tally: count == null
+              ? null
+              : HostApplicationTally.of(count, sort).once(),
+          answer: ref.watch(_answer),
+          onSend: (people) =>
+              unawaited(ref.read(_answer.notifier).send(people)),
+          onDone: () => Navigator.of(sheetContext).pop(),
+        ),
+      ),
+    );
+    if (mounted) ref.read(_answer.notifier).clear();
+  }
 
   /// Picks the question the team counts people by.
   Future<void> _chooseBalance(HostApplicationBalanceRead count) async {

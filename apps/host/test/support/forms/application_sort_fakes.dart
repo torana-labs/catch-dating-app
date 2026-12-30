@@ -61,6 +61,24 @@ class SortApplicationsFake extends Fake implements HostApplicationRepository {
   List<HostApplicationMove> sent = const [];
   late Completer<Map<String, HostApplicationSortOutcome>> _answer;
 
+  /// Every pile sent, a lot at a time, and what the server says of those not
+  /// simply sent; a null one fails the lot.
+  final answered = <Map<String, HostApplicationPile>>[];
+  Map<String, HostApplicationAnswerOutcome>? answerOutcomes = const {};
+
+  @override
+  Future<Map<String, HostApplicationAnswerOutcome>> answerApplications({
+    required String organizerId,
+    required Map<String, HostApplicationPile> piles,
+  }) async {
+    answered.add(piles);
+    final outcomes = answerOutcomes ?? (throw StateError('offline'));
+    return {
+      for (final id in piles.keys)
+        id: outcomes[id] ?? HostApplicationAnswerOutcome.sent,
+    };
+  }
+
   /// What counting answers; a null one fails.
   HostApplicationBalanceRead? balance = const HostApplicationBalanceRead();
   int balanceReads = 0;

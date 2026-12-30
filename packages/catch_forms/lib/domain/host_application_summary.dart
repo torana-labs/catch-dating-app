@@ -21,6 +21,30 @@ enum HostApplicationPile {
       : formOperationEnumByName(values, '$value', 'application pile');
 }
 
+/// What became of one person when their pile was sent. Everyone but [sent]
+/// is still where they were.
+enum HostApplicationAnswerOutcome {
+  sent,
+
+  /// Someone on the team had answered them already.
+  answered,
+
+  /// They left the pile meanwhile.
+  moved,
+
+  /// They withdrew, or are gone.
+  unavailable,
+
+  /// They left no phone or email to add them to People by.
+  noContact,
+
+  /// They match more than one person in People.
+  duplicate,
+
+  /// It did not go through, and can be sent again.
+  failed,
+}
+
 enum HostApplicationSourceKind { native, tabularImport, connector }
 
 class HostApplicationSummary {

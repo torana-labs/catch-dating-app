@@ -68,7 +68,8 @@ async function applied(t, eventId) {
   const {revision} = (await db.doc(`organizerApplications/${applicationId}`).get()).data();
   await step("sortOrganizerApplications", "owner", {...at, applications: [{applicationId, pile: "letIn"}]});
   await step("balanceOrganizerApplications", "owner", {...at, formId: form.formId});
-  await step("reviewOrganizerApplication", "owner", {...at, applicationId, expectedRevision: revision, reviewStatus: "approved", reviewNote: null});
+  await step("answerOrganizerApplications", "owner", {...at, applications: [{applicationId, pile: "letIn"}]});
+  await step("reviewOrganizerApplication", "owner", {...at, applicationId, expectedRevision: revision + 1, reviewStatus: "approved", reviewNote: "Knows two regulars"});
   return {...form, ...answer, contactId, applicationId};
 }
 
